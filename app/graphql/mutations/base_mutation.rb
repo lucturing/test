@@ -1,0 +1,30 @@
+module Mutations
+  class BaseMutation < GraphQL::Schema::RelayClassicMutation
+    def current_user
+      context[:current_user]
+    end
+
+    def cookies
+      context ? context[:cookies] : []
+    end
+
+    def request_ip
+      context ? context[:request_ip] : nil
+    end
+
+    def model_errors(instance)
+      instance.errors.map do |attribute, message|
+        error_response(attribute, message)
+      end
+    end
+
+    def error_response(attribute, message)
+      # This is the GraphQL argument which corresponds to the validation error:
+      path = ['attributes', attribute.to_s.camelize(:lower)]
+      {
+        path: path,
+        message: message
+      }
+    end
+  end
+end

@@ -1,0 +1,6 @@
+#!/usr/bin/env ruby
+
+# accepts arguments for environment
+# usage as bin/scale_web staging 2 or bin/scale_web production 2
+
+%x( heroku ps:scale web=#{ARGV[1] || '2'} -a zeta-#{ARGV[0] || 'production'} )
