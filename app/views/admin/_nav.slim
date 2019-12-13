@@ -1,0 +1,9 @@
+nav
+  .nav-wrapper
+    = link_to '/admin', class: 'brand-logo' do
+      span Zeta
+    ul#nav-mobile.hide-on-med-and-down.right
+      li
+        = link_to 'Users', admin_users_path
+      li
+        = link_to 'Admins', admin_admins_path

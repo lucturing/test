@@ -10,10 +10,23 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2019_12_12_210825) do
+ActiveRecord::Schema.define(version: 2019_12_13_230515) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
+
+  create_table "admin_logs", force: :cascade do |t|
+    t.integer "admin_id"
+    t.string "browser"
+    t.string "ip_address"
+    t.string "controller"
+    t.string "action"
+    t.jsonb "params"
+    t.string "note"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["admin_id"], name: "index_admin_logs_on_admin_id"
+  end
 
   create_table "admins", force: :cascade do |t|
     t.string "first_name"
@@ -31,6 +44,8 @@ ActiveRecord::Schema.define(version: 2019_12_12_210825) do
     t.datetime "locked_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "creator_id"
+    t.string "time_zone"
     t.index ["email"], name: "index_admins_on_email", unique: true
     t.index ["unlock_token"], name: "index_admins_on_unlock_token", unique: true
   end

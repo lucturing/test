@@ -1,6 +1,8 @@
 class ApplicationController < ActionController::Base
   before_action :set_raven_context
 
+  def index; end
+
   private
 
   def set_raven_context

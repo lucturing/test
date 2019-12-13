@@ -1,0 +1,24 @@
+.row
+  .col.s6
+    h1 Admins
+  .col.s6
+    = link_to "Add an Admin", new_admin_admin_path, class: 'btn waves-effect'
+  .col.s12
+    table
+      thead
+        tr
+          th ID
+          th First Name
+          th Last Name
+          th Email
+          th TZ
+          th Created at
+      tbody
+        - @admins.map do |admin|
+          tr
+            th= admin.id
+            th= admin.first_name
+            th= admin.last_name
+            th= link_to admin.email, admin_admin_path(admin)
+            th= admin.time_zone
+            th= admin_time(admin.created_at)
