@@ -4,7 +4,7 @@ class AuthToken
   end
 
   def self.token(user, opts = {})
-    payload = opts.merge(user_id: user.id)
+    payload = opts.merge(pfm_user_id: user.id)
     JWT.encode(payload, key, 'HS256')
   end
 

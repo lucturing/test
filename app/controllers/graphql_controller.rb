@@ -10,7 +10,7 @@ class GraphqlController < ApplicationController
     query = params[:query]
     variables = ensure_hash(params[:variables])
     operation_name = params[:operationName]
-    result = Wasabichema.execute(
+    result = WasabiSchema.execute(
       query,
       variables: variables,
       context: context,
@@ -44,7 +44,7 @@ class GraphqlController < ApplicationController
       current_user: current_user,
       cookies: cookies,
       request_ip: request&.ip
-    }
+    }.with_indifferent_access
   end
 
   def need_to_sign_in_response

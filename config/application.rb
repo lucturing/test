@@ -10,10 +10,5 @@ module Wasabi
   class Application < Rails::Application
     config.load_defaults 6.0
     config.filter_parameters << :password
-
-    config.autoload_paths += %W(
-      #{config.root}/lib
-      #{config.root}/config/routes
-    )
   end
 end

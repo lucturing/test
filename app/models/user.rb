@@ -6,7 +6,25 @@ class User < ApplicationRecord
     last_name
     email
     phone_number
+    global_tracking_id
+    reportable_events
   ).map do |a|
     delegate a, to: :pfm_user
+  end
+
+  def reportable_identity
+    pfm_user.reportable_identity ||= Reportable::Identity.create(
+      source_type: 'User',
+      source_id: pfm_user.id,
+      source: self
+    )
+  end
+
+  def track_event(event:, event_at: Time.now.utc, meta: {})
+    reportable_identity.reportable_events.create(
+      event: event,
+      event_at: event_at,
+      meta: {}
+    )
   end
 end

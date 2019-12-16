@@ -16,7 +16,7 @@ gem 'font-awesome-rails'
 gem 'graphql'
 gem 'lograge'
 gem 'jwt'
-gem 'materialize-sass'
+gem 'materialize-sass' # raises deprecation warnings for autoloaders
 gem 'newrelic_rpm'
 gem 'paper_trail'
 gem 'pg'

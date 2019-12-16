@@ -1,5 +1,7 @@
 FactoryBot.define do
   factory :user do
-    pfm_user_id { 1 }
+    pfm_user do
+      build(:pfm_user)
+    end
   end
 end

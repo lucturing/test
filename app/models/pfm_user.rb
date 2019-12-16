@@ -5,36 +5,31 @@ class PfmUser < PfmBase
   devise :registerable,
           :recoverable, :rememberable, :trackable, :validatable
 
-  # Needed for email or phone login
-  def login=(login)
-    @login = login
+  has_one :reportable_identity, -> (object) { unscope(where: :source_type).where(source_type: 'User') }, class_name: 'Reportable::Identity', as: :source
+  has_many :reportable_events, through: :reportable_identity
+  has_one :user
+
+  class << self
+    def kevin
+      find_by(email: 'kevin@askzeta.com')
+    end
   end
 
-  # Needed for email or phone login
-  def login
-    @login || email || phone_number
+  def global_tracking_id
+    reportable_identity&.global_id
   end
 
-  # JWT used by React to authenticate GraphQL requests
-  def auth_token
-    return email if Rails.env.test?
-    AuthToken.token(self)
+  # JWT used for authentication
+  def auth_token(expires_on: nil)
+    AuthToken.token(self, exp: expires_on.present? ? expires_on.to_i : 1.year.from_now.to_i)
   end
 
   # Used in 'magic links'. Same as `auth_token`, but expires in 3 days
   def temporary_auth_token
-    return email if Rails.env.test?
     AuthToken.token(self, exp: 3.days.from_now.to_i)
   end
 
   def self.find_by_phone_number(phone_number)
     User.where("profile @> hstore(:key, :value)", key: 'phone_number', value: phone_number).first
-  end
-
-  # Needed for email or phone login
-  def self.find_for_database_authentication(warden_conditions)
-    conditions = warden_conditions.dup
-    login = conditions.delete(:login)
-    User.where(email: login.downcase).first || User.find_by_phone_number(login)
   end
 end

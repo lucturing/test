@@ -1,0 +1,41 @@
+require 'auth_token'
+
+module AuthenticateUser
+  Error = Class.new(RuntimeError)
+  InvalidHeader = Class.new(Error)
+
+  extend ActiveSupport::Concern
+
+  included do
+    @current_user = nil
+  end
+
+  def current_user
+    @current_user
+  end
+
+  def authenticate!
+    if auth_header.blank? || auth_header == 'null' || auth_token == 'null'
+      @current_user = nil
+      return true
+    end
+
+    raise InvalidHeader.new 'invalid header' unless auth_token.present?
+
+    auth_token_processor = UserFromAuthToken.new(auth_token)
+    @current_user = auth_token_processor.user
+    !auth_token_processor.expired?
+  end
+
+  private
+
+  def auth_header
+    @auth_header ||= request.headers['Authorization']
+  end
+
+  def auth_token
+    @auth_token ||= auth_header.split(' ')[1].tap do |t|
+      raise InvalidHeader.new 'missing token' if t.nil?
+    end
+  end
+end
