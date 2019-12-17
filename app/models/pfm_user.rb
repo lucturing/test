@@ -79,6 +79,7 @@ class PfmUser < PfmBase
   has_one :reportable_identity, -> (object) { unscope(where: :source_type).where(source_type: 'User') }, class_name: 'Reportable::Identity', as: :source
   has_many :reportable_events, through: :reportable_identity
   has_one :user
+  has_many :device_pins
 
   class << self
     def kevin
