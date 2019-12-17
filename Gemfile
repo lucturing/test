@@ -25,6 +25,7 @@ gem 'sass-rails'
 gem 'sentry-raven'
 gem 'sidekiq'
 gem 'slim-rails'
+gem 'strongbox'
 gem 'timecop'
 gem 'tzinfo-data', platforms: [:mingw, :mswin, :x64_mingw, :jruby]
 gem 'webpacker', '~> 4.0'

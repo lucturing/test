@@ -12,6 +12,7 @@ module Mutations
     argument :pay_frequency, String, required: false
     argument :phone_number, String, required: false
     argument :source_of_income, String, required: false
+    argument :ssn, String, required: false
     argument :state, String, required: false
     argument :street_address_1, String, required: false
     argument :street_address_2, String, required: false
@@ -57,10 +58,13 @@ module Mutations
 
       # Demographic Details
       to_update[:date_of_birth] = args[:date_of_birth] if args[:date_of_birth].present?
-      to_update[:occupation] = args[:occupation] if args[:occupation].present?
-      to_update[:source_of_income] = args[:source_of_income] if args[:source_of_income].present?
       to_update[:individual_annual_income] = args[:individual_annual_income] if args[:individual_annual_income].present?
+      to_update[:occupation] = args[:occupation] if args[:occupation].present?
       to_update[:pay_frequency] = args[:pay_frequency] if args[:pay_frequency].present?
+      to_update[:source_of_income] = args[:source_of_income] if args[:source_of_income].present?
+
+      # Encrypted data - Strongbox auto-encrypts on setting
+      to_update[:ssn] = args[:ssn] if args[:ssn].present?
 
       current_user.profile.update(to_update) if to_update.keys.size > 0
     end

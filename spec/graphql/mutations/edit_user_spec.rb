@@ -94,7 +94,8 @@ describe Mutations::EditUser do
           occupation: 'dev',
           source_of_income: 'paycheck',
           individual_annual_income: '10,000',
-          pay_frequency: 'bi-weekly'
+          pay_frequency: 'bi-weekly',
+          ssn: '111-11-1111'
         }
         args.map do |k,v|
           expect(user.profile.send(k)).to_not eq v
@@ -104,6 +105,8 @@ describe Mutations::EditUser do
         args.map do |k,v|
           if k == :date_of_birth
             expect(user.profile.send(k).to_s).to eq v
+          elsif k == :ssn
+            expect(user.profile.decrypted_ssn).to eq v
           else
             expect(user.profile.send(k)).to eq v
           end
@@ -121,7 +124,8 @@ describe Mutations::EditUser do
           occupation: '',
           source_of_income: '',
           individual_annual_income: '',
-          pay_frequency: ''
+          pay_frequency: '',
+          ssn: ''
         }
 
         args.map do |k,v|
@@ -145,7 +149,8 @@ describe Mutations::EditUser do
           occupation: 'dev',
           source_of_income: 'paycheck',
           individual_annual_income: '10,000',
-          pay_frequency: 'bi-weekly'
+          pay_frequency: 'bi-weekly',
+          ssn: '111-11-1111'
         )
 
         args = {
@@ -158,7 +163,8 @@ describe Mutations::EditUser do
           occupation: nil,
           source_of_income: nil,
           individual_annual_income: nil,
-          pay_frequency: nil
+          pay_frequency: nil,
+          ssn: nil
         }
 
         args.map do |k,v|

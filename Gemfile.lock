@@ -318,6 +318,8 @@ GEM
       actionpack (>= 4.0)
       activesupport (>= 4.0)
       sprockets (>= 3.0.0)
+    strongbox (0.7.3)
+      activerecord
     temple (0.8.2)
     thor (0.20.3)
     thread_safe (0.3.6)
@@ -387,6 +389,7 @@ DEPENDENCIES
   sidekiq
   simplecov
   slim-rails
+  strongbox
   timecop
   tzinfo-data
   webpacker (~> 4.0)
