@@ -14,6 +14,7 @@
 
 class User < ApplicationRecord
   belongs_to :pfm_user
+  has_one :profile
 
   %i(
     first_name
@@ -26,19 +27,29 @@ class User < ApplicationRecord
     delegate a, to: :pfm_user
   end
 
+  after_create :factory_associations
+
   def reportable_identity
-    pfm_user.reportable_identity ||= Reportable::Identity.create(
+    return @reportable_identity if @reportable_identity
+    @reportable_identity = pfm_user.reportable_identity
+    return @reportable_identity if @reportable_identity
+
+    pfm_user.reportable_identity = Reportable::Identity.create(
       source_type: 'User',
-      source_id: pfm_user.id,
-      source: self
+      source_id: pfm_user.id
     )
+    @reportable_identity = pfm_user.reportable_identity
   end
 
   def track_event(event:, event_at: Time.now.utc, meta: {})
     reportable_identity.reportable_events.create(
       event: event,
       event_at: event_at,
-      meta: {}
+      meta: meta
     )
+  end
+
+  def factory_associations
+    Profile.create(user: self) unless profile
   end
 end

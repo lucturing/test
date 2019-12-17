@@ -1,0 +1,56 @@
+module Mutations
+  class EditUser < BaseMutation
+    description 'Edit user details'
+
+    argument :city, String, required: false
+    argument :date_of_birth, String, required: false
+    argument :email, String, required: false
+    argument :first_name, String, required: false
+    argument :last_name, String, required: false
+    argument :phone_number, String, required: false
+    argument :state, String, required: false
+    argument :street_address_1, String, required: false
+    argument :street_address_2, String, required: false
+    argument :zipcode, String, required: false
+
+    field :user, Types::UserType, null: true
+    field :errors, [Types::ErrorType], null: true
+
+    def resolve(**args)
+      return OpenStruct.new(
+        user: nil,
+        errors: [error_response('user', 'must be signed in')]
+      ) unless current_user
+
+      update_pfm_user(args)
+      update_user_profile(args)
+
+      return OpenStruct.new(
+        user: current_user,
+        errors: []
+      )
+    end
+
+    def update_pfm_user(args)
+      to_update = {}
+      to_update[:first_name] = args[:first_name] if args[:first_name].present?
+      to_update[:last_name] = args[:last_name] if args[:last_name].present?
+      to_update[:email] = args[:email] if args[:email].present?
+      to_update[:phone_number] = args[:phone_number] if args[:phone_number].present?
+
+      current_user.pfm_user.update(to_update) if to_update.keys.size > 0
+    end
+
+    def update_user_profile(args)
+      to_update = {}
+      to_update[:date_of_birth] = args[:date_of_birth] if args[:date_of_birth].present?
+      to_update[:street_address_1] = args[:street_address_1] if args[:street_address_1].present?
+      to_update[:street_address_2] = args[:street_address_2] if args[:street_address_2].present?
+      to_update[:city] = args[:city] if args[:city].present?
+      to_update[:state] = args[:state] if args[:state].present?
+      to_update[:zipcode] = args[:zipcode] if args[:zipcode].present?
+
+      current_user.profile.update(to_update) if to_update.keys.size > 0
+    end
+  end
+end
