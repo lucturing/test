@@ -1,0 +1,114 @@
+require 'rails_helper'
+
+describe Mutations::CreateUser do
+  let(:ctx) { { } }
+  let(:subject) do
+    described_class.new(
+      object: nil,
+      context: ctx,
+      field: nil
+    )
+  end
+
+  describe '#resolve' do
+    context 'with an authenticated user' do
+      let(:user) { create(:user) }
+      let(:ctx) { { current_user: user } }
+
+      it 'returns an error' do
+        resp = subject.resolve(email: 'test@test.com', password: 'password')
+        expect(resp.user).to eq nil
+        expect(resp.errors).to eq [{
+          path: ['attributes', 'user'],
+          message: 'cannot be currently signed in'
+        }]
+      end
+    end
+
+    context 'without an authenticated user' do
+      describe 'invalid arguments' do
+        it 'requires email and password and optional takes global id' do
+          expect{ subject.resolve }.to raise_error ArgumentError
+          expect{ subject.resolve(email: 'test@test.com') }.to raise_error ArgumentError
+          expect{ subject.resolve(email: 'test@test.com', password: 'P@ssw0rd') }.to_not raise_error
+          expect do
+            subject.resolve(
+              email: 'test@test.com',
+              password: 'P@ssw0rd',
+              global_id: '12345'
+            )
+          end.to_not raise_error
+        end
+
+        it 'raises an error if the email or password are empty' do
+          r = subject.resolve(email: '', password: '')
+          expect(r.user).to eq nil
+          expect(r.errors).to match_array([
+            {
+              path: ['attributes', 'email'],
+              message: 'must be present'
+            },
+            {
+              path: ['attributes', 'password'],
+              message: 'must be present'
+            }
+          ])
+        end
+
+        it 'raises an error if the email is already taken' do
+          user = create(:user)
+          r = subject.resolve(email: user.email, password: 'P@ssw0rd')
+          expect(r.user).to eq nil
+          expect(r.errors).to eq [{
+            path: ['attributes', 'email'],
+            message: 'is already taken'
+          }]
+        end
+
+        it 'raises an error if the email doesnt pass validation' do
+          r = subject.resolve(email: 'not an email', password: 'P@ssw0rd')
+          expect(r.user).to eq nil
+          expect(r.errors).to eq [{
+            path: ['attributes', 'email'],
+            message: 'is invalid'
+          }]
+        end
+
+        it 'raises an error if the password doesnt pass validation' do
+          r = subject.resolve(email: build(:user).email, password: 'pass')
+          expect(r.user).to eq nil
+          expect(r.errors).to eq [{
+            path: ['attributes', 'password'],
+            message: 'is too short (minimum is 6 characters)'
+          }]
+        end
+      end
+
+      describe 'with valid arguments' do
+        let(:email) { build(:user).email }
+        let(:password) { 'P@ssw0rd' }
+
+        it 'creates an authentication user and a local user object' do
+          expect(PfmUser.find_by(email: email)).to eq nil
+          r = subject.resolve(email: email, password: password)
+          expect(r.user).to be_a User
+          expect(r.user.pfm_user).to be_a PfmUser
+          expect(r.user.persisted?).to eq true
+          expect(r.user.pfm_user.persisted?).to eq true
+          expect(PfmUser.find_by(email: email).valid_password?(password)).to eq true
+        end
+
+        describe 'with an existing identity' do
+          let(:identity) { Reportable::Identity.create.reload }
+
+          it 'updates an existing unclaimed identity to the new user' do
+            expect(identity.source).to eq nil
+            subject.resolve(email: email, password: password, global_id: identity.global_id)
+            user = PfmUser.find_by(email: email)
+            expect(identity.reload.source).to eq user
+          end
+        end
+      end
+    end
+  end
+end

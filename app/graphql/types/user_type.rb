@@ -1,0 +1,12 @@
+module Types
+  class UserType < BaseObject
+    description 'A user record'
+
+    field :email, String, null: true
+    field :first_name, String, null: true
+    field :global_id, String, null: true
+    field :id, ID, null: true
+    field :last_name, String, null: true
+
+  end
+end
