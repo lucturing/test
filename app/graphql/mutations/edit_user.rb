@@ -1,13 +1,17 @@
 module Mutations
   class EditUser < BaseMutation
-    description 'Edit user details'
+    description 'Edit user and profile details'
 
     argument :city, String, required: false
     argument :date_of_birth, String, required: false
     argument :email, String, required: false
     argument :first_name, String, required: false
+    argument :individual_annual_income, String, required: false
     argument :last_name, String, required: false
+    argument :occupation, String, required: false
+    argument :pay_frequency, String, required: false
     argument :phone_number, String, required: false
+    argument :source_of_income, String, required: false
     argument :state, String, required: false
     argument :street_address_1, String, required: false
     argument :street_address_2, String, required: false
@@ -43,12 +47,20 @@ module Mutations
 
     def update_user_profile(args)
       to_update = {}
-      to_update[:date_of_birth] = args[:date_of_birth] if args[:date_of_birth].present?
+
+      # Address Details
       to_update[:street_address_1] = args[:street_address_1] if args[:street_address_1].present?
       to_update[:street_address_2] = args[:street_address_2] if args[:street_address_2].present?
       to_update[:city] = args[:city] if args[:city].present?
       to_update[:state] = args[:state] if args[:state].present?
       to_update[:zipcode] = args[:zipcode] if args[:zipcode].present?
+
+      # Demographic Details
+      to_update[:date_of_birth] = args[:date_of_birth] if args[:date_of_birth].present?
+      to_update[:occupation] = args[:occupation] if args[:occupation].present?
+      to_update[:source_of_income] = args[:source_of_income] if args[:source_of_income].present?
+      to_update[:individual_annual_income] = args[:individual_annual_income] if args[:individual_annual_income].present?
+      to_update[:pay_frequency] = args[:pay_frequency] if args[:pay_frequency].present?
 
       current_user.profile.update(to_update) if to_update.keys.size > 0
     end
