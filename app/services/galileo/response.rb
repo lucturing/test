@@ -1,0 +1,20 @@
+module Galileo
+  class Response
+    attr_reader :raw_response, :data
+
+    delegate :status, to: :raw_response
+
+    def initialize(response)
+      @raw_response = response
+      @data = OpenStruct.new(JSON.parse(response.body))
+    end
+
+    def msg
+      data.msg
+    end
+
+    def success?
+      msg == 'Success'
+    end
+  end
+end
