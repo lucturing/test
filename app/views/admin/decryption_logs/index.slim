@@ -1,0 +1,29 @@
+.row
+  .col.s12
+    h1 Decryption Logs
+    table
+      thead
+        tr
+          th Occurred
+          th ID
+          th Result
+          th Field
+          th Requester
+          th Source
+          th Reason
+      tbody
+        - @decryption_logs.map do |log|
+          tr
+            td= admin_time(log.created_at)
+            td= log.id
+            td= log.result
+            td= log.field
+            td
+              - if log.decrypter.is_a?(User)
+                = link_to log.decrypter.email, admin_user_path(log.decrypter)
+              - elsif log.decrypter.is_a?(Admin)
+                = link_to log.decrypter.email, admin_admin_path(log.decrypter)
+              - else
+                = "#{log.decrypter.class} ##{log.decrypter.id}"
+            td= "#{log.source.class} ##{log.source.id}"
+            td= log.notes

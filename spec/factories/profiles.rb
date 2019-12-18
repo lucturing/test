@@ -27,11 +27,18 @@
 
 FactoryBot.define do
   factory :profile do
-    date_of_birth { "2019-12-17" }
-    street_address_1 { "MyString" }
-    street_address_2 { "MyString" }
-    zipcode { "MyString" }
-    city { "MyString" }
-    state { "MyString" }
+    date_of_birth { 10.years.ago }
+    street_address_1 { Faker::Address.street_address }
+    street_address_2 { Faker::Address.secondary_address }
+    zipcode { Faker::Address.zip }
+    city { Faker::Address.city }
+    state { Faker::Address.state }
+    individual_annual_income { "75,000" }
+    occupation { "Software Developer" }
+    source_of_income { "Paycheck" }
+    pay_frequency { "semi-monthly" }
+  end
+
+  factory :empty_profile do
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2019_12_17_230728) do
+ActiveRecord::Schema.define(version: 2019_12_18_174318) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -48,6 +48,21 @@ ActiveRecord::Schema.define(version: 2019_12_17_230728) do
     t.string "time_zone"
     t.index ["email"], name: "index_admins_on_email", unique: true
     t.index ["unlock_token"], name: "index_admins_on_unlock_token", unique: true
+  end
+
+  create_table "decryption_logs", force: :cascade do |t|
+    t.integer "decrypter_id", null: false
+    t.integer "source_id", null: false
+    t.string "source_type", null: false
+    t.string "field", null: false
+    t.string "notes"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "result"
+    t.index ["decrypter_id"], name: "index_decryption_logs_on_decrypter_id"
+    t.index ["field"], name: "index_decryption_logs_on_field"
+    t.index ["result"], name: "index_decryption_logs_on_result"
+    t.index ["source_id", "source_type"], name: "index_decryption_logs_on_source_id_and_source_type"
   end
 
   create_table "device_pins", force: :cascade do |t|

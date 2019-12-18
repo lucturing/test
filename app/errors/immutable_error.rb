@@ -1,0 +1,1 @@
+class ImmutableError < StandardError; end

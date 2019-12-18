@@ -15,6 +15,7 @@
 class User < ApplicationRecord
   belongs_to :pfm_user
   has_one :profile
+  has_many :decryption_logs, as: :decrypter
 
   %i(
     first_name

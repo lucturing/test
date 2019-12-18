@@ -33,6 +33,8 @@ class Admin < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
 
+  has_many :decryption_logs, as: :decrypter
+
   {
     kevin: 'kevin@askzeta.com',
     onex: 'onex@askzeta.com',
@@ -46,5 +48,10 @@ class Admin < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  # @todo move to roles
+  def can_decrypt?
+    email == 'kevin@askzeta.com'
   end
 end

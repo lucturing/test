@@ -4,7 +4,13 @@ module AdminRoutes
       get '/admin', to: 'admin#index', as: :admin
 
       namespace :admin do
-        resources :users, :admins
+        %i(
+          admins
+          decryption_logs
+          users
+        ).map do |resource|
+          resources resource
+        end
       end
     end
   end

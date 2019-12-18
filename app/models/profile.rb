@@ -28,14 +28,25 @@
 class Profile < ApplicationRecord
   encrypt_with_public_key :ssn, key_pair: Rails.root.join('config', 'keypair.pem')
   belongs_to :user
+  has_many :decryption_logs, as: :source
 
   validates_presence_of :user_id
 
-  def sanitized_ssn
-    "***-**-" + decrypted_ssn.last(4)
+  def decrypted_ssn(decrypter:, reason: nil)
+    log = DecryptionLog.new(decrypter: decrypter, source: self, field: 'ssn', notes: reason)
+    if decryption_authorized(decrypter)
+      log.result = 'authorized'
+      log.save
+      ssn.decrypt(ENV['SEC_PASS_1'])
+    else
+      log.result = 'unauthorized'
+      log.save
+      raise UnauthorizedDecryptionAttempt.new("#{decrypter.class} ##{decrypter.id} cannot decrypt 'ssn' on Profile ##{id}")
+    end
   end
 
-  def decrypted_ssn
-    ssn.decrypt(ENV['SEC_PASS_1'])
+  def decryption_authorized(decrypter)
+    return true if decrypter.respond_to?(:can_decrypt?) && decrypter.can_decrypt?
+    decrypter.id == user_id
   end
 end
