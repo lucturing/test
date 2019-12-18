@@ -26,7 +26,12 @@ class Admin::AdminsController < AdminController
   def update
     @admin = Admin.find(params[:id])
 
-    if @admin.update(admin_attributes)
+    to_update = admin_attributes
+    if !admin_attributes[:password].present?
+      to_update = admin_attributes.except(:password, :password_confirmation)
+    end
+
+    if @admin.update(to_update)
       redirect_to admin_admin_path(@admin), notice: "#{@admin.email} was successfully updated"
     else
       render :edit, alert: "#{@admin.email} could not be saved: #{@admin.errors.full_messages}"
@@ -38,7 +43,7 @@ class Admin::AdminsController < AdminController
   end
 
   def admin_attributes
-    params.require(:admin).permit(:first_name, :last_name, :email, :password, :password_confirmation)
+    params.require(:admin).permit(:first_name, :last_name, :email, :password, :password_confirmation, :time_zone)
   end
 
   def find_admin

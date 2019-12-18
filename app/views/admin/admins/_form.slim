@@ -1,0 +1,33 @@
+.form-group
+  = f.label :first_name
+  br
+  = f.text_field :first_name
+
+.form-group
+  = f.label :last_name
+  br
+  = f.text_field :last_name
+.form-group
+  = f.label :email
+  br
+  = f.text_field :email
+
+.card{ style='width: 20rem;' }
+  .card-header
+    ' Important
+  .card-body
+    ' You will need to give this to the admin.
+    .form-group
+      = f.label :password
+      br
+      = f.text_field :password
+
+    .form-group
+      = f.label :password_confirmation
+      br
+      = f.text_field :password_confirmation
+
+.form-group
+  =f.label :timezone
+  br
+  = f.time_zone_select :time_zone

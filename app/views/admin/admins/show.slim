@@ -1,5 +1,20 @@
-.row
-  .col.s12.m9
+.row.mb-4
+  .col
     h2 Details for #{@admin.email}
-  .col.s12.m3
-    = link_to "Edit", edit_admin_admin_path(@admin), class: 'btn'
+  .col
+    .d-flex.justify-content-end
+      = link_to "Edit", edit_admin_admin_path(@admin), class: 'btn btn-primary'
+.row
+  .col.sm
+    .card
+      .card-header
+        ' Profile
+      .card-body
+        ' Name: #{@admin.full_name}
+        br
+        ' Email: #{@admin.email}
+        br
+        ' Sign In Count: #{@admin.sign_in_count}
+        br
+        ' Time Zone: #{@admin.time_zone}
+

@@ -1,10 +1,13 @@
-nav
-  .nav-wrapper
-    = link_to '/admin', class: 'brand-logo' do
-      span Zeta
-    ul#nav-mobile.hide-on-med-and-down.right
-      li
-        = link_to 'Users', admin_users_path
-      li
-        = link_to 'Admins', admin_admins_path
-      li= link_to 'Decryption Logs', admin_decryption_logs_path
+nav.navbar.navbar-expand-lg.justify-content-between
+  = link_to 'Zeta Wasabi', admin_path, class: 'navbar-brand'
+  ul.nav.justify-content-end
+    li
+      = link_to 'Users', admin_users_path, class: 'nav-link'
+    li.nav-item.dropdown
+      = link_to 'System', '#', class: 'nav-link dropdown-toggle', data: { toggle: 'dropdown' }
+      .dropdown-menu
+        = link_to 'Admins', admin_admins_path, class: 'nav-link'
+    li.nav-item.dropdown
+      = link_to 'Logs', '#', class: 'nav-link dropdown-toggle', data: { toggle: 'dropdown' }
+      .dropdown-menu
+        = link_to 'Decryption Logs', admin_decryption_logs_path, class: 'nav-link'

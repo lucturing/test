@@ -6,34 +6,29 @@ html
 
     title Wasabi Admin
     = csrf_meta_tags
-    = stylesheet_link_tag 'application', media: 'all', 'data-turbolinks-track': 'reload'
+    = stylesheet_pack_tag 'application', media: 'all', 'data-turbolinks-track': 'reload'
     = javascript_pack_tag 'application', 'data-turbolinks-track': 'reload'
-
     = yield :head
-    script{ src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js" integrity="sha256-VazP97ZCwtekAsvgPBSUwPFKdrwD3unUfSGVYrahUqU=" crossorigin="anonymous"}
-
   body
     .container
-      .row
-        - if current_admin
-          .col.s12.m12.pa0
+      - if current_admin
+        .row
+          .col.sm
             = render 'admin/nav'
-        .col.s12.m12
-          - if notice.present? || alert.present?
-            .col.s12.m12
-              .row
-                .col.s12.m8
-                  - if notice.present?
-                    span.notice
-                      = fa_icon 'check'
-                      = notice
-                      = fa_icon 'close', class: 'close-notification'
-                  - if alert.present?
-                    span.alert
-                      = fa_icon 'exclamation'
-                      = alert
-                      = fa_icon 'close', class: 'close-notification'
-
-          .col.s12.m12
-            = yield
+      - if notice.present? || alert.present?
+        .row
+          .col.sm
+            - if notice.present?
+              span.notice
+                = fa_icon 'check'
+                = notice
+                = fa_icon 'close', class: 'close-notification'
+            - if alert.present?
+              span.alert
+                = fa_icon 'exclamation'
+                = alert
+                = fa_icon 'close', class: 'close-notification'
+      .row
+        .col.sm
+          = yield
     = yield :js_bottom

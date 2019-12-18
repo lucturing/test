@@ -1,34 +1,12 @@
-h2 Add an Admin to Wasabi
-
-= form_for @admin, url: admin_admins_path do |f|
-  .field
-    = f.label :first_name
-    br
-    = f.text_field :first_name
-
-  .field
-    = f.label :last_name
-    br
-    = f.text_field :last_name
-  .field
-    = f.label :email
-    br
-    = f.text_field :email
-
-  .field
-    = f.label :password
-    br
-    = f.text_field :password
-
-  .field
-    = f.label :password_confirmation
-    br
-    = f.text_field :password_confirmation
-
-  .field
-    =f.label :timezone
-    br
-    = f.time_zone_select :time_zone
-
-  .actions
-    = f.submit "Sign up", class: 'btn waves-effect'
+.row
+  .col
+    h2 Add an Admin to Wasabi
+  .col
+    .d-flex.justify-content-end
+    = link_to 'Back to Admins', admin_admins_path, class: 'btn btn-primary'
+.row
+  .col
+    = form_for @admin, url: admin_admins_path do |f|
+      = render partial: 'form', locals: { f: f }
+      .actions
+        = f.submit "Create Admin", class: 'btn btn-primary'

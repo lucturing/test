@@ -1,24 +1,27 @@
-.row
-  .col.s6
+.row.justify-content-between
+  .col.sm
     h1 Admins
-  .col.s6
-    = link_to "Add an Admin", new_admin_admin_path, class: 'btn waves-effect'
-  .col.s12
-    table
-      thead
-        tr
-          th ID
-          th First Name
-          th Last Name
-          th Email
-          th TZ
-          th Created at
-      tbody
-        - @admins.map do |admin|
+  .col.sm
+    .d-flex.justify-content-end
+      = link_to "Add an Admin", new_admin_admin_path, class: 'btn btn-primary'
+.row
+  .col
+    .table-responsive
+      table.table.table-bordered.table-hover
+        thead.thead-dark
           tr
-            th= admin.id
-            th= admin.first_name
-            th= admin.last_name
-            th= link_to admin.email, admin_admin_path(admin)
-            th= admin.time_zone
-            th= admin_time(admin.created_at)
+            th ID
+            th First Name
+            th Last Name
+            th Email
+            th TZ
+            th Created at
+        tbody
+          - @admins.map do |admin|
+            tr
+              th= admin.id
+              th= admin.first_name
+              th= admin.last_name
+              th= link_to admin.email, admin_admin_path(admin)
+              th= admin.time_zone
+              th= admin_time(admin.created_at)
