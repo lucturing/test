@@ -6,7 +6,17 @@ module Galileo
 
     def initialize(response)
       @raw_response = response
-      @data = OpenStruct.new(JSON.parse(response.body))
+      parse_response
+    end
+
+    def parse_response
+      if raw_response.body.include?("<?xml")
+        @data = OpenStruct.new(Hash.from_xml(raw_response.body))
+      else
+        @data = OpenStruct.new(JSON.parse(raw_response.body))
+      end
+    rescue
+      raw_response.body
     end
 
     def msg

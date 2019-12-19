@@ -10,10 +10,40 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2019_12_18_203432) do
+ActiveRecord::Schema.define(version: 2019_12_19_220412) do
 
   # These are extensions that must be enabled in order to support this database
+  enable_extension "pgcrypto"
   enable_extension "plpgsql"
+  enable_extension "uuid-ossp"
+
+  create_table "account_applications", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "status", default: "pending", null: false
+    t.uuid "external_id", default: -> { "uuid_generate_v4()" }, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "response_status_code"
+    t.string "response"
+    t.datetime "response_timestamp"
+    t.jsonb "profile_snapshot"
+    t.index ["status"], name: "index_account_applications_on_status"
+    t.index ["user_id"], name: "index_account_applications_on_user_id"
+  end
+
+  create_table "accounts", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "account_application_id", null: false
+    t.string "pmt_ref_no", null: false
+    t.integer "product_id", null: false
+    t.integer "galileo_account_number", null: false
+    t.string "cip"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
+    t.index ["galileo_account_number"], name: "index_accounts_on_galileo_account_number"
+    t.index ["user_id"], name: "index_accounts_on_user_id"
+  end
 
   create_table "admin_logs", force: :cascade do |t|
     t.integer "admin_id"
@@ -53,6 +83,18 @@ ActiveRecord::Schema.define(version: 2019_12_18_203432) do
     t.index ["unlock_token"], name: "index_admins_on_unlock_token", unique: true
   end
 
+  create_table "cards", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "galileo_id", null: false
+    t.string "number", null: false
+    t.datetime "expiry_date"
+    t.integer "security_code"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["account_id"], name: "index_cards_on_account_id"
+    t.index ["galileo_id"], name: "index_cards_on_galileo_id"
+  end
+
   create_table "decryption_logs", force: :cascade do |t|
     t.integer "decrypter_id", null: false
     t.integer "source_id", null: false
@@ -62,7 +104,8 @@ ActiveRecord::Schema.define(version: 2019_12_18_203432) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "result"
-    t.index ["decrypter_id"], name: "index_decryption_logs_on_decrypter_id"
+    t.string "decrypter_type", null: false
+    t.index ["decrypter_type", "decrypter_id"], name: "index_decryption_logs_on_decrypter_type_and_decrypter_id"
     t.index ["field"], name: "index_decryption_logs_on_field"
     t.index ["result"], name: "index_decryption_logs_on_result"
     t.index ["source_id", "source_type"], name: "index_decryption_logs_on_source_id_and_source_type"
@@ -75,6 +118,24 @@ ActiveRecord::Schema.define(version: 2019_12_18_203432) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["code"], name: "index_device_pins_on_code"
     t.index ["pfm_user_id"], name: "index_device_pins_on_pfm_user_id"
+  end
+
+  create_table "galileo_api_logs", force: :cascade do |t|
+    t.integer "source_id"
+    t.string "source_type"
+    t.string "status"
+    t.string "status_code"
+    t.jsonb "response_data"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
+  create_table "products", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "external_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["external_id"], name: "index_products_on_external_id", unique: true
   end
 
   create_table "profiles", force: :cascade do |t|

@@ -1,7 +1,5 @@
 module Galileo
   class Client
-    API_URL = 'https://sandbox.galileo-ft.com'
-
     attr_accessor :access_token, :refresh_token
 
     def initialize
@@ -9,11 +7,23 @@ module Galileo
       self
     end
 
+    def api_url
+      case ENV['GALILEO_ENV']
+      when 'production'
+        'https://production.galileo-ft.com'
+      else
+        'https://sandbox.galileo-ft.com'
+      end
+    end
+
     def fetch_access_token
-      response = post({
-        username: ENV['GALILEO_USERNAME'],
-        password: ENV['GALILEO_PASSWORD']
-      })
+      response = post(
+        resource: '/login',
+        data: {
+          username: ENV['GALILEO_USERNAME'],
+          password: ENV['GALILEO_PASSWORD']
+        }
+      )
 
       if response.success?
         @access_token = response.data.access_token
@@ -23,11 +33,16 @@ module Galileo
       end
     end
 
-    def post(data = {})
+    def post(resource:, data: {})
       Response.new(
         connection.post do |req|
-          req.url format_url('/login')
+          req.url format_url(resource)
           req.headers['Content-Type'] = 'application/json'
+
+          if access_token.present?
+            req.headers["Authorization"] = "Bearer #{access_token}"
+          end
+
           req.body = data.to_json
         end
       )
@@ -38,7 +53,7 @@ module Galileo
     end
 
     def connection
-      @connection ||= Faraday.new(url: API_URL) do |faraday|
+      @connection ||= Faraday.new(url: api_url) do |faraday|
         faraday.response :logger do |logger|
           # logger.filter()
         end
