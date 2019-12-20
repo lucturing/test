@@ -1,0 +1,3 @@
+web: bundle exec puma -C config/puma.rb
+worker: bundle exec sidekiq -c 5 -v -q urgent,10 -q medium,5 -q low,1
+webpacker: ./bin/webpack-dev-server
