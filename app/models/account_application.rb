@@ -24,16 +24,36 @@ class AccountApplication < ApplicationRecord
   has_many :galileo_api_logs, as: :source
 
   attr_reader :galileo_account
-  delegate :first_name, :last_name, :phone_number, :profile, to: :user
+  delegate :profile, to: :user
 
   SYSTEM_USER = Admin.find_by(email: 'engineering@askzeta.com')
 
   def valid_for_submission?
-    status == 'pending' && profile_snapshot.present? && !missing_submission_keys.present?
+    persisted? && status == 'pending' && profile_snapshot.present? && !missing_submission_keys.present?
   end
 
   def missing_submission_keys
-    profile_snapshot.select{ |k,v| v.nil? || v.empty? }.keys - ['street_address_2']
+    (profile_snapshot || {
+      city: nil,
+      country: nil,
+      date_of_birth: nil,
+      email: nil,
+      first_name: nil,
+      individual_annual_income: nil,
+      last_name: nil,
+      occupation: nil,
+      pay_frequency: nil,
+      phone_number: nil,
+      source_of_income: nil,
+      state: nil,
+      street_address_1: nil,
+      street_address_2: nil,
+      zipcode: nil
+    }).select{ |k,v| v.nil? || v.empty? }.keys - ['street_address_2']
+  end
+
+  def success?
+    response == 'success'
   end
 
   def product_id
@@ -41,7 +61,7 @@ class AccountApplication < ApplicationRecord
   end
 
   def account_holder_id
-    ssn = user.profile.decrypted_ssn(
+    ssn = profile.decrypted_ssn(
       decrypter: SYSTEM_USER,
       reason: 'Account application submittal'
     )
@@ -61,12 +81,12 @@ class AccountApplication < ApplicationRecord
         country: 'USA',
         date_of_birth: profile.date_of_birth,
         email: user.email,
-        first_name: first_name,
+        first_name: user.first_name,
         individual_annual_income: profile.individual_annual_income,
-        last_name: last_name,
+        last_name: user.last_name,
         occupation: profile.occupation,
         pay_frequency: profile.pay_frequency,
-        phone_number: phone_number.to_s.gsub(/\W/, ''),
+        phone_number: user.phone_number.to_s.gsub(/\W/, ''),
         source_of_income: profile.source_of_income,
         state: profile.state,
         street_address_1: profile.street_address_1,
@@ -74,5 +94,27 @@ class AccountApplication < ApplicationRecord
         zipcode: profile.zipcode
       }
     )
+  end
+
+  %w(
+    city
+    country
+    date_of_birth
+    email
+    first_name
+    individual_annual_income
+    last_name
+    occupation
+    pay_frequency
+    phone_number
+    source_of_income
+    state
+    street_address_1
+    street_address_2
+    zipcode
+  ).map do |profile_attr|
+    define_method "submitted_#{profile_attr}" do
+      profile_snapshot[profile_attr.to_s]
+    end
   end
 end

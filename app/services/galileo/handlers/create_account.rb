@@ -29,10 +29,16 @@ module Galileo
           user: application.user,
           account_application: application,
           galileo_account_number: account_data['galileo_account_number'],
-          pmt_ref_no: account_data['pmt_ref_no'],
+          account_number: account_data['pmt_ref_no'],
           product: Product.find_by(external_id: account_data['product_id']),
           cip: account_data['cip']
         )
+
+        application.update(
+          response: data.status,
+          response_timestamp: Time.now.utc
+        )
+
         @card = ::Card.create(
           account: account,
           number: account_data['card_number'],
@@ -56,6 +62,7 @@ module Galileo
 
       def store_galileo_log
         GalileoApiLog.create(
+          transaction_id: application.external_id,
           source: application,
           status: data.status,
           status_code: status_code,

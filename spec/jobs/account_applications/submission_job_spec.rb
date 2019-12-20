@@ -1,0 +1,35 @@
+require 'rails_helper'
+
+RSpec.describe AccountApplications::SubmissionJob, type: :job do
+  include ActiveJob::TestHelper
+  let(:user) { create(:user) }
+  let(:app) { create(:account_application, user: user) }
+
+  let(:perform) { described_class.new.perform(id: app.id) }
+
+  it 'enqueues the job' do
+    expect do
+      described_class.perform_later
+    end.to change(ActiveJob::Base.queue_adapter.enqueued_jobs, :size).by(1)
+  end
+
+  it 'is in low queue' do
+    expect(described_class.new.queue_name).to eq('low')
+  end
+
+  it 'submits the application if its valid' do
+    expect(app).to receive(:valid_for_submission?).and_return true
+    expect(app).to receive(:submit)
+    expect(AccountApplication).to receive(:find_by).with(id: app.id).and_return app
+    perform
+  end
+
+  it 'raises an error if the application isnt valid' do
+    expect{ perform }.to raise_error InvalidAccountApplicationError
+  end
+
+  after do
+    clear_enqueued_jobs
+    clear_performed_jobs
+  end
+end

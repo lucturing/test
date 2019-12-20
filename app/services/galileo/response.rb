@@ -24,7 +24,7 @@ module Galileo
     end
 
     def success?
-      msg == 'Success'
+      msg == 'Success' || data.status == 'Success'
     end
   end
 end

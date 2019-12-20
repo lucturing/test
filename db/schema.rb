@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2019_12_19_220412) do
+ActiveRecord::Schema.define(version: 2019_12_19_231024) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -34,13 +34,19 @@ ActiveRecord::Schema.define(version: 2019_12_19_220412) do
   create_table "accounts", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "account_application_id", null: false
-    t.string "pmt_ref_no", null: false
     t.integer "product_id", null: false
     t.integer "galileo_account_number", null: false
     t.string "cip"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.bigint "account_number", null: false
+    t.bigint "balance", default: 0
+    t.bigint "balance_without_pending", default: 0
+    t.bigint "pending_adjustments", default: 0
+    t.bigint "pending_billpay", default: 0
+    t.bigint "pending_purchase", default: 0
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
+    t.index ["account_number"], name: "index_accounts_on_account_number"
     t.index ["galileo_account_number"], name: "index_accounts_on_galileo_account_number"
     t.index ["user_id"], name: "index_accounts_on_user_id"
   end
@@ -128,6 +134,7 @@ ActiveRecord::Schema.define(version: 2019_12_19_220412) do
     t.jsonb "response_data"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.uuid "transaction_id", default: -> { "uuid_generate_v4()" }, null: false
   end
 
   create_table "products", force: :cascade do |t|

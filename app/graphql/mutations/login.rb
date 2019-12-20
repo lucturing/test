@@ -9,6 +9,7 @@ module Mutations
 
     field :token, String, null: true
     field :global_tracking_id, String, null: true
+    field :user, Types::UserType, null: true
 
     field :errors, [Types::ErrorType], null: false
 
@@ -16,13 +17,19 @@ module Mutations
       return unless email.present? && password.present?
 
       pfm_user = PfmUser.find_by(email: email.downcase)
-      return invalid_creds unless pfm_user
-      return invalid_creds unless pfm_user.valid_password?(password)
+      return OpenStruct.new(
+        {
+          user: nil,
+          token: nil,
+          errors: [error_response('password', 'Incorrect email or password')]
+        }
+      ) unless pfm_user && pfm_user.valid_password?(password)
 
       user = pfm_user.user
       return {
-        token: nil,
-        errors: [error_response('user', 'needs to signup')]
+        user: nil,
+        token: pfm_user.auth_token,
+        errors: [error_response('user', 'needs to sign up')]
       } unless user
 
       if user.reportable_identity.nil?
@@ -39,6 +46,7 @@ module Mutations
       end
 
       return {
+        user: user,
         token: pfm_user.auth_token,
         errors: [],
         global_tracking_id: user.global_tracking_id
@@ -46,10 +54,7 @@ module Mutations
     end
 
     def invalid_creds
-      {
-        token: nil,
-        errors: [error_response('password', 'Incorrect email or password')]
-      }
+
     end
   end
 end
