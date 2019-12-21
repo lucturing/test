@@ -37,4 +37,4 @@ production:
   pfm:
     adapter: postgresql
     pool: <%= ENV.fetch("DB_POOL", 5) %>
-    url: <%= ENV.fetch("DATABASE_URL", '') %>
+    url: <%= ENV.fetch("PFM_DATABASE_URL", '') %>
