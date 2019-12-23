@@ -26,7 +26,7 @@
 #
 
 class Profile < ApplicationRecord
-  encrypt_with_public_key :ssn, key_pair: Rails.root.join('config', 'keypair.pem')
+  encrypt_with_public_key :ssn, key_pair: ENV.fetch('SEC_KEY_1')
   belongs_to :user
   has_many :decryption_logs, as: :source
 

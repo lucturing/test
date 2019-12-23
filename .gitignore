@@ -23,3 +23,7 @@ coverage
 /yarn-error.log
 yarn-debug.log*
 .yarn-integrity
+
+keypair.pem
+public.pem
+private.pem
