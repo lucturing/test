@@ -30,6 +30,7 @@ module Galileo
           account_application: application,
           galileo_account_number: account_data['galileo_account_number'],
           account_number: account_data['pmt_ref_no'],
+          last_four: account_data['pmt_ref_no'].last(4),
           product: Product.find_by(external_id: account_data['product_id']),
           cip: account_data['cip']
         )

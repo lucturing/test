@@ -1,0 +1,110 @@
+.row.mb-4
+  .col
+    = link_to 'Back to Users', admin_users_path, class: 'btn btn-primary'
+    h1.mt-2 Displaying ##{@user.id} - #{@user.email}
+.row.mb-4
+  .col.card
+    .table-responsive
+      h3 Banking User
+      table.table.table-bordered.table-hover
+        thead.thead-dark
+          tr
+            th ID
+            th Name
+            th Email
+            th Created
+        tbody
+          tr
+            td= @user.id
+            td= @user.name
+            td= @user.email
+            td= admin_time(@user.created_at)
+  .col.card
+    .table-responsive
+      h3 PFM User
+      table.table.table-bordered.table-hover
+        thead.thead-dark
+          tr
+            th ID
+            th Created
+            th Updated
+            th Actions
+        tbody
+          tr
+            td= @user.pfm_user&.id
+            td= admin_time(@user.pfm_user&.created_at)
+            td= admin_time(@user.pfm_user&.updated_at)
+            td= link_to 'View', route_to_pfm("/admin/users/#{@user.pfm_user&.id}"), target: "_blank"
+.row
+  .col.card.mb-4
+    h3 Account Details
+    - if @user.accounts.present?
+      .table-responsive
+        table.table.table-bordered.table-hover
+          thead.thead-dark
+            tr
+              th ID
+              th Last Four
+              th Balance
+              th CIP
+              th Application ID
+              th Created At
+              th Last Updated At
+          tbody
+            - @user.accounts.map do |account|
+              tr
+                td= account.id
+                td= account.last_four
+                td 'WITHHELD'
+                td= account.cip
+                td= account.account_application_id
+                td= admin_time(account.created_at)
+                td= admin_time(account.updated_at)
+    - else
+      p This user has no accounts yet.
+
+.row
+  .col.mb-4
+    h3 Account Applications
+    .row
+      - @user.account_applications.order(created_at: :desc).map do |app|
+        .col-12.mb-4
+          .card.p-2
+            .row
+              .col-6
+                h4 Details
+                hr
+                .row.justify-content-between
+                  .col
+                    strong Created:
+                  .col
+                    = admin_time(app.created_at)
+                .row.justify-content-between
+                  .col
+                    strong Response:
+                  .col
+                    = app.response || 'none'
+                .row.justify-content-between
+                  .col
+                    strong Status Code:
+                  .col
+                    = app.response_status_code || 'n/a'
+                .row.justify-content-between
+                  .col
+                    strong Submitted At:
+                  .col
+                    - if app.response_timestamp
+                      = admin_time(app.response_timestamp)
+                    - else
+                      ' Not Submitted
+              .col-6
+                h4 Submitted Profile
+                hr
+                - (app.profile_snapshot || {}).sort_by{|k,v| k}.map do |k,v|
+                  .row.justify-content-between
+                    .col
+                      strong= k.humanize.split(" ").map(&:capitalize).join(" ")
+                    .col
+                      = v
+
+

@@ -28,8 +28,8 @@ We use (Strongbox)[https://github.com/spikex/strongbox] for encryption of fields
 
 ## To generate a new key:
 
-1. From a shell in the Rails root directory, run `openssl genrsa -des3 -out config/private.pem 2048`
-2. Run `openssl rsa -in config/private.pem -out config/public.pem -outform PEM -pubout`
+1. From a shell in the Rails root directory, run `openssl genrsa -des3 -out config/private.pem 2048`. Get or set the passphrase in 1password (SUPER IMPORTANT) - use a strong passcode
+2. Run `openssl rsa -in config/private.pem -out config/public.pem -outform PEM -pubout` - you will need to enter the passphrase
 3. Now concat the files with `cat config/private.pem config/public.pem >> config/keypair.pem`
 4. Copy the contents of `config/keypair.pem` and put them in your config on heroku or in your local .env
 

@@ -22,6 +22,7 @@
 class AccountApplication < ApplicationRecord
   belongs_to :user
   has_many :galileo_api_logs, as: :source
+  has_one :account
 
   attr_reader :galileo_account
   delegate :profile, to: :user

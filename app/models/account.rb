@@ -3,11 +3,14 @@
 # Table name: accounts
 #
 #  id                      :bigint           not null, primary key
-#  account_number          :bigint           not null
+#  account_number          :binary
+#  account_number_iv       :binary
+#  account_number_key      :binary
 #  balance                 :bigint           default(0)
 #  balance_without_pending :bigint           default(0)
 #  cip                     :string
 #  galileo_account_number  :integer          not null
+#  last_four               :integer
 #  pending_adjustments     :bigint           default(0)
 #  pending_billpay         :bigint           default(0)
 #  pending_purchase        :bigint           default(0)
@@ -20,15 +23,35 @@
 # Indexes
 #
 #  index_accounts_on_account_application_id  (account_application_id)
-#  index_accounts_on_account_number          (account_number)
 #  index_accounts_on_galileo_account_number  (galileo_account_number)
 #  index_accounts_on_user_id                 (user_id)
 #
 
 class Account < ApplicationRecord
+  encrypt_with_public_key :account_number, key_pair: ENV.fetch('SEC_KEY_2')
+
   belongs_to :user
   belongs_to :account_application
   belongs_to :product
 
   has_many :cards
+  has_many :decryption_logs, as: :source
+
+  def decrypted_account_number(decrypter:, reason: nil)
+    log = DecryptionLog.new(decrypter: decrypter, source: self, field: 'account_number', notes: reason)
+    if decryption_authorized(decrypter)
+      log.result = 'authorized'
+      log.save
+      account_number.decrypt(ENV['SEC_PASS_2'])
+    else
+      log.result = 'unauthorized'
+      log.save
+      raise UnauthorizedDecryptionAttempt.new("#{decrypter.class} ##{decrypter.id} cannot decrypt 'account_number' on Profile ##{id}")
+    end
+  end
+
+  def decryption_authorized(decrypter)
+    return true if decrypter.respond_to?(:can_decrypt?) && decrypter.can_decrypt?
+    decrypter.id == user_id
+  end
 end

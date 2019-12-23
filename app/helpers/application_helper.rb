@@ -8,4 +8,17 @@ module ApplicationHelper
       time.strftime(f)
     end
   end
+
+  def route_to_pfm(path)
+    case ENV['SERVER_ENV']
+    when 'development'
+      "http://localhost:5000#{path}"
+    when 'staging'
+      "http://staging.askzeta.com#{path}"
+    when 'production'
+      "http://www.askzeta.com#{path}"
+    else
+      path
+    end
+  end
 end

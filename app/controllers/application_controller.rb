@@ -1,7 +1,9 @@
 class ApplicationController < ActionController::Base
   before_action :set_raven_context
 
-  def index; end
+  def index
+    redirect_to admin_path if current_admin && current_admin.is_a?(Admin)
+  end
 
   private
 

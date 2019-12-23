@@ -1,3 +1,25 @@
 .row
   .col.sm
-    h1 Hello Users
+    h1 Users
+
+.row
+  .col
+    .table-responsive
+      table.table.table-bordered.table-hover
+        thead.thead-dark
+          tr
+            th ID
+            th Email
+            th Name
+            th Created
+            th PFM User ID
+            th PFM Created
+        tbody
+          - @users.map do |user|
+            tr
+              td= link_to user.id, admin_user_path(user)
+              td= link_to user.email, admin_user_path(user)
+              td= link_to user.name, admin_user_path(user)
+              td= admin_time(user.created_at)
+              td= user.pfm_user_id
+              td= admin_time(user.pfm_user&.created_at)

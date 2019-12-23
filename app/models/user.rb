@@ -70,4 +70,8 @@ class User < ApplicationRecord
   def factory_associations
     create_profile unless profile
   end
+
+  def name
+    [first_name, last_name].join(" ")
+  end
 end

@@ -3,11 +3,14 @@
 # Table name: accounts
 #
 #  id                      :bigint           not null, primary key
-#  account_number          :bigint           not null
+#  account_number          :binary
+#  account_number_iv       :binary
+#  account_number_key      :binary
 #  balance                 :bigint           default(0)
 #  balance_without_pending :bigint           default(0)
 #  cip                     :string
 #  galileo_account_number  :integer          not null
+#  last_four               :integer
 #  pending_adjustments     :bigint           default(0)
 #  pending_billpay         :bigint           default(0)
 #  pending_purchase        :bigint           default(0)
@@ -20,7 +23,6 @@
 # Indexes
 #
 #  index_accounts_on_account_application_id  (account_application_id)
-#  index_accounts_on_account_number          (account_number)
 #  index_accounts_on_galileo_account_number  (galileo_account_number)
 #  index_accounts_on_user_id                 (user_id)
 #

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2019_12_19_231024) do
+ActiveRecord::Schema.define(version: 2019_12_23_201404) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -39,14 +39,16 @@ ActiveRecord::Schema.define(version: 2019_12_19_231024) do
     t.string "cip"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.bigint "account_number", null: false
     t.bigint "balance", default: 0
     t.bigint "balance_without_pending", default: 0
     t.bigint "pending_adjustments", default: 0
     t.bigint "pending_billpay", default: 0
     t.bigint "pending_purchase", default: 0
+    t.binary "account_number"
+    t.binary "account_number_key"
+    t.binary "account_number_iv"
+    t.integer "last_four"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
-    t.index ["account_number"], name: "index_accounts_on_account_number"
     t.index ["galileo_account_number"], name: "index_accounts_on_galileo_account_number"
     t.index ["user_id"], name: "index_accounts_on_user_id"
   end
