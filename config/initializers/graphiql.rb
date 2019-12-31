@@ -1,5 +1,5 @@
-if ENV['SERVER_ENV'] != 'production'
+if ENV['SERVER_ENV'] != 'production' && ENV['GRAPHIQL_JWT'].present?
   GraphiQL::Rails.config.headers['Authorization'] = -> (context) do
-    # "bearer #{context&.current_user&.auth_token}"
+    "bearer #{ENV['GRAPHIQL_JWT']}"
   end
 end

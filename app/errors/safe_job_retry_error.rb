@@ -1,0 +1,1 @@
+class SafeJobRetryError < StandardError; end

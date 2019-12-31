@@ -1,7 +1,11 @@
 class Types::MutationType < Types::BaseObject
+  field :check_pending_invitation, mutation: Mutations::CheckPendingInvitation
+  field :claim_invitation, mutation: Mutations::ClaimInvitation
+  field :create_invitation, mutation: Mutations::CreateInvitation
   field :create_pin, mutation: Mutations::CreatePin
   field :create_user, mutation: Mutations::CreateUser
   field :edit_password, mutation: Mutations::EditPassword
   field :login, mutation: Mutations::Login
+  field :send_invitation_code, mutation: Mutations::SendInvitationCode
   field :submit_account_application, mutation: Mutations::SubmitAccountApplication
 end

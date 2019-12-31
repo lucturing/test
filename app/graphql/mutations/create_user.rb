@@ -20,10 +20,15 @@ module Mutations
       errors << error_response('email', 'is already taken') if PfmUser.exists?(email: email)
       return OpenStruct.new(user: nil, errors: errors) if errors.present?
 
-      pfm_user = PfmUser.new(
-        email: email,
-        password: password
-      )
+      pfm_user = PfmUser.find_by(email: email)
+
+      if !pfm_user
+        pfm_user = PfmUser.new(
+          email: email,
+          password: password
+        )
+      end
+
       if pfm_user.save
         user = User.create(pfm_user_id: pfm_user.id)
         identity = Reportable::Identity.find_by(global_id: global_id)

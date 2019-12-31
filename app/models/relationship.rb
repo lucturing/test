@@ -1,0 +1,36 @@
+# == Schema Information
+#
+# Table name: relationships
+#
+#  id              :bigint           not null, primary key
+#  active_at       :datetime
+#  ended_at        :datetime
+#  user_ids        :text             default([]), is an Array
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  primary_user_id :integer
+#
+# Indexes
+#
+#  index_relationships_on_user_ids  (user_ids) UNIQUE
+#
+
+class Relationship < ApplicationRecord
+  belongs_to :primary_user, class_name: 'User'
+
+  scope :active, -> { where(ended_at: nil) }
+
+  class << self
+    def create_couple(user:, partner:)
+      create(
+        user_ids: [user.id, partner.id],
+        primary_user_id: user.id,
+        active_at: Time.now.utc
+      )
+    end
+  end
+
+  def users
+    @users ||= User.where(id: user_ids)
+  end
+end

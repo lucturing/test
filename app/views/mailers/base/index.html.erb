@@ -1,0 +1,126 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml"
+  xmlns:o="urn:schemas-microsoft-com:office:office">
+<%= render partial: 'mailers/base/head' %>
+
+<body style="margin:0; padding:0; background-color: #ffffff;" bgcolor="#ffffff">
+  <!--[if mso]>
+    <style type="text/css">
+    body, table, td {font-family: Arial, Helvetica, sans-serif !important;}
+    </style>
+    <![endif]-->
+
+  <%= render partial: 'mailers/base/preview' %>
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff">
+    <% if @no_header.nil? || @no_header == false %>
+    <tr>
+      <td width="100%" valign="top" align="center" class="padding-container"
+        style="padding: 18px 0px 18px 0px!important; mso-padding-alt: 18px 0px 18px 0px;">
+        <table width="600" cellpadding="0" cellspacing="0" border="0" align="center" class="wrapper">
+          <tr>
+            <td align="center">
+              <table cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td width="100%" valign="top" align="center">
+                    <table width="600" cellpadding="0" cellspacing="0" border="0" align="center" class="wrapper"
+                      bgcolor="#ffffff">
+                      <tr>
+                        <td align="center">
+                          <table width="600" cellpadding="0" cellspacing="0" border="0" class="container"
+                            align="center">
+                            <!-- START HEADER IMAGE -->
+                            <tr>
+                              <td align="center" class="hund" width="600">
+                                <% image_url = @header_url %>
+                                <% image_url = "https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/v3/base-header.png" unless image_url %>
+                                <img src="<%= image_url %>" width="600" alt="Zeta" border="0"
+                                  style="max-width: 600px;display:block; ">
+                              </td>
+                            </tr>
+                            <!-- END HEADER IMAGE -->
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <% end %>
+    <tr>
+      <td width="100%" valign="top" align="center" class="padding-container"
+        style="padding-top: 0px!important; padding-bottom: 18px!important; mso-padding-alt: 0px 0px 18px 0px;">
+        <table width="600" cellpadding="0" cellspacing="0" border="0" align="center" class="wrapper">
+          <tr>
+            <td width="600">
+              <table cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td width="100%" valign="top" align="center">
+                    <table style="border-radius: 3px;" width="600" cellpadding="0" cellspacing="0" border="0"
+                      align="center" class="wrapper" bgcolor="#ffffff">
+                      <tr>
+                        <td align="center">
+                          <table width="600" cellpadding="0" cellspacing="0" border="0" class="container">
+                            <% @content_lines.each do |line| %>
+                            <tr>
+                              <td align="left"
+                                style="font-family: 'Lato', Arial; color: #212121!important; font-size: 16px; line-height: 22px; padding-top: 18px; padding-bottom: 0px!important; mso-line-height-rule: exactly; mso-padding-alt: 18px 18px 0px 13px;">
+                                <%= line.respond_to?(:html_safe) ? line.html_safe : line %>
+                              </td>
+                            </tr>
+                            <% end %>
+                            <% if @cta_text && @cta_link %>
+                            <%= render partial: 'mailers/base/spacer' %>
+                            <%= render partial: 'mailers/base/spacer' %>
+                            <tr>
+                              <td class="" style="mso-padding-alt: 18px 18px 0px 13px;">
+                                <table border="0" cellspacing="0" cellpadding="0">
+                                  <tr>
+                                    <td align="left" style="border-radius: 3px;" bgcolor="#0D342D">
+                                      <a class="button" href="<%= @cta_link %>" target="_blank"
+                                        style="font-size: 14px; line-height: 14px; font-weight: 500; font-family: Lato, Arial, sans-serif; color: #ffffff !important; text-decoration: none; border-radius: 3px; padding: 10px 25px; border: 1px solid #0D342D; display: inline-block;">
+                                        <%= @cta_text %>
+                                      </a>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                            <% end %>
+                            <%= render partial: 'mailers/base/spacer' %>
+                            <%= render partial: 'mailers/base/spacer' %>
+                            <% if @footer_content %>
+                            <tr>
+                              <td align="left"
+                                style="font-family: 'Lato', Arial; color: #212121!important; font-size: 12px; line-height: 20px; padding-top: 18px; padding-bottom: 0px!important; mso-line-height-rule: exactly; mso-padding-alt: 18px 18px 0px 13px;">
+                                <%= @footer_content.respond_to?(:html_safe) ? @footer_content.html_safe : @footer_content %>
+                              </td>
+                            </tr>
+                            <% end %>
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+  </table>
+  <div style="display:none; white-space:nowrap; font:15px courier; line-height:0;">
+    &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
+    &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
+    &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
+  </div>
+
+</body>
+
+</html>

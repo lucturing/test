@@ -2,10 +2,12 @@
 #
 # Table name: users
 #
-#  id          :bigint           not null, primary key
-#  created_at  :datetime         not null
-#  updated_at  :datetime         not null
-#  pfm_user_id :integer          not null
+#  id                         :bigint           not null, primary key
+#  pending_partner_first_name :string
+#  pending_partner_last_name  :string
+#  created_at                 :datetime         not null
+#  updated_at                 :datetime         not null
+#  pfm_user_id                :integer          not null
 #
 # Indexes
 #
@@ -45,6 +47,20 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def relationships
+    Relationship.where('user_ids @> ?', "{#{id}}")
+  end
+
+  # for multi partner support
+  def partners
+    User.where(id: relationships.pluck(:user_ids).flatten.uniq - [id.to_s])
+  end
+
+  # most recent, single active partner
+  def partner
+    User.find_by(id: relationships.active.last.user_ids - [id.to_s])
   end
 
   def reportable_identity

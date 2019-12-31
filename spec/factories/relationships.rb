@@ -1,0 +1,25 @@
+# == Schema Information
+#
+# Table name: relationships
+#
+#  id              :bigint           not null, primary key
+#  active_at       :datetime
+#  ended_at        :datetime
+#  user_ids        :text             default([]), is an Array
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  primary_user_id :integer
+#
+# Indexes
+#
+#  index_relationships_on_user_ids  (user_ids) UNIQUE
+#
+
+FactoryBot.define do
+  factory :relationship do
+    user_ids { "MyText" }
+    active_at { "2019-12-31 10:36:36" }
+    ended_at { "2019-12-31 10:36:36" }
+    primary_user_id { "2019-12-31 10:36:36" }
+  end
+end

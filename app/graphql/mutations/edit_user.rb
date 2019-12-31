@@ -18,6 +18,10 @@ module Mutations
     argument :street_address_2, String, required: false
     argument :zipcode, String, required: false
 
+    # Partner attrs
+    argument :pending_partner_first_name, String, required: false
+    argument :pending_partner_last_name, String, required: false
+
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
 
@@ -62,6 +66,10 @@ module Mutations
       to_update[:occupation] = args[:occupation] if args[:occupation].present?
       to_update[:pay_frequency] = args[:pay_frequency] if args[:pay_frequency].present?
       to_update[:source_of_income] = args[:source_of_income] if args[:source_of_income].present?
+
+      # Partner Details
+      to_update[:pending_partner_first_name] = args[:pending_partner_first_name] if args[:pending_partner_first_name]
+      to_update[:pending_partner_last_name] = args[:pending_partner_last_name] if args[:pending_partner_last_name]
 
       # Encrypted data - Strongbox auto-encrypts on setting
       to_update[:ssn] = args[:ssn] if args[:ssn].present?

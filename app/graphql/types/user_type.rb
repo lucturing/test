@@ -7,6 +7,7 @@ module Types
     field :global_id, String, null: true
     field :id, ID, null: true
     field :last_name, String, null: true
-
+    field :partner, Types::UserType, null: true
+    field :phone_number, String, null: true
   end
 end

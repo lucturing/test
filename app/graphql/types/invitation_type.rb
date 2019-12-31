@@ -1,0 +1,22 @@
+module Types
+  class InvitationType < BaseObject
+    description 'A application for a Zeta account'
+
+    field :id, ID, null: true
+    field :body, String, null: true
+    field :claimed_at, String, null: true
+    def claimed_at
+      @object.claimed_at&.iso8601
+    end
+
+    field :delivered_at, String, null: true
+    def delivered_at
+      @object.delivered_at&.iso8601
+    end
+
+    field :email, String, null: true
+    field :phone_number, String, null: true
+    field :subject, String, null: true
+    field :sender, Types::UserType, null: true
+  end
+end

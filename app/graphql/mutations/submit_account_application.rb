@@ -2,9 +2,10 @@ module Mutations
   class SubmitAccountApplication < BaseMutation
     description 'Creates an account application for the logged in user'
 
-    field :submit_now, Boolean, null: true
+    argument :submit_now, Boolean, required: false
 
-    argument :account_application, Types::AccountApplicationType, required: false
+    field :account_application, Types::AccountApplicationType, null: true
+    field :errors, [Types::ErrorType], null: true
 
     def resolve(submit_now: true)
       return OpenStruct.new(

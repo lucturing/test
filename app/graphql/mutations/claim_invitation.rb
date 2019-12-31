@@ -1,0 +1,84 @@
+module Mutations
+  class ClaimInvitation < BaseMutation
+    description "Validates the 2FA code to verify a Zeta invitation"
+
+    argument :claim_token, String, required: true
+    argument :verification_code, String, required: true
+
+    field :auth_token, String, null: true
+    field :user, Types::UserType, null: true
+    field :errors, [Types::ErrorType], null: true
+
+    def resolve(claim_token:, verification_code:)
+      invitation = Invitation.find_by(claim_token: claim_token)
+
+      return OpenStruct.new(
+        errors: [error_reponse('claim_token', 'does not exist')],
+        user: nil,
+        auth_token: nil,
+      ) unless invitation
+
+      return OpenStruct.new(
+        errors: [error_response('verification_code', 'is invalid')],
+        user: nil,
+        auth_token: nil
+      ) unless verification_code.to_s == invitation.verification_code.to_s
+
+      sender = invitation.sender
+
+      return OpenStruct.new(
+        errors: [error_response('claim_token', 'is invalid, sender doesnt exist')],
+        user: nil,
+        auth_token: nil
+      ) unless sender
+
+      user = User.new
+
+      pfm_user = PfmUser.find_by(email: invitation.email)
+      if pfm_user
+        pfm_user.update(
+          first_name: sender.pending_partner_first_name.to_s,
+          last_name: sender.pending_partner_last_name.to_s,
+          email: invitation.email,
+          phone_number: invitation.phone_number
+        )
+
+        user.pfm_user = pfm_user
+      else
+        pfm_user = PfmUser.create(
+          first_name: sender.pending_partner_first_name.to_s,
+          last_name: sender.pending_partner_last_name.to_s,
+          email: invitation.email,
+          phone_number: invitation.phone_number,
+          password: SecureRandom.hex
+        )
+        if pfm_user.persisted?
+          user.pfm_user = pfm_user
+        else
+          return OpenStruct.new(
+            errors: model_errors(pfm_user),
+            user: nil,
+            auth_token: nil
+          )
+        end
+      end
+
+      if user.save
+        invitation.sender.update(pending_partner_first_name: nil, pending_partner_last_name: nil)
+        invitation.update(claimed_at: Time.now.utc)
+        Relationship.create_couple(user: invitation.sender, partner: user)
+        OpenStruct.new(
+          errors: [],
+          user: user,
+          auth_token: pfm_user.auth_token
+        )
+      else
+        OpenStruct.new(
+          errors: model_errors(user),
+          user: nil,
+          auth_token: nil
+        )
+      end
+    end
+  end
+end

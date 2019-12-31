@@ -1,0 +1,76 @@
+# == Schema Information
+#
+# Table name: invitations
+#
+#  id                :bigint           not null, primary key
+#  body              :text             default("")
+#  claim_token       :string           not null
+#  claimed_at        :datetime
+#  delivered_at      :datetime
+#  email             :string           not null
+#  phone_number      :string           not null
+#  subject           :text             default("")
+#  verification_code :string           not null
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  sender_id         :integer          not null
+#
+# Indexes
+#
+#  index_invitations_on_claim_token  (claim_token) UNIQUE
+#  index_invitations_on_email        (email)
+#  index_invitations_on_sender_id    (sender_id)
+#
+
+class Invitation < ApplicationRecord
+  belongs_to :sender, class_name: 'User'
+
+  before_create :set_default_values
+  after_create :handle_post_create
+
+  validates_presence_of :sender_id, :email, :phone_number
+
+  scope :unclaimed, -> { where(claimed_at: nil) }
+
+  def set_default_values
+    self.claim_token = SecureRandom.hex unless claim_token.present?
+    self.subject = "Invitation to join Zeta Banking with #{sender.first_name}" unless subject.present?
+    self.body = [
+      "Hey #{sender.pending_partner_first_name},",
+      'I signed us up for Zeta - a tool that helps us manage our money together.',
+      'I already setup my accounts, but want you to sign up so you have access to the info.',
+      "~#{sender.first_name}"
+    ].join("\n") unless body.present?
+    generate_verification_code unless verification_code.present?
+  end
+
+  def enqueue_delivery
+    Mailers::InvitationMailerJob.perform_later(id: id)
+  end
+
+  def handle_post_create
+    enqueue_delivery
+    sender.track_event(
+      event: 'partner-invited',
+      meta: { invitation_id: id }
+    )
+  end
+
+  def generate_verification_code
+    self.verification_code = (0..9).to_a.shuffle[0, 6].join
+  end
+
+  def roll_verification_code
+    generate_verification_code
+    save
+  end
+
+  def deliver_sms
+    message = "Hey friend! Your top-secret Zeta verification code is #{verification_code}. Treasure awaits you."
+    TwilioClient.new.send(to: phone_number, message: message)
+  end
+
+  def claim!(user)
+
+  end
+end

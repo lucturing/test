@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2019_12_23_201404) do
+ActiveRecord::Schema.define(version: 2019_12_31_161536) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -139,6 +139,23 @@ ActiveRecord::Schema.define(version: 2019_12_23_201404) do
     t.uuid "transaction_id", default: -> { "uuid_generate_v4()" }, null: false
   end
 
+  create_table "invitations", force: :cascade do |t|
+    t.integer "sender_id", null: false
+    t.string "email", null: false
+    t.string "phone_number", null: false
+    t.text "body", default: ""
+    t.text "subject", default: ""
+    t.datetime "delivered_at"
+    t.string "verification_code", null: false
+    t.datetime "claimed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "claim_token", null: false
+    t.index ["claim_token"], name: "index_invitations_on_claim_token", unique: true
+    t.index ["email"], name: "index_invitations_on_email"
+    t.index ["sender_id"], name: "index_invitations_on_sender_id"
+  end
+
   create_table "products", force: :cascade do |t|
     t.string "name", null: false
     t.integer "external_id", null: false
@@ -167,10 +184,22 @@ ActiveRecord::Schema.define(version: 2019_12_23_201404) do
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
+  create_table "relationships", force: :cascade do |t|
+    t.text "user_ids", default: [], array: true
+    t.datetime "active_at"
+    t.datetime "ended_at"
+    t.integer "primary_user_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_ids"], name: "index_relationships_on_user_ids", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.integer "pfm_user_id", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "pending_partner_first_name"
+    t.string "pending_partner_last_name"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
   end
 
