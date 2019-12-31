@@ -85,6 +85,10 @@ class PfmUser < PfmBase
     def kevin
       find_by(email: 'kevin@askzeta.com')
     end
+
+    def onex
+      find_by(email: 'onex@askzeta.com')
+    end
   end
 
   def global_tracking_id

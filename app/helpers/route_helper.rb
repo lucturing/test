@@ -1,4 +1,8 @@
 module RouteHelper
+  def password_reset_url(token)
+    to_url "reset-password?token=#{token}"
+  end
+
   def invitation_claim_url(token)
     to_url "partner-welcome?claim_token=#{token}"
   end
