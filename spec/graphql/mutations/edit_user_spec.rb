@@ -106,7 +106,7 @@ describe Mutations::EditUser do
           if k == :date_of_birth
             expect(user.profile.send(k).to_s).to eq v
           elsif k == :ssn
-            expect(user.profile.decrypted_ssn).to eq v
+            expect(user.profile.decrypted_ssn(decrypter: user)).to eq v
           else
             expect(user.profile.send(k)).to eq v
           end
