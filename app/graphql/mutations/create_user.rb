@@ -8,6 +8,7 @@ module Mutations
 
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
+    field :auth_token, String, null: true
 
     def resolve(email:, password:, global_id: nil)
       errors = []
@@ -16,9 +17,9 @@ module Mutations
       errors << error_response('password', 'must be present') unless password.present?
 
       # stop initial validation of email existence here as a protection mechanism to keep from errors
-      return OpenStruct.new(user: nil, errors: errors) if errors.present?
+      return OpenStruct.new(user: nil, errors: errors, auth_token: nil) if errors.present?
       errors << error_response('email', 'is already taken') if PfmUser.exists?(email: email)
-      return OpenStruct.new(user: nil, errors: errors) if errors.present?
+      return OpenStruct.new(user: nil, errors: errors, auth_token: nil) if errors.present?
 
       pfm_user = PfmUser.find_by(email: email)
 
@@ -35,9 +36,9 @@ module Mutations
         if identity && !identity.source_id.present?
           identity.update(source: pfm_user)
         end
-        OpenStruct.new(user: user, errors: [])
+        OpenStruct.new(user: user, errors: [], auth_token: pfm_user.auth_token)
       else
-        OpenStruct.new(user: nil, errors: model_errors(pfm_user))
+        OpenStruct.new(user: nil, errors: model_errors(pfm_user), auth_token: nil)
       end
     end
   end
