@@ -5,6 +5,7 @@
 #  id              :bigint           not null, primary key
 #  active_at       :datetime
 #  ended_at        :datetime
+#  status          :string
 #  user_ids        :text             default([]), is an Array
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null

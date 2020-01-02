@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2019_12_31_161536) do
+ActiveRecord::Schema.define(version: 2020_01_02_190812) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -191,6 +191,7 @@ ActiveRecord::Schema.define(version: 2019_12_31_161536) do
     t.integer "primary_user_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "status"
     t.index ["user_ids"], name: "index_relationships_on_user_ids", unique: true
   end
 
@@ -200,6 +201,7 @@ ActiveRecord::Schema.define(version: 2019_12_31_161536) do
     t.datetime "updated_at", precision: 6, null: false
     t.string "pending_partner_first_name"
     t.string "pending_partner_last_name"
+    t.string "pending_relationship_status"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
   end
 

@@ -5,6 +5,7 @@
 #  id              :bigint           not null, primary key
 #  active_at       :datetime
 #  ended_at        :datetime
+#  status          :string
 #  user_ids        :text             default([]), is an Array
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
@@ -21,11 +22,12 @@ class Relationship < ApplicationRecord
   scope :active, -> { where(ended_at: nil) }
 
   class << self
-    def create_couple(user:, partner:)
+    def create_couple(user:, partner:, status: 'dating')
       create(
         user_ids: [user.id, partner.id],
         primary_user_id: user.id,
-        active_at: Time.now.utc
+        active_at: Time.now.utc,
+        status: status
       )
     end
   end
