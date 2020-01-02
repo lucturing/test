@@ -64,9 +64,17 @@ module Mutations
       end
 
       if user.save
-        invitation.sender.update(pending_partner_first_name: nil, pending_partner_last_name: nil)
         invitation.update(claimed_at: Time.now.utc)
-        Relationship.create_couple(user: invitation.sender, partner: user)
+        Relationship.create_couple(
+          user: invitation.sender,
+          partner: user,
+          status: invitation.sender.pending_relationship_status
+        )
+        invitation.sender.update(
+          pending_partner_first_name: nil,
+          pending_partner_last_name: nil,
+          pending_relationship_status: nil
+        )
         OpenStruct.new(
           errors: [],
           user: user,
