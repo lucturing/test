@@ -132,11 +132,13 @@ class User < ApplicationRecord
 
   # for multi partner support
   def partners
+    return User.none unless relationships.active.last
     User.where(id: relationships.pluck(:user_ids).flatten.uniq - [id.to_s])
   end
 
   # most recent, single active partner
   def partner
+    return nil unless relationships.active.last
     User.find_by(id: relationships.active.last.user_ids - [id.to_s])
   end
 
