@@ -15,7 +15,10 @@
 
 FactoryBot.define do
   factory :product do
-    name { "MyString" }
-    external_id { 1 }
+    name { "Checking Product" }
+
+    sequence :external_id do |n|
+      n
+    end
   end
 end

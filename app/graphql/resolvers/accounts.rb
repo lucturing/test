@@ -4,7 +4,8 @@ module Resolvers
 
     def resolve
       return Account.none unless current_user
-      current_user.accounts
+
+      Account.where(user_id: [current_user.id, current_user.partner&.id].compact)
     end
   end
 end

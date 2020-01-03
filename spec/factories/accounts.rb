@@ -29,10 +29,12 @@
 
 FactoryBot.define do
   factory :account do
-    user_id { "" }
-    pmt_ref_no { "" }
-    product_id { "" }
-    galileo_account_number { "" }
-    cip { "MyString" }
+    user { create(:user) }
+    product { create(:product) }
+    account_application { create(:account_application, user: user) }
+
+    sequence :galileo_account_number do |n|
+      n
+    end
   end
 end
