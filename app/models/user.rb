@@ -21,6 +21,7 @@ class User < ApplicationRecord
   has_many :decryption_logs, as: :decrypter
   has_many :account_applications
   has_many :accounts
+  has_many :invitations, foreign_key: :sender_id
 
   %i(
     first_name
