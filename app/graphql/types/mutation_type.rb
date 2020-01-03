@@ -1,5 +1,4 @@
 class Types::MutationType < Types::BaseObject
-  field :check_pending_invitation, mutation: Mutations::CheckPendingInvitation
   field :claim_invitation, mutation: Mutations::ClaimInvitation
   field :create_invitation, mutation: Mutations::CreateInvitation
   field :create_pin, mutation: Mutations::CreatePin
