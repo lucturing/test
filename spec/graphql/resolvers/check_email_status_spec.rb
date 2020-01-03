@@ -1,0 +1,112 @@
+require 'rails_helper'
+
+describe Resolvers::CheckEmailStatus do
+  let(:context) { { } }
+  let(:subject) { described_class.new(object: nil, context: context, field: nil) }
+
+  describe '#resolve' do
+    context 'no matching email' do
+      it 'returns an expected empty response' do
+        expect(subject.resolve(email: 'nomatch')).to eq OpenStruct.new(
+          authenticatable: false,
+          registered: false,
+          pending_invitation_token: nil,
+          first_name: nil,
+          partner_first_name: nil
+        )
+      end
+    end
+
+    context 'matching pfm user, not local' do
+      let(:pfm_user) { create(:pfm_user) }
+
+      it 'returns the expected response' do
+        expect(subject.resolve(email: pfm_user.email)).to eq OpenStruct.new(
+          authenticatable: true,
+          registered: false,
+          pending_invitation_token: nil,
+          first_name: pfm_user.first_name,
+          partner_first_name: nil
+        )
+      end
+    end
+
+    context 'matching local and pfm user, no partner' do
+      let(:pfm_user) { create(:pfm_user) }
+      let!(:user) { create(:user, pfm_user: pfm_user) }
+
+      it 'returns the expected response' do
+        expect(subject.resolve(email: pfm_user.email)).to eq OpenStruct.new(
+          authenticatable: true,
+          registered: true,
+          pending_invitation_token: nil,
+          first_name: nil,
+          partner_first_name: nil
+        )
+      end
+    end
+
+    context 'pending partner with no pfm user' do
+      let(:pfm_user) { create(:pfm_user) }
+      let!(:user) do
+        create(
+          :user,
+          pfm_user: pfm_user,
+          pending_partner_first_name: 'C',
+          pending_partner_last_name: 'J'
+        )
+      end
+      let!(:invitation) do
+        create(
+          :invitation,
+          email: build(:user).email,
+          phone_number: build(:user).phone_number,
+          sender: user,
+          claimed_at: nil
+        )
+      end
+
+      it 'returns the expected response' do
+        expect(subject.resolve(email: invitation.email)).to eq OpenStruct.new(
+          authenticatable: false,
+          registered: false,
+          pending_invitation_token: invitation.claim_token,
+          first_name: user.pending_partner_first_name,
+          partner_first_name: user.first_name
+        )
+      end
+    end
+
+    context 'pending partner with existing pfm user' do
+      let(:pfm_user) { create(:pfm_user) }
+      let!(:user) do
+        create(
+          :user,
+          pfm_user: pfm_user,
+          pending_partner_first_name: 'C',
+          pending_partner_last_name: 'J'
+        )
+      end
+      let(:pending_pfm_user) { create(:pfm_user) }
+      let!(:invitation) do
+        create(
+          :invitation,
+          email: pending_pfm_user.email,
+          phone_number: pending_pfm_user.phone_number,
+          sender: user,
+          claimed_at: nil
+        )
+      end
+
+      it 'returns the expected response' do
+        expect(subject.resolve(email: invitation.email)).to eq OpenStruct.new(
+          authenticatable: true,
+          registered: false,
+          pending_invitation_token: invitation.claim_token,
+          first_name: user.pending_partner_first_name,
+          partner_first_name: user.first_name
+        )
+      end
+    end
+  end
+end

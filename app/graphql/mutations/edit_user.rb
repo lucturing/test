@@ -54,6 +54,8 @@ module Mutations
       to_update = {}
 
       # Address Details - the missing _ before 1 and 2 is important b/c of how it formats fields
+      to_update[:street_address_1] = args[:street_address_1] if args[:street_address_1].present?
+      to_update[:street_address_2] = args[:street_address_2] if args[:street_address_2].present?
       to_update[:street_address_1] = args[:street_address1] if args[:street_address1].present?
       to_update[:street_address_2] = args[:street_address2] if args[:street_address2].present?
       to_update[:city] = args[:city] if args[:city].present?
