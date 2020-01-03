@@ -9,5 +9,8 @@ module Types
     field :last_name, String, null: true
     field :partner, Types::UserType, null: true
     field :phone_number, String, null: true
+
+    field :account_applications, [Types::AccountApplicationType], null: true
+
   end
 end
