@@ -4,6 +4,7 @@ class Types::MutationType < Types::BaseObject
   field :create_pin, mutation: Mutations::CreatePin
   field :create_user, mutation: Mutations::CreateUser
   field :edit_password, mutation: Mutations::EditPassword
+  field :edit_user, mutation: Mutations::EditUser
   field :login, mutation: Mutations::Login
   field :reset_password, mutation: Mutations::ResetPassword
   field :send_invitation_code, mutation: Mutations::SendInvitationCode
