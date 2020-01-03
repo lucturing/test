@@ -11,19 +11,19 @@ describe Mutations::CreateUser do
   end
 
   describe '#resolve' do
-    context 'with an authenticated user' do
-      let(:user) { create(:user) }
-      let(:ctx) { { current_user: user } }
+    # context 'with an authenticated user' do
+    #   let(:user) { create(:user) }
+    #   let(:ctx) { { current_user: user } }
 
-      it 'returns an error' do
-        resp = subject.resolve(email: 'test@test.com', password: 'password')
-        expect(resp.user).to eq nil
-        expect(resp.errors).to eq [{
-          path: ['attributes', 'user'],
-          message: 'cannot be currently signed in'
-        }]
-      end
-    end
+    #   it 'returns an error' do
+    #     resp = subject.resolve(email: 'test@test.com', password: 'password')
+    #     expect(resp.user).to eq nil
+    #     expect(resp.errors).to eq [{
+    #       path: ['attributes', 'user'],
+    #       message: 'cannot be currently signed in'
+    #     }]
+    #   end
+    # end
 
     context 'without an authenticated user' do
       describe 'invalid arguments' do

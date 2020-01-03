@@ -12,7 +12,7 @@ module Mutations
 
     def resolve(email:, password:, global_id: nil)
       errors = []
-      errors << error_response('user', 'cannot be currently signed in') if current_user
+      # errors << error_response('user', 'cannot be currently signed in') if current_user
       errors << error_response('email', 'must be present') unless email.present?
       errors << error_response('password', 'must be present') unless password.present?
 
