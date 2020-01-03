@@ -5,5 +5,7 @@ module Types
     field :authenticatable, Boolean, null: true
     field :registered, Boolean, null: true
     field :pending_invitation_token, String, null: true
+    field :first_name, String, null: true
+    field :partner_first_name, String, null: true
   end
 end

@@ -12,7 +12,9 @@ module Resolvers
       OpenStruct.new(
         authenticatable: pfm_user.present?,
         registered: user.present?,
-        pending_invitation_token: invitation&.claim_token
+        pending_invitation_token: invitation&.claim_token,
+        first_name: user&.first_name,
+        partner_first_name: user&.partner&.first_name
       )
     end
   end
