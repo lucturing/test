@@ -32,6 +32,10 @@ class Invitation < ApplicationRecord
 
   scope :unclaimed, -> { where(claimed_at: nil) }
 
+  def claimed?
+    claimed_at.present?
+  end
+
   def set_default_values
     self.claim_token = SecureRandom.hex unless claim_token.present?
     self.subject = "Invitation to join Zeta Banking with #{sender.first_name}" unless subject.present?
