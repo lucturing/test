@@ -29,7 +29,7 @@ module Mutations
       return {
         user: nil,
         token: pfm_user.auth_token,
-        errors: [error_response('user', 'needs to sign up')]
+        errors: []
       } unless user
 
       if user.reportable_identity.nil?

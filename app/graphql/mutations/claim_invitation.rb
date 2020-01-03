@@ -13,10 +13,16 @@ module Mutations
       invitation = Invitation.find_by(claim_token: claim_token)
 
       return OpenStruct.new(
-        errors: [error_reponse('claim_token', 'does not exist')],
+        errors: [error_response('claim_token', 'does not exist')],
         user: nil,
         auth_token: nil,
       ) unless invitation
+
+      return OpenStruct.new(
+        errors: [error_response('claim_token', 'is already claimed')],
+        user: nil,
+        auth_token: nil
+      ) if invitation.claimed?
 
       return OpenStruct.new(
         errors: [error_response('verification_code', 'is invalid')],

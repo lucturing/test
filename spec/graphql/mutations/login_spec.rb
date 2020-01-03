@@ -44,12 +44,7 @@ describe Mutations::Login do
         verify = AuthToken.verify(resp[:token])
         expect(verify.payload[:pfm_user_id]).to eq pfm_user.id
         expect(resp[:user]).to eq nil
-        expect(resp[:errors]).to eq([
-          {
-            path: ['attributes', 'user'],
-            message: 'needs to sign up'
-          }
-        ])
+        expect(resp[:errors]).to eq([])
       end
     end
   end

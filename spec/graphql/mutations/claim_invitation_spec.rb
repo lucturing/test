@@ -1,0 +1,191 @@
+require 'rails_helper'
+
+describe Mutations::ClaimInvitation do
+  let(:tmp_user) { build(:user) }
+  let(:user) do
+    create(
+      :user,
+      pending_partner_first_name: tmp_user.first_name,
+      pending_partner_last_name: tmp_user.last_name,
+      pending_relationship_status: 'married'
+    )
+  end
+  let(:invitation) do
+    create(
+      :invitation,
+      sender: user,
+      email: tmp_user.email,
+      phone_number: tmp_user.phone_number,
+      claimed_at: nil
+    )
+  end
+
+  let(:ctx) { { } }
+  let(:subject) do
+    described_class.new(
+      object: nil,
+      context: ctx,
+      field: nil
+    )
+  end
+
+  let(:resolve) do
+    subject.resolve(
+      claim_token: invitation.claim_token,
+      verification_code: invitation.verification_code
+    )
+  end
+
+  describe '#resolve' do
+    it 'returns an error response if no invitation exists for the claim token' do
+      expect(
+        subject.resolve(
+          claim_token: '1234',
+          verification_code: invitation.verification_code
+        )
+      ).to eq OpenStruct.new(
+        user: nil,
+        auth_token: nil,
+        errors: [{
+          path: ['attributes', 'claimToken'],
+          message: 'does not exist'
+        }]
+      )
+    end
+
+    it 'returns an error response if the verification code doesnt match the invitation' do
+      expect(
+        subject.resolve(
+          claim_token: invitation.claim_token,
+          verification_code: '1234'
+        )
+      ).to eq OpenStruct.new(
+        user: nil,
+        auth_token: nil,
+        errors: [{
+          path: ['attributes', 'verificationCode'],
+          message: 'is invalid'
+        }]
+      )
+    end
+
+    it 'returns an error if for some reason the sender is nil' do
+      invitation.sender.destroy
+      expect(resolve).to eq OpenStruct.new(
+        user: nil,
+        auth_token: nil,
+        errors: [{
+          path: ['attributes', 'claimToken'],
+          message: 'is invalid, sender doesnt exist'
+        }]
+      )
+    end
+
+    it 'returns an error if the invitation is already claimed' do
+      invitation.update(claimed_at: Time.now.utc)
+      expect(resolve).to eq OpenStruct.new(
+        user: nil,
+        auth_token: nil,
+        errors: [{
+          path: ['attributes', 'claimToken'],
+          message: 'is already claimed'
+        }]
+      )
+    end
+
+    context 'pfm_user doesnt exist for claimant' do
+      it 'it creates a user and a pfm user with expected attributes' do
+        user = resolve[:user]
+        expect(user.persisted?).to eq true
+        expect(user.first_name).to eq tmp_user.first_name
+        expect(user.last_name).to eq tmp_user.last_name
+        expect(user.email).to eq invitation.email
+        expect(user.phone_number).to eq invitation.phone_number
+        expect(user.pfm_user).to be_present
+      end
+
+      it 'associates the new user with the inviter' do
+        expect(user.partner).to eq nil
+        resolve
+        expect(user.reload.partner).to_not eq nil
+        expect(user.relationships.last.status).to eq 'married'
+      end
+
+      it 'sets the invitation as claimed' do
+        expect(invitation.claimed?).to eq false
+        resolve
+        expect(invitation.reload.claimed?).to eq true
+      end
+
+      it 'clears the pending partner info from the user' do
+        expect(user.pending_partner_first_name).to_not eq nil
+        expect(user.pending_partner_last_name).to_not eq nil
+        expect(user.pending_relationship_status).to_not eq nil
+        resolve
+        user.reload
+        expect(user.pending_partner_first_name).to eq nil
+        expect(user.pending_partner_last_name).to eq nil
+        expect(user.pending_relationship_status).to eq nil
+      end
+
+      it 'returns the expected response' do
+        response = resolve
+        expect(response[:user]).to eq user.reload.partner
+        expect(response[:errors]).to eq []
+        expect(response[:auth_token]).to_not eq nil
+      end
+    end
+
+    context 'pfm_user already exists for claimant' do
+      let!(:pfm_user) do
+        create(
+          :pfm_user,
+          email: invitation.email,
+          phone_number: invitation.phone_number
+        )
+      end
+
+      it 'it creates a user for existing pfm user with expected attributes' do
+        user = resolve[:user]
+        expect(user.persisted?).to eq true
+        expect(user.first_name).to eq tmp_user.first_name
+        expect(user.last_name).to eq tmp_user.last_name
+        expect(user.email).to eq invitation.email
+        expect(user.phone_number).to eq invitation.phone_number
+        expect(user.pfm_user).to eq pfm_user
+      end
+
+      it 'associates the new user with the inviter' do
+        expect(user.partner).to eq nil
+        resolve
+        expect(user.reload.partner).to_not eq nil
+        expect(user.relationships.last.status).to eq 'married'
+      end
+
+      it 'sets the invitation as claimed' do
+        expect(invitation.claimed?).to eq false
+        resolve
+        expect(invitation.reload.claimed?).to eq true
+      end
+
+      it 'clears the pending partner info from the user' do
+        expect(user.pending_partner_first_name).to_not eq nil
+        expect(user.pending_partner_last_name).to_not eq nil
+        expect(user.pending_relationship_status).to_not eq nil
+        resolve
+        user.reload
+        expect(user.pending_partner_first_name).to eq nil
+        expect(user.pending_partner_last_name).to eq nil
+        expect(user.pending_relationship_status).to eq nil
+      end
+
+      it 'returns the expected response' do
+        response = resolve
+        expect(response[:user]).to eq user.reload.partner
+        expect(response[:errors]).to eq []
+        expect(response[:auth_token]).to_not eq nil
+      end
+    end
+
+  end
+end

@@ -5,6 +5,7 @@ module Mutations
     argument :password, String, required: true
     argument :token, String, required: true
 
+    field :status, String, null: true
     field :auth_token, String, null: true
     field :errors, [Types::ErrorType], null: true
 
@@ -27,6 +28,7 @@ module Mutations
 
       if pfm_user.update(password: password, reset_password_token: nil)
         return OpenStruct.new(
+          status: 'ok',
           auth_token: pfm_user.auth_token,
           errors: []
         )

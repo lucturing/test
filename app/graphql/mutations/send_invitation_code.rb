@@ -17,7 +17,7 @@ module Mutations
       invitation.roll_verification_code
 
       if invitation.deliver_sms
-        OpenStruct.new( ok: true, errors: nil )
+        OpenStruct.new( ok: true, errors: [] )
       else
         OpenStruct.new(
           ok: false,
