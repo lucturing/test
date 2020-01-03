@@ -2,6 +2,7 @@ module Types
   class UserType < BaseObject
     description 'A user record'
 
+    field :account_applications, [Types::AccountApplicationType], null: true
     field :email, String, null: true
     field :first_name, String, null: true
     field :global_id, String, null: true
@@ -9,8 +10,7 @@ module Types
     field :last_name, String, null: true
     field :partner, Types::UserType, null: true
     field :phone_number, String, null: true
-
-    field :account_applications, [Types::AccountApplicationType], null: true
+    field :profile, Types::ProfileType, null: true
 
   end
 end

@@ -1,0 +1,21 @@
+module Types
+  class ProfileType < BaseObject
+    description "A user's profile"
+
+    field :city, String, null: true
+
+    field :date_of_birth, String, null: true
+    def date_of_birth
+      @object.date_of_birth&.iso8601
+    end
+
+    field :individual_annual_income, String, null: true
+    field :occupation, String, null: true
+    field :pay_frequency, String, null: true
+    field :source_of_income, String, null: true
+    field :state, String, null: true
+    field :street_address_1, String, null: true
+    field :street_address_2, String, null: true
+    field :zipcode, String, null: true
+  end
+end
