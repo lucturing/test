@@ -8,6 +8,7 @@ module Mutations
     field :auth_token, String, null: true
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
+    field :temp_pass, String, null: true
 
     def resolve(claim_token:, verification_code:)
       invitation = Invitation.find_by(claim_token: claim_token)
@@ -39,7 +40,7 @@ module Mutations
       ) unless sender
 
       user = User.new
-
+      tmp_pass = nil
       pfm_user = PfmUser.find_by(email: invitation.email)
       if pfm_user
         pfm_user.update(
@@ -51,12 +52,13 @@ module Mutations
 
         user.pfm_user = pfm_user
       else
+        temp_pass = SecureRandom.hex
         pfm_user = PfmUser.create(
           first_name: sender.pending_partner_first_name.to_s,
           last_name: sender.pending_partner_last_name.to_s,
           email: invitation.email,
           phone_number: invitation.phone_number,
-          password: SecureRandom.hex
+          password: temp_pass
         )
         if pfm_user.persisted?
           user.pfm_user = pfm_user
@@ -94,13 +96,15 @@ module Mutations
         OpenStruct.new(
           errors: [],
           user: user,
-          auth_token: pfm_user.auth_token
+          auth_token: pfm_user.auth_token,
+          tmp_pass: tmp_pass
         )
       else
         OpenStruct.new(
           errors: model_errors(user),
           user: nil,
-          auth_token: nil
+          auth_token: nil,
+          tmp_pass: nil
         )
       end
     end
