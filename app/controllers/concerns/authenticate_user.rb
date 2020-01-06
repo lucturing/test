@@ -8,6 +8,7 @@ module AuthenticateUser
 
   included do
     @current_user = nil
+    @pfm_user = nil
   end
 
   def current_user
@@ -17,14 +18,15 @@ module AuthenticateUser
   def authenticate!
     if auth_header.blank? || auth_header == 'null' || auth_token == 'null'
       @current_user = nil
+      @pfm_user = nil
       return true
     end
 
     raise InvalidHeader.new 'invalid header' unless auth_token.present?
 
-    auth_token_processor = UserFromAuthToken.new(auth_token)
-    @current_user = auth_token_processor.user
-    !auth_token_processor.expired?
+    @pfm_user = UserFromAuthToken.new(auth_token)
+    @current_user = @pfm_user.user
+    !@pfm_user.expired?
   end
 
   private

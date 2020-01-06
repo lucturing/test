@@ -81,6 +81,16 @@ module Mutations
           pending_partner_last_name: nil,
           pending_relationship_status: nil
         )
+
+        partner_profile = user.partner.profile
+        user.profile.update(
+          street_address_1: partner_profile.street_address_1,
+          street_address_2: partner_profile.street_address_2,
+          city: partner_profile.city,
+          state: partner_profile.state,
+          zipcode: partner_profile.zipcode,
+        )
+
         OpenStruct.new(
           errors: [],
           user: user,
