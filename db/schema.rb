@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_01_02_190812) do
+ActiveRecord::Schema.define(version: 2020_01_06_210433) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -89,6 +89,28 @@ ActiveRecord::Schema.define(version: 2020_01_02_190812) do
     t.index ["email"], name: "index_admins_on_email", unique: true
     t.index ["reset_password_token"], name: "index_admins_on_reset_password_token"
     t.index ["unlock_token"], name: "index_admins_on_unlock_token", unique: true
+  end
+
+  create_table "alerts", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "title", null: false
+    t.string "event", null: false
+    t.integer "source_id"
+    t.string "source_type"
+    t.datetime "dismissed_at"
+    t.datetime "actioned_at"
+    t.datetime "expires_at"
+    t.datetime "expired_at"
+    t.jsonb "meta", default: {}, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["actioned_at"], name: "index_alerts_on_actioned_at"
+    t.index ["dismissed_at"], name: "index_alerts_on_dismissed_at"
+    t.index ["event"], name: "index_alerts_on_event"
+    t.index ["expired_at"], name: "index_alerts_on_expired_at"
+    t.index ["expires_at"], name: "index_alerts_on_expires_at"
+    t.index ["source_id", "source_type"], name: "index_alerts_on_source_id_and_source_type"
+    t.index ["user_id"], name: "index_alerts_on_user_id"
   end
 
   create_table "cards", force: :cascade do |t|

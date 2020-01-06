@@ -1,0 +1,65 @@
+# == Schema Information
+#
+# Table name: alerts
+#
+#  id           :bigint           not null, primary key
+#  actioned_at  :datetime
+#  dismissed_at :datetime
+#  event        :string           not null
+#  expired_at   :datetime
+#  expires_at   :datetime
+#  meta         :jsonb            not null
+#  source_type  :string
+#  title        :string           not null
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  source_id    :integer
+#  user_id      :integer          not null
+#
+# Indexes
+#
+#  index_alerts_on_actioned_at                (actioned_at)
+#  index_alerts_on_dismissed_at               (dismissed_at)
+#  index_alerts_on_event                      (event)
+#  index_alerts_on_expired_at                 (expired_at)
+#  index_alerts_on_expires_at                 (expires_at)
+#  index_alerts_on_source_id_and_source_type  (source_id,source_type)
+#  index_alerts_on_user_id                    (user_id)
+#
+
+class Alert < ApplicationRecord
+  belongs_to :user
+  belongs_to :source, polymorphic: true, optional: true
+
+  scope :active, -> { all.undismissed.unactioned.unexpired }
+  scope :undismissed, -> { where(dismissed_at: nil) }
+  scope :unactioned, -> { where(actioned_at: nil) }
+  scope :unexpired, -> { where(expired_at: nil) }
+
+  scope :dismissed, -> { where.not(dismissed_at: nil) }
+  scope :actioned, -> { where.not(actioned_at: nil) }
+  scope :expired, -> { where.not(expired_at: nil) }
+
+  scope :to_expire, -> { active.where('expires_at < ?', Time.now.utc) }
+
+  before_create :set_long_range_expiration
+
+  def status
+    return 'actioned' if actioned_at.present?
+    return 'dismissed' if dismissed_at.present?
+    return 'expired' if expired_at.present?
+    return 'active'
+  end
+
+  def dismiss!
+    update(dismissed_at: Time.now.utc)
+  end
+
+  def action!
+    update(actioned_at: Time.now.utc)
+  end
+
+  def set_long_range_expiration
+    self.expires_at = 1.year.from_now.end_of_day unless expires_at
+  end
+end

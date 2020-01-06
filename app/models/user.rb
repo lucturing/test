@@ -94,6 +94,7 @@
 class User < ApplicationRecord
   belongs_to :pfm_user
   has_one :profile
+  has_many :alerts
   has_many :decryption_logs, as: :decrypter
   has_many :account_applications
   has_many :accounts
