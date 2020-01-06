@@ -38,13 +38,14 @@ describe Mutations::Login do
     end
 
     context 'valid password' do
-      it 'should return an auth token with the encoded pfm user id but a null user' do
+      it 'should return an auth token with the encoded pfm user id but a new user' do
         resp = subject.resolve(email: pfm_user.email, password: 'P@ssw0rd')
         expect(resp[:token]).to_not eq nil
         verify = AuthToken.verify(resp[:token])
         expect(verify.payload[:pfm_user_id]).to eq pfm_user.id
-        expect(resp[:user]).to eq nil
+        expect(resp[:user]).to_not eq nil
         expect(resp[:errors]).to eq([])
+        expect(resp[:new_user]).to eq true
       end
     end
   end
