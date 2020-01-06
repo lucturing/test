@@ -97,14 +97,14 @@ module Mutations
           errors: [],
           user: user,
           auth_token: pfm_user.auth_token,
-          tmp_pass: temp_pass
+          temp_pass: temp_pass
         )
       else
         OpenStruct.new(
           errors: model_errors(user),
           user: nil,
           auth_token: nil,
-          tmp_pass: nil
+          temp_pass: nil
         )
       end
     end
