@@ -25,6 +25,9 @@ module Mutations
         account_app.submit
 
         if account_app.success?
+          # account created successfully. invite partner to setup shared.
+          current_user.invitations.unclaimed.map(&:handle_delivery)
+
           OpenStruct.new(
             account_application: account_app,
             errors: []

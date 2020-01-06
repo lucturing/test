@@ -25,7 +25,6 @@ class Invitation < ApplicationRecord
   belongs_to :sender, class_name: 'User'
 
   before_create :set_default_values
-  after_create :handle_post_create
 
   validates_presence_of :sender_id, :email, :phone_number
 
@@ -51,7 +50,7 @@ class Invitation < ApplicationRecord
     Mailers::InvitationMailerJob.perform_later(id: id)
   end
 
-  def handle_post_create
+  def handle_delivery
     enqueue_delivery
     sender.track_event(
       event: 'partner-invited',
