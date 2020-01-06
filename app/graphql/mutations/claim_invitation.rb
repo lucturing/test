@@ -40,7 +40,7 @@ module Mutations
       ) unless sender
 
       user = User.new
-      tmp_pass = nil
+      temp_pass = nil
       pfm_user = PfmUser.find_by(email: invitation.email)
       if pfm_user
         pfm_user.update(
@@ -97,7 +97,7 @@ module Mutations
           errors: [],
           user: user,
           auth_token: pfm_user.auth_token,
-          tmp_pass: tmp_pass
+          tmp_pass: temp_pass
         )
       else
         OpenStruct.new(
