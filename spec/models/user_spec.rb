@@ -6,6 +6,7 @@
 #  pending_partner_first_name  :string
 #  pending_partner_last_name   :string
 #  pending_relationship_status :string
+#  user_type                   :string           default("primary"), not null
 #  created_at                  :datetime         not null
 #  updated_at                  :datetime         not null
 #  pfm_user_id                 :integer          not null
