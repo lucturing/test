@@ -14,5 +14,6 @@ module Types
     field :pending_relationship_status, String, null: true
     field :phone_number, String, null: true
     field :profile, Types::ProfileType, null: true
+    field :user_type, String, null: true
   end
 end
