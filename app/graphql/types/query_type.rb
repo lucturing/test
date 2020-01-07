@@ -4,7 +4,7 @@ class Types::QueryType < Types::BaseObject
   field :accounts, resolver: Resolvers::Accounts
   field :alerts, resolver: Resolvers::Alerts
   field :check_email_status, resolver: Resolvers::CheckEmailStatus
-  field :current_user, Types::UserType, null: true
+  field :current_user, resolver: Resolvers::CurrentUser, null: true
   field :pending_invitation, resolver: Resolvers::PendingInvitation
   field :ping, resolver: Resolvers::Ping
 end
