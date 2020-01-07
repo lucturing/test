@@ -36,6 +36,7 @@ module Galileo
         )
 
         application.update(
+          status: 'success',
           response: data.status,
           response_timestamp: Time.now.utc
         )

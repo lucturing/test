@@ -85,7 +85,7 @@ class AccountApplication < ApplicationRecord
         first_name: user.first_name,
         individual_annual_income: profile.individual_annual_income,
         last_name: user.last_name,
-        occupation: profile.occupation,
+        occupation: profile.occupation.to_s.gsub(/[^0-9a-zA-Z]+/, ', '),
         pay_frequency: profile.pay_frequency,
         phone_number: user.phone_number.to_s.gsub(/\W/, ''),
         source_of_income: profile.source_of_income,
