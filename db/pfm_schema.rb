@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2019_12_09_213705) do
+ActiveRecord::Schema.define(version: 2020_01_07_151620) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
@@ -1298,6 +1298,8 @@ ActiveRecord::Schema.define(version: 2019_12_09_213705) do
     t.datetime "vip_expires_at"
     t.boolean "power_user", default: false
     t.datetime "delete_after"
+    t.string "tfr_setting", default: "default", null: false
+    t.boolean "auto_split_shared_personal_transactions", default: false, null: false
     t.index ["activated_on", "referral_link_id"], name: "index_users_on_activated_on_and_referral_link_id"
     t.index ["activated_on"], name: "index_users_on_activated_on"
     t.index ["coach_id"], name: "index_users_on_coach_id"
