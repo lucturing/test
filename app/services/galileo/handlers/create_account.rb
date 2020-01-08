@@ -1,14 +1,15 @@
 module Galileo
   module Handlers
     class CreateAccount
-      attr_reader :data, :account, :card
+      attr_reader :data, :account, :card, :primary_account
       attr_accessor :application
 
       delegate :status_code, to: :data
 
-      def initialize(data:, application:)
+      def initialize(data:, application:, primary_account: nil)
         @data = OpenStruct.new(data)
         @application = application
+        @primary_account = primary_account
       end
 
       def process
@@ -29,7 +30,8 @@ module Galileo
           account_number: account_data['pmt_ref_no'],
           last_four: account_data['pmt_ref_no'].last(4),
           product: Product.find_by(external_id: account_data['product_id']),
-          cip: account_data['cip']
+          cip: account_data['cip'],
+          primary_account: primary_account # nil, or an object
         )
 
         application.update(

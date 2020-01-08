@@ -13,7 +13,9 @@ module Mutations
         errors: [error_response('user', 'must be signed in')]
       ) unless current_user
 
-      account_app = current_user.account_applications.create
+      account_app = current_user.account_applications.create(
+        product: Product.find_by(name: 'Sandbox Checking')
+      )
       account_app.save_profile_snapshot
 
       return OpenStruct.new(

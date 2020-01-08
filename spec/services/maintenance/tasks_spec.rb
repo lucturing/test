@@ -4,9 +4,32 @@ RSpec.describe Maintenance::Tasks do
   let(:subject) { Maintenance::Tasks.new }
   let(:p_time_start) { Time.now.utc.in_time_zone("Pacific Time (US & Canada)").beginning_of_day }
 
+  describe '#run_hourly' do
+    context 'Balance Snapshots' do
+      [Maintenance::Tasks::SNAPSHOT_HOUR].map do |i|
+        it "enqueues the snapshot job on the #{i} hour" do
+          expect(Accounts::BalanceSnapshotJob).to receive(:perform_later)
+          Timecop.freeze(p_time_start + i.hours) do
+            subject.run_hourly
+          end
+        end
+      end
+
+      ((0..23).to_a - [Maintenance::Tasks::SNAPSHOT_HOUR]).map do |i|
+        it "doenst enqueue the snapshot job on the #{i} hour" do
+          expect(Accounts::BalanceSnapshotJob).to_not receive(:perform_later)
+          Timecop.freeze(p_time_start + i.hours) do
+            subject.run_hourly
+          end
+        end
+      end
+    end
+  end
+
   describe '#run_daily' do
     it 'enqueue the expected daily jobs' do
       expect(Alerter::ExpireJob).to receive(:perform_later)
+      expect(Cards::UpdateCardJob).to receive(:perform_later)
       subject.run_daily
     end
   end

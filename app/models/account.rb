@@ -17,6 +17,7 @@
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  account_application_id  :integer          not null
+#  primary_account_id      :integer
 #  product_id              :integer          not null
 #  user_id                 :integer          not null
 #
@@ -24,6 +25,7 @@
 #
 #  index_accounts_on_account_application_id  (account_application_id)
 #  index_accounts_on_galileo_account_number  (galileo_account_number)
+#  index_accounts_on_primary_account_id      (primary_account_id)
 #  index_accounts_on_user_id                 (user_id)
 #
 
@@ -33,9 +35,11 @@ class Account < ApplicationRecord
   belongs_to :user
   belongs_to :account_application
   belongs_to :product
+  belongs_to :primary_account, class_name: 'Account', optional: true
 
-  has_many :cards
+  has_many :cards, dependent: :destroy
   has_many :decryption_logs, as: :source
+  has_many :balance_snapshots, dependent: :destroy
 
   def decrypted_account_number(decrypter:, reason: nil)
     log = DecryptionLog.new(decrypter: decrypter, source: self, field: 'account_number', notes: reason)

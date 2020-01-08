@@ -27,7 +27,7 @@ module Galileo
         'occupation' => profile.occupation,
         'postalCode' => profile.zipcode,
         'primaryPhone' => profile.phone_number,
-        'prodId' => application.product_id,
+        'prodId' => application.product.external_id,
         'shipToAddress1' => profile.street_address_1,
         'shipToAddress2' => profile.street_address_2,
         'shipToCity' => profile.city,
@@ -37,16 +37,28 @@ module Galileo
       }.reject{ |k,v| v == nil }
     end
 
-    def create
+    def create(primary_account: nil)
       if !application.valid_for_submission?
         raise Exception.new("Application #{application.id} is not ready for submission. Missing values for #{application.missing_submission_keys.join(", ")}")
       end
 
-      @response = client.post(resource: 'createAccount', data: creation_params_from_app)
+      params = creation_params_from_app
+      if primary_account
+        params['primaryAccount'] = primary_account.decrypted_account_number(
+          decrypter: Admin.system_account,
+          reason: 'partner account creation'
+        )
+        params['sharedBalance'] = 1 # needed to instruct the partner account to share a balance
+      end
+      @response = client.post(resource: 'createAccount', data: params)
 
       data = response.data.response
       if data != {}
-        @handler = Galileo::Handlers::CreateAccount.new(data: data, application: application)
+        @handler = Galileo::Handlers::CreateAccount.new(
+          data: data,
+          application: application,
+          primary_account: primary_account
+        )
         handler.process
       else
         response.raw_response.body

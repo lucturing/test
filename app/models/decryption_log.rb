@@ -22,8 +22,8 @@
 #
 
 class DecryptionLog < ApplicationRecord
-  belongs_to :decrypter, polymorphic: true
-  belongs_to :source, polymorphic: true
+  belongs_to :decrypter, polymorphic: true, optional: true
+  belongs_to :source, polymorphic: true, optional: true
 
   validates_presence_of :decrypter_id, :source_id, :source_type, :field
 

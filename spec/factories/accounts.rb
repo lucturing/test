@@ -17,6 +17,7 @@
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  account_application_id  :integer          not null
+#  primary_account_id      :integer
 #  product_id              :integer          not null
 #  user_id                 :integer          not null
 #
@@ -24,6 +25,7 @@
 #
 #  index_accounts_on_account_application_id  (account_application_id)
 #  index_accounts_on_galileo_account_number  (galileo_account_number)
+#  index_accounts_on_primary_account_id      (primary_account_id)
 #  index_accounts_on_user_id                 (user_id)
 #
 

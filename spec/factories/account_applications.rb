@@ -11,6 +11,7 @@
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
 #  external_id          :uuid             not null
+#  product_id           :integer          not null
 #  user_id              :integer          not null
 #
 # Indexes
@@ -21,7 +22,7 @@
 
 FactoryBot.define do
   factory :account_application do
-    user_id { 1 }
-    status { "MyString" }
+    user { create(:user) }
+    product { create(:product) }
   end
 end

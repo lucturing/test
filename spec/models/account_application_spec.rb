@@ -11,6 +11,7 @@
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
 #  external_id          :uuid             not null
+#  product_id           :integer          not null
 #  user_id              :integer          not null
 #
 # Indexes

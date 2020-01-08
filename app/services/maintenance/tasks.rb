@@ -1,15 +1,19 @@
 module Maintenance
   class Tasks
+    SNAPSHOT_HOUR = 4
+
     def p_time
       Time.now.utc.in_time_zone("Pacific Time (US & Canada)")
     end
 
     def run_hourly
+      Accounts::BalanceSnapshotJob.perform_later if p_time.hour == SNAPSHOT_HOUR
       true
     end
 
     def run_daily
       Alerter::ExpireJob.perform_later
+      Cards::UpdateCardJob.perform_later
       true
     end
   end

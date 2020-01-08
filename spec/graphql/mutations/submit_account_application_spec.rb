@@ -1,6 +1,7 @@
 require 'rails_helper'
 
 describe Mutations::SubmitAccountApplication do
+  let!(:product) { create(:product, name: 'Sandbox Checking') }
   let(:user) { create(:user) }
   let(:ctx) { { current_user: user } }
   let(:subject) do

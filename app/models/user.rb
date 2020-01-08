@@ -53,6 +53,10 @@ class User < ApplicationRecord
     end
   end
 
+  def is_partner?
+    user_type == 'partner'
+  end
+
   def relationships
     Relationship.where('user_ids @> ?', "{#{id}}")
   end
