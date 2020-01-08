@@ -37,7 +37,7 @@
             td= link_to 'View', route_to_pfm("/admin/users/#{@user.pfm_user&.id}"), target: "_blank"
 .row
   .col.card.mb-4
-    h3 Account Details
+    h3 Accounts
     - if @user.accounts.present?
       .table-responsive
         table.table.table-bordered.table-hover
@@ -45,19 +45,15 @@
             tr
               th ID
               th Last Four
-              th Balance
-              th CIP
-              th Application ID
+              th CIP Status
               th Created At
               th Last Updated At
           tbody
             - @user.accounts.map do |account|
               tr
-                td= account.id
+                td= link_to account.id, admin_account_path(account)
                 td= account.last_four
-                td 'WITHHELD'
                 td= account.cip
-                td= account.account_application_id
                 td= admin_time(account.created_at)
                 td= admin_time(account.updated_at)
     - else
@@ -72,7 +68,7 @@
           .card.p-2
             .row
               .col-6
-                h4 Details
+                h4 ##{app.id} - Details
                 hr
                 .row.justify-content-between
                   .col
@@ -106,5 +102,11 @@
                       strong= k.humanize.split(" ").map(&:capitalize).join(" ")
                     .col
                       = v
+            .row
+              .col
+                strong API Logs
+                br
+                - app.galileo_api_logs.map do |log|
+                  = log.inspect
 
 

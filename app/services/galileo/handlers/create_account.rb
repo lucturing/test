@@ -13,13 +13,10 @@ module Galileo
 
       def process
         store_galileo_log
-        if status_code.to_s == '0'
+        if status_code.to_s.in?(['0', '407-11', '407-14', '407-15'])
           handle_success
-        elsif status_code.to_s.include?('407')
+        else
           handle_error
-        elsif status_code.to_s == '2'
-          Rails.logger.debug("Account creation error: Invalid Parameters")
-          Rails.logger.debug(data.inspect)
         end
       end
 
@@ -52,14 +49,31 @@ module Galileo
       end
 
       def handle_error
-        if status_code == '407-12'
-          application.update(
-            status: 'duplicate',
-            response_status_code: status_code,
-            response: data.status,
-            response_timestamp: data.system_timestamp
-          )
+        base = {
+          response_status_code: status_code,
+          response: data.status,
+          response_timestamp: data.system_timestamp
+        }
+        ::SlackNotifier.send("An error occured for AccountApp ##{application.id} - #{status_code}", eng: true)
+        if status_code == '-1' # application record failed to update or return. Contact Galileo
+          base[:status] = 'error'
+        elsif status_code == '2'
+          base[:status] = 'error'
+        elsif status_code == '407-05' # galileo error
+          base[:status] = 'error'
+        elsif status_code == '407-07' # primary account is invalid - an instant issue account is being used in the primary account field
+          base[:status] = 'error'
+        elsif status_code == '407-08' # secondary accounts cannot be added to secondary accounts
+          base[:status] = 'error'
+        elsif status_code == '407-09' # max num of secondary accounts exceeded
+          base[:status] = 'error'
+        elsif status_code == '407-10' # ID type 2 is required (SSN) for running CIP
+          base[:status] = 'error'
+        elsif status_code == '407-12' # app with the same id has already been submitted - duplicate SSNs used for enrollment
+          base[:status] = 'duplicate'
         end
+
+        application.update(base)
       end
 
       def store_galileo_log
@@ -71,6 +85,7 @@ module Galileo
           response_data: data.response_data.present? ? data.response_data.merge({
             'galileo_account_number' => 'REDACTED',
             'card_security_code' => 'REDACTED',
+            'pmt_ref_no' => 'REDACTED'
           }) : {}
         )
       end
