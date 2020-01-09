@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_01_08_222258) do
+ActiveRecord::Schema.define(version: 2020_01_09_174238) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -107,6 +107,7 @@ ActiveRecord::Schema.define(version: 2020_01_08_222258) do
     t.jsonb "meta", default: {}, null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "subtitle"
     t.index ["actioned_at"], name: "index_alerts_on_actioned_at"
     t.index ["dismissed_at"], name: "index_alerts_on_dismissed_at"
     t.index ["event"], name: "index_alerts_on_event"

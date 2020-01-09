@@ -10,6 +10,7 @@
 #  expires_at   :datetime
 #  meta         :jsonb            not null
 #  source_type  :string
+#  subtitle     :string
 #  title        :string           not null
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
