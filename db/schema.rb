@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_01_06_230836) do
+ActiveRecord::Schema.define(version: 2020_01_09_174238) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -27,6 +27,7 @@ ActiveRecord::Schema.define(version: 2020_01_06_230836) do
     t.string "response"
     t.datetime "response_timestamp"
     t.jsonb "profile_snapshot"
+    t.integer "product_id", null: false
     t.index ["status"], name: "index_account_applications_on_status"
     t.index ["user_id"], name: "index_account_applications_on_user_id"
   end
@@ -48,8 +49,10 @@ ActiveRecord::Schema.define(version: 2020_01_06_230836) do
     t.binary "account_number_key"
     t.binary "account_number_iv"
     t.integer "last_four"
+    t.integer "primary_account_id"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["galileo_account_number"], name: "index_accounts_on_galileo_account_number"
+    t.index ["primary_account_id"], name: "index_accounts_on_primary_account_id"
     t.index ["user_id"], name: "index_accounts_on_user_id"
   end
 
@@ -104,6 +107,7 @@ ActiveRecord::Schema.define(version: 2020_01_06_230836) do
     t.jsonb "meta", default: {}, null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "subtitle"
     t.index ["actioned_at"], name: "index_alerts_on_actioned_at"
     t.index ["dismissed_at"], name: "index_alerts_on_dismissed_at"
     t.index ["event"], name: "index_alerts_on_event"
@@ -111,6 +115,16 @@ ActiveRecord::Schema.define(version: 2020_01_06_230836) do
     t.index ["expires_at"], name: "index_alerts_on_expires_at"
     t.index ["source_id", "source_type"], name: "index_alerts_on_source_id_and_source_type"
     t.index ["user_id"], name: "index_alerts_on_user_id"
+  end
+
+  create_table "balance_snapshots", force: :cascade do |t|
+    t.datetime "recorded_at", null: false
+    t.integer "account_id", null: false
+    t.integer "balance", null: false
+    t.integer "balance_without_pending", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["account_id", "recorded_at"], name: "index_balance_snapshots_on_account_id_and_recorded_at"
   end
 
   create_table "cards", force: :cascade do |t|
@@ -121,6 +135,11 @@ ActiveRecord::Schema.define(version: 2020_01_06_230836) do
     t.integer "security_code"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "activated_at"
+    t.integer "pin_fail_count", default: 0, null: false
+    t.datetime "pin_fail_date"
+    t.jsonb "freeze_info", default: {}, null: false
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["galileo_id"], name: "index_cards_on_galileo_id"
   end

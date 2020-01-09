@@ -1,25 +1,23 @@
 module Galileo
   module Handlers
     class CreateAccount
-      attr_reader :data, :account, :card
+      attr_reader :data, :account, :card, :primary_account
       attr_accessor :application
 
       delegate :status_code, to: :data
 
-      def initialize(data:, application:)
+      def initialize(data:, application:, primary_account: nil)
         @data = OpenStruct.new(data)
         @application = application
+        @primary_account = primary_account
       end
 
       def process
         store_galileo_log
-        if status_code.to_s == '0'
+        if status_code.to_s.in?(['0', '407-11', '407-14', '407-15'])
           handle_success
-        elsif status_code.to_s.include?('407')
+        else
           handle_error
-        elsif status_code.to_s == '2'
-          Rails.logger.debug("Account creation error: Invalid Parameters")
-          Rails.logger.debug(data.inspect)
         end
       end
 
@@ -32,10 +30,12 @@ module Galileo
           account_number: account_data['pmt_ref_no'],
           last_four: account_data['pmt_ref_no'].last(4),
           product: Product.find_by(external_id: account_data['product_id']),
-          cip: account_data['cip']
+          cip: account_data['cip'],
+          primary_account: primary_account # nil, or an object
         )
 
         application.update(
+          status: 'success',
           response: data.status,
           response_timestamp: Time.now.utc
         )
@@ -51,14 +51,31 @@ module Galileo
       end
 
       def handle_error
-        if status_code == '407-12'
-          application.update(
-            status: 'duplicate',
-            response_status_code: status_code,
-            response: data.status,
-            response_timestamp: data.system_timestamp
-          )
+        base = {
+          response_status_code: status_code,
+          response: data.status,
+          response_timestamp: data.system_timestamp
+        }
+        ::SlackNotifier.send("An error occured for AccountApp ##{application.id} - #{status_code}", eng: true)
+        if status_code == '-1' # application record failed to update or return. Contact Galileo
+          base[:status] = 'error'
+        elsif status_code == '2'
+          base[:status] = 'error'
+        elsif status_code == '407-05' # galileo error
+          base[:status] = 'error'
+        elsif status_code == '407-07' # primary account is invalid - an instant issue account is being used in the primary account field
+          base[:status] = 'error'
+        elsif status_code == '407-08' # secondary accounts cannot be added to secondary accounts
+          base[:status] = 'error'
+        elsif status_code == '407-09' # max num of secondary accounts exceeded
+          base[:status] = 'error'
+        elsif status_code == '407-10' # ID type 2 is required (SSN) for running CIP
+          base[:status] = 'error'
+        elsif status_code == '407-12' # app with the same id has already been submitted - duplicate SSNs used for enrollment
+          base[:status] = 'duplicate'
         end
+
+        application.update(base)
       end
 
       def store_galileo_log
@@ -70,6 +87,7 @@ module Galileo
           response_data: data.response_data.present? ? data.response_data.merge({
             'galileo_account_number' => 'REDACTED',
             'card_security_code' => 'REDACTED',
+            'pmt_ref_no' => 'REDACTED'
           }) : {}
         )
       end

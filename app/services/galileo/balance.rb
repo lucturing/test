@@ -20,7 +20,10 @@ module Galileo
         resource: 'getBalance',
         data: {
           'transactionId' => request_log.transaction_id,
-          'accountNo' => account.account_number.to_s
+          'accountNo' => account.decrypted_account_number(
+            decrypter: Admin.system_account,
+            reason: 'balance query'
+          )
         }
       )
 

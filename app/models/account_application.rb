@@ -11,6 +11,7 @@
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
 #  external_id          :uuid             not null
+#  product_id           :integer          not null
 #  user_id              :integer          not null
 #
 # Indexes
@@ -21,6 +22,7 @@
 
 class AccountApplication < ApplicationRecord
   belongs_to :user
+  belongs_to :product
   has_many :galileo_api_logs, as: :source
   has_one :account
 
@@ -57,10 +59,6 @@ class AccountApplication < ApplicationRecord
     response == 'success'
   end
 
-  def product_id
-    ENV.fetch('GALIELO_MC_PRODUCT_ID')
-  end
-
   def account_holder_id
     ssn = profile.decrypted_ssn(
       decrypter: SYSTEM_USER,
@@ -72,7 +70,13 @@ class AccountApplication < ApplicationRecord
   def submit
     save_profile_snapshot
     @galileo_account = Galileo::Account.new(application: self)
-    @galileo_account.create
+    if user.is_partner? && user.partner
+      primary_account = user.partner.accounts.last
+      return false unless primary_account
+      @galileo_account.create(primary_account: primary_account)
+    else
+      @galileo_account.create
+    end
   end
 
   def save_profile_snapshot
@@ -85,7 +89,7 @@ class AccountApplication < ApplicationRecord
         first_name: user.first_name,
         individual_annual_income: profile.individual_annual_income,
         last_name: user.last_name,
-        occupation: profile.occupation,
+        occupation: profile.occupation.to_s.gsub(/[^0-9a-zA-Z]+/, ', '),
         pay_frequency: profile.pay_frequency,
         phone_number: user.phone_number.to_s.gsub(/\W/, ''),
         source_of_income: profile.source_of_income,

@@ -53,6 +53,10 @@ class Admin < ApplicationRecord
     end
   end
 
+  def self.system_account
+    Admin.find_by(email: 'engineering@askzeta.com')
+  end
+
   # @todo move to roles
   def can_decrypt?
     email.in? ['kevin@askzeta.com', 'engineering@askzeta.com']

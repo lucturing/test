@@ -2,7 +2,7 @@ class Admin::UsersController < AdminController
   before_action :require_admin
 
   def index
-    @users = User.all.paginate(page: params[:page] || 1, per_page: 50)
+    @users = User.order(id: :desc).paginate(page: params[:page] || 1, per_page: 50)
   end
 
   def show

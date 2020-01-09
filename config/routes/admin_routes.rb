@@ -6,6 +6,7 @@ module AdminRoutes
       namespace :admin do
         %i(
           admins
+          accounts
           decryption_logs
           users
         ).map do |resource|
