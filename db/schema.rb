@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_01_09_174238) do
+ActiveRecord::Schema.define(version: 2020_01_10_162652) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -234,6 +234,35 @@ ActiveRecord::Schema.define(version: 2020_01_09_174238) do
     t.datetime "updated_at", precision: 6, null: false
     t.string "status"
     t.index ["user_ids"], name: "index_relationships_on_user_ids", unique: true
+  end
+
+  create_table "trans", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "provider_id"
+    t.datetime "provider_timestamp"
+    t.string "activity_type"
+    t.datetime "posted_at"
+    t.datetime "authorized_at"
+    t.integer "amount_in_cents", null: false
+    t.string "name", null: false
+    t.string "description"
+    t.string "gal_source_id"
+    t.string "gal_trans_code"
+    t.bigint "gal_ach_transaction_id"
+    t.bigint "gal_merchant_id"
+    t.string "merchant_desc"
+    t.bigint "gal_terminal_id"
+    t.string "external_trans_id"
+    t.bigint "gal_original_auth_id"
+    t.integer "gal_card_id"
+    t.decimal "settle_amount", precision: 2
+    t.integer "settle_currency_code"
+    t.decimal "billing_amount", precision: 2
+    t.integer "billing_currency_code"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["account_id"], name: "index_trans_on_account_id"
+    t.index ["posted_at"], name: "index_trans_on_posted_at"
   end
 
   create_table "users", force: :cascade do |t|
