@@ -30,7 +30,7 @@
 #
 
 class Account < ApplicationRecord
-  encrypt_with_public_key :account_number, key_pair: ENV.fetch('SEC_KEY_2')
+  encrypt_with_public_key :account_number, key_pair: URI.decode(ENV.fetch('SEC_KEY_2'))
 
   belongs_to :user
   belongs_to :account_application

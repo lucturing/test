@@ -32,6 +32,7 @@ We use (Strongbox)[https://github.com/spikex/strongbox] for encryption of fields
 2. Run `openssl rsa -in config/private.pem -out config/public.pem -outform PEM -pubout` - you will need to enter the passphrase
 3. Now concat the files with `cat config/private.pem config/public.pem >> config/keypair.pem`
 4. Copy the contents of `config/keypair.pem` and put them in your config on heroku or in your local .env
+5. NOTE: BE SURE to `URI.encode` the keypair contents for use in local .env and Heroku ENV or the newlines won't escape properly.
 
 ## To add a new encryptable column:
 
@@ -50,7 +51,7 @@ Replace the string `field` with the name of your attribute.
 2. Encryption logic is handled by additing the following macro to your model:
 
 ```ruby
-  encrypt_with_public_key :field, key_pair: ENV.fetch('SEC_KEY_1')
+  encrypt_with_public_key :field, key_pair: URI.decode(ENV.fetch('SEC_KEY_1'))
 ```
 
 3. Add accessor and logging methods for the field
