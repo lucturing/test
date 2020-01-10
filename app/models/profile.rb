@@ -26,7 +26,7 @@
 #
 
 class Profile < ApplicationRecord
-  encrypt_with_public_key :ssn, key_pair: ENV.fetch('SEC_KEY_1')
+  encrypt_with_public_key :ssn, key_pair: URI.decode(ENV.fetch('SEC_KEY_1'))
   belongs_to :user
   has_many :decryption_logs, as: :source
 
@@ -37,7 +37,7 @@ class Profile < ApplicationRecord
     if decryption_authorized(decrypter)
       log.result = 'authorized'
       log.save
-      ssn.decrypt(ENV['SEC_PASS_1'])
+      ssn.decrypt(ENV.fetch('SEC_PASS_1'))
     else
       log.result = 'unauthorized'
       log.save

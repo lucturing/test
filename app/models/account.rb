@@ -46,7 +46,7 @@ class Account < ApplicationRecord
     if decryption_authorized(decrypter)
       log.result = 'authorized'
       log.save
-      account_number.decrypt(ENV['SEC_PASS_2'])
+      account_number.decrypt(ENV.fetch('SEC_PASS_2'))
     else
       log.result = 'unauthorized'
       log.save
