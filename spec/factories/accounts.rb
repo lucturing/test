@@ -2,45 +2,25 @@
 #
 # Table name: accounts
 #
-#  id                                 :bigint           not null, primary key
-#  access_token                       :string
-#  access_token_at_close              :string
-#  account_limit                      :bigint
-#  available_balance                  :bigint
-#  balance_updated_at                 :datetime
-#  category                           :string           default("processing")
-#  closed_at                          :datetime
-#  credit_api_enabled                 :boolean          default(FALSE)
-#  current_balance                    :bigint
-#  do_not_sync                        :boolean          default(FALSE)
-#  first_processing_completed_at      :datetime
-#  historical_processing_completed_at :datetime
-#  linked                             :boolean          default(FALSE), not null
-#  mask                               :string
-#  nickname                           :string
-#  no_transactions_before             :datetime
-#  offline                            :boolean          default(FALSE)
-#  offlined_at                        :datetime
-#  ownership                          :string           default("personal")
-#  partner_balance_viewable           :boolean          default(FALSE), not null
-#  partner_transaction_viewable       :boolean          default(FALSE), not null
-#  plaid_available_products           :text             default([]), is an Array
-#  plaid_name                         :string
-#  plaid_official_name                :string
-#  plaid_primary_type                 :string
-#  plaid_sub_type                     :string
-#  public_token                       :string
-#  shadow                             :boolean          default(FALSE)
-#  system                             :boolean          default(FALSE), not null
-#  transactions_updated_at            :datetime
-#  unlinked_at                        :datetime
-#  visibility                         :string           default("private")
-#  created_at                         :datetime         not null
-#  updated_at                         :datetime         not null
-#  institution_id                     :integer
-#  plaid_webhook_id                   :string
-#  promoted_to_account_id             :integer
-#  user_id                            :integer          not null
+#  id                      :bigint           not null, primary key
+#  account_number          :binary
+#  account_number_iv       :binary
+#  account_number_key      :binary
+#  balance                 :bigint           default(0)
+#  balance_without_pending :bigint           default(0)
+#  cip                     :string
+#  galileo_account_number  :integer          not null
+#  initially_funded_at     :datetime
+#  last_four               :integer
+#  pending_adjustments     :bigint           default(0)
+#  pending_billpay         :bigint           default(0)
+#  pending_purchase        :bigint           default(0)
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  account_application_id  :integer          not null
+#  primary_account_id      :integer
+#  product_id              :integer          not null
+#  user_id                 :integer          not null
 #
 # Indexes
 #
