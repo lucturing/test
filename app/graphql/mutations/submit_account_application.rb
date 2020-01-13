@@ -29,7 +29,7 @@ module Mutations
         if account_app.success?
           # account created successfully. invite partner to setup shared.
           current_user.invitations.unclaimed.map(&:handle_delivery)
-
+          current_user.update(completed_onboarding_at: Time.now.utc) unless current_user.completed_onboarding_at
           OpenStruct.new(
             account_application: account_app,
             errors: []
