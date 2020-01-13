@@ -10,6 +10,7 @@
 #  balance_without_pending :bigint           default(0)
 #  cip                     :string
 #  galileo_account_number  :integer          not null
+#  initially_funded_at     :datetime
 #  last_four               :integer
 #  pending_adjustments     :bigint           default(0)
 #  pending_billpay         :bigint           default(0)

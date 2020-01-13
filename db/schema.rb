@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_01_10_162652) do
+ActiveRecord::Schema.define(version: 2020_01_13_172607) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -50,6 +50,7 @@ ActiveRecord::Schema.define(version: 2020_01_10_162652) do
     t.binary "account_number_iv"
     t.integer "last_four"
     t.integer "primary_account_id"
+    t.datetime "initially_funded_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["galileo_account_number"], name: "index_accounts_on_galileo_account_number"
     t.index ["primary_account_id"], name: "index_accounts_on_primary_account_id"
@@ -273,6 +274,7 @@ ActiveRecord::Schema.define(version: 2020_01_10_162652) do
     t.string "pending_partner_last_name"
     t.string "pending_relationship_status"
     t.string "user_type", default: "primary", null: false
+    t.datetime "completed_onboarding_at"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
   end
 
