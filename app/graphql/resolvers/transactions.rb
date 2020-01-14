@@ -5,7 +5,7 @@ module Resolvers
     argument :to, String, required: false
     argument :status, Types::Enum::TransStatus, required: false
 
-    type [Types::AccountType], null: true
+    type [Types::TransactionType], null: true
 
     def resolve(**args)
       return Tran.none unless current_user

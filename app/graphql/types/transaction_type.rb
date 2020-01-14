@@ -14,6 +14,7 @@ module Types
     field :billing_currency_code, Integer, null: true
     field :description, String, null: true
     field :id, ID, null: true
+    field :memos, [Types::MemoType], null: true
     field :merchant_desc, String, null: true
     field :name, String, null: true
     field :posted_at, String, null: true

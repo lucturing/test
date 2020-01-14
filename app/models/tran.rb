@@ -38,6 +38,7 @@
 
 class Tran < ApplicationRecord
   belongs_to :account
+  has_many :memos, as: :source
 
   validates_presence_of :account_id, :amount_in_cents, :name
 
