@@ -1,6 +1,6 @@
 module Galileo
   class Client
-    attr_accessor :access_token, :refresh_token
+    attr_accessor :access_token, :refresh_token, :auth_response
 
     def initialize
       fetch_access_token
@@ -17,7 +17,7 @@ module Galileo
     end
 
     def fetch_access_token
-      response = post(
+      @auth_response = post(
         resource: '/login',
         data: {
           username: ENV['GALILEO_USERNAME'],
@@ -25,11 +25,11 @@ module Galileo
         }
       )
 
-      if response.success?
-        @access_token = response.data.access_token
-        @refresh_token = response.data.refresh_token
+      if auth_response.success?
+        @access_token = auth_response.data.access_token
+        @refresh_token = auth_response.data.refresh_token
       else
-        raise Errors::LoginException.new("Access Token could not be retrieved: #{response.msg}")
+        raise Errors::LoginException.new("Access Token could not be retrieved: #{auth_response.msg}")
       end
     end
 
