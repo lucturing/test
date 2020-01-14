@@ -4,6 +4,8 @@ nav.navbar.navbar-expand-lg.justify-content-between
   ul.nav.justify-content-end
     li
       = link_to 'Users', admin_users_path, class: 'nav-link'
+    li
+      = link_to 'Invitations', admin_invitations_path, class: 'nav-link'
     li.nav-item.dropdown
       = link_to 'System', '#', class: 'nav-link dropdown-toggle', data: { toggle: 'dropdown' }
       .dropdown-menu

@@ -8,6 +8,7 @@ module AdminRoutes
           admins
           accounts
           decryption_logs
+          invitations
           users
         ).map do |resource|
           resources resource
