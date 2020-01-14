@@ -21,9 +21,53 @@ describe Resolvers::Transactions do
 
     context 'with an authenticated user' do
       it 'returns all transactions a user has' do
-        expect(subject.resolve.to_a).to eq [pending.id, posted.id]
+        expect(subject.resolve.pluck(:id)).to eq [pending.id, posted.id]
       end
 
+      it 'returns all pending transactions a user has when specified' do
+        expect(subject.resolve(status: 'pending').pluck(:id)).to eq [pending.id]
+      end
+
+      it 'returns all posted transactions a user has when specified' do
+        expect(subject.resolve(status: 'posted').pluck(:id)).to eq [posted.id]
+      end
+
+      context 'with several days of transactions' do
+        before do
+          @one_week_ago = Timecop.freeze(1.week.ago) { create(:posted_tran, account: account) }
+          @two_weeks_ago = Timecop.freeze(2.weeks.ago) { create(:posted_tran, account: account) }
+        end
+
+        it 'returns all expected transactions when date range matches' do
+          transactions = subject.resolve(from: 1.month.ago.strftime('%Y-%m-%d'))
+          expect(transactions.pluck(:id)).to match_array [
+            pending.id,
+            posted.id,
+            @one_week_ago.id,
+            @two_weeks_ago.id
+          ]
+        end
+
+        it 'returns specific transactions in a date from-based date range' do
+          transactions = subject.resolve(from: 1.week.ago.strftime('%Y-%m-%d'))
+          expect(transactions.pluck(:id)).to match_array [
+            pending.id,
+            posted.id,
+            @one_week_ago.id
+          ]
+        end
+
+        it 'returns a specific set of transaction in a from and to based range' do
+          transactions = subject.resolve(
+            from: 1.month.ago.strftime('%Y-%m-%d'),
+            to: 1.week.ago.strftime('%Y-%m-%d')
+          )
+          expect(transactions.pluck(:id)).to match_array [
+            @one_week_ago.id,
+            @two_weeks_ago.id
+          ]
+        end
+      end
     end
   end
 end

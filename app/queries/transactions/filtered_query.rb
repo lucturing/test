@@ -4,13 +4,13 @@ module Transactions
 
     STATUSES = [:posted, :pending, :all]
 
-    def initialize(user:, from: 10.years.ago, to: Time.now.utc, status: :all)
+    def initialize(user:, from: nil, to: nil, status: nil)
       @user = user
-      @from = from
-      @to = to
-      @status = status
+      @from = from || 10.years.ago.beginning_of_day
+      @to = to || Time.now.utc.end_of_day
+      @status = status.present? ? status.to_sym : :all
 
-      unless status.in? STATUSES
+      unless @status.in? STATUSES
         raise Exception.new("Status must be one of #{STATUSES.join(', ')}, not #{status}")
       end
     end

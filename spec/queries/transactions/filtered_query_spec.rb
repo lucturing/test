@@ -13,31 +13,37 @@ RSpec.describe Transactions::FilteredQuery do
   describe '#new' do
     it 'expects a user argument' do
       expect{ described_class.new }.to raise_error ArgumentError
+      expect{ described_class.new(user: user) }.to_not raise_error
+    end
+
+    it 'optionally takes from, to, and status args' do
+      expect do
+        described_class.new(
+          user: user,
+          from: 1.month.ago,
+          to: Time.now.utc,
+          status: :pending
+        )
+      end
     end
   end
 
-  describe '#in_range' do
-    subject { described_class.new(user: user) }
-
-    it 'requires a start date' do
-      expect{ subject.in_range }.to raise_error ArgumentError
-    end
-
+  describe '#transactions' do
     it 'returns the expected results for :all status' do
       expect(
-        subject.in_range(from: 1.week.ago, status: :all).pluck(:id)
+        described_class.new(user: user, status: :all).transactions.pluck(:id)
       ).to match_array [pending.id, posted.id]
     end
 
     it 'returns the expected results for :posted status' do
       expect(
-        subject.in_range(from: 1.week.ago, status: :posted).pluck(:id)
+        described_class.new(user: user, status: :posted).transactions.pluck(:id)
       ).to match_array [posted.id]
     end
 
     it 'returns the expected results for :pending status' do
       expect(
-        subject.in_range(from: 1.week.ago, status: :pending).pluck(:id)
+        described_class.new(user: user, status: :pending).transactions.pluck(:id)
       ).to match_array [pending.id]
     end
   end

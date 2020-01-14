@@ -9,11 +9,10 @@ module Resolvers
 
     def resolve(**args)
       return Tran.none unless current_user
-      binding.pry
       ::Transactions::FilteredQuery.new(
         user: current_user,
-        from: args[:from] ? (DateTime.parse(args[:from]) rescue nil) : nil,
-        to: args[:to] ? (DateTime.parse(args[:to]) rescue nil) : nil,
+        from: args[:from] ? (DateTime.parse(args[:from]).beginning_of_day rescue nil) : nil,
+        to: args[:to] ? (DateTime.parse(args[:to]).end_of_day rescue nil) : nil,
         status: (args[:status] || :all)
       ).transactions
     end
