@@ -20,7 +20,7 @@ module Galileo
     end
 
     def msg
-      data.msg
+      data&.msg
     end
 
     def success?
