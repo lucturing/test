@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_01_13_172607) do
+ActiveRecord::Schema.define(version: 2020_01_14_200926) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -256,13 +256,15 @@ ActiveRecord::Schema.define(version: 2020_01_13_172607) do
     t.string "external_trans_id"
     t.bigint "gal_original_auth_id"
     t.integer "gal_card_id"
-    t.decimal "settle_amount", precision: 2
     t.integer "settle_currency_code"
-    t.decimal "billing_amount", precision: 2
     t.integer "billing_currency_code"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "settle_amount_in_cents"
+    t.integer "billing_amount_in_cents"
+    t.string "gal_id", null: false
     t.index ["account_id"], name: "index_trans_on_account_id"
+    t.index ["gal_id"], name: "index_trans_on_gal_id", unique: true
     t.index ["posted_at"], name: "index_trans_on_posted_at"
   end
 

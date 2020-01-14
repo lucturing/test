@@ -20,6 +20,7 @@ module Transactions
     def params_from_data
       {
         account: account,
+        gal_id: "#{data.act_type}-#{data.source_id}",
         provider_id: data.provider_transaction_id,
         provider_timestamp: data.provider_timestamp ? DateTime.parse(data.provider_timestamp) : nil,
         activity_type: data.act_id,
@@ -37,9 +38,9 @@ module Transactions
         external_trans_id: data.external_trans_id,
         gal_original_auth_id: data.original_auth_id,
         gal_card_id: data.card_id,
-        settle_amount: data.settle_amount,
+        settle_amount_in_cents: data.settle_amount ? (data.settle_amount.to_f * 100) : nil,
         settle_currency_code: data.settle_curr_code,
-        billing_amount: data.billing_amt,
+        billing_amount_in_cents: data.billing_amount ? (data.billing_amount.to_f * 100) : nil,
         billing_currency_code: data.billing_currency_code
       }
     end
