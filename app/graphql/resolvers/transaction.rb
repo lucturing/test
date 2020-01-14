@@ -7,7 +7,7 @@ module Resolvers
     def resolve(id:)
       return Tran.none unless current_user
 
-      Transactions::FilteredQuery.new(
+      ::Transactions::FilteredQuery.new(
         user: current_user,
         status: :all
       ).transactions.find_by(id: id)
