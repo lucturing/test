@@ -54,6 +54,10 @@ class User < ApplicationRecord
     end
   end
 
+  def transactions
+    Transactions::FilteredQuery.new(user: self).transactions
+  end
+
   def is_partner?
     user_type == 'partner'
   end

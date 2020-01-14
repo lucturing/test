@@ -1,18 +1,21 @@
 module Transactions
   class FilteredQuery
-    attr_reader :user, :transactions
+    attr_reader :user, :transactions, :from, :to, :status
 
     STATUSES = [:posted, :pending, :all]
 
-    def initialize(user:)
+    def initialize(user:, from: 10.years.ago, to: Time.now.utc, status: :all)
       @user = user
+      @from = from
+      @to = to
+      @status = status
+
+      unless status.in? STATUSES
+        raise Exception.new("Status must be one of #{STATUSES.join(', ')}, not #{status}")
+      end
     end
 
-    def in_range(from:, to: Time.now.utc, status: :all)
-      unless status.in? STATUSES
-        raise Exception.new("status must be one of #{STATUSES.join(', ')}, not #{status}")
-      end
-
+    def transactions
       if status == :all
         base.where('authorized_at >= ? AND authorized_at <= ?', from, to).or(
           base.where('posted_at >= ? AND posted_at <= ?', from, to)

@@ -37,8 +37,13 @@
 #
 
 FactoryBot.define do
+  sequence :gal_id do |n|
+    "AD-#{n}"
+  end
+
   factory :tran do
     account { create(:account) }
+    gal_id
     provider_timestamp { Time.now.utc }
     activity_type { "AD" }
     amount_in_cents { rand(150..100000) }
