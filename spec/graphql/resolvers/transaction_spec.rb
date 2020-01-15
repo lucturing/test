@@ -1,4 +1,5 @@
 require 'rails_helper'
+include GraphQL::TestHelpers
 
 describe Resolvers::Transaction do
   let(:user) { create(:user) }
@@ -37,6 +38,43 @@ describe Resolvers::Transaction do
       it 'returns nil if the transaction doesnt exist' do
         expect(subject.resolve(id: 1234)).to eq nil
       end
+    end
+  end
+
+  describe 'integration' do
+    let(:query_string) do
+      <<-GRAPHQL
+        query transaction($id: ID!) {
+          transaction(id: $id) {
+            id
+            account {
+              id
+            }
+            activityType
+            amountInCents
+            authorizedAt
+            billingAmountInCents
+            billingCurrencyCode
+            description
+            memos {
+              id
+            }
+            merchantDesc
+            name
+            postedAt
+            settleAmountInCents
+            settleCurrencyCode
+          }
+        }
+      GRAPHQL
+    end
+
+    let(:response) { query(query_string, variables: { id: posted.id}, context: context) }
+
+    it 'should return the expected response' do
+      expect(response.data).to eq ({
+        "transaction" => TypeMutators::Tran.present(posted)
+      })
     end
   end
 end

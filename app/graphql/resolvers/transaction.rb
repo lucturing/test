@@ -2,7 +2,7 @@ module Resolvers
   class Transaction < BaseResolver
     argument :id, ID, required: false
 
-    type [Types::TransactionType], null: true
+    type Types::TransactionType, null: true
 
     def resolve(id:)
       return Tran.none unless current_user

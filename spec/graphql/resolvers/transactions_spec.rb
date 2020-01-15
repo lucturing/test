@@ -1,4 +1,5 @@
 require 'rails_helper'
+include GraphQL::TestHelpers
 
 describe Resolvers::Transactions do
   let(:user) { create(:user) }
@@ -11,6 +12,47 @@ describe Resolvers::Transactions do
 
   let(:context) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: context, field: nil) }
+
+  describe 'integration' do
+    let(:query_type) { "transactions" }
+    let(:query_string) do
+      <<-GRAPHQL
+        query transactions {
+          transactions {
+            id
+            account {
+              id
+            }
+            activityType
+            amountInCents
+            authorizedAt
+            billingAmountInCents
+            billingCurrencyCode
+            description
+            memos {
+              id
+            }
+            merchantDesc
+            name
+            postedAt
+            settleAmountInCents
+            settleCurrencyCode
+          }
+        }
+      GRAPHQL
+    end
+
+    context 'transaction type' do
+      let(:response) { query(query_string, variables: {}, context: context) }
+
+      it 'should return the expected response' do
+        expect(response.data['transactions']).to match_array [
+          TypeMutators::Tran.present(pending),
+          TypeMutators::Tran.present(posted)
+        ]
+      end
+    end
+  end
 
   describe '#resolve' do
     context 'without an authenticated user' do

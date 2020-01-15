@@ -19,6 +19,11 @@ require File.expand_path('../config/environment', __dir__)
 abort("The Rails environment is running in production mode!") if Rails.env.production?
 require 'rspec/rails'
 require 'factory_bot'
+require 'graphql_helpers'
+
+Dir["#{Rails.root}/spec/support/type_mutators/*.rb"].map do |f|
+  require f
+end
 
 begin
   ActiveRecord::Migration.maintain_test_schema!

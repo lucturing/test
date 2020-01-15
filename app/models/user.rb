@@ -106,4 +106,8 @@ class User < ApplicationRecord
   def name
     [first_name, last_name].join(" ")
   end
+
+  def global_id
+    reportable_identity.global_id
+  end
 end
