@@ -50,20 +50,13 @@ describe Resolvers::Transaction do
             account {
               id
             }
-            activityType
             amountInCents
             authorizedAt
-            billingAmountInCents
-            billingCurrencyCode
-            description
             memos {
               id
             }
-            merchantDesc
             name
             postedAt
-            settleAmountInCents
-            settleCurrencyCode
           }
         }
       GRAPHQL

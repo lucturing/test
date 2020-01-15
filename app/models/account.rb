@@ -41,6 +41,7 @@ class Account < ApplicationRecord
   has_many :cards, dependent: :destroy
   has_many :decryption_logs, as: :source
   has_many :balance_snapshots, dependent: :destroy
+  has_many :trans
 
   def decrypted_account_number(decrypter:, reason: nil)
     log = DecryptionLog.new(decrypter: decrypter, source: self, field: 'account_number', notes: reason)
