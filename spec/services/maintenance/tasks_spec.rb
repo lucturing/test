@@ -33,4 +33,11 @@ RSpec.describe Maintenance::Tasks do
       subject.run_daily
     end
   end
+
+  describe '#run_account_updates' do
+    it 'enqueues the update jobs' do
+      expect(Accounts::UpdaterJob).to receive(:perform_later)
+      subject.run_account_updates
+    end
+  end
 end

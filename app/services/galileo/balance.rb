@@ -6,14 +6,6 @@ module Galileo
       @account = account
     end
 
-    def update
-      fetch_balance
-      Handlers::UpdateBalance.new(
-        account: account,
-        data: balance_data
-      )
-    end
-
     def fetch_balance
       request_log = GalileoApiLog.create(source: account).reload
       @response = client.post(
@@ -38,6 +30,7 @@ module Galileo
         status_code: response.status,
         response_data: response.data
       )
+      balance_data
     end
   end
 end

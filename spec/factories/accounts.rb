@@ -12,6 +12,7 @@
 #  galileo_account_number  :integer          not null
 #  initially_funded_at     :datetime
 #  last_four               :integer
+#  last_updated_at         :datetime
 #  pending_adjustments     :bigint           default(0)
 #  pending_billpay         :bigint           default(0)
 #  pending_purchase        :bigint           default(0)
@@ -26,6 +27,7 @@
 #
 #  index_accounts_on_account_application_id  (account_application_id)
 #  index_accounts_on_galileo_account_number  (galileo_account_number)
+#  index_accounts_on_last_updated_at         (last_updated_at)
 #  index_accounts_on_primary_account_id      (primary_account_id)
 #  index_accounts_on_user_id                 (user_id)
 #

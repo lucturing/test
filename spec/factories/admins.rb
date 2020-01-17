@@ -32,6 +32,14 @@
 
 FactoryBot.define do
   factory :admin do
-    
+    sequence :email do |n|
+      "admin-#{n}@askzeta.com"
+    end
+
+    password { 'P@ssw0rd' }
+
+    factory :system_account_admin do
+      email { "engineering@askzeta.com" }
+    end
   end
 end

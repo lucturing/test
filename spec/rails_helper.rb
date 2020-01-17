@@ -25,6 +25,15 @@ Dir["#{Rails.root}/spec/support/type_mutators/*.rb"].map do |f|
   require f
 end
 
+require 'vcr'
+VCR.configure do |config|
+  config.cassette_library_dir = "#{Rails.root}/spec/fixtures/cassettes"
+  config.hook_into :webmock
+  config.configure_rspec_metadata!
+  # config.filter_sensitive_data('username') { ENV['GALILEO_USERNAME'] }
+  # config.filter_sensitive_data('password') { ENV['GALILEO_PASSWORD'] }
+end
+
 begin
   ActiveRecord::Migration.maintain_test_schema!
 rescue ActiveRecord::PendingMigrationError => e
@@ -36,6 +45,7 @@ RSpec.configure do |config|
   config.include FactoryBot::Syntax::Methods
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
   config.fixture_path = "#{::Rails.root}/spec/fixtures"
+  # config.extend VCR::RSpec::Macros
 
   # If you're not using ActiveRecord, or you'd prefer not to run each of your
   # examples within a transaction, remove the following line or assign false

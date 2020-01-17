@@ -9,6 +9,7 @@ module Galileo
       end
 
       def process
+        binding.pry
         account.update(
           balance: d.balance,
           balance_without_pending: d.balance_without_pending,

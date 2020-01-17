@@ -10,4 +10,8 @@ module Clockwork
   every(1.day, 'Daily Maintenance Tasks', at: '05:00', tz: 'EST') do
     Maintenance::Tasks.new.run_daily
   end
+
+  every(10.minutes, 'Account Updates', at: ['**:00', '**:20', '**:40'], tz: 'UTC') do
+    Maintenance::Tasks.new.run_account_updates
+  end
 end
