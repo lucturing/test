@@ -8,6 +8,7 @@ gem 'rails', '~> 6.0.1'
 
 gem 'bootsnap', '>= 1.4.2', require: false
 gem 'clockwork'
+gem 'dalli'
 gem 'devise'
 gem 'exponent-server-sdk'
 gem 'factory_bot_rails'
