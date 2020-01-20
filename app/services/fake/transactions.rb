@@ -6,7 +6,7 @@ module Fake
       @account = account
       @months_to_generate = months_to_generate
       @vendor_names = Vendors.names.split(",")
-      @index = Tran.count
+      @index = Tran.count + 10
     end
 
     def run
