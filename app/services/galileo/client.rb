@@ -16,22 +16,20 @@ module Galileo
       end
     end
 
-    def refresh_token
-      return @refresh_token if @refresh_token
-      fetch_access_token
-      @refresh_token
-    end
-
     def fetch_access_token
-      response = post(
-        resource: '/login',
-        data: {
-          username: ENV['GALILEO_USERNAME'],
-          password: ENV['GALILEO_PASSWORD']
-        }
+      response = Response.new(
+        connection.post do |req|
+          req.url format_url('/login')
+          req.headers['Content-Type'] = 'application/json'
+          req.body = {
+            username: ENV['GALILEO_USERNAME'],
+            password: ENV['GALILEO_PASSWORD']
+          }.to_json
+        end
       )
+
       if response.success?
-        @refresh_token = response.data.refresh_token
+        # @refresh_token = response.data.refresh_token
         @access_token = response.data.access_token
       else
         raise Errors::LoginException.new("Access Token could not be retrieved: #{response.msg}")
@@ -44,7 +42,7 @@ module Galileo
           req.url format_url(resource)
           req.headers['Content-Type'] = 'application/json'
 
-          if @access_token.present?
+          if access_token.present?
             req.headers["Authorization"] = "Bearer #{access_token}"
           end
 

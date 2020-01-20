@@ -20,25 +20,25 @@
 require 'rails_helper'
 
 RSpec.describe User, type: :model do
-  describe '#factory_associations' do
+  describe '#handle_onboarding' do
     let(:user) { build(:user) }
 
-    it 'creates a profile object when created' do
-      expect(user.profile).to be_nil
-      user.save!
-      expect(user.profile).to be_present
-    end
-
-    it 'doesnt create another profile if called again' do
-      user.save!
-      expect(user.profile).to be_present
-      expect{ user.factory_associations }.to_not change(user, :profile)
+    it 'is called on create' do
+      expect(user).to receive(:handle_onboarding)
+      user.save
     end
 
     it 'is not called on non-creation saving' do
-      expect(user).to receive(:factory_associations)
+      expect(user).to receive(:handle_onboarding)
       user.save!
-      expect(user).to_not receive(:factory_associations)
+      expect(user).to_not receive(:handle_onboarding)
+      user.save
+    end
+
+    it 'proxies the call to the onboarding object' do
+      onb = Users::Onboarding.new(user: user)
+      expect(onb).to receive(:process)
+      expect(Users::Onboarding).to receive(:new).with(user: user).and_return onb
       user.save
     end
   end

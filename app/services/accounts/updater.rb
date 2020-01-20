@@ -33,8 +33,10 @@ module Accounts
     end
 
     def process
-      balance_data = Galileo::Balance.new(account: account).fetch_balance
-      Galileo::Handlers::UpdateBalance.new(account: account, data: balance_data).process
+      Galileo::Handlers::UpdateBalance.new(
+        account: account,
+        data: account.raw_balance_data
+      ).process
     end
   end
 end

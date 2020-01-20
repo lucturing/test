@@ -38,7 +38,7 @@ class User < ApplicationRecord
     delegate a, to: :pfm_user
   end
 
-  after_create :factory_associations
+  after_create :handle_onboarding
 
   {
     kevin: 'kevin@askzeta.com',
@@ -99,8 +99,8 @@ class User < ApplicationRecord
     )
   end
 
-  def factory_associations
-    create_profile unless profile
+  def handle_onboarding
+    Users::Onboarding.new(user: self).process
   end
 
   def name

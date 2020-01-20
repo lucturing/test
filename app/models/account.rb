@@ -45,6 +45,10 @@ class Account < ApplicationRecord
   has_many :balance_snapshots, dependent: :destroy
   has_many :trans
 
+  def raw_balance_data
+    @raw_balance_data ||= Galileo::Balance.new(account: self).fetch_balance
+  end
+
   def decrypted_account_number(decrypter:, reason: nil)
     log = DecryptionLog.new(decrypter: decrypter, source: self, field: 'account_number', notes: reason)
     if decryption_authorized(decrypter)
