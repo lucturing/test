@@ -6,7 +6,6 @@ module Fake
       @account = account
       @months_to_generate = months_to_generate
       @vendor_names = Vendors.names.split(",")
-      @index = Tran.count + 10
     end
 
     def run
@@ -16,7 +15,6 @@ module Fake
 
     def generate_authed
       rand(1..4).times do
-        @index += 1
         vendor_name = vendor_names[rand(0..vendor_names.count)]
         amt = rand(100..35000)
         amt *= -1 if rand(0..4) == 1
@@ -27,7 +25,7 @@ module Fake
           authorized_at: t,
           name: vendor_name,
           account: account,
-          gal_id: "DB-#{@index}"
+          gal_id: "DB-#{SecureRandom.hex}"
         )
       end
     end
@@ -38,7 +36,6 @@ module Fake
 
       while t > months_to_generate.months.ago do
         rand(1..3).times do
-          @index += 1
           vendor_name = vendor_names[rand(0..vendor_names.count)]
           amt = rand(100..35000)
           amt *= -1 if rand(0..4) == 1
@@ -49,7 +46,7 @@ module Fake
             posted_at: t,
             name: vendor_name,
             account: account,
-            gal_id: "DB-#{@index}"
+            gal_id: "DB-#{SecureRandom.hex}"
           )
         end
         t -= 18.hours
