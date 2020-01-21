@@ -17,8 +17,7 @@
 
 FactoryBot.define do
   factory :user_conversation do
-    conversation_id { 1 }
-    user_id { 1 }
-    deleted_at { "2020-01-21 17:33:06" }
+    conversation { create(:conversation) }
+    user { create(:user) }
   end
 end

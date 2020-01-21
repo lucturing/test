@@ -5,6 +5,7 @@ class Types::MutationType < Types::BaseObject
   field :create_pin, mutation: Mutations::CreatePin
   field :create_user, mutation: Mutations::CreateUser
   field :delete_comment, mutation: Mutations::DeleteComment
+  field :delete_conversation, mutation: Mutations::DeleteConversation
   field :edit_alert, mutation: Mutations::EditAlert
   field :edit_invitation, mutation: Mutations::EditInvitation
   field :edit_comment, mutation: Mutations::EditComment

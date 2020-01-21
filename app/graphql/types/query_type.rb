@@ -4,6 +4,7 @@ class Types::QueryType < Types::BaseObject
   field :accounts, resolver: Resolvers::Accounts
   field :alerts, resolver: Resolvers::Alerts
   field :check_email_status, resolver: Resolvers::CheckEmailStatus
+  field :conversations, resolver: Resolvers::Conversations
   field :current_user, resolver: Resolvers::CurrentUser, null: true
   field :transaction, resolver: Resolvers::Transaction, null: true
   field :transactions, resolver: Resolvers::Transactions, null: true
