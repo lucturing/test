@@ -32,6 +32,7 @@ describe Resolvers::Accounts do
   end
 
   describe 'integration' do
+    let!(:system_account) { create(:system_account_admin)}
     let(:query_type) { "accounts" }
     let(:query_string) do
       <<-GRAPHQL
@@ -52,6 +53,13 @@ describe Resolvers::Accounts do
     end
 
     context 'account type' do
+      before do
+        expect_any_instance_of(Account).to receive(:raw_balance_data).and_return(OpenStruct.new(
+          balance: 0,
+          balance_without_pending: 0
+        ))
+      end
+
       let(:response) { query(query_string, variables: {}, context: context) }
 
       it 'should return the expected response' do

@@ -6,9 +6,11 @@ module TypeMutators
         "account" => { "id" => t.account.id.to_s },
         "amountInCents" => t.amount_in_cents,
         "occurredAt" => t.occurred_at.iso8601,
-        "memos" => [],
+        "comments" => [],
         "name" => t.name,
-        "description" => t.description
+        "description" => t.description,
+        "pending" => t.pending,
+        "activityType" => t.activity_type
       }
     end
   end

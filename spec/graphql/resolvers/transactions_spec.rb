@@ -24,12 +24,14 @@ describe Resolvers::Transactions do
               id
             }
             amountInCents
-            authorizedAt
-            memos {
+            activityType
+            occurredAt
+            comments {
               id
             }
             name
-            postedAt
+            description
+            pending
           }
         }
       GRAPHQL

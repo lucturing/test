@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_01_21_142545) do
+ActiveRecord::Schema.define(version: 2020_01_21_195322) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -147,6 +147,28 @@ ActiveRecord::Schema.define(version: 2020_01_21_142545) do
     t.index ["galileo_id"], name: "index_cards_on_galileo_id"
   end
 
+  create_table "comments", force: :cascade do |t|
+    t.string "body", null: false
+    t.integer "creator_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.integer "conversation_id"
+    t.index ["conversation_id"], name: "index_comments_on_conversation_id"
+    t.index ["creator_id"], name: "index_comments_on_creator_id"
+  end
+
+  create_table "conversations", force: :cascade do |t|
+    t.text "user_ids", default: [], null: false, array: true
+    t.string "source_type"
+    t.integer "source_id"
+    t.boolean "chat_enabled", default: false, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
+    t.index ["source_type", "source_id"], name: "index_conversations_on_source_type_and_source_id"
+    t.index ["user_ids"], name: "index_conversations_on_user_ids", using: :gin
+  end
+
   create_table "decryption_logs", force: :cascade do |t|
     t.integer "decrypter_id", null: false
     t.integer "source_id", null: false
@@ -198,17 +220,6 @@ ActiveRecord::Schema.define(version: 2020_01_21_142545) do
     t.index ["claim_token"], name: "index_invitations_on_claim_token", unique: true
     t.index ["email"], name: "index_invitations_on_email"
     t.index ["sender_id"], name: "index_invitations_on_sender_id"
-  end
-
-  create_table "memos", force: :cascade do |t|
-    t.string "body", null: false
-    t.integer "source_id", null: false
-    t.string "source_type", null: false
-    t.integer "creator_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["creator_id"], name: "index_memos_on_creator_id"
-    t.index ["source_type", "source_id"], name: "index_memos_on_source_type_and_source_id"
   end
 
   create_table "products", force: :cascade do |t|

@@ -11,13 +11,6 @@ describe Mutations::EditTransaction do
   let(:partner_tx) { create(:tran, account: create(:account, user: partner)) }
   let(:disallowed_tx) { create(:tran) }
 
-  let(:args) do
-    {
-      id: memo.id,
-      body: 'This is my memo!'
-    }
-  end
-
   context 'user is not signed in' do
     let(:ctx) { { current_user: nil } }
 
@@ -88,16 +81,18 @@ describe Mutations::EditTransaction do
           editTransaction(input: $input) {
             transaction {
               id
-              name
-              amountInCents
-              occurredAt
-              memos {
-                id
-              }
-              description
               account {
                 id
               }
+              amountInCents
+              activityType
+              occurredAt
+              comments {
+                id
+              }
+              name
+              description
+              pending
             }
             errors {
               path

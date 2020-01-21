@@ -24,7 +24,8 @@
 
 class Tran < ApplicationRecord
   belongs_to :account
-  has_many :memos, as: :source
+  has_one :conversation, as: :source
+  has_many :comments, through: :conversations
 
   validates_presence_of :account_id, :amount_in_cents, :name
 
@@ -37,5 +38,9 @@ class Tran < ApplicationRecord
 
   def debit?
     amount_in_cents > 0
+  end
+
+  def can_be_commented_on_by?(user)
+    [account.user.id, account.user.partner&.id].compact.include?(user.id)
   end
 end

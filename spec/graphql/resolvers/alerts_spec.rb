@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 describe Resolvers::Alerts do
-  let(:user) { create(:user) }
+  let!(:user) { create(:user) }
   let(:context) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: context, field: nil) }
   let!(:alert) { create(:alert, user: user) }
@@ -14,8 +14,8 @@ describe Resolvers::Alerts do
     end
 
     context 'with an authenticated user' do
-      it 'returns accounts a user has' do
-        expect(subject.resolve.to_a).to eq [alert]
+      it 'returns alerts a user has' do
+        expect(subject.resolve.to_a.map(&:title)).to match_array(['Fund your account', alert.title])
       end
     end
   end
