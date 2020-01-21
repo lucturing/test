@@ -4,17 +4,14 @@ module Types
 
     field :account, Types::AccountType, null: true
     field :amount_in_cents, Integer, null: true
-    field :authorized_at, String, null: true
-    def authorized_at
-      @object.authorized_at&.iso8601
+    field :occurred_at, String, null: true
+    def occurred_at
+      @object.occurred_at&.iso8601
     end
 
     field :id, ID, null: true
     field :memos, [Types::MemoType], null: true
     field :name, String, null: true
-    field :posted_at, String, null: true
-    def posted_at
-      @object.posted_at&.iso8601
-    end
+    field :pending, Boolean, null: true
   end
 end

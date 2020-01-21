@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_01_15_231908) do
+ActiveRecord::Schema.define(version: 2020_01_21_142545) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -252,33 +252,19 @@ ActiveRecord::Schema.define(version: 2020_01_15_231908) do
 
   create_table "trans", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.string "provider_id"
-    t.datetime "provider_timestamp"
     t.string "activity_type"
-    t.datetime "posted_at"
-    t.datetime "authorized_at"
+    t.datetime "occurred_at"
     t.integer "amount_in_cents", null: false
     t.string "name", null: false
     t.string "description"
-    t.string "gal_source_id"
-    t.string "gal_trans_code"
-    t.bigint "gal_ach_transaction_id"
-    t.bigint "gal_merchant_id"
-    t.string "merchant_desc"
-    t.bigint "gal_terminal_id"
-    t.string "external_trans_id"
-    t.bigint "gal_original_auth_id"
-    t.integer "gal_card_id"
-    t.integer "settle_currency_code"
-    t.integer "billing_currency_code"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.integer "settle_amount_in_cents"
-    t.integer "billing_amount_in_cents"
     t.string "gal_id", null: false
+    t.boolean "pending", default: false
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["gal_id"], name: "index_trans_on_gal_id", unique: true
-    t.index ["posted_at"], name: "index_trans_on_posted_at"
+    t.index ["occurred_at"], name: "index_trans_on_occurred_at"
+    t.index ["pending"], name: "index_trans_on_pending"
   end
 
   create_table "users", force: :cascade do |t|
