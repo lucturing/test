@@ -35,20 +35,19 @@ module Mutations
         return OpenStruct.new(
           comment: nil,
           errors: [error_response('user', "cannot participate in the conversation")]
-        ) if convo && !convo.user_ids.include?(current_user.id.to_s)
+        ) if convo && !convo.user_ids.include?(current_user.id)
 
         if convo.nil?
           convo = Conversation.create(
             source_id: source.id,
             source_type: source.class,
-            user_ids: [current_user.id, current_user.partner&.id],
             chat_enabled: body.include?('@')
-          ) # create a new conversation
-        elsif convo && body.include?('@')
-          convo.update(
-            chat_enabled: true,
-            user_ids: [current_user.id, current_user.partner&.id]
-          ) # escalates it to the messaging center & makes sure both users can see it
+          )
+          convo.user_conversations.create(user: current_user)
+          convo.user_conversations.create(user: current_user.partner) if current_user.partner
+        elsif convo
+          # escalates it to the messaging center & makes sure both users can see it
+          convo.update(chat_enabled: true) if body.include?('@')
         end
 
         comment = Comment.create(
@@ -66,13 +65,16 @@ module Mutations
         return OpenStruct.new(
           comment: nil,
           errors: [error_response('user', "cannot participate in the conversation")]
-        ) if convo && !convo.user_ids.include?(current_user.id.to_s)
+        ) if convo && !convo.user_ids.include?(current_user.id)
 
         comment = Comment.create(
           body: body,
           creator: current_user,
           conversation: convo
         )
+
+        # escalates it to the messaging center & makes sure both users can see it
+        convo.update(chat_enabled: true) if body.include?('@')
       else
         return OpenStruct.new(
           comment: nil,

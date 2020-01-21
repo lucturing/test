@@ -25,7 +25,7 @@
 class Tran < ApplicationRecord
   belongs_to :account
   has_one :conversation, as: :source
-  has_many :comments, through: :conversations
+  has_many :comments, through: :conversation
 
   validates_presence_of :account_id, :amount_in_cents, :name
 

@@ -4,15 +4,18 @@
 #
 #  id              :bigint           not null, primary key
 #  body            :string           not null
+#  deleted_at      :datetime
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  conversation_id :integer
 #  creator_id      :integer          not null
+#  deleted_by_id   :datetime
 #
 # Indexes
 #
 #  index_comments_on_conversation_id  (conversation_id)
 #  index_comments_on_creator_id       (creator_id)
+#  index_comments_on_deleted_at       (deleted_at)
 #
 
 require 'rails_helper'

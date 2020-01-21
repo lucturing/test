@@ -27,7 +27,7 @@ describe Resolvers::Transactions do
             activityType
             occurredAt
             comments {
-              id
+              body
             }
             name
             description

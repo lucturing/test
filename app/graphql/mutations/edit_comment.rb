@@ -11,7 +11,7 @@ module Mutations
     def resolve(id:, body:)
       return OpenStruct.new(comment: nil, errors: []) unless current_user
 
-      comment = current_user.comments.find_by(id: id)
+      comment = current_user.authored_comments.find_by(id: id)
 
       return OpenStruct.new(comment: nil, errors: []) unless comment
 

@@ -11,7 +11,8 @@ module Types
     end
 
     field :id, ID, null: true, description: "The transaction's unique identifier"
-    field :conversation, Types::ConversationType, null: true, description: "A conversation object with associated comments"
+    field :comments, [Types::CommentType], null: true, description: 'Comments about a transaction'
+
     field :name, String, null: true, description: "The user-editable name of the transaction"
     field :description, String, null: true, description: "The non-editable description of the transaction"
     field :pending, Boolean, null: true, description: "Indicator of pending vs posted state"

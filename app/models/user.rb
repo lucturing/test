@@ -25,7 +25,10 @@ class User < ApplicationRecord
   has_many :account_applications
   has_many :accounts
   has_many :invitations, foreign_key: :sender_id
-  has_many :comments, foreign_key: :creator_id
+  has_many :authored_comments, foreign_key: :creator_id, class_name: 'Comment'
+  has_many :user_conversations
+  has_many :conversations, through: :user_conversations
+  has_many :visible_comments, through: :conversations
 
   %i(
     first_name
@@ -53,10 +56,6 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
-  end
-
-  def conversations
-    Conversation.where('user_ids @> ?', "{#{id}}")
   end
 
   def transactions

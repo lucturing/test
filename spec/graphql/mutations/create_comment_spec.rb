@@ -1,4 +1,5 @@
 require 'rails_helper'
+include GraphQL::TestHelpers
 
 describe Mutations::CreateComment do
   let!(:user) { create(:user) }
@@ -73,7 +74,7 @@ describe Mutations::CreateComment do
           expect(response.comment.body).to eq 'a comment'
           expect(response.comment.creator).to eq user
           expect(response.comment.conversation.chat_enabled).to eq false
-          expect(response.comment.conversation.user_ids).to eq [user.id, partner.id].map(&:to_s)
+          expect(response.comment.conversation.user_ids).to eq [user.id, partner.id]
         end
       end
 
@@ -89,13 +90,15 @@ describe Mutations::CreateComment do
           expect(response.comment.creator).to eq user
           expect(response.comment.body).to eq "what is this @#{partner.first_name}"
           expect(response.comment.conversation.chat_enabled).to eq true
-          expect(response.comment.conversation.user_ids).to eq [user.id, partner.id].map(&:to_s)
+          expect(response.comment.conversation.user_ids).to eq [user.id, partner.id]
         end
       end
     end
 
     describe 'for a source with an existing conversation, but no provided conversation_id' do
-      let!(:conversation) { create(:conversation, source: source, user_ids: [user.id, partner.id]) }
+      let!(:conversation) { create(:conversation, source: source) }
+      let!(:user_conversation) { conversation.user_conversations.create(user: user) }
+      let!(:partner_conversation) { conversation.user_conversations.create(user: partner) }
 
       it 'creates a comment for the existing conversation' do
         expect(conversation.comments.count).to eq 0
@@ -119,7 +122,9 @@ describe Mutations::CreateComment do
     end
 
     describe 'for a source with an existing conversation, but a provided conversation_id' do
-      let!(:conversation) { create(:conversation, source: source, user_ids: [user.id, partner.id]) }
+      let!(:conversation) { create(:conversation, source: source) }
+      let!(:user_conversation) { conversation.user_conversations.create(user: user) }
+      let!(:partner_conversation) { conversation.user_conversations.create(user: partner) }
 
       it 'creates a comment for the existing conversation' do
         expect(conversation.comments.count).to eq 0
@@ -134,7 +139,7 @@ describe Mutations::CreateComment do
 
       it 'updates the chat_enabled setting if the body contains a mention' do
         expect(conversation.chat_enabled).to eq false
-        subject.resolve({
+        response = subject.resolve({
           source_id: source.id,
           source_type: source.class.to_s,
           body: "what is this @#{partner.first_name}",
@@ -145,7 +150,9 @@ describe Mutations::CreateComment do
     end
 
     describe 'for an existing conversation with no provided source' do
-      let!(:conversation) { create(:conversation, source: source, user_ids: [user.id, partner.id]) }
+      let!(:conversation) { create(:conversation, source: source) }
+      let!(:user_conversation) { conversation.user_conversations.create(user: user) }
+      let!(:partner_conversation) { conversation.user_conversations.create(user: partner) }
 
       it 'creates the comment for the provided conversation' do
         expect(conversation.comments.count).to eq 0
@@ -160,8 +167,11 @@ describe Mutations::CreateComment do
       end
 
       it 'returns an error if the user is not part of the passed conversation' do
-        conversation.update(user_ids: [20,30])
-        response = subject.resolve({
+        response = described_class.new(
+          object: nil,
+          context: { current_user: create(:user) },
+          field: nil
+        ).resolve({
           body: "what is this @#{partner.first_name}",
           conversation_id: conversation.id
         })
@@ -188,6 +198,55 @@ describe Mutations::CreateComment do
             message: 'must be present'
           }]
         )
+      end
+    end
+  end
+
+  describe 'integration' do
+    let(:query_string) do
+      <<-GRAPHQL
+        mutation createComment($input: CreateCommentInput!) {
+          createComment(input: $input) {
+            comment {
+              id
+              body
+              conversation {
+                id
+                sourceId
+                sourceType
+              }
+            }
+            errors {
+              path
+              message
+            }
+          }
+        }
+      GRAPHQL
+    end
+
+    context 'transaction type' do
+      let(:response) do
+        mutation(
+          query_string,
+          variables: {
+            input: {
+              source_id: source.id,
+              source_type: source.class.to_s,
+              body: 'new name'
+            }
+          },
+          context: { current_user: user }
+        )
+      end
+
+      it 'should return the expected response' do
+        expect{ response }.to change(Comment, :count).by(1)
+        expect(response.data['errors']).to eq nil
+        expect(response.data['createComment']['comment']['id']).to_not eq nil
+        expect(response.data['createComment']['comment']['body']).to eq 'new name'
+        expect(response.data.dig('createComment', 'comment', 'conversation', 'sourceId')).to eq source.id.to_s
+        expect(response.data.dig('createComment', 'comment', 'conversation', 'sourceType')).to eq source.class.to_s
       end
     end
   end
