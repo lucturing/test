@@ -28,8 +28,8 @@ class Tran < ApplicationRecord
 
   validates_presence_of :account_id, :amount_in_cents, :name
 
-  scope :pending, -> { where(posted_at: nil).where.not(authorized_at: nil) }
-  scope :posted, -> { where.not(posted_at: nil) }
+  scope :pending, -> { where(pending: true) }
+  scope :posted, -> { where(pending: false) }
 
   def credit?
     !debit?

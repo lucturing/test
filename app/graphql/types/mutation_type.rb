@@ -8,6 +8,7 @@ class Types::MutationType < Types::BaseObject
   field :edit_invitation, mutation: Mutations::EditInvitation
   field :edit_memo, mutation: Mutations::EditMemo
   field :edit_password, mutation: Mutations::EditPassword
+  field :edit_transaction, mutation: Mutations::EditTransaction
   field :edit_user, mutation: Mutations::EditUser
   field :login, mutation: Mutations::Login
   field :reset_password, mutation: Mutations::ResetPassword

@@ -30,25 +30,18 @@ FactoryBot.define do
   factory :tran do
     account { create(:account) }
     gal_id
-    provider_timestamp { Time.now.utc }
+    occurred_at { Time.now.utc }
     activity_type { "AD" }
     amount_in_cents { rand(150..100000) }
     name { Faker::Company.name }
     description { 'money moves!' }
 
-    after(:build) do |t|
-      t.settle_amount_in_cents = t.amount_in_cents
-      t.billing_amount_in_cents = t.settle_amount_in_cents
-    end
-
     factory :pending_tran do
-      authorized_at { 12.hours.ago }
-      posted_at { nil }
+      pending { true }
     end
 
     factory :posted_tran do
-      authorized_at { 12.hours.ago }
-      posted_at { Time.now.utc }
+      pending { false }
     end
   end
 end

@@ -17,14 +17,12 @@ module Transactions
 
     def transactions
       if status == :all
-        base.where('authorized_at >= ? AND authorized_at <= ?', from, to).or(
-          base.where('posted_at >= ? AND posted_at <= ?', from, to)
-        )
+        base
       elsif status == :posted
-        base.posted.where(posted_at: from..to)
+        base.posted
       elsif status == :pending
-        base.pending.where(authorized_at: from..to)
-      end
+        base.pending
+      end.where(occurred_at: from..to)
     end
 
     private
