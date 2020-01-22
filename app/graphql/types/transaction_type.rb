@@ -16,5 +16,10 @@ module Types
     field :name, String, null: true, description: "The user-editable name of the transaction"
     field :description, String, null: true, description: "The non-editable description of the transaction"
     field :pending, Boolean, null: true, description: "Indicator of pending vs posted state"
+
+    field :ownership, String, null: true, description: 'If the ownership is personal or partner'
+    def ownership
+      @object.account.user_id == @current_user.id
+    end
   end
 end

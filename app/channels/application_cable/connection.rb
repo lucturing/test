@@ -8,5 +8,9 @@ module ApplicationCable
       authenticate!
       self.current_user = @current_user
     end
+
+    def disconnect
+      # Any cleanup work needed when the cable connection is cut.
+    end
   end
 end
