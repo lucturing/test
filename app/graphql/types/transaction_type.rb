@@ -19,7 +19,7 @@ module Types
 
     field :ownership, String, null: true, description: 'If the ownership is personal or partner'
     def ownership
-      @object.account.user_id == @current_user.id
+      @object.account.user_id == @context[:current_user]&.id ? 'personal' : 'partner'
     end
   end
 end
