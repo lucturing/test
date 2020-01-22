@@ -3,6 +3,18 @@ require './config/boot'
 require './config/environment'
 
 module Clockwork
+  every(3.seconds, 'Websocket Updates', tz: 'UTC') do
+    # first argument - name of subscription, snake or camelcase
+    # second argument - data to return to the subscription
+    # third argument - scope used by subscription_scope (we use current_user.id)
+    ZetaSchema.subscriptions.trigger('time_and_color', {}, {
+      color: 'red',
+      current_user_name: 'Clock name',
+      is_update: true,
+      time: Time.now.utc.iso8601
+    }, scope: 1)
+  end
+
   every(1.hour, 'Hourly Maintenance Tasks', at: '*:00', tz: 'UTC') do
     Maintenance::Tasks.new.run_hourly
   end

@@ -32,12 +32,20 @@ module AuthenticateUser
   private
 
   def auth_header
-    @auth_header ||= request.headers['Authorization']
+    @auth_header ||= request_auth_header || request_auth_param
   end
 
   def auth_token
-    @auth_token ||= auth_header.split(' ')[1].tap do |t|
+    @auth_token ||= (auth_header || '').split(' ')[1].tap do |t|
       raise InvalidHeader.new 'missing token' if t.nil?
     end
+  end
+
+  def request_auth_header
+    request.headers['Authorization']
+  end
+
+  def request_auth_param
+    "Bearer #{request.params['t']}"
   end
 end
