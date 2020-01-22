@@ -1,11 +1,16 @@
 class Types::MutationType < Types::BaseObject
   field :claim_invitation, mutation: Mutations::ClaimInvitation
   field :create_invitation, mutation: Mutations::CreateInvitation
+  field :create_comment, mutation: Mutations::CreateComment
   field :create_pin, mutation: Mutations::CreatePin
   field :create_user, mutation: Mutations::CreateUser
+  field :delete_comment, mutation: Mutations::DeleteComment
+  field :delete_conversation, mutation: Mutations::DeleteConversation
   field :edit_alert, mutation: Mutations::EditAlert
   field :edit_invitation, mutation: Mutations::EditInvitation
+  field :edit_comment, mutation: Mutations::EditComment
   field :edit_password, mutation: Mutations::EditPassword
+  field :edit_transaction, mutation: Mutations::EditTransaction
   field :edit_user, mutation: Mutations::EditUser
   field :login, mutation: Mutations::Login
   field :reset_password, mutation: Mutations::ResetPassword

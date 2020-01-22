@@ -1,0 +1,28 @@
+.row
+  .col.sm
+    h1 Unclaimed Invitations
+
+.row
+  .col
+    .table-responsive
+      table.table.table-bordered.table-hover
+        thead.thead-dark
+          tr
+            th ID
+            th Sender
+            th Email
+            th Phone Number
+            th Verification Code
+            th Claim Token
+        tbody
+          - @unclaimed.map do |invite|
+            tr
+              td= invite.id
+              - if invite.sender
+                td= link_to invite.sender.email, admin_user_path(invite.sender)
+              - else
+                td DELETED
+              td= invite.email
+              td= invite.phone_number
+              td= invite.verification_code
+              td= invite.claim_token

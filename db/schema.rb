@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_01_13_172607) do
+ActiveRecord::Schema.define(version: 2020_01_21_223533) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -51,8 +51,10 @@ ActiveRecord::Schema.define(version: 2020_01_13_172607) do
     t.integer "last_four"
     t.integer "primary_account_id"
     t.datetime "initially_funded_at"
+    t.datetime "last_updated_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["galileo_account_number"], name: "index_accounts_on_galileo_account_number"
+    t.index ["last_updated_at"], name: "index_accounts_on_last_updated_at"
     t.index ["primary_account_id"], name: "index_accounts_on_primary_account_id"
     t.index ["user_id"], name: "index_accounts_on_user_id"
   end
@@ -143,6 +145,31 @@ ActiveRecord::Schema.define(version: 2020_01_13_172607) do
     t.jsonb "freeze_info", default: {}, null: false
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["galileo_id"], name: "index_cards_on_galileo_id"
+  end
+
+  create_table "comments", force: :cascade do |t|
+    t.string "body", null: false
+    t.integer "creator_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.integer "conversation_id"
+    t.datetime "deleted_at"
+    t.datetime "deleted_by_id"
+    t.index ["conversation_id"], name: "index_comments_on_conversation_id"
+    t.index ["creator_id"], name: "index_comments_on_creator_id"
+    t.index ["deleted_at"], name: "index_comments_on_deleted_at"
+  end
+
+  create_table "conversations", force: :cascade do |t|
+    t.string "source_type"
+    t.integer "source_id"
+    t.boolean "chat_enabled", default: false, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "deleted_at"
+    t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
+    t.index ["deleted_at"], name: "index_conversations_on_deleted_at"
+    t.index ["source_type", "source_id"], name: "index_conversations_on_source_type_and_source_id"
   end
 
   create_table "decryption_logs", force: :cascade do |t|
@@ -239,31 +266,29 @@ ActiveRecord::Schema.define(version: 2020_01_13_172607) do
 
   create_table "trans", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.string "provider_id"
-    t.datetime "provider_timestamp"
     t.string "activity_type"
-    t.datetime "posted_at"
-    t.datetime "authorized_at"
+    t.datetime "occurred_at"
     t.integer "amount_in_cents", null: false
     t.string "name", null: false
     t.string "description"
-    t.string "gal_source_id"
-    t.string "gal_trans_code"
-    t.bigint "gal_ach_transaction_id"
-    t.bigint "gal_merchant_id"
-    t.string "merchant_desc"
-    t.bigint "gal_terminal_id"
-    t.string "external_trans_id"
-    t.bigint "gal_original_auth_id"
-    t.integer "gal_card_id"
-    t.decimal "settle_amount", precision: 2
-    t.integer "settle_currency_code"
-    t.decimal "billing_amount", precision: 2
-    t.integer "billing_currency_code"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "gal_id", null: false
+    t.boolean "pending", default: false
     t.index ["account_id"], name: "index_trans_on_account_id"
-    t.index ["posted_at"], name: "index_trans_on_posted_at"
+    t.index ["gal_id"], name: "index_trans_on_gal_id", unique: true
+    t.index ["occurred_at"], name: "index_trans_on_occurred_at"
+    t.index ["pending"], name: "index_trans_on_pending"
+  end
+
+  create_table "user_conversations", force: :cascade do |t|
+    t.integer "conversation_id"
+    t.integer "user_id"
+    t.datetime "deleted_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["conversation_id"], name: "index_user_conversations_on_conversation_id"
+    t.index ["user_id"], name: "index_user_conversations_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|

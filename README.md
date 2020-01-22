@@ -125,3 +125,13 @@ For a model like Profile, this solution would look like this:
   window, and take the whole app offline
 
 - Create a database backup before you do this incase keys get butchered and you have to restore data from backup
+
+# Faking Transaction Data
+
+First, go through onboarding, create a user with an account and all that jazz.
+Go into a rails console, and execute:
+
+```ruby
+a = Account.last # or whatever account you want to generate data for
+Fake::Transactions.new(account: a, months_to_generate: 2).run
+```

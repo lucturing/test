@@ -12,6 +12,7 @@
 #  galileo_account_number  :integer          not null
 #  initially_funded_at     :datetime
 #  last_four               :integer
+#  last_updated_at         :datetime
 #  pending_adjustments     :bigint           default(0)
 #  pending_billpay         :bigint           default(0)
 #  pending_purchase        :bigint           default(0)
@@ -24,26 +25,11 @@
 #
 # Indexes
 #
-#  index_accounts_on_access_token_at_close               (access_token_at_close)
-#  index_accounts_on_category                            (category)
-#  index_accounts_on_closed_at                           (closed_at)
-#  index_accounts_on_credit_api_enabled                  (credit_api_enabled)
-#  index_accounts_on_do_not_sync                         (do_not_sync)
-#  index_accounts_on_first_processing_completed_at       (first_processing_completed_at)
-#  index_accounts_on_historical_processing_completed_at  (historical_processing_completed_at)
-#  index_accounts_on_institution_id                      (institution_id)
-#  index_accounts_on_nickname                            (nickname)
-#  index_accounts_on_offline                             (offline)
-#  index_accounts_on_offlined_at                         (offlined_at)
-#  index_accounts_on_ownership                           (ownership)
-#  index_accounts_on_plaid_available_products            (plaid_available_products)
-#  index_accounts_on_plaid_name                          (plaid_name)
-#  index_accounts_on_plaid_webhook_id                    (plaid_webhook_id)
-#  index_accounts_on_shadow                              (shadow)
-#  index_accounts_on_system                              (system)
-#  index_accounts_on_unlinked_at                         (unlinked_at)
-#  index_accounts_on_user_id                             (user_id)
-#  index_accounts_on_visibility                          (visibility)
+#  index_accounts_on_account_application_id  (account_application_id)
+#  index_accounts_on_galileo_account_number  (galileo_account_number)
+#  index_accounts_on_last_updated_at         (last_updated_at)
+#  index_accounts_on_primary_account_id      (primary_account_id)
+#  index_accounts_on_user_id                 (user_id)
 #
 
 FactoryBot.define do

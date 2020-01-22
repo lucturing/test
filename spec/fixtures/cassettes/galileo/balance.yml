@@ -1,0 +1,83 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://sandbox.galileo-ft.com/intserv/4.0/login
+    body:
+      encoding: UTF-8
+      string: '{"username":"wnf50g-0139","password":"hclDKG2M1vXOf08p"}'
+    headers:
+      User-Agent:
+      - Faraday v0.17.1
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Thu, 16 Jan 2020 21:22:03 GMT
+      Content-Length:
+      - '1302'
+      Content-Type:
+      - application/json
+      Set-Cookie:
+      - TS012d9947=012fd6b1284a6add9f801dc33af08b5ac4f864ac52c2fe31e2f2ab7e1b9c0b0b2aa6c08928421ebe83080c81d66363fef8466a63f7aa60793508297ceb4f47aafc8b7f1fba;
+        Path=/; Domain=.galileo-ft.com
+      - f5avrbbbbbbbbbbbbbbbb=CFGGCBLCBNECJCKCOPAICDHPKFGOFGKLJOEKADANGJOJNJKDMFEHHJCHMAANDGDODDPNAKOBMCODFOEONNMDIECCJJCAPKLLADICMNJPBHLPAFDFLNBCKINAGACJHGDE;
+        HttpOnly; secure
+    body:
+      encoding: UTF-8
+      string: '{"access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJpYXQiOjE1NzkyMDk3MjMsIm5iZiI6MTU3OTIwOTcyMywianRpIjoiZDAwNDg0ZTUtOGJkNi00MjA2LWFkMTUtZWYyMTI5Njc5MjUzIiwiZXhwIjoxNTc5MjEwNjIzLCJpZGVudGl0eSI6InduZjUwZy0wMTM5IiwiZnJlc2giOmZhbHNlLCJ0eXBlIjoiYWNjZXNzIiwidXNlcl9jbGFpbXMiOnsicHJvdmlkZXJJZCI6MjAxMDZ9fQ.ivXPTDePx-D5v7glK_GmpbFfo2pMyub1JC7LSBI9RmkoQMgV5IBHQcZCQeDboKIaghBlvN97Zx0wnsoLnGdu776o4wNxnhgWth-cjxNPZ7OX2mSjIdj1U56WaWKvxiwOJqWzZnPYOUioW5TNwwkKwRGKHPf_TTW_TGa0KLWyqeCYzYlolwt6_ltHKGPfJwertjTpUinLh4RZMrXO37EL-Oky0w6ZGTAmeGlnoV4CZVfV1RWGGSzb73hBl4m1o1fNrL28YSHIDi22UauBKfFBAKj08NDBzZOhxBCagS5KFm3Ig63aieAPQhVqu8DglAicFzJbcYqSH6sD-jxaoUmcxw",
+        "refresh_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJpYXQiOjE1NzkyMDk3MjMsIm5iZiI6MTU3OTIwOTcyMywianRpIjoiZTgyN2MwMmUtYWU1Mi00N2UwLWI2MDYtYTcxYzUzZWQ3NWYyIiwiZXhwIjoxNTc5Mjk2MTIzLCJpZGVudGl0eSI6InduZjUwZy0wMTM5IiwidHlwZSI6InJlZnJlc2giLCJ1c2VyX2NsYWltcyI6eyJwcm92aWRlcklkIjoyMDEwNn19.IZJf_pkUf2P86r8TSDKoovLT1YoDGn3lGeXnjop5OzrpqMb5njYXhXbUYnjwxCV7KhgETjkNNbaKTvAwVYSkPARTNPW5lFUqMRqdr6tVWiUadXUmUr7b39l-1HKGn7j4GQnD30Gcf3dGdiFQZp5YpaqjWpw6zwI46ZX2gpGKKa1MIOJHU-kvDFdJBfB58LJj3JCApSoAp1aQZe_WJSpmn7c6j1x7JcaFVSkjUhJ8oV7XtM31V8ZlrM-FaVA6n-2WMXZf3K-EVug6MoTncs0WAtbzQhb2E3YEdiIXntUw6ql6_DwQq71bQvv8ln5t0rGK4K7cQC9KS2cnFWKTM_PjVA",
+        "msg": "Success"}
+
+        '
+    http_version: 
+  recorded_at: Thu, 16 Jan 2020 21:22:21 GMT
+- request:
+    method: post
+    uri: https://sandbox.galileo-ft.com/intserv/4.0/getBalance
+    body:
+      encoding: UTF-8
+      string: '{"transactionId":"2162559f-abad-483f-b056-2eda9de37f14","accountNo":null}'
+    headers:
+      User-Agent:
+      - Faraday v0.17.1
+      Content-Type:
+      - application/json
+      Authorization:
+      - Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJpYXQiOjE1NzkyMDk3MjMsIm5iZiI6MTU3OTIwOTcyMywianRpIjoiZDAwNDg0ZTUtOGJkNi00MjA2LWFkMTUtZWYyMTI5Njc5MjUzIiwiZXhwIjoxNTc5MjEwNjIzLCJpZGVudGl0eSI6InduZjUwZy0wMTM5IiwiZnJlc2giOmZhbHNlLCJ0eXBlIjoiYWNjZXNzIiwidXNlcl9jbGFpbXMiOnsicHJvdmlkZXJJZCI6MjAxMDZ9fQ.ivXPTDePx-D5v7glK_GmpbFfo2pMyub1JC7LSBI9RmkoQMgV5IBHQcZCQeDboKIaghBlvN97Zx0wnsoLnGdu776o4wNxnhgWth-cjxNPZ7OX2mSjIdj1U56WaWKvxiwOJqWzZnPYOUioW5TNwwkKwRGKHPf_TTW_TGa0KLWyqeCYzYlolwt6_ltHKGPfJwertjTpUinLh4RZMrXO37EL-Oky0w6ZGTAmeGlnoV4CZVfV1RWGGSzb73hBl4m1o1fNrL28YSHIDi22UauBKfFBAKj08NDBzZOhxBCagS5KFm3Ig63aieAPQhVqu8DglAicFzJbcYqSH6sD-jxaoUmcxw
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Thu, 16 Jan 2020 21:22:04 GMT
+      Content-Length:
+      - '495'
+      Content-Type:
+      - application/xml
+      Set-Cookie:
+      - TS012d9947=012fd6b128489d976b292e22a569e31bed6b814fb32183fb3ef792de898e2295c31124e757c1450e549ad77c6d476d1ea9afc62317265672ecf015e94df7e093866d5bbf9d;
+        Path=/; Domain=.galileo-ft.com
+      - f5avrbbbbbbbbbbbbbbbb=IEJAMBIMLKFGDNFLFKFHMHPHGMKKNMBKEOICLODOEODBJNECHPNPCLKINNAKKAOIKBMPOFNJLDEDAEOFHOJPMJHDGCEAPPNGBDHANPMEIPLBMPGALNHEFCIBNKOILMDH;
+        HttpOnly; secure
+    body:
+      encoding: UTF-8
+      string: <?xml version="1.0" encoding="UTF-8" ?><response><status_code>2</status_code><status>Invalid
+        parameter(s)</status><processing_time>0.004518985748291016</processing_time><response_data></response_data><echo><provider_transaction_id></provider_transaction_id><provider_timestamp></provider_timestamp><transaction_id>2162559f-abad-483f-b056-2eda9de37f14</transaction_id></echo><system_timestamp>2020-01-16
+        14:22:04</system_timestamp><errors><error>Field may not be null.</error></errors></response>
+    http_version: 
+  recorded_at: Thu, 16 Jan 2020 21:22:21 GMT
+recorded_with: VCR 5.0.0

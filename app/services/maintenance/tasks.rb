@@ -16,5 +16,10 @@ module Maintenance
       Cards::UpdateCardJob.perform_later
       true
     end
+
+    def run_account_updates
+      Accounts::UpdaterJob.perform_later
+      true
+    end
   end
 end

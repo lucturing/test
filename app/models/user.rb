@@ -41,6 +41,10 @@ class User < ApplicationRecord
   has_many :account_applications
   has_many :accounts
   has_many :invitations, foreign_key: :sender_id
+  has_many :authored_comments, foreign_key: :creator_id, class_name: 'Comment'
+  has_many :user_conversations
+  has_many :conversations, through: :user_conversations
+  has_many :visible_comments, through: :conversations
 
   %i(
     first_name
@@ -53,7 +57,7 @@ class User < ApplicationRecord
     delegate a, to: :pfm_user
   end
 
-  after_create :factory_associations
+  after_create :handle_onboarding
 
   {
     kevin: 'kevin@askzeta.com',
@@ -68,6 +72,10 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def transactions
+    Transactions::FilteredQuery.new(user: self).transactions
   end
 
   def is_partner?
@@ -110,11 +118,15 @@ class User < ApplicationRecord
     )
   end
 
-  def factory_associations
-    create_profile unless profile
+  def handle_onboarding
+    Users::Onboarding.new(user: self).process
   end
 
   def name
     [first_name, last_name].join(" ")
+  end
+
+  def global_id
+    reportable_identity.global_id
   end
 end

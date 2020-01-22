@@ -1,12 +1,5 @@
 module Galileo
   class Client
-    attr_accessor :access_token, :refresh_token
-
-    def initialize
-      fetch_access_token
-      self
-    end
-
     def api_url
       case ENV['GALILEO_ENV']
       when 'production'
@@ -16,18 +9,28 @@ module Galileo
       end
     end
 
+    def access_token
+      return @access_token if @access_token.present?
+      @access_token = Rails.cache.fetch('galileo-access-token') do
+        fetch_access_token
+      end
+    end
+
     def fetch_access_token
-      response = post(
-        resource: '/login',
-        data: {
-          username: ENV['GALILEO_USERNAME'],
-          password: ENV['GALILEO_PASSWORD']
-        }
+      response = Response.new(
+        connection.post do |req|
+          req.url format_url('/login')
+          req.headers['Content-Type'] = 'application/json'
+          req.body = {
+            username: ENV['GALILEO_USERNAME'],
+            password: ENV['GALILEO_PASSWORD']
+          }.to_json
+        end
       )
 
       if response.success?
+        # @refresh_token = response.data.refresh_token
         @access_token = response.data.access_token
-        @refresh_token = response.data.refresh_token
       else
         raise Errors::LoginException.new("Access Token could not be retrieved: #{response.msg}")
       end
