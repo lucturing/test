@@ -29,22 +29,49 @@ RSpec.describe Transactions::FilteredQuery do
   end
 
   describe '#transactions' do
-    it 'returns the expected results for :all status' do
-      expect(
-        described_class.new(user: user, status: :all).transactions.pluck(:id)
-      ).to match_array [pending.id, posted.id]
+    context 'status filters' do
+      it 'returns the expected results for :all status' do
+        expect(
+          described_class.new(user: user, status: :all).transactions.pluck(:id)
+        ).to match_array [pending.id, posted.id]
+      end
+
+      it 'returns the expected results for :posted status' do
+        expect(
+          described_class.new(user: user, status: :posted).transactions.pluck(:id)
+        ).to match_array [posted.id]
+      end
+
+      it 'returns the expected results for :pending status' do
+        expect(
+          described_class.new(user: user, status: :pending).transactions.pluck(:id)
+        ).to match_array [pending.id]
+      end
     end
 
-    it 'returns the expected results for :posted status' do
-      expect(
-        described_class.new(user: user, status: :posted).transactions.pluck(:id)
-      ).to match_array [posted.id]
-    end
+    context 'ownership filters' do
+      let(:partner) { create(:user) }
+      let!(:relationship) { Relationship.create_couple(user: user, partner: partner) }
+      let(:partner_account) { create(:account, user: partner) }
+      let!(:partner_posted) { create(:posted_tran, account: partner_account) }
 
-    it 'returns the expected results for :pending status' do
-      expect(
-        described_class.new(user: user, status: :pending).transactions.pluck(:id)
-      ).to match_array [pending.id]
+      it 'returns expected transactions for all ownership' do
+        expect(
+          described_class.new(user: user, ownership: :all).transactions.pluck(:id)
+        ).to match_array [pending.id, posted.id, partner_posted.id]
+      end
+
+      it 'returns expected transactions for all personal' do
+        expect(
+          described_class.new(user: user, ownership: :personal).transactions.pluck(:id)
+        ).to match_array [pending.id, posted.id]
+      end
+
+      it 'returns expected transactions for all partner' do
+        expect(
+          described_class.new(user: user, ownership: :partner).transactions.pluck(:id)
+        ).to match_array [partner_posted.id]
+      end
     end
   end
 end
