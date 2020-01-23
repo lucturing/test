@@ -18,7 +18,7 @@ class GraphqlChannel < ApplicationCable::Channel
     }.with_indifferent_access
 
     result = WasabiSchema.execute(
-      query,
+      query: query,
       variables: variables,
       context: context,
       operation_name: operation_name

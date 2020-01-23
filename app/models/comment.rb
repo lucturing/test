@@ -21,4 +21,12 @@
 class Comment < ApplicationRecord
   belongs_to :creator, class_name: 'User', optional: true
   belongs_to :conversation
+
+  after_create :notify_subscriber_of_create
+
+  def notify_subscriber_of_create
+    conversation.user_ids.map do |user_id|
+      WasabiSchema.subscriptions.trigger("conversation", {}, self, scope: user_id)
+    end
+  end
 end

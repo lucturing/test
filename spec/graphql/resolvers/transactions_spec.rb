@@ -58,7 +58,7 @@ describe Resolvers::Transactions do
 
     context 'with an authenticated user' do
       it 'returns all transactions a user has' do
-        expect(subject.resolve.pluck(:id)).to eq [pending.id, posted.id]
+        expect(subject.resolve.pluck(:id)).to eq [posted.id, pending.id]
       end
 
       it 'returns all pending transactions a user has when specified' do
