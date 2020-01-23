@@ -50,7 +50,7 @@ class User < ApplicationRecord
     jess: 'jessica@askzeta.com'
   }.map do |m, e|
     define_singleton_method "#{m}" do
-      User.find(PfmUser.find_by(email: e).id)
+      User.find_by(pfm_user_id: PfmUser.find_by(email: e).id)
     end
 
     define_method "#{m}?" do
