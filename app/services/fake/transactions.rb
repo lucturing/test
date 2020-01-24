@@ -22,7 +22,9 @@ module Fake
         Tran.create(
           activity_type: 'DB',
           amount_in_cents: amt,
-          authorized_at: t,
+          occurred_at: t,
+          pending: true,
+          description: vendor_name,
           name: vendor_name,
           account: account,
           gal_id: "DB-#{SecureRandom.hex}"
@@ -42,8 +44,9 @@ module Fake
           Tran.create(
             activity_type: 'DB',
             amount_in_cents: amt,
-            authorized_at: t,
-            posted_at: t,
+            occurred_at: t,
+            pending: false,
+            description: vendor_name,
             name: vendor_name,
             account: account,
             gal_id: "DB-#{SecureRandom.hex}"
