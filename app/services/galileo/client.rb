@@ -11,7 +11,7 @@ module Galileo
 
     def access_token
       return @access_token if @access_token.present?
-      @access_token = Rails.cache.fetch('galileo-access-token') do
+      @access_token = Rails.cache.fetch('galileo-access-token', expires_in: 10.minutes) do
         fetch_access_token
       end
     end

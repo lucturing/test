@@ -11,6 +11,7 @@ module Mutations
     argument :occupation, String, required: false
     argument :pay_frequency, String, required: false
     argument :phone_number, String, required: false
+    argument :relationship_status, String, required: false
     argument :source_of_income, String, required: false
     argument :ssn, String, required: false
     argument :state, String, required: false
@@ -33,6 +34,10 @@ module Mutations
 
       update_pfm_user(args)
       update_user_profile(args)
+
+      if args[:relationship_status].present?
+        user.relationships.last.update(relationship_status: args[:relationship_status])
+      end
 
       return OpenStruct.new(
         user: current_user,

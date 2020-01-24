@@ -5,6 +5,7 @@ module Mutations
     argument :id, ID, required: true
     argument :email, String, required: false
     argument :phone_number, String, required: false
+    argument :resend, Boolean, required: false
 
     # Partner attrs
     argument :pending_partner_first_name, String, required: false
@@ -14,7 +15,7 @@ module Mutations
     field :invitation, Types::InvitationType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(id:, email: nil, phone_number: nil, pending_partner_first_name: nil, pending_partner_last_name: nil, pending_relationship_status: nil)
+    def resolve(id:, email: nil, phone_number: nil, pending_partner_first_name: nil, pending_partner_last_name: nil, pending_relationship_status: nil, resend: false)
       return OpenStruct.new(
         invitation: nil,
         errors: [error_response('user', 'must be signed in')]
@@ -57,6 +58,10 @@ module Mutations
       current_user.update(pending_partner_first_name: pending_partner_first_name) if pending_partner_first_name.present?
       current_user.update(pending_partner_last_name: pending_partner_last_name) if pending_partner_last_name.present?
       current_user.update(pending_relationship_status: pending_relationship_status) if pending_relationship_status.present?
+
+      if resend
+        invitation.enqueue_delivery
+      end
 
       OpenStruct.new(
         invitation: invitation,
