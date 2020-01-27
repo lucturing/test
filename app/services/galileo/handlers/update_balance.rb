@@ -10,11 +10,11 @@ module Galileo
 
       def process
         account.update(
-          balance: d.balance,
-          balance_without_pending: d.balance_without_pending,
-          pending_adjustments: d.pending_adjustments,
-          pending_billpay: d.pending_billpay,
-          pending_purchase: d.pending_purchase
+          balance: data.balance,
+          balance_without_pending: data.balance_without_pending,
+          pending_adjustments: data.pending_adjustments,
+          pending_billpay: data.pending_billpay,
+          pending_purchase: data.pending_purchase
         )
       end
     end
