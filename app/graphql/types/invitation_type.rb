@@ -1,6 +1,6 @@
 module Types
   class InvitationType < BaseObject
-    description 'A application for a Zeta account'
+    description 'A invitation for a user to join their partner'
 
     field :id, ID, null: true
     field :body, String, null: true

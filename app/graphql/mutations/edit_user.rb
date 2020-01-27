@@ -36,7 +36,7 @@ module Mutations
       update_user_profile(args)
 
       if args[:relationship_status].present?
-        user.relationships.last.update(relationship_status: args[:relationship_status])
+        current_user.relationships.last.update(relationship_status: args[:relationship_status])
       end
 
       return OpenStruct.new(
