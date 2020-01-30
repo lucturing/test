@@ -3,22 +3,23 @@
 # Table name: invitations
 #
 #  id                :bigint           not null, primary key
-#  body              :text             not null
-#  claimed           :boolean          default(FALSE), not null
-#  deliveries        :text             default([]), is an Array
-#  email             :string
-#  email_deliverable :boolean          default(TRUE), not null
-#  onboarding_type   :string           default("main"), not null
-#  subject           :text             not null
-#  verification_code :string
+#  body              :text             default("")
+#  claim_token       :string           not null
+#  claimed_at        :datetime
+#  delivered_at      :datetime
+#  email             :string           not null
+#  phone_number      :string           not null
+#  subject           :text             default("")
+#  verification_code :string           not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
-#  recipient_id      :integer          not null
 #  sender_id         :integer          not null
 #
 # Indexes
 #
-#  index_invitations_on_claimed  (claimed)
+#  index_invitations_on_claim_token  (claim_token) UNIQUE
+#  index_invitations_on_email        (email)
+#  index_invitations_on_sender_id    (sender_id)
 #
 
 FactoryBot.define do

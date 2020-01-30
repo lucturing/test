@@ -7,6 +7,7 @@ class Types::MutationType < Types::BaseObject
   field :delete_comment, mutation: Mutations::DeleteComment
   field :delete_conversation, mutation: Mutations::DeleteConversation
   field :edit_alert, mutation: Mutations::EditAlert
+  field :edit_card, mutation: Mutations::EditCard
   field :edit_invitation, mutation: Mutations::EditInvitation
   field :edit_comment, mutation: Mutations::EditComment
   field :edit_password, mutation: Mutations::EditPassword
