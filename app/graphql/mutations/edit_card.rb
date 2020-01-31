@@ -4,11 +4,12 @@ module Mutations
 
     argument :id, ID, required: true
     argument :status, String, required: true
+    argument :reason, String, required: false
 
     field :card, Types::CardType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(id:, status:)
+    def resolve(id:, status:, reason: nil)
       card = Card.find_by(
         account_id: current_user.accounts.pluck(:id),
         id: id
@@ -19,9 +20,21 @@ module Mutations
         errors: [error_response('id', 'could not be found')]
       ) unless card
 
+      if status == 'frozen'
+        card.update(status: 'frozen')
+      elsif status == 'active'
+        card.update(status: 'active')
+      elsif status == 'replace'
+        return OpenStruct.new(
+          card: nil,
+          errors: [error]
+        ) unless reason.present? && reason.in?(['damaged', 'lost', 'stolen'])
+        card.update(status: reason)
+      end
+
       OpenStruct.new(
         card: card,
-        errors: nil
+        errors: []
       )
     end
   end
