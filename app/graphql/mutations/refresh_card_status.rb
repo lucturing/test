@@ -13,6 +13,7 @@ module Mutations
 
       current_user.accounts.map do |account|
         Galileo::Cards.new(account: account).update_cards
+        account.update(status: 'active')
       end
 
       OpenStruct.new(
