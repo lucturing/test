@@ -22,7 +22,7 @@ class Conversation < ApplicationRecord
   belongs_to :source, polymorphic: true, optional: true
   has_many :comments
   has_many :user_conversations
-  has_many :users, through: :conversations
+  has_many :users, through: :user_conversations
 
   def user_ids
     user_conversations.map(&:user_id)
