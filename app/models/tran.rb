@@ -46,4 +46,8 @@ class Tran < ApplicationRecord
   def can_be_commented_on_by?(user)
     [account.user.id, account.user.partner&.id].compact.include?(user.id)
   end
+
+  def convo_title
+    name
+  end
 end

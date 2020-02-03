@@ -6,6 +6,7 @@
 #  chat_enabled :boolean          default(FALSE), not null
 #  deleted_at   :datetime
 #  source_type  :string
+#  subject      :text
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
 #  source_id    :integer

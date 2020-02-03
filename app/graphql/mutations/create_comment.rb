@@ -41,7 +41,8 @@ module Mutations
           convo = Conversation.create(
             source_id: source.id,
             source_type: source.class,
-            chat_enabled: body.include?('@')
+            chat_enabled: body.include?('@'),
+            title: source.convo_title
           )
           convo.user_conversations.create(user: current_user)
           convo.user_conversations.create(user: current_user.partner) if current_user.partner

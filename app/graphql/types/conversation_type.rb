@@ -3,6 +3,13 @@ class Types::ConversationType < Types::BaseObject
   field :chat_enabled, Boolean, null: true
   field :source_type, String, null: true
   field :source_id, ID, null: true
+  field :subject, String, null: true
   field :users, [Types::UserType], null: true
+  field :user_ids, [ID], null: true
   field :comments, [Types::CommentType], null: true
+
+  field :last_comment, [Types::CommentType], null: true
+  def last_comment
+    @object.comments.order(:created_at).last
+  end
 end
