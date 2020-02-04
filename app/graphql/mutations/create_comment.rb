@@ -84,6 +84,12 @@ module Mutations
       end
 
       if comment.persisted?
+        comment.comment_read_receipts.create(
+          user_id: current_user.id,
+          read_at: Time.now.utc,
+          comment: comment
+        )
+
         OpenStruct.new(comment: comment, errors: [])
       else
         OpenStruct.new(comment: comment, errors: model_errors(comment))

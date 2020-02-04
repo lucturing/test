@@ -21,6 +21,7 @@
 class Comment < ApplicationRecord
   belongs_to :creator, class_name: 'User', optional: true
   belongs_to :conversation
+  has_many :comment_read_receipts
 
   after_create :notify_subscriber_of_create
 

@@ -11,4 +11,5 @@ class Types::CommentType < Types::BaseObject
   field :source_id, ID, null: true
   field :source_type, String, null: true
   field :conversation, Types::ConversationType, null: true
+  field :comment_read_receipts, [Types::CommentReadReceiptType], null: true
 end
