@@ -8,7 +8,7 @@ class Types::ConversationType < Types::BaseObject
   field :user_ids, [ID], null: true
   field :comments, [Types::CommentType], null: true
 
-  field :last_comment, [Types::CommentType], null: true
+  field :last_comment, Types::CommentType, null: true
   def last_comment
     @object.comments.order(:created_at).last
   end
