@@ -9,8 +9,10 @@ module Mutations
     argument :source_type, String, required: false, description: 'Should be present with sourceType when leaving a comment outside of an existing conversation'
     argument :body, String, required: true, description: 'The comment that should be saved.'
     argument :conversation_id, ID, required: false, description: 'Should be present when replying to an established convo.'
+    argument :user_ids, [ID], required: false, description: 'IDs of users that should be involved in the conversation'
+    argument :helpdesk, Boolean, required: false, description: 'If this conversation includes Zeta support'
 
-    def resolve(source_id: nil, source_type: nil, body:, conversation_id: nil)
+    def resolve(source_id: nil, source_type: nil, body:, conversation_id: nil, helpdesk: false, user_ids: [])
       return OpenStruct.new(comment: nil, errors: [error_response('user', 'must be signed in')]) unless current_user
       comment = nil
 
@@ -26,11 +28,7 @@ module Mutations
           errors: [error_response('source_type', "is not eligible for comments")]
         ) unless source.respond_to?(:can_be_commented_on_by?) && source.can_be_commented_on_by?(current_user)
 
-        convo = if conversation_id
-          Conversation.find_by(id: conversation_id)
-        else
-          source.conversation
-        end
+        convo = conversation_id.present? ? Conversation.find_by(id: conversation_id) : source.conversation
 
         return OpenStruct.new(
           comment: nil,
@@ -42,10 +40,12 @@ module Mutations
             source_id: source.id,
             source_type: source.class,
             chat_enabled: body.include?('@'),
-            title: source.convo_title
+            subject: source.convo_title,
+            helpdesk: helpdesk
           )
-          convo.user_conversations.create(user: current_user)
-          convo.user_conversations.create(user: current_user.partner) if current_user.partner
+          (user_ids.map(&:to_i) + [current_user.id]).uniq.map do |participant_id|
+            convo.user_conversations.create(user_id: participant_id)
+          end
         elsif convo
           # escalates it to the messaging center & makes sure both users can see it
           convo.update(chat_enabled: true) if body.include?('@')

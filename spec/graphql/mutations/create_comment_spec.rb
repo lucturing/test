@@ -67,7 +67,8 @@ describe Mutations::CreateComment do
           response = subject.resolve({
             source_id: source.id,
             source_type: source.class.to_s,
-            body: 'a comment'
+            body: 'a comment',
+            user_ids: [user.id, user.partner.id]
           })
           expect(response.errors).to eq []
           expect(response.comment.id).to_not eq nil
@@ -83,7 +84,8 @@ describe Mutations::CreateComment do
           response = subject.resolve({
             source_id: source.id,
             source_type: source.class.to_s,
-            body: "what is this @#{partner.first_name}"
+            body: "what is this @#{partner.first_name}",
+            user_ids: [user.id, user.partner.id]
           })
           expect(response.errors).to eq []
           expect(response.comment.id).to_not eq nil
