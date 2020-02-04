@@ -46,5 +46,7 @@ module Types
     def routing_number
       '031101169'
     end
+
+    field :user_id, ID, null: true
   end
 end
