@@ -11,8 +11,12 @@ module Mutations
     argument :conversation_id, ID, required: false, description: 'Should be present when replying to an established convo.'
     argument :user_ids, [ID], required: false, description: 'IDs of users that should be involved in the conversation'
     argument :helpdesk, Boolean, required: false, description: 'If this conversation includes Zeta support'
+    argument :chat_enabled, Boolean, required: false, description: 'If this conversation should appear in the messaging center'
 
-    def resolve(source_id: nil, source_type: nil, body:, conversation_id: nil, helpdesk: false, user_ids: [])
+    def resolve(
+      source_id: nil, source_type: nil, body:, conversation_id: nil,
+      helpdesk: false, user_ids: [], chat_enabled: nil
+    )
       return OpenStruct.new(comment: nil, errors: [error_response('user', 'must be signed in')]) unless current_user
       comment = nil
 
@@ -39,7 +43,7 @@ module Mutations
           convo = Conversation.create(
             source_id: source.id,
             source_type: source.class,
-            chat_enabled: body.include?('@'),
+            chat_enabled: chat_enabled || body.include?('@'),
             subject: source.convo_title,
             helpdesk: helpdesk
           )
@@ -48,7 +52,7 @@ module Mutations
           end
         elsif convo
           # escalates it to the messaging center & makes sure both users can see it
-          convo.update(chat_enabled: true) if body.include?('@')
+          convo.update(chat_enabled: true) if body.include?('@') || chat_enabled
         end
 
         comment = Comment.create(
@@ -75,7 +79,7 @@ module Mutations
         )
 
         # escalates it to the messaging center & makes sure both users can see it
-        convo.update(chat_enabled: true) if body.include?('@')
+        convo.update(chat_enabled: true) if body.include?('@') || chat_enabled
       else
         return OpenStruct.new(
           comment: nil,
