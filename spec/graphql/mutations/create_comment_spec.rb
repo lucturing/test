@@ -188,18 +188,13 @@ describe Mutations::CreateComment do
 
     describe 'when no source or conversation is provided' do
 
-      it 'returns an error' do
-        expect(
-          subject.resolve({
-            body: 'hi'
-          })
-        ).to eq OpenStruct.new(
-          comment: nil,
-          errors: [{
-            path: ['attributes', 'conversationId'],
-            message: 'must be present'
-          }]
-        )
+      it 'creates a new conversation and the comment' do
+        response = subject.resolve({ body: 'hi' })
+        expect(response.errors).to eq []
+        expect(response.comment.body).to eq 'hi'
+        expect(response.comment.conversation.subject).to eq 'Hey...'
+        expect(response.comment.conversation.chat_enabled).to eq true
+        expect(response.comment.conversation.helpdesk).to eq false
       end
     end
   end
