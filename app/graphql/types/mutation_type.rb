@@ -15,6 +15,8 @@ class Types::MutationType < Types::BaseObject
   field :edit_transaction, mutation: Mutations::EditTransaction
   field :edit_user, mutation: Mutations::EditUser
   field :login, mutation: Mutations::Login
+  field :mark_conversation_read, mutation: Mutations::MarkConversationRead
+
   field :refresh_card_status, mutation: Mutations::RefreshCardStatus
   field :reset_password, mutation: Mutations::ResetPassword
   field :send_invitation_code, mutation: Mutations::SendInvitationCode
