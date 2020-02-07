@@ -134,7 +134,9 @@ describe Mutations::EditUser do
         expect(subject.resolve(args)).to eq OpenStruct.new(user: user, errors: [])
         user.profile.reload
         args.map do |k,v|
-          expect(user.profile.send(k)).to_not eq v
+          unless k == :street_address_2
+            expect(user.profile.send(k)).to_not eq v
+          end
         end
       end
 

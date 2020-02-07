@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_02_07_160139) do
+ActiveRecord::Schema.define(version: 2020_02_07_202057) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -273,6 +273,45 @@ ActiveRecord::Schema.define(version: 2020_02_07_160139) do
     t.binary "ssn_key"
     t.binary "ssn_iv"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
+  end
+
+  create_table "push_events", force: :cascade do |t|
+    t.integer "user_id"
+    t.string "event"
+    t.string "title"
+    t.string "body"
+    t.integer "push_rollup_id"
+    t.jsonb "meta", default: {}, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["event"], name: "index_push_events_on_event"
+    t.index ["push_rollup_id"], name: "index_push_events_on_push_rollup_id"
+    t.index ["user_id"], name: "index_push_events_on_user_id"
+  end
+
+  create_table "push_notification_logs", force: :cascade do |t|
+    t.jsonb "payload", default: {}, null: false
+    t.jsonb "response", default: {}, null: false
+    t.string "token", null: false
+    t.integer "push_rollup_id"
+    t.jsonb "receipt"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
+  create_table "push_rollups", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "event", null: false
+    t.string "delivered_title"
+    t.string "delivered_body"
+    t.jsonb "delivered_meta", default: {}, null: false
+    t.datetime "enqueued_at"
+    t.datetime "delivered_at"
+    t.string "status", default: "pending", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["event"], name: "index_push_rollups_on_event"
+    t.index ["user_id"], name: "index_push_rollups_on_user_id"
   end
 
   create_table "relationships", force: :cascade do |t|

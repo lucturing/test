@@ -13,9 +13,11 @@
 
 FactoryBot.define do
   factory :device_token do
-    user_id { 1 }
-    token { "MyString" }
-    active { false }
-    env { "MyString" }
+    user { create(:user) }
+    sequence :token do |n|
+      "token-#{n}"
+    end
+
+    active { true }
   end
 end

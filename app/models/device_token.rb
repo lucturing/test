@@ -16,7 +16,13 @@ class DeviceToken < ApplicationRecord
   scope :active, -> { where(active: true) }
   scope :in_env, -> { where(env: ENV['SERVER_ENV']) }
 
+  before_create :set_env
+
   def deactivate!
     update(active: false)
+  end
+
+  def set_env
+    self.env = ENV['SERVER_ENV'] unless env.present?
   end
 end

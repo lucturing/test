@@ -29,6 +29,10 @@ class User < ApplicationRecord
   has_many :user_conversations
   has_many :conversations, through: :user_conversations
   has_many :visible_comments, through: :conversations
+  has_many :push_events
+  has_many :push_rollups
+  has_many :user_alerts
+  has_many :device_tokens, dependent: :destroy
 
   %i(
     first_name
@@ -112,5 +116,14 @@ class User < ApplicationRecord
 
   def global_id
     reportable_identity.global_id
+  end
+
+  def team_member?
+    false
+  end
+
+  def push_tokens
+    return nil unless device_tokens.present?
+    device_tokens.active.in_env.pluck(:token)
   end
 end
