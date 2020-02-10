@@ -7,6 +7,9 @@
 #  pending_partner_first_name  :string
 #  pending_partner_last_name   :string
 #  pending_relationship_status :string
+#  push_balance_updates        :boolean          default(FALSE), not null
+#  push_new_charges            :boolean          default(FALSE), not null
+#  push_partner_alerts         :boolean          default(FALSE), not null
 #  user_type                   :string           default("primary"), not null
 #  created_at                  :datetime         not null
 #  updated_at                  :datetime         not null
