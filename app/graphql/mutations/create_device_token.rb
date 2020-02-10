@@ -13,7 +13,7 @@ module Mutations
       if device_token
         device_token.update(active: true)
       else
-        device_token = current_user.device_tokens.create(token: token, env: ENV['SERVER_ENV'])
+        device_token = current_user.device_tokens.create(token: token, env: ENV['SERVER_ENV'], active: true)
       end
 
       { ok: device_token.persisted? }
