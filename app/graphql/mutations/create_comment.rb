@@ -87,6 +87,9 @@ module Mutations
           subject: subject || "Hey...",
           helpdesk: helpdesk
         )
+        (user_ids.map(&:to_i) + [current_user.id]).uniq.map do |participant_id|
+          convo.user_conversations.create(user_id: participant_id)
+        end
         comment = Comment.create(
           body: body,
           creator: current_user,
