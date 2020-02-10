@@ -20,7 +20,7 @@ module Mutations
         CommentReadReceipt.create(user: current_user, comment_id: id, read_at: Time.now.utc)
       end
 
-      convo
+      OpenStruct.new(conversation: convo)
     end
   end
 end
