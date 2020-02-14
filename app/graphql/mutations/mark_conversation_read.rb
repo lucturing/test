@@ -8,19 +8,15 @@ module Mutations
 
     def resolve(id:)
       return nil unless current_user
-      convo = current_user.conversations.find_by(id: id)
+      convo = current_user.conversations.includes(comments: :comment_read_receipts).find_by(id: id)
       return nil unless convo
-      Comment.where(
-        conversation: convo
-      ).left_outer_joins(:comment_read_receipts).where(
-        comment_read_receipts: {
-          id: nil
-        }
-      ).pluck(:id).map do |id|
-        CommentReadReceipt.create(user: current_user, comment_id: id, read_at: Time.now.utc)
+      convo.comments.map do |comment|
+        if !comment.comment_read_receipts.where(user: current_user).exists?
+          comment.comment_read_receipts.create(user: current_user, read_at: Time.now.utc)
+        end
       end
 
-      OpenStruct.new(conversation: convo)
+      OpenStruct.new(conversation: convo.reload)
     end
   end
 end
