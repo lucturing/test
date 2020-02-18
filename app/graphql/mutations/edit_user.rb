@@ -17,6 +17,7 @@ module Mutations
     argument :state, String, required: false
     argument :street_address_1, String, required: false
     argument :street_address_2, String, required: false
+    argument :team_name, String, required: false
     argument :zipcode, String, required: false
 
     # Partner attrs
@@ -37,6 +38,11 @@ module Mutations
 
       if args[:relationship_status].present?
         current_user.relationships.last&.update(status: args[:relationship_status])
+      end
+
+      if args[:team_name].present?
+        current_user.update(team_name: args[:team_name])
+        current_user.partner.update(team_name: args[:team_name]) if current_user.partner
       end
 
       return OpenStruct.new(

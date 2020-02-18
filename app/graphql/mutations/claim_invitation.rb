@@ -39,7 +39,7 @@ module Mutations
         auth_token: nil
       ) unless sender
 
-      user = User.new(user_type: 'partner')
+      user = User.new(user_type: 'partner', team_name: sender.team_name)
       temp_pass = nil
       pfm_user = PfmUser.find_by(email: invitation.email)
       if pfm_user

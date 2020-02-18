@@ -10,6 +10,7 @@
 #  push_balance_updates        :boolean          default(FALSE), not null
 #  push_new_charges            :boolean          default(FALSE), not null
 #  push_partner_alerts         :boolean          default(FALSE), not null
+#  team_name                   :string
 #  user_type                   :string           default("primary"), not null
 #  created_at                  :datetime         not null
 #  updated_at                  :datetime         not null
