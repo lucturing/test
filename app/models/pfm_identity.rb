@@ -6,7 +6,6 @@
 #  cohort_name        :string
 #  connection         :string
 #  deleted_at         :datetime
-#  deletion_grouping  :string
 #  deletion_reason    :string
 #  engagement_status  :string
 #  ip_address         :string
