@@ -21,5 +21,6 @@ module Types
     field :user_type, String, null: true
     field :relationships, [Types::RelationshipType], null: true
     field :invitations, [Types::InvitationType], null: true
+    field :team_name, String, null: true
   end
 end
