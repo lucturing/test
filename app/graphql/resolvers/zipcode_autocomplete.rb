@@ -17,7 +17,7 @@ module Resolvers
       autocompleter = Address::Autocompleter.new(zipcode: zipcode, address_prefix: address_prefix)
       OpenStruct.new(
         city: autocompleter.city,
-        state: CS.states(:us)[autocompleter.state.to_sym],
+        state: ::CS.states(:us)[autocompleter.state.to_sym],
         state_abbr: autocompleter.state,
         zipcode: zipcode
       )
