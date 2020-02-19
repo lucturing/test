@@ -93,6 +93,30 @@ describe Mutations::ClaimInvitation do
       )
     end
 
+    context 'user is already signed in and claiming' do
+      let(:claimant) { create(:user) }
+      let(:ctx) { { current_user: claimant } }
+      let(:invitation) do
+        create(
+          :invitation,
+          sender: user,
+          email: claimant.email,
+          phone_number: claimant.phone_number,
+          claimed_at: nil
+        )
+      end
+
+      it 'claims the invitation for the signed in user' do
+        claimed_user = resolve[:user]
+        expect(claimed_user.partner.id).to eq user.id
+        expect(claimed_user.id).to eq claimant.id
+        expect(claimed_user.first_name).to eq claimant.first_name
+        expect(claimed_user.last_name).to eq claimant.last_name
+        expect(claimed_user.email).to eq claimant.email
+        expect(claimed_user.phone_number).to eq claimant.phone_number
+      end
+    end
+
     context 'pfm_user doesnt exist for claimant' do
       it 'it creates a user and a pfm user with expected attributes' do
         user = resolve[:user]
