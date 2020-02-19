@@ -7,6 +7,7 @@ gem 'dotenv-rails', groups: [:development, :test]
 gem 'rails', '~> 6.0.1'
 
 gem 'bootsnap', '>= 1.4.2', require: false
+gem 'city-state'
 gem 'clockwork'
 gem 'dalli'
 gem 'devise'
@@ -17,6 +18,7 @@ gem 'faraday'
 gem 'font-awesome-rails'
 gem 'graphql'
 gem 'graphiql-rails'
+gem 'lob'
 gem 'lograge'
 gem 'jwt'
 gem 'mandrill-api'

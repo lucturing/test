@@ -2,7 +2,6 @@ module Mutations
   class EditUser < BaseMutation
     description 'Edit user and profile details'
 
-    argument :city, String, required: false
     argument :date_of_birth, String, required: false
     argument :email, String, required: false
     argument :first_name, String, required: false
@@ -14,10 +13,14 @@ module Mutations
     argument :relationship_status, String, required: false
     argument :source_of_income, String, required: false
     argument :ssn, String, required: false
+    argument :team_name, String, required: false
+
+    # Address & Verification
+    argument :city, String, required: false
+    argument :skip_address_verify, Boolean, required: false
     argument :state, String, required: false
     argument :street_address_1, String, required: false
     argument :street_address_2, String, required: false
-    argument :team_name, String, required: false
     argument :zipcode, String, required: false
 
     # Partner attrs
@@ -34,6 +37,23 @@ module Mutations
       ) unless current_user
 
       update_pfm_user(args)
+
+      if args_includes_address?(args) && args[:skip_address_verify].to_s != 'true'
+        verified = Address::Verifier.new(
+          street_address_one: (args[:street_address_1] || args[:street_address1]),
+          city: args[:city],
+          state: args[:state],
+          zipcode: args[:zipcode]
+        ).verified?
+
+        if !verified
+          return OpenStruct.new(
+            user: current_user,
+            errors: [error_response('street_address_1', 'is not a valid address')]
+          )
+        end
+      end
+
       update_user_profile(args)
 
       if args[:relationship_status].present?
@@ -87,6 +107,11 @@ module Mutations
       # Encrypted data - Strongbox auto-encrypts on setting
       to_update[:ssn] = args[:ssn] if args[:ssn].present?
       current_user.profile.update(to_update) if to_update.keys.size > 0
+    end
+
+    def args_includes_address?(args)
+      (args[:street_address_1].present? || args[:street_address1].present?) && args[:city].present? &&
+      args[:state].present? && args[:zipcode].present?
     end
   end
 end

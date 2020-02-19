@@ -12,4 +12,6 @@ class Types::QueryType < Types::BaseObject
   field :pending_invitation, resolver: Resolvers::PendingInvitation
   field :push_settings, resolver: Resolvers::PushSettings
   field :ping, resolver: Resolvers::Ping
+  field :verify_address, resolver: Resolvers::VerifyAddress
+  field :zipcode_autocomplete, resolver: Resolvers::ZipcodeAutocomplete
 end
