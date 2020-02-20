@@ -24,26 +24,24 @@
 require 'rails_helper'
 
 RSpec.describe User, type: :model do
-  describe '#handle_onboarding' do
+  describe '#log_creation' do
     let(:user) { build(:user) }
 
     it 'is called on create' do
-      expect(user).to receive(:handle_onboarding)
+      expect(user).to receive(:log_creation)
       user.save
     end
 
     it 'is not called on non-creation saving' do
-      expect(user).to receive(:handle_onboarding)
+      expect(user).to receive(:log_creation)
       user.save!
-      expect(user).to_not receive(:handle_onboarding)
+      expect(user).to_not receive(:log_creation)
       user.save
     end
 
-    it 'proxies the call to the onboarding object' do
-      onb = Users::Onboarding.new(user: user)
-      expect(onb).to receive(:process)
-      expect(Users::Onboarding).to receive(:new).with(user: user).and_return onb
-      user.save
+    it 'logs the event' do
+      expect{ user.save }.to change(ActivityEvent, :count).by(1)
+      expect(user.activity_events.first.event).to eq 'user_created'
     end
   end
 

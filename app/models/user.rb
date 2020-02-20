@@ -37,6 +37,7 @@ class User < ApplicationRecord
   has_many :push_rollups
   has_many :user_alerts
   has_many :device_tokens, dependent: :destroy
+  has_many :activity_events
 
   %i(
     first_name
@@ -49,7 +50,7 @@ class User < ApplicationRecord
     delegate a, to: :pfm_user
   end
 
-  after_create :handle_onboarding
+  after_create :log_creation
 
   {
     kevin: 'kevin@askzeta.com',
@@ -110,8 +111,8 @@ class User < ApplicationRecord
     )
   end
 
-  def handle_onboarding
-    Users::Onboarding.new(user: self).process
+  def log_creation
+    ActivityEvent.create(user_id: id, event: 'user_created')
   end
 
   def name

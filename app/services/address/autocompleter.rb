@@ -4,7 +4,7 @@ module Address
 
     def initialize(zipcode:, address_prefix:)
       @zipcode = zipcode
-      @address_prefix = ENV['SERVER_ENV'] == 'production' ? address_prefix : "2 s"
+      @address_prefix = ENV['LOB_KEY'].include?('live') ? address_prefix : "2 s"
       @client = Lob::Client.new(api_key: ENV.fetch("LOB_KEY"))
     end
 
