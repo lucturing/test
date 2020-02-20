@@ -2,6 +2,7 @@ module Mutations
   class EditUser < BaseMutation
     description 'Edit user and profile details'
 
+    argument :anniversary, String, required: false
     argument :date_of_birth, String, required: false
     argument :email, String, required: false
     argument :first_name, String, required: false
@@ -94,6 +95,11 @@ module Mutations
       to_update[:zipcode] = args[:zipcode] if args[:zipcode].present?
 
       # Demographic Details
+      if args[:anniversary].present?
+        to_update[:anniversary] = args[:anniversary]
+        user.partner.profile.update(anniversary: args[:anniversary]) if user.partner
+      end
+
       to_update[:date_of_birth] = args[:date_of_birth] if args[:date_of_birth].present?
       to_update[:individual_annual_income] = args[:individual_annual_income] if args[:individual_annual_income].present?
       to_update[:occupation] = args[:occupation] if args[:occupation].present?

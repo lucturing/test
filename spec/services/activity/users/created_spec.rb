@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Activity::UserCreated do
+RSpec.describe Activity::Users::Created do
   let(:user) { create(:user) }
   let(:event) { ActivityEvent.new(user: user.reload, event: 'user_created') }
   let(:subject) { described_class.new(activity_event: event) }
@@ -24,14 +24,14 @@ RSpec.describe Activity::UserCreated do
       expect{ subject.process }.to change(Alert, :count).by(1)
       alert = user.reload.alerts.last
       expect(alert.title).to eq 'Fund your account'
-      expect(alert.event).to eq Activity::UserCreated::FUNDING_ALERT_EVENT
+      expect(alert.event).to eq Activity::Users::Created::FUNDING_ALERT_EVENT
     end
 
     it 'doesnt create a funding alert if the user already has been alerted' do
       expect(
         Alert.exists?(
           user_id: user.id,
-          event: Activity::UserCreated::FUNDING_ALERT_EVENT
+          event: Activity::Users::Created::FUNDING_ALERT_EVENT
         )
       ).to eq true
       expect{ subject.process }.to_not change(Alert, :count)

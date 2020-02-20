@@ -5,8 +5,44 @@ RSpec.describe Activity::Manager do
   let(:subject) { described_class.new(activity_event: event) }
 
   describe 'PROCESSORS' do
+    it 'has the correct processor for add_annivsary' do
+      expect(Activity::Manager::PROCESSORS[:add_anniversary]).to eq Activity::Users::AddAnniversary
+    end
+
+    it 'has the correct processor for anniversary' do
+      expect(Activity::Manager::PROCESSORS[:anniversary]).to eq Activity::Users::Anniversary
+    end
+
+    it 'has the correct processor for birthday' do
+      expect(Activity::Manager::PROCESSORS[:birthday]).to eq Activity::Users::Birthday
+    end
+
+    it 'has the correct processor for card_activated' do
+      expect(Activity::Manager::PROCESSORS[:card_activated]).to eq Activity::Cards::Activated
+    end
+
+    it 'has the correct processor for card_damaged' do
+      expect(Activity::Manager::PROCESSORS[:card_damaged]).to eq Activity::Cards::Damaged
+    end
+
+    it 'has the correct processor for card_frozen' do
+      expect(Activity::Manager::PROCESSORS[:card_frozen]).to eq Activity::Cards::Frozen
+    end
+
+    it 'has the correct processor for card_lost' do
+      expect(Activity::Manager::PROCESSORS[:card_lost]).to eq Activity::Cards::Lost
+    end
+
+    it 'has the correct processor for card_stolen' do
+      expect(Activity::Manager::PROCESSORS[:card_stolen]).to eq Activity::Cards::Stolen
+    end
+
+    it 'has the correct processor for partner_claimed' do
+      expect(Activity::Manager::PROCESSORS[:partner_claimed]).to eq Activity::Users::PartnerClaimed
+    end
+
     it 'has the correct processor for user_created' do
-      expect(Activity::Manager::PROCESSORS[:user_created]).to eq Activity::UserCreated
+      expect(Activity::Manager::PROCESSORS[:user_created]).to eq Activity::Users::Created
     end
   end
 
@@ -37,14 +73,14 @@ RSpec.describe Activity::Manager do
     end
 
     it 'calls #process_async on the processor if not async' do
-      expect_any_instance_of(Activity::UserCreated).to receive(:send).with(:process_async)
+      expect_any_instance_of(Activity::Users::Created).to receive(:send).with(:process_async)
       described_class.new(
         activity_event: ActivityEvent.new(event: 'user_created', meta: { async: true })
       ).process
     end
 
     it 'calls #process on the processor if not async' do
-      expect_any_instance_of(Activity::UserCreated).to receive(:send).with(:process)
+      expect_any_instance_of(Activity::Users::Created).to receive(:send).with(:process)
       described_class.new(
         activity_event: ActivityEvent.new(event: 'user_created')
       ).process

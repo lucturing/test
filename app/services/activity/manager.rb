@@ -1,7 +1,17 @@
 module Activity
   class Manager < Base
     PROCESSORS = {
-      user_created: Activity::UserCreated
+      add_anniversary: Activity::Users::AddAnniversary,
+      anniversary: Activity::Users::Anniversary,
+      birthday: Activity::Users::Birthday,
+      card_activated: Activity::Cards::Activated,
+      card_awaiting_activation: Activity::Cards::RemindToActivate,
+      card_damaged: Activity::Cards::Damaged,
+      card_frozen: Activity::Cards::Frozen,
+      card_lost: Activity::Cards::Lost,
+      card_stolen: Activity::Cards::Stolen,
+      partner_claimed: Activity::Users::PartnerClaimed,
+      user_created: Activity::Users::Created
     }
 
     def handle_async?

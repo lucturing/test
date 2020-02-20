@@ -24,4 +24,21 @@
 
 class Card < ApplicationRecord
   belongs_to :account
+
+  scope :unactivated, -> { where(status: 'pending') }
+
+  def activate!
+    update(status: 'active')
+    ActivityEvent.create(user: account.user, event: 'card_activated', meta: { card_id: id })
+  end
+
+  def freeze!
+    update(status: 'frozen')
+    ActivityEvent.create(user: account.user, event: 'card_frozen', meta: { card_id: id })
+  end
+
+  def replace!(reason:)
+    update(status: reason)
+    ActivityEvent.create(user: account.user, event: "card_#{reason}", meta: { card_id: id })
+  end
 end
