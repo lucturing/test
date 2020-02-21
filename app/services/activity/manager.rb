@@ -10,6 +10,7 @@ module Activity
       card_frozen: Activity::Cards::Frozen,
       card_lost: Activity::Cards::Lost,
       card_stolen: Activity::Cards::Stolen,
+      new_comment: Activity::Conversations::NewComment,
       partner_claimed: Activity::Users::PartnerClaimed,
       user_created: Activity::Users::Created
     }
@@ -18,12 +19,13 @@ module Activity
       meta.with_indifferent_access['async'].to_s == 'true'
     end
 
-    def process
+    def process(skip_async: false)
       raise NotImplementedError.new("Handler not implemented for #{event}") unless PROCESSORS[event.to_sym].present?
 
       PROCESSORS[event.to_sym].new(
         activity_event: activity_event
-      ).send(handle_async? ? :process_async : :process)
+      ).send(handle_async? && !skip_async ? :process_async : :process)
     end
+
   end
 end

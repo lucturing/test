@@ -1,6 +1,7 @@
 module Types
   class AlertType < BaseObject
     field :id, ID, null: true
+    field :ids, [ID], null: true
     field :title, String, null: true
     field :subtitle, String, null: true
     field :event, String, null: true

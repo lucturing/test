@@ -2,7 +2,7 @@ module Activity
   class Base
     attr_reader :activity_event
 
-    delegate :event, :meta, :user, to: :activity_event
+    delegate :event, :id, :meta, :user, to: :activity_event
 
     def initialize(activity_event:)
       @activity_event = activity_event

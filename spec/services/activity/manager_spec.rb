@@ -5,7 +5,7 @@ RSpec.describe Activity::Manager do
   let(:subject) { described_class.new(activity_event: event) }
 
   describe 'PROCESSORS' do
-    it 'has the correct processor for add_annivsary' do
+    it 'has the correct processor for add_anniversary' do
       expect(Activity::Manager::PROCESSORS[:add_anniversary]).to eq Activity::Users::AddAnniversary
     end
 
@@ -35,6 +35,10 @@ RSpec.describe Activity::Manager do
 
     it 'has the correct processor for card_stolen' do
       expect(Activity::Manager::PROCESSORS[:card_stolen]).to eq Activity::Cards::Stolen
+    end
+
+    it 'has the correct processor for new_comment' do
+      expect(Activity::Manager::PROCESSORS[:new_comment]).to eq Activity::Conversations::NewComment
     end
 
     it 'has the correct processor for partner_claimed' do
@@ -84,6 +88,13 @@ RSpec.describe Activity::Manager do
       described_class.new(
         activity_event: ActivityEvent.new(event: 'user_created')
       ).process
+    end
+
+    it 'skips async processing if the event is async but we override it' do
+      expect_any_instance_of(Activity::Users::Created).to receive(:process)
+      described_class.new(
+        activity_event: ActivityEvent.new(event: 'user_created', meta: { async: true })
+      ).process(skip_async: true)
     end
   end
 end
