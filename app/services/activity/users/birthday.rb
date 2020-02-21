@@ -17,6 +17,7 @@ module Activity
           title: 'Happy Birthday',
           subtitle: message,
           event: EVENT,
+          meta: meta,
           expires_at: 7.days.from_now
         )
       end

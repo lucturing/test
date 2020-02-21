@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_02_20_205205) do
+ActiveRecord::Schema.define(version: 2020_02_21_185445) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -225,7 +225,7 @@ ActiveRecord::Schema.define(version: 2020_02_20_205205) do
   create_table "device_tokens", force: :cascade do |t|
     t.integer "user_id"
     t.string "token"
-    t.boolean "active"
+    t.boolean "active", default: true
     t.string "env"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
