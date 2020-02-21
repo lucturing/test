@@ -124,7 +124,7 @@ class User < ApplicationRecord
   end
 
   def team_member?
-    false
+    true # default to true for now
   end
 
   def push_tokens
