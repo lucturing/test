@@ -24,10 +24,23 @@ class Comment < ApplicationRecord
   has_many :comment_read_receipts
 
   after_create :notify_subscriber_of_create
+  after_create :notify_partner
 
   def notify_subscriber_of_create
     conversation.user_ids.map do |user_id|
       WasabiSchema.subscriptions.trigger("conversation", {}, self, scope: user_id)
+    end
+  end
+
+  def notify_partner
+    if conversation.chat_enabled || body.to_s.include?('@')
+      User.where(id: (conversation.user_ids.map(&:to_i) - [creator_id])).map do |user|
+        ActivityEvent.create(
+          user: user,
+          event: 'new_comment',
+          meta: { comment_id: id, async: true }
+        )
+      end
     end
   end
 end

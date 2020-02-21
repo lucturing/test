@@ -18,4 +18,13 @@
 class CommentReadReceipt < ApplicationRecord
   belongs_to :comment
   belongs_to :user
+
+  after_create :expire_active_alerts
+
+  def expire_active_alerts
+    Alert.active.where(
+      user_id: user_id,
+      event: Activity::Conversations::NewComment::EVENT
+    ).map(&:dismiss!)
+  end
 end

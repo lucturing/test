@@ -1,0 +1,31 @@
+module Activity
+  class Manager < Base
+    PROCESSORS = {
+      add_anniversary: Activity::Users::AddAnniversary,
+      anniversary: Activity::Users::Anniversary,
+      birthday: Activity::Users::Birthday,
+      card_activated: Activity::Cards::Activated,
+      card_awaiting_activation: Activity::Cards::RemindToActivate,
+      card_damaged: Activity::Cards::Damaged,
+      card_frozen: Activity::Cards::Frozen,
+      card_lost: Activity::Cards::Lost,
+      card_stolen: Activity::Cards::Stolen,
+      new_comment: Activity::Conversations::NewComment,
+      partner_claimed: Activity::Users::PartnerClaimed,
+      user_created: Activity::Users::Created
+    }
+
+    def handle_async?
+      meta.with_indifferent_access['async'].to_s == 'true'
+    end
+
+    def process(skip_async: false)
+      raise NotImplementedError.new("Handler not implemented for #{event}") unless PROCESSORS[event.to_sym].present?
+
+      PROCESSORS[event.to_sym].new(
+        activity_event: activity_event
+      ).send(handle_async? && !skip_async ? :process_async : :process)
+    end
+
+  end
+end

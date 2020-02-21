@@ -23,11 +23,18 @@
 #
 
 FactoryBot.define do
+  sequence :galileo_id do |n|
+    "galileo-id-#{n}"
+  end
+
+  sequence :number do |n|
+    "#{n}#{n}#{n}#{n}#{n}#{n}#{n}#{n}#{n}#{n}#{n}#{n}#{n}#{n}#{n}#{n}"
+  end
+
   factory :card do
-    account_id { "" }
-    galileo_id { "" }
-    number { "MyString" }
-    expiry_date { "2019-12-19 14:28:50" }
-    security_code { "" }
+    account { create(:account) }
+    galileo_id
+    number
+    expiry_date { 1.year.from_now }
   end
 end

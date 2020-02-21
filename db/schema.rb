@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_02_18_002049) do
+ActiveRecord::Schema.define(version: 2020_02_21_185445) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -57,6 +57,18 @@ ActiveRecord::Schema.define(version: 2020_02_18_002049) do
     t.index ["last_updated_at"], name: "index_accounts_on_last_updated_at"
     t.index ["primary_account_id"], name: "index_accounts_on_primary_account_id"
     t.index ["user_id"], name: "index_accounts_on_user_id"
+  end
+
+  create_table "activity_events", force: :cascade do |t|
+    t.string "event", null: false
+    t.integer "user_id"
+    t.jsonb "meta", default: {}, null: false
+    t.datetime "processed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["event"], name: "index_activity_events_on_event"
+    t.index ["processed_at"], name: "index_activity_events_on_processed_at"
+    t.index ["user_id"], name: "index_activity_events_on_user_id"
   end
 
   create_table "admin_logs", force: :cascade do |t|
@@ -213,7 +225,7 @@ ActiveRecord::Schema.define(version: 2020_02_18_002049) do
   create_table "device_tokens", force: :cascade do |t|
     t.integer "user_id"
     t.string "token"
-    t.boolean "active"
+    t.boolean "active", default: true
     t.string "env"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
@@ -272,6 +284,7 @@ ActiveRecord::Schema.define(version: 2020_02_18_002049) do
     t.binary "ssn"
     t.binary "ssn_key"
     t.binary "ssn_iv"
+    t.date "anniversary"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 

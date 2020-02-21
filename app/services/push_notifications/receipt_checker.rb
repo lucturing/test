@@ -12,7 +12,7 @@ module PushNotifications
     end
 
     def push_id
-      @push_id ||= log.response['id']
+      @push_id ||= (log.response || {})['id']
     end
 
     def process

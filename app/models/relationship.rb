@@ -23,6 +23,8 @@ class Relationship < ApplicationRecord
 
   scope :active, -> { where(ended_at: nil) }
 
+  after_create :log_creation
+
   class << self
     def create_couple(user:, partner:, status: 'dating')
       create(
@@ -36,5 +38,12 @@ class Relationship < ApplicationRecord
 
   def users
     @users ||= User.where(id: user_ids)
+  end
+
+  def log_creation
+    ActivityEvent.create(
+      user: primary_user,
+      event: 'partner_claimed'
+    )
   end
 end
