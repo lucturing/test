@@ -49,7 +49,8 @@ describe Mutations::ClaimInvitation do
         errors: [{
           path: ['attributes', 'claimToken'],
           message: 'does not exist'
-        }]
+        }],
+        temp_pass: nil
       )
     end
 
@@ -65,7 +66,8 @@ describe Mutations::ClaimInvitation do
         errors: [{
           path: ['attributes', 'verificationCode'],
           message: 'is invalid'
-        }]
+        }],
+        temp_pass: nil
       )
     end
 
@@ -77,7 +79,8 @@ describe Mutations::ClaimInvitation do
         errors: [{
           path: ['attributes', 'claimToken'],
           message: 'is invalid, sender doesnt exist'
-        }]
+        }],
+        temp_pass: nil
       )
     end
 
@@ -89,7 +92,8 @@ describe Mutations::ClaimInvitation do
         errors: [{
           path: ['attributes', 'claimToken'],
           message: 'is already claimed'
-        }]
+        }],
+        temp_pass: nil
       )
     end
 
@@ -208,6 +212,7 @@ describe Mutations::ClaimInvitation do
         expect(response[:user]).to eq user.reload.partner
         expect(response[:errors]).to eq []
         expect(response[:auth_token]).to_not eq nil
+        expect(response[:temp_pass]).to eq nil
       end
     end
 
