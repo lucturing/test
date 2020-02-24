@@ -45,6 +45,10 @@ RSpec.describe Activity::Manager do
       expect(Activity::Manager::PROCESSORS[:partner_claimed]).to eq Activity::Users::PartnerClaimed
     end
 
+    it 'has the correct processor for use_card_reminder' do
+      expect(Activity::Manager::PROCESSORS[:use_card_reminder]).to eq Activity::Cards::UseCardReminder
+    end
+
     it 'has the correct processor for user_created' do
       expect(Activity::Manager::PROCESSORS[:user_created]).to eq Activity::Users::Created
     end

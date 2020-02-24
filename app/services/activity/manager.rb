@@ -12,6 +12,7 @@ module Activity
       card_stolen: Activity::Cards::Stolen,
       new_comment: Activity::Conversations::NewComment,
       partner_claimed: Activity::Users::PartnerClaimed,
+      use_card_reminder: Activity::Cards::UseCardReminder,
       user_created: Activity::Users::Created
     }
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_02_21_185445) do
+ActiveRecord::Schema.define(version: 2020_02_24_164626) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -155,8 +155,10 @@ ActiveRecord::Schema.define(version: 2020_02_21_185445) do
     t.integer "pin_fail_count", default: 0, null: false
     t.datetime "pin_fail_date"
     t.jsonb "freeze_info", default: {}, null: false
+    t.datetime "last_transaction_at"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["galileo_id"], name: "index_cards_on_galileo_id"
+    t.index ["last_transaction_at"], name: "index_cards_on_last_transaction_at"
   end
 
   create_table "comment_read_receipts", force: :cascade do |t|
