@@ -14,7 +14,7 @@ RSpec.describe Activity::Users::PartnerClaimed do
   describe '#process' do
     it 'generates a push notification' do
       partner = create(:user, pfm_user: create(:pfm_user, first_name: 'Dave'))
-      expect(user).to receive(:partner).and_return partner
+      expect(user).to receive(:partner).at_least(2).times.and_return partner
       creator = PushNotifications::Creator.new(user: user, title: '', body: '', event: '')
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
@@ -25,6 +25,16 @@ RSpec.describe Activity::Users::PartnerClaimed do
         no_rollup: true
       ).and_return creator
       subject.process
+    end
+
+    it 'creates an alert for the user' do
+      partner = create(:user, pfm_user: create(:pfm_user, first_name: 'Dave'))
+      expect(user).to receive(:partner).at_least(2).times.and_return partner
+      expect{ subject.process }.to change(Alert, :count).by(1)
+      alert = user.reload.alerts.last
+      expect(alert.title).to eq 'Dave is on board!'
+      expect(alert.subtitle).to eq 'Tap here to send Dave some ❤️'
+      expect(alert.event).to eq Activity::Users::PartnerClaimed::EVENT
     end
   end
 

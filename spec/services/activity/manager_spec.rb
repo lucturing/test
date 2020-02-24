@@ -13,6 +13,10 @@ RSpec.describe Activity::Manager do
       expect(Activity::Manager::PROCESSORS[:anniversary]).to eq Activity::Users::Anniversary
     end
 
+    it 'has the correct processor for balance_update' do
+      expect(Activity::Manager::PROCESSORS[:balance_update]).to eq Activity::Accounts::BalanceUpdate
+    end
+
     it 'has the correct processor for birthday' do
       expect(Activity::Manager::PROCESSORS[:birthday]).to eq Activity::Users::Birthday
     end
@@ -35,6 +39,14 @@ RSpec.describe Activity::Manager do
 
     it 'has the correct processor for card_stolen' do
       expect(Activity::Manager::PROCESSORS[:card_stolen]).to eq Activity::Cards::Stolen
+    end
+
+    it 'has the correct processor for first_account_transaction' do
+      expect(Activity::Manager::PROCESSORS[:first_account_transaction]).to eq Activity::Transactions::FirstAccountTransaction
+    end
+
+    it 'has the correct processor for low_balance_update' do
+      expect(Activity::Manager::PROCESSORS[:low_balance_update]).to eq Activity::Accounts::LowBalanceUpdate
     end
 
     it 'has the correct processor for new_comment' do

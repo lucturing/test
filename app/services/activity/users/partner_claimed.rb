@@ -4,13 +4,21 @@ module Activity
       EVENT = 'partner_claimed'
 
       def process
+        title = "#{user.partner.first_name} is on board!"
         PushNotifications::Creator.new(
           user: user,
-          title: "#{user.partner.first_name} is on board!",
+          title: title,
           body: "Welcome them to Zeta.",
           event: EVENT,
           no_rollup: true
         ).create
+        Alert.create(
+          user: user,
+          title: title,
+          subtitle: "Tap here to send #{user.partner.first_name} some ❤️",
+          event: EVENT,
+          expires_at: 5.days.from_now
+        )
       end
 
       def process_async
