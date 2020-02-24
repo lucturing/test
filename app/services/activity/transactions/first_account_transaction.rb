@@ -10,8 +10,8 @@ module Activity
           body: 'You spent money',
           event: EVENT,
           meta: meta
-        ).create
-        notify_partner if user.partner
+        ).create if user.push_new_charges
+        notify_partner if user.partner && user.partner.push_new_charges
       end
 
       def process_async

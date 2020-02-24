@@ -10,7 +10,7 @@ module Activity
           body: "Send money to your Zeta account",
           event: EVENT,
           meta: meta
-        ).create
+        ).create if user.push_balance_updates
       end
 
       def process_async

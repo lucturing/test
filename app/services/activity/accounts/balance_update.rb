@@ -12,7 +12,7 @@ module Activity
           body: "Your checking balance is $#{cents_to_dollars(meta['balance'])} on #{Time.now.utc.strftime("%b %d")}",
           event: EVENT,
           meta: meta
-        ).create
+        ).create if user.push_balance_updates
       end
 
       def process_async
