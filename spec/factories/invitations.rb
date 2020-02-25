@@ -25,11 +25,10 @@
 FactoryBot.define do
   factory :invitation do
     sender_id { 1 }
-    email { "MyString" }
+    email
     body { "MyText" }
     subject { "MyText" }
-    delivered_at { "2019-12-31 10:10:36" }
-    verification_code { "MyString" }
-    claimed_at { "2019-12-31 10:10:36" }
+    verification_code { "12345" }
+    phone_number
   end
 end
