@@ -53,6 +53,10 @@ RSpec.describe Activity::Manager do
       expect(Activity::Manager::PROCESSORS[:new_comment]).to eq Activity::Conversations::NewComment
     end
 
+    it 'has the correct processor for new_transaction' do
+      expect(Activity::Manager::PROCESSORS[:new_transaction]).to eq Activity::Transactions::NewTransaction
+    end
+
     it 'has the correct processor for partner_claimed' do
       expect(Activity::Manager::PROCESSORS[:partner_claimed]).to eq Activity::Users::PartnerClaimed
     end
