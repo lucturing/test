@@ -74,6 +74,9 @@ class AccountApplication < ApplicationRecord
       primary_account = user.partner.accounts.last
       return false unless primary_account
       @galileo_account.create(primary_account: primary_account)
+      if success?
+        ActivityEvent.create(event: 'account_created_as_partner', user: user)
+      end
     else
       @galileo_account.create
     end

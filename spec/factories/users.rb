@@ -96,5 +96,9 @@ FactoryBot.define do
     pfm_user do
       build(:pfm_user)
     end
+
+    push_new_charges { true }
+    push_balance_updates { true }
+    push_partner_alerts { true }
   end
 end

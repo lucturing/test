@@ -3,6 +3,7 @@ module Activity
     PROCESSORS = {
       add_anniversary: Activity::Users::AddAnniversary,
       anniversary: Activity::Users::Anniversary,
+      balance_update: Activity::Accounts::BalanceUpdate,
       birthday: Activity::Users::Birthday,
       card_activated: Activity::Cards::Activated,
       card_awaiting_activation: Activity::Cards::RemindToActivate,
@@ -10,8 +11,11 @@ module Activity
       card_frozen: Activity::Cards::Frozen,
       card_lost: Activity::Cards::Lost,
       card_stolen: Activity::Cards::Stolen,
+      first_account_transaction: Activity::Transactions::FirstAccountTransaction,
+      low_balance_update: Activity::Accounts::LowBalanceUpdate,
       new_comment: Activity::Conversations::NewComment,
       partner_claimed: Activity::Users::PartnerClaimed,
+      use_card_reminder: Activity::Cards::UseCardReminder,
       user_created: Activity::Users::Created
     }
 

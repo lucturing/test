@@ -14,7 +14,7 @@ module Activity
           title: "New Message",
           body: "New 💌 from #{comment.creator.first_name}",
           event: EVENT
-        ).create
+        ).create if user.push_partner_alerts
         Alert.create(
           user: user,
           title: "New Message",
