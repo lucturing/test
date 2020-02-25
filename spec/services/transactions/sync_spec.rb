@@ -49,8 +49,8 @@ RSpec.describe Transactions::Sync do
       subject.process(from: 1.day.ago)
     end
 
+    pending
     it 'calls the upserter with the provided data and records the transaction locally' do
-      pending
     end
   end
 
