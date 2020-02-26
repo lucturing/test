@@ -19,6 +19,7 @@ module Activity
           event: EVENT,
           expires_at: 5.days.from_now
         )
+        UserMailer.partner_claimed(user: user).deliver
       end
 
       def process_async

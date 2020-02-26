@@ -35,6 +35,11 @@ class Card < ApplicationRecord
     ActivityEvent.create(user: account.user, event: 'card_activated', meta: { card_id: id })
   end
 
+  def unfreeze!
+    update(status: 'active')
+    ActivityEvent.create(user: account.user, event: 'card_unfrozen', meta: { card_id: id })
+  end
+
   def freeze!
     update(status: 'frozen')
     ActivityEvent.create(user: account.user, event: 'card_frozen', meta: { card_id: id })

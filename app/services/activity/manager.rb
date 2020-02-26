@@ -14,6 +14,7 @@ module Activity
       card_damaged: Activity::Cards::Damaged,
       card_frozen: Activity::Cards::Frozen,
       card_lost: Activity::Cards::Lost,
+      card_unfrozen: Activity::Cards::Unfrozen,
       card_stolen: Activity::Cards::Stolen,
       first_account_transaction: Activity::Transactions::FirstAccountTransaction,
       low_balance_update: Activity::Accounts::LowBalanceUpdate,

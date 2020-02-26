@@ -12,6 +12,7 @@ module Activity
           no_rollup: true,
           meta: meta
         ).create
+        CardMailer.remind_to_activate(user: user, card: Card.find(meta['card_id'])).deliver
       end
 
       def process_async

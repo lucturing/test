@@ -15,6 +15,7 @@ RSpec.describe Activity::Cards::RemindToActivate do
 
   describe '#process' do
     it 'creates a push notification to the user' do
+      allow(CardMailer).to receive_message_chain(:remind_to_activate, :deliver)
       creator = PushNotifications::Creator.new(
         user: user,
         title: '',
@@ -30,6 +31,14 @@ RSpec.describe Activity::Cards::RemindToActivate do
         no_rollup: true,
         meta: { 'card_id' => card.id }
       ).and_return creator
+      subject.process
+    end
+
+    it 'delivers the activation email to the user' do
+      mailer_obj = CardMailer.remind_to_activate(user: user, card: card)
+      expect(mailer_obj).to receive(:deliver)
+      expect(Card).to receive(:find).with(card.id).and_return card
+      expect(CardMailer).to receive(:remind_to_activate).with(user: user, card: card).and_return mailer_obj
       subject.process
     end
   end

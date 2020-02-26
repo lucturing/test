@@ -9,7 +9,7 @@ module Mutations
     field :auth_token, String, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(password:, token:)
+    def resolve(password:, token:, email:)
       return OpenStruct.new(
         status: 'error',
         errors: [error_response('password', 'cannot be empty')]
@@ -18,15 +18,20 @@ module Mutations
         status: 'error',
         errors: [error_response('token', 'cannot be empty')]
       ) unless token.present?
+      return OpenStruct.new(
+        status: 'error',
+        errors: [error_response('email', 'cannot be empty')]
+      ) unless email.present?
 
-      pfm_user = PfmUser.find_by(reset_password_token: token)
+      pfm_user = PfmUser.find_by(email: email)
 
       return OpenStruct.new(
         status: 'error',
         errors: [error_response('token', 'is invalid')]
-       ) unless pfm_user
+       ) unless pfm_user && pfm_user.user && pfm_user.user.reset_password_code == token.to_s
 
-      if pfm_user.update(password: password, reset_password_token: nil)
+      if pfm_user.update(password: password)
+        user.update(reset_password_code: nil)
         return OpenStruct.new(
           status: 'ok',
           auth_token: pfm_user.auth_token,

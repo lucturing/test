@@ -20,6 +20,14 @@ RSpec.describe Activity::Cards::Activated do
       expect{ subject.process }.to change(Alert, :count).by(1)
       expect{ subject.process }.to_not change(Alert, :count)
     end
+
+    it 'sends an email to the user about their card' do
+      mail_obj = CardMailer.activated(user: user, card: card)
+      expect(mail_obj).to receive(:deliver)
+      expect(Card).to receive(:find).with(card.id).and_return card
+      expect(CardMailer).to receive(:activated).with(user: user, card: card).and_return mail_obj
+      subject.process
+    end
   end
 
   describe '#process_async' do
