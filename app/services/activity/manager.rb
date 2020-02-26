@@ -1,6 +1,10 @@
 module Activity
   class Manager < Base
     PROCESSORS = {
+      account_created_as_primary: Activity::Accounts::AccountCreatedAsPrimary,
+      account_created_as_partner: Activity::Accounts::AccountCreatedAsPartner,
+      account_denied_as_primary: Activity::Accounts::AccountDeniedAsPrimary,
+      account_denied_as_partner: Activity::Accounts::AccountDeniedAsPartner,
       add_anniversary: Activity::Users::AddAnniversary,
       anniversary: Activity::Users::Anniversary,
       balance_update: Activity::Accounts::BalanceUpdate,
@@ -14,6 +18,7 @@ module Activity
       first_account_transaction: Activity::Transactions::FirstAccountTransaction,
       low_balance_update: Activity::Accounts::LowBalanceUpdate,
       new_comment: Activity::Conversations::NewComment,
+      new_transaction: Activity::Transactions::NewTransaction,
       partner_claimed: Activity::Users::PartnerClaimed,
       use_card_reminder: Activity::Cards::UseCardReminder,
       user_created: Activity::Users::Created

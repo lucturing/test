@@ -1,0 +1,52 @@
+doctype strict
+html xmlns="http://www.w3.org/1999/xhtml"
+  head
+    meta content="text/html; charset=utf-8" http-equiv="Content-Type"
+    meta content="width=device-width" name="viewport"
+    = stylesheet_link_tag "foundation_emails"
+    link{ href="https://fonts.googleapis.com/css?family=Open+Sans:400,600&display=swap" rel="stylesheet"}
+    css:
+      body, html, .body {
+        background: #ffffff !important;
+        font-family: 'Open Sans'
+      }
+
+      h1,h2,h3,h4,h5,h6,a,p,span,div,strong,small {
+        font-family: 'Open Sans'
+      }
+
+      h1 {
+        font-size: 30px;
+        font-weight: 600;
+        color: #333333;
+      }
+
+      a {
+        color: #0D342D !important;
+      }
+
+      p {
+        line-height: 1.6;
+      }
+
+      table.button table td a {
+        background: #0D342D !important;
+        border: #0D342D !important;
+        color: #ffffff !important;
+        border-radius: 6px;
+      }
+
+      table.button table td {
+        background: #0D342D !important;
+        border: #0D342D !important;
+        color: #ffffff !important;
+        border-radius: 6px;
+      }
+
+      small {
+        color: #787878;
+      }
+  body
+    = yield
+
+

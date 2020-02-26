@@ -5,6 +5,22 @@ RSpec.describe Activity::Manager do
   let(:subject) { described_class.new(activity_event: event) }
 
   describe 'PROCESSORS' do
+    it 'has the correct processor for account_created_as_primary' do
+      expect(Activity::Manager::PROCESSORS[:account_created_as_primary]).to eq Activity::Accounts::AccountCreatedAsPrimary
+    end
+
+    it 'has the correct processor for account_created_as_partner' do
+      expect(Activity::Manager::PROCESSORS[:account_created_as_partner]).to eq Activity::Accounts::AccountCreatedAsPartner
+    end
+
+    it 'has the correct processor for account_denied_as_primary' do
+      expect(Activity::Manager::PROCESSORS[:account_denied_as_primary]).to eq Activity::Accounts::AccountDeniedAsPrimary
+    end
+
+    it 'has the correct processor for account_denied_as_partner' do
+      expect(Activity::Manager::PROCESSORS[:account_denied_as_partner]).to eq Activity::Accounts::AccountDeniedAsPartner
+    end
+
     it 'has the correct processor for add_anniversary' do
       expect(Activity::Manager::PROCESSORS[:add_anniversary]).to eq Activity::Users::AddAnniversary
     end
@@ -51,6 +67,10 @@ RSpec.describe Activity::Manager do
 
     it 'has the correct processor for new_comment' do
       expect(Activity::Manager::PROCESSORS[:new_comment]).to eq Activity::Conversations::NewComment
+    end
+
+    it 'has the correct processor for new_transaction' do
+      expect(Activity::Manager::PROCESSORS[:new_transaction]).to eq Activity::Transactions::NewTransaction
     end
 
     it 'has the correct processor for partner_claimed' do

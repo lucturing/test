@@ -1,0 +1,3 @@
+class AccountMailer < ApplicationMailer
+
+end

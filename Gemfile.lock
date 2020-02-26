@@ -87,6 +87,8 @@ GEM
     crack (0.4.3)
       safe_yaml (~> 1.0.0)
     crass (1.0.5)
+    css_parser (1.7.1)
+      addressable
     dalli (2.7.10)
     database_cleaner (1.7.0)
     debug_inspector (0.0.3)
@@ -124,6 +126,7 @@ GEM
       railties (>= 3.2, < 6.1)
     foreman (0.86.0)
     formatador (0.2.5)
+    foundation_emails (2.2.1.0)
     globalid (0.4.2)
       activesupport (>= 4.2.0)
     graphiql-rails (1.7.0)
@@ -147,11 +150,15 @@ GEM
       guard-compat (~> 1.1)
       rspec (>= 2.99.0, < 4.0)
     hashdiff (1.0.0)
+    htmlentities (4.3.4)
     http-accept (1.7.0)
     http-cookie (1.0.3)
       domain_name (~> 0.5)
     i18n (1.7.0)
       concurrent-ruby (~> 1.0)
+    inky-rb (1.3.7.5)
+      foundation_emails (~> 2)
+      nokogiri
     jaro_winkler (1.5.4)
     json (1.8.6)
     jwt (2.2.1)
@@ -207,6 +214,13 @@ GEM
     pluginator (1.5.0)
     pre-commit (0.39.0)
       pluginator (~> 1.5)
+    premailer (1.11.1)
+      addressable
+      css_parser (>= 1.6.0)
+      htmlentities (>= 4.0.0)
+    premailer-rails (1.10.3)
+      actionmailer (>= 3)
+      premailer (~> 1.7, >= 1.7.9)
     pry (0.12.2)
       coderay (~> 1.1.0)
       method_source (~> 0.9.0)
@@ -404,11 +418,13 @@ DEPENDENCIES
   faraday
   font-awesome-rails
   foreman
+  foundation_emails
   graphiql-rails
   graphql
   gruff
   guard
   guard-rspec
+  inky-rb
   jwt
   listen
   lob
@@ -418,6 +434,7 @@ DEPENDENCIES
   paper_trail
   pg
   pre-commit
+  premailer-rails
   pry-byebug
   pry-rails
   puma

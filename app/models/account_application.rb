@@ -76,9 +76,16 @@ class AccountApplication < ApplicationRecord
       @galileo_account.create(primary_account: primary_account)
       if success?
         ActivityEvent.create(event: 'account_created_as_partner', user: user)
+      else
+        ActivityEvent.create(event: 'account_denied_as_partner', user: user)
       end
     else
       @galileo_account.create
+      if success?
+        ActivityEvent.create(event: 'account_created_as_primary', user: user)
+      else
+        ActivityEvent.create(event: 'account_denied_as_primary', user: user)
+      end
     end
   end
 

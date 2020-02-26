@@ -35,6 +35,8 @@ class Tran < ApplicationRecord
   scope :credit, -> { where('amount_in_cents < ?', 0) }
   scope :debit, -> { where('amount_in_cents > ?', 0) }
 
+  after_create :handle_create
+
   def credit?
     !debit?
   end
@@ -49,5 +51,9 @@ class Tran < ApplicationRecord
 
   def convo_title
     name
+  end
+
+  def handle_create
+
   end
 end
