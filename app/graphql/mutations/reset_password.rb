@@ -28,10 +28,10 @@ module Mutations
       return OpenStruct.new(
         status: 'error',
         errors: [error_response('token', 'is invalid')]
-       ) unless pfm_user && pfm_user.user && pfm_user.user.reset_password_code == token.to_s
+       ) unless pfm_user && pfm_user.user && pfm_user.user.reset_password_code.to_s == token.to_s
 
       if pfm_user.update(password: password)
-        user.update(reset_password_code: nil)
+        pfm_user.user.update(reset_password_code: nil)
         return OpenStruct.new(
           status: 'ok',
           auth_token: pfm_user.auth_token,

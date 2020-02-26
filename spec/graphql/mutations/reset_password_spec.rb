@@ -1,7 +1,8 @@
 require 'rails_helper'
 
 describe Mutations::ResetPassword do
-  let(:user) { create(:user, pfm_user: create(:pfm_user, reset_password_token: 'token')) }
+  let(:token) { 123456 }
+  let(:user) { create(:user, reset_password_code: 123456) }
   let(:context) { { } }
   let(:subject) do
     described_class.new(
@@ -10,12 +11,11 @@ describe Mutations::ResetPassword do
       field: nil
     )
   end
-  let(:token) { user.pfm_user.reset_password_token }
   let(:resolve) { subject.resolve(password: "P@ssw0rd", token: token) }
 
   describe '#resolve' do
     it 'returns an error if the password is empty' do
-      expect(subject.resolve(password: '', token: token )).to eq OpenStruct.new(
+      expect(subject.resolve(password: '', token: token, email: user.email )).to eq OpenStruct.new(
         status: 'error',
         errors: [{
           path: ['attributes', 'password'],
@@ -25,7 +25,7 @@ describe Mutations::ResetPassword do
     end
 
     it 'returns an error if the token is empty' do
-      expect(subject.resolve(password: 'P@ssw0rd', token: '' )).to eq OpenStruct.new(
+      expect(subject.resolve(password: 'P@ssw0rd', token: '', email: user.email )).to eq OpenStruct.new(
         status: 'error',
         errors: [{
           path: ['attributes', 'token'],
@@ -34,8 +34,8 @@ describe Mutations::ResetPassword do
       )
     end
 
-    it 'returns an error if the token doesnt exist' do
-      expect(subject.resolve(password: 'P@ssw0rd', token: '1234' )).to eq OpenStruct.new(
+    it 'returns an error if the token doesnt match' do
+      expect(subject.resolve(password: 'P@ssw0rd', token: '1234', email: user.email )).to eq OpenStruct.new(
         status: 'error',
         errors: [{
           path: ['attributes', 'token'],
@@ -45,7 +45,7 @@ describe Mutations::ResetPassword do
     end
 
     it 'returns an error if the password cant be updated' do
-      expect(subject.resolve(password: 'fail', token: token )).to eq OpenStruct.new(
+      expect(subject.resolve(password: 'fail', token: token, email: user.email )).to eq OpenStruct.new(
         status: 'error',
         errors: [{
           path: ['attributes', 'password'],
@@ -55,7 +55,7 @@ describe Mutations::ResetPassword do
     end
 
     it 'updates the password with a success response if successful' do
-      result = subject.resolve(password: 'P@ssw0rd', token: token )
+      result = subject.resolve(password: 'P@ssw0rd', token: token, email: user.email )
       expect(result[:status]).to eq 'ok'
       expect(result[:auth_token]).to_not eq nil
       expect(result[:errors]).to eq []
