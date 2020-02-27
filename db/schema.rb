@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_02_26_221357) do
+ActiveRecord::Schema.define(version: 2020_02_27_172726) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -261,6 +261,17 @@ ActiveRecord::Schema.define(version: 2020_02_26_221357) do
     t.index ["claim_token"], name: "index_invitations_on_claim_token", unique: true
     t.index ["email"], name: "index_invitations_on_email"
     t.index ["sender_id"], name: "index_invitations_on_sender_id"
+  end
+
+  create_table "message_digests", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.text "comment_ids", default: [], null: false, array: true
+    t.datetime "deliver_after", null: false
+    t.datetime "delivered_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["deliver_after", "delivered_at"], name: "index_message_digests_on_deliver_after_and_delivered_at"
+    t.index ["user_id"], name: "index_message_digests_on_user_id"
   end
 
   create_table "products", force: :cascade do |t|

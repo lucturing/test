@@ -35,6 +35,18 @@ class Admin::MailController < AdminController
       CardMailer.unfrozen(user: User.first, card: Card.new)
     elsif params[:t] == 'reset_password'
       UserMailer.reset_password(user: User.new(pfm_user: PfmUser.new(email: 'test@test.com'), reset_password_code: rand(100000..999999)))
+    elsif params[:t] == 'profile_changed'
+      UserMailer.profile_changed(user: User.first, fields: ['password', 'email', 'address', 'phone_number'])
+    elsif params[:t] == 'new_message_digest'
+      digest = OpenStruct.new(
+        user: User.first,
+        comments: [
+          Comment.new(body: 'hey there', created_at: 20.minutes.ago),
+          Comment.new(body: 'you have new', created_at: 5.minutes.ago),
+          Comment.new(body: 'messages from your partner', created_at: 20.seconds.ago)
+        ]
+      )
+      MessageMailer.message_digest(digest: digest)
     else
       OpenStruct.new(body: '')
     end

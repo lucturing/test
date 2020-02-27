@@ -1,6 +1,7 @@
 module Activity
   module Conversations
     class NewComment < Activity::Base
+      attr_reader :digest
       EVENT = 'new_comment'
 
       def comment
@@ -9,12 +10,29 @@ module Activity
 
       def process
         return unless comment
-        PushNotifications::Creator.new(
-          user: user,
-          title: "New Message",
-          body: "New 💌 from #{comment.creator.first_name}",
-          event: EVENT
-        ).create if user.push_partner_alerts
+        if user.push_partner_alerts
+          PushNotifications::Creator.new(
+            user: user,
+            title: "New Message",
+            body: "New 💌 from #{comment.creator.first_name}",
+            event: EVENT
+          ).create
+        else
+          @digest = MessageDigest.where(user: user).undelivered.order(:deliver_after).last
+          if digest
+            digest.update(
+              comment_ids: (digest.comment_ids + [meta['comment_id']]).uniq,
+              deliver_after: 10.minutes.from_now
+            )
+          else
+            @digest = MessageDigest.create(
+              user: user,
+              comment_ids: [meta['comment_id']],
+              deliver_after: 10.minutes.from_now
+            )
+          end
+        end
+
         Alert.create(
           user: user,
           title: "New Message",

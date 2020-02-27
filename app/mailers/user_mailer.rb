@@ -1,4 +1,14 @@
 class UserMailer < ApplicationMailer
+  def profile_changed(user:, fields:)
+    @user = user
+    @fields = fields
+    mail(
+      to: user.email,
+      from: 'no-reply@askzeta.com',
+      subject: 'Your profile was updated'
+    )
+  end
+
   def reset_password(user:)
     @user = user
     mail(

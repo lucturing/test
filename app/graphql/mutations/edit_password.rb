@@ -29,6 +29,7 @@ module Mutations
        ) unless pfm_user.valid_password?(password)
 
       if pfm_user.update(password: new_password)
+        UserMailer.profile_changed(user: pfm_user.user, fields: ['password']).deliver
         return OpenStruct.new(
           status: 'ok',
           errors: []

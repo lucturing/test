@@ -32,6 +32,7 @@ module Mutations
 
       if pfm_user.update(password: password)
         pfm_user.user.update(reset_password_code: nil)
+        UserMailer.profile_changed(user: pfm_user.user, fields: ['password']).deliver
         return OpenStruct.new(
           status: 'ok',
           auth_token: pfm_user.auth_token,

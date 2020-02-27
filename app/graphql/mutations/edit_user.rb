@@ -66,6 +66,11 @@ module Mutations
         current_user.partner.update(team_name: args[:team_name]) if current_user.partner
       end
 
+      changed_fields = fields_changed_to_notify(args)
+      if changed_fields.present?
+        UserMailer.profile_changed(user: current_user, fields: changed_fields).deliver
+      end
+
       return OpenStruct.new(
         user: current_user,
         errors: []
@@ -118,6 +123,14 @@ module Mutations
     def args_includes_address?(args)
       (args[:street_address_1].present? || args[:street_address1].present?) && args[:city].present? &&
       args[:state].present? && args[:zipcode].present?
+    end
+
+    def fields_changed_to_notify(args)
+      f = []
+      f << ['address'] if args[:street_address1].present? || args[:street_address_1].present? || args[:street_address_2] != nil || args[:street_address2] != nil || args[:city].present? || args[:state].present? || args[:zipcode].present?
+      f << ['phone number'] if args[:phone_number].present?
+      f << ['email'] if args[:email].present?
+      f
     end
   end
 end
