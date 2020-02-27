@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_02_24_230702) do
+ActiveRecord::Schema.define(version: 2020_02_27_172726) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -263,6 +263,17 @@ ActiveRecord::Schema.define(version: 2020_02_24_230702) do
     t.index ["sender_id"], name: "index_invitations_on_sender_id"
   end
 
+  create_table "message_digests", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.text "comment_ids", default: [], null: false, array: true
+    t.datetime "deliver_after", null: false
+    t.datetime "delivered_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["deliver_after", "delivered_at"], name: "index_message_digests_on_deliver_after_and_delivered_at"
+    t.index ["user_id"], name: "index_message_digests_on_user_id"
+  end
+
   create_table "products", force: :cascade do |t|
     t.string "name", null: false
     t.integer "external_id", null: false
@@ -382,6 +393,7 @@ ActiveRecord::Schema.define(version: 2020_02_24_230702) do
     t.boolean "push_balance_updates", default: false, null: false
     t.boolean "push_partner_alerts", default: false, null: false
     t.string "team_name"
+    t.integer "reset_password_code"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
   end
 

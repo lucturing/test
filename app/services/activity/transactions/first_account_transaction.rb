@@ -9,7 +9,7 @@ module Activity
           title: 'Yay',
           body: 'You spent money',
           event: EVENT,
-          meta: meta
+          meta: meta.merge(grouping: 'transaction')
         ).create if user.push_new_charges
         notify_partner if user.partner && user.partner.push_new_charges
       end
@@ -24,7 +24,7 @@ module Activity
           title: 'Yay',
           body: 'You spent money',
           event: EVENT,
-          meta: meta
+          meta: meta.merge(grouping: 'transaction')
         ).create
       end
     end

@@ -13,6 +13,7 @@ RSpec.describe Activity::Users::PartnerClaimed do
 
   describe '#process' do
     it 'generates a push notification' do
+      allow(UserMailer).to receive_message_chain(:partner_claimed, :deliver)
       partner = create(:user, pfm_user: create(:pfm_user, first_name: 'Dave'))
       expect(user).to receive(:partner).at_least(2).times.and_return partner
       creator = PushNotifications::Creator.new(user: user, title: '', body: '', event: '')
@@ -22,12 +23,14 @@ RSpec.describe Activity::Users::PartnerClaimed do
         title: "Dave is on board!",
         body: "Welcome them to Zeta.",
         event: Activity::Users::PartnerClaimed::EVENT,
-        no_rollup: true
+        no_rollup: true,
+        meta: { grouping: 'overview' }
       ).and_return creator
       subject.process
     end
 
     it 'creates an alert for the user' do
+      allow(UserMailer).to receive_message_chain(:partner_claimed, :deliver)
       partner = create(:user, pfm_user: create(:pfm_user, first_name: 'Dave'))
       expect(user).to receive(:partner).at_least(2).times.and_return partner
       expect{ subject.process }.to change(Alert, :count).by(1)
@@ -35,6 +38,14 @@ RSpec.describe Activity::Users::PartnerClaimed do
       expect(alert.title).to eq 'Dave is on board!'
       expect(alert.subtitle).to eq 'Tap here to send Dave some ❤️'
       expect(alert.event).to eq Activity::Users::PartnerClaimed::EVENT
+    end
+
+    it 'sends the partner claimed mailer' do
+      expect(user).to receive(:partner).at_least(1).times.and_return(build(:user))
+      mailer_obj = UserMailer.partner_claimed(user: user)
+      expect(mailer_obj).to receive(:deliver)
+      expect(UserMailer).to receive(:partner_claimed).with(user: user).and_return mailer_obj
+      subject.process
     end
   end
 

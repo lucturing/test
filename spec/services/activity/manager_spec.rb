@@ -57,6 +57,10 @@ RSpec.describe Activity::Manager do
       expect(Activity::Manager::PROCESSORS[:card_stolen]).to eq Activity::Cards::Stolen
     end
 
+    it 'has the correct processor for card_unfrozen' do
+      expect(Activity::Manager::PROCESSORS[:card_unfrozen]).to eq Activity::Cards::Unfrozen
+    end
+
     it 'has the correct processor for first_account_transaction' do
       expect(Activity::Manager::PROCESSORS[:first_account_transaction]).to eq Activity::Transactions::FirstAccountTransaction
     end

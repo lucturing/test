@@ -10,10 +10,10 @@ module Mutations
 
     def resolve(email:)
       pfm_user = ::PfmUser.find_by(email: email.gsub(/\s/, ''))
-      return response unless pfm_user
-      pfm_user.update(reset_password_token: SecureRandom.hex(32))
+      return response unless pfm_user && pfm_user.user
+      pfm_user.user.update(reset_password_code: rand(100000..999999))
 
-      Mailers::PasswordReset.new(pfm_user: pfm_user).deliver
+      UserMailer.password_reset(user: pfm_user.user).deliver
       response
     rescue StandardError
       response

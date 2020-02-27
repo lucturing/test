@@ -10,7 +10,8 @@ module Activity
           title: title,
           body: "Welcome them to Zeta.",
           event: EVENT,
-          no_rollup: true
+          no_rollup: true,
+          meta: meta.merge(grouping: 'overview')
         ).create
         Alert.create(
           user: user,
@@ -19,6 +20,7 @@ module Activity
           event: EVENT,
           expires_at: 5.days.from_now
         )
+        UserMailer.partner_claimed(user: user).deliver
       end
 
       def process_async

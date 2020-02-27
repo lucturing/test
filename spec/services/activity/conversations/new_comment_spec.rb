@@ -11,7 +11,7 @@ RSpec.describe Activity::Conversations::NewComment do
     ActivityEvent.create(
       user: partner,
       event: 'new_comment',
-      meta: { comment_id: comment.id, async: true }
+      meta: { id: comment.id, async: true }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -23,16 +23,51 @@ RSpec.describe Activity::Conversations::NewComment do
   end
 
   describe '#process' do
-    it 'generates a push notification' do
-      creator = PushNotifications::Creator.new(user: user, title: '', body: '', event: '')
-      expect(creator).to receive(:create)
-      expect(PushNotifications::Creator).to receive(:new).with(
-        user: partner,
-        title: 'New Message',
-        body: "New 💌 from Dave",
-        event: Activity::Conversations::NewComment::EVENT
-      ).and_return creator
-      subject.process
+    context 'push notification' do
+      it 'generates a push notification if the user is enrolled' do
+        creator = PushNotifications::Creator.new(user: user, title: '', body: '', event: '')
+        expect(creator).to receive(:create)
+        expect(PushNotifications::Creator).to receive(:new).with(
+          user: partner,
+          title: 'New Message',
+          body: "New 💌 from Dave",
+          event: Activity::Conversations::NewComment::EVENT,
+          meta: { grouping: 'messages', 'async' => true, 'id' => comment.id }
+        ).and_return creator
+        subject.process
+      end
+
+      it 'doesnt generate a push notification if the user is not enrolled' do
+        expect(PushNotifications::Creator).to_not receive(:new)
+      end
+    end
+
+    context 'message digest' do
+      before do
+        partner.update(push_partner_alerts: false)
+      end
+
+      it 'creates a new message digest if the user is not enrolled in push notifications' do
+        Timecop.freeze do
+          expect{ subject.process }.to change(MessageDigest, :count)
+          expect(subject.digest.user_id).to eq partner.id
+          expect(subject.digest.comment_ids).to eq [comment.id.to_s]
+          expect(subject.digest.deliver_after.to_i).to eq 10.minutes.from_now.to_i
+        end
+      end
+
+      it 'updates an existing digest if one is in flight' do
+        initial_time = 2.minutes.from_now
+        digest = MessageDigest.create(
+          user: partner,
+          comment_ids: ['123'],
+          deliver_after: initial_time
+        )
+        expect{ subject.process }.to change(MessageDigest, :count).by(0)
+        expect(subject.digest.id).to eq digest.id
+        expect(subject.digest.comment_ids).to match_array ['123', comment.id.to_s]
+        expect(subject.digest.deliver_after).to_not eq initial_time
+      end
     end
 
     it 'creates an alert for the user' do
@@ -41,7 +76,7 @@ RSpec.describe Activity::Conversations::NewComment do
         title: 'New Message',
         subtitle: "New 💌 from Dave",
         event: Activity::Conversations::NewComment::EVENT,
-        meta: { 'comment_id' => comment.id }
+        meta: { 'id' => comment.id }
       )
       subject.process
     end

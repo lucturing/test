@@ -8,7 +8,7 @@ module Cards
         ActivityEvent.create(
           user: card.account.user,
           event: 'use_card_reminder',
-          meta: { card_id: card.id }
+          meta: { id: card.id }
         )
       end
     end

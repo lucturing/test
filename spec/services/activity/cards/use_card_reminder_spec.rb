@@ -27,7 +27,7 @@ RSpec.describe Activity::Cards::UseCardReminder do
         title: 'Ready to rumble?',
         body: 'Use your Zeta 💳 for your shared money & let us handle the grunt work.',
         event: Activity::Cards::UseCardReminder::EVENT,
-        meta: { 'card_id' => card.id }
+        meta: { 'card_id' => card.id, grouping: 'overview' }
       ).and_return creator
       subject.process
     end

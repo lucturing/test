@@ -32,7 +32,7 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
         title: 'Low balance',
         body: 'Send money to your Zeta account',
         event: Activity::Accounts::LowBalanceUpdate::EVENT,
-        meta: { 'account_id' => account.id, 'balance' => 120 }
+        meta: { 'account_id' => account.id, 'balance' => 120, grouping: 'move_money' }
       ).and_return creator
       subject.process
     end

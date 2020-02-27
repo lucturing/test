@@ -11,7 +11,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
       user: account.user,
       event: 'new_transaction',
       meta: {
-        transaction_id: transaction.id,
+        id: transaction.id,
         owner: 'me'
       }
     )
@@ -38,7 +38,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
         title: "Your Zeta Card made a purchase for $1.23 at Bojangles",
         body: '',
         event: Activity::Transactions::NewTransaction::EVENT,
-        meta: { 'transaction_id' => transaction.id, 'owner' => 'me' }
+        meta: { 'id' => transaction.id, 'owner' => 'me', grouping: 'transaction' }
       ).and_return creator
       subject.process
     end

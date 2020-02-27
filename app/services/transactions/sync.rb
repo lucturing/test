@@ -38,7 +38,7 @@ module Transactions
             event: 'new_transaction',
             user: user,
             meta: {
-              transaction_id: t.id,
+              id: t.id,
               owner: 'me'
             }
           )
@@ -50,7 +50,7 @@ module Transactions
             event: 'new_transaction',
             user: partner,
             meta: {
-              transaction_id: t.id,
+              id: t.id,
               owner: 'partner'
             }
           )

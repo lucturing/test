@@ -11,6 +11,7 @@ module Activity
           meta: meta,
           expires_at: 7.days.from_now
         ) unless Alert.exists?(user: user, event: EVENT, meta: meta)
+        CardMailer.activated(user: user, card: Card.find(meta['id'])).deliver
       end
 
       def process_async

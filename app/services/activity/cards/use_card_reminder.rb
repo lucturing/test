@@ -8,7 +8,7 @@ module Activity
           user: user,
           title: "Ready to rumble?",
           body: 'Use your Zeta 💳 for your shared money & let us handle the grunt work.',
-          meta: meta,
+          meta: meta.merge(grouping: 'overview'),
           event: EVENT
         ).create
       end

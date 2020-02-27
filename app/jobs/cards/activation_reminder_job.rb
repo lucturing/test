@@ -7,7 +7,7 @@ module Cards
         ActivityEvent.create(
           user: card.account.user,
           event: 'card_awaiting_activation',
-          meta: { card_id: card.id}
+          meta: { id: card.id}
         )
       end
     end

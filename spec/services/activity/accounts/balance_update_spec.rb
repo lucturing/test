@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Activity::Accounts::BalanceUpdate do
   let!(:user) { create(:user, pfm_user: create(:pfm_user, first_name: 'Dave')) }
   let(:account) { create(:account, user: user)}
-  let(:event) { ActivityEvent.new(user: user, event: 'balance_update', meta: { account_id: account.id, balance: 120 }) }
+  let(:event) { ActivityEvent.new(user: user, event: 'balance_update', meta: { id: account.id, balance: 120 }) }
   let(:subject) { described_class.new(activity_event: event) }
 
   describe 'contants' do
@@ -26,7 +26,7 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
         title: '☀️ Morning Dave',
         body: "Your checking balance is $1.20 on #{Time.now.utc.strftime("%b %d")}",
         event: Activity::Accounts::BalanceUpdate::EVENT,
-        meta: { 'account_id' => account.id, 'balance' => 120 }
+        meta: { 'id' => account.id, 'balance' => 120, grouping: 'overview' }
       ).and_return creator
       subject.process
     end

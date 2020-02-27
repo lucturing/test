@@ -12,7 +12,7 @@ RSpec.describe Activity::Transactions::FirstAccountTransaction do
       event: 'first_account_transaction',
       meta: {
         account_id: account.id,
-        transaction_id: 123
+        id: 123
       }
     )
   end
@@ -38,7 +38,7 @@ RSpec.describe Activity::Transactions::FirstAccountTransaction do
         title: 'Yay',
         body: "You spent money",
         event: Activity::Transactions::FirstAccountTransaction::EVENT,
-        meta: { 'account_id' => account.id, 'transaction_id' => 123 }
+        meta: { 'account_id' => account.id, 'id' => 123, grouping: 'transaction' }
       ).and_return creator
       expect(subject).to receive(:notify_partner)
       subject.process
@@ -59,7 +59,7 @@ RSpec.describe Activity::Transactions::FirstAccountTransaction do
         title: 'Yay',
         body: "You spent money",
         event: Activity::Transactions::FirstAccountTransaction::EVENT,
-        meta: { 'account_id' => account.id, 'transaction_id' => 123 }
+        meta: { 'account_id' => account.id, 'id' => 123, grouping: 'transaction' }
       ).and_return creator
       subject.notify_partner
     end

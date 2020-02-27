@@ -22,6 +22,8 @@ module Mutations
 
       if status == 'frozen'
         card.freeze!
+      elsif status == 'active' && card.status == 'frozen'
+        card.unfreeze!
       elsif status == 'active'
         card.activate!
       elsif status == 'replace'

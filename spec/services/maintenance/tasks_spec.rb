@@ -44,6 +44,11 @@ RSpec.describe Maintenance::Tasks do
         end
       end
     end
+
+    it 'runs the digest mailer job every call' do
+      expect(Mailers::DigestMailerJob).to receive(:perform_later)
+      subject.run_hourly
+    end
   end
 
   describe '#run_daily' do

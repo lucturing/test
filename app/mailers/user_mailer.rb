@@ -1,5 +1,39 @@
 class UserMailer < ApplicationMailer
-  def partner_claimed
+  def profile_changed(user:, fields:)
+    @user = user
+    @fields = fields
+    mail(
+      to: user.email,
+      from: 'no-reply@askzeta.com',
+      subject: 'Your profile was updated'
+    )
+  end
 
+  def reset_password(user:)
+    @user = user
+    mail(
+      to: user.email,
+      from: 'no-reply@askzeta.com',
+      subject: 'Resetting your Zeta password'
+    )
+  end
+
+  def partner_claimed(user:)
+    @user = user
+    mail(
+      to: user.email,
+      from: 'no-reply@askzeta.com',
+      subject: 'card activated'
+    )
+  end
+
+  def welcome_part_two(user:)
+    @user = user
+
+    mail(
+      to: user.email,
+      from: 'no-reply@askzeta.com',
+      subject: 'card activated'
+    )
   end
 end

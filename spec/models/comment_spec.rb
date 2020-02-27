@@ -46,7 +46,7 @@ RSpec.describe Comment, type: :model do
       expect{ comment.save }.to change(ActivityEvent, :count).by(1)
       evt = ActivityEvent.where(event: 'new_comment').last
       expect(evt.user).to eq partner
-      expect(evt.meta).to eq({ 'comment_id' => comment.id, 'async' => true })
+      expect(evt.meta).to eq({ 'id' => comment.id, 'async' => true })
     end
 
     it 'creates an activity event for the non-creator if the body includes an @' do
@@ -54,7 +54,7 @@ RSpec.describe Comment, type: :model do
       expect{ comment.save }.to change(ActivityEvent, :count).by(1)
       evt = ActivityEvent.where(event: 'new_comment').last
       expect(evt.user).to eq partner
-      expect(evt.meta).to eq({ 'comment_id' => comment.id, 'async' => true })
+      expect(evt.meta).to eq({ 'id' => comment.id, 'async' => true })
     end
 
     it 'doesnt create an activity event if there is no mention and the convo isnt chat enabled' do

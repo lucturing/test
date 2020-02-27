@@ -37,7 +37,7 @@ module Transactions
           end
           query.where(amount_in_cents: [amount, -amount])
         else
-          query.where("name ILIKE ? OR description ILIKE ?", search, search)
+          query.where("name ILIKE ? OR description ILIKE ?", "%#{search}%", "%#{search}%")
         end
       end
       query

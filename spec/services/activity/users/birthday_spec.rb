@@ -20,7 +20,8 @@ RSpec.describe Activity::Users::Birthday do
         title: 'Happy Birthday',
         body: "And you thought we forgot. Here's to more cake! 🍰",
         event: Activity::Users::Birthday::EVENT,
-        no_rollup: true
+        no_rollup: true,
+        meta: { grouping: 'overview' }
       ).and_return creator
       subject.process
     end

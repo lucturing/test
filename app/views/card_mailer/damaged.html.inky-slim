@@ -1,0 +1,27 @@
+container
+  row.header
+    columns
+      spacer{size="16"}
+      img{src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/zeta_grayscale.png"
+        style="width: 140px;"}
+  row
+    columns
+      spacer{size="32"}
+      img{src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/card_activated.png"}
+      spacer{size="16"}
+
+      h1.bold Your Zeta Card is damaged!!
+
+      spacer{size="16"}
+
+      p We're sending you a new one!
+      spacer{size="16"}
+      button{href="#"}Open Your Account
+
+      hr
+      p
+        small
+          | Sent with ❤️ from #{link_to 'Zeta Card', 'https://www.askzeta.com'}
+          br
+          | AskZeta, Inc. PO Box 410342, San Francisco, CA 94141
+  spacer{size="16"}
