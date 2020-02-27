@@ -8,6 +8,7 @@ module Maintenance
     end
 
     def run_hourly
+      Mailers::DigestMailerJob.perform_later
       Accounts::BalanceSnapshotJob.perform_later if p_time.hour == SNAPSHOT_HOUR
       Accounts::BalanceNotificationJob.perform_later if p_time.hour == BALANCE_UPDATE_HOUR
       true
