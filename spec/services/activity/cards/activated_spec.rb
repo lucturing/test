@@ -4,7 +4,7 @@ RSpec.describe Activity::Cards::Activated do
   let!(:user) { create(:user) }
   let(:account) { create(:account, user: user)}
   let(:card) { create(:card, account: account) }
-  let(:event) { ActivityEvent.new(user: user, event: 'card_activated', meta: { card_id: card.id }) }
+  let(:event) { ActivityEvent.new(user: user, event: 'card_activated', meta: { id: card.id }) }
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
@@ -13,7 +13,7 @@ RSpec.describe Activity::Cards::Activated do
       alert = user.reload.alerts.last
       expect(alert.title).to eq 'Wahoo! Your card is activated and ready to use.'
       expect(alert.event).to eq Activity::Cards::Activated::EVENT
-      expect(alert.meta).to eq({ 'card_id' => card.id })
+      expect(alert.meta).to eq({ 'id' => card.id })
     end
 
     it 'doesnt create a funding alert if the user already has been alerted' do

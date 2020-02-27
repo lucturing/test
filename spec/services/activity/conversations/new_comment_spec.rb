@@ -11,7 +11,7 @@ RSpec.describe Activity::Conversations::NewComment do
     ActivityEvent.create(
       user: partner,
       event: 'new_comment',
-      meta: { comment_id: comment.id, async: true }
+      meta: { id: comment.id, async: true }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -31,7 +31,8 @@ RSpec.describe Activity::Conversations::NewComment do
           user: partner,
           title: 'New Message',
           body: "New 💌 from Dave",
-          event: Activity::Conversations::NewComment::EVENT
+          event: Activity::Conversations::NewComment::EVENT,
+          meta: { grouping: 'messages', 'async' => true, 'id' => comment.id }
         ).and_return creator
         subject.process
       end
@@ -75,7 +76,7 @@ RSpec.describe Activity::Conversations::NewComment do
         title: 'New Message',
         subtitle: "New 💌 from Dave",
         event: Activity::Conversations::NewComment::EVENT,
-        meta: { 'comment_id' => comment.id }
+        meta: { 'id' => comment.id }
       )
       subject.process
     end

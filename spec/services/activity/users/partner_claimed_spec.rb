@@ -23,7 +23,8 @@ RSpec.describe Activity::Users::PartnerClaimed do
         title: "Dave is on board!",
         body: "Welcome them to Zeta.",
         event: Activity::Users::PartnerClaimed::EVENT,
-        no_rollup: true
+        no_rollup: true,
+        meta: { grouping: 'overview' }
       ).and_return creator
       subject.process
     end

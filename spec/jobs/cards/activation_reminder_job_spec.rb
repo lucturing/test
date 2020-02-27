@@ -22,7 +22,7 @@ RSpec.describe Cards::ActivationReminderJob, type: :job do
     event = ActivityEvent.last
     expect(event.user).to eq card.account.user
     expect(event.event).to eq 'card_awaiting_activation'
-    expect(event.meta).to eq({ 'card_id' => card.id })
+    expect(event.meta).to eq({ 'id' => card.id })
   end
 
   after do

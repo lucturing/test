@@ -4,7 +4,7 @@ RSpec.describe Activity::Cards::RemindToActivate do
   let!(:user) { create(:user) }
   let(:account) { create(:account, user: user)}
   let(:card) { create(:card, account: account) }
-  let(:event) { ActivityEvent.new(user: user, event: 'card_awaiting_activation', meta: { card_id: card.id }) }
+  let(:event) { ActivityEvent.new(user: user, event: 'card_awaiting_activation', meta: { id: card.id }) }
   let(:subject) { described_class.new(activity_event: event) }
 
   describe 'contants' do
@@ -29,7 +29,7 @@ RSpec.describe Activity::Cards::RemindToActivate do
         body: "We're here to make your life easier",
         event: Activity::Cards::RemindToActivate::EVENT,
         no_rollup: true,
-        meta: { 'card_id' => card.id }
+        meta: { 'id' => card.id, grouping: 'overview' }
       ).and_return creator
       subject.process
     end

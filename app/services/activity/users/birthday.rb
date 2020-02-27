@@ -10,7 +10,8 @@ module Activity
           title: 'Happy Birthday',
           body: message,
           event: EVENT,
-          no_rollup: true
+          no_rollup: true,
+          meta: meta.merge(grouping: 'overview')
         ).create
         Alert.create(
           user: user,

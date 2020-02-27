@@ -4,7 +4,7 @@ RSpec.describe Activity::Cards::Stolen do
   let!(:user) { create(:user) }
   let(:account) { create(:account, user: user)}
   let(:card) { create(:card, account: account) }
-  let(:event) { ActivityEvent.new(user: user, event: 'card_stolen', meta: { card_id: card.id }) }
+  let(:event) { ActivityEvent.new(user: user, event: 'card_stolen', meta: { id: card.id }) }
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do

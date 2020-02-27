@@ -75,7 +75,7 @@ class Account < ApplicationRecord
       event: 'first_account_transaction',
       user: user,
       meta: {
-        account_id: id,
+        id: id,
         transaction_id: transaction.id
       }
     )

@@ -38,7 +38,7 @@ RSpec.describe Card, type: :model do
       expect(ActivityEvent).to receive(:create).with(
         user: card.account.user,
         event: 'card_activated',
-        meta: { card_id: card.id }
+        meta: { id: card.id }
       )
       card.activate!
     end
@@ -53,7 +53,7 @@ RSpec.describe Card, type: :model do
       expect(ActivityEvent).to receive(:create).with(
         user: card.account.user,
         event: 'card_unfrozen',
-        meta: { card_id: card.id }
+        meta: { id: card.id }
       )
       card.unfreeze!
     end
@@ -68,7 +68,7 @@ RSpec.describe Card, type: :model do
       expect(ActivityEvent).to receive(:create).with(
         user: card.account.user,
         event: 'card_frozen',
-        meta: { card_id: card.id }
+        meta: { id: card.id }
       )
       card.freeze!
     end
@@ -91,7 +91,7 @@ RSpec.describe Card, type: :model do
       expect(ActivityEvent).to receive(:create).with(
         user: card.account.user,
         event: 'card_lost',
-        meta: { card_id: card.id }
+        meta: { id: card.id }
       )
       card.replace!(reason: 'lost')
     end
@@ -100,7 +100,7 @@ RSpec.describe Card, type: :model do
       expect(ActivityEvent).to receive(:create).with(
         user: card.account.user,
         event: 'card_stolen',
-        meta: { card_id: card.id }
+        meta: { id: card.id }
       )
       card.replace!(reason: 'stolen')
     end
@@ -109,7 +109,7 @@ RSpec.describe Card, type: :model do
       expect(ActivityEvent).to receive(:create).with(
         user: card.account.user,
         event: 'card_damaged',
-        meta: { card_id: card.id }
+        meta: { id: card.id }
       )
       card.replace!(reason: 'damaged')
     end

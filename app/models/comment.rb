@@ -38,7 +38,7 @@ class Comment < ApplicationRecord
         ActivityEvent.create(
           user: user,
           event: 'new_comment',
-          meta: { comment_id: id, async: true }
+          meta: { id: id, async: true }
         )
       end
     end

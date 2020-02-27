@@ -22,7 +22,7 @@ RSpec.describe Accounts::BalanceNotificationJob, type: :job do
     evt = ActivityEvent.last
     expect(evt.event).to eq 'low_balance_update'
     expect(evt.user).to eq account.user
-    expect(evt.meta).to eq({ 'account_id' => account.id, 'balance' => 0 })
+    expect(evt.meta).to eq({ 'id' => account.id, 'balance' => 0 })
   end
 
   it 'creates an normal balance event for an eligible account if provided an id' do
@@ -32,7 +32,7 @@ RSpec.describe Accounts::BalanceNotificationJob, type: :job do
     evt = ActivityEvent.last
     expect(evt.event).to eq 'balance_update'
     expect(evt.user).to eq account.user
-    expect(evt.meta).to eq({ 'account_id' => account.id, 'balance' => 1 })
+    expect(evt.meta).to eq({ 'id' => account.id, 'balance' => 1 })
   end
 
   it 'safely fails if the account doesnt exist' do

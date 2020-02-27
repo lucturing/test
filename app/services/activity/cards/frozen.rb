@@ -2,7 +2,7 @@ module Activity
   module Cards
     class Frozen < Activity::Base
       def process
-        CardMailer.frozen(user: user, card: Card.find(meta['card_id'])).deliver
+        CardMailer.frozen(user: user, card: Card.find(meta['id'])).deliver
       end
 
       def process_async

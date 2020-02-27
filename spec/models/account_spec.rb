@@ -59,7 +59,7 @@ RSpec.describe Account, type: :model do
       evt = ActivityEvent.last
       expect(evt.user).to eq account.user
       expect(evt.event).to eq 'first_account_transaction'
-      expect(evt.meta).to eq({ 'account_id' => account.id, 'transaction_id' => tx.id })
+      expect(evt.meta).to eq({ 'id' => account.id, 'transaction_id' => tx.id })
     end
   end
 end

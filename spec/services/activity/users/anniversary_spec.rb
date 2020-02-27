@@ -22,6 +22,7 @@ RSpec.describe Activity::Users::Anniversary do
         title: 'Happy Anniversary',
         body: "We're all celebrating you and Dave today! 🍾",
         event: Activity::Users::Anniversary::EVENT,
+        meta: { grouping: 'overview' },
         no_rollup: true
       ).and_return creator
       subject.process

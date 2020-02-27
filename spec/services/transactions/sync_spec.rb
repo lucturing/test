@@ -65,8 +65,8 @@ RSpec.describe Transactions::Sync do
       expect(subject.activity_events.map(&:event).uniq).to eq ['new_transaction']
       expect(subject.activity_events.map(&:user).uniq).to eq [user]
       expect(subject.activity_events.map(&:meta).uniq).to match_array([
-        { 'transaction_id' => t1.id, 'owner' => 'me' },
-        { 'transaction_id' => t2.id, 'owner' => 'me' }
+        { 'id' => t1.id, 'owner' => 'me' },
+        { 'id' => t2.id, 'owner' => 'me' }
       ])
     end
 
@@ -77,8 +77,8 @@ RSpec.describe Transactions::Sync do
       expect(subject.activity_events.map(&:event).uniq).to eq ['new_transaction']
       expect(subject.activity_events.map(&:user).uniq).to eq [partner]
       expect(subject.activity_events.map(&:meta).uniq).to match_array([
-        { 'transaction_id' => t1.id, 'owner' => 'partner' },
-        { 'transaction_id' => t2.id, 'owner' => 'partner' }
+        { 'id' => t1.id, 'owner' => 'partner' },
+        { 'id' => t2.id, 'owner' => 'partner' }
       ])
     end
   end

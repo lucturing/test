@@ -6,7 +6,7 @@ module Activity
       EVENT = 'new_transaction'
 
       def transaction
-        @transaction ||= Tran.find(meta['transaction_id'])
+        @transaction ||= Tran.find(meta['id'])
       end
 
       def process
@@ -15,7 +15,7 @@ module Activity
           title: title,
           body: '',
           event: EVENT,
-          meta: meta
+          meta: meta.merge(grouping: 'transaction')
         ).create if user.push_new_charges
       end
 

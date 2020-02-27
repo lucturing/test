@@ -10,7 +10,8 @@ module Activity
           title: title,
           body: "Welcome them to Zeta.",
           event: EVENT,
-          no_rollup: true
+          no_rollup: true,
+          meta: meta.merge(grouping: 'overview')
         ).create
         Alert.create(
           user: user,

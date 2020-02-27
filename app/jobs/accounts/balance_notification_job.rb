@@ -16,7 +16,7 @@ module Accounts
         ActivityEvent.create(
           event: event,
           user: account.user,
-          meta: { account_id: account_id, balance: account.raw_balance_data.balance }
+          meta: { id: account_id, balance: account.raw_balance_data.balance }
         )
         else
         Account.where(user_id: User.where(push_balance_updates: true).pluck(:id)).pluck(:id).map do |account_id|

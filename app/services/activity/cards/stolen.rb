@@ -2,7 +2,7 @@ module Activity
   module Cards
     class Stolen < Activity::Base
       def process
-        CardMailer.stolen(user: user, card: Card.find(meta['card_id'])).deliver
+        CardMailer.stolen(user: user, card: Card.find(meta['id'])).deliver
       end
 
       def process_async
