@@ -114,6 +114,13 @@ Rails.application.configure do
   config.after_initialize do
      Rails.application.routes.default_url_options[:host] = ENV.fetch("HOST")
   end
+  config.action_mailer.delivery_method = :smtp
+  config.action_mailer.smtp_settings = {
+    address: 'smtp.mandrillapp.com',
+    port: 587,
+    user_name: 'Zeta',
+    password: ENV['MANDRILL_KEY']
+  }
 
   config.cache_store = :mem_cache_store,
                     (ENV["MEMCACHIER_SERVERS"] || "").split(","),
