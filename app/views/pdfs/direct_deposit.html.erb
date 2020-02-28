@@ -54,7 +54,7 @@
   .check-container {
     width: 100%;
     border: 1px solid #0D342D;
-    background-color: #eee;
+    background-color: #EBF7F1;
     padding: 1rem 1.25rem;
   }
 
@@ -84,21 +84,14 @@
 <div class="container">
   <table style="width: 100%;">
     <tbody>
-      <!-- <tr>
-        <td style="text-align: right;">
-          <p>
-            Member Services
-            <br />
-            999-9999
-            <br />
-            support@askzeta.com
-
-          </p>
-        </td>
-      </tr> -->
       <tr>
         <td>
-          <img style="width: 10rem;" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA0wAAAEgCAYAAACHNPO/AAAABHNCSV
+          <table>
+
+            <body>
+              <tr>
+                <td>
+                  <img style="width: 10rem;" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA0wAAAEgCAYAAACHNPO/AAAABHNCSV
           QICAgIfAhkiAAAAAlwSFlzAAAuIwAALiMBeKU/dgAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYX
           BlLm9yZ5vuPBoAACAASURBVHic7d13eFRl2vjx+5mEmkaRvgoKSCAUIQT09ecu6iqIq3SQYgUBXX
           vvjIJYt7u6KIoo6q6siCLVgrIqJYQeOggqhN4SQtqc5/dHHAkwk8wkM+eZM/P9XNd7XfsyJ3PfIk
@@ -405,11 +398,22 @@
           Xq672x9K+P7l8Z4tUAAAAAWxFM8OmDT55/qFfTXkFHE7EEAACAaEIwwa9go4lYAgAAQLQhmFCuQK
           OpSc3GxBIAAACiDsGECnmjSZQU+Ho9KS5py2WNehFLAAAAAAAAAAAAAAAAAAAAAAAA8OX/A0uDou
           sZJ8rXAAAAAElFTkSuQmCC" />
+                </td>
+                <td style="text-align: right;">
+                  <p>
+                    Zeta Support
+                    <br />
+                    support@askzeta.com
 
+                  </p>
+                </td>
+              </tr>
+            </body>
+          </table>
         </td>
       </tr>
       <tr>
-        <td>
+        <td style="padding-top: 18px;">
           <h1>Direct Deposit Enrollment Form</h1>
         </td>
       </tr>
@@ -423,25 +427,25 @@
           <table>
             <tbody>
               <tr>
-                <td>Name:</td>
+                <td><strong>Name:</strong></td>
                 <td><%= [@user.first_name, @user.last_name].join(" ") %></td>
               </tr>
               <tr>
-                <td>Bank Name:</td>
+                <td><strong>Bank Name:</strong></td>
                 <td>The Bancorp Bank</td>
               </tr>
               <tr>
-                <td>Address:</td>
+                <td><strong>Address:</strong></td>
                 <td>6100 S Old Village Pl, Sioux Falls, SD 57108</td>
               </tr>
               <tr>
                 <td>
-                  Routing Number:
+                  <strong>Routing Number:</strong>
                 </td>
                 <td><%= @account.routing_number %></td>
               </tr>
               <tr>
-                <td>Account Number:</td>
+                <td><strong>Account Number:</strong></td>
                 <td><%= account_number %>
                 </td>
               </tr>
@@ -449,7 +453,7 @@
           </table>
         </td>
       </tr>
-      <tr>
+      <tr style="padding-top: 18px;">
         <td>
           <table>
             <tbody>
@@ -500,7 +504,7 @@
                           <tbody>
                             <tr>
                               <td><span class="check-header">The Bancorp Bank</span></td>
-                              <td style="text-align:right;"><span class="check-header">123</span></td>
+                              <td style="text-align:right;"><span class="check-header">143</span></td>
                             </tr>
                             <tr>
                               <td>
@@ -564,7 +568,7 @@
                           <tbody>
                             <tr>
                               <p style="font-family: monospace; font-size: 18px;">
-                                |: <%= @account.routing_number %> ||* <%= account_number %> ||* 123
+                                |: <%= @account.routing_number %> ||* <%= account_number %> ||* 143
                               </p>
                             </tr>
                           </tbody>
@@ -576,27 +580,27 @@
               </td>
               <td style="width: 10%;"></td>
             </tr>
-            <tr>
-              <td></td>
-              <td>
-                <p class="subtext" style="text-align:center;">The image of this check may not be used for any
-                  purpose
-                  other than to provide
-                  your employer or other
-                  payer with information to set up direct deposit to your Zeta Card account.</p>
-              </td>
-              <td></td>
-            </tr>
           </tbody>
         </table>
       </tr>
       <tr>
         <td>
-          <h1>Authorization</h1>
+          <p class="subtext" style="text-align:center;padding-bottom: 18px;">This image may not be used for any
+            purpose
+            other than to provide
+            your employer or
+            payer with information to set up direct deposit to your Zeta Shared Account.</p>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <h2>Authorization</h2>
           <p class="authorization">
-            I grant ________________________ (employer/payer) authorize to initiate credit entries to this account and
-            debit entries only to correct previous credit errors to my Zeta Card Account. This authorization will remain
-            in effect until I notify my employer/payer in writing or as specified by my employer or payer.
+            I grant ________________________ (employer/payer) authorization to initiate credit entries to this account
+            and
+            debit entries only to correct previous credit errors to my Zeta Shared Account. This authorization will
+            remain
+            in effect until I notify my employer/payer in writing or as specified by my employer/payer.
           </p>
         </td>
       </tr>
@@ -626,12 +630,14 @@
       <tr>
         <td>
           <p class='subtext'>
-            Banking services provided by The Bancorp Bank, Member FDIC, The Zeta Debit Card is issued by The Bancorp
+            Banking services provided by The Bancorp Bank, Member FDIC. The Zeta Debit Card is issued by The Bancorp
             Bank
-            pursuant to a license from Mastercard Inc. and may be used everywhere Mastercard debit cards are accepted.
+            pursuant to a license from Mastercard Inc. and may be used everywhere Mastercard&reg; debit cards are
+            accepted.
             Direct deposit capability is subject to payer's support of this feature. Check with your payer to find out
-            when the direct deposit of funds will comments. Fund availability is subject to timing from the payer.
-            The recipient name of any deposits must match the name of the Zeta member. Any deposits received in a name
+            when the direct deposit of funds will begin. Fund availability is subject to timing from the payer.
+            The recipient name of any deposits must match the name of the Zeta account holder. Any deposits received in
+            a name
             other than the name registerd with Zeta will be returned.
           </p>
         </td>
