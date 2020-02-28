@@ -149,6 +149,17 @@ describe Mutations::CreateComment do
         })
         expect(conversation.reload.chat_enabled).to eq true
       end
+
+      it 'undeletes the user conversation if one of the users has deleted it' do
+        partner_conversation.update(deleted_at: Time.now.utc)
+        subject.resolve({
+          source_id: source.id,
+          source_type: source.class.to_s,
+          body: "what is this @#{partner.first_name}",
+          conversation_id: conversation.id
+        })
+        expect(partner_conversation.reload.deleted_at).to eq nil
+      end
     end
 
     describe 'for an existing conversation with no provided source' do
@@ -183,6 +194,15 @@ describe Mutations::CreateComment do
           message: 'cannot participate in the conversation'
         }])
         expect(conversation.reload.comments.count).to eq 0
+      end
+
+      it 'undeletes the user conversation if one of the users has deleted it' do
+        partner_conversation.update(deleted_at: Time.now.utc)
+        subject.resolve({
+          body: "what is this @#{partner.first_name}",
+          conversation_id: conversation.id
+        })
+        expect(partner_conversation.reload.deleted_at).to eq nil
       end
     end
 
