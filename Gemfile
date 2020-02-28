@@ -39,6 +39,7 @@ gem 'timecop'
 gem 'twilio-ruby'
 gem 'tzinfo-data', platforms: [:mingw, :mswin, :x64_mingw, :jruby]
 gem 'webpacker', '~> 4.0'
+gem 'wicked_pdf'
 gem 'will_paginate'
 
 group :development, :test do
@@ -47,6 +48,7 @@ group :development, :test do
   gem 'binding_of_caller'
   gem 'byebug'
   gem 'clockwork-test'
+  gem 'wkhtmltopdf-binary'
   gem 'foreman'
   gem 'terminal-notifier'
   gem 'terminal-notifier-guard'
@@ -73,5 +75,6 @@ end
 
 group :production do
   gem 'rack-timeout'
+  gem 'wkhtmltopdf-heroku'
 end
 
