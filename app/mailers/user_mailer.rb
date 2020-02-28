@@ -3,7 +3,7 @@ class UserMailer < ApplicationMailer
     @user = user
     @fields = fields
     mail(
-      to: user.email,
+      to: user.delivery_email,
       from: 'no-reply@askzeta.com',
       subject: 'Your profile was updated'
     )
@@ -12,7 +12,7 @@ class UserMailer < ApplicationMailer
   def reset_password(user:)
     @user = user
     mail(
-      to: user.email,
+      to: user.delivery_email,
       from: 'no-reply@askzeta.com',
       subject: 'Resetting your Zeta password'
     )
@@ -21,7 +21,7 @@ class UserMailer < ApplicationMailer
   def partner_claimed(user:)
     @user = user
     mail(
-      to: user.email,
+      to: user.delivery_email,
       from: 'no-reply@askzeta.com',
       subject: 'card activated'
     )
@@ -31,7 +31,7 @@ class UserMailer < ApplicationMailer
     @user = user
 
     mail(
-      to: user.email,
+      to: user.delivery_email,
       from: 'no-reply@askzeta.com',
       subject: 'card activated'
     )

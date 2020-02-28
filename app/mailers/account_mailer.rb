@@ -2,7 +2,7 @@ class AccountMailer < ApplicationMailer
   def fund_account(user:)
     @user = user
     mail(
-      to: user.email,
+      to: user.delivery_email,
       from: 'no-reply@askzeta.com',
       subject: "Fund your account"
     )
@@ -12,7 +12,7 @@ class AccountMailer < ApplicationMailer
     @user = user
     @account = account
     mail(
-      to: user.email,
+      to: user.delivery_email,
       from: 'no-reply@askzeta.com',
       subject: "Zeta Perks"
     )
@@ -28,7 +28,7 @@ class AccountMailer < ApplicationMailer
     end
 
     mail(
-      to: user.email,
+      to: user.delivery_email,
       from: 'no-reply@askzeta.com',
       subject: 'Your direct deposit form'
     )

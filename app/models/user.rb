@@ -68,6 +68,10 @@ class User < ApplicationRecord
     end
   end
 
+  def delivery_email
+    ENV['SERVER_ENV'] == 'production' || team_member? ? email : "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
+  end
+
   def transactions
     Transactions::FilteredQuery.new(user: self).transactions
   end
