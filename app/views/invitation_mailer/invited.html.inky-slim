@@ -28,7 +28,7 @@ container{style="background-color: #F8F8F8;"}
         br
         | Ready to get started? <span style="font-weight:500;">You have 14 days to claim this invite.</span>
       spacer{size="32"}
-      button{href=""}Claim My Invite
+      button{href="https://card.askzeta.com/appstore"}Claim My Invite
       br
       p P.S. - Want to learn more? Check out Zeta's Shared Account #{link_to 'here.', "https://www.askzeta.com/jointaccounts"}
       br

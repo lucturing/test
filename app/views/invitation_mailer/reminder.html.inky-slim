@@ -27,7 +27,7 @@ container{style="background-color: #F8F8F8;"}
         br
         | Ready to rumble? <span style="font-weight:500;">You have 9 days to claim your invite.</span>
       spacer{size="32"}
-      button{href=""}Claim My Invite
+      button{href="https://card.askzeta.com/appstore"}Claim My Invite
       br
       br
       hr.footer-line
