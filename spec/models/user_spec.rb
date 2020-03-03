@@ -13,6 +13,8 @@
 #  reset_password_code         :integer
 #  team_name                   :string
 #  user_type                   :string           default("primary"), not null
+#  verification_code           :integer
+#  verified_at                 :datetime
 #  created_at                  :datetime         not null
 #  updated_at                  :datetime         not null
 #  pfm_user_id                 :integer          not null
@@ -20,6 +22,7 @@
 # Indexes
 #
 #  index_users_on_pfm_user_id  (pfm_user_id)
+#  index_users_on_verified_at  (verified_at)
 #
 
 require 'rails_helper'
@@ -80,6 +83,27 @@ RSpec.describe User, type: :model do
       expect(evt.event).to eq 'hi-there'
       expect(evt.event_at).to eq 1.month.ago.beginning_of_month
       expect(evt.meta).to eq({ 'key' => 'value' })
+    end
+  end
+
+  describe '#set_verification_code' do
+    it 'is called on create' do
+      user = build(:user)
+      expect(user).to receive(:set_verification_code)
+      user.save
+    end
+
+    it 'is not called on normal save' do
+      user = create(:user)
+      expect(user).to_not receive(:set_verification_code)
+      user.update(completed_onboarding_at: Time.now.utc)
+    end
+
+    it 'sets the verification code for the user' do
+      user = build(:user)
+      expect(user.verification_code).to eq nil
+      user.save
+      expect(user.verification_code).to_not eq nil
     end
   end
 end

@@ -36,4 +36,13 @@ class UserMailer < ApplicationMailer
       subject: 'card activated'
     )
   end
+
+  def verify(user:)
+    @user = user
+    mail(
+      to: user.delivery_email,
+      from: 'no-reply@askzeta.com',
+      subject: 'Verify your email'
+    )
+  end
 end

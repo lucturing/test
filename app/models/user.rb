@@ -13,6 +13,8 @@
 #  reset_password_code         :integer
 #  team_name                   :string
 #  user_type                   :string           default("primary"), not null
+#  verification_code           :integer
+#  verified_at                 :datetime
 #  created_at                  :datetime         not null
 #  updated_at                  :datetime         not null
 #  pfm_user_id                 :integer          not null
@@ -20,6 +22,7 @@
 # Indexes
 #
 #  index_users_on_pfm_user_id  (pfm_user_id)
+#  index_users_on_verified_at  (verified_at)
 #
 
 class User < ApplicationRecord
@@ -52,6 +55,7 @@ class User < ApplicationRecord
   end
 
   after_create :log_creation
+  before_create :set_verification_code
 
   {
     kevin: 'kevin@askzeta.com',
@@ -135,5 +139,9 @@ class User < ApplicationRecord
   def push_tokens
     return nil unless device_tokens.present?
     device_tokens.active.in_env.pluck(:token)
+  end
+
+  def set_verification_code
+    self.verification_code = rand(100000..999999)
   end
 end

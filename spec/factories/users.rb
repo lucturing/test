@@ -13,6 +13,8 @@
 #  reset_password_code         :integer
 #  team_name                   :string
 #  user_type                   :string           default("primary"), not null
+#  verification_code           :integer
+#  verified_at                 :datetime
 #  created_at                  :datetime         not null
 #  updated_at                  :datetime         not null
 #  pfm_user_id                 :integer          not null
@@ -20,6 +22,7 @@
 # Indexes
 #
 #  index_users_on_pfm_user_id  (pfm_user_id)
+#  index_users_on_verified_at  (verified_at)
 #
 
 FactoryBot.define do

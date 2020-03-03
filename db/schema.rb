@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_02_27_172726) do
+ActiveRecord::Schema.define(version: 2020_03_03_155548) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -394,7 +394,10 @@ ActiveRecord::Schema.define(version: 2020_02_27_172726) do
     t.boolean "push_partner_alerts", default: false, null: false
     t.string "team_name"
     t.integer "reset_password_code"
+    t.integer "verification_code"
+    t.datetime "verified_at"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
+    t.index ["verified_at"], name: "index_users_on_verified_at"
   end
 
 end
