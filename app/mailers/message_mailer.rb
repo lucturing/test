@@ -4,7 +4,7 @@ class MessageMailer < ApplicationMailer
     @digest = digest
 
     mail(
-      to: digest.user.email,
+      to: digest.user.delivery_email,
       from: 'no-reply@askzeta.com',
       subject: "You have unread messages"
     )

@@ -2,6 +2,8 @@ class AdminController < ApplicationController
   before_action :require_admin
   before_action :log_admin_activity
 
+  layout 'application'
+
   def require_admin
     return redirect_to new_admin_session_path unless current_admin
   end

@@ -1,0 +1,54 @@
+= content_for :head do
+  script{src="https://code.jquery.com/jquery-3.4.1.slim.min.js" integrity="sha256-pasqAKBDmFT4eHoN2ndd6lN370kFiGUFyTiUHWhU7k8=" crossorigin="anonymous"}
+
+.row{style="margin-top: 8rem;"}
+  .col-sm-12.col-m-3
+    | &nbsp;
+  .col-sm-12.col-m-12
+    div{style="border: 1px solid #cccccc; padding: 1rem 2rem; text-align: center; vertical-align: middle;"}
+      p
+        span{style="font-weight: bold"} Redirecting you to the app store...
+        br
+        br
+        br
+        | If you're not taken to the app store, select your appropriate store
+        div{style="display: inline-block;margin-right: 1rem;padding-top:0;"}
+          = link_to "https://itunes.apple.com/in/app/zeta-couples-finance/id1444687021" do
+            figure{style="display: block; width: 160px; height: 54px; background-size: 100% 100%; background-repeat: no-repeat; background-position: center; background-image: url(https://developer.apple.com/app-store/marketing/guidelines/images/badge-example-preferred.png)"}
+        div{style="display: inline-block;margin-left: 1rem;"}
+          = link_to "https://play.google.com/store/apps/details?id=com.zetahelp.zeta" do
+            figure{style="display: block; width: 160px; height: 54px; background-size: 100% 100%; background-repeat: no-repeat; background-position: center; background-image: url(https://lh3.googleusercontent.com/cjsqrWQKJQp9RFO7-hJ9AfpKzbUb_Y84vXfjlP0iRHBvladwAfXih984olktDhPnFqyZ0nu9A5jvFwOEQPXzv7hr3ce3QVsLN8kQ2Ao=s0)"}
+
+  .col-sm-12.col-m-3
+    | &nbsp;
+
+javascript:
+  $(function () {
+    function getMobileOperatingSystem() {
+      var userAgent = navigator.userAgent || navigator.vendor || window.opera;
+        // Windows Phone must come first because its UA also contains "Android"
+      if (/windows phone/i.test(userAgent)) {
+          return "Windows Phone";
+      }
+
+      if (/android/i.test(userAgent)) {
+          return "Android";
+      }
+
+      // iOS detection from: http://stackoverflow.com/a/9039885/177710
+      if (/iPad|iPhone|iPod/.test(userAgent) && !window.MSStream) {
+          return "iOS";
+      }
+
+      return "unknown";
+    }
+
+    setTimeout(function() {
+      var store = getMobileOperatingSystem();
+      if (store == 'Android') {
+        window.location.href = "https://play.google.com/store/apps/details?id=com.zetahelp.zeta"
+      } else if (store == 'iOS') {
+        window.location.href = "https://itunes.apple.com/in/app/zeta-couples-finance/id1444687021"
+      }
+    }, 2500)
+  })

@@ -11,6 +11,7 @@ module Activity
           title: 'Fund your account',
           event: FUNDING_ALERT_EVENT
         ) unless Alert.exists?(user_id: user.id, event: FUNDING_ALERT_EVENT)
+        UserMailer.verify(user: user).deliver
       end
 
       def process_async

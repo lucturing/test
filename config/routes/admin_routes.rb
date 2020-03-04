@@ -4,12 +4,13 @@ module AdminRoutes
       get '/admin', to: 'admin#index', as: :admin
       namespace :admin do
         get '/mail-preview', to: 'mail#preview'
-
+        get '/pdf-preview', to: 'pdf#preview'
         %i(
           admins
           accounts
           decryption_logs
           invitations
+          mail
           users
         ).map do |resource|
           resources resource

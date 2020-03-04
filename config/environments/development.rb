@@ -39,7 +39,7 @@ Rails.application.configure do
     address: 'smtp.mandrillapp.com',
     port: 587,
     user_name: 'Zeta',
-    password: 'O8HHILm8hCB6WZ0pS12RNg'
+    password: ENV['MANDRILL_KEY']
   }
 
   # ActionCable settings.

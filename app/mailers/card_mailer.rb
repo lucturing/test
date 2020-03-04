@@ -4,7 +4,7 @@ class CardMailer < ApplicationMailer
     @card = card
 
     mail(
-      to: user.email,
+      to: user.delivery_email,
       from: 'no-reply@askzeta.com',
       subject: 'card activated'
     )
@@ -15,7 +15,7 @@ class CardMailer < ApplicationMailer
     @card = card
 
     mail(
-      to: user.email,
+      to: user.delivery_email,
       from: 'no-reply@askzeta.com',
       subject: 'Reminder: Activate Your Card'
     )
@@ -26,7 +26,7 @@ class CardMailer < ApplicationMailer
     @card = card
 
     mail(
-      to: user.email,
+      to: user.delivery_email,
       from: 'no-reply@askzeta.com',
       subject: 'Your card has been frozen'
     )
@@ -37,7 +37,7 @@ class CardMailer < ApplicationMailer
     @card = card
 
     mail(
-      to: user.email,
+      to: user.delivery_email,
       from: 'no-reply@askzeta.com',
       subject: 'Your card has been unfrozen'
     )
@@ -48,7 +48,7 @@ class CardMailer < ApplicationMailer
     @card = card
 
     mail(
-      to: user.email,
+      to: user.delivery_email,
       from: 'no-reply@askzeta.com',
       subject: 'Your card has been lost'
     )
@@ -59,7 +59,7 @@ class CardMailer < ApplicationMailer
     @card = card
 
     mail(
-      to: user.email,
+      to: user.delivery_email,
       from: 'no-reply@askzeta.com',
       subject: 'Your card has been stolen'
     )
@@ -70,7 +70,7 @@ class CardMailer < ApplicationMailer
     @card = card
 
     mail(
-      to: user.email,
+      to: user.delivery_email,
       from: 'no-reply@askzeta.com',
       subject: 'Your card has been damaged'
     )

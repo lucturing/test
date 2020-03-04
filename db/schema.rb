@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_02_27_172726) do
+ActiveRecord::Schema.define(version: 2020_03_04_152347) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -380,6 +380,14 @@ ActiveRecord::Schema.define(version: 2020_02_27_172726) do
     t.index ["user_id"], name: "index_user_conversations_on_user_id"
   end
 
+  create_table "user_waitlists", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "waitlist_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id", "waitlist_id"], name: "index_user_waitlists_on_user_id_and_waitlist_id", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.integer "pfm_user_id", null: false
     t.datetime "created_at", precision: 6, null: false
@@ -394,7 +402,17 @@ ActiveRecord::Schema.define(version: 2020_02_27_172726) do
     t.boolean "push_partner_alerts", default: false, null: false
     t.string "team_name"
     t.integer "reset_password_code"
+    t.integer "verification_code"
+    t.datetime "verified_at"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
+    t.index ["verified_at"], name: "index_users_on_verified_at"
+  end
+
+  create_table "waitlists", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["name"], name: "index_waitlists_on_name"
   end
 
 end

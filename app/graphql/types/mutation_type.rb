@@ -15,12 +15,15 @@ class Types::MutationType < Types::BaseObject
   field :edit_push_settings, mutation: Mutations::EditPushSettings
   field :edit_transaction, mutation: Mutations::EditTransaction
   field :edit_user, mutation: Mutations::EditUser
+  field :join_waitlist, mutation: Mutations::JoinWaitlist
   field :login, mutation: Mutations::Login
   field :mark_conversation_read, mutation: Mutations::MarkConversationRead
 
   field :refresh_card_status, mutation: Mutations::RefreshCardStatus
   field :reset_password, mutation: Mutations::ResetPassword
   field :send_invitation_code, mutation: Mutations::SendInvitationCode
+  field :send_direct_deposit, mutation: Mutations::SendDirectDeposit
   field :send_password_reset, mutation: Mutations::SendPasswordReset
   field :submit_account_application, mutation: Mutations::SubmitAccountApplication
+  field :verify_user, mutation: Mutations::VerifyUser
 end

@@ -1,27 +1,51 @@
-container
+container{style="background-color: #F8F8F8;"}
   row.header
     columns
       spacer{size="16"}
-      img{src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/zeta_grayscale.png"
-        style="width: 140px;"}
+      img{src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/zeta-logo-gray.png"
+        style="width: 120px;"}
   row
     columns
-      spacer{size="32"}
-      img{src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/partner_onboarding.png"}
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/partner_onboarding.png"}
       spacer{size="16"}
 
-      h1.bold #{@sender.first_name} invited you to Zeta Card but you haven't claimed yet!
+      h1 You've been invited!
 
       spacer{size="16"}
 
-      p Simply download the app and sign up with this email address (#{@invitation.email}) to get started with #{@sender.first_name}!
-      spacer{size="16"}
-      button{href="#"}Open Your Account
-
-      hr
       p
-        small
-          | Sent with ❤️ from #{link_to 'Zeta Card', 'https://www.askzeta.com'}
-          br
-          | AskZeta, Inc. PO Box 410342, San Francisco, CA 94141
+        | Hi #{@sender.pending_partner_first_name}, Zeta's Shared Accounts help you effortlessly manage your money together. #{@sender.first_name} gave you a headstart by setting up the shared account and even naming it #{@sender.team_name}, but they need you to claim your invite so you're doing this as a team.
+        br
+        br
+        | Here's a sneak peek at what Zeta Shared Accounts can do for you:
+        ul
+          li Manage those pesky bills
+          li Automatically fund your account
+          li Help you save for stuff together
+          li Give you two cards to spend from
+      p
+        br
+        | Ready to rumble? <span style="font-weight:500;">You have 9 days to claim your invite.</span>
+      spacer{size="32"}
+      button{href="https://card.askzeta.com/appstore"}Claim My Invite
+      br
+      br
+      hr.footer-line
+      br
+      p.footer
+        | Sent with ❤️ from Zeta
+        br
+        br
+        | &copy; #{Time.now.utc.year} ZetaHelp Inc. All rights reserved.
+        br
+        | PO Box 410342, San Francisco, CA 94141
+        br
+        br
+        | Please do not reply to this email. The account isn't monitored and we'd hate to miss your message.
+        br
+        br
+        | Banking services provided by The Bancorp Bank, Member FDIC. The Zeta MasterCard Debit Card is issued by The Bancorp Bank pursuant to a license from MasterCard Inc. and may be used everywhere MasterCard debit cards are accepted.
+        br
+        br
+        | This email was sent to you because you opened an account at askzeta.com
   spacer{size="16"}

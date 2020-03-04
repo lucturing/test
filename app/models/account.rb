@@ -79,6 +79,10 @@ class Account < ApplicationRecord
   has_many :balance_snapshots, dependent: :destroy
   has_many :trans
 
+  def routing_number
+    '031101169'
+  end
+
   def raw_balance_data
     @raw_balance_data ||= Galileo::Balance.new(account: self).fetch_balance
   end

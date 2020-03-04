@@ -104,6 +104,8 @@ module Mutations
           comment: comment
         )
 
+        convo.user_conversations.update_all(deleted_at: nil)
+
         OpenStruct.new(comment: comment, errors: [])
       else
         OpenStruct.new(comment: comment, errors: model_errors(comment))

@@ -1,6 +1,10 @@
 class Admin::MailController < AdminController
   before_action :require_admin
-  layout 'mailer'
+  layout 'mailer', except: :index
+
+  def index
+
+  end
 
   def preview
     obj = if params[:t] == 'invited'
@@ -47,6 +51,12 @@ class Admin::MailController < AdminController
         ]
       )
       MessageMailer.message_digest(digest: digest)
+    elsif params[:t] == 'direct_deposit'
+      AccountMailer.direct_deposit(
+        user: User.first,
+        account: nil,
+        no_attachment: true
+      )
     else
       OpenStruct.new(body: '')
     end

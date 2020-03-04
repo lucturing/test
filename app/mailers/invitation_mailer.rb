@@ -4,9 +4,9 @@ class InvitationMailer < ApplicationMailer
     @sender = invitation.sender
 
     mail(
-      to: @invitation.email,
-      from: "no-reply@askzeta.com",
-      subject: "#{@sender.first_name} is inviting you to join Zeta"
+      to: (ENV['SERVER_ENV'] == 'production' ? @invitation.email : "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"),
+      from: "#{@sender.first_name} via Zeta <no-reply@askzeta.com>",
+      subject: "#{@sender.pending_partner_first_name}, I've opened a Zeta Shared Account for us."
     )
   end
 
@@ -15,9 +15,9 @@ class InvitationMailer < ApplicationMailer
     @sender = invitation.sender
 
     mail(
-      to: @invitation.email,
+      to: (ENV['SERVER_ENV'] == 'production' ? @invitation.email : "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"),
       from: "no-reply@askzeta.com",
-      subject: "Reminder - you have a pending invitation from #{@sender.first_name} to join Zeta"
+      subject: "Don't leave #{@sender.first_name} hanging."
     )
   end
 end
