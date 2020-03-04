@@ -15,6 +15,7 @@ class Types::MutationType < Types::BaseObject
   field :edit_push_settings, mutation: Mutations::EditPushSettings
   field :edit_transaction, mutation: Mutations::EditTransaction
   field :edit_user, mutation: Mutations::EditUser
+  field :join_waitlist, mutation: Mutations::JoinWaitlist
   field :login, mutation: Mutations::Login
   field :mark_conversation_read, mutation: Mutations::MarkConversationRead
 

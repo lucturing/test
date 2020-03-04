@@ -42,6 +42,8 @@ class User < ApplicationRecord
   has_many :user_alerts
   has_many :device_tokens, dependent: :destroy
   has_many :activity_events
+  has_many :user_waitlists
+  has_many :waitlists, through: :user_waitlists
 
   %i(
     first_name
