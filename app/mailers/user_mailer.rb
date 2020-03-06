@@ -4,7 +4,7 @@ class UserMailer < ApplicationMailer
     @fields = fields
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
+      from: 'Zeta Team <no-reply@askzeta.com>',
       subject: 'Your profile was updated'
     )
   end
@@ -13,7 +13,7 @@ class UserMailer < ApplicationMailer
     @user = user
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
+      from: 'Zeta Team <no-reply@askzeta.com>',
       subject: 'Resetting your Zeta password'
     )
   end
@@ -22,7 +22,7 @@ class UserMailer < ApplicationMailer
     @user = user
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
+      from: 'Zeta Team <no-reply@askzeta.com>',
       subject: "#{@user.partner.first_name} has joined Zeta!"
     )
   end
@@ -32,8 +32,8 @@ class UserMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
-      subject: 'card activated'
+      from: 'Zeta Team <no-reply@askzeta.com>',
+      subject: 'First comes love, then comes money'
     )
   end
 
@@ -41,7 +41,7 @@ class UserMailer < ApplicationMailer
     @user = user
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
+      from: 'Zeta Team <no-reply@askzeta.com>',
       subject: 'Verify your email'
     )
   end

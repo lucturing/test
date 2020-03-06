@@ -3,8 +3,8 @@ class AccountMailer < ApplicationMailer
     @user = user
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
-      subject: "Fund your account"
+      from: 'Zeta Team <no-reply@askzeta.com>',
+      subject: "A better life is waiting for you"
     )
   end
 
@@ -13,7 +13,7 @@ class AccountMailer < ApplicationMailer
     @account = account
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
+      from: 'Zeta Team <no-reply@askzeta.com>',
       subject: "Zeta Perks"
     )
   end
@@ -29,7 +29,7 @@ class AccountMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
+      from: 'Zeta Team <no-reply@askzeta.com>',
       subject: 'Zeta Direct Deposit Form'
     )
   end

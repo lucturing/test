@@ -35,6 +35,6 @@ container{style="background-color: #F8F8F8;"}
         br
         | Ready to get started? Fund your Zeta Shared Account.
       spacer{size="32"}
-      button{href="https://card.askzeta.com/appstore"}Fund my account
+      button{href="https://card.askzeta.com/appstore"}Fund our account
       br
       = render partial: "mailer_shared/footer"

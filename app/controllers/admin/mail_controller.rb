@@ -60,6 +60,10 @@ class Admin::MailController < AdminController
     else
       OpenStruct.new(body: '')
     end
-    render html: obj.body.to_s.html_safe
+    if params[:t] == 'remind_to_activate'
+      render html: "<body>#{obj.body.to_s.gsub("\n", "<br />")}</body>".html_safe
+    else
+      render html: obj.body.to_s.html_safe
+    end
   end
 end
