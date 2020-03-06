@@ -102,7 +102,7 @@ module Mutations
       # Demographic Details
       if args[:anniversary].present?
         to_update[:anniversary] = args[:anniversary]
-        user.partner.profile.update(anniversary: args[:anniversary]) if user.partner
+        current_user.partner.profile.update(anniversary: args[:anniversary]) if current_user.partner
       end
 
       to_update[:date_of_birth] = args[:date_of_birth] if args[:date_of_birth].present?
