@@ -3,8 +3,8 @@ class AccountApplicationMailer < ApplicationMailer
     @user = user
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
-      subject: 'Your Zeta Card account has been approved!'
+      from: 'Aditi, Zeta CEO <support@askzeta.com>',
+      subject: 'Meet your new Shared Account'
     )
   end
 
@@ -12,8 +12,8 @@ class AccountApplicationMailer < ApplicationMailer
     @user = user
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
-      subject: "Reminder: Complete your Zeta Card application today!"
+      from: 'Zeta Team <no-reply@askzeta.com>',
+      subject: "You're on the verge of something great"
     )
   end
 
@@ -21,7 +21,7 @@ class AccountApplicationMailer < ApplicationMailer
     @user = user
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
+      from: 'Zeta Support <support@askzeta.com>',
       subject: "Your account approval was denied"
     )
   end

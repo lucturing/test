@@ -1,27 +1,40 @@
-container
-  row.header
-    columns
-      spacer{size="16"}
-      img{src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/zeta_grayscale.png"
-        style="width: 140px;"}
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
   row
     columns
-      spacer{size="32"}
-      img{src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/partner_onboarding.png"}
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/partner_onboarding.png"}
       spacer{size="16"}
 
-      h1.bold Welcome to Zeta Card!
+      h1 Shared money, made easy.
 
       spacer{size="16"}
 
-      p Blah blah...
-      spacer{size="16"}
-      button{href="#"}Contact Us
-
-      hr
       p
-        small
-          | Sent with ❤️ from #{link_to 'Zeta Card', 'https://www.askzeta.com'}
-          br
-          | AskZeta, Inc. PO Box 410342, San Francisco, CA 94141
-  spacer{size="16"}
+        | Hi there, welcome to Zeta's Shared Accounts. We'd like nothing more than to make money management easier for you both. To help us get acquainted, here are a few highlights of what you get with Zeta:
+        br
+        br
+        span{style="font-weight:500;"} A No-Fee Shared Account
+        br
+        | A free joint account that helps you and #{@user.partner&.first_name || @user.pending_partner_first_name || 'your partner'} stay on track. Whether it's automatically funding your account, reserving money for your bills or accessing cash via an ATM, Zeta does it all.
+        br
+        br
+        span{style="font-weight:500;"} Your Zeta Mastercard Debit Card x 2
+        br
+        | Your Zeta Card can be used both in person and online, giving you full access to your money. Both you and #{@user.partner&.first_name || @user.pending_partner_first_name || 'your partner'} get your own cards, making it easy to see who swiped for what.
+        br
+        br
+        span{style="font-weight:500;"} Your Zeta Card App
+        br
+        | The Zeta Card App helps you manage your money anywhere, anytime. Whether you need to freeze your card, find an ATM or mail a check, our app takes care of that.
+        br
+        br
+        span{style="font-weight:500;"} Superb Customer Service
+        br
+        | We obsess over our customers (i.e. you!). If you need some help, have a question or just want to talk about the weather, our team is a message away.
+        br
+        br
+        | Ready to get started? Head to the Zeta Card app and fund your account.
+      spacer{size="32"}
+      button{href="https://card.askzeta.com/appstore"}Fund my account
+      br
+      = render partial: "mailer_shared/footer"

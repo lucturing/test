@@ -1,0 +1,19 @@
+br
+hr.footer-line
+br
+p.footer
+  | Sent with ❤️ from Zeta
+  br
+  br
+  | &copy; #{Time.now.utc.year} ZetaHelp Inc. All rights reserved.
+  br
+  | PO Box 410342, San Francisco, CA 94141
+  br
+  br
+  | Please do not reply to this email. The account isn't monitored and we'd hate to miss your message.
+  br
+  br
+  | Banking services provided by The Bancorp Bank, Member FDIC. The Zeta MasterCard Debit Card is issued by The Bancorp Bank pursuant to a license from MasterCard Inc. and may be used everywhere MasterCard debit cards are accepted.
+  br
+  br
+  | This email was sent to you because you opened an account at askzeta.com
