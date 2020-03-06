@@ -23,7 +23,7 @@ class UserMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'no-reply@askzeta.com',
-      subject: 'card activated'
+      subject: "#{@user.partner.first_name} has joined Zeta!"
     )
   end
 

@@ -30,7 +30,7 @@ class AccountMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'no-reply@askzeta.com',
-      subject: 'Your direct deposit form'
+      subject: 'Zeta Direct Deposit Form'
     )
   end
 end

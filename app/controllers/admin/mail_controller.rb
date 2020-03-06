@@ -12,7 +12,7 @@ class Admin::MailController < AdminController
     elsif params[:t] == 'invite_reminder'
       InvitationMailer.reminder(Invitation.new(sender: User.first, email: 'test@test.com'))
     elsif params[:t] == 'submit_reminder'
-      AccountApplicationMailer.submit_reminder(User.first)
+      AccountApplicationMailer.reminder(User.first)
     elsif params[:t] == 'rejected'
       AccountApplicationMailer.rejected(User.first)
     elsif params[:t] == 'approved'

@@ -1,23 +1,19 @@
 container{style="background-color: #F8F8F8;"}
-  row.header
-    columns
-      spacer{size="16"}
-      img{src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/zeta-logo-gray.png"
-        style="width: 120px;"}
+  = render partial: 'mailer_shared/logo_header'
   row
     columns
       img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/partner_onboarding.png"}
       spacer{size="16"}
 
-      h1 You've been invited!
+      h1 Shared money made easy.
 
       spacer{size="16"}
 
       p
         | #{@sender.pending_partner_first_name}, welcome to Zeta’s Shared Account, an easy and painless way to manage money together. #{@sender.first_name} got your account setup but we need a few details to confirm your account.
+        br
+        br
         | If you’re curious, here are some of the ways the Zeta Shared Account works hard for you both:
-        br
-        br
         ul
           li We help you split and share your household expenses
           li We auto-fund your account based on your custom rules
@@ -30,24 +26,7 @@ container{style="background-color: #F8F8F8;"}
       spacer{size="32"}
       button{href="https://card.askzeta.com/appstore"}Claim My Invite
       br
+      p The Zeta Team
+      br
       p P.S. - Want to learn more? Check out Zeta's Shared Account #{link_to 'here.', "https://www.askzeta.com/jointaccounts"}
-      br
-      hr.footer-line
-      br
-      p.footer
-        | Sent with ❤️ from Zeta
-        br
-        br
-        | &copy; #{Time.now.utc.year} ZetaHelp Inc. All rights reserved.
-        br
-        | PO Box 410342, San Francisco, CA 94141
-        br
-        br
-        | Please do not reply to this email. The account isn't monitored and we'd hate to miss your message.
-        br
-        br
-        | Banking services provided by The Bancorp Bank, Member FDIC. The Zeta MasterCard Debit Card is issued by The Bancorp Bank pursuant to a license from MasterCard Inc. and may be used everywhere MasterCard debit cards are accepted.
-        br
-        br
-        | This email was sent to you because you opened an account at askzeta.com
-  spacer{size="16"}
+      = render partial: "mailer_shared/footer"

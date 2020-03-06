@@ -6,7 +6,7 @@ class CardMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'no-reply@askzeta.com',
-      subject: 'card activated'
+      subject: 'Your Zeta Card is ready for primetime'
     )
   end
 
@@ -16,8 +16,8 @@ class CardMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
-      subject: 'Reminder: Activate Your Card'
+      from: 'support@@askzeta.com',
+      subject: "Your Zeta Card hasn't been Activated"
     )
   end
 
@@ -28,7 +28,7 @@ class CardMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'no-reply@askzeta.com',
-      subject: 'Your card has been frozen'
+      subject: 'Your Zeta Card is frozen'
     )
   end
 
@@ -39,7 +39,7 @@ class CardMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'no-reply@askzeta.com',
-      subject: 'Your card has been unfrozen'
+      subject: 'Your Zeta Card is unfrozen'
     )
   end
 
@@ -50,7 +50,7 @@ class CardMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'no-reply@askzeta.com',
-      subject: 'Your card has been lost'
+      subject: 'A new Zeta Card was ordered'
     )
   end
 
@@ -61,7 +61,7 @@ class CardMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'no-reply@askzeta.com',
-      subject: 'Your card has been stolen'
+      subject: 'A new Zeta Card was ordered'
     )
   end
 
@@ -72,7 +72,7 @@ class CardMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'no-reply@askzeta.com',
-      subject: 'Your card has been damaged'
+      subject: 'A new Zeta Card was ordered'
     )
   end
 end

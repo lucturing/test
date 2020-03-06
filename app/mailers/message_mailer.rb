@@ -6,7 +6,7 @@ class MessageMailer < ApplicationMailer
     mail(
       to: digest.user.delivery_email,
       from: 'no-reply@askzeta.com',
-      subject: "You have unread messages"
+      subject: "New message from #{@user.partner.first_name}"
     )
   end
 end

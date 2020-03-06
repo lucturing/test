@@ -2,6 +2,11 @@ module Types
   class ProfileType < BaseObject
     description "A user's profile"
 
+    field :anniversary, String, null: true
+    def anniversary
+      @object.anniversary&.iso8601
+    end
+
     field :city, String, null: true
 
     field :date_of_birth, String, null: true

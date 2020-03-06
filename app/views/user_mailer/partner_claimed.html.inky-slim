@@ -1,39 +1,18 @@
-container
-  row.header
-    columns
-      spacer{size="16"}
-      img{src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/zeta_grayscale.png"
-        style="width: 140px;"}
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
   row
     columns
       spacer{size="32"}
-      img{src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/partner_onboarding.png"}
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/partner_onboarding.png"}
       spacer{size="16"}
 
-      h1.bold Your partner claimed!
+      h1.bold #{@user.partner.first_name} has joined Zeta!
 
       spacer{size="16"}
 
-      p #{@user.partner.first_name} is on board!
-      spacer{size="16"}
-      button{href="#"}Open Your Account
-
-      hr
       p
-        small
-          | Sent with ❤️ from #{link_to 'Zeta Card', 'https://www.askzeta.com'}
-          br
-          br
-          | &copy; #{Time.now.utc.year} ZetaHelp Inc. All rights reserved.
-          br
-          | PO Box 410342, San Francisco, CA 94141
-          br
-          br
-          | Please do not reply to this email. The account isn't monitored and we'd hate to miss your message.
-          br
-          br
-          | Banking services provided by The Bancorp Bank, Member FDIC. The Zeta MasterCard Debit Card is issued by The Bancorp Bank pursuant to a license from MasterCard Inc. and may be used everywhere MasterCard debit cards are accepted.
-          br
-          br
-          | This email was sent to you because you opened an account at askzeta.com
-  spacer{size="16"}
+        | #{@user.partner.first_name} just joined Zeta and #{@user.team_name} is complete. We consider this a milestone, so tap below to send #{@user.partner.first_name} some love.
+      spacer{size="16"}
+      button{href="#"}Send #{@user.partner.first_name} a high five
+
+      = render partial: "mailer_shared/footer"

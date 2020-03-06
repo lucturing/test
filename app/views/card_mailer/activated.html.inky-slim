@@ -1,27 +1,21 @@
 container
-  row.header
-    columns
-      spacer{size="16"}
-      img{src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/zeta_grayscale.png"
-        style="width: 140px;"}
+  = render partial: 'mailer_shared/logo_header'
   row
     columns
       spacer{size="32"}
-      img{src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/card_activated.png"}
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/card_activated.png"}
       spacer{size="16"}
 
-      h1.bold Your Zeta Card is activated!!
+      h1.bold Your Zeta Card is now activated.
 
       spacer{size="16"}
 
-      p Go get started!
-      spacer{size="16"}
-      button{href="#"}Open Your Account
-
-      hr
       p
-        small
-          | Sent with ❤️ from #{link_to 'Zeta Card', 'https://www.askzeta.com'}
-          br
-          | AskZeta, Inc. PO Box 410342, San Francisco, CA 94141
-  spacer{size="16"}
+        | #{@user.first_name}, we've successfully activated your Zeta Card which can be used anywhere MasterCard Debit Cards are available. Below we've outlined some ways to get started with your brand spankin' new card:
+      ol
+        li Your Zeta Debit card can be used to buy groceries, pay bills or go on that date night.
+        li Add your Zeta Card to Apple and Google Pay for easy access on the go.
+        li Use your debit card to put your bills on autopilot - we'll automatically reserve money to help you pay your bills on time.
+      spacer{size="16"}
+
+      = render partial: "mailer_shared/footer"
