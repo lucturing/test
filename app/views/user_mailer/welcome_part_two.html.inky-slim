@@ -13,26 +13,28 @@ container{style="background-color: #F8F8F8;"}
         | Funding your Zeta Shared Account will unlock the following features:
         br
         br
-        span{style="font-weight:500;"} Shared Money on Autopilot
+      p{style="padding-left:2.5rem;"}
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> SHARED MONEY ON AUTOPILOT
         br
         | We're all about the set-it-and-forget-it life. You can set up recurring deposits by transferring money from your joint or personal accounts. If you want access to your money faster, try direct deposit.
         br
         br
-        span{style="font-weight:500;"} A Reserve for Your Bills
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> A RESERVE FOR YOUR BILLS
         br
         | Want to set money aside for your bills? Zeta keeps a running tab of your upcoming bills so you know what's safe to spend. Goodbye late fees!
         br
         br
-        span{style="font-weight:500;"} A Space to Talk About Money
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> A SPACE TO TALK ABOUT MONEY
         br
         | Ask questions, leave notes or just high-five each other. Zeta makes it easy to stay on the same page about your purchases.
         br
         br
-        span{style="font-weight:500;"} Save as a team (coming soon)
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> SAVE AS A TEAM (COMING SOON)
         br
         | Our Shared Goals Account can help you save for your future together. New house, baby, car or vacation plans? Set your goals and we'll help you achieve them as a team.
         br
         br
+      p
         | Ready to get started?
       spacer{size="32"}
       button{href="https://card.askzeta.com/appstore"}Fund our account

@@ -23,6 +23,8 @@ class Admin::MailController < AdminController
       UserMailer.welcome_part_two(user: User.first)
     elsif params[:t] == 'fund_account'
       AccountMailer.fund_account(user: User.first)
+    elsif params[:t] == 'use_card_reminder'
+      CardMailer.use_card_reminder(user: User.first)
     elsif params[:t] == 'remind_to_activate'
       CardMailer.remind_to_activate(user: User.first, card: Card.new)
     elsif params[:t] == 'partner_claimed'
@@ -60,7 +62,7 @@ class Admin::MailController < AdminController
     else
       OpenStruct.new(body: '')
     end
-    if params[:t] == 'remind_to_activate'
+    if params[:t].in?(['remind_to_activate','use_card_reminder'])
       render html: "<body>#{obj.body.to_s.gsub("\n", "<br />")}</body>".html_safe
     else
       render html: obj.body.to_s.html_safe

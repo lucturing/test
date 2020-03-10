@@ -1,27 +1,16 @@
-container
-  row.header
-    columns
-      spacer{size="16"}
-      img{src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/zeta_grayscale.png"
-        style="width: 140px;"}
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
   row
     columns
-      spacer{size="32"}
-      img{src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/forgot_password.png"}
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/forgot_password.png"}
       spacer{size="16"}
 
-      h1.bold Your profile was updated
+      h1.bold We've updated your profile information.
 
       spacer{size="16"}
 
-      p The things updated were: #{@fields.join(', ')}
+      p If this was you, you can safely ignore this message. If this wasn't you, get in touch with us to get this sorted out ASAP
       spacer{size="16"}
-      button{href="#"}Go to my profile
+      button{href="mailto:support@askzeta.com"}Contact Zeta
 
-      hr
-      p
-        small
-          | Sent with ❤️ from #{link_to 'Zeta Card', 'https://www.askzeta.com'}
-          br
-          | AskZeta, Inc. PO Box 410342, San Francisco, CA 94141
-  spacer{size="16"}
+      = render partial: "mailer_shared/footer"

@@ -13,21 +13,23 @@ container{style="background-color: #F8F8F8;"}
         | To get Zeta to work for you, you'll want to add money to your Shared Account. You can do that from a joint account, your own individual accounts or even directly from your paycheck. Here are your options:
         br
         br
-        span{style="font-weight:500;"} Setup Direct Deposit
+      p{style="padding-left:2.5rem;"}
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> SETUP DIRECT DEPOSIT
         br
         | This is the fastest way to get access to your money. You can set it up through your employer or send our pre-filled form to your HR team. Coming soon, you'll be able to access money from direct deposit two days early!
         br
         br
-        span{style="font-weight:500;"} Setup a Recurring Contribution
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> SETUP A RECURRING CONTRIBUTION
         br
         | Want to always have money to pay for your shared expenses? You can individually or together setup recurring deposits from any of your accounts. We're all about the set-it-and-forget-it kinda life!
         br
         br
-        span{style="font-weight:500;"} Send Money via Your Bank
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> SEND MONEY VIA YOUR BANK
         br
         | If you'd rather deposit money on your own schedule, you can. Start with a one-time deposit and add money as you prefer.
         br
         br
+      p
         | Ready to go? We're here to make it easy.
       spacer{size="32"}
       button{href="https://card.askzeta.com/appstore"}Fund our account

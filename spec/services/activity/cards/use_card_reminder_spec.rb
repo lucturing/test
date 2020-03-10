@@ -31,6 +31,13 @@ RSpec.describe Activity::Cards::UseCardReminder do
       ).and_return creator
       subject.process
     end
+
+    it 'sends them the reminder to use card email' do
+      mail_obj = CardMailer.use_card_reminder(user: user)
+      expect(mail_obj).to receive(:deliver)
+      expect(CardMailer).to receive(:use_card_reminder).with(user: user).and_return mail_obj
+      subject.process
+    end
   end
 
   describe '#process_async' do

@@ -5,7 +5,7 @@ class UserMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
-      subject: 'Your profile was updated'
+      subject: 'Your Zeta profile information was changed'
     )
   end
 
@@ -14,7 +14,7 @@ class UserMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
-      subject: 'Resetting your Zeta password'
+      subject: 'You asked to reset your password.'
     )
   end
 

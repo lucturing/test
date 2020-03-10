@@ -10,6 +10,23 @@ class CardMailer < ApplicationMailer
     )
   end
 
+  def use_card_reminder(user:)
+    @user = user
+    msg = "Hi #{@user.first_name},"
+    msg += "\n\nWe noticed you haven’t used your Zeta Card yet. We’re just curious, what’s holding you back?"
+    msg += "\n\nWe’re in the early days of building a joint bank account for couples like you and your feedback would be invaluable."
+    msg += "\n\nThanks for your time!"
+    msg += "\n\nJess"
+    msg += "\nProduct Manager at Zeta"
+
+    mail(
+      to: user.delivery_email,
+      from: 'Jess from Zeta <support@askzeta.com>',
+      subject: 'Quick Question',
+      body: msg
+    )
+  end
+
   def remind_to_activate(user:, card:)
     @user = user
     @card = card

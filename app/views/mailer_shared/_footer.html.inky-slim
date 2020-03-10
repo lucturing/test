@@ -1,5 +1,5 @@
 br
-hr.footer-line
+div{style="height: 1px;width:100%;border-bottom: 1px solid #cacaca;"}&nbsp;
 br
 p.footer
   | Sent with ❤️ from Zeta
