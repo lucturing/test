@@ -11,6 +11,7 @@ module AdminRoutes
           decryption_logs
           invitations
           mail
+          quotes
           users
         ).map do |resource|
           resources resource

@@ -1,0 +1,12 @@
+.row
+  .col
+    = link_to 'Back', admin_quotes_path, class: 'btn btn-secondary'
+    br
+    br
+    h2 Edit Quote #{@quote.id}
+.row.mt-4
+  .col
+    = form_for @quote, url: admin_quote_path(@quote) do |f|
+      = render partial: 'form', locals: { f: f }
+      .actions
+        = f.submit "Update Quote", class: 'btn btn-primary'

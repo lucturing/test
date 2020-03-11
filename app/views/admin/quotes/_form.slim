@@ -1,0 +1,9 @@
+.form-group
+  = f.label :title, "Title (limit 84 chars)"
+  br
+  = f.text_area :title, { rows: 4, cols: 60 }
+
+.form-group
+  = f.label :author
+  br
+  = f.text_area :author, { rows: 1, cols: 40 }
