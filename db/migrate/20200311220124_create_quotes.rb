@@ -8,6 +8,5 @@ class CreateQuotes < ActiveRecord::Migration[6.0]
     end
 
     add_index :quotes, :title, unique: true
-    Fake::Quotes.new.run
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_03_11_220124) do
+ActiveRecord::Schema.define(version: 2020_03_04_152347) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -340,14 +340,6 @@ ActiveRecord::Schema.define(version: 2020_03_11_220124) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["event"], name: "index_push_rollups_on_event"
     t.index ["user_id"], name: "index_push_rollups_on_user_id"
-  end
-
-  create_table "quotes", force: :cascade do |t|
-    t.string "title", null: false
-    t.string "author", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["title"], name: "index_quotes_on_title", unique: true
   end
 
   create_table "relationships", force: :cascade do |t|
