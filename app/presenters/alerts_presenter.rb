@@ -84,7 +84,7 @@ class AlertsPresenter
   end
 
   def random_quote
-    quote = Quote.rand
+    quote = Quote.offset(rand(Quote.count)).first
     OpenStruct.new(
       id: nil,
       ids: nil,
