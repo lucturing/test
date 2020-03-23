@@ -3,7 +3,7 @@ container{style="background-color: #F8F8F8;"}
   row
     columns
       spacer{size="32"}
-      img{src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/card_activated.png"}
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/zeta_card.png"}
       spacer{size="16"}
 
       h1.bold Your Zeta Card was reported damaged.

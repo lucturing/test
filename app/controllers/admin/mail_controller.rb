@@ -43,6 +43,8 @@ class Admin::MailController < AdminController
       UserMailer.reset_password(user: User.new(pfm_user: PfmUser.new(email: 'test@test.com'), reset_password_code: rand(100000..999999)))
     elsif params[:t] == 'profile_changed'
       UserMailer.profile_changed(user: User.first, fields: ['password', 'email', 'address', 'phone_number'])
+    elsif params[:t] == 'verify'
+      UserMailer.verify(user: User.first)
     elsif params[:t] == 'new_message_digest'
       digest = OpenStruct.new(
         user: User.first,

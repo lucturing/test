@@ -8,16 +8,6 @@ class AccountMailer < ApplicationMailer
     )
   end
 
-  def first_transaction(user:, account:)
-    @user = user
-    @account = account
-    mail(
-      to: user.delivery_email,
-      from: 'Zeta Team <no-reply@askzeta.com>',
-      subject: "Zeta Perks"
-    )
-  end
-
   def direct_deposit(user:, account:, no_attachment: false)
     @user = user
     @account = account
