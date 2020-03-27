@@ -2,11 +2,10 @@ container{style="background-color: #F8F8F8;"}
   = render partial: 'mailer_shared/logo_header'
   row
     columns
-      spacer{size="32"}
-      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/partner_onboarding.png"}
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/partner_invited.png"}
       spacer{size="16"}
 
-      h1.bold #{@user.partner.first_name} has joined Zeta!
+      h1.bold #{@user.partner.first_name} is onboard!
 
       spacer{size="16"}
 

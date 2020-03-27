@@ -5,19 +5,39 @@ class CardMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
+      from: 'Zeta Team <no-reply@askzeta.com>',
       subject: 'Your Zeta Card is ready for primetime'
+    )
+  end
+
+  def use_card_reminder(user:)
+    @user = user
+    msg = "Hi #{@user.first_name},"
+    msg += "\n\nWe noticed you haven’t used your Zeta Card yet. We’re just curious, what’s holding you back?"
+    msg += "\n\nWe’re in the early days of building a joint bank account for couples like you and your feedback would be invaluable."
+    msg += "\n\nThanks for your time!"
+    msg += "\n\nJess"
+    msg += "\nProduct Manager at Zeta"
+
+    mail(
+      to: user.delivery_email,
+      from: 'Jess from Zeta <support@askzeta.com>',
+      subject: 'Quick Question',
+      body: msg
     )
   end
 
   def remind_to_activate(user:, card:)
     @user = user
     @card = card
+    msg = "Hi #{@user.first_name},\n\nWe sent you your very own Zeta Card but haven't seen it get activated. What's holding you back?\n\nWe're in the early days of building a joint bank account for coules like you and your feedback would be invaluable.\n\n"
+    msg += "Thanks for your time!\n\nJess,\nProduct Manager at Zeta"
 
     mail(
       to: user.delivery_email,
-      from: 'support@@askzeta.com',
-      subject: "Your Zeta Card hasn't been Activated"
+      from: 'Zeta Support <support@@askzeta.com>',
+      subject: "Your Zeta Card hasn't been Activated",
+      body: msg
     )
   end
 
@@ -27,7 +47,7 @@ class CardMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
+      from: 'Zeta Team <no-reply@askzeta.com>',
       subject: 'Your Zeta Card is frozen'
     )
   end
@@ -38,7 +58,7 @@ class CardMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
+      from: 'Zeta Team <no-reply@askzeta.com>',
       subject: 'Your Zeta Card is unfrozen'
     )
   end
@@ -49,7 +69,7 @@ class CardMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
+      from: 'Zeta Team <no-reply@askzeta.com>',
       subject: 'A new Zeta Card was ordered'
     )
   end
@@ -60,7 +80,7 @@ class CardMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
+      from: 'Zeta Team <no-reply@askzeta.com>',
       subject: 'A new Zeta Card was ordered'
     )
   end
@@ -71,7 +91,7 @@ class CardMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'no-reply@askzeta.com',
+      from: 'Zeta Team <no-reply@askzeta.com>',
       subject: 'A new Zeta Card was ordered'
     )
   end

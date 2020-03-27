@@ -11,6 +11,8 @@ module Activity
           meta: meta.merge(grouping: 'overview'),
           event: EVENT
         ).create
+        # add the email to use their card
+        CardMailer.use_card_reminder(user: user).deliver
       end
 
       def process_async
