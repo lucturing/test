@@ -43,10 +43,6 @@ module Types
     end
 
     field :routing_number, String, null: true
-    def routing_number
-      '031101169'
-    end
-
     field :user_id, ID, null: true
   end
 end

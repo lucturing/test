@@ -8,6 +8,8 @@
 #  auto_day_one           :integer
 #  auto_day_two           :integer
 #  auto_frequency         :string
+#  auto_month_one         :integer
+#  auto_month_two         :integer
 #  auto_source_type       :string
 #  auto_start_date        :date
 #  autosave               :boolean          default(FALSE), not null

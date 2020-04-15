@@ -2,7 +2,7 @@ module Mutations
   class EditUser < BaseMutation
     description 'Edit user and profile details'
 
-    argument :city, String, required: false
+    argument :anniversary, String, required: false
     argument :date_of_birth, String, required: false
     argument :email, String, required: false
     argument :first_name, String, required: false
@@ -14,6 +14,11 @@ module Mutations
     argument :relationship_status, String, required: false
     argument :source_of_income, String, required: false
     argument :ssn, String, required: false
+    argument :team_name, String, required: false
+
+    # Address & Verification
+    argument :city, String, required: false
+    argument :skip_address_verify, Boolean, required: false
     argument :state, String, required: false
     argument :street_address_1, String, required: false
     argument :street_address_2, String, required: false
@@ -33,10 +38,37 @@ module Mutations
       ) unless current_user
 
       update_pfm_user(args)
+
+      if args_includes_address?(args) && args[:skip_address_verify].to_s != 'true'
+        verified = Address::Verifier.new(
+          street_address_one: (args[:street_address_1] || args[:street_address1]),
+          city: args[:city],
+          state: args[:state],
+          zipcode: args[:zipcode]
+        ).verified?
+
+        if !verified
+          return OpenStruct.new(
+            user: current_user,
+            errors: [error_response('street_address_1', 'is not a valid address')]
+          )
+        end
+      end
+
       update_user_profile(args)
 
       if args[:relationship_status].present?
         current_user.relationships.last&.update(status: args[:relationship_status])
+      end
+
+      if args[:team_name].present?
+        current_user.update(team_name: args[:team_name])
+        current_user.partner.update(team_name: args[:team_name]) if current_user.partner
+      end
+
+      changed_fields = fields_changed_to_notify(args)
+      if changed_fields.present?
+        UserMailer.profile_changed(user: current_user, fields: changed_fields).deliver
       end
 
       return OpenStruct.new(
@@ -68,6 +100,11 @@ module Mutations
       to_update[:zipcode] = args[:zipcode] if args[:zipcode].present?
 
       # Demographic Details
+      if args[:anniversary].present?
+        to_update[:anniversary] = args[:anniversary]
+        current_user.partner.profile.update(anniversary: args[:anniversary]) if current_user.partner
+      end
+
       to_update[:date_of_birth] = args[:date_of_birth] if args[:date_of_birth].present?
       to_update[:individual_annual_income] = args[:individual_annual_income] if args[:individual_annual_income].present?
       to_update[:occupation] = args[:occupation] if args[:occupation].present?
@@ -81,6 +118,19 @@ module Mutations
       # Encrypted data - Strongbox auto-encrypts on setting
       to_update[:ssn] = args[:ssn] if args[:ssn].present?
       current_user.profile.update(to_update) if to_update.keys.size > 0
+    end
+
+    def args_includes_address?(args)
+      (args[:street_address_1].present? || args[:street_address1].present?) && args[:city].present? &&
+      args[:state].present? && args[:zipcode].present?
+    end
+
+    def fields_changed_to_notify(args)
+      f = []
+      f << ['address'] if args[:street_address1].present? || args[:street_address_1].present? || args[:street_address_2] != nil || args[:street_address2] != nil || args[:city].present? || args[:state].present? || args[:zipcode].present?
+      f << ['phone number'] if args[:phone_number].present?
+      f << ['email'] if args[:email].present?
+      f
     end
   end
 end

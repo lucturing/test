@@ -7,7 +7,14 @@
 #  pending_partner_first_name  :string
 #  pending_partner_last_name   :string
 #  pending_relationship_status :string
+#  push_balance_updates        :boolean          default(FALSE), not null
+#  push_new_charges            :boolean          default(FALSE), not null
+#  push_partner_alerts         :boolean          default(FALSE), not null
+#  reset_password_code         :integer
+#  team_name                   :string
 #  user_type                   :string           default("primary"), not null
+#  verification_code           :integer
+#  verified_at                 :datetime
 #  created_at                  :datetime         not null
 #  updated_at                  :datetime         not null
 #  pfm_user_id                 :integer          not null
@@ -15,6 +22,7 @@
 # Indexes
 #
 #  index_users_on_pfm_user_id  (pfm_user_id)
+#  index_users_on_verified_at  (verified_at)
 #
 
 class User < ApplicationRecord
@@ -29,6 +37,13 @@ class User < ApplicationRecord
   has_many :user_conversations
   has_many :conversations, through: :user_conversations
   has_many :visible_comments, through: :conversations
+  has_many :push_events
+  has_many :push_rollups
+  has_many :user_alerts
+  has_many :device_tokens, dependent: :destroy
+  has_many :activity_events
+  has_many :user_waitlists
+  has_many :waitlists, through: :user_waitlists
 
   %i(
     first_name
@@ -41,7 +56,8 @@ class User < ApplicationRecord
     delegate a, to: :pfm_user
   end
 
-  after_create :handle_onboarding
+  after_create :log_creation
+  before_create :set_verification_code
 
   {
     kevin: 'kevin@askzeta.com',
@@ -56,6 +72,10 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def delivery_email
+    ENV['SERVER_ENV'] == 'production' || team_member? ? email : "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
   end
 
   def transactions
@@ -102,8 +122,8 @@ class User < ApplicationRecord
     )
   end
 
-  def handle_onboarding
-    Users::Onboarding.new(user: self).process
+  def log_creation
+    ActivityEvent.create(user_id: id, event: 'user_created')
   end
 
   def name
@@ -112,5 +132,18 @@ class User < ApplicationRecord
 
   def global_id
     reportable_identity.global_id
+  end
+
+  def team_member?
+    true # default to true for now
+  end
+
+  def push_tokens
+    return nil unless device_tokens.present?
+    device_tokens.active.in_env.pluck(:token)
+  end
+
+  def set_verification_code
+    self.verification_code = rand(100000..999999)
   end
 end

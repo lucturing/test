@@ -24,7 +24,7 @@ module Galileo
     end
 
     def success?
-      msg == 'Success' || data&.status == 'Success' || data.dig("response", "status_code") == '0'
+      msg == 'Success' || data&.status == 'Success' || (data && data.dig("response", "status_code") == '0') || false
     end
   end
 end

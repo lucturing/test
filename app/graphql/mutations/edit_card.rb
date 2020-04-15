@@ -21,15 +21,17 @@ module Mutations
       ) unless card
 
       if status == 'frozen'
-        card.update(status: 'frozen')
+        card.freeze!
+      elsif status == 'active' && card.status == 'frozen'
+        card.unfreeze!
       elsif status == 'active'
-        card.update(status: 'active')
+        card.activate!
       elsif status == 'replace'
         return OpenStruct.new(
           card: nil,
           errors: [error]
         ) unless reason.present? && reason.in?(['damaged', 'lost', 'stolen'])
-        card.update(status: reason)
+        card.replace!(reason: reason)
       end
 
       OpenStruct.new(

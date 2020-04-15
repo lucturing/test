@@ -21,4 +21,8 @@ module ApplicationHelper
       path
     end
   end
+
+  def cents_to_dollars(amt)
+    "%.2f" % (amt.to_i.to_f / 100)
+  end
 end

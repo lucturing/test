@@ -1,0 +1,32 @@
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/partner_invited.png"}
+      spacer{size="16"}
+
+      h1 Shared money made easy.
+
+      spacer{size="16"}
+
+      p
+        | #{@sender.pending_partner_first_name}, welcome to Zeta’s Shared Account, an easy and painless way to manage money together. #{@sender.first_name} got your account setup but we need a few details to confirm your account.
+        br
+        br
+        | If you’re curious, here are some of the ways the Zeta Shared Account works hard for you both:
+        ul
+          li We help you split and share your household expenses
+          li We auto-fund your account based on your custom rules
+          li We help you save together for your goals
+          li We help you manage & pay your upcoming bills
+          li We give you two free debit cards to spend as a team
+      p
+        br
+        | Ready to get started? <span style="font-weight:500;">You have 14 days to claim this invite.</span>
+      spacer{size="32"}
+      button{href="https://card.askzeta.com/appstore"}Claim My Invite
+      br
+      p The Zeta Team
+      br
+      p P.S. - Want to learn more? Check out Zeta's Shared Account #{link_to 'here.', "https://www.askzeta.com/jointaccounts"}
+      = render partial: "mailer_shared/footer"

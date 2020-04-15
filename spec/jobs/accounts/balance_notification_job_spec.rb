@@ -1,0 +1,53 @@
+require 'rails_helper'
+
+RSpec.describe Accounts::BalanceNotificationJob, type: :job do
+  include ActiveJob::TestHelper
+  let!(:account) { create(:account, user: create(:user, push_balance_updates: true)) }
+  let(:perform) { described_class.new.perform(account_id: account.id) }
+
+  it 'enqueues the job' do
+    expect do
+      described_class.perform_later
+    end.to change(ActiveJob::Base.queue_adapter.enqueued_jobs, :size).by(1)
+  end
+
+  it 'is in accounts queue' do
+    expect(described_class.new.queue_name).to eq('accounts')
+  end
+
+  it 'creates an low balance event for an eligible account if provided an id' do
+    expect(account).to receive(:raw_balance_data).at_least(1).times.and_return(OpenStruct.new(balance: 0))
+    expect(Account).to receive(:find_by).with(id: account.id).and_return account
+    expect{ perform }.to change(ActivityEvent, :count).by(1)
+    evt = ActivityEvent.last
+    expect(evt.event).to eq 'low_balance_update'
+    expect(evt.user).to eq account.user
+    expect(evt.meta).to eq({ 'id' => account.id, 'balance' => 0 })
+  end
+
+  it 'creates an normal balance event for an eligible account if provided an id' do
+    expect(account).to receive(:raw_balance_data).at_least(1).times.and_return(OpenStruct.new(balance: 1))
+    expect(Account).to receive(:find_by).with(id: account.id).and_return account
+    expect{ perform }.to change(ActivityEvent, :count).by(1)
+    evt = ActivityEvent.last
+    expect(evt.event).to eq 'balance_update'
+    expect(evt.user).to eq account.user
+    expect(evt.meta).to eq({ 'id' => account.id, 'balance' => 1 })
+  end
+
+  it 'safely fails if the account doesnt exist' do
+    expect_any_instance_of(Accounts::Updater).to_not receive(:process)
+    expect{ described_class.new.perform(account_id: 1234) }.to_not raise_error
+  end
+
+  it 'enqueues a job for each account where the user is subscribed to update' do
+    account2 = create(:account, user: create(:user, push_balance_updates: false))
+    expect(Accounts::BalanceNotificationJob).to receive(:perform_later).with(account_id: account.id)
+    described_class.new.perform
+  end
+
+  after do
+    clear_enqueued_jobs
+    clear_performed_jobs
+  end
+end

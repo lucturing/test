@@ -1,0 +1,33 @@
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/application_reminder.png"}
+      spacer{size="16"}
+
+      p
+        | Hi #{@user.first_name},
+        br
+        br
+        | Thanks a ton for your interest in Zeta!
+        br
+        br
+        | After processing your application, our banking partner wanted a little more information to
+        | validate your identity. In particular, we'll need two additional source of identity
+        | verification to meet federal regulations.
+        br
+        br
+        span.bold Worry not, we'll make this as easy as possible. And if you need help, just reply to this email so our team can jump in.
+        br
+        br
+      h3 Next Steps
+      ol
+        li Locate two additional forms of identification - this can include X, Y or Z
+        li Scan or take a picture of those documents and upload to this secure folder.
+        li You're all set, we'll follow up as soon as we get these documents in the right hands.
+
+      br
+      p
+        | Please do not reply to this email with your private information.
+      br
+      = render partial: "mailer_shared/footer"

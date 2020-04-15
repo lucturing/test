@@ -1,0 +1,18 @@
+- ct = @digest.comments.count
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      img{style="width: 175px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/new_message.png"}
+      spacer{size="16"}
+
+      h1.bold You have #{pluralize(ct, 'message')}.
+
+      spacer{size="16"}
+      p
+        | #{@user.partner.first_name} sent you #{ct > 1 ? "a handful of messages." : "a new message."} Click below to read and respond.
+
+      spacer{size="16"}
+      button{href="#"}View #{ct > 1 ? 'messages' : 'message'}
+
+      = render partial: "mailer_shared/footer"

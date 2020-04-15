@@ -7,7 +7,14 @@
 #  pending_partner_first_name  :string
 #  pending_partner_last_name   :string
 #  pending_relationship_status :string
+#  push_balance_updates        :boolean          default(FALSE), not null
+#  push_new_charges            :boolean          default(FALSE), not null
+#  push_partner_alerts         :boolean          default(FALSE), not null
+#  reset_password_code         :integer
+#  team_name                   :string
 #  user_type                   :string           default("primary"), not null
+#  verification_code           :integer
+#  verified_at                 :datetime
 #  created_at                  :datetime         not null
 #  updated_at                  :datetime         not null
 #  pfm_user_id                 :integer          not null
@@ -15,6 +22,7 @@
 # Indexes
 #
 #  index_users_on_pfm_user_id  (pfm_user_id)
+#  index_users_on_verified_at  (verified_at)
 #
 
 FactoryBot.define do
@@ -22,5 +30,9 @@ FactoryBot.define do
     pfm_user do
       build(:pfm_user)
     end
+
+    push_new_charges { true }
+    push_balance_updates { true }
+    push_partner_alerts { true }
   end
 end

@@ -1,0 +1,30 @@
+doctype html
+html
+  head
+    meta content=("text/html; charset=UTF-8") http-equiv="Content-Type" /
+    meta name="viewport" content="width=device-width, initial-scale=1.0" /
+
+    title Zeta
+    = csrf_meta_tags
+    = stylesheet_pack_tag 'application', media: 'all', 'data-turbolinks-track': 'reload'
+    = javascript_pack_tag 'application', 'data-turbolinks-track': 'reload'
+    = yield :head
+  body
+    .container
+      - if notice.present? || alert.present?
+        .row
+          .col.sm
+            - if notice.present?
+              span.notice
+                = fa_icon 'check'
+                = notice
+                = fa_icon 'close', class: 'close-notification'
+            - if alert.present?
+              span.alert
+                = fa_icon 'exclamation'
+                = alert
+                = fa_icon 'close', class: 'close-notification'
+      .row
+        .col.sm
+          = yield
+    = yield :js_bottom

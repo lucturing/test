@@ -100,7 +100,13 @@ describe Mutations::EditUser do
         args.map do |k,v|
           expect(user.profile.send(k)).to_not eq v
         end
-        expect(subject.resolve(args)).to eq OpenStruct.new(user: user, errors: [])
+
+        expect(
+          subject.resolve(
+            args.merge(skip_address_verify: true)
+          )
+        ).to eq OpenStruct.new(user: user, errors: [])
+
         user.profile.reload
         args.map do |k,v|
           if k == :date_of_birth
@@ -134,7 +140,9 @@ describe Mutations::EditUser do
         expect(subject.resolve(args)).to eq OpenStruct.new(user: user, errors: [])
         user.profile.reload
         args.map do |k,v|
-          expect(user.profile.send(k)).to_not eq v
+          unless k == :street_address_2
+            expect(user.profile.send(k)).to_not eq v
+          end
         end
       end
 
@@ -176,6 +184,69 @@ describe Mutations::EditUser do
           expect(user.profile.send(k)).to_not eq v
         end
       end
+
+      context 'address verification' do
+        it 'doesnt try to verify if all address fields are not present' do
+          expect(Address::Verifier).to_not receive(:new)
+          expect(subject).to receive(:args_includes_address?).and_return false
+          subject.resolve
+        end
+
+        it 'does try and verify if all address fields are present and its not being skipped' do
+          verifier = Address::Verifier.new(street_address_one: '', city: '', state: '', zipcode: '')
+          expect(verifier).to receive(:verified?).and_return true
+          expect(Address::Verifier).to receive(:new).and_return verifier
+          expect(subject).to receive(:args_includes_address?).and_return true
+          subject.resolve
+        end
+
+        it 'doesnt try and verify all address fields are present but its being skipped' do
+          expect(Address::Verifier).to_not receive(:new)
+          expect(subject).to receive(:args_includes_address?).and_return true
+          subject.resolve(skip_address_verify: true)
+        end
+
+        it 'doesnt try and verify all address fields are present but its being skipped (as a string)' do
+          expect(Address::Verifier).to_not receive(:new)
+          expect(subject).to receive(:args_includes_address?).and_return true
+          subject.resolve(skip_address_verify: 'true')
+        end
+      end
+    end
+  end
+
+  describe '#args_includes_address?' do
+    let(:args) do
+      {
+        street_address_1: '915 Broadway St',
+        city: "New York",
+        state: "New York",
+        zipcode: '10010'
+      }
+    end
+    it 'expects an argument' do
+      expect{ subject.args_includes_address? }.to raise_error ArgumentError
+    end
+
+    it 'returns true if all address fields are present' do
+      expect(subject.args_includes_address?(args)).to eq true
+    end
+
+    [:street_address_1, :city, :state, :zipcode].map do |attr|
+      it "returns false if the #{attr} is null or empty" do
+        args[attr] = nil
+        expect(subject.args_includes_address?(args)).to eq false
+        args[attr] = ''
+        expect(subject.args_includes_address?(args)).to eq false
+      end
+    end
+
+    it 'returns false if street address1 is null or empty' do
+      args.delete(:street_address_1)
+      args[:street_address1] = nil
+      expect(subject.args_includes_address?(args)).to eq false
+      args[:street_address1] = ''
+      expect(subject.args_includes_address?(args)).to eq false
     end
   end
 end

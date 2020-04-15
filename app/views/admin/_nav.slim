@@ -7,9 +7,14 @@ nav.navbar.navbar-expand-lg.justify-content-between
     li
       = link_to 'Invitations', admin_invitations_path, class: 'nav-link'
     li.nav-item.dropdown
+      = link_to 'Content', '#', class: 'nav-link dropdown-toggle', data: { toggle: 'dropdown' }
+      .dropdown-menu
+        = link_to 'Quotes', admin_quotes_path, class: 'nav-link'
+    li.nav-item.dropdown
       = link_to 'System', '#', class: 'nav-link dropdown-toggle', data: { toggle: 'dropdown' }
       .dropdown-menu
         = link_to 'Admins', admin_admins_path, class: 'nav-link'
+        = link_to "Email Previews", admin_mail_index_path, class: 'nav-link'
     li.nav-item.dropdown
       = link_to 'Logs', '#', class: 'nav-link dropdown-toggle', data: { toggle: 'dropdown' }
       .dropdown-menu

@@ -11,6 +11,7 @@ module Types
     field :first_name, String, null: true
     field :global_id, String, null: true
     field :id, ID, null: true
+    field :invitations, [Types::InvitationType], null: true
     field :last_name, String, null: true
     field :partner, Types::UserType, null: true
     field :pending_partner_first_name, String, null: true
@@ -18,8 +19,12 @@ module Types
     field :pending_relationship_status, String, null: true
     field :phone_number, String, null: true
     field :profile, Types::ProfileType, null: true
-    field :user_type, String, null: true
     field :relationships, [Types::RelationshipType], null: true
-    field :invitations, [Types::InvitationType], null: true
+    field :team_name, String, null: true
+    field :user_type, String, null: true
+    field :waitlists, [String], null: true
+    def waitlists
+      @object.waitlists.map(&:name)
+    end
   end
 end

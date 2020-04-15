@@ -5,6 +5,7 @@ class Types::ConversationType < Types::BaseObject
   field :source_id, ID, null: true
   field :subject, String, null: true
   field :users, [Types::UserType], null: true
+  field :helpdesk, Boolean, null: true
   field :user_ids, [ID], null: true
   field :comments, [Types::CommentType], null: true
 

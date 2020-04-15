@@ -23,7 +23,8 @@ describe Mutations::CreateInvitation do
           errors: [{
             path: ['attributes', 'user'],
             message: 'must be signed in'
-          }]
+          }],
+          pending_invitation_token: nil
         )
       end
     end
@@ -39,7 +40,8 @@ describe Mutations::CreateInvitation do
           errors: [{
             path: ['attributes', 'user'],
             message: 'already has a partner'
-          }]
+          }],
+          pending_invitation_token: nil
         )
       end
 
@@ -73,7 +75,8 @@ describe Mutations::CreateInvitation do
         inv = user.invitations.last
         expect(response).to eq OpenStruct.new(
           invitation: inv,
-          errors: []
+          errors: [],
+          pending_invitation_token: nil
         )
       end
 
@@ -81,7 +84,8 @@ describe Mutations::CreateInvitation do
         expect_any_instance_of(Invitation).to receive(:persisted?).and_return false
         expect(resolve).to eq OpenStruct.new(
           invitation: nil,
-          errors: []
+          errors: [],
+          pending_invitation_token: nil
         )
       end
 
@@ -93,19 +97,21 @@ describe Mutations::CreateInvitation do
           errors: [{
             path: ['attributes', 'email'],
             message: 'has been previously invited'
-          }]
+          }],
+          pending_invitation_token: nil
         )
       end
 
-      it 'returns an error response if the email has been used before' do
+      it 'returns an error response if the phone number has been used before' do
         rando = create(:user)
         Invitation.create(sender: rando, email: 'random@email.com', phone_number: pending_phone_number)
         expect(resolve).to eq OpenStruct.new(
           invitation: nil,
           errors: [{
             path: ['attributes', 'phoneNumber'],
-            message: 'has been previously invited'
-          }]
+            message: 'has already been used'
+          }],
+          pending_invitation_token: nil
         )
       end
 
@@ -115,7 +121,8 @@ describe Mutations::CreateInvitation do
           errors: [{
             path: ['attributes', 'email'],
             message: 'is invalid'
-          }]
+          }],
+          pending_invitation_token: nil
         )
       end
 
@@ -125,7 +132,8 @@ describe Mutations::CreateInvitation do
           errors: [{
             path: ['attributes', 'email'],
             message: 'is invalid'
-          }]
+          }],
+          pending_invitation_token: nil
         )
       end
 
@@ -135,9 +143,37 @@ describe Mutations::CreateInvitation do
           errors: [{
             path: ['attributes', 'phoneNumber'],
             message: 'is invalid'
-          }]
+          }],
+          pending_invitation_token: nil
         )
       end
+
+      context 'an invite for a user that exists but with no existing invitation' do
+        let(:existing_pfm) { create(:pfm_user, email: pending_email, phone_number: pending_phone_number)}
+        let!(:existing) { create(:user, pfm_user: existing_pfm) }
+        let!(:existing_invite) { create(:invitation, email: user.email, phone_number: user.phone_number, sender: existing) }
+
+        it 'returns a response with the invitation code' do
+          expect(subject.resolve(email: pending_email, phone_number: pending_phone_number)).to eq OpenStruct.new(
+            invitation: nil,
+            errors: [],
+            pending_invitation_token: existing_invite.claim_token
+          )
+        end
+
+        it 'returns an error response if the phone number doesnt match the existing invite' do
+          user.pfm_user.update(phone_number: '123 123 1234')
+          expect(subject.resolve(email: pending_email, phone_number: pending_phone_number)).to eq OpenStruct.new(
+            invitation: nil,
+            errors: [{
+              path: ['attributes', 'pendingInvite'],
+              message: 'currentUser has pending invite but phone doesnt match'
+            }],
+            pending_invitation_token: nil
+          )
+        end
+      end
     end
+
   end
 end

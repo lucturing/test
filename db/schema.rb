@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_02_06_212332) do
+ActiveRecord::Schema.define(version: 2020_04_15_210642) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -52,11 +52,25 @@ ActiveRecord::Schema.define(version: 2020_02_06_212332) do
     t.integer "primary_account_id"
     t.datetime "initially_funded_at"
     t.datetime "last_updated_at"
+    t.datetime "first_card_transaction_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
+    t.index ["first_card_transaction_at"], name: "index_accounts_on_first_card_transaction_at"
     t.index ["galileo_account_number"], name: "index_accounts_on_galileo_account_number"
     t.index ["last_updated_at"], name: "index_accounts_on_last_updated_at"
     t.index ["primary_account_id"], name: "index_accounts_on_primary_account_id"
     t.index ["user_id"], name: "index_accounts_on_user_id"
+  end
+
+  create_table "activity_events", force: :cascade do |t|
+    t.string "event", null: false
+    t.integer "user_id"
+    t.jsonb "meta", default: {}, null: false
+    t.datetime "processed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["event"], name: "index_activity_events_on_event"
+    t.index ["processed_at"], name: "index_activity_events_on_processed_at"
+    t.index ["user_id"], name: "index_activity_events_on_user_id"
   end
 
   create_table "admin_logs", force: :cascade do |t|
@@ -143,8 +157,10 @@ ActiveRecord::Schema.define(version: 2020_02_06_212332) do
     t.integer "pin_fail_count", default: 0, null: false
     t.datetime "pin_fail_date"
     t.jsonb "freeze_info", default: {}, null: false
+    t.datetime "last_transaction_at"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["galileo_id"], name: "index_cards_on_galileo_id"
+    t.index ["last_transaction_at"], name: "index_cards_on_last_transaction_at"
   end
 
   create_table "comment_read_receipts", force: :cascade do |t|
@@ -210,6 +226,15 @@ ActiveRecord::Schema.define(version: 2020_02_06_212332) do
     t.index ["pfm_user_id"], name: "index_device_pins_on_pfm_user_id"
   end
 
+  create_table "device_tokens", force: :cascade do |t|
+    t.integer "user_id"
+    t.string "token"
+    t.boolean "active", default: true
+    t.string "env"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
   create_table "galileo_api_logs", force: :cascade do |t|
     t.integer "source_id"
     t.string "source_type"
@@ -240,6 +265,8 @@ ActiveRecord::Schema.define(version: 2020_02_06_212332) do
     t.string "auto_source_type"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "auto_month_one"
+    t.integer "auto_month_two"
     t.index ["auto_start_date"], name: "index_goals_on_auto_start_date"
     t.index ["autosave", "auto_day_one", "auto_day_two"], name: "index_goals_on_autosave_and_auto_day_one_and_auto_day_two"
     t.index ["target_date"], name: "index_goals_on_target_date"
@@ -261,6 +288,17 @@ ActiveRecord::Schema.define(version: 2020_02_06_212332) do
     t.index ["claim_token"], name: "index_invitations_on_claim_token", unique: true
     t.index ["email"], name: "index_invitations_on_email"
     t.index ["sender_id"], name: "index_invitations_on_sender_id"
+  end
+
+  create_table "message_digests", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.text "comment_ids", default: [], null: false, array: true
+    t.datetime "deliver_after", null: false
+    t.datetime "delivered_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["deliver_after", "delivered_at"], name: "index_message_digests_on_deliver_after_and_delivered_at"
+    t.index ["user_id"], name: "index_message_digests_on_user_id"
   end
 
   create_table "products", force: :cascade do |t|
@@ -288,7 +326,55 @@ ActiveRecord::Schema.define(version: 2020_02_06_212332) do
     t.binary "ssn"
     t.binary "ssn_key"
     t.binary "ssn_iv"
+    t.date "anniversary"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
+  end
+
+  create_table "push_events", force: :cascade do |t|
+    t.integer "user_id"
+    t.string "event"
+    t.string "title"
+    t.string "body"
+    t.integer "push_rollup_id"
+    t.jsonb "meta", default: {}, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["event"], name: "index_push_events_on_event"
+    t.index ["push_rollup_id"], name: "index_push_events_on_push_rollup_id"
+    t.index ["user_id"], name: "index_push_events_on_user_id"
+  end
+
+  create_table "push_notification_logs", force: :cascade do |t|
+    t.jsonb "payload", default: {}, null: false
+    t.jsonb "response", default: {}, null: false
+    t.string "token", null: false
+    t.integer "push_rollup_id"
+    t.jsonb "receipt"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
+  create_table "push_rollups", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "event", null: false
+    t.string "delivered_title"
+    t.string "delivered_body"
+    t.jsonb "delivered_meta", default: {}, null: false
+    t.datetime "enqueued_at"
+    t.datetime "delivered_at"
+    t.string "status", default: "pending", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["event"], name: "index_push_rollups_on_event"
+    t.index ["user_id"], name: "index_push_rollups_on_user_id"
+  end
+
+  create_table "quotes", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "author", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["title"], name: "index_quotes_on_title", unique: true
   end
 
   create_table "relationships", force: :cascade do |t|
@@ -329,6 +415,14 @@ ActiveRecord::Schema.define(version: 2020_02_06_212332) do
     t.index ["user_id"], name: "index_user_conversations_on_user_id"
   end
 
+  create_table "user_waitlists", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "waitlist_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id", "waitlist_id"], name: "index_user_waitlists_on_user_id_and_waitlist_id", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.integer "pfm_user_id", null: false
     t.datetime "created_at", precision: 6, null: false
@@ -338,7 +432,22 @@ ActiveRecord::Schema.define(version: 2020_02_06_212332) do
     t.string "pending_relationship_status"
     t.string "user_type", default: "primary", null: false
     t.datetime "completed_onboarding_at"
+    t.boolean "push_new_charges", default: false, null: false
+    t.boolean "push_balance_updates", default: false, null: false
+    t.boolean "push_partner_alerts", default: false, null: false
+    t.string "team_name"
+    t.integer "reset_password_code"
+    t.integer "verification_code"
+    t.datetime "verified_at"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
+    t.index ["verified_at"], name: "index_users_on_verified_at"
+  end
+
+  create_table "waitlists", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["name"], name: "index_waitlists_on_name"
   end
 
 end

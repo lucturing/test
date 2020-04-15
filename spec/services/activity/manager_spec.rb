@@ -1,0 +1,140 @@
+require 'rails_helper'
+
+RSpec.describe Activity::Manager do
+  let(:event) { ActivityEvent.new }
+  let(:subject) { described_class.new(activity_event: event) }
+
+  describe 'PROCESSORS' do
+    it 'has the correct processor for account_created_as_primary' do
+      expect(Activity::Manager::PROCESSORS[:account_created_as_primary]).to eq Activity::Accounts::AccountCreatedAsPrimary
+    end
+
+    it 'has the correct processor for account_created_as_partner' do
+      expect(Activity::Manager::PROCESSORS[:account_created_as_partner]).to eq Activity::Accounts::AccountCreatedAsPartner
+    end
+
+    it 'has the correct processor for account_denied_as_primary' do
+      expect(Activity::Manager::PROCESSORS[:account_denied_as_primary]).to eq Activity::Accounts::AccountDeniedAsPrimary
+    end
+
+    it 'has the correct processor for account_denied_as_partner' do
+      expect(Activity::Manager::PROCESSORS[:account_denied_as_partner]).to eq Activity::Accounts::AccountDeniedAsPartner
+    end
+
+    it 'has the correct processor for add_anniversary' do
+      expect(Activity::Manager::PROCESSORS[:add_anniversary]).to eq Activity::Users::AddAnniversary
+    end
+
+    it 'has the correct processor for anniversary' do
+      expect(Activity::Manager::PROCESSORS[:anniversary]).to eq Activity::Users::Anniversary
+    end
+
+    it 'has the correct processor for balance_update' do
+      expect(Activity::Manager::PROCESSORS[:balance_update]).to eq Activity::Accounts::BalanceUpdate
+    end
+
+    it 'has the correct processor for birthday' do
+      expect(Activity::Manager::PROCESSORS[:birthday]).to eq Activity::Users::Birthday
+    end
+
+    it 'has the correct processor for card_activated' do
+      expect(Activity::Manager::PROCESSORS[:card_activated]).to eq Activity::Cards::Activated
+    end
+
+    it 'has the correct processor for card_damaged' do
+      expect(Activity::Manager::PROCESSORS[:card_damaged]).to eq Activity::Cards::Damaged
+    end
+
+    it 'has the correct processor for card_frozen' do
+      expect(Activity::Manager::PROCESSORS[:card_frozen]).to eq Activity::Cards::Frozen
+    end
+
+    it 'has the correct processor for card_lost' do
+      expect(Activity::Manager::PROCESSORS[:card_lost]).to eq Activity::Cards::Lost
+    end
+
+    it 'has the correct processor for card_stolen' do
+      expect(Activity::Manager::PROCESSORS[:card_stolen]).to eq Activity::Cards::Stolen
+    end
+
+    it 'has the correct processor for card_unfrozen' do
+      expect(Activity::Manager::PROCESSORS[:card_unfrozen]).to eq Activity::Cards::Unfrozen
+    end
+
+    it 'has the correct processor for first_account_transaction' do
+      expect(Activity::Manager::PROCESSORS[:first_account_transaction]).to eq Activity::Transactions::FirstAccountTransaction
+    end
+
+    it 'has the correct processor for low_balance_update' do
+      expect(Activity::Manager::PROCESSORS[:low_balance_update]).to eq Activity::Accounts::LowBalanceUpdate
+    end
+
+    it 'has the correct processor for new_comment' do
+      expect(Activity::Manager::PROCESSORS[:new_comment]).to eq Activity::Conversations::NewComment
+    end
+
+    it 'has the correct processor for new_transaction' do
+      expect(Activity::Manager::PROCESSORS[:new_transaction]).to eq Activity::Transactions::NewTransaction
+    end
+
+    it 'has the correct processor for partner_claimed' do
+      expect(Activity::Manager::PROCESSORS[:partner_claimed]).to eq Activity::Users::PartnerClaimed
+    end
+
+    it 'has the correct processor for use_card_reminder' do
+      expect(Activity::Manager::PROCESSORS[:use_card_reminder]).to eq Activity::Cards::UseCardReminder
+    end
+
+    it 'has the correct processor for user_created' do
+      expect(Activity::Manager::PROCESSORS[:user_created]).to eq Activity::Users::Created
+    end
+  end
+
+  describe '#handle_async?' do
+    it 'returns true if the async value is set in meta' do
+      event.meta = { async: true }
+      expect(subject.handle_async?).to eq true
+    end
+
+    it 'returns false if the async value is set in meta' do
+      event.meta = { async: false }
+      expect(subject.handle_async?).to eq false
+    end
+
+    it 'returns false if the async value is not set in meta' do
+      expect(event.meta).to eq({})
+      expect(subject.handle_async?).to eq false
+    end
+  end
+
+  describe '#process' do
+    it 'raises an error if there isnt a valid processor' do
+      expect do
+        described_class.new(
+          activity_event: ActivityEvent.new(event: 'bogus')
+        ).process
+      end.to raise_error NotImplementedError
+    end
+
+    it 'calls #process_async on the processor if not async' do
+      expect_any_instance_of(Activity::Users::Created).to receive(:send).with(:process_async)
+      described_class.new(
+        activity_event: ActivityEvent.new(event: 'user_created', meta: { async: true })
+      ).process
+    end
+
+    it 'calls #process on the processor if not async' do
+      expect_any_instance_of(Activity::Users::Created).to receive(:send).with(:process)
+      described_class.new(
+        activity_event: ActivityEvent.new(event: 'user_created')
+      ).process
+    end
+
+    it 'skips async processing if the event is async but we override it' do
+      expect_any_instance_of(Activity::Users::Created).to receive(:process)
+      described_class.new(
+        activity_event: ActivityEvent.new(event: 'user_created', meta: { async: true })
+      ).process(skip_async: true)
+    end
+  end
+end

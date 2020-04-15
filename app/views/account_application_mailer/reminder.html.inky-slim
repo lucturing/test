@@ -1,0 +1,23 @@
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/application_reminder.png"}
+      spacer{size="16"}
+
+      h1.bold You're not done setting up your account.
+
+      spacer{size="16"}
+
+      p
+        | #{@user.first_name}, you've got minutes to go before you have your very own Zeta Shared Account with #{@user.partner&.first_name || 'your partner'}. If you're not sure what Zeta can do for you, here are some fun facts:
+      ul
+        li Zeta Shared Accounts are co-owned accounts that deliver a best-in-class money management experience for your family
+        li All our accounts are FDIC insured up to $250,000 thanks to our banking partner, Bancorp
+        li We're serious about security and follow industry-leading security protocols to ensure your safety
+
+      p
+        | Need some help with your application? You can send us a note <a href="mailto:support@askzeta.com">here.</a>
+      spacer{size="16"}
+      button{href="#"}Finish my application
+      = render partial: "mailer_shared/footer"

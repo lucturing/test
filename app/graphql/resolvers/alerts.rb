@@ -4,7 +4,7 @@ module Resolvers
 
     def resolve
       return Alert.none unless current_user
-      current_user.alerts
+      ::AlertsPresenter.new(user: current_user).present
     end
   end
 end

@@ -10,5 +10,8 @@ class Types::QueryType < Types::BaseObject
   field :transaction, resolver: Resolvers::Transaction, null: true
   field :transactions, resolver: Resolvers::Transactions, null: true
   field :pending_invitation, resolver: Resolvers::PendingInvitation
+  field :push_settings, resolver: Resolvers::PushSettings
   field :ping, resolver: Resolvers::Ping
+  field :verify_address, resolver: Resolvers::VerifyAddress
+  field :zipcode_autocomplete, resolver: Resolvers::ZipcodeAutocomplete
 end

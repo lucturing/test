@@ -6,12 +6,6 @@ module Galileo
       @account = account
     end
 
-    def update(from:, to: Time.now.utc)
-      get(from: from, to: to).map do |t_data|
-        Transactions::Upserter.new(account: account, data: t_data).process
-      end
-    end
-
     def get(from:, to: Time.now.utc)
       request_log = GalileoApiLog.create(source: account).reload
       @response = client.post(

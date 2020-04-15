@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2019_11_05_223918) do
+ActiveRecord::Schema.define(version: 2020_04_14_173817) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
@@ -46,12 +46,9 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.integer "user_id", null: false
     t.integer "institution_id"
     t.string "nickname"
-    t.string "old_plaid_id"
     t.string "plaid_name"
     t.string "public_token"
     t.string "access_token"
-    t.text "link_session_ids", default: [], array: true
-    t.datetime "last_synced_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "visibility", default: "private"
@@ -66,13 +63,11 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.datetime "balance_updated_at"
     t.datetime "transactions_updated_at"
     t.string "category", default: "processing"
-    t.boolean "hidden", default: false
     t.boolean "linked", default: false, null: false
     t.string "plaid_webhook_id"
-    t.text "old_previous_plaid_ids", default: [], array: true
     t.datetime "first_processing_completed_at"
     t.datetime "historical_processing_completed_at"
-    t.datetime "unlinked_first_at"
+    t.datetime "unlinked_at"
     t.boolean "system", default: false, null: false
     t.boolean "shadow", default: false
     t.boolean "do_not_sync", default: false
@@ -81,23 +76,29 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.boolean "partner_transaction_viewable", default: false, null: false
     t.datetime "no_transactions_before"
     t.text "plaid_available_products", default: [], array: true
+    t.datetime "offlined_at"
+    t.datetime "closed_at"
+    t.string "access_token_at_close"
+    t.boolean "offline", default: false
+    t.integer "promoted_to_account_id"
+    t.index ["access_token_at_close"], name: "index_accounts_on_access_token_at_close"
     t.index ["category"], name: "index_accounts_on_category"
+    t.index ["closed_at"], name: "index_accounts_on_closed_at"
     t.index ["credit_api_enabled"], name: "index_accounts_on_credit_api_enabled"
     t.index ["do_not_sync"], name: "index_accounts_on_do_not_sync"
     t.index ["first_processing_completed_at"], name: "index_accounts_on_first_processing_completed_at"
-    t.index ["hidden"], name: "index_accounts_on_hidden"
     t.index ["historical_processing_completed_at"], name: "index_accounts_on_historical_processing_completed_at"
     t.index ["institution_id"], name: "index_accounts_on_institution_id"
     t.index ["nickname"], name: "index_accounts_on_nickname"
-    t.index ["old_plaid_id"], name: "index_accounts_on_old_plaid_id", unique: true
-    t.index ["old_previous_plaid_ids"], name: "index_accounts_on_old_previous_plaid_ids"
+    t.index ["offline"], name: "index_accounts_on_offline"
+    t.index ["offlined_at"], name: "index_accounts_on_offlined_at"
     t.index ["ownership"], name: "index_accounts_on_ownership"
     t.index ["plaid_available_products"], name: "index_accounts_on_plaid_available_products"
     t.index ["plaid_name"], name: "index_accounts_on_plaid_name"
     t.index ["plaid_webhook_id"], name: "index_accounts_on_plaid_webhook_id"
     t.index ["shadow"], name: "index_accounts_on_shadow"
     t.index ["system"], name: "index_accounts_on_system"
-    t.index ["unlinked_first_at"], name: "index_accounts_on_unlinked_first_at"
+    t.index ["unlinked_at"], name: "index_accounts_on_unlinked_at"
     t.index ["user_id"], name: "index_accounts_on_user_id"
     t.index ["visibility"], name: "index_accounts_on_visibility"
   end
@@ -189,6 +190,7 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.index ["category"], name: "index_amount_predictions_on_category"
     t.index ["prediction_date"], name: "index_amount_predictions_on_prediction_date"
     t.index ["scope"], name: "index_amount_predictions_on_scope"
+    t.index ["user_id", "scope", "prediction_date", "category"], name: "prediction_uniqueness", unique: true
   end
 
   create_table "analytics_events", force: :cascade do |t|
@@ -667,6 +669,7 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.integer "referral_invites_activated", default: 0
     t.integer "referral_general_claimed", default: 0
     t.integer "referral_general_activated", default: 0
+    t.integer "deleted_couples_count", default: 0
     t.index ["range_type", "range_start_date"], name: "index_kpi_records_on_range_type_and_range_start_date"
   end
 
@@ -753,6 +756,27 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.index ["event_date"], name: "index_monthly_notes_on_event_date"
     t.index ["ownership"], name: "index_monthly_notes_on_ownership"
     t.index ["user_ids"], name: "index_monthly_notes_on_user_ids"
+  end
+
+  create_table "pending_archives", force: :cascade do |t|
+    t.integer "original_tx_id", null: false
+    t.integer "account_id", null: false
+    t.datetime "source_date", null: false
+    t.datetime "transaction_date", null: false
+    t.string "category", null: false
+    t.string "allocation", null: false
+    t.integer "amount_in_cents", null: false
+    t.boolean "ignore", default: false, null: false
+    t.string "plaid_name", null: false
+    t.string "extracted_name", null: false
+    t.string "plaid_id", null: false
+    t.integer "promoted_to_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "source_date", "amount_in_cents"], name: "by_account_date_amount"
+    t.index ["original_tx_id"], name: "index_pending_archives_on_original_tx_id"
+    t.index ["plaid_id"], name: "index_pending_archives_on_plaid_id"
+    t.index ["promoted_to_id"], name: "index_pending_archives_on_promoted_to_id"
   end
 
   create_table "plaid_fail_logs", force: :cascade do |t|
@@ -911,6 +935,7 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.integer "relationship_id"
     t.string "cohort_name"
     t.string "merge_type"
+    t.string "deletion_grouping"
     t.index ["engagement_status"], name: "index_reportable_identities_on_engagement_status"
     t.index ["ip_address"], name: "index_reportable_identities_on_ip_address"
     t.index ["mobile_type"], name: "index_reportable_identities_on_mobile_type"
@@ -1053,7 +1078,6 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.boolean "post_processing_completed"
     t.integer "inverse_transaction_id"
     t.integer "reviewed_by_id"
-    t.string "old_memo"
     t.text "local_transaction_rule_ids", default: [], array: true
     t.string "allocation"
     t.integer "vendor_matcher_id"
@@ -1074,6 +1098,8 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "derived_category"
+    t.string "name"
+    t.integer "name_edited_by_user_id"
     t.index ["plaid_pending_transaction_id"], name: "index_transaction_archives_on_plaid_pending_transaction_id", unique: true
   end
 
@@ -1114,6 +1140,17 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.index ["source_amount_type"], name: "index_transaction_rule_templates_on_source_amount_type"
   end
 
+  create_table "transaction_user_history_items", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "transaction_id", null: false
+    t.string "field", null: false
+    t.string "new_value", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["transaction_id"], name: "index_transaction_user_history_items_on_transaction_id"
+    t.index ["user_id"], name: "index_transaction_user_history_items_on_user_id"
+  end
+
   create_table "transaction_versions", force: :cascade do |t|
     t.string "item_type", null: false
     t.integer "item_id", null: false
@@ -1146,7 +1183,6 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.boolean "post_processing_completed", default: false, null: false
     t.integer "inverse_transaction_id"
     t.integer "reviewed_by_id"
-    t.string "old_memo"
     t.string "extracted_name"
     t.text "local_transaction_rule_ids", default: [], array: true
     t.string "allocation", default: "unset", null: false
@@ -1166,13 +1202,22 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.integer "allocation_set_by"
     t.integer "ignore_set_by"
     t.string "derived_category"
+    t.string "name", null: false
+    t.integer "name_edited_by_user_id"
+    t.index ["account_id", "vendor_id", "user_edited_primary_category"], name: "trans_field_rollup_3"
+    t.index ["allocation", "raise_for_review", "ignore"], name: "trans_field_rollup_2"
     t.index ["calculatable_by"], name: "index_transactions_on_calculatable_by", using: :gin
     t.index ["derived_category"], name: "index_transactions_on_derived_category"
-    t.index ["extracted_name"], name: "index_transactions_on_extracted_name"
     t.index ["local_transaction_rule_ids"], name: "index_transactions_on_local_transaction_rule_ids", using: :gin
+    t.index ["name"], name: "index_transactions_on_name"
+    t.index ["name_edited_by_user_id"], name: "index_transactions_on_name_edited_by_user_id"
     t.index ["parent_id"], name: "index_transactions_on_parent_id"
     t.index ["plaid_transaction_id"], name: "index_transactions_on_plaid_transaction_id", unique: true
     t.index ["post_processing_completed"], name: "index_transactions_on_post_processing_completed"
+    t.index ["primary_category"], name: "index_transactions_on_primary_category"
+    t.index ["transaction_date", "source_date"], name: "index_transactions_on_transaction_date_and_source_date"
+    t.index ["vendor_id"], name: "index_transactions_on_vendor_id"
+    t.index ["viewable_by"], name: "index_transactions_on_viewable_by", using: :gin
   end
 
   create_table "tweet_logs", force: :cascade do |t|
@@ -1181,6 +1226,8 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.datetime "tweeted_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["handle"], name: "index_tweet_logs_on_handle"
+    t.index ["tweeted_at"], name: "index_tweet_logs_on_tweeted_at"
   end
 
   create_table "user_alerts", force: :cascade do |t|
@@ -1196,6 +1243,12 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.jsonb "meta", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["actioned_at"], name: "index_user_alerts_on_actioned_at"
+    t.index ["dismissed_at"], name: "index_user_alerts_on_dismissed_at"
+    t.index ["expired_at"], name: "index_user_alerts_on_expired_at"
+    t.index ["expires_at"], name: "index_user_alerts_on_expires_at"
+    t.index ["source_id", "source_type"], name: "index_user_alerts_on_source_id_and_source_type"
+    t.index ["user_id"], name: "index_user_alerts_on_user_id"
   end
 
   create_table "user_data_corrections", force: :cascade do |t|
@@ -1208,6 +1261,11 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.integer "local_transaction_rule_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["local_transaction_rule_id"], name: "index_user_data_corrections_on_local_transaction_rule_id"
+    t.index ["originating_transaction_id"], name: "index_user_data_corrections_on_originating_transaction_id"
+    t.index ["user_id"], name: "index_user_data_corrections_on_user_id"
+    t.index ["vendor_id"], name: "index_user_data_corrections_on_vendor_id"
+    t.index ["vendor_matcher_id"], name: "index_user_data_corrections_on_vendor_matcher_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -1275,6 +1333,27 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.datetime "nv_sb_220_opt_out_at"
     t.datetime "ca_ccpa_opt_out_at"
     t.datetime "vip_expires_at"
+    t.boolean "power_user", default: false
+    t.datetime "delete_after"
+    t.string "tfr_setting", default: "default", null: false
+    t.boolean "auto_split_shared_personal_transactions", default: false, null: false
+    t.index ["activated_on", "referral_link_id"], name: "index_users_on_activated_on_and_referral_link_id"
+    t.index ["activated_on"], name: "index_users_on_activated_on"
+    t.index ["coach_id"], name: "index_users_on_coach_id"
+    t.index ["delete_after"], name: "index_users_on_delete_after"
+    t.index ["do_not_email"], name: "index_users_on_do_not_email"
+    t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["merge_type"], name: "index_users_on_merge_type"
+    t.index ["mobile_first_sign_in"], name: "index_users_on_mobile_first_sign_in"
+    t.index ["phone_number"], name: "index_users_on_phone_number"
+    t.index ["received_churned_mailer_at"], name: "index_users_on_received_churned_mailer_at"
+    t.index ["referral_link_id"], name: "index_users_on_referral_link_id"
+    t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["rules_pending_run"], name: "index_users_on_rules_pending_run"
+    t.index ["rules_running"], name: "index_users_on_rules_running"
+    t.index ["settings"], name: "index_users_on_settings", using: :gin
+    t.index ["stripe_customer_id"], name: "index_users_on_stripe_customer_id"
+    t.index ["vip_expires_at"], name: "index_users_on_vip_expires_at"
   end
 
   create_table "utm_campaigns", force: :cascade do |t|
@@ -1285,6 +1364,10 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.datetime "updated_at", null: false
     t.text "keywords", default: [], array: true
     t.string "segment", default: "organic"
+    t.index ["code"], name: "index_utm_campaigns_on_code"
+    t.index ["keywords"], name: "index_utm_campaigns_on_keywords"
+    t.index ["segment"], name: "index_utm_campaigns_on_segment"
+    t.index ["utm_source_id"], name: "index_utm_campaigns_on_utm_source_id"
   end
 
   create_table "utm_media", force: :cascade do |t|
@@ -1292,6 +1375,7 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.string "code"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_utm_media_on_code"
   end
 
   create_table "utm_records", force: :cascade do |t|
@@ -1303,6 +1387,10 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.integer "reportable_identity_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["campaign"], name: "index_utm_records_on_campaign"
+    t.index ["medium", "source", "campaign"], name: "index_utm_records_on_medium_and_source_and_campaign"
+    t.index ["medium"], name: "index_utm_records_on_medium"
+    t.index ["source"], name: "index_utm_records_on_source"
   end
 
   create_table "utm_sources", force: :cascade do |t|
@@ -1311,6 +1399,8 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.integer "utm_medium_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_utm_sources_on_code"
+    t.index ["utm_medium_id"], name: "index_utm_sources_on_utm_medium_id"
   end
 
   create_table "vendor_data_change_logs", force: :cascade do |t|
@@ -1320,6 +1410,8 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.string "updated_category", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["transaction_id"], name: "index_vendor_data_change_logs_on_transaction_id"
+    t.index ["vendor_id"], name: "index_vendor_data_change_logs_on_vendor_id"
   end
 
   create_table "vendor_decision_data", force: :cascade do |t|
@@ -1327,6 +1419,7 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.integer "vendor_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["vendor_id"], name: "index_vendor_decision_data_on_vendor_id"
   end
 
   create_table "vendor_matchers", force: :cascade do |t|
@@ -1342,6 +1435,12 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.integer "originating_transaction_id"
     t.boolean "active", default: true
     t.string "amount_type", default: "all"
+    t.index ["active"], name: "index_vendor_matchers_on_active"
+    t.index ["amount_type"], name: "index_vendor_matchers_on_amount_type"
+    t.index ["category"], name: "index_vendor_matchers_on_category"
+    t.index ["key"], name: "index_vendor_matchers_on_key"
+    t.index ["raised_for_review"], name: "index_vendor_matchers_on_raised_for_review"
+    t.index ["vendor_id"], name: "index_vendor_matchers_on_vendor_id"
   end
 
   create_table "vendor_search_results", force: :cascade do |t|
@@ -1351,6 +1450,7 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.jsonb "result"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["vendor_id"], name: "index_vendor_search_results_on_vendor_id"
   end
 
   create_table "vendors", force: :cascade do |t|
@@ -1375,6 +1475,14 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.boolean "not_derivable", default: false
     t.boolean "raised_for_category_review", default: false
     t.boolean "ignore_integrity_reviews", default: false
+    t.index ["active"], name: "index_vendors_on_active"
+    t.index ["category"], name: "index_vendors_on_category"
+    t.index ["name"], name: "index_vendors_on_name"
+    t.index ["not_derivable"], name: "index_vendors_on_not_derivable"
+    t.index ["published"], name: "index_vendors_on_published"
+    t.index ["raised_for_category_review"], name: "index_vendors_on_raised_for_category_review"
+    t.index ["raised_for_review"], name: "index_vendors_on_raised_for_review"
+    t.index ["recurring_bill"], name: "index_vendors_on_recurring_bill"
   end
 
   create_table "versions", force: :cascade do |t|
@@ -1384,6 +1492,7 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.string "whodunnit"
     t.text "object"
     t.datetime "created_at"
+    t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
   end
 
   create_table "view_budget_requests", force: :cascade do |t|
@@ -1392,6 +1501,7 @@ ActiveRecord::Schema.define(version: 2019_11_05_223918) do
     t.string "status", default: "pending", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_view_budget_requests_on_user_id"
   end
 
   create_table "webhook_records", force: :cascade do |t|

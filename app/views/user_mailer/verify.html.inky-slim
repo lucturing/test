@@ -1,0 +1,17 @@
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/application_reminder.png"}
+      spacer{size="16"}
+
+      h1.bold Verify your account
+
+      spacer{size="16"}
+
+      p In the Zeta app, enter the code: #{@user.verification_code}
+      spacer{size="16"}
+      button{href="#"}Do it
+
+      br
+      = render partial: "mailer_shared/footer"

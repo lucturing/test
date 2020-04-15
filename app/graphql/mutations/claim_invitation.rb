@@ -17,18 +17,21 @@ module Mutations
         errors: [error_response('claim_token', 'does not exist')],
         user: nil,
         auth_token: nil,
+        temp_pass: nil
       ) unless invitation
 
       return OpenStruct.new(
         errors: [error_response('claim_token', 'is already claimed')],
         user: nil,
-        auth_token: nil
+        auth_token: nil,
+        temp_pass: nil
       ) if invitation.claimed?
 
       return OpenStruct.new(
         errors: [error_response('verification_code', 'is invalid')],
         user: nil,
-        auth_token: nil
+        auth_token: nil,
+        temp_pass: nil
       ) unless verification_code.to_s == invitation.verification_code.to_s
 
       sender = invitation.sender
@@ -36,12 +39,19 @@ module Mutations
       return OpenStruct.new(
         errors: [error_response('claim_token', 'is invalid, sender doesnt exist')],
         user: nil,
-        auth_token: nil
+        auth_token: nil,
+        temp_pass: nil
       ) unless sender
 
-      user = User.new(user_type: 'partner')
-      temp_pass = nil
-      pfm_user = PfmUser.find_by(email: invitation.email)
+      if current_user
+        user = current_user
+        pfm_user = current_user.pfm_user
+      else
+        user = User.new(user_type: 'partner', team_name: sender.team_name)
+        temp_pass = nil
+        pfm_user = PfmUser.find_by(email: invitation.email)
+      end
+
       if pfm_user
         pfm_user.update(
           first_name: sender.pending_partner_first_name.to_s,
@@ -66,7 +76,8 @@ module Mutations
           return OpenStruct.new(
             errors: model_errors(pfm_user),
             user: nil,
-            auth_token: nil
+            auth_token: nil,
+            temp_pass: nil
           )
         end
       end

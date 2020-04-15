@@ -18,5 +18,34 @@
 require 'rails_helper'
 
 RSpec.describe CommentReadReceipt, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let!(:user) { create(:user) }
+  let!(:partner) { create(:user) }
+  let!(:conversation) { create(:conversation, chat_enabled: true) }
+  let!(:user_convo) { UserConversation.create(conversation: conversation, user: user) }
+  let!(:partner_convo) { UserConversation.create(conversation: conversation, user: partner) }
+  let!(:comment) { create(:comment, conversation: conversation, creator: partner, body: 'what up homie')}
+  let(:read_receipt) { build(:comment_read_receipt, comment: comment, user: user) }
+
+  describe '#expire_active_alerts' do
+    it 'is called on create' do
+      expect(read_receipt).to receive(:expire_active_alerts)
+      read_receipt.save
+    end
+
+    it 'is not called on non-creation saving' do
+      expect(read_receipt).to receive(:expire_active_alerts)
+      read_receipt.save!
+      expect(read_receipt).to_not receive(:expire_active_alerts)
+      read_receipt.save
+    end
+
+    it 'expires active alerts for the user' do
+      sleep(1) # this shits async yo
+      alert = user.reload.alerts.where(event: 'new_comment').last
+      expect(alert.status).to eq 'active'
+      read_receipt.save
+      expect(alert.reload.status).to_not eq 'active'
+    end
+  end
+
 end

@@ -8,6 +8,8 @@
 #  auto_day_one           :integer
 #  auto_day_two           :integer
 #  auto_frequency         :string
+#  auto_month_one         :integer
+#  auto_month_two         :integer
 #  auto_source_type       :string
 #  auto_start_date        :date
 #  autosave               :boolean          default(FALSE), not null
@@ -31,4 +33,7 @@
 #
 
 class Goal < ApplicationRecord
+  belongs_to :creator, class_name: 'User'
+  belongs_to :archiver, class_name: 'User', optional: true
+  belongs_to :auto_source, class_name: 'Account', optional: true
 end

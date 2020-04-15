@@ -5,7 +5,7 @@ module Resolvers
     type [Types::ConversationType], null: true
 
     def resolve(include_deleted: false)
-      return Conversation.none unless current_user
+      return ::Conversation.none unless current_user
 
       if include_deleted
         current_user.conversations

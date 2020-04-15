@@ -1,0 +1,28 @@
+.row
+  .col
+    h1 Quotes
+  .col
+    .d-flex.justify-content-end
+      = link_to 'Add a Quote', new_admin_quote_path, class: 'btn btn-primary'
+.row.mt-4
+  .col
+    .table-responsive
+      table.table.table-bordered.table-hover
+        thead.thead-dark
+          tr
+            th ID
+            th Title
+            th Author
+            th Created
+            th Actions
+        tbody
+          - @quotes.map do |quote|
+            tr
+              td= quote.id
+              td= quote.title
+              td= quote.author
+              td= admin_time(quote.created_at)
+              td
+                = link_to 'Edit', edit_admin_quote_path(quote), class: 'btn btn-primary'
+                br
+                = link_to 'Destroy', admin_quote_path(quote), class: 'btn btn-secondary mt-2', method: :delete, data: { confirm: 'Are you sure?' }

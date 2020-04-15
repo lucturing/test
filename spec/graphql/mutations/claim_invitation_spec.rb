@@ -49,7 +49,8 @@ describe Mutations::ClaimInvitation do
         errors: [{
           path: ['attributes', 'claimToken'],
           message: 'does not exist'
-        }]
+        }],
+        temp_pass: nil
       )
     end
 
@@ -65,7 +66,8 @@ describe Mutations::ClaimInvitation do
         errors: [{
           path: ['attributes', 'verificationCode'],
           message: 'is invalid'
-        }]
+        }],
+        temp_pass: nil
       )
     end
 
@@ -77,7 +79,8 @@ describe Mutations::ClaimInvitation do
         errors: [{
           path: ['attributes', 'claimToken'],
           message: 'is invalid, sender doesnt exist'
-        }]
+        }],
+        temp_pass: nil
       )
     end
 
@@ -89,8 +92,33 @@ describe Mutations::ClaimInvitation do
         errors: [{
           path: ['attributes', 'claimToken'],
           message: 'is already claimed'
-        }]
+        }],
+        temp_pass: nil
       )
+    end
+
+    context 'user is already signed in and claiming' do
+      let(:claimant) { create(:user) }
+      let(:ctx) { { current_user: claimant } }
+      let(:invitation) do
+        create(
+          :invitation,
+          sender: user,
+          email: claimant.email,
+          phone_number: claimant.phone_number,
+          claimed_at: nil
+        )
+      end
+
+      it 'claims the invitation for the signed in user' do
+        claimed_user = resolve[:user]
+        expect(claimed_user.partner.id).to eq user.id
+        expect(claimed_user.id).to eq claimant.id
+        expect(claimed_user.first_name).to eq claimant.first_name
+        expect(claimed_user.last_name).to eq claimant.last_name
+        expect(claimed_user.email).to eq claimant.email
+        expect(claimed_user.phone_number).to eq claimant.phone_number
+      end
     end
 
     context 'pfm_user doesnt exist for claimant' do
@@ -184,6 +212,7 @@ describe Mutations::ClaimInvitation do
         expect(response[:user]).to eq user.reload.partner
         expect(response[:errors]).to eq []
         expect(response[:auth_token]).to_not eq nil
+        expect(response[:temp_pass]).to eq nil
       end
     end
 

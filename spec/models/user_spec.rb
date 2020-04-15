@@ -7,7 +7,14 @@
 #  pending_partner_first_name  :string
 #  pending_partner_last_name   :string
 #  pending_relationship_status :string
+#  push_balance_updates        :boolean          default(FALSE), not null
+#  push_new_charges            :boolean          default(FALSE), not null
+#  push_partner_alerts         :boolean          default(FALSE), not null
+#  reset_password_code         :integer
+#  team_name                   :string
 #  user_type                   :string           default("primary"), not null
+#  verification_code           :integer
+#  verified_at                 :datetime
 #  created_at                  :datetime         not null
 #  updated_at                  :datetime         not null
 #  pfm_user_id                 :integer          not null
@@ -15,31 +22,30 @@
 # Indexes
 #
 #  index_users_on_pfm_user_id  (pfm_user_id)
+#  index_users_on_verified_at  (verified_at)
 #
 
 require 'rails_helper'
 
 RSpec.describe User, type: :model do
-  describe '#handle_onboarding' do
+  describe '#log_creation' do
     let(:user) { build(:user) }
 
     it 'is called on create' do
-      expect(user).to receive(:handle_onboarding)
+      expect(user).to receive(:log_creation)
       user.save
     end
 
     it 'is not called on non-creation saving' do
-      expect(user).to receive(:handle_onboarding)
+      expect(user).to receive(:log_creation)
       user.save!
-      expect(user).to_not receive(:handle_onboarding)
+      expect(user).to_not receive(:log_creation)
       user.save
     end
 
-    it 'proxies the call to the onboarding object' do
-      onb = Users::Onboarding.new(user: user)
-      expect(onb).to receive(:process)
-      expect(Users::Onboarding).to receive(:new).with(user: user).and_return onb
-      user.save
+    it 'logs the event' do
+      expect{ user.save }.to change(ActivityEvent, :count).by(1)
+      expect(user.activity_events.first.event).to eq 'user_created'
     end
   end
 
@@ -77,6 +83,27 @@ RSpec.describe User, type: :model do
       expect(evt.event).to eq 'hi-there'
       expect(evt.event_at).to eq 1.month.ago.beginning_of_month
       expect(evt.meta).to eq({ 'key' => 'value' })
+    end
+  end
+
+  describe '#set_verification_code' do
+    it 'is called on create' do
+      user = build(:user)
+      expect(user).to receive(:set_verification_code)
+      user.save
+    end
+
+    it 'is not called on normal save' do
+      user = create(:user)
+      expect(user).to_not receive(:set_verification_code)
+      user.update(completed_onboarding_at: Time.now.utc)
+    end
+
+    it 'sets the verification code for the user' do
+      user = build(:user)
+      expect(user.verification_code).to eq nil
+      user.save
+      expect(user.verification_code).to_not eq nil
     end
   end
 end

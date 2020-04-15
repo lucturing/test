@@ -1,12 +1,13 @@
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '2.6.5'
+ruby '2.6.6'
 
 gem 'dotenv-rails', groups: [:development, :test]
 gem 'rails', '~> 6.0.1'
 
 gem 'bootsnap', '>= 1.4.2', require: false
+gem 'city-state'
 gem 'clockwork'
 gem 'dalli'
 gem 'devise'
@@ -15,14 +16,19 @@ gem 'factory_bot_rails'
 gem 'faker'
 gem 'faraday'
 gem 'font-awesome-rails'
+gem 'foundation_emails'
 gem 'graphql'
 gem 'graphiql-rails'
+gem 'inky-rb', require: 'inky'
+gem 'lob'
 gem 'lograge'
 gem 'jwt'
 gem 'mandrill-api'
 gem 'newrelic_rpm'
 gem 'paper_trail'
 gem 'pg'
+# Stylesheet inlining for email **
+gem 'premailer-rails'
 gem 'puma'
 gem 'sass-rails'
 gem 'sentry-raven'
@@ -33,6 +39,7 @@ gem 'timecop'
 gem 'twilio-ruby'
 gem 'tzinfo-data', platforms: [:mingw, :mswin, :x64_mingw, :jruby]
 gem 'webpacker', '~> 4.0'
+gem 'wicked_pdf'
 gem 'will_paginate'
 
 group :development, :test do
@@ -41,6 +48,7 @@ group :development, :test do
   gem 'binding_of_caller'
   gem 'byebug'
   gem 'clockwork-test'
+  gem 'wkhtmltopdf-binary'
   gem 'foreman'
   gem 'terminal-notifier'
   gem 'terminal-notifier-guard'
@@ -67,5 +75,6 @@ end
 
 group :production do
   gem 'rack-timeout'
+  gem 'wkhtmltopdf-heroku'
 end
 
