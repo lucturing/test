@@ -47,7 +47,7 @@ module Mutations
 
       return OpenStruct.new(
         invitation: nil,
-        errors: [error_response('phone_number', 'has been previously invited')],
+        errors: [error_response('phone_number', 'has already been used')],
         pending_invitation_token: nil
       ) if Invitation.exists?(phone_number: phone_number)
 
