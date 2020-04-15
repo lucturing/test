@@ -102,14 +102,14 @@ describe Mutations::CreateInvitation do
         )
       end
 
-      it 'returns an error response if the email has been used before' do
+      it 'returns an error response if the phone number has been used before' do
         rando = create(:user)
         Invitation.create(sender: rando, email: 'random@email.com', phone_number: pending_phone_number)
         expect(resolve).to eq OpenStruct.new(
           invitation: nil,
           errors: [{
             path: ['attributes', 'phoneNumber'],
-            message: 'has been previously invited'
+            message: 'has already been used'
           }],
           pending_invitation_token: nil
         )
