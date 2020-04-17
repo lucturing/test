@@ -6,6 +6,9 @@ jobs:
   build:
     docker:
       - image: circleci/ruby:2.6.6-stretch-node
+        environment:
+          PGHOST: 127.0.0.1
+          RAILS_ENV: test
       - image: postgres:12.2
         environment:
           POSTGRES_USER: wasabi
