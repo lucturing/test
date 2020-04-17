@@ -30,4 +30,5 @@ module Types
     field :auto_source, Types::AccountType, null: true
 
     field :creator, Types::UserType, null: true
+  end
 end

@@ -36,4 +36,6 @@ class Goal < ApplicationRecord
   belongs_to :creator, class_name: 'User'
   belongs_to :archiver, class_name: 'User', optional: true
   belongs_to :auto_source, class_name: 'Account', optional: true
+
+  validates_presence_of :goal_type, :nickname, :target_amount_in_cents, :target_date, :user_ids, :creator_id
 end

@@ -1,30 +1,92 @@
 module Goals
   class Creator
-    attr_reader :data, :user, :goal, :errors
+    attr_accessor :data_obj, :user, :goal, :errors
 
     def initialize(data:, user:)
-      @data = OpenStruct.new(data)
+      @data_obj = OpenStruct.new(
+        data.merge(
+          user_ids: [user.id, user&.partner&.id].compact,
+          creator_id: user.id
+        )
+      )
       @user = user
       @errors = []
+      build
+      self
     end
 
     def create
-      @goal = Goal.new(data)
       validate_autosave
+
+      if errors.empty?
+        goal.save
+        if !goal.persisted?
+          goal.errors.messages.map do |attr, value|
+            @errors << { field: attr.to_s, error: value.join(', ') }
+          end
+        end
+      end
+      goal
     end
 
     def validate_autosave
       return unless goal.autosave
-      @errors << { field: 'auto_frequency', 'must be set' } unless data.auto_frequency.present?
-      return
-        goal.auto_start_date = Time.now.utc unless goal.auto_start_date # in case it didnt get sent
-        goal.auto_frequency = data.auto_frequency.downcase
+      freq = goal.auto_frequency
 
-        if goal.auto_frequency == 'monthly' && data.auto_day_one.present?
-          goal.auto_day_one = data.auto_day_one
-        else
+      @errors << { field: 'auto_frequency', error: 'must be present' } unless goal.auto_frequency.present?
+      @errors << { field: 'auto_day_one', error: 'must be present' } unless goal.auto_day_one.present?
 
-        end
+      if freq.in?(%w(weekly every_other_week)) && !goal.auto_day_one.between?(1,7)
+        validate_day_of_week(:auto_day_one)
+      else
+        validate_day_of_month(:auto_day_one)
+      end
+
+      return if @errors.present?
+
+      if freq == 'semi_monthly'
+        validate_day_of_month(:auto_day_two)
+      elsif freq == 'semi_yearly'
+        validate_day_of_month(:auto_day_two)
+        validate_month(:auto_month_one)
+        validate_month(:auto_month_two)
+      elsif freq == 'yearly'
+        validate_month(:auto_month_one)
+      end
+      self
+    end
+
+    def validate_day_of_week(field)
+      if goal.send(field).present?
+        @errors << { field: field.to_s, error: 'must be between 1 and 7' } unless goal.send(field).between?(1,7)
+      else
+        @errors << { field: field.to_s, error: 'must be present' }
+      end
+    end
+
+    def validate_day_of_month(field)
+      if goal.send(field).present?
+        @errors << { field: field.to_s, error: 'must be between 1 and 31' } unless goal.send(field).between?(1,31)
+      else
+        @errors << { field: field.to_s, error: 'must be present' }
+      end
+    end
+
+    def validate_month(field)
+      if goal.send(field).present?
+        @errors << { field: field.to_s, error: 'must be between 1 and 12' } unless goal.send(field).between?(1,12)
+      else
+        @errors << { field: field.to_s, error: 'must be present' }
+      end
+    end
+
+    private
+
+    def build
+      @goal = Goal.new(data_obj.to_h)
+      @goal.auto_frequency = goal.auto_frequency&.downcase
+      if goal.autosave
+        goal.auto_start_date = Time.now.utc unless goal.auto_start_date # in case it didnt get set
       end
     end
   end

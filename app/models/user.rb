@@ -74,6 +74,10 @@ class User < ApplicationRecord
     end
   end
 
+  def goals
+    Goal.where('user_ids @> ?', "{#{id}}")
+  end
+
   def delivery_email
     ENV['SERVER_ENV'] == 'production' || team_member? ? email : "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
   end
