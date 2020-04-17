@@ -20,17 +20,11 @@ jobs:
       - run:
           name: Install bundler
           command: gem install bundler
-      - type: cache-restore
-        name: Restore bundle cache
-        key: wasabi-{{ checksum "Gemfile.lock" }}
+
       - run:
           name: Bundle Install
           command: bundle install --path vendor/bundle
-      - type: cache-save
-        name: Store bundle cache
-        key: wasabi-{{ checksum "Gemfile.lock" }}
-        paths:
-          - vendor/bundle
+
       - run:
           name: install dockerize
           command: wget https://github.com/jwilder/dockerize/releases/download/$DOCKERIZE_VERSION/dockerize-linux-amd64-$DOCKERIZE_VERSION.tar.gz && sudo tar -C /usr/local/bin -xzvf dockerize-linux-amd64-$DOCKERIZE_VERSION.tar.gz && rm dockerize-linux-amd64-$DOCKERIZE_VERSION.tar.gz
