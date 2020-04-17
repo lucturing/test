@@ -22,7 +22,7 @@ jobs:
           command: bundle install
       - run:
           name: Setup Database
-          command: RAILS_ENV=test rake db:create db:schema:load
+          command: RAILS_ENV=test rake db:schema:load
       - run:
           name: Rspec
           command: rspec
