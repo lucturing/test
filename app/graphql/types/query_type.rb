@@ -7,6 +7,7 @@ class Types::QueryType < Types::BaseObject
   field :conversations, resolver: Resolvers::Conversations
   field :conversation, resolver: Resolvers::Conversation
   field :current_user, resolver: Resolvers::CurrentUser, null: true
+  field :goals, resolver: Resolvers::Goals, null: true
   field :transaction, resolver: Resolvers::Transaction, null: true
   field :transactions, resolver: Resolvers::Transactions, null: true
   field :pending_invitation, resolver: Resolvers::PendingInvitation
