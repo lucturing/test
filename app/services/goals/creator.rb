@@ -1,8 +1,9 @@
 module Goals
   class Creator
-    attr_accessor :data_obj, :user, :goal, :errors
+    attr_accessor :data_obj, :user, :goal, :errors, :skip_autosave_validation_check
 
-    def initialize(data:, user:)
+    def initialize(data:, user:, skip_autosave_validation_check: false)
+      @skip_autosave_validation_check = skip_autosave_validation_check
       @data_obj = OpenStruct.new(
         data.merge(
           user_ids: [user.id, user&.partner&.id].compact,
@@ -30,7 +31,7 @@ module Goals
     end
 
     def validate_autosave
-      return unless goal.autosave
+      return if !skip_autosave_validation_check && !goal.autosave
       freq = goal.auto_frequency
 
       @errors << { field: 'auto_frequency', error: 'must be present' } unless goal.auto_frequency.present?

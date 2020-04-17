@@ -1,5 +1,5 @@
 module Mutations
-  class CreateGoals < BaseMutation
+  class EditGoal < BaseMutation
     description "Creates savings goals for a couple"
 
     argument :id, ID, required: true, description: 'The ID of the goal being edited'
@@ -32,15 +32,41 @@ module Mutations
         auto_amount_in_cents auto_start_date autosave nickname goal_type
         target_amount_in_cents target_date
       ).map do |attr|
-        goal.send("#{attr}=", args[attr]) if args[attr].present?
+        goal.send("#{attr}=", args[attr]) if attr == :autosave ? args[attr] != nil : args[attr].present?
+      end
+      goal.save
+
+      if should_validate_autosave(goal, args)
+        new_freq = args[:auto_frequency]
+        attrs = goal.attributes.except(:id, :created_at, :updated_at).merge(args)
+        creator = Goals::Creator.new(user: current_user, data: attrs, skip_autosave_validation_check: true)
+        creator.validate_autosave
+        if creator.errors.present?
+          return OpenStruct.new(
+            goal: goal,
+            errors: creator.errors.map{ |e| error_response(e[:field], e[:error]) }
+          )
+        else
+          goal.update(
+            auto_frequency: args[:auto_frequency],
+            auto_day_one: args[:auto_day_one],
+            auto_day_two: args[:auto_day_two],
+            auto_month_one: args[:auto_month_one],
+            auto_month_two: args[:auto_month_two],
+          )
+        end
       end
 
-
-
       return OpenStruct.new(
-        goals: created,
-        errors: errors.flatten.map{ |e| error_response(e[:field], e[:error]) }
+        goal: goal,
+        errors: []
       )
+    end
+
+    def should_validate_autosave(goal, args)
+      %i(auto_frequency auto_day_one auto_day_two auto_month_one auto_month_two).map do |attr|
+        args[attr] && args[attr] != goal.send(attr) ? true : false
+      end.include?(true)
     end
   end
 end

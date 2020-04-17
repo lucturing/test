@@ -34,21 +34,10 @@
 
 FactoryBot.define do
   factory :goal do
-    goal_type { "MyString" }
-    nickname { "MyString" }
-    target_amount_in_cents { 1 }
-    target_date { "2020-02-06" }
-    creator_id { 1 }
-    user_ids { "MyText" }
-    archived_at { "2020-02-06 16:23:32" }
-    archiver_id { 1 }
+    goal_type { 'custom' }
+    nickname { "New Goal" }
+    target_amount_in_cents { 10000 }
+    target_date { 1.year.from_now.to_date }
     autosave { false }
-    auto_amount_in_cents { 1 }
-    auto_frequency { "MyString" }
-    auto_day_one { 1 }
-    auto_day_two { 1 }
-    auto_start_date { "2020-02-06" }
-    auto_source_id { 1 }
-    auto_source_type { "MyString" }
   end
 end
