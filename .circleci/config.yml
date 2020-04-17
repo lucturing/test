@@ -15,6 +15,20 @@ jobs:
     steps:
       - checkout
       - run:
+          name: Install bundler
+          command: gem install bundler
+      - type: cache-restore
+        name: Restore bundle cache
+        key: wasabi-{{ checksum "Gemfile.lock" }}
+      - run:
+          name: Bundle Install
+          command: bundle install --path vendor/bundle
+      - type: cache-save
+        name: Store bundle cache
+        key: wasabi-{{ checksum "Gemfile.lock" }}
+        paths:
+          - vendor/bundle
+      - run:
           name: install dockerize
           command: wget https://github.com/jwilder/dockerize/releases/download/$DOCKERIZE_VERSION/dockerize-linux-amd64-$DOCKERIZE_VERSION.tar.gz && sudo tar -C /usr/local/bin -xzvf dockerize-linux-amd64-$DOCKERIZE_VERSION.tar.gz && rm dockerize-linux-amd64-$DOCKERIZE_VERSION.tar.gz
           environment:
@@ -22,20 +36,8 @@ jobs:
       - run:
           name: Wait for db
           command: dockerize -wait tcp://localhost:5432 -timeout 1m
-      - run:
-          name: Setup DB
-          command: |
-            sudo apt install -y postgresql-client
-            createdb zeta_test -O wasabi
-      - run:
-          name: Install bundler
-          command: gem install bundler
-      - run:
-          name: Bundle Install
-          command: bundle install
-      - run:
-          name: Setup Database
-          command: RAILS_ENV=test rake db:schema:load
+
+      - run: bundle exec rake db:setup
       - run:
           name: Rspec
           command: rspec
