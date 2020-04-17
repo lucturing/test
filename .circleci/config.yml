@@ -6,10 +6,26 @@ jobs:
   build:
     docker:
       - image: circleci/ruby:2.6.6-stretch-node
+      - image: postgres:12.2
+        environment:
+          POSTGRES_USER: wasabi
+          POSTGRES_DB: wasabi_test
+          POSTGRES_PASSWORD: ""
+      - image: postgres:12.2
+        environment:
+          POSTGRES_USER: wasabi
+          POSTGRES_DB: zeta_test
+          POSTGRES_PASSWORD: ""
     executor: ruby/default
     steps:
       - checkout
       - run:
           name: Install bundler
           command: gem install bundler
+      - run:
+          name: Setup Database
+          command: RAILS_ENV=test rake db:create db:schema:load
       - ruby/bundle-install
+      - run:
+          name: Rspec
+          command: rspec
