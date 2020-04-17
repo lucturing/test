@@ -9,6 +9,7 @@ module Activity
         Alert.create(
           user: user,
           title: 'Fund your account',
+          subtitle: 'Add 💰 to your account to get started.',
           event: FUNDING_ALERT_EVENT
         ) unless Alert.exists?(user_id: user.id, event: FUNDING_ALERT_EVENT)
         UserMailer.verify(user: user).deliver
