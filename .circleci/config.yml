@@ -11,11 +11,6 @@ jobs:
           POSTGRES_USER: wasabi
           POSTGRES_DB: wasabi_test
           POSTGRES_PASSWORD: password
-      - image: postgres:12.2
-        environment:
-          POSTGRES_USER: wasabi
-          POSTGRES_DB: zeta_test
-          POSTGRES_PASSWORD: password
     executor: ruby/default
     steps:
       - checkout
@@ -25,7 +20,9 @@ jobs:
       - run:
           name: Setup Database
           command: RAILS_ENV=test rake db:create db:schema:load
-      - ruby/bundle-install
+      - run:
+          name: Bundle Install
+          command: bundle install
       - run:
           name: Rspec
           command: rspec
