@@ -18,11 +18,11 @@ jobs:
           name: Install bundler
           command: gem install bundler
       - run:
-          name: Setup Database
-          command: RAILS_ENV=test rake db:create db:schema:load
-      - run:
           name: Bundle Install
           command: bundle install
+      - run:
+          name: Setup Database
+          command: RAILS_ENV=test rake db:create db:schema:load
       - run:
           name: Rspec
           command: rspec
