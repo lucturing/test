@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2019_12_09_213705) do
+ActiveRecord::Schema.define(version: 2020_04_14_173817) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
@@ -758,6 +758,27 @@ ActiveRecord::Schema.define(version: 2019_12_09_213705) do
     t.index ["user_ids"], name: "index_monthly_notes_on_user_ids"
   end
 
+  create_table "pending_archives", force: :cascade do |t|
+    t.integer "original_tx_id", null: false
+    t.integer "account_id", null: false
+    t.datetime "source_date", null: false
+    t.datetime "transaction_date", null: false
+    t.string "category", null: false
+    t.string "allocation", null: false
+    t.integer "amount_in_cents", null: false
+    t.boolean "ignore", default: false, null: false
+    t.string "plaid_name", null: false
+    t.string "extracted_name", null: false
+    t.string "plaid_id", null: false
+    t.integer "promoted_to_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "source_date", "amount_in_cents"], name: "by_account_date_amount"
+    t.index ["original_tx_id"], name: "index_pending_archives_on_original_tx_id"
+    t.index ["plaid_id"], name: "index_pending_archives_on_plaid_id"
+    t.index ["promoted_to_id"], name: "index_pending_archives_on_promoted_to_id"
+  end
+
   create_table "plaid_fail_logs", force: :cascade do |t|
     t.integer "source_id"
     t.string "source_type"
@@ -1077,6 +1098,8 @@ ActiveRecord::Schema.define(version: 2019_12_09_213705) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "derived_category"
+    t.string "name"
+    t.integer "name_edited_by_user_id"
     t.index ["plaid_pending_transaction_id"], name: "index_transaction_archives_on_plaid_pending_transaction_id", unique: true
   end
 
@@ -1115,6 +1138,17 @@ ActiveRecord::Schema.define(version: 2019_12_09_213705) do
     t.index ["id"], name: "index_transaction_rule_templates_on_id"
     t.index ["source_account_type"], name: "index_transaction_rule_templates_on_source_account_type"
     t.index ["source_amount_type"], name: "index_transaction_rule_templates_on_source_amount_type"
+  end
+
+  create_table "transaction_user_history_items", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "transaction_id", null: false
+    t.string "field", null: false
+    t.string "new_value", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["transaction_id"], name: "index_transaction_user_history_items_on_transaction_id"
+    t.index ["user_id"], name: "index_transaction_user_history_items_on_user_id"
   end
 
   create_table "transaction_versions", force: :cascade do |t|
@@ -1168,12 +1202,15 @@ ActiveRecord::Schema.define(version: 2019_12_09_213705) do
     t.integer "allocation_set_by"
     t.integer "ignore_set_by"
     t.string "derived_category"
+    t.string "name", null: false
+    t.integer "name_edited_by_user_id"
     t.index ["account_id", "vendor_id", "user_edited_primary_category"], name: "trans_field_rollup_3"
     t.index ["allocation", "raise_for_review", "ignore"], name: "trans_field_rollup_2"
     t.index ["calculatable_by"], name: "index_transactions_on_calculatable_by", using: :gin
     t.index ["derived_category"], name: "index_transactions_on_derived_category"
-    t.index ["extracted_name"], name: "index_transactions_on_extracted_name"
     t.index ["local_transaction_rule_ids"], name: "index_transactions_on_local_transaction_rule_ids", using: :gin
+    t.index ["name"], name: "index_transactions_on_name"
+    t.index ["name_edited_by_user_id"], name: "index_transactions_on_name_edited_by_user_id"
     t.index ["parent_id"], name: "index_transactions_on_parent_id"
     t.index ["plaid_transaction_id"], name: "index_transactions_on_plaid_transaction_id", unique: true
     t.index ["post_processing_completed"], name: "index_transactions_on_post_processing_completed"
@@ -1298,6 +1335,8 @@ ActiveRecord::Schema.define(version: 2019_12_09_213705) do
     t.datetime "vip_expires_at"
     t.boolean "power_user", default: false
     t.datetime "delete_after"
+    t.string "tfr_setting", default: "default", null: false
+    t.boolean "auto_split_shared_personal_transactions", default: false, null: false
     t.index ["activated_on", "referral_link_id"], name: "index_users_on_activated_on_and_referral_link_id"
     t.index ["activated_on"], name: "index_users_on_activated_on"
     t.index ["coach_id"], name: "index_users_on_coach_id"

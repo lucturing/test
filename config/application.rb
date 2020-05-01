@@ -15,5 +15,16 @@ module Wasabi
     config.filter_parameters << :account_number
     config.filter_parameters << :routing_number
     config.filter_parameters << :card_number
+
+    config.middleware.insert_before 0, Rack::Cors do
+      allow do
+        if ENV['SERVER_ENV'] == 'production'
+          origins '*.askzeta.com'
+        else
+          origins '*'
+        end
+        resource '*', headers: :any, methods: [:get, :patch, :put, :delete, :post, :options]
+      end
+    end
   end
 end
