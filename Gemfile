@@ -30,6 +30,7 @@ gem 'pg'
 # Stylesheet inlining for email **
 gem 'premailer-rails'
 gem 'puma'
+gem 'rack-cors'
 gem 'sass-rails'
 gem 'sentry-raven'
 gem 'sidekiq'
