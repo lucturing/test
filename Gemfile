@@ -38,7 +38,6 @@ gem 'slim-rails'
 gem 'strongbox'
 gem 'timecop'
 gem 'twilio-ruby'
-gem 'tzinfo-data', platforms: [:mingw, :mswin, :x64_mingw, :jruby]
 gem 'webpacker', '~> 4.0'
 gem 'wicked_pdf'
 gem 'will_paginate'
@@ -60,7 +59,6 @@ group :development, :test do
   gem 'pre-commit', require: false
   gem 'pry-byebug'
   gem 'pry-rails'
-  gem 'rack-cors', require: 'rack/cors'
   gem 'rspec-rails'
   gem 'rubocop', require: false
   gem 'rubocop-rspec'

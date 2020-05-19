@@ -459,7 +459,6 @@ DEPENDENCIES
   terminal-notifier-guard
   timecop
   twilio-ruby
-  tzinfo-data
   vcr
   webmock
   webpacker (~> 4.0)
