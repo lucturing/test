@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_04_14_173817) do
+ActiveRecord::Schema.define(version: 2020_05_11_202512) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
@@ -616,6 +616,17 @@ ActiveRecord::Schema.define(version: 2020_04_14_173817) do
     t.index ["claimed"], name: "index_invitations_on_claimed"
   end
 
+  create_table "iou_adjustment_items", force: :cascade do |t|
+    t.integer "iou_payment_id", null: false
+    t.integer "iou_id", null: false
+    t.integer "amount_in_cents", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "applied_at"
+    t.index ["iou_id"], name: "index_iou_adjustment_items_on_iou_id"
+    t.index ["iou_payment_id"], name: "index_iou_adjustment_items_on_iou_payment_id"
+  end
+
   create_table "iou_items", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "account_id", null: false
@@ -631,6 +642,39 @@ ActiveRecord::Schema.define(version: 2020_04_14_173817) do
     t.index ["transaction_id"], name: "index_iou_items_on_transaction_id"
     t.index ["user_id", "account_id"], name: "index_iou_items_on_user_id_and_account_id"
     t.index ["user_id"], name: "index_iou_items_on_user_id"
+  end
+
+  create_table "iou_payments", force: :cascade do |t|
+    t.integer "payer_id", null: false
+    t.string "payer_type", null: false
+    t.integer "paid_id", null: false
+    t.string "paid_type", null: false
+    t.integer "amount_in_cents", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "internal", default: false, null: false
+    t.index ["internal"], name: "index_iou_payments_on_internal"
+    t.index ["paid_id", "paid_type"], name: "index_iou_payments_on_paid_id_and_paid_type"
+    t.index ["payer_id", "payer_type"], name: "index_iou_payments_on_payer_id_and_payer_type"
+  end
+
+  create_table "ious", force: :cascade do |t|
+    t.integer "ower_id", null: false
+    t.string "ower_type", null: false
+    t.integer "owed_id", null: false
+    t.string "owed_type", null: false
+    t.integer "creator_id"
+    t.integer "transaction_id", null: false
+    t.integer "amount_in_cents", null: false
+    t.integer "amount_remaining_in_cents", null: false
+    t.string "status", default: "unpaid", null: false
+    t.datetime "settled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owed_id", "owed_type"], name: "index_ious_on_owed_id_and_owed_type"
+    t.index ["ower_id", "ower_type"], name: "index_ious_on_ower_id_and_ower_type"
+    t.index ["status"], name: "index_ious_on_status"
+    t.index ["transaction_id"], name: "index_ious_on_transaction_id"
   end
 
   create_table "kpi_records", force: :cascade do |t|
@@ -700,6 +744,7 @@ ActiveRecord::Schema.define(version: 2020_04_14_173817) do
     t.datetime "updated_at", null: false
     t.string "ownership", default: "personal", null: false
     t.index ["ownership"], name: "index_local_transaction_rules_on_ownership"
+    t.index ["user_id", "active"], name: "index_local_transaction_rules_on_user_id_and_active"
   end
 
   create_table "mail_subscribers", force: :cascade do |t|
@@ -897,7 +942,7 @@ ActiveRecord::Schema.define(version: 2020_04_14_173817) do
     t.string "team_name"
     t.index ["active"], name: "index_relationships_on_active"
     t.index ["creator_id"], name: "index_relationships_on_creator_id"
-    t.index ["user_ids"], name: "index_relationships_on_user_ids", unique: true
+    t.index ["user_ids"], name: "index_relationships_on_user_ids", using: :gin
   end
 
   create_table "reportable_events", force: :cascade do |t|
@@ -1098,8 +1143,6 @@ ActiveRecord::Schema.define(version: 2020_04_14_173817) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "derived_category"
-    t.string "name"
-    t.integer "name_edited_by_user_id"
     t.index ["plaid_pending_transaction_id"], name: "index_transaction_archives_on_plaid_pending_transaction_id", unique: true
   end
 
@@ -1119,6 +1162,7 @@ ActiveRecord::Schema.define(version: 2020_04_14_173817) do
     t.string "new_value"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_transaction_change_logs_on_created_at"
     t.index ["transaction_id"], name: "index_transaction_change_logs_on_transaction_id"
   end
 
@@ -1492,7 +1536,6 @@ ActiveRecord::Schema.define(version: 2020_04_14_173817) do
     t.string "whodunnit"
     t.text "object"
     t.datetime "created_at"
-    t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
   end
 
   create_table "view_budget_requests", force: :cascade do |t|

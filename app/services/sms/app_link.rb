@@ -11,6 +11,7 @@ module Sms
         raise MissingPhoneNumberError.new('User must have a phone number associated with their PFM identity')
       end
 
+      SmsLog.create(recipient: user, phone_number: user.phone_number, message: body)
       TwilioClient.send(
         to: user.phone_number,
         message: body
