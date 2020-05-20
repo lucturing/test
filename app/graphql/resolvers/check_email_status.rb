@@ -24,7 +24,7 @@ module Resolvers
           authenticatable: pfm_user.present?,
           registered: user.present?,
           pending_invitation_token: nil,
-          first_name: nil,
+          first_name: user&.first_name,
           partner_first_name: nil
         )
       end
