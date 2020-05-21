@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_05_13_162518) do
+ActiveRecord::Schema.define(version: 2020_05_20_165258) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -399,6 +399,15 @@ ActiveRecord::Schema.define(version: 2020_05_13_162518) do
     t.datetime "updated_at", precision: 6, null: false
     t.string "status"
     t.index ["user_ids"], name: "index_relationships_on_user_ids", unique: true
+  end
+
+  create_table "sms_logs", force: :cascade do |t|
+    t.integer "recipient_id", null: false
+    t.string "phone_number", null: false
+    t.string "message", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["recipient_id"], name: "index_sms_logs_on_recipient_id"
   end
 
   create_table "trans", force: :cascade do |t|

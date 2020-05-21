@@ -1143,8 +1143,6 @@ ActiveRecord::Schema.define(version: 2020_05_11_202512) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "derived_category"
-    t.string "name"
-    t.integer "name_edited_by_user_id"
     t.index ["plaid_pending_transaction_id"], name: "index_transaction_archives_on_plaid_pending_transaction_id", unique: true
   end
 
@@ -1538,7 +1536,6 @@ ActiveRecord::Schema.define(version: 2020_05_11_202512) do
     t.string "whodunnit"
     t.text "object"
     t.datetime "created_at"
-    t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
   end
 
   create_table "view_budget_requests", force: :cascade do |t|
