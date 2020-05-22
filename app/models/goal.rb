@@ -45,6 +45,9 @@ class Goal < ApplicationRecord
                         :user_ids,
                         :creator_id
 
+  scope :active, -> { where(archived_at: nil) }
+  scope :archived, -> { where.not(archived_at: nil) }
+
   def balance_in_cents
     goal_ledger_items.order(created_at: :desc).first&.ending_balance_in_cents ||
       0
@@ -52,5 +55,10 @@ class Goal < ApplicationRecord
 
   def can_transfer_to?(goal)
     user_ids == goal.user_ids
+  end
+
+  def archive!(by:)
+    # @todo handle balance transfer to general goal fund
+    update(archiver: by, archived_at: Time.now.utc)
   end
 end

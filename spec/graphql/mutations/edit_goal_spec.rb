@@ -11,13 +11,11 @@ describe Mutations::EditGoal do
     let(:ctx) { { current_user: nil } }
 
     it 'returns an empty response' do
-      expect(subject.resolve(id: goal.id, nickname: 'hello')).to eq OpenStruct.new(
-        goals: [],
-        errors: [{
-          path: ['attributes', 'user'],
-          message: 'must be signed in'
-        }]
-      )
+      expect(subject.resolve(id: goal.id, nickname: 'hello')).to eq OpenStruct
+           .new(
+           goals: [],
+           errors: [{ path: %w[attributes user], message: 'must be signed in' }]
+         )
     end
   end
 
@@ -141,7 +139,10 @@ describe Mutations::EditGoal do
         describe 'update to weekly' do
           it 'updates successfully when valid' do
             expect(goal.auto_frequency).to_not eq 'weekly'
-            resp = subject.resolve(id: goal.id, auto_frequency: 'weekly', auto_day_one: 1)
+            resp =
+              subject.resolve(
+                id: goal.id, auto_frequency: 'weekly', auto_day_one: 1
+              )
             expect(resp.goal.id).to eq goal.id
             expect(resp.errors).to be_empty
             expect(goal.reload.auto_frequency).to eq 'weekly'
@@ -150,9 +151,17 @@ describe Mutations::EditGoal do
 
           it 'returns an error if invalid without saving' do
             expect(goal.auto_frequency).to_not eq 'weekly'
-            resp = subject.resolve(id: goal.id, auto_frequency: 'weekly', auto_day_one: 8)
+            resp =
+              subject.resolve(
+                id: goal.id, auto_frequency: 'weekly', auto_day_one: 8
+              )
             expect(resp.goal.id).to eq goal.id
-            expect(resp.errors).to eq [{ path: ['attributes', 'autoDayOne'], message: 'must be between 1 and 7' }]
+            expect(resp.errors).to eq [
+                 {
+                   path: %w[attributes autoDayOne],
+                   message: 'must be between 1 and 7'
+                 }
+               ]
             expect(goal.reload.auto_frequency).to_not eq 'weekly'
             expect(goal.reload.auto_day_one).to_not eq 1
           end
@@ -162,11 +171,21 @@ describe Mutations::EditGoal do
 
     describe '#should_validate_autosave' do
       it 'returns true if any of the expected attrs changed' do
-        expect(subject.should_validate_autosave(goal, { auto_frequency: 'monthly'})).to eq true
-        expect(subject.should_validate_autosave(goal, { auto_day_one: 40 })).to eq true
-        expect(subject.should_validate_autosave(goal, { auto_day_two: 40 })).to eq true
-        expect(subject.should_validate_autosave(goal, { auto_month_one: 13 })).to eq true
-        expect(subject.should_validate_autosave(goal, { auto_month_two: 13 })).to eq true
+        expect(
+          subject.should_validate_autosave(goal, { auto_frequency: 'monthly' })
+        ).to eq true
+        expect(
+          subject.should_validate_autosave(goal, { auto_day_one: 40 })
+        ).to eq true
+        expect(
+          subject.should_validate_autosave(goal, { auto_day_two: 40 })
+        ).to eq true
+        expect(
+          subject.should_validate_autosave(goal, { auto_month_one: 13 })
+        ).to eq true
+        expect(
+          subject.should_validate_autosave(goal, { auto_month_two: 13 })
+        ).to eq true
       end
     end
   end
