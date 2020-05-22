@@ -3,26 +3,19 @@ require 'rails_helper'
 describe Mutations::EditUser do
   let(:user) { create(:user) }
   let(:ctx) { { current_user: user } }
-  let(:subject) do
-    described_class.new(
-      object: nil,
-      context: ctx,
-      field: nil
-    )
-  end
+  let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
   describe '#resolve' do
     context 'without an authenticated user' do
-      let(:ctx) { { } }
+      let(:ctx) { {} }
 
       it 'returns an error response' do
         expect(subject.resolve(args: {})).to eq OpenStruct.new(
-          user: nil,
-          errors: [{
-            path: ['attributes', 'user'],
-            message: 'must be signed in'
-          }]
-        )
+             user: nil,
+             errors: [
+               { path: %w[attributes user], message: 'must be signed in' }
+             ]
+           )
       end
     end
 
@@ -37,50 +30,36 @@ describe Mutations::EditUser do
           phone_number: '1234567890'
         }
 
-        args.map do |k,v|
-          expect(pfm_user.send(k)).to_not eq v
-        end
-        expect(subject.resolve(args)).to eq OpenStruct.new(user: user, errors: [])
+        args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
+        expect(subject.resolve(args)).to eq OpenStruct.new(
+             user: user, errors: []
+           )
         pfm_user.reload
-        args.map do |k,v|
-          expect(pfm_user.send(k)).to eq v
-        end
+        args.map { |k, v| expect(pfm_user.send(k)).to eq v }
       end
 
       it 'wont update the pfm_user with blank values' do
-        args = {
-          email: '',
-          first_name: '',
-          last_name: '',
-          phone_number: ''
-        }
+        args = { email: '', first_name: '', last_name: '', phone_number: '' }
 
-        args.map do |k,v|
-          expect(pfm_user.send(k)).to_not eq v
-        end
-        expect(subject.resolve(args)).to eq OpenStruct.new(user: user, errors: [])
+        args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
+        expect(subject.resolve(args)).to eq OpenStruct.new(
+             user: user, errors: []
+           )
         pfm_user.reload
-        args.map do |k,v|
-          expect(pfm_user.send(k)).to_not eq v
-        end
+        args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
       end
 
       it 'wont update the pfm_user with null values' do
         args = {
-          email: nil,
-          first_name: nil,
-          last_name: nil,
-          phone_number: nil
+          email: nil, first_name: nil, last_name: nil, phone_number: nil
         }
 
-        args.map do |k,v|
-          expect(pfm_user.send(k)).to_not eq v
-        end
-        expect(subject.resolve(args)).to eq OpenStruct.new(user: user, errors: [])
+        args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
+        expect(subject.resolve(args)).to eq OpenStruct.new(
+             user: user, errors: []
+           )
         pfm_user.reload
-        args.map do |k,v|
-          expect(pfm_user.send(k)).to_not eq v
-        end
+        args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
       end
 
       it 'updates expected attribute on the user profile' do
@@ -97,18 +76,14 @@ describe Mutations::EditUser do
           pay_frequency: 'bi-weekly',
           ssn: '111-11-1111'
         }
-        args.map do |k,v|
-          expect(user.profile.send(k)).to_not eq v
-        end
+        args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
 
         expect(
-          subject.resolve(
-            args.merge(skip_address_verify: true)
-          )
+          subject.resolve(args.merge(skip_address_verify: true))
         ).to eq OpenStruct.new(user: user, errors: [])
 
         user.profile.reload
-        args.map do |k,v|
+        args.map do |k, v|
           if k == :date_of_birth
             expect(user.profile.send(k).to_s).to eq v
           elsif k == :ssn
@@ -134,15 +109,13 @@ describe Mutations::EditUser do
           ssn: ''
         }
 
-        args.map do |k,v|
-          expect(user.profile.send(k)).to_not eq v
-        end
-        expect(subject.resolve(args)).to eq OpenStruct.new(user: user, errors: [])
+        args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
+        expect(subject.resolve(args)).to eq OpenStruct.new(
+             user: user, errors: []
+           )
         user.profile.reload
-        args.map do |k,v|
-          unless k == :street_address_2
-            expect(user.profile.send(k)).to_not eq v
-          end
+        args.map do |k, v|
+          expect(user.profile.send(k)).to_not eq v unless k == :street_address_2
         end
       end
 
@@ -175,14 +148,12 @@ describe Mutations::EditUser do
           ssn: nil
         }
 
-        args.map do |k,v|
-          expect(user.profile.send(k)).to_not eq v
-        end
-        expect(subject.resolve(args)).to eq OpenStruct.new(user: user, errors: [])
+        args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
+        expect(subject.resolve(args)).to eq OpenStruct.new(
+             user: user, errors: []
+           )
         user.profile.reload
-        args.map do |k,v|
-          expect(user.profile.send(k)).to_not eq v
-        end
+        args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
       end
 
       context 'address verification' do
@@ -193,7 +164,10 @@ describe Mutations::EditUser do
         end
 
         it 'does try and verify if all address fields are present and its not being skipped' do
-          verifier = Address::Verifier.new(street_address_one: '', city: '', state: '', zipcode: '')
+          verifier =
+            Address::Verifier.new(
+              street_address_one: '', city: '', state: '', zipcode: ''
+            )
           expect(verifier).to receive(:verified?).and_return true
           expect(Address::Verifier).to receive(:new).and_return verifier
           expect(subject).to receive(:args_includes_address?).and_return true
@@ -219,20 +193,20 @@ describe Mutations::EditUser do
     let(:args) do
       {
         street_address_1: '915 Broadway St',
-        city: "New York",
-        state: "New York",
+        city: 'New York',
+        state: 'New York',
         zipcode: '10010'
       }
     end
     it 'expects an argument' do
-      expect{ subject.args_includes_address? }.to raise_error ArgumentError
+      expect { subject.args_includes_address? }.to raise_error ArgumentError
     end
 
     it 'returns true if all address fields are present' do
       expect(subject.args_includes_address?(args)).to eq true
     end
 
-    [:street_address_1, :city, :state, :zipcode].map do |attr|
+    %i[street_address_1 city state zipcode].map do |attr|
       it "returns false if the #{attr} is null or empty" do
         args[attr] = nil
         expect(subject.args_includes_address?(args)).to eq false

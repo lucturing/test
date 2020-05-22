@@ -20,7 +20,9 @@ require 'rails_helper'
 
 RSpec.describe MessageDigest, type: :model do
   describe '.ready_to_deliver' do
-    let!(:digest_to_deliver) { create(:message_digest, deliver_after: 1.minute.ago) }
+    let!(:digest_to_deliver) do
+      create(:message_digest, deliver_after: 1.minute.ago)
+    end
     let!(:digest_not_to_deliver) { create(:message_digest) }
 
     it 'returns digests that are ready for delivery' do
@@ -31,7 +33,9 @@ RSpec.describe MessageDigest, type: :model do
   describe '#comments' do
     let!(:comment) { create(:comment) }
     let!(:comment2) { create(:comment, conversation: comment.conversation) }
-    let(:message_digest) { build(:message_digest, comment_ids: [comment.id, comment2.id].map(&:to_s)) }
+    let(:message_digest) do
+      build(:message_digest, comment_ids: [comment.id, comment2.id].map(&:to_s))
+    end
 
     it 'returns the comments for the digest' do
       expect(message_digest.comments.to_a).to match_array [comment, comment2]
@@ -45,7 +49,9 @@ RSpec.describe MessageDigest, type: :model do
     it 'calls to the message mailer' do
       mailer_obj = MessageMailer.message_digest(digest: digest)
       expect(mailer_obj).to receive(:deliver)
-      expect(MessageMailer).to receive(:message_digest).with(digest: digest).and_return mailer_obj
+      expect(MessageMailer).to receive(:message_digest).with(
+        digest: digest
+      ).and_return mailer_obj
       digest.deliver
     end
 

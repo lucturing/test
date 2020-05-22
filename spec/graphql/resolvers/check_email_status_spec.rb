@@ -1,19 +1,21 @@
 require 'rails_helper'
 
 describe Resolvers::CheckEmailStatus do
-  let(:context) { { } }
-  let(:subject) { described_class.new(object: nil, context: context, field: nil) }
+  let(:context) { {} }
+  let(:subject) do
+    described_class.new(object: nil, context: context, field: nil)
+  end
 
   describe '#resolve' do
     context 'no matching email' do
       it 'returns an expected empty response' do
         expect(subject.resolve(email: 'nomatch')).to eq OpenStruct.new(
-          authenticatable: false,
-          registered: false,
-          pending_invitation_token: nil,
-          first_name: nil,
-          partner_first_name: nil
-        )
+             authenticatable: false,
+             registered: false,
+             pending_invitation_token: nil,
+             first_name: nil,
+             partner_first_name: nil
+           )
       end
     end
 
@@ -22,12 +24,12 @@ describe Resolvers::CheckEmailStatus do
 
       it 'returns the expected response' do
         expect(subject.resolve(email: pfm_user.email)).to eq OpenStruct.new(
-          authenticatable: true,
-          registered: false,
-          pending_invitation_token: nil,
-          first_name: pfm_user.first_name,
-          partner_first_name: nil
-        )
+             authenticatable: true,
+             registered: false,
+             pending_invitation_token: nil,
+             first_name: pfm_user.first_name,
+             partner_first_name: nil
+           )
       end
     end
 
@@ -37,12 +39,12 @@ describe Resolvers::CheckEmailStatus do
 
       it 'returns the expected response' do
         expect(subject.resolve(email: pfm_user.email)).to eq OpenStruct.new(
-          authenticatable: true,
-          registered: true,
-          pending_invitation_token: nil,
-          first_name: nil,
-          partner_first_name: nil
-        )
+             authenticatable: true,
+             registered: true,
+             pending_invitation_token: nil,
+             first_name: user.first_name,
+             partner_first_name: nil
+           )
       end
     end
 
@@ -68,12 +70,12 @@ describe Resolvers::CheckEmailStatus do
 
       it 'returns the expected response' do
         expect(subject.resolve(email: invitation.email)).to eq OpenStruct.new(
-          authenticatable: false,
-          registered: false,
-          pending_invitation_token: invitation.claim_token,
-          first_name: user.pending_partner_first_name,
-          partner_first_name: user.first_name
-        )
+             authenticatable: false,
+             registered: false,
+             pending_invitation_token: invitation.claim_token,
+             first_name: user.pending_partner_first_name,
+             partner_first_name: user.first_name
+           )
       end
     end
 
@@ -100,12 +102,12 @@ describe Resolvers::CheckEmailStatus do
 
       it 'returns the expected response' do
         expect(subject.resolve(email: invitation.email)).to eq OpenStruct.new(
-          authenticatable: true,
-          registered: false,
-          pending_invitation_token: invitation.claim_token,
-          first_name: user.pending_partner_first_name,
-          partner_first_name: user.first_name
-        )
+             authenticatable: true,
+             registered: false,
+             pending_invitation_token: invitation.claim_token,
+             first_name: user.pending_partner_first_name,
+             partner_first_name: user.first_name
+           )
       end
     end
   end
