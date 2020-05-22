@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_05_20_165258) do
+ActiveRecord::Schema.define(version: 2020_05_21_161401) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -312,6 +312,23 @@ ActiveRecord::Schema.define(version: 2020_05_20_165258) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["deliver_after", "delivered_at"], name: "index_message_digests_on_deliver_after_and_delivered_at"
     t.index ["user_id"], name: "index_message_digests_on_user_id"
+  end
+
+  create_table "network_transfers", force: :cascade do |t|
+    t.integer "source_id", null: false
+    t.string "source_type", null: false
+    t.integer "target_id", null: false
+    t.string "target_type", null: false
+    t.integer "initiator_id", null: false
+    t.string "initiator_type", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["initiator_id", "initiator_type"], name: "index_network_transfers_on_initiator_id_and_initiator_type"
+    t.index ["source_id", "source_type"], name: "index_network_transfers_on_source_id_and_source_type"
+    t.index ["status"], name: "index_network_transfers_on_status"
+    t.index ["target_id", "target_type"], name: "index_network_transfers_on_target_id_and_target_type"
   end
 
   create_table "products", force: :cascade do |t|

@@ -57,6 +57,7 @@ group :development, :test do
   gem 'guard-rspec'
   gem 'listen'
   gem 'pre-commit', require: false
+  gem 'prettier'
   gem 'pry-byebug'
   gem 'pry-rails'
   gem 'rspec-rails'

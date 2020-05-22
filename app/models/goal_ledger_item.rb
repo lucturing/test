@@ -22,7 +22,10 @@ class GoalLedgerItem < ApplicationRecord
   belongs_to :goal
   belongs_to :source, polymorphic: true
 
-  validates_presence_of :credit_amount_in_cents, :debit_amount_in_cents,
-    :ending_balance_in_cents, :source_type, :source_id, :goal_id
-
+  validates_presence_of :credit_amount_in_cents,
+                        :debit_amount_in_cents,
+                        :ending_balance_in_cents,
+                        :source_type,
+                        :source_id,
+                        :goal_id
 end
