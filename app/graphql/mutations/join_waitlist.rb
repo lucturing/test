@@ -1,6 +1,6 @@
 module Mutations
   class JoinWaitlist < BaseMutation
-    description 'Edit an authorization pin code for the logged in user'
+    description 'Adds a user to a waitlist'
 
     argument :list, Types::Enum::Waitlist, required: true
 
@@ -8,34 +8,33 @@ module Mutations
     field :errors, [Types::ErrorType], null: true
 
     def resolve(list:)
-      return OpenStruct.new(
-        user: nil,
-        errors: [error_response('user', 'must be signed in')]
-      ) unless current_user
+      unless current_user
+        return(
+          OpenStruct.new(
+            user: nil, errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
 
-      return OpenStruct.new(
-        user: current_user,
-        errors: []
-      ) if current_user.waitlists.pluck(:name).include?(list.to_s.downcase)
+      if current_user.waitlists.pluck(:name).include?(list.to_s.downcase)
+        return OpenStruct.new(user: current_user, errors: [])
+      end
 
       waitlist = Waitlist.find_by(name: list)
 
-      return OpenStruct.new(
-        user: nil,
-        errors: [error_response('list', 'does not exist')]
-      ) unless waitlist
+      unless waitlist
+        return(
+          OpenStruct.new(
+            user: nil, errors: [error_response('list', 'does not exist')]
+          )
+        )
+      end
 
       user_wl = current_user.user_waitlists.create(waitlist: waitlist)
       if user_wl.persisted?
-        OpenStruct.new(
-          user: current_user,
-          errors: []
-        )
+        OpenStruct.new(user: current_user, errors: [])
       else
-        OpenStruct.new(
-          user: current_user,
-          errors: model_errors(user_wl)
-        )
+        OpenStruct.new(user: current_user, errors: model_errors(user_wl))
       end
     end
   end
