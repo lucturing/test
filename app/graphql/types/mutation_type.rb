@@ -4,6 +4,7 @@ class Types::MutationType < Types::BaseObject
   field :create_comment, mutation: Mutations::CreateComment
   field :create_device_token, mutation: Mutations::CreateDeviceToken
   field :create_goals, mutation: Mutations::CreateGoals
+  field :create_goal_transfer, mutation: Mutations::CreateGoalTransfer
   field :create_pin, mutation: Mutations::CreatePin
   field :create_user, mutation: Mutations::CreateUser
   field :delete_comment, mutation: Mutations::DeleteComment
@@ -26,6 +27,7 @@ class Types::MutationType < Types::BaseObject
   field :send_invitation_code, mutation: Mutations::SendInvitationCode
   field :send_direct_deposit, mutation: Mutations::SendDirectDeposit
   field :send_password_reset, mutation: Mutations::SendPasswordReset
-  field :submit_account_application, mutation: Mutations::SubmitAccountApplication
+  field :submit_account_application,
+        mutation: Mutations::SubmitAccountApplication
   field :verify_user, mutation: Mutations::VerifyUser
 end

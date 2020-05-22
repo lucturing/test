@@ -30,5 +30,7 @@ module Types
     field :auto_source, Types::AccountType, null: true
 
     field :creator, Types::UserType, null: true
+
+    field :balance_in_cents, Integer, null: true
   end
 end
