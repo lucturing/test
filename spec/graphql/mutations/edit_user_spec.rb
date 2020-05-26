@@ -62,6 +62,12 @@ describe Mutations::EditUser do
         args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
       end
 
+      it 'tracks the FTEs a user has seen' do
+        expect(user.seen_ftes).to eq []
+        subject.resolve(seen_ftes: ['savings', 'onboarding'])
+        expect(user.reload.seen_ftes).to eq ['savings', 'onboarding']
+      end
+
       it 'updates expected attribute on the user profile' do
         args = {
           street_address_1: '123 My Rd',

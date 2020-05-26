@@ -11,6 +11,7 @@
 #  push_new_charges            :boolean          default(FALSE), not null
 #  push_partner_alerts         :boolean          default(FALSE), not null
 #  reset_password_code         :integer
+#  seen_ftes                   :text             default([]), is an Array
 #  team_name                   :string
 #  user_type                   :string           default("primary"), not null
 #  verification_code           :integer

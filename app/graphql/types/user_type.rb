@@ -20,6 +20,7 @@ module Types
     field :phone_number, String, null: true
     field :profile, Types::ProfileType, null: true
     field :relationships, [Types::RelationshipType], null: true
+    field :seen_ftes, [String], null: true
     field :team_name, String, null: true
     field :user_type, String, null: true
     field :waitlists, [String], null: true
