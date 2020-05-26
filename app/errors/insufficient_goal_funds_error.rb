@@ -1,0 +1,1 @@
+class InsufficientGoalFundsError < StandardError; end

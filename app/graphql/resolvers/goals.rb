@@ -2,9 +2,11 @@ module Resolvers
   class Goals < BaseResolver
     type [Types::GoalType], null: true
 
-    def resolve
+    argument :include_archived, Boolean, required: false
+
+    def resolve(include_archived: false)
       return Goal.none unless current_user
-      current_user.goals
+      include_archived ? current_user.goals : current_user.goals.active
     end
   end
 end

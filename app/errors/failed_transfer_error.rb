@@ -1,0 +1,1 @@
+class FailedTransferError < StandardError; end

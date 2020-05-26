@@ -9,6 +9,7 @@ class AlertsPresenter
     obj = []
     alert_types.map do |type|
       alerts = user.alerts.active.where(event: type)
+
       if alerts.one?
         p = present_single(alerts.first)
         obj << p if p != {}
@@ -24,7 +25,9 @@ class AlertsPresenter
         end
       end
     end
-    obj << random_quote
+    quote = random_quote
+    obj << quote if quote
+    obj
   end
 
   def alert_types
@@ -57,18 +60,15 @@ class AlertsPresenter
   end
 
   def rollup_events
-    [
-      'force-rollup',
-      'new_comment'
-    ]
+    %w[force-rollup new_comment]
   end
 
   def rollup_title(alerts)
     case alerts.first&.event
     when 'force-rollup'
-      "this is a forced rollup"
+      'this is a forced rollup'
     when 'new_comment'
-      "New Messages"
+      'New Messages'
     else
       alerts.first&.title
     end
@@ -77,7 +77,7 @@ class AlertsPresenter
   def rollup_subtitle(alerts)
     case alerts.first&.event
     when 'force-rollup'
-      "this is a forced rollup"
+      'this is a forced rollup'
     when 'new_comment'
       "You have #{alerts.count} new messages"
     end
@@ -85,11 +85,12 @@ class AlertsPresenter
 
   def random_quote
     quote = Quote.offset(rand(Quote.count)).first
+    return nil unless quote
     OpenStruct.new(
       id: nil,
       ids: nil,
-      title: quote.title,
-      subtitle: quote.author,
+      title: quote&.title,
+      subtitle: quote&.author,
       event: 'quote',
       source_id: nil,
       source_type: nil,

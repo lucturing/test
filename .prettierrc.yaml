@@ -1,0 +1,7 @@
+tabWidth: 2
+semi: false
+singleQuote: true
+inlineConitionals: true
+inlineLoops: true
+preferHashLabels: true
+preferSingleQuotes: true

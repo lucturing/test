@@ -31,6 +31,29 @@ class Goal < ApplicationRecord
   belongs_to :creator, class_name: 'User'
   belongs_to :archiver, class_name: 'User', optional: true
   belongs_to :auto_source, class_name: 'Account', optional: true
+  has_many :goal_ledger_items
 
-  validates_presence_of :goal_type, :nickname, :target_amount_in_cents, :target_date, :user_ids, :creator_id
+  validates_presence_of :goal_type,
+                        :nickname,
+                        :target_amount_in_cents,
+                        :target_date,
+                        :user_ids,
+                        :creator_id
+
+  scope :active, -> { where(archived_at: nil) }
+  scope :archived, -> { where.not(archived_at: nil) }
+
+  def balance_in_cents
+    goal_ledger_items.order(created_at: :desc).first&.ending_balance_in_cents ||
+      0
+  end
+
+  def can_transfer_to?(goal)
+    user_ids == goal.user_ids
+  end
+
+  def archive!(by:)
+    # @todo handle balance transfer to general goal fund
+    update(archiver: by, archived_at: Time.now.utc)
+  end
 end

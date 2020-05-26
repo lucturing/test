@@ -6,12 +6,16 @@ describe Resolvers::Goals do
   let(:partner) { create(:user) }
   let!(:goal) { create(:goal, user_ids: [user.id, partner.id], creator: user) }
   let(:context) { { current_user: user } }
-  let(:subject) { described_class.new(object: nil, context: context, field: nil) }
+  let(:subject) do
+    described_class.new(object: nil, context: context, field: nil)
+  end
 
   describe '#resolve' do
     context 'without an authenticated user' do
       it 'returns an empty response' do
-        expect(described_class.new(object: nil, context: {}, field: nil).resolve).to eq Goal.none
+        expect(
+          described_class.new(object: nil, context: {}, field: nil).resolve
+        ).to eq Goal.none
       end
     end
 
@@ -23,11 +27,11 @@ describe Resolvers::Goals do
   end
 
   describe 'integration' do
-    let(:query_type) { "currentUser" }
+    let(:query_type) { 'currentUser' }
     let(:query_string) do
       <<-GRAPHQL
         query goals {
-          goals {
+          goals(includeArchived: true) {
             id
             archivedAt
             archiver {

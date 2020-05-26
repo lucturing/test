@@ -4,10 +4,12 @@ class Types::MutationType < Types::BaseObject
   field :create_comment, mutation: Mutations::CreateComment
   field :create_device_token, mutation: Mutations::CreateDeviceToken
   field :create_goals, mutation: Mutations::CreateGoals
+  field :create_goal_transfer, mutation: Mutations::CreateGoalTransfer
   field :create_pin, mutation: Mutations::CreatePin
   field :create_user, mutation: Mutations::CreateUser
   field :delete_comment, mutation: Mutations::DeleteComment
   field :delete_conversation, mutation: Mutations::DeleteConversation
+  field :delete_goal, mutation: Mutations::DeleteGoal
   field :edit_alert, mutation: Mutations::EditAlert
   field :edit_card, mutation: Mutations::EditCard
   field :edit_goal, mutation: Mutations::EditGoal

@@ -2,6 +2,7 @@ class MessageMailer < ApplicationMailer
   def message_digest(digest:)
     @user = digest.user
     @digest = digest
+    return false unless @user.partner
 
     mail(
       to: digest.user.delivery_email,
