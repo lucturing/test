@@ -2,7 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::CurrentUser do
-  let!(:user) { create(:user) }
+  let!(:user) { create(:user, seen_ftes: ['savings']) }
   let(:context) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: context, field: nil) }
 
@@ -57,6 +57,7 @@ describe Resolvers::CurrentUser do
               streetAddress2
               zipcode
             }
+            seenFtes
             userType
           }
         }

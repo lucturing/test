@@ -15,6 +15,7 @@ module Mutations
     argument :source_of_income, String, required: false
     argument :ssn, String, required: false
     argument :team_name, String, required: false
+    argument :seen_ftes, [String], required: false
 
     # Address & Verification
     argument :city, String, required: false
@@ -66,6 +67,10 @@ module Mutations
       end
 
       update_user_profile(args)
+
+      if args[:seen_ftes] && args[:seen_ftes].present?
+        current_user.update(seen_ftes: args[:seen_ftes])
+      end
 
       if args[:relationship_status].present?
         current_user.relationships.last&.update(

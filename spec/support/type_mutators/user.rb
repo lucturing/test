@@ -15,7 +15,8 @@ module TypeMutators
         "pendingRelationshipStatus" => user.pending_relationship_status,
         "phoneNumber" => user.phone_number,
         "profile" => TypeMutators::Profile.present(user.profile),
-        "userType" => user.user_type
+        "userType" => user.user_type,
+        "seenFtes" => user.seen_ftes
       }
     end
   end
