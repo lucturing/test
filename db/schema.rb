@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_05_21_161401) do
+ActiveRecord::Schema.define(version: 2020_05_26_190145) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -246,11 +246,24 @@ ActiveRecord::Schema.define(version: 2020_05_21_161401) do
     t.uuid "transaction_id", default: -> { "uuid_generate_v4()" }, null: false
   end
 
+  create_table "goal_ledger_items", force: :cascade do |t|
+    t.integer "goal_id", null: false
+    t.integer "source_id", null: false
+    t.string "source_type", null: false
+    t.integer "debit_amount_in_cents", default: 0, null: false
+    t.integer "credit_amount_in_cents", default: 0, null: false
+    t.integer "ending_balance_in_cents", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["goal_id"], name: "index_goal_ledger_items_on_goal_id"
+    t.index ["source_id", "source_type"], name: "index_goal_ledger_items_on_source_id_and_source_type"
+  end
+
   create_table "goals", force: :cascade do |t|
     t.string "goal_type", null: false
     t.string "nickname", null: false
-    t.integer "target_amount_in_cents", default: 0, null: false
-    t.date "target_date", null: false
+    t.integer "target_amount_in_cents", null: false
+    t.date "target_date"
     t.integer "creator_id", null: false
     t.text "user_ids", default: [], null: false, array: true
     t.datetime "archived_at"

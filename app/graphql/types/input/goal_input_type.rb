@@ -9,10 +9,10 @@ module Types
                required: false, description: "The goal's type"
       argument :target_amount_in_cents,
                Integer,
-               required: true, description: 'The target amount of the goal'
+               required: false, description: 'The target amount of the goal'
       argument :target_date,
                Integer,
-               required: true,
+               required: false,
                description: 'The target date to have met the goal by'
 
       # Auto save fields
