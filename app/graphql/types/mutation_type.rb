@@ -28,7 +28,7 @@ class Types::MutationType < Types::BaseObject
   field :send_invitation_code, mutation: Mutations::SendInvitationCode
   field :send_direct_deposit, mutation: Mutations::SendDirectDeposit
   field :send_password_reset, mutation: Mutations::SendPasswordReset
-  field :submit_account_application,
-        mutation: Mutations::SubmitAccountApplication
+  field :send_sms, mutation: Mutations::SendSms
+  field :submit_account_application, mutation: Mutations::SubmitAccountApplication
   field :verify_user, mutation: Mutations::VerifyUser
 end

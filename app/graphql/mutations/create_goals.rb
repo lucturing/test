@@ -1,6 +1,6 @@
 module Mutations
   class CreateGoals < BaseMutation
-    description "Creates savings goals for a couple"
+    description 'Creates savings goals for a couple'
 
     argument :goals, [Types::Input::GoalInputType], required: true
 
@@ -8,10 +8,13 @@ module Mutations
     field :errors, [Types::ErrorType], null: true
 
     def resolve(goals:)
-      return OpenStruct.new(
-        goals: [],
-        errors: [error_response('user', 'must be signed in')],
-      ) unless current_user
+      unless current_user
+        return(
+          OpenStruct.new(
+            goals: [], errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
 
       errors = []
       created = []
@@ -25,9 +28,12 @@ module Mutations
         end
       end
 
-      return OpenStruct.new(
-        goals: created,
-        errors: errors.flatten.map{ |e| error_response(e[:field], e[:error]) }
+      return(
+        OpenStruct.new(
+          goals: created,
+          errors:
+            errors.flatten.map { |e| error_response(e[:field], e[:error]) }
+        )
       )
     end
   end
