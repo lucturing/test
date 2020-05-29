@@ -19,7 +19,7 @@ module Mutations
       errors = []
       created = []
       goals.map do |goal_data|
-        creator = Goals::Creator.new(data: goal_data, user: current_user)
+        creator = Goals::Creator.new(data: goal_data.to_h, user: current_user)
         creator.create
         if creator.goal.persisted?
           created << creator.goal
