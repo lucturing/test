@@ -13,7 +13,7 @@ describe Mutations::EditGoal do
     it 'returns an empty response' do
       expect(subject.resolve(id: goal.id, nickname: 'hello')).to eq OpenStruct
            .new(
-           goals: [],
+           goal: nil,
            errors: [{ path: %w[attributes user], message: 'must be signed in' }]
          )
     end
@@ -187,6 +187,52 @@ describe Mutations::EditGoal do
           subject.should_validate_autosave(goal, { auto_month_two: 13 })
         ).to eq true
       end
+    end
+  end
+
+  describe 'integration' do
+    let!(:goal) do
+      create(
+        :goal,
+        user_ids: [user.id],
+        creator: user,
+        goal_type: 'general',
+        nickname: 'play money'
+      )
+    end
+    let(:mutation_string) do
+      <<-GRAPHQL
+      mutation editGoal($input: EditGoalInput!) {
+        editGoal(input: $input) {
+          goal {
+            id
+            nickname
+            goalType
+          }
+          errors {
+            path
+            message
+          }
+        }
+      }
+      GRAPHQL
+    end
+    let(:goal_data) do
+      { id: goal.id, nickname: 'Wedding', goal_type: 'wedding' }
+    end
+
+    let(:response) do
+      mutation(mutation_string, variables: { input: goal_data }, context: ctx)
+    end
+
+    it 'should return the expected response' do
+      goal = response.data.dig('editGoal', 'goal')
+      errors = response.data.dig('editGoal', 'errors')
+      expect(errors).to_not be_present
+      expect(goal).to be_present
+      expect(goal['id']).to_not eq nil
+      expect(goal['nickname']).to eq 'Wedding'
+      expect(goal['goalType']).to eq 'wedding'
     end
   end
 end
