@@ -1,15 +1,19 @@
 module Goals
   class Creator
-    attr_accessor :data_obj, :user, :goal, :errors, :skip_autosave_validation_check
+    attr_accessor :data_obj,
+                  :user,
+                  :goal,
+                  :errors,
+                  :skip_autosave_validation_check
 
     def initialize(data:, user:, skip_autosave_validation_check: false)
       @skip_autosave_validation_check = skip_autosave_validation_check
-      @data_obj = OpenStruct.new(
-        data.merge(
-          user_ids: [user.id, user&.partner&.id].compact,
-          creator_id: user.id
+      @data_obj =
+        OpenStruct.new(
+          data.merge(
+            user_ids: [user.id, user&.partner&.id].compact, creator_id: user.id
+          )
         )
-      )
       @user = user
       @errors = []
       build
@@ -34,10 +38,15 @@ module Goals
       return if !skip_autosave_validation_check && !goal.autosave
       freq = goal.auto_frequency
 
-      @errors << { field: 'auto_frequency', error: 'must be present' } unless goal.auto_frequency.present?
-      @errors << { field: 'auto_day_one', error: 'must be present' } unless goal.auto_day_one.present?
+      unless goal.auto_frequency.present?
+        @errors << { field: 'auto_frequency', error: 'must be present' }
+      end
+      unless goal.auto_day_one.present?
+        @errors << { field: 'auto_day_one', error: 'must be present' }
+      end
 
-      if freq.in?(%w(weekly every_other_week)) && !goal.auto_day_one.between?(1,7)
+      if freq.in?(%w[weekly every_other_week]) &&
+           !goal.auto_day_one.between?(1, 7)
         validate_day_of_week(:auto_day_one)
       else
         validate_day_of_month(:auto_day_one)
@@ -59,7 +68,9 @@ module Goals
 
     def validate_day_of_week(field)
       if goal.send(field).present?
-        @errors << { field: field.to_s, error: 'must be between 1 and 7' } unless goal.send(field).between?(1,7)
+        unless goal.send(field).between?(1, 7)
+          @errors << { field: field.to_s, error: 'must be between 1 and 7' }
+        end
       else
         @errors << { field: field.to_s, error: 'must be present' }
       end
@@ -67,7 +78,9 @@ module Goals
 
     def validate_day_of_month(field)
       if goal.send(field).present?
-        @errors << { field: field.to_s, error: 'must be between 1 and 31' } unless goal.send(field).between?(1,31)
+        unless goal.send(field).between?(1, 31)
+          @errors << { field: field.to_s, error: 'must be between 1 and 31' }
+        end
       else
         @errors << { field: field.to_s, error: 'must be present' }
       end
@@ -75,7 +88,9 @@ module Goals
 
     def validate_month(field)
       if goal.send(field).present?
-        @errors << { field: field.to_s, error: 'must be between 1 and 12' } unless goal.send(field).between?(1,12)
+        unless goal.send(field).between?(1, 12)
+          @errors << { field: field.to_s, error: 'must be between 1 and 12' }
+        end
       else
         @errors << { field: field.to_s, error: 'must be present' }
       end
@@ -89,6 +104,7 @@ module Goals
       if goal.autosave
         goal.auto_start_date = Time.now.utc unless goal.auto_start_date # in case it didnt get set
       end
+      goal.target_amount_in_cents = 0 if goal.target_amount_in_cents.nil?
     end
   end
 end

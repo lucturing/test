@@ -1,6 +1,6 @@
 module Types
   module Input
-    class GoalInputType < Types::Input::BaseObject
+    class GoalInputType < Types::BaseInputObject
       argument :nickname,
                String,
                required: true, description: "The goal's nickname"
