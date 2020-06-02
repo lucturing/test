@@ -15,7 +15,7 @@ module Mutations
              Integer,
              required: false, description: 'The target amount of the goal'
     argument :target_date,
-             Integer,
+             String,
              required: false,
              description: 'The target date to have met the goal by'
 

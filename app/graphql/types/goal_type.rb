@@ -23,6 +23,8 @@ module Types
     field :auto_month_one, Integer, null: true
     field :auto_month_two, Integer, null: true
     field :auto_start_date, String, null: true
+    field :auto_amount_in_cents, Integer, null: true
+
     def auto_start_date
       @object.auto_start_date&.iso8601
     end
