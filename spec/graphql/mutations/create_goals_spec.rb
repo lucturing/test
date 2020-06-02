@@ -69,12 +69,19 @@ describe Mutations::CreateGoals do
             id
             nickname
             goalType
+            targetAmountInCents
           }
         }
       }
       GRAPHQL
     end
-    let(:goal_data) { { nickname: 'General', goal_type: 'general' } }
+    let(:goal_data) do
+      {
+        nickname: 'General',
+        goal_type: 'general',
+        target_amount_in_cents: 10_000
+      }
+    end
 
     let(:response) do
       mutation(
@@ -90,6 +97,7 @@ describe Mutations::CreateGoals do
       expect(goal['id']).to_not eq nil
       expect(goal['nickname']).to eq 'General'
       expect(goal['goalType']).to eq 'general'
+      expect(goal['targetAmountInCents']).to eq 10_000
     end
   end
 end
