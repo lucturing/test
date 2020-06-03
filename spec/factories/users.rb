@@ -28,9 +28,7 @@
 
 FactoryBot.define do
   factory :user do
-    pfm_user do
-      build(:pfm_user)
-    end
+    pfm_user { build(:pfm_user) }
 
     push_new_charges { true }
     push_balance_updates { true }

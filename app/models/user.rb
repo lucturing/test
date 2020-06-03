@@ -46,16 +46,14 @@ class User < ApplicationRecord
   has_many :user_waitlists
   has_many :waitlists, through: :user_waitlists
 
-  %i(
+  %i[
     first_name
     last_name
     email
     phone_number
     global_tracking_id
     reportable_events
-  ).map do |a|
-    delegate a, to: :pfm_user
-  end
+  ].map { |a| delegate a, to: :pfm_user }
 
   after_create :log_creation
   before_create :set_verification_code
@@ -80,7 +78,11 @@ class User < ApplicationRecord
   end
 
   def delivery_email
-    ENV['SERVER_ENV'] == 'production' || team_member? ? email : "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
+    if ENV['SERVER_ENV'] == 'production' || team_member?
+      email
+    else
+      "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
+    end
   end
 
   def transactions
@@ -112,18 +114,14 @@ class User < ApplicationRecord
     @reportable_identity = pfm_user.reportable_identity
     return @reportable_identity if @reportable_identity
 
-    pfm_user.reportable_identity = Reportable::Identity.create(
-      source_type: 'User',
-      source_id: pfm_user.id
-    )
+    pfm_user.reportable_identity =
+      Reportable::Identity.create(source_type: 'User', source_id: pfm_user.id)
     @reportable_identity = pfm_user.reportable_identity
   end
 
   def track_event(event:, event_at: Time.now.utc, meta: {})
     reportable_identity.reportable_events.create(
-      event: event,
-      event_at: event_at,
-      meta: meta
+      event: event, event_at: event_at, meta: meta
     )
   end
 
@@ -132,15 +130,15 @@ class User < ApplicationRecord
   end
 
   def name
-    [first_name, last_name].join(" ")
+    [first_name, last_name].join(' ')
   end
 
   def global_id
     reportable_identity.global_id
   end
 
-  def team_member?
-    true # default to true for now
+  def team_member? # default to true for now
+    true
   end
 
   def push_tokens
@@ -149,6 +147,6 @@ class User < ApplicationRecord
   end
 
   def set_verification_code
-    self.verification_code = rand(100000..999999)
+    self.verification_code = rand(100_000..999_999)
   end
 end

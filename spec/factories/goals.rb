@@ -37,8 +37,8 @@
 FactoryBot.define do
   factory :goal do
     goal_type { 'custom' }
-    nickname { "New Goal" }
-    target_amount_in_cents { 10000 }
+    nickname { 'New Goal' }
+    target_amount_in_cents { 10_000 }
     target_date { 1.year.from_now.to_date }
     autosave { false }
   end

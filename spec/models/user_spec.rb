@@ -45,7 +45,7 @@ RSpec.describe User, type: :model do
     end
 
     it 'logs the event' do
-      expect{ user.save }.to change(ActivityEvent, :count).by(1)
+      expect { user.save }.to change(ActivityEvent, :count).by(1)
       expect(user.activity_events.first.event).to eq 'user_created'
     end
   end
@@ -55,7 +55,10 @@ RSpec.describe User, type: :model do
 
     it 'creates a new identity if one doesnt already exist' do
       expect(user.pfm_user.reportable_identity).to eq nil
-      expect{ user.reportable_identity }.to change(Reportable::Identity, :count).by(1)
+      expect { user.reportable_identity }.to change(
+        Reportable::Identity,
+        :count
+      ).by(1)
       expect(user.reportable_identity).to be_present
     end
 
@@ -70,16 +73,17 @@ RSpec.describe User, type: :model do
     let(:user) { create(:user) }
 
     it 'expects an event argument' do
-      expect{ user.track_event }.to raise_error ArgumentError
-      expect{ user.track_event(event: 'hi-there') }.to_not raise_error
+      expect { user.track_event }.to raise_error ArgumentError
+      expect { user.track_event(event: 'hi-there') }.to_not raise_error
     end
 
     it 'creates a reportable event for the identity' do
-      evt = user.track_event(
-        event: 'hi-there',
-        event_at: 1.month.ago.beginning_of_month,
-        meta: { key: 'value' }
-      )
+      evt =
+        user.track_event(
+          event: 'hi-there',
+          event_at: 1.month.ago.beginning_of_month,
+          meta: { key: 'value' }
+        )
       expect(evt.persisted?).to eq true
       expect(evt.event).to eq 'hi-there'
       expect(evt.event_at).to eq 1.month.ago.beginning_of_month
