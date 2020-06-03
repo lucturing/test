@@ -13,6 +13,7 @@
 #  auto_source_type       :string
 #  auto_start_date        :date
 #  autosave               :boolean          default(FALSE), not null
+#  completed_at           :datetime
 #  goal_type              :string           not null
 #  nickname               :string           not null
 #  target_amount_in_cents :integer          not null
@@ -28,6 +29,7 @@
 #
 #  index_goals_on_auto_start_date                             (auto_start_date)
 #  index_goals_on_autosave_and_auto_day_one_and_auto_day_two  (autosave,auto_day_one,auto_day_two)
+#  index_goals_on_completed_at                                (completed_at)
 #  index_goals_on_target_date                                 (target_date)
 #  index_goals_on_user_ids                                    (user_ids) USING gin
 #
@@ -38,10 +40,7 @@ class Goal < ApplicationRecord
   belongs_to :auto_source, class_name: 'Account', optional: true
   has_many :goal_ledger_items
 
-  validates_presence_of :goal_type,
-                        :nickname,
-                        :user_ids,
-                        :creator_id
+  validates_presence_of :goal_type, :nickname, :user_ids, :creator_id
 
   scope :active, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
@@ -58,5 +57,17 @@ class Goal < ApplicationRecord
   def archive!(by:)
     # @todo handle balance transfer to general goal fund
     update(archiver: by, archived_at: Time.now.utc)
+  end
+
+  def completed?
+    completed_at.present?
+  end
+
+  def mark_complete
+    update(completed_at: Time.now.utc)
+  end
+
+  def mark_incomplete
+    update(completed_at: nil)
   end
 end

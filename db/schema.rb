@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_05_26_192210) do
+ActiveRecord::Schema.define(version: 2020_06_03_184618) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -280,8 +280,10 @@ ActiveRecord::Schema.define(version: 2020_05_26_192210) do
     t.datetime "updated_at", precision: 6, null: false
     t.integer "auto_month_one"
     t.integer "auto_month_two"
+    t.datetime "completed_at"
     t.index ["auto_start_date"], name: "index_goals_on_auto_start_date"
     t.index ["autosave", "auto_day_one", "auto_day_two"], name: "index_goals_on_autosave_and_auto_day_one_and_auto_day_two"
+    t.index ["completed_at"], name: "index_goals_on_completed_at"
     t.index ["target_date"], name: "index_goals_on_target_date"
     t.index ["user_ids"], name: "index_goals_on_user_ids", using: :gin
   end

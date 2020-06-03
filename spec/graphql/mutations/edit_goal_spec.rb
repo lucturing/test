@@ -167,6 +167,36 @@ describe Mutations::EditGoal do
           end
         end
       end
+
+      context 'marking goal as completed' do
+        it 'marks the goal as completed if true' do
+          expect(goal.completed?).to eq false
+          subject.resolve(id: goal.id, completed: true)
+          expect(goal.reload.completed?).to eq true
+        end
+
+        it 'unmarks a goal as completed if false' do
+          goal.mark_complete
+          expect(goal.completed?).to eq true
+          subject.resolve(id: goal.id, completed: false)
+          expect(goal.reload.completed?).to eq false
+        end
+
+        it 'doesnt change the completed status if nil' do
+          expect_any_instance_of(Goal).to_not receive(:mark_complete)
+          subject.resolve(id: goal.id, completed: nil)
+          goal.update(completed_at: Time.now.utc)
+          expect_any_instance_of(Goal).to_not receive(:mark_incomplete)
+          subject.resolve(id: goal.id, completed: nil)
+        end
+        it 'doesnt change the completed status if not passed' do
+          expect_any_instance_of(Goal).to_not receive(:mark_complete)
+          subject.resolve(id: goal.id)
+          goal.update(completed_at: Time.now.utc)
+          expect_any_instance_of(Goal).to_not receive(:mark_incomplete)
+          subject.resolve(id: goal.id)
+        end
+      end
     end
 
     describe '#should_validate_autosave' do

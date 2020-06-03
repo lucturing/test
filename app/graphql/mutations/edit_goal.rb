@@ -18,6 +18,10 @@ module Mutations
              Integer,
              required: false,
              description: 'The target date to have met the goal by'
+    argument :completed,
+             Boolean,
+             required: false,
+             description: 'If the goal is being marked as complete/incomplete'
 
     # Auto save fields
     argument :autosave,
@@ -82,6 +86,13 @@ module Mutations
           goal.send("#{attr}=", args[attr])
         end
       end
+
+      if args[:completed] == true
+        goal.mark_complete
+      elsif args[:completed] == false
+        goal.mark_incomplete
+      end
+
       goal.save
 
       if should_validate_autosave(goal, args)

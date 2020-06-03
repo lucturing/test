@@ -13,6 +13,7 @@
 #  auto_source_type       :string
 #  auto_start_date        :date
 #  autosave               :boolean          default(FALSE), not null
+#  completed_at           :datetime
 #  goal_type              :string           not null
 #  nickname               :string           not null
 #  target_amount_in_cents :integer          not null
@@ -28,6 +29,7 @@
 #
 #  index_goals_on_auto_start_date                             (auto_start_date)
 #  index_goals_on_autosave_and_auto_day_one_and_auto_day_two  (autosave,auto_day_one,auto_day_two)
+#  index_goals_on_completed_at                                (completed_at)
 #  index_goals_on_target_date                                 (target_date)
 #  index_goals_on_user_ids                                    (user_ids) USING gin
 #
