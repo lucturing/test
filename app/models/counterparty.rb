@@ -1,0 +1,42 @@
+# == Schema Information
+#
+# Table name: counterparties
+#
+#  id                        :bigint           not null, primary key
+#  account_type              :string           not null
+#  city                      :string
+#  mask                      :string           not null
+#  name                      :string
+#  name_on_account           :string           not null
+#  plaid_access_token        :string
+#  plaid_institution_name    :string
+#  plaid_public_token        :string
+#  plaid_verification_status :string
+#  postal_code               :string
+#  state                     :string
+#  street_line_1             :string
+#  street_line_2             :string
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  creator_id                :integer          not null
+#  plaid_account_id          :string
+#  plaid_institution_id      :string
+#  tp_id                     :string
+#
+# Indexes
+#
+#  index_counterparties_on_creator_id          (creator_id) UNIQUE
+#  index_counterparties_on_plaid_access_token  (plaid_access_token)
+#  index_counterparties_on_plaid_account_id    (plaid_account_id)
+#  index_counterparties_on_tp_id               (tp_id)
+#
+
+class Counterparty < ApplicationRecord
+  belongs_to :creator, class_name: 'User'
+  has_many :accessible_counterparties
+  has_many :users, through: :accessible_counterparties
+
+  def usable
+    tp_id.present?
+  end
+end

@@ -2,13 +2,16 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::EditTransaction do
-  let!(:user) { create(:user) }
-  let!(:partner) { create(:user) }
-  let!(:relationship) { Relationship.create_couple(user: user, partner: partner) }
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
+  let!(:partner) { account.users.last }
+  let!(:relationship) do
+    Relationship.create_couple(user: user, partner: partner)
+  end
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-  let(:tx) { create(:tran, account: create(:account, user: user)) }
-  let(:partner_tx) { create(:tran, account: create(:account, user: partner)) }
+  let(:tx) { create(:tran, account: account) }
+  let(:partner_tx) { create(:tran, account: account) }
   let(:disallowed_tx) { create(:tran) }
 
   context 'user is not signed in' do
@@ -16,41 +19,31 @@ describe Mutations::EditTransaction do
 
     it 'returns an error response' do
       expect(subject.resolve(id: tx.id)).to eq OpenStruct.new(
-        transaction: nil,
-        errors: [{
-          path: ['attributes','user'],
-          message: 'must be logged in'
-        }]
-      )
+           transaction: nil,
+           errors: [{ path: %w[attributes user], message: 'must be logged in' }]
+         )
     end
   end
 
   context 'with a logged in user' do
     it 'returns an error if the user doesnt have access to the transaction' do
       expect(subject.resolve(id: disallowed_tx.id)).to eq OpenStruct.new(
-        transaction: nil,
-        errors: [{
-          path: ['attributes','id'],
-          message: 'does not exist'
-        }]
-      )
+           transaction: nil,
+           errors: [{ path: %w[attributes id], message: 'does not exist' }]
+         )
     end
 
     it 'returns an error if the transaction doesnt exist' do
-      expect(subject.resolve(id: 12345)).to eq OpenStruct.new(
-        transaction: nil,
-        errors: [{
-          path: ['attributes','id'],
-          message: 'does not exist'
-        }]
-      )
+      expect(subject.resolve(id: 12_345)).to eq OpenStruct.new(
+           transaction: nil,
+           errors: [{ path: %w[attributes id], message: 'does not exist' }]
+         )
     end
 
     it 'doesnt return an error when editing a partner transaction' do
       expect(subject.resolve(id: partner_tx.id)).to eq OpenStruct.new(
-        transaction: partner_tx,
-        errors: []
-      )
+           transaction: partner_tx, errors: []
+         )
     end
 
     describe 'editing the transaction name' do
@@ -107,16 +100,17 @@ describe Mutations::EditTransaction do
       let(:response) do
         mutation(
           query_string,
-          variables: { input: { id: tx.id, name: 'integration name'} },
+          variables: { input: { id: tx.id, name: 'integration name' } },
           context: { current_user: user }
         )
       end
 
       it 'should return the expected response' do
         expect(response.data['errors']).to eq nil
-        expect(response.data['editTransaction']['transaction']).to eq TypeMutators::Tran.present(tx.reload)
+        expect(
+          response.data['editTransaction']['transaction']
+        ).to eq TypeMutators::Tran.present(tx.reload)
       end
     end
   end
-
 end

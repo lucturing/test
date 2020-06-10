@@ -79,8 +79,6 @@
   }
 </style>
 
-<% account_number = @account.decrypted_account_number(decrypter: @account.user, reason: 'direct deposit form') %>
-
 <div class="container">
   <table style="width: 100%;">
     <tbody>
@@ -446,7 +444,7 @@
               </tr>
               <tr>
                 <td><strong>Account Number:</strong></td>
-                <td><%= account_number %>
+                <td><%= @account.account_number %>
                 </td>
               </tr>
             </tbody>
@@ -568,7 +566,7 @@
                           <tbody>
                             <tr>
                               <p style="font-family: monospace; font-size: 18px;">
-                                |: <%= @account.routing_number %> ||* <%= account_number %> ||* 143
+                                |: <%= @account.routing_number %> ||* <%= @account.account_number %> ||* 143
                               </p>
                             </tr>
                           </tbody>

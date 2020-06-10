@@ -6,11 +6,9 @@ module Accounts
       if Account.count < 50
         Account.where.not(last_updated_at: nil).select(:id).pluck(:id)
       else
-        Account.where('last_updated_at <= ?', 4.hours.ago)
-        .order(:last_updated_at)
-        .limit((Account.count.to_f / 4 * 60 / 20).ceil)
-        .select(:id)
-        .pluck(:id)
+        Account.where('last_updated_at <= ?', 4.hours.ago).order(
+          :last_updated_at
+        ).limit((Account.count.to_f / 4 * 60 / 20).ceil).select(:id).pluck(:id)
       end
     end
 
@@ -33,9 +31,8 @@ module Accounts
     end
 
     def process
-      Galileo::Handlers::UpdateBalance.new(
-        account: account,
-        data: account.raw_balance_data
+      Treasury::Handlers::UpdateBalance.new(
+        account: account, data: account.raw_balance_data
       ).process
     end
   end

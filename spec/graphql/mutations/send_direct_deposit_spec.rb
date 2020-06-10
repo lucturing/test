@@ -1,20 +1,12 @@
 require 'rails_helper'
 
 describe Mutations::SendDirectDeposit do
-  let(:user) { create(:user) }
-  let(:account) { create(:account, user: user) }
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
   let(:ctx) { { current_user: user } }
-  let(:subject) do
-    described_class.new(
-      object: nil,
-      context: ctx,
-      field: nil
-    )
-  end
+  let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
-  let(:resolve) do
-    subject.resolve
-  end
+  let(:resolve) { subject.resolve }
 
   describe '#resolve' do
     context 'without an authenticated user' do
@@ -23,10 +15,9 @@ describe Mutations::SendDirectDeposit do
       it 'returns an error' do
         response = resolve
         expect(response[:ok]).to eq false
-        expect(response[:errors]).to eq [{
-          path: ['attributes', 'currentUser'],
-          message: 'must be signed in'
-        }]
+        expect(response[:errors]).to eq [
+             { path: %w[attributes currentUser], message: 'must be signed in' }
+           ]
       end
     end
   end
@@ -36,17 +27,15 @@ describe Mutations::SendDirectDeposit do
       account.destroy
       response = resolve
       expect(response[:ok]).to eq false
-      expect(response[:errors]).to eq [{
-        path: ['attributes', 'currentUser'],
-        message: 'has no accounts'
-      }]
+      expect(response[:errors]).to eq [
+           { path: %w[attributes currentUser], message: 'has no accounts' }
+         ]
     end
     it 'triggers the digest mailer' do
       mail_obj = AccountMailer.direct_deposit(user: user, account: account)
       expect(mail_obj).to receive(:deliver)
       expect(AccountMailer).to receive(:direct_deposit).with(
-        user: user,
-        account: account
+        user: user, account: account
       ).and_return mail_obj
       resolve
     end

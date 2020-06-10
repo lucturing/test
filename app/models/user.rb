@@ -19,10 +19,12 @@
 #  created_at                  :datetime         not null
 #  updated_at                  :datetime         not null
 #  pfm_user_id                 :integer          not null
+#  tp_id                       :string
 #
 # Indexes
 #
 #  index_users_on_pfm_user_id  (pfm_user_id)
+#  index_users_on_tp_id        (tp_id)
 #  index_users_on_verified_at  (verified_at)
 #
 
@@ -30,9 +32,6 @@ class User < ApplicationRecord
   belongs_to :pfm_user
   has_one :profile
   has_many :alerts
-  has_many :decryption_logs, as: :decrypter
-  has_many :account_applications
-  has_many :accounts
   has_many :invitations, foreign_key: :sender_id
   has_many :authored_comments, foreign_key: :creator_id, class_name: 'Comment'
   has_many :user_conversations
@@ -45,6 +44,10 @@ class User < ApplicationRecord
   has_many :activity_events
   has_many :user_waitlists
   has_many :waitlists, through: :user_waitlists
+  has_many :account_ownerships
+  has_many :accounts, through: :account_ownerships
+  has_many :accessible_counterparties
+  has_many :counterparties, through: :accessible_counterparties
 
   %i[
     first_name
@@ -71,6 +74,10 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def account_applications
+    AccountApplication.where('user_ids @> ?', "{#{id}}")
   end
 
   def goals
@@ -137,7 +144,7 @@ class User < ApplicationRecord
     reportable_identity.global_id
   end
 
-  def team_member? # default to true for now
+  def team_member?
     true
   end
 
@@ -148,5 +155,5 @@ class User < ApplicationRecord
 
   def set_verification_code
     self.verification_code = rand(100_000..999_999)
-  end
+  end # default to true for now
 end

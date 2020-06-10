@@ -3,16 +3,7 @@ module Types
     description 'An account record'
 
     field :id, ID, null: true
-    field :last_four, Int, null: true
-    field :balance, Int, null: true
-    def balance
-      @object.raw_balance_data&.balance.to_i
-    end
-
-    field :balance_without_pending, Int, null: true
-    def balance
-      @object.raw_balance_data&.balance_without_pending.to_i
-    end
+    field :mask, Int, null: true
 
     field :cards, [Types::CardType], null: true
     field :created_at, String, null: true
@@ -27,22 +18,12 @@ module Types
 
     field :product_name, String, null: true
     def product_name
-      @object.product&.name
-    end
-
-    field :raw_account_number, String, null: true
-    def raw_account_number
-      if @object.decryption_authorized(@context[:current_user])
-        @object.decrypted_account_number(
-          decrypter: @context[:current_user],
-          reason: 'client request'
-        )
-      else
-        nil
-      end
+      @object.account_application&.product
     end
 
     field :routing_number, String, null: true
-    field :user_id, ID, null: true
+    field :users, [Types::UserType], null: true
+
+    field :balances, Types::AccountBalancesType, null: true
   end
 end

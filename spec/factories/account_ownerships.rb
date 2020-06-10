@@ -1,0 +1,21 @@
+# == Schema Information
+#
+# Table name: account_ownerships
+#
+#  id         :bigint           not null, primary key
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#  account_id :integer          not null
+#  user_id    :integer          not null
+#
+# Indexes
+#
+#  index_account_ownerships_on_user_id_and_account_id  (user_id,account_id) UNIQUE
+#
+
+FactoryBot.define do
+  factory :account_ownership do
+    user_id { 1 }
+    account_id { 1 }
+  end
+end

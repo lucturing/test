@@ -1,10 +1,18 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Accounts::BalanceUpdate do
-  let!(:user) { create(:user, pfm_user: create(:pfm_user, first_name: 'Dave')) }
-  let(:account) { create(:account, user: user)}
-  let(:event) { ActivityEvent.new(user: user, event: 'balance_update', meta: { id: account.id, balance: 120 }) }
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+  let(:event) do
+    ActivityEvent.new(
+      user: user,
+      event: 'balance_update',
+      meta: { id: account.id, balance: 120 }
+    )
+  end
   let(:subject) { described_class.new(activity_event: event) }
+
+  before { user.update(pfm_user: create(:pfm_user, first_name: 'Dave')) }
 
   describe 'contants' do
     it 'has the correct value for EVENT' do
@@ -14,17 +22,16 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
 
   describe '#process' do
     it 'creates a push notification to the user' do
-      creator = PushNotifications::Creator.new(
-        user: user,
-        title: '',
-        body: '',
-        event: ''
-      )
+      creator =
+        PushNotifications::Creator.new(
+          user: user, title: '', body: '', event: ''
+        )
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
         title: '☀️ Morning Dave',
-        body: "Your checking balance is $1.20 on #{Time.now.utc.strftime("%b %d")}",
+        body:
+          "Your checking balance is $1.20 on #{Time.now.utc.strftime('%b %d')}",
         event: Activity::Accounts::BalanceUpdate::EVENT,
         meta: { 'id' => account.id, 'balance' => 120, grouping: 'overview' }
       ).and_return creator

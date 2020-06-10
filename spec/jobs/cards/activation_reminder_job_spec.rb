@@ -6,9 +6,10 @@ RSpec.describe Cards::ActivationReminderJob, type: :job do
   let(:perform) { described_class.new.perform }
 
   it 'enqueues the job' do
-    expect do
-      described_class.perform_later
-    end.to change(ActiveJob::Base.queue_adapter.enqueued_jobs, :size).by(1)
+    expect { described_class.perform_later }.to change(
+      ActiveJob::Base.queue_adapter.enqueued_jobs,
+      :size
+    ).by(1)
   end
 
   it 'is in low queue' do
@@ -18,9 +19,9 @@ RSpec.describe Cards::ActivationReminderJob, type: :job do
   it 'queries all cards created more than 5 days ago and creates an alert' do
     not_yet_card = create(:card) # should have an alert created
     card = create(:card, created_at: 5.days.ago) # a little overlap
-    expect{ perform }.to change(ActivityEvent, :count).by(1)
+    expect { perform }.to change(ActivityEvent, :count).by(1)
     event = ActivityEvent.last
-    expect(event.user).to eq card.account.user
+    expect(event.user).to eq card.user
     expect(event.event).to eq 'card_awaiting_activation'
     expect(event.meta).to eq({ 'id' => card.id })
   end

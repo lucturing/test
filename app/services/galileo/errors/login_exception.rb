@@ -1,1 +1,0 @@
-class Galileo::Errors::LoginException < StandardError; end

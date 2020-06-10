@@ -6,13 +6,12 @@ module Cards
     # modification only cards activated 10 days ago with no transaction
     def perform
       Card.active.where(
-        created_at: DAYS_AGO.days.ago.beginning_of_day..DAYS_AGO.days.ago.end_of_day,
+        created_at:
+          DAYS_AGO.days.ago.beginning_of_day..DAYS_AGO.days.ago.end_of_day,
         last_transaction_at: nil
       ).map do |card|
         ActivityEvent.create(
-          user: card.account.user,
-          event: 'use_card_reminder',
-          meta: { id: card.id }
+          user: card.user, event: 'use_card_reminder', meta: { id: card.id }
         )
       end
     end

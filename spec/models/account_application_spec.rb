@@ -3,21 +3,23 @@
 # Table name: account_applications
 #
 #  id                   :bigint           not null, primary key
-#  profile_snapshot     :jsonb
+#  product              :string           not null
 #  response             :string
 #  response_status_code :string
 #  response_timestamp   :datetime
 #  status               :string           default("pending"), not null
+#  user_ids             :text             is an Array
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
-#  external_id          :uuid             not null
-#  product_id           :integer          not null
-#  user_id              :integer          not null
+#  account_id           :integer
+#  tp_id                :string
 #
 # Indexes
 #
-#  index_account_applications_on_status   (status)
-#  index_account_applications_on_user_id  (user_id)
+#  index_account_applications_on_account_id  (account_id)
+#  index_account_applications_on_product     (product)
+#  index_account_applications_on_status      (status)
+#  index_account_applications_on_user_ids    (user_ids) USING gin
 #
 
 require 'rails_helper'

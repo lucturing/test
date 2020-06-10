@@ -1,8 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Accounts::LowBalanceUpdate do
-  let!(:user) { create(:user) }
-  let(:account) { create(:account, user: user)}
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
   let(:event) do
     ActivityEvent.new(
       user: user,
@@ -14,25 +14,27 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
 
   describe 'contants' do
     it 'has the correct value for EVENT' do
-      expect(Activity::Accounts::LowBalanceUpdate::EVENT).to eq 'low_balance_update'
+      expect(
+        Activity::Accounts::LowBalanceUpdate::EVENT
+      ).to eq 'low_balance_update'
     end
   end
 
   describe '#process' do
     it 'creates a push notification to the user' do
-      creator = PushNotifications::Creator.new(
-        user: user,
-        title: '',
-        body: '',
-        event: ''
-      )
+      creator =
+        PushNotifications::Creator.new(
+          user: user, title: '', body: '', event: ''
+        )
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
         title: 'Low balance',
         body: 'Send money to your Zeta account',
         event: Activity::Accounts::LowBalanceUpdate::EVENT,
-        meta: { 'account_id' => account.id, 'balance' => 120, grouping: 'move_money' }
+        meta: {
+          'account_id' => account.id, 'balance' => 120, grouping: 'move_money'
+        }
       ).and_return creator
       subject.process
     end

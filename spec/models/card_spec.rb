@@ -4,24 +4,21 @@
 #
 #  id                  :bigint           not null, primary key
 #  activated_at        :datetime
-#  expiry_date         :datetime
-#  freeze_info         :jsonb            not null
+#  last_four           :integer          not null
 #  last_transaction_at :datetime
-#  number              :string           not null
-#  pin_fail_count      :integer          default(0), not null
-#  pin_fail_date       :datetime
-#  security_code       :integer
 #  status              :string           default("pending"), not null
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #  account_id          :integer          not null
-#  galileo_id          :integer          not null
+#  tp_id               :string           not null
+#  user_id             :integer          not null
 #
 # Indexes
 #
 #  index_cards_on_account_id           (account_id)
-#  index_cards_on_galileo_id           (galileo_id)
 #  index_cards_on_last_transaction_at  (last_transaction_at)
+#  index_cards_on_tp_id                (tp_id) UNIQUE
+#  index_cards_on_user_id              (user_id)
 #
 
 require 'rails_helper'
@@ -31,12 +28,12 @@ RSpec.describe Card, type: :model do
 
   describe '#activate!' do
     it 'updates the card status to active' do
-      expect{ card.activate! }.to change(card, :status).to 'active'
+      expect { card.activate! }.to change(card, :status).to 'active'
     end
 
     it 'creates an activity event' do
       expect(ActivityEvent).to receive(:create).with(
-        user: card.account.user,
+        user: card.account.users.first,
         event: 'card_activated',
         meta: { id: card.id }
       )
@@ -46,12 +43,12 @@ RSpec.describe Card, type: :model do
 
   describe '#unfreeze!' do
     it 'updates the card status to active' do
-      expect{ card.unfreeze! }.to change(card, :status).to 'active'
+      expect { card.unfreeze! }.to change(card, :status).to 'active'
     end
 
     it 'creates an activity event' do
       expect(ActivityEvent).to receive(:create).with(
-        user: card.account.user,
+        user: card.account.users.first,
         event: 'card_unfrozen',
         meta: { id: card.id }
       )
@@ -61,12 +58,12 @@ RSpec.describe Card, type: :model do
 
   describe '#freeze!' do
     it 'updates the card status to active' do
-      expect{ card.freeze! }.to change(card, :status).to 'frozen'
+      expect { card.freeze! }.to change(card, :status).to 'frozen'
     end
 
     it 'creates an activity event' do
       expect(ActivityEvent).to receive(:create).with(
-        user: card.account.user,
+        user: card.account.users.first,
         event: 'card_frozen',
         meta: { id: card.id }
       )
@@ -76,20 +73,29 @@ RSpec.describe Card, type: :model do
 
   describe '#replace!' do
     it 'updates the card status to lost' do
-      expect{ card.replace!(reason: 'lost') }.to change(card, :status).to 'lost'
+      expect { card.replace!(reason: 'lost') }.to change(
+        card,
+        :status
+      ).to 'lost'
     end
 
     it 'updates the card status to stolen' do
-      expect{ card.replace!(reason: 'stolen') }.to change(card, :status).to 'stolen'
+      expect { card.replace!(reason: 'stolen') }.to change(
+        card,
+        :status
+      ).to 'stolen'
     end
 
     it 'updates the card status to damaged' do
-      expect{ card.replace!(reason: 'damaged') }.to change(card, :status).to 'damaged'
+      expect { card.replace!(reason: 'damaged') }.to change(
+        card,
+        :status
+      ).to 'damaged'
     end
 
     it 'creates an activity event for lost if lost' do
       expect(ActivityEvent).to receive(:create).with(
-        user: card.account.user,
+        user: card.account.users.first,
         event: 'card_lost',
         meta: { id: card.id }
       )
@@ -98,7 +104,7 @@ RSpec.describe Card, type: :model do
 
     it 'creates an activity event for stolen if stolen' do
       expect(ActivityEvent).to receive(:create).with(
-        user: card.account.user,
+        user: card.account.users.first,
         event: 'card_stolen',
         meta: { id: card.id }
       )
@@ -107,7 +113,7 @@ RSpec.describe Card, type: :model do
 
     it 'creates an activity event for damaged if damaged' do
       expect(ActivityEvent).to receive(:create).with(
-        user: card.account.user,
+        user: card.account.users.first,
         event: 'card_damaged',
         meta: { id: card.id }
       )
