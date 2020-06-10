@@ -5,6 +5,7 @@
 #  id                        :bigint           not null, primary key
 #  account_type              :string           not null
 #  city                      :string
+#  deleted_at                :datetime
 #  mask                      :string           not null
 #  name                      :string
 #  name_on_account           :string           not null
@@ -19,13 +20,15 @@
 #  created_at                :datetime         not null
 #  updated_at                :datetime         not null
 #  creator_id                :integer          not null
+#  deleted_by_id             :integer
 #  plaid_account_id          :string
 #  plaid_institution_id      :string
 #  tp_id                     :string
 #
 # Indexes
 #
-#  index_counterparties_on_creator_id          (creator_id) UNIQUE
+#  index_counterparties_on_creator_id          (creator_id)
+#  index_counterparties_on_deleted_at          (deleted_at)
 #  index_counterparties_on_plaid_access_token  (plaid_access_token)
 #  index_counterparties_on_plaid_account_id    (plaid_account_id)
 #  index_counterparties_on_tp_id               (tp_id)

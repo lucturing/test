@@ -25,7 +25,8 @@ module Mutations
           )
         )
       end
-      Counterparties::Destroyer.new(counterparty: cp).process
+      Counterparties::Destroyer.new(counterparty: cp, user: current_user)
+        .process
 
       OpenStruct.new(ok: true, errors: [])
     end
