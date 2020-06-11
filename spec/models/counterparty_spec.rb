@@ -2,39 +2,41 @@
 #
 # Table name: counterparties
 #
-#  id                        :bigint           not null, primary key
-#  account_type              :string           not null
-#  city                      :string
-#  deleted_at                :datetime
-#  linked                    :boolean          default(TRUE), not null
-#  mask                      :string           not null
-#  name                      :string
-#  name_on_account           :string           not null
-#  plaid_access_token        :string
-#  plaid_institution_name    :string
-#  plaid_public_token        :string
-#  plaid_verification_status :string
-#  postal_code               :string
-#  state                     :string
-#  street_line_1             :string
-#  street_line_2             :string
-#  created_at                :datetime         not null
-#  updated_at                :datetime         not null
-#  creator_id                :integer          not null
-#  deleted_by_id             :integer
-#  plaid_account_id          :string
-#  plaid_institution_id      :string
-#  plaid_webhook_id          :string
-#  tp_id                     :string
+#  id                            :bigint           not null, primary key
+#  account_type                  :string           not null
+#  city                          :string
+#  deleted_at                    :datetime
+#  linked                        :boolean          default(TRUE), not null
+#  mask                          :string           not null
+#  name                          :string
+#  name_on_account               :string           not null
+#  plaid_access_token            :string
+#  plaid_institution_name        :string
+#  plaid_public_token            :string
+#  plaid_verification_expired_at :datetime
+#  plaid_verification_status     :string
+#  postal_code                   :string
+#  state                         :string
+#  street_line_1                 :string
+#  street_line_2                 :string
+#  created_at                    :datetime         not null
+#  updated_at                    :datetime         not null
+#  creator_id                    :integer          not null
+#  deleted_by_id                 :integer
+#  plaid_account_id              :string
+#  plaid_institution_id          :string
+#  plaid_webhook_id              :string
+#  tp_id                         :string
 #
 # Indexes
 #
-#  index_counterparties_on_creator_id          (creator_id)
-#  index_counterparties_on_deleted_at          (deleted_at)
-#  index_counterparties_on_linked              (linked)
-#  index_counterparties_on_plaid_access_token  (plaid_access_token)
-#  index_counterparties_on_plaid_account_id    (plaid_account_id)
-#  index_counterparties_on_tp_id               (tp_id)
+#  index_counterparties_on_creator_id                     (creator_id)
+#  index_counterparties_on_deleted_at                     (deleted_at)
+#  index_counterparties_on_linked                         (linked)
+#  index_counterparties_on_plaid_access_token             (plaid_access_token)
+#  index_counterparties_on_plaid_account_id               (plaid_account_id)
+#  index_counterparties_on_plaid_verification_expired_at  (plaid_verification_expired_at)
+#  index_counterparties_on_tp_id                          (tp_id)
 #
 
 require 'rails_helper'

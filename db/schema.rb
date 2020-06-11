@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_06_11_163130) do
+ActiveRecord::Schema.define(version: 2020_06_11_212750) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -233,11 +233,13 @@ ActiveRecord::Schema.define(version: 2020_06_11_163130) do
     t.integer "deleted_by_id"
     t.string "plaid_webhook_id"
     t.boolean "linked", default: true, null: false
+    t.datetime "plaid_verification_expired_at"
     t.index ["creator_id"], name: "index_counterparties_on_creator_id"
     t.index ["deleted_at"], name: "index_counterparties_on_deleted_at"
     t.index ["linked"], name: "index_counterparties_on_linked"
     t.index ["plaid_access_token"], name: "index_counterparties_on_plaid_access_token"
     t.index ["plaid_account_id"], name: "index_counterparties_on_plaid_account_id"
+    t.index ["plaid_verification_expired_at"], name: "index_counterparties_on_plaid_verification_expired_at"
     t.index ["tp_id"], name: "index_counterparties_on_tp_id"
   end
 
@@ -526,6 +528,15 @@ ActiveRecord::Schema.define(version: 2020_06_11_163130) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["name"], name: "index_waitlists_on_name"
+  end
+
+  create_table "webhook_records", force: :cascade do |t|
+    t.jsonb "params"
+    t.string "source"
+    t.datetime "processed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["source", "processed_at"], name: "index_webhook_records_on_source_and_processed_at"
   end
 
 end
