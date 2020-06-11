@@ -2,7 +2,7 @@ module PlaidApi
   class Base
     def client
       @client ||=
-        Plaid::Client.new(
+        ::Plaid::Client.new(
           env: environment,
           client_id: client_id,
           secret: secret,
@@ -12,6 +12,22 @@ module PlaidApi
 
     def public_token_api
       client.item.public_token
+    end
+
+    def auth_api
+      client.auth
+    end
+
+    def accounts_api
+      client.accounts
+    end
+
+    def webhook_api
+      item_api.webhook
+    end
+
+    def item_api
+      client.item
     end
 
     private

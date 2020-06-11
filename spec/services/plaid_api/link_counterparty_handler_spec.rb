@@ -57,6 +57,9 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
       allow_any_instance_of(PlaidApi::TokenExchanger).to receive(
         :exchange_public_token
       ).and_return '1234'
+      allow(subject.webhook_api).to receive(:update).and_return(
+        { 'item' => { 'item_id' => '1234' } }
+      )
       subject.process
       expect(subject.handled?).to eq true
     end
@@ -67,6 +70,9 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
       allow_any_instance_of(PlaidApi::TokenExchanger).to receive(
         :exchange_public_token
       ).and_return '1234'
+      allow(subject.webhook_api).to receive(:update).and_return(
+        { 'item' => { 'item_id' => '1234' } }
+      )
     end
 
     it 'returns the created counterparties collection' do
@@ -79,6 +85,11 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
       expect(user.counterparties).to be_empty
       expect { subject.process }.to change(AccessibleCounterparty, :count).by(1)
       expect(user.counterparties).to_not be_empty
+    end
+
+    it 'enrolls the counterparty in webhooks' do
+      subject.process
+      expect(subject.counterparties.first.plaid_webhook_id).to eq '1234'
     end
   end
 

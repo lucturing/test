@@ -1,0 +1,40 @@
+module Treasury
+  class Counterparty < Base
+    RESOURCE = '/counterparty'
+    attr_accessor :ach, :name_on_account
+
+    def initialize(ach: nil, name_on_account: nil)
+      @ach = ach
+      @name_on_account = name_on_account
+    end
+
+    def valid_for_create?
+      return false unless ach&.keys.present? && name_on_account.present?
+      required_ach_fields = %w[account_number account_type routing_number]
+      valid = true
+      required_ach_fields.map do |field|
+        unless ach.keys.map(&:to_s).include?(field) && ach[field.to_s].present?
+          valid == false
+        end
+      end
+      valid
+    end
+
+    def create
+      ach_data = OpenStruct.new(ach)
+      response =
+        client.post(
+          resource: RESOURCE,
+          data: {
+            name_on_account: name_on_account,
+            ach: {
+              account_number: ach_data.account_number,
+              routing_number: ach_data.routing_number,
+              account_type: ach_data.account_type
+            }
+          }
+        )
+      response.success? ? response.body : nil
+    end
+  end
+end

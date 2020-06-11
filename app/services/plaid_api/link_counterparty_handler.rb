@@ -1,5 +1,5 @@
 module PlaidApi
-  class LinkCounterpartyHandler
+  class LinkCounterpartyHandler < Base
     attr_reader :params, :user, :counterparties
 
     def initialize(params:, user:)
@@ -17,15 +17,8 @@ module PlaidApi
       @counterparties =
         (params.accounts || []).map { |data| create(data) }.select(&:persisted?)
       make_counterparties_accessible
+      enroll_in_webhooks
       counterparties
-    end
-
-    def make_counterparties_accessible
-      counterparties.map do |cp|
-        AccessibleCounterparty.create(
-          user: user, counterparty: cp, added_by_id: user.id
-        )
-      end
     end
 
     def create(data)
@@ -56,6 +49,24 @@ module PlaidApi
         Raven.capture_message(e.message)
       end
       nil
+    end
+
+    private
+
+    def make_counterparties_accessible
+      counterparties.map do |cp|
+        AccessibleCounterparty.create(
+          user: user, counterparty: cp, added_by_id: user.id
+        )
+      end
+    end
+
+    def enroll_in_webhooks
+      counterparties.map do |cp|
+        response =
+          webhook_api.update(access_token, ENV.fetch('PLAID_CALLBACK_URL'))
+        cp.update(plaid_webhook_id: response['item']['item_id'])
+      end
     end
   end
 end

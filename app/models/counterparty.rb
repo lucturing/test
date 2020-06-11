@@ -6,6 +6,7 @@
 #  account_type              :string           not null
 #  city                      :string
 #  deleted_at                :datetime
+#  linked                    :boolean          default(TRUE), not null
 #  mask                      :string           not null
 #  name                      :string
 #  name_on_account           :string           not null
@@ -23,12 +24,14 @@
 #  deleted_by_id             :integer
 #  plaid_account_id          :string
 #  plaid_institution_id      :string
+#  plaid_webhook_id          :string
 #  tp_id                     :string
 #
 # Indexes
 #
 #  index_counterparties_on_creator_id          (creator_id)
 #  index_counterparties_on_deleted_at          (deleted_at)
+#  index_counterparties_on_linked              (linked)
 #  index_counterparties_on_plaid_access_token  (plaid_access_token)
 #  index_counterparties_on_plaid_account_id    (plaid_account_id)
 #  index_counterparties_on_tp_id               (tp_id)
@@ -40,6 +43,10 @@ class Counterparty < ApplicationRecord
   has_many :users, through: :accessible_counterparties
 
   scope :active, -> { where(deleted_at: nil) }
+  scope :eligible_for_ach_update,
+        lambda {
+          where(tp_id: nil, linked: true).where.not(plaid_access_token: nil)
+        }
 
   def usable
     tp_id.present?
