@@ -7,8 +7,10 @@ module TypeMutators
         'mask' => obj.mask,
         'balances' => {
           'totalBalance' => balances.total_balance,
-          'checkingBalance' => balances.checking_balance,
           'savingsBalance' => balances.savings_balance,
+          'checkingBalance' => balances.checking_balance,
+          'availableCheckingBalance' => balances.available_checking_balance,
+          'billReserveTargetBalance' => balances.bill_reserve_target_balance,
           'billReserveBalance' => balances.bill_reserve_balance
         },
         'cards' => [],

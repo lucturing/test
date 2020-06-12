@@ -39,6 +39,8 @@ describe Resolvers::Accounts do
               totalBalance
               savingsBalance
               checkingBalance
+              availableCheckingBalance
+              billReserveTargetBalance
               billReserveBalance
             }
             cards {

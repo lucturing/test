@@ -13,6 +13,7 @@ class Types::MutationType < Types::BaseObject
   field :delete_conversation, mutation: Mutations::DeleteConversation
   field :delete_counterparty, mutation: Mutations::DeleteCounterparty
   field :delete_goal, mutation: Mutations::DeleteGoal
+  field :edit_account, mutation: Mutations::EditAccount
   field :edit_alert, mutation: Mutations::EditAlert
   field :edit_card, mutation: Mutations::EditCard
   field :edit_counterparty, mutation: Mutations::EditCounterparty

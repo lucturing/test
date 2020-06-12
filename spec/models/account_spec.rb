@@ -2,21 +2,22 @@
 #
 # Table name: accounts
 #
-#  id                     :bigint           not null, primary key
-#  first_transaction_at   :datetime
-#  initially_funded_at    :datetime
-#  last_available_balance :integer          default(0), not null
-#  last_updated_at        :datetime
-#  mask                   :integer
-#  name                   :string
-#  status                 :string           not null
-#  tp_funded              :boolean
-#  tp_locked              :boolean
-#  tp_type                :string
-#  created_at             :datetime
-#  updated_at             :datetime
-#  account_application_id :integer          not null
-#  tp_id                  :string           not null
+#  id                           :bigint           not null, primary key
+#  bill_reserve_target_in_cents :integer          default(0), not null
+#  first_transaction_at         :datetime
+#  initially_funded_at          :datetime
+#  last_available_balance       :integer          default(0), not null
+#  last_updated_at              :datetime
+#  mask                         :integer
+#  name                         :string
+#  status                       :string           not null
+#  tp_funded                    :boolean
+#  tp_locked                    :boolean
+#  tp_type                      :string
+#  created_at                   :datetime
+#  updated_at                   :datetime
+#  account_application_id       :integer          not null
+#  tp_id                        :string           not null
 #
 # Indexes
 #

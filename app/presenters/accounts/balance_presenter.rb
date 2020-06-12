@@ -11,6 +11,8 @@ module Accounts
         total_balance: balance,
         savings_balance: savings_balance,
         checking_balance: checking_balance,
+        available_checking_balance: available_checking_balance,
+        bill_reserve_target_balance: bill_reserve_balance,
         bill_reserve_balance: bill_reserve_balance
       )
     end
@@ -30,8 +32,21 @@ module Accounts
       balance - savings_balance
     end
 
+    def available_checking_balance
+      checking_balance - bill_reserve_balance
+    end
+
     def bill_reserve_balance
-      0
+      return 0 if bill_reserve_target_balance == 0
+      if checking_balance >= bill_reserve_target_balance
+        bill_reserve_target_balance
+      else
+        checking_balance
+      end
+    end
+
+    def bill_reserve_target_balance
+      account.bill_reserve_target_in_cents
     end
   end
 end
