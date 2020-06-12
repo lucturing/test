@@ -18,7 +18,7 @@ module Accounts
     end
 
     def balance
-      @total || account.available_balance
+      @total ||= account.available_balance
     end
 
     def savings_balance
