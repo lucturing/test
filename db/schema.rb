@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_06_12_165310) do
+ActiveRecord::Schema.define(version: 2020_06_12_205515) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -490,6 +490,25 @@ ActiveRecord::Schema.define(version: 2020_06_12_165310) do
     t.index ["gal_id"], name: "index_trans_on_gal_id", unique: true
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["pending"], name: "index_trans_on_pending"
+  end
+
+  create_table "transfers", force: :cascade do |t|
+    t.integer "from_id", null: false
+    t.string "from_type", null: false
+    t.integer "to_id", null: false
+    t.string "to_type", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "service", null: false
+    t.datetime "process_at"
+    t.datetime "processed_at"
+    t.string "status", default: "hold", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["from_id", "from_type"], name: "index_transfers_on_from_id_and_from_type"
+    t.index ["process_at"], name: "index_transfers_on_process_at"
+    t.index ["processed_at"], name: "index_transfers_on_processed_at"
+    t.index ["status"], name: "index_transfers_on_status"
+    t.index ["to_id", "to_type"], name: "index_transfers_on_to_id_and_to_type"
   end
 
   create_table "user_conversations", force: :cascade do |t|
