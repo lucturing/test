@@ -38,6 +38,7 @@ module Accounts
 
     def bill_reserve_balance
       return 0 if bill_reserve_target_balance == 0
+      return 0 if checking_balance <= 0
       if checking_balance >= bill_reserve_target_balance
         bill_reserve_target_balance
       else

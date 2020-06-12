@@ -61,6 +61,12 @@ RSpec.describe Accounts::BalancePresenter do
       expect(subject.bill_reserve_balance).to eq 0
     end
 
+    it 'returns 0 if the checking balance is in overdraft' do
+      expect(subject).to receive(:checking_balance).at_least(1)
+        .times.and_return -100
+      expect(subject.bill_reserve_balance).to eq 0
+    end
+
     it 'returns the max target amount if the checking balance is greater than the target' do
       expect(subject.bill_reserve_balance).to eq 5000
     end
