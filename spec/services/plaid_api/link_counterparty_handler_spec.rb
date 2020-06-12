@@ -2,6 +2,7 @@ require 'rails_helper'
 
 RSpec.describe PlaidApi::LinkCounterpartyHandler do
   let(:user) { create(:user) }
+  let(:verification_status) { 'pending_automatic_verification' }
   let(:account_data) do
     {
       "id": 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
@@ -9,7 +10,7 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
       "name": 'Plaid Checking',
       "subtype": 'checking',
       "type": 'depository',
-      "verification_status": 'pending_automatic_verification'
+      "verification_status": verification_status
     }
   end
   let(:params) do
@@ -34,6 +35,12 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
 
   let(:subject) { described_class.new(params: params, user: user) }
 
+  before do
+    allow(subject.webhook_api).to receive(:update).and_return(
+      { 'item' => { 'item_id' => '1234' } }
+    )
+  end
+
   describe '#initialize' do
     it 'expects arguments for params and user' do
       expect { described_class.new }.to raise_error ArgumentError
@@ -57,9 +64,7 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
       allow_any_instance_of(PlaidApi::TokenExchanger).to receive(
         :exchange_public_token
       ).and_return '1234'
-      allow(subject.webhook_api).to receive(:update).and_return(
-        { 'item' => { 'item_id' => '1234' } }
-      )
+
       subject.process
       expect(subject.handled?).to eq true
     end
@@ -70,15 +75,27 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
       allow_any_instance_of(PlaidApi::TokenExchanger).to receive(
         :exchange_public_token
       ).and_return '1234'
-      allow(subject.webhook_api).to receive(:update).and_return(
-        { 'item' => { 'item_id' => '1234' } }
-      )
     end
 
     it 'returns the created counterparties collection' do
       response = subject.process
       expect(response).to be_a Array
       expect(response.first).to be_a Counterparty
+    end
+
+    it 'updates existing counterparties and returns in the collection' do
+      allow_any_instance_of(PlaidApi::TokenExchanger).to receive(
+        :exchange_public_token
+      ).and_return '1234'
+      c = subject.create(account_data)
+      update_params = params
+      update_params[:accounts][0][:verification_status] = 'manually_verified'
+      handler = described_class.new(params: update_params, user: user)
+      expect { handler.process }.to_not change(Counterparty, :count)
+      expect(handler.counterparties.first.id).to eq c.id
+      expect(
+        handler.counterparties.first.plaid_verification_status
+      ).to eq 'manually_verified'
     end
 
     it 'ensures the user adding the counterparty can access it' do
@@ -125,6 +142,59 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
       expect(
         c.plaid_public_token
       ).to eq 'public-sandbox-940bfab7-29bd-4ac6-9c94-d11e48e9ff40'
+    end
+  end
+
+  describe '#update' do
+    let(:account_data) do
+      {
+        "id": 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
+        "mask": '0000',
+        "name": 'Plaid Checking',
+        "subtype": 'checking',
+        "type": 'depository',
+        "verification_status": 'pending_automatic_verification'
+      }
+    end
+    let(:update_data) do
+      {
+        "id": 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
+        "mask": '0000',
+        "name": 'Plaid Checking',
+        "subtype": 'checking',
+        "type": 'depository',
+        "verification_status": 'manually_verified'
+      }
+    end
+    let(:counterparty) { subject.create(account_data) }
+
+    before do
+      allow_any_instance_of(PlaidApi::TokenExchanger).to receive(
+        :exchange_public_token
+      ).and_return '1234'
+      counterparty
+    end
+
+    it 'returns nil and doesnt update any counteparties if the ids dont match' do
+      expect_any_instance_of(Counterparty).to_not receive(:update)
+      update_data['id'] = '1234'
+      expect(update_data['id']).to_not eq counterparty.plaid_account_id
+      expect(
+        subject.update(existing: counterparty, data: update_data)
+      ).to eq nil
+    end
+
+    it 'updates the plaid verification status of the existing object' do
+      expect(
+        counterparty.plaid_verification_status
+      ).to_not eq 'manually_verified'
+      subject.update(existing: counterparty, data: update_data)
+      expect(counterparty.plaid_verification_status).to eq 'manually_verified'
+    end
+
+    it 'returns the counterparty' do
+      c = subject.update(existing: counterparty, data: update_data)
+      expect(c).to eq counterparty.reload
     end
   end
 

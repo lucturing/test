@@ -4,6 +4,7 @@ class Types::MutationType < Types::BaseObject
   field :create_invitation, mutation: Mutations::CreateInvitation
   field :create_comment, mutation: Mutations::CreateComment
   field :create_device_token, mutation: Mutations::CreateDeviceToken
+  field :create_link_log, mutation: Mutations::CreateLinkLog
   field :create_goals, mutation: Mutations::CreateGoals
   field :create_goal_transfer, mutation: Mutations::CreateGoalTransfer
   field :create_pin, mutation: Mutations::CreatePin
