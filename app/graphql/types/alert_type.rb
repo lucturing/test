@@ -24,5 +24,7 @@ module Types
     def expired_at
       @object.expired_at&.iso8601
     end
+
+    field :source, Types::Union::AlertSource, null: true
   end
 end
