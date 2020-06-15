@@ -4,12 +4,7 @@ module Types
       graphql_name 'GoalFrequency'
       description 'Types of supported savings frequencies'
 
-      value 'weekly'
-      value 'every_other_week'
-      value 'semi_monthly'
-      value 'monthly'
-      value 'semi_yearly'
-      value 'yearly'
+      (Goal::FREQUENCY_OPTIONS - [nil]).map { |opt| value opt }
     end
   end
 end
