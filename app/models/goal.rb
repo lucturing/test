@@ -42,6 +42,10 @@ class Goal < ApplicationRecord
 
   validates_presence_of :goal_type, :nickname, :user_ids, :creator_id
 
+  FREQUENCY_OPTIONS =
+    %w[weekly every_other_week semi_monthly monthly semi_yearly yearly] + [nil]
+  validates :auto_frequency, inclusion: FREQUENCY_OPTIONS
+
   scope :active, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
 
