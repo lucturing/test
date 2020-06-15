@@ -6,7 +6,7 @@ module Mutations
              Integer,
              required: true, description: 'The amount to be transferred'
     argument :frequency,
-             Types::TransferFrequencyType,
+             Types::Enum::TransferFrequencyType,
              required: true,
              description: 'The frequency to auto-transfer funds on'
     argument :from_id,
@@ -29,28 +29,28 @@ module Mutations
              required: true,
              description:
                'The name of the target object money is to be transfered to'
-    argument :auto_day_one,
+    argument :day_one,
              Integer,
              required: true,
              description:
                'The first day number of the transfer relative to the frequency. Weekly should be between 1 and 7, monthly between 1 and 31 (depending on day count)'
-    argument :auto_day_two,
+    argument :day_two,
              Integer,
              required: false,
              description:
                'The second day number of the transfer relative to the frequency (2x only). Should between 1 and 31 (depending on day count in the month)'
-    argument :auto_month_one,
+    argument :month_one,
              Integer,
              required: false,
              description:
                'The month number for the first day when needed for transferring. Between 1-12'
-    argument :auto_month_two,
+    argument :month_two,
              Integer,
              required: false,
              description:
                'The month number for the second day when needed for transferring. Between 1-12'
 
-    field :scheduled_transfer, [Types::ScheduledTransferType], null: true
+    field :scheduled_transfer, Types::ScheduledTransferType, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(**args)
@@ -78,7 +78,6 @@ module Mutations
               error_response(e[:field], e[:error])
             end
         )
-        errors << creator.errors
       end
     end
   end

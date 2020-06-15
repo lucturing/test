@@ -2,6 +2,20 @@ module ScheduledTransfers
   class Creator
     attr_reader :data_obj, :user, :scheduled_transfer, :errors
 
+    delegate :from_id,
+             :from_type,
+             :to_id,
+             :to_type,
+             :amount_in_cents,
+             to: :data_obj
+
+    OBJ_TYPE_ERRORS = {
+      from_id: { field: 'from_id', error: 'could not be found' },
+      from_type: { field: 'from_type', error: 'is not valid for transfers' },
+      to_id: { field: 'to_id', error: 'could not be found' },
+      to_type: { field: 'to_type', error: 'is not valid for transfers' }
+    }
+
     def initialize(data:, user:)
       @data_obj = OpenStruct.new(data.merge(creator_id: user.id))
       @user = user
@@ -16,14 +30,12 @@ module ScheduledTransfers
     end
 
     def create
+      validate_from
+      validate_to
       validate_schedule
       validate_amount
       if errors.empty?
-        begin
-          scheduled_transfer.save
-        rescue ActiveRecord::NotNullViolation => e
-          # do nothing
-        end
+        scheduled_transfer.save
 
         if !scheduled_transfer.persisted?
           scheduled_transfer.errors.messages.map do |attr, value|
@@ -34,9 +46,52 @@ module ScheduledTransfers
       scheduled_transfer
     end
 
+    def validate_from
+      if valid_type(type: from_type)
+        unless obj_for_type(type: from_type, id: from_id).present?
+          @errors << OBJ_TYPE_ERRORS[:from_id]
+        end
+      else
+        @errors << OBJ_TYPE_ERRORS[:from_type]
+      end
+    end
+
+    def validate_to
+      if valid_type(type: to_type)
+        unless obj_for_type(type: to_type, id: to_id).present?
+          @errors << OBJ_TYPE_ERRORS[:to_id]
+        end
+      else
+        @errors << OBJ_TYPE_ERRORS[:to_type]
+      end
+    end
+
+    def valid_type(type:)
+      type.in? ::ScheduledTransfer::VALID_RELATIONSHIP_CLASSES
+    end
+
+    def obj_for_type(type:, id:)
+      query =
+        if type == 'Counterparty'
+          user.counterparties
+        elsif type == 'Account'
+          user.accounts
+        elsif type == 'Goal'
+          user.goals
+        else
+          nil
+        end
+      query ? query.find_by(id: id) : nil
+    end
+
     def validate_amount
-      if scheduled_transfer.amount_in_cents.nil?
-        @errors << { field: :amount_in_cents, error: "can't be blank" }
+      if amount_in_cents.nil?
+        @errors << { field: 'amount_in_cents', error: "can't be nil" }
+      elsif amount_in_cents.zero?
+        @errors << { field: 'amount_in_cents', error: "can't be zero" }
+      elsif amount_in_cents < 0
+        @errors <<
+          { field: 'amount_in_cents', error: 'must be a positive integer' }
       end
     end
 
@@ -50,12 +105,11 @@ module ScheduledTransfers
         @errors << { field: 'day_one', error: 'must be present' }
       end
 
-      # always validate day one.
       validate_range(
         field: :day_one,
         range_start: 1,
         range_end: freq.in?(%w[weekly every_other_week]) ? 7 : 31
-      )
+      ) # always validate day one.
 
       return if @errors.present?
 

@@ -32,6 +32,8 @@ class ScheduledTransfer < ApplicationRecord
 
   has_many :transfers
 
+  VALID_RELATIONSHIP_CLASSES = %w[Counterparty Account Goal]
+
   FREQUENCY_OPTIONS = %w[
     onetime
     weekly

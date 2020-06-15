@@ -1,0 +1,94 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Mutations::CreateScheduledTransfer do
+  let(:to) { create(:account) }
+  let!(:user) { to.users.first }
+  let(:from) { create(:counterparty, creator: user) }
+  let(:ctx) { { current_user: user } }
+  let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+
+  let(:args) do
+    {
+      amount_in_cents: 10_000,
+      frequency: 'monthly',
+      day_one: 1,
+      from_id: from.id,
+      from_type: from.class.to_s,
+      to_id: to.id,
+      to_type: to.class.to_s
+    }
+  end
+
+  describe '#resolve' do
+    context 'user is not signed in' do
+      let(:ctx) { { current_user: nil } }
+
+      it 'returns an empty response' do
+        expect(subject.resolve(args)).to eq OpenStruct.new(
+             scheduled_transfer: [],
+             errors: [
+               { path: %w[attributes user], message: 'must be signed in' }
+             ]
+           )
+      end
+    end
+
+    context 'with a logged in user' do
+      it 'returns the expected scheduled transfer if valid and persisted' do
+        resp = subject.resolve(args)
+        expect(resp.scheduled_transfer).to_not be_nil
+        expect(resp.errors).to be_empty
+      end
+
+      it 'returns formatted errors if theyre present' do
+        resp = subject.resolve(args.merge(day_one: 0))
+        expect(resp.scheduled_transfer).to eq nil
+        expect(resp.errors).to eq [
+             {
+               path: %w[attributes dayOne], message: 'must be between 1 and 31'
+             }
+           ]
+      end
+    end
+  end
+
+  describe 'integration' do
+    let(:mutation_string) do
+      <<-GRAPHQL
+      mutation createScheduledTransfer($input: CreateScheduledTransferInput!) {
+        createScheduledTransfer(input: $input) {
+          scheduledTransfer {
+            id
+            amountInCents
+            frequency
+          }
+        }
+      }
+      GRAPHQL
+    end
+    let(:args) do
+      {
+        amount_in_cents: 10_000,
+        frequency: 'monthly',
+        day_one: 1,
+        from_id: from.id,
+        from_type: from.class.to_s,
+        to_id: to.id,
+        to_type: to.class.to_s
+      }
+    end
+
+    let(:response) do
+      mutation(mutation_string, variables: { input: args }, context: ctx)
+    end
+
+    it 'should return the expected response' do
+      xfer = response.data.dig('createScheduledTransfer', 'scheduledTransfer')
+      expect(xfer).to be_present
+      expect(xfer['id']).to_not eq nil
+      expect(xfer['amountInCents']).to eq 10_000
+      expect(xfer['frequency']).to eq 'monthly'
+    end
+  end
+end

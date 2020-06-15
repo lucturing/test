@@ -8,6 +8,7 @@ class Types::MutationType < Types::BaseObject
   field :create_goals, mutation: Mutations::CreateGoals
   field :create_goal_transfer, mutation: Mutations::CreateGoalTransfer
   field :create_pin, mutation: Mutations::CreatePin
+  field :create_scheduled_transfer, mutation: Mutations::CreateScheduledTransfer
   field :create_user, mutation: Mutations::CreateUser
   field :delete_comment, mutation: Mutations::DeleteComment
   field :delete_conversation, mutation: Mutations::DeleteConversation

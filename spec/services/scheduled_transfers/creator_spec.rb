@@ -1,9 +1,10 @@
 require 'rails_helper'
 
 RSpec.describe ScheduledTransfers::Creator do
-  let(:to) { create(:account) }
-  let!(:user) { to.users.first }
-  let(:from) { create(:counterparty, creator: user) }
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
+  let(:counterparty) { create(:counterparty, creator: user) }
+  let(:goal) { create(:goal, user_ids: [user.id], creator: user) }
   let(:data) do
     {
       amount_in_cents: 10_000,
@@ -12,11 +13,17 @@ RSpec.describe ScheduledTransfers::Creator do
       month_one: 1,
       day_two: 1,
       month_two: 6,
-      from_id: from.id,
-      from_type: from.class.to_s,
-      to_id: to.id,
-      to_type: to.class.to_s
+      from_id: counterparty.id,
+      from_type: counterparty.class.to_s,
+      to_id: account.id,
+      to_type: account.class.to_s
     }
+  end
+
+  before do
+    AccessibleCounterparty.create(
+      user: user, counterparty: counterparty, added_by_id: user.id
+    )
   end
 
   describe '#new' do
@@ -42,24 +49,26 @@ RSpec.describe ScheduledTransfers::Creator do
   end
 
   describe '#create' do
-    it 'validates the built scheduled_transfer' do
+    it 'validates the necessary fields' do
       creator = described_class.new(user: user, data: data)
+      expect(creator).to receive(:validate_from)
+      expect(creator).to receive(:validate_to)
       expect(creator).to receive(:validate_schedule)
+      expect(creator).to receive(:validate_amount)
       creator.create
     end
 
     it 'creates the scheduled_transfer if there are no validation errors' do
       creator = described_class.new(user: user, data: data)
-      expect(creator).to receive(:validate_schedule).and_return true
-      expect(creator.scheduled_transfer).to receive(:save)
       creator.create
+      expect(creator.scheduled_transfer.persisted?).to eq true
     end
 
     it 'doesnt create the scheduled_transfer if there are validation errors' do
-      data[:day_one] = 0
       creator = described_class.new(user: user, data: data)
-      expect(creator.scheduled_transfer).to_not receive(:save)
+      creator.errors << { field: 'random', error: 'is not valid' }
       creator.create
+      expect(creator.scheduled_transfer.persisted?).to eq false
     end
 
     it 'appends model errors to the errors attr if present' do
@@ -67,10 +76,167 @@ RSpec.describe ScheduledTransfers::Creator do
       creator = described_class.new(user: user, data: data)
       creator.create
       expect(creator.scheduled_transfer.persisted?).to eq false
-      binding.pry
       expect(creator.errors).to match_array [
-                    { field: 'amountInCents', error: "can't be blank" }
+                    { field: 'amount_in_cents', error: "can't be nil" }
                   ]
+    end
+  end
+
+  describe '#validate_amount' do
+    it 'returns an error if the amount is nil' do
+      data[:amount_in_cents] = nil
+      creator = described_class.new(user: user, data: data)
+      creator.validate_amount
+      expect(creator.errors).to eq [
+           { field: 'amount_in_cents', error: "can't be nil" }
+         ]
+    end
+
+    it 'returns an error if the amount is 0' do
+      data[:amount_in_cents] = 0
+      creator = described_class.new(user: user, data: data)
+      creator.validate_amount
+      expect(creator.errors).to eq [
+           { field: 'amount_in_cents', error: "can't be zero" }
+         ]
+    end
+
+    it 'returns an error if the amount is negative' do
+      data[:amount_in_cents] = -10_000
+      creator = described_class.new(user: user, data: data)
+      creator.validate_amount
+      expect(creator.errors).to eq [
+           { field: 'amount_in_cents', error: 'must be a positive integer' }
+         ]
+    end
+  end
+
+  describe '#validate_from' do
+    it 'returns an error if the from_type isnt valid' do
+      data[:from_type] = 'Woah'
+      creator = described_class.new(user: user, data: data)
+      creator.validate_from
+      expect(creator.errors).to eq [
+           { field: 'from_type', error: 'is not valid for transfers' }
+         ]
+    end
+
+    ScheduledTransfer::VALID_RELATIONSHIP_CLASSES.map do |klass|
+      it "doesnt return a type error for #{klass}" do
+        data[:from_type] = klass
+        creator = described_class.new(user: user, data: data)
+        creator.validate_from
+        expect(
+          creator.errors.include?(
+            { field: 'from_type', error: 'is not valid for transfers' }
+          )
+        ).to eq false
+      end
+    end
+
+    it 'returns an error if the expected object is found or permissable' do
+      expect(user).to receive(:counterparties).and_return Counterparty.none
+      creator = described_class.new(user: user, data: data)
+      creator.validate_from
+      expect(creator.errors).to eq [
+           { field: 'from_id', error: 'could not be found' }
+         ]
+    end
+  end
+
+  describe '#validate_to' do
+    it 'returns an error if the to_type isnt valid' do
+      data[:to_type] = 'Woah'
+      creator = described_class.new(user: user, data: data)
+      creator.validate_to
+      expect(creator.errors).to eq [
+           { field: 'to_type', error: 'is not valid for transfers' }
+         ]
+    end
+
+    ScheduledTransfer::VALID_RELATIONSHIP_CLASSES.map do |klass|
+      it "doesnt return a type error for #{klass}" do
+        data[:to_type] = klass
+        creator = described_class.new(user: user, data: data)
+        creator.validate_to
+        expect(
+          creator.errors.include?(
+            { field: 'to_type', error: 'is not valid for transfers' }
+          )
+        ).to eq false
+      end
+    end
+
+    it 'returns an error if the expected object is found or permissable' do
+      expect(user).to receive(:accounts).and_return Account.none
+      creator = described_class.new(user: user, data: data)
+      creator.validate_to
+      expect(creator.errors).to eq [
+           { field: 'to_id', error: 'could not be found' }
+         ]
+    end
+  end
+
+  describe '#obj_for_type' do
+    let(:creator) { described_class.new(user: user, data: data) }
+
+    it 'expects a type and an id' do
+      expect { creator.obj_for_type }.to raise_error ArgumentError
+      expect {
+        creator.obj_for_type(type: account.class.to_s)
+      }.to raise_error ArgumentError
+      expect {
+        creator.obj_for_type(type: account.class.to_s, id: account.id)
+      }.to_not raise_error
+    end
+
+    context 'accounts' do
+      it 'returns a users account' do
+        expect(
+          creator.obj_for_type(type: account.class.to_s, id: account.id)
+        ).to eq account
+      end
+
+      it 'returns nil if the user doesnt have access to the account' do
+        expect(user).to receive(:accounts).and_return Account.none
+        expect(
+          creator.obj_for_type(type: account.class.to_s, id: account.id)
+        ).to eq nil
+      end
+    end
+
+    context 'counterparties' do
+      it 'returns a users counterparty' do
+        expect(
+          creator.obj_for_type(
+            type: counterparty.class.to_s, id: counterparty.id
+          )
+        ).to eq counterparty
+      end
+
+      it 'returns nil if the user doesnt have access to the counterparty' do
+        expect(user).to receive(:counterparties).and_return Counterparty.none
+        expect(
+          creator.obj_for_type(
+            type: counterparty.class.to_s, id: counterparty.id
+          )
+        ).to eq nil
+      end
+    end
+
+    context 'goals' do
+      it 'returns a users goal' do
+        expect(
+          creator.obj_for_type(type: goal.class.to_s, id: goal.id)
+        ).to eq goal
+      end
+
+      it 'returns nil if the user doesnt have access to the goal' do
+        expect(user).to receive(:goals).and_return Goal.none
+        expect(
+          creator.obj_for_type(type: goal.class.to_s, id: goal.id)
+        ).to eq nil
+      end
     end
   end
 
