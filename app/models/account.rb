@@ -67,7 +67,8 @@
 #
 
 class Account < ApplicationRecord
-  encrypt_with_public_key :account_number, key_pair: URI.decode(ENV.fetch('SEC_KEY_2'))
+  encrypt_with_public_key :account_number,
+                          key_pair: URI.decode(ENV.fetch('SEC_KEY_2'))
 
   belongs_to :user
   belongs_to :account_application
@@ -84,11 +85,18 @@ class Account < ApplicationRecord
   end
 
   def raw_balance_data
-    @raw_balance_data ||= Galileo::Balance.new(account: self).fetch_balance
+    return OpenStruct.new(balance: 0, balance_without_pending: 0)
+    # @raw_balance_data ||= Galileo::Balance.new(account: self).fetch_balance
   end
 
   def decrypted_account_number(decrypter:, reason: nil)
-    log = DecryptionLog.new(decrypter: decrypter, source: self, field: 'account_number', notes: reason)
+    log =
+      DecryptionLog.new(
+        decrypter: decrypter,
+        source: self,
+        field: 'account_number',
+        notes: reason
+      )
     if decryption_authorized(decrypter)
       log.result = 'authorized'
       log.save
@@ -96,12 +104,18 @@ class Account < ApplicationRecord
     else
       log.result = 'unauthorized'
       log.save
-      raise UnauthorizedDecryptionAttempt.new("#{decrypter.class} ##{decrypter.id} cannot decrypt 'account_number' on Profile ##{id}")
+      raise UnauthorizedDecryptionAttempt.new(
+              "#{decrypter.class} ##{
+                decrypter.id
+              } cannot decrypt 'account_number' on Profile ##{id}"
+            )
     end
   end
 
   def decryption_authorized(decrypter)
-    return true if decrypter.respond_to?(:can_decrypt?) && decrypter.can_decrypt?
+    if decrypter.respond_to?(:can_decrypt?) && decrypter.can_decrypt?
+      return true
+    end
     decrypter.id == user_id
   end
 
@@ -110,10 +124,7 @@ class Account < ApplicationRecord
     ActivityEvent.create(
       event: 'first_account_transaction',
       user: user,
-      meta: {
-        id: id,
-        transaction_id: transaction.id
-      }
+      meta: { id: id, transaction_id: transaction.id }
     )
   end
 end

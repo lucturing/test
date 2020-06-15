@@ -9,6 +9,10 @@ module Types
     end
     field :archiver, Types::UserType, null: true
     field :goal_type, String, null: true
+    field :completed, Boolean, null: true
+    def completed
+      @object.completed_at.present?
+    end
     field :nickname, String, null: true
     field :target_amount_in_cents, Integer, null: true
     field :target_date, String, null: true
