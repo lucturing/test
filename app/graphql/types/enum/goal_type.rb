@@ -11,6 +11,7 @@ module Types
       value 'home'
       value 'vacation'
       value 'family'
+      value 'car'
       value 'college'
       value 'custom'
     end
