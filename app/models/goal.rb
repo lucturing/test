@@ -74,4 +74,20 @@ class Goal < ApplicationRecord
   def mark_incomplete
     update(completed_at: nil)
   end
+
+  def notify_owners_of_target_reached
+    return false unless persisted? && funded_perc >= 100
+    user_ids.map do |u_id|
+      ActivityEvent.create(
+        user_id: u_id.to_i,
+        event: Activity::Goals::TargetReached::EVENT,
+        meta: { id: id }
+      )
+    end
+  end
+
+  def funded_perc
+    return 100 if target_amount_in_cents == 0
+    ((balance_in_cents.to_f / target_amount_in_cents) * 100).to_i
+  end
 end

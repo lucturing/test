@@ -1,0 +1,27 @@
+module Activity
+  module Goals
+    class TargetReached < Activity::Base
+      EVENT = 'goal_target_reached'
+
+      def process
+        goal = user.goals.find_by(id: meta['id'])
+        return unless goal
+        return if Alert.where(user: user, event: EVENT, meta: meta).exists?
+        Alert.create(
+          user: user,
+          title: "You made it! #{goal.nickname} is at #{goal.funded_perc}%.",
+          subtitle:
+            "Click to celebrate with #{
+              user.partner&.first_name || 'your partner'
+            }",
+          event: EVENT,
+          meta: meta
+        )
+      end
+
+      def process_async
+        process
+      end
+    end
+  end
+end
