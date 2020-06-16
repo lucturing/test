@@ -72,8 +72,8 @@ RSpec.describe Accounts::BalancePresenter do
     end
 
     it 'returns the max target amount if the checking balance is equal to the target' do
-      expect(subject).to receive(:checking_balance).and_return account
-                                              .bill_reserve_target_in_cents
+      expect(subject).to receive(:checking_balance).at_least(1)
+        .times.and_return account.bill_reserve_target_in_cents
       expect(subject.bill_reserve_balance).to eq account
            .bill_reserve_target_in_cents
     end

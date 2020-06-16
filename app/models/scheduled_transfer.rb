@@ -30,7 +30,7 @@
 class ScheduledTransfer < ApplicationRecord
   belongs_to :from, polymorphic: true
   belongs_to :to, polymorphic: true
-  belongs_to :creator, class_name: 'User'
+  belongs_to :creator, class_name: 'User', optional: true
 
   has_many :transfers
 

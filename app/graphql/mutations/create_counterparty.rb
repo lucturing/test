@@ -16,7 +16,6 @@ module Mutations
           )
         )
       end
-
       handler =
         PlaidApi::LinkCounterpartyHandler.new(
           params: JSON.parse(metadata_json), user: current_user
