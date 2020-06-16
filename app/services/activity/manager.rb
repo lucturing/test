@@ -16,7 +16,9 @@ module Activity
       card_lost: Activity::Cards::Lost,
       card_unfrozen: Activity::Cards::Unfrozen,
       card_stolen: Activity::Cards::Stolen,
-      first_account_transaction: Activity::Transactions::FirstAccountTransaction,
+      first_account_transaction:
+        Activity::Transactions::FirstAccountTransaction,
+      goal_target_reached: Activity::Goals::TargetReached,
       low_balance_update: Activity::Accounts::LowBalanceUpdate,
       new_comment: Activity::Conversations::NewComment,
       new_transaction: Activity::Transactions::NewTransaction,
@@ -30,12 +32,13 @@ module Activity
     end
 
     def process(skip_async: false)
-      raise NotImplementedError.new("Handler not implemented for #{event}") unless PROCESSORS[event.to_sym].present?
+      unless PROCESSORS[event.to_sym].present?
+        raise NotImplementedError.new("Handler not implemented for #{event}")
+      end
 
-      PROCESSORS[event.to_sym].new(
-        activity_event: activity_event
-      ).send(handle_async? && !skip_async ? :process_async : :process)
+      PROCESSORS[event.to_sym].new(activity_event: activity_event).send(
+        handle_async? && !skip_async ? :process_async : :process
+      )
     end
-
   end
 end
