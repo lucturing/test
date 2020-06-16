@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_06_15_152715) do
+ActiveRecord::Schema.define(version: 2020_06_15_213023) do
   # These are extensions that must be enabled in order to support this database
   enable_extension 'pgcrypto'
   enable_extension 'plpgsql'
@@ -500,11 +500,12 @@ ActiveRecord::Schema.define(version: 2020_06_15_152715) do
     t.integer 'day_two'
     t.integer 'month_one'
     t.integer 'month_two'
-    t.integer 'creator_id'
+    t.integer 'creator_id', null: false
     t.datetime 'deleted_at'
     t.integer 'deleted_by_id'
     t.datetime 'created_at', precision: 6, null: false
     t.datetime 'updated_at', precision: 6, null: false
+    t.index %w[creator_id], name: 'index_scheduled_transfers_on_creator_id'
     t.index %w[frequency], name: 'index_scheduled_transfers_on_frequency'
     t.index %w[from_id from_type],
             name: 'index_scheduled_transfers_on_from_id_and_from_type'

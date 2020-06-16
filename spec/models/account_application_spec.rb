@@ -12,6 +12,7 @@
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
 #  account_id           :integer
+#  product_id           :integer          not null
 #  tp_id                :string
 #
 # Indexes

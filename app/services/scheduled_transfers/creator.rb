@@ -34,8 +34,9 @@ module ScheduledTransfers
       validate_to
       validate_schedule
       validate_amount
+
       if errors.empty?
-        scheduled_transfer.save
+        scheduled_transfer.save if scheduled_transfer.valid?
 
         if !scheduled_transfer.persisted?
           scheduled_transfer.errors.messages.map do |attr, value|
@@ -100,9 +101,6 @@ module ScheduledTransfers
 
       unless freq.present?
         @errors << { field: 'frequency', error: 'must be present' }
-      end
-      unless scheduled_transfer.day_one.present?
-        @errors << { field: 'day_one', error: 'must be present' }
       end
 
       validate_range(

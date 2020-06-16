@@ -72,12 +72,12 @@ RSpec.describe ScheduledTransfers::Creator do
     end
 
     it 'appends model errors to the errors attr if present' do
-      data[:amount_in_cents] = nil
       creator = described_class.new(user: user, data: data)
+      creator.scheduled_transfer.creator_id = nil
       creator.create
       expect(creator.scheduled_transfer.persisted?).to eq false
       expect(creator.errors).to match_array [
-                    { field: 'amount_in_cents', error: "can't be nil" }
+                    { field: 'creator_id', error: "can't be blank" }
                   ]
     end
   end
@@ -190,6 +190,10 @@ RSpec.describe ScheduledTransfers::Creator do
       }.to_not raise_error
     end
 
+    it 'returns nil if the type isnt valid' do
+      expect(creator.obj_for_type(type: 'Woah', id: 123)).to eq nil
+    end
+
     context 'accounts' do
       it 'returns a users account' do
         expect(
@@ -263,11 +267,29 @@ RSpec.describe ScheduledTransfers::Creator do
              ]
         end
 
+        it 'returns an error if the day_one is nil' do
+          data[:day_one] = nil
+          creator = described_class.new(user: user, data: data)
+          creator.validate_schedule
+          expect(creator.errors).to eq [
+               { field: 'day_one', error: 'must be present' }
+             ]
+        end
+
         it 'doesnt raise an error if day_one is 5' do
           data[:day_one] = 5
           creator = described_class.new(user: user, data: data)
           creator.validate_schedule
           expect(creator.errors).to eq []
+        end
+
+        it 'returns an error if the frequency is nil' do
+          data[:frequency] = nil
+          creator = described_class.new(user: user, data: data)
+          creator.validate_schedule
+          expect(creator.errors).to eq [
+               { field: 'frequency', error: 'must be present' }
+             ]
         end
       end
     end
