@@ -56,7 +56,7 @@ class User < ApplicationRecord
     phone_number
     global_tracking_id
     reportable_events
-  ].map { |a| delegate a, to: :pfm_user }
+  ].map { |a| delegate a, to: :pfm_user, allow_nil: true }
 
   after_create :log_creation
   before_create :set_verification_code
