@@ -1,4 +1,4 @@
-module Galileo
+module Treasury
   class Card < Base
     RESOURCE = '/person'
     RESOURCE_SUFFIX = '/card'
