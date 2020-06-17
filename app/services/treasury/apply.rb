@@ -72,7 +72,7 @@ module Treasury
         end
         account_application
       else
-        raise AccountApplicationError.new(response.errors)
+        raise ::Treasury::Errors::AccountApplicationError.new(response.errors)
       end
     end
   end
