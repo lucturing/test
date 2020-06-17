@@ -4,7 +4,7 @@ module AccountApplications
 
     def perform(id:)
       app = AccountApplication.find_by(id: id)
-      retry unless app
+      raise SafeJobRetryError.new unless app
 
       Treasury::Apply.new(account_application: app).update_from_source
     end
