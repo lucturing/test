@@ -63,7 +63,7 @@ class User < ApplicationRecord
 
   {
     kevin: 'kevin@askzeta.com',
-    onex: 'onex@askzeta.com',
+    onex: 'oag101@gmail.com',
     aditi: 'aditi@askzeta.com',
     jess: 'jessica@askzeta.com'
   }.map do |m, e|
