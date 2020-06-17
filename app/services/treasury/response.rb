@@ -24,8 +24,7 @@ module Treasury
     end
 
     def success?
-      msg == 'Success' || data&.status == 'Success' ||
-        (data && data.dig('response', 'status_code') == '0') || false
+      status == 200
     end
   end
 end

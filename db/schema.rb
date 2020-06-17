@@ -10,616 +10,586 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_06_15_213023) do
+ActiveRecord::Schema.define(version: 2020_06_16_200533) do
+
   # These are extensions that must be enabled in order to support this database
-  enable_extension 'pgcrypto'
-  enable_extension 'plpgsql'
-  enable_extension 'uuid-ossp'
+  enable_extension "pgcrypto"
+  enable_extension "plpgsql"
+  enable_extension "uuid-ossp"
 
-  create_table 'accessible_counterparties', force: :cascade do |t|
-    t.integer 'user_id', null: false
-    t.integer 'counterparty_id', null: false
-    t.integer 'added_by_id', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[user_id counterparty_id],
-            name:
-              'index_accessible_counterparties_on_user_id_and_counterparty_id',
-            unique: true
+  create_table "accessible_counterparties", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "counterparty_id", null: false
+    t.integer "added_by_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id", "counterparty_id"], name: "index_accessible_counterparties_on_user_id_and_counterparty_id", unique: true
   end
 
-  create_table 'account_applications', force: :cascade do |t|
-    t.string 'status', default: 'pending', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.string 'response_status_code'
-    t.string 'response'
-    t.datetime 'response_timestamp'
-    t.text 'user_ids', array: true
-    t.string 'tp_id'
-    t.integer 'account_id'
-    t.string 'product', null: false
-    t.index %w[account_id], name: 'index_account_applications_on_account_id'
-    t.index %w[product], name: 'index_account_applications_on_product'
-    t.index %w[status], name: 'index_account_applications_on_status'
-    t.index %w[user_ids],
-            name: 'index_account_applications_on_user_ids', using: :gin
+  create_table "account_applications", force: :cascade do |t|
+    t.string "status", default: "pending", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "response_status_code"
+    t.string "response"
+    t.datetime "response_timestamp"
+    t.text "user_ids", array: true
+    t.string "tp_id"
+    t.integer "account_id"
+    t.string "product", null: false
+    t.index ["account_id"], name: "index_account_applications_on_account_id"
+    t.index ["product"], name: "index_account_applications_on_product"
+    t.index ["status"], name: "index_account_applications_on_status"
+    t.index ["user_ids"], name: "index_account_applications_on_user_ids", using: :gin
   end
 
-  create_table 'account_ownerships', force: :cascade do |t|
-    t.integer 'user_id', null: false
-    t.integer 'account_id', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[user_id account_id],
-            name: 'index_account_ownerships_on_user_id_and_account_id',
-            unique: true
+  create_table "account_ownerships", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "account_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id", "account_id"], name: "index_account_ownerships_on_user_id_and_account_id", unique: true
   end
 
-  create_table 'accounts', force: :cascade do |t|
-    t.string 'tp_id', null: false
-    t.string 'status', null: false
-    t.integer 'account_application_id', null: false
-    t.integer 'last_available_balance', default: 0, null: false
-    t.datetime 'first_transaction_at'
-    t.datetime 'initially_funded_at'
-    t.integer 'mask'
-    t.string 'name'
-    t.boolean 'tp_locked'
-    t.boolean 'tp_funded'
-    t.string 'tp_type'
-    t.datetime 'last_updated_at'
-    t.datetime 'created_at'
-    t.datetime 'updated_at'
-    t.integer 'bill_reserve_target_in_cents', default: 0, null: false
-    t.index %w[account_application_id],
-            name: 'index_accounts_on_account_application_id'
-    t.index %w[first_transaction_at],
-            name: 'index_accounts_on_first_transaction_at'
-    t.index %w[last_updated_at], name: 'index_accounts_on_last_updated_at'
-    t.index %w[tp_id], name: 'index_accounts_on_tp_id', unique: true
+  create_table "accounts", force: :cascade do |t|
+    t.string "tp_id", null: false
+    t.string "status", null: false
+    t.integer "account_application_id", null: false
+    t.integer "last_available_balance", default: 0, null: false
+    t.datetime "first_transaction_at"
+    t.datetime "initially_funded_at"
+    t.integer "mask"
+    t.string "name"
+    t.boolean "tp_locked"
+    t.boolean "tp_funded"
+    t.string "tp_type"
+    t.datetime "last_updated_at"
+    t.datetime "created_at"
+    t.datetime "updated_at"
+    t.integer "bill_reserve_target_in_cents", default: 0, null: false
+    t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
+    t.index ["first_transaction_at"], name: "index_accounts_on_first_transaction_at"
+    t.index ["last_updated_at"], name: "index_accounts_on_last_updated_at"
+    t.index ["tp_id"], name: "index_accounts_on_tp_id", unique: true
   end
 
-  create_table 'activity_events', force: :cascade do |t|
-    t.string 'event', null: false
-    t.integer 'user_id'
-    t.jsonb 'meta', default: {}, null: false
-    t.datetime 'processed_at'
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[event], name: 'index_activity_events_on_event'
-    t.index %w[processed_at], name: 'index_activity_events_on_processed_at'
-    t.index %w[user_id], name: 'index_activity_events_on_user_id'
+  create_table "activity_events", force: :cascade do |t|
+    t.string "event", null: false
+    t.integer "user_id"
+    t.jsonb "meta", default: {}, null: false
+    t.datetime "processed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["event"], name: "index_activity_events_on_event"
+    t.index ["processed_at"], name: "index_activity_events_on_processed_at"
+    t.index ["user_id"], name: "index_activity_events_on_user_id"
   end
 
-  create_table 'admin_logs', force: :cascade do |t|
-    t.integer 'admin_id'
-    t.string 'browser'
-    t.string 'ip_address'
-    t.string 'controller'
-    t.string 'action'
-    t.jsonb 'params'
-    t.string 'note'
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[admin_id], name: 'index_admin_logs_on_admin_id'
+  create_table "admin_logs", force: :cascade do |t|
+    t.integer "admin_id"
+    t.string "browser"
+    t.string "ip_address"
+    t.string "controller"
+    t.string "action"
+    t.jsonb "params"
+    t.string "note"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["admin_id"], name: "index_admin_logs_on_admin_id"
   end
 
-  create_table 'admins', force: :cascade do |t|
-    t.string 'first_name'
-    t.string 'last_name'
-    t.string 'email', default: '', null: false
-    t.string 'encrypted_password', default: '', null: false
-    t.datetime 'remember_created_at'
-    t.integer 'sign_in_count', default: 0, null: false
-    t.datetime 'current_sign_in_at'
-    t.datetime 'last_sign_in_at'
-    t.inet 'current_sign_in_ip'
-    t.inet 'last_sign_in_ip'
-    t.integer 'failed_attempts', default: 0, null: false
-    t.string 'unlock_token'
-    t.datetime 'locked_at'
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.integer 'creator_id'
-    t.string 'time_zone'
-    t.string 'reset_password_token'
-    t.string 'reset_password_sent_at'
-    t.index %w[email], name: 'index_admins_on_email', unique: true
-    t.index %w[reset_password_token],
-            name: 'index_admins_on_reset_password_token'
-    t.index %w[unlock_token], name: 'index_admins_on_unlock_token', unique: true
+  create_table "admins", force: :cascade do |t|
+    t.string "first_name"
+    t.string "last_name"
+    t.string "email", default: "", null: false
+    t.string "encrypted_password", default: "", null: false
+    t.datetime "remember_created_at"
+    t.integer "sign_in_count", default: 0, null: false
+    t.datetime "current_sign_in_at"
+    t.datetime "last_sign_in_at"
+    t.inet "current_sign_in_ip"
+    t.inet "last_sign_in_ip"
+    t.integer "failed_attempts", default: 0, null: false
+    t.string "unlock_token"
+    t.datetime "locked_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.integer "creator_id"
+    t.string "time_zone"
+    t.string "reset_password_token"
+    t.string "reset_password_sent_at"
+    t.index ["email"], name: "index_admins_on_email", unique: true
+    t.index ["reset_password_token"], name: "index_admins_on_reset_password_token"
+    t.index ["unlock_token"], name: "index_admins_on_unlock_token", unique: true
   end
 
-  create_table 'alerts', force: :cascade do |t|
-    t.integer 'user_id', null: false
-    t.string 'title', null: false
-    t.string 'event', null: false
-    t.integer 'source_id'
-    t.string 'source_type'
-    t.datetime 'dismissed_at'
-    t.datetime 'actioned_at'
-    t.datetime 'expires_at'
-    t.datetime 'expired_at'
-    t.jsonb 'meta', default: {}, null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.string 'subtitle'
-    t.index %w[actioned_at], name: 'index_alerts_on_actioned_at'
-    t.index %w[dismissed_at], name: 'index_alerts_on_dismissed_at'
-    t.index %w[event], name: 'index_alerts_on_event'
-    t.index %w[expired_at], name: 'index_alerts_on_expired_at'
-    t.index %w[expires_at], name: 'index_alerts_on_expires_at'
-    t.index %w[source_id source_type],
-            name: 'index_alerts_on_source_id_and_source_type'
-    t.index %w[user_id], name: 'index_alerts_on_user_id'
+  create_table "alerts", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "title", null: false
+    t.string "event", null: false
+    t.integer "source_id"
+    t.string "source_type"
+    t.datetime "dismissed_at"
+    t.datetime "actioned_at"
+    t.datetime "expires_at"
+    t.datetime "expired_at"
+    t.jsonb "meta", default: {}, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "subtitle"
+    t.index ["actioned_at"], name: "index_alerts_on_actioned_at"
+    t.index ["dismissed_at"], name: "index_alerts_on_dismissed_at"
+    t.index ["event"], name: "index_alerts_on_event"
+    t.index ["expired_at"], name: "index_alerts_on_expired_at"
+    t.index ["expires_at"], name: "index_alerts_on_expires_at"
+    t.index ["source_id", "source_type"], name: "index_alerts_on_source_id_and_source_type"
+    t.index ["user_id"], name: "index_alerts_on_user_id"
   end
 
-  create_table 'balance_snapshots', force: :cascade do |t|
-    t.datetime 'recorded_at', null: false
-    t.integer 'account_id', null: false
-    t.integer 'balance', null: false
-    t.integer 'balance_without_pending', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[account_id recorded_at],
-            name: 'index_balance_snapshots_on_account_id_and_recorded_at'
+  create_table "balance_snapshots", force: :cascade do |t|
+    t.datetime "recorded_at", null: false
+    t.integer "account_id", null: false
+    t.integer "balance", null: false
+    t.integer "balance_without_pending", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["account_id", "recorded_at"], name: "index_balance_snapshots_on_account_id_and_recorded_at"
   end
 
-  create_table 'cards', force: :cascade do |t|
-    t.integer 'account_id', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.string 'status', default: 'pending', null: false
-    t.datetime 'activated_at'
-    t.datetime 'last_transaction_at'
-    t.integer 'last_four', null: false
-    t.string 'tp_id', null: false
-    t.integer 'user_id', null: false
-    t.index %w[account_id], name: 'index_cards_on_account_id'
-    t.index %w[last_transaction_at], name: 'index_cards_on_last_transaction_at'
-    t.index %w[tp_id], name: 'index_cards_on_tp_id', unique: true
-    t.index %w[user_id], name: 'index_cards_on_user_id'
+  create_table "cards", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "activated_at"
+    t.datetime "last_transaction_at"
+    t.integer "last_four", null: false
+    t.string "tp_id", null: false
+    t.integer "user_id", null: false
+    t.index ["account_id"], name: "index_cards_on_account_id"
+    t.index ["last_transaction_at"], name: "index_cards_on_last_transaction_at"
+    t.index ["tp_id"], name: "index_cards_on_tp_id", unique: true
+    t.index ["user_id"], name: "index_cards_on_user_id"
   end
 
-  create_table 'comment_read_receipts', force: :cascade do |t|
-    t.integer 'comment_id', null: false
-    t.integer 'user_id', null: false
-    t.datetime 'read_at', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[comment_id], name: 'index_comment_read_receipts_on_comment_id'
-    t.index %w[user_id], name: 'index_comment_read_receipts_on_user_id'
+  create_table "comment_read_receipts", force: :cascade do |t|
+    t.integer "comment_id", null: false
+    t.integer "user_id", null: false
+    t.datetime "read_at", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["comment_id"], name: "index_comment_read_receipts_on_comment_id"
+    t.index ["user_id"], name: "index_comment_read_receipts_on_user_id"
   end
 
-  create_table 'comments', force: :cascade do |t|
-    t.string 'body', null: false
-    t.integer 'creator_id', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.integer 'conversation_id'
-    t.datetime 'deleted_at'
-    t.datetime 'deleted_by_id'
-    t.index %w[conversation_id], name: 'index_comments_on_conversation_id'
-    t.index %w[creator_id], name: 'index_comments_on_creator_id'
-    t.index %w[deleted_at], name: 'index_comments_on_deleted_at'
+  create_table "comments", force: :cascade do |t|
+    t.string "body", null: false
+    t.integer "creator_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.integer "conversation_id"
+    t.datetime "deleted_at"
+    t.datetime "deleted_by_id"
+    t.index ["conversation_id"], name: "index_comments_on_conversation_id"
+    t.index ["creator_id"], name: "index_comments_on_creator_id"
+    t.index ["deleted_at"], name: "index_comments_on_deleted_at"
   end
 
-  create_table 'conversations', force: :cascade do |t|
-    t.string 'source_type'
-    t.integer 'source_id'
-    t.boolean 'chat_enabled', default: false, null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.datetime 'deleted_at'
-    t.text 'subject'
-    t.boolean 'helpdesk', default: false
-    t.index %w[chat_enabled], name: 'index_conversations_on_chat_enabled'
-    t.index %w[deleted_at], name: 'index_conversations_on_deleted_at'
-    t.index %w[helpdesk], name: 'index_conversations_on_helpdesk'
-    t.index %w[source_type source_id],
-            name: 'index_conversations_on_source_type_and_source_id'
+  create_table "conversations", force: :cascade do |t|
+    t.string "source_type"
+    t.integer "source_id"
+    t.boolean "chat_enabled", default: false, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "deleted_at"
+    t.text "subject"
+    t.boolean "helpdesk", default: false
+    t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
+    t.index ["deleted_at"], name: "index_conversations_on_deleted_at"
+    t.index ["helpdesk"], name: "index_conversations_on_helpdesk"
+    t.index ["source_type", "source_id"], name: "index_conversations_on_source_type_and_source_id"
   end
 
-  create_table 'counterparties', force: :cascade do |t|
-    t.string 'name_on_account', null: false
-    t.string 'account_type', null: false
-    t.string 'mask', null: false
-    t.string 'street_line_1'
-    t.string 'street_line_2'
-    t.string 'city'
-    t.string 'state'
-    t.string 'postal_code'
-    t.integer 'creator_id', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.string 'tp_id'
-    t.string 'plaid_access_token'
-    t.string 'plaid_public_token'
-    t.string 'plaid_verification_status'
-    t.string 'plaid_account_id'
-    t.string 'plaid_institution_id'
-    t.string 'plaid_institution_name'
-    t.string 'name'
-    t.datetime 'deleted_at'
-    t.integer 'deleted_by_id'
-    t.string 'plaid_webhook_id'
-    t.boolean 'linked', default: true, null: false
-    t.datetime 'plaid_verification_expired_at'
-    t.index %w[creator_id], name: 'index_counterparties_on_creator_id'
-    t.index %w[deleted_at], name: 'index_counterparties_on_deleted_at'
-    t.index %w[linked], name: 'index_counterparties_on_linked'
-    t.index %w[plaid_access_token],
-            name: 'index_counterparties_on_plaid_access_token'
-    t.index %w[plaid_account_id],
-            name: 'index_counterparties_on_plaid_account_id'
-    t.index %w[plaid_verification_expired_at],
-            name: 'index_counterparties_on_plaid_verification_expired_at'
-    t.index %w[tp_id], name: 'index_counterparties_on_tp_id'
+  create_table "counterparties", force: :cascade do |t|
+    t.string "name_on_account", null: false
+    t.string "account_type", null: false
+    t.string "mask", null: false
+    t.string "street_line_1"
+    t.string "street_line_2"
+    t.string "city"
+    t.string "state"
+    t.string "postal_code"
+    t.integer "creator_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "tp_id"
+    t.string "plaid_access_token"
+    t.string "plaid_public_token"
+    t.string "plaid_verification_status"
+    t.string "plaid_account_id"
+    t.string "plaid_institution_id"
+    t.string "plaid_institution_name"
+    t.string "name"
+    t.datetime "deleted_at"
+    t.integer "deleted_by_id"
+    t.string "plaid_webhook_id"
+    t.boolean "linked", default: true, null: false
+    t.datetime "plaid_verification_expired_at"
+    t.index ["creator_id"], name: "index_counterparties_on_creator_id"
+    t.index ["deleted_at"], name: "index_counterparties_on_deleted_at"
+    t.index ["linked"], name: "index_counterparties_on_linked"
+    t.index ["plaid_access_token"], name: "index_counterparties_on_plaid_access_token"
+    t.index ["plaid_account_id"], name: "index_counterparties_on_plaid_account_id"
+    t.index ["plaid_verification_expired_at"], name: "index_counterparties_on_plaid_verification_expired_at"
+    t.index ["tp_id"], name: "index_counterparties_on_tp_id"
   end
 
-  create_table 'decryption_logs', force: :cascade do |t|
-    t.integer 'decrypter_id', null: false
-    t.integer 'source_id', null: false
-    t.string 'source_type', null: false
-    t.string 'field', null: false
-    t.string 'notes'
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.string 'result'
-    t.string 'decrypter_type', null: false
-    t.index %w[decrypter_type decrypter_id],
-            name: 'index_decryption_logs_on_decrypter_type_and_decrypter_id'
-    t.index %w[field], name: 'index_decryption_logs_on_field'
-    t.index %w[result], name: 'index_decryption_logs_on_result'
-    t.index %w[source_id source_type],
-            name: 'index_decryption_logs_on_source_id_and_source_type'
+  create_table "decryption_logs", force: :cascade do |t|
+    t.integer "decrypter_id", null: false
+    t.integer "source_id", null: false
+    t.string "source_type", null: false
+    t.string "field", null: false
+    t.string "notes"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "result"
+    t.string "decrypter_type", null: false
+    t.index ["decrypter_type", "decrypter_id"], name: "index_decryption_logs_on_decrypter_type_and_decrypter_id"
+    t.index ["field"], name: "index_decryption_logs_on_field"
+    t.index ["result"], name: "index_decryption_logs_on_result"
+    t.index ["source_id", "source_type"], name: "index_decryption_logs_on_source_id_and_source_type"
   end
 
-  create_table 'device_pins', force: :cascade do |t|
-    t.integer 'code'
-    t.integer 'pfm_user_id'
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[code], name: 'index_device_pins_on_code'
-    t.index %w[pfm_user_id], name: 'index_device_pins_on_pfm_user_id'
+  create_table "device_pins", force: :cascade do |t|
+    t.integer "code"
+    t.integer "pfm_user_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["code"], name: "index_device_pins_on_code"
+    t.index ["pfm_user_id"], name: "index_device_pins_on_pfm_user_id"
   end
 
-  create_table 'device_tokens', force: :cascade do |t|
-    t.integer 'user_id'
-    t.string 'token'
-    t.boolean 'active', default: true
-    t.string 'env'
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
+  create_table "device_tokens", force: :cascade do |t|
+    t.integer "user_id"
+    t.string "token"
+    t.boolean "active", default: true
+    t.string "env"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
-  create_table 'external_api_logs', force: :cascade do |t|
-    t.integer 'source_id'
-    t.string 'source_type'
-    t.string 'status'
-    t.string 'status_code'
-    t.jsonb 'response_data'
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.uuid 'transaction_id', default: -> { 'uuid_generate_v4()' }, null: false
-    t.string 'service'
+  create_table "external_api_logs", force: :cascade do |t|
+    t.integer "source_id"
+    t.string "source_type"
+    t.string "status"
+    t.string "status_code"
+    t.jsonb "response_data"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.uuid "transaction_id", default: -> { "uuid_generate_v4()" }, null: false
+    t.string "service"
   end
 
-  create_table 'goal_ledger_items', force: :cascade do |t|
-    t.integer 'goal_id', null: false
-    t.integer 'source_id', null: false
-    t.string 'source_type', null: false
-    t.integer 'debit_amount_in_cents', default: 0, null: false
-    t.integer 'credit_amount_in_cents', default: 0, null: false
-    t.integer 'ending_balance_in_cents', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[goal_id], name: 'index_goal_ledger_items_on_goal_id'
-    t.index %w[source_id source_type],
-            name: 'index_goal_ledger_items_on_source_id_and_source_type'
+  create_table "goal_ledger_items", force: :cascade do |t|
+    t.integer "goal_id", null: false
+    t.integer "source_id", null: false
+    t.string "source_type", null: false
+    t.integer "debit_amount_in_cents", default: 0, null: false
+    t.integer "credit_amount_in_cents", default: 0, null: false
+    t.integer "ending_balance_in_cents", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["goal_id"], name: "index_goal_ledger_items_on_goal_id"
+    t.index ["source_id", "source_type"], name: "index_goal_ledger_items_on_source_id_and_source_type"
   end
 
-  create_table 'goals', force: :cascade do |t|
-    t.string 'goal_type', null: false
-    t.string 'nickname', null: false
-    t.integer 'target_amount_in_cents', null: false
-    t.date 'target_date'
-    t.integer 'creator_id', null: false
-    t.text 'user_ids', default: [], null: false, array: true
-    t.datetime 'archived_at'
-    t.integer 'archiver_id'
-    t.boolean 'autosave', default: false, null: false
-    t.integer 'auto_amount_in_cents', default: 0, null: false
-    t.string 'auto_frequency'
-    t.integer 'auto_day_one'
-    t.integer 'auto_day_two'
-    t.date 'auto_start_date'
-    t.integer 'auto_source_id'
-    t.string 'auto_source_type'
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.integer 'auto_month_one'
-    t.integer 'auto_month_two'
-    t.datetime 'completed_at'
-    t.index %w[auto_start_date], name: 'index_goals_on_auto_start_date'
-    t.index %w[autosave auto_day_one auto_day_two],
-            name: 'index_goals_on_autosave_and_auto_day_one_and_auto_day_two'
-    t.index %w[completed_at], name: 'index_goals_on_completed_at'
-    t.index %w[target_date], name: 'index_goals_on_target_date'
-    t.index %w[user_ids], name: 'index_goals_on_user_ids', using: :gin
+  create_table "goals", force: :cascade do |t|
+    t.string "goal_type", null: false
+    t.string "nickname", null: false
+    t.integer "target_amount_in_cents", null: false
+    t.date "target_date"
+    t.integer "creator_id", null: false
+    t.text "user_ids", default: [], null: false, array: true
+    t.datetime "archived_at"
+    t.integer "archiver_id"
+    t.boolean "autosave", default: false, null: false
+    t.integer "auto_amount_in_cents", default: 0, null: false
+    t.string "auto_frequency"
+    t.integer "auto_day_one"
+    t.integer "auto_day_two"
+    t.date "auto_start_date"
+    t.integer "auto_source_id"
+    t.string "auto_source_type"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.integer "auto_month_one"
+    t.integer "auto_month_two"
+    t.datetime "completed_at"
+    t.index ["auto_start_date"], name: "index_goals_on_auto_start_date"
+    t.index ["autosave", "auto_day_one", "auto_day_two"], name: "index_goals_on_autosave_and_auto_day_one_and_auto_day_two"
+    t.index ["completed_at"], name: "index_goals_on_completed_at"
+    t.index ["target_date"], name: "index_goals_on_target_date"
+    t.index ["user_ids"], name: "index_goals_on_user_ids", using: :gin
   end
 
-  create_table 'invitations', force: :cascade do |t|
-    t.integer 'sender_id', null: false
-    t.string 'email', null: false
-    t.string 'phone_number', null: false
-    t.text 'body', default: ''
-    t.text 'subject', default: ''
-    t.datetime 'delivered_at'
-    t.string 'verification_code', null: false
-    t.datetime 'claimed_at'
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.string 'claim_token', null: false
-    t.index %w[claim_token],
-            name: 'index_invitations_on_claim_token', unique: true
-    t.index %w[email], name: 'index_invitations_on_email'
-    t.index %w[sender_id], name: 'index_invitations_on_sender_id'
+  create_table "invitations", force: :cascade do |t|
+    t.integer "sender_id", null: false
+    t.string "email", null: false
+    t.string "phone_number", null: false
+    t.text "body", default: ""
+    t.text "subject", default: ""
+    t.datetime "delivered_at"
+    t.string "verification_code", null: false
+    t.datetime "claimed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "claim_token", null: false
+    t.index ["claim_token"], name: "index_invitations_on_claim_token", unique: true
+    t.index ["email"], name: "index_invitations_on_email"
+    t.index ["sender_id"], name: "index_invitations_on_sender_id"
   end
 
-  create_table 'link_logs', force: :cascade do |t|
-    t.integer 'user_id', null: false
-    t.jsonb 'data', null: false
-    t.string 'source', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[user_id], name: 'index_link_logs_on_user_id'
+  create_table "link_logs", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.jsonb "data", null: false
+    t.string "source", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id"], name: "index_link_logs_on_user_id"
   end
 
-  create_table 'message_digests', force: :cascade do |t|
-    t.integer 'user_id', null: false
-    t.text 'comment_ids', default: [], null: false, array: true
-    t.datetime 'deliver_after', null: false
-    t.datetime 'delivered_at'
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[deliver_after delivered_at],
-            name: 'index_message_digests_on_deliver_after_and_delivered_at'
-    t.index %w[user_id], name: 'index_message_digests_on_user_id'
+  create_table "message_digests", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.text "comment_ids", default: [], null: false, array: true
+    t.datetime "deliver_after", null: false
+    t.datetime "delivered_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["deliver_after", "delivered_at"], name: "index_message_digests_on_deliver_after_and_delivered_at"
+    t.index ["user_id"], name: "index_message_digests_on_user_id"
   end
 
-  create_table 'network_transfers', force: :cascade do |t|
-    t.integer 'source_id', null: false
-    t.string 'source_type', null: false
-    t.integer 'target_id', null: false
-    t.string 'target_type', null: false
-    t.integer 'initiator_id', null: false
-    t.string 'initiator_type', null: false
-    t.integer 'amount_in_cents', null: false
-    t.string 'status', default: 'pending', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[initiator_id initiator_type],
-            name: 'index_network_transfers_on_initiator_id_and_initiator_type'
-    t.index %w[source_id source_type],
-            name: 'index_network_transfers_on_source_id_and_source_type'
-    t.index %w[status], name: 'index_network_transfers_on_status'
-    t.index %w[target_id target_type],
-            name: 'index_network_transfers_on_target_id_and_target_type'
+  create_table "network_transfers", force: :cascade do |t|
+    t.integer "source_id", null: false
+    t.string "source_type", null: false
+    t.integer "target_id", null: false
+    t.string "target_type", null: false
+    t.integer "initiator_id", null: false
+    t.string "initiator_type", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["initiator_id", "initiator_type"], name: "index_network_transfers_on_initiator_id_and_initiator_type"
+    t.index ["source_id", "source_type"], name: "index_network_transfers_on_source_id_and_source_type"
+    t.index ["status"], name: "index_network_transfers_on_status"
+    t.index ["target_id", "target_type"], name: "index_network_transfers_on_target_id_and_target_type"
   end
 
-  create_table 'profiles', force: :cascade do |t|
-    t.integer 'user_id', null: false
-    t.date 'date_of_birth'
-    t.string 'street_address_1'
-    t.string 'street_address_2'
-    t.string 'zipcode'
-    t.string 'city'
-    t.string 'state'
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.string 'occupation'
-    t.string 'source_of_income'
-    t.string 'individual_annual_income'
-    t.string 'pay_frequency'
-    t.binary 'ssn'
-    t.binary 'ssn_key'
-    t.binary 'ssn_iv'
-    t.date 'anniversary'
-    t.string 'citizenship'
-    t.index %w[user_id], name: 'index_profiles_on_user_id', unique: true
+  create_table "profiles", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.date "date_of_birth"
+    t.string "street_address_1"
+    t.string "street_address_2"
+    t.string "zipcode"
+    t.string "city"
+    t.string "state"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "occupation"
+    t.string "source_of_income"
+    t.string "individual_annual_income"
+    t.string "pay_frequency"
+    t.binary "ssn"
+    t.binary "ssn_key"
+    t.binary "ssn_iv"
+    t.date "anniversary"
+    t.string "citizenship"
+    t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
-  create_table 'push_events', force: :cascade do |t|
-    t.integer 'user_id'
-    t.string 'event'
-    t.string 'title'
-    t.string 'body'
-    t.integer 'push_rollup_id'
-    t.jsonb 'meta', default: {}, null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[event], name: 'index_push_events_on_event'
-    t.index %w[push_rollup_id], name: 'index_push_events_on_push_rollup_id'
-    t.index %w[user_id], name: 'index_push_events_on_user_id'
+  create_table "push_events", force: :cascade do |t|
+    t.integer "user_id"
+    t.string "event"
+    t.string "title"
+    t.string "body"
+    t.integer "push_rollup_id"
+    t.jsonb "meta", default: {}, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["event"], name: "index_push_events_on_event"
+    t.index ["push_rollup_id"], name: "index_push_events_on_push_rollup_id"
+    t.index ["user_id"], name: "index_push_events_on_user_id"
   end
 
-  create_table 'push_notification_logs', force: :cascade do |t|
-    t.jsonb 'payload', default: {}, null: false
-    t.jsonb 'response', default: {}, null: false
-    t.string 'token', null: false
-    t.integer 'push_rollup_id'
-    t.jsonb 'receipt'
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
+  create_table "push_notification_logs", force: :cascade do |t|
+    t.jsonb "payload", default: {}, null: false
+    t.jsonb "response", default: {}, null: false
+    t.string "token", null: false
+    t.integer "push_rollup_id"
+    t.jsonb "receipt"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
-  create_table 'push_rollups', force: :cascade do |t|
-    t.integer 'user_id', null: false
-    t.string 'event', null: false
-    t.string 'delivered_title'
-    t.string 'delivered_body'
-    t.jsonb 'delivered_meta', default: {}, null: false
-    t.datetime 'enqueued_at'
-    t.datetime 'delivered_at'
-    t.string 'status', default: 'pending', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[event], name: 'index_push_rollups_on_event'
-    t.index %w[user_id], name: 'index_push_rollups_on_user_id'
+  create_table "push_rollups", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "event", null: false
+    t.string "delivered_title"
+    t.string "delivered_body"
+    t.jsonb "delivered_meta", default: {}, null: false
+    t.datetime "enqueued_at"
+    t.datetime "delivered_at"
+    t.string "status", default: "pending", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["event"], name: "index_push_rollups_on_event"
+    t.index ["user_id"], name: "index_push_rollups_on_user_id"
   end
 
-  create_table 'quotes', force: :cascade do |t|
-    t.string 'title', null: false
-    t.string 'author', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[title], name: 'index_quotes_on_title', unique: true
+  create_table "quotes", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "author", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["title"], name: "index_quotes_on_title", unique: true
   end
 
-  create_table 'relationships', force: :cascade do |t|
-    t.text 'user_ids', default: [], array: true
-    t.datetime 'active_at'
-    t.datetime 'ended_at'
-    t.integer 'primary_user_id'
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.string 'status'
-    t.index %w[user_ids], name: 'index_relationships_on_user_ids', unique: true
+  create_table "relationships", force: :cascade do |t|
+    t.text "user_ids", default: [], array: true
+    t.datetime "active_at"
+    t.datetime "ended_at"
+    t.integer "primary_user_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "status"
+    t.index ["user_ids"], name: "index_relationships_on_user_ids", unique: true
   end
 
-  create_table 'scheduled_transfers', force: :cascade do |t|
-    t.string 'frequency', null: false
-    t.integer 'amount_in_cents', null: false
-    t.integer 'from_id', null: false
-    t.string 'from_type', null: false
-    t.integer 'to_id', null: false
-    t.string 'to_type', null: false
-    t.integer 'day_one'
-    t.integer 'day_two'
-    t.integer 'month_one'
-    t.integer 'month_two'
-    t.integer 'creator_id', null: false
-    t.datetime 'deleted_at'
-    t.integer 'deleted_by_id'
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[creator_id], name: 'index_scheduled_transfers_on_creator_id'
-    t.index %w[frequency], name: 'index_scheduled_transfers_on_frequency'
-    t.index %w[from_id from_type],
-            name: 'index_scheduled_transfers_on_from_id_and_from_type'
-    t.index %w[to_id to_type],
-            name: 'index_scheduled_transfers_on_to_id_and_to_type'
+  create_table "scheduled_transfers", force: :cascade do |t|
+    t.string "frequency", null: false
+    t.integer "amount_in_cents", null: false
+    t.integer "from_id", null: false
+    t.string "from_type", null: false
+    t.integer "to_id", null: false
+    t.string "to_type", null: false
+    t.integer "day_one"
+    t.integer "day_two"
+    t.integer "month_one"
+    t.integer "month_two"
+    t.integer "creator_id", null: false
+    t.datetime "deleted_at"
+    t.integer "deleted_by_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["creator_id"], name: "index_scheduled_transfers_on_creator_id"
+    t.index ["frequency"], name: "index_scheduled_transfers_on_frequency"
+    t.index ["from_id", "from_type"], name: "index_scheduled_transfers_on_from_id_and_from_type"
+    t.index ["to_id", "to_type"], name: "index_scheduled_transfers_on_to_id_and_to_type"
   end
 
-  create_table 'sms_logs', force: :cascade do |t|
-    t.integer 'recipient_id', null: false
-    t.string 'phone_number', null: false
-    t.string 'message', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[recipient_id], name: 'index_sms_logs_on_recipient_id'
+  create_table "sms_logs", force: :cascade do |t|
+    t.integer "recipient_id", null: false
+    t.string "phone_number", null: false
+    t.string "message", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["recipient_id"], name: "index_sms_logs_on_recipient_id"
   end
 
-  create_table 'trans', force: :cascade do |t|
-    t.integer 'account_id', null: false
-    t.string 'activity_type'
-    t.datetime 'occurred_at'
-    t.integer 'amount_in_cents', null: false
-    t.string 'name', null: false
-    t.string 'description'
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.string 'gal_id', null: false
-    t.boolean 'pending', default: false
-    t.index %w[account_id], name: 'index_trans_on_account_id'
-    t.index %w[gal_id], name: 'index_trans_on_gal_id', unique: true
-    t.index %w[occurred_at], name: 'index_trans_on_occurred_at'
-    t.index %w[pending], name: 'index_trans_on_pending'
+  create_table "trans", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "activity_type"
+    t.datetime "occurred_at"
+    t.integer "amount_in_cents", null: false
+    t.string "name", null: false
+    t.string "description"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "gal_id", null: false
+    t.boolean "pending", default: false
+    t.index ["account_id"], name: "index_trans_on_account_id"
+    t.index ["gal_id"], name: "index_trans_on_gal_id", unique: true
+    t.index ["occurred_at"], name: "index_trans_on_occurred_at"
+    t.index ["pending"], name: "index_trans_on_pending"
   end
 
-  create_table 'transfers', force: :cascade do |t|
-    t.integer 'from_id', null: false
-    t.string 'from_type', null: false
-    t.integer 'to_id', null: false
-    t.string 'to_type', null: false
-    t.integer 'amount_in_cents', null: false
-    t.string 'service', null: false
-    t.datetime 'process_at'
-    t.datetime 'processed_at'
-    t.string 'status', default: 'hold', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.integer 'scheduled_transfer_id'
-    t.index %w[from_id from_type],
-            name: 'index_transfers_on_from_id_and_from_type'
-    t.index %w[process_at], name: 'index_transfers_on_process_at'
-    t.index %w[processed_at], name: 'index_transfers_on_processed_at'
-    t.index %w[scheduled_transfer_id],
-            name: 'index_transfers_on_scheduled_transfer_id'
-    t.index %w[status], name: 'index_transfers_on_status'
-    t.index %w[to_id to_type], name: 'index_transfers_on_to_id_and_to_type'
+  create_table "transfers", force: :cascade do |t|
+    t.integer "from_id", null: false
+    t.string "from_type", null: false
+    t.integer "to_id", null: false
+    t.string "to_type", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "service", null: false
+    t.datetime "process_at"
+    t.datetime "processed_at"
+    t.string "status", default: "hold", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.integer "scheduled_transfer_id"
+    t.index ["from_id", "from_type"], name: "index_transfers_on_from_id_and_from_type"
+    t.index ["process_at"], name: "index_transfers_on_process_at"
+    t.index ["processed_at"], name: "index_transfers_on_processed_at"
+    t.index ["scheduled_transfer_id"], name: "index_transfers_on_scheduled_transfer_id"
+    t.index ["status"], name: "index_transfers_on_status"
+    t.index ["to_id", "to_type"], name: "index_transfers_on_to_id_and_to_type"
   end
 
-  create_table 'user_conversations', force: :cascade do |t|
-    t.integer 'conversation_id'
-    t.integer 'user_id'
-    t.datetime 'deleted_at'
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[conversation_id],
-            name: 'index_user_conversations_on_conversation_id'
-    t.index %w[user_id], name: 'index_user_conversations_on_user_id'
+  create_table "user_conversations", force: :cascade do |t|
+    t.integer "conversation_id"
+    t.integer "user_id"
+    t.datetime "deleted_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["conversation_id"], name: "index_user_conversations_on_conversation_id"
+    t.index ["user_id"], name: "index_user_conversations_on_user_id"
   end
 
-  create_table 'user_waitlists', force: :cascade do |t|
-    t.integer 'user_id', null: false
-    t.integer 'waitlist_id', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[user_id waitlist_id],
-            name: 'index_user_waitlists_on_user_id_and_waitlist_id',
-            unique: true
+  create_table "user_waitlists", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "waitlist_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id", "waitlist_id"], name: "index_user_waitlists_on_user_id_and_waitlist_id", unique: true
   end
 
-  create_table 'users', force: :cascade do |t|
-    t.integer 'pfm_user_id', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.string 'pending_partner_first_name'
-    t.string 'pending_partner_last_name'
-    t.string 'pending_relationship_status'
-    t.string 'user_type', default: 'primary', null: false
-    t.datetime 'completed_onboarding_at'
-    t.boolean 'push_new_charges', default: false, null: false
-    t.boolean 'push_balance_updates', default: false, null: false
-    t.boolean 'push_partner_alerts', default: false, null: false
-    t.string 'team_name'
-    t.integer 'reset_password_code'
-    t.integer 'verification_code'
-    t.datetime 'verified_at'
-    t.text 'seen_ftes', default: [], array: true
-    t.string 'tp_id'
-    t.index %w[pfm_user_id], name: 'index_users_on_pfm_user_id'
-    t.index %w[tp_id], name: 'index_users_on_tp_id'
-    t.index %w[verified_at], name: 'index_users_on_verified_at'
+  create_table "users", force: :cascade do |t|
+    t.integer "pfm_user_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "pending_partner_first_name"
+    t.string "pending_partner_last_name"
+    t.string "pending_relationship_status"
+    t.string "user_type", default: "primary", null: false
+    t.datetime "completed_onboarding_at"
+    t.boolean "push_new_charges", default: false, null: false
+    t.boolean "push_balance_updates", default: false, null: false
+    t.boolean "push_partner_alerts", default: false, null: false
+    t.string "team_name"
+    t.integer "reset_password_code"
+    t.integer "verification_code"
+    t.datetime "verified_at"
+    t.text "seen_ftes", default: [], array: true
+    t.string "tp_id"
+    t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
+    t.index ["tp_id"], name: "index_users_on_tp_id"
+    t.index ["verified_at"], name: "index_users_on_verified_at"
   end
 
-  create_table 'waitlists', force: :cascade do |t|
-    t.string 'name', null: false
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[name], name: 'index_waitlists_on_name'
+  create_table "waitlists", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["name"], name: "index_waitlists_on_name"
   end
 
-  create_table 'webhook_records', force: :cascade do |t|
-    t.jsonb 'params'
-    t.string 'source'
-    t.datetime 'processed_at'
-    t.datetime 'created_at', precision: 6, null: false
-    t.datetime 'updated_at', precision: 6, null: false
-    t.index %w[source processed_at],
-            name: 'index_webhook_records_on_source_and_processed_at'
+  create_table "webhook_records", force: :cascade do |t|
+    t.jsonb "params"
+    t.string "source"
+    t.datetime "processed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["source", "processed_at"], name: "index_webhook_records_on_source_and_processed_at"
   end
+
 end

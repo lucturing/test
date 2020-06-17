@@ -1,12 +1,7 @@
 module Treasury
   class Client
     def api_url
-      case ENV['TP_ENV']
-      when 'production'
-        'https://api.treasuryprime.com'
-      else
-        'https://api.sandbox.treasuryprime.com'
-      end
+      ENV['TP_API_URL']
     end
 
     def post(resource:, data: {})
@@ -35,12 +30,12 @@ module Treasury
 
     def connection
       @connection ||=
-        Faraday.new(url: api_url) do |builder|
-          builder.basic_auth(
+        Faraday.new(url: api_url) do |connection|
+          connection.adapter Faraday.default_adapter
+          connection.basic_auth(
             ENV.fetch('TP_API_KEY'),
             ENV.fetch('TP_API_SECRET')
           )
-          builder.response :logger
         end
     end
   end

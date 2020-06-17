@@ -1,1 +1,1 @@
-class Treasury::PersonApplicationError < StandardError; end
+class Treasury::Errors::PersonApplicationError < StandardError; end
