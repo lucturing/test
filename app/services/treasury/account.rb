@@ -24,7 +24,8 @@ module Treasury
       data = Account.new(account: OpenStruct.new(tp_id: id)).retrieve
       d =
         params_from_response(data.to_h).merge(
-          user_ids: account_application.users.map(&:id), account_application: a
+          user_ids: account_application.users.map(&:id),
+          account_application: account_application
         )
       account = ::Account.create(d)
     end
