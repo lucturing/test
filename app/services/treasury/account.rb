@@ -7,22 +7,26 @@ module Treasury
       @account = account
     end
 
-    # @todo - bring this online when we've got sandbox access`
     def fetch_balance
-      # d = OpenStruct.new(retrieve)
-      # { available_balance: d.available_balance }
-      { available_balance: 10_000 }
+      { available_balance: retrieve.available_balance }
     end
 
     def retrieve
-      client.get(resource: "#{RESOURCE}/#{account.tp_id}")
+      response = client.get(resource: "#{RESOURCE}/#{account.tp_id}")
+      if response.success?
+        response.body
+      else
+        raise Exception.new
+      end
     end
 
     def create_from_id(id:, account_application:)
-      response = Account.new(account: OpenStruct.new(tp_id: id)).retrieve
-      account_data =
-        response.data.to_h.merge(user_ids: account_application.users.map(&:id))
-      account = ::Account.create(account_data)
+      data = Account.new(account: OpenStruct.new(tp_id: id)).retrieve
+      d =
+        params_from_response(data.to_h).merge(
+          user_ids: account_application.users.map(&:id), account_application: a
+        )
+      account = ::Account.create(d)
     end
 
     def update_from_response(response)
@@ -32,8 +36,9 @@ module Treasury
     def params_from_response(response)
       d = OpenStruct.new(response)
       params = {
+        tp_id: d.id,
         mask: d.account_number.to_s.split.last(4),
-        last_available_balance: d.available_balance,
+        last_available_balance: d.available_balance || 0,
         name: d.name,
         tp_funded: d.funded,
         tp_locked: d.locked,

@@ -26,11 +26,15 @@ module Mutations
         )
       end
 
+      # @todo remove these when we start collecting in onboarding
+      current_user.update(date_of_birth: 30.years.ago, citizenship: 'US')
+      current_user.partner.update(
+        date_of_birth: 30.years.ago, citizenship: 'US'
+      )
+
       account_app =
-        AccountApplication.create(
-          user_ids: [current_user.id, current_user.partner.id],
-          product: 'joint_checking'
-        )
+        Treasury::Apply.new(user: current_user, partner: current_user.partner)
+          .submit
 
       unless account_app.valid_for_submission?
         return(
