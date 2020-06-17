@@ -14,7 +14,7 @@ module Treasury
     def retrieve
       response = client.get(resource: "#{RESOURCE}/#{account.tp_id}")
       if response.success?
-        response.body
+        response.data
       else
         raise Exception.new
       end
