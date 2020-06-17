@@ -2,46 +2,48 @@
 #
 # Table name: accounts
 #
-#  id                        :bigint           not null, primary key
-#  account_number            :binary
-#  account_number_iv         :binary
-#  account_number_key        :binary
-#  balance                   :bigint           default(0)
-#  balance_without_pending   :bigint           default(0)
-#  cip                       :string
-#  first_card_transaction_at :datetime
-#  galileo_account_number    :integer          not null
-#  initially_funded_at       :datetime
-#  last_four                 :integer
-#  last_updated_at           :datetime
-#  pending_adjustments       :bigint           default(0)
-#  pending_billpay           :bigint           default(0)
-#  pending_purchase          :bigint           default(0)
-#  created_at                :datetime         not null
-#  updated_at                :datetime         not null
-#  account_application_id    :integer          not null
-#  primary_account_id        :integer
-#  product_id                :integer          not null
-#  user_id                   :integer          not null
+#  id                           :bigint           not null, primary key
+#  bill_reserve_target_in_cents :integer          default(0), not null
+#  first_transaction_at         :datetime
+#  initially_funded_at          :datetime
+#  last_available_balance       :integer          default(0), not null
+#  last_updated_at              :datetime
+#  mask                         :integer
+#  name                         :string
+#  status                       :string           not null
+#  tp_funded                    :boolean
+#  tp_locked                    :boolean
+#  tp_type                      :string
+#  created_at                   :datetime
+#  updated_at                   :datetime
+#  account_application_id       :integer          not null
+#  tp_id                        :string           not null
 #
 # Indexes
 #
-#  index_accounts_on_account_application_id     (account_application_id)
-#  index_accounts_on_first_card_transaction_at  (first_card_transaction_at)
-#  index_accounts_on_galileo_account_number     (galileo_account_number)
-#  index_accounts_on_last_updated_at            (last_updated_at)
-#  index_accounts_on_primary_account_id         (primary_account_id)
-#  index_accounts_on_user_id                    (user_id)
+#  index_accounts_on_account_application_id  (account_application_id)
+#  index_accounts_on_first_transaction_at    (first_transaction_at)
+#  index_accounts_on_last_updated_at         (last_updated_at)
+#  index_accounts_on_tp_id                   (tp_id) UNIQUE
 #
 
 FactoryBot.define do
   factory :account do
-    user { create(:user) }
-    product { create(:product) }
-    account_application { create(:account_application, user: user) }
+    status { 'submitted' }
 
-    sequence :galileo_account_number do |n|
-      n
+    after(:build) do |a|
+      owners = [create(:user), create(:user)]
+      a.account_application =
+        create(:account_application, user_ids: owners.map(&:id))
     end
+
+    after(:create) do |a|
+      a.account_application.users.map do |owner|
+        a.account_ownerships <<
+          create(:account_ownership, user: owner, account: a)
+      end
+    end
+
+    sequence :tp_id
   end
 end

@@ -2,14 +2,18 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::CurrentUser do
-  let!(:user) { create(:user, seen_ftes: ['savings']) }
+  let!(:user) { create(:user, seen_ftes: %w[savings]) }
   let(:context) { { current_user: user } }
-  let(:subject) { described_class.new(object: nil, context: context, field: nil) }
+  let(:subject) do
+    described_class.new(object: nil, context: context, field: nil)
+  end
 
   describe '#resolve' do
     context 'without an authenticated user' do
       it 'returns an empty response' do
-        expect(described_class.new(object: nil, context: {}, field: nil).resolve).to eq nil
+        expect(
+          described_class.new(object: nil, context: {}, field: nil).resolve
+        ).to eq nil
       end
     end
 
@@ -21,7 +25,7 @@ describe Resolvers::CurrentUser do
   end
 
   describe 'integration' do
-    let(:query_type) { "currentUser" }
+    let(:query_type) { 'currentUser' }
     let(:query_string) do
       <<-GRAPHQL
         query currentUser {
@@ -68,7 +72,9 @@ describe Resolvers::CurrentUser do
       let(:response) { query(query_string, variables: {}, context: context) }
 
       it 'should return the expected response' do
-        expect(response.data['currentUser']).to eq TypeMutators::User.present(user)
+        expect(response.data['currentUser']).to eq TypeMutators::User.present(
+             user
+           )
       end
     end
   end

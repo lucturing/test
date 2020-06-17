@@ -4,6 +4,7 @@
 #
 #  id                       :bigint           not null, primary key
 #  anniversary              :date
+#  citizenship              :string
 #  city                     :string
 #  date_of_birth            :date
 #  individual_annual_income :string
@@ -34,7 +35,10 @@ class Profile < ApplicationRecord
   validates_presence_of :user_id
 
   def decrypted_ssn(decrypter:, reason: nil)
-    log = DecryptionLog.new(decrypter: decrypter, source: self, field: 'ssn', notes: reason)
+    log =
+      DecryptionLog.new(
+        decrypter: decrypter, source: self, field: 'ssn', notes: reason
+      )
     if decryption_authorized(decrypter)
       log.result = 'authorized'
       log.save
@@ -42,12 +46,18 @@ class Profile < ApplicationRecord
     else
       log.result = 'unauthorized'
       log.save
-      raise UnauthorizedDecryptionAttempt.new("#{decrypter.class} ##{decrypter.id} cannot decrypt 'ssn' on Profile ##{id}")
+      raise UnauthorizedDecryptionAttempt.new(
+              "#{decrypter.class} ##{
+                decrypter.id
+              } cannot decrypt 'ssn' on Profile ##{id}"
+            )
     end
   end
 
   def decryption_authorized(decrypter)
-    return true if decrypter.respond_to?(:can_decrypt?) && decrypter.can_decrypt?
+    if decrypter.respond_to?(:can_decrypt?) && decrypter.can_decrypt?
+      return true
+    end
     decrypter.id == user_id
   end
 end

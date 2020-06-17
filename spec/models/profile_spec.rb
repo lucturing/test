@@ -4,6 +4,7 @@
 #
 #  id                       :bigint           not null, primary key
 #  anniversary              :date
+#  citizenship              :string
 #  city                     :string
 #  date_of_birth            :date
 #  individual_annual_income :string

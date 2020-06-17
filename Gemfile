@@ -26,6 +26,7 @@ gem 'jwt'
 gem 'mandrill-api'
 gem 'newrelic_rpm'
 gem 'paper_trail'
+gem 'plaid'
 gem 'pg'
 # Stylesheet inlining for email **
 gem 'premailer-rails'

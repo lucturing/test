@@ -8,7 +8,9 @@ module Accounts
         created_at: 14.days.ago.beginning_of_day..14.days.ago.end_of_day,
         initially_funded_at: nil
       ).map do |account|
-        AccountMailer.fund_account(user: account.user).deliver
+        account.users.map do |user|
+          AccountMailer.fund_account(user: user).deliver
+        end
       end
     end
   end

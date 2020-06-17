@@ -1,0 +1,10 @@
+class Types::CounterpartyType < Types::BaseObject
+  field :account_type, String, null: true
+  field :creator, Types::UserType, null: true
+  field :id, ID, null: true
+  field :mask, String, null: true
+  field :name, String, null: true
+  field :name_on_account, String, null: true
+  field :plaid_verification_status, String, null: true
+  field :usable, Boolean, null: true
+end

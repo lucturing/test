@@ -1,10 +1,12 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Cards::Frozen do
-  let!(:user) { create(:user) }
-  let(:account) { create(:account, user: user)}
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
   let(:card) { create(:card, account: account) }
-  let(:event) { ActivityEvent.new(user: user, event: 'card_frozen', meta: { id: card.id }) }
+  let(:event) do
+    ActivityEvent.new(user: user, event: 'card_frozen', meta: { id: card.id })
+  end
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
@@ -12,7 +14,9 @@ RSpec.describe Activity::Cards::Frozen do
       mail_obj = CardMailer.frozen(user: user, card: card)
       expect(mail_obj).to receive(:deliver)
       expect(Card).to receive(:find).with(card.id).and_return card
-      expect(CardMailer).to receive(:frozen).with(user: user, card: card).and_return mail_obj
+      expect(CardMailer).to receive(:frozen).with(
+        user: user, card: card
+      ).and_return mail_obj
       subject.process
     end
   end

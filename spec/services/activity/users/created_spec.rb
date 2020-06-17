@@ -21,7 +21,7 @@ RSpec.describe Activity::Users::Created do
     it 'creates an alert for the user if they dont have a matching one' do
       user.alerts.destroy_all
       expect(user.alerts.count).to eq 0
-      expect{ subject.process }.to change(Alert, :count).by(1)
+      expect { subject.process }.to change(Alert, :count).by(1)
       alert = user.reload.alerts.last
       expect(alert.title).to eq 'Fund your account'
       expect(alert.subtitle).to eq 'Add 💰 to your account to get started.'
@@ -31,17 +31,18 @@ RSpec.describe Activity::Users::Created do
     it 'doesnt create a funding alert if the user already has been alerted' do
       expect(
         Alert.exists?(
-          user_id: user.id,
-          event: Activity::Users::Created::FUNDING_ALERT_EVENT
+          user_id: user.id, event: Activity::Users::Created::FUNDING_ALERT_EVENT
         )
       ).to eq true
-      expect{ subject.process }.to_not change(Alert, :count)
+      expect { subject.process }.to_not change(Alert, :count)
     end
 
     it 'sends the user verification mailer' do
       mail_obj = UserMailer.verify(user: user)
       expect(mail_obj).to receive(:deliver)
-      expect(UserMailer).to receive(:verify).with(user: user).and_return mail_obj
+      expect(UserMailer).to receive(:verify).with(
+        user: user
+      ).and_return mail_obj
       subject.process
     end
   end

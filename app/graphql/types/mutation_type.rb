@@ -1,17 +1,23 @@
 class Types::MutationType < Types::BaseObject
   field :claim_invitation, mutation: Mutations::ClaimInvitation
+  field :create_counterparty, mutation: Mutations::CreateCounterparty
   field :create_invitation, mutation: Mutations::CreateInvitation
   field :create_comment, mutation: Mutations::CreateComment
   field :create_device_token, mutation: Mutations::CreateDeviceToken
+  field :create_link_log, mutation: Mutations::CreateLinkLog
   field :create_goals, mutation: Mutations::CreateGoals
   field :create_goal_transfer, mutation: Mutations::CreateGoalTransfer
   field :create_pin, mutation: Mutations::CreatePin
+  field :create_scheduled_transfer, mutation: Mutations::CreateScheduledTransfer
   field :create_user, mutation: Mutations::CreateUser
   field :delete_comment, mutation: Mutations::DeleteComment
   field :delete_conversation, mutation: Mutations::DeleteConversation
+  field :delete_counterparty, mutation: Mutations::DeleteCounterparty
   field :delete_goal, mutation: Mutations::DeleteGoal
+  field :edit_account, mutation: Mutations::EditAccount
   field :edit_alert, mutation: Mutations::EditAlert
   field :edit_card, mutation: Mutations::EditCard
+  field :edit_counterparty, mutation: Mutations::EditCounterparty
   field :edit_goal, mutation: Mutations::EditGoal
   field :edit_invitation, mutation: Mutations::EditInvitation
   field :edit_comment, mutation: Mutations::EditComment
@@ -29,6 +35,7 @@ class Types::MutationType < Types::BaseObject
   field :send_direct_deposit, mutation: Mutations::SendDirectDeposit
   field :send_password_reset, mutation: Mutations::SendPasswordReset
   field :send_sms, mutation: Mutations::SendSms
-  field :submit_account_application, mutation: Mutations::SubmitAccountApplication
+  field :submit_account_application,
+        mutation: Mutations::SubmitAccountApplication
   field :verify_user, mutation: Mutations::VerifyUser
 end

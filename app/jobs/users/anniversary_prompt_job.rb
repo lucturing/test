@@ -5,13 +5,10 @@ module Users
     def perform
       Profile.where(anniversary: nil).where(
         created_at: 1.month.ago.beginning_of_day..1.month.ago.end_of_day
-      ).includes(user: :accounts).map do |profile|
+      ).includes(:user).map do |profile|
         next unless profile.user.accounts.present?
 
-        ActivityEvent.create(
-          user: profile.user,
-          event: 'add_anniversary'
-        )
+        ActivityEvent.create(user: profile.user, event: 'add_anniversary')
       end
     end
   end

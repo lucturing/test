@@ -7,20 +7,24 @@ module Accounts
         account = Account.find_by(id: account_id)
         return false unless account
 
-        event = if account.raw_balance_data.balance <= 0
-          'low_balance_update'
-        else
-          'balance_update'
+        event =
+          if account.raw_balance_data.balance <= 0
+            'low_balance_update'
+          else
+            'balance_update'
+          end
+        account.users.map do |user|
+          ActivityEvent.create(
+            event: event,
+            user: user,
+            meta: { id: account_id, balance: account.raw_balance_data.balance }
+          )
         end
-
-        ActivityEvent.create(
-          event: event,
-          user: account.user,
-          meta: { id: account_id, balance: account.raw_balance_data.balance }
-        )
-        else
-        Account.where(user_id: User.where(push_balance_updates: true).pluck(:id)).pluck(:id).map do |account_id|
-          BalanceNotificationJob.perform_later(account_id: account_id)
+      else
+        User.where(push_balance_updates: true).find_each do |user|
+          user.accounts.map do |a|
+            BalanceNotificationJob.perform_later(account_id: a.id)
+          end
         end
       end
     end

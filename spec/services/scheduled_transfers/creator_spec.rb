@@ -1,0 +1,459 @@
+require 'rails_helper'
+
+RSpec.describe ScheduledTransfers::Creator do
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
+  let(:counterparty) { create(:counterparty, creator: user) }
+  let(:goal) { create(:goal, user_ids: [user.id], creator: user) }
+  let(:data) do
+    {
+      amount_in_cents: 10_000,
+      frequency: 'semi_yearly',
+      day_one: 1,
+      month_one: 1,
+      day_two: 1,
+      month_two: 6,
+      from_id: counterparty.id,
+      from_type: counterparty.class.to_s,
+      to_id: account.id,
+      to_type: account.class.to_s
+    }
+  end
+
+  before do
+    AccessibleCounterparty.create(
+      user: user, counterparty: counterparty, added_by_id: user.id
+    )
+  end
+
+  describe '#new' do
+    it 'expects two arguments' do
+      expect { described_class.new }.to raise_error ArgumentError
+      expect { described_class.new(user: user) }.to raise_error ArgumentError
+      expect { described_class.new(user: user, data: {}) }.to_not raise_error
+    end
+
+    it 'instantiates a new scheduled transfer with expected attributes' do
+      creator = described_class.new(user: user, data: data)
+      data.map do |key, value|
+        expect(creator.scheduled_transfer.send(key)).to eq value
+      end
+      expect(creator.scheduled_transfer.creator_id).to eq user.id
+    end
+
+    it 'downcases the frequency name' do
+      data[:frequency] = 'YEARLY'
+      creator = described_class.new(user: user, data: data)
+      expect(creator.scheduled_transfer.frequency).to eq 'yearly'
+    end
+  end
+
+  describe '#create' do
+    it 'validates the necessary fields' do
+      creator = described_class.new(user: user, data: data)
+      expect(creator).to receive(:validate_from)
+      expect(creator).to receive(:validate_to)
+      expect(creator).to receive(:validate_schedule)
+      expect(creator).to receive(:validate_amount)
+      creator.create
+    end
+
+    it 'creates the scheduled_transfer if there are no validation errors' do
+      creator = described_class.new(user: user, data: data)
+      creator.create
+      expect(creator.scheduled_transfer.persisted?).to eq true
+    end
+
+    it 'doesnt create the scheduled_transfer if there are validation errors' do
+      creator = described_class.new(user: user, data: data)
+      creator.errors << { field: 'random', error: 'is not valid' }
+      creator.create
+      expect(creator.scheduled_transfer.persisted?).to eq false
+    end
+
+    it 'appends model errors to the errors attr if present' do
+      creator = described_class.new(user: user, data: data)
+      creator.scheduled_transfer.creator_id = nil
+      creator.create
+      expect(creator.scheduled_transfer.persisted?).to eq false
+      expect(creator.errors).to match_array [
+                    { field: 'creator_id', error: "can't be blank" }
+                  ]
+    end
+  end
+
+  describe '#validate_amount' do
+    it 'returns an error if the amount is nil' do
+      data[:amount_in_cents] = nil
+      creator = described_class.new(user: user, data: data)
+      creator.validate_amount
+      expect(creator.errors).to eq [
+           { field: 'amount_in_cents', error: "can't be nil" }
+         ]
+    end
+
+    it 'returns an error if the amount is 0' do
+      data[:amount_in_cents] = 0
+      creator = described_class.new(user: user, data: data)
+      creator.validate_amount
+      expect(creator.errors).to eq [
+           { field: 'amount_in_cents', error: "can't be zero" }
+         ]
+    end
+
+    it 'returns an error if the amount is negative' do
+      data[:amount_in_cents] = -10_000
+      creator = described_class.new(user: user, data: data)
+      creator.validate_amount
+      expect(creator.errors).to eq [
+           { field: 'amount_in_cents', error: 'must be a positive integer' }
+         ]
+    end
+  end
+
+  describe '#validate_from' do
+    it 'returns an error if the from_type isnt valid' do
+      data[:from_type] = 'Woah'
+      creator = described_class.new(user: user, data: data)
+      creator.validate_from
+      expect(creator.errors).to eq [
+           { field: 'from_type', error: 'is not valid for transfers' }
+         ]
+    end
+
+    ScheduledTransfer::VALID_RELATIONSHIP_CLASSES.map do |klass|
+      it "doesnt return a type error for #{klass}" do
+        data[:from_type] = klass
+        creator = described_class.new(user: user, data: data)
+        creator.validate_from
+        expect(
+          creator.errors.include?(
+            { field: 'from_type', error: 'is not valid for transfers' }
+          )
+        ).to eq false
+      end
+    end
+
+    it 'returns an error if the expected object is found or permissable' do
+      expect(user).to receive(:counterparties).and_return Counterparty.none
+      creator = described_class.new(user: user, data: data)
+      creator.validate_from
+      expect(creator.errors).to eq [
+           { field: 'from_id', error: 'could not be found' }
+         ]
+    end
+  end
+
+  describe '#validate_to' do
+    it 'returns an error if the to_type isnt valid' do
+      data[:to_type] = 'Woah'
+      creator = described_class.new(user: user, data: data)
+      creator.validate_to
+      expect(creator.errors).to eq [
+           { field: 'to_type', error: 'is not valid for transfers' }
+         ]
+    end
+
+    ScheduledTransfer::VALID_RELATIONSHIP_CLASSES.map do |klass|
+      it "doesnt return a type error for #{klass}" do
+        data[:to_type] = klass
+        creator = described_class.new(user: user, data: data)
+        creator.validate_to
+        expect(
+          creator.errors.include?(
+            { field: 'to_type', error: 'is not valid for transfers' }
+          )
+        ).to eq false
+      end
+    end
+
+    it 'returns an error if the expected object is found or permissable' do
+      expect(user).to receive(:accounts).and_return Account.none
+      creator = described_class.new(user: user, data: data)
+      creator.validate_to
+      expect(creator.errors).to eq [
+           { field: 'to_id', error: 'could not be found' }
+         ]
+    end
+  end
+
+  describe '#obj_for_type' do
+    let(:creator) { described_class.new(user: user, data: data) }
+
+    it 'expects a type and an id' do
+      expect { creator.obj_for_type }.to raise_error ArgumentError
+      expect {
+        creator.obj_for_type(type: account.class.to_s)
+      }.to raise_error ArgumentError
+      expect {
+        creator.obj_for_type(type: account.class.to_s, id: account.id)
+      }.to_not raise_error
+    end
+
+    it 'returns nil if the type isnt valid' do
+      expect(creator.obj_for_type(type: 'Woah', id: 123)).to eq nil
+    end
+
+    context 'accounts' do
+      it 'returns a users account' do
+        expect(
+          creator.obj_for_type(type: account.class.to_s, id: account.id)
+        ).to eq account
+      end
+
+      it 'returns nil if the user doesnt have access to the account' do
+        expect(user).to receive(:accounts).and_return Account.none
+        expect(
+          creator.obj_for_type(type: account.class.to_s, id: account.id)
+        ).to eq nil
+      end
+    end
+
+    context 'counterparties' do
+      it 'returns a users counterparty' do
+        expect(
+          creator.obj_for_type(
+            type: counterparty.class.to_s, id: counterparty.id
+          )
+        ).to eq counterparty
+      end
+
+      it 'returns nil if the user doesnt have access to the counterparty' do
+        expect(user).to receive(:counterparties).and_return Counterparty.none
+        expect(
+          creator.obj_for_type(
+            type: counterparty.class.to_s, id: counterparty.id
+          )
+        ).to eq nil
+      end
+    end
+
+    context 'goals' do
+      it 'returns a users goal' do
+        expect(
+          creator.obj_for_type(type: goal.class.to_s, id: goal.id)
+        ).to eq goal
+      end
+
+      it 'returns nil if the user doesnt have access to the goal' do
+        expect(user).to receive(:goals).and_return Goal.none
+        expect(
+          creator.obj_for_type(type: goal.class.to_s, id: goal.id)
+        ).to eq nil
+      end
+    end
+  end
+
+  describe '#validate_schedule' do
+    %w[weekly every_other_week].map do |freq|
+      context "#{freq} scheduled_transfer day range" do
+        let(:data) { { amount_in_cents: 10_000, frequency: freq, day_one: 1 } }
+
+        it 'records an error if the day is above range' do
+          data[:day_one] = 8
+          creator = described_class.new(user: user, data: data)
+          creator.validate_schedule
+          expect(creator.errors).to eq [
+               { field: 'day_one', error: 'must be between 1 and 7' }
+             ]
+        end
+
+        it 'records an error if the day is 0' do
+          data[:day_one] = 0
+          creator = described_class.new(user: user, data: data)
+          creator.validate_schedule
+          expect(creator.errors).to eq [
+               { field: 'day_one', error: 'must be between 1 and 7' }
+             ]
+        end
+
+        it 'returns an error if the day_one is nil' do
+          data[:day_one] = nil
+          creator = described_class.new(user: user, data: data)
+          creator.validate_schedule
+          expect(creator.errors).to eq [
+               { field: 'day_one', error: 'must be present' }
+             ]
+        end
+
+        it 'doesnt raise an error if day_one is 5' do
+          data[:day_one] = 5
+          creator = described_class.new(user: user, data: data)
+          creator.validate_schedule
+          expect(creator.errors).to eq []
+        end
+
+        it 'returns an error if the frequency is nil' do
+          data[:frequency] = nil
+          creator = described_class.new(user: user, data: data)
+          creator.validate_schedule
+          expect(creator.errors).to eq [
+               { field: 'frequency', error: 'must be present' }
+             ]
+        end
+      end
+    end
+
+    %w[monthly semi_monthly yearly semi_yearly].map do |freq|
+      context "#{freq} scheduled_transfer day range" do
+        let(:data) do
+          {
+            amount_in_cents: 10_000,
+            frequency: freq,
+            day_one: 1,
+            month_one: 1,
+            day_two: 15,
+            month_two: 6
+          }
+        end
+
+        it 'records an error if the day is above range' do
+          data[:day_one] = 32
+          creator = described_class.new(user: user, data: data)
+          creator.validate_schedule
+          expect(creator.errors).to eq [
+               { field: 'day_one', error: 'must be between 1 and 31' }
+             ]
+        end
+
+        it 'records an error if the day is 0' do
+          data[:day_one] = 0
+          creator = described_class.new(user: user, data: data)
+          creator.validate_schedule
+          expect(creator.errors).to eq [
+               { field: 'day_one', error: 'must be between 1 and 31' }
+             ]
+        end
+
+        it 'doesnt raise an error if day_one is 5' do
+          data[:day_one] = 5
+          creator = described_class.new(user: user, data: data)
+          creator.validate_schedule
+          expect(creator.errors).to eq []
+        end
+      end
+    end
+
+    context 'semi_monthly scheduled_transfer' do
+      let(:data) do
+        { amount_in_cents: 10_000, frequency: 'semi_monthly', day_one: 1 }
+      end
+
+      it 'records an error if day_two is out of bounds' do
+        data[:day_two] = nil
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq [{ field: 'day_two', error: 'must be present' }]
+        data[:day_two] = 0
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq [{ field: 'day_two', error: 'must be between 1 and 31' }]
+        data[:day_two] = 32
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq [{ field: 'day_two', error: 'must be between 1 and 31' }]
+        data[:day_two] = 5
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq []
+      end
+    end
+
+    context 'semi_yearly scheduled_transfer' do
+      let(:data) do
+        { amount_in_cents: 10_000, frequency: 'semi_yearly', day_one: 1 }
+      end
+
+      it 'records an error if day_two is out of bounds' do
+        data[:day_two] = nil
+        data[:month_one] = 1
+        data[:month_two] = 6
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq [{ field: 'day_two', error: 'must be present' }]
+        data[:day_two] = 0
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq [{ field: 'day_two', error: 'must be between 1 and 31' }]
+        data[:day_two] = 32
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq [{ field: 'day_two', error: 'must be between 1 and 31' }]
+        data[:day_two] = 5
+
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq []
+      end
+
+      it 'records an error if month_one is out of bounds' do
+        data[:month_one] = nil
+        data[:month_two] = 6
+        data[:day_two] = 1
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq [{ field: 'month_one', error: 'must be present' }]
+        data[:month_one] = 0
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq [{ field: 'month_one', error: 'must be between 1 and 12' }]
+        data[:month_one] = 13
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq [{ field: 'month_one', error: 'must be between 1 and 12' }]
+        data[:month_one] = 1
+
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq []
+      end
+
+      it 'records an error if month_two is out of bounds' do
+        data[:month_two] = nil
+        data[:day_two] = 1
+        data[:month_one] = 1
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq [{ field: 'month_two', error: 'must be present' }]
+        data[:month_two] = 0
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq [{ field: 'month_two', error: 'must be between 1 and 12' }]
+        data[:month_two] = 13
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq [{ field: 'month_two', error: 'must be between 1 and 12' }]
+        data[:month_two] = 1
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq []
+      end
+    end
+
+    context 'yearly scheduled_transfer' do
+      let(:data) do
+        { amount_in_cents: 10_000, frequency: 'yearly', day_one: 1 }
+      end
+
+      it 'records an error if month_one is out of bounds' do
+        data[:month_one] = nil
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq [{ field: 'month_one', error: 'must be present' }]
+        data[:month_one] = 0
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq [{ field: 'month_one', error: 'must be between 1 and 12' }]
+        data[:month_one] = 13
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq [{ field: 'month_one', error: 'must be between 1 and 12' }]
+        data[:month_one] = 1
+
+        expect(
+          described_class.new(user: user, data: data).validate_schedule.errors
+        ).to eq []
+      end
+    end
+  end
+end

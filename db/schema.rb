@@ -10,55 +10,67 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_06_03_184618) do
+ActiveRecord::Schema.define(version: 2020_06_16_200533) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
   enable_extension "uuid-ossp"
 
-  create_table "account_applications", force: :cascade do |t|
+  create_table "accessible_counterparties", force: :cascade do |t|
     t.integer "user_id", null: false
+    t.integer "counterparty_id", null: false
+    t.integer "added_by_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id", "counterparty_id"], name: "index_accessible_counterparties_on_user_id_and_counterparty_id", unique: true
+  end
+
+  create_table "account_applications", force: :cascade do |t|
     t.string "status", default: "pending", null: false
-    t.uuid "external_id", default: -> { "uuid_generate_v4()" }, null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "response_status_code"
     t.string "response"
     t.datetime "response_timestamp"
-    t.jsonb "profile_snapshot"
-    t.integer "product_id", null: false
+    t.text "user_ids", array: true
+    t.string "tp_id"
+    t.integer "account_id"
+    t.string "product", null: false
+    t.index ["account_id"], name: "index_account_applications_on_account_id"
+    t.index ["product"], name: "index_account_applications_on_product"
     t.index ["status"], name: "index_account_applications_on_status"
-    t.index ["user_id"], name: "index_account_applications_on_user_id"
+    t.index ["user_ids"], name: "index_account_applications_on_user_ids", using: :gin
+  end
+
+  create_table "account_ownerships", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "account_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id", "account_id"], name: "index_account_ownerships_on_user_id_and_account_id", unique: true
   end
 
   create_table "accounts", force: :cascade do |t|
-    t.integer "user_id", null: false
+    t.string "tp_id", null: false
+    t.string "status", null: false
     t.integer "account_application_id", null: false
-    t.integer "product_id", null: false
-    t.integer "galileo_account_number", null: false
-    t.string "cip"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.bigint "balance", default: 0
-    t.bigint "balance_without_pending", default: 0
-    t.bigint "pending_adjustments", default: 0
-    t.bigint "pending_billpay", default: 0
-    t.bigint "pending_purchase", default: 0
-    t.binary "account_number"
-    t.binary "account_number_key"
-    t.binary "account_number_iv"
-    t.integer "last_four"
-    t.integer "primary_account_id"
+    t.integer "last_available_balance", default: 0, null: false
+    t.datetime "first_transaction_at"
     t.datetime "initially_funded_at"
+    t.integer "mask"
+    t.string "name"
+    t.boolean "tp_locked"
+    t.boolean "tp_funded"
+    t.string "tp_type"
     t.datetime "last_updated_at"
-    t.datetime "first_card_transaction_at"
+    t.datetime "created_at"
+    t.datetime "updated_at"
+    t.integer "bill_reserve_target_in_cents", default: 0, null: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
-    t.index ["first_card_transaction_at"], name: "index_accounts_on_first_card_transaction_at"
-    t.index ["galileo_account_number"], name: "index_accounts_on_galileo_account_number"
+    t.index ["first_transaction_at"], name: "index_accounts_on_first_transaction_at"
     t.index ["last_updated_at"], name: "index_accounts_on_last_updated_at"
-    t.index ["primary_account_id"], name: "index_accounts_on_primary_account_id"
-    t.index ["user_id"], name: "index_accounts_on_user_id"
+    t.index ["tp_id"], name: "index_accounts_on_tp_id", unique: true
   end
 
   create_table "activity_events", force: :cascade do |t|
@@ -146,21 +158,18 @@ ActiveRecord::Schema.define(version: 2020_06_03_184618) do
 
   create_table "cards", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.integer "galileo_id", null: false
-    t.string "number", null: false
-    t.datetime "expiry_date"
-    t.integer "security_code"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "status", default: "pending", null: false
     t.datetime "activated_at"
-    t.integer "pin_fail_count", default: 0, null: false
-    t.datetime "pin_fail_date"
-    t.jsonb "freeze_info", default: {}, null: false
     t.datetime "last_transaction_at"
+    t.integer "last_four", null: false
+    t.string "tp_id", null: false
+    t.integer "user_id", null: false
     t.index ["account_id"], name: "index_cards_on_account_id"
-    t.index ["galileo_id"], name: "index_cards_on_galileo_id"
     t.index ["last_transaction_at"], name: "index_cards_on_last_transaction_at"
+    t.index ["tp_id"], name: "index_cards_on_tp_id", unique: true
+    t.index ["user_id"], name: "index_cards_on_user_id"
   end
 
   create_table "comment_read_receipts", force: :cascade do |t|
@@ -201,6 +210,40 @@ ActiveRecord::Schema.define(version: 2020_06_03_184618) do
     t.index ["source_type", "source_id"], name: "index_conversations_on_source_type_and_source_id"
   end
 
+  create_table "counterparties", force: :cascade do |t|
+    t.string "name_on_account", null: false
+    t.string "account_type", null: false
+    t.string "mask", null: false
+    t.string "street_line_1"
+    t.string "street_line_2"
+    t.string "city"
+    t.string "state"
+    t.string "postal_code"
+    t.integer "creator_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "tp_id"
+    t.string "plaid_access_token"
+    t.string "plaid_public_token"
+    t.string "plaid_verification_status"
+    t.string "plaid_account_id"
+    t.string "plaid_institution_id"
+    t.string "plaid_institution_name"
+    t.string "name"
+    t.datetime "deleted_at"
+    t.integer "deleted_by_id"
+    t.string "plaid_webhook_id"
+    t.boolean "linked", default: true, null: false
+    t.datetime "plaid_verification_expired_at"
+    t.index ["creator_id"], name: "index_counterparties_on_creator_id"
+    t.index ["deleted_at"], name: "index_counterparties_on_deleted_at"
+    t.index ["linked"], name: "index_counterparties_on_linked"
+    t.index ["plaid_access_token"], name: "index_counterparties_on_plaid_access_token"
+    t.index ["plaid_account_id"], name: "index_counterparties_on_plaid_account_id"
+    t.index ["plaid_verification_expired_at"], name: "index_counterparties_on_plaid_verification_expired_at"
+    t.index ["tp_id"], name: "index_counterparties_on_tp_id"
+  end
+
   create_table "decryption_logs", force: :cascade do |t|
     t.integer "decrypter_id", null: false
     t.integer "source_id", null: false
@@ -235,7 +278,7 @@ ActiveRecord::Schema.define(version: 2020_06_03_184618) do
     t.datetime "updated_at", precision: 6, null: false
   end
 
-  create_table "galileo_api_logs", force: :cascade do |t|
+  create_table "external_api_logs", force: :cascade do |t|
     t.integer "source_id"
     t.string "source_type"
     t.string "status"
@@ -244,6 +287,7 @@ ActiveRecord::Schema.define(version: 2020_06_03_184618) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.uuid "transaction_id", default: -> { "uuid_generate_v4()" }, null: false
+    t.string "service"
   end
 
   create_table "goal_ledger_items", force: :cascade do |t|
@@ -305,6 +349,15 @@ ActiveRecord::Schema.define(version: 2020_06_03_184618) do
     t.index ["sender_id"], name: "index_invitations_on_sender_id"
   end
 
+  create_table "link_logs", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.jsonb "data", null: false
+    t.string "source", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id"], name: "index_link_logs_on_user_id"
+  end
+
   create_table "message_digests", force: :cascade do |t|
     t.integer "user_id", null: false
     t.text "comment_ids", default: [], null: false, array: true
@@ -333,14 +386,6 @@ ActiveRecord::Schema.define(version: 2020_06_03_184618) do
     t.index ["target_id", "target_type"], name: "index_network_transfers_on_target_id_and_target_type"
   end
 
-  create_table "products", force: :cascade do |t|
-    t.string "name", null: false
-    t.integer "external_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["external_id"], name: "index_products_on_external_id", unique: true
-  end
-
   create_table "profiles", force: :cascade do |t|
     t.integer "user_id", null: false
     t.date "date_of_birth"
@@ -359,6 +404,7 @@ ActiveRecord::Schema.define(version: 2020_06_03_184618) do
     t.binary "ssn_key"
     t.binary "ssn_iv"
     t.date "anniversary"
+    t.string "citizenship"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
@@ -420,6 +466,28 @@ ActiveRecord::Schema.define(version: 2020_06_03_184618) do
     t.index ["user_ids"], name: "index_relationships_on_user_ids", unique: true
   end
 
+  create_table "scheduled_transfers", force: :cascade do |t|
+    t.string "frequency", null: false
+    t.integer "amount_in_cents", null: false
+    t.integer "from_id", null: false
+    t.string "from_type", null: false
+    t.integer "to_id", null: false
+    t.string "to_type", null: false
+    t.integer "day_one"
+    t.integer "day_two"
+    t.integer "month_one"
+    t.integer "month_two"
+    t.integer "creator_id", null: false
+    t.datetime "deleted_at"
+    t.integer "deleted_by_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["creator_id"], name: "index_scheduled_transfers_on_creator_id"
+    t.index ["frequency"], name: "index_scheduled_transfers_on_frequency"
+    t.index ["from_id", "from_type"], name: "index_scheduled_transfers_on_from_id_and_from_type"
+    t.index ["to_id", "to_type"], name: "index_scheduled_transfers_on_to_id_and_to_type"
+  end
+
   create_table "sms_logs", force: :cascade do |t|
     t.integer "recipient_id", null: false
     t.string "phone_number", null: false
@@ -444,6 +512,27 @@ ActiveRecord::Schema.define(version: 2020_06_03_184618) do
     t.index ["gal_id"], name: "index_trans_on_gal_id", unique: true
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["pending"], name: "index_trans_on_pending"
+  end
+
+  create_table "transfers", force: :cascade do |t|
+    t.integer "from_id", null: false
+    t.string "from_type", null: false
+    t.integer "to_id", null: false
+    t.string "to_type", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "service", null: false
+    t.datetime "process_at"
+    t.datetime "processed_at"
+    t.string "status", default: "hold", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.integer "scheduled_transfer_id"
+    t.index ["from_id", "from_type"], name: "index_transfers_on_from_id_and_from_type"
+    t.index ["process_at"], name: "index_transfers_on_process_at"
+    t.index ["processed_at"], name: "index_transfers_on_processed_at"
+    t.index ["scheduled_transfer_id"], name: "index_transfers_on_scheduled_transfer_id"
+    t.index ["status"], name: "index_transfers_on_status"
+    t.index ["to_id", "to_type"], name: "index_transfers_on_to_id_and_to_type"
   end
 
   create_table "user_conversations", force: :cascade do |t|
@@ -481,7 +570,9 @@ ActiveRecord::Schema.define(version: 2020_06_03_184618) do
     t.integer "verification_code"
     t.datetime "verified_at"
     t.text "seen_ftes", default: [], array: true
+    t.string "tp_id"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
+    t.index ["tp_id"], name: "index_users_on_tp_id"
     t.index ["verified_at"], name: "index_users_on_verified_at"
   end
 
@@ -490,6 +581,15 @@ ActiveRecord::Schema.define(version: 2020_06_03_184618) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["name"], name: "index_waitlists_on_name"
+  end
+
+  create_table "webhook_records", force: :cascade do |t|
+    t.jsonb "params"
+    t.string "source"
+    t.datetime "processed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["source", "processed_at"], name: "index_webhook_records_on_source_and_processed_at"
   end
 
 end

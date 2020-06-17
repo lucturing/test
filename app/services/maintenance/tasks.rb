@@ -4,13 +4,16 @@ module Maintenance
     BALANCE_UPDATE_HOUR = 8
 
     def p_time
-      Time.now.utc.in_time_zone("Pacific Time (US & Canada)")
+      Time.now.utc.in_time_zone('Pacific Time (US & Canada)')
     end
 
     def run_hourly
       Mailers::DigestMailerJob.perform_later
       Accounts::BalanceSnapshotJob.perform_later if p_time.hour == SNAPSHOT_HOUR
-      Accounts::BalanceNotificationJob.perform_later if p_time.hour == BALANCE_UPDATE_HOUR
+      if p_time.hour == BALANCE_UPDATE_HOUR
+        Accounts::BalanceNotificationJob.perform_later
+      end
+      Counterparties::AchUpdaterJob.perform_later if p_time.hour % 2 == 0
       true
     end
 

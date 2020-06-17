@@ -6,6 +6,7 @@ class Types::QueryType < Types::BaseObject
   field :check_email_status, resolver: Resolvers::CheckEmailStatus
   field :conversations, resolver: Resolvers::Conversations
   field :conversation, resolver: Resolvers::Conversation
+  field :counterparties, resolver: Resolvers::Counterparties
   field :current_user, resolver: Resolvers::CurrentUser, null: true
   field :goals, resolver: Resolvers::Goals, null: true
   field :transaction, resolver: Resolvers::Transaction, null: true
