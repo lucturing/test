@@ -92,6 +92,7 @@ class AlertsPresenter
       title: quote&.title,
       subtitle: quote&.author,
       event: 'quote',
+      source: nil,
       source_id: nil,
       source_type: nil,
       status: 'active'
