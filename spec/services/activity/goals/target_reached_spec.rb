@@ -20,6 +20,7 @@ RSpec.describe Activity::Goals::TargetReached do
       expect(alert.subtitle).to eq 'Click to celebrate with your partner'
       expect(alert.event).to eq Activity::Goals::TargetReached::EVENT
       expect(alert.meta).to eq({ 'id' => goal.id })
+      expect(alert.source).to eq goal
     end
 
     it 'properly uses the partner name if there is one' do

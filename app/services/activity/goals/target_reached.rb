@@ -15,7 +15,8 @@ module Activity
               user.partner&.first_name || 'your partner'
             }",
           event: EVENT,
-          meta: meta
+          meta: meta,
+          source: goal
         )
       end
 
