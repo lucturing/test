@@ -29,11 +29,11 @@ module Accounts
     end
 
     def checking_balance
-      balance - savings_balance
+      balance = savings_balance
     end
 
     def available_checking_balance
-      checking_balance - bill_reserve_balance
+      checking_balance = bill_reserve_balance
     end
 
     def bill_reserve_balance
