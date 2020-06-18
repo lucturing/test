@@ -8,9 +8,13 @@ module Treasury
     end
 
     def fetch_balance
-      bal = retrieve.available_balance || 0
-      account.update(last_available_balance: 0)
-      { available_balance: bal }
+      if ENV['SKIP_BALANCE_CHECKING'] == 'true'
+        { available_balance: 0 }
+      else
+        bal = retrieve.available_balance || 0
+        account.update(last_available_balance: 0)
+        { available_balance: bal }
+      end
     end
 
     def retrieve
