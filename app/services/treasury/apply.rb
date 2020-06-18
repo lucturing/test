@@ -11,8 +11,11 @@ module Treasury
     end
 
     def update_from_source
+      return false unless account_application
       data = retrieve
-      if data.account_id.present?
+      account_application.update(status: data.status)
+
+      if data.account_id.present? && account_application.account.nil?
         Account.new.create_from_id(
           id: data.account_id, account_application: account_application
         )
@@ -31,23 +34,24 @@ module Treasury
     end
 
     def submit
-      return false unless user && partner && !account_application
-      if AccountApplication.where(user_ids: [user.id, partner.id]).exists?
-        return false
-      end
+      return nil unless user && !account_application
+      return nil if user.account_applications.present?
       if user.tp_id.nil?
         PersonApplication.new.create_from_user(user: user)
         user.reload
       end
-      if partner.tp_id.nil?
+
+      if partner && partner.tp_id.nil?
         PersonApplication.new.create_from_user(user: partner)
         partner.reload
       end
 
-      return false unless user.tp_id && partner.tp_id
+      return nil unless user.tp_id #&& partner.tp_id
       @account_application =
         AccountApplication.create(
-          user_ids: [user.id, partner.id], status: 'pending', product: PRODUCT
+          user_ids: [user.id, partner&.id].compact,
+          status: 'pending',
+          product: PRODUCT
         )
 
       response =
@@ -68,7 +72,10 @@ module Treasury
               account: OpenStruct.new(tp_id: response.data.account_id)
             ).retrieve
           account =
-            Account.new.create_from_response(account_data, [user, partner])
+            Account.new.create_from_response(
+              account_data,
+              [user, partner].compact
+            )
         end
         account_application
       else

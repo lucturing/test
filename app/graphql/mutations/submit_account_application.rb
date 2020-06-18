@@ -17,57 +17,27 @@ module Mutations
         )
       end
 
-      unless current_user.partner
-        return(
-          OpenStruct.new(
-            account_application: nil,
-            errors: [error_response('user', 'must have a partner')]
-          )
-        )
-      end
-
       # @todo remove these when we start collecting in onboarding
-      current_user.update(date_of_birth: 30.years.ago, citizenship: 'US')
-      current_user.partner.update(
-        date_of_birth: 30.years.ago, citizenship: 'US'
-      )
+      current_user.profile.update(citizenship: 'US')
 
       account_app =
         Treasury::Apply.new(user: current_user, partner: current_user.partner)
           .submit
 
-      unless account_app.valid_for_submission?
-        return(
-          OpenStruct.new(
-            account_application: account_app,
-            errors:
-              account_app.missing_submission_keys.map do |k|
-                error_response(k, 'must be present')
-              end
-          )
-        )
-      end
-
-      if submit_now
-        account_app.submit
-
-        if account_app.success?
-          # account created successfully. invite partner to setup shared.
-          current_user.invitations.unclaimed.map(&:handle_delivery)
-          unless current_user.completed_onboarding_at
-            current_user.update(completed_onboarding_at: Time.now.utc)
-          end
-          OpenStruct.new(account_application: account_app, errors: [])
-        else
-          OpenStruct.new(
-            account_application: account_app,
-            errors: [error_response('response', account_app.response)]
-          )
-        end
-      else
+      if account_app.persisted?
         AccountApplications::SubmissionJob.perform_later(id: account_app.id)
+
+        # @todo find a new place to deliver this from
+        # account created successfully. invite partner to setup shared.
+        # current_user.invitations.unclaimed.map(&:handle_delivery)
+        unless current_user.completed_onboarding_at
+          current_user.update(completed_onboarding_at: Time.now.utc)
+        end
+        OpenStruct.new(account_application: account_app, errors: [])
+      else
         OpenStruct.new(
-          account_application: account_app, errors: model_errors(account_app)
+          account_application: account_app,
+          errors: [error_response('response', account_app.response)]
         )
       end
     end

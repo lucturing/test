@@ -86,7 +86,7 @@ module Mutations
       end
 
       changed_fields = fields_changed_to_notify(args)
-      if changed_fields.present?
+      if changed_fields.present? && current_user.accounts.present?
         UserMailer.profile_changed(user: current_user, fields: changed_fields)
           .deliver
       end
@@ -136,6 +136,14 @@ module Mutations
       end
 
       if args[:date_of_birth].present?
+        # return(
+        #   OpenStruct.new(
+        #     user: current_user,
+        #     errors: [
+        #       error_response('date_of_birth', 'must be atleast 18 years of age')
+        #     ]
+        #   )
+        # )
         to_update[:date_of_birth] = args[:date_of_birth]
       end
       if args[:individual_annual_income].present?

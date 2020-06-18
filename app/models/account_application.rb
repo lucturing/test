@@ -35,17 +35,20 @@ class AccountApplication < ApplicationRecord
     true
   end
 
-  def submit
-    return false if response.present?
-    return true
-  end
-
   def missing_submission_keys
     []
   end
 
   def success?
     true
+  end
+
+  def update_tp_status
+    tp_client.update_from_source
+  end
+
+  def tp_client
+    Treasury::Apply.new(account_application: self)
   end
 
   # ActivityEvent.create(event: 'account_created_as_partner', user: user)
