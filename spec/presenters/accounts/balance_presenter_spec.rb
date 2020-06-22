@@ -26,7 +26,8 @@ RSpec.describe Accounts::BalancePresenter do
            checking_balance: 15_000,
            available_checking_balance: 10_000,
            bill_reserve_target_balance: 5000,
-           bill_reserve_balance: 5000
+           bill_reserve_balance: 5000,
+           last_updated_at: nil
          )
     end
   end

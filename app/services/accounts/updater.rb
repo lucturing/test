@@ -31,9 +31,7 @@ module Accounts
     end
 
     def process
-      Treasury::Handlers::UpdateBalance.new(
-        account: account, data: account.raw_balance_data
-      ).process
+      Treasury::Account.new(account: account).fetch_balance
     end
   end
 end

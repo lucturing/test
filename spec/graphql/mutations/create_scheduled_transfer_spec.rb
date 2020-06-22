@@ -4,7 +4,7 @@ include GraphQL::TestHelpers
 describe Mutations::CreateScheduledTransfer do
   let(:to) { create(:account) }
   let!(:user) { to.users.first }
-  let(:from) { create(:counterparty, creator: user) }
+  let!(:from) { create(:counterparty, creator: user) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -18,6 +18,12 @@ describe Mutations::CreateScheduledTransfer do
       to_id: to.id,
       to_type: to.class.to_s
     }
+  end
+
+  before do
+    AccessibleCounterparty.create!(
+      counterparty: from, user: user, added_by_id: user.id
+    )
   end
 
   describe '#resolve' do

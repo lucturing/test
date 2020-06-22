@@ -29,6 +29,8 @@
 #
 
 class User < ApplicationRecord
+  attr_accessor :do_not_email_create
+
   belongs_to :pfm_user
   has_one :profile
   has_many :alerts
@@ -133,7 +135,11 @@ class User < ApplicationRecord
   end
 
   def log_creation
-    ActivityEvent.create(user_id: id, event: 'user_created')
+    ActivityEvent.create(
+      user_id: id,
+      event: 'user_created',
+      meta: { do_not_email: do_not_email_create }
+    )
   end
 
   def name

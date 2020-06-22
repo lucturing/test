@@ -12,28 +12,29 @@ module Accounts
         savings_balance: savings_balance,
         checking_balance: checking_balance,
         available_checking_balance: available_checking_balance,
-        bill_reserve_target_balance: bill_reserve_balance,
-        bill_reserve_balance: bill_reserve_balance
+        bill_reserve_target_balance: bill_reserve_target_balance,
+        bill_reserve_balance: bill_reserve_balance,
+        last_updated_at: account.last_balance_updates_at
       )
     end
 
     def balance
-      @total ||= account.available_balance
+      @total ||= account.available_balance || 0
     end
 
     def savings_balance
       @savings_balance ||=
         Goal.where(user_ids: account.user_ids.map(&:to_s)).sum(
           &:balance_in_cents
-        )
+        ) || 0
     end
 
     def checking_balance
-      balance = savings_balance
+      balance - savings_balance
     end
 
     def available_checking_balance
-      checking_balance = bill_reserve_balance
+      checking_balance - bill_reserve_balance
     end
 
     def bill_reserve_balance

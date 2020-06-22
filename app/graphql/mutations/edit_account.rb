@@ -26,11 +26,10 @@ module Mutations
         )
       end
 
-      if bill_reserve_target_in_cents
+      unless bill_reserve_target_in_cents.nil?
         account.bill_reserve_target_in_cents = bill_reserve_target_in_cents
       end
       account.save
-
       OpenStruct.new(account: account, errors: [])
     end
   end

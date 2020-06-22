@@ -20,10 +20,25 @@ RSpec.describe AccountApplications::SubmissionJob, type: :job do
 
   it 'submits the application if its valid' do
     expect(app).to receive(:valid_for_submission?).and_return true
-    expect(app).to receive(:submit)
+    expect(app).to receive(:update_tp_status)
     expect(AccountApplication).to receive(:find_by).with(
       id: app.id
     ).and_return app
+    perform
+  end
+
+  it 're-enqueues the job if the application status isnt completed' do
+    expect(app).to receive(:valid_for_submission?).and_return true
+    expect(app).to receive(:update_tp_status).and_call_original
+    expect_any_instance_of(Treasury::Apply).to receive(
+      :retrieve
+    ).and_return OpenStruct.new(status: 'submitted')
+    expect(AccountApplication).to receive(:find_by).with(
+      id: app.id
+    ).and_return app
+    expect(described_class).to receive_message_chain(:set, :perform_later).with(
+      id: app.id
+    )
     perform
   end
 

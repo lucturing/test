@@ -11,6 +11,7 @@ module Wasabi
     config.load_defaults 6.0
     config.filter_parameters << :password
     config.filter_parameters << :ssn
+    config.filter_parameters << :tin
     config.filter_parameters << :social_security_number
     config.filter_parameters << :account_number
     config.filter_parameters << :routing_number
@@ -23,7 +24,8 @@ module Wasabi
         else
           origins '*'
         end
-        resource '*', headers: :any, methods: [:get, :patch, :put, :delete, :post, :options]
+        resource '*',
+                 headers: :any, methods: %i[get patch put delete post options]
       end
     end
   end

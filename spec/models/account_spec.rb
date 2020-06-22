@@ -7,6 +7,8 @@
 #  first_transaction_at         :datetime
 #  initially_funded_at          :datetime
 #  last_available_balance       :integer          default(0), not null
+#  last_balance_updates_at      :datetime
+#  last_current_balance         :integer          default(0), not null
 #  last_updated_at              :datetime
 #  mask                         :integer
 #  name                         :string

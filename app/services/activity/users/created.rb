@@ -12,7 +12,8 @@ module Activity
           subtitle: 'Add 💰 to your account to get started.',
           event: FUNDING_ALERT_EVENT
         ) unless Alert.exists?(user_id: user.id, event: FUNDING_ALERT_EVENT)
-        UserMailer.verify(user: user).deliver
+
+        UserMailer.verify(user: user).deliver unless meta['do_not_email']
       end
 
       def process_async

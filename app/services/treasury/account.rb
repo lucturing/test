@@ -9,11 +9,22 @@ module Treasury
 
     def fetch_balance
       if ENV['SKIP_BALANCE_CHECKING'] == 'true'
-        { available_balance: 0 }
+        {
+          available_balance: 0, current_balance: 0, last_balance_updates_at: nil
+        }
       else
         bal = retrieve.available_balance || 0
-        account.update(last_available_balance: 0)
-        { available_balance: bal }
+        cur_bal = retrieve.current_balance || 0
+        account.update(
+          last_available_balance: bal,
+          last_current_balance: cur_bal,
+          last_balance_updates_at: Time.now.utc
+        )
+        {
+          available_balance: bal,
+          current_balance: cur_bal,
+          last_balance_updates_at: account.last_balance_updates_at
+        }
       end
     end
 

@@ -63,14 +63,6 @@ RSpec.describe Accounts::Updater do
         expect(Treasury::Account).to receive(:new).with(
           account: account
         ).and_return treasury
-        ub =
-          Treasury::Handlers::UpdateBalance.new(
-            account: account, data: balance_data
-          )
-        expect(ub).to receive(:process)
-        expect(Treasury::Handlers::UpdateBalance).to receive(:new).with(
-          account: account, data: balance_data
-        ).and_return ub
         subject.process
       end
     end

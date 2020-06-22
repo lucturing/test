@@ -11,11 +11,21 @@ module ScheduledTransfers
     end
 
     def date_one
-      Date.parse("#{Time.now.utc.year}-#{month_one}-#{day_one}")
+      if frequency.in? %w[weekly every_other_week]
+        d = Time.now.utc.to_date
+        # day one is 1-7. wday is 0-6
+        d += 1.day while d.wday != (day_one - 1)
+        d
+      else
+        return nil unless month_one && day_one
+        Date.parse("#{xfer.created_at.year}-#{month_one}-#{day_one}")
+      end
     end
 
     def date_two
-      Date.parse("#{Time.now.utc.year}-#{month_two}-#{day_two}")
+      return nil unless frequency.in? %w[semi_monthly semi_yearly]
+      return nil unless month_two && day_two
+      Date.parse("#{xfer.created_at.year}-#{month_two}-#{day_two}")
     end
 
     def modifier
@@ -36,11 +46,20 @@ module ScheduledTransfers
         end
     end
 
+    def next_date
+      if frequency == 'onetime'
+        date_one < Date.today ? nil : date_one
+      else
+        list.reject { |d| d < Date.today }[0]
+      end
+    end
+
     def list(limit: 1.year.from_now)
       dates = []
+
       if frequency == 'onetime'
         dates << date_one
-      elsif frequency.in? ['weekly', 'every_other_week', 'monthly, yearly']
+      elsif frequency.in? %w[weekly every_other_week monthly yearly]
         d = date_one
         while d <= limit
           dates << d
@@ -50,10 +69,10 @@ module ScheduledTransfers
         d = date_one
         d2 = date_two
 
-        while d <= limit && d2 <= limit
+        while d <= limit
           dates << d
           d += modifier
-          dates << d2
+          dates << d2 if d2 <= limit
           d2 += modifier
         end
       end
