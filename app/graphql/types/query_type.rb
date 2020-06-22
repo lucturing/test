@@ -9,6 +9,7 @@ class Types::QueryType < Types::BaseObject
   field :conversation, resolver: Resolvers::Conversation
   field :counterparties, resolver: Resolvers::Counterparties
   field :current_user, resolver: Resolvers::CurrentUser, null: true
+  field :goal, resolver: Resolvers::Goal, null: true
   field :goals, resolver: Resolvers::Goals, null: true
   field :transaction, resolver: Resolvers::Transaction, null: true
   field :transactions, resolver: Resolvers::Transactions, null: true
