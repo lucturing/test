@@ -6,10 +6,10 @@ RSpec.describe Goals::Creator do
     {
       nickname: 'My goal',
       goal_type: 'custom',
-      target_amount_in_cents: 120000,
+      target_amount_in_cents: 120_000,
       target_date: 1.year.from_now.to_date,
       autosave: true,
-      auto_amount_in_cents: 10000,
+      auto_amount_in_cents: 10_000,
       auto_frequency: 'semi_yearly',
       auto_start_date: 1.week.from_now.to_date,
       auto_day_one: 1,
@@ -21,16 +21,14 @@ RSpec.describe Goals::Creator do
 
   describe '#new' do
     it 'expects two arguments' do
-      expect{ described_class.new }.to raise_error ArgumentError
-      expect{ described_class.new(user: user) }.to raise_error ArgumentError
-      expect{ described_class.new(user: user, data: {}) }.to_not raise_error
+      expect { described_class.new }.to raise_error ArgumentError
+      expect { described_class.new(user: user) }.to raise_error ArgumentError
+      expect { described_class.new(user: user, data: {}) }.to_not raise_error
     end
 
     it 'instantiates a new goal with expected attributes' do
       creator = described_class.new(user: user, data: data)
-      data.map do |key, value|
-        expect(creator.goal.send(key)).to eq value
-      end
+      data.map { |key, value| expect(creator.goal.send(key)).to eq value }
       expect(creator.goal.user_ids).to eq [user.id.to_s]
       expect(creator.goal.creator_id).to eq user.id
     end
@@ -95,7 +93,9 @@ RSpec.describe Goals::Creator do
       creator = described_class.new(user: user, data: data)
       creator.create
       expect(creator.goal.persisted?).to eq false
-      expect(creator.errors).to match_array [{ field: 'nickname', error: "can't be blank" }]
+      expect(creator.errors).to match_array [
+                    { field: 'nickname', error: "can't be blank" }
+                  ]
     end
   end
 
@@ -107,16 +107,16 @@ RSpec.describe Goals::Creator do
       expect(creator.errors).to eq []
     end
 
-    %w(weekly every_other_week).map do |freq|
+    %w[weekly every_other_week].map do |freq|
       context "#{freq} goal day range" do
         let(:data) do
           {
             nickname: 'My goal',
             goal_type: 'custom',
-            target_amount_in_cents: 120000,
+            target_amount_in_cents: 120_000,
             target_date: 1.year.from_now.to_date,
             autosave: true,
-            auto_amount_in_cents: 10000,
+            auto_amount_in_cents: 10_000,
             auto_frequency: freq,
             auto_start_date: 1.week.from_now.to_date,
             auto_day_one: 1
@@ -127,17 +127,21 @@ RSpec.describe Goals::Creator do
           data[:auto_day_one] = 8
           creator = described_class.new(user: user, data: data)
           creator.validate_autosave
-          expect(creator.errors).to eq [{ field: 'auto_day_one', error: 'must be between 1 and 7' }]
+          expect(creator.errors).to eq [
+               { field: 'auto_day_one', error: 'must be between 1 and 7' }
+             ]
         end
 
         it 'records an error if the day is 0' do
           data[:auto_day_one] = 0
           creator = described_class.new(user: user, data: data)
           creator.validate_autosave
-          expect(creator.errors).to eq [{ field: 'auto_day_one', error: 'must be between 1 and 7' }]
+          expect(creator.errors).to eq [
+               { field: 'auto_day_one', error: 'must be between 1 and 7' }
+             ]
         end
 
-        it "doesnt raise an error if auto_day_one is 5" do
+        it 'doesnt raise an error if auto_day_one is 5' do
           data[:auto_day_one] = 5
           creator = described_class.new(user: user, data: data)
           creator.validate_autosave
@@ -146,16 +150,16 @@ RSpec.describe Goals::Creator do
       end
     end
 
-    %w(monthly semi_monthly yearly semi_yearly).map do |freq|
+    %w[monthly semi_monthly yearly semi_yearly].map do |freq|
       context "#{freq} goal day range" do
         let(:data) do
           {
             nickname: 'My goal',
             goal_type: 'custom',
-            target_amount_in_cents: 120000,
+            target_amount_in_cents: 120_000,
             target_date: 1.year.from_now.to_date,
             autosave: true,
-            auto_amount_in_cents: 10000,
+            auto_amount_in_cents: 10_000,
             auto_frequency: freq,
             auto_start_date: 1.week.from_now.to_date,
             auto_day_one: 1,
@@ -169,17 +173,21 @@ RSpec.describe Goals::Creator do
           data[:auto_day_one] = 32
           creator = described_class.new(user: user, data: data)
           creator.validate_autosave
-          expect(creator.errors).to eq [{ field: 'auto_day_one', error: 'must be between 1 and 31' }]
+          expect(creator.errors).to eq [
+               { field: 'auto_day_one', error: 'must be between 1 and 31' }
+             ]
         end
 
         it 'records an error if the day is 0' do
           data[:auto_day_one] = 0
           creator = described_class.new(user: user, data: data)
           creator.validate_autosave
-          expect(creator.errors).to eq [{ field: 'auto_day_one', error: 'must be between 1 and 31' }]
+          expect(creator.errors).to eq [
+               { field: 'auto_day_one', error: 'must be between 1 and 31' }
+             ]
         end
 
-        it "doesnt raise an error if auto_day_one is 5" do
+        it 'doesnt raise an error if auto_day_one is 5' do
           data[:auto_day_one] = 5
           creator = described_class.new(user: user, data: data)
           creator.validate_autosave
@@ -193,10 +201,10 @@ RSpec.describe Goals::Creator do
         {
           nickname: 'My goal',
           goal_type: 'custom',
-          target_amount_in_cents: 120000,
+          target_amount_in_cents: 120_000,
           target_date: 1.year.from_now.to_date,
           autosave: true,
-          auto_amount_in_cents: 10000,
+          auto_amount_in_cents: 10_000,
           auto_frequency: 'semi_monthly',
           auto_start_date: 1.week.from_now.to_date,
           auto_day_one: 1
@@ -207,15 +215,15 @@ RSpec.describe Goals::Creator do
         data[:auto_day_two] = nil
         expect(
           described_class.new(user: user, data: data).validate_autosave.errors
-        ).to eq [{ field: 'auto_day_two', error: 'must be present'}]
+        ).to eq [{ field: 'auto_day_two', error: 'must be present' }]
         data[:auto_day_two] = 0
         expect(
           described_class.new(user: user, data: data).validate_autosave.errors
-        ).to eq [{ field: 'auto_day_two', error: 'must be between 1 and 31'}]
+        ).to eq [{ field: 'auto_day_two', error: 'must be between 1 and 31' }]
         data[:auto_day_two] = 32
         expect(
           described_class.new(user: user, data: data).validate_autosave.errors
-        ).to eq [{ field: 'auto_day_two', error: 'must be between 1 and 31'}]
+        ).to eq [{ field: 'auto_day_two', error: 'must be between 1 and 31' }]
         data[:auto_day_two] = 5
         expect(
           described_class.new(user: user, data: data).validate_autosave.errors
@@ -228,10 +236,10 @@ RSpec.describe Goals::Creator do
         {
           nickname: 'My goal',
           goal_type: 'custom',
-          target_amount_in_cents: 120000,
+          target_amount_in_cents: 120_000,
           target_date: 1.year.from_now.to_date,
           autosave: true,
-          auto_amount_in_cents: 10000,
+          auto_amount_in_cents: 10_000,
           auto_frequency: 'semi_yearly',
           auto_start_date: 1.week.from_now.to_date,
           auto_day_one: 1
@@ -244,15 +252,15 @@ RSpec.describe Goals::Creator do
         data[:auto_month_two] = 6
         expect(
           described_class.new(user: user, data: data).validate_autosave.errors
-        ).to eq [{ field: 'auto_day_two', error: 'must be present'}]
+        ).to eq [{ field: 'auto_day_two', error: 'must be present' }]
         data[:auto_day_two] = 0
         expect(
           described_class.new(user: user, data: data).validate_autosave.errors
-        ).to eq [{ field: 'auto_day_two', error: 'must be between 1 and 31'}]
+        ).to eq [{ field: 'auto_day_two', error: 'must be between 1 and 31' }]
         data[:auto_day_two] = 32
         expect(
           described_class.new(user: user, data: data).validate_autosave.errors
-        ).to eq [{ field: 'auto_day_two', error: 'must be between 1 and 31'}]
+        ).to eq [{ field: 'auto_day_two', error: 'must be between 1 and 31' }]
         data[:auto_day_two] = 5
 
         expect(
@@ -266,15 +274,15 @@ RSpec.describe Goals::Creator do
         data[:auto_day_two] = 1
         expect(
           described_class.new(user: user, data: data).validate_autosave.errors
-        ).to eq [{ field: 'auto_month_one', error: 'must be present'}]
+        ).to eq [{ field: 'auto_month_one', error: 'must be present' }]
         data[:auto_month_one] = 0
         expect(
           described_class.new(user: user, data: data).validate_autosave.errors
-        ).to eq [{ field: 'auto_month_one', error: 'must be between 1 and 12'}]
+        ).to eq [{ field: 'auto_month_one', error: 'must be between 1 and 12' }]
         data[:auto_month_one] = 13
         expect(
           described_class.new(user: user, data: data).validate_autosave.errors
-        ).to eq [{ field: 'auto_month_one', error: 'must be between 1 and 12'}]
+        ).to eq [{ field: 'auto_month_one', error: 'must be between 1 and 12' }]
         data[:auto_month_one] = 1
 
         expect(
@@ -288,15 +296,15 @@ RSpec.describe Goals::Creator do
         data[:auto_month_one] = 1
         expect(
           described_class.new(user: user, data: data).validate_autosave.errors
-        ).to eq [{ field: 'auto_month_two', error: 'must be present'}]
+        ).to eq [{ field: 'auto_month_two', error: 'must be present' }]
         data[:auto_month_two] = 0
         expect(
           described_class.new(user: user, data: data).validate_autosave.errors
-        ).to eq [{ field: 'auto_month_two', error: 'must be between 1 and 12'}]
+        ).to eq [{ field: 'auto_month_two', error: 'must be between 1 and 12' }]
         data[:auto_month_two] = 13
         expect(
           described_class.new(user: user, data: data).validate_autosave.errors
-        ).to eq [{ field: 'auto_month_two', error: 'must be between 1 and 12'}]
+        ).to eq [{ field: 'auto_month_two', error: 'must be between 1 and 12' }]
         data[:auto_month_two] = 1
         expect(
           described_class.new(user: user, data: data).validate_autosave.errors
@@ -309,10 +317,10 @@ RSpec.describe Goals::Creator do
         {
           nickname: 'My goal',
           goal_type: 'custom',
-          target_amount_in_cents: 120000,
+          target_amount_in_cents: 120_000,
           target_date: 1.year.from_now.to_date,
           autosave: true,
-          auto_amount_in_cents: 10000,
+          auto_amount_in_cents: 10_000,
           auto_frequency: 'yearly',
           auto_start_date: 1.week.from_now.to_date,
           auto_day_one: 1
@@ -323,15 +331,15 @@ RSpec.describe Goals::Creator do
         data[:auto_month_one] = nil
         expect(
           described_class.new(user: user, data: data).validate_autosave.errors
-        ).to eq [{ field: 'auto_month_one', error: 'must be present'}]
+        ).to eq [{ field: 'auto_month_one', error: 'must be present' }]
         data[:auto_month_one] = 0
         expect(
           described_class.new(user: user, data: data).validate_autosave.errors
-        ).to eq [{ field: 'auto_month_one', error: 'must be between 1 and 12'}]
+        ).to eq [{ field: 'auto_month_one', error: 'must be between 1 and 12' }]
         data[:auto_month_one] = 13
         expect(
           described_class.new(user: user, data: data).validate_autosave.errors
-        ).to eq [{ field: 'auto_month_one', error: 'must be between 1 and 12'}]
+        ).to eq [{ field: 'auto_month_one', error: 'must be between 1 and 12' }]
         data[:auto_month_one] = 1
 
         expect(

@@ -46,6 +46,7 @@ module PlaidApi
       response =
         webhook_api.update(access_token, ENV.fetch('PLAID_CALLBACK_URL'))
       cp.update(plaid_webhook_id: response['item']['item_id'])
+      HiddenTemple::Counterparty.new(counterparty: cp).upsert
       cp
     end
 

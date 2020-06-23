@@ -13,8 +13,14 @@ module Treasury
           available_balance: 0, current_balance: 0, last_balance_updates_at: nil
         }
       else
-        bal = retrieve.available_balance || 0
-        cur_bal = retrieve.current_balance || 0
+        balance_data =
+          if ENV['HT_ENABLED'] == 'true'
+            HiddenTemple::Account.new(account: account).fetch_balances
+          else
+            retrieve
+          end
+        bal = balance_data.available_balance || 0
+        cur_bal = balance_data.current_balance || 0
         account.update(
           last_available_balance: bal,
           last_current_balance: cur_bal,
@@ -47,6 +53,8 @@ module Treasury
       account_application.users.map do |user|
         account.account_ownerships.create(user: user)
       end
+
+      HiddenTemple::Account.new(account: account).upsert
       account
     end
 
