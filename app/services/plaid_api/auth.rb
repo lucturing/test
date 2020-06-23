@@ -2,13 +2,15 @@ module PlaidApi
   class Auth < Base
     def ach_data_for_counterparty(counterparty:)
       response = retrieve(access_token: counterparty.plaid_access_token)
-      response.dig('numbers', 'ach').select do |account_data|
+      (response.dig('numbers', 'ach') || []).select do |account_data|
         account_data['account_id'] == counterparty.plaid_account_id
       end.first
     end
 
     def retrieve(access_token:)
       auth_api.get(access_token)
+    rescue Plaid::ItemError => e
+      return {}
     end
   end
 end

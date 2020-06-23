@@ -28,13 +28,13 @@ module Treasury
           data: {
             name_on_account: name_on_account,
             ach: {
-              account_number: ach_data.account_number,
-              routing_number: ach_data.routing_number,
+              account_number: ach_data.account,
+              routing_number: ach_data.routing,
               account_type: ach_data.account_type
             }
           }
         )
-      response.success? ? response.body : nil
+      response&.data
     end
   end
 end

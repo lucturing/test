@@ -1,6 +1,6 @@
 class Types::MutationType < Types::BaseObject
   field :claim_invitation, mutation: Mutations::ClaimInvitation
-  field :create_counterparty, mutation: Mutations::CreateCounterparty
+  field :create_counterparties, mutation: Mutations::CreateCounterparties
   field :create_invitation, mutation: Mutations::CreateInvitation
   field :create_comment, mutation: Mutations::CreateComment
   field :create_device_token, mutation: Mutations::CreateDeviceToken

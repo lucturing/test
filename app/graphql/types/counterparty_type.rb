@@ -7,4 +7,6 @@ class Types::CounterpartyType < Types::BaseObject
   field :name_on_account, String, null: true
   field :plaid_verification_status, String, null: true
   field :usable, Boolean, null: true
+  field :plaid_institution_name, String, null: true
+  field :logo_base64, String, null: true
 end

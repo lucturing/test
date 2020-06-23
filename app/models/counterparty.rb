@@ -43,6 +43,8 @@ class Counterparty < ApplicationRecord
   belongs_to :creator, class_name: 'User'
   has_many :accessible_counterparties
   has_many :users, through: :accessible_counterparties
+  has_one :pfm_institution,
+          primary_key: :plaid_institution_id, foreign_key: :plaid_id
 
   scope :active, -> { where(deleted_at: nil) }
   scope :eligible_for_ach_update,
@@ -57,5 +59,9 @@ class Counterparty < ApplicationRecord
 
   def active?
     deleted_at.nil?
+  end
+
+  def logo_base64
+    pfm_institution&.logo_base64
   end
 end

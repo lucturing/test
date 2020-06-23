@@ -19,10 +19,6 @@ module Treasury
       raw_response.body
     end
 
-    def msg
-      data&.msg
-    end
-
     def success?
       status == 200
     end

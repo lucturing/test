@@ -14,12 +14,14 @@ module PlaidApi
     end
 
     def process
+      wr = WebhookRecord.create(source: 'plaid', params: params)
       @counterparties =
         (params.accounts || []).map do |data|
           plaid_id = OpenStruct.new(data).id
           existing = Counterparty.find_by(plaid_account_id: plaid_id)
           existing ? update(existing: existing, data: data) : create(data)
         end.select(&:persisted?)
+      wr.update(processed_at: Time.now.utc)
       counterparties
     end
 
@@ -46,6 +48,11 @@ module PlaidApi
       response =
         webhook_api.update(access_token, ENV.fetch('PLAID_CALLBACK_URL'))
       cp.update(plaid_webhook_id: response['item']['item_id'])
+      if cp.plaid_verification_status.nil?
+        # might be authed, try and get creds
+        attempt_treasury_sync(cp)
+      end
+
       HiddenTemple::Counterparty.new(counterparty: cp).upsert
       cp
     end
@@ -68,6 +75,22 @@ module PlaidApi
         Raven.capture_message(e.message)
       end
       nil
+    end
+
+    def attempt_treasury_sync(cp)
+      ach_data = PlaidApi::Auth.new.ach_data_for_counterparty(counterparty: cp)
+
+      if ach_data
+        handler =
+          Treasury::Counterparty.new(
+            ach: ach_data.merge(account_type: cp.account_type),
+            name_on_account: user.full_name
+          )
+        response = handler.valid_for_create? ? handler.create : nil
+        if response
+          cp.update(tp_id: response.id, plaid_verification_status: 'verified')
+        end
+      end
     end
   end
 end

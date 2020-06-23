@@ -1,5 +1,5 @@
 module Mutations
-  class CreateCounterparty < BaseMutation
+  class CreateCounterparties < BaseMutation
     description 'Creates a counterparty from Plaid Link data for external in/out transfers'
 
     argument :metadata_json, String, required: true
