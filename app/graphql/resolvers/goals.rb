@@ -5,7 +5,7 @@ module Resolvers
     argument :include_archived, Boolean, required: false
 
     def resolve(include_archived: false)
-      return Goal.none unless current_user
+      return ::Goal.none unless current_user
       include_archived ? current_user.goals : current_user.goals.active
     end
   end

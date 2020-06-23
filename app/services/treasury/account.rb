@@ -15,7 +15,15 @@ module Treasury
       else
         balance_data =
           if ENV['HT_ENABLED'] == 'true'
-            HiddenTemple::Account.new(account: account).fetch_balances
+            begin
+              HiddenTemple::Account.new(account: account).fetch_balances
+            rescue StandardError
+              {
+                available_balance: 0,
+                current_balance: 0,
+                last_balance_updates_at: nil
+              }
+            end
           else
             retrieve
           end

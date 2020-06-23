@@ -24,14 +24,16 @@ RSpec.describe Relationship, type: :model do
 
   describe '.create_couple' do
     it 'creates a relationship with expected parameters' do
-      r =
-        Relationship.create_couple(
-          user: user, partner: partner, status: 'something'
-        )
-      expect(r.user_ids).to match_array([user.id, partner.id].map(&:to_s))
-      expect(r.primary_user).to eq user
-      expect(r.active_at.to_i).to eq Time.now.utc.to_i
-      expect(r.status).to eq 'something'
+      Timecop.freeze do
+        r =
+          Relationship.create_couple(
+            user: user, partner: partner, status: 'something'
+          )
+        expect(r.user_ids).to match_array([user.id, partner.id].map(&:to_s))
+        expect(r.primary_user).to eq user
+        expect(r.active_at.to_i).to eq Time.now.utc.to_i
+        expect(r.status).to eq 'something'
+      end
     end
   end
 
