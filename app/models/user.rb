@@ -38,10 +38,9 @@ class User < ApplicationRecord
   has_many :authored_comments, foreign_key: :creator_id, class_name: 'Comment'
   has_many :user_conversations
   has_many :conversations, through: :user_conversations
-  has_many :visible_comments, through: :conversations
+  has_many :visible_comments, through: :conversations, source: :comments
   has_many :push_events
   has_many :push_rollups
-  has_many :user_alerts
   has_many :device_tokens, dependent: :destroy
   has_many :activity_events
   has_many :user_waitlists

@@ -33,8 +33,11 @@
 class Admin < ApplicationRecord
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
-  devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable
+  devise :database_authenticatable,
+         :registerable,
+         :recoverable,
+         :rememberable,
+         :validatable
 
   has_many :decryption_logs, as: :decrypter
 
@@ -59,10 +62,10 @@ class Admin < ApplicationRecord
 
   # @todo move to roles
   def can_decrypt?
-    email.in? ['kevin@askzeta.com', 'engineering@askzeta.com']
+    email.in? %w[kevin@askzeta.com engineering@askzeta.com]
   end
 
   def full_name
-    [first_name, last_name].join(" ")
+    [first_name, last_name].join(' ')
   end
 end

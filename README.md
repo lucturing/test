@@ -15,6 +15,11 @@
 4. Finish running `bin/setup`
 5. Now you can run the app with `bin/start` (uses Foreman and the Procfile.dev to load)
 
+### To use Rails ERD
+
+1. Install graphviz - `brew install graphviz`
+2. run `bundle exec erd`
+
 # Deployment Environments
 
 1. Add staging with `git remote add staging https://git.heroku.com/zeta-wasabi-staging.git`
@@ -51,29 +56,36 @@ Replace the string `field` with the name of your attribute.
 2. Encryption logic is handled by additing the following macro to your model:
 
 ```ruby
-  encrypt_with_public_key :field, key_pair: URI.decode(ENV.fetch('SEC_KEY_1'))
+encrypt_with_public_key :field, key_pair: URI.decode(ENV.fetch('SEC_KEY_1'))
 ```
 
 3. Add accessor and logging methods for the field
 
 ```ruby
-  def decrypted_field(decrypter:, reason: nil)
-    log = DecryptionLog.new(decrypter: decrypter, source: self, field: 'field', notes: reason)
-    if decryption_authorized(decrypter)
-      log.result = 'authorized'
-      log.save
-      field.decrypt(ENV['SEC_PASS_1'])
-    else
-      log.result = 'unauthorized'
-      log.save
-      raise UnauthorizedDecryptionAttempt.new("#{decrypter.class} ##{decrypter.id} cannot decrypt 'field' on Profile ##{id}")
-    end
+def decrypted_field(decrypter:, reason: nil)
+  log =
+    DecryptionLog.new(
+      decrypter: decrypter, source: self, field: 'field', notes: reason
+    )
+  if decryption_authorized(decrypter)
+    log.result = 'authorized'
+    log.save
+    field.decrypt(ENV['SEC_PASS_1'])
+  else
+    log.result = 'unauthorized'
+    log.save
+    raise UnauthorizedDecryptionAttempt.new(
+            "#{decrypter.class} ##{
+              decrypter.id
+            } cannot decrypt 'field' on Profile ##{id}"
+          )
   end
+end
 
-  # update this for specific decryption authorization logic
-  def decryption_authorized(decrypter)
-    return true if decrypter.respond_to?(:can_decrypt?) && decrypter.can_decrypt?
-  end
+# update this for specific decryption authorization logic
+def decryption_authorized(decrypter)
+  return true if decrypter.respond_to?(:can_decrypt?) && decrypter.can_decrypt?
+end
 ```
 
 ## To rotate encryption keys
@@ -89,31 +101,30 @@ For a model like Profile, this solution would look like this:
 2. Create a new model called ProfileTemp that looks like the following:
 
 ```ruby
-  class ProfileTemp < ApplicationRecord
-    self.table_name = 'profiles'
+class ProfileTemp < ApplicationRecord
+  self.table_name = 'profiles'
 
-    encrypt_with_public_key :field, key_pair: ENV.fetch("OLD_SEC_KEY_1")
-
-  end
+  encrypt_with_public_key :field, key_pair: ENV.fetch('OLD_SEC_KEY_1')
+end
 ```
 
 3. Run code like such:
 
 ```ruby
-  ProfileTemp.order(:id).map do |temp|
-    profile = Profile.find_by(id: temp.id)
+ProfileTemp.order(:id).map do |temp|
+  profile = Profile.find_by(id: temp.id)
 
-    raw = temp.secure_field.decrypt(ENV['OLD_SEC_PASS_1'])
-    DecryptionLog.create(
-      decrypter: Admin.system,
-      source: profile,
-      field: 'secure_field',
-      notes: 'MM/DD/YYYY key rotation',
-      result: 'authorized'
-    )
+  raw = temp.secure_field.decrypt(ENV['OLD_SEC_PASS_1'])
+  DecryptionLog.create(
+    decrypter: Admin.system,
+    source: profile,
+    field: 'secure_field',
+    notes: 'MM/DD/YYYY key rotation',
+    result: 'authorized'
+  )
 
-    profile.update(secure_field: raw) if profile
-  end
+  profile.update(secure_field: raw) if profile
+end
 ```
 
 4. Once completed, remove the ProfileTemp model.
