@@ -6,7 +6,7 @@ module Resolvers
 
     type Types::ConversationType, null: true
 
-    def resolve(id:, source_type: nil, source_id: nil)
+    def resolve(id: nil, source_type: nil, source_id: nil)
       return nil unless current_user
 
       if source_type && source_id
