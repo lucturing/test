@@ -23,7 +23,8 @@
 # Deployment Environments
 
 1. Add staging with `git remote add staging https://git.heroku.com/zeta-wasabi-staging.git`
-2. Add production with `git remote add staging https://git.heroku.com/zeta-wasabi-prod.git`
+2. Add preprod with `git remote add preprod https://git.heroku.com/zeta-wasabi-preprod.git`
+3. Add production with `git remote add staging https://git.heroku.com/zeta-wasabi-prod.git`
 
 This app utilizes a deployment script in `bin`. You can deploy to any git remote environment by running `bin/deploy ENVIRONMENT` e.g. staging or production
 
