@@ -64,4 +64,8 @@ class Counterparty < ApplicationRecord
   def logo_base64
     pfm_institution&.logo_base64
   end
+
+  def brand_color
+    pfm_institution&.primary_color
+  end
 end
