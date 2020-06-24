@@ -4,10 +4,10 @@ module Resolvers
 
     type Types::GoalType, null: true
 
-    def resolve(include_archived: false, id:)
+    def resolve(id:)
       return nil unless current_user
 
-      current_user.goals.active.find_by(id: id)
+      current_user.goals.find_by(id: id)
     end
   end
 end
