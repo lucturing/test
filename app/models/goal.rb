@@ -58,6 +58,10 @@ class Goal < ApplicationRecord
     user_ids == goal.user_ids
   end
 
+  def can_be_commented_on_by?(user)
+    user_ids.map(&:to_s).include?(user.id.to_s)
+  end
+
   def archive!(by:)
     # @todo handle balance transfer to general goal fund
     update(archiver: by, archived_at: Time.now.utc)
