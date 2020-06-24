@@ -61,7 +61,7 @@ module Treasury
       account_application.users.map do |user|
         account.account_ownerships.create(user: user)
       end
-
+      account_application.update(status: 'approved')
       HiddenTemple::Account.new(account: account).upsert
       account
     end
