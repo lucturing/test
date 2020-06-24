@@ -12,5 +12,11 @@ module PlaidApi
     rescue Plaid::ItemError => e
       return {}
     end
+
+    def get_public_token(access_token:)
+      public_token_api.create(access_token)['public_token']
+    rescue ::Plaid::InvalidRequestError, ::Plaid::ItemError => e
+      nil
+    end
   end
 end

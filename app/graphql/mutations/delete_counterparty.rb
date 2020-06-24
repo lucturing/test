@@ -7,7 +7,7 @@ module Mutations
     field :ok, Boolean, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(id:, name: nil)
+    def resolve(id:)
       unless current_user
         return(
           OpenStruct.new(
