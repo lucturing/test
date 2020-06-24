@@ -9,7 +9,7 @@ module Resolvers
     def resolve(id:, source_type: nil, source_id: nil)
       return nil unless current_user
 
-      if (source_type && source_id)
+      if source_type && source_id
         current_user.conversations.find_by(
           source_type: source_type, source_id: source_id
         )
