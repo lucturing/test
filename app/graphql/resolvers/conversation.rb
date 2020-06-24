@@ -6,12 +6,12 @@ module Resolvers
 
     type Types::ConversationType, null: true
 
-    def resolve(id:, source_type:, source_id:)
+    def resolve(id:, source_type: nil, source_id: nil)
       return nil unless current_user
 
-      if (params.has_key?(:source_type) && params.has_key?(:source_id))
+      if (source_type && source_id)
         current_user.conversations.find_by(
-          source_type: params[:source_type], source_id: params[:source_id]
+          source_type: source_type, source_id: source_id
         )
       else
         current_user.conversations.find_by(id: id)
