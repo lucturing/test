@@ -39,6 +39,8 @@ class Goal < ApplicationRecord
   belongs_to :archiver, class_name: 'User', optional: true
   belongs_to :auto_source, class_name: 'Account', optional: true
   has_many :goal_ledger_items
+  has_one :conversation, as: :source
+  has_many :comments, through: :conversation
 
   validates_presence_of :goal_type, :nickname, :user_ids, :creator_id
 
