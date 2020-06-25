@@ -31,7 +31,7 @@ module Accounts
     end
 
     def process
-      Treasury::Account.new(account: account).fetch_balance
+      Accounts::Balance.new(account: account).fetch
     end
   end
 end

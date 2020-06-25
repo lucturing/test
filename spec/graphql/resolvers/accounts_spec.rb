@@ -55,8 +55,9 @@ describe Resolvers::Accounts do
 
     context 'account type' do
       before do
-        allow_any_instance_of(Treasury::Account).to receive(:fetch_balance)
-          .and_return(OpenStruct.new(available_balance: 0))
+        allow_any_instance_of(Accounts::Balance).to receive(:fetch).and_return(
+          OpenStruct.new(available_balance: 0)
+        )
       end
 
       let(:response) { query(query_string, variables: {}, context: context) }

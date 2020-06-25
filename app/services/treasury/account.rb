@@ -7,41 +7,6 @@ module Treasury
       @account = account
     end
 
-    def fetch_balance
-      if ENV['SKIP_BALANCE_CHECKING'] == 'true'
-        {
-          available_balance: 0, current_balance: 0, last_balance_updates_at: nil
-        }
-      else
-        balance_data =
-          if ENV['HT_ENABLED'] == 'true'
-            begin
-              HiddenTemple::Account.new(account: account).fetch_balances
-            rescue StandardError
-              {
-                available_balance: 0,
-                current_balance: 0,
-                last_balance_updates_at: nil
-              }
-            end
-          else
-            retrieve
-          end
-        bal = balance_data.available_balance || 0
-        cur_bal = balance_data.current_balance || 0
-        account.update(
-          last_available_balance: bal,
-          last_current_balance: cur_bal,
-          last_balance_updates_at: Time.now.utc
-        )
-        {
-          available_balance: bal,
-          current_balance: cur_bal,
-          last_balance_updates_at: account.last_balance_updates_at
-        }
-      end
-    end
-
     def retrieve
       response = client.get(resource: "#{RESOURCE}/#{account.tp_id}")
       if response.success?

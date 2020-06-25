@@ -1,7 +1,7 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
 
-describe Mutations::CreateCounterparty do
+describe Mutations::CreateCounterparties do
   let!(:user) { create(:user) }
   let!(:partner) { create(:user) }
   let!(:relationship) do
@@ -91,8 +91,8 @@ describe Mutations::CreateCounterparty do
   describe 'integration' do
     let(:mutation_string) do
       <<-GRAPHQL
-      mutation createCounterparty($input: CreateCounterpartyInput!) {
-        createCounterparty(input: $input) {
+      mutation createCounterparties($input: CreateCounterpartiesInput!) {
+        createCounterparties(input: $input) {
           counterparties {
             id
             name
@@ -118,7 +118,8 @@ describe Mutations::CreateCounterparty do
     end
 
     it 'should return the expected response' do
-      counterparties = response.data.dig('createCounterparty', 'counterparties')
+      counterparties =
+        response.data.dig('createCounterparties', 'counterparties')
       counterparty = counterparties.first
       expect(counterparty).to be_present
       expect(counterparty['name']).to eq 'Plaid Checking'

@@ -58,9 +58,9 @@ RSpec.describe Accounts::Updater do
     it 'gets balance data from the treasury adapter' do
       balance_data = OpenStruct.new(available_balance: 100.00)
       VCR.use_cassette('treasury/balance') do
-        treasury = Treasury::Account.new(account: account)
-        expect(treasury).to receive(:fetch_balance).and_return balance_data
-        expect(Treasury::Account).to receive(:new).with(
+        treasury = Accounts::Balance.new(account: account)
+        expect(treasury).to receive(:fetch).and_return balance_data
+        expect(Accounts::Balance).to receive(:new).with(
           account: account
         ).and_return treasury
         subject.process

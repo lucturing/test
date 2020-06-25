@@ -60,7 +60,7 @@ class Account < ApplicationRecord
 
   def raw_balance_data
     @raw_balance_data ||=
-      OpenStruct.new(Treasury::Account.new(account: self).fetch_balance)
+      OpenStruct.new(Accounts::Balance.new(account: self).fetch)
   end
 
   def available_balance
