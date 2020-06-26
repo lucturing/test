@@ -52,6 +52,13 @@ module Types
                required: false,
                description:
                  'The month number for the second day when needed for autosaving. Between 1-12'
+      argument :auto_from_id,
+               ID,
+               required: false, description: 'The ID of the source of transfers'
+      argument :auto_from_type,
+               ID,
+               required: false,
+               description: 'The class of the source of transfers'
     end
   end
 end

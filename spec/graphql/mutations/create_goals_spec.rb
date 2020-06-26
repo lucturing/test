@@ -3,6 +3,7 @@ include GraphQL::TestHelpers
 
 describe Mutations::CreateGoals do
   let!(:user) { create(:user) }
+  let(:counterparty) { create(:counterparty, creator: user) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -18,7 +19,9 @@ describe Mutations::CreateGoals do
           auto_amount_in_cents: 10_000,
           auto_frequency: 'monthly',
           auto_start_date: 1.week.from_now.to_date,
-          auto_day_one: 1
+          auto_day_one: 1,
+          auto_from_id: counterparty.id,
+          auto_from_type: counterparty.class.to_s
         }
       ]
     }
@@ -47,14 +50,11 @@ describe Mutations::CreateGoals do
 
       it 'returns formatted errors if theyre present' do
         data = args[:goals][0]
-        data[:auto_day_one] = 0
+        data[:nickname] = nil
         resp = subject.resolve(goals: [data])
         expect(resp.goals).to eq []
         expect(resp.errors).to eq [
-             {
-               path: %w[attributes autoDayOne],
-               message: 'must be between 1 and 31'
-             }
+             { path: %w[attributes nickname], message: "can't be blank" }
            ]
       end
     end

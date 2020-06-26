@@ -71,25 +71,6 @@ describe Mutations::EditGoal do
         end
       end
 
-      describe 'changing auto_amount_in_cents' do
-        it 'updates the amount when provided' do
-          expect(goal.auto_amount_in_cents).to_not eq 123
-          resp = subject.resolve(id: goal.id, auto_amount_in_cents: 123)
-          expect(resp.goal.id).to eq goal.id
-          expect(resp.errors).to be_empty
-          expect(goal.reload.auto_amount_in_cents).to eq 123
-        end
-
-        it 'updates the amount when nil is provided' do
-          orig = goal.auto_amount_in_cents
-          expect(goal.auto_amount_in_cents).to_not eq nil
-          resp = subject.resolve(id: goal.id, auto_amount_in_cents: nil)
-          expect(resp.goal.id).to eq goal.id
-          expect(resp.errors).to be_empty
-          expect(goal.reload.auto_amount_in_cents).to eq orig
-        end
-      end
-
       describe 'changing target_amount_in_cents' do
         it 'updates the amount when provided' do
           expect(goal.target_amount_in_cents).to_not eq 123
@@ -106,65 +87,6 @@ describe Mutations::EditGoal do
           expect(resp.goal.id).to eq goal.id
           expect(resp.errors).to be_empty
           expect(goal.reload.target_amount_in_cents).to eq orig
-        end
-      end
-
-      describe 'changing autosave' do
-        it 'updates to true when provided' do
-          expect(goal.autosave).to_not eq true
-          resp = subject.resolve(id: goal.id, autosave: true)
-          expect(resp.goal.id).to eq goal.id
-          expect(resp.errors).to be_empty
-          expect(goal.reload.autosave).to eq true
-        end
-
-        it 'doesnt update true to nil when provided' do
-          goal.update(autosave: true)
-          resp = subject.resolve(id: goal.id, autosave: nil)
-          expect(resp.goal.id).to eq goal.id
-          expect(resp.errors).to be_empty
-          expect(goal.reload.autosave).to eq true
-        end
-
-        it 'updates to false when provided' do
-          goal.update(autosave: true)
-          resp = subject.resolve(id: goal.id, autosave: false)
-          expect(resp.goal.id).to eq goal.id
-          expect(resp.errors).to be_empty
-          expect(goal.reload.autosave).to eq false
-        end
-      end
-
-      context 'autosave validation' do
-        describe 'update to weekly' do
-          it 'updates successfully when valid' do
-            expect(goal.auto_frequency).to_not eq 'weekly'
-            resp =
-              subject.resolve(
-                id: goal.id, auto_frequency: 'weekly', auto_day_one: 1
-              )
-            expect(resp.goal.id).to eq goal.id
-            expect(resp.errors).to be_empty
-            expect(goal.reload.auto_frequency).to eq 'weekly'
-            expect(goal.reload.auto_day_one).to eq 1
-          end
-
-          it 'returns an error if invalid without saving' do
-            expect(goal.auto_frequency).to_not eq 'weekly'
-            resp =
-              subject.resolve(
-                id: goal.id, auto_frequency: 'weekly', auto_day_one: 8
-              )
-            expect(resp.goal.id).to eq goal.id
-            expect(resp.errors).to eq [
-                 {
-                   path: %w[attributes autoDayOne],
-                   message: 'must be between 1 and 7'
-                 }
-               ]
-            expect(goal.reload.auto_frequency).to_not eq 'weekly'
-            expect(goal.reload.auto_day_one).to_not eq 1
-          end
         end
       end
 
@@ -196,26 +118,6 @@ describe Mutations::EditGoal do
           expect_any_instance_of(Goal).to_not receive(:mark_incomplete)
           subject.resolve(id: goal.id)
         end
-      end
-    end
-
-    describe '#should_validate_autosave' do
-      it 'returns true if any of the expected attrs changed' do
-        expect(
-          subject.should_validate_autosave(goal, { auto_frequency: 'monthly' })
-        ).to eq true
-        expect(
-          subject.should_validate_autosave(goal, { auto_day_one: 40 })
-        ).to eq true
-        expect(
-          subject.should_validate_autosave(goal, { auto_day_two: 40 })
-        ).to eq true
-        expect(
-          subject.should_validate_autosave(goal, { auto_month_one: 13 })
-        ).to eq true
-        expect(
-          subject.should_validate_autosave(goal, { auto_month_two: 13 })
-        ).to eq true
       end
     end
   end

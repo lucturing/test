@@ -41,16 +41,6 @@ describe Resolvers::Goals do
             nickname
             targetAmountInCents
             targetDate
-            autosave
-            autoFrequency
-            autoDayOne
-            autoDayTwo
-            autoMonthOne
-            autoMonthTwo
-            autoStartDate
-            autoSource {
-              id
-            }
             creator {
               id
             }
@@ -71,13 +61,6 @@ describe Resolvers::Goals do
           nickname: 'my goal',
           target_amount_in_cents: 123,
           target_date: t,
-          autosave: false,
-          auto_frequency: 'weekly',
-          auto_day_one: 1,
-          auto_day_two: 2,
-          auto_month_one: 1,
-          auto_month_two: 6,
-          auto_start_date: t,
           creator: user
         )
         g = OpenStruct.new(response.data['goals'][0])
@@ -88,13 +71,6 @@ describe Resolvers::Goals do
         expect(g.nickname).to eq 'my goal'
         expect(g.targetAmountInCents).to eq 123
         expect(g.targetDate.to_date).to eq t.to_date
-        expect(g.autosave).to eq false
-        expect(g.autoFrequency).to eq 'weekly'
-        expect(g.autoDayOne).to eq 1
-        expect(g.autoDayTwo).to eq 2
-        expect(g.autoMonthOne).to eq 1
-        expect(g.autoMonthTwo).to eq 6
-        expect(g.autoStartDate.to_date).to eq t.to_date
         expect(g.creator['id']).to eq user.id.to_s
       end
     end

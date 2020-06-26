@@ -1,5 +1,9 @@
 module HiddenTemple
   class Client
+    def self.online?
+      ENV['HT_ENABLED'] == 'true'
+    end
+
     def api_url
       ENV['HT_API_URL']
     end

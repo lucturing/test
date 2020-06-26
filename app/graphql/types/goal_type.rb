@@ -20,23 +20,11 @@ module Types
       @object.target_date&.iso8601
     end
 
-    field :autosave, Boolean, null: false
-    field :auto_frequency, String, null: true
-    field :auto_day_one, Integer, null: true
-    field :auto_day_two, Integer, null: true
-    field :auto_month_one, Integer, null: true
-    field :auto_month_two, Integer, null: true
-    field :auto_start_date, String, null: true
-    field :auto_amount_in_cents, Integer, null: true
-
-    def auto_start_date
-      @object.auto_start_date&.iso8601
-    end
-
-    field :auto_source, Types::AccountType, null: true
-
     field :creator, Types::UserType, null: true
-
     field :balance_in_cents, Integer, null: true
+
+    field :incoming_scheduled_transfers,
+          [Types::ScheduledTransferType],
+          null: true
   end
 end

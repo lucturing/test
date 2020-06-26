@@ -4,7 +4,7 @@ module Types
       graphql_name 'GoalFrequency'
       description 'Types of supported savings frequencies'
 
-      (Goal::FREQUENCY_OPTIONS - [nil]).map { |opt| value opt }
+      (ScheduledTransfer::FREQUENCY_OPTIONS - [nil]).map { |opt| value opt }
     end
   end
 end
