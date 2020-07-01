@@ -42,5 +42,169 @@
 require 'rails_helper'
 
 RSpec.describe Counterparty, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:user) { create(:user) }
+  let!(:cp) { create(:counterparty, creator: user) }
+
+  before do
+    AccessibleCounterparty.create(
+      counterparty: cp, user: user, added_by_id: user.id
+    )
+  end
+
+  describe '.active' do
+    it 'returns non-deleted counterparties' do
+      deleted =
+        create(
+          :counterparty,
+          creator: user, deleted_at: Time.now.utc, deleted_by_id: user.id
+        )
+      AccessibleCounterparty.create(
+        counterparty: deleted, user: user, added_by_id: user.id
+      )
+      expect(user.counterparties.pluck(:id)).to match_array [cp.id, deleted.id]
+      expect(user.counterparties.active.pluck(:id)).to eq [cp.id]
+    end
+  end
+
+  describe '.eligible_for_ach_update' do
+    it 'returns unusable but linked counterparties that havent expired' do
+      cp.update(linked: true, plaid_access_token: 'abc123')
+      expect(Counterparty.eligible_for_ach_update).to eq [cp]
+    end
+
+    it 'doesnt return linked counterparties where auth has expired' do
+      cp.update(
+        linked: true,
+        plaid_access_token: 'abc123',
+        plaid_verification_expired_at: 1.day.ago
+      )
+      expect(Counterparty.eligible_for_ach_update).to be_empty
+    end
+
+    it 'doesnt return counterparties that have a tp_id' do
+      cp.update(linked: true, plaid_access_token: 'abc123', tp_id: '123')
+      expect(Counterparty.eligible_for_ach_update).to be_empty
+    end
+  end
+
+  describe '#usable?' do
+    it 'returns false if there is no tp_id' do
+      expect(cp.usable?).to eq false
+    end
+
+    it 'returns true if there is a tp_id' do
+      cp.tp_id = 'abc123'
+      expect(cp.usable?).to eq true
+    end
+  end
+
+  describe '#active?' do
+    it 'returns false if the counterparty was deleted' do
+      cp.deleted_at = Time.now.utc
+      expect(cp.active?).to eq false
+    end
+
+    it 'returns true when not deleted' do
+      expect(cp.active?).to eq true
+    end
+  end
+
+  describe '#logo_base64' do
+    it 'returns nil if there is no pfm institution' do
+      expect(cp.logo_base64).to eq nil
+    end
+
+    it 'returns the pfm institution logo if present' do
+      cp.pfm_institution =
+        PfmInstitution.new(name: 'bleh', logo_base64: 'heee heeee')
+      expect(cp.logo_base64).to eq 'heee heeee'
+    end
+  end
+
+  describe '#brand_color' do
+    it 'returns nil if there is no pfm institution' do
+      expect(cp.brand_color).to eq nil
+    end
+
+    it 'returns the pfm institution logo if present' do
+      cp.pfm_institution =
+        PfmInstitution.new(name: 'bleh', primary_color: '#333333')
+      expect(cp.brand_color).to eq '#333333'
+    end
+  end
+
+  describe '#all_transfers' do
+    let(:goal) { create(:goal, creator: cp.creator, user_ids: [cp.creator_id]) }
+    let!(:from_transfer) do
+      create(
+        :transfer,
+        from: cp,
+        to: goal,
+        amount_in_cents: 100,
+        process_at: Time.now.utc,
+        service: 'standard',
+        creator: cp.creator,
+        status: 'hold'
+      )
+    end
+    let!(:to_transfer) do
+      create(
+        :transfer,
+        from: goal,
+        to: cp,
+        amount_in_cents: 100,
+        process_at: Time.now.utc,
+        service: 'standard',
+        creator: cp.creator,
+        status: 'hold'
+      )
+    end
+
+    it 'returns both from and to transfers' do
+      expect(cp.all_transfers).to match_array [from_transfer, to_transfer]
+    end
+  end
+
+  describe '#process_holds' do
+    let(:goal) { create(:goal, creator: cp.creator, user_ids: [cp.creator_id]) }
+    let(:transfer) do
+      create(
+        :transfer,
+        from: cp,
+        to: goal,
+        amount_in_cents: 100,
+        process_at: Time.now.utc,
+        service: 'standard',
+        creator: cp.creator,
+        status: 'hold'
+      )
+    end
+
+    it 'returns successfully if there are no pending holds' do
+      expect { cp.process_holds }.to_not raise_error
+    end
+
+    it 'tells each held transfer to enqueue itself' do
+      expect(cp).to receive(:usable?).and_return true
+      expect(cp).to receive(:all_transfers).and_return [transfer]
+      expect(transfer).to receive(:enqueue)
+      cp.process_holds
+    end
+
+    it 'is called when the tp_id is updated' do
+      expect(cp).to receive(:process_holds)
+      cp.update(tp_id: 'abc123')
+    end
+
+    it 'returns false if the cp is made unusable' do
+      expect(cp).to receive(:usable?).and_return false
+      expect(cp.process_holds).to eq false
+    end
+
+    it 'returns false if the cp is deleted' do
+      expect(cp).to receive(:usable?).and_return true
+      expect(cp).to receive(:active?).and_return false
+      expect(cp.process_holds).to eq false
+    end
+  end
 end

@@ -15,6 +15,7 @@ module Counterparties
         ).create
       if response && response['id'].present?
         counterparty.update(tp_id: response['id'])
+        counterparty.process_holds
         return true
       else
         return false

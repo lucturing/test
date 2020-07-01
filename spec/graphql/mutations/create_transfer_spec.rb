@@ -1,0 +1,140 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Mutations::CreateTransfer do
+  let(:to) { create(:account) }
+  let!(:user) { to.users.first }
+  let!(:from) { create(:counterparty, creator: user) }
+  let(:ctx) { { current_user: user } }
+  let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+
+  let(:args) do
+    {
+      amount_in_cents: 10_000,
+      from_id: from.id,
+      from_type: from.class.to_s,
+      to_id: to.id,
+      to_type: to.class.to_s,
+      process_at: 10.minutes.from_now.iso8601,
+      service: 'standard'
+    }
+  end
+
+  before do
+    AccessibleCounterparty.create!(
+      counterparty: from, user: user, added_by_id: user.id
+    )
+  end
+
+  describe '#resolve' do
+    context 'user is not signed in' do
+      let(:ctx) { { current_user: nil } }
+
+      it 'returns an empty response' do
+        expect(subject.resolve(args)).to eq OpenStruct.new(
+             transfer: nil,
+             errors: [
+               { path: %w[attributes user], message: 'must be signed in' }
+             ]
+           )
+      end
+    end
+
+    context 'with a logged in user' do
+      it 'returns the expected scheduled transfer if valid and persisted' do
+        resp = subject.resolve(args)
+        expect(resp.transfer).to_not be_nil
+        expect(resp.errors).to be_empty
+      end
+
+      it 'returns formatted errors if theyre present' do
+        resp = subject.resolve(args.merge(amount_in_cents: 0))
+        expect(resp.transfer).to eq nil
+        expect(resp.errors).to eq [
+             { path: %w[attributes amountInCents], message: "can't be zero" }
+           ]
+      end
+
+      it 'calls to the creator with the correct arguments' do
+        creator = Transfers::Creator.new(data: {}, user: user)
+        expect(creator).to receive(:create)
+        expect(Transfers::Creator).to receive(:new).with(
+          user: user, data: args
+        ).and_return creator
+        subject.resolve(args)
+      end
+
+      it 'returns the expected successful response' do
+        resp = subject.resolve(args)
+        expect(resp.transfer).to be_a Transfer
+        expect(resp.errors).to be_empty
+      end
+    end
+  end
+
+  describe 'integration' do
+    let(:mutation_string) do
+      <<-GRAPHQL
+      mutation createTransfer($input: CreateTransferInput!) {
+        createTransfer(input: $input) {
+          transfer {
+            id
+            amountInCents
+            service
+            processAt
+            from {
+              ... on Account {
+                id
+              }
+              ... on Counterparty {
+                id
+              }
+              ... on Goal {
+                id
+              }
+            }
+            to {
+              ... on Account {
+                id
+              }
+              ... on Counterparty {
+                id
+              }
+              ... on Goal {
+                id
+              }
+            }
+          }
+        }
+      }
+      GRAPHQL
+    end
+    let(:process_at) { 10.minutes.from_now.iso8601 }
+    let(:args) do
+      {
+        amount_in_cents: 10_000,
+        from_id: from.id.to_s,
+        from_type: from.class.to_s,
+        to_id: to.id.to_s,
+        to_type: to.class.to_s,
+        service: 'standard',
+        process_at: process_at
+      }
+    end
+
+    let(:response) do
+      mutation(mutation_string, variables: { input: args }, context: ctx)
+    end
+
+    it 'should return the expected response' do
+      xfer = response.data.dig('createTransfer', 'transfer')
+      expect(xfer).to be_present
+      expect(xfer['id']).to_not eq nil
+      expect(xfer['amountInCents']).to eq 10_000
+      expect(xfer['service']).to eq 'standard'
+      expect(xfer['processAt']).to eq process_at
+      expect(xfer.dig('from', 'id')).to eq from.id.to_s
+      expect(xfer.dig('to', 'id')).to eq to.id.to_s
+    end
+  end
+end

@@ -52,8 +52,9 @@ class Counterparty < ApplicationRecord
           where(tp_id: nil, linked: true, plaid_verification_expired_at: nil)
             .where.not(plaid_access_token: nil)
         }
+  after_save :process_holds, if: :saved_change_to_tp_id?
 
-  def usable
+  def usable?
     tp_id.present?
   end
 
@@ -67,5 +68,14 @@ class Counterparty < ApplicationRecord
 
   def brand_color
     pfm_institution&.primary_color
+  end
+
+  def all_transfers
+    Transfer.where(from: self).or(Transfer.where(to: self))
+  end
+
+  def process_holds
+    return false unless usable? && active?
+    all_transfers.map(&:enqueue)
   end
 end

@@ -6,9 +6,9 @@ class Types::MutationType < Types::BaseObject
   field :create_device_token, mutation: Mutations::CreateDeviceToken
   field :create_link_log, mutation: Mutations::CreateLinkLog
   field :create_goals, mutation: Mutations::CreateGoals
-  field :create_goal_transfer, mutation: Mutations::CreateGoalTransfer
   field :create_pin, mutation: Mutations::CreatePin
   field :create_scheduled_transfer, mutation: Mutations::CreateScheduledTransfer
+  field :create_transfer, mutation: Mutations::CreateTransfer
   field :create_user, mutation: Mutations::CreateUser
   field :delete_comment, mutation: Mutations::DeleteComment
   field :delete_conversation, mutation: Mutations::DeleteConversation

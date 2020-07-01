@@ -37,13 +37,17 @@ class Goal < ApplicationRecord
   scope :active, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
 
+  def users
+    User.where(id: user_ids.map(&:to_i))
+  end
+
   def balance_in_cents
     goal_ledger_items.order(created_at: :desc).first&.ending_balance_in_cents ||
       0
   end
 
-  def can_transfer_to?(goal)
-    user_ids == goal.user_ids
+  def can_transfer_to?(obj)
+    user_ids == obj.user_ids.map(&:to_s)
   end
 
   def can_be_commented_on_by?(user)

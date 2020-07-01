@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_06_26_193804) do
+ActiveRecord::Schema.define(version: 2020_07_01_174747) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -359,23 +359,6 @@ ActiveRecord::Schema.define(version: 2020_06_26_193804) do
     t.index ["user_id"], name: "index_message_digests_on_user_id"
   end
 
-  create_table "network_transfers", force: :cascade do |t|
-    t.integer "source_id", null: false
-    t.string "source_type", null: false
-    t.integer "target_id", null: false
-    t.string "target_type", null: false
-    t.integer "initiator_id", null: false
-    t.string "initiator_type", null: false
-    t.integer "amount_in_cents", null: false
-    t.string "status", default: "pending", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["initiator_id", "initiator_type"], name: "index_network_transfers_on_initiator_id_and_initiator_type"
-    t.index ["source_id", "source_type"], name: "index_network_transfers_on_source_id_and_source_type"
-    t.index ["status"], name: "index_network_transfers_on_status"
-    t.index ["target_id", "target_type"], name: "index_network_transfers_on_target_id_and_target_type"
-  end
-
   create_table "profiles", force: :cascade do |t|
     t.integer "user_id", null: false
     t.date "date_of_birth"
@@ -517,12 +500,17 @@ ActiveRecord::Schema.define(version: 2020_06_26_193804) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.integer "scheduled_transfer_id"
+    t.integer "creator_id", null: false
+    t.string "creator_type", null: false
+    t.string "tp_id"
+    t.index ["creator_id", "creator_type"], name: "index_transfers_on_creator_id_and_creator_type"
     t.index ["from_id", "from_type"], name: "index_transfers_on_from_id_and_from_type"
     t.index ["process_at"], name: "index_transfers_on_process_at"
     t.index ["processed_at"], name: "index_transfers_on_processed_at"
     t.index ["scheduled_transfer_id"], name: "index_transfers_on_scheduled_transfer_id"
     t.index ["status"], name: "index_transfers_on_status"
     t.index ["to_id", "to_type"], name: "index_transfers_on_to_id_and_to_type"
+    t.index ["tp_id"], name: "index_transfers_on_tp_id"
   end
 
   create_table "user_conversations", force: :cascade do |t|
