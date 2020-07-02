@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_07_01_174747) do
+ActiveRecord::Schema.define(version: 2020_07_02_204416) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -428,18 +428,7 @@ ActiveRecord::Schema.define(version: 2020_07_01_174747) do
     t.index ["title"], name: "index_quotes_on_title", unique: true
   end
 
-  create_table "relationships", force: :cascade do |t|
-    t.text "user_ids", default: [], array: true
-    t.datetime "active_at"
-    t.datetime "ended_at"
-    t.integer "primary_user_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.string "status"
-    t.index ["user_ids"], name: "index_relationships_on_user_ids", unique: true
-  end
-
-  create_table "scheduled_transfers", force: :cascade do |t|
+  create_table "recurring_transfers", force: :cascade do |t|
     t.string "frequency", null: false
     t.integer "amount_in_cents", null: false
     t.integer "from_id", null: false
@@ -455,10 +444,21 @@ ActiveRecord::Schema.define(version: 2020_07_01_174747) do
     t.integer "deleted_by_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["creator_id"], name: "index_scheduled_transfers_on_creator_id"
-    t.index ["frequency"], name: "index_scheduled_transfers_on_frequency"
-    t.index ["from_id", "from_type"], name: "index_scheduled_transfers_on_from_id_and_from_type"
-    t.index ["to_id", "to_type"], name: "index_scheduled_transfers_on_to_id_and_to_type"
+    t.index ["creator_id"], name: "index_recurring_transfers_on_creator_id"
+    t.index ["frequency"], name: "index_recurring_transfers_on_frequency"
+    t.index ["from_id", "from_type"], name: "index_recurring_transfers_on_from_id_and_from_type"
+    t.index ["to_id", "to_type"], name: "index_recurring_transfers_on_to_id_and_to_type"
+  end
+
+  create_table "relationships", force: :cascade do |t|
+    t.text "user_ids", default: [], array: true
+    t.datetime "active_at"
+    t.datetime "ended_at"
+    t.integer "primary_user_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "status"
+    t.index ["user_ids"], name: "index_relationships_on_user_ids", unique: true
   end
 
   create_table "sms_logs", force: :cascade do |t|
@@ -499,7 +499,7 @@ ActiveRecord::Schema.define(version: 2020_07_01_174747) do
     t.string "status", default: "hold", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.integer "scheduled_transfer_id"
+    t.integer "recurring_transfer_id"
     t.integer "creator_id", null: false
     t.string "creator_type", null: false
     t.string "tp_id"
@@ -507,7 +507,7 @@ ActiveRecord::Schema.define(version: 2020_07_01_174747) do
     t.index ["from_id", "from_type"], name: "index_transfers_on_from_id_and_from_type"
     t.index ["process_at"], name: "index_transfers_on_process_at"
     t.index ["processed_at"], name: "index_transfers_on_processed_at"
-    t.index ["scheduled_transfer_id"], name: "index_transfers_on_scheduled_transfer_id"
+    t.index ["recurring_transfer_id"], name: "index_transfers_on_recurring_transfer_id"
     t.index ["status"], name: "index_transfers_on_status"
     t.index ["to_id", "to_type"], name: "index_transfers_on_to_id_and_to_type"
     t.index ["tp_id"], name: "index_transfers_on_tp_id"

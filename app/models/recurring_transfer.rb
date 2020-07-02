@@ -1,6 +1,6 @@
 # == Schema Information
 #
-# Table name: scheduled_transfers
+# Table name: recurring_transfers
 #
 #  id              :bigint           not null, primary key
 #  amount_in_cents :integer          not null
@@ -21,13 +21,13 @@
 #
 # Indexes
 #
-#  index_scheduled_transfers_on_creator_id             (creator_id)
-#  index_scheduled_transfers_on_frequency              (frequency)
-#  index_scheduled_transfers_on_from_id_and_from_type  (from_id,from_type)
-#  index_scheduled_transfers_on_to_id_and_to_type      (to_id,to_type)
+#  index_recurring_transfers_on_creator_id             (creator_id)
+#  index_recurring_transfers_on_frequency              (frequency)
+#  index_recurring_transfers_on_from_id_and_from_type  (from_id,from_type)
+#  index_recurring_transfers_on_to_id_and_to_type      (to_id,to_type)
 #
 
-class ScheduledTransfer < ApplicationRecord
+class RecurringTransfer < ApplicationRecord
   belongs_to :from, polymorphic: true
   belongs_to :to, polymorphic: true
   belongs_to :creator, class_name: 'User', optional: true
@@ -54,4 +54,8 @@ class ScheduledTransfer < ApplicationRecord
     yearly
   ]
   validates :frequency, inclusion: FREQUENCY_OPTIONS
+
+  def next_transfer
+    transfers.order_by(process_at: :desc).first
+  end
 end

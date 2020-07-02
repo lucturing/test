@@ -21,10 +21,21 @@ RSpec.describe CommentReadReceipt, type: :model do
   let!(:user) { create(:user) }
   let!(:partner) { create(:user) }
   let!(:conversation) { create(:conversation, chat_enabled: true) }
-  let!(:user_convo) { UserConversation.create(conversation: conversation, user: user) }
-  let!(:partner_convo) { UserConversation.create(conversation: conversation, user: partner) }
-  let!(:comment) { create(:comment, conversation: conversation, creator: partner, body: 'what up homie')}
-  let(:read_receipt) { build(:comment_read_receipt, comment: comment, user: user) }
+  let!(:user_convo) do
+    UserConversation.create(conversation: conversation, user: user)
+  end
+  let!(:partner_convo) do
+    UserConversation.create(conversation: conversation, user: partner)
+  end
+  let!(:comment) do
+    create(
+      :comment,
+      conversation: conversation, creator: partner, body: 'what up homie'
+    )
+  end
+  let(:read_receipt) do
+    build(:comment_read_receipt, comment: comment, user: user)
+  end
 
   describe '#expire_active_alerts' do
     it 'is called on create' do
@@ -47,5 +58,4 @@ RSpec.describe CommentReadReceipt, type: :model do
       expect(alert.reload.status).to_not eq 'active'
     end
   end
-
 end

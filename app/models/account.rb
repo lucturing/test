@@ -37,8 +37,8 @@ class Account < ApplicationRecord
   has_many :trans
   has_many :account_ownerships
   has_many :users, through: :account_ownerships
-  has_many :scheduled_transfers_from, class_name: 'ScheduledTransfer', as: :from
-  has_many :scheduled_transfers_to, class_name: 'ScheduledTransfer', as: :to
+  has_many :recurring_transfers_from, class_name: 'RecurringTransfer', as: :from
+  has_many :recurring_transfers_to, class_name: 'RecurringTransfer', as: :to
   has_many :transfers_from, class_name: 'Transfer', as: :from
   has_many :transfers_to, class_name: 'Transfer', as: :to
 

@@ -1,6 +1,6 @@
 # == Schema Information
 #
-# Table name: scheduled_transfers
+# Table name: recurring_transfers
 #
 #  id              :bigint           not null, primary key
 #  amount_in_cents :integer          not null
@@ -21,14 +21,14 @@
 #
 # Indexes
 #
-#  index_scheduled_transfers_on_creator_id             (creator_id)
-#  index_scheduled_transfers_on_frequency              (frequency)
-#  index_scheduled_transfers_on_from_id_and_from_type  (from_id,from_type)
-#  index_scheduled_transfers_on_to_id_and_to_type      (to_id,to_type)
+#  index_recurring_transfers_on_creator_id             (creator_id)
+#  index_recurring_transfers_on_frequency              (frequency)
+#  index_recurring_transfers_on_from_id_and_from_type  (from_id,from_type)
+#  index_recurring_transfers_on_to_id_and_to_type      (to_id,to_type)
 #
 
 require 'rails_helper'
 
-RSpec.describe ScheduledTransfer, type: :model do
+RSpec.describe RecurringTransfer, type: :model do
   pending "add some examples to (or delete) #{__FILE__}"
 end

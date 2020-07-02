@@ -23,8 +23,8 @@ module Types
     field :creator, Types::UserType, null: true
     field :balance_in_cents, Integer, null: true
 
-    field :incoming_scheduled_transfers,
-          [Types::ScheduledTransferType],
+    field :incoming_recurring_transfers,
+          [Types::RecurringTransferType],
           null: true
   end
 end

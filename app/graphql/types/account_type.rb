@@ -22,9 +22,10 @@ module Types
     end
 
     field :raw_account_number, String, null: true
-    def number
+    def raw_account_number
       @object.account_number
     end
+
     field :routing_number, String, null: true
     field :users, [Types::UserType], null: true
 

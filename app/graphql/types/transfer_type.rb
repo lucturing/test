@@ -20,6 +20,8 @@ module Types
     end
 
     field :service, String, null: true
+    field :creator_id, ID, null: true
     field :creator, Types::UserType, null: true
+    field :recurring_transfer, Types::RecurringTransferType, null: true
   end
 end

@@ -29,8 +29,8 @@ class Goal < ApplicationRecord
   has_many :goal_ledger_items
   has_one :conversation, as: :source
   has_many :comments, through: :conversation
-  has_many :incoming_scheduled_transfers,
-           class_name: 'ScheduledTransfer', as: :to
+  has_many :incoming_recurring_transfers,
+           class_name: 'RecurringTransfer', as: :to
 
   validates_presence_of :goal_type, :nickname, :user_ids, :creator_id
 

@@ -15,7 +15,7 @@
 #  updated_at            :datetime         not null
 #  creator_id            :integer          not null
 #  from_id               :integer          not null
-#  scheduled_transfer_id :integer
+#  recurring_transfer_id :integer
 #  to_id                 :integer          not null
 #  tp_id                 :string
 #
@@ -25,7 +25,7 @@
 #  index_transfers_on_from_id_and_from_type        (from_id,from_type)
 #  index_transfers_on_process_at                   (process_at)
 #  index_transfers_on_processed_at                 (processed_at)
-#  index_transfers_on_scheduled_transfer_id        (scheduled_transfer_id)
+#  index_transfers_on_recurring_transfer_id        (recurring_transfer_id)
 #  index_transfers_on_status                       (status)
 #  index_transfers_on_to_id_and_to_type            (to_id,to_type)
 #  index_transfers_on_tp_id                        (tp_id)
@@ -34,7 +34,7 @@
 class Transfer < ApplicationRecord
   belongs_to :from, polymorphic: true
   belongs_to :to, polymorphic: true
-  belongs_to :scheduled_transfer, optional: true
+  belongs_to :recurring_transfer, optional: true
   belongs_to :creator, optional: true, polymorphic: true
 
   validates_presence_of :from_id,

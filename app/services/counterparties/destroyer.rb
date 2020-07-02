@@ -9,7 +9,7 @@ module Counterparties
 
     # @todo:
     # - never delete the object
-    # - deactivate any scheduled transfers
+    # - deactivate any recurring transfers
     # - deactivate any pending unprocessed transfers
     # - flag as archived
     def process
