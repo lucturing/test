@@ -23,5 +23,6 @@ module Types
     field :creator_id, ID, null: true
     field :creator, Types::UserType, null: true
     field :recurring_transfer, Types::RecurringTransferType, null: true
+    field :direction, String, null: true
   end
 end

@@ -82,4 +82,8 @@ class Transfer < ApplicationRecord
   def enqueue
     # hook transfer processor here
   end
+
+  def direction
+    to == 'Counterparty' ? 'debit' : 'credit'
+  end
 end
