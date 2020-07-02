@@ -1,0 +1,84 @@
+module Mutations
+  class CreateTransfer < BaseMutation
+    description 'Creates a single-time transfer'
+
+    argument :amount_in_cents,
+             Integer,
+             required: true, description: 'The amount of the transfer in cents'
+    argument :from_type,
+             Types::Enum::TransferrableTypesType,
+             required: true,
+             description:
+               'The type of object that will be the source of the transfer'
+    argument :from_id,
+             ID,
+             required: true,
+             description:
+               'The id of the object that will be the source of the transfer'
+    argument :to_type,
+             Types::Enum::TransferrableTypesType,
+             required: true,
+             description:
+               'The type of object that will be the target of the transfer'
+    argument :to_id,
+             String,
+             required: true,
+             description:
+               'The id of the object that will be the source of the transfer'
+    argument :process_at,
+             String,
+             required: true,
+             description:
+               'The date and time in ISO 8601 format that the transfer should be processed'
+    argument :service,
+             Types::Enum::TransferServiceType,
+             required: false,
+             description: 'The service used to transfer - sameday or standard'
+
+    field :transfer, Types::TransferType, null: true
+    field :errors, [Types::ErrorType], null: true
+
+    def resolve(
+      amount_in_cents:,
+      from_type:,
+      from_id:,
+      to_type:,
+      to_id:,
+      process_at:,
+      service: 'standard'
+    )
+      unless current_user
+        return(
+          OpenStruct.new(
+            transfer: nil, errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
+      creator =
+        Transfers::Creator.new(
+          data: {
+            amount_in_cents: amount_in_cents,
+            from_type: from_type,
+            from_id: from_id,
+            to_type: to_type,
+            to_id: to_id,
+            process_at: process_at,
+            service: service
+          },
+          user: current_user
+        )
+      creator.create
+      if creator.transfer.persisted?
+        OpenStruct.new(transfer: creator.transfer, errors: [])
+      else
+        OpenStruct.new(
+          transfer: nil,
+          errors:
+            creator.errors.flatten.map do |e|
+              error_response(e[:field], e[:error])
+            end
+        )
+      end
+    end
+  end
+end

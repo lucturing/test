@@ -1,6 +1,6 @@
 module Mutations
   class CreateScheduledTransfer < BaseMutation
-    description 'Creates savings goals for a couple'
+    description 'Creates recurring (or onetime) transfers for in the future'
 
     argument :amount_in_cents,
              Integer,
@@ -15,7 +15,7 @@ module Mutations
              description:
                'The ID of the source object money is to be transfered from'
     argument :from_type,
-             String,
+             Types::Enum::TransferrableTypesType,
              required: true,
              description:
                'The name of the source object money is to be transfered from'
@@ -25,7 +25,7 @@ module Mutations
              description:
                'The ID of the target object money is to be transfered to'
     argument :to_type,
-             String,
+             Types::Enum::TransferrableTypesType,
              required: true,
              description:
                'The name of the target object money is to be transfered to'

@@ -1,14 +1,9 @@
 require 'simplecov'
 SimpleCov.start do
-  add_filter "spec/"
-  add_filter "config/"
+  add_filter 'spec/'
+  add_filter 'config/'
 
-  add_group "Models", 'app/models'
-  add_group "Controllers", 'app/controllers'
-  add_group "Jobs", 'app/jobs'
-  add_group "Services", 'app/services'
-  add_group "Queries", 'app/queries'
-  add_group "GraphQL", 'app/graphql'
+  enable_coverage :branch
 end
 
 require 'spec_helper'
@@ -16,14 +11,14 @@ ENV['RAILS_ENV'] ||= 'test'
 
 require File.expand_path('../config/environment', __dir__)
 
-abort("The Rails environment is running in production mode!") if Rails.env.production?
+if Rails.env.production?
+  abort('The Rails environment is running in production mode!')
+end
 require 'rspec/rails'
 require 'factory_bot'
 require 'graphql_helpers'
 
-Dir["#{Rails.root}/spec/support/type_mutators/*.rb"].map do |f|
-  require f
-end
+Dir["#{Rails.root}/spec/support/type_mutators/*.rb"].map { |f| require f }
 
 require 'vcr'
 VCR.configure do |config|
@@ -54,22 +49,14 @@ RSpec.configure do |config|
 
   config.before(:suite) do
     DatabaseCleaner.strategy = :transaction
-    DatabaseCleaner.clean_with(:truncation, except: %w(ar_internal_metadata))
+    DatabaseCleaner.clean_with(:truncation, except: %w[ar_internal_metadata])
   end
 
-  config.around(:each) do |example|
-    DatabaseCleaner.cleaning do
-      example.run
-    end
-  end
+  config.around(:each) { |example| DatabaseCleaner.cleaning { example.run } }
 
-  config.before(:all) do |example|
-    DatabaseCleaner.start
-  end
+  config.before(:all) { |example| DatabaseCleaner.start }
 
-  config.after(:all) do
-    DatabaseCleaner.clean
-  end
+  config.after(:all) { DatabaseCleaner.clean }
 
   config.infer_spec_type_from_file_location!
 

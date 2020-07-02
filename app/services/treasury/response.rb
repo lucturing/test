@@ -10,17 +10,17 @@ module Treasury
     end
 
     def parse_response
-      if raw_response.body.include?('<?xml')
-        @data = OpenStruct.new(Hash.from_xml(raw_response.body))
-      else
-        @data = OpenStruct.new(JSON.parse(raw_response.body))
-      end
+      @data = OpenStruct.new(JSON.parse(raw_response.body))
     rescue StandardError
       raw_response.body
     end
 
     def success?
       status == 200
+    end
+
+    def to_h
+      { status: status, data: data }
     end
   end
 end

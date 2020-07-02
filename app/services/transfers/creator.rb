@@ -1,0 +1,57 @@
+module Transfers
+  class Creator
+    include ::TransferrableLookup
+    include ::TransferrableValidations
+
+    attr_reader :data, :user, :obj, :errors
+
+    delegate :from_id,
+             :from_type,
+             :to_id,
+             :to_type,
+             :amount_in_cents,
+             :service,
+             :process_at,
+             to: :data
+
+    alias transfer obj
+
+    def initialize(data:, user:)
+      @data = OpenStruct.new(data.merge(creator: user))
+      @user = user
+      @errors = []
+      @obj =
+        Transfer.new(
+          data.to_h.merge(
+            process_at: format_date(data[:process_at]), creator: user
+          )
+        )
+      self
+    end
+
+    def format_date(date)
+      DateTime.parse(date)
+    rescue StandardError
+      @errors <<
+        { field: 'process_at', error: 'must be a valid ISO8601 format' }
+    end
+
+    def create
+      validate_from
+      validate_to
+      validate_process_at
+      validate_amount
+
+      if errors.empty?
+        obj.save if obj.valid?
+
+        if !obj.persisted?
+          obj.errors.messages.map do |attr, value|
+            @errors << { field: attr.to_s, error: value.join(', ') }
+          end
+        end
+      end
+      obj
+    end
+  end
+end

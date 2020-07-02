@@ -4,6 +4,7 @@
 #
 #  id                    :bigint           not null, primary key
 #  amount_in_cents       :integer          not null
+#  creator_type          :string           not null
 #  from_type             :string           not null
 #  process_at            :datetime
 #  processed_at          :datetime
@@ -12,18 +13,22 @@
 #  to_type               :string           not null
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
+#  creator_id            :integer          not null
 #  from_id               :integer          not null
 #  scheduled_transfer_id :integer
 #  to_id                 :integer          not null
+#  tp_id                 :string
 #
 # Indexes
 #
-#  index_transfers_on_from_id_and_from_type  (from_id,from_type)
-#  index_transfers_on_process_at             (process_at)
-#  index_transfers_on_processed_at           (processed_at)
-#  index_transfers_on_scheduled_transfer_id  (scheduled_transfer_id)
-#  index_transfers_on_status                 (status)
-#  index_transfers_on_to_id_and_to_type      (to_id,to_type)
+#  index_transfers_on_creator_id_and_creator_type  (creator_id,creator_type)
+#  index_transfers_on_from_id_and_from_type        (from_id,from_type)
+#  index_transfers_on_process_at                   (process_at)
+#  index_transfers_on_processed_at                 (processed_at)
+#  index_transfers_on_scheduled_transfer_id        (scheduled_transfer_id)
+#  index_transfers_on_status                       (status)
+#  index_transfers_on_to_id_and_to_type            (to_id,to_type)
+#  index_transfers_on_tp_id                        (tp_id)
 #
 
 require 'rails_helper'

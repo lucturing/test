@@ -77,4 +77,14 @@ class Account < ApplicationRecord
       )
     end
   end
+
+  def can_transfer_to?(obj)
+    if obj.is_a?(Goal)
+      user_ids.map(&:to_s) == obj.user_ids.map(&:to_s)
+    elsif obj.is_a?(Counterparty)
+      obj.creator_id.in? user_ids
+    else
+      false
+    end
+  end
 end

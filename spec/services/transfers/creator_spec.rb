@@ -1,0 +1,90 @@
+require 'rails_helper'
+
+RSpec.describe Transfers::Creator do
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+  let(:to) { create(:goal, user_ids: account.user_ids, creator: user) }
+
+  let(:data) do
+    {
+      from_id: account.id,
+      from_type: account.class.to_s,
+      to_id: to.id,
+      to_type: to.class.to_s,
+      service: 'standard',
+      amount_in_cents: 10_000,
+      process_at: 2.hours.from_now.iso8601
+    }
+  end
+  let(:subject) { described_class.new(user: user, data: data) }
+
+  describe '#new' do
+    it 'expects arguments for user and data' do
+      expect { described_class.new }.to raise_error ArgumentError
+      expect { described_class.new(user: user) }.to raise_error ArgumentError
+      expect { described_class.new(user: user, data: {}) }.to_not raise_error
+    end
+
+    it 'creates an empty array for errors' do
+      expect(subject.errors).to eq []
+    end
+
+    it 'instantiates a new transfer object with expected attributes' do
+      t = subject.transfer
+      expect(t).to be_a Transfer
+      expect(t.process_at).to eq DateTime.parse(data[:process_at])
+      expect(t.from).to eq account
+      expect(t.to).to eq to
+      expect(t.amount_in_cents).to eq 10_000
+      expect(t.service).to eq 'standard'
+      expect(t.creator).to eq user
+      expect(t.status).to eq 'hold'
+    end
+
+    it 'records an error if the process_at datetime isnt valid' do
+      data[:process_at] = nil
+      expect { subject }.to_not raise_error
+      expect(subject.errors).to eq [
+           { field: 'process_at', error: 'must be a valid ISO8601 format' }
+         ]
+    end
+  end
+
+  describe '#format_date' do
+    it 'returns a datetime object from the provided string' do
+      date = 1.hour.from_now.to_datetime
+      expect(subject.format_date(date.iso8601).to_i).to eq date.to_i
+    end
+
+    it 'rescues the error but records it if its an invalid date' do
+      subject.format_date(nil)
+      expect(subject.errors).to eq [
+           { field: 'process_at', error: 'must be a valid ISO8601 format' }
+         ]
+    end
+  end
+
+  describe '#create' do
+    it 'validates the necessary things' do
+      expect(subject).to receive(:validate_from)
+      expect(subject).to receive(:validate_to)
+      expect(subject).to receive(:validate_process_at)
+      expect(subject).to receive(:validate_amount)
+      subject.create
+    end
+
+    it 'persists the transfer if there are no errors' do
+      subject.create
+      expect(subject.transfer.persisted?).to eq true
+    end
+
+    it 'appends model errors to the errors object' do
+      subject.transfer.creator = nil
+      subject.create
+      expect(subject.errors).to eq [
+           { field: 'creator_id', error: "can't be blank" },
+           { field: 'creator_type', error: "can't be blank" }
+         ]
+    end
+  end
+end

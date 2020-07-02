@@ -7,6 +7,22 @@ RSpec.describe Maintenance::Tasks do
   end
 
   describe '#run_hourly' do
+    context 'Transfer Processing' do
+      [Maintenance::Tasks::TRANSFER_HOUR].map do |i|
+        it "enqueues the transfer processor job on the #{i} hour" do
+          expect(Transfers::SubmittalJob).to receive(:perform_later)
+          Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+        end
+      end
+
+      ((0..23).to_a - [Maintenance::Tasks::TRANSFER_HOUR]).map do |i|
+        it "doenst enqueue the transfer processor job on the #{i} hour" do
+          expect(Transfers::SubmittalJob).to_not receive(:perform_later)
+          Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+        end
+      end
+    end
+
     context 'Balance Snapshots' do
       [Maintenance::Tasks::SNAPSHOT_HOUR].map do |i|
         it "enqueues the snapshot job on the #{i} hour" do

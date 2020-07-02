@@ -1,0 +1,61 @@
+module Transfers
+  class Processor
+    attr_reader :transfer
+
+    delegate :from, :to, :amount_in_cents, :service, to: :transfer
+
+    def initialize(transfer:)
+      @transfer = transfer
+    end
+
+    def validate_transfer
+      if transfer.processed_at.present?
+        raise Transfers::ProcessingError.new(
+                "#{transfer.id} has already been processed"
+              )
+      end
+      unless from.class.to_s.in?(%w[Goal Counterparty Account])
+        raise Transfers::ProcessingError.new(
+                "'from' must be an Account, Counterparty or a Goal"
+              )
+      end
+
+      unless to.class.to_s.in?(%w[Goal Counterparty Account])
+        raise Transfers::ProcessingError.new(
+                "'to' must be an Account, Counterparty or a Goal"
+              )
+      end
+    end
+
+    def handler
+      @handler ||=
+        if from.is_a?(Goal) && to.is_a?(Goal)
+          Transfers::Handlers::Book
+        elsif from.is_a?(Goal) && to.is_a?(Account)
+          Transfers::Handlers::Book
+        elsif from.is_a?(Account) && to.is_a?(Goal)
+          Transfers::Handlers::Book
+        elsif from.is_a?(Counterparty) && to.is_a?(Account)
+          Transfers::Handlers::AccountAndCounterparty
+        elsif from.is_a?(Account) && to.is_a?(Counterparty)
+          Transfers::Handlers::AccountAndCounterparty
+        elsif from.is_a?(Counterparty) && to.is_a?(Goal)
+          Transfers::Handlers::GoalAndCounterparty
+        elsif from.is_a?(Goal) && to.is_a?(Counterparty)
+          Transfers::Handlers::GoalAndCounterparty
+        else
+          raise Transfers::ProcessingError.new(
+                  "#{transfer.id} does not have a handler"
+                )
+        end
+    end
+
+    def process
+      validate_transfer
+      transfer.update(status: 'submitting')
+      handler.new(transfer: transfer).process
+      transfer.update(processed_at: Time.now.utc) unless transfer.processed_at
+      transfer
+    end
+  end
+end
