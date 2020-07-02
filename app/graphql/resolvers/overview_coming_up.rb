@@ -15,7 +15,7 @@ module Resolvers
         transfers:
           Transfer.where(
             creator_id: [current_user.id, current_user.partner&.id].compact
-          ),
+          ).unprocessed.order(:process_at).limit(4),
         errors: []
       )
     end
