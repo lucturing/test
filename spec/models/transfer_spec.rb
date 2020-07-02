@@ -4,6 +4,8 @@
 #
 #  id                    :bigint           not null, primary key
 #  amount_in_cents       :integer          not null
+#  canceled_at           :datetime
+#  canceled_by_user      :boolean          default(FALSE)
 #  creator_type          :string           not null
 #  from_type             :string           not null
 #  process_at            :datetime
@@ -21,6 +23,7 @@
 #
 # Indexes
 #
+#  index_transfers_on_canceled_at                  (canceled_at)
 #  index_transfers_on_creator_id_and_creator_type  (creator_id,creator_type)
 #  index_transfers_on_from_id_and_from_type        (from_id,from_type)
 #  index_transfers_on_process_at                   (process_at)
