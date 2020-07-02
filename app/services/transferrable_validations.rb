@@ -27,7 +27,7 @@ module TransferrableValidations
   end
 
   def valid_type(type:)
-    type.in? ::ScheduledTransfer::VALID_RELATIONSHIP_CLASSES
+    type.in? ::RecurringTransfer::VALID_RELATIONSHIP_CLASSES
   end
 
   def validate_amount

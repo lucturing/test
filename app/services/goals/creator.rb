@@ -46,11 +46,11 @@ module Goals
     end
 
     def setup_autosave
-      if !goal.persisted? || goal.incoming_scheduled_transfers.present?
+      if !goal.persisted? || goal.incoming_recurring_transfers.present?
         return false
       end
       @xfer_creator =
-        ScheduledTransfers::Creator.new(
+        RecurringTransfers::Creator.new(
           data: {
             to_id: goal.id,
             to_type: goal.class.to_s,

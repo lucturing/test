@@ -1,5 +1,5 @@
 module Mutations
-  class CreateScheduledTransfer < BaseMutation
+  class CreateRecurringTransfer < BaseMutation
     description 'Creates recurring (or onetime) transfers for in the future'
 
     argument :amount_in_cents,
@@ -50,29 +50,29 @@ module Mutations
              description:
                'The month number for the second day when needed for transferring. Between 1-12'
 
-    field :scheduled_transfer, Types::ScheduledTransferType, null: true
+    field :recurring_transfer, Types::RecurringTransferType, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(**args)
       unless current_user
         return(
           OpenStruct.new(
-            scheduled_transfer: [],
+            recurring_transfer: [],
             errors: [error_response('user', 'must be signed in')]
           )
         )
       end
 
       creator =
-        ScheduledTransfers::Creator.new(data: args.to_h, user: current_user)
+        RecurringTransfers::Creator.new(data: args.to_h, user: current_user)
       creator.create
-      if creator.scheduled_transfer.persisted?
+      if creator.recurring_transfer.persisted?
         OpenStruct.new(
-          scheduled_transfer: creator.scheduled_transfer, errors: []
+          recurring_transfer: creator.recurring_transfer, errors: []
         )
       else
         OpenStruct.new(
-          scheduled_transfer: nil,
+          recurring_transfer: nil,
           errors:
             creator.errors.flatten.map do |e|
               error_response(e[:field], e[:error])

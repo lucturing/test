@@ -84,7 +84,7 @@ RSpec.describe Goals::Creator do
     it 'calls to the creator to create the transfer' do
       data[:autosave] = false
       creator.create
-      expect(ScheduledTransfers::Creator).to receive(:new).with(
+      expect(RecurringTransfers::Creator).to receive(:new).with(
         data: {
           to_id: creator.goal.id,
           to_type: 'Goal',
@@ -99,14 +99,14 @@ RSpec.describe Goals::Creator do
         },
         user: user
       ).and_call_original
-      expect_any_instance_of(ScheduledTransfers::Creator).to receive(:create)
+      expect_any_instance_of(RecurringTransfers::Creator).to receive(:create)
       creator.setup_autosave
     end
 
     it 'doesnt create additional transfers if it oddly already has one (idempotent)' do
       creator.create
-      expect(creator.goal.incoming_scheduled_transfers.count).to eq 1
-      expect { creator.setup_autosave }.to change(ScheduledTransfer, :count).by(
+      expect(creator.goal.incoming_recurring_transfers.count).to eq 1
+      expect { creator.setup_autosave }.to change(RecurringTransfer, :count).by(
         0
       )
     end

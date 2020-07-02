@@ -1,7 +1,7 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
 
-describe Mutations::CreateScheduledTransfer do
+describe Mutations::CreateRecurringTransfer do
   let(:to) { create(:account) }
   let!(:user) { to.users.first }
   let!(:from) { create(:counterparty, creator: user) }
@@ -32,7 +32,7 @@ describe Mutations::CreateScheduledTransfer do
 
       it 'returns an empty response' do
         expect(subject.resolve(args)).to eq OpenStruct.new(
-             scheduled_transfer: [],
+             recurring_transfer: [],
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
              ]
@@ -41,15 +41,15 @@ describe Mutations::CreateScheduledTransfer do
     end
 
     context 'with a logged in user' do
-      it 'returns the expected scheduled transfer if valid and persisted' do
+      it 'returns the expected recurring transfer if valid and persisted' do
         resp = subject.resolve(args)
-        expect(resp.scheduled_transfer).to_not be_nil
+        expect(resp.recurring_transfer).to_not be_nil
         expect(resp.errors).to be_empty
       end
 
       it 'returns formatted errors if theyre present' do
         resp = subject.resolve(args.merge(day_one: 0))
-        expect(resp.scheduled_transfer).to eq nil
+        expect(resp.recurring_transfer).to eq nil
         expect(resp.errors).to eq [
              {
                path: %w[attributes dayOne], message: 'must be between 1 and 31'
@@ -62,9 +62,9 @@ describe Mutations::CreateScheduledTransfer do
   describe 'integration' do
     let(:mutation_string) do
       <<-GRAPHQL
-      mutation createScheduledTransfer($input: CreateScheduledTransferInput!) {
-        createScheduledTransfer(input: $input) {
-          scheduledTransfer {
+      mutation createRecurringTransfer($input: CreateRecurringTransferInput!) {
+        createRecurringTransfer(input: $input) {
+          recurringTransfer {
             id
             amountInCents
             frequency
@@ -90,7 +90,7 @@ describe Mutations::CreateScheduledTransfer do
     end
 
     it 'should return the expected response' do
-      xfer = response.data.dig('createScheduledTransfer', 'scheduledTransfer')
+      xfer = response.data.dig('createRecurringTransfer', 'recurringTransfer')
       expect(xfer).to be_present
       expect(xfer['id']).to_not eq nil
       expect(xfer['amountInCents']).to eq 10_000

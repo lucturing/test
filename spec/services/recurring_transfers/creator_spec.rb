@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe ScheduledTransfers::Creator do
+RSpec.describe RecurringTransfers::Creator do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:counterparty) { create(:counterparty, creator: user) }
@@ -33,18 +33,18 @@ RSpec.describe ScheduledTransfers::Creator do
       expect { described_class.new(user: user, data: {}) }.to_not raise_error
     end
 
-    it 'instantiates a new scheduled transfer with expected attributes' do
+    it 'instantiates a new recurring transfer with expected attributes' do
       creator = described_class.new(user: user, data: data)
       data.map do |key, value|
-        expect(creator.scheduled_transfer.send(key)).to eq value
+        expect(creator.recurring_transfer.send(key)).to eq value
       end
-      expect(creator.scheduled_transfer.creator_id).to eq user.id
+      expect(creator.recurring_transfer.creator_id).to eq user.id
     end
 
     it 'downcases the frequency name' do
       data[:frequency] = 'YEARLY'
       creator = described_class.new(user: user, data: data)
-      expect(creator.scheduled_transfer.frequency).to eq 'yearly'
+      expect(creator.recurring_transfer.frequency).to eq 'yearly'
     end
   end
 
@@ -58,24 +58,24 @@ RSpec.describe ScheduledTransfers::Creator do
       creator.create
     end
 
-    it 'creates the scheduled_transfer if there are no validation errors' do
+    it 'creates the recurring_transfer if there are no validation errors' do
       creator = described_class.new(user: user, data: data)
       creator.create
-      expect(creator.scheduled_transfer.persisted?).to eq true
+      expect(creator.recurring_transfer.persisted?).to eq true
     end
 
-    it 'doesnt create the scheduled_transfer if there are validation errors' do
+    it 'doesnt create the recurring_transfer if there are validation errors' do
       creator = described_class.new(user: user, data: data)
       creator.errors << { field: 'random', error: 'is not valid' }
       creator.create
-      expect(creator.scheduled_transfer.persisted?).to eq false
+      expect(creator.recurring_transfer.persisted?).to eq false
     end
 
     it 'appends model errors to the errors attr if present' do
       creator = described_class.new(user: user, data: data)
-      creator.scheduled_transfer.creator_id = nil
+      creator.recurring_transfer.creator_id = nil
       creator.create
-      expect(creator.scheduled_transfer.persisted?).to eq false
+      expect(creator.recurring_transfer.persisted?).to eq false
       expect(creator.errors).to match_array [
                     { field: 'creator_id', error: "can't be blank" }
                   ]
@@ -121,7 +121,7 @@ RSpec.describe ScheduledTransfers::Creator do
          ]
     end
 
-    ScheduledTransfer::VALID_RELATIONSHIP_CLASSES.map do |klass|
+    RecurringTransfer::VALID_RELATIONSHIP_CLASSES.map do |klass|
       it "doesnt return a type error for #{klass}" do
         data[:from_type] = klass
         creator = described_class.new(user: user, data: data)
@@ -154,7 +154,7 @@ RSpec.describe ScheduledTransfers::Creator do
          ]
     end
 
-    ScheduledTransfer::VALID_RELATIONSHIP_CLASSES.map do |klass|
+    RecurringTransfer::VALID_RELATIONSHIP_CLASSES.map do |klass|
       it "doesnt return a type error for #{klass}" do
         data[:to_type] = klass
         creator = described_class.new(user: user, data: data)
@@ -246,7 +246,7 @@ RSpec.describe ScheduledTransfers::Creator do
 
   describe '#validate_schedule' do
     %w[weekly every_other_week].map do |freq|
-      context "#{freq} scheduled_transfer day range" do
+      context "#{freq} recurring_transfer day range" do
         let(:data) { { amount_in_cents: 10_000, frequency: freq, day_one: 1 } }
 
         it 'records an error if the day is above range' do
@@ -295,7 +295,7 @@ RSpec.describe ScheduledTransfers::Creator do
     end
 
     %w[monthly semi_monthly yearly semi_yearly].map do |freq|
-      context "#{freq} scheduled_transfer day range" do
+      context "#{freq} recurring_transfer day range" do
         let(:data) do
           {
             amount_in_cents: 10_000,
@@ -334,7 +334,7 @@ RSpec.describe ScheduledTransfers::Creator do
       end
     end
 
-    context 'semi_monthly scheduled_transfer' do
+    context 'semi_monthly recurring_transfer' do
       let(:data) do
         { amount_in_cents: 10_000, frequency: 'semi_monthly', day_one: 1 }
       end
@@ -359,7 +359,7 @@ RSpec.describe ScheduledTransfers::Creator do
       end
     end
 
-    context 'semi_yearly scheduled_transfer' do
+    context 'semi_yearly recurring_transfer' do
       let(:data) do
         { amount_in_cents: 10_000, frequency: 'semi_yearly', day_one: 1 }
       end
@@ -430,7 +430,7 @@ RSpec.describe ScheduledTransfers::Creator do
       end
     end
 
-    context 'yearly scheduled_transfer' do
+    context 'yearly recurring_transfer' do
       let(:data) do
         { amount_in_cents: 10_000, frequency: 'yearly', day_one: 1 }
       end

@@ -1,13 +1,13 @@
-module ScheduledTransfers
+module RecurringTransfers
   class Schedule
-    attr_reader :scheduled_transfer
+    attr_reader :recurring_transfer
 
-    alias xfer scheduled_transfer
+    alias xfer recurring_transfer
 
     delegate :frequency, :day_one, :day_two, :month_one, :month_two, to: :xfer
 
-    def initialize(scheduled_transfer:)
-      @scheduled_transfer = scheduled_transfer
+    def initialize(recurring_transfer:)
+      @recurring_transfer = recurring_transfer
     end
 
     def date_one

@@ -1,12 +1,12 @@
 require 'rails_helper'
 
-RSpec.describe ScheduledTransfers::Schedule do
+RSpec.describe RecurringTransfers::Schedule do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:counterparty) { create(:counterparty, creator: user) }
   let(:xfer) do
     create(
-      :scheduled_transfer,
+      :recurring_transfer,
       from: counterparty,
       to: account,
       creator: user,
@@ -16,13 +16,13 @@ RSpec.describe ScheduledTransfers::Schedule do
     )
   end
 
-  let(:subject) { described_class.new(scheduled_transfer: xfer) }
+  let(:subject) { described_class.new(recurring_transfer: xfer) }
 
   describe '#new' do
     it 'expects an argument' do
       expect { described_class.new }.to raise_error ArgumentError
       expect {
-        described_class.new(scheduled_transfer: xfer)
+        described_class.new(recurring_transfer: xfer)
       }.to_not raise_error
     end
   end
@@ -31,7 +31,7 @@ RSpec.describe ScheduledTransfers::Schedule do
     context 'weekly frequency' do
       let(:xfer) do
         create(
-          :scheduled_transfer,
+          :recurring_transfer,
           #friday
           from: counterparty,
           to: account,
@@ -55,7 +55,7 @@ RSpec.describe ScheduledTransfers::Schedule do
     context 'every other week frequency' do
       let(:xfer) do
         create(
-          :scheduled_transfer,
+          :recurring_transfer,
           #wednesdays
           from: counterparty,
           to: account,
@@ -102,7 +102,7 @@ RSpec.describe ScheduledTransfers::Schedule do
       context "#{freq} frequency" do
         let(:xfer) do
           create(
-            :scheduled_transfer,
+            :recurring_transfer,
             #wednesdays
             from: counterparty,
             to: account,
@@ -122,7 +122,7 @@ RSpec.describe ScheduledTransfers::Schedule do
       context "#{freq} frequency" do
         let(:xfer) do
           create(
-            :scheduled_transfer,
+            :recurring_transfer,
             #wednesdays
             from: counterparty,
             to: account,
@@ -195,7 +195,7 @@ RSpec.describe ScheduledTransfers::Schedule do
     context 'onetime' do
       let(:xfer) do
         create(
-          :scheduled_transfer,
+          :recurring_transfer,
           #wednesdays
           from: counterparty,
           to: account,
@@ -216,7 +216,7 @@ RSpec.describe ScheduledTransfers::Schedule do
     context 'weekly' do
       let(:xfer) do
         create(
-          :scheduled_transfer,
+          :recurring_transfer,
           from: counterparty,
           to: account,
           creator: user,
@@ -289,7 +289,7 @@ RSpec.describe ScheduledTransfers::Schedule do
     context 'every_other_week' do
       let(:xfer) do
         create(
-          :scheduled_transfer,
+          :recurring_transfer,
           from: counterparty,
           to: account,
           creator: user,
@@ -336,7 +336,7 @@ RSpec.describe ScheduledTransfers::Schedule do
     context 'monthly' do
       let(:xfer) do
         create(
-          :scheduled_transfer,
+          :recurring_transfer,
           from: counterparty,
           to: account,
           creator: user,
@@ -370,7 +370,7 @@ RSpec.describe ScheduledTransfers::Schedule do
     context 'semi_monthly' do
       let(:xfer) do
         create(
-          :scheduled_transfer,
+          :recurring_transfer,
           from: counterparty,
           to: account,
           creator: user,
@@ -419,7 +419,7 @@ RSpec.describe ScheduledTransfers::Schedule do
     context 'semi_yearly' do
       let(:xfer) do
         create(
-          :scheduled_transfer,
+          :recurring_transfer,
           from: counterparty,
           to: account,
           creator: user,
@@ -445,7 +445,7 @@ RSpec.describe ScheduledTransfers::Schedule do
     context 'yearly' do
       let(:xfer) do
         create(
-          :scheduled_transfer,
+          :recurring_transfer,
           from: counterparty,
           to: account,
           creator: user,
@@ -471,7 +471,7 @@ RSpec.describe ScheduledTransfers::Schedule do
 
     let(:xfer) do
       create(
-        :scheduled_transfer,
+        :recurring_transfer,
         from: counterparty,
         to: account,
         creator: user,

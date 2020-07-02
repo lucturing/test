@@ -41,7 +41,7 @@ describe Mutations::CreateTransfer do
     end
 
     context 'with a logged in user' do
-      it 'returns the expected scheduled transfer if valid and persisted' do
+      it 'returns the expected recurring transfer if valid and persisted' do
         resp = subject.resolve(args)
         expect(resp.transfer).to_not be_nil
         expect(resp.errors).to be_empty

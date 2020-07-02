@@ -1,4 +1,4 @@
-module ScheduledTransfers
+module RecurringTransfers
   class Creator
     include ::TransferrableLookup
     include ::TransferrableValidations
@@ -12,7 +12,7 @@ module ScheduledTransfers
              :amount_in_cents,
              to: :data_obj
 
-    alias scheduled_transfer obj
+    alias recurring_transfer obj
 
     def initialize(data:, user:)
       @data_obj = OpenStruct.new(data.merge(creator_id: user.id))
@@ -23,7 +23,7 @@ module ScheduledTransfers
     end
 
     def build
-      @obj = ScheduledTransfer.new(data_obj.to_h)
+      @obj = RecurringTransfer.new(data_obj.to_h)
       @obj.frequency = obj.frequency&.downcase
     end
 
