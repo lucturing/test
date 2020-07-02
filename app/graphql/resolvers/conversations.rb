@@ -10,7 +10,9 @@ module Resolvers
       if include_deleted
         current_user.conversations
       else
-        ::Conversation.where(id: current_user.user_conversations.not_deleted.pluck(:conversation_id))
+        ::Conversation.joins(:user_conversations).where(
+          user_conversations: { user_id: current_user.id, deleted_at: nil }
+        ).joins(:comments).order('comments.created_at DESC')
       end
     end
   end

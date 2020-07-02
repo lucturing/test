@@ -13,4 +13,9 @@ class Types::ConversationType < Types::BaseObject
   def last_comment
     @object.comments.order(:created_at).last
   end
+  field :deleted_at, String, null: true
+  def deleted_at
+    @object.user_conversations.find_by(user_id: @context[:current_user].id)
+      &.deleted_at&.iso8601
+  end
 end
