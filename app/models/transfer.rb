@@ -64,4 +64,8 @@ class Transfer < ApplicationRecord
   def direction
     to_type == 'Counterparty' ? 'debit' : 'credit'
   end
+
+  def enqueue
+    Transfers::SubmittalJob.perform_later(transfer_id: id)
+  end
 end
