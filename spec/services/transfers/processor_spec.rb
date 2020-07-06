@@ -98,4 +98,65 @@ RSpec.describe Transfers::Processor do
       )
     end
   end
+
+  describe '#process' do
+    before do
+      GoalLedgerItem.create!(
+        goal: xfer.from,
+        credit_amount_in_cents: 500_000,
+        ending_balance_in_cents: 500_000,
+        source: account
+      )
+    end
+
+    it 'validates the transfer' do
+      expect(subject).to receive(:validate_transfer)
+      subject.process
+    end
+
+    it 'asks the correct handler to process the transfer' do
+      expect(subject.handler).to receive(:new).with(transfer: xfer)
+        .and_call_original
+      expect_any_instance_of(subject.handler).to receive(:process)
+        .and_call_original
+      subject.process
+    end
+
+    it 'updates the processed_at timestamp of the transfer' do
+      expect(xfer.processed_at).to eq nil
+      subject.process
+      expect(xfer.reload.processed_at).to_not eq nil
+    end
+
+    it 'instructs the recurring transfer to generate the next sequence if present' do
+      rt =
+        create(
+          :recurring_transfer,
+          from: goal,
+          to: account,
+          amount_in_cents: 10_000,
+          frequency: 'monthly',
+          day_one: Date.today.day
+        )
+      xfer.update(recurring_transfer: rt)
+      expect(rt).to receive(:create_next_transfer)
+      subject.process
+    end
+
+    it 'doesnt generate the next transfer if the recurring transfer is deleted' do
+      rt =
+        create(
+          :recurring_transfer,
+          from: goal,
+          to: account,
+          amount_in_cents: 10_000,
+          frequency: 'monthly',
+          day_one: Date.today.day,
+          deleted_at: Time.now.utc
+        )
+      xfer.update(recurring_transfer: rt)
+      expect(rt).to_not receive(:create_next_transfer)
+      subject.process
+    end
+  end
 end

@@ -37,5 +37,49 @@
 require 'rails_helper'
 
 RSpec.describe Transfer, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+  let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
+
+  let(:recurring) do
+    create(
+      :recurring_transfer,
+      from: goal,
+      to: account,
+      creator: user,
+      amount_in_cents: 10_000,
+      frequency: 'monthly',
+      day_one: 1
+    )
+  end
+
+  let(:subject) do
+    create(
+      :transfer,
+      from: goal,
+      to: account,
+      creator: user,
+      amount_in_cents: 10_000,
+      process_at: Time.now.utc,
+      service: Transfer::DEFAULT_SERVICE
+    )
+  end
+
+  describe '.unprocessed' do
+  end
+
+  describe '.enqueue_ready_transfers' do
+  end
+
+  describe '#direction' do
+    it 'returns debit if the to object is a counterparty' do
+      subject.from = account
+      subject.to = build(:counterparty)
+      expect(subject.direction).to eq 'debit'
+    end
+
+    it 'returns credit if the to object is not a counterparty' do
+      expect(subject.direction).to eq 'credit'
+    end
+  end
 end

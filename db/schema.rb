@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_07_02_210056) do
+ActiveRecord::Schema.define(version: 2020_07_06_180355) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -444,6 +444,7 @@ ActiveRecord::Schema.define(version: 2020_07_02_210056) do
     t.integer "deleted_by_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.datetime "starts_at", null: false
     t.index ["creator_id"], name: "index_recurring_transfers_on_creator_id"
     t.index ["frequency"], name: "index_recurring_transfers_on_frequency"
     t.index ["from_id", "from_type"], name: "index_recurring_transfers_on_from_id_and_from_type"

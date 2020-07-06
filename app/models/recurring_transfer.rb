@@ -11,6 +11,7 @@
 #  from_type       :string           not null
 #  month_one       :integer
 #  month_two       :integer
+#  starts_at       :datetime         not null
 #  to_type         :string           not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
@@ -55,7 +56,39 @@ class RecurringTransfer < ApplicationRecord
   ]
   validates :frequency, inclusion: FREQUENCY_OPTIONS
 
+  before_create :ensure_start_date
+  after_create :create_next_transfer
+
+  def ensure_start_date
+    self.starts_at = Time.now.utc unless starts_at.present?
+  end
+
+  def active?
+    deleted_at.nil?
+  end
+
   def next_transfer
-    transfers.order_by(process_at: :desc).first
+    transfers.where('process_at >= ?', Time.now.utc).order(process_at: :asc)
+      .first
+  end
+
+  def schedule_calc
+    RecurringTransfers::Schedule.new(recurring_transfer: self)
+  end
+
+  def create_next_transfer
+    date = schedule_calc.next_date
+    if Transfer.where(recurring_transfer_id: id, process_at: date).exists?
+      return false
+    end
+
+    transfers.create(
+      amount_in_cents: amount_in_cents,
+      from: from,
+      to: to,
+      process_at: schedule_calc.next_date,
+      creator: creator,
+      service: Transfer::DEFAULT_SERVICE
+    )
   end
 end
