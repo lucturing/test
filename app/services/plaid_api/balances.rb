@@ -40,9 +40,33 @@ module PlaidApi
     rescue *RESCUABLE => e
       response_for_plaid_exception(e)
     rescue ::JSON::ParserError => e
-      # This is a Bad Gateway response, usually b/c i'm being rate limited but its not responding with a rate limit exception yet.
-      AppMetric.today&.increment(metric: :account_rate_limit_count, amount: 1)
       response_for_plaid_exception(e)
+    end
+
+    def response_for_plaid_exception(e)
+      error = PlaidAApi::APIError.new(error: e)
+      if unlink_error_codes.include?(e&.error_code.to_s)
+        counterparty.flag_unlinked
+      elsif error.not_ready? || error.limited?
+        return { response: { 'accounts' => [] }, retry: true, success: false }
+      elsif error.plaid_server_error?
+        SlackNotifier.send(
+          "Plaid API Error for #{account&.institution&.name} for account #{
+            account&.id
+          } in PlaidAdapter::Account"
+        )
+      elsif error.institution_offline?
+        SlackNotifier.send(
+          "Institution Offline - #{account&.institution&.name}"
+        )
+      else
+        Raven.capture_message(
+          e.message,
+          extra: { counterparty_id: counterparty.id }
+        )
+      end
+
+      { response: { 'accounts' => [] }, retry: false, success: false }
     end
   end
 end

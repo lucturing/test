@@ -16,4 +16,5 @@ class Types::CounterpartyType < Types::BaseObject
   field :brand_color, String, null: true
 
   field :balances, Types::CounterpartyBalancesType, null: true
+  field :linked, Boolean, null: true
 end

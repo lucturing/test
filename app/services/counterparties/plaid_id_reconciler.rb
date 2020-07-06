@@ -17,13 +17,17 @@ module Counterparties
       return unless should_check?
 
       if counterparty.mask.nil?
+        counterparty.update(linked: true)
         return # nothing we can do
       elsif mask_matchers.one?
-        counterparty.update(plaid_account_id: mask_matchers.first['account_id'])
+        counterparty.update(
+          plaid_account_id: mask_matchers.first['account_id'], linked: true
+        )
       elsif mask_matchers.count > 1
         if mask_and_name_matchers.one?
           counterparty.update(
-            plaid_account_id: mask_and_name_matchers.first.first['account_id']
+            plaid_account_id: mask_and_name_matchers.first.first['account_id'],
+            linked: true
           )
         end
       end

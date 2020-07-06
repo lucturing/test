@@ -90,4 +90,8 @@ class Counterparty < ApplicationRecord
     return false unless usable? && active?
     all_transfers.map(&:enqueue)
   end
+
+  def flag_unlinked
+    update(linked: false)
+  end
 end
