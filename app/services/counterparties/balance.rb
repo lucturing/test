@@ -52,12 +52,17 @@ module Counterparties
         upstream_data.accounts.select do |a|
           a['account_id'] == plaid_account_id
         end.first
-      balances = account_data['balances']
-      @data =
-        OpenStruct.new(
-          available_balance: (balances['available'] || 0) * 100,
-          current_balance: (balances['current'] || 0) * 100
-        )
+      if account_data
+        balances = account_data['balances']
+        @data =
+          OpenStruct.new(
+            available_balance: (balances['available'] || 0) * 100,
+            current_balance: (balances['current'] || 0) * 100
+          )
+      else
+        Counterparties::PlaidIdReconcilerJob.perform_later(id: counterparty.id)
+        OpenStruct.new(available_balance: 0, current_balance: 0)
+      end
     end
   end
 end
