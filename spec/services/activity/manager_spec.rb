@@ -89,6 +89,12 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Cards::Unfrozen
     end
 
+    it 'has the correct processor for counterparty_unlinked' do
+      expect(
+        Activity::Manager::PROCESSORS[:counterparty_unlinked]
+      ).to eq Activity::Counterparties::Unlinked
+    end
+
     it 'has the correct processor for first_account_transaction' do
       expect(
         Activity::Manager::PROCESSORS[:first_account_transaction]

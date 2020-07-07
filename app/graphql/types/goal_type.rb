@@ -26,5 +26,9 @@ module Types
     field :incoming_recurring_transfers,
           [Types::RecurringTransferType],
           null: true
+    field :transferrable_type, String, null: true
+    def transferrable_type
+      'Goal'
+    end
   end
 end

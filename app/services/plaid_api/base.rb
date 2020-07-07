@@ -49,6 +49,10 @@ module PlaidApi
       client.item
     end
 
+    def identity_api
+      client.identity
+    end
+
     private
 
     def environment

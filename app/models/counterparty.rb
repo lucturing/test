@@ -6,6 +6,7 @@
 #  account_type                  :string           not null
 #  city                          :string
 #  deleted_at                    :datetime
+#  identity_passed               :boolean          default(FALSE), not null
 #  last_available_balance        :integer          default(0), not null
 #  last_balance_updates_at       :datetime
 #  last_current_balance          :integer          default(0), not null
@@ -14,6 +15,7 @@
 #  name                          :string
 #  name_on_account               :string           not null
 #  plaid_access_token            :string
+#  plaid_identity_names          :string
 #  plaid_institution_name        :string
 #  plaid_public_token            :string
 #  plaid_verification_expired_at :datetime
@@ -35,6 +37,7 @@
 #
 #  index_counterparties_on_creator_id                     (creator_id)
 #  index_counterparties_on_deleted_at                     (deleted_at)
+#  index_counterparties_on_identity_passed                (identity_passed)
 #  index_counterparties_on_last_balance_updates_at        (last_balance_updates_at)
 #  index_counterparties_on_linked                         (linked)
 #  index_counterparties_on_plaid_access_token             (plaid_access_token)

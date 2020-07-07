@@ -1,5 +1,6 @@
 class Types::MutationType < Types::BaseObject
   field :claim_invitation, mutation: Mutations::ClaimInvitation
+  field :create_analytics_event, mutation: Mutations::CreateAnalyticsEvent
   field :create_counterparties, mutation: Mutations::CreateCounterparties
   field :create_invitation, mutation: Mutations::CreateInvitation
   field :create_comment, mutation: Mutations::CreateComment

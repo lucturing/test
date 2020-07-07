@@ -44,7 +44,7 @@ module PlaidApi
     end
 
     def response_for_plaid_exception(e)
-      error = PlaidAApi::APIError.new(error: e)
+      error = PlaidApi::ApiError.new(error: e)
       if unlink_error_codes.include?(e&.error_code.to_s)
         counterparty.flag_unlinked
       elsif error.not_ready? || error.limited?

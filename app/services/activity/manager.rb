@@ -16,6 +16,7 @@ module Activity
       card_lost: Activity::Cards::Lost,
       card_unfrozen: Activity::Cards::Unfrozen,
       card_stolen: Activity::Cards::Stolen,
+      counterparty_unlinked: Activity::Counterparties::Unlinked,
       first_account_transaction:
         Activity::Transactions::FirstAccountTransaction,
       goal_target_reached: Activity::Goals::TargetReached,

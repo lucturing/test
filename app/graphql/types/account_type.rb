@@ -30,5 +30,10 @@ module Types
     field :users, [Types::UserType], null: true
 
     field :balances, Types::AccountBalancesType, null: true
+
+    field :transferrable_type, String, null: true
+    def transferrable_type
+      'Account'
+    end
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_07_06_191153) do
+ActiveRecord::Schema.define(version: 2020_07_07_210459) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -148,6 +148,19 @@ ActiveRecord::Schema.define(version: 2020_07_06_191153) do
     t.index ["user_id"], name: "index_alerts_on_user_id"
   end
 
+  create_table "analytics_events", force: :cascade do |t|
+    t.string "name", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "processed_at"
+    t.string "source"
+    t.string "target", default: "system", null: false
+    t.integer "reportable_identity_id", null: false
+    t.string "ip_address"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["reportable_identity_id"], name: "index_analytics_events_on_reportable_identity_id"
+  end
+
   create_table "balance_snapshots", force: :cascade do |t|
     t.datetime "recorded_at", null: false
     t.integer "account_id", null: false
@@ -240,8 +253,11 @@ ActiveRecord::Schema.define(version: 2020_07_06_191153) do
     t.integer "last_current_balance", default: 0, null: false
     t.integer "last_available_balance", default: 0, null: false
     t.datetime "last_balance_updates_at"
+    t.string "plaid_identity_names"
+    t.boolean "identity_passed", default: false, null: false
     t.index ["creator_id"], name: "index_counterparties_on_creator_id"
     t.index ["deleted_at"], name: "index_counterparties_on_deleted_at"
+    t.index ["identity_passed"], name: "index_counterparties_on_identity_passed"
     t.index ["last_balance_updates_at"], name: "index_counterparties_on_last_balance_updates_at"
     t.index ["linked"], name: "index_counterparties_on_linked"
     t.index ["plaid_access_token"], name: "index_counterparties_on_plaid_access_token"

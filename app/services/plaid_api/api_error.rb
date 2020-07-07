@@ -1,5 +1,5 @@
 module PlaidApi
-  class APIError < Base
+  class ApiError < Base
     attr_accessor :error
 
     def initialize(error:)
