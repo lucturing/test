@@ -49,6 +49,10 @@ module Mutations
              required: false,
              description:
                'The month number for the second day when needed for transferring. Between 1-12'
+    argument :starts_at,
+             String,
+             required: false,
+             description: 'The date that the schedule should start based on'
 
     field :recurring_transfer, Types::RecurringTransferType, null: true
     field :errors, [Types::ErrorType], null: true

@@ -156,7 +156,7 @@ RSpec.describe RecurringTransfers::Schedule do
   describe '#modifier' do
     it 'returns nil for onetime' do
       xfer.frequency = 'onetime'
-      expect(subject.modifier).to eq nil
+      expect(subject.modifier).to eq 0.days
     end
     it 'returns the correct modifier for weekly' do
       xfer.frequency = 'weekly'
@@ -349,7 +349,6 @@ RSpec.describe RecurringTransfers::Schedule do
       it 'returns the expected dates' do
         Timecop.freeze(start_date) do
           expect(subject.list).to eq [
-               Date.parse('2020-06-06'),
                Date.parse('2020-07-06'),
                Date.parse('2020-08-06'),
                Date.parse('2020-09-06'),
@@ -385,7 +384,6 @@ RSpec.describe RecurringTransfers::Schedule do
       it 'returns the expected dates' do
         Timecop.freeze(start_date) do
           expect(subject.list).to eq [
-               Date.parse('2020-06-01'),
                Date.parse('2020-06-18'),
                Date.parse('2020-07-01'),
                Date.parse('2020-07-18'),
@@ -409,8 +407,7 @@ RSpec.describe RecurringTransfers::Schedule do
                Date.parse('2021-04-18'),
                Date.parse('2021-05-01'),
                Date.parse('2021-05-18'),
-               Date.parse('2021-06-01'),
-               Date.parse('2021-06-18')
+               Date.parse('2021-06-01')
              ]
         end
       end
@@ -434,7 +431,6 @@ RSpec.describe RecurringTransfers::Schedule do
       it 'returns the expected dates' do
         Timecop.freeze(start_date) do
           expect(subject.list).to eq [
-               Date.parse('2020-03-01'),
                Date.parse('2020-09-01'),
                Date.parse('2021-03-01')
              ]
@@ -443,6 +439,7 @@ RSpec.describe RecurringTransfers::Schedule do
     end
 
     context 'yearly' do
+      let(:start_date) { Date.parse('2020-03-01') }
       let(:xfer) do
         create(
           :recurring_transfer,

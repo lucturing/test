@@ -16,7 +16,8 @@ describe Mutations::CreateRecurringTransfer do
       from_id: from.id,
       from_type: from.class.to_s,
       to_id: to.id,
-      to_type: to.class.to_s
+      to_type: to.class.to_s,
+      starts_at: Time.now.utc.beginning_of_month.iso8601
     }
   end
 

@@ -17,21 +17,27 @@ module RecurringTransfers
     end
 
     def date_one
+      d = starts_at < Time.now.utc ? Time.now.utc.to_date : starts_at.to_date
       if frequency.in? %w[weekly every_other_week]
-        d = starts_at.to_date
         # day one is 1-7. wday is 0-6
         d += 1.day while d.wday != (day_one - 1)
         d
+      elsif frequency.in?(%w[monthly semimonthly]) && !month_one
+        d += 1.day while d.day != day_one
+        d
       else
         return nil unless month_one && day_one
-        Date.parse("#{xfer.created_at.year}-#{month_one}-#{day_one}")
+        d = Date.parse("#{d.year}-#{month_one}-#{day_one}")
       end
+      d < Date.today ? d + modifier : d
     end
 
     def date_two
       return nil unless frequency.in? %w[semi_monthly semi_yearly]
       return nil unless month_two && day_two
-      Date.parse("#{xfer.created_at.year}-#{month_two}-#{day_two}")
+      d = starts_at < Time.now.utc ? Time.now.utc.to_date : starts_at.to_date
+      d = Date.parse("#{d.year}-#{month_two}-#{day_two}")
+      d < Date.today ? d + modifier : d
     end
 
     def modifier
@@ -49,6 +55,8 @@ module RecurringTransfers
           1.year
         when 'yearly'
           1.year
+        else
+          0.days
         end
     end
 
@@ -83,7 +91,7 @@ module RecurringTransfers
         end
       end
 
-      dates
+      dates.sort
     end
   end
 end
