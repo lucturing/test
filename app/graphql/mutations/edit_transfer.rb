@@ -6,8 +6,6 @@ module Mutations
     argument :amount_in_cents, Int, required: false
     argument :skip, Boolean, required: false
 
-    argument :new_pin, Int, required: true
-
     field :transfer, Types::TransferType, null: true
     field :errors, [Types::ErrorType], null: true
 

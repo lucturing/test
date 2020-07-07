@@ -31,7 +31,7 @@ module Mutations
                'The name of the target object money is to be transfered to'
     argument :day_one,
              Integer,
-             required: true,
+             required: false,
              description:
                'The first day number of the transfer relative to the frequency. Weekly should be between 1 and 7, monthly between 1 and 31 (depending on day count)'
     argument :day_two,
