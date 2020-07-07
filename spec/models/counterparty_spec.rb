@@ -6,6 +6,9 @@
 #  account_type                  :string           not null
 #  city                          :string
 #  deleted_at                    :datetime
+#  last_available_balance        :integer          default(0), not null
+#  last_balance_updates_at       :datetime
+#  last_current_balance          :integer          default(0), not null
 #  linked                        :boolean          default(TRUE), not null
 #  mask                          :string           not null
 #  name                          :string
@@ -32,6 +35,7 @@
 #
 #  index_counterparties_on_creator_id                     (creator_id)
 #  index_counterparties_on_deleted_at                     (deleted_at)
+#  index_counterparties_on_last_balance_updates_at        (last_balance_updates_at)
 #  index_counterparties_on_linked                         (linked)
 #  index_counterparties_on_plaid_access_token             (plaid_access_token)
 #  index_counterparties_on_plaid_account_id               (plaid_account_id)
@@ -84,6 +88,40 @@ RSpec.describe Counterparty, type: :model do
     it 'doesnt return counterparties that have a tp_id' do
       cp.update(linked: true, plaid_access_token: 'abc123', tp_id: '123')
       expect(Counterparty.eligible_for_ach_update).to be_empty
+    end
+  end
+
+  describe '#balances' do
+    it 'returns the presented output of the balance presenter' do
+      r =
+        OpenStruct.new(
+          current_balance: 10_000,
+          available_balance: 9000,
+          last_updated_at: 5.minutes.ago
+        )
+      bp = Counterparties::BalancePresenter.new(counterparty: cp)
+      expect(bp).to receive(:present).and_return r
+      expect(Counterparties::BalancePresenter).to receive(:new).with(
+        counterparty: cp
+      ).and_return bp
+      expect(cp.balances).to eq r
+    end
+  end
+
+  describe '#update_balances' do
+    it 'returns the result of fetching the new balance snapshots' do
+      r =
+        OpenStruct.new(
+          current_balance: 10_000,
+          available_balance: 9000,
+          last_updated_at: 5.minutes.ago
+        )
+      bp = Counterparties::Balance.new(counterparty: cp)
+      expect(bp).to receive(:fetch).and_return r
+      expect(Counterparties::Balance).to receive(:new).with(
+        counterparty: cp
+      ).and_return bp
+      expect(cp.update_balances).to eq r
     end
   end
 

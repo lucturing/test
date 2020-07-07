@@ -4,7 +4,13 @@ module RecurringTransfers
 
     alias xfer recurring_transfer
 
-    delegate :frequency, :day_one, :day_two, :month_one, :month_two, to: :xfer
+    delegate :frequency,
+             :day_one,
+             :day_two,
+             :month_one,
+             :month_two,
+             :starts_at,
+             to: :xfer
 
     def initialize(recurring_transfer:)
       @recurring_transfer = recurring_transfer
@@ -12,7 +18,7 @@ module RecurringTransfers
 
     def date_one
       if frequency.in? %w[weekly every_other_week]
-        d = Time.now.utc.to_date
+        d = starts_at.to_date
         # day one is 1-7. wday is 0-6
         d += 1.day while d.wday != (day_one - 1)
         d

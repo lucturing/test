@@ -1,0 +1,72 @@
+module PlaidApi
+  class Balances < Base
+    attr_accessor :token
+
+    def initialize(token:)
+      @token = token
+    end
+
+    def fetch
+      OpenStruct.new(fetch_with_retries || {})
+    end
+
+    def fetch_with_retries
+      info = safe_fetch
+
+      if info[:success]
+        info[:response]
+      else
+        if info[:retry]
+          retry_count = 0
+          while info[:retry] == true && retry_count < 6 # allow 5 retries
+            begin
+              info = safe_fetch
+              retry_count += 1
+            rescue StandardError
+              retry_count += 1
+              sleep(1) # Yes, actually sleep for a second to wait for throttling to pass
+              info = { retry: true }
+            end
+          end
+          info[:response]
+        else
+          nil
+        end
+      end
+    end
+
+    def safe_fetch
+      { response: accounts_api.get(token), retry: false, success: true }
+    rescue *RESCUABLE => e
+      response_for_plaid_exception(e)
+    rescue ::JSON::ParserError => e
+      response_for_plaid_exception(e)
+    end
+
+    def response_for_plaid_exception(e)
+      error = PlaidAApi::APIError.new(error: e)
+      if unlink_error_codes.include?(e&.error_code.to_s)
+        counterparty.flag_unlinked
+      elsif error.not_ready? || error.limited?
+        return { response: { 'accounts' => [] }, retry: true, success: false }
+      elsif error.plaid_server_error?
+        SlackNotifier.send(
+          "Plaid API Error for #{account&.institution&.name} for account #{
+            account&.id
+          } in PlaidAdapter::Account"
+        )
+      elsif error.institution_offline?
+        SlackNotifier.send(
+          "Institution Offline - #{account&.institution&.name}"
+        )
+      else
+        Raven.capture_message(
+          e.message,
+          extra: { counterparty_id: counterparty.id }
+        )
+      end
+
+      { response: { 'accounts' => [] }, retry: false, success: false }
+    end
+  end
+end

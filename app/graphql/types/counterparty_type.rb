@@ -14,4 +14,7 @@ class Types::CounterpartyType < Types::BaseObject
   field :plaid_institution_name, String, null: true
   field :logo_base64, String, null: true
   field :brand_color, String, null: true
+
+  field :balances, Types::CounterpartyBalancesType, null: true
+  field :linked, Boolean, null: true
 end

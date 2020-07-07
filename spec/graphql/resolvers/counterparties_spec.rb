@@ -50,6 +50,11 @@ describe Resolvers::Counterparties do
           counterparties {
             id
             name
+            balances {
+              currentBalance
+              availableBalance
+              lastUpdatedAt
+            }
           }
         }
       GRAPHQL
@@ -57,10 +62,27 @@ describe Resolvers::Counterparties do
 
     context 'conversation type' do
       let(:response) { query(query_string, variables: {}, context: ctx) }
+      let(:updated_at) { 5.minutes.ago }
+      before do
+        allow_any_instance_of(Counterparty).to receive(:balances).and_return(
+          OpenStruct.new(
+            current_balance: 10_000,
+            available_balance: 9000,
+            last_updated_at: updated_at
+          )
+        )
+      end
 
       it 'should return the expected response' do
         cp = response.data['counterparties'][0]
         expect(cp['id']).to eq counterparty.id.to_s
+        expect(cp['balances']).to eq (
+             {
+               'currentBalance' => 10_000,
+               'availableBalance' => 9000,
+               'lastUpdatedAt' => updated_at.iso8601
+             }
+           )
       end
     end
   end

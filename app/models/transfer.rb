@@ -49,10 +49,8 @@ class Transfer < ApplicationRecord
                         :creator_id,
                         :creator_type
 
-  IN_NETWORK_KEY = 'in-network'
-  OUT_NETWORK_KEY = 'out-of-network'
-
   SUBMITTED_STATUSES = %w[pending canceled processing sent returned]
+  DEFAULT_SERVICE = 'standard'
 
   scope :unprocessed,
         -> { where(processed_at: nil).where.not(status: SUBMITTED_STATUSES) }
@@ -63,27 +61,11 @@ class Transfer < ApplicationRecord
     end
   end
 
-  def in_network?
-    !out_of_network?
-  end
-
-  def out_of_network?
-    network_type == OUT_NETWORK_KEY
-  end
-
-  def network_type
-    if [from_type, to_type].include? 'Counterparty'
-      OUT_NETWORK_KEY
-    else
-      IN_NETWORK_KEY
-    end
+  def direction
+    to_type == 'Counterparty' ? 'debit' : 'credit'
   end
 
   def enqueue
-    # hook transfer processor here
-  end
-
-  def direction
-    to == 'Counterparty' ? 'debit' : 'credit'
+    Transfers::SubmittalJob.perform_later(transfer_id: id)
   end
 end

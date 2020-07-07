@@ -11,6 +11,7 @@
 #  from_type       :string           not null
 #  month_one       :integer
 #  month_two       :integer
+#  starts_at       :datetime         not null
 #  to_type         :string           not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null

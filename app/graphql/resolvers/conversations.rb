@@ -8,11 +8,13 @@ module Resolvers
       return ::Conversation.none unless current_user
 
       if include_deleted
-        current_user.conversations
+        current_user.conversations.includes(:comments).order(
+          'comments.created_at DESC'
+        )
       else
         ::Conversation.joins(:user_conversations).where(
           user_conversations: { user_id: current_user.id, deleted_at: nil }
-        ).joins(:comments).order('comments.created_at DESC')
+        ).includes(:comments).order('comments.created_at DESC')
       end
     end
   end

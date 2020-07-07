@@ -55,6 +55,9 @@ module Transfers
       transfer.update(status: 'submitting')
       handler.new(transfer: transfer).process
       transfer.update(processed_at: Time.now.utc) unless transfer.processed_at
+      if transfer.recurring_transfer&.active?
+        transfer.recurring_transfer.create_next_transfer
+      end
       transfer
     end
   end

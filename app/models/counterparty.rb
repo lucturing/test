@@ -6,6 +6,9 @@
 #  account_type                  :string           not null
 #  city                          :string
 #  deleted_at                    :datetime
+#  last_available_balance        :integer          default(0), not null
+#  last_balance_updates_at       :datetime
+#  last_current_balance          :integer          default(0), not null
 #  linked                        :boolean          default(TRUE), not null
 #  mask                          :string           not null
 #  name                          :string
@@ -32,6 +35,7 @@
 #
 #  index_counterparties_on_creator_id                     (creator_id)
 #  index_counterparties_on_deleted_at                     (deleted_at)
+#  index_counterparties_on_last_balance_updates_at        (last_balance_updates_at)
 #  index_counterparties_on_linked                         (linked)
 #  index_counterparties_on_plaid_access_token             (plaid_access_token)
 #  index_counterparties_on_plaid_account_id               (plaid_account_id)
@@ -53,6 +57,14 @@ class Counterparty < ApplicationRecord
             .where.not(plaid_access_token: nil)
         }
   after_save :process_holds, if: :saved_change_to_tp_id?
+
+  def balances
+    Counterparties::BalancePresenter.new(counterparty: self).present
+  end
+
+  def update_balances
+    Counterparties::Balance.new(counterparty: self).fetch
+  end
 
   def usable?
     tp_id.present?
@@ -77,5 +89,9 @@ class Counterparty < ApplicationRecord
   def process_holds
     return false unless usable? && active?
     all_transfers.map(&:enqueue)
+  end
+
+  def flag_unlinked
+    update(linked: false)
   end
 end

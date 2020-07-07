@@ -1,5 +1,24 @@
 module PlaidApi
   class Base
+    RESCUABLE = [
+      ::Plaid::ItemError,
+      ::Plaid::InvalidInputError,
+      ::Plaid::InvalidRequestError,
+      ::Plaid::PlaidAPIError,
+      ::Plaid::PlaidError
+    ]
+
+    def unlink_error_codes
+      %w[
+        ITEM_LOGIN_REQUIRED
+        NO_ACCOUNTS
+        INVALID_REQUEST
+        INVALID_ACCESS_TOKEN
+        ITEM_NOT_SUPPORTED
+        MFA_NOT_SUPPORTED
+      ]
+    end
+
     def client
       @client ||=
         ::Plaid::Client.new(
