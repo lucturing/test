@@ -11,16 +11,6 @@ module Types
       @object.process_at&.iso8601
     end
 
-    field :processed_at, String, null: true
-    def processed_at
-      @object.processed_at&.iso8601
-    end
-
-    field :created_at, String, null: true
-    def created_at
-      @object.created_at&.iso8601
-    end
-
     field :service, String, null: true
     field :creator_id, ID, null: true
     field :creator, Types::UserType, null: true
