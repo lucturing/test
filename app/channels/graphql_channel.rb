@@ -4,7 +4,9 @@ class GraphqlChannel < ApplicationCable::Channel
   end
 
   def unsubscribed
-    @subscription_ids.each{ |sid| WasabiSchema.subscriptions.delete_subscription(sid) }
+    @subscription_ids.each do |sid|
+      WasabiSchema.subscriptions.delete_subscription(sid)
+    end
   end
 
   def execute(data)
@@ -17,18 +19,20 @@ class GraphqlChannel < ApplicationCable::Channel
       channel: self
     }.with_indifferent_access
 
-    result = WasabiSchema.execute(
-      query: query,
-      variables: variables,
-      context: context,
-      operation_name: operation_name
-    )
-    payload = {
-      result: result.to_h,
-      more: result.subscription?
-    }
+    result =
+      WasabiSchema.execute(
+        {
+          query: query,
+          variables: variables,
+          context: context,
+          operation_name: operation_name
+        }
+      )
+    payload = { result: result.to_h, more: result.subscription? }
 
-    @subscription_ids << context[:subscription_id] if result.context[:subscription_id]
+    if result.context[:subscription_id]
+      @subscription_ids << context[:subscription_id]
+    end
     transmit(payload)
   end
 
@@ -38,11 +42,7 @@ class GraphqlChannel < ApplicationCable::Channel
   def ensure_hash(ambiguous_param)
     case ambiguous_param
     when String
-      if ambiguous_param.present?
-        ensure_hash(JSON.parse(ambiguous_param))
-      else
-        {}
-      end
+      ambiguous_param.present? ? ensure_hash(JSON.parse(ambiguous_param)) : {}
     when Hash, ActionController::Parameters
       ambiguous_param
     when nil
