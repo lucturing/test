@@ -1,0 +1,25 @@
+.row
+  .col.sm
+    h1 Users
+
+.row
+  .col
+    .table-responsive
+      table.table.table-bordered.table-hover
+        thead.thead-dark
+          tr
+            th ID
+            th Type
+            th Institution
+            th Auth Status
+            th Identity Status
+            th
+        tbody
+          - @counterparties.map do |cp|
+            tr
+              td= link_to cp.id, admin_counterparty_path(cp)
+              td= link_to cp.account_type.humanize, admin_counterparty_path(cp)
+              td= cp.pfm_institution&.name
+              td= cp.plaid_verification_status&.humanize
+              td= cp.identity_passed ? 'passed' : ''
+              td= link_to 'View', admin_counterparty_path(cp)

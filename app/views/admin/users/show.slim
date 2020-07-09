@@ -3,6 +3,11 @@
     = link_to 'Back to Users', admin_users_path, class: 'btn btn-primary'
     h1.mt-2 Displaying ##{@user.id} - #{@user.email}
 .row.mb-4
+  .col
+    .d-flex.flex-row-reverse
+      = link_to 'Counterparties', admin_counterparties_path(user_id: @user.id), class: 'btn btn-outline-secondary'
+      = link_to 'Recurring Transfers', admin_recurring_transfers_path(user_id: @user.id), class: 'btn btn-outline-secondary mr-1'
+.row.mb-4
   .col.card
     .table-responsive
       h3 Banking User
@@ -45,15 +50,15 @@
             tr
               th ID
               th Last Four
-              th CIP Status
+              th Status
               th Created At
               th Last Updated At
           tbody
             - @user.accounts.map do |account|
               tr
                 td= link_to account.id, admin_account_path(account)
-                td= account.last_four
-                td= account.cip
+                td= account.mask
+                td= account.status
                 td= admin_time(account.created_at)
                 td= admin_time(account.updated_at)
     - else
@@ -61,15 +66,20 @@
 
 .row
   .col.mb-4
-    h3 Account Applications
+    h3 Account Application
     .row
       - @user.account_applications.order(created_at: :desc).map do |app|
         .col-12.mb-4
           .card.p-2
             .row
               .col-6
-                h4 ##{app.id} - Details
+                h4 ##{app.id} - #{app.product.humanize}
                 hr
+                .row.justify-content-between
+                  .col
+                    strong TP ID:
+                  .col
+                    = app.tp_id
                 .row.justify-content-between
                   .col
                     strong Created:
@@ -82,9 +92,9 @@
                     = app.response || 'none'
                 .row.justify-content-between
                   .col
-                    strong Status Code:
+                    strong Status:
                   .col
-                    = app.response_status_code || 'n/a'
+                    = app.status
                 .row.justify-content-between
                   .col
                     strong Submitted At:
@@ -93,20 +103,5 @@
                       = admin_time(app.response_timestamp)
                     - else
                       ' Not Submitted
-              .col-6
-                h4 Submitted Profile
-                hr
-                - (app.profile_snapshot || {}).sort_by{|k,v| k}.map do |k,v|
-                  .row.justify-content-between
-                    .col
-                      strong= k.humanize.split(" ").map(&:capitalize).join(" ")
-                    .col
-                      = v
-            .row
-              .col
-                strong API Logs
-                br
-                - app.galileo_api_logs.map do |log|
-                  = log.inspect
 
 

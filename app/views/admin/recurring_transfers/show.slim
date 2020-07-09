@@ -1,0 +1,72 @@
+.row.mb-4
+  .col
+    = link_to "Back to #{user.first_name.pluralize} Transfers", admin_user_path(user), class: 'btn btn-primary'
+    h1.mt-2 Recurring Transfer ##{@recurring.id}
+.row
+  .col
+    h3 Details
+.row.mb-4
+  .col
+    .table-responsive
+      table.table.table-bordered.table-hover
+          tr
+            td ID
+            td= @recurring.id
+          tr
+            td Status
+            td= @recurring.active? 'Active' : "Deactivated at #{admin_time(@recurring.deleted_at)}"
+          tr
+            td Amount
+            td= cents_to_dollars @recurring.amount_in_cents
+          tr
+            td From
+            td #{xfer.from_type} ##{xfer.from_id}
+          tr
+            td To
+            td #{xfer.to_type} ##{xfer.to_id}
+          tr
+            td Frequency
+            td= @recurring.frequency.humanize
+          tr
+            td TP ID
+            td= @cp.tp_id
+
+.row.mb-4
+  .col
+    .d-flex.flex-row-reverse
+      - unless ENV['SERVER_ENV'] == 'production'
+        = link_to 'Force Unlink', admin_counterparties_path(@cp.id), class: 'btn btn-outline-secondary ml-1'
+      = link_to 'Refresh Balances', admin_counterparties_path(@cp.id), class: 'btn btn-outline-secondary'
+.row
+  .col
+    h3
+      ' Plaid -
+      - if @cp.linked
+        span.badge.badge-success LINKED
+      - else
+        span.badge.badge-danger UNLINKED
+.row.mb-4
+  .col
+    .table-responsive
+      table.table.table-bordered.table-hover
+          tr
+            td Access Token
+            td= @cp.plaid_access_token
+          tr
+            td Plaid ID
+            td= @cp.plaid_account_id
+          tr
+            td Webhooks ID
+            td= @cp.plaid_webhook_id
+          tr
+            td Last Available Balance
+            td= cents_to_dollars @cp.last_available_balance
+          tr
+            td Last Current Balance
+            td= cents_to_dollars @cp.last_current_balance
+          tr
+            td Balances Updated At
+            td= admin_time(@cp.last_balance_updates_at)
+          tr
+            td Identity Info
+            td= @cp.plaid_identity_names

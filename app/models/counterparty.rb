@@ -73,6 +73,14 @@ class Counterparty < ApplicationRecord
     tp_id.present?
   end
 
+  def auth_passed?
+    plaid_verification_status.in?(%w[automatically_verified manually_verified])
+  end
+
+  def identity_passed?
+    false
+  end
+
   def active?
     deleted_at.nil?
   end

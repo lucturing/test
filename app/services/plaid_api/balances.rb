@@ -1,9 +1,13 @@
 module PlaidApi
   class Balances < Base
-    attr_accessor :token
+    attr_accessor :counterparty
 
-    def initialize(token:)
-      @token = token
+    def initialize(counterparty:)
+      @counterparty = counterparty
+    end
+
+    def token
+      counterparty.plaid_access_token
     end
 
     def fetch
@@ -30,7 +34,7 @@ module PlaidApi
           end
           info[:response]
         else
-          nil
+          OpenStruct.new('accounts' => [])
         end
       end
     end
@@ -38,8 +42,6 @@ module PlaidApi
     def safe_fetch
       { response: accounts_api.get(token), retry: false, success: true }
     rescue *RESCUABLE => e
-      response_for_plaid_exception(e)
-    rescue ::JSON::ParserError => e
       response_for_plaid_exception(e)
     end
 
@@ -66,7 +68,7 @@ module PlaidApi
         )
       end
 
-      { response: { 'accounts' => [] }, retry: false, success: false }
+      { response: OpenStruct.new { 'account' }, retry: false, success: false }
     end
   end
 end
