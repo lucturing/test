@@ -13,7 +13,7 @@ RSpec.describe Transfers::Creator do
       to_type: to.class.to_s,
       service: 'standard',
       amount_in_cents: 10_000,
-      process_at: 2.hours.from_now.iso8601
+      process_at: Transfers::Processor.next_standard_time.iso8601
     }
   end
   let(:subject) { described_class.new(user: user, data: data) }
@@ -51,9 +51,12 @@ RSpec.describe Transfers::Creator do
   end
 
   describe '#format_date' do
-    it 'returns a datetime object from the provided string' do
-      date = 1.hour.from_now.to_datetime
-      expect(subject.format_date(date.iso8601).to_i).to eq date.to_i
+    it 'returns a datetime object from the provided string at the right hour for processing' do
+      Timecop.freeze(Time.parse('2020-07-08')) do
+        expect(subject.format_date(Time.now.utc.iso8601)).to eq Time.parse(
+             '2020-07-08 05:30:00 PST'
+           )
+      end
     end
 
     it 'rescues the error but records it if its an invalid date' do

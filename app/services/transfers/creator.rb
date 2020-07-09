@@ -30,7 +30,9 @@ module Transfers
     end
 
     def format_date(date)
-      DateTime.parse(date)
+      d = DateTime.parse(date)
+      Time.parse("#{d.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}") -
+        Transfers::Processor::HOURS_BEFORE_TP_BATCH.hours
     rescue StandardError
       @errors <<
         { field: 'process_at', error: 'must be a valid ISO8601 format' }

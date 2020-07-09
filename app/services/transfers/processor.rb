@@ -1,11 +1,28 @@
 module Transfers
   class Processor
     attr_reader :transfer
+    HOURS_BEFORE_TP_BATCH = 3
 
     delegate :from, :to, :amount_in_cents, :service, to: :transfer
 
     def initialize(transfer:)
       @transfer = transfer
+    end
+
+    def self.next_standard_time
+      (Treasury::Ach.next_standard_time - HOURS_BEFORE_TP_BATCH.hours)
+        .in_time_zone('UTC')
+    end
+
+    def self.next_standard_time_from(d)
+      base =
+        Time.parse("#{d.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}")
+      t = d >= base ? base + 1.day : base
+      while !t.wday.in?(Treasury::Ach::ALLOWED_DAYS) ||
+              Holidays.on(t, %i[us observed]).present?
+        t += 1.day
+      end
+      (t - HOURS_BEFORE_TP_BATCH.hours).in_time_zone('UTC')
     end
 
     def validate_transfer

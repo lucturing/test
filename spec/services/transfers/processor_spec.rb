@@ -13,6 +13,13 @@ RSpec.describe Transfers::Processor do
 
   let(:subject) { described_class.new(transfer: xfer) }
 
+  describe '.next_standard_time' do
+    it 'returns a time object 3 hours behind the Treasury window' do
+      expect(described_class.next_standard_time).to eq Treasury::Ach
+           .next_standard_time - 3.hours
+    end
+  end
+
   describe '#new' do
     it 'expects a transfer argument' do
       expect { described_class.new }.to raise_error ArgumentError

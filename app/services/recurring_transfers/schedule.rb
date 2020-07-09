@@ -17,7 +17,7 @@ module RecurringTransfers
     end
 
     def date_one
-      d = starts_at < Time.now.utc ? Time.now.utc.to_date : starts_at.to_date
+      d = starts_at < Time.now.utc ? Time.now.utc : starts_at
       if frequency.in? %w[weekly every_other_week]
         # day one is 1-7. wday is 0-6
         d += 1.day while d.wday != (day_one - 1)
@@ -29,20 +29,24 @@ module RecurringTransfers
         return nil unless month_one && day_one
         d = Date.parse("#{d.year}-#{month_one}-#{day_one}")
       end
-      d < Date.today ? d + modifier : d
+      d = d < Date.today ? d + modifier : d
+      Time.parse("#{d.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}") -
+        Transfers::Processor::HOURS_BEFORE_TP_BATCH.hours
     end
 
     def date_two
       return nil unless frequency.in? %w[semi_monthly semi_yearly]
       return nil unless day_two
-      d = starts_at < Time.now.utc ? Time.now.utc.to_date : starts_at.to_date
+      d = starts_at < Time.now.utc ? Time.now.utc : starts_at
       d =
         if frequency.in?(%w[semi_monthly])
           Date.parse("#{d.year}-#{d.month}-#{day_two}")
         else
           Date.parse("#{d.year}-#{month_two}-#{day_two}")
         end
-      d < Date.today ? d + modifier : d
+      d = d < Date.today ? d + modifier : d
+      Time.parse("#{d.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}") -
+        Transfers::Processor::HOURS_BEFORE_TP_BATCH.hours
     end
 
     def modifier
@@ -67,9 +71,9 @@ module RecurringTransfers
 
     def next_date
       if frequency == 'onetime'
-        date_one < Date.today ? nil : date_one
+        date_one < Time.now.utc ? nil : date_one
       else
-        list.reject { |d| d < Date.today }[0]
+        list.reject { |d| d < Time.now.utc }[0]
       end
     end
 
