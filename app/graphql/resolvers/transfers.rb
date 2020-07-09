@@ -4,19 +4,31 @@ module Resolvers
 
     argument :obj_type, String, required: false
     argument :obj_id, ID, required: false
+    argument :include_all, Boolean, required: false
 
-    def resolve(obj_type: nil, obj_id: nil)
+    def resolve(obj_type: nil, obj_id: nil, include_all: false)
       return Transfer.none unless current_user
 
       user_ids = [current_user, current_user.partner&.id].compact
-      if obj_type && obj_id
-        Transfer.where(
-          creator_id: user_ids, from_type: obj_type, from_id: obj_id
-        ).or(
-          Transfer.where(creator_id: user_ids, to_type: obj_type, to_id: obj_id)
-        )
+      base =
+        if obj_type && obj_id
+          Transfer.where(
+            creator_id: user_ids, from_type: obj_type, from_id: obj_id
+          ).or(
+            Transfer.where(
+              creator_id: user_ids, to_type: obj_type, to_id: obj_id
+            )
+          )
+        else
+          Transfer.where(creator_id: user_ids)
+        end
+      if include_all
+        base
       else
-        Transfer.where(creator_id: user_ids)
+        base.unprocessed.where(
+          'process_at <= ?',
+          (Treasury::Ach.next_standard_time - 2.hours)
+        )
       end
     end
   end

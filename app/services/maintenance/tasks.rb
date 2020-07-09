@@ -4,8 +4,8 @@ module Maintenance
     BALANCE_UPDATE_HOUR = 8
     TRANSFER_HOUR = 11
 
-    # sameday ACH cutoff is 9a EST
-    # standard ACH cutoff is 3:45 EST
+    # sameday ACH cutoff is 8:30a PST
+    # standard ACH cutoff is 12:45p PST
 
     # 5p PST transfers on a friday wont go till Monday
 
