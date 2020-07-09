@@ -68,8 +68,9 @@ class RecurringTransfer < ApplicationRecord
   end
 
   def next_transfer
-    transfers.where('process_at >= ?', Time.now.utc).order(process_at: :asc)
-      .first
+    transfers.where('process_at >= ?', Time.now.utc).where.not(
+      status: Transfer::SUBMITTED_STATUSES
+    ).order(process_at: :asc).first
   end
 
   def schedule_calc
