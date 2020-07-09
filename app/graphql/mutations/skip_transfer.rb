@@ -46,6 +46,8 @@ module Mutations
           nil
         end
 
+      recurring.create_next_transfer_from_skip if recurring
+
       OpenStruct.new(transfer: xfer, recurring_transfer: recurring, errors: [])
     end
   end
