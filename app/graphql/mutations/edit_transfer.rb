@@ -4,7 +4,6 @@ module Mutations
 
     argument :id, ID, required: true
     argument :amount_in_cents, Int, required: false
-    argument :skip, Boolean, required: false
 
     field :transfer, Types::TransferType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -43,12 +42,6 @@ module Mutations
             xfer.recurring_transfer.update(amount_in_cents: amount_in_cents)
           end
         end
-      end
-
-      if skip && xfer.status != 'canceled'
-        xfer.update(
-          status: 'canceled', canceled_at: Time.now.utc, canceled_by_user: true
-        )
       end
 
       OpenStruct.new(transfer: xfer, errors: [])

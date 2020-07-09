@@ -1,0 +1,52 @@
+module Mutations
+  class SkipTransfer < BaseMutation
+    description 'Skip a specific transfer for a recurring transfer'
+
+    argument :recurring_transfer_id,
+             ID,
+             required: false,
+             description:
+               'The ID of the RecurringTransfer that the transfer is for'
+    argument :transfer_id,
+             ID,
+             required: true,
+             description:
+               'The ID of the Transfer for the RecurringTransfer that is to be skipped'
+
+    field :recurring_transfer, Types::RecurringTransferType, null: true
+    field :transfer, Types::TransferType, null: true
+    field :errors, [Types::ErrorType], null: true
+
+    def resolve(recurring_transfer_id: nil, transfer_id:)
+      unless current_user
+        return(
+          OpenStruct.new(
+            transfer: nil, errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
+
+      xfer = Transfer.find_by(id: transfer_id, creator_id: current_user.id)
+
+      unless xfer
+        return(
+          OpenStruct.new(
+            transfer: nil,
+            errors: [error_response('transfer_id', 'could not be found')]
+          )
+        )
+      end
+
+      xfer.cancel!(by_user: true) if xfer.status != 'canceled'
+
+      recurring =
+        if recurring_transfer_id
+          current_user.recurring_transfers.find_by(id: recurring_transfer_id)
+        else
+          nil
+        end
+
+      OpenStruct.new(transfer: xfer, recurring_transfer: recurring, errors: [])
+    end
+  end
+end

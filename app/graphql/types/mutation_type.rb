@@ -38,6 +38,7 @@ class Types::MutationType < Types::BaseObject
   field :send_direct_deposit, mutation: Mutations::SendDirectDeposit
   field :send_password_reset, mutation: Mutations::SendPasswordReset
   field :send_sms, mutation: Mutations::SendSms
+  field :skip_transfer, mutation: Mutations::SkipTransfer
   field :submit_account_application,
         mutation: Mutations::SubmitAccountApplication
   field :verify_user, mutation: Mutations::VerifyUser

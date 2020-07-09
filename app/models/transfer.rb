@@ -62,10 +62,26 @@ class Transfer < ApplicationRecord
   end
 
   def direction
-    to_type == 'Counterparty' ? 'debit' : 'credit'
+    return 'debit' if to_type == 'Counterparty'
+    return 'credit' if from_type == 'Counterparty'
+
+    if from_type == 'Account' && to_type == 'Goal'
+      'credit'
+    elsif from_type == 'Goal' && to_type == 'Account'
+      'debit'
+    else
+      'credit'
+    end
   end
 
   def enqueue
     Transfers::SubmittalJob.perform_later(transfer_id: id)
+  end
+
+  def cancel!(by_user: true)
+    return false if status == 'canceled'
+    update(
+      status: 'canceled', canceled_at: Time.now.utc, canceled_by_user: by_user
+    )
   end
 end
