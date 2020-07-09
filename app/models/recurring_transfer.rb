@@ -76,6 +76,25 @@ class RecurringTransfer < ApplicationRecord
     RecurringTransfers::Schedule.new(recurring_transfer: self)
   end
 
+  def create_next_transfer_from_skip
+    dates = schedule_calc.list
+    idx = 0
+    date = dates[idx]
+    while Transfer.where(recurring_transfer_id: id, process_at: date).exists?
+      idx += 1
+      date = dates[idx]
+    end
+
+    transfers.create(
+      amount_in_cents: amount_in_cents,
+      from: from,
+      to: to,
+      process_at: date,
+      creator: creator,
+      service: Transfer::DEFAULT_SERVICE
+    )
+  end
+
   def create_next_transfer
     date = schedule_calc.next_date
     if Transfer.where(recurring_transfer_id: id, process_at: date).exists?
