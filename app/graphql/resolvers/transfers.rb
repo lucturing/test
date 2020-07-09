@@ -26,8 +26,8 @@ module Resolvers
         base
       else
         base.unprocessed.where(
-          'process_at <= ?',
-          (Treasury::Ach.next_standard_time - 2.hours)
+          'process_at >= ?',
+          (::Transfers::Processor.next_zeta_time - 2.hours)
         )
       end
     end

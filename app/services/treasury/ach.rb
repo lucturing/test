@@ -11,7 +11,7 @@ module Treasury
       base = Time.parse("#{pst_time.strftime('%Y-%m-%d')} #{TIME_WINDOW}")
       t = pst_time >= base ? base + 1.day : base
       while !t.wday.in?(ALLOWED_DAYS) ||
-              Holidays.on(t, %i[us observed]).present?
+              ::Holidays.on(t, %i[us observed]).present?
         t += 1.day
       end
       t
