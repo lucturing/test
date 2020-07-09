@@ -18,5 +18,9 @@ module PlaidApi
     rescue ::Plaid::InvalidRequestError, ::Plaid::ItemError => e
       nil
     end
+
+    def reset_sandbox_login(token:)
+      sandbox_item_api.reset_login(token)
+    end
   end
 end

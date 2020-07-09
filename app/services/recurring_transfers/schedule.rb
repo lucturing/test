@@ -22,7 +22,7 @@ module RecurringTransfers
         # day one is 1-7. wday is 0-6
         d += 1.day while d.wday != (day_one - 1)
         d
-      elsif frequency.in?(%w[monthly semimonthly]) && !month_one
+      elsif frequency.in?(%w[monthly semi_monthly]) && !month_one
         d += 1.day while d.day != day_one
         d
       else
@@ -34,9 +34,14 @@ module RecurringTransfers
 
     def date_two
       return nil unless frequency.in? %w[semi_monthly semi_yearly]
-      return nil unless month_two && day_two
+      return nil unless day_two
       d = starts_at < Time.now.utc ? Time.now.utc.to_date : starts_at.to_date
-      d = Date.parse("#{d.year}-#{month_two}-#{day_two}")
+      d =
+        if frequency.in?(%w[semi_monthly])
+          Date.parse("#{d.year}-#{d.month}-#{day_two}")
+        else
+          Date.parse("#{d.year}-#{month_two}-#{day_two}")
+        end
       d < Date.today ? d + modifier : d
     end
 

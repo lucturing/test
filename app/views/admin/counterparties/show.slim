@@ -1,0 +1,91 @@
+.row.mb-4
+  .col
+    - @cp.users.map do |user|
+      = link_to "Back to #{user.email}", admin_user_path(user), class: 'btn btn-primary'
+    h1.mt-2 Counterparty ##{@cp.id}
+.row.mb-4
+  .col
+    h2
+      .d-flex.justify-content-between
+        ' Status
+        - if @cp.usable?
+          span.badge.badge-success Usable
+        - else
+          span.badge.badge-danger Unusable
+        - if @cp.auth_passed?
+          span.badge.badge-success Auth Verified
+        - else
+          span.badge.badge-danger Auth Unknown
+        - if @cp.identity_passed?
+          span.badge.badge-success Identity Verified
+        - else
+          span.badge.badge-danger Identity Unknown
+        - if @cp.linked
+          span.badge.badge-success Linked
+        - else
+          span.badge.badge-danger Unlinked
+.row
+  .col
+    h3 Details
+.row.mb-4
+  .col
+    .table-responsive
+      table.table.table-bordered.table-hover
+          tr
+            td ID
+            td= @cp.id
+          tr
+            td Institution
+            td= @cp.pfm_institution&.name
+          tr
+            td Mask
+            td= @cp.mask
+          tr
+            td Name
+            td= @cp.name
+          tr
+            td Name On Account
+            td= @cp.name_on_account
+          tr
+            td TP ID
+            td= @cp.tp_id
+
+.row.mb-4
+  .col
+    .d-flex.flex-row-reverse
+      - unless ENV['SERVER_ENV'] == 'production'
+        = link_to 'Force Unlink', admin_counterparties_path(@cp.id), class: 'btn btn-outline-secondary ml-1'
+      = link_to 'Refresh Balances', admin_counterparties_path(@cp.id), class: 'btn btn-outline-secondary'
+.row
+  .col
+    h3
+      ' Plaid -
+      - if @cp.linked
+        span.badge.badge-success LINKED
+      - else
+        span.badge.badge-danger UNLINKED
+.row.mb-4
+  .col
+    .table-responsive
+      table.table.table-bordered.table-hover
+          tr
+            td Access Token
+            td= @cp.plaid_access_token
+          tr
+            td Plaid ID
+            td= @cp.plaid_account_id
+          tr
+            td Webhooks ID
+            td= @cp.plaid_webhook_id
+          tr
+            td Last Available Balance
+            td= cents_to_dollars @cp.last_available_balance
+          tr
+            td Last Current Balance
+            td= cents_to_dollars @cp.last_current_balance
+          tr
+            td Balances Updated At
+            td= admin_time(@cp.last_balance_updates_at)
+          tr
+            td Identity Info
+            td= @cp.plaid_identity_names

@@ -53,6 +53,10 @@ module PlaidApi
       client.identity
     end
 
+    def sandbox_item_api
+      client.sandbox.sandbox_item
+    end
+
     private
 
     def environment

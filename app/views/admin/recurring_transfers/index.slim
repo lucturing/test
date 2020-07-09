@@ -1,0 +1,29 @@
+.row
+  .col.sm
+    h1 Recurring Transfers - #{@user.email}
+
+.row
+  .col
+    .table-responsive
+      table.table.table-bordered.table-hover
+        thead.thead-dark
+          tr
+            th ID
+            th Active
+            th From
+            th To
+            th Amount
+            th Frequency
+            th Next Date
+            th
+        tbody
+          - @recurring.map do |xfer|
+            tr
+              td= xfer.id
+              td= xfer.active? ? '✅' : '❌'
+              td #{xfer.from_type} ##{xfer.from_id}
+              td #{xfer.to_type} ##{xfer.to_id}
+              td= cents_to_dollars(xfer.amount_in_cents)
+              td= xfer.frequency.humanize
+              td= xfer.next_transfer.process_at.to_date
+              td= link_to 'View', admin_recurring_transfer_path(xfer)

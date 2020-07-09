@@ -5,17 +5,17 @@ module AdminRoutes
       namespace :admin do
         get '/mail-preview', to: 'mail#preview'
         get '/pdf-preview', to: 'pdf#preview'
-        %i(
+        %i[
           admins
           accounts
+          counterparties
           decryption_logs
           invitations
           mail
+          recurring_transfers
           quotes
           users
-        ).map do |resource|
-          resources resource
-        end
+        ].map { |resource| resources resource }
       end
     end
   end
