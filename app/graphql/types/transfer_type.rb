@@ -10,7 +10,14 @@ module Types
     def process_at
       @object.process_at&.iso8601
     end
-
+    field :frequency, String, null: true
+    def frequency
+      if @object.recurring_transfer
+        @object.recurring_transfer.frequency
+      else
+        'onetime'
+      end
+    end
     field :service, String, null: true
     field :creator_id, ID, null: true
     field :creator, Types::UserType, null: true
