@@ -134,11 +134,6 @@ RSpec.describe RecurringTransfers::Schedule do
             month_two: 8
           )
         end
-        it 'returns nil if theres no month_two' do
-          xfer.month_two = nil
-          expect(subject.date_two).to eq nil
-        end
-
         it 'returns nil if theres no day_two' do
           xfer.day_two = nil
           expect(subject.date_two).to eq nil
