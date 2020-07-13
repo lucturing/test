@@ -130,7 +130,7 @@ RSpec.describe Transactions::Sync do
   end
 
   describe '#api_client' do
-    it 'initializes and memoizes the galileo service object' do
+    it 'initializes and memoizes the treasury client' do
       expect(Treasury::Transaction).to receive(:new).with(account: account)
         .and_call_original
       subject.api_client

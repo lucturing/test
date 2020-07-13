@@ -1,7 +1,7 @@
 module Treasury
   class Ach < Base
     RESOURCE = '/ach'
-    TIME_WINDOW = '08:30:00 PST'
+    TIME_WINDOW = '12:45:00 PST'
     ALLOWED_DAYS = [1, 2, 3, 4, 5]
 
     # sameday ACH cutoff is 8:30a PST / 3:30 UTC

@@ -8,7 +8,7 @@ module Transactions
     end
 
     def process
-      tx = Tran.find_by(account: account, gal_id: data.transaction_id)
+      tx = Tran.find_by(account: account, tp_id: data.id)
       if tx
         tx.update(params_from_data)
       else
@@ -17,15 +17,29 @@ module Transactions
       tx
     end
 
+    def matched_ach
+      return nil unless data.ach_id
+      Transfer.find_by(tp_id: data.ach_id)
+    end
+
     def params_from_data
       {
+        account_balance_in_cents: (data.balance.to_f * 100).to_i,
+        amount_in_cents: (data.amount.to_f * 100).to_i,
+        check_number: data.check_number,
+        description: data.desc,
+        fingerprint: data.fingerprint,
+        name: data.summary,
+        occurred_at: DateTime.parse(data.date),
+        pending: false,
+        tp_type: data.type,
+        wire: data.wire,
         account: account,
-        gal_id: data.transaction_id,
-        activity_type: data.transaction_type,
-        amount_in_cents: (data.amount * 100),
-        name: data.description,
-        description: data.description,
-        occurred_at: DateTime.parse(data.timestamp)
+        tp_ach_id: data.ach_id,
+        tp_check_id: data.check_id,
+        tp_wire_id: data.wire_id,
+        tp_id: data.id,
+        transfer_id: matched_ach&.id
       }
     end
   end

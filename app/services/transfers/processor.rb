@@ -1,7 +1,7 @@
 module Transfers
   class Processor
     attr_reader :transfer
-    HOURS_BEFORE_TP_BATCH = 3
+    HOURS_BEFORE_TP_BATCH = 2
 
     delegate :from, :to, :amount_in_cents, :service, to: :transfer
 

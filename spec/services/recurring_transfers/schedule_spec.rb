@@ -46,7 +46,7 @@ RSpec.describe RecurringTransfers::Schedule do
       end
 
       it 'returns the expected date' do
-        d = Time.parse('2020-06-18 05:30:00 PST') # Thursday
+        d = Time.parse('2020-06-18 10:45:00 PST') # Thursday
         expected = d + 1.day #2020-06-19
         Timecop.freeze(d) { expect(subject.date_one).to eq expected }
       end
@@ -70,7 +70,7 @@ RSpec.describe RecurringTransfers::Schedule do
       end
 
       it 'returns the expected date' do
-        d = Time.parse('2020-06-18 05:30:00 PST') # Thursday
+        d = Time.parse('2020-06-18 10:45:00 PST') # Thursday
         expected = d + 6.day #2020-06-24
         Timecop.freeze(d) { expect(subject.date_one).to eq expected }
       end
@@ -90,7 +90,7 @@ RSpec.describe RecurringTransfers::Schedule do
 
         it 'returns the expected date' do
           expect(subject.date_one).to eq Time.parse(
-               "#{Time.now.utc.year}-06-05 05:30:00 PST"
+               "#{Time.now.utc.year}-06-05 10:45:00 PST"
              )
         end
       end
@@ -141,7 +141,7 @@ RSpec.describe RecurringTransfers::Schedule do
 
         it 'returns the expected date' do
           expect(subject.date_two).to eq Time.parse(
-               "#{Time.now.utc.year}-08-08 05:30:00 PST"
+               "#{Time.now.utc.year}-08-08 10:45:00 PST"
              )
         end
       end
@@ -203,7 +203,7 @@ RSpec.describe RecurringTransfers::Schedule do
 
       it 'returns the expected dates' do
         Timecop.freeze(start_date) do
-          expect(subject.list).to eq [Time.parse('2020-06-04 05:30:00 PST')]
+          expect(subject.list).to eq [Time.parse('2020-06-04 10:45:00 PST')]
         end
       end
     end
@@ -223,58 +223,58 @@ RSpec.describe RecurringTransfers::Schedule do
       it 'returns the expected dates' do
         Timecop.freeze(start_date) do
           expect(subject.list).to eq [
-               Time.parse('2020-06-19 05:30:00 PST'),
-               Time.parse('2020-06-26 05:30:00 PST'),
-               Time.parse('2020-07-03 05:30:00 PST'),
-               Time.parse('2020-07-10 05:30:00 PST'),
-               Time.parse('2020-07-17 05:30:00 PST'),
-               Time.parse('2020-07-24 05:30:00 PST'),
-               Time.parse('2020-07-31 05:30:00 PST'),
-               Time.parse('2020-08-07 05:30:00 PST'),
-               Time.parse('2020-08-14 05:30:00 PST'),
-               Time.parse('2020-08-21 05:30:00 PST'),
-               Time.parse('2020-08-28 05:30:00 PST'),
-               Time.parse('2020-09-04 05:30:00 PST'),
-               Time.parse('2020-09-11 05:30:00 PST'),
-               Time.parse('2020-09-18 05:30:00 PST'),
-               Time.parse('2020-09-25 05:30:00 PST'),
-               Time.parse('2020-10-02 05:30:00 PST'),
-               Time.parse('2020-10-09 05:30:00 PST'),
-               Time.parse('2020-10-16 05:30:00 PST'),
-               Time.parse('2020-10-23 05:30:00 PST'),
-               Time.parse('2020-10-30 05:30:00 PST'),
-               Time.parse('2020-11-06 05:30:00 PST'),
-               Time.parse('2020-11-13 05:30:00 PST'),
-               Time.parse('2020-11-20 05:30:00 PST'),
-               Time.parse('2020-11-27 05:30:00 PST'),
-               Time.parse('2020-12-04 05:30:00 PST'),
-               Time.parse('2020-12-11 05:30:00 PST'),
-               Time.parse('2020-12-18 05:30:00 PST'),
-               Time.parse('2020-12-25 05:30:00 PST'),
-               Time.parse('2021-01-01 05:30:00 PST'),
-               Time.parse('2021-01-08 05:30:00 PST'),
-               Time.parse('2021-01-15 05:30:00 PST'),
-               Time.parse('2021-01-22 05:30:00 PST'),
-               Time.parse('2021-01-29 05:30:00 PST'),
-               Time.parse('2021-02-05 05:30:00 PST'),
-               Time.parse('2021-02-12 05:30:00 PST'),
-               Time.parse('2021-02-19 05:30:00 PST'),
-               Time.parse('2021-02-26 05:30:00 PST'),
-               Time.parse('2021-03-05 05:30:00 PST'),
-               Time.parse('2021-03-12 05:30:00 PST'),
-               Time.parse('2021-03-19 05:30:00 PST'),
-               Time.parse('2021-03-26 05:30:00 PST'),
-               Time.parse('2021-04-02 05:30:00 PST'),
-               Time.parse('2021-04-09 05:30:00 PST'),
-               Time.parse('2021-04-16 05:30:00 PST'),
-               Time.parse('2021-04-23 05:30:00 PST'),
-               Time.parse('2021-04-30 05:30:00 PST'),
-               Time.parse('2021-05-07 05:30:00 PST'),
-               Time.parse('2021-05-14 05:30:00 PST'),
-               Time.parse('2021-05-21 05:30:00 PST'),
-               Time.parse('2021-05-28 05:30:00 PST'),
-               Time.parse('2021-06-04 05:30:00 PST'),
-               Time.parse('2021-06-11 05:30:00 PST')
+               Time.parse('2020-06-19 10:45:00 PST'),
+               Time.parse('2020-06-26 10:45:00 PST'),
+               Time.parse('2020-07-03 10:45:00 PST'),
+               Time.parse('2020-07-10 10:45:00 PST'),
+               Time.parse('2020-07-17 10:45:00 PST'),
+               Time.parse('2020-07-24 10:45:00 PST'),
+               Time.parse('2020-07-31 10:45:00 PST'),
+               Time.parse('2020-08-07 10:45:00 PST'),
+               Time.parse('2020-08-14 10:45:00 PST'),
+               Time.parse('2020-08-21 10:45:00 PST'),
+               Time.parse('2020-08-28 10:45:00 PST'),
+               Time.parse('2020-09-04 10:45:00 PST'),
+               Time.parse('2020-09-11 10:45:00 PST'),
+               Time.parse('2020-09-18 10:45:00 PST'),
+               Time.parse('2020-09-25 10:45:00 PST'),
+               Time.parse('2020-10-02 10:45:00 PST'),
+               Time.parse('2020-10-09 10:45:00 PST'),
+               Time.parse('2020-10-16 10:45:00 PST'),
+               Time.parse('2020-10-23 10:45:00 PST'),
+               Time.parse('2020-10-30 10:45:00 PST'),
+               Time.parse('2020-11-06 10:45:00 PST'),
+               Time.parse('2020-11-13 10:45:00 PST'),
+               Time.parse('2020-11-20 10:45:00 PST'),
+               Time.parse('2020-11-27 10:45:00 PST'),
+               Time.parse('2020-12-04 10:45:00 PST'),
+               Time.parse('2020-12-11 10:45:00 PST'),
+               Time.parse('2020-12-18 10:45:00 PST'),
+               Time.parse('2020-12-25 10:45:00 PST'),
+               Time.parse('2021-01-01 10:45:00 PST'),
+               Time.parse('2021-01-08 10:45:00 PST'),
+               Time.parse('2021-01-15 10:45:00 PST'),
+               Time.parse('2021-01-22 10:45:00 PST'),
+               Time.parse('2021-01-29 10:45:00 PST'),
+               Time.parse('2021-02-05 10:45:00 PST'),
+               Time.parse('2021-02-12 10:45:00 PST'),
+               Time.parse('2021-02-19 10:45:00 PST'),
+               Time.parse('2021-02-26 10:45:00 PST'),
+               Time.parse('2021-03-05 10:45:00 PST'),
+               Time.parse('2021-03-12 10:45:00 PST'),
+               Time.parse('2021-03-19 10:45:00 PST'),
+               Time.parse('2021-03-26 10:45:00 PST'),
+               Time.parse('2021-04-02 10:45:00 PST'),
+               Time.parse('2021-04-09 10:45:00 PST'),
+               Time.parse('2021-04-16 10:45:00 PST'),
+               Time.parse('2021-04-23 10:45:00 PST'),
+               Time.parse('2021-04-30 10:45:00 PST'),
+               Time.parse('2021-05-07 10:45:00 PST'),
+               Time.parse('2021-05-14 10:45:00 PST'),
+               Time.parse('2021-05-21 10:45:00 PST'),
+               Time.parse('2021-05-28 10:45:00 PST'),
+               Time.parse('2021-06-04 10:45:00 PST'),
+               Time.parse('2021-06-11 10:45:00 PST')
              ]
         end
       end
@@ -295,32 +295,32 @@ RSpec.describe RecurringTransfers::Schedule do
       it 'returns the expected dates' do
         Timecop.freeze(start_date) do
           expect(subject.list).to eq [
-               Time.parse('2020-06-19 05:30:00 PST'),
-               Time.parse('2020-07-03 05:30:00 PST'),
-               Time.parse('2020-07-17 05:30:00 PST'),
-               Time.parse('2020-07-31 05:30:00 PST'),
-               Time.parse('2020-08-14 05:30:00 PST'),
-               Time.parse('2020-08-28 05:30:00 PST'),
-               Time.parse('2020-09-11 05:30:00 PST'),
-               Time.parse('2020-09-25 05:30:00 PST'),
-               Time.parse('2020-10-09 05:30:00 PST'),
-               Time.parse('2020-10-23 05:30:00 PST'),
-               Time.parse('2020-11-06 05:30:00 PST'),
-               Time.parse('2020-11-20 05:30:00 PST'),
-               Time.parse('2020-12-04 05:30:00 PST'),
-               Time.parse('2020-12-18 05:30:00 PST'),
-               Time.parse('2021-01-01 05:30:00 PST'),
-               Time.parse('2021-01-15 05:30:00 PST'),
-               Time.parse('2021-01-29 05:30:00 PST'),
-               Time.parse('2021-02-12 05:30:00 PST'),
-               Time.parse('2021-02-26 05:30:00 PST'),
-               Time.parse('2021-03-12 05:30:00 PST'),
-               Time.parse('2021-03-26 05:30:00 PST'),
-               Time.parse('2021-04-09 05:30:00 PST'),
-               Time.parse('2021-04-23 05:30:00 PST'),
-               Time.parse('2021-05-07 05:30:00 PST'),
-               Time.parse('2021-05-21 05:30:00 PST'),
-               Time.parse('2021-06-04 05:30:00 PST')
+               Time.parse('2020-06-19 10:45:00 PST'),
+               Time.parse('2020-07-03 10:45:00 PST'),
+               Time.parse('2020-07-17 10:45:00 PST'),
+               Time.parse('2020-07-31 10:45:00 PST'),
+               Time.parse('2020-08-14 10:45:00 PST'),
+               Time.parse('2020-08-28 10:45:00 PST'),
+               Time.parse('2020-09-11 10:45:00 PST'),
+               Time.parse('2020-09-25 10:45:00 PST'),
+               Time.parse('2020-10-09 10:45:00 PST'),
+               Time.parse('2020-10-23 10:45:00 PST'),
+               Time.parse('2020-11-06 10:45:00 PST'),
+               Time.parse('2020-11-20 10:45:00 PST'),
+               Time.parse('2020-12-04 10:45:00 PST'),
+               Time.parse('2020-12-18 10:45:00 PST'),
+               Time.parse('2021-01-01 10:45:00 PST'),
+               Time.parse('2021-01-15 10:45:00 PST'),
+               Time.parse('2021-01-29 10:45:00 PST'),
+               Time.parse('2021-02-12 10:45:00 PST'),
+               Time.parse('2021-02-26 10:45:00 PST'),
+               Time.parse('2021-03-12 10:45:00 PST'),
+               Time.parse('2021-03-26 10:45:00 PST'),
+               Time.parse('2021-04-09 10:45:00 PST'),
+               Time.parse('2021-04-23 10:45:00 PST'),
+               Time.parse('2021-05-07 10:45:00 PST'),
+               Time.parse('2021-05-21 10:45:00 PST'),
+               Time.parse('2021-06-04 10:45:00 PST')
              ]
         end
       end
@@ -342,18 +342,18 @@ RSpec.describe RecurringTransfers::Schedule do
       it 'returns the expected dates' do
         Timecop.freeze(start_date) do
           expect(subject.list).to eq [
-               Time.parse('2020-07-06 05:30:00 PST'),
-               Time.parse('2020-08-06 05:30:00 PST'),
-               Time.parse('2020-09-06 05:30:00 PST'),
-               Time.parse('2020-10-06 05:30:00 PST'),
-               Time.parse('2020-11-06 05:30:00 PST'),
-               Time.parse('2020-12-06 05:30:00 PST'),
-               Time.parse('2021-01-06 05:30:00 PST'),
-               Time.parse('2021-02-06 05:30:00 PST'),
-               Time.parse('2021-03-06 05:30:00 PST'),
-               Time.parse('2021-04-06 05:30:00 PST'),
-               Time.parse('2021-05-06 05:30:00 PST'),
-               Time.parse('2021-06-06 05:30:00 PST')
+               Time.parse('2020-07-06 10:45:00 PST'),
+               Time.parse('2020-08-06 10:45:00 PST'),
+               Time.parse('2020-09-06 10:45:00 PST'),
+               Time.parse('2020-10-06 10:45:00 PST'),
+               Time.parse('2020-11-06 10:45:00 PST'),
+               Time.parse('2020-12-06 10:45:00 PST'),
+               Time.parse('2021-01-06 10:45:00 PST'),
+               Time.parse('2021-02-06 10:45:00 PST'),
+               Time.parse('2021-03-06 10:45:00 PST'),
+               Time.parse('2021-04-06 10:45:00 PST'),
+               Time.parse('2021-05-06 10:45:00 PST'),
+               Time.parse('2021-06-06 10:45:00 PST')
              ]
         end
       end
@@ -377,30 +377,30 @@ RSpec.describe RecurringTransfers::Schedule do
       it 'returns the expected dates' do
         Timecop.freeze(start_date) do
           expect(subject.list).to eq [
-               Time.parse('2020-06-18 05:30:00 PST'),
-               Time.parse('2020-07-01 05:30:00 PST'),
-               Time.parse('2020-07-18 05:30:00 PST'),
-               Time.parse('2020-08-01 05:30:00 PST'),
-               Time.parse('2020-08-18 05:30:00 PST'),
-               Time.parse('2020-09-01 05:30:00 PST'),
-               Time.parse('2020-09-18 05:30:00 PST'),
-               Time.parse('2020-10-01 05:30:00 PST'),
-               Time.parse('2020-10-18 05:30:00 PST'),
-               Time.parse('2020-11-01 05:30:00 PST'),
-               Time.parse('2020-11-18 05:30:00 PST'),
-               Time.parse('2020-12-01 05:30:00 PST'),
-               Time.parse('2020-12-18 05:30:00 PST'),
-               Time.parse('2021-01-01 05:30:00 PST'),
-               Time.parse('2021-01-18 05:30:00 PST'),
-               Time.parse('2021-02-01 05:30:00 PST'),
-               Time.parse('2021-02-18 05:30:00 PST'),
-               Time.parse('2021-03-01 05:30:00 PST'),
-               Time.parse('2021-03-18 05:30:00 PST'),
-               Time.parse('2021-04-01 05:30:00 PST'),
-               Time.parse('2021-04-18 05:30:00 PST'),
-               Time.parse('2021-05-01 05:30:00 PST'),
-               Time.parse('2021-05-18 05:30:00 PST'),
-               Time.parse('2021-06-01 05:30:00 PST')
+               Time.parse('2020-06-18 10:45:00 PST'),
+               Time.parse('2020-07-01 10:45:00 PST'),
+               Time.parse('2020-07-18 10:45:00 PST'),
+               Time.parse('2020-08-01 10:45:00 PST'),
+               Time.parse('2020-08-18 10:45:00 PST'),
+               Time.parse('2020-09-01 10:45:00 PST'),
+               Time.parse('2020-09-18 10:45:00 PST'),
+               Time.parse('2020-10-01 10:45:00 PST'),
+               Time.parse('2020-10-18 10:45:00 PST'),
+               Time.parse('2020-11-01 10:45:00 PST'),
+               Time.parse('2020-11-18 10:45:00 PST'),
+               Time.parse('2020-12-01 10:45:00 PST'),
+               Time.parse('2020-12-18 10:45:00 PST'),
+               Time.parse('2021-01-01 10:45:00 PST'),
+               Time.parse('2021-01-18 10:45:00 PST'),
+               Time.parse('2021-02-01 10:45:00 PST'),
+               Time.parse('2021-02-18 10:45:00 PST'),
+               Time.parse('2021-03-01 10:45:00 PST'),
+               Time.parse('2021-03-18 10:45:00 PST'),
+               Time.parse('2021-04-01 10:45:00 PST'),
+               Time.parse('2021-04-18 10:45:00 PST'),
+               Time.parse('2021-05-01 10:45:00 PST'),
+               Time.parse('2021-05-18 10:45:00 PST'),
+               Time.parse('2021-06-01 10:45:00 PST')
              ]
         end
       end
@@ -424,8 +424,8 @@ RSpec.describe RecurringTransfers::Schedule do
       it 'returns the expected dates' do
         Timecop.freeze(start_date) do
           expect(subject.list).to eq [
-               Time.parse('2020-09-01 05:30:00 PST'),
-               Time.parse('2021-03-01 05:30:00 PST')
+               Time.parse('2020-09-01 10:45:00 PST'),
+               Time.parse('2021-03-01 10:45:00 PST')
              ]
         end
       end
@@ -447,7 +447,7 @@ RSpec.describe RecurringTransfers::Schedule do
 
       it 'returns the expected dates' do
         Timecop.freeze(start_date) do
-          expect(subject.list).to eq [Time.parse('2020-03-01 05:30:00 PST')]
+          expect(subject.list).to eq [Time.parse('2020-03-01 10:45:00 PST')]
         end
       end
     end

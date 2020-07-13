@@ -10,7 +10,7 @@ module Transactions
     end
 
     def process(from:, to: Time.now.utc)
-      api_client.retrieve(from: from, to: to).map do |t_data|
+      api_client.fetch(from: from, to: to).map do |t_data|
         @transactions <<
           Transactions::Upserter.new(account: account, data: t_data).process
       end
@@ -23,9 +23,10 @@ module Transactions
       return unless transactions.present?
 
       sorted = transactions.sort_by(&:occurred_at)
-      account.cards.active.last.update(
-        last_transaction_at: sorted.last.occurred_at
-      )
+      # @todo - we dont know which card transactions were for.
+      # account.cards&.active&.last&.update(
+      #   last_transaction_at: sorted.last.occurred_at
+      # )
 
       if account.first_transaction_at.nil?
         account.mark_first_transaction(transaction: sorted.first)
@@ -48,7 +49,7 @@ module Transactions
     end
 
     def api_client
-      @api_client ||= Treasury::Transaction.new(account: account)
+      @api_client ||= Accounts::Transactions.new(account: account)
     end
   end
 end

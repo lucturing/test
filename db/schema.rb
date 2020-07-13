@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_07_07_210459) do
+ActiveRecord::Schema.define(version: 2020_07_10_174408) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -493,19 +493,27 @@ ActiveRecord::Schema.define(version: 2020_07_07_210459) do
 
   create_table "trans", force: :cascade do |t|
     t.integer "account_id", null: false
-    t.string "activity_type"
     t.datetime "occurred_at"
-    t.integer "amount_in_cents", null: false
+    t.bigint "amount_in_cents", null: false
     t.string "name", null: false
     t.string "description"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.string "gal_id", null: false
     t.boolean "pending", default: false
+    t.string "tp_id"
+    t.string "fingerprint"
+    t.string "tp_ach_id"
+    t.integer "transfer_id"
+    t.bigint "account_balance_in_cents"
+    t.string "tp_wire_id"
+    t.string "tp_check_id"
+    t.string "check_number"
+    t.string "tp_type"
+    t.string "wire"
     t.index ["account_id"], name: "index_trans_on_account_id"
-    t.index ["gal_id"], name: "index_trans_on_gal_id", unique: true
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["pending"], name: "index_trans_on_pending"
+    t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true
   end
 
   create_table "transfers", force: :cascade do |t|

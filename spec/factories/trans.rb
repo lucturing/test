@@ -2,37 +2,45 @@
 #
 # Table name: trans
 #
-#  id              :bigint           not null, primary key
-#  activity_type   :string
-#  amount_in_cents :integer          not null
-#  description     :string
-#  name            :string           not null
-#  occurred_at     :datetime
-#  pending         :boolean          default(FALSE)
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
-#  account_id      :integer          not null
-#  gal_id          :string           not null
+#  id                       :bigint           not null, primary key
+#  account_balance_in_cents :bigint
+#  amount_in_cents          :bigint           not null
+#  check_number             :string
+#  description              :string
+#  fingerprint              :string
+#  name                     :string           not null
+#  occurred_at              :datetime
+#  pending                  :boolean          default(FALSE)
+#  tp_type                  :string
+#  wire                     :string
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  account_id               :integer          not null
+#  tp_ach_id                :string
+#  tp_check_id              :string
+#  tp_id                    :string
+#  tp_wire_id               :string
+#  transfer_id              :integer
 #
 # Indexes
 #
 #  index_trans_on_account_id   (account_id)
-#  index_trans_on_gal_id       (gal_id) UNIQUE
 #  index_trans_on_occurred_at  (occurred_at)
 #  index_trans_on_pending      (pending)
+#  index_trans_on_tp_id        (tp_id) UNIQUE
 #
 
 FactoryBot.define do
-  sequence :gal_id do |n|
+  sequence :tp_id do |n|
     "AD-#{n}"
   end
 
   factory :tran do
     account { create(:account) }
-    gal_id
-    occurred_at { Time.now.utc }
-    activity_type { "AD" }
-    amount_in_cents { rand(150..100000) }
+    tp_id
+    occurred_at { Time.now.utc.beginning_of_day }
+    tp_type { 'charge' }
+    amount_in_cents { rand(150..100_000) }
     name { Faker::Company.name }
     description { 'money moves!' }
 

@@ -109,7 +109,13 @@ describe Mutations::CreateTransfer do
       }
       GRAPHQL
     end
-    let(:process_at) { 10.minutes.from_now.iso8601 }
+    let(:process_at) do
+      (
+        Time.parse(
+          "#{Time.now.utc.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}"
+        ) - Transfers::Processor::HOURS_BEFORE_TP_BATCH.hours
+      ).in_time_zone('UTC').iso8601
+    end
     let(:args) do
       {
         amount_in_cents: 10_000,

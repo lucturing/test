@@ -54,7 +54,7 @@ RSpec.describe Transfers::Creator do
     it 'returns a datetime object from the provided string at the right hour for processing' do
       Timecop.freeze(Time.parse('2020-07-08')) do
         expect(subject.format_date(Time.now.utc.iso8601)).to eq Time.parse(
-             '2020-07-08 05:30:00 PST'
+             '2020-07-08 10:45:00 PST'
            )
       end
     end

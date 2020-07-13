@@ -8,9 +8,6 @@ module Types
     field :amount_in_cents,
           Integer,
           null: true, description: 'The amount of the transaction in cents'
-    field :activity_type,
-          String,
-          null: true, description: 'The type of transaction activity'
     field :occurred_at,
           String,
           null: true, description: 'The date and time of occurrence in ISO8601'
@@ -40,7 +37,7 @@ module Types
           String,
           null: true, description: 'If the ownership is personal or partner'
     def ownership
-      'personal'
+      'shared'
     end
   end
 end
