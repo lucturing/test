@@ -21,6 +21,7 @@ RSpec.describe Accounts::BalancePresenter do
   describe '#present' do
     it 'returns the expected response' do
       expect(subject.present).to eq OpenStruct.new(
+           id: account.id,
            total_balance: 100_000,
            savings_balance: 85_000,
            checking_balance: 15_000,

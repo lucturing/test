@@ -8,6 +8,7 @@ module Accounts
 
     def present
       OpenStruct.new(
+        id: account.id,
         total_balance: balance,
         savings_balance: savings_balance,
         checking_balance: checking_balance,

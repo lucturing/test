@@ -1,7 +1,7 @@
 module Types
   class AccountBalancesType < BaseObject
     description 'The balance segments of an account'
-
+    field :id, ID, null: true
     field :total_balance, Integer, null: true
     field :savings_balance, Integer, null: true
     field :checking_balance, Integer, null: true
