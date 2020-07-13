@@ -79,12 +79,14 @@ module RecurringTransfers
 
     def list(limit: 1.year.from_now)
       dates = []
+      adjusted_limit =
+        frequency.in?(%w[yearly semi_yearly]) ? 2.year.from_now : limit
 
       if frequency == 'onetime'
         dates << date_one
       elsif frequency.in? %w[weekly every_other_week monthly yearly]
         d = date_one
-        while d <= limit
+        while d <= adjusted_limit
           dates << d
           d += modifier
         end
@@ -92,10 +94,10 @@ module RecurringTransfers
         d = date_one
         d2 = date_two
 
-        while d <= limit
+        while d <= adjusted_limit
           dates << d
           d += modifier
-          dates << d2 if d2 <= limit
+          dates << d2 if d2 <= adjusted_limit
           d2 += modifier
         end
       end

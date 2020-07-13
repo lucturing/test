@@ -425,7 +425,9 @@ RSpec.describe RecurringTransfers::Schedule do
         Timecop.freeze(start_date) do
           expect(subject.list).to eq [
                Time.parse('2020-09-01 10:45:00 PST'),
-               Time.parse('2021-03-01 10:45:00 PST')
+               Time.parse('2021-03-01 10:45:00 PST'),
+               Time.parse('2021-09-01 10:45:00 PST'),
+               Time.parse('2022-03-01 10:45:00 PST')
              ]
         end
       end
@@ -447,7 +449,10 @@ RSpec.describe RecurringTransfers::Schedule do
 
       it 'returns the expected dates' do
         Timecop.freeze(start_date) do
-          expect(subject.list).to eq [Time.parse('2020-03-01 10:45:00 PST')]
+          expect(subject.list).to eq [
+               Time.parse('2020-03-01 10:45:00 PST'),
+               Time.parse('2021-03-01 10:45:00 PST')
+             ]
         end
       end
     end
