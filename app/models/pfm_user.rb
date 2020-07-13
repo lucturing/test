@@ -104,7 +104,7 @@ class PfmUser < PfmBase
             unscope(where: :source_type).where(source_type: 'User')
           },
           class_name: 'PfmIdentity', as: :source
-  has_many :reportable_events, through: :reportable_identity
+  has_many :events, through: :reportable_identity
   has_one :user
   has_many :device_pins
 

@@ -78,7 +78,6 @@ describe Mutations::EditTransaction do
                 id
               }
               amountInCents
-              activityType
               occurredAt
               comments {
                 id

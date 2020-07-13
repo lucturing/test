@@ -14,31 +14,36 @@ module Mutations
       errors = []
       # errors << error_response('user', 'cannot be currently signed in') if current_user
       errors << error_response('email', 'must be present') unless email.present?
-      errors << error_response('password', 'must be present') unless password.present?
+      unless password.present?
+        errors << error_response('password', 'must be present')
+      end
 
       # stop initial validation of email existence here as a protection mechanism to keep from errors
-      return OpenStruct.new(user: nil, errors: errors, auth_token: nil) if errors.present?
-      errors << error_response('email', 'is already taken') if PfmUser.exists?(email: email)
-      return OpenStruct.new(user: nil, errors: errors, auth_token: nil) if errors.present?
+      if errors.present?
+        return OpenStruct.new(user: nil, errors: errors, auth_token: nil)
+      end
+      if PfmUser.exists?(email: email)
+        errors << error_response('email', 'is already taken')
+      end
+      if errors.present?
+        return OpenStruct.new(user: nil, errors: errors, auth_token: nil)
+      end
 
       pfm_user = PfmUser.find_by(email: email)
 
-      if !pfm_user
-        pfm_user = PfmUser.new(
-          email: email,
-          password: password
-        )
-      end
+      pfm_user = PfmUser.new(email: email, password: password) if !pfm_user
 
       if pfm_user.save
         user = User.create(pfm_user_id: pfm_user.id)
-        identity = Reportable::Identity.find_by(global_id: global_id)
+        identity = PfmIdentity.find_by(global_id: global_id)
         if identity && !identity.source_id.present?
           identity.update(source: pfm_user)
         end
         OpenStruct.new(user: user, errors: [], auth_token: pfm_user.auth_token)
       else
-        OpenStruct.new(user: nil, errors: model_errors(pfm_user), auth_token: nil)
+        OpenStruct.new(
+          user: nil, errors: model_errors(pfm_user), auth_token: nil
+        )
       end
     end
   end

@@ -99,7 +99,7 @@ describe Mutations::CreateUser do
         end
 
         describe 'with an existing identity' do
-          let(:identity) { Reportable::Identity.create.reload }
+          let(:identity) { PfmIdentity.create.reload }
 
           it 'updates an existing unclaimed identity to the new user' do
             expect(identity.source).to eq nil

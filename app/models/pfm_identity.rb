@@ -41,6 +41,7 @@ class PfmIdentity < PfmBase
   self.table_name = 'reportable_identities'
 
   has_many :analytics_events, foreign_key: :reportable_identity_id
+  has_many :events, foreign_key: :reportable_identity_id, class_name: 'PfmEvent'
 
   belongs_to :source, polymorphic: true, optional: true
 end

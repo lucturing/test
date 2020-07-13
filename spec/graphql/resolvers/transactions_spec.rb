@@ -26,7 +26,6 @@ describe Resolvers::Transactions do
               id
             }
             amountInCents
-            activityType
             occurredAt
             comments {
               body

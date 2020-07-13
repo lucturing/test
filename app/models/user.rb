@@ -57,7 +57,7 @@ class User < ApplicationRecord
     email
     phone_number
     global_tracking_id
-    reportable_events
+    events
   ].map { |a| delegate a, to: :pfm_user, allow_nil: true }
 
   after_create :log_creation
@@ -124,16 +124,16 @@ class User < ApplicationRecord
 
   def reportable_identity
     return @reportable_identity if @reportable_identity
-    @reportable_identity = pfm_user.reportable_identity
+    @reportable_identity = pfm_user.identity
     return @reportable_identity if @reportable_identity
 
     pfm_user.reportable_identity =
-      Reportable::Identity.create(source_type: 'User', source_id: pfm_user.id)
-    @reportable_identity = pfm_user.reportable_identity
+      PfmIdentity.create(source_type: 'User', source_id: pfm_user.id)
+    @reportable_identity = pfm_user.identity
   end
 
   def track_event(event:, event_at: Time.now.utc, meta: {})
-    reportable_identity.reportable_events.create(
+    reportable_identity.events.create(
       event: event, event_at: event_at, meta: meta
     )
   end
