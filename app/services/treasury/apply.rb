@@ -35,21 +35,11 @@ module Treasury
 
     def submit
       return nil unless user && !account_application
-      return nil if user.account_applications.present?
-      if user.tp_id.nil?
-        PersonApplication.new.create_from_user(user: user)
-        user.reload
-      end
+      return nil unless user.tp_id.present? && partner.tp_id.present?
 
-      if partner && partner.tp_id.nil?
-        PersonApplication.new.create_from_user(user: partner)
-        partner.reload
-      end
-
-      return nil unless user.tp_id #&& partner.tp_id
       @account_application =
         AccountApplication.create(
-          user_ids: [user.id, partner&.id].compact,
+          user_ids: [user.id, partner.id].compact,
           status: 'pending',
           product: PRODUCT
         )
@@ -57,7 +47,14 @@ module Treasury
       response =
         client.post(
           resource: RESOURCE,
-          data: { primary_person_application_id: user.tp_id, product: PRODUCT }
+          data: {
+            primary_person_application_id: user.tp_id,
+            product: PRODUCT,
+            person_applications: [
+              { id: user.tp_id, roles: %w[owner signer] },
+              { id: partner.tp_id, roles: %w[owner signer] }
+            ]
+          }
         )
 
       if response.success?
@@ -66,6 +63,7 @@ module Treasury
           status: response.data.status,
           tp_id: response.data.id
         )
+
         if response.data.account_id.present?
           account_data =
             Account.new(
@@ -76,6 +74,12 @@ module Treasury
               account_data,
               [user, partner].compact
             )
+        else
+          if account_application.persisted?
+            AccountApplications::SubmissionJob.perform_later(
+              id: account_application.id
+            )
+          end
         end
         account_application
       else

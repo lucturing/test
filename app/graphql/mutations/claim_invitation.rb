@@ -1,6 +1,6 @@
 module Mutations
   class ClaimInvitation < BaseMutation
-    description "Validates the 2FA code to verify a Zeta invitation"
+    description 'Validates the 2FA code to verify a Zeta invitation'
 
     argument :claim_token, String, required: true
     argument :verification_code, String, required: true
@@ -13,38 +13,57 @@ module Mutations
     def resolve(claim_token:, verification_code:)
       invitation = Invitation.find_by(claim_token: claim_token)
 
-      return OpenStruct.new(
-        errors: [error_response('claim_token', 'does not exist')],
-        user: nil,
-        auth_token: nil,
-        temp_pass: nil
-      ) unless invitation
+      unless invitation
+        return(
+          OpenStruct.new(
+            errors: [error_response('claim_token', 'does not exist')],
+            user: nil,
+            auth_token: nil,
+            temp_pass: nil
+          )
+        )
+      end
 
-      return OpenStruct.new(
-        errors: [error_response('claim_token', 'is already claimed')],
-        user: nil,
-        auth_token: nil,
-        temp_pass: nil
-      ) if invitation.claimed?
+      if invitation.claimed?
+        return(
+          OpenStruct.new(
+            errors: [error_response('claim_token', 'is already claimed')],
+            user: nil,
+            auth_token: nil,
+            temp_pass: nil
+          )
+        )
+      end
 
-      return OpenStruct.new(
-        errors: [error_response('verification_code', 'is invalid')],
-        user: nil,
-        auth_token: nil,
-        temp_pass: nil
-      ) unless verification_code.to_s == invitation.verification_code.to_s
+      unless verification_code.to_s == invitation.verification_code.to_s
+        return(
+          OpenStruct.new(
+            errors: [error_response('verification_code', 'is invalid')],
+            user: nil,
+            auth_token: nil,
+            temp_pass: nil
+          )
+        )
+      end
 
       sender = invitation.sender
 
-      return OpenStruct.new(
-        errors: [error_response('claim_token', 'is invalid, sender doesnt exist')],
-        user: nil,
-        auth_token: nil,
-        temp_pass: nil
-      ) unless sender
+      unless sender
+        return(
+          OpenStruct.new(
+            errors: [
+              error_response('claim_token', 'is invalid, sender doesnt exist')
+            ],
+            user: nil,
+            auth_token: nil,
+            temp_pass: nil
+          )
+        )
+      end
 
       if current_user
         user = current_user
+        user.update(user_type: 'partner')
         pfm_user = current_user.pfm_user
       else
         user = User.new(user_type: 'partner', team_name: sender.team_name)
@@ -63,21 +82,24 @@ module Mutations
         user.pfm_user = pfm_user
       else
         temp_pass = SecureRandom.hex
-        pfm_user = PfmUser.create(
-          first_name: sender.pending_partner_first_name.to_s,
-          last_name: sender.pending_partner_last_name.to_s,
-          email: invitation.email,
-          phone_number: invitation.phone_number,
-          password: temp_pass
-        )
+        pfm_user =
+          PfmUser.create(
+            first_name: sender.pending_partner_first_name.to_s,
+            last_name: sender.pending_partner_last_name.to_s,
+            email: invitation.email,
+            phone_number: invitation.phone_number,
+            password: temp_pass
+          )
         if pfm_user.persisted?
           user.pfm_user = pfm_user
         else
-          return OpenStruct.new(
-            errors: model_errors(pfm_user),
-            user: nil,
-            auth_token: nil,
-            temp_pass: nil
+          return(
+            OpenStruct.new(
+              errors: model_errors(pfm_user),
+              user: nil,
+              auth_token: nil,
+              temp_pass: nil
+            )
           )
         end
       end
@@ -101,7 +123,7 @@ module Mutations
           street_address_2: partner_profile.street_address_2,
           city: partner_profile.city,
           state: partner_profile.state,
-          zipcode: partner_profile.zipcode,
+          zipcode: partner_profile.zipcode
         )
 
         OpenStruct.new(
@@ -112,10 +134,7 @@ module Mutations
         )
       else
         OpenStruct.new(
-          errors: model_errors(user),
-          user: nil,
-          auth_token: nil,
-          temp_pass: nil
+          errors: model_errors(user), user: nil, auth_token: nil, temp_pass: nil
         )
       end
     end

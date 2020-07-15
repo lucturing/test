@@ -1,4 +1,5 @@
 require 'rails_helper'
+include GraphQL::TestHelpers
 
 describe Mutations::SubmitAccountApplication do
   let(:user) { create(:user) }
@@ -18,89 +19,273 @@ describe Mutations::SubmitAccountApplication do
              account_application: nil,
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
-             ]
+             ],
+             onboarding_status: nil
            )
       end
     end
 
     context 'with an authenticated user' do
-      let(:application) { create(:account_application, user_ids: [user.id]) }
+      context 'that has a TP id' do
+        it 'returns the expected response if the user has no app' do
+          user.update(onboarding_status: 'pending_partner', tp_id: '1234')
+          expect(subject.resolve).to eq OpenStruct.new(
+               account_application: nil,
+               errors: [],
+               onboarding_status: 'pending_partner'
+             )
+        end
 
-      before do
-        allow(user).to receive_message_chain(
-          :account_applications,
-          :create
-        ).and_return application
+        it 'returns the expected response if the user already has a pending account app' do
+          app = create(:account_application, user_ids: [user.id])
+          user.update(onboarding_status: 'pending_partner', tp_id: '1234')
+          expect(subject.resolve).to eq OpenStruct.new(
+               account_application: app,
+               errors: [],
+               onboarding_status: 'pending_partner'
+             )
+        end
       end
 
-      # it 'returns an error if the application is invalid' do
-      #   expect(subject.resolve).to eq OpenStruct.new(
-      #        account_application: application,
-      #        errors: [
-      #          { path: %w[attributes city], message: 'must be present' },
-      #          { path: %w[attributes dateOfBirth], message: 'must be present' },
-      #          {
-      #            path: %w[attributes individualAnnualIncome],
-      #            message: 'must be present'
-      #          },
-      #          { path: %w[attributes occupation], message: 'must be present' },
-      #          {
-      #            path: %w[attributes payFrequency], message: 'must be present'
-      #          },
-      #          {
-      #            path: %w[attributes sourceOfIncome], message: 'must be present'
-      #          },
-      #          { path: %w[attributes state], message: 'must be present' },
-      #          {
-      #            path: %w[attributes streetAddress1], message: 'must be present'
-      #          },
-      #          { path: %w[attributes zipcode], message: 'must be present' }
-      #        ]
-      #      )
-      # end
+      context 'that has no TP id' do
+        it 'processes a person app for them' do
+          pa = Treasury::PersonApplication.new
+          expect(pa).to receive(:create_from_user).with(
+            user: user
+          ).and_return true
+          expect(Treasury::PersonApplication).to receive(:new).and_return pa
+          subject.resolve
+        end
 
-      # context 'thats being submitted now' do
-      #   let(:resolve) { subject.resolve }
+        it 'returns an error response if the person application wasnt successful in getting a TP id' do
+          expect_any_instance_of(Treasury::PersonApplication).to receive(
+            :create_from_user
+          ).and_return true
+          expect(subject.resolve).to eq OpenStruct.new(
+               account_application: nil,
+               errors: [{ path: [], message: 'unable to submit application' }],
+               onboarding_status: 'error'
+             )
+        end
 
-      #   it 'submits a valid application and returns a success response if successful' do
-      #     expect(application).to receive(:valid_for_submission?).and_return true
-      #     expect(application).to receive(:submit)
-      #     expect(application).to receive(:success?).and_return true
-      #     expect(resolve).to eq OpenStruct.new(
-      #          account_application: application, errors: []
-      #        )
-      #   end
+        it 'returns the error response if person app submittal raises an error' do
+          expect_any_instance_of(Treasury::PersonApplication).to receive(
+            :create_from_user
+          ).and_raise Treasury::Errors::PersonApplicationError.new(
+                                                 'TIN must be valid'
+                                               )
+          expect(subject.resolve).to eq OpenStruct.new(
+               account_application: nil,
+               errors: [{ path: [], message: 'TIN must be valid' }],
+               onboarding_status: 'error'
+             )
+        end
+      end
 
-      #   it 'submits a valid application and returns an error response if not successful' do
-      #     expect(application).to receive(:valid_for_submission?).and_return true
-      #     expect(application).to receive(:submit)
-      #     expect(application).to receive(:success?).and_return false
-      #     expect(application).to receive(
-      #       :response
-      #     ).and_return 'invalid parameters'
-      #     expect(resolve).to eq OpenStruct.new(
-      #          account_application: application,
-      #          errors: [
-      #            {
-      #              path: %w[attributes response], message: 'invalid parameters'
-      #            }
-      #          ]
-      #        )
-      #   end
-      # end
+      context 'that has a tp id but no partner' do
+        before do
+          user.update(tp_id: '12345')
+          relationship.destroy
+          partner.destroy
+        end
 
-      # context 'thats being submitted async' do
-      #   let(:resolve) { subject.resolve(submit_now: false) }
+        it 'delivers any unclaimed invitations' do
+          inv = create(:invitation, sender_id: user.id)
+          expect(inv).to receive(:handle_delivery)
+          expect(user).to receive_message_chain(
+            :invitations,
+            :unclaimed
+          ).and_return [inv]
+          subject.resolve
+        end
 
-      #   it 'enqueues a job to handle account submittal and returns a success response' do
-      #     expect(application).to receive(:valid_for_submission?).and_return true
-      #     expect(AccountApplications::SubmissionJob).to receive(:perform_later)
-      #       .with(id: application.id)
-      #     expect(resolve).to eq OpenStruct.new(
-      #          account_application: application, errors: []
-      #        )
-      #   end
-      # end
+        it 'updates the user onboarding status and completion timestamp' do
+          expect(user.onboarding_status).to eq nil
+          expect(user.completed_onboarding_at).to eq nil
+          subject.resolve
+          expect(user.reload.onboarding_status).to eq 'pending_partner'
+          expect(user.completed_onboarding_at).to_not eq nil
+        end
+
+        it 'returns the expected resopnse' do
+          expect(subject.resolve).to eq OpenStruct.new(
+               account_application: nil,
+               errors: [],
+               onboarding_status: 'pending_partner'
+             )
+        end
+      end
+
+      context 'that has a tp id and a partner without a tp id' do
+        before do
+          user.update(tp_id: '12345', onboarding_status: 'pending_partner')
+        end
+
+        it 'returns the expected response' do
+          expect(subject.resolve).to eq OpenStruct.new(
+               account_application: nil,
+               errors: [],
+               onboarding_status: 'pending_partner'
+             )
+        end
+      end
+
+      context 'that has a tp id and a partner with a tp id' do
+        before do
+          user.update(tp_id: '1234')
+          partner.update(tp_id: '12345')
+        end
+
+        it 'creates an account application' do
+          apply = Treasury::Apply.new(user: user, partner: partner)
+          allow(apply.client).to receive(:post).and_return Treasury::Response
+                                      .new(
+                                      OpenStruct.new(
+                                        {
+                                          status: 200,
+                                          body: {
+                                            id: 'abc123',
+                                            status: 'awaiting_approval'
+                                          }.to_json
+                                        }
+                                      )
+                                    )
+          expect(apply).to receive(:submit).and_call_original
+          expect(Treasury::Apply).to receive(:new).with(
+            user: user, partner: partner
+          ).and_return apply
+          expect { subject.resolve }.to change(AccountApplication, :count).by(1)
+        end
+
+        context 'with an allowed application' do
+          before do
+            allow_any_instance_of(Treasury::Apply).to receive_message_chain(
+              :client,
+              :post
+            ).and_return Treasury::Response.new(
+                                                              OpenStruct.new(
+                                                                {
+                                                                  status: 200,
+                                                                  body: {
+                                                                    id:
+                                                                      'abc123',
+                                                                    status:
+                                                                      'awaiting_approval'
+                                                                  }.to_json
+                                                                }
+                                                              )
+                                                            )
+          end
+
+          it 'updates the user and partner onboarding status info' do
+            expect(user.completed_onboarding_at).to eq nil
+            expect(partner.completed_onboarding_at).to eq nil
+            expect(user.onboarding_status).to eq nil
+            expect(partner.onboarding_status).to eq nil
+            subject.resolve
+            expect(user.reload.completed_onboarding_at).to_not eq nil
+            expect(partner.reload.completed_onboarding_at).to_not eq nil
+            expect(user.onboarding_status).to eq 'completed'
+            expect(partner.onboarding_status).to eq 'completed'
+          end
+
+          it 'returns the expected response' do
+            response = subject.resolve
+            expect(response.account_application).to_not eq nil
+            expect(response.errors).to eq []
+            expect(response.onboarding_status).to eq 'completed'
+          end
+        end
+
+        context 'with an unpersisted account application' do
+          before do
+            allow_any_instance_of(Treasury::Apply).to receive(
+              :submit
+            ).and_return AccountApplication.new(response: 'invalid TIN')
+          end
+
+          it 'updates the user and partner onboarding status info' do
+            expect(user.completed_onboarding_at).to eq nil
+            expect(partner.completed_onboarding_at).to eq nil
+            expect(user.onboarding_status).to eq nil
+            expect(partner.onboarding_status).to eq nil
+            subject.resolve
+            expect(user.reload.completed_onboarding_at).to_not eq nil
+            expect(partner.reload.completed_onboarding_at).to_not eq nil
+            expect(user.onboarding_status).to eq 'error'
+            expect(partner.onboarding_status).to eq 'error'
+          end
+
+          it 'returns the expected response' do
+            expect(subject.resolve).to eq OpenStruct.new(
+                 account_application: nil,
+                 onboarding_status: 'error',
+                 errors: [
+                   { path: %w[attributes response], message: 'invalid TIN' }
+                 ]
+               )
+          end
+        end
+      end
+    end
+  end
+
+  describe 'integration' do
+    before do
+      user.update(tp_id: '12345')
+      partner.update(tp_id: '54321')
+
+      allow_any_instance_of(Treasury::Apply).to receive_message_chain(
+        :client,
+        :post
+      ).and_return Treasury::Response.new(
+                                                        OpenStruct.new(
+                                                          {
+                                                            status: 200,
+                                                            body: {
+                                                              id: 'abc123',
+                                                              status:
+                                                                'awaiting_approval'
+                                                            }.to_json
+                                                          }
+                                                        )
+                                                      )
+    end
+
+    let(:mutation_string) do
+      <<-GRAPHQL
+      mutation submitAccountApplication($input: SubmitAccountApplicationInput!) {
+        submitAccountApplication(input: $input) {
+          accountApplication {
+            id
+            status
+          }
+          onboardingStatus
+          errors {
+            path
+            message
+          }
+        }
+      }
+      GRAPHQL
+    end
+
+    let(:response) do
+      mutation(mutation_string, variables: { input: {} }, context: ctx)
+    end
+
+    it 'should return the expected response' do
+      expect(
+        response.data.dig(
+          'submitAccountApplication',
+          'accountApplication',
+          'id'
+        )
+      ).to be_present
+      expect(
+        response.data.dig('submitAccountApplication', 'onboardingStatus')
+      ).to eq 'completed'
+      expect(response.data.dig('submitAccountApplication', 'errors')).to eq []
     end
   end
 end

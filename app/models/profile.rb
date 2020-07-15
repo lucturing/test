@@ -34,6 +34,12 @@ class Profile < ApplicationRecord
 
   validates_presence_of :user_id
 
+  before_create :set_default_citizenship
+
+  def set_default_citizenship
+    self.citizenship = 'US'
+  end
+
   def decrypted_ssn(decrypter:, reason: nil)
     log =
       DecryptionLog.new(
