@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_07_15_195922) do
+ActiveRecord::Schema.define(version: 2020_07_15_202505) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -169,6 +169,15 @@ ActiveRecord::Schema.define(version: 2020_07_15_195922) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["account_id", "recorded_at"], name: "index_balance_snapshots_on_account_id_and_recorded_at"
+  end
+
+  create_table "beta_emails", force: :cascade do |t|
+    t.string "email", null: false
+    t.integer "creator_id", null: false
+    t.string "creator_type", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["email"], name: "index_beta_emails_on_email"
   end
 
   create_table "cards", force: :cascade do |t|

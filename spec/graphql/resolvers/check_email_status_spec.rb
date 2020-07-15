@@ -8,13 +8,26 @@ describe Resolvers::CheckEmailStatus do
 
   describe '#resolve' do
     context 'no matching email' do
-      it 'returns an expected empty response' do
-        expect(subject.resolve(email: 'nomatch')).to eq OpenStruct.new(
+      it 'returns the expected empty response if the user isnt on the beta list' do
+        expect(subject.resolve(email: 'test@user.com')).to eq OpenStruct.new(
              authenticatable: false,
              registered: false,
              pending_invitation_token: nil,
              first_name: nil,
-             partner_first_name: nil
+             partner_first_name: nil,
+             beta_listed: false
+           )
+      end
+
+      it 'returns the expected response if the user is on the beta list' do
+        BetaEmail.create!(email: 'test@user.com', creator: create(:admin))
+        expect(subject.resolve(email: 'test@user.com')).to eq OpenStruct.new(
+             authenticatable: false,
+             registered: false,
+             pending_invitation_token: nil,
+             first_name: nil,
+             partner_first_name: nil,
+             beta_listed: true
            )
       end
     end
@@ -28,7 +41,8 @@ describe Resolvers::CheckEmailStatus do
              registered: false,
              pending_invitation_token: nil,
              first_name: pfm_user.first_name,
-             partner_first_name: nil
+             partner_first_name: nil,
+             beta_listed: false
            )
       end
     end
@@ -43,7 +57,8 @@ describe Resolvers::CheckEmailStatus do
              registered: true,
              pending_invitation_token: nil,
              first_name: user.first_name,
-             partner_first_name: nil
+             partner_first_name: nil,
+             beta_listed: true
            )
       end
     end
@@ -74,7 +89,8 @@ describe Resolvers::CheckEmailStatus do
              registered: false,
              pending_invitation_token: invitation.claim_token,
              first_name: user.pending_partner_first_name,
-             partner_first_name: user.first_name
+             partner_first_name: user.first_name,
+             beta_listed: true
            )
       end
     end
@@ -106,7 +122,8 @@ describe Resolvers::CheckEmailStatus do
              registered: false,
              pending_invitation_token: invitation.claim_token,
              first_name: user.pending_partner_first_name,
-             partner_first_name: user.first_name
+             partner_first_name: user.first_name,
+             beta_listed: true
            )
       end
     end
