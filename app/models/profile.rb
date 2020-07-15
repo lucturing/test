@@ -14,6 +14,7 @@
 #  ssn                      :binary
 #  ssn_iv                   :binary
 #  ssn_key                  :binary
+#  ssn_last_4               :string
 #  state                    :string
 #  street_address_1         :string
 #  street_address_2         :string
@@ -65,5 +66,10 @@ class Profile < ApplicationRecord
       return true
     end
     decrypter.id == user_id
+  end
+
+  def scrub_sensitive_data
+    self[:ssn] = nil # needed to get around strongbox nil protections
+    update(ssn_key: nil, ssn_iv: nil)
   end
 end

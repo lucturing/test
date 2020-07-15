@@ -59,6 +59,8 @@ class RecurringTransfer < ApplicationRecord
   before_create :ensure_start_date
   after_create :create_next_transfer
 
+  scope :active, -> { where(deleted_at: nil) }
+
   def ensure_start_date
     self.starts_at = Time.now.utc unless starts_at.present?
   end

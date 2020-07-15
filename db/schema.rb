@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_07_13_211610) do
+ActiveRecord::Schema.define(version: 2020_07_15_170145) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -398,6 +398,7 @@ ActiveRecord::Schema.define(version: 2020_07_13_211610) do
     t.binary "ssn_iv"
     t.date "anniversary"
     t.string "citizenship"
+    t.string "ssn_last_4"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 

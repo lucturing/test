@@ -20,14 +20,8 @@ describe Mutations::ClaimInvitation do
     )
   end
 
-  let(:ctx) { { } }
-  let(:subject) do
-    described_class.new(
-      object: nil,
-      context: ctx,
-      field: nil
-    )
-  end
+  let(:ctx) { {} }
+  let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
   let(:resolve) do
     subject.resolve(
@@ -40,61 +34,58 @@ describe Mutations::ClaimInvitation do
     it 'returns an error response if no invitation exists for the claim token' do
       expect(
         subject.resolve(
-          claim_token: '1234',
-          verification_code: invitation.verification_code
+          claim_token: '1234', verification_code: invitation.verification_code
         )
       ).to eq OpenStruct.new(
-        user: nil,
-        auth_token: nil,
-        errors: [{
-          path: ['attributes', 'claimToken'],
-          message: 'does not exist'
-        }],
-        temp_pass: nil
-      )
+           user: nil,
+           auth_token: nil,
+           errors: [
+             { path: %w[attributes claimToken], message: 'does not exist' }
+           ],
+           temp_pass: nil
+         )
     end
 
     it 'returns an error response if the verification code doesnt match the invitation' do
       expect(
         subject.resolve(
-          claim_token: invitation.claim_token,
-          verification_code: '1234'
+          claim_token: invitation.claim_token, verification_code: '1234'
         )
       ).to eq OpenStruct.new(
-        user: nil,
-        auth_token: nil,
-        errors: [{
-          path: ['attributes', 'verificationCode'],
-          message: 'is invalid'
-        }],
-        temp_pass: nil
-      )
+           user: nil,
+           auth_token: nil,
+           errors: [
+             { path: %w[attributes verificationCode], message: 'is invalid' }
+           ],
+           temp_pass: nil
+         )
     end
 
     it 'returns an error if for some reason the sender is nil' do
       invitation.sender.destroy
       expect(resolve).to eq OpenStruct.new(
-        user: nil,
-        auth_token: nil,
-        errors: [{
-          path: ['attributes', 'claimToken'],
-          message: 'is invalid, sender doesnt exist'
-        }],
-        temp_pass: nil
-      )
+           user: nil,
+           auth_token: nil,
+           errors: [
+             {
+               path: %w[attributes claimToken],
+               message: 'is invalid, sender doesnt exist'
+             }
+           ],
+           temp_pass: nil
+         )
     end
 
     it 'returns an error if the invitation is already claimed' do
       invitation.update(claimed_at: Time.now.utc)
       expect(resolve).to eq OpenStruct.new(
-        user: nil,
-        auth_token: nil,
-        errors: [{
-          path: ['attributes', 'claimToken'],
-          message: 'is already claimed'
-        }],
-        temp_pass: nil
-      )
+           user: nil,
+           auth_token: nil,
+           errors: [
+             { path: %w[attributes claimToken], message: 'is already claimed' }
+           ],
+           temp_pass: nil
+         )
     end
 
     context 'user is already signed in and claiming' do
@@ -168,8 +159,7 @@ describe Mutations::ClaimInvitation do
       let!(:pfm_user) do
         create(
           :pfm_user,
-          email: invitation.email,
-          phone_number: invitation.phone_number
+          email: invitation.email, phone_number: invitation.phone_number
         )
       end
 
@@ -215,6 +205,5 @@ describe Mutations::ClaimInvitation do
         expect(response[:temp_pass]).to eq nil
       end
     end
-
   end
 end

@@ -28,7 +28,7 @@ module Mutations
         )
       end
 
-      if goal.archive!(by: current_user)
+      if Goals::Archiver.new(goal: goal, user: current_user).process
         OpenStruct.new(ok: true, errors: [])
       else
         OpenStruct.new(

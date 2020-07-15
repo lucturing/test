@@ -63,6 +63,7 @@ module Treasury
           status: response.data.status,
           tp_id: response.data.id
         )
+        account_application.users.map(&:profile).map(&:scrub_sensitive_data)
 
         if response.data.account_id.present?
           account_data =

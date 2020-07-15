@@ -58,11 +58,6 @@ class Goal < ApplicationRecord
     nickname
   end
 
-  def archive!(by:)
-    # @todo handle balance transfer to general goal fund
-    update(archiver: by, archived_at: Time.now.utc)
-  end
-
   def completed?
     completed_at.present?
   end

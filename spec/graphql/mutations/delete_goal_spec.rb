@@ -31,19 +31,21 @@ describe Mutations::DeleteGoal do
          )
     end
 
-    it 'successfully archives the goal if valid' do
-      expect(goal.archived_at).to eq nil
-      expect(goal.archiver_id).to eq nil
+    it 'processes the archiver' do
+      arch = Goals::Archiver.new(goal: goal, user: user)
+      expect(arch).to receive(:process).and_call_original
+      expect(Goals::Archiver).to receive(:new).with(
+        goal: goal, user: user
+      ).and_return arch
       expect(subject.resolve(id: goal.id)).to eq OpenStruct.new(
            ok: true, errors: []
          )
-      goal.reload
-      expect(goal.archived_at).to_not eq nil
-      expect(goal.archiver_id).to eq user.id
     end
 
     it 'returns a generic error if archiving failed' do
-      expect_any_instance_of(Goal).to receive(:archive!).and_return false
+      expect_any_instance_of(Goals::Archiver).to receive(
+        :process
+      ).and_return false
       expect(subject.resolve(id: goal.id)).to eq OpenStruct.new(
            ok: false,
            errors: [

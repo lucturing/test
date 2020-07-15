@@ -53,20 +53,6 @@ RSpec.describe Goal, type: :model do
     end
   end
 
-  describe '#archive!' do
-    it 'expects an argument for who archived it' do
-      expect { goal.archive! }.to raise_error ArgumentError
-    end
-
-    it 'updates the expected fields to archive' do
-      expect(goal.archiver).to eq nil
-      expect(goal.archived_at).to eq nil
-      goal.archive!(by: user)
-      expect(goal.archiver).to eq user
-      expect(goal.archived_at).to_not eq nil
-    end
-  end
-
   describe '#can_transfer_to?' do
     it 'returns true if the goal belongs to the same users' do
       goal2 = create(:goal, creator: user, user_ids: [user.id, partner.id])

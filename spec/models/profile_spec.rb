@@ -14,6 +14,7 @@
 #  ssn                      :binary
 #  ssn_iv                   :binary
 #  ssn_key                  :binary
+#  ssn_last_4               :string
 #  state                    :string
 #  street_address_1         :string
 #  street_address_2         :string

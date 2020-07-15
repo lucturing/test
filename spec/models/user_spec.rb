@@ -4,6 +4,7 @@
 #
 #  id                          :bigint           not null, primary key
 #  completed_onboarding_at     :datetime
+#  onboarding_status           :string
 #  pending_partner_first_name  :string
 #  pending_partner_last_name   :string
 #  pending_relationship_status :string

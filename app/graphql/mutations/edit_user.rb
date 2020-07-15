@@ -167,7 +167,11 @@ module Mutations
       end
 
       # Encrypted data - Strongbox auto-encrypts on setting
-      to_update[:ssn] = args[:ssn] if args[:ssn].present?
+      if args[:ssn].present?
+        to_update[:ssn] = args[:ssn]
+        to_update[:ssn_last_4] = args[:ssn].last(4)
+      end
+
       current_user.profile.update(to_update) if to_update.keys.size > 0
     end
 

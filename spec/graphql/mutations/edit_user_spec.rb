@@ -64,8 +64,8 @@ describe Mutations::EditUser do
 
       it 'tracks the FTEs a user has seen' do
         expect(user.seen_ftes).to eq []
-        subject.resolve(seen_ftes: ['savings', 'onboarding'])
-        expect(user.reload.seen_ftes).to eq ['savings', 'onboarding']
+        subject.resolve(seen_ftes: %w[savings onboarding])
+        expect(user.reload.seen_ftes).to eq %w[savings onboarding]
       end
 
       it 'updates expected attribute on the user profile' do
@@ -94,6 +94,7 @@ describe Mutations::EditUser do
             expect(user.profile.send(k).to_s).to eq v
           elsif k == :ssn
             expect(user.profile.decrypted_ssn(decrypter: user)).to eq v
+            expect(user.profile.ssn_last_4).to eq '1111'
           else
             expect(user.profile.send(k)).to eq v
           end
