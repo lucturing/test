@@ -16,6 +16,7 @@
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
 #  account_id               :integer          not null
+#  goal_id                  :integer
 #  tp_ach_id                :string
 #  tp_check_id              :string
 #  tp_id                    :string
@@ -25,6 +26,7 @@
 # Indexes
 #
 #  index_trans_on_account_id   (account_id)
+#  index_trans_on_goal_id      (goal_id)
 #  index_trans_on_occurred_at  (occurred_at)
 #  index_trans_on_pending      (pending)
 #  index_trans_on_tp_id        (tp_id) UNIQUE

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_07_15_202505) do
+ActiveRecord::Schema.define(version: 2020_07_15_213301) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -520,7 +520,9 @@ ActiveRecord::Schema.define(version: 2020_07_15_202505) do
     t.string "check_number"
     t.string "tp_type"
     t.string "wire"
+    t.integer "goal_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
+    t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["pending"], name: "index_trans_on_pending"
     t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true

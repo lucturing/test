@@ -19,7 +19,19 @@ module Transactions
 
     def matched_ach
       return nil unless data.ach_id
-      Transfer.find_by(tp_id: data.ach_id)
+      @matched_ach ||= Transfer.find_by(tp_id: data.ach_id)
+    end
+
+    def goal
+      return nil unless matched_ach
+      if matched_ach.from.is_a?(Goal)
+        matched_ach.from
+      elsif matched_ach.to.is_a?(Goal)
+        matched_ach.to
+      else
+        # just in case...
+        nil
+      end
     end
 
     def params_from_data
@@ -39,7 +51,8 @@ module Transactions
         tp_check_id: data.check_id,
         tp_wire_id: data.wire_id,
         tp_id: data.id,
-        transfer_id: matched_ach&.id
+        transfer_id: matched_ach&.id,
+        goal_id: goal&.id
       }
     end
   end

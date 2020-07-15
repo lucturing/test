@@ -26,7 +26,6 @@ module Maintenance
 
     def run_daily
       Alerter::ExpireJob.perform_later
-      Cards::UpdateCardJob.perform_later
       Cards::UsageReminderJob.perform_later
       AccountApplications::ReminderJob.perform_later
       true

@@ -8,7 +8,7 @@ module Accounts
         Accounts::BalanceSnapshotter.new(account: account).capture if account
       else
         Account.select(:id).map do |a|
-          Accounts::SnapshotJob.perform_later(account_id: a.id)
+          Accounts::BalanceSnapshotJob.perform_later(account_id: a.id)
         end
       end
     end

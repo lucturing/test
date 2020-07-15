@@ -57,7 +57,8 @@ RSpec.describe Transactions::Upserter do
           tp_check_id: 'ck-123',
           tp_wire_id: 'wr-123',
           tp_id: 'mtx_113333abcd',
-          transfer_id: nil
+          transfer_id: nil,
+          goal_id: nil
         }
       )
     end

@@ -8,7 +8,7 @@ module Accounts
         return false unless account
 
         event =
-          if account.raw_balance_data.balance <= 0
+          if account.raw_balance_data.available_balance <= 0
             'low_balance_update'
           else
             'balance_update'
@@ -17,7 +17,10 @@ module Accounts
           ActivityEvent.create(
             event: event,
             user: user,
-            meta: { id: account_id, balance: account.raw_balance_data.balance }
+            meta: {
+              id: account_id,
+              balance: account.raw_balance_data.available_balance
+            }
           )
         end
       else

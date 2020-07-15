@@ -23,7 +23,7 @@ RSpec.describe Accounts::BalanceNotificationJob, type: :job do
 
   it 'creates an low balance event for an eligible account if provided an id' do
     expect(account).to receive(:raw_balance_data).at_least(1).times.and_return(
-      OpenStruct.new(balance: 0)
+      OpenStruct.new(available_balance: 0)
     )
     expect(Account).to receive(:find_by).with(id: account.id).and_return account
     expect { perform }.to change(ActivityEvent, :count).by(1)
@@ -35,7 +35,7 @@ RSpec.describe Accounts::BalanceNotificationJob, type: :job do
 
   it 'creates an normal balance event for an eligible account if provided an id' do
     expect(account).to receive(:raw_balance_data).at_least(1).times.and_return(
-      OpenStruct.new(balance: 1)
+      OpenStruct.new(available_balance: 1)
     )
     expect(Account).to receive(:find_by).with(id: account.id).and_return account
     expect { perform }.to change(ActivityEvent, :count).by(1)
