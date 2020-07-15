@@ -1,4 +1,5 @@
 require 'rails_helper'
+include GraphQL::TestHelpers
 
 describe Mutations::SendLoveNote do
   let(:user) { create(:user) }
@@ -78,6 +79,38 @@ describe Mutations::SendLoveNote do
       expect(user.sent_love_note_at).to eq nil
       resolve
       expect(user.sent_love_note_at).to_not eq nil
+    end
+  end
+
+  describe 'integration' do
+    let(:mutation_string) do
+      <<-GRAPHQL
+      mutation sendLoveNote($input: SendLoveNoteInput!) {
+        sendLoveNote(input: $input) {
+          ok
+          errors {
+            path
+            message
+          }
+        }
+      }
+      GRAPHQL
+    end
+
+    let(:response) do
+      mutation(
+        mutation_string,
+        variables: {
+          input: { email: email, card_type: card_type, note: note }
+        },
+        context: ctx
+      )
+    end
+
+    it 'should return the expected response' do
+      r = response.data.dig('sendLoveNote')
+      expect(r['ok']).to eq true
+      expect(r['errors']).to eq []
     end
   end
 end
