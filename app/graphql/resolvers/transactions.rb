@@ -5,14 +5,14 @@ module Resolvers
     argument :to, String, required: false
     argument :status, Types::Enum::TransStatus, required: false
     argument :ownership,
-             Types::Enum::TransOwnershipType,
+             String,
              required: false,
              description: 'The ownership of the transactions to filter by'
     argument :search,
              String,
              required: false, description: 'Keyword to search the name by'
     argument :amount_type,
-             Types::Enum::AmountType,
+             String,
              required: false, description: 'credit or debit'
     argument :goal_id,
              ID,
