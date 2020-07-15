@@ -15,6 +15,9 @@ module Resolvers
         transfers:
           Transfer.where(
             creator_id: [current_user.id, current_user.partner&.id].compact
+          ).where(
+            'process_at >= ?',
+            (::Transfers::Processor.next_zeta_time - 2.hours)
           ).unprocessed.order(:process_at).limit(4),
         errors: []
       )
