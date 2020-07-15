@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_07_15_170145) do
+ActiveRecord::Schema.define(version: 2020_07_15_195922) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -583,6 +583,7 @@ ActiveRecord::Schema.define(version: 2020_07_15_170145) do
     t.text "seen_ftes", default: [], array: true
     t.string "tp_id"
     t.string "onboarding_status"
+    t.datetime "sent_love_note_at"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
     t.index ["tp_id"], name: "index_users_on_tp_id"
     t.index ["verified_at"], name: "index_users_on_verified_at"

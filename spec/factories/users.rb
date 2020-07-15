@@ -13,6 +13,7 @@
 #  push_partner_alerts         :boolean          default(FALSE), not null
 #  reset_password_code         :integer
 #  seen_ftes                   :text             default([]), is an Array
+#  sent_love_note_at           :datetime
 #  team_name                   :string
 #  user_type                   :string           default("primary"), not null
 #  verification_code           :integer

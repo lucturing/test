@@ -21,6 +21,12 @@ module Types
     field :profile, Types::ProfileType, null: true
     field :relationships, [Types::RelationshipType], null: true
     field :seen_ftes, [String], null: true
+
+    field :sent_love_note_at, String, null: true
+    def sent_love_note_at
+      @object.sent_love_note_at&.iso8601
+    end
+
     field :team_name, String, null: true
     field :user_type, String, null: true
     field :waitlists, [String], null: true

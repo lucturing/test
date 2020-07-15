@@ -135,6 +135,9 @@ GEM
     foreman (0.87.1)
     formatador (0.2.5)
     foundation_emails (2.2.1.0)
+    gibbon (3.3.4)
+      faraday (>= 0.16.0)
+      multi_json (>= 1.11.0)
     globalid (0.4.2)
       activesupport (>= 4.2.0)
     graphiql-rails (1.7.0)
@@ -211,6 +214,7 @@ GEM
     msgpack (1.3.3-java)
     msgpack (1.3.3-x64-mingw32)
     msgpack (1.3.3-x86-mingw32)
+    multi_json (1.15.0)
     multipart-post (2.1.1)
     nenv (0.3.0)
     netrc (0.11.0)
@@ -494,6 +498,7 @@ DEPENDENCIES
   font-awesome-rails
   foreman
   foundation_emails
+  gibbon
   graphiql-rails
   graphql
   gruff
