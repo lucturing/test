@@ -2,8 +2,12 @@ module Mutations
   class SubscribeToList < BaseMutation
     description 'Subscribe an email to one of our lists'
 
-    argument :email, String, required: true
-    argument :list, Types::Enum::MailingListsType, required: true
+    argument :email,
+             String,
+             required: true, description: 'The email to be subscribed'
+    argument :list,
+             Types::Enum::MailingListsType,
+             required: true, description: 'The list to subscribe the email to'
 
     field :ok, Boolean, null: false
     field :errors, [Types::ErrorType], null: true
