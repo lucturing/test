@@ -1,6 +1,6 @@
 module Lists
   class Mailchimp
-    LISTS = { sent_with_love: '1c8c147d5b' }
+    LISTS = { sent_with_love: '1c8c147d5b', joint_account: '08099df448' }
 
     IGNORED_EXCEPTION_TITLES = [
       'invalid resource',
@@ -14,6 +14,10 @@ module Lists
 
     def client
       Gibbon::Request.new(api_key: ENV['MAILCHIMP_API_KEY'])
+    end
+
+    def valid_list?(list:)
+      LISTS[list.to_sym].present?
     end
 
     def subscribe(email:, list:, merge_fields: {})

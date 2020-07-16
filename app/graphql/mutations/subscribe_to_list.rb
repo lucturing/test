@@ -1,0 +1,42 @@
+module Mutations
+  class SubscribeToList < BaseMutation
+    description 'Subscribe an email to one of our lists'
+
+    argument :email, String, required: true
+    argument :list, Types::Enum::MailingListsType, required: true
+
+    field :ok, Boolean, null: false
+    field :errors, [Types::ErrorType], null: true
+
+    def resolve(email:, list:)
+      unless email.present? && email.include?('@')
+        return(
+          OpenStruct.new(
+            ok: false, errors: [error_response('email', 'must be valid')]
+          )
+        )
+      end
+      unless list.present?
+        return(
+          OpenStruct.new(
+            ok: false, errors: [error_response('list', 'must be present')]
+          )
+        )
+      end
+
+      lister = Lists::Mailchimp.new
+
+      unless lister.valid_list?(list: list)
+        return(
+          OpenStruct.new(
+            ok: false, errors: [error_response('list', 'must be valid')]
+          )
+        )
+      end
+
+      lister.subscribe(email: email, list: list)
+
+      OpenStruct.new(ok: true, errors: [])
+    end
+  end
+end
