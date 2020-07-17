@@ -13,6 +13,7 @@
 #  service               :string           not null
 #  status                :string           default("hold"), not null
 #  to_type               :string           not null
+#  tp_error              :string
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
 #  creator_id            :integer          not null

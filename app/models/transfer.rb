@@ -13,6 +13,7 @@
 #  service               :string           not null
 #  status                :string           default("hold"), not null
 #  to_type               :string           not null
+#  tp_error              :string
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
 #  creator_id            :integer          not null
@@ -53,12 +54,23 @@ class Transfer < ApplicationRecord
   DEFAULT_SERVICE = 'standard'
 
   scope :unprocessed,
-        -> { where(processed_at: nil).where.not(status: SUBMITTED_STATUSES) }
+        lambda {
+          where(processed_at: nil, tp_id: nil).where.not(
+            status: SUBMITTED_STATUSES
+          )
+        }
 
   def self.enqueue_ready_transfers
     unprocessed.where('process_at <= ?', Time.now.utc).pluck(:id).map do |id|
       Transfers::SubmittalJob.perform_later(transfer_id: id)
     end
+  end
+
+  def update_from_tp
+    return false unless tp_id
+    tp_data = Treasury::Ach.new.retrieve(id: 'ach_11fh40aq117ts0')
+    update(status: tp_data.status, tp_error: tp_data.error)
+    update(canceled_at: Time.now.utc) if tp_data.status == 'canceled'
   end
 
   def direction
