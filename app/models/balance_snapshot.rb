@@ -2,13 +2,13 @@
 #
 # Table name: balance_snapshots
 #
-#  id                      :bigint           not null, primary key
-#  balance                 :integer          not null
-#  balance_without_pending :integer          not null
-#  recorded_at             :datetime         not null
-#  created_at              :datetime         not null
-#  updated_at              :datetime         not null
-#  account_id              :integer          not null
+#  id                :bigint           not null, primary key
+#  available_balance :integer
+#  current_balance   :integer
+#  recorded_at       :datetime
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  account_id        :integer
 #
 # Indexes
 #

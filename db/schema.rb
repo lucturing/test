@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_07_15_213301) do
+ActiveRecord::Schema.define(version: 2020_07_17_152112) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -162,10 +162,10 @@ ActiveRecord::Schema.define(version: 2020_07_15_213301) do
   end
 
   create_table "balance_snapshots", force: :cascade do |t|
-    t.datetime "recorded_at", null: false
-    t.integer "account_id", null: false
-    t.integer "balance", null: false
-    t.integer "balance_without_pending", null: false
+    t.integer "available_balance"
+    t.integer "current_balance"
+    t.datetime "recorded_at"
+    t.integer "account_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["account_id", "recorded_at"], name: "index_balance_snapshots_on_account_id_and_recorded_at"

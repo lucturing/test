@@ -35,6 +35,7 @@ class Types::MutationType < Types::BaseObject
   field :refresh_card_status, mutation: Mutations::RefreshCardStatus
   field :reset_password, mutation: Mutations::ResetPassword
   field :send_invitation_code, mutation: Mutations::SendInvitationCode
+  field :send_invitation_reminder, mutation: Mutations::SendInvitationReminder
   field :send_direct_deposit, mutation: Mutations::SendDirectDeposit
   field :send_love_note, mutation: Mutations::SendLoveNote
   field :send_password_reset, mutation: Mutations::SendPasswordReset
