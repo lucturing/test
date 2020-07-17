@@ -9,10 +9,12 @@ module Transactions
 
     def process
       tx = Tran.find_by(account: account, tp_id: data.id)
+
       if tx
         tx.update(params_from_data)
       else
         tx = Tran.create(params_from_data)
+        Goals::Adjuster.new(tx: tx).process if tx.persisted? && tx.goal_id
       end
       tx
     end

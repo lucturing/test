@@ -34,6 +34,8 @@
 
 class Tran < ApplicationRecord
   belongs_to :account
+  belongs_to :transfer, optional: true
+  belongs_to :goal, optional: true
   has_one :conversation, as: :source
   has_many :comments, through: :conversation
 
