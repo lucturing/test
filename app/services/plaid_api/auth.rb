@@ -22,5 +22,15 @@ module PlaidApi
     def reset_sandbox_login(token:)
       sandbox_item_api.reset_login(token)
     end
+
+    def delete(access_token:)
+      item_api.remove(access_token)
+    rescue *RESCUABLE => e
+      if e.error_code == 'INVALID_ACCESS_TOKEN'
+        return true
+      else
+        return false
+      end
+    end
   end
 end
