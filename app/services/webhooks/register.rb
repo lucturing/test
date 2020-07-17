@@ -53,7 +53,7 @@ module Webhooks
     ]
 
     def webhook_url
-      @webhook_url ||= "#{ENV['HOST']}/webhooks/tp"
+      @webhook_url ||= "https://#{ENV['HOST']}/webhooks/tp"
     end
 
     def enroll
