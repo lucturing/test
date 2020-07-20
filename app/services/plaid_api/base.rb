@@ -22,10 +22,7 @@ module PlaidApi
     def client
       @client ||=
         ::Plaid::Client.new(
-          env: environment,
-          client_id: client_id,
-          secret: secret,
-          public_key: public_key
+          env: environment, client_id: client_id, secret: secret
         )
     end
 
