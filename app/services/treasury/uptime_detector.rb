@@ -4,7 +4,7 @@ module Treasury
     FEATURE = 'tp_uptime'
 
     def self.check
-      response = new.client.get(resource: "#{RESOURCE}")
+      client.get(resource: "#{RESOURCE}")
       if SystemFeature.get(feature: FEATURE)&.value != 'up'
         SlackNotifier.send('RESOLVED: Treasury Prime API is UP', eng: true)
       end
