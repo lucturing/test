@@ -47,11 +47,15 @@ class Account < ApplicationRecord
   end
 
   def routing_number
-    '00000000'
+    tp_data.routing_number
   end
 
   def account_number
-    '00000000'
+    tp_data.account_number
+  end
+
+  def tp_data
+    @tp_data ||= Treasury::Account.new(account: self).retrieve
   end
 
   def balances
@@ -61,6 +65,15 @@ class Account < ApplicationRecord
   def raw_balance_data
     @raw_balance_data ||=
       OpenStruct.new(Accounts::Balance.new(account: self).fetch)
+  end
+
+  def update_from_tp
+    update(
+      mask: tp_data.account_number.last(4),
+      status: tp_data.status,
+      tp_funded: tp_data.funded,
+      tp_locked: tp_data.locked
+    )
   end
 
   def available_balance

@@ -1,0 +1,45 @@
+module Webhooks
+  class TreasuryPrime
+    attr_reader :record
+
+    def initialize(record:)
+      @record = record
+    end
+
+    def obj_id
+      record.params['id']
+    end
+
+    def event
+      record.params['event']
+    end
+
+    def process
+      if event == 'account.update'
+        Account.find_by(tp_id: obj_id)
+      elsif event == 'ach.update'
+        Transfer.find_by(tp_id: obj_id)
+      elsif event == 'apply.account-application.update'
+        AccountApplication.find_by(tp_id: obj_id)
+      elsif event == 'apply.account.update'
+        Account.find_by(tp_id: obj_id)
+      elsif event == 'billpay_payment.update'
+        # nothing atm
+      elsif event == 'billpay_rule.update'
+        # nothing atm
+      elsif event == 'check.update'
+        # nothing atm
+      elsif event == 'check_deposit.update'
+        # nothing atm
+      elsif event == 'counterparty.update'
+        Counterparty.find_by(tp_id: obj_id)
+      elsif event == 'person.update'
+        User.find_by(tp_id: obj_id)
+      elsif event == 'setting.update'
+        # nothing atm
+      elsif event == 'wire.update'
+        #nothing atm
+      end&.update_from_tp
+    end
+  end
+end

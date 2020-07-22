@@ -3,6 +3,12 @@ require './config/boot'
 require './config/environment'
 
 module Clockwork
+  every(
+    1.minute,
+    'Uptime check',
+    at: (0..59).map { |s| "*:#{s.to_s.length < 2 ? "0#{s}" : s}" }, tz: 'UTC'
+  ) { UptimeDetectorJob.perform_later }
+
   every(1.hour, 'Hourly Maintenance Tasks', at: '*:00', tz: 'UTC') do
     Maintenance::Tasks.new.run_hourly
   end
@@ -11,7 +17,7 @@ module Clockwork
     Maintenance::Tasks.new.run_daily
   end
 
-  every(10.minutes, 'Account Updates', at: ['**:00', '**:20', '**:40'], tz: 'UTC') do
+  every(10.minutes, 'Account Updates', at: %w[**:00 **:20 **:40], tz: 'UTC') do
     Maintenance::Tasks.new.run_account_updates
   end
 end

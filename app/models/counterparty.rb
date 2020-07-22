@@ -105,4 +105,8 @@ class Counterparty < ApplicationRecord
   def flag_unlinked
     update(linked: false)
   end
+
+  def update_from_tp # nothing to update
+    return true
+  end
 end

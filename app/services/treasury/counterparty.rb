@@ -8,6 +8,11 @@ module Treasury
       @name_on_account = name_on_account
     end
 
+    def retrieve(id:)
+      response = client.get(resource: RESOURCE + "/#{id}")
+      response.data
+    end
+
     def valid_for_create?
       return false unless ach&.keys.present? && name_on_account.present?
       required_ach_fields = %w[account_number account_type routing_number]

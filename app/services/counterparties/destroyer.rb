@@ -10,11 +10,19 @@ module Counterparties
     def process
       cancel_pending_transfers
       cancel_recurring_transfers
+      delete_in_plaid if counterparty.plaid_access_token.present?
       counterparty.update(deleted_at: Time.now.utc, deleted_by_id: user.id)
       true
     end
 
     private
+
+    def delete_in_plaid
+      ::PlaidApi::Auth.new.delete(access_token: counterparty.plaid_access_token)
+      counterparty.update(
+        plaid_access_token: nil, linked: false, plaid_public_token: nil
+      )
+    end
 
     def cancel_pending_transfers
       Transfer.where(from: counterparty).or(Transfer.where(to: counterparty))

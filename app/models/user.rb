@@ -167,5 +167,11 @@ class User < ApplicationRecord
 
   def set_verification_code
     self.verification_code = rand(100_000..999_999)
-  end # default to true for now
+  end
+
+  def update_from_tp
+    return true
+    # later will do something with this.
+    tp_data = Treasury::PersonApplication.new.retrieve(id: tp_id)
+  end
 end

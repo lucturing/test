@@ -8,8 +8,8 @@ class SlackNotifier
       return true unless enabled?
       begin
         connection(eng: eng).post('', payload(message: message))
-      rescue Exception => e
-        true # never let this block things
+      rescue Exception => e # never let this block things
+        true
       end
     end
 
@@ -18,7 +18,11 @@ class SlackNotifier
     end
 
     def prepared_message(message:)
-      "*Fi [#{ENV['SERVER_ENV']}]* #{message} #{Time.now.utc}"
+      "#{message} #{
+        Time.now.utc.in_time_zone('Eastern Time (US & Canada)').strftime(
+          '%B %d %I:%M%P'
+        )
+      } - *#{ENV['SERVER_ENV'].capitalize}*"
     end
 
     def connection(eng: false)

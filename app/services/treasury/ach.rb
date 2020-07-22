@@ -18,7 +18,11 @@ module Treasury
     end
 
     def create(params)
-      response = client.post(resource: RESOURCE, data: params)
+      client.post(resource: RESOURCE, data: params)
+    end
+
+    def retrieve(id:)
+      client.get(resource: "#{RESOURCE}/#{id}").data
     end
   end
 end

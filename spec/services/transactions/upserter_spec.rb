@@ -75,5 +75,28 @@ RSpec.describe Transactions::Upserter do
       expect { subject.process }.to_not change(Tran, :count)
       expect(t.reload.name).to eq 'ACME CORP VENDOR PMT'
     end
+
+    context 'from an original transfer' do
+      let(:cp) { create(:counterparty, creator: account.users.first) }
+      let(:goal) do
+        create(:goal, user_ids: account.user_ids, creator: account.users.first)
+      end
+      let!(:xfer) do
+        create(
+          :transfer,
+          from: cp,
+          to: goal,
+          amount_in_cents: 197_500,
+          creator: account.users.first,
+          tp_id: data[:ach_id]
+        )
+      end
+
+      it 'runs the goal adjuster' do
+        expect(Goals::Adjuster).to receive(:new).and_call_original
+        expect_any_instance_of(Goals::Adjuster).to receive(:process)
+        subject.process
+      end
+    end
   end
 end

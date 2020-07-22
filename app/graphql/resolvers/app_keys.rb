@@ -1,0 +1,20 @@
+module Resolvers
+  class AppKeys < BaseResolver
+    argument :zeta_app_key, String, required: true
+    type Types::AppKeysType, null: true
+
+    def resolve(zeta_app_key: )
+      if AppKey.valid?(zeta_app_key)
+        OpenStruct.new(
+          id: SecureRandom.hex,
+          moneypass: ENV.fetch('MONEYPASS_KEY'),
+          plaid_public_key: ENV.fetch('PLAID_PUBLIC_KEY'),
+          plaid_callback_url: ENV.fetch('PLAID_CALLBACK_URL'),
+          plaid_env: ENV.fetch('PLAID_ENV'),
+        )
+      else 
+        OpenStruct.new()
+      end
+    end
+  end
+end
