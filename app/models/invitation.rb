@@ -26,6 +26,7 @@ class Invitation < ApplicationRecord
   belongs_to :sender, class_name: 'User'
 
   before_create :set_default_values
+  before_save :normalize_phone_number
 
   validates_presence_of :sender_id, :email, :phone_number
 
@@ -35,15 +36,24 @@ class Invitation < ApplicationRecord
     claimed_at.present?
   end
 
+  def normalize_phone_number
+    self.phone_number = phone_number.gsub(/[^0-9]/, '') if phone_number
+  end
+
   def set_default_values
     self.claim_token = SecureRandom.hex unless claim_token.present?
-    self.subject = "Invitation to join Zeta Banking with #{sender.first_name}" unless subject.present?
-    self.body = [
-      "Hey #{sender.pending_partner_first_name},",
-      'I signed us up for Zeta - a tool that helps us manage our money together.',
-      'I already setup my accounts, but want you to sign up so you have access to the info.',
-      "~#{sender.first_name}"
-    ].join("\n") unless body.present?
+    unless subject.present?
+      self.subject = "Invitation to join Zeta Banking with #{sender.first_name}"
+    end
+    unless body.present?
+      self.body =
+        [
+          "Hey #{sender.pending_partner_first_name},",
+          'I signed us up for Zeta - a tool that helps us manage our money together.',
+          'I already setup my accounts, but want you to sign up so you have access to the info.',
+          "~#{sender.first_name}"
+        ].join("\n")
+    end
     generate_verification_code unless verification_code.present?
   end
 
@@ -53,10 +63,7 @@ class Invitation < ApplicationRecord
 
   def handle_delivery
     enqueue_delivery
-    sender.track_event(
-      event: 'partner-invited',
-      meta: { invitation_id: id }
-    )
+    sender.track_event(event: 'partner-invited', meta: { invitation_id: id })
   end
 
   def generate_verification_code
@@ -69,11 +76,13 @@ class Invitation < ApplicationRecord
   end
 
   def deliver_sms
-    message = "Hey friend! Your top-secret Zeta verification code is #{verification_code}. Treasure awaits you."
-    TwilioClient.new.send(to: phone_number, message: message)
+    message =
+      "Hey friend! Your top-secret Zeta verification code is #{
+        verification_code
+      }. Treasure awaits you."
+    TwilioClient.send(to: phone_number, message: message)
+    true
   end
 
-  def claim!(user)
-
-  end
+  def claim!(user); end
 end
