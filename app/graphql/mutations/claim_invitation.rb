@@ -104,6 +104,8 @@ module Mutations
         end
       end
 
+      user.team_name = invitation.sender.team_name
+
       if user.save
         invitation.update(claimed_at: Time.now.utc)
         Relationship.create_couple(
