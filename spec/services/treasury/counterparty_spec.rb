@@ -68,7 +68,7 @@ RSpec.describe Treasury::Counterparty do
 
     it 'should return false if name_on_account isnt present' do
       expect(
-        described_class.new(ach: ach_data, name_on_account: "")
+        described_class.new(ach: ach_data, name_on_account: '')
           .valid_for_create?
       ).to eq false
     end
@@ -77,46 +77,25 @@ RSpec.describe Treasury::Counterparty do
       expect(subject.valid_for_create?).to eq true
     end
 
-    it 'should return false if the account key in ach is empty' do
-      expect(
-        described_class.new(ach: { account: '', routing: '01234', account_type: 'checking' }, name_on_account: user.first_name)
-          .valid_for_create?
-      ).to eq false
-    end
+    [
+      { account: { account: '' } },
+      { account: { account: nil } },
+      { routing: { routing: '' } },
+      { routing: { routing: nil } },
+      { account_type: { account_type: '' } },
+      { account_type: { account_type: nil } }
+    ].map do |set|
+      field = set.keys.first
+      arg_merge = set[field]
+      check = arg_merge.values.first.nil? ? 'nil' : 'not present'
 
-    it 'should return false if the account key in ach is null' do
-      expect(
-        described_class.new(ach: { account: nil, routing: '01234', account_type: 'checking' }, name_on_account: user.first_name)
-          .valid_for_create?
-      ).to eq false
-    end
-
-    it 'should return false if ach has an empty routing key' do
-      expect(
-        described_class.new(ach: { account: '12345', routing: '', account_type: 'checking' }, name_on_account: user.first_name)
-          .valid_for_create?
-      ).to eq false
-    end
-
-    it 'should return false if ach has a null routing key' do
-      expect(
-        described_class.new(ach: { account: '12345', routing: nil, account_type: 'checking' }, name_on_account: user.first_name)
-          .valid_for_create?
-      ).to eq false
-    end
-
-    it 'should return false if ach has an empty account_type key' do
-      expect(
-        described_class.new(ach: { account: '12345', routing: '01234', account_type: '' }, name_on_account: user.first_name)
-          .valid_for_create?
-      ).to eq false
-    end
-
-    it 'should return false if ach has a null account_type key' do
-      expect(
-        described_class.new(ach: { account: '12345', routing: '01234', account_type: nil }, name_on_account: user.first_name)
-          .valid_for_create?
-      ).to eq false
+      it "should return false if #{field} is #{check}" do
+        expect(
+          described_class.new(
+            ach: ach_data.merge(arg_merge), name_on_account: user.first_name
+          ).valid_for_create?
+        ).to eq false
+      end
     end
   end
 
