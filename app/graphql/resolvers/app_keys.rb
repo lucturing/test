@@ -3,7 +3,7 @@ module Resolvers
     argument :zeta_app_key, String, required: true
     type Types::AppKeysType, null: true
 
-    def resolve(zeta_app_key: )
+    def resolve(zeta_app_key:)
       if AppKey.valid?(zeta_app_key)
         OpenStruct.new(
           id: SecureRandom.hex,
@@ -11,9 +11,10 @@ module Resolvers
           plaid_public_key: ENV.fetch('PLAID_PUBLIC_KEY'),
           plaid_callback_url: ENV.fetch('PLAID_CALLBACK_URL'),
           plaid_env: ENV.fetch('PLAID_ENV'),
+          google_maps_key: ENV.fetch('GOOGLE_MAPS_KEY')
         )
-      else 
-        OpenStruct.new()
+      else
+        OpenStruct.new
       end
     end
   end
