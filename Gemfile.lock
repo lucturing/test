@@ -241,7 +241,7 @@ GEM
     pg (1.2.3)
     pg (1.2.3-x64-mingw32)
     pg (1.2.3-x86-mingw32)
-    plaid (10.0.0)
+    plaid (11.0.0)
       faraday
       faraday_middleware
       hashie (>= 3.4.3)

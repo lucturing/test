@@ -14,12 +14,15 @@ module Treasury
     end
 
     def valid_for_create?
-      return false unless ach&.keys.present? && name_on_account.present?
-      required_ach_fields = %w[account_number account_type routing_number]
+      unless ach.present? && ach&.keys.present? && name_on_account.present?
+        return false
+      end
+      required_ach_fields = %w[account account_type routing]
       valid = true
       required_ach_fields.map do |field|
-        unless ach.keys.map(&:to_s).include?(field) && ach[field.to_s].present?
-          valid == false
+        unless ach.keys.map(&:to_s).include?(field) &&
+                 ach.with_indifferent_access[field.to_s].present?
+          valid = false
         end
       end
       valid
