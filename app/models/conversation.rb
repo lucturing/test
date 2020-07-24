@@ -2,18 +2,20 @@
 #
 # Table name: conversations
 #
-#  id           :bigint           not null, primary key
-#  chat_enabled :boolean          default(FALSE), not null
-#  deleted_at   :datetime
-#  helpdesk     :boolean          default(FALSE)
-#  source_type  :string
-#  subject      :text
-#  created_at   :datetime         not null
-#  updated_at   :datetime         not null
-#  source_id    :integer
+#  id                :bigint           not null, primary key
+#  chat_enabled      :boolean          default(FALSE), not null
+#  deleted_at        :datetime
+#  helpdesk          :boolean          default(FALSE)
+#  source_type       :string
+#  subject           :text
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  assigned_admin_id :integer
+#  source_id         :integer
 #
 # Indexes
 #
+#  index_conversations_on_assigned_admin_id          (assigned_admin_id)
 #  index_conversations_on_chat_enabled               (chat_enabled)
 #  index_conversations_on_deleted_at                 (deleted_at)
 #  index_conversations_on_helpdesk                   (helpdesk)
@@ -25,6 +27,9 @@ class Conversation < ApplicationRecord
   has_many :comments
   has_many :user_conversations
   has_many :users, through: :user_conversations
+  belongs_to :assigned_admin, optional: true, class_name: 'Admin'
+
+  scope :for_helpdesk, -> { where(helpdesk: true) }
 
   def user_ids
     user_conversations.map(&:user_id)
