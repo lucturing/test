@@ -3,6 +3,8 @@ nav.navbar.navbar-expand-lg.justify-content-between
     img{src="#{asset_pack_path 'media/images/ZetaBeta.svg'}" height="60"}
   ul.nav.justify-content-end
     li
+      = link_to 'Conversations', admin_conversations_path, class: 'nav-link'
+    li
       = link_to 'Users', admin_users_path, class: 'nav-link'
     li
       = link_to 'Invitations', admin_invitations_path, class: 'nav-link'

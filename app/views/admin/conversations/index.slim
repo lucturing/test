@@ -1,0 +1,82 @@
+.row
+  .col.sm
+    h1 Customer Conversations
+.row
+  .col-sm-2
+    .row
+      = link_to "All", admin_conversations_path(filter: 'all'), class: "btn btn-block #{@filter == 'all' ? 'btn-primary' : 'btn-outline-primary'}"
+      = link_to "Unassigned", admin_conversations_path(filter: 'unassigned'), class: "btn btn-block #{@filter == 'unassigned' ? 'btn-primary' : 'btn-outline-primary'}"
+      = link_to "Mine", admin_conversations_path(filter: 'mine'), class: "btn btn-block #{@filter == 'mine' ? 'btn-primary' : 'btn-outline-primary'}"
+  .col-sm-10
+    .table-responsive
+      table.table.table-bordered.table-hover
+        thead.thead-dark
+          tr
+            th ID
+            th Users
+            th Last Updated At
+            th Initiated At
+            th Subject
+            th Admin
+            th
+        tbody
+          - @conversations.map do |convo|
+            tr
+              td
+                - if convo.assigned_admin_id == current_admin.id
+                  = link_to convo.id, admin_conversation_path(convo), class: 'btn btn-info'
+                - elsif convo.assigned_admin_id.nil?
+                  = link_to convo.id, '#', class: 'preview-convo btn btn-info', data: { convo_id: convo.id, toggle: 'modal', target: '#convoModal'}
+                - else
+                  = convo.id
+              td= convo.users.map(&:email).join(", ")
+              td= admin_time convo.comments.last&.created_at
+              td= admin_time convo.created_at
+              td= convo.subject
+              td= convo&.assigned_admin&.email
+
+#convoModal.modal.fade aria-hidden="true" aria-labelledby="modalLabel" role="dialog" tabindex="-1"
+  .modal-dialog role="document"
+    .modal-content
+      .modal-header
+        h5#modalLabel.modal-title Convo
+        button.close aria-label="Close" data-dismiss="modal" type="button"
+          span aria-hidden="true"  &times;
+      .modal-body
+        p
+      .modal-footer
+        button.btn.btn-secondary data-dismiss="modal" type="button"  Close
+        button#assignTicket.btn.btn-primary type="button"  Assign to me
+
+javascript:
+  $(function() {
+    $(".preview-convo").on('click', function(e) {
+      var convoId = $(e.target).data('convoId');
+      $.get("/admin/conversations/" + convoId, function(data) {
+        convo = JSON.parse(data);
+        $("#modalLabel").text(convo.subject);
+        var messages = ""
+        $.each(convo.comments, function(idx, comment) {
+          messages += "<div class='alert alert-secondary' role='alert'><span><strong>" + (comment.firstName || 'Unknown') + '</strong> - ' + comment.body + "</span></div>";
+          messages += '<br />'
+        })
+        $(".modal-body p").html(messages);
+        $(".modal-footer button#assignTicket").off('click')
+        $(".modal-footer button#assignTicket").on('click', function() {
+          $(".modal-footer button#assignTicket").attr('disabled', 'disabled');
+          $.ajax({
+            url: ('/admin/conversations/' + convoId),
+            type: 'PUT',
+            data: {
+              id: convoId,
+              assigned_admin_id: convo.currentAdminId
+            },
+            success: function() {
+              window.location.href = '/admin/conversations/' + convoId;
+              $(".modal-footer button#assignTicket").removeAttr('disabled');
+            }
+          });
+        });
+      });
+    });
+  })

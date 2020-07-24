@@ -17,6 +17,8 @@ module Wasabi
     config.filter_parameters << :routing_number
     config.filter_parameters << :card_number
 
+    config.autoload_paths += %W[#{config.root}/config/routes]
+
     config.middleware.insert_before 0, Rack::Cors do
       allow do
         if ENV['SERVER_ENV'] == 'production'

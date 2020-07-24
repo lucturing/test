@@ -8,6 +8,7 @@ module AdminRoutes
         %i[
           admins
           accounts
+          conversations
           counterparties
           decryption_logs
           invitations
