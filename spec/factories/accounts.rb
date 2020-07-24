@@ -31,7 +31,11 @@
 
 FactoryBot.define do
   factory :account do
+    sequence :tp_id do |n|
+      "tp_#{n}"
+    end
     status { 'submitted' }
+    mask { 1111 }
 
     after(:build) do |a|
       owners = [create(:user), create(:user)]
@@ -45,7 +49,5 @@ FactoryBot.define do
           create(:account_ownership, user: owner, account: a)
       end
     end
-
-    sequence :tp_id
   end
 end
