@@ -51,4 +51,44 @@ RSpec.describe Treasury::Ach do
       end
     end
   end
+
+  let(:subject) { described_class.new }
+  let(:ach) do
+    OpenStruct.new(account: '12345', routing: '01234', account_type: 'checking')
+  end
+
+  describe '#create' do
+    it 'calls the TP client and returns the expected response' do
+      params = { foo: 'bar' }
+      expect(subject.client).to receive(:post).with(
+        resource: Treasury::Ach::RESOURCE, data: params
+      ).and_return Treasury::Response.new(OpenStruct.new(body: {}.to_json))
+      expect(subject.create(params)).to be_a Treasury::Response
+    end
+  end
+
+  describe '#retrieve' do
+    let(:id) { '1234' }
+    it 'expects an id' do
+      expect { subject.retrieve }.to raise_error ArgumentError
+      allow(subject.client).to receive(:get).and_return OpenStruct.new(data: {})
+      expect { subject.retrieve(id: id) }.to_not raise_error
+    end
+
+    it 'calls the TP client and returns the expected response' do
+      params = { foo: 'bar' }
+      expect(subject.client).to receive(:get).with(
+        resource: "#{Treasury::Ach::RESOURCE}/1234"
+      ).and_return Treasury::Response.new(
+                                                                                  OpenStruct
+                                                                                    .new(
+                                                                                    body: {
+                                                                                      foo:
+                                                                                        'bar'
+                                                                                    }.to_json
+                                                                                  )
+                                                                                )
+      expect(subject.retrieve(id: '1234')).to eq OpenStruct.new(foo: 'bar')
+    end
+  end
 end
