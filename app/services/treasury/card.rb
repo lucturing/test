@@ -5,28 +5,21 @@ module Treasury
 
     attr_reader :card
 
-    def initialize(card:)
+    def initialize(card: nil)
       @card = card
-    end
-
-    def root_resource
-      RESOURCE + "/#{user.id}" + RESOURCE_SUFFIX
     end
 
     # returns a single object
     def retrieve
       return nil unless card
-      client.get(resource: root_resource + "/#{card.id}")
+      path = RESOURCE + "/#{person_id}" + RESOURCE_SUFFIX + "/#{card.id}"
+      client.get(resource: path)
     end
 
     # returns an array of objects
-    def retrieve_from_user(user:)
-      client.get(resource: root_resource)
-    end
-
-    def create_all_for_user(user:)
-      card_data = retrieve_from_user(user: user)
-      card_data.map { |response| create_from_response(response) }
+    def retrieve_from_person_id(person_id:)
+      path = RESOURCE + "/#{person_id}" + RESOURCE_SUFFIX
+      client.get(resource: path)
     end
 
     def create_from_response(response)

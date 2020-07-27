@@ -52,6 +52,7 @@ class User < ApplicationRecord
   has_many :accessible_counterparties
   has_many :counterparties, through: :accessible_counterparties
   has_many :recurring_transfers, foreign_key: :creator_id
+  has_many :cards
 
   %i[
     first_name
