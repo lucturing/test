@@ -22,7 +22,7 @@ module Treasury
         params_from_data(data.to_h).merge(
           account_application_id: account_application.id
         )
-      account = ::Account.create(d)
+      @account = ::Account.create(d)
       account_application.users.map do |user|
         account.account_ownerships.create(user: user)
       end
@@ -44,7 +44,7 @@ module Treasury
         status: d.status
       }
       if d.funded && !account.initially_funded_at
-        params.initially_funded_at = Time.now.utc
+        params[:initially_funded_at] = Time.now.utc
       end
       params
     end
