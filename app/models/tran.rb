@@ -44,8 +44,8 @@ class Tran < ApplicationRecord
   scope :pending, -> { where(pending: true) }
   scope :posted, -> { where(pending: false) }
 
-  scope :credit, -> { where('amount_in_cents < ?', 0) }
-  scope :debit, -> { where('amount_in_cents > ?', 0) }
+  scope :credit, -> { where('amount_in_cents > ?', 0) }
+  scope :debit, -> { where('amount_in_cents < ?', 0) }
 
   after_create :handle_create
 
