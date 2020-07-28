@@ -2,7 +2,7 @@ class GraphqlController < ApplicationController
   include AuthenticateUser
 
   # Ignore CSRF, rely on some auth token
-  protect_from_forgery :except => [:execute]
+  protect_from_forgery except: %i[execute]
 
   def execute
     return need_to_sign_in_response unless authenticate!
@@ -10,12 +10,11 @@ class GraphqlController < ApplicationController
     query = params[:query]
     variables = ensure_hash(params[:variables])
     operation_name = params[:operationName]
-    result = WasabiSchema.execute(
-      query,
-      variables: variables,
-      context: context,
-      operation_name: operation_name
-    )
+    result =
+      WasabiSchema.execute(
+        query,
+        variables: variables, context: context, operation_name: operation_name
+      )
     render json: result
   end
 
@@ -25,11 +24,7 @@ class GraphqlController < ApplicationController
   def ensure_hash(ambiguous_param)
     case ambiguous_param
     when String
-      if ambiguous_param.present?
-        ensure_hash(JSON.parse(ambiguous_param))
-      else
-        {}
-      end
+      ambiguous_param.present? ? ensure_hash(JSON.parse(ambiguous_param)) : {}
     when Hash, ActionController::Parameters
       ambiguous_param
     when nil
@@ -40,11 +35,13 @@ class GraphqlController < ApplicationController
   end
 
   def context
-    @context ||= {
-      current_user: current_user,
-      cookies: cookies,
-      request_ip: request&.ip
-    }.with_indifferent_access
+    @context ||=
+      {
+        current_user: current_user,
+        current_admin: current_admin,
+        cookies: cookies,
+        request_ip: request&.ip
+      }.with_indifferent_access
   end
 
   def need_to_sign_in_response

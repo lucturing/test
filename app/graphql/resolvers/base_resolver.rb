@@ -4,6 +4,10 @@ module Resolvers
       @context[:current_user]
     end
 
+    def current_admin
+      @context[:current_admin]
+    end
+
     def error_response(attribute, message)
       # This is the GraphQL argument which corresponds to the validation error:
       path = ['attributes', attribute.to_s.camelize(:lower)]

@@ -68,4 +68,12 @@ class Admin < ApplicationRecord
   def full_name
     [first_name, last_name].join(' ')
   end
+
+  # JWT used for authentication
+  def auth_token(expires_on: nil)
+    AdminAuthToken.token(
+      self,
+      exp: expires_on.present? ? expires_on.to_i : 1.year.from_now.to_i
+    )
+  end
 end

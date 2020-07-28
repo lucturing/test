@@ -4,6 +4,10 @@ module Mutations
       context[:current_user]
     end
 
+    def current_admin
+      context[:current_admin]
+    end
+
     def cookies
       context ? context[:cookies] : []
     end
@@ -21,10 +25,7 @@ module Mutations
     def error_response(attribute, message)
       # This is the GraphQL argument which corresponds to the validation error:
       path = ['attributes', attribute.to_s.camelize(:lower)]
-      {
-        path: path,
-        message: message
-      }
+      { path: path, message: message }
     end
   end
 end

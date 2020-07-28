@@ -4,7 +4,7 @@ class Types::QueryType < Types::BaseObject
   field :accounts, resolver: Resolvers::Accounts
   field :account_application, resolver: Resolvers::AccountApplication
   field :alerts, resolver: Resolvers::Alerts
-  field :app_keys, resolver: Resolvers::AppKeys 
+  field :app_keys, resolver: Resolvers::AppKeys
   field :check_email_status, resolver: Resolvers::CheckEmailStatus
   field :conversations, resolver: Resolvers::Conversations
   field :conversation, resolver: Resolvers::Conversation
@@ -23,4 +23,8 @@ class Types::QueryType < Types::BaseObject
   field :ping, resolver: Resolvers::Ping
   field :verify_address, resolver: Resolvers::VerifyAddress
   field :zipcode_autocomplete, resolver: Resolvers::ZipcodeAutocomplete
+
+  # Admin
+  field :admin_current_admin, resolver: Resolvers::Admin::CurrentAdmin
+  field :admin_conversations, resolver: Resolvers::Admin::Conversations
 end

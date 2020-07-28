@@ -15,7 +15,9 @@ class UserFromAuthToken
     return PfmUser.find_by(email: token)&.user if Rails.env.test?
     auth_token = AuthToken.verify(token)
     @expired = auth_token.expired?
-    PfmUser.find_by(id: auth_token.payload[:pfm_user_id])&.user if auth_token.valid?
+    if auth_token.payload[:pfm_user_id] && auth_token.valid?
+      PfmUser.find_by(id: auth_token.payload[:pfm_user_id])&.user
+    end
   end
 
   def expired?

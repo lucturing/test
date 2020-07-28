@@ -46,4 +46,7 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::SubmitAccountApplication
   field :subscribe_to_list, mutation: Mutations::SubscribeToList
   field :verify_user, mutation: Mutations::VerifyUser
+
+  # Admin
+  field :admin_login, mutation: Mutations::Admin::LoginAdmin
 end
