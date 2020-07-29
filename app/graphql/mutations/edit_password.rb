@@ -9,36 +9,49 @@ module Mutations
     field :errors, [Types::ErrorType], null: true
 
     def resolve(password:, new_password:)
-      return OpenStruct.new(
-        status: 'error',
-        errors: [error_response('user', 'must be logged in')]
-      ) unless current_user
-      return OpenStruct.new(
-        status: 'error',
-        errors: [error_response('password', 'cannot be empty')]
-      ) unless password.present?
-      return OpenStruct.new(
-        status: 'error',
-        errors: [error_response('new_password', 'cannot be empty')]
-      ) unless new_password.present?
+      unless current_user
+        return(
+          OpenStruct.new(
+            status: 'error',
+            errors: [error_response('user', 'must be logged in')]
+          )
+        )
+      end
+      unless password.present?
+        return(
+          OpenStruct.new(
+            status: 'error',
+            errors: [error_response('password', 'cannot be empty')]
+          )
+        )
+      end
+      unless new_password.present?
+        return(
+          OpenStruct.new(
+            status: 'error',
+            errors: [error_response('new_password', 'cannot be empty')]
+          )
+        )
+      end
 
       pfm_user = current_user.pfm_user
-      return OpenStruct.new(
-        status: 'error',
-        errors: [error_response('password', 'is incorrect')]
-       ) unless pfm_user.valid_password?(password)
+      unless pfm_user.valid_password?(password)
+        return(
+          OpenStruct.new(
+            status: 'error',
+            errors: [error_response('password', 'is incorrect')]
+          )
+        )
+      end
 
       if pfm_user.update(password: new_password)
-        UserMailer.profile_changed(user: pfm_user.user, fields: ['password']).deliver
-        return OpenStruct.new(
-          status: 'ok',
-          errors: []
-        )
+        unless current_user.accounts.empty?
+          UserMailer.profile_changed(user: current_user, fields: %w[password])
+            .deliver
+        end
+        return OpenStruct.new(status: 'ok', errors: [])
       else
-        return OpenStruct.new(
-          status: 'error',
-          errors: model_errors(pfm_user)
-        )
+        return OpenStruct.new(status: 'error', errors: model_errors(pfm_user))
       end
     end
   end

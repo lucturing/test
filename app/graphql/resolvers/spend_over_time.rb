@@ -1,0 +1,39 @@
+module Resolvers
+  class SpendOverTime < BaseResolver
+    type Types::SpendOverTimeType, null: true
+
+    argument :from, String, required: false
+    argument :to, String, required: false
+
+    def resolve(
+      from: 6.days.ago.beginning_of_day.strftime('%Y-%m-%d'),
+      to: Time.now.utc.strftime('%Y-%m-%d')
+    )
+      unless current_user
+        return(
+          OpenStruct.new(
+            segments: [], errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
+
+      from_date = Date.parse(from).beginning_of_day
+      to_date = Date.parse(to).end_of_day
+
+      d = from_date.beginning_of_day
+      segments = []
+      while d <= to_date
+        trans =
+          ::Transactions::FilteredQuery.new(
+            user: current_user, from: d, to: d.end_of_day
+          ).transactions.debit
+        amount_in_cents = trans.sum(:amount_in_cents).to_i
+        segments <<
+          { date: d.strftime('%Y-%m-%d'), amount_in_cents: amount_in_cents }
+        d += 1.day
+      end
+
+      OpenStruct.new(segments: segments, errors: [])
+    end
+  end
+end
