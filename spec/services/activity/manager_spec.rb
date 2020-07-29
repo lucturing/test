@@ -29,6 +29,12 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Accounts::AccountDeniedAsPartner
     end
 
+    it 'has the correct processor for account_not_yet_funded' do
+      expect(
+        Activity::Manager::PROCESSORS[:account_not_yet_funded]
+      ).to eq Activity::Accounts::AccountNotYetFunded
+    end
+
     it 'has the correct processor for add_anniversary' do
       expect(
         Activity::Manager::PROCESSORS[:add_anniversary]

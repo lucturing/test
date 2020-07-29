@@ -36,21 +36,27 @@ module Mutations
 
           # if something goes wrong and the user doesnt get a TP id, return the error
           unless current_user.tp_id
+            current_user.update(
+              onboarding_status: User::ONBOARDING_STATUSES[:error]
+            )
             return(
               OpenStruct.new(
                 account_application: nil,
                 errors: [{ path: [], message: 'unable to submit application' }],
-                onboarding_status: 'error'
+                onboarding_status: current_user.onboarding_status
               )
             )
           end
         rescue ::Treasury::Errors::PersonApplicationError => e
           # if something is invalid, return the error from the person application
           return(
+            current_user.update(
+              onboarding_status: User::ONBOARDING_STATUSES[:error]
+            )
             OpenStruct.new(
               account_application: nil,
               errors: [{ path: [], message: e.message }],
-              onboarding_status: 'error'
+              onboarding_status: User::ONBOARDING_STATUSES[:error]
             )
           )
         end
@@ -62,7 +68,7 @@ module Mutations
         current_user.update(
           completed_onboarding_at:
             current_user.completed_onboarding_at || Time.now.utc,
-          onboarding_status: 'pending_partner'
+          onboarding_status: User::ONBOARDING_STATUSES[:pending_partner]
         )
         return(
           OpenStruct.new(
@@ -83,12 +89,12 @@ module Mutations
           # record onboarding timestamp and status
           current_user.update(
             completed_onboarding_at: Time.now.utc,
-            onboarding_status: 'completed'
+            onboarding_status: User::ONBOARDING_STATUSES[:completed]
           )
           current_user.partner.update(
             completed_onboarding_at:
               current_user.partner.completed_onboarding_at || Time.now.utc,
-            onboarding_status: 'completed'
+            onboarding_status: User::ONBOARDING_STATUSES[:completed]
           )
           return(
             OpenStruct.new(

@@ -31,6 +31,9 @@
 #
 
 class User < ApplicationRecord
+  ONBOARDING_STATUSES = {
+    completed: 'completed', pending_partner: 'pending_partner', error: 'error'
+  }
   attr_accessor :do_not_email_create
 
   belongs_to :pfm_user
@@ -53,6 +56,7 @@ class User < ApplicationRecord
   has_many :counterparties, through: :accessible_counterparties
   has_many :recurring_transfers, foreign_key: :creator_id
   has_many :cards
+  has_many :email_logs
 
   %i[
     first_name

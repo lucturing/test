@@ -3,6 +3,13 @@ class CardMailer < ApplicationMailer
     @user = user
     @card = card
 
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'CardMailer',
+      mailer: 'activated'
+    )
+
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
@@ -19,6 +26,13 @@ class CardMailer < ApplicationMailer
     msg += "\n\nJess"
     msg += "\nProduct Manager at Zeta"
 
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'CardMailer',
+      mailer: 'use_card_reminder'
+    )
+
     mail(
       to: user.delivery_email,
       from: 'Jess from Zeta <support@askzeta.com>',
@@ -33,6 +47,13 @@ class CardMailer < ApplicationMailer
     msg = "Hi #{@user.first_name},\n\nWe sent you your very own Zeta Card but haven't seen it get activated. What's holding you back?\n\nWe're in the early days of building a joint bank account for coules like you and your feedback would be invaluable.\n\n"
     msg += "Thanks for your time!\n\nJess,\nProduct Manager at Zeta"
 
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'CardMailer',
+      mailer: 'remind_to_activate'
+    )
+
     mail(
       to: user.delivery_email,
       from: 'Zeta Support <support@@askzeta.com>',
@@ -45,6 +66,13 @@ class CardMailer < ApplicationMailer
     @user = user
     @card = card
 
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'CardMailer',
+      mailer: 'frozen'
+    )
+
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
@@ -56,6 +84,12 @@ class CardMailer < ApplicationMailer
     @user = user
     @card = card
 
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'CardMailer',
+      mailer: 'unfrozen'
+    )
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
@@ -67,6 +101,12 @@ class CardMailer < ApplicationMailer
     @user = user
     @card = card
 
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'CardMailer',
+      mailer: 'lost'
+    )
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
@@ -78,6 +118,13 @@ class CardMailer < ApplicationMailer
     @user = user
     @card = card
 
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'CardMailer',
+      mailer: 'stolen'
+    )
+
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
@@ -88,6 +135,13 @@ class CardMailer < ApplicationMailer
   def damaged(user:, card:)
     @user = user
     @card = card
+
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'CardMailer',
+      mailer: 'damaged'
+    )
 
     mail(
       to: user.delivery_email,

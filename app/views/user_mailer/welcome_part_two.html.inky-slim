@@ -37,6 +37,6 @@ container{style="background-color: #F8F8F8;"}
       p
         | Ready to get started?
       spacer{size="32"}
-      button{href="https://card.askzeta.com/appstore"}Fund our account
+      button{href="https://card.askzeta.com/fund_account"}Fund our account
       br
       = render partial: "mailer_shared/footer"

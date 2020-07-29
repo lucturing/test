@@ -12,22 +12,17 @@ container{style="background-color: #F8F8F8;"}
         | Thanks a ton for your interest in Zeta!
         br
         br
-        | After processing your application, our banking partner wanted a little more information to
-        | validate your identity. In particular, we'll need two additional source of identity
-        | verification to meet federal regulations.
+        | We regret to inform you that we could not open your Zeta account at this time. This could be
+        | due to any number of reasons, ranging from ID verification to missing or inaccurate information.
         br
         br
-        span.bold Worry not, we'll make this as easy as possible. And if you need help, just reply to this email so our team can jump in.
-        br
-        br
-      h3 Next Steps
-      ol
-        li Locate two additional forms of identification - this can include X, Y or Z
-        li Scan or take a picture of those documents and upload to this secure folder.
-        li You're all set, we'll follow up as soon as we get these documents in the right hands.
-
+        | If you feel you are receiving this message because of an error, please contact <a href='mailto:vip@askzeta.com'>Customer Service</a>.
+        |  Thank you for your understanding and we apoligize for any inconvenience this may have caused.
       br
       p
-        | Please do not reply to this email with your private information.
+        | The Zeta Team.
+        br
+        br
+        | PLEASE DO NOT REPLY TO THIS EMAIL WITH YOUR PRIVATE INFORMATION
       br
       = render partial: "mailer_shared/footer"

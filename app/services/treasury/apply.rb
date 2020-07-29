@@ -2,6 +2,9 @@ module Treasury
   class Apply < Base
     RESOURCE = '/apply/account_application'
     PRODUCT = 'personal_checking'
+    REJECTED_STATUS = 'rejected'
+    APPROVED_STATUS = 'approved'
+
     attr_reader :user, :partner, :account_application
 
     def initialize(user: nil, partner: nil, account_application: nil)
@@ -15,7 +18,17 @@ module Treasury
       data = retrieve
       account_application.update(status: data.status)
 
+      if data.status == REJECTED_STATUS
+        account_application.users.map do |u|
+          ActivityEvent.create(event: 'account_denied_as_primary', user: u)
+        end
+      end
+
       if data.account_id.present? && account_application.account.nil?
+        account_application.users.map do |u|
+          ActivityEvent.create(event: 'account_created_as_primary', user: u)
+        end
+
         unless ::Account.where(id: data.account_id).exists?
           Account.new.create_from_id(
             id: data.account_id, account_application: account_application

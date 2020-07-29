@@ -5,6 +5,7 @@ module Activity
       account_created_as_partner: Activity::Accounts::AccountCreatedAsPartner,
       account_denied_as_primary: Activity::Accounts::AccountDeniedAsPrimary,
       account_denied_as_partner: Activity::Accounts::AccountDeniedAsPartner,
+      account_not_yet_funded: Activity::Accounts::AccountNotYetFunded,
       add_anniversary: Activity::Users::AddAnniversary,
       anniversary: Activity::Users::Anniversary,
       balance_update: Activity::Accounts::BalanceUpdate,

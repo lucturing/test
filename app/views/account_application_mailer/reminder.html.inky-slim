@@ -13,7 +13,7 @@ container{style="background-color: #F8F8F8;"}
         | #{@user.first_name}, you've got minutes to go before you have your very own Zeta Shared Account with #{@user.partner&.first_name || 'your partner'}. If you're not sure what Zeta can do for you, here are some fun facts:
       ul
         li Zeta Shared Accounts are co-owned accounts that deliver a best-in-class money management experience for your family
-        li All our accounts are FDIC insured up to $250,000 thanks to our banking partner, Bancorp
+        li All our accounts are FDIC insured up to $500,000 thanks to our banking partner, Radius
         li We're serious about security and follow industry-leading security protocols to ensure your safety
 
       p

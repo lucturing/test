@@ -2,6 +2,12 @@ class UserMailer < ApplicationMailer
   def profile_changed(user:, fields:)
     @user = user
     @fields = fields
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'UserMailer',
+      mailer: 'profile_changed'
+    )
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
@@ -11,6 +17,12 @@ class UserMailer < ApplicationMailer
 
   def reset_password(user:)
     @user = user
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'UserMailer',
+      mailer: 'reset_password'
+    )
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
@@ -20,6 +32,12 @@ class UserMailer < ApplicationMailer
 
   def partner_claimed(user:)
     @user = user
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'UserMailer',
+      mailer: 'partner_claimed'
+    )
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
@@ -30,6 +48,13 @@ class UserMailer < ApplicationMailer
   def welcome_part_two(user:)
     @user = user
 
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'UserMailer',
+      mailer: 'welcome_part_two'
+    )
+
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
@@ -39,6 +64,13 @@ class UserMailer < ApplicationMailer
 
   def verify(user:)
     @user = user
+
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'UserMailer',
+      mailer: 'verify'
+    )
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',

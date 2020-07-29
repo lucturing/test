@@ -54,9 +54,4 @@ class AccountApplication < ApplicationRecord
   def update_from_tp
     tp_client.update_from_source
   end
-
-  # ActivityEvent.create(event: 'account_created_as_partner', user: user)
-  # ActivityEvent.create(event: 'account_denied_as_partner', user: user)
-  # ActivityEvent.create(event: 'account_created_as_primary', user: user)
-  # ActivityEvent.create(event: 'account_denied_as_primary', user: user)
 end

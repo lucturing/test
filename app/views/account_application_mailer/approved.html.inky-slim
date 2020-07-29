@@ -16,12 +16,12 @@ container{style="background-color: #F8F8F8;"}
       p{style="padding-left:2.5rem;"}
         span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> A NO-FEE SHARED ACCOUNT
         br
-        | A free joint account that helps you and #{@user.partner&.first_name || @user.pending_partner_first_name || 'your partner'} stay on track. Whether it's automatically funding your account, reserving money for your bills or accessing cash via an ATM, Zeta does it all.
+        | A free joint account that helps you and #{@user.partner&.first_name || 'your partner'} stay on track. Whether it's automatically funding your account, reserving money for your bills or accessing cash via an ATM, Zeta does it all.
         br
         br
         span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> YOUR ZETA MASTERCARD DEBIT CARD X 2
         br
-        | Your Zeta Card can be used both in person and online, giving you full access to your money. Both you and #{@user.partner&.first_name || @user.pending_partner_first_name || 'your partner'} get your own cards, making it easy to see who swiped for what.
+        | Your Zeta Card can be used both in person and online, giving you full access to your money. Both you and #{@user.partner&.first_name || 'your partner'} get your own cards, making it easy to see who swiped for what.
         br
         br
         span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> YOUR ZETA CARD APP

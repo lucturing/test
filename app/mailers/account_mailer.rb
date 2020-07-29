@@ -1,10 +1,16 @@
 class AccountMailer < ApplicationMailer
   def fund_account(user:)
     @user = user
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountMailer',
+      mailer: 'fund_account'
+    )
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
-      subject: "A better life is waiting for you"
+      subject: 'A better life is waiting for you'
     )
   end
 
@@ -12,9 +18,20 @@ class AccountMailer < ApplicationMailer
     @user = user
     @account = account
 
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountMailer',
+      mailer: 'direct_deposit'
+    )
+
     unless no_attachment
-      pdf_data = ERB.new(File.read("#{Rails.root}/app/views/pdfs/direct_deposit.html.erb")).result(binding)
-      attachments["direct_deposit.pdf"] = WickedPdf.new.pdf_from_string(pdf_data)
+      pdf_data =
+        ERB.new(
+          File.read("#{Rails.root}/app/views/pdfs/direct_deposit.html.erb")
+        ).result(binding)
+      attachments['direct_deposit.pdf'] =
+        WickedPdf.new.pdf_from_string(pdf_data)
     end
 
     mail(

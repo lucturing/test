@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_07_23_220051) do
+ActiveRecord::Schema.define(version: 2020_07_29_153823) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -309,6 +309,16 @@ ActiveRecord::Schema.define(version: 2020_07_23_220051) do
     t.string "env"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+  end
+
+  create_table "email_logs", force: :cascade do |t|
+    t.integer "user_id"
+    t.string "email"
+    t.string "mailer_class"
+    t.string "mailer"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id"], name: "index_email_logs_on_user_id"
   end
 
   create_table "external_api_logs", force: :cascade do |t|

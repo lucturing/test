@@ -3,10 +3,27 @@ class InvitationMailer < ApplicationMailer
     @invitation = invitation
     @sender = invitation.sender
 
+    EmailLog.create(
+      user: nil,
+      email: invitation.email,
+      mailer_class: 'InvitationMailer',
+      mailer: 'invited'
+    )
+
     mail(
-      to: (ENV['SERVER_ENV'] == 'production' ? @invitation.email : "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"),
+      to:
+        (
+          if ENV['SERVER_ENV'] == 'production'
+            @invitation.email
+          else
+            "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
+          end
+        ),
       from: "#{@sender.first_name} via Zeta <no-reply@askzeta.com>",
-      subject: "#{@sender.pending_partner_first_name}, I've opened a Zeta Shared Account for us."
+      subject:
+        "#{
+          @sender.pending_partner_first_name
+        }, I've opened a Zeta Shared Account for us."
     )
   end
 
@@ -14,9 +31,23 @@ class InvitationMailer < ApplicationMailer
     @invitation = invitation
     @sender = invitation.sender
 
+    EmailLog.create(
+      user: nil,
+      email: invitation.email,
+      mailer_class: 'InvitationMailer',
+      mailer: 'reminder'
+    )
+
     mail(
-      to: (ENV['SERVER_ENV'] == 'production' ? @invitation.email : "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"),
-      from: "no-reply@askzeta.com",
+      to:
+        (
+          if ENV['SERVER_ENV'] == 'production'
+            @invitation.email
+          else
+            "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
+          end
+        ),
+      from: 'no-reply@askzeta.com',
       subject: "Don't leave #{@sender.first_name} hanging."
     )
   end

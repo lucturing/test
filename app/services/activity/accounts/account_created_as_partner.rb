@@ -4,6 +4,7 @@ module Activity
       EVENT = 'account_created_as_partner'
 
       def process
+        AccountApplicationMailer.approved(user).deliver
         Alert.create(
           user: user,
           title: "Tell #{user.partner.first_name} you're here.",

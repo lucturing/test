@@ -9,7 +9,7 @@ module Accounts
         initially_funded_at: nil
       ).map do |account|
         account.users.map do |user|
-          AccountMailer.fund_account(user: user).deliver
+          ActivityEvent.create(event: 'account_not_yet_funded', user: u)
         end
       end
     end
