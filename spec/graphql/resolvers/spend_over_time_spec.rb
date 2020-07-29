@@ -32,10 +32,10 @@ describe Resolvers::SpendOverTime do
         described_class.new(object: nil, context: context, field: nil)
       end
 
-      it 'defaults to using a range of 7 days ago through today' do
+      it 'defaults to using a range of 6 days ago through today' do
         response = subject.resolve
         expected = []
-        s = 7.days.ago
+        s = 6.days.ago
         while s <= Time.now.utc
           expected << s.strftime('%Y-%m-%d')
           s += 1.day
