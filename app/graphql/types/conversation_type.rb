@@ -8,7 +8,11 @@ class Types::ConversationType < Types::BaseObject
   field :helpdesk, Boolean, null: true
   field :user_ids, [ID], null: true
   field :comments, [Types::CommentType], null: true
+  field :created_at, String, null: true
 
+  def created_at
+    @object.created_at.iso8601
+  end
   field :last_comment, Types::CommentType, null: true
   def last_comment
     @object.comments.order(:created_at).last
