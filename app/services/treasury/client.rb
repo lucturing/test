@@ -12,6 +12,8 @@ module Treasury
           req.body = data.to_json
         end
       )
+    rescue Faraday::ConnectionFailed
+      Response.new(OpenStruct.new(status: 443, body: {}.to_json))
     end
 
     def get(resource:, data: {})
@@ -22,6 +24,8 @@ module Treasury
           req.body = data.to_json
         end
       )
+    rescue Faraday::ConnectionFailed
+      Response.new(OpenStruct.new(status: 443, body: {}.to_json))
     end
 
     def format_url(path)
