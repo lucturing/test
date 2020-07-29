@@ -6,7 +6,7 @@ module Resolvers
     argument :to, String, required: false
 
     def resolve(
-      from: 7.days.ago.beginning_of_day.strftime('%Y-%m-%d'),
+      from: 6.days.ago.beginning_of_day.strftime('%Y-%m-%d'),
       to: Time.now.utc.strftime('%Y-%m-%d')
     )
       unless current_user
