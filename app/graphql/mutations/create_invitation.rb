@@ -61,28 +61,67 @@ module Mutations
         )
       end
 
-      if Invitation.exists?(email: email)
-        return(
-          OpenStruct.new(
-            invitation: nil,
-            errors: [error_response('email', 'has been previously invited')],
-            pending_invitation_token: nil
-          )
-        )
-      end
-
-      unless ENV.fetch('SMS_WHITELIST', []).include?(
-               phone_number.gsub(/\D+/, '')
-             )
-        if Invitation.exists?(phone_number: phone_number)
+      invitation = nil
+      if current_user.invitations.unclaimed.empty?
+        if Invitation.exists?(email: email)
           return(
             OpenStruct.new(
               invitation: nil,
-              errors: [error_response('phone_number', 'has already been used')],
+              errors: [error_response('email', 'has been previously invited')],
               pending_invitation_token: nil
             )
           )
         end
+
+        unless ENV.fetch('SMS_WHITELIST', []).include?(
+                 phone_number.gsub(/\D+/, '')
+               )
+          if Invitation.exists?(phone_number: phone_number)
+            return(
+              OpenStruct.new(
+                invitation: nil,
+                errors: [
+                  error_response('phone_number', 'has already been used')
+                ],
+                pending_invitation_token: nil
+              )
+            )
+          end
+        end
+      else
+        # current user already has an invitation
+        if Invitation.where.not(
+             id: current_user.invitations.unclaimed.pluck(:id)
+           ).where(email: email).present?
+          return(
+            OpenStruct.new(
+              invitation: nil,
+              errors: [error_response('email', 'has been previously invited')],
+              pending_invitation_token: nil
+            )
+          )
+        end
+
+        unless ENV.fetch('SMS_WHITELIST', []).include?(
+                 phone_number.gsub(/\D+/, '')
+               )
+          if Invitation.where.not(
+               id: current_user.invitations.unclaimed.pluck(:id)
+             ).where(phone_number: phone_number).present?
+            return(
+              OpenStruct.new(
+                invitation: nil,
+                errors: [
+                  error_response('phone_number', 'has already been used')
+                ],
+                pending_invitation_token: nil
+              )
+            )
+          end
+        end
+
+        invitation = current_user.invitations.unclaimed.last
+        invitation.update(email: email, phone_number: phone_number)
       end
 
       existing_invite_for_me = Invitation.find_by(email: current_user.email)
@@ -128,10 +167,12 @@ module Mutations
         )
       end
 
-      invitation =
-        Invitation.create(
-          sender: current_user, email: email, phone_number: phone_number
-        )
+      unless invitation
+        invitation =
+          Invitation.create(
+            sender: current_user, email: email, phone_number: phone_number
+          )
+      end
 
       if invitation.persisted?
         OpenStruct.new(

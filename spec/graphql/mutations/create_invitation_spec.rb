@@ -1,31 +1,26 @@
 require 'rails_helper'
 
 describe Mutations::CreateInvitation do
-  let(:subject) do
-    described_class.new(
-      object: nil,
-      context: ctx,
-      field: nil
-    )
-  end
+  let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
   let(:pending_email) { build(:user).email }
   let(:pending_phone_number) { build(:user).phone_number }
-  let(:resolve) { subject.resolve(email: pending_email, phone_number: pending_phone_number) }
+  let(:resolve) do
+    subject.resolve(email: pending_email, phone_number: pending_phone_number)
+  end
 
   describe '#resolve' do
     context 'without an authenticated user' do
-      let(:ctx) { { } }
+      let(:ctx) { {} }
 
       it 'returns the expected error response' do
         expect(resolve).to eq OpenStruct.new(
-          invitation: nil,
-          errors: [{
-            path: ['attributes', 'user'],
-            message: 'must be signed in'
-          }],
-          pending_invitation_token: nil
-        )
+             invitation: nil,
+             errors: [
+               { path: %w[attributes user], message: 'must be signed in' }
+             ],
+             pending_invitation_token: nil
+           )
       end
     end
 
@@ -36,13 +31,12 @@ describe Mutations::CreateInvitation do
       it 'returns an error if the user already has a partner' do
         Relationship.create_couple(user: user, partner: create(:user))
         expect(resolve).to eq OpenStruct.new(
-          invitation: nil,
-          errors: [{
-            path: ['attributes', 'user'],
-            message: 'already has a partner'
-          }],
-          pending_invitation_token: nil
-        )
+             invitation: nil,
+             errors: [
+               { path: %w[attributes user], message: 'already has a partner' }
+             ],
+             pending_invitation_token: nil
+           )
       end
 
       it 'sets the pending user information' do
@@ -63,7 +57,7 @@ describe Mutations::CreateInvitation do
       end
 
       it 'creates an invitation with expected params' do
-        expect{ resolve }.to change(Invitation, :count).by(1)
+        expect { resolve }.to change(Invitation, :count).by(1)
         inv = user.invitations.last
         expect(inv.sender).to eq user
         expect(inv.email).to eq pending_email
@@ -74,106 +68,161 @@ describe Mutations::CreateInvitation do
         response = resolve
         inv = user.invitations.last
         expect(response).to eq OpenStruct.new(
-          invitation: inv,
-          errors: [],
-          pending_invitation_token: nil
-        )
+             invitation: inv, errors: [], pending_invitation_token: nil
+           )
       end
 
       it 'returns the activerecord errors if the invitation cant be saved' do
-        expect_any_instance_of(Invitation).to receive(:persisted?).and_return false
+        expect_any_instance_of(Invitation).to receive(
+          :persisted?
+        ).and_return false
         expect(resolve).to eq OpenStruct.new(
-          invitation: nil,
-          errors: [],
-          pending_invitation_token: nil
-        )
+             invitation: nil, errors: [], pending_invitation_token: nil
+           )
       end
 
-      it 'returns an error response if the email has already been used before' do
+      it 'returns an error response if the email has already been invited before not by the user' do
         rando = create(:user)
-        Invitation.create(sender: rando, email: pending_email, phone_number: '1231231234')
-        expect(resolve).to eq OpenStruct.new(
-          invitation: nil,
-          errors: [{
-            path: ['attributes', 'email'],
-            message: 'has been previously invited'
-          }],
-          pending_invitation_token: nil
+        Invitation.create(
+          sender: rando, email: pending_email, phone_number: '1231231234'
         )
+        expect(resolve).to eq OpenStruct.new(
+             invitation: nil,
+             errors: [
+               {
+                 path: %w[attributes email],
+                 message: 'has been previously invited'
+               }
+             ],
+             pending_invitation_token: nil
+           )
+      end
+
+      it 'updates the phone number if the email has already been invited before by the user' do
+        inv =
+          Invitation.create(
+            sender: user, email: pending_email, phone_number: '1231231235'
+          )
+        expect(inv.phone_number).to_not eq pending_phone_number
+        expect(resolve).to eq OpenStruct.new(
+             invitation: inv.reload, errors: [], pending_invitation_token: nil
+           )
+        expect(inv.phone_number).to eq pending_phone_number
       end
 
       it 'returns an error response if the phone number has been used before' do
         rando = create(:user)
-        Invitation.create(sender: rando, email: 'random@email.com', phone_number: pending_phone_number)
-        expect(resolve).to eq OpenStruct.new(
-          invitation: nil,
-          errors: [{
-            path: ['attributes', 'phoneNumber'],
-            message: 'has already been used'
-          }],
-          pending_invitation_token: nil
+        Invitation.create(
+          sender: rando,
+          email: 'random@email.com',
+          phone_number: pending_phone_number
         )
+        expect(resolve).to eq OpenStruct.new(
+             invitation: nil,
+             errors: [
+               {
+                 path: %w[attributes phoneNumber],
+                 message: 'has already been used'
+               }
+             ],
+             pending_invitation_token: nil
+           )
+      end
+
+      it 'updates the email if the phone number has already been invited before by the user' do
+        inv =
+          Invitation.create(
+            sender: user,
+            email: 'test@user.com',
+            phone_number: pending_phone_number
+          )
+        expect(inv.email).to_not eq pending_email
+        expect(resolve).to eq OpenStruct.new(
+             invitation: inv.reload, errors: [], pending_invitation_token: nil
+           )
+        expect(inv.email).to eq pending_email
       end
 
       it 'returns an error response if the email is empty' do
-        expect(subject.resolve(email: '', phone_number: pending_phone_number)).to eq OpenStruct.new(
-          invitation: nil,
-          errors: [{
-            path: ['attributes', 'email'],
-            message: 'is invalid'
-          }],
-          pending_invitation_token: nil
-        )
+        expect(
+          subject.resolve(email: '', phone_number: pending_phone_number)
+        ).to eq OpenStruct.new(
+             invitation: nil,
+             errors: [{ path: %w[attributes email], message: 'is invalid' }],
+             pending_invitation_token: nil
+           )
       end
 
       it 'returns an error response if the email is invalid format' do
-        expect(subject.resolve(email: 'notvalid.com', phone_number: pending_phone_number)).to eq OpenStruct.new(
-          invitation: nil,
-          errors: [{
-            path: ['attributes', 'email'],
-            message: 'is invalid'
-          }],
-          pending_invitation_token: nil
-        )
+        expect(
+          subject.resolve(
+            email: 'notvalid.com', phone_number: pending_phone_number
+          )
+        ).to eq OpenStruct.new(
+             invitation: nil,
+             errors: [{ path: %w[attributes email], message: 'is invalid' }],
+             pending_invitation_token: nil
+           )
       end
 
       it 'returns an error response if the phone number is empty' do
-        expect(subject.resolve(email: pending_email, phone_number: '')).to eq OpenStruct.new(
-          invitation: nil,
-          errors: [{
-            path: ['attributes', 'phoneNumber'],
-            message: 'is invalid'
-          }],
-          pending_invitation_token: nil
-        )
+        expect(
+          subject.resolve(email: pending_email, phone_number: '')
+        ).to eq OpenStruct.new(
+             invitation: nil,
+             errors: [
+               { path: %w[attributes phoneNumber], message: 'is invalid' }
+             ],
+             pending_invitation_token: nil
+           )
       end
 
       context 'an invite for a user that exists but with no existing invitation' do
-        let(:existing_pfm) { create(:pfm_user, email: pending_email, phone_number: pending_phone_number)}
+        let(:existing_pfm) do
+          create(
+            :pfm_user,
+            email: pending_email, phone_number: pending_phone_number
+          )
+        end
         let!(:existing) { create(:user, pfm_user: existing_pfm) }
-        let!(:existing_invite) { create(:invitation, email: user.email, phone_number: user.phone_number, sender: existing) }
+        let!(:existing_invite) do
+          create(
+            :invitation,
+            email: user.email, phone_number: user.phone_number, sender: existing
+          )
+        end
 
         it 'returns a response with the invitation code' do
-          expect(subject.resolve(email: pending_email, phone_number: pending_phone_number)).to eq OpenStruct.new(
-            invitation: nil,
-            errors: [],
-            pending_invitation_token: existing_invite.claim_token
-          )
+          expect(
+            subject.resolve(
+              email: pending_email, phone_number: pending_phone_number
+            )
+          ).to eq OpenStruct.new(
+               invitation: nil,
+               errors: [],
+               pending_invitation_token: existing_invite.claim_token
+             )
         end
 
         it 'returns an error response if the phone number doesnt match the existing invite' do
           user.pfm_user.update(phone_number: '123 123 1234')
-          expect(subject.resolve(email: pending_email, phone_number: pending_phone_number)).to eq OpenStruct.new(
-            invitation: nil,
-            errors: [{
-              path: ['attributes', 'pendingInvite'],
-              message: 'currentUser has pending invite but phone doesnt match'
-            }],
-            pending_invitation_token: nil
-          )
+          expect(
+            subject.resolve(
+              email: pending_email, phone_number: pending_phone_number
+            )
+          ).to eq OpenStruct.new(
+               invitation: nil,
+               errors: [
+                 {
+                   path: %w[attributes pendingInvite],
+                   message:
+                     'currentUser has pending invite but phone doesnt match'
+                 }
+               ],
+               pending_invitation_token: nil
+             )
         end
       end
     end
-
   end
 end
