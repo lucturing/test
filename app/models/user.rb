@@ -137,10 +137,12 @@ class User < ApplicationRecord
     pfm_user.reportable_identity =
       PfmIdentity.create(source_type: 'User', source_id: pfm_user.id)
     @reportable_identity = pfm_user.identity
+  rescue ActiveRecord::RecordNotUnique
+    pfm_user.identity
   end
 
   def track_event(event:, event_at: Time.now.utc, meta: {})
-    reportable_identity.events.create(
+    reportable_identity&.events&.create(
       event: event, event_at: event_at, meta: meta
     )
   end
