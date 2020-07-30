@@ -2,11 +2,11 @@ module Mutations
   class EditComment < BaseMutation
     description 'Edit a comment'
 
-    field :comment, Types::CommentType, null: true
-    field :errors, [Types::ErrorType], null: true
-
     argument :id, ID, required: true
     argument :body, String, required: true
+
+    field :comment, Types::CommentType, null: true
+    field :errors, [Types::ErrorType], null: true
 
     def resolve(id:, body:)
       return OpenStruct.new(comment: nil, errors: []) unless current_user

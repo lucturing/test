@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_04_27_191718) do
+ActiveRecord::Schema.define(version: 2020_05_11_202512) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
@@ -744,6 +744,7 @@ ActiveRecord::Schema.define(version: 2020_04_27_191718) do
     t.datetime "updated_at", null: false
     t.string "ownership", default: "personal", null: false
     t.index ["ownership"], name: "index_local_transaction_rules_on_ownership"
+    t.index ["user_id", "active"], name: "index_local_transaction_rules_on_user_id_and_active"
   end
 
   create_table "mail_subscribers", force: :cascade do |t|
@@ -941,7 +942,7 @@ ActiveRecord::Schema.define(version: 2020_04_27_191718) do
     t.string "team_name"
     t.index ["active"], name: "index_relationships_on_active"
     t.index ["creator_id"], name: "index_relationships_on_creator_id"
-    t.index ["user_ids"], name: "index_relationships_on_user_ids", unique: true
+    t.index ["user_ids"], name: "index_relationships_on_user_ids", using: :gin
   end
 
   create_table "reportable_events", force: :cascade do |t|
@@ -1161,6 +1162,7 @@ ActiveRecord::Schema.define(version: 2020_04_27_191718) do
     t.string "new_value"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_transaction_change_logs_on_created_at"
     t.index ["transaction_id"], name: "index_transaction_change_logs_on_transaction_id"
   end
 
