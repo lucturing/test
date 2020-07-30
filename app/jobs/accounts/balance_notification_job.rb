@@ -7,9 +7,12 @@ module Accounts
         account = Account.find_by(id: account_id)
         return false unless account
 
+        bp = Accounts::BalancePresenter.new(account: account).present
         event =
-          if account.raw_balance_data.available_balance <= 0
+          if bp.total_balance <= 0
             'low_balance_update'
+          elsif bp.bill_reserve_balance < bp.bill_reserve_target_balance
+            'low_bill_reserve_update'
           else
             'balance_update'
           end

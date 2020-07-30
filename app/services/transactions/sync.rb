@@ -28,8 +28,12 @@ module Transactions
       #   last_transaction_at: sorted.last.occurred_at
       # )
 
-      if account.first_transaction_at.nil?
+      if account.first_transaction_at.nil? && sorted.count > 0
         account.mark_first_transaction(transaction: sorted.first)
+      end
+
+      if account.first_debited_at.nil? && sorted.select(&:debit?).count > 0
+        account.update(first_debited_at: Time.now.utc)
       end
     end
 

@@ -22,6 +22,7 @@ module Activity
         Activity::Transactions::FirstAccountTransaction,
       goal_target_reached: Activity::Goals::TargetReached,
       low_balance_update: Activity::Accounts::LowBalanceUpdate,
+      low_bill_reserve_update: Activity::Accounts::LowBillReserveUpdate,
       negative_balance_triggered: Activity::Accounts::NegativeBalanceTriggered,
       new_comment: Activity::Conversations::NewComment,
       new_transaction: Activity::Transactions::NewTransaction,

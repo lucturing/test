@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_07_29_153823) do
+ActiveRecord::Schema.define(version: 2020_07_29_213012) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -69,7 +69,9 @@ ActiveRecord::Schema.define(version: 2020_07_29_153823) do
     t.integer "bill_reserve_target_in_cents", default: 0, null: false
     t.integer "last_current_balance", default: 0, null: false
     t.datetime "last_balance_updates_at"
+    t.datetime "first_debited_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
+    t.index ["first_debited_at"], name: "index_accounts_on_first_debited_at"
     t.index ["first_transaction_at"], name: "index_accounts_on_first_transaction_at"
     t.index ["last_updated_at"], name: "index_accounts_on_last_updated_at"
     t.index ["tp_id"], name: "index_accounts_on_tp_id", unique: true

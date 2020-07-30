@@ -2,12 +2,10 @@ module Maintenance
   class Tasks
     SNAPSHOT_HOUR = 4
     BALANCE_UPDATE_HOUR = 8
-    TRANSFER_HOUR = 11
 
     # sameday ACH cutoff is 8:30a PST
     # standard ACH cutoff is 12:45p PST
-
-    # 5p PST transfers on a friday wont go till Monday
+    TRANSFER_HOUR = 11
 
     def p_time
       Time.now.utc.in_time_zone('Pacific Time (US & Canada)')
@@ -25,6 +23,7 @@ module Maintenance
     end
 
     def run_daily
+      Accounts::CardOnItsWayJob.perform_later
       Alerter::ExpireJob.perform_later
       Cards::UsageReminderJob.perform_later
       AccountApplications::ReminderJob.perform_later

@@ -36,15 +36,6 @@ RSpec.describe Activity::Users::Created do
       ).to eq true
       expect { subject.process }.to_not change(Alert, :count)
     end
-
-    it 'sends the user verification mailer' do
-      mail_obj = UserMailer.verify(user: user)
-      expect(mail_obj).to receive(:deliver)
-      expect(UserMailer).to receive(:verify).with(
-        user: user
-      ).and_return mail_obj
-      subject.process
-    end
   end
 
   describe '#process_async' do

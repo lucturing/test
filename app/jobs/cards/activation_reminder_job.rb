@@ -3,14 +3,16 @@ module Cards
     queue_as :low
 
     def perform
-      Card.unactivated.where(
-        created_at: 5.days.ago.beginning_of_day..5.days.ago.end_of_day
-      ).map do |card|
-        ActivityEvent.create(
-          user: card.user,
-          event: 'card_awaiting_activation',
-          meta: { id: card.id }
-        )
+      Account.where(
+        created_at: 8.days.ago.beginning_of_day..8.days.ago.end_of_day
+      ).where(first_debited_at: nil).includes(:cards).map do |account|
+        account.cards.map do |card|
+          ActivityEvent.create(
+            user: card.user,
+            event: 'card_awaiting_activation',
+            meta: { id: card.id }
+          )
+        end
       end
     end
   end

@@ -7,7 +7,7 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
     ActivityEvent.new(
       user: user,
       event: 'low_balance_update',
-      meta: { account_id: account.id, balance: 120 }
+      meta: { account_id: account.id, balance: -120 }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -30,10 +30,10 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
         title: 'Low balance',
-        body: 'Send money to your Zeta account',
+        body: 'Your balance is -$1.20. Tap to send money to your Zeta account 🧾',
         event: Activity::Accounts::LowBalanceUpdate::EVENT,
         meta: {
-          'account_id' => account.id, 'balance' => 120, grouping: 'move_money'
+          'account_id' => account.id, 'balance' => -120, grouping: 'move_money'
         }
       ).and_return creator
       subject.process

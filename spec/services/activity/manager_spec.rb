@@ -5,6 +5,12 @@ RSpec.describe Activity::Manager do
   let(:subject) { described_class.new(activity_event: event) }
 
   describe 'PROCESSORS' do
+    it 'has the correct processor for account_card_on_its_way' do
+      expect(
+        Activity::Manager::PROCESSORS[:account_card_on_its_way]
+      ).to eq Activity::Accounts::CardOnItsWay
+    end
+
     it 'has the correct processor for account_created_as_primary' do
       expect(
         Activity::Manager::PROCESSORS[:account_created_as_primary]
@@ -111,6 +117,12 @@ RSpec.describe Activity::Manager do
       expect(
         Activity::Manager::PROCESSORS[:low_balance_update]
       ).to eq Activity::Accounts::LowBalanceUpdate
+    end
+
+    it 'has the correct processor for low_bill_reserve_update' do
+      expect(
+        Activity::Manager::PROCESSORS[:low_bill_reserve_update]
+      ).to eq Activity::Accounts::LowBillReserveUpdate
     end
 
     it 'has the correct processor for negative_balance_triggered' do

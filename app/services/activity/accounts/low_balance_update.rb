@@ -1,16 +1,22 @@
 module Activity
   module Accounts
     class LowBalanceUpdate < Activity::Base
+      include ApplicationHelper
       EVENT = 'low_balance_update'
 
       def process
-        PushNotifications::Creator.new(
-          user: user,
-          title: "Low balance",
-          body: "Send money to your Zeta account",
-          event: EVENT,
-          meta: meta.merge(grouping: 'move_money')
-        ).create if user.push_balance_updates
+        if user.push_balance_updates
+          PushNotifications::Creator.new(
+            user: user,
+            title: 'Low balance',
+            body:
+              "Your balance is #{
+                cents_to_dollars(meta['balance']).to_s.gsub("-", "-$")
+              }. Tap to send money to your Zeta account 🧾",
+            event: EVENT,
+            meta: meta.merge(grouping: 'move_money')
+          ).create
+        end
       end
 
       def process_async

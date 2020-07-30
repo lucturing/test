@@ -16,9 +16,17 @@ RSpec.describe Cards::ActivationReminderJob, type: :job do
     expect(described_class.new.queue_name).to eq('low')
   end
 
-  it 'queries all cards created more than 5 days ago and creates an alert' do
-    not_yet_card = create(:card) # should have an alert created
-    card = create(:card, created_at: 5.days.ago) # a little overlap
+  it 'queries all cards created more than 8 days ago and creates an alert' do
+    card =
+      create(
+        :card,
+        created_at: 8.days.ago,
+        account: create(:account, created_at: 8.days.ago)
+      ) # should have an alert created
+    not_yet_card =
+      create(:card, account: create(:account, created_at: 5.days.ago))
+    used_card =
+      create(:card, account: create(:account, first_debited_at: 8.days.ago)) # already used
     expect { perform }.to change(ActivityEvent, :count).by(1)
     event = ActivityEvent.last
     expect(event.user).to eq card.user
