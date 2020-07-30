@@ -6,16 +6,24 @@ class Types::AdminConversationType < Types::BaseObject
   field :subject, String, null: true
   field :users, [Types::UserType], null: true
   field :helpdesk, Boolean, null: true
+  field :helpdesk_status, String, null: true
   field :user_ids, [ID], null: true
   field :comments, [Types::CommentType], null: true
-  field :created_at, String, null: true
   field :assigned_admin, Types::AdminType, null: true
+  field :assigned_admin_id, ID, null: true
 
+  field :created_at, String, null: true
   def created_at
     @object.created_at.iso8601
   end
+
   field :last_comment, Types::CommentType, null: true
   def last_comment
     @object.comments.order(:created_at).last
+  end
+
+  field :resolved_at, String, null: true
+  def resolved_at
+    @object.resolved_at&.iso8601
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_07_29_213012) do
+ActiveRecord::Schema.define(version: 2020_07_30_160822) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -231,10 +231,16 @@ ActiveRecord::Schema.define(version: 2020_07_29_213012) do
     t.text "subject"
     t.boolean "helpdesk", default: false
     t.integer "assigned_admin_id"
+    t.datetime "resolved_at"
+    t.string "helpdesk_status", default: "pending", null: false
+    t.integer "resolved_by_id"
     t.index ["assigned_admin_id"], name: "index_conversations_on_assigned_admin_id"
     t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
     t.index ["deleted_at"], name: "index_conversations_on_deleted_at"
     t.index ["helpdesk"], name: "index_conversations_on_helpdesk"
+    t.index ["helpdesk_status"], name: "index_conversations_on_helpdesk_status"
+    t.index ["resolved_at"], name: "index_conversations_on_resolved_at"
+    t.index ["resolved_by_id"], name: "index_conversations_on_resolved_by_id"
     t.index ["source_type", "source_id"], name: "index_conversations_on_source_type_and_source_id"
   end
 
