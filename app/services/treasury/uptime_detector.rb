@@ -1,17 +1,32 @@
 module Treasury
-  class UptimeDetector < Base
-    RESOURCE = '/setting'
+  class UptimeDetector
+    RESOURCE = '/account'
     FEATURE = 'tp_uptime'
 
     def self.check
-      client.get(resource: "#{RESOURCE}")
+      connection.get do |req|
+        req.url Treasury::Client.new.format_url(
+                  "#{RESOURCE}/#{::Account.where.not(tp_id: nil).last.tp_id}"
+                )
+        req.headers['Content-Type'] = 'application/json'
+      end
       if SystemFeature.get(feature: FEATURE)&.value != 'up'
         SlackNotifier.send('RESOLVED: Treasury Prime API is UP', eng: true)
       end
       SystemFeature.set(feature: FEATURE, value: 'up')
-    rescue Net::ReadTimeout
+    rescue Faraday::ConnectionFailed
       SystemFeature.set(feature: FEATURE, value: 'down')
       SlackNotifier.send('DOWNTIME: Treasury Prime API is DOWN', eng: true)
+    end
+
+    def self.connection
+      Faraday.new(url: Treasury::Client.new.api_url) do |connection|
+        connection.adapter Faraday.default_adapter
+        connection.basic_auth(
+          ENV.fetch('TP_API_KEY'),
+          ENV.fetch('TP_API_SECRET')
+        )
+      end
     end
   end
 end
