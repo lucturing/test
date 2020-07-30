@@ -4,7 +4,6 @@ module Treasury
     FEATURE = 'tp_uptime'
 
     def self.check
-      SlackNotifier.send('Checking TP Uptime') unless Rails.env == 'test'
       client.get(resource: "#{RESOURCE}")
       if SystemFeature.get(feature: FEATURE)&.value != 'up'
         SlackNotifier.send('RESOLVED: Treasury Prime API is UP', eng: true)
