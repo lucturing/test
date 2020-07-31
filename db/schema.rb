@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_07_30_160822) do
+ActiveRecord::Schema.define(version: 2020_07_31_224311) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -366,6 +366,10 @@ ActiveRecord::Schema.define(version: 2020_07_30_160822) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "completed_at"
+    t.datetime "funded_quarter_at"
+    t.datetime "funded_half_at"
+    t.datetime "funded_three_quarters_at"
+    t.datetime "funded_full_at"
     t.index ["completed_at"], name: "index_goals_on_completed_at"
     t.index ["target_date"], name: "index_goals_on_target_date"
     t.index ["user_ids"], name: "index_goals_on_user_ids", using: :gin
@@ -549,10 +553,14 @@ ActiveRecord::Schema.define(version: 2020_07_30_160822) do
     t.string "tp_type"
     t.string "wire"
     t.integer "goal_id"
+    t.datetime "processed_data_at"
+    t.datetime "processed_notifications_at"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["pending"], name: "index_trans_on_pending"
+    t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"
+    t.index ["processed_notifications_at"], name: "index_trans_on_processed_notifications_at"
     t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true
   end
 

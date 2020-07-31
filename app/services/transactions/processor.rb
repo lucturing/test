@@ -11,6 +11,9 @@ module Transactions
     def process
       update_account_timestamps
       handle_notifications
+      transactions.where(processed_data_at: nil).update_all(
+        processed_data_at: Time.now.utc
+      )
     end
 
     def update_account_timestamps
@@ -32,7 +35,7 @@ module Transactions
     def handle_notifications
       account.users.map do |user|
         if user.push_new_charges
-          transactions.map do |t|
+          transactions.where(processed_notifications_at: nil).map do |t|
             @activity_events <<
               ActivityEvent.create(
                 event: Activity::Transactions::NewTransaction::EVENT,
@@ -48,6 +51,9 @@ module Transactions
               )
             end
           end
+          transactions.where(processed_notifications_at: nil).update_all(
+            processed_notifications_at: Time.now.utc
+          )
         end
       end
     end

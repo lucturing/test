@@ -56,9 +56,7 @@ RSpec.describe Transactions::Upserter do
           tp_ach_id: 'ach_1234567',
           tp_check_id: 'ck-123',
           tp_wire_id: 'wr-123',
-          tp_id: 'mtx_113333abcd',
-          transfer_id: nil,
-          goal_id: nil
+          tp_id: 'mtx_113333abcd'
         }
       )
     end
@@ -90,6 +88,12 @@ RSpec.describe Transactions::Upserter do
           creator: account.users.first,
           tp_id: data[:ach_id]
         )
+      end
+
+      it 'stores the transfer and goal id' do
+        tran = subject.process
+        expect(tran.transfer_id).to eq xfer.id
+        expect(tran.goal_id).to eq goal.id
       end
 
       it 'runs the goal adjuster' do

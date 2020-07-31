@@ -13,7 +13,10 @@ module Transactions
       if tx
         tx.update(params_from_data)
       else
-        tx = Tran.create(params_from_data)
+        params = params_from_data
+        params[:transfer_id] = matched_ach&.id
+        params[:goal_id] = goal&.id
+        tx = Tran.create(params)
         Goals::Adjuster.new(tx: tx).process if tx.persisted? && tx.goal_id
       end
       tx
@@ -52,9 +55,7 @@ module Transactions
         tp_ach_id: data.ach_id,
         tp_check_id: data.check_id,
         tp_wire_id: data.wire_id,
-        tp_id: data.id,
-        transfer_id: matched_ach&.id,
-        goal_id: goal&.id
+        tp_id: data.id
       }
     end
   end
