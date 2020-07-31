@@ -1,6 +1,6 @@
 module Activity
   module Accounts
-    class AccountCardOnItsWay < Activity::Base
+    class CardOnItsWay < Activity::Base
       EVENT = 'account_card_on_its_way'
 
       def process

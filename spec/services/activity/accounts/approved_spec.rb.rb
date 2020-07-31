@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Activity::Accounts::AccountCreatedAsPartner do
+RSpec.describe Activity::Accounts::Approved do
   let!(:user) { create(:user) }
   let!(:partner) { create(:user, pfm_user: create(:pfm_user, first_name: 'Dave')) }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
@@ -12,7 +12,7 @@ RSpec.describe Activity::Accounts::AccountCreatedAsPartner do
       expect{ subject.process }.to change(Alert, :count).by(1)
       alert = user.reload.alerts.last
       expect(alert.title).to eq "Tell Dave you're here."
-      expect(alert.event).to eq Activity::Accounts::AccountCreatedAsPartner::EVENT
+      expect(alert.event).to eq Activity::Accounts::Approved::EVENT
       expect(alert.subtitle).to eq "Tap here to say 👋"
       expect(alert.expires_at).to_not eq nil
     end

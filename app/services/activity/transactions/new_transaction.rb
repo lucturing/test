@@ -10,13 +10,15 @@ module Activity
       end
 
       def process
-        PushNotifications::Creator.new(
-          user: user,
-          title: title,
-          body: '',
-          event: EVENT,
-          meta: meta.merge(grouping: 'transaction')
-        ).create if user.push_new_charges
+        if user.push_new_charges
+          PushNotifications::Creator.new(
+            user: user,
+            title: title,
+            body: '',
+            event: EVENT,
+            meta: meta.merge(grouping: 'transaction')
+          ).create
+        end
       end
 
       def process_async
@@ -24,8 +26,8 @@ module Activity
       end
 
       def title
-        str = meta['owner'] == 'me' ? "Your " : "#{user.partner.first_name.possessive} "
-        str += "Zeta Card made a purchase for "
+        str = 'Your '
+        str += 'Zeta Account made a purchase for '
         str += "$#{cents_to_dollars(transaction.amount_in_cents)} "
         str + "at #{transaction.name}"
       end

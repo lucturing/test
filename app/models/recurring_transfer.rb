@@ -104,13 +104,22 @@ class RecurringTransfer < ApplicationRecord
       return false
     end
 
-    transfers.create(
-      amount_in_cents: amount_in_cents,
-      from: from,
-      to: to,
-      process_at: schedule_calc.next_date,
-      creator: creator,
-      service: Transfer::DEFAULT_SERVICE
-    )
+    xfer =
+      transfers.create(
+        amount_in_cents: amount_in_cents,
+        from: from,
+        to: to,
+        process_at: schedule_calc.next_date,
+        creator: creator,
+        service: Transfer::DEFAULT_SERVICE
+      )
+
+    if creator.partner
+      ActivityEvent.create(
+        event: Activity::Transfers::Scheduled::EVENT,
+        user: creator.partner,
+        meta: { id: xfer.id }
+      )
+    end
   end
 end

@@ -1,7 +1,7 @@
 module Activity
   module Accounts
-    class AccountDeniedAsPrimary < Activity::Base
-      EVENT = 'account_denied_as_primary'
+    class Denied < Activity::Base
+      EVENT = 'account_denied'
 
       def process
         AccountApplicationMailer.rejected(user).deliver

@@ -68,7 +68,15 @@ module Mutations
           user: current_user
         )
       creator.create
+
       if creator.transfer.persisted?
+        if current_user.partner
+          ActivityEvent.create(
+            event: Activity::Transfers::Scheduled::EVENT,
+            user: current_user.partner,
+            meta: { id: creator.transfer.id }
+          )
+        end
         OpenStruct.new(transfer: creator.transfer, errors: [])
       else
         OpenStruct.new(

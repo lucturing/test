@@ -14,41 +14,8 @@ module Transactions
         @transactions <<
           Transactions::Upserter.new(account: account, data: t_data).process
       end
-
-      update_account_timestamps
-      notify_users
-    end
-
-    def update_account_timestamps
-      return unless transactions.present?
-
-      sorted = transactions.sort_by(&:occurred_at)
-      # @todo - we dont know which card transactions were for.
-      # account.cards&.active&.last&.update(
-      #   last_transaction_at: sorted.last.occurred_at
-      # )
-
-      if account.first_transaction_at.nil? && sorted.count > 0
-        account.mark_first_transaction(transaction: sorted.first)
-      end
-
-      if account.first_debited_at.nil? && sorted.select(&:debit?).count > 0
-        account.update(first_debited_at: Time.now.utc)
-      end
-    end
-
-    def notify_users
-      account.users.map do |user|
-        if user.push_new_charges
-          transactions.map do |t|
-            @activity_events <<
-              ActivityEvent.create(
-                event: 'new_transaction',
-                user: user,
-                meta: { id: t.id, owner: 'me' } # @todo find who the owner of the transaction is
-              )
-          end
-        end
+      if transactions
+        Processor.new(transactions: transactions, account: account).process
       end
     end
 

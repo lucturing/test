@@ -1,0 +1,55 @@
+module Transactions
+  class Processor
+    attr_reader :transactions, :account, :activity_events
+
+    def initialize(transactions:, account:)
+      @transactions = ::Tran.where(id: transactions.map(&:id))
+      @account = account
+      @activity_events = []
+    end
+
+    def process
+      update_account_timestamps
+      handle_notifications
+    end
+
+    def update_account_timestamps
+      return unless transactions.present?
+
+      sorted = transactions.order(occurred_at: :desc)
+
+      if account.first_transaction_at.nil? && transactions.count > 0
+        account.mark_first_transaction(
+          transaction: transactions.order(:occurred_at).first
+        )
+      end
+
+      if account.first_debited_at.nil? && transactions.debit.count > 0
+        account.update(first_debited_at: Time.now.utc)
+      end
+    end
+
+    def handle_notifications
+      account.users.map do |user|
+        if user.push_new_charges
+          transactions.map do |t|
+            @activity_events <<
+              ActivityEvent.create(
+                event: Activity::Transactions::NewTransaction::EVENT,
+                user: user,
+                meta: { id: t.id }
+              )
+
+            if t.transfer_id
+              ActivityEvent.create(
+                event: Activity::Transactions::PostedAch::EVENT,
+                user: user,
+                meta: { id: t.id }
+              )
+            end
+          end
+        end
+      end
+    end
+  end
+end

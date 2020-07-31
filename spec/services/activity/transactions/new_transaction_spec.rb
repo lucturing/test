@@ -41,7 +41,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
-        title: 'Your Zeta Card made a purchase for $1.23 at Bojangles',
+        title: 'Your Zeta Account made a purchase for $1.23 at Bojangles',
         body: '',
         event: Activity::Transactions::NewTransaction::EVENT,
         meta: {
@@ -60,17 +60,10 @@ RSpec.describe Activity::Transactions::NewTransaction do
   end
 
   describe '#title' do
-    it 'returns the correct title for my transaction' do
+    it 'returns the correct title' do
       expect(
         subject.title
-      ).to eq 'Your Zeta Card made a purchase for $1.23 at Bojangles'
-    end
-
-    it 'returns the correct title for my partners transaction' do
-      event.update(meta: event.meta.merge('owner' => 'partner'))
-      expect(
-        subject.title
-      ).to eq "Daniel's Zeta Card made a purchase for $1.23 at Bojangles"
+      ).to eq 'Your Zeta Account made a purchase for $1.23 at Bojangles'
     end
   end
 end

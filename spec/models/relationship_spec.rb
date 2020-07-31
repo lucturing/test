@@ -37,29 +37,6 @@ RSpec.describe Relationship, type: :model do
     end
   end
 
-  describe '#log_event' do
-    let(:relationship) do
-      Relationship.new(user_ids: [user.id, partner.id], primary_user: user)
-    end
-
-    it 'is called on create' do
-      expect(relationship).to receive(:log_creation)
-      relationship.save
-    end
-
-    it 'is not called on non-creation saving' do
-      expect(relationship).to receive(:log_creation)
-      relationship.save!
-      expect(relationship).to_not receive(:log_creation)
-      relationship.update(status: 'married')
-    end
-
-    it 'logs the event' do
-      expect { relationship.save }.to change(ActivityEvent, :count).by(1)
-      expect(user.reload.activity_events.last.event).to eq 'partner_claimed'
-    end
-  end
-
   describe '#users' do
     let(:relationship) do
       Relationship.create(user_ids: [user.id, partner.id], primary_user: user)

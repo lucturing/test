@@ -1,11 +1,10 @@
 module Activity
   class Manager < Base
     PROCESSORS = {
-      account_created_as_primary: Activity::Accounts::AccountCreatedAsPrimary,
-      account_created_as_partner: Activity::Accounts::AccountCreatedAsPartner,
-      account_denied_as_primary: Activity::Accounts::AccountDeniedAsPrimary,
-      account_denied_as_partner: Activity::Accounts::AccountDeniedAsPartner,
+      account_approved: Activity::Accounts::Approved,
+      account_denied: Activity::Accounts::Denied,
       account_not_yet_funded: Activity::Accounts::AccountNotYetFunded,
+      account_card_on_its_way: Activity::Accounts::CardOnItsWay,
       add_anniversary: Activity::Users::AddAnniversary,
       anniversary: Activity::Users::Anniversary,
       balance_update: Activity::Accounts::BalanceUpdate,
@@ -20,11 +19,16 @@ module Activity
       counterparty_unlinked: Activity::Counterparties::Unlinked,
       first_account_transaction:
         Activity::Transactions::FirstAccountTransaction,
+      goal_recurring_transfer_created:
+        Activity::Goals::RecurringTransferCreated,
       goal_target_reached: Activity::Goals::TargetReached,
+      holiday_new_years_day: Activity::Holidays::NewYearsDay,
+      holiday_valentines_day: Activity::Holidays::ValentinesDay,
       low_balance_update: Activity::Accounts::LowBalanceUpdate,
       low_bill_reserve_update: Activity::Accounts::LowBillReserveUpdate,
       negative_balance_triggered: Activity::Accounts::NegativeBalanceTriggered,
       new_comment: Activity::Conversations::NewComment,
+      new_scheduled_transfer: Activity::Transfers::Scheduled,
       new_transaction: Activity::Transactions::NewTransaction,
       partner_claimed: Activity::Users::PartnerClaimed,
       use_card_reminder: Activity::Cards::UseCardReminder,

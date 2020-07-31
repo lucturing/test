@@ -42,6 +42,14 @@ module RecurringTransfers
           obj.errors.messages.map do |attr, value|
             @errors << { field: attr.to_s, error: value.join(', ') }
           end
+
+          if from_type == 'Goal' || to_type == 'Goal' && obj.creator.partner
+            ActivityEvent.create(
+              event: Activity::Goals::RecurringTransferCreated,
+              user: obj.creator.partner,
+              meta: { id: obj.id }
+            )
+          end
         end
       end
       obj

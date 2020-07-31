@@ -140,5 +140,36 @@ RSpec.describe RecurringTransfer, type: :model do
       expect(t.creator).to eq subject.creator
       expect(t.service).to eq Transfer::DEFAULT_SERVICE
     end
+
+    it 'records an activity event for the partner' do
+      partner = create(:user)
+      xfer =
+        create(
+          :transfer,
+          creator: user, from: goal, to: account, amount_in_cents: 100
+        )
+      Relationship.create_couple(user: user, partner: partner)
+      rxfer =
+        build(
+          :recurring_transfer,
+          from: goal,
+          to: account,
+          creator: user,
+          amount_in_cents: 10_000,
+          frequency: 'monthly',
+          day_one: 1
+        )
+      expect(rxfer).to receive_message_chain(
+        :transfers,
+        :create
+      ).and_return xfer
+
+      expect(ActivityEvent).to receive(:create).with(
+        event: Activity::Transfers::Scheduled::EVENT,
+        user: partner,
+        meta: { id: xfer.id }
+      )
+      rxfer.save
+    end
   end
 end

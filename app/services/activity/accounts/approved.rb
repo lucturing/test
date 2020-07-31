@@ -1,7 +1,7 @@
 module Activity
   module Accounts
-    class AccountCreatedAsPrimary < Activity::Base
-      EVENT = 'account_created_as_primary'
+    class Approved < Activity::Base
+      EVENT = 'account_approved'
 
       def process
         AccountApplicationMailer.approved(user).deliver

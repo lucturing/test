@@ -20,14 +20,18 @@ module Treasury
 
       if data.status == REJECTED_STATUS
         account_application.users.map do |u|
-          ActivityEvent.create(event: 'account_denied_as_primary', user: u)
+          ActivityEvent.create(event: 'account_denied', user: u)
         end
       end
 
       if data.account_id.present? && account_application.account.nil?
         account_application.users.map do |u|
-          ActivityEvent.create(event: 'account_created_as_primary', user: u)
+          ActivityEvent.create(event: 'account_approved', user: u)
         end
+        ActivityEvent.create(
+          user: account_application.users.first.relationship.primary_user,
+          event: 'partner_claimed'
+        )
 
         unless ::Account.where(id: data.account_id).exists?
           Account.new.create_from_id(

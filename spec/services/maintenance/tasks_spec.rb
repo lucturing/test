@@ -87,6 +87,34 @@ RSpec.describe Maintenance::Tasks do
       expect(Accounts::CardOnItsWayJob).to receive(:perform_later)
       subject.run_daily
     end
+
+    it 'enqueues the new years job on Jan 1st' do
+      Timecop.freeze(Time.now.utc.beginning_of_year) do
+        expect(Holidays::NewYearsJob).to receive(:perform_later)
+        subject.run_daily
+      end
+
+      Timecop.freeze(Time.now.utc.beginning_of_year + 1.day) do
+        expect(Holidays::NewYearsJob).to_not receive(:perform_later)
+        subject.run_daily
+      end
+    end
+
+    it 'enqueues the valentines day job on Feb 14th' do
+      Timecop.freeze(Time.now.utc.beginning_of_year + 1.months + 13.days) do
+        expect(Time.now.utc.day).to eq (14)
+        expect(Time.now.utc.month).to eq (2)
+        expect(Holidays::ValentinesDayJob).to receive(:perform_later)
+        subject.run_daily
+      end
+
+      Timecop.freeze(Time.now.utc.beginning_of_year + 1.month + 14.days) do
+        expect(Time.now.utc.day).to eq (15)
+        expect(Time.now.utc.month).to eq (2)
+        expect(Holidays::ValentinesDayJob).to_not receive(:perform_later)
+        subject.run_daily
+      end
+    end
   end
 
   describe '#run_account_updates' do

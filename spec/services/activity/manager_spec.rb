@@ -11,28 +11,16 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Accounts::CardOnItsWay
     end
 
-    it 'has the correct processor for account_created_as_primary' do
+    it 'has the correct processor for account_approved' do
       expect(
-        Activity::Manager::PROCESSORS[:account_created_as_primary]
-      ).to eq Activity::Accounts::AccountCreatedAsPrimary
+        Activity::Manager::PROCESSORS[:account_approved]
+      ).to eq Activity::Accounts::Approved
     end
 
-    it 'has the correct processor for account_created_as_partner' do
+    it 'has the correct processor for account_denied' do
       expect(
-        Activity::Manager::PROCESSORS[:account_created_as_partner]
-      ).to eq Activity::Accounts::AccountCreatedAsPartner
-    end
-
-    it 'has the correct processor for account_denied_as_primary' do
-      expect(
-        Activity::Manager::PROCESSORS[:account_denied_as_primary]
-      ).to eq Activity::Accounts::AccountDeniedAsPrimary
-    end
-
-    it 'has the correct processor for account_denied_as_partner' do
-      expect(
-        Activity::Manager::PROCESSORS[:account_denied_as_partner]
-      ).to eq Activity::Accounts::AccountDeniedAsPartner
+        Activity::Manager::PROCESSORS[:account_denied]
+      ).to eq Activity::Accounts::Denied
     end
 
     it 'has the correct processor for account_not_yet_funded' do
@@ -113,6 +101,30 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Transactions::FirstAccountTransaction
     end
 
+    it 'has the correct processor for goal_recurring_transfer_created' do
+      expect(
+        Activity::Manager::PROCESSORS[:goal_recurring_transfer_created]
+      ).to eq Activity::Goals::RecurringTransferCreated
+    end
+
+    it 'has the correct processor for goal_target_reached' do
+      expect(
+        Activity::Manager::PROCESSORS[:goal_target_reached]
+      ).to eq Activity::Goals::TargetReached
+    end
+
+    it 'has the correct processor for holiday_new_years_day' do
+      expect(
+        Activity::Manager::PROCESSORS[:holiday_new_years_day]
+      ).to eq Activity::Holidays::NewYearsDay
+    end
+
+    it 'has the correct processor for holiday_valentines_day' do
+      expect(
+        Activity::Manager::PROCESSORS[:holiday_valentines_day]
+      ).to eq Activity::Holidays::ValentinesDay
+    end
+
     it 'has the correct processor for low_balance_update' do
       expect(
         Activity::Manager::PROCESSORS[:low_balance_update]
@@ -135,6 +147,12 @@ RSpec.describe Activity::Manager do
       expect(
         Activity::Manager::PROCESSORS[:new_comment]
       ).to eq Activity::Conversations::NewComment
+    end
+
+    it 'has the correct processor for new_scheduled_transfer' do
+      expect(
+        Activity::Manager::PROCESSORS[:new_scheduled_transfer]
+      ).to eq Activity::Transfers::Scheduled
     end
 
     it 'has the correct processor for new_transaction' do
