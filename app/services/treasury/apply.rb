@@ -16,26 +16,32 @@ module Treasury
     def update_from_source
       return false unless account_application
       data = retrieve
-      account_application.update(status: data.status)
+      if data && data.status
+        account_application.update(status: data.status)
 
-      if data.status == REJECTED_STATUS
-        account_application.users.map do |u|
-          ActivityEvent.create(event: 'account_denied', user: u)
+        if data.status == REJECTED_STATUS
+          account_application.users.map do |u|
+            ActivityEvent.create(event: 'account_denied', user: u)
+          end
         end
-      end
 
-      if data.account_id.present? && account_application.account.nil?
-        account_application.users.map do |u|
-          ActivityEvent.create(event: 'account_approved', user: u)
-        end
-        ActivityEvent.create(
-          user: account_application.users.first.relationship.primary_user,
-          event: 'partner_claimed'
-        )
-
-        unless ::Account.where(id: data.account_id).exists?
-          Account.new.create_from_id(
-            id: data.account_id, account_application: account_application
+        if data.account_id.present? && account_application.account.nil?
+          unless ::Account.where(id: data.account_id).exists?
+            Account.new.create_from_id(
+              id: data.account_id, account_application: account_application
+            )
+          end
+          account_application.users.map do |u|
+            ActivityEvent.create(
+              event: 'account_approved', user: u, meta: { async: true }
+            )
+          end
+          ActivityEvent.create(
+            user:
+              account_application.users.first.relationships.active.last
+                .primary_user,
+            event: 'partner_claimed',
+            meta: { async: true }
           )
         end
       end
@@ -48,7 +54,13 @@ module Treasury
       if response.success?
         response.data
       else
-        raise ::Treasury::Errors::PersonApplicationError.new(response.data)
+        Raven.capture_message(
+          "Account Application #{
+            account_application.tp_id
+          } could not be retrieved from TP",
+          extra: { account_application_id: account_application.id }
+        )
+        return OpenStruct.new
       end
     end
 

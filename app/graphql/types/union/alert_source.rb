@@ -4,7 +4,8 @@ class Types::Union::AlertSource < Types::Union::Base
                  Types::GoalType,
                  Types::UserType,
                  Types::InvitationType,
-                 Types::TransactionType
+                 Types::TransactionType,
+                 Types::ConversationType
 
   def self.resolve_type(object, context)
     if object.is_a? Account
@@ -15,8 +16,10 @@ class Types::Union::AlertSource < Types::Union::Base
       Types::UserType
     elsif object.is_a? Invitation
       Types::InvitationType
-    elsif object.is_a? Transaction
+    elsif object.is_a? Tran
       Types::TransactionType
+    elsif object.is_a? Conversation
+      Types::ConversationType
     end
   end
 end

@@ -55,7 +55,8 @@ class AlertsPresenter
       ids: ids,
       status: last.status,
       title: rollup_title(alerts),
-      subtitle: rollup_subtitle(alerts)
+      subtitle: rollup_subtitle(alerts),
+      source: alerts.sort_by(&:created_at).last.source
     )
   end
 

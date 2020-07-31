@@ -11,43 +11,10 @@ RSpec.describe Accounts::Balance do
     end
   end
 
-  describe '#skip?' do
-    before { allow(subject).to receive(:query_upstream_data).and_return true }
-
-    it 'returns false if the ENV val isnt true' do
-      expect(ENV).to receive(:[]).with(
-        'SKIP_BALANCE_CHECKING'
-      ).and_return 'false'
-      expect(subject.skip?).to eq false
-    end
-
-    it 'returns false if the ENV val is nil' do
-      expect(ENV).to receive(:[]).with('SKIP_BALANCE_CHECKING').and_return nil
-      expect(subject.skip?).to eq false
-    end
-
-    it 'returns true if the ENV val is true' do
-      expect(ENV).to receive(:[]).with(
-        'SKIP_BALANCE_CHECKING'
-      ).and_return 'true'
-      expect(subject.skip?).to eq true
-    end
-  end
-
   describe '#client' do
     it 'instantiates a treasury account adapter' do
       expect(subject.client).to be_a Treasury::Account
       expect(subject.client.account).to eq account
-    end
-  end
-
-  describe '#default_response' do
-    it 'returns the expected response' do
-      expect(subject.default_response).to eq OpenStruct.new(
-           available_balance: 0,
-           current_balance: 0,
-           last_balance_updates_at: nil
-         )
     end
   end
 
@@ -78,6 +45,55 @@ RSpec.describe Accounts::Balance do
       expect(account.reload.last_available_balance).to eq 99
       expect(account.last_current_balance).to eq 100
       expect(account.last_balance_updates_at).to_not eq nil
+    end
+
+    it 'doesnt update the account if data is an empty openstruct' do
+      expect(HiddenTemple::Client).to receive(:online?).and_return false
+      t = 10.minutes.ago
+      account.update(
+        last_available_balance: 100,
+        last_current_balance: 100,
+        last_balance_updates_at: t
+      )
+      expect(subject.client).to receive(:retrieve).and_return OpenStruct.new
+      subject.update_snapshot
+      expect(account.reload.last_available_balance).to eq 100
+      expect(account.last_current_balance).to eq 100
+      expect(account.last_balance_updates_at).to eq t
+    end
+
+    it 'doesnt update the account if the data is missing the available balance' do
+      expect(HiddenTemple::Client).to receive(:online?).and_return false
+      t = 10.minutes.ago
+      account.update(
+        last_available_balance: 100,
+        last_current_balance: 100,
+        last_balance_updates_at: t
+      )
+      expect(subject.client).to receive(:retrieve).and_return OpenStruct.new(
+                                      current_balance: 150
+                                    )
+      subject.update_snapshot
+      expect(account.reload.last_available_balance).to eq 100
+      expect(account.last_current_balance).to eq 100
+      expect(account.last_balance_updates_at).to eq t
+    end
+
+    it 'doesnt update the account if the data is missing the current balance' do
+      expect(HiddenTemple::Client).to receive(:online?).and_return false
+      t = 10.minutes.ago
+      account.update(
+        last_available_balance: 100,
+        last_current_balance: 100,
+        last_balance_updates_at: t
+      )
+      expect(subject.client).to receive(:retrieve).and_return OpenStruct.new(
+                                      available_balance: 150
+                                    )
+      subject.update_snapshot
+      expect(account.reload.last_available_balance).to eq 100
+      expect(account.last_current_balance).to eq 100
+      expect(account.last_balance_updates_at).to eq t
     end
   end
 
@@ -130,5 +146,65 @@ RSpec.describe Accounts::Balance do
   end
 
   describe '#fetch' do
+    let(:t) { 10.minutes.ago }
+
+    before do
+      allow(HiddenTemple::Client).to receive(:online?).and_return false
+      account.update(
+        last_available_balance: 100,
+        last_current_balance: 100,
+        last_balance_updates_at: t
+      )
+    end
+
+    it 'calls to update the snapshot' do
+      expect(subject).to receive(:update_snapshot)
+      subject.fetch
+    end
+
+    it 'returns the account last data if data from retrieval is an empty OpenStruct' do
+      expect(subject.client).to receive(:retrieve).and_return OpenStruct.new
+      expect(subject.fetch).to eq OpenStruct.new(
+           available_balance: 100,
+           current_balance: 100,
+           last_balance_updates_at: t
+         )
+    end
+
+    it 'returns the account last data if data from retrieval is missing current balance' do
+      expect(subject.client).to receive(:retrieve).and_return OpenStruct.new(
+                                      available_balance: 150
+                                    )
+      expect(subject.fetch).to eq OpenStruct.new(
+           available_balance: 100,
+           current_balance: 100,
+           last_balance_updates_at: t
+         )
+    end
+
+    it 'returns the account last data if data from retrieval is missing available balance' do
+      expect(subject.client).to receive(:retrieve).and_return OpenStruct.new(
+                                      current_balance: 150
+                                    )
+      expect(subject.fetch).to eq OpenStruct.new(
+           available_balance: 100,
+           current_balance: 100,
+           last_balance_updates_at: t
+         )
+    end
+
+    it 'returns the account last data if data from retrieval is good' do
+      Timecop.freeze do
+        expect(subject.client).to receive(:retrieve).and_return OpenStruct.new(
+                                        current_balance: 150,
+                                        available_balance: 150
+                                      )
+        expect(subject.fetch).to eq OpenStruct.new(
+             available_balance: 150,
+             current_balance: 150,
+             last_balance_updates_at: Time.now.utc
+           )
+      end
+    end
   end
 end

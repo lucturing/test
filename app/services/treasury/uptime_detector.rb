@@ -3,20 +3,36 @@ module Treasury
     RESOURCE = '/account'
     FEATURE = 'tp_uptime'
 
+    RESCUABLE = [Faraday::ConnectionFailed, Faraday::TimeoutError]
+
+    def self.url
+      Treasury::Client.new.format_url(
+        "#{RESOURCE}/#{::Account.where.not(tp_id: nil).last.tp_id}"
+      )
+    end
+
     def self.check
       connection.get do |req|
-        req.url Treasury::Client.new.format_url(
-                  "#{RESOURCE}/#{::Account.where.not(tp_id: nil).last.tp_id}"
-                )
+        req.url url
         req.headers['Content-Type'] = 'application/json'
       end
       if SystemFeature.get(feature: FEATURE)&.value != 'up'
-        SlackNotifier.send('RESOLVED: Treasury Prime API is UP', eng: true)
+        SlackNotifier.send('*RESOLVED:* Treasury Prime API is UP', eng: true)
       end
       SystemFeature.set(feature: FEATURE, value: 'up')
-    rescue Faraday::ConnectionFailed, Faraday::TimeoutError
-      SystemFeature.set(feature: FEATURE, value: 'down')
-      SlackNotifier.send('DOWNTIME: Treasury Prime API is DOWN', eng: true)
+      return 'up'
+    rescue *RESCUABLE
+      # try a second time just in case
+      begin
+        connection.get do |req|
+          req.url url
+          req.headers['Content-Type'] = 'application/json'
+        end
+      rescue StandardError
+        SystemFeature.set(feature: FEATURE, value: 'down')
+        SlackNotifier.send('*DOWN*: Treasury Prime API is DOWN', eng: true)
+        return 'down'
+      end
     end
 
     def self.connection
@@ -26,8 +42,8 @@ module Treasury
           ENV.fetch('TP_API_KEY'),
           ENV.fetch('TP_API_SECRET')
         )
-        connection.options[:open_timeout] = 2
-        connection.options[:timeout] = 5
+        connection.options[:open_timeout] = 5
+        connection.options[:timeout] = 10
       end
     end
   end

@@ -12,8 +12,16 @@ module Treasury
     # returns a single object
     def retrieve
       return nil unless card
-      path = RESOURCE + "/#{person_id}" + RESOURCE_SUFFIX + "/#{card.id}"
+      path = RESOURCE + "/#{card.user.tp_id}" + RESOURCE_SUFFIX + "/#{card.id}"
       client.get(resource: path)
+    end
+
+    def issue_for_person_to_account(person_id:, account_id:)
+      path = RESOURCE + "/#{person_id}" + RESOURCE_SUFFIX
+      client.post(
+        resource: path,
+        data: { person_id: person_id, account_id: account_id, type: 'debit' }
+      )
     end
 
     # returns an array of objects
