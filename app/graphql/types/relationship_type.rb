@@ -1,5 +1,6 @@
 module Types
   class RelationshipType < BaseObject
+    field :id, ID, null: true
     field :status, String, null: true
     field :active_at, String, null: true
     def active_at
