@@ -39,7 +39,8 @@ module Activity
           title: "New Message",
           subtitle: "New 💌 from #{comment.creator.first_name}",
           event: EVENT,
-          meta: meta.except('async')
+          meta: meta.except('async'),
+          source: comment.conversation
         )
       end
 

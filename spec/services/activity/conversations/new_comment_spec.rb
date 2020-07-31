@@ -76,7 +76,8 @@ RSpec.describe Activity::Conversations::NewComment do
         title: 'New Message',
         subtitle: "New 💌 from Dave",
         event: Activity::Conversations::NewComment::EVENT,
-        meta: { 'id' => comment.id }
+        meta: { 'id' => comment.id },
+        source: conversation
       )
       subject.process
     end
