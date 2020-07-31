@@ -70,12 +70,11 @@ class Account < ApplicationRecord
   end
 
   def update_from_tp
-    update(
-      mask: tp_data.account_number.last(4),
-      status: tp_data.status,
-      tp_funded: tp_data.funded,
-      tp_locked: tp_data.locked
-    )
+    self.mask = tp_data.account_number.last(4) if tp_data.account_number
+    self.status = tp_data.status if tp_data.status
+    self.tp_funded = tp_data.funded if tp_data.funded != nil
+    self.tp_locked = tp_data.locked if tp_data.locked != nil
+    self.save
   end
 
   def available_balance

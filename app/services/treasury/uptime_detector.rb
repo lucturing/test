@@ -17,7 +17,7 @@ module Treasury
         req.headers['Content-Type'] = 'application/json'
       end
       if SystemFeature.get(feature: FEATURE)&.value != 'up'
-        SlackNotifier.send('RESOLVED: Treasury Prime API is UP', eng: true)
+        SlackNotifier.send('*RESOLVED:* Treasury Prime API is UP', eng: true)
       end
       SystemFeature.set(feature: FEATURE, value: 'up')
       return 'up'
@@ -30,7 +30,7 @@ module Treasury
         end
       rescue StandardError
         SystemFeature.set(feature: FEATURE, value: 'down')
-        SlackNotifier.send('DOWNTIME: Treasury Prime API is DOWN', eng: true)
+        SlackNotifier.send('*DOWN*: Treasury Prime API is DOWN', eng: true)
         return 'down'
       end
     end

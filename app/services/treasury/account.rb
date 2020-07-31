@@ -12,7 +12,11 @@ module Treasury
       if response.success?
         response.data
       else
-        raise Exception.new
+        Raven.capture_message(
+          "Account #{account.tp_id} could not be retrieved from TP",
+          extra: { account_id: account.id }
+        )
+        return OpenStruct.new
       end
     end
 

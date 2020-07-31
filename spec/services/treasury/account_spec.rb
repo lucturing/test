@@ -32,7 +32,7 @@ RSpec.describe Treasury::Account do
       expect(subject.retrieve).to eq OpenStruct.new(foo: 'bar')
     end
 
-    it 'should ask the client for API data and raise error' do
+    it 'should ask the client for API data and be unsuccessful' do
       expect(account.tp_id).to_not eq nil
       expect(subject.client).to receive(:get).with(
         resource: "#{Treasury::Account::RESOURCE}/#{account.tp_id}"
@@ -40,14 +40,18 @@ RSpec.describe Treasury::Account do
                                                                                                   OpenStruct
                                                                                                     .new(
                                                                                                     status:
-                                                                                                      400,
+                                                                                                      443,
                                                                                                     body: {
                                                                                                       foo:
                                                                                                         'bar'
                                                                                                     }.to_json
                                                                                                   )
                                                                                                 )
-      expect { subject.retrieve }.to raise_error Exception
+      expect(Raven).to receive(:capture_message).with(
+        "Account #{account.tp_id} could not be retrieved from TP",
+        extra: { account_id: account.id }
+      )
+      expect(subject.retrieve).to eq OpenStruct.new
     end
   end
 

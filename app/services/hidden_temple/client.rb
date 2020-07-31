@@ -14,6 +14,8 @@ module HiddenTemple
         req.headers['Content-Type'] = 'application/json'
         req.body = data.to_json
       end
+    rescue Faraday::ConnectionFailed
+      OpenStruct.new(status: 443, body: {}.to_json)
     end
 
     def get(resource:, data: {})
@@ -22,6 +24,8 @@ module HiddenTemple
         req.headers['Content-Type'] = 'application/json'
         req.body = data.to_json
       end
+    rescue Faraday::ConnectionFailed
+      OpenStruct.new(status: 443, body: {}.to_json)
     end
 
     def format_url(path)
