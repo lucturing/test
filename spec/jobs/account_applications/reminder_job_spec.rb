@@ -25,12 +25,18 @@ RSpec.describe AccountApplications::ReminderJob, type: :job do
   end
 
   it 'sends a reminder to each user who has not completed between 5 and 6 days ago' do
-    msg_delivery = AccountApplicationMailer.reminder(user)
-    expect(msg_delivery).to receive(:deliver)
-    expect(AccountApplicationMailer).to receive(:reminder).with(
-      user
-    ).and_return msg_delivery
-    perform
+    Timecop.freeze do
+      EmailLog.destroy_all
+      expect(User).to receive(:where).with(created_at: 6.days.ago..5.days.ago)
+        .and_return([user])
+      expect(user).to receive_message_chain(:email_logs, :where).and_return []
+      msg_delivery = AccountApplicationMailer.reminder(user)
+      expect(msg_delivery).to receive(:deliver)
+      expect(AccountApplicationMailer).to receive(:reminder).with(
+        user
+      ).and_return msg_delivery
+      perform
+    end
   end
 
   after do

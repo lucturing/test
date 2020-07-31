@@ -37,7 +37,7 @@ class Invitation < ApplicationRecord
   end
 
   def normalize_phone_number
-    self.phone_number = phone_number.gsub(/[^0-9]/, '') if phone_number
+    self.phone_number = phone_number.gsub(/\D+/, '') if phone_number
   end
 
   def set_default_values

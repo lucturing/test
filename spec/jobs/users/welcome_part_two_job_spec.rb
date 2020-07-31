@@ -23,8 +23,8 @@ RSpec.describe Users::WelcomePartTwoJob, type: :job do
 
   it 'sends the welcome part 2 mailer for each eligible user' do
     mail_obj = UserMailer.welcome_part_two(user: user)
-    expect(mail_obj).to receive(:deliver).exactly(2).times
-    expect(UserMailer).to receive(:welcome_part_two).exactly(2)
+    expect(mail_obj).to receive(:deliver).exactly(1).times
+    expect(UserMailer).to receive(:welcome_part_two).exactly(1)
       .times.and_return mail_obj
     perform
   end

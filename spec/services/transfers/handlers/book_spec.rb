@@ -103,6 +103,7 @@ RSpec.describe Transfers::Handlers::Book do
       let(:subject) { described_class.new(transfer: a_to_g) }
 
       it 'raises an error if the account has insufficient checking funds' do
+        expect(account).to receive(:available_balance).and_return 0
         expect { subject.validate_transfer }.to raise_error(
           InsufficientGoalFundsError,
           "Balance of Account #{

@@ -25,13 +25,13 @@ RSpec.describe Accounts::FundAccountJob, type: :job do
     expect(described_class.new.queue_name).to eq('low')
   end
 
-  it 'sends the account mailer for each account thats eligible' do
-    account.account_ownerships.last.destroy
-    mail_obj = AccountMailer.fund_account(user: account.users.first)
-    expect(mail_obj).to receive(:deliver)
-    expect(AccountMailer).to receive(:fund_account).with(
-      user: account.users.first
-    ).and_return mail_obj
+  it 'creates an activity event for the eligible accounts' do
+    expect(ActivityEvent).to receive(:create).with(
+      event: 'account_not_yet_funded', user: account.users.first
+    )
+    expect(ActivityEvent).to receive(:create).with(
+      event: 'account_not_yet_funded', user: account.users.last
+    )
     perform
   end
 

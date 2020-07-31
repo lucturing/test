@@ -8,6 +8,7 @@ RSpec.describe Treasury::Counterparty do
     AccessibleCounterparty.create(
       user: user, counterparty: cp, added_by_id: user.id
     )
+    allow(ENV).to receive(:[]).with('HT_ENABLED').and_return 'false'
   end
 
   let(:subject) { described_class.new }

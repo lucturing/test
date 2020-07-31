@@ -19,7 +19,6 @@ module Activity
           title: "Tell #{user.first_name} you're here",
           subtitle: "Tap here to say 👋.",
           event: PARTNER_EVENT,
-          no_rollup: true,
           meta: meta.merge(grouping: 'messages')
         )
         Alert.create(

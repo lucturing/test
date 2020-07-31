@@ -86,6 +86,9 @@ describe Mutations::EditAccount do
     end
 
     it 'should return the expected response' do
+      allow_any_instance_of(Account).to receive(
+        :raw_balance_data
+      ).and_return OpenStruct.new(current_balance: 0, available_balance: 0)
       acct = response.data.dig('editAccount', 'account')
       expect(acct).to be_present
       expect(acct['id']).to eq account.id.to_s

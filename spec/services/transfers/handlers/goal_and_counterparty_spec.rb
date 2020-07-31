@@ -116,6 +116,12 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
   end
 
   describe '#process' do
+    before do
+      allow_any_instance_of(HiddenTemple::Ach).to receive(
+        :online?
+      ).and_return false
+    end
+
     let(:good_mock_response) do
       Treasury::Response.new(
         OpenStruct.new(

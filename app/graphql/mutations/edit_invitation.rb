@@ -71,18 +71,19 @@ module Mutations
       end
 
       if phone_number.present?
-        inv_exists =
-          Invitation.where(phone_number: phone_number).where.not(
-            id: invitation.id
-          ).exists?
-        user_exists =
-          User.where(
-            pfm_user_id: PfmUser.where(phone_number: phone_number).pluck(:id)
-          ).exists?
+        clean_number = phone_number.gsub(/\D+/, '')
 
-        if ENV.fetch('SMS_WHITELIST', []).include?(phone_number.gsub(/\D+/, ''))
+        if ENV.fetch('SMS_WHITELIST', []).include?(clean_number)
           invitation.update(phone_number: phone_number) if phone_number.present?
         else
+          inv_exists =
+            Invitation.where(phone_number: clean_number).where.not(
+              id: invitation.id
+            ).exists?
+          user_exists =
+            User.where(
+              pfm_user_id: PfmUser.where(phone_number: clean_number).pluck(:id)
+            ).exists?
           if inv_exists || user_exists
             return(
               OpenStruct.new(

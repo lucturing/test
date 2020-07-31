@@ -54,6 +54,9 @@ describe Mutations::CreateCounterparties do
                                                                }
                                                              }
                                                            )
+    allow_any_instance_of(HiddenTemple::Counterparty).to receive(
+      :online?
+    ).and_return false
   end
 
   describe '#resolve' do

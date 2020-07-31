@@ -19,9 +19,7 @@ module Activity
             user.email_logs.where(
               mailer_class: 'AccountMailer', mailer: 'fund_account'
             ).exists?
-          unless already_received?
-            AccountMailer.fund_account(user: user).deliver
-          end
+          AccountMailer.fund_account(user: user).deliver unless already_received
         end
       end
 

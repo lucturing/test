@@ -39,6 +39,7 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
     allow(subject.webhook_api).to receive(:update).and_return(
       { 'item' => { 'item_id' => '1234' } }
     )
+    allow(ENV).to receive(:[]).with('HT_ENABLED').and_return 'false'
   end
 
   describe '#initialize' do

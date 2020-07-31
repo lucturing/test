@@ -21,7 +21,7 @@ RSpec.describe Activity::Users::PartnerClaimed do
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
         title: "Dave is on board!",
-        body: "Welcome them to Zeta.",
+        body: "Welcome to Zeta. Your account is now open.",
         event: Activity::Users::PartnerClaimed::EVENT,
         no_rollup: true,
         meta: { grouping: 'overview' }
@@ -33,10 +33,10 @@ RSpec.describe Activity::Users::PartnerClaimed do
       allow(UserMailer).to receive_message_chain(:partner_claimed, :deliver)
       partner = create(:user, pfm_user: create(:pfm_user, first_name: 'Dave'))
       expect(user).to receive(:partner).at_least(2).times.and_return partner
-      expect{ subject.process }.to change(Alert, :count).by(1)
+      expect{ subject.process }.to change(Alert, :count).by(2)
       alert = user.reload.alerts.last
       expect(alert.title).to eq 'Dave is on board!'
-      expect(alert.subtitle).to eq 'Tap here to send Dave some ❤️'
+      expect(alert.subtitle).to eq 'Tap here to send Dave some ❤'
       expect(alert.event).to eq Activity::Users::PartnerClaimed::EVENT
     end
 

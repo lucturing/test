@@ -20,6 +20,9 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
     AccessibleCounterparty.create(
       user: user, counterparty: cp, added_by_id: user.id
     )
+    allow_any_instance_of(HiddenTemple::Ach).to receive(
+      :online?
+    ).and_return false
   end
 
   let(:subject) { described_class.new(transfer: xfer) }

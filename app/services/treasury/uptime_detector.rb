@@ -26,6 +26,8 @@ module Treasury
           ENV.fetch('TP_API_KEY'),
           ENV.fetch('TP_API_SECRET')
         )
+        connection.options[:open_timeout] = 2
+        connection.options[:timeout] = 5
       end
     end
   end

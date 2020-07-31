@@ -32,6 +32,12 @@ describe Mutations::SendDirectDeposit do
          ]
     end
     it 'triggers the digest mailer' do
+      allow(account).to receive(:account_number).at_least(1).times.and_return(
+        '0000000'
+      )
+      allow(account).to receive(:routing_number).at_least(1).times.and_return(
+        '0000000'
+      )
       mail_obj = AccountMailer.direct_deposit(user: user, account: account)
       expect(mail_obj).to receive(:deliver)
       expect(AccountMailer).to receive(:direct_deposit).with(

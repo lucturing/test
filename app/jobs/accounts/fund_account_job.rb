@@ -9,7 +9,7 @@ module Accounts
         initially_funded_at: nil
       ).map do |account|
         account.users.map do |user|
-          ActivityEvent.create(event: 'account_not_yet_funded', user: u)
+          ActivityEvent.create(event: 'account_not_yet_funded', user: user)
         end
       end
     end
