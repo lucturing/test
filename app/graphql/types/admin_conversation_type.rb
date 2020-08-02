@@ -8,7 +8,7 @@ class Types::AdminConversationType < Types::BaseObject
   field :helpdesk, Boolean, null: true
   field :helpdesk_status, String, null: true
   field :user_ids, [ID], null: true
-  field :comments, [Types::CommentType], null: true
+  field :comments, [Types::AdminCommentType], null: true
   field :assigned_admin, Types::AdminType, null: true
   field :assigned_admin_id, ID, null: true
 
@@ -17,7 +17,7 @@ class Types::AdminConversationType < Types::BaseObject
     @object.created_at.iso8601
   end
 
-  field :last_comment, Types::CommentType, null: true
+  field :last_comment, Types::AdminCommentType, null: true
   def last_comment
     @object.comments.order(:created_at).last
   end

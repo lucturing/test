@@ -4,6 +4,7 @@
 #
 #  id              :bigint           not null, primary key
 #  body            :string           not null
+#  creator_type    :string           not null
 #  deleted_at      :datetime
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
@@ -13,9 +14,9 @@
 #
 # Indexes
 #
-#  index_comments_on_conversation_id  (conversation_id)
-#  index_comments_on_creator_id       (creator_id)
-#  index_comments_on_deleted_at       (deleted_at)
+#  index_comments_on_conversation_id              (conversation_id)
+#  index_comments_on_creator_type_and_creator_id  (creator_type,creator_id)
+#  index_comments_on_deleted_at                   (deleted_at)
 #
 
 FactoryBot.define do
