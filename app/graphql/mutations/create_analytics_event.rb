@@ -19,9 +19,6 @@ module Mutations
       utm_data: {}
     )
       if current_user
-        if current_user&.reportable_identity.nil?
-          current_user.pfm_user.create_reportable_identity
-        end
         identity = current_user.reportable_identity
       elsif global_id.present? || global_id_cookie.present?
         identity =
