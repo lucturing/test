@@ -9,13 +9,16 @@ module Treasury
 
     def retrieve
       response = client.get(resource: "#{RESOURCE}/#{account.tp_id}")
+
       if response.success?
         response.data
       else
-        Raven.capture_message(
-          "Account #{account.tp_id} could not be retrieved from TP",
-          extra: { account_id: account.id }
-        )
+        if Treasury::UptimeDetector.online?
+          Raven.capture_message(
+            "Account #{account.tp_id} could not be retrieved from TP",
+            extra: { account_id: account.id }
+          )
+        end
         return OpenStruct.new
       end
     end

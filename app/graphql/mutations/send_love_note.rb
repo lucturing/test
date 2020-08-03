@@ -35,12 +35,23 @@ module Mutations
         )
       end
 
+      card =
+        {
+          avocado: "You're the avocado to my toast",
+          kanye: 'I love you more than Kanye loves Kanye',
+          cart: "I'd like to add you to my cart",
+          gluten: "I'd eat gluten for you",
+          swipe: 'Thanks for swiping right'
+        }[
+          card_type.to_sym
+        ]
+
       Lists::Mailchimp.new.subscribe(
         email: email,
         list: :sent_with_love,
         merge_fields: {
           'FNAME' => current_user.first_name,
-          'CARD' => card_type,
+          'CARD' => card,
           'DELIVERY' => 'Digital via email',
           'NOTE' => note,
           'SEMAIL' => current_user.email

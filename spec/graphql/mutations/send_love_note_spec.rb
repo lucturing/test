@@ -6,7 +6,7 @@ describe Mutations::SendLoveNote do
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
   let(:email) { 'test@askzeta.com' }
-  let(:card_type) { "You're the avocado to my toast" }
+  let(:card_type) { 'avocado' }
   let(:note) { "This one's for the homies who ain't here no more" }
 
   let(:resolve) do
@@ -65,7 +65,7 @@ describe Mutations::SendLoveNote do
         list: :sent_with_love,
         merge_fields: {
           'FNAME' => user.first_name,
-          'CARD' => card_type,
+          'CARD' => "You're the avocado to my toast",
           'DELIVERY' => 'Digital via email',
           'NOTE' => note,
           'SEMAIL' => user.email
