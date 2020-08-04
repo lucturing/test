@@ -3,15 +3,22 @@ require 'rails_helper'
 RSpec.describe Activity::Conversations::NewComment do
   let!(:user) { create(:user, pfm_user: create(:pfm_user, first_name: 'Dave')) }
   let!(:partner) { create(:user) }
-  let!(:conversation) { create(:conversation)}
-  let!(:user_convo) { create(:user_conversation, conversation: conversation, user: user) }
-  let!(:partner_convo) { create(:user_conversation, conversation: conversation, user: partner) }
-  let!(:comment) { create(:comment, conversation: conversation, creator: user) }
+  let!(:conversation) { create(:conversation, subject: 'Family Goal') }
+  let!(:user_convo) do
+    create(:user_conversation, conversation: conversation, user: user)
+  end
+  let!(:partner_convo) do
+    create(:user_conversation, conversation: conversation, user: partner)
+  end
+  let!(:comment) do
+    create(
+      :comment,
+      conversation: conversation, creator: user, body: 'I made dis'
+    )
+  end
   let!(:event) do
     ActivityEvent.create(
-      user: partner,
-      event: 'new_comment',
-      meta: { id: comment.id, async: true }
+      user: partner, event: 'new_comment', meta: { id: comment.id, async: true }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -25,12 +32,15 @@ RSpec.describe Activity::Conversations::NewComment do
   describe '#process' do
     context 'push notification' do
       it 'generates a push notification if the user is enrolled' do
-        creator = PushNotifications::Creator.new(user: user, title: '', body: '', event: '')
+        creator =
+          PushNotifications::Creator.new(
+            user: user, title: '', body: '', event: ''
+          )
         expect(creator).to receive(:create)
         expect(PushNotifications::Creator).to receive(:new).with(
           user: partner,
-          title: 'New Message',
-          body: "New 💌 from Dave",
+          title: 'Family Goal message',
+          body: 'I made dis',
           event: Activity::Conversations::NewComment::EVENT,
           meta: { grouping: 'messages', 'async' => true, 'id' => comment.id }
         ).and_return creator
@@ -43,29 +53,30 @@ RSpec.describe Activity::Conversations::NewComment do
     end
 
     context 'message digest' do
-      before do
-        partner.update(push_partner_alerts: false)
-      end
+      before { partner.update(push_partner_alerts: false) }
 
       it 'creates a new message digest if the user is not enrolled in push notifications' do
         Timecop.freeze do
-          expect{ subject.process }.to change(MessageDigest, :count)
+          expect { subject.process }.to change(MessageDigest, :count)
           expect(subject.digest.user_id).to eq partner.id
           expect(subject.digest.comment_ids).to eq [comment.id.to_s]
-          expect(subject.digest.deliver_after.to_i).to eq 10.minutes.from_now.to_i
+          expect(subject.digest.deliver_after.to_i).to eq 10.minutes.from_now
+               .to_i
         end
       end
 
       it 'updates an existing digest if one is in flight' do
         initial_time = 2.minutes.from_now
-        digest = MessageDigest.create(
-          user: partner,
-          comment_ids: ['123'],
-          deliver_after: initial_time
-        )
-        expect{ subject.process }.to change(MessageDigest, :count).by(0)
+        digest =
+          MessageDigest.create(
+            user: partner, comment_ids: %w[123], deliver_after: initial_time
+          )
+        expect { subject.process }.to change(MessageDigest, :count).by(0)
         expect(subject.digest.id).to eq digest.id
-        expect(subject.digest.comment_ids).to match_array ['123', comment.id.to_s]
+        expect(subject.digest.comment_ids).to match_array [
+                      '123',
+                      comment.id.to_s
+                    ]
         expect(subject.digest.deliver_after).to_not eq initial_time
       end
     end
@@ -73,8 +84,8 @@ RSpec.describe Activity::Conversations::NewComment do
     it 'creates an alert for the user' do
       expect(Alert).to receive(:create).with(
         user: partner,
-        title: 'New Message',
-        subtitle: "New 💌 from Dave",
+        title: 'Family Goal message',
+        subtitle: 'I made dis',
         event: Activity::Conversations::NewComment::EVENT,
         meta: { 'id' => comment.id },
         source: conversation
@@ -91,7 +102,9 @@ RSpec.describe Activity::Conversations::NewComment do
 
   describe '#process_async' do
     it 'enqueues the async processing job' do
-      expect(Activity::AsyncProcessJob).to receive(:perform_later).with(activity_event_id: event.id)
+      expect(Activity::AsyncProcessJob).to receive(:perform_later).with(
+        activity_event_id: event.id
+      )
       subject.process_async
     end
   end
