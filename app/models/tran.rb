@@ -6,6 +6,7 @@
 #  account_balance_in_cents   :bigint
 #  amount_in_cents            :bigint           not null
 #  check_number               :string
+#  code                       :string           default("other")
 #  description                :string
 #  fingerprint                :string
 #  name                       :string           not null
@@ -28,6 +29,7 @@
 # Indexes
 #
 #  index_trans_on_account_id                  (account_id)
+#  index_trans_on_code                        (code)
 #  index_trans_on_goal_id                     (goal_id)
 #  index_trans_on_occurred_at                 (occurred_at)
 #  index_trans_on_pending                     (pending)
