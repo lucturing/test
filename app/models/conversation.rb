@@ -7,9 +7,11 @@
 #  deleted_at        :datetime
 #  helpdesk          :boolean          default(FALSE)
 #  helpdesk_status   :string           default("pending"), not null
+#  label             :string
 #  resolved_at       :datetime
 #  source_type       :string
 #  subject           :text
+#  sublabel          :string
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
 #  assigned_admin_id :integer
@@ -23,6 +25,7 @@
 #  index_conversations_on_deleted_at                 (deleted_at)
 #  index_conversations_on_helpdesk                   (helpdesk)
 #  index_conversations_on_helpdesk_status            (helpdesk_status)
+#  index_conversations_on_label                      (label)
 #  index_conversations_on_resolved_at                (resolved_at)
 #  index_conversations_on_resolved_by_id             (resolved_by_id)
 #  index_conversations_on_source_type_and_source_id  (source_type,source_id)
