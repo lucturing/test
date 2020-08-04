@@ -58,7 +58,8 @@ module Treasury
           user.profile.decrypted_ssn(
             decrypter: Admin.system_account,
             reason: 'Person Application submittal'
-          ) # SSN or IRS tax ID number
+          ),
+        userdata: { user_id: user.id }
       }
       errors = []
       %i[

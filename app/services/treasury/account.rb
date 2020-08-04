@@ -7,8 +7,12 @@ module Treasury
       @account = account
     end
 
+    def full_response
+      client.get(resource: "#{RESOURCE}/#{account.tp_id}")
+    end
+
     def retrieve
-      response = client.get(resource: "#{RESOURCE}/#{account.tp_id}")
+      response = full_response
 
       if response.success?
         response.data
@@ -35,6 +39,7 @@ module Treasury
       end
       account_application.update(status: 'approved')
       HiddenTemple::Account.new(account: account).upsert
+      Accounts::SyncOwnerIdsJob.perform_later(account_id: account.id)
       account
     end
 
