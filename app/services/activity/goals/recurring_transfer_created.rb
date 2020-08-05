@@ -7,7 +7,9 @@ module Activity
         goal = user.goals.find_by(id: meta['id'])
         return unless goal
         title =
-          "#{user.first_name} setup an auto-save for #{goal.nickname} goal."
+          "#{goal.creator.first_name} setup an auto-save for #{
+            goal.nickname
+          } goal."
         Alert.create(
           user: user,
           title: title,

@@ -29,9 +29,11 @@ module Activity
       low_bill_reserve_update: Activity::Accounts::LowBillReserveUpdate,
       negative_balance_triggered: Activity::Accounts::NegativeBalanceTriggered,
       new_comment: Activity::Conversations::NewComment,
+      new_admin_comment: Activity::Conversations::NewAdminComment,
       new_scheduled_transfer: Activity::Transfers::Scheduled,
       new_transaction: Activity::Transactions::NewTransaction,
       partner_claimed: Activity::Users::PartnerClaimed,
+      posted_ach: Activity::Transactions::PostedAch,
       use_card_reminder: Activity::Cards::UseCardReminder,
       user_created: Activity::Users::Created
     }

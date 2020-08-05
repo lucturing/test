@@ -1,6 +1,8 @@
 module Transfers
   module Handlers
     class Book < Base
+      attr_reader :from_tx, :to_tx
+
       def validate_transfer
         unless from_has_funds
           raise InsufficientGoalFundsError.new(
@@ -24,8 +26,9 @@ module Transfers
       # For Checking -> Goal: adjust goal ledger for the credit, the debit is auto-tracked from increasing savings goals
       def process
         validate_transfer
-        debit_from if from.is_a?(Goal)
-        credit_to if to.is_a?(Goal)
+        create_trans
+        debit_from_goal if from.is_a?(Goal)
+        credit_to_goal if to.is_a?(Goal)
         transfer.update(status: 'sent', processed_at: Time.now.utc)
         transfer
       end
@@ -41,39 +44,74 @@ module Transfers
         end
       end
 
-      def debit_from
+      def debit_from_goal
         return nil unless from.is_a? Goal
-        return @debit_from if @debit_from
-        @debit_from =
+        return @debit_from_goal if @debit_from_goal
+        @debit_from_goal =
           from.goal_ledger_items.create(
             debit_amount_in_cents: amount_in_cents,
-            source: transfer,
+            source: from_tx,
             ending_balance_in_cents: from.balance_in_cents - amount_in_cents
           )
-        unless debit_from.persisted?
+        unless debit_from_goal.persisted?
           raise FailedTransferError.new(
                   "#{from.class} #{from.id} was unable to be transferred from"
                 )
         end
-        debit_from
+        debit_from_goal
       end
 
-      def credit_to
+      def credit_to_goal
         return nil unless to.is_a? Goal
-        return @credit_to if @credit_to
-        @credit_to =
+        return @credit_to_goal if @credit_to_goal
+        @credit_to_goal =
           to.goal_ledger_items.create(
             credit_amount_in_cents: amount_in_cents,
-            source: transfer,
+            source: to_tx,
             ending_balance_in_cents: to.balance_in_cents + amount_in_cents
           )
-        unless credit_to.persisted?
-          debit_from.destroy if debit_from&.persisted?
+        unless credit_to_goal.persisted?
+          debit_from_goal.destroy if debit_from_goal&.persisted?
           raise FailedTransferError.new(
                   "#{to.class} #{to.id} was unable to be transferred to"
                 )
         end
-        credit_to
+        credit_to_goal
+      end
+
+      def create_trans
+        name =
+          "Transfer from #{
+            from.respond_to?(:nickname) ? from.nickname : from.name
+          } to #{to.respond_to?(:nickname) ? to.nickname : to.name}"
+        from_args = {
+          occurred_at: Time.now.utc,
+          processed_data_at: Time.now.utc,
+          transfer: transfer,
+          code: 'book',
+          name: name,
+          description: name,
+          account: from.is_a?(Account) ? from : to,
+          amount_in_cents: amount_in_cents * -1
+        }
+        to_args = from_args.merge(amount_in_cents: amount_in_cents)
+
+        if from.is_a?(Goal) && to.is_a?(Goal)
+          @from_tx =
+            Tran.create(
+              from_args.merge(account: from.creator.accounts.first, goal: from)
+            )
+          @to_tx =
+            Tran.create(
+              to_args.merge(goal: to, account: from.creator.accounts.first)
+            )
+        elsif from.is_a?(Account) && to.is_a?(Goal)
+          @from_tx = Tran.create(from_args) # account doesnt link to goal
+          @to_tx = Tran.create(to_args.merge(goal: to))
+        elsif from.is_a?(Goal) && to.is_a?(Account)
+          @from_tx = Tran.create(from_args.merge(goal: from))
+          @to_tx = Tran.create(to_args) # account doesnt link to goal
+        end
       end
     end
   end

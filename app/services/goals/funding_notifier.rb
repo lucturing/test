@@ -8,6 +8,10 @@ module Goals
 
     def process
       if goal.funded_perc >= 100 && !goal.funded_full_at
+        goal.mark_complete
+        arch = Goals::Archiver.new(goal: goal, user: user)
+        arch.cancel_pendign_transfers
+        arch.cancel_recurring_transfers
         goal.users.map do |user|
           ActivityEvent.create(
             event: Activity::Goals::TargetReached::EVENT,

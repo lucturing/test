@@ -50,4 +50,5 @@ class Types::MutationType < Types::BaseObject
   # Admin
   field :admin_login, mutation: Mutations::Admin::LoginAdmin
   field :admin_edit_conversation, mutation: Mutations::Admin::EditConversation
+  field :admin_create_comment, mutation: Mutations::Admin::CreateAdminComment
 end

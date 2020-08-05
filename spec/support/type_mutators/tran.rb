@@ -9,7 +9,10 @@ module TypeMutators
         'comments' => [],
         'name' => t.name,
         'description' => t.description,
-        'pending' => t.pending
+        'pending' => t.pending,
+        'ownership' => 'shared',
+        'transfer' => nil,
+        'goal' => nil
       }
     end
   end

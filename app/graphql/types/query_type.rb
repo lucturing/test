@@ -31,4 +31,5 @@ class Types::QueryType < Types::BaseObject
   field :admin_users, resolver: Resolvers::Admin::Users
   field :admin_account_tp_data, resolver: Resolvers::Admin::AccountTpData
   field :admin_person_tp_data, resolver: Resolvers::Admin::PersonTpData
+  field :admin_accounts, resolver: Resolvers::Admin::Accounts
 end

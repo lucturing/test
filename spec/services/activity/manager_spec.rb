@@ -155,6 +155,12 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Conversations::NewComment
     end
 
+    it 'has the correct processor for new_admin_comment' do
+      expect(
+        Activity::Manager::PROCESSORS[:new_admin_comment]
+      ).to eq Activity::Conversations::NewAdminComment
+    end
+
     it 'has the correct processor for new_scheduled_transfer' do
       expect(
         Activity::Manager::PROCESSORS[:new_scheduled_transfer]
