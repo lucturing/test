@@ -17,6 +17,9 @@ module Resolvers
     argument :goal_id,
              ID,
              required: false, description: 'Goal ID to filter transactions by'
+    argument :filter,
+             String,
+             required: false, description: 'Filter for checking, goal, or all'
 
     type [Types::TransactionType], null: true
 
@@ -54,8 +57,20 @@ module Resolvers
           search: args[:search]
         ).transactions
 
+      filter = args[:filter] || 'checking'
       if args[:goal_id] && current_user.goals.where(id: args[:goal_id]).exists?
+        filter = 'goal'
+      end
+
+      if filter == 'goal'
         trans = trans.where(goal_id: args[:goal_id])
+      elsif filter == 'checking'
+        # checking only
+        non_checking_trans_ids =
+          trans.where(code: 'book').where.not(goal_id: nil).pluck(:id)
+        trans = trans.where.not(id: non_checking_trans_ids)
+      else
+        trans
       end
 
       if args[:amount_type] == 'credit'

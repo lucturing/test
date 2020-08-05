@@ -40,6 +40,7 @@ class Transfer < ApplicationRecord
   belongs_to :to, polymorphic: true
   belongs_to :recurring_transfer, optional: true
   belongs_to :creator, optional: true, polymorphic: true
+  has_many :trans
 
   validates_presence_of :from_id,
                         :from_type,
