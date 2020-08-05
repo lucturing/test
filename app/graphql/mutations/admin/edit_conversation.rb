@@ -56,6 +56,7 @@ module Mutations
           if resolved && !conversation.resolved_at
             conversation.resolved_at = Time.now.utc
             conversation.resolved_by_id = current_admin.id
+            conversation.helpdesk_status = 'resolved'
           end
         end
 
