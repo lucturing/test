@@ -58,18 +58,6 @@ module Activity
       def process_async
         process
       end
-
-      def title
-        str =
-          if meta['owner'] == 'me'
-            'Your '
-          else
-            "#{user.partner.first_name.possessive} "
-          end
-        str += 'Zeta Card made a purchase for '
-        str += "$#{cents_to_dollars(transaction.amount_in_cents)} "
-        str + "at #{transaction.name}"
-      end
     end
   end
 end
