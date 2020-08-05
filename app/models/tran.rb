@@ -60,7 +60,7 @@ class Tran < ApplicationRecord
   end
 
   def debit?
-    amount_in_cents > 0
+    amount_in_cents < 0
   end
 
   def can_be_commented_on_by?(user)
