@@ -39,5 +39,13 @@ module Types
     def ownership
       'shared'
     end
+
+    field :transfer,
+          Types::TransferType,
+          null: true,
+          description: 'An associated transfer that originated this object'
+    field :goal,
+          Types::GoalType,
+          null: true, description: 'A goal associated with this transfer'
   end
 end

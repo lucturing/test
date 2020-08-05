@@ -361,7 +361,7 @@ RSpec.describe Transfers::Handlers::Book do
           expect(t.account).to eq account
           expect(t.name).to eq 'Transfer from Cave to House'
           expect(t.description).to eq 'Transfer from Cave to House'
-          expect(t.goal).to eq goal
+          expect(t.goal).to eq goal2
           expect(t.amount_in_cents).to eq g_to_g.amount_in_cents
         end
       end
@@ -381,7 +381,7 @@ RSpec.describe Transfers::Handlers::Book do
           expect(f.account).to eq account
           expect(f.name).to eq 'Transfer from Mattress to Cave'
           expect(f.description).to eq 'Transfer from Mattress to Cave'
-          expect(f.goal).to eq goal
+          expect(f.goal).to eq nil
           expect(f.amount_in_cents).to eq a_to_g.amount_in_cents * -1
           t = subject.to_tx
           expect(t.occurred_at.to_i).to eq Time.now.utc.to_i
@@ -421,7 +421,7 @@ RSpec.describe Transfers::Handlers::Book do
           expect(t.account).to eq account
           expect(t.name).to eq 'Transfer from Cave to Mattress'
           expect(t.description).to eq 'Transfer from Cave to Mattress'
-          expect(t.goal).to eq goal
+          expect(t.goal).to eq nil
           expect(t.amount_in_cents).to eq g_to_a.amount_in_cents
         end
       end

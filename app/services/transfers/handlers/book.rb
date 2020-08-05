@@ -80,37 +80,38 @@ module Transfers
       end
 
       def create_trans
-        args = {
+        name =
+          "Transfer from #{
+            from.respond_to?(:nickname) ? from.nickname : from.name
+          } to #{to.respond_to?(:nickname) ? to.nickname : to.name}"
+        from_args = {
           occurred_at: Time.now.utc,
           processed_data_at: Time.now.utc,
           transfer: transfer,
-          code: 'book'
+          code: 'book',
+          name: name,
+          description: name,
+          account: from.is_a?(Account) ? from : to,
+          amount_in_cents: amount_in_cents * -1
         }
+        to_args = from_args.merge(amount_in_cents: amount_in_cents)
+
         if from.is_a?(Goal) && to.is_a?(Goal)
-          args.merge!(
-            account: from.creator.accounts.first,
-            name: "Transfer from #{from.nickname} to #{to.nickname}",
-            description: "Transfer from #{from.nickname} to #{to.nickname}",
-            goal: from
-          )
+          @from_tx =
+            Tran.create(
+              from_args.merge(account: from.creator.accounts.first, goal: from)
+            )
+          @to_tx =
+            Tran.create(
+              to_args.merge(goal: to, account: from.creator.accounts.first)
+            )
         elsif from.is_a?(Account) && to.is_a?(Goal)
-          args.merge!(
-            account: from,
-            name: "Transfer from #{from.name} to #{to.nickname}",
-            description: "Transfer from #{from.name} to #{to.nickname}",
-            goal: to
-          )
+          @from_tx = Tran.create(from_args) # account doesnt link to goal
+          @to_tx = Tran.create(to_args.merge(goal: to))
         elsif from.is_a?(Goal) && to.is_a?(Account)
-          args.merge!(
-            account: to,
-            name: "Transfer from #{from.nickname} to #{to.name}",
-            description: "Transfer from #{from.nickname} to #{to.name}",
-            goal: from
-          )
+          @from_tx = Tran.create(from_args.merge(goal: from))
+          @to_tx = Tran.create(to_args) # account doesnt link to goal
         end
-        @from_tx =
-          Tran.create(args.merge(amount_in_cents: amount_in_cents * -1))
-        @to_tx = Tran.create(args.merge(amount_in_cents: amount_in_cents))
       end
     end
   end
