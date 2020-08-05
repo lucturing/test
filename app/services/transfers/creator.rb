@@ -48,6 +48,13 @@ module Transfers
         obj.save if obj.valid?
 
         if !obj.persisted?
+          if to_type == 'Goal' && user.partner
+            ActivityEvent.create(
+              event: Activity::Goals::RecurringTransferCreated::EVENT,
+              user: user.partner,
+              meta: { id: to_id, async: true }
+            )
+          end
           obj.errors.messages.map do |attr, value|
             @errors << { field: attr.to_s, error: value.join(', ') }
           end

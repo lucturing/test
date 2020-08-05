@@ -1,22 +1,17 @@
 class Types::AdminConversationType < Types::BaseObject
   field :id, ID, null: true
-  field :chat_enabled, Boolean, null: true
-  field :source_type, String, null: true
-  field :source_id, ID, null: true
-  field :subject, String, null: true
-  field :users, [Types::UserType], null: true
-  field :helpdesk, Boolean, null: true
-  field :helpdesk_status, String, null: true
-  field :user_ids, [ID], null: true
-  field :comments, [Types::AdminCommentType], null: true
   field :assigned_admin, Types::AdminType, null: true
   field :assigned_admin_id, ID, null: true
-
+  field :chat_enabled, Boolean, null: true
+  field :comments, [Types::AdminCommentType], null: true
   field :created_at, String, null: true
   def created_at
     @object.created_at.iso8601
   end
 
+  field :helpdesk, Boolean, null: true
+  field :helpdesk_status, String, null: true
+  field :label, String, null: true
   field :last_comment, Types::AdminCommentType, null: true
   def last_comment
     @object.comments.order(:created_at).last
@@ -26,4 +21,11 @@ class Types::AdminConversationType < Types::BaseObject
   def resolved_at
     @object.resolved_at&.iso8601
   end
+
+  field :source_type, String, null: true
+  field :source_id, ID, null: true
+  field :subject, String, null: true
+  field :sublabel, String, null: true
+  field :users, [Types::UserType], null: true
+  field :user_ids, [ID], null: true
 end
