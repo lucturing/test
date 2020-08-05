@@ -2,18 +2,22 @@
 #
 # Table name: goals
 #
-#  id                     :bigint           not null, primary key
-#  archived_at            :datetime
-#  completed_at           :datetime
-#  goal_type              :string           not null
-#  nickname               :string           not null
-#  target_amount_in_cents :integer          not null
-#  target_date            :date
-#  user_ids               :text             default([]), not null, is an Array
-#  created_at             :datetime         not null
-#  updated_at             :datetime         not null
-#  archiver_id            :integer
-#  creator_id             :integer          not null
+#  id                       :bigint           not null, primary key
+#  archived_at              :datetime
+#  completed_at             :datetime
+#  funded_full_at           :datetime
+#  funded_half_at           :datetime
+#  funded_quarter_at        :datetime
+#  funded_three_quarters_at :datetime
+#  goal_type                :string           not null
+#  nickname                 :string           not null
+#  target_amount_in_cents   :integer          not null
+#  target_date              :date
+#  user_ids                 :text             default([]), not null, is an Array
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  archiver_id              :integer
+#  creator_id               :integer          not null
 #
 # Indexes
 #
@@ -84,5 +88,9 @@ class Goal < ApplicationRecord
   def funded_perc
     return 100 if target_amount_in_cents == 0
     ((balance_in_cents.to_f / target_amount_in_cents) * 100).to_i
+  end
+
+  def trigger_funding_level_check
+    Goals::FundingNotifierJob.perform_later(id: id) if funded_perc >= 25
   end
 end

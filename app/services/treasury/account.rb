@@ -7,15 +7,22 @@ module Treasury
       @account = account
     end
 
+    def full_response
+      client.get(resource: "#{RESOURCE}/#{account.tp_id}")
+    end
+
     def retrieve
-      response = client.get(resource: "#{RESOURCE}/#{account.tp_id}")
+      response = full_response
+
       if response.success?
         response.data
       else
-        Raven.capture_message(
-          "Account #{account.tp_id} could not be retrieved from TP",
-          extra: { account_id: account.id }
-        )
+        if Treasury::UptimeDetector.online?
+          Raven.capture_message(
+            "Account #{account.tp_id} could not be retrieved from TP",
+            extra: { account_id: account.id }
+          )
+        end
         return OpenStruct.new
       end
     end
@@ -32,6 +39,7 @@ module Treasury
       end
       account_application.update(status: 'approved')
       HiddenTemple::Account.new(account: account).upsert
+      Accounts::SyncOwnerIdsJob.perform_later(account_id: account.id)
       account
     end
 

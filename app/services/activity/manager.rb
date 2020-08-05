@@ -21,6 +21,7 @@ module Activity
         Activity::Transactions::FirstAccountTransaction,
       goal_recurring_transfer_created:
         Activity::Goals::RecurringTransferCreated,
+      goal_milestone_reached: Activity::Goals::MilestoneReached,
       goal_target_reached: Activity::Goals::TargetReached,
       holiday_new_years_day: Activity::Holidays::NewYearsDay,
       holiday_valentines_day: Activity::Holidays::ValentinesDay,

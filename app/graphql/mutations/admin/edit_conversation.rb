@@ -6,11 +6,15 @@ module Mutations
       argument :id, ID, required: true
       argument :assigned_admin_id, ID, required: false
       argument :resolved, Boolean, required: false
+      argument :label, String, required: false
+      argument :sublabel, String, required: false
 
       field :conversation, Types::AdminConversationType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, assigned_admin_id: nil, resolved: nil)
+      def resolve(
+        id:, assigned_admin_id: nil, resolved: nil, label: nil, sublabel: nil
+      )
         unless current_admin
           return(
             OpenStruct.new(
@@ -54,6 +58,13 @@ module Mutations
             conversation.resolved_by_id = current_admin.id
           end
         end
+
+        if label.present? && conversation.label != label
+          conversation.label = label
+          conversation.sublabel = nil
+        end
+
+        conversation.sublabel = sublabel if sublabel.present?
 
         if conversation.save
           OpenStruct.new(conversation: conversation, errors: [])

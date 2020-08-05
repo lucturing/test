@@ -22,12 +22,14 @@
 #  updated_at                  :datetime         not null
 #  pfm_user_id                 :integer          not null
 #  tp_id                       :string
+#  tp_person_id                :string
 #
 # Indexes
 #
-#  index_users_on_pfm_user_id  (pfm_user_id)
-#  index_users_on_tp_id        (tp_id)
-#  index_users_on_verified_at  (verified_at)
+#  index_users_on_pfm_user_id   (pfm_user_id)
+#  index_users_on_tp_id         (tp_id)
+#  index_users_on_tp_person_id  (tp_person_id) UNIQUE
+#  index_users_on_verified_at   (verified_at)
 #
 
 require 'rails_helper'

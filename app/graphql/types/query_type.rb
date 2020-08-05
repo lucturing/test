@@ -28,4 +28,7 @@ class Types::QueryType < Types::BaseObject
   # Admin
   field :admin_current_admin, resolver: Resolvers::Admin::CurrentAdmin
   field :admin_conversations, resolver: Resolvers::Admin::Conversations
+  field :admin_users, resolver: Resolvers::Admin::Users
+  field :admin_account_tp_data, resolver: Resolvers::Admin::AccountTpData
+  field :admin_person_tp_data, resolver: Resolvers::Admin::PersonTpData
 end

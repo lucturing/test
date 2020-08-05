@@ -28,4 +28,10 @@ class GoalLedgerItem < ApplicationRecord
                         :source_type,
                         :source_id,
                         :goal_id
+
+  after_create :trigger_funding_level_check
+
+  def trigger_funding_level_check
+    goal.trigger_funding_level_check
+  end
 end

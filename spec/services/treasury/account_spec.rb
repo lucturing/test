@@ -33,6 +33,7 @@ RSpec.describe Treasury::Account do
     end
 
     it 'should ask the client for API data and be unsuccessful' do
+      expect(Treasury::UptimeDetector).to receive(:online?).and_return true
       expect(account.tp_id).to_not eq nil
       expect(subject.client).to receive(:get).with(
         resource: "#{Treasury::Account::RESOURCE}/#{account.tp_id}"

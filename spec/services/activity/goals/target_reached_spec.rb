@@ -32,6 +32,19 @@ RSpec.describe Activity::Goals::TargetReached do
            partner.first_name
     end
 
+    it 'generates a push notification' do
+      creator = PushNotifications::Creator.new(user: user, title: '', body: '', event: '', meta: {})
+      expect(creator).to receive(:create)
+      expect(PushNotifications::Creator).to receive(:new).with(
+        user: user,
+        title: 'Congratulations. You made it 🥳',
+        body: "Save Cash goal is at #{goal.funded_perc}%. Tap to celebrate with your partner.",
+        event: Activity::Goals::TargetReached::EVENT,
+        meta: { 'id' => goal.id, 'grouping' => 'goals'}
+      ).and_return creator
+      subject.process
+    end
+
     it 'doesnt create a funding alert if the user already has been alerted' do
       expect { subject.process }.to change(Alert, :count).by(1)
       expect { subject.process }.to_not change(Alert, :count)

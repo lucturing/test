@@ -12,7 +12,7 @@ module Treasury
           req.body = data.to_json
         end
       )
-    rescue Faraday::ConnectionFailed
+    rescue Faraday::ConnectionFailed, Faraday::TimeoutError
       Response.new(OpenStruct.new(status: 443, body: {}.to_json))
     end
 
@@ -24,7 +24,7 @@ module Treasury
           req.body = data.to_json
         end
       )
-    rescue Faraday::ConnectionFailed
+    rescue Faraday::ConnectionFailed, Faraday::TimeoutError
       Response.new(OpenStruct.new(status: 443, body: {}.to_json))
     end
 

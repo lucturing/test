@@ -81,9 +81,14 @@ module Mutations
 
       # if the partner is present and has a TP id, they were here first, so let's submit the app!
       if current_user.partner.tp_id.present?
-        account_app =
-          Treasury::Apply.new(user: current_user, partner: current_user.partner)
-            .submit
+        if current_user.created_at < current_user.partner.created_at
+          user = current_user
+          partner = current_user.partner
+        else
+          user = current_user.partner
+          partner = current_user
+        end
+        account_app = Treasury::Apply.new(user: user, partner: partner).submit
 
         if account_app.persisted?
           # record onboarding timestamp and status

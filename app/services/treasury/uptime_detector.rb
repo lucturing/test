@@ -5,6 +5,10 @@ module Treasury
 
     RESCUABLE = [Faraday::ConnectionFailed, Faraday::TimeoutError]
 
+    def self.online?
+      SystemFeature.get(feature: FEATURE)&.value == 'up'
+    end
+
     def self.url
       Treasury::Client.new.format_url(
         "#{RESOURCE}/#{::Account.where.not(tp_id: nil).last.tp_id}"
@@ -16,7 +20,7 @@ module Treasury
         req.url url
         req.headers['Content-Type'] = 'application/json'
       end
-      if SystemFeature.get(feature: FEATURE)&.value != 'up'
+      if !online?
         SlackNotifier.send('*RESOLVED:* Treasury Prime API is UP', eng: true)
       end
       SystemFeature.set(feature: FEATURE, value: 'up')
@@ -29,8 +33,10 @@ module Treasury
           req.headers['Content-Type'] = 'application/json'
         end
       rescue StandardError
+        if online?
+          SlackNotifier.send('*DOWN*: Treasury Prime API is DOWN', eng: true)
+        end
         SystemFeature.set(feature: FEATURE, value: 'down')
-        SlackNotifier.send('*DOWN*: Treasury Prime API is DOWN', eng: true)
         return 'down'
       end
     end

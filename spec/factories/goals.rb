@@ -2,18 +2,22 @@
 #
 # Table name: goals
 #
-#  id                     :bigint           not null, primary key
-#  archived_at            :datetime
-#  completed_at           :datetime
-#  goal_type              :string           not null
-#  nickname               :string           not null
-#  target_amount_in_cents :integer          not null
-#  target_date            :date
-#  user_ids               :text             default([]), not null, is an Array
-#  created_at             :datetime         not null
-#  updated_at             :datetime         not null
-#  archiver_id            :integer
-#  creator_id             :integer          not null
+#  id                       :bigint           not null, primary key
+#  archived_at              :datetime
+#  completed_at             :datetime
+#  funded_full_at           :datetime
+#  funded_half_at           :datetime
+#  funded_quarter_at        :datetime
+#  funded_three_quarters_at :datetime
+#  goal_type                :string           not null
+#  nickname                 :string           not null
+#  target_amount_in_cents   :integer          not null
+#  target_date              :date
+#  user_ids                 :text             default([]), not null, is an Array
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  archiver_id              :integer
+#  creator_id               :integer          not null
 #
 # Indexes
 #

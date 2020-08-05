@@ -8,7 +8,13 @@ module HiddenTemple
 
     def upsert
       if online?
-        client.post(resource: 'accounts', data: { external_id: account.tp_id })
+        client.post(
+          resource: 'accounts',
+          data: {
+            external_id: account.tp_id,
+            emails: account.users.map(&:email).to_json
+          }
+        )
       else
         true
       end

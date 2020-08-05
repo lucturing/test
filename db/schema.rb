@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_07_30_160822) do
+ActiveRecord::Schema.define(version: 2020_08_04_153930) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -216,8 +216,9 @@ ActiveRecord::Schema.define(version: 2020_07_30_160822) do
     t.integer "conversation_id"
     t.datetime "deleted_at"
     t.datetime "deleted_by_id"
+    t.string "creator_type", null: false
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
-    t.index ["creator_id"], name: "index_comments_on_creator_id"
+    t.index ["creator_type", "creator_id"], name: "index_comments_on_creator_type_and_creator_id"
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"
   end
 
@@ -234,11 +235,14 @@ ActiveRecord::Schema.define(version: 2020_07_30_160822) do
     t.datetime "resolved_at"
     t.string "helpdesk_status", default: "pending", null: false
     t.integer "resolved_by_id"
+    t.string "label"
+    t.string "sublabel"
     t.index ["assigned_admin_id"], name: "index_conversations_on_assigned_admin_id"
     t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
     t.index ["deleted_at"], name: "index_conversations_on_deleted_at"
     t.index ["helpdesk"], name: "index_conversations_on_helpdesk"
     t.index ["helpdesk_status"], name: "index_conversations_on_helpdesk_status"
+    t.index ["label"], name: "index_conversations_on_label"
     t.index ["resolved_at"], name: "index_conversations_on_resolved_at"
     t.index ["resolved_by_id"], name: "index_conversations_on_resolved_by_id"
     t.index ["source_type", "source_id"], name: "index_conversations_on_source_type_and_source_id"
@@ -366,6 +370,10 @@ ActiveRecord::Schema.define(version: 2020_07_30_160822) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "completed_at"
+    t.datetime "funded_quarter_at"
+    t.datetime "funded_half_at"
+    t.datetime "funded_three_quarters_at"
+    t.datetime "funded_full_at"
     t.index ["completed_at"], name: "index_goals_on_completed_at"
     t.index ["target_date"], name: "index_goals_on_target_date"
     t.index ["user_ids"], name: "index_goals_on_user_ids", using: :gin
@@ -549,10 +557,14 @@ ActiveRecord::Schema.define(version: 2020_07_30_160822) do
     t.string "tp_type"
     t.string "wire"
     t.integer "goal_id"
+    t.datetime "processed_data_at"
+    t.datetime "processed_notifications_at"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["pending"], name: "index_trans_on_pending"
+    t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"
+    t.index ["processed_notifications_at"], name: "index_trans_on_processed_notifications_at"
     t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true
   end
 
@@ -624,8 +636,10 @@ ActiveRecord::Schema.define(version: 2020_07_30_160822) do
     t.string "tp_id"
     t.string "onboarding_status"
     t.datetime "sent_love_note_at"
+    t.string "tp_person_id"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
     t.index ["tp_id"], name: "index_users_on_tp_id"
+    t.index ["tp_person_id"], name: "index_users_on_tp_person_id", unique: true
     t.index ["verified_at"], name: "index_users_on_verified_at"
   end
 

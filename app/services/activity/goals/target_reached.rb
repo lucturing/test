@@ -7,6 +7,15 @@ module Activity
         goal = user.goals.find_by(id: meta['id'])
         return unless goal
         return if Alert.where(user: user, event: EVENT, meta: meta).exists?
+
+        PushNotifications::Creator.new(
+          user: user,
+          title: "Congratulations. You made it 🥳",
+          body: "#{goal.nickname} goal is at #{goal.funded_perc}%. Tap to celebrate with #{user.partner&.first_name || 'your partner'}.",
+          event: EVENT,
+          meta: meta.merge('grouping' => 'goals')
+        ).create
+
         Alert.create(
           user: user,
           title: "You made it! #{goal.nickname} is at #{goal.funded_perc}%.",

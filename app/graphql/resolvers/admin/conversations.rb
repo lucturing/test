@@ -1,14 +1,32 @@
 module Resolvers
   module Admin
     class Conversations < BaseResolver
+      argument :filter, String, required: false
       type [Types::AdminConversationType], null: true
 
-      def resolve
+      def resolve(filter: 'open')
         return ::Conversation.none unless current_admin
 
-        ::Conversation.where(helpdesk: true).includes(:comments).order(
-          'comments.created_at DESC'
-        )
+        convos =
+          ::Conversation.where(helpdesk: true).includes(:comments).order(
+            'comments.created_at DESC'
+          )
+
+        return convos if filter == 'open'
+
+        if filter == 'open'
+          convos.where.not(helpdesk_status: 'resolved')
+        elsif filter == 'resolved'
+          convos.where(helpdesk_status: 'resolved')
+        elsif filter == 'unassigned'
+          convos.where(helpdesk_status: 'pending')
+        elsif filter == 'mine'
+          convos.where(assigned_admin_id: current_admin.id)
+        elsif filter == 'all'
+          convos
+        else
+          convos.where(helpdesk_status: filter)
+        end
       end
     end
   end

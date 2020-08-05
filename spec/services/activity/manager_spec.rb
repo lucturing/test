@@ -113,6 +113,12 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Goals::TargetReached
     end
 
+    it 'has the correct processor for goal_milestone_reached' do
+      expect(
+        Activity::Manager::PROCESSORS[:goal_milestone_reached]
+      ).to eq Activity::Goals::MilestoneReached
+    end
+
     it 'has the correct processor for holiday_new_years_day' do
       expect(
         Activity::Manager::PROCESSORS[:holiday_new_years_day]
