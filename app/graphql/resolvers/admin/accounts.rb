@@ -1,15 +1,13 @@
 module Resolvers
   module Admin
     class Accounts < BaseResolver
-      argument :id, ID, required: true
-      type Types::AdminAccountType, null: true
+      argument :ids, [ID], required: true
+      type [Types::AdminAccountType], null: true
 
-      def resolve(id:)
+      def resolve(ids:)
         return Account.none unless current_admin
 
-        a = Account.where(id: id)
-        p a
-        a.first
+        Account.where(id: ids)
       end
     end
   end

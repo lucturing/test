@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_07_10_151010) do
+ActiveRecord::Schema.define(version: 2020_05_11_202512) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
@@ -316,7 +316,7 @@ ActiveRecord::Schema.define(version: 2020_07_10_151010) do
     t.index ["scope"], name: "index_budget_records_on_scope"
     t.index ["start_date"], name: "index_budget_records_on_start_date"
     t.index ["user_ids", "start_date", "scope"], name: "budget_record_users_start_scope", unique: true
-    t.index ["user_ids"], name: "index_budget_records_on_user_ids", using: :gin
+    t.index ["user_ids"], name: "index_budget_records_on_user_ids"
   end
 
   create_table "cash_flow_settings", force: :cascade do |t|
@@ -374,7 +374,7 @@ ActiveRecord::Schema.define(version: 2020_07_10_151010) do
     t.text "user_ids", default: [], array: true
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["user_ids"], name: "index_category_sets_on_user_ids", using: :gin
+    t.index ["user_ids"], name: "index_category_sets_on_user_ids"
   end
 
   create_table "concierge_profiles", force: :cascade do |t|
