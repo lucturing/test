@@ -18,6 +18,7 @@
 
 class Relationship < ApplicationRecord
   belongs_to :primary_user, class_name: 'User'
+  has_many :admin_notes, as: :source
 
   scope :active, -> { where(ended_at: nil) }
 
