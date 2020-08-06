@@ -2,7 +2,24 @@ module PushNotifications
   class RollupScheduler
     attr_accessor :push_rollup
 
-    AVAILABLE_UTC_HOURS = [15, 16, 17, 18, 19, 20, 21, 22, 23, 0, 1, 2] # 9A CDT to 8P CDT
+    AVAILABLE_UTC_HOURS = [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      0,
+      1,
+      2,
+      3,
+      4
+    ] # 7A CDT to 10P CDT
 
     def initialize(push_rollup:)
       @push_rollup = push_rollup
@@ -15,11 +32,8 @@ module PushNotifications
         enqueue_at = next_delivery_time
       end
 
-      PushNotifications::RollupDeliveryJob.set(
-        wait_until: enqueue_at
-      ).perform_later(
-        push_rollup_id: push_rollup.id
-      )
+      PushNotifications::RollupDeliveryJob.set(wait_until: enqueue_at)
+        .perform_later(push_rollup_id: push_rollup.id)
       push_rollup.update(enqueued_at: enqueue_at, status: 'enqueued')
     end
 
