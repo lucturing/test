@@ -16,17 +16,18 @@ describe Mutations::CreateTransfer do
       to_id: to.id,
       to_type: to.class.to_s,
       process_at: 10.minutes.from_now.iso8601,
-      service: 'standard'
+      service: 'standard',
+      process_now: false
     }
   end
 
-  before do
-    AccessibleCounterparty.create!(
-      counterparty: from, user: user, added_by_id: user.id
-    )
-  end
-
   describe '#resolve' do
+    before do
+      AccessibleCounterparty.create!(
+        counterparty: from, user: user, added_by_id: user.id
+      )
+    end
+
     context 'user is not signed in' do
       let(:ctx) { { current_user: nil } }
 
@@ -104,6 +105,11 @@ describe Mutations::CreateTransfer do
                 id
               }
             }
+            transactions {
+              id
+              amountInCents
+              code
+            }
           }
         }
       }
@@ -132,15 +138,54 @@ describe Mutations::CreateTransfer do
       mutation(mutation_string, variables: { input: args }, context: ctx)
     end
 
-    it 'should return the expected response' do
-      xfer = response.data.dig('createTransfer', 'transfer')
-      expect(xfer).to be_present
-      expect(xfer['id']).to_not eq nil
-      expect(xfer['amountInCents']).to eq 10_000
-      expect(xfer['service']).to eq 'standard'
-      expect(xfer['processAt']).to eq process_at
-      expect(xfer.dig('from', 'id')).to eq from.id.to_s
-      expect(xfer.dig('to', 'id')).to eq to.id.to_s
+    context 'where from is a counterparty' do
+      before do
+        AccessibleCounterparty.create!(
+          counterparty: from, user: user, added_by_id: user.id
+        )
+      end
+
+      it 'should return the expected response' do
+        xfer = response.data.dig('createTransfer', 'transfer')
+        expect(xfer).to be_present
+        expect(xfer['id']).to_not eq nil
+        expect(xfer['amountInCents']).to eq 10_000
+        expect(xfer['service']).to eq 'standard'
+        expect(xfer['processAt']).to eq process_at
+        expect(xfer.dig('from', 'id')).to eq from.id.to_s
+        expect(xfer.dig('to', 'id')).to eq to.id.to_s
+      end
+    end
+
+    context 'with a processable book transfer' do
+      let(:to) { create(:account) }
+      let!(:user) { to.users.first }
+      let!(:from) { create(:goal, user_ids: to.user_ids, creator: user) }
+      let!(:goal_adjustmnet) do
+        from.goal_ledger_items.create(
+          credit_amount_in_cents: 500_000,
+          ending_balance_in_cents: 500_000,
+          source: user
+        )
+      end
+      let(:args) do
+        {
+          amount_in_cents: 10_000,
+          from_id: from.id.to_s,
+          from_type: from.class.to_s,
+          to_id: to.id.to_s,
+          to_type: to.class.to_s,
+          service: 'standard',
+          process_now: true
+        }
+      end
+
+      it 'should return transactions with the transfer' do
+        binding.pry
+        xfer = response.data.dig('createTransfer', 'transfer')
+        expect(xfer['id']).to_not eq nil
+        expect(xfer['transactions']).to_not be_empty
+      end
     end
   end
 end

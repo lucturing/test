@@ -54,11 +54,7 @@ module Transfers
 
     def handler
       @handler ||=
-        if from.is_a?(Goal) && to.is_a?(Goal)
-          Transfers::Handlers::Book
-        elsif from.is_a?(Goal) && to.is_a?(Account)
-          Transfers::Handlers::Book
-        elsif from.is_a?(Account) && to.is_a?(Goal)
+        if transfer.book?
           Transfers::Handlers::Book
         elsif from.is_a?(Counterparty) && to.is_a?(Account)
           Transfers::Handlers::AccountAndCounterparty

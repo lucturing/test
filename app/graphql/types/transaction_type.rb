@@ -46,6 +46,9 @@ module Types
           description: 'An associated transfer that originated this object'
     field :goal,
           Types::GoalType,
-          null: true, description: 'A goal associated with this transfer'
+          null: true, description: 'A goal associated with this transaction'
+    field :code,
+          String,
+          null: true, description: 'The internal code of the transaction'
   end
 end

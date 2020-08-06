@@ -24,5 +24,8 @@ module Types
     field :recurring_transfer, Types::RecurringTransferType, null: true
     field :direction, String, null: true
     field :transactions, [Types::TransactionType], null: true
+    def transactions
+      @object.trans
+    end
   end
 end

@@ -9,6 +9,7 @@
 #  creator_type          :string           not null
 #  from_type             :string           not null
 #  process_at            :datetime
+#  process_now           :boolean          default(FALSE), not null
 #  processed_at          :datetime
 #  service               :string           not null
 #  status                :string           default("hold"), not null

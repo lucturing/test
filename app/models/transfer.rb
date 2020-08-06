@@ -9,6 +9,7 @@
 #  creator_type          :string           not null
 #  from_type             :string           not null
 #  process_at            :datetime
+#  process_now           :boolean          default(FALSE), not null
 #  processed_at          :datetime
 #  service               :string           not null
 #  status                :string           default("hold"), not null
@@ -96,5 +97,9 @@ class Transfer < ApplicationRecord
     update(
       status: 'canceled', canceled_at: Time.now.utc, canceled_by_user: by_user
     )
+  end
+
+  def book?
+    ![from_type, to_type].include?('Counterparty')
   end
 end
