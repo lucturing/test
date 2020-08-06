@@ -12,6 +12,7 @@ module Transfers
              :amount_in_cents,
              :service,
              :process_at,
+             :process_now,
              to: :data
 
     alias transfer obj
@@ -47,14 +48,12 @@ module Transfers
       if errors.empty?
         obj.save if obj.valid?
 
-        if !obj.persisted?
-          if to_type == 'Goal' && user.partner
-            ActivityEvent.create(
-              event: Activity::Goals::RecurringTransferCreated::EVENT,
-              user: user.partner,
-              meta: { id: to_id, async: true }
-            )
+        if obj.persisted?
+          if obj.book? && process_now
+            obj.update(process_at: Time.now.utc)
+            Processor.new(transfer: obj).process
           end
+        else
           obj.errors.messages.map do |attr, value|
             @errors << { field: attr.to_s, error: value.join(', ') }
           end

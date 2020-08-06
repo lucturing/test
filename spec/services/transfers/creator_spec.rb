@@ -89,5 +89,74 @@ RSpec.describe Transfers::Creator do
            { field: 'creator_type', error: "can't be blank" }
          ]
     end
+
+    context 'book transfers with process now set' do
+      let(:data) do
+        {
+          from_id: account.id,
+          from_type: account.class.to_s,
+          to_id: to.id,
+          to_type: to.class.to_s,
+          service: 'standard',
+          amount_in_cents: 10_000,
+          process_at: Transfers::Processor.next_standard_time.iso8601,
+          process_now: true
+        }
+      end
+
+      it 'processes the transfer' do
+        pr = Transfers::Processor.new(transfer: Transfer.new)
+        expect(pr).to receive(:process)
+        expect(Transfers::Processor).to receive(:new).and_return pr
+        expect(subject.create.persisted?).to eq true
+      end
+    end
+
+    context 'book transfers without process now set' do
+      let(:data) do
+        {
+          from_id: account.id,
+          from_type: account.class.to_s,
+          to_id: to.id,
+          to_type: to.class.to_s,
+          service: 'standard',
+          amount_in_cents: 10_000,
+          process_at: Transfers::Processor.next_standard_time.iso8601,
+          process_now: false
+        }
+      end
+
+      it 'processes the transfer' do
+        expect(Transfers::Processor).to_not receive(:new)
+        expect(subject.create.persisted?).to eq true
+      end
+    end
+
+    context 'external transfers with process now set' do
+      let(:counterparty) { create(:counterparty, creator: user) }
+      let(:data) do
+        {
+          from_id: account.id,
+          from_type: account.class.to_s,
+          to_type: counterparty.class.to_s,
+          to_id: counterparty.id,
+          service: 'standard',
+          amount_in_cents: 10_000,
+          process_at: Transfers::Processor.next_standard_time.iso8601,
+          process_now: true
+        }
+      end
+
+      before do
+        AccessibleCounterparty.create(
+          user: user, counterparty: counterparty, added_by_id: user.id
+        )
+      end
+
+      it 'doesnt immediately process the transfer' do
+        expect(Transfers::Processor).to_not receive(:new)
+        expect(subject.create.persisted?).to eq true
+      end
+    end
   end
 end

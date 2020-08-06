@@ -16,7 +16,8 @@ describe Mutations::CreateTransfer do
       to_id: to.id,
       to_type: to.class.to_s,
       process_at: 10.minutes.from_now.iso8601,
-      service: 'standard'
+      service: 'standard',
+      process_now: false
     }
   end
 

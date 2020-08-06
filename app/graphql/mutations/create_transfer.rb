@@ -30,6 +30,11 @@ module Mutations
              required: true,
              description:
                'The date and time in ISO 8601 format that the transfer should be processed'
+    argument :process_now,
+             Boolean,
+             required: false,
+             description:
+               'Whether the transfer should process immediately (only book transfers)'
     argument :service,
              Types::Enum::TransferServiceType,
              required: false,
@@ -45,6 +50,7 @@ module Mutations
       to_type:,
       to_id:,
       process_at:,
+      process_now: false,
       service: 'standard'
     )
       unless current_user
@@ -63,6 +69,7 @@ module Mutations
             to_type: to_type,
             to_id: to_id,
             process_at: process_at,
+            process_now: process_now,
             service: service
           },
           user: current_user
