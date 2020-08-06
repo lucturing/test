@@ -1,0 +1,31 @@
+require 'rails_helper'
+
+RSpec.describe Activity::Accounts::Approved do
+  let!(:user) { create(:user) }
+  let!(:partner) do
+    create(:user, pfm_user: create(:pfm_user, first_name: 'Dave'))
+  end
+  let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
+  let(:event) do
+    ActivityEvent.new(user: user, event: 'account_created_as_partner')
+  end
+  let(:subject) { described_class.new(activity_event: event) }
+
+  describe '#process' do
+    it 'sends the approved mailer' do
+      mailer = AccountApplicationMailer.approved(user)
+      expect(mailer).to receive(:deliver)
+      expect(AccountApplicationMailer).to receive(:approved).with(
+        user
+      ).and_return mailer
+      subject.process
+    end
+  end
+
+  describe '#process_async' do
+    it 'calls process' do
+      expect(subject).to receive(:process)
+      subject.process_async
+    end
+  end
+end
