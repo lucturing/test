@@ -3,8 +3,20 @@ module Activity
     class Denied < Activity::Base
       EVENT = 'account_denied'
 
+      def account_app
+        @account_app ||= AccountApplication.find_by(id: meta['id'])
+      end
+
       def process
-        AccountApplicationMailer.rejected(user).deliver
+        if account_app
+          if account_app.kyc_status == Treasury::Apply::EQUIFAX_DECLINE
+            AccountApplicationMailer.equifax_rejected(user).deliver
+          else
+            AccountApplicationMailer.rejected(user).deliver
+          end
+        else
+          AccountApplicationMailer.rejected(user).deliver
+        end
       end
 
       def process_async

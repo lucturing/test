@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_08_06_195924) do
+ActiveRecord::Schema.define(version: 2020_08_06_205442) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -37,6 +37,7 @@ ActiveRecord::Schema.define(version: 2020_08_06_195924) do
     t.string "tp_id"
     t.integer "account_id"
     t.string "product", null: false
+    t.string "kyc_status"
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["product"], name: "index_account_applications_on_product"
     t.index ["status"], name: "index_account_applications_on_status"

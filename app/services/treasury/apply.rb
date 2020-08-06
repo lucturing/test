@@ -4,6 +4,8 @@ module Treasury
     PRODUCT = 'personal_checking'
     REJECTED_STATUS = 'rejected'
     APPROVED_STATUS = 'approved'
+    EQUIFAX_DECLINE = 'Equifax Related Decline'
+    OTHER_DECLINE = 'ID Not Validated Decline'
 
     attr_reader :user, :partner, :account_application
 
@@ -17,11 +19,17 @@ module Treasury
       return false unless account_application
       data = retrieve
       if data && data.status
-        account_application.update(status: data.status)
+        account_application.update(
+          status: data.status, kyc_status: (data.bankdata || {})['kyc_status']
+        )
 
         if data.status == REJECTED_STATUS
           account_application.users.map do |u|
-            ActivityEvent.create(event: 'account_denied', user: u)
+            ActivityEvent.create(
+              event: 'account_denied',
+              user: u,
+              meta: { id: account_application.id }
+            )
           end
         end
 

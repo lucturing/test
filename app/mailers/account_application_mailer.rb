@@ -32,12 +32,26 @@ class AccountApplicationMailer < ApplicationMailer
 
   def rejected(user)
     @user = user
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountApplicationMailer',
+      mailer: 'rejected'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Zeta Support <support@askzeta.com>',
+      subject: 'Your account approval was denied'
+    )
+  end
+
+  def equifax_rejected(user)
     @user = user
     EmailLog.create(
       user: user,
       email: user.email,
       mailer_class: 'AccountApplicationMailer',
-      mailer: 'declined'
+      mailer: 'equifax_rejected'
     )
     mail(
       to: user.delivery_email,
