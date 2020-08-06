@@ -25,7 +25,7 @@ class Comment < ApplicationRecord
   has_many :comment_read_receipts
 
   after_create :notify_subscriber_of_create
-  after_create :notify_partner
+  after_create :send_notifications
 
   def notify_subscriber_of_create
     conversation.user_ids.map do |user_id|
@@ -38,13 +38,26 @@ class Comment < ApplicationRecord
     end
   end
 
-  def notify_partner
-    if conversation.chat_enabled || body.to_s.include?('@')
+  def send_notifications
+    if creator.is_a? Admin
       User.where(id: (conversation.user_ids.map(&:to_i) - [creator_id]))
         .map do |user|
         ActivityEvent.create(
-          user: user, event: 'new_comment', meta: { id: id, async: true }
+          user: user,
+          event: Activity::Conversations::NewAdminComment::EVENT,
+          meta: { id: id, async: true }
         )
+      end
+    else
+      if conversation.chat_enabled || body.to_s.include?('@')
+        User.where(id: (conversation.user_ids.map(&:to_i) - [creator_id]))
+          .map do |user|
+          ActivityEvent.create(
+            user: user,
+            event: Activity::Conversations::NewComment::EVENT,
+            meta: { id: id, async: true }
+          )
+        end
       end
     end
   end

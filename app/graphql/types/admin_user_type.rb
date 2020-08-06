@@ -4,6 +4,7 @@ module Types
 
     field :id, ID, null: true
     field :account_applications, [Types::AccountApplicationType], null: true
+    field :accounts, [Types::AccountType], null: true
     field :completed_onboarding_at, String, null: true
     def completed_onboarding_at
       @object.completed_onboarding_at&.iso8601

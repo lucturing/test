@@ -17,4 +17,21 @@ class MessageMailer < ApplicationMailer
       subject: "New message from #{@user.partner.first_name}"
     )
   end
+
+  def admin_comment_created(comment:, user:)
+    @user = user
+    @comment = comment
+    return false unless user && comment
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'MessageMailer',
+      mailer: 'admin_comment_created'
+    )
+    mail(
+      to: user.email,
+      from: 'no-reply@askzeta.com',
+      subject: 'New message from Zeta'
+    )
+  end
 end
