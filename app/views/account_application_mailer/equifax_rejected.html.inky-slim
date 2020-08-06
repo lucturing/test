@@ -29,7 +29,15 @@ container{style="background-color: #F8F8F8;"}
         br
         br
         ' EQUIFAX CREDIT INFORMATION SERVICES
-
+        br
+        ' P.O. BOX 740241
+        br
+        ' Atlanta, GA 30374
+        br
+        br
+        ' If you feel you are receiving this message as the result of an error, please contact
+        = link_to 'Customer Service.', 'mailto:vip@askzeta.com'
+        ' Thank you for your understanding and we apologize for any inconvenience this may have caused.
 
       br
       p
