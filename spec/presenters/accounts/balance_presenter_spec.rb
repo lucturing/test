@@ -12,6 +12,7 @@ RSpec.describe Accounts::BalancePresenter do
 
   before do
     allow(account).to receive(:available_balance).and_return 100_000
+    allow(account).to receive(:current_balance).and_return 120_000
     allow(goal).to receive(:balance_in_cents).and_return 50_000
     allow(goal2).to receive(:balance_in_cents).and_return 35_000
     allow(Goal).to receive(:where).with(user_ids: account.user_ids.map(&:to_s))
@@ -22,6 +23,7 @@ RSpec.describe Accounts::BalancePresenter do
     it 'returns the expected response' do
       expect(subject.present).to eq OpenStruct.new(
            id: account.id,
+           total_current_balance: 120_000,
            total_balance: 100_000,
            savings_balance: 85_000,
            checking_balance: 15_000,
