@@ -50,7 +50,7 @@ describe Mutations::CreateTransfer do
 
       it 'returns formatted errors if theyre present' do
         resp = subject.resolve(args.merge(amount_in_cents: 0))
-        expect(resp.transfer).to eq nil
+        expect(resp.transfer.persisted?).to eq false
         expect(resp.errors).to eq [
              { path: %w[attributes amountInCents], message: "can't be zero" }
            ]
@@ -83,6 +83,7 @@ describe Mutations::CreateTransfer do
             amountInCents
             service
             processAt
+            status
             from {
               ... on Account {
                 id
@@ -110,6 +111,10 @@ describe Mutations::CreateTransfer do
               amountInCents
               code
             }
+          }
+          errors {
+            path
+            message
           }
         }
       }
@@ -161,7 +166,7 @@ describe Mutations::CreateTransfer do
       let(:to) { create(:account) }
       let!(:user) { to.users.first }
       let!(:from) { create(:goal, user_ids: to.user_ids, creator: user) }
-      let!(:goal_adjustmnet) do
+      let!(:goal_adjustment) do
         from.goal_ledger_items.create(
           credit_amount_in_cents: 500_000,
           ending_balance_in_cents: 500_000,
@@ -181,10 +186,106 @@ describe Mutations::CreateTransfer do
       end
 
       it 'should return transactions with the transfer' do
-        binding.pry
         xfer = response.data.dig('createTransfer', 'transfer')
         expect(xfer['id']).to_not eq nil
         expect(xfer['transactions']).to_not be_empty
+      end
+    end
+
+    context 'with a book transfer where the from has insufficient funds' do
+      let(:to) { create(:account) }
+      let!(:user) { to.users.first }
+      let!(:from) { create(:goal, user_ids: to.user_ids, creator: user) }
+      let!(:goal_adjustment) do
+        from.goal_ledger_items.create(
+          credit_amount_in_cents: 8_000,
+          ending_balance_in_cents: 8_000,
+          source: user
+        )
+      end
+      let(:args) do
+        {
+          amount_in_cents: 10_000,
+          from_id: from.id.to_s,
+          from_type: from.class.to_s,
+          to_id: to.id.to_s,
+          to_type: to.class.to_s,
+          service: 'standard',
+          process_now: true
+        }
+      end
+
+      it 'should return errors with no transactions' do
+        xfer = response.data.dig('createTransfer', 'transfer')
+        errors = response.data.dig('createTransfer', 'errors')
+        expect(xfer['id']).to_not eq nil
+        expect(xfer['status']).to eq 'canceled'
+        expect(xfer['transactions']).to be_empty
+        expect(errors).to eq [
+             {
+               'path' => %w[attributes fromFunds],
+               'message' =>
+                 "Balance of Goal #{
+                   from.id
+                 } must be greater than or equal to 100.00"
+             }
+           ]
+      end
+    end
+
+    context 'with a book transfer where the from and to cant be transferred between each other' do
+      let(:to) { create(:account) }
+      let!(:user) { to.users.first }
+      let!(:from) { create(:goal, user_ids: [create(:user).id], creator: user) }
+      let!(:goal_adjustment) do
+        from.goal_ledger_items.create(
+          credit_amount_in_cents: 500_000,
+          ending_balance_in_cents: 500_000,
+          source: user
+        )
+      end
+      let(:args) do
+        {
+          amount_in_cents: 10_000,
+          from_id: from.id.to_s,
+          from_type: from.class.to_s,
+          to_id: to.id.to_s,
+          to_type: to.class.to_s,
+          service: 'standard',
+          process_now: true
+        }
+      end
+
+      it 'should return errors with no transactions' do
+        xfer = response.data.dig('createTransfer', 'transfer')
+        errors = response.data.dig('createTransfer', 'errors')
+        expect(xfer['id']).to eq nil
+        expect(xfer['status']).to eq 'canceled'
+        expect(xfer['transactions']).to be_empty
+        expect(errors).to eq [
+             {
+               'message' => 'could not be found',
+               'path' => %w[attributes fromId]
+             }
+           ]
+      end
+
+      it 'should return the failed transfer error' do
+        from.update(user_ids: to.user_ids)
+        expect_any_instance_of(GoalLedgerItem).to receive(:persisted?).at_least(
+          1
+        ).times.and_return false # triggers the debit_from_goal to error
+        xfer = response.data.dig('createTransfer', 'transfer')
+        errors = response.data.dig('createTransfer', 'errors')
+        expect(xfer['id']).to_not eq nil
+        expect(xfer['status']).to eq 'canceled'
+        expect(xfer['transactions']).to be_empty
+        expect(errors).to eq [
+             {
+               'message' => "Goal #{from.id} was unable to be transferred from",
+               'path' => %w[attributes from]
+             }
+           ]
       end
     end
   end

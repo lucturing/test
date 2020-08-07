@@ -49,10 +49,7 @@ module Transfers
         obj.save if obj.valid?
 
         if obj.persisted?
-          if obj.book? && process_now
-            obj.update(process_at: Time.now.utc)
-            Processor.new(transfer: obj).process
-          end
+          handle_processing if obj.book? && process_now
         else
           obj.errors.messages.map do |attr, value|
             @errors << { field: attr.to_s, error: value.join(', ') }
@@ -60,6 +57,15 @@ module Transfers
         end
       end
       obj
+    end
+
+    def handle_processing
+      obj.update(process_at: Time.now.utc)
+      Processor.new(transfer: obj).process
+    rescue FailedTransferError => e
+      @errors << { field: 'from', error: e.message }
+    rescue InsufficientGoalFundsError => e
+      @errors << { field: 'from_funds', error: e.message }
     end
   end
 end

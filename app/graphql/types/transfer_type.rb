@@ -27,5 +27,6 @@ module Types
     def transactions
       @object.trans
     end
+    field :status, String, null: true
   end
 end
