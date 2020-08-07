@@ -22,7 +22,7 @@ module Goals
           nickname: data_obj.nickname,
           goal_type: data_obj.goal_type,
           target_amount_in_cents: data_obj.target_amount_in_cents || 0,
-          target_date: data_obj.target_date || Time.now.utc,
+          target_date: data_obj.target_date,
           creator: user,
           user_ids: data_obj.user_ids
         )
