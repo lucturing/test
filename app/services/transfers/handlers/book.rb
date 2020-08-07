@@ -44,6 +44,13 @@ module Transfers
         end
       end
 
+      def cleanup_objects
+        from_tx.destroy if from_tx.persisted?
+        to_tx.destroy if to_tx.persisted?
+        debit_from_goal.destroy if debit_from_goal&.persisted?
+        transfer.cancel!
+      end
+
       def debit_from_goal
         return nil unless from.is_a? Goal
         return @debit_from_goal if @debit_from_goal
@@ -53,12 +60,13 @@ module Transfers
             source: from_tx,
             ending_balance_in_cents: from.balance_in_cents - amount_in_cents
           )
-        unless debit_from_goal.persisted?
+        unless @debit_from_goal.persisted?
+          cleanup_objects
           raise FailedTransferError.new(
                   "#{from.class} #{from.id} was unable to be transferred from"
                 )
         end
-        debit_from_goal
+        @debit_from_goal
       end
 
       def credit_to_goal
@@ -70,13 +78,13 @@ module Transfers
             source: to_tx,
             ending_balance_in_cents: to.balance_in_cents + amount_in_cents
           )
-        unless credit_to_goal.persisted?
-          debit_from_goal.destroy if debit_from_goal&.persisted?
+        unless @credit_to_goal.persisted?
+          cleanup_objects
           raise FailedTransferError.new(
                   "#{to.class} #{to.id} was unable to be transferred to"
                 )
         end
-        credit_to_goal
+        @credit_to_goal
       end
 
       def create_trans

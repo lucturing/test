@@ -26,6 +26,7 @@ class Types::AdminConversationType < Types::BaseObject
   field :source_id, ID, null: true
   field :subject, String, null: true
   field :sublabel, String, null: true
-  field :users, [Types::UserType], null: true
+  field :users, [Types::AdminUserType], null: true
   field :user_ids, [ID], null: true
+  field :admin_notes, [Types::AdminNoteType], null: true
 end

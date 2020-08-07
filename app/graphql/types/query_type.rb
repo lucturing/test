@@ -32,4 +32,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_account_tp_data, resolver: Resolvers::Admin::AccountTpData
   field :admin_person_tp_data, resolver: Resolvers::Admin::PersonTpData
   field :admin_accounts, resolver: Resolvers::Admin::Accounts
+  field :admin_account_balances, resolver: Resolvers::Admin::AccountBalances
+  field :admin_notes_for_conversation,
+        resolver: Resolvers::Admin::NotesForConversation
 end

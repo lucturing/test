@@ -75,19 +75,25 @@ module Mutations
           user: current_user
         )
       creator.create
+      xfer = creator.transfer
 
-      if creator.transfer.persisted?
+      if xfer.persisted? && creator.errors.empty?
         if current_user.partner
           ActivityEvent.create(
             event: Activity::Transfers::Scheduled::EVENT,
             user: current_user.partner,
-            meta: { id: creator.transfer.id }
+            meta: { id: xfer.id }
           )
         end
-        OpenStruct.new(transfer: creator.transfer, errors: [])
+        OpenStruct.new(transfer: xfer, errors: [])
       else
+        if xfer.persisted? && xfer.status != 'canceled'
+          xfer.cancel!
+        else
+          xfer.status = 'canceled'
+        end
         OpenStruct.new(
-          transfer: nil,
+          transfer: xfer,
           errors:
             creator.errors.flatten.map do |e|
               error_response(e[:field], e[:error])

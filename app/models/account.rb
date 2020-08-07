@@ -81,6 +81,10 @@ class Account < ApplicationRecord
     raw_balance_data&.available_balance
   end
 
+  def current_balance
+    raw_balance_data&.current_balance
+  end
+
   def mark_first_transaction(transaction:)
     update(first_transaction_at: transaction.occurred_at)
     users.map do |user|

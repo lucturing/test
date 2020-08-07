@@ -19,7 +19,7 @@ module Types
     field :pending_relationship_status, String, null: true
     field :phone_number, String, null: true
     field :profile, Types::ProfileType, null: true
-    field :relationships, [Types::RelationshipType], null: true
+    field :relationships, [Types::AdminRelationshipType], null: true
 
     field :team_name, String, null: true
     field :user_type, String, null: true

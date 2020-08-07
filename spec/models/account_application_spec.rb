@@ -3,6 +3,7 @@
 # Table name: account_applications
 #
 #  id                   :bigint           not null, primary key
+#  kyc_status           :string
 #  product              :string           not null
 #  response             :string
 #  response_status_code :string

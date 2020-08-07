@@ -18,6 +18,8 @@ class Admin::MailController < AdminController
         AccountApplicationMailer.reminder(User.first)
       elsif params[:t] == 'rejected'
         AccountApplicationMailer.rejected(User.first)
+      elsif params[:t] == 'equifax_rejected'
+        AccountApplicationMailer.equifax_rejected(User.first)
       elsif params[:t] == 'approved'
         AccountApplicationMailer.approved(User.first)
       elsif params[:t] == 'card_activated'
