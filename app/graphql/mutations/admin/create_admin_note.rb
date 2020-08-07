@@ -1,6 +1,6 @@
 module Mutations
   module Admin
-    class CreateAdminComment < BaseMutation
+    class CreateAdminNote < BaseMutation
       argument :source_id, ID, required: true
       argument :source_type, String, required: true
       argument :body, String, required: true
