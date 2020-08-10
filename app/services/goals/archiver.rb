@@ -15,21 +15,15 @@ module Goals
       end
       cancel_pending_transfers
       cancel_recurring_transfers
-      transfer_funds_to_general
+      transfer_funds_to_checking
 
       goal.update(archiver: user, archived_at: Time.now.utc)
     end
 
-    def general_goal
-      @general_goal ||=
-        user.goals.where(goal_type: 'general').order(:created_at).first ||
-          Goal.create(
-            nickname: 'General',
-            goal_type: 'general',
-            creator: goal.creator,
-            user_ids: goal.user_ids,
-            target_amount_in_cents: 0
-          )
+    def primary_account
+      return @primary_account if @primary_account
+      ids = goal.users.map(&:accounts).flatten.map(&:id).uniq
+      @primary_account = Account.where(id: ids).first
     end
 
     private
@@ -47,14 +41,14 @@ module Goals
       end
     end
 
-    def transfer_funds_to_general
+    def transfer_funds_to_checking
       return true if goal.balance_in_cents == 0
       @xfer =
         Transfer.create(
           amount_in_cents: goal.balance_in_cents,
           creator: user,
           from: goal,
-          to: general_goal,
+          to: primary_account,
           service: 'standard'
         )
       Transfers::Processor.new(transfer: xfer).process
