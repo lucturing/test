@@ -13,7 +13,7 @@ RSpec.describe PushNotifications::RollupScheduler do
       end
     end
 
-    (3..14).to_a.map do |hour|
+    (5..12).to_a.map do |hour|
       it "returns false for the #{hour} hour UTC" do
         Timecop.freeze(Time.parse("2018-12-20 #{hour}:00:00 UTC")) do
           expect(subject.in_delivery_window?).to eq false
@@ -27,16 +27,18 @@ RSpec.describe PushNotifications::RollupScheduler do
 
     context 'when in the delivery window' do
       it 'returns the current time' do
-        Timecop.freeze(Time.parse("2018-12-20 16:00:00 UTC")) do
-          expect(subject.next_delivery_time.to_i).to eq Time.parse("2018-12-20 16:00:00 UTC").to_i
+        Timecop.freeze(Time.parse('2018-12-20 16:00:00 UTC')) do
+          expect(subject.next_delivery_time.to_i).to eq Time.parse(
+               '2018-12-20 16:00:00 UTC'
+             ).to_i
         end
       end
     end
 
     context 'outside the delivery window' do
       it 'returns the next day at 15:00 UTC' do
-        expected = Time.parse("2018-12-20 15:00:00 UTC")
-        Timecop.freeze(Time.parse("2018-12-20 05:00:00 UTC")) do
+        expected = Time.parse('2018-12-20 13:00:00 UTC')
+        Timecop.freeze(Time.parse('2018-12-20 05:00:00 UTC')) do
           expect(subject.next_delivery_time).to eq expected
         end
       end
@@ -49,15 +51,15 @@ RSpec.describe PushNotifications::RollupScheduler do
       let(:subject) { described_class.new(push_rollup: push_rollup) }
 
       before do
-        allow_any_instance_of(PushRollup).to receive(:enqueue_for_delivery).and_return true
+        allow_any_instance_of(PushRollup).to receive(
+          :enqueue_for_delivery
+        ).and_return true
         expect(subject).to receive(:in_delivery_window?).and_return true
       end
 
       it 'enqueues a job for immediately if not specified' do
         Timecop.freeze do
-          expect(
-            PushNotifications::RollupDeliveryJob
-          ).to receive(:set).with(
+          expect(PushNotifications::RollupDeliveryJob).to receive(:set).with(
             wait_until: 5.seconds.from_now
           ).and_call_original
 

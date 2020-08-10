@@ -33,7 +33,10 @@ RSpec.describe PushNotificationLog, type: :model do
     it 'enqueues the receipt job if it has a rollup' do
       rollup.save!
       log.save!
-      expect(PushNotifications::ReceiptCheckJob).to receive(:perform_later).with(id: log.reload.id).at_least(:once)
+      expect(PushNotifications::ReceiptCheckJob).to receive_message_chain(
+        :set,
+        :perform_later
+      ).with(id: log.reload.id)
       log.update(push_rollup_id: rollup.id)
       log.enqueue_receipt_check
     end

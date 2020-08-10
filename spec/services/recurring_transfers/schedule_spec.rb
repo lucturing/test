@@ -140,9 +140,11 @@ RSpec.describe RecurringTransfers::Schedule do
         end
 
         it 'returns the expected date' do
-          expect(subject.date_two).to eq Time.parse(
-               "#{Time.now.utc.year}-08-08 10:45:00 PST"
-             )
+          Timecop.freeze(Date.parse('2020-08-01')) do
+            expect(subject.date_two).to eq Time.parse(
+                 "#{Time.now.utc.year}-08-08 10:45:00 PST"
+               )
+          end
         end
       end
     end
