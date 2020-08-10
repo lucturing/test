@@ -1,0 +1,23 @@
+# == Schema Information
+#
+# Table name: statements
+#
+#  id         :bigint           not null, primary key
+#  date       :date             not null
+#  scope      :string           not null
+#  url        :string           not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#  account_id :integer          not null
+#
+# Indexes
+#
+#  index_statements_on_account_id_and_date_and_scope  (account_id,date,scope) UNIQUE
+#
+class Statement < ApplicationRecord
+  belongs_to :account
+
+  validates_presence_of :scope, :url, :account_id
+
+  scope :monthly, -> { where(scope: 'monthly') }
+end

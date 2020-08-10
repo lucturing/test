@@ -85,6 +85,7 @@ RSpec.describe Maintenance::Tasks do
       expect(Cards::UsageReminderJob).to receive(:perform_later)
       expect(AccountApplications::ReminderJob).to receive(:perform_later)
       expect(Accounts::CardOnItsWayJob).to receive(:perform_later)
+      expect(Accounts::StatementSyncJob).to receive(:perform_later)
       subject.run_daily
     end
 
