@@ -1,0 +1,56 @@
+module Accounts
+  class StatementSync
+    attr_reader :account
+
+    def self.enqueue_all
+      Account.pluck(:id).map do |id|
+        Accounts::StatementSyncJob.perform_later(account_id: id)
+      end
+    end
+
+    def initialize(account:)
+      @account = account
+    end
+
+    # current assumes monthly
+    def process(
+      from: 1.month.ago.beginning_of_month, to: 1.month.ago.beginning_of_month
+    )
+      get_statements(from: from, to: to).map { |data| upsert(data: data) }
+    end
+
+    private
+
+    def upsert(data:)
+      d = OpenStruct.new(data)
+      date = Date.parse("#{d[:date]}-01").end_of_month
+      existing = account.statements.find_by(date: date, scope: d.type)
+      if existing
+        existing.update(url: d.url)
+        existing # return the object
+      else
+        account.statements.create(date: date, url: d.url, scope: d.type)
+      end
+    end
+
+    def get_statements(from:, to:)
+      d = from
+      statements = []
+      while d <= to
+        statements << statement_for(date: d)
+        d += 1.month
+      end
+      statements.compact
+    end
+
+    def statement_for(date:)
+      response = client.retrieve(date: date)
+
+      response.success? ? response.data : nil
+    end
+
+    def client
+      @client ||= Treasury::Statement.new(account: account)
+    end
+  end
+end

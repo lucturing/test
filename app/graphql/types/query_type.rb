@@ -22,6 +22,7 @@ class Types::QueryType < Types::BaseObject
   field :push_settings, resolver: Resolvers::PushSettings
   field :ping, resolver: Resolvers::Ping
   field :spend_over_time, resolver: Resolvers::SpendOverTime
+  field :statements, resolver: Resolvers::Statements
   field :verify_address, resolver: Resolvers::VerifyAddress
   field :zipcode_autocomplete, resolver: Resolvers::ZipcodeAutocomplete
 

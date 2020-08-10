@@ -43,6 +43,7 @@ class Account < ApplicationRecord
   has_many :recurring_transfers_to, class_name: 'RecurringTransfer', as: :to
   has_many :transfers_from, class_name: 'Transfer', as: :from
   has_many :transfers_to, class_name: 'Transfer', as: :to
+  has_many :statements
 
   def user_ids
     users.map(&:id)

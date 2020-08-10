@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_04_27_191718) do
+ActiveRecord::Schema.define(version: 2020_07_10_151010) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
@@ -316,7 +316,11 @@ ActiveRecord::Schema.define(version: 2020_04_27_191718) do
     t.index ["scope"], name: "index_budget_records_on_scope"
     t.index ["start_date"], name: "index_budget_records_on_start_date"
     t.index ["user_ids", "start_date", "scope"], name: "budget_record_users_start_scope", unique: true
+<<<<<<< HEAD
     t.index ["user_ids"], name: "index_budget_records_on_user_ids"
+=======
+    t.index ["user_ids"], name: "index_budget_records_on_user_ids", using: :gin
+>>>>>>> f363a116224449b590accb12587b84e1e650a95e
   end
 
   create_table "cash_flow_settings", force: :cascade do |t|
@@ -374,7 +378,11 @@ ActiveRecord::Schema.define(version: 2020_04_27_191718) do
     t.text "user_ids", default: [], array: true
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+<<<<<<< HEAD
     t.index ["user_ids"], name: "index_category_sets_on_user_ids"
+=======
+    t.index ["user_ids"], name: "index_category_sets_on_user_ids", using: :gin
+>>>>>>> f363a116224449b590accb12587b84e1e650a95e
   end
 
   create_table "concierge_profiles", force: :cascade do |t|
@@ -744,6 +752,10 @@ ActiveRecord::Schema.define(version: 2020_04_27_191718) do
     t.datetime "updated_at", null: false
     t.string "ownership", default: "personal", null: false
     t.index ["ownership"], name: "index_local_transaction_rules_on_ownership"
+<<<<<<< HEAD
+=======
+    t.index ["user_id", "active"], name: "index_local_transaction_rules_on_user_id_and_active"
+>>>>>>> f363a116224449b590accb12587b84e1e650a95e
   end
 
   create_table "mail_subscribers", force: :cascade do |t|
@@ -941,7 +953,11 @@ ActiveRecord::Schema.define(version: 2020_04_27_191718) do
     t.string "team_name"
     t.index ["active"], name: "index_relationships_on_active"
     t.index ["creator_id"], name: "index_relationships_on_creator_id"
+<<<<<<< HEAD
     t.index ["user_ids"], name: "index_relationships_on_user_ids", unique: true
+=======
+    t.index ["user_ids"], name: "index_relationships_on_user_ids", using: :gin
+>>>>>>> f363a116224449b590accb12587b84e1e650a95e
   end
 
   create_table "reportable_events", force: :cascade do |t|
@@ -1161,6 +1177,10 @@ ActiveRecord::Schema.define(version: 2020_04_27_191718) do
     t.string "new_value"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+<<<<<<< HEAD
+=======
+    t.index ["created_at"], name: "index_transaction_change_logs_on_created_at"
+>>>>>>> f363a116224449b590accb12587b84e1e650a95e
     t.index ["transaction_id"], name: "index_transaction_change_logs_on_transaction_id"
   end
 

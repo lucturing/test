@@ -4,7 +4,7 @@ RSpec.describe Goals::Archiver do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:counterparty) { create(:counterparty, creator: user) }
-  let(:goal) { create(:goal, user_ids: [user.id], creator: user) }
+  let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
 
   let(:subject) { described_class.new(goal: goal, user: user) }
 
@@ -99,29 +99,15 @@ RSpec.describe Goals::Archiver do
         )
       end
 
-      it 'creates a new general goal and transfers the balance to it' do
+      it 'transfers the balance to the main account' do
         expect(goal.balance_in_cents).to eq 10_000
         expect(user.goals.find_by(goal_type: 'general')).to be_nil
-        expect { subject.process }.to change(Goal, :count).by(1)
-        general = user.reload.goals.find_by(goal_type: 'general')
-        expect(general).to be_present
-        expect(general.user_ids).to eq goal.user_ids
-        expect(general.balance_in_cents).to eq 10_000
-        expect(goal.balance_in_cents).to eq 0
-      end
+        subject.process
 
-      it 'doesnt create a new goal if the user has a general goal' do
-        expect(goal.balance_in_cents).to eq 10_000
-        general =
-          Goal.create!(
-            nickname: 'General',
-            goal_type: 'general',
-            creator: user,
-            user_ids: goal.user_ids,
-            target_amount_in_cents: 0
-          )
-        expect { subject.process }.to_not change(Goal, :count)
-        expect(general.balance_in_cents).to eq 10_000
+        expect(subject.xfer).to be_present
+        expect(subject.xfer.to).to eq account
+        expect(subject.xfer.from).to eq goal
+        expect(subject.xfer.amount_in_cents).to eq 10_000
         expect(goal.balance_in_cents).to eq 0
       end
     end
