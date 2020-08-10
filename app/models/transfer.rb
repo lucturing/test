@@ -100,6 +100,8 @@ class Transfer < ApplicationRecord
   end
 
   def book?
-    ![from_type, to_type].include?('Counterparty')
+    valid_transferrables = %w[Account Goal]
+    ![from_type, to_type].include?('Counterparty') &&
+      from_type.in?(valid_transferrables) && to_type.in?(valid_transferrables)
   end
 end

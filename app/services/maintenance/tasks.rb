@@ -27,6 +27,7 @@ module Maintenance
       Alerter::ExpireJob.perform_later
       Cards::UsageReminderJob.perform_later
       AccountApplications::ReminderJob.perform_later
+      Accounts::StatementSyncJob.perform_later
       if Time.now.utc.month == 1 && Time.now.utc.day == 1
         Holidays::NewYearsJob.perform_later
       end

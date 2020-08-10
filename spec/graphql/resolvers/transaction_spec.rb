@@ -59,6 +59,14 @@ describe Resolvers::Transaction do
             name
             description
             pending
+            goal {
+              id
+            }
+            ownership
+            pending
+            transfer {
+              id
+            }
           }
         }
       GRAPHQL
