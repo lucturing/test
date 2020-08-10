@@ -85,6 +85,13 @@ describe Mutations::EditTransaction do
               name
               description
               pending
+              goal {
+                id
+              }
+              transfer {
+                id
+              }
+              ownership
             }
             errors {
               path
