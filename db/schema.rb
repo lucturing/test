@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_08_10_152317) do
+ActiveRecord::Schema.define(version: 2020_08_11_213536) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -374,7 +374,7 @@ ActiveRecord::Schema.define(version: 2020_08_10_152317) do
   create_table "goals", force: :cascade do |t|
     t.string "goal_type", null: false
     t.string "nickname", null: false
-    t.integer "target_amount_in_cents", null: false
+    t.integer "target_amount_in_cents"
     t.date "target_date"
     t.integer "creator_id", null: false
     t.text "user_ids", default: [], null: false, array: true
