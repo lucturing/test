@@ -36,4 +36,5 @@ class Types::QueryType < Types::BaseObject
   field :admin_notes, resolver: Resolvers::Admin::AdminNotes
   field :admin_person_tp_data, resolver: Resolvers::Admin::PersonTpData
   field :admin_users, resolver: Resolvers::Admin::Users
+  field :admin_transactions, resolver: Resolvers::Admin::Transactions
 end
