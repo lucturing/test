@@ -17,6 +17,7 @@ module Mutations
             )
           )
         end
+
         source = source_type.constantize.find_by(id: source_id)
 
         unless source
@@ -27,6 +28,7 @@ module Mutations
             )
           )
         end
+
         note =
           AdminNote.create(source: source, creator: current_admin, body: body)
 

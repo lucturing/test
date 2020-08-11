@@ -11,7 +11,7 @@
 #  funded_three_quarters_at :datetime
 #  goal_type                :string           not null
 #  nickname                 :string           not null
-#  target_amount_in_cents   :integer          not null
+#  target_amount_in_cents   :integer
 #  target_date              :date
 #  user_ids                 :text             default([]), not null, is an Array
 #  created_at               :datetime         not null
@@ -75,7 +75,9 @@ class Goal < ApplicationRecord
   end
 
   def notify_owners_of_target_reached
-    return false unless persisted? && funded_perc >= 100
+    unless persisted? && target_amount_in_cents.to_i > 0 && funded_perc >= 100
+      return false
+    end
     user_ids.map do |u_id|
       ActivityEvent.create(
         user_id: u_id.to_i,
@@ -86,7 +88,7 @@ class Goal < ApplicationRecord
   end
 
   def funded_perc
-    return 100 if target_amount_in_cents == 0
+    return 100 if target_amount_in_cents.to_i == 0
     ((balance_in_cents.to_f / target_amount_in_cents) * 100).to_i
   end
 

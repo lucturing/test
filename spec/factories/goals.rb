@@ -11,7 +11,7 @@
 #  funded_three_quarters_at :datetime
 #  goal_type                :string           not null
 #  nickname                 :string           not null
-#  target_amount_in_cents   :integer          not null
+#  target_amount_in_cents   :integer
 #  target_date              :date
 #  user_ids                 :text             default([]), not null, is an Array
 #  created_at               :datetime         not null

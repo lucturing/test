@@ -25,7 +25,7 @@ RSpec.describe AnalyticsEvent, type: :model do
   let(:event) do
     build(
       :analytics_event,
-      name: 'overview-viewed', target: 'system', pfm_identity: identity
+      name: 'overview-interaction', target: 'system', pfm_identity: identity
     )
   end
 
