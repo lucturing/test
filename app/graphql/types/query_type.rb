@@ -27,13 +27,13 @@ class Types::QueryType < Types::BaseObject
   field :zipcode_autocomplete, resolver: Resolvers::ZipcodeAutocomplete
 
   # Admin
-  field :admin_current_admin, resolver: Resolvers::Admin::CurrentAdmin
-  field :admin_conversations, resolver: Resolvers::Admin::Conversations
-  field :admin_users, resolver: Resolvers::Admin::Users
-  field :admin_account_tp_data, resolver: Resolvers::Admin::AccountTpData
-  field :admin_person_tp_data, resolver: Resolvers::Admin::PersonTpData
   field :admin_accounts, resolver: Resolvers::Admin::Accounts
+  field :admin_account_tp_data, resolver: Resolvers::Admin::AccountTpData
   field :admin_account_balances, resolver: Resolvers::Admin::AccountBalances
-  field :admin_notes_for_conversation,
-        resolver: Resolvers::Admin::NotesForConversation
+  field :admin_current_admin, resolver: Resolvers::Admin::CurrentAdmin
+  field :admin_conversation, resolver: Resolvers::Admin::Conversation
+  field :admin_conversations, resolver: Resolvers::Admin::Conversations
+  field :admin_notes, resolver: Resolvers::Admin::AdminNotes
+  field :admin_person_tp_data, resolver: Resolvers::Admin::PersonTpData
+  field :admin_users, resolver: Resolvers::Admin::Users
 end
