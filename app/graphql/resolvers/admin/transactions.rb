@@ -39,7 +39,7 @@ module Resolvers
             nil
           end
 
-        account = Account.find(account_id)
+        account = Account.find(args[:account_id])
         trans =
           ::Transactions::FilteredQuery.new(
             user: account.users.first,
