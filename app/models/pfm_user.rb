@@ -112,6 +112,8 @@ class PfmUser < PfmBase
 
   alias identity reportable_identity
 
+  delegate :analytics_events, to: :reportable_identity
+
   class << self
     def kevin
       find_by(email: 'kevin@askzeta.com')

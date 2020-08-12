@@ -28,10 +28,13 @@ module Mutations
       if errors.present?
         return OpenStruct.new(user: nil, errors: errors, auth_token: nil)
       end
-
+      existing_pfm = true
       pfm_user = PfmUser.find_by(email: email)
 
-      pfm_user = PfmUser.new(email: email, password: password) if !pfm_user
+      if !pfm_user
+        pfm_user = PfmUser.new(email: email, password: password)
+        existing_pfm = false
+      end
 
       if pfm_user.save
         user = User.create(pfm_user_id: pfm_user.id)
@@ -39,6 +42,13 @@ module Mutations
         if identity && !identity.source_id.present?
           identity.update(source: pfm_user)
         end
+        AnalyticsEvent.create(
+          pfm_identity: user.reportable_identity,
+          name: 'user-sign-up',
+          data: { pfm_user: existing_pfm, user_type: 'primary' },
+          source: 'ruby',
+          target: 'mixpanel'
+        )
         OpenStruct.new(user: user, errors: [], auth_token: pfm_user.auth_token)
       else
         OpenStruct.new(

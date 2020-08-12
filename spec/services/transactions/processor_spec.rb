@@ -8,8 +8,8 @@ RSpec.describe Transactions::Processor do
     Relationship.create_couple(user: user, partner: partner)
   end
   let!(:card) { create(:card, account: account, status: 'active') }
-  let(:t1) { create(:tran, account: account) }
-  let(:t2) { create(:tran, account: account) }
+  let(:t1) { create(:tran, account: account, amount_in_cents: 10_000) }
+  let(:t2) { create(:tran, account: account, amount_in_cents: -10_000) }
 
   let(:subject) do
     described_class.new(account: account, transactions: [t1, t2])
@@ -71,8 +71,18 @@ RSpec.describe Transactions::Processor do
   end
 
   describe '#update_account_timestamps' do
-    let!(:t1) { create(:tran, account: account, occurred_at: 1.day.ago) }
-    let!(:t2) { create(:tran, account: account, occurred_at: Time.now.utc) }
+    let!(:t1) do
+      create(
+        :tran,
+        account: account, occurred_at: 1.day.ago, amount_in_cents: 10_000
+      )
+    end
+    let!(:t2) do
+      create(
+        :tran,
+        account: account, occurred_at: Time.now.utc, amount_in_cents: -10_000
+      )
+    end
 
     it 'triggers the account to mark its first transaction if not set' do
       expect(subject.account.first_transaction_at).to eq nil
@@ -86,6 +96,29 @@ RSpec.describe Transactions::Processor do
       account.update(first_transaction_at: 1.day.ago)
       expect(account).to_not receive(:mark_first_transaction)
       subject.update_account_timestamps
+    end
+
+    it 'marks the account funded and records an event if there is a credit transaction and funded hasnt been set' do
+      expect(account.initially_funded_at).to eq nil
+      subject.update_account_timestamps
+      expect(account.reload.initially_funded_at).to_not eq nil
+      [user.reload, partner.reload].map do |u|
+        expect(u.analytics_events.count).to eq 1
+        evt = u.analytics_events.last
+        expect(evt.name).to eq 'account-activated'
+        expect(evt.data).to eq({ 'amount' => '100.00' })
+        expect(evt.source).to eq 'ruby'
+        expect(evt.target).to eq 'mixpanel'
+      end
+    end
+
+    it 'doesnt change the account funded and event if the account is already funded' do
+      t = Time.now.utc
+      account.update(initially_funded_at: t)
+      orig_count = AnalyticsEvent.count
+      subject.update_account_timestamps
+      expect(AnalyticsEvent.count).to eq orig_count
+      expect(account.reload.initially_funded_at).to eq t
     end
   end
 end

@@ -9,6 +9,14 @@ module Activity
 
       def process
         if account_app
+          AnalyticsEvent.create(
+            pfm_identity: user.reportable_identity,
+            name: 'application-submitted',
+            data: { response: 'fail' },
+            source: 'ruby',
+            target: 'mixpanel'
+          )
+
           if account_app.kyc_status == Treasury::Apply::EQUIFAX_DECLINE
             AccountApplicationMailer.equifax_rejected(user).deliver
           else
