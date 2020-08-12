@@ -78,7 +78,5 @@ module Mutations
         }
       )
     end
-
-    def invalid_creds; end
   end
 end

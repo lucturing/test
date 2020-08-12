@@ -38,9 +38,11 @@ FactoryBot.define do
     end
     status { 'submitted' }
     mask { 1111 }
-
     after(:build) do |a|
-      owners = [create(:user), create(:user)]
+      owners = [
+        create(:user, pfm_user: create(:pfm_user)),
+        create(:user, pfm_user: create(:pfm_user))
+      ]
       a.account_application =
         create(:account_application, user_ids: owners.map(&:id))
     end

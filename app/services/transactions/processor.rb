@@ -27,6 +27,22 @@ module Transactions
         )
       end
 
+      if account.initially_funded_at.nil? && transactions.credit.count > 0
+        account.update(initially_funded_at: Time.now.utc)
+        account.users.map do |user|
+          AnalyticsEvent.create(
+            pfm_identity: user.reportable_identity,
+            name: 'account-activated',
+            data: {
+              amount:
+                '%.2f' % (transactions.credit.sum(:amount_in_cents).to_f / 100)
+            },
+            source: 'ruby',
+            target: 'mixpanel'
+          )
+        end
+      end
+
       if account.first_debited_at.nil? && transactions.debit.count > 0
         account.update(first_debited_at: Time.now.utc)
       end

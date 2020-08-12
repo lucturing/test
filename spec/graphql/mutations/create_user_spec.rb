@@ -1,41 +1,23 @@
 require 'rails_helper'
 
 describe Mutations::CreateUser do
-  let(:ctx) { { } }
-  let(:subject) do
-    described_class.new(
-      object: nil,
-      context: ctx,
-      field: nil
-    )
-  end
+  let(:ctx) { {} }
+  let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
   describe '#resolve' do
-    # context 'with an authenticated user' do
-    #   let(:user) { create(:user) }
-    #   let(:ctx) { { current_user: user } }
-
-    #   it 'returns an error' do
-    #     resp = subject.resolve(email: 'test@test.com', password: 'password')
-    #     expect(resp.user).to eq nil
-    #     expect(resp.errors).to eq [{
-    #       path: ['attributes', 'user'],
-    #       message: 'cannot be currently signed in'
-    #     }]
-    #   end
-    # end
-
     context 'without an authenticated user' do
       describe 'invalid arguments' do
         it 'requires email and password and optional takes global id' do
-          expect{ subject.resolve }.to raise_error ArgumentError
-          expect{ subject.resolve(email: 'test@test.com') }.to raise_error ArgumentError
-          expect{ subject.resolve(email: 'test@test.com', password: 'P@ssw0rd') }.to_not raise_error
+          expect { subject.resolve }.to raise_error ArgumentError
+          expect {
+            subject.resolve(email: 'test@test.com')
+          }.to raise_error ArgumentError
+          expect {
+            subject.resolve(email: 'test@test.com', password: 'P@ssw0rd')
+          }.to_not raise_error
           expect do
             subject.resolve(
-              email: 'test@test.com',
-              password: 'P@ssw0rd',
-              global_id: '12345'
+              email: 'test@test.com', password: 'P@ssw0rd', global_id: '12345'
             )
           end.to_not raise_error
         end
@@ -43,44 +25,40 @@ describe Mutations::CreateUser do
         it 'raises an error if the email or password are empty' do
           r = subject.resolve(email: '', password: '')
           expect(r.user).to eq nil
-          expect(r.errors).to match_array([
-            {
-              path: ['attributes', 'email'],
-              message: 'must be present'
-            },
-            {
-              path: ['attributes', 'password'],
-              message: 'must be present'
-            }
-          ])
+          expect(r.errors).to match_array(
+            [
+              { path: %w[attributes email], message: 'must be present' },
+              { path: %w[attributes password], message: 'must be present' }
+            ]
+          )
         end
 
         it 'raises an error if the email is already taken' do
           user = create(:user)
           r = subject.resolve(email: user.email, password: 'P@ssw0rd')
           expect(r.user).to eq nil
-          expect(r.errors).to eq [{
-            path: ['attributes', 'email'],
-            message: 'is already taken'
-          }]
+          expect(r.errors).to eq [
+               { path: %w[attributes email], message: 'is already taken' }
+             ]
         end
 
         it 'raises an error if the email doesnt pass validation' do
           r = subject.resolve(email: 'not an email', password: 'P@ssw0rd')
           expect(r.user).to eq nil
-          expect(r.errors).to eq [{
-            path: ['attributes', 'email'],
-            message: 'is invalid'
-          }]
+          expect(r.errors).to eq [
+               { path: %w[attributes email], message: 'is invalid' }
+             ]
         end
 
         it 'raises an error if the password doesnt pass validation' do
           r = subject.resolve(email: build(:user).email, password: 'pass')
           expect(r.user).to eq nil
-          expect(r.errors).to eq [{
-            path: ['attributes', 'password'],
-            message: 'is too short (minimum is 6 characters)'
-          }]
+          expect(r.errors).to eq [
+               {
+                 path: %w[attributes password],
+                 message: 'is too short (minimum is 6 characters)'
+               }
+             ]
         end
       end
 
@@ -95,7 +73,21 @@ describe Mutations::CreateUser do
           expect(r.user.pfm_user).to be_a PfmUser
           expect(r.user.persisted?).to eq true
           expect(r.user.pfm_user.persisted?).to eq true
-          expect(PfmUser.find_by(email: email).valid_password?(password)).to eq true
+          expect(
+            PfmUser.find_by(email: email).valid_password?(password)
+          ).to eq true
+        end
+
+        it 'creates an analytics event for the user' do
+          user = subject.resolve(email: email, password: password).user
+          expect(user.analytics_events.count).to eq 1
+          evt = user.analytics_events.last
+          expect(evt.name).to eq 'user-sign-up'
+          expect(evt.data).to eq(
+            { 'pfm_user' => false, 'user_type' => 'primary' }
+          )
+          expect(evt.source).to eq 'ruby'
+          expect(evt.target).to eq 'mixpanel'
         end
 
         describe 'with an existing identity' do
@@ -103,7 +95,9 @@ describe Mutations::CreateUser do
 
           it 'updates an existing unclaimed identity to the new user' do
             expect(identity.source).to eq nil
-            subject.resolve(email: email, password: password, global_id: identity.global_id)
+            subject.resolve(
+              email: email, password: password, global_id: identity.global_id
+            )
             user = PfmUser.find_by(email: email)
             expect(identity.reload.source).to eq user
           end
