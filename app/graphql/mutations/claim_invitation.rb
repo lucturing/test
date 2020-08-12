@@ -71,6 +71,7 @@ module Mutations
         pfm_user = PfmUser.find_by(email: invitation.email)
       end
 
+      existing_pfm = true
       if pfm_user
         pfm_user.update(
           first_name: sender.pending_partner_first_name.to_s,
@@ -81,6 +82,7 @@ module Mutations
 
         user.pfm_user = pfm_user
       else
+        existing_pfm = false
         temp_pass = SecureRandom.hex
         pfm_user =
           PfmUser.create(
@@ -107,6 +109,13 @@ module Mutations
       user.team_name = invitation.sender.team_name
 
       if user.save
+        AnalyticsEvent.create(
+          pfm_identity: user.reportable_identity,
+          name: 'user-sign-up',
+          data: { pfm_user: existing_pfm, user_type: 'partner' },
+          source: 'ruby',
+          target: 'mixpanel'
+        )
         invitation.update(claimed_at: Time.now.utc)
         Relationship.create_couple(
           user: invitation.sender,

@@ -110,6 +110,16 @@ describe Mutations::ClaimInvitation do
         expect(claimed_user.email).to eq claimant.email
         expect(claimed_user.phone_number).to eq claimant.phone_number
       end
+
+      it 'creates an analytics event for the user' do
+        user = resolve[:user]
+        expect(user.analytics_events.count).to eq 1
+        evt = user.analytics_events.last
+        expect(evt.name).to eq 'user-sign-up'
+        expect(evt.data).to eq({ 'pfm_user' => true, 'user_type' => 'partner' })
+        expect(evt.source).to eq 'ruby'
+        expect(evt.target).to eq 'mixpanel'
+      end
     end
 
     context 'pfm_user doesnt exist for claimant' do
@@ -152,6 +162,18 @@ describe Mutations::ClaimInvitation do
         expect(response[:user]).to eq user.reload.partner
         expect(response[:errors]).to eq []
         expect(response[:auth_token]).to_not eq nil
+      end
+
+      it 'creates an analytics event for the user' do
+        user = resolve[:user]
+        expect(user.analytics_events.count).to eq 1
+        evt = user.analytics_events.last
+        expect(evt.name).to eq 'user-sign-up'
+        expect(evt.data).to eq(
+          { 'pfm_user' => false, 'user_type' => 'partner' }
+        )
+        expect(evt.source).to eq 'ruby'
+        expect(evt.target).to eq 'mixpanel'
       end
     end
 

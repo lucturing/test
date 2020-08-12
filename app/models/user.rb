@@ -67,9 +67,11 @@ class User < ApplicationRecord
     phone_number
     global_tracking_id
     events
+    analytics_events
   ].map { |a| delegate a, to: :pfm_user, allow_nil: true }
 
   after_create :log_creation
+  after_create :initialize_identity
   before_create :set_verification_code
 
   {
@@ -131,16 +133,16 @@ class User < ApplicationRecord
     User.find_by(id: relationships.active.last.user_ids - [id.to_s])
   end
 
-  def reportable_identity
-    return @reportable_identity if @reportable_identity
-    @reportable_identity = pfm_user.identity
-    return @reportable_identity if @reportable_identity
-
+  def initialize_identity
+    return unless pfm_user
     pfm_user.reportable_identity =
       PfmIdentity.create(source_type: 'User', source_id: pfm_user.id)
-    @reportable_identity = pfm_user.identity
   rescue ActiveRecord::RecordNotUnique
     pfm_user.identity
+  end
+
+  def reportable_identity
+    @reportable_identity ||= pfm_user.identity
   end
 
   def track_event(event:, event_at: Time.now.utc, meta: {})

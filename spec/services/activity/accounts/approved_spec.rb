@@ -20,6 +20,16 @@ RSpec.describe Activity::Accounts::Approved do
       ).and_return mailer
       subject.process
     end
+
+    it 'creates an analytics event for the user' do
+      subject.process
+      expect(user.analytics_events.count).to eq 1
+      evt = user.analytics_events.last
+      expect(evt.name).to eq 'application-submitted'
+      expect(evt.data).to eq({ 'response' => 'pass' })
+      expect(evt.source).to eq 'ruby'
+      expect(evt.target).to eq 'mixpanel'
+    end
   end
 
   describe '#process_async' do

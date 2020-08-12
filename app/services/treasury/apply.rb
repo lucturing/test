@@ -6,6 +6,7 @@ module Treasury
     APPROVED_STATUS = 'approved'
     EQUIFAX_DECLINE = 'Equifax Related Decline'
     OTHER_DECLINE = 'ID Not Validated Decline'
+    MANUAL_REVIEW = 'manual_review'
 
     attr_reader :user, :partner, :account_application
 
@@ -29,6 +30,16 @@ module Treasury
               event: 'account_denied',
               user: u,
               meta: { id: account_application.id }
+            )
+          end
+        elsif data.status == MANUAL_REVIEW
+          account_application.users.map do |u|
+            AnalyticsEvent.create(
+              pfm_identity: user.reportable_identity,
+              name: 'application-submitted',
+              data: { response: 'other' },
+              source: 'ruby',
+              target: 'mixpanel'
             )
           end
         end
