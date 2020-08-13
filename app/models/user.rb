@@ -142,7 +142,10 @@ class User < ApplicationRecord
   end
 
   def reportable_identity
-    @reportable_identity ||= pfm_user.identity
+    return @reportable_identity if @reportable_identity
+    @reportable_identity = pfm_user.identity
+    @reportable_identity = initialize_identity if !@reportable_identity
+    @reportable_identity
   end
 
   def track_event(event:, event_at: Time.now.utc, meta: {})

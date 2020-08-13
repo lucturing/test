@@ -60,7 +60,8 @@ RSpec.describe User, type: :model do
     let(:user) { create(:user) }
 
     it 'creates a new identity if one doesnt already exist' do
-      expect(user.pfm_user.reportable_identity).to eq nil
+      user.pfm_user.reportable_identity.destroy
+      expect(user.reload.pfm_user.reportable_identity).to eq nil
       expect { user.reportable_identity }.to change(PfmIdentity, :count).by(1)
       expect(user.reportable_identity).to be_present
     end
