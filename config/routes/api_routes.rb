@@ -4,6 +4,7 @@ module ApiRoutes
       post '/graphql', to: 'graphql#execute'
       post '/webhooks/plaid', to: 'webhooks#plaid'
       post '/webhooks/tp', to: 'webhooks#tp'
+      post '/webhooks/mandrill', to: 'webhooks#mandrill'
       mount ActionCable.server, at: '/cable'
     end
   end

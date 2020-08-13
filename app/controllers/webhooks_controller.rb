@@ -17,4 +17,9 @@ class WebhooksController < ApplicationController
 
     render json: {}, status: :pk
   end
+
+  def mandrill
+    record = WebhookRecord.create(source: 'mandrill', params: params)
+    Webhooks::MandrillJob.perform_later(id: record.id)
+  end
 end

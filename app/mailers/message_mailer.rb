@@ -10,7 +10,7 @@ class MessageMailer < ApplicationMailer
       mailer_class: 'MessageMailer',
       mailer: 'message_digest'
     )
-
+    headers['X-MC-Tags'] = 'message-digest'
     mail(
       to: digest.user.delivery_email,
       from: 'no-reply@askzeta.com',
@@ -28,6 +28,7 @@ class MessageMailer < ApplicationMailer
       mailer_class: 'MessageMailer',
       mailer: 'admin_comment_created'
     )
+    headers['X-MC-Tags'] = 'message-from-admin'
     mail(
       to: user.email,
       from: 'no-reply@askzeta.com',

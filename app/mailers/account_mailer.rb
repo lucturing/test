@@ -1,6 +1,7 @@
 class AccountMailer < ApplicationMailer
   def fund_account(user:)
     @user = user
+    headers['X-MC-Tags'] = 'account-fund'
     EmailLog.create(
       user: user,
       email: user.email,
@@ -17,7 +18,7 @@ class AccountMailer < ApplicationMailer
   def direct_deposit(user:, account:, no_attachment: false)
     @user = user
     @account = account
-
+    headers['X-MC-Tags'] = 'direct-deposit-form'
     EmailLog.create(
       user: user,
       email: user.email,

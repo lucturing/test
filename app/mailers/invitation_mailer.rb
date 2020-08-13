@@ -9,7 +9,7 @@ class InvitationMailer < ApplicationMailer
       mailer_class: 'InvitationMailer',
       mailer: 'invited'
     )
-
+    headers['X-MC-Tags'] = 'invitation-send'
     mail(
       to:
         (
@@ -30,7 +30,7 @@ class InvitationMailer < ApplicationMailer
   def reminder(invitation)
     @invitation = invitation
     @sender = invitation.sender
-
+    headers['X-MC-Tags'] = 'invitation-reminder'
     EmailLog.create(
       user: nil,
       email: invitation.email,
