@@ -9,17 +9,26 @@ module Mutations
     field :errors, [Types::ErrorType], null: true
 
     def resolve(id:, name: nil)
-      return OpenStruct.new(
-        transaction: nil,
-        errors: [error_response('user', 'must be logged in')]
-      ) unless current_user
+      unless current_user
+        return(
+          OpenStruct.new(
+            transaction: nil,
+            errors: [error_response('user', 'must be logged in')]
+          )
+        )
+      end
 
-      tx = Transactions::FilteredQuery.new(user: current_user).transactions.find_by(id: id)
+      tx =
+        Transactions::FilteredQuery.new(user: current_user).transactions
+          .find_by(id: id)
 
-      return OpenStruct.new(
-        transaction: nil,
-        errors: [error_response('id', 'does not exist')]
-      ) unless tx
+      unless tx
+        return(
+          OpenStruct.new(
+            transaction: nil, errors: [error_response('id', 'does not exist')]
+          )
+        )
+      end
 
       tx.update(name: name) if name.present?
 
