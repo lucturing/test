@@ -1,12 +1,12 @@
 class AccountApplicationMailer < ApplicationMailer
   def approved(user)
     @user = user
+    headers['X-MC-Tags'] = 'account-approved'
     mail(
       to: user.delivery_email,
       from: 'Aditi, Zeta CEO <support@askzeta.com>',
       subject: 'Meet your new Shared Account'
     )
-    @user = user
     EmailLog.create(
       user: user,
       email: user.email,
@@ -17,6 +17,7 @@ class AccountApplicationMailer < ApplicationMailer
 
   def reminder(user)
     @user = user
+    headers['X-MC-Tags'] = 'account-reminder'
     EmailLog.create(
       user: user,
       email: user.email,
@@ -32,6 +33,7 @@ class AccountApplicationMailer < ApplicationMailer
 
   def rejected(user)
     @user = user
+    headers['X-MC-Tags'] = 'account-denied'
     EmailLog.create(
       user: user,
       email: user.email,
@@ -47,6 +49,7 @@ class AccountApplicationMailer < ApplicationMailer
 
   def equifax_rejected(user)
     @user = user
+    headers['X-MC-Tags'] = 'account-equifax-denied'
     EmailLog.create(
       user: user,
       email: user.email,

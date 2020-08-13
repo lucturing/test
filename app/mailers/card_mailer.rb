@@ -2,7 +2,7 @@ class CardMailer < ApplicationMailer
   def activated(user:, card:)
     @user = user
     @card = card
-
+    headers['X-MC-Tags'] = "card-activated"
     EmailLog.create(
       user: user,
       email: user.email,
@@ -25,7 +25,7 @@ class CardMailer < ApplicationMailer
     msg += "\n\nThanks for your time!"
     msg += "\n\nJess"
     msg += "\nProduct Manager at Zeta"
-
+    headers['X-MC-Tags'] = "card-use-reminder"
     EmailLog.create(
       user: user,
       email: user.email,
@@ -46,7 +46,7 @@ class CardMailer < ApplicationMailer
     @card = card
     msg = "Hi #{@user.first_name},\n\nWe sent you your very own Zeta Card but haven't seen it get activated. What's holding you back?\n\nWe're in the early days of building a joint bank account for coules like you and your feedback would be invaluable.\n\n"
     msg += "Thanks for your time!\n\nJess,\nProduct Manager at Zeta"
-
+    headers['X-MC-Tags'] = "card-activate-reminder"
     EmailLog.create(
       user: user,
       email: user.email,
@@ -65,7 +65,7 @@ class CardMailer < ApplicationMailer
   def frozen(user:, card:)
     @user = user
     @card = card
-
+    headers['X-MC-Tags'] = "card-frozen"
     EmailLog.create(
       user: user,
       email: user.email,
@@ -83,7 +83,7 @@ class CardMailer < ApplicationMailer
   def unfrozen(user:, card:)
     @user = user
     @card = card
-
+    headers['X-MC-Tags'] = "card-unfrozen"
     EmailLog.create(
       user: user,
       email: user.email,
@@ -100,7 +100,7 @@ class CardMailer < ApplicationMailer
   def lost(user:, card:)
     @user = user
     @card = card
-
+    headers['X-MC-Tags'] = "card-lost"
     EmailLog.create(
       user: user,
       email: user.email,
@@ -117,7 +117,7 @@ class CardMailer < ApplicationMailer
   def stolen(user:, card:)
     @user = user
     @card = card
-
+    headers['X-MC-Tags'] = "card-stolen"
     EmailLog.create(
       user: user,
       email: user.email,
@@ -135,7 +135,7 @@ class CardMailer < ApplicationMailer
   def damaged(user:, card:)
     @user = user
     @card = card
-
+    headers['X-MC-Tags'] = "card-damaged"
     EmailLog.create(
       user: user,
       email: user.email,

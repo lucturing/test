@@ -8,6 +8,7 @@ class UserMailer < ApplicationMailer
       mailer_class: 'UserMailer',
       mailer: 'profile_changed'
     )
+    headers['X-MC-Tags'] = 'user-profile-changed'
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
@@ -23,6 +24,7 @@ class UserMailer < ApplicationMailer
       mailer_class: 'UserMailer',
       mailer: 'reset_password'
     )
+    headers['X-MC-Tags'] = 'user-reset-password'
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
@@ -38,6 +40,7 @@ class UserMailer < ApplicationMailer
       mailer_class: 'UserMailer',
       mailer: 'partner_claimed'
     )
+    headers['X-MC-Tags'] = 'user-partner-claimed'
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
@@ -54,7 +57,7 @@ class UserMailer < ApplicationMailer
       mailer_class: 'UserMailer',
       mailer: 'welcome_part_two'
     )
-
+    headers['X-MC-Tags'] = 'user-welcome-2'
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
@@ -71,6 +74,7 @@ class UserMailer < ApplicationMailer
       mailer_class: 'UserMailer',
       mailer: 'verify'
     )
+    headers['X-MC-Tags'] = 'user-verify'
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
