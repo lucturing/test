@@ -5,10 +5,10 @@ module Resolvers
     argument :obj_type, String, required: false
     argument :obj_id, ID, required: false
     argument :include_all, Boolean, required: false
-    argument :except_completed, Boolean, required: false
+    argument :exclude_completed, Boolean, required: false
 
     def resolve(
-      obj_type: nil, obj_id: nil, include_all: false, except_completed: false
+      obj_type: nil, obj_id: nil, include_all: false, exclude_completed: false
     )
       return Transfer.none unless current_user
 
@@ -36,7 +36,11 @@ module Resolvers
           )
         end
 
-      except_completed ? base.select { |transfer| transfer.trans.empty? } : base
+      if exclude_completed
+        base.select { |transfer| transfer.trans.empty? }
+      else
+        base
+      end
     end
   end
 end
