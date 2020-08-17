@@ -18,6 +18,8 @@ class Types::QueryType < Types::BaseObject
   field :transaction, resolver: Resolvers::Transaction, null: true
   field :transactions, resolver: Resolvers::Transactions, null: true
   field :transfers, resolver: Resolvers::Transfers, null: true
+  field :transfers_in_processing,
+        resolver: Resolvers::TransfersInProcessing, null: true
   field :pending_invitation, resolver: Resolvers::PendingInvitation
   field :push_settings, resolver: Resolvers::PushSettings
   field :ping, resolver: Resolvers::Ping

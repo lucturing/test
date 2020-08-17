@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_08_13_164425) do
+ActiveRecord::Schema.define(version: 2020_08_17_164059) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -407,6 +407,15 @@ ActiveRecord::Schema.define(version: 2020_08_13_164425) do
     t.index ["claim_token"], name: "index_invitations_on_claim_token", unique: true
     t.index ["email"], name: "index_invitations_on_email"
     t.index ["sender_id"], name: "index_invitations_on_sender_id"
+  end
+
+  create_table "kpi_records", force: :cascade do |t|
+    t.string "range_type", null: false
+    t.date "start_date", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["range_type", "start_date"], name: "index_kpi_records_on_range_type_and_start_date"
   end
 
   create_table "link_logs", force: :cascade do |t|
