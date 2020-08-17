@@ -19,7 +19,7 @@ module Mutations
           )
         end
 
-        t = Transaction.find_by(id: id)
+        t = Tran.find_by(id: id)
         unless t
           return(
             OpenStruct.new(
