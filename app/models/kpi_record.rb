@@ -17,10 +17,9 @@ class KpiRecord < ApplicationRecord
   RANGE_TYPES = %w[monthly daily]
 
   def self.find_or_update_for(date:, range_type:)
-    d =
-      DateTime.parse(date).beginning_of_day.in_time_zone(
-        'Pacific Time (US & Canada)'
-      )
-    # existing = find_by(range_start_date: )
+    record =
+      find_by(start_date: date, range_type: range_type) ||
+        create(start_date: date, range_type: range_type)
+    record.update_data
   end
 end

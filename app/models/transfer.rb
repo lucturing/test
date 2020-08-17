@@ -68,6 +68,10 @@ class Transfer < ApplicationRecord
     end
   end
 
+  def editable?
+    processed_at.empty?
+  end
+
   def update_from_tp
     return false unless tp_id
     tp_data = Treasury::Ach.new.retrieve(id: 'ach_11fh40aq117ts0')
