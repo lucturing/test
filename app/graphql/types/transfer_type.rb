@@ -10,6 +10,11 @@ module Types
     def process_at
       @object.process_at&.iso8601
     end
+    field :processed_at, String, null: true
+    def processed_at
+      @object.processed_at&.iso8601
+    end
+
     field :frequency, String, null: true
     def frequency
       if @object.recurring_transfer
@@ -28,5 +33,9 @@ module Types
       @object.trans
     end
     field :status, String, null: true
+    field :editable, Boolean, null: true
+    def editable
+      @object.editable?
+    end
   end
 end

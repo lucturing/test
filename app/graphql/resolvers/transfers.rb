@@ -5,8 +5,16 @@ module Resolvers
     argument :obj_type, String, required: false
     argument :obj_id, ID, required: false
     argument :include_all, Boolean, required: false
+    argument :exclude_completed, Boolean, required: false
+    argument :exclude_book, Boolean, required: false
 
-    def resolve(obj_type: nil, obj_id: nil, include_all: false)
+    def resolve(
+      obj_type: nil,
+      obj_id: nil,
+      include_all: false,
+      exclude_completed: false,
+      exclude_book: false
+    )
       return Transfer.none unless current_user
 
       user_ids = [current_user, current_user.partner&.id].compact
@@ -21,15 +29,26 @@ module Resolvers
           )
         else
           Transfer.where(creator_id: user_ids)
+        end.include(:trans)
+
+      base =
+        if include_all
+          base
+        else
+          base.unprocessed.where(
+            'process_at >= ?',
+            (::Transfers::Processor.next_zeta_time - 2.hours)
+          )
         end
-      if include_all
-        base
-      else
-        base.unprocessed.where(
-          'process_at >= ?',
-          (::Transfers::Processor.next_zeta_time - 2.hours)
-        )
-      end
+
+      base =
+        if exclude_completed
+          base.select { |transfer| transfer.trans.empty? }
+        else
+          base
+        end
+
+      exclude_book ? base.select { |transfer| !transfer.book? } : base
     end
   end
 end
