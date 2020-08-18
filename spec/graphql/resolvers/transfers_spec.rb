@@ -1,0 +1,98 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Resolvers::Transfers do
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+  let(:cp) { create(:counterparty, creator_id: user.id) }
+  let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
+  let!(:xfer) do
+    create(
+      :transfer,
+      from: cp, to: account, creator: user, amount_in_cents: 10_000
+    )
+  end
+  let!(:book_xfer) do
+    create(
+      :transfer,
+      from: account, to: goal, creator: user, amount_in_cents: 5_000
+    )
+  end
+
+  let(:context) { { current_user: user } }
+  let(:subject) do
+    described_class.new(object: nil, context: context, field: nil)
+  end
+
+  describe '#resolve' do
+    context 'without an authenticated user' do
+      it 'returns an empty response' do
+        expect(
+          described_class.new(object: nil, context: {}, field: nil).resolve
+        ).to eq Transfer.none
+      end
+    end
+
+    context 'with an authenticated user' do
+      it 'returns all returns transfers the user can see for include_all' do
+        expect(subject.resolve(include_all: true)).to eq [xfer, book_xfer]
+      end
+    end
+  end
+
+  describe 'integration' do
+    let(:query_string) do
+      <<-GRAPHQL
+        query transfers($includeAll: Boolean) {
+          transfers(includeAll: $includeAll) {
+            id
+            from {
+              ... on Account {
+                id
+              }
+              ... on Goal {
+                id
+              }
+              ... on Counterparty {
+                id
+              }
+            }
+            to {
+              ... on Account {
+                id
+              }
+              ... on Goal {
+                id
+              }
+              ... on Counterparty {
+                id
+              }
+            }
+            amountInCents
+          }
+        }
+      GRAPHQL
+    end
+
+    let(:response) do
+      query(query_string, variables: { include_all: true }, context: context)
+    end
+
+    it 'should return the expected response' do
+      expect(response.data['transfers']).to match_array [
+                    {
+                      'id' => xfer.id.to_s,
+                      'from' => { 'id' => xfer.from.id.to_s },
+                      'to' => { 'id' => xfer.to.id.to_s },
+                      'amountInCents' => xfer.amount_in_cents
+                    },
+                    {
+                      'id' => book_xfer.id.to_s,
+                      'from' => { 'id' => book_xfer.from.id.to_s },
+                      'to' => { 'id' => book_xfer.to.id.to_s },
+                      'amountInCents' => book_xfer.amount_in_cents
+                    }
+                  ]
+    end
+  end
+end
