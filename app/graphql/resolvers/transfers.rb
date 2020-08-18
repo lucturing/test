@@ -29,7 +29,7 @@ module Resolvers
           )
         else
           Transfer.where(creator_id: user_ids)
-        end.include(:trans)
+        end.includes(:trans)
 
       base =
         if include_all
