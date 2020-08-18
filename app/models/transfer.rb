@@ -69,7 +69,7 @@ class Transfer < ApplicationRecord
   end
 
   def editable?
-    processed_at.empty?
+    !processed_at.present?
   end
 
   def update_from_tp
