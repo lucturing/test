@@ -51,7 +51,7 @@ class Transfer < ApplicationRecord
                         :service,
                         :creator_id,
                         :creator_type
-
+  CANCELED_STATUS = 'canceled'
   SUBMITTED_STATUSES = %w[pending canceled processing sent returned]
   DEFAULT_SERVICE = 'standard'
 
