@@ -9,7 +9,8 @@ module Resolvers
         return Transfer.none unless current_admin
 
         creator = User.find_by(id: creator_id)
-        transfers = Transfer.where(creator_id: creator_id)
+        transfers =
+          Transfer.where(creator_id: [creator.id, creator.partner&.id].compact)
       end
     end
   end
