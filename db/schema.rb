@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_08_17_164059) do
+ActiveRecord::Schema.define(version: 2020_08_18_190241) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -411,11 +411,13 @@ ActiveRecord::Schema.define(version: 2020_08_17_164059) do
 
   create_table "kpi_records", force: :cascade do |t|
     t.string "range_type", null: false
-    t.date "start_date", null: false
+    t.datetime "range_start", null: false
     t.jsonb "data", default: {}, null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["range_type", "start_date"], name: "index_kpi_records_on_range_type_and_start_date"
+    t.string "scope"
+    t.index ["range_start", "scope", "range_type"], name: "index_kpi_records_on_range_start_and_scope_and_range_type", unique: true
+    t.index ["scope"], name: "index_kpi_records_on_scope"
   end
 
   create_table "link_logs", force: :cascade do |t|
