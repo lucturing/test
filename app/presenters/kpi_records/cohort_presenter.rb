@@ -1,3 +1,3 @@
 module KpiRecords
-  class Cohortpresenter; end
+  class CohortPresenter; end
 end
