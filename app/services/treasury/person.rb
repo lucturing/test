@@ -24,8 +24,7 @@ module Treasury
           puts p_data.email
 
           if p_data && p_data.email
-            user =
-              account.users.select { |u| u.email == p_data.email }.first&.user
+            user = account.users.select { |u| u.email == p_data.email }.first
             user.update(tp_person_id: p_id) if user
           end
         end
