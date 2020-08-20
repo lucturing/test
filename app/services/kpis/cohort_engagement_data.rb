@@ -1,5 +1,5 @@
 module Kpis
-  class CohortData
+  class CohortEngagementData
     attr_reader :range_start, :range_end, :range_type, :cohort
 
     def initialize(cohort:, range_start: nil, range_end: nil, range_type: nil)
@@ -10,7 +10,7 @@ module Kpis
     end
 
     def present
-      {} # atm_screen_viewed_by_couples_ct: atm_screen_viewed_by_couples.count
+      {}
     end
   end
 end
