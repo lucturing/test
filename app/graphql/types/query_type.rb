@@ -33,6 +33,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_current_admin, resolver: Resolvers::Admin::CurrentAdmin
   field :admin_conversation, resolver: Resolvers::Admin::Conversation
   field :admin_conversations, resolver: Resolvers::Admin::Conversations
+  field :admin_kpi_records, resolver: Resolvers::Admin::KpiRecords
   field :admin_notes, resolver: Resolvers::Admin::AdminNotes
   field :admin_person_tp_data, resolver: Resolvers::Admin::PersonTpData
   field :admin_users, resolver: Resolvers::Admin::Users

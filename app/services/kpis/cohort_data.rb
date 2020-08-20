@@ -1,11 +1,12 @@
 module Kpis
   class CohortData
-    attr_reader :range_start, :range_end, :range_type
+    attr_reader :range_start, :range_end, :range_type, :cohort
 
     def initialize(cohort:, range_start: nil, range_end: nil, range_type: nil)
       @range_start = range_start
       @range_end = range_end
       @range_type = range_type
+      @cohort = cohort
     end
 
     def present
@@ -13,10 +14,12 @@ module Kpis
         apps_started_ct: primary_users.count,
         apps_submitted_ct: apps_submitted.count,
         avg_days_to_submit_app: avg_days_to_submit_app,
-        apps_approved_ct: apps_approved_ct,
-        apps_rejected_ct: apps_rejected_ct,
-        apps_manually_reviewed_ct: apps_manually_reviewed_ct,
-        avg_days_to_approved_app: avg_days_to_approved_app
+        apps_approved_ct: apps_approved.count,
+        apps_rejected_ct: apps_rejected.count,
+        apps_manually_reviewed_ct: apps_manually_reviewed.count,
+        avg_days_to_approved_app: avg_days_to_approved_app,
+        funded_accounts_ct: funded_accounts.count,
+        funded_accounts_perc: funded_accounts_perc
       }
     end
 
@@ -56,8 +59,8 @@ module Kpis
       end
       # return number of days as a float
       (
-        '%.2f' % (seconds_between.sum / seconds_between.length).to_f / 60 / 60 /
-          24
+        '%.2f' %
+          ((seconds_between.sum / seconds_between.length).to_f / 60 / 60 / 24)
       ).to_f
     end
 
@@ -68,8 +71,8 @@ module Kpis
       end
       # return number of days as a float
       (
-        '%.2f' % (seconds_between.sum / seconds_between.length).to_f / 60 / 60 /
-          24
+        '%.2f' %
+          ((seconds_between.sum / seconds_between.length).to_f / 60 / 60 / 24)
       ).to_f
     end
 

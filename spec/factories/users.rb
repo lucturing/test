@@ -3,6 +3,7 @@
 # Table name: users
 #
 #  id                          :bigint           not null, primary key
+#  cohort                      :string
 #  completed_onboarding_at     :datetime
 #  onboarding_status           :string
 #  pending_partner_first_name  :string
@@ -26,6 +27,7 @@
 #
 # Indexes
 #
+#  index_users_on_cohort        (cohort)
 #  index_users_on_pfm_user_id   (pfm_user_id)
 #  index_users_on_tp_id         (tp_id)
 #  index_users_on_tp_person_id  (tp_person_id) UNIQUE
