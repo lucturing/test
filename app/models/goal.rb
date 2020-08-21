@@ -51,7 +51,11 @@ class Goal < ApplicationRecord
   end
 
   def can_transfer_to?(obj)
-    user_ids == obj.user_ids.map(&:to_s)
+    ids_freq = Hash.new(0)
+    user_ids.map(&:to_s).map { |v| ids_freq[v] += 1 }
+    obj_ids_freq = Hash.new(0)
+    obj.user_ids.map(&:to_s).map { |v| obj_ids_freq[v] += 1 }
+    ids_freq == obj_ids_freq
   end
 
   def can_be_commented_on_by?(user)

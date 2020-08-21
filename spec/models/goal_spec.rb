@@ -63,6 +63,11 @@ RSpec.describe Goal, type: :model do
       expect(goal.can_transfer_to?(goal2)).to eq true
     end
 
+    it 'returns true if the goal belongs to the same users in a different order' do
+      goal2 = create(:goal, creator: user, user_ids: [partner.id, user.id])
+      expect(goal.can_transfer_to?(goal2)).to eq true
+    end
+
     it 'returns false if the goal doesnt belong to the same users' do
       goal2 = create(:goal, creator: user, user_ids: [partner.id])
       expect(goal.can_transfer_to?(goal2)).to eq false

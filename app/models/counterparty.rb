@@ -106,7 +106,7 @@ class Counterparty < ApplicationRecord
     update(linked: false)
   end
 
-  def update_from_tp # nothing to update
+  def update_from_tp
     return true
-  end
+  end # nothing to update
 end
