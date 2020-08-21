@@ -22,7 +22,7 @@ module Wasabi
     config.middleware.insert_before 0, Rack::Cors do
       allow do
         if ENV['SERVER_ENV'] == 'production'
-          origins '*.askzeta.com'
+          origins /.askzeta.com/
         else
           origins '*'
         end

@@ -2,6 +2,7 @@ module Maintenance
   class Tasks
     SNAPSHOT_HOUR = 4
     BALANCE_UPDATE_HOUR = 8
+    KPI_HOUR = 0
 
     # sameday ACH cutoff is 8:30a PST
     # standard ACH cutoff is 12:45p PST
@@ -19,6 +20,7 @@ module Maintenance
         Accounts::BalanceNotificationJob.perform_later
       end
       Counterparties::AchUpdaterJob.perform_later if p_time.hour % 2 == 0
+      KpiRecords::UpdateJob.perform_later if p_time.hour == KPI_HOUR
       true
     end
 

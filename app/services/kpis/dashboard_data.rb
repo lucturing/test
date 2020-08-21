@@ -88,7 +88,7 @@ module Kpis
       @total_debit_transaction_value ||=
         Tran.where(occurred_at: range_start..range_end).debit.sum(
           :amount_in_cents
-        ).to_i
+        ).to_i.abs
     end
 
     # BAAS metrics

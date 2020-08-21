@@ -22,4 +22,8 @@ class WebhooksController < ApplicationController
     record = WebhookRecord.create(source: 'mandrill', params: params)
     Webhooks::MandrillJob.perform_later(id: record.id)
   end
+
+  def mandrill_cx
+    WebhookRecord.create(source: 'mandrill-cx', params: params)
+  end
 end

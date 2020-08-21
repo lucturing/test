@@ -19,7 +19,7 @@ class KpiRecord < ApplicationRecord
   RANGE_TYPES = %w[month day]
   TZ_CODE = 'Pacific Time (US & Canada)'
 
-  def self.create_or_update_for(date:, range_type:, scope: nil)
+  def self.adjusted_date_for_range(date:, range_type:)
     range_start =
       if range_type == 'month'
         date.beginning_of_month
@@ -33,6 +33,10 @@ class KpiRecord < ApplicationRecord
           TZ_CODE
         }"
       ).in_time_zone('UTC')
+  end
+
+  def self.create_or_update_for(date:, range_type:, scope: nil)
+    range_start = adjusted_date_for_range(date: date, range_type: range_type)
 
     record =
       find_by(range_start: range_start, range_type: range_type, scope: scope) ||
@@ -53,11 +57,27 @@ class KpiRecord < ApplicationRecord
   def range_end
     @range_end =
       if range_type == 'day'
-        range_start.in_time_zone(TZ_CODE).end_of_day
+        range_start + 1.day - 1.second
       elsif range_type == 'month'
-        range_start.in_time_zone(TZ_CODE).end_of_month
+        range_start + 1.month - 1.second
       else
         range_start
       end.in_time_zone('UTC')
+  end
+
+  def presenter
+    scope.nil? ? KpiRecords::DashboardPresenter : KpiRecords::CohortPresenter
+  end
+
+  def last_sibling
+    return @last_sibling if @last_sibling
+    modifier = range_type == 'month' ? 1.month : 1.day
+    return nil unless modifier
+    @last_sibling =
+      KpiRecord.find_by(
+        range_start: (range_start - modifier),
+        scope: scope,
+        range_type: range_type
+      )
   end
 end
