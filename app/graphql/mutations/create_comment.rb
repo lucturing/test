@@ -175,6 +175,7 @@ module Mutations
         helpdesk_auto_comment = nil
 
         if convo.helpdesk
+          convo.reopen!
           creator = ::Admin.system_account
           if creator
             helpdesk_auto_comment =

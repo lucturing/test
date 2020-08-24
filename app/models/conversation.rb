@@ -44,4 +44,11 @@ class Conversation < ApplicationRecord
   def user_ids
     user_conversations.map(&:user_id)
   end
+
+  def reopen!
+    self.resolved_at = nil
+    self.resolved_by_id = nil
+    self.helpdesk_status = assigned_admin_id.present? ? 'assigned' : 'pending'
+    self.save
+  end
 end

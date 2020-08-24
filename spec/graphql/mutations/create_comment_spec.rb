@@ -296,6 +296,17 @@ describe Mutations::CreateComment do
         expect(cmt.body).to eq 'hi'
       end
     end
+
+    describe 'reopening a resolve convo' do
+      it 'reopens a resolved convo' do
+        convo =
+          subject.resolve({ body: 'hi', helpdesk: true }).comments.first
+            .conversation
+        convo.update(resolved_at: Time.now.utc)
+        subject.resolve({ body: 'hi again', conversation_id: convo.id })
+        expect(convo.reload.resolved_at).to eq nil
+      end
+    end
   end
 
   describe 'integration' do
