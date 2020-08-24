@@ -30,6 +30,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_accounts, resolver: Resolvers::Admin::Accounts
   field :admin_account_tp_data, resolver: Resolvers::Admin::AccountTpData
   field :admin_account_balances, resolver: Resolvers::Admin::AccountBalances
+  field :admin_analytics_events, resolver: Resolvers::Admin::AnalyticsEvents
   field :admin_current_admin, resolver: Resolvers::Admin::CurrentAdmin
   field :admin_conversation, resolver: Resolvers::Admin::Conversation
   field :admin_conversations, resolver: Resolvers::Admin::Conversations
