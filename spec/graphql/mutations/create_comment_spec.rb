@@ -24,7 +24,7 @@ describe Mutations::CreateComment do
 
     it 'returns an empty response' do
       expect(subject.resolve(args)).to eq OpenStruct.new(
-           comment: nil,
+           comments: [],
            errors: [{ path: %w[attributes user], message: 'must be signed in' }]
          )
     end
@@ -38,7 +38,7 @@ describe Mutations::CreateComment do
             { source_id: '1234', source_type: 'Tran', body: 'a comment' }
           )
         ).to eq OpenStruct.new(
-             comment: nil,
+             comments: [],
              errors: [
                {
                  path: %w[attributes sourceId],
@@ -60,7 +60,7 @@ describe Mutations::CreateComment do
             }
           )
         ).to eq OpenStruct.new(
-             comment: nil,
+             comments: [],
              errors: [
                {
                  path: %w[attributes sourceType],
@@ -82,11 +82,11 @@ describe Mutations::CreateComment do
               }
             )
           expect(response.errors).to eq []
-          expect(response.comment.id).to_not eq nil
-          expect(response.comment.body).to eq 'a comment'
-          expect(response.comment.creator).to eq user
-          expect(response.comment.conversation.chat_enabled).to eq false
-          expect(response.comment.conversation.user_ids).to eq [
+          expect(response.comments[0].id).to_not eq nil
+          expect(response.comments[0].body).to eq 'a comment'
+          expect(response.comments[0].creator).to eq user
+          expect(response.comments[0].conversation.chat_enabled).to eq false
+          expect(response.comments[0].conversation.user_ids).to eq [
                user.id,
                partner.id
              ]
@@ -105,13 +105,13 @@ describe Mutations::CreateComment do
               }
             )
           expect(response.errors).to eq []
-          expect(response.comment.id).to_not eq nil
-          expect(response.comment.creator).to eq user
-          expect(response.comment.body).to eq "what is this @#{
+          expect(response.comments[0].id).to_not eq nil
+          expect(response.comments[0].creator).to eq user
+          expect(response.comments[0].body).to eq "what is this @#{
                partner.first_name
              }"
-          expect(response.comment.conversation.chat_enabled).to eq true
-          expect(response.comment.conversation.user_ids).to eq [
+          expect(response.comments[0].conversation.chat_enabled).to eq true
+          expect(response.comments[0].conversation.user_ids).to eq [
                user.id,
                partner.id
              ]
@@ -226,7 +226,7 @@ describe Mutations::CreateComment do
             }
           )
         expect(conversation.reload.comments.count).to eq 1
-        expect(response.comment.conversation.id).to eq conversation.id
+        expect(response.comments[0].conversation.id).to eq conversation.id
       end
 
       it 'returns an error if the user is not part of the passed conversation' do
@@ -267,10 +267,10 @@ describe Mutations::CreateComment do
       it 'creates a new conversation and the comment' do
         response = subject.resolve({ body: 'hi' })
         expect(response.errors).to eq []
-        expect(response.comment.body).to eq 'hi'
-        expect(response.comment.conversation.subject).to eq 'Hey...'
-        expect(response.comment.conversation.chat_enabled).to eq true
-        expect(response.comment.conversation.helpdesk).to eq false
+        expect(response.comments[0].body).to eq 'hi'
+        expect(response.comments[0].conversation.subject).to eq 'Hey...'
+        expect(response.comments[0].conversation.chat_enabled).to eq true
+        expect(response.comments[0].conversation.helpdesk).to eq false
       end
     end
   end
@@ -280,7 +280,7 @@ describe Mutations::CreateComment do
       <<-GRAPHQL
         mutation createComment($input: CreateCommentInput!) {
           createComment(input: $input) {
-            comment {
+            comments {
               id
               body
               conversation {
@@ -288,6 +288,7 @@ describe Mutations::CreateComment do
                 sourceId
                 sourceType
               }
+              linkTarget
             }
             errors {
               path
@@ -316,26 +317,12 @@ describe Mutations::CreateComment do
       it 'should return the expected response' do
         expect { response }.to change(Comment, :count).by(1)
         expect(response.data['errors']).to eq nil
-        expect(response.data['createComment']['comment']['id']).to_not eq nil
-        expect(
-          response.data['createComment']['comment']['body']
-        ).to eq 'new name'
-        expect(
-          response.data.dig(
-            'createComment',
-            'comment',
-            'conversation',
-            'sourceId'
-          )
-        ).to eq source.id.to_s
-        expect(
-          response.data.dig(
-            'createComment',
-            'comment',
-            'conversation',
-            'sourceType'
-          )
-        ).to eq source.class.to_s
+        comment = response.data['createComment']['comments'][0]
+        expect(comment['id']).to_not eq nil
+        expect(comment['body']).to eq 'new name'
+        expect(comment['linkTarget']).to eq nil
+        expect(comment['conversation']['sourceId']).to eq source.id.to_s
+        expect(comment['conversation']['sourceType']).to eq source.class.to_s
       end
     end
   end
