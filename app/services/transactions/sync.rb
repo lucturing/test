@@ -1,5 +1,6 @@
 module Transactions
   class Sync
+    BUFFER_DAYS = 5
     attr_reader :account, :activity_events
     attr_accessor :transactions # accessor for ease of testing
 
@@ -11,8 +12,8 @@ module Transactions
 
     def process(from:, to: Time.now.utc)
       api_client.fetch(from: from, to: to).map do |t_data|
-        @transactions <<
-          Transactions::Upserter.new(account: account, data: t_data).process
+        t = Transactions::Upserter.new(account: account, data: t_data).process
+        @transactions << t if t.persisted?
       end
       if transactions
         Processor.new(transactions: transactions, account: account).process

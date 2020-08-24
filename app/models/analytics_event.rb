@@ -39,7 +39,7 @@ class AnalyticsEvent < ApplicationRecord
   end
 
   def trigger_data_prefetch
-    return unless name == 'overview-interaction' && user
+    return unless name == 'new-user-session' && user
     Tasks::OverviewPrefetcherJob.perform_later(id: user.id)
   end
 end

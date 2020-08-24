@@ -19,7 +19,10 @@ module Transactions
     def update_account_timestamps
       return unless transactions.present?
 
-      sorted = transactions.order(occurred_at: :desc)
+      account.update(
+        last_transaction_posted_at:
+          transactions.order(occurred_at: :desc).first.occurred_at
+      )
 
       if account.first_transaction_at.nil? && transactions.count > 0
         account.mark_first_transaction(

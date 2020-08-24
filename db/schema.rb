@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_08_18_222229) do
+ActiveRecord::Schema.define(version: 2020_08_24_194036) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -71,6 +71,7 @@ ActiveRecord::Schema.define(version: 2020_08_18_222229) do
     t.integer "last_current_balance", default: 0, null: false
     t.datetime "last_balance_updates_at"
     t.datetime "first_debited_at"
+    t.datetime "last_transaction_posted_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["first_debited_at"], name: "index_accounts_on_first_debited_at"
     t.index ["first_transaction_at"], name: "index_accounts_on_first_transaction_at"
@@ -230,6 +231,7 @@ ActiveRecord::Schema.define(version: 2020_08_18_222229) do
     t.datetime "deleted_at"
     t.datetime "deleted_by_id"
     t.string "creator_type", null: false
+    t.string "link_target"
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
     t.index ["creator_type", "creator_id"], name: "index_comments_on_creator_type_and_creator_id"
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"

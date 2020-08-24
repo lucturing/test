@@ -27,7 +27,15 @@ module Mutations
       end
 
       unless bill_reserve_target_in_cents.nil?
-        account.bill_reserve_target_in_cents = bill_reserve_target_in_cents
+        if account.bill_reserve_target_in_cents != bill_reserve_target_in_cents
+          account.bill_reserve_target_in_cents = bill_reserve_target_in_cents
+
+          ::ActivityEvent.create(
+            event: Activity::Accounts::BillReserveChanged::EVENT,
+            user: current_user.partner,
+            meta: { id: account.id, async: true }
+          )
+        end
       end
       account.save
       OpenStruct.new(account: account, errors: [])

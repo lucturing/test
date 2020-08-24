@@ -32,6 +32,15 @@ module Accounts
 
     def process
       Accounts::Balance.new(account: account).fetch
+      trans_from_time =
+        if account.last_transaction_posted_at
+          account.last_transaction_posted_at -
+            ::Transactions::Sync::BUFFER_DAYS.days
+        else
+          account.created_at.beginning_of_day
+        end
+
+      ::Transactions::Sync.new(account: account).process(from: trans_from_time)
     end
   end
 end

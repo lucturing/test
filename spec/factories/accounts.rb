@@ -10,6 +10,7 @@
 #  last_available_balance       :integer          default(0), not null
 #  last_balance_updates_at      :datetime
 #  last_current_balance         :integer          default(0), not null
+#  last_transaction_posted_at   :datetime
 #  last_updated_at              :datetime
 #  mask                         :integer
 #  name                         :string

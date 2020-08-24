@@ -2,53 +2,122 @@ module Mutations
   class CreateComment < BaseMutation
     description 'Creates a comment and its conversation'
 
-    field :comment, Types::CommentType, null: true
+    field :comments, [Types::CommentType], null: true
     field :errors, [Types::ErrorType], null: true
 
-    argument :source_id, ID, required: false, description: 'Should be present with sourceId when leaving a comment outside of an existing conversation'
-    argument :source_type, String, required: false, description: 'Should be present with sourceType when leaving a comment outside of an existing conversation'
-    argument :body, String, required: true, description: 'The comment that should be saved.'
-    argument :conversation_id, ID, required: false, description: 'Should be present when replying to an established convo.'
-    argument :user_ids, [ID], required: false, description: 'IDs of users that should be involved in the conversation'
-    argument :helpdesk, Boolean, required: false, description: 'If this conversation includes Zeta support'
-    argument :chat_enabled, Boolean, required: false, description: 'If this conversation should appear in the messaging center'
-    argument :subject, String, required: false, description: 'The subject of a conversation if needed'
+    argument :source_id,
+             ID,
+             required: false,
+             description:
+               'Should be present with sourceId when leaving a comment outside of an existing conversation'
+    argument :source_type,
+             String,
+             required: false,
+             description:
+               'Should be present with sourceType when leaving a comment outside of an existing conversation'
+    argument :body,
+             String,
+             required: true, description: 'The comment that should be saved.'
+    argument :conversation_id,
+             ID,
+             required: false,
+             description:
+               'Should be present when replying to an established convo.'
+    argument :user_ids,
+             [ID],
+             required: false,
+             description:
+               'IDs of users that should be involved in the conversation'
+    argument :helpdesk,
+             Boolean,
+             required: false,
+             description: 'If this conversation includes Zeta support'
+    argument :chat_enabled,
+             Boolean,
+             required: false,
+             description:
+               'If this conversation should appear in the messaging center'
+    argument :subject,
+             String,
+             required: false,
+             description: 'The subject of a conversation if needed'
 
     def resolve(
-      source_id: nil, source_type: nil, body:, conversation_id: nil,
-      helpdesk: false, user_ids: [], chat_enabled: nil, subject: nil
+      source_id: nil,
+      source_type: nil,
+      body:,
+      conversation_id: nil,
+      helpdesk: false,
+      user_ids: [],
+      chat_enabled: nil,
+      subject: nil
     )
-      return OpenStruct.new(comment: nil, errors: [error_response('user', 'must be signed in')]) unless current_user
+      unless current_user
+        return(
+          OpenStruct.new(
+            comments: [], errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
       comment = nil
 
       if source_type.present? && source_id.present?
         source = source_type.constantize.find_by(id: source_id)
-        return OpenStruct.new(
-          comment: nil,
-          errors: [error_response('source_id', "could not be found for #{source_type}")]
-        ) unless source
+        unless source
+          return(
+            OpenStruct.new(
+              comments: [],
+              errors: [
+                error_response(
+                  'source_id',
+                  "could not be found for #{source_type}"
+                )
+              ]
+            )
+          )
+        end
 
-        return OpenStruct.new(
-          comment: nil,
-          errors: [error_response('source_type', "is not eligible for comments")]
-        ) unless source.respond_to?(:can_be_commented_on_by?) && source.can_be_commented_on_by?(current_user)
+        unless source.respond_to?(:can_be_commented_on_by?) &&
+                 source.can_be_commented_on_by?(current_user)
+          return(
+            OpenStruct.new(
+              comments: [],
+              errors: [
+                error_response('source_type', 'is not eligible for comments')
+              ]
+            )
+          )
+        end
 
-        convo = conversation_id.present? ? Conversation.find_by(id: conversation_id) : source.conversation
+        convo =
+          if conversation_id.present?
+            Conversation.find_by(id: conversation_id)
+          else
+            source.conversation
+          end
 
-        return OpenStruct.new(
-          comment: nil,
-          errors: [error_response('user', "cannot participate in the conversation")]
-        ) if convo && !convo.user_ids.include?(current_user.id)
+        if convo && !convo.user_ids.include?(current_user.id)
+          return(
+            OpenStruct.new(
+              comments: [],
+              errors: [
+                error_response('user', 'cannot participate in the conversation')
+              ]
+            )
+          )
+        end
 
         if convo.nil?
-          convo = Conversation.create(
-            source_id: source.id,
-            source_type: source.class,
-            chat_enabled: chat_enabled || body.include?('@'),
-            subject: source.convo_title,
-            helpdesk: helpdesk
-          )
-          (user_ids.map(&:to_i) + [current_user.id]).uniq.map do |participant_id|
+          convo =
+            Conversation.create(
+              source_id: source.id,
+              source_type: source.class,
+              chat_enabled: chat_enabled || body.include?('@'),
+              subject: source.convo_title,
+              helpdesk: helpdesk
+            )
+          (user_ids.map(&:to_i) + [current_user.id]).uniq
+            .map do |participant_id|
             convo.user_conversations.create(user_id: participant_id)
           end
         elsif convo
@@ -56,59 +125,57 @@ module Mutations
           convo.update(chat_enabled: true) if body.include?('@') || chat_enabled
         end
 
-        comment = Comment.create(
-          body: body,
-          creator: current_user,
-          conversation: convo
-        )
+        comment =
+          Comment.create(body: body, creator: current_user, conversation: convo)
       elsif conversation_id.present?
         convo = Conversation.find_by(id: conversation_id)
-        return OpenStruct.new(
-          comment: nil,
-          errors: [error_response('conversation_id', "could not be found.")]
-        ) unless convo
+        unless convo
+          return(
+            OpenStruct.new(
+              comments: [],
+              errors: [error_response('conversation_id', 'could not be found.')]
+            )
+          )
+        end
 
-        return OpenStruct.new(
-          comment: nil,
-          errors: [error_response('user', "cannot participate in the conversation")]
-        ) if convo && !convo.user_ids.include?(current_user.id)
+        if convo && !convo.user_ids.include?(current_user.id)
+          return(
+            OpenStruct.new(
+              comments: [],
+              errors: [
+                error_response('user', 'cannot participate in the conversation')
+              ]
+            )
+          )
+        end
 
-        comment = Comment.create(
-          body: body,
-          creator: current_user,
-          conversation: convo
-        )
+        comment =
+          Comment.create(body: body, creator: current_user, conversation: convo)
 
         # escalates it to the messaging center & makes sure both users can see it
         convo.update(chat_enabled: true) if body.include?('@') || chat_enabled
       else
-        convo = Conversation.create(
-          chat_enabled: true,
-          subject: subject || "Hey...",
-          helpdesk: helpdesk
-        )
+        convo =
+          Conversation.create(
+            chat_enabled: true, subject: subject || 'Hey...', helpdesk: helpdesk
+          )
         (user_ids.map(&:to_i) + [current_user.id]).uniq.map do |participant_id|
           convo.user_conversations.create(user_id: participant_id)
         end
-        comment = Comment.create(
-          body: body,
-          creator: current_user,
-          conversation: convo
-        )
+        comment =
+          Comment.create(body: body, creator: current_user, conversation: convo)
       end
 
       if comment.persisted?
         comment.comment_read_receipts.create(
-          user_id: current_user.id,
-          read_at: Time.now.utc,
-          comment: comment
+          user_id: current_user.id, read_at: Time.now.utc, comment: comment
         )
 
         convo.user_conversations.update_all(deleted_at: nil)
 
-        OpenStruct.new(comment: comment, errors: [])
+        OpenStruct.new(comments: [comment], errors: [])
       else
-        OpenStruct.new(comment: comment, errors: model_errors(comment))
+        OpenStruct.new(comments: [comment], errors: model_errors(comment))
       end
     end
   end

@@ -97,6 +97,7 @@ class Goal < ApplicationRecord
   end
 
   def trigger_funding_level_check
+    return false if target_amount_in_cents.to_i == 0
     Goals::FundingNotifierJob.perform_later(id: id) if funded_perc >= 25
   end
 end
