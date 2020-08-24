@@ -11,6 +11,15 @@ module Types
 
     field :creator_id, ID, null: true
     field :creator, Types::UserType, null: true
+    field :created_at, String, null: true
+    def created_at
+      @object.created_at&.iso8601
+    end
+
+    field :deleted_at, String, null: true
+    def deleted_at
+      @object.deleted_at&.iso8601
+    end
 
     field :day_one, Integer, null: true
     field :day_two, Integer, null: true

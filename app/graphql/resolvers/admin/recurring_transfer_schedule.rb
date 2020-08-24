@@ -11,7 +11,7 @@ module Resolvers
         xfer = RecurringTransfer.find_by(id: rec_tran_id)
         return nil unless xfer
 
-        RecurringTransfers::Schedule.new(recurring_transfer: xfer).list.map(
+        ::RecurringTransfers::Schedule.new(recurring_transfer: xfer).list.map(
           &:iso8601
         )
       end

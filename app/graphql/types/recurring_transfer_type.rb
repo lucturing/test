@@ -2,6 +2,7 @@ module Types
   class RecurringTransferType < BaseObject
     field :id, ID, null: true
     field :amount_in_cents, Integer, null: true
+    field :creator_id, ID, null: true
     field :frequency, Types::Enum::TransferFrequencyType, null: true
     field :from_type, String, null: true
     field :from, Types::Union::TransferrableSource, null: true
@@ -11,6 +12,11 @@ module Types
     field :created_at, String, null: true
     def created_at
       @object.created_at&.iso8601
+    end
+
+    field :deleted_at, String, null: true
+    def deleted_at
+      @object.deleted_at&.iso8601
     end
 
     field :next_transfer, Types::TransferType, null: true
