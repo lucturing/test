@@ -273,6 +273,29 @@ describe Mutations::CreateComment do
         expect(response.comments[0].conversation.helpdesk).to eq false
       end
     end
+
+    describe 'auto replies' do
+      it 'creates an auto-reply comment for a helpdesk convo' do
+        admin = create(:admin)
+        expect(Admin).to receive(:system_account).and_return admin
+        response = subject.resolve({ body: 'hi', helpdesk: true })
+        expect(response.comments.count).to eq 2
+        cmt = response.comments.last
+        expect(
+          cmt.body
+        ).to eq "Thanks for your message! We'll get back to you within 1 business day or less. Meanwhile, check out our helpdesk for frequently asked questions."
+        expect(cmt.creator).to eq admin
+        expect(cmt.conversation).to eq response.comments.first.conversation
+        expect(cmt.link_target).to eq 'https://help.askzeta.com'
+      end
+
+      it 'doesnt auto-reply for a non-helpdesk convo' do
+        response = subject.resolve({ body: 'hi', helpdesk: false })
+        expect(response.comments.count).to eq 1
+        cmt = response.comments.last
+        expect(cmt.body).to eq 'hi'
+      end
+    end
   end
 
   describe 'integration' do

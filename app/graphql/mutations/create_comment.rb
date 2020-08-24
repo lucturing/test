@@ -172,8 +172,25 @@ module Mutations
         )
 
         convo.user_conversations.update_all(deleted_at: nil)
+        helpdesk_auto_comment = nil
 
-        OpenStruct.new(comments: [comment], errors: [])
+        if convo.helpdesk
+          creator = ::Admin.system_account
+          if creator
+            helpdesk_auto_comment =
+              Comment.create(
+                body:
+                  "Thanks for your message! We'll get back to you within 1 business day or less. Meanwhile, check out our helpdesk for frequently asked questions.",
+                creator: creator,
+                conversation: convo,
+                link_target: 'https://help.askzeta.com'
+              )
+          end
+        end
+
+        OpenStruct.new(
+          comments: [comment, helpdesk_auto_comment].compact, errors: []
+        )
       else
         OpenStruct.new(comments: [comment], errors: model_errors(comment))
       end
