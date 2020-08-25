@@ -5,14 +5,15 @@ module Mutations
 
       argument :id, ID, required: true
 
-      field :ok, Boolean, null: true
+      field :recurring_transfer, Types::RecurringTransferType, null: true
       field :errors, [Types::ErrorType], null: true
 
       def resolve(id:)
         unless current_admin
           return(
             OpenStruct.new(
-              ok: false, errors: [error_response('admin', 'must be signed in')]
+              recurring_transfer: nil,
+              errors: [error_response('admin', 'must be signed in')]
             )
           )
         end
@@ -30,7 +31,7 @@ module Mutations
           recurring_transfer: xfer, user: xfer.creator
         ).process
 
-        OpenStruct.new(ok: true, errors: [])
+        OpenStruct.new(recurring_transfer: xfer, errors: [])
       end
     end
   end
