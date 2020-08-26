@@ -5,22 +5,30 @@ module Fake
     def self.create(**args)
       # PFM Users
       pfm_user =
-        PfmUser.create!(
-          email: args[:user_email],
-          password: args[:password] || DEFAULT_PASSWORD,
-          first_name: args[:user_first_name] || 'User',
-          last_name: args[:user_last_name] || 'Demo'
-        )
+        PfmUser.find_by(email: args[:user_email]) ||
+          PfmUser.create!(
+            email: args[:user_email],
+            password: args[:password] || DEFAULT_PASSWORD,
+            first_name: args[:user_first_name] || 'User',
+            last_name: args[:user_last_name] || 'Demo'
+          )
 
       pfm_partner =
-        PfmUser.create!(
-          email: args[:partner_email],
-          password: args[:password] || DEFAULT_PASSWORD,
-          first_name: args[:partner_first_name] || 'Partner',
-          last_name: args[:partner_last_name] || 'Demo'
-        )
+        PfmUser.find_by(email: args[:user_email]) ||
+          PfmUser.create!(
+            email: args[:partner_email],
+            password: args[:password] || DEFAULT_PASSWORD,
+            first_name: args[:partner_first_name] || 'Partner',
+            last_name: args[:partner_last_name] || 'Demo'
+          )
 
       # Local User Accounts
+      if pfm_user.user
+        raise Exception.new("#{pfm_user.email} already has a user account")
+      end
+      if pfm_partner.user
+        raise Exception.new("#{pfm_partner.email} already has a user account")
+      end
       user =
         User.create!(
           pfm_user: pfm_user,
