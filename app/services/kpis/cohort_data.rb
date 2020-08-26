@@ -33,7 +33,7 @@ module Kpis
 
     def apps_submitted
       @apps_submitted ||=
-        AccountApplication.where(
+        AccountApplication.not_demo.where(
           'user_ids && ARRAY[?]',
           primary_users.pluck(:id).map(&:to_s)
         )
@@ -77,7 +77,8 @@ module Kpis
     end
 
     def active_accounts
-      @active_accounts ||= Account.where(account_application: apps_approved)
+      @active_accounts ||=
+        Account.not_demo.where(account_application: apps_approved)
     end
 
     def funded_accounts

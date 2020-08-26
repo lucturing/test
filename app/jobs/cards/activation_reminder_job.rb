@@ -3,7 +3,7 @@ module Cards
     queue_as :low
 
     def perform
-      Account.where(
+      Account.not_demo.where(
         created_at: 8.days.ago.beginning_of_day..8.days.ago.end_of_day
       ).where(first_debited_at: nil).includes(:cards).map do |account|
         account.cards.map do |card|

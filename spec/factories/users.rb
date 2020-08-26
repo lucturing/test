@@ -5,6 +5,7 @@
 #  id                          :bigint           not null, primary key
 #  cohort                      :string
 #  completed_onboarding_at     :datetime
+#  demo                        :boolean          default(FALSE), not null
 #  onboarding_status           :string
 #  pending_partner_first_name  :string
 #  pending_partner_last_name   :string

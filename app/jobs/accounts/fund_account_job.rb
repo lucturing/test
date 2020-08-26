@@ -4,7 +4,7 @@ module Accounts
 
     # unfunded accounts created 14 days ago
     def perform
-      Account.where(
+      Account.not_demo.where(
         created_at: 14.days.ago.beginning_of_day..14.days.ago.end_of_day,
         initially_funded_at: nil
       ).map do |account|

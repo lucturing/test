@@ -59,7 +59,7 @@ module Transactions
     def base
       @base ||=
         if ownership == :all
-          Tran.where(account_id: user.accounts)
+          Tran.where(account_id: user.accounts.pluck(:id))
         elsif ownership == :personal
           Tran.where(account_id: user.accounts.pluck(:id))
         elsif ownership == :partner

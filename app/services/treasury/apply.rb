@@ -46,7 +46,7 @@ module Treasury
         end
 
         if data.account_id.present? && account_application.account.nil?
-          unless ::Account.where(id: data.account_id).exists?
+          unless ::Account.not_demo.where(id: data.account_id).exists?
             Account.new.create_from_id(
               id: data.account_id, account_application: account_application
             )

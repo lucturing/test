@@ -3,7 +3,7 @@ module Accounts
     queue_as :low
 
     def perform
-      Account.where(
+      Account.not_demo.where(
         created_at: 1.days.ago.beginning_of_day..1.days.ago.end_of_day
       ).map do |account|
         account.users.map do |user|

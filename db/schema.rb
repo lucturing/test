@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_08_24_194036) do
+ActiveRecord::Schema.define(version: 2020_08_26_160356) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -38,7 +38,9 @@ ActiveRecord::Schema.define(version: 2020_08_24_194036) do
     t.integer "account_id"
     t.string "product", null: false
     t.string "kyc_status"
+    t.boolean "demo", default: false, null: false
     t.index ["account_id"], name: "index_account_applications_on_account_id"
+    t.index ["demo"], name: "index_account_applications_on_demo"
     t.index ["product"], name: "index_account_applications_on_product"
     t.index ["status"], name: "index_account_applications_on_status"
     t.index ["user_ids"], name: "index_account_applications_on_user_ids", using: :gin
@@ -72,7 +74,9 @@ ActiveRecord::Schema.define(version: 2020_08_24_194036) do
     t.datetime "last_balance_updates_at"
     t.datetime "first_debited_at"
     t.datetime "last_transaction_posted_at"
+    t.boolean "demo", default: false, null: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
+    t.index ["demo"], name: "index_accounts_on_demo"
     t.index ["first_debited_at"], name: "index_accounts_on_first_debited_at"
     t.index ["first_transaction_at"], name: "index_accounts_on_first_transaction_at"
     t.index ["last_updated_at"], name: "index_accounts_on_last_updated_at"
@@ -206,7 +210,9 @@ ActiveRecord::Schema.define(version: 2020_08_24_194036) do
     t.integer "last_four", null: false
     t.string "tp_id", null: false
     t.integer "user_id", null: false
+    t.boolean "demo", default: false, null: false
     t.index ["account_id"], name: "index_cards_on_account_id"
+    t.index ["demo"], name: "index_cards_on_demo"
     t.index ["last_transaction_at"], name: "index_cards_on_last_transaction_at"
     t.index ["tp_id"], name: "index_cards_on_tp_id", unique: true
     t.index ["user_id"], name: "index_cards_on_user_id"
@@ -677,6 +683,7 @@ ActiveRecord::Schema.define(version: 2020_08_24_194036) do
     t.datetime "sent_love_note_at"
     t.string "tp_person_id"
     t.string "cohort"
+    t.boolean "demo", default: false, null: false
     t.index ["cohort"], name: "index_users_on_cohort"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
     t.index ["tp_id"], name: "index_users_on_tp_id"

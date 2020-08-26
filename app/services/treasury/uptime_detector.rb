@@ -11,7 +11,7 @@ module Treasury
 
     def self.url
       Treasury::Client.new.format_url(
-        "#{RESOURCE}/#{::Account.where.not(tp_id: nil).last.tp_id}"
+        "#{RESOURCE}/#{::Account.not_demo.where.not(tp_id: nil).last.tp_id}"
       )
     end
 

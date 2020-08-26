@@ -18,6 +18,12 @@ module Transfers
                   "'to' must be an Account or a Counterparty"
                 )
         end
+        if (from.is_a?(Account) && from.demo?) ||
+             (to.is_a?(Account) && to.demo?)
+          raise Transfers::ProcessingError.new(
+                  'Demo accounts cannot transfer funds'
+                )
+        end
       end
 
       def validate_counterparty

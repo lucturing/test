@@ -12,6 +12,7 @@ module Treasury
     end
 
     def retrieve
+      return OpenStruct.new if account.demo?
       response = full_response
 
       if response.success?
