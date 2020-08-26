@@ -6,7 +6,7 @@ module Types
     field :status, String, null: true
 
     def status
-      if @object.status.in(
+      if @object.status.in?(
            [
              Treasury::Apply::REJECTED_STATUS,
              Treasury::Apply::APPROVED_STATUS,
