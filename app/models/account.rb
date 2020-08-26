@@ -4,6 +4,7 @@
 #
 #  id                           :bigint           not null, primary key
 #  bill_reserve_target_in_cents :integer          default(0), not null
+#  demo                         :boolean          default(FALSE), not null
 #  first_debited_at             :datetime
 #  first_transaction_at         :datetime
 #  initially_funded_at          :datetime
@@ -26,6 +27,7 @@
 # Indexes
 #
 #  index_accounts_on_account_application_id  (account_application_id)
+#  index_accounts_on_demo                    (demo)
 #  index_accounts_on_first_debited_at        (first_debited_at)
 #  index_accounts_on_first_transaction_at    (first_transaction_at)
 #  index_accounts_on_last_updated_at         (last_updated_at)
@@ -45,6 +47,8 @@ class Account < ApplicationRecord
   has_many :transfers_from, class_name: 'Transfer', as: :from
   has_many :transfers_to, class_name: 'Transfer', as: :to
   has_many :statements
+
+  scope :not_demo, -> { where(demo: false) }
 
   def user_ids
     users.map(&:id)

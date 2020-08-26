@@ -3,15 +3,18 @@ require 'rails_helper'
 RSpec.describe Kpis::DashboardData do
   let(:range_type) { 'month' }
   let(:start_date) { Date.today.beginning_of_month }
+  let(:end_date) { Date.today.end_of_month }
   let(:subject) do
-    described_class.new(start_date: start_date, range_type: range_type)
+    described_class.new(
+      range_start: start_date, range_end: end_date, range_type: range_type
+    )
   end
 
   describe '#new' do
     it 'expects arguments for start date and range type' do
       expect { described_class.new }.to raise_error ArgumentError
       expect {
-        described_class.new(start_date: start_date)
+        described_class.new(range_start_date: start_date)
       }.to raise_error ArgumentError
       expect { subject }.to_not raise_error
     end

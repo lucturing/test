@@ -41,7 +41,7 @@ module Kpis
 
     def apps_submitted
       @apps_submitted ||=
-        AccountApplication.where(created_at: range_start..range_end)
+        AccountApplication.not_demo.where(created_at: range_start..range_end)
     end
 
     def apps_approved
@@ -58,12 +58,12 @@ module Kpis
 
     # Cards Metrics
     def cards_created
-      @cards_created ||= Card.where(created_at: range_start..range_end)
+      @cards_created ||= Card.not_demo.where(created_at: range_start..range_end)
     end
 
     # Accounts Metrics
     def active_accounts
-      @active_accounts ||= Account.all
+      @active_accounts ||= Account.not_demo
     end
 
     def currently_funded_accounts

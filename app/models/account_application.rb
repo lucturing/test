@@ -3,6 +3,7 @@
 # Table name: account_applications
 #
 #  id                   :bigint           not null, primary key
+#  demo                 :boolean          default(FALSE), not null
 #  kyc_status           :string
 #  product              :string           not null
 #  response             :string
@@ -18,6 +19,7 @@
 # Indexes
 #
 #  index_account_applications_on_account_id  (account_id)
+#  index_account_applications_on_demo        (demo)
 #  index_account_applications_on_product     (product)
 #  index_account_applications_on_status      (status)
 #  index_account_applications_on_user_ids    (user_ids) USING gin
@@ -27,6 +29,8 @@ class AccountApplication < ApplicationRecord
   has_one :account
 
   delegate :profile, to: :user
+
+  scope :not_demo, -> { where(demo: false) }
 
   def users
     User.where(id: user_ids)
