@@ -34,6 +34,12 @@ module Transfers
                   "Transfer #{transfer.id} could not locate the account to use"
                 )
         end
+
+        if account.demo?
+          raise Transfers::ProcessingError.new(
+                  'Demo accounts cannot transfer funds'
+                )
+        end
       end
 
       def process
