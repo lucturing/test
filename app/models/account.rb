@@ -46,16 +46,6 @@ class Account < ApplicationRecord
   has_many :transfers_to, class_name: 'Transfer', as: :to
   has_many :statements
 
-  after_create :update_ht_data
-
-  # only for non-test HT enabled environments
-  def update_ht_data
-    return if Rails.env.test?
-    return unless HiddenTemple::Base.new.online?
-    update(last_transaction_posted_at: 1.year.ago) if trans.count.zero?
-    Accounts::Updater.new(account: self).process
-  end
-
   def user_ids
     users.map(&:id)
   end
