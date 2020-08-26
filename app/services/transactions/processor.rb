@@ -70,9 +70,6 @@ module Transactions
               )
             end
           end
-          transactions.where(processed_notifications_at: nil).update_all(
-            processed_notifications_at: Time.now.utc
-          )
         end
       end
     end
