@@ -16,7 +16,6 @@ module HiddenTemple
           }
         )
         account.update(last_transaction_posted_at: 1.year.ago)
-        Accounts::UpdaterJob.perform_later(account_id: account.id)
       else
         true
       end
