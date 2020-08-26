@@ -5,6 +5,8 @@
 #  id         :bigint           not null, primary key
 #  active     :boolean          default(TRUE)
 #  env        :string
+#  name       :string
+#  platform   :string
 #  token      :string
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
