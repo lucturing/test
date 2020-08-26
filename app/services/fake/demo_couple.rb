@@ -1,9 +1,8 @@
 module Fake
   class DemoCouple
     DEFAULT_PASSWORD = 'H0lyD1ver'
-    attr_reader :user, :partner, :account
 
-    def create(**args)
+    def self.create(**args)
       # PFM Users
       pfm_user =
         PfmUser.create!(
@@ -22,7 +21,7 @@ module Fake
         )
 
       # Local User Accounts
-      @user =
+      user =
         User.create!(
           pfm_user: pfm_user,
           cohort: 'demo',
@@ -30,10 +29,10 @@ module Fake
           completed_onboarding_at: Time.now.utc,
           team_name: 'Demo',
           user_type: 'primary',
-          tp_id: 'abc123',
-          tp_person_id: 'abc123'
+          tp_id: SecureRandom.hex,
+          tp_person_id: SecureRandom.hex
         )
-      @partner =
+      partner =
         User.create!(
           pfm_user: pfm_partner,
           cohort: 'demo',
@@ -41,8 +40,8 @@ module Fake
           completed_onboarding_at: Time.now.utc,
           team_name: 'Demo',
           user_type: 'partner',
-          tp_id: 'def123',
-          tp_person_id: 'def123'
+          tp_id: SecureRandom.hex,
+          tp_person_id: SecureRandom.hex
         )
 
       # Profile info
@@ -74,7 +73,7 @@ module Fake
           demo: true
         )
 
-      @account =
+      account =
         Account.create!(
           account_application_id: account_app.id,
           last_available_balance: 0,
@@ -83,15 +82,17 @@ module Fake
           mask: '1111',
           name: 'Demo Account',
           status: 'active',
-          tp_id: 'abc123',
+          tp_id: SecureRandom.hex,
           demo: true
         )
+      account.account_ownerships.create(user: user, account: account)
+      account.account_ownerships.create(user: partner, account: account)
       Card.create!(
         activated_at: Time.now.utc,
         last_four: '1111',
         status: 'active',
         account_id: account.id,
-        tp_id: 'abc123',
+        tp_id: SecureRandom.hex,
         user_id: user.id,
         demo: true
       )
@@ -100,7 +101,7 @@ module Fake
         last_four: '1111',
         status: 'active',
         account_id: account.id,
-        tp_id: 'def123',
+        tp_id: SecureRandom.hex,
         user_id: partner.id,
         demo: true
       )
@@ -124,6 +125,8 @@ module Fake
       end
 
       Transactions::Processor.new(transactions: trans, account: account).process
+
+      OpenStruct.new(user: user, partner: partner, account: account)
     end
   end
 end
