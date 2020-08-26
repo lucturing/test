@@ -19,12 +19,12 @@ module PushNotifications
       end
     end
 
-    def multi_transaction_update_other_income
-      "Money in the bank! You got a bunch of income deposits."
+    def multi_new_transaction
+      'You have some new transactions'
     end
 
     def multi_new_comment
-      "New Messages"
+      'New Messages'
     end
   end
 end

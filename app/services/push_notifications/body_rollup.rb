@@ -19,12 +19,12 @@ module PushNotifications
       end
     end
 
-    def multi_transaction_update_other_income
-      "Tap to view."
+    def multi_new_transaction
+      'Tap to view.'
     end
 
     def multi_new_comment
-      "You have new unread messages"
+      'You have new unread messages'
     end
   end
 end
