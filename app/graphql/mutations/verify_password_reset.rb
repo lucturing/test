@@ -1,7 +1,7 @@
 module Mutations
   class VerifyPasswordReset < BaseMutation
     description 'FILL IN'
-    argument :code, Integer, required: true
+    argument :code, String, required: true
 
     field :temp_pass, String, null: true
     field :auth_token, String, null: true
