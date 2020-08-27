@@ -1,8 +1,8 @@
 module DebuggingRoutes
   def self.extended(router)
     router.instance_exec do
+      require 'sidekiq/web'
       if ENV.fetch('SERVER_ENV', 'production') == 'development'
-        require 'sidekiq/web'
         Sidekiq::Web.use Rack::Auth::Basic do |username, password|
           # Protect against timing attacks:
           # - See https://codahale.com/a-lesson-in-timing-attacks/
