@@ -22,6 +22,7 @@ module Mutations
         )
       else
         OpenStruct.new(
+          user: nil,
           temp_pass: nil,
           errors: [error_response('code', 'is not valid')],
           auth_token: nil
