@@ -56,7 +56,7 @@ class Comment < ApplicationRecord
           ActivityEvent.create(
             user: user,
             event: Activity::Conversations::NewComment::EVENT,
-            meta: { id: id, async: true }
+            meta: { id: id, async: true, convo_id: conversation_id }
           )
         end
       end

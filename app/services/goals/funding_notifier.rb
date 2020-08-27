@@ -11,7 +11,7 @@ module Goals
            !goal.funded_full_at
         goal.mark_complete
         arch = Goals::Archiver.new(goal: goal, user: goal.creator)
-        arch.cancel_pendign_transfers
+        arch.cancel_pending_transfers
         arch.cancel_recurring_transfers
         goal.users.map do |user|
           ActivityEvent.create(
