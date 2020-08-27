@@ -1,6 +1,6 @@
 module Accounts
   class SyncOwnerIdsJob < ActiveJob::Base
-    queue_as :accounts
+    queue_as :urgent
 
     def perform(account_id: nil)
       if account_id
