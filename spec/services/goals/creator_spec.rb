@@ -97,7 +97,8 @@ RSpec.describe Goals::Creator do
           month_one: data[:auto_month_one],
           month_two: data[:auto_month_two]
         },
-        user: user
+        user: user,
+        no_notify: true
       ).and_call_original
       expect_any_instance_of(RecurringTransfers::Creator).to receive(:create)
       creator.setup_autosave
