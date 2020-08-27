@@ -1,6 +1,6 @@
 module Mutations
   class VerifyPasswordReset < BaseMutation
-    description 'FILL IN'
+    description 'Verifies the 2FA code sent to a user'
     argument :code, String, required: true
 
     field :temp_pass, String, null: true
