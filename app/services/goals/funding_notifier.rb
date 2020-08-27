@@ -10,7 +10,7 @@ module Goals
       if goal.target_amount_in_cents.to_i > 0 && goal.funded_perc >= 100 &&
            !goal.funded_full_at
         goal.mark_complete
-        arch = Goals::Archiver.new(goal: goal, user: user)
+        arch = Goals::Archiver.new(goal: goal, user: goal.creator)
         arch.cancel_pendign_transfers
         arch.cancel_recurring_transfers
         goal.users.map do |user|
