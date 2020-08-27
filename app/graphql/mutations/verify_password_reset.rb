@@ -5,6 +5,7 @@ module Mutations
 
     field :temp_pass, String, null: true
     field :auth_token, String, null: true
+    field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(code:)
@@ -14,7 +15,10 @@ module Mutations
         temp_pass = SecureRandom.hex
         user.pfm_user.update(password: temp_pass)
         OpenStruct.new(
-          temp_pass: temp_pass, errors: [], auth_token: user.pfm_user.auth_token
+          user: user,
+          temp_pass: temp_pass,
+          errors: [],
+          auth_token: user.pfm_user.auth_token
         )
       else
         OpenStruct.new(
