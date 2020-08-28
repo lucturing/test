@@ -63,7 +63,8 @@ module Goals
             day_two: data_obj.auto_day_two,
             month_two: data_obj.auto_month_two
           },
-          user: user
+          user: user,
+          no_notify: true
         )
       xfer_creator.create
       goal.reload

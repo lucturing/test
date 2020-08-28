@@ -1,6 +1,6 @@
 module Accounts
   class BalanceNotificationJob < ActiveJob::Base
-    queue_as :accounts
+    queue_as :low
 
     def perform(account_id: nil)
       if account_id

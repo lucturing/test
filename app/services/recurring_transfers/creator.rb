@@ -3,7 +3,7 @@ module RecurringTransfers
     include ::TransferrableLookup
     include ::TransferrableValidations
 
-    attr_reader :data_obj, :user, :obj, :errors
+    attr_reader :data_obj, :user, :obj, :errors, :no_notify
 
     delegate :from_id,
              :from_type,
@@ -14,9 +14,10 @@ module RecurringTransfers
 
     alias recurring_transfer obj
 
-    def initialize(data:, user:)
+    def initialize(data:, user:, no_notify: false)
       @data_obj = OpenStruct.new(data.merge(creator_id: user.id))
       @user = user
+      @no_notify = no_notify
       @errors = []
       build
       self
@@ -42,8 +43,9 @@ module RecurringTransfers
           obj.errors.messages.map do |attr, value|
             @errors << { field: attr.to_s, error: value.join(', ') }
           end
-
-          if from_type == 'Goal' || to_type == 'Goal' && obj.creator.partner
+        else
+          if !no_notify && obj.creator.partner &&
+               (from_type == 'Goal' || to_type == 'Goal')
             ActivityEvent.create(
               event: Activity::Goals::RecurringTransferCreated,
               user: obj.creator.partner,

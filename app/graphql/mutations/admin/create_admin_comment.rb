@@ -42,6 +42,13 @@ module Mutations
         comment =
           conversation.comments.create(creator: current_admin, body: body)
         if comment.persisted?
+          conversation.users.map do |user|
+            ActivityEvent.create(
+              user: user,
+              event: Activity::Conversations::NewAdminComment::EVENT,
+              meta: { id: comment.id, convo_id: conversation.id }
+            )
+          end
           OpenStruct.new(conversation: conversation, errors: [])
         else
           OpenStruct.new(
