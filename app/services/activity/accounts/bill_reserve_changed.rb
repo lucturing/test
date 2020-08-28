@@ -25,7 +25,7 @@ module Activity
                 cents_to_dollars available_to_spend
               }. 🧾",
             event: EVENT,
-            meta: meta.merge(grouping: 'overview')
+            meta: meta.merge(grouping: 'bill_reserve')
           ).create
         end
 
