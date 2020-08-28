@@ -37,6 +37,9 @@ module RecurringTransfers
       validate_amount
 
       if errors.empty?
+        if (from_type == 'Goal' || to_type == 'Goal')
+          obj.skip_notification = true
+        end
         obj.save if obj.valid?
 
         if !obj.persisted?
@@ -44,12 +47,18 @@ module RecurringTransfers
             @errors << { field: attr.to_s, error: value.join(', ') }
           end
         else
+          Rails.logger.debug(
+            "HERE: #{no_notify} #{obj.creator.partner&.email} #{from_type} #{
+              to_type
+            }"
+          )
           if !no_notify && obj.creator.partner &&
                (from_type == 'Goal' || to_type == 'Goal')
+            goal_id = from_type == 'Goal' ? from_id : to_id
             ActivityEvent.create(
-              event: Activity::Goals::RecurringTransferCreated,
+              event: Activity::Goals::RecurringTransferCreated::EVENT,
               user: obj.creator.partner,
-              meta: { id: obj.id }
+              meta: { id: goal_id }
             )
           end
         end

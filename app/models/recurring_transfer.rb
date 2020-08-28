@@ -34,6 +34,7 @@ class RecurringTransfer < ApplicationRecord
   belongs_to :creator, class_name: 'User', optional: true
 
   has_many :transfers
+  attr_accessor :skip_notification
 
   validates_presence_of :amount_in_cents,
                         :frequency,
@@ -114,7 +115,7 @@ class RecurringTransfer < ApplicationRecord
         service: Transfer::DEFAULT_SERVICE
       )
 
-    if creator.partner
+    if creator.partner && !skip_notification
       ActivityEvent.create(
         event: Activity::Transfers::Scheduled::EVENT,
         user: creator.partner,

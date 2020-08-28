@@ -5,18 +5,20 @@ class ExpoAdapter
       to: token,
       title: deliverable_title(title),
       body: body,
-      # merge all the messaging into data so mobile app can handle foreground receipt
-      data: data.merge(type: type, title: deliverable_title(title), body: body),
+      data:
+        # merge all the messaging into data so mobile app can handle foreground receipt
+        data.merge(type: type, title: deliverable_title(title), body: body)
     }
 
     response = handle_delivery_and_log(args: args, rollup: rollup)
+    Rails.logger.debug("Response: #{response}")
     success = (response || { 'status' => 'fail' })['status'] == 'ok'
     log_analytics(rollup) if success && rollup
     success
   end
 
   def deliverable_title(title)
-    if ENV['SERVER_ENV'].in?(['staging', 'preprod', 'development'])
+    if ENV['SERVER_ENV'].in?(%w[staging preprod development])
       "[#{ENV['SERVER_ENV'].upcase}] #{title}"
     else
       title
@@ -28,16 +30,13 @@ class ExpoAdapter
   end
 
   def log_analytics(rollup)
-    # AnalyticsEvent.create(
-    #   reportable_identity_id: rollup.user.reportable_identity.id,
-    #   name: 'push-notification-sent',
-    #   data: {
-    #     type: rollup.event
-    #   },
-    #   target: 'mixpanel',
-    #   source: 'ignore'
-    # )
-    true
+    AnalyticsEvent.create(
+      reportable_identity_id: rollup.user.reportable_identity.id,
+      name: 'push-notification-sent',
+      data: { type: rollup.event },
+      target: 'mixpanel',
+      source: 'ignore'
+    )
   end
 
   private
@@ -54,12 +53,13 @@ class ExpoAdapter
       raise e if ENV['SERVER_ENV'] == 'production'
     end
 
-    log = PushNotificationLog.create(
-      payload: args,
-      response: response || {error: 'no_response'},
-      token: args[:to],
-      push_rollup_id: rollup&.id
-    )
+    log =
+      PushNotificationLog.create(
+        payload: args,
+        response: response || { error: 'no_response' },
+        token: args[:to],
+        push_rollup_id: rollup&.id
+      )
     response
   end
 
