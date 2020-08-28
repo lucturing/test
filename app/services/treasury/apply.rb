@@ -51,11 +51,6 @@ module Treasury
               id: data.account_id, account_application: account_application
             )
           end
-          account_application.users.map do |u|
-            ActivityEvent.create(
-              event: 'account_approved', user: u, meta: { async: true }
-            )
-          end
           ActivityEvent.create(
             user:
               account_application.users.first.relationships.active.last
@@ -63,6 +58,11 @@ module Treasury
             event: 'partner_claimed',
             meta: { async: true }
           )
+          account_application.users.map do |u|
+            ActivityEvent.create(
+              event: 'account_approved', user: u, meta: { async: true }
+            )
+          end
         end
       end
       account_application
