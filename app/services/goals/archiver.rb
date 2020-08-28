@@ -26,8 +26,6 @@ module Goals
       @primary_account = Account.where(id: ids).first
     end
 
-    private
-
     def cancel_pending_transfers
       Transfer.where(from: goal).or(Transfer.where(to: goal)).unprocessed
         .map { |xfer| xfer.cancel!(by_user: user) }
