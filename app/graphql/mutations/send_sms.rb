@@ -7,18 +7,24 @@ module Mutations
     field :errors, [Types::ErrorType], null: true
 
     def resolve(message_type:)
-      return OpenStruct.new(
-        ok: false,
-        errors: [error_response('user', 'must be signed in')]
-      ) unless current_user
-
-      if message_type == 'applink'
-        Sms::AppLink.new(user: current_user).deliver
+      unless current_user
+        return(
+          OpenStruct.new(
+            ok: false, errors: [error_response('user', 'must be signed in')]
+          )
+        )
       end
+
+      Sms::AppLink.new(user: current_user).deliver if message_type == 'applink'
 
       return OpenStruct.new(ok: true, errors: [])
     rescue MissingPhoneNumberError
-      return OpenStruct.new(ok: false, errors: [error_response('user', 'must have a valid phone number')])
+      return(
+        OpenStruct.new(
+          ok: false,
+          errors: [error_response('user', 'must have a valid phone number')]
+        )
+      )
     end
   end
 end
