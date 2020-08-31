@@ -9,9 +9,13 @@ module PushNotifications
 
     def to_h
       h = {}
+      ids = []
       push_events.map(&:meta).map do |m|
         h.merge!(m)
+        ids << OpenStruct.new(m).id
       end
+      h['ids'] = ids.compact
+
       h
     end
   end
