@@ -40,7 +40,12 @@ class GraphqlController < ApplicationController
         current_user: current_user,
         current_admin: current_admin,
         cookies: cookies,
-        request_ip: request&.ip
+        request_ip: request&.ip,
+        log_params: {
+          ip_address: request&.ip,
+          browser: request&.user_agent,
+          conversation_id: cookies[:conversation_id]
+        }
       }.with_indifferent_access
   end
 

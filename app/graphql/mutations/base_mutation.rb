@@ -27,5 +27,9 @@ module Mutations
       path = ['attributes', attribute.to_s.camelize(:lower)]
       { path: path, message: message }
     end
+
+    def admin_log_params
+      context ? context[:log_params] : {}
+    end
   end
 end

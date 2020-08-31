@@ -62,4 +62,11 @@ class Comment < ApplicationRecord
       end
     end
   end
+
+  def source_id
+    conversation&.source_id
+  end
+  def source_type
+    conversation&.source_type
+  end
 end

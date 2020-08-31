@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_08_26_202039) do
+ActiveRecord::Schema.define(version: 2020_08_31_153156) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -99,13 +99,14 @@ ActiveRecord::Schema.define(version: 2020_08_26_202039) do
     t.integer "admin_id"
     t.string "browser"
     t.string "ip_address"
-    t.string "controller"
     t.string "action"
     t.jsonb "params"
     t.string "note"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "conversation_id"
     t.index ["admin_id"], name: "index_admin_logs_on_admin_id"
+    t.index ["conversation_id"], name: "index_admin_logs_on_conversation_id"
   end
 
   create_table "admin_notes", force: :cascade do |t|

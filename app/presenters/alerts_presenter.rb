@@ -8,7 +8,7 @@ class AlertsPresenter
   def present
     obj = []
     alert_types.map do |type|
-      alerts = user.alerts.active.where(event: type)
+      alerts = user.alerts.active.where(event: type).order(created_at: :desc)
 
       if alerts.one?
         p = present_single(alerts.first)

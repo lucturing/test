@@ -25,7 +25,6 @@ module Mutations
             )
           )
         end
-
         return { admin: admin, token: admin.auth_token, errors: [] }
       end
     end
