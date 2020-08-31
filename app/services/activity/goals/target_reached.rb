@@ -10,10 +10,15 @@ module Activity
 
         PushNotifications::Creator.new(
           user: user,
-          title: "Congratulations. You made it 🥳",
-          body: "#{goal.nickname} goal is at #{goal.funded_perc}%. Tap to celebrate with #{user.partner&.first_name || 'your partner'}.",
+          title: 'Congratulations. You made it 🥳',
+          body:
+            "#{goal.nickname} goal is at #{
+              goal.funded_perc
+            }%. Tap to celebrate with #{
+              user.partner&.first_name || 'your partner'
+            }.",
           event: EVENT,
-          meta: meta.merge('grouping' => 'goals')
+          meta: meta.merge('grouping' => 'goal_complete')
         ).create
 
         Alert.create(
