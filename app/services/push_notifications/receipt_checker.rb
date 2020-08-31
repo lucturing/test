@@ -12,7 +12,7 @@ module PushNotifications
     end
 
     def push_id
-      @push_id ||= (log.response || {})['id']
+      @push_id ||= log.response.length == 1 ? log.response[0]['id'] : nil
     end
 
     def process
@@ -21,19 +21,18 @@ module PushNotifications
         return true
       else
         return false unless response.has_key?('data')
-        data = response["data"]
+        data = response['data']
 
         if data.has_key?(push_id)
-          status = data[push_id]["status"]
+          status = data[push_id]['status']
           log.push_rollup.update(status: status)
           log.update(receipt: data[push_id])
           handle_token_deactivation(status)
           handle_engineering_escalation(status)
           handle_analytics(status)
         else
-          PushNotifications::ReceiptCheckJob.set(
-            wait_until: 5.minutes.from_now
-          ).perform_later(id: log.id)
+          PushNotifications::ReceiptCheckJob.set(wait_until: 5.minutes.from_now)
+            .perform_later(id: log.id)
         end
       end
     end
@@ -50,7 +49,9 @@ module PushNotifications
 
     def handle_engineering_escalation(status)
       return unless status == INVALID_CREDENTIALS_STATUS
-      SlackNotifier.send("Push Notifications raising INVALID CREDENTIALS - rebuild the mobile apps")
+      SlackNotifier.send(
+        'Push Notifications raising INVALID CREDENTIALS - rebuild the mobile apps'
+      )
     end
 
     def device_token
