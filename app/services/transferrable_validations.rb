@@ -1,4 +1,6 @@
 module TransferrableValidations
+  include ApplicationHelper
+
   OBJ_TYPE_ERRORS = {
     from_id: { field: 'from_id', error: 'could not be found' },
     from_type: { field: 'from_type', error: 'is not valid for transfers' },
@@ -38,6 +40,17 @@ module TransferrableValidations
     elsif amount_in_cents < 0
       @errors <<
         { field: 'amount_in_cents', error: 'must be a positive integer' }
+    elsif !obj.book?
+      if amount_in_cents > obj.daily_transfer_limit
+        @errors <<
+          {
+            field: 'amount_in_cents',
+            error:
+              "This exceeds your daily transfer limit of $#{
+                cents_to_dollars obj.daily_transfer_limit
+              }."
+          }
+      end
     end
   end
 
@@ -84,5 +97,13 @@ module TransferrableValidations
 
   def validate_process_at
     @obj.process_at > Time.now.utc
+  end
+
+  def validate_conflicts
+    checker = Accounts::TransferConflictChecker.new(obj: obj)
+    return true if checker.valid?
+    first_conflict = checker.conflicts[0]
+    @errors <<
+      { field: 'amount_in_cents', error: checker.error_message_for_response }
   end
 end

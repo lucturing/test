@@ -1,5 +1,7 @@
 module Mutations
   class EditTransfer < BaseMutation
+    include ApplicationHelper
+
     description 'Edit an transfer'
 
     argument :id, ID, required: true
@@ -37,6 +39,61 @@ module Mutations
           )
         end
 
+        unless xfer.book?
+          if amount_in_cents > xfer.daily_transfer_limit
+            return(
+              OpenStruct.new(
+                transfer: nil,
+                errors: [
+                  error_response(
+                    'amount_in_cents',
+                    "This exceeds your daily transfer limit of $#{
+                      cents_to_dollars xfer.daily_transfer_limit
+                    }."
+                  )
+                ]
+              )
+            )
+          end
+
+          # Validate the Transfer amount change
+          xfer.amount_in_cents = amount_in_cents
+          checker = Accounts::TransferConflictChecker.new(obj: xfer)
+
+          unless checker.valid?
+            return(
+              OpenStruct.new(
+                transfer: nil,
+                errors: [
+                  error_response(
+                    'amount_in_cents',
+                    checker.error_message_for_response
+                  )
+                ]
+              )
+            )
+          end
+
+          # Validate the Recurring Transfer amount change if present
+          if xfer.recurring_transfer
+            xfer.recurring_transfer.amount_in_cents = amount_in_cents
+            unless recurring_transfer_checker.valid?
+              return(
+                OpenStruct.new(
+                  transfer: nil,
+                  errors: [
+                    error_response(
+                      'amount_in_cents',
+                      recurring_transfer_checker.error_message_for_response
+                    )
+                  ]
+                )
+              )
+            end
+          end
+        end
+
+        # if you get this far, amount validations should have passed.
         if xfer.update(amount_in_cents: amount_in_cents)
           if xfer.recurring_transfer
             xfer.recurring_transfer.update(amount_in_cents: amount_in_cents)
@@ -45,6 +102,11 @@ module Mutations
       end
 
       OpenStruct.new(transfer: xfer, errors: [])
+    end
+
+    def recurring_transfer_checker
+      @checker ||=
+        Accounts::TransferConflictChecker.new(obj: xfer.recurring_transfer)
     end
   end
 end

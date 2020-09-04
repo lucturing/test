@@ -16,7 +16,8 @@ RSpec.describe RecurringTransfers::Creator do
       from_id: counterparty.id,
       from_type: counterparty.class.to_s,
       to_id: account.id,
-      to_type: account.class.to_s
+      to_type: account.class.to_s,
+      starts_at: 1.month.from_now.iso8601
     }
   end
 
@@ -25,6 +26,8 @@ RSpec.describe RecurringTransfers::Creator do
       user: user, counterparty: counterparty, added_by_id: user.id
     )
   end
+
+  let(:creator) { described_class.new(user: user, data: data) }
 
   describe '#new' do
     it 'expects two arguments' do
@@ -48,31 +51,122 @@ RSpec.describe RecurringTransfers::Creator do
     end
   end
 
+  describe '#validate_amount' do
+    context 'external transfer' do
+      let(:data) do
+        {
+          amount_in_cents: 1_000_001,
+          frequency: 'semi_yearly',
+          day_one: 1,
+          month_one: 1,
+          day_two: 1,
+          month_two: 6,
+          from_id: counterparty.id,
+          from_type: counterparty.class.to_s,
+          to_id: account.id,
+          to_type: account.class.to_s,
+          starts_at: 1.month.from_now.iso8601
+        }
+      end
+
+      it 'appends errors if the amount is over the limit' do
+        creator.validate_amount
+        expect(creator.errors).to eq [
+             {
+               field: 'amount_in_cents',
+               error: 'This exceeds your daily transfer limit of $10,000.00.'
+             }
+           ]
+      end
+    end
+
+    context 'book transfer' do
+      let(:data) do
+        {
+          amount_in_cents: 1_000_001,
+          frequency: 'semi_yearly',
+          day_one: 1,
+          month_one: 1,
+          day_two: 1,
+          month_two: 6,
+          from_id: goal.id,
+          from_type: goal.class.to_s,
+          to_id: account.id,
+          to_type: account.class.to_s,
+          starts_at: 1.month.from_now.iso8601
+        }
+      end
+
+      it 'doesnt append errors if the amount is over the limit' do
+        creator.validate_amount
+        expect(creator.errors).to eq []
+      end
+    end
+  end
+
+  describe '#validate_conflicts' do
+    it 'appends errors to the errors collection if there are conflicts' do
+      checker =
+        Accounts::TransferConflictChecker.new(obj: RecurringTransfer.new(data))
+      conflict_time = 1.day.from_now
+      expect(checker).to receive(:conflicts).at_least(2).times.and_return [
+                                                         conflict_time
+                                                       ]
+      expect(Accounts::TransferConflictChecker).to receive(
+        :new
+      ).and_return checker
+      creator.validate_conflicts
+      expect(creator.errors).to eq [
+           {
+             field: 'amount_in_cents',
+             error:
+               "Because of your upcoming transfer on #{
+                 conflict_time.strftime('%B %e')
+               } it exceeds your daily transfer limit of $10,000.00. Either edit the amount or move it to another day."
+           }
+         ]
+    end
+
+    it 'doesnt append errors if there are no conflicts' do
+      creator.validate_conflicts
+      expect(creator.errors).to eq []
+    end
+  end
+
   describe '#create' do
-    it 'validates the necessary fields' do
-      creator = described_class.new(user: user, data: data)
-      expect(creator).to receive(:validate_from)
-      expect(creator).to receive(:validate_to)
-      expect(creator).to receive(:validate_schedule)
-      expect(creator).to receive(:validate_amount)
-      creator.create
+    context 'external transfer' do
+      it 'validates the necessary fields' do
+        expect(creator).to receive(:validate_from)
+        expect(creator).to receive(:validate_to)
+        expect(creator).to receive(:validate_schedule)
+        expect(creator).to receive(:validate_amount)
+        expect(creator).to receive(:validate_conflicts)
+        creator.create
+      end
+    end
+
+    context 'book transfer' do
+      it 'validates the necessary fields' do
+        expect(creator).to receive(:validate_from)
+        expect(creator).to receive(:validate_to)
+        expect(creator).to receive(:validate_schedule)
+        expect(creator).to receive(:validate_amount)
+        creator.create
+      end
     end
 
     it 'creates the recurring_transfer if there are no validation errors' do
-      creator = described_class.new(user: user, data: data)
       creator.create
       expect(creator.recurring_transfer.persisted?).to eq true
     end
 
     it 'doesnt create the recurring_transfer if there are validation errors' do
-      creator = described_class.new(user: user, data: data)
       creator.errors << { field: 'random', error: 'is not valid' }
       creator.create
       expect(creator.recurring_transfer.persisted?).to eq false
     end
 
     it 'appends model errors to the errors attr if present' do
-      creator = described_class.new(user: user, data: data)
       creator.recurring_transfer.creator_id = nil
       creator.create
       expect(creator.recurring_transfer.persisted?).to eq false
@@ -136,7 +230,6 @@ RSpec.describe RecurringTransfers::Creator do
 
     it 'returns an error if the expected object is found or permissable' do
       expect(user).to receive(:counterparties).and_return Counterparty.none
-      creator = described_class.new(user: user, data: data)
       creator.validate_from
       expect(creator.errors).to eq [
            { field: 'from_id', error: 'could not be found' }
@@ -169,7 +262,6 @@ RSpec.describe RecurringTransfers::Creator do
 
     it 'returns an error if the expected object is found or permissable' do
       expect(user).to receive(:accounts).and_return Account.none
-      creator = described_class.new(user: user, data: data)
       creator.validate_to
       expect(creator.errors).to eq [
            { field: 'to_id', error: 'could not be found' }

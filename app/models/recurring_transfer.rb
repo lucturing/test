@@ -62,6 +62,21 @@ class RecurringTransfer < ApplicationRecord
 
   scope :active, -> { where(deleted_at: nil) }
 
+  def transfer_type
+    return :book if book?
+    return :credit if from_type == 'Counterparty'
+    return :debit if to_type == 'Counterparty'
+  end
+
+  def daily_transfer_limit
+    return nil if book?
+    if transfer_type == :credit
+      Accounts::TransferVelocityComparator::CREDIT_LIMIT_IN_CENTS
+    else
+      Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
+    end
+  end
+
   def ensure_start_date
     self.starts_at = Time.now.utc unless starts_at.present?
   end
@@ -122,5 +137,11 @@ class RecurringTransfer < ApplicationRecord
         meta: { id: xfer.id }
       )
     end
+  end
+
+  def book?
+    valid_transferrables = %w[Account Goal]
+    ![from_type, to_type].include?('Counterparty') &&
+      from_type.in?(valid_transferrables) && to_type.in?(valid_transferrables)
   end
 end

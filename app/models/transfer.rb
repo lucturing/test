@@ -68,6 +68,21 @@ class Transfer < ApplicationRecord
     end
   end
 
+  def transfer_type
+    return :book if book?
+    return :credit if from_type == 'Counterparty'
+    return :debit if to_type == 'Counterparty'
+  end
+
+  def daily_transfer_limit
+    return nil if book?
+    if transfer_type == :credit
+      Accounts::TransferVelocityComparator::CREDIT_LIMIT_IN_CENTS
+    else
+      Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
+    end
+  end
+
   def editable?
     !processed_at.present?
   end
