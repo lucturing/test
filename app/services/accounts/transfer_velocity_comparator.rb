@@ -3,12 +3,13 @@ module Accounts
     CREDIT_LIMIT_IN_CENTS = 1_000_000 # $10,000
     DEBIT_LIMIT_IN_CENTS = 1_000_000 # $10,000
 
-    attr_reader :account, :schedule, :transfer_type
+    attr_reader :account, :schedule, :transfer_type, :obj_to_exclude
 
-    def initialize(account:, schedule:, transfer_type:)
+    def initialize(account:, schedule:, transfer_type:, obj_to_exclude: nil)
       @account = account
       @schedule = schedule
       @transfer_type = transfer_type
+      @obj_to_exclude = obj_to_exclude
       unless transfer_type.in?(%i[credit debit])
         raise Exception.new('transfer_type must be one of :credit or :debit')
       end
@@ -26,9 +27,9 @@ module Accounts
 
     def existing_schedule
       @existing_schedule ||=
-        TransferVelocityDeducer.new(account: account).schedule(
-          range_end: range_end
-        )[
+        TransferVelocityDeducer.new(
+          account: account, obj_to_exclude: obj_to_exclude
+        ).schedule(range_end: range_end)[
           transfer_type
         ]
     end
@@ -52,8 +53,7 @@ module Accounts
         amount = segment[date]
 
         # we use 00:00:00 UTC on the date of processing for comparisons
-        date_to_s = Time.parse(date).beginning_of_day.to_s
-
+        date_to_s = Time.parse(date).in_time_zone('UTC').beginning_of_day.to_s
         if existing_schedule.has_key? date_to_s
           if existing_schedule[date_to_s] + amount > limit
             @conflicts << date_to_s

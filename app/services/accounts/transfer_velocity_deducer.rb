@@ -1,30 +1,44 @@
 module Accounts
   class TransferVelocityDeducer
-    attr_reader :account, :load_dates
+    attr_reader :account, :load_dates, :obj_to_exclude
 
-    def initialize(account:)
+    def initialize(account:, obj_to_exclude: nil)
       @account = account
+      @obj_to_exclude = obj_to_exclude
       @load_dates = { credit: {}, debit: {} }
     end
 
     # Dont include instances of a recurring as that will be included in the recurring calculations.
     def transfers(type:)
-      if type.to_s == 'debit'
-        Transfer.where(from: account, to_type: 'Counterparty')
-      elsif type.to_s == 'credit'
-        Transfer.where(to: account, from_type: 'Counterparty')
+      base =
+        if type.to_s == 'debit'
+          Transfer.where(from: account, to_type: 'Counterparty')
+        elsif type.to_s == 'credit'
+          Transfer.where(to: account, from_type: 'Counterparty')
+        else
+          Transfer.none
+        end.where(recurring_transfer_id: nil).unprocessed
+      if obj_to_exclude && obj_to_exclude.is_a?(Transfer)
+        base.where.not(id: obj_to_exclude.id)
       else
-        Transfer.none
-      end.where(recurring_transfer_id: nil).unprocessed
+        base
+      end
     end
 
     def recurring_transfers(type:)
-      if type.to_s == 'debit'
-        RecurringTransfer.where(from: account, to_type: 'Counterparty')
-      elsif type.to_s == 'credit'
-        RecurringTransfer.where(to: account, from_type: 'Counterparty')
+      base =
+        if type.to_s == 'debit'
+          RecurringTransfer.where(from: account, to_type: 'Counterparty')
+        elsif type.to_s == 'credit'
+          RecurringTransfer.where(to: account, from_type: 'Counterparty')
+        else
+          RecurringTransfer.none
+        end.active
+
+      if obj_to_exclude && obj_to_exclude.is_a?(RecurringTransfer)
+        base.where.not(id: obj_to_exclude.id)
       else
-        RecurringTransfer.none
+        base
       end
     end
 

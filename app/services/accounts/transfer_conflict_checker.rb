@@ -17,7 +17,8 @@ module Accounts
         Accounts::TransferVelocityComparator.new(
           account: account,
           schedule: comparable_schedule,
-          transfer_type: transfer_type
+          transfer_type: transfer_type,
+          obj_to_exclude: obj
         ).conflicts
     end
 
@@ -28,7 +29,7 @@ module Accounts
     def error_message_for_response
       return nil if valid?
       "Because of your upcoming transfer on #{
-        conflicts[0].strftime('%B %e')
+        Time.parse(conflicts[0].to_s).strftime('%B %e')
       } it exceeds your daily transfer limit of $#{
         cents_to_dollars obj.daily_transfer_limit
       }. Either edit the amount or move it to another day."
