@@ -25,20 +25,12 @@ module Accounts
       conflicts.empty?
     end
 
-    def limit
-      if obj.transfer_type == :credit
-        Accounts::TransferVelocityComparator::CREDIT_LIMIT_IN_CENTS
-      else
-        Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
-      end
-    end
-
     def error_message_for_response
       return nil if valid?
       "Because of your upcoming transfer on #{
         conflicts[0].strftime('%B %e')
       } it exceeds your daily transfer limit of $#{
-        cents_to_dollars limit
+        cents_to_dollars obj.daily_transfer_limit
       }. Either edit the amount or move it to another day."
     end
 

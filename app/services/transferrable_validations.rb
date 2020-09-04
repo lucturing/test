@@ -1,5 +1,6 @@
 module TransferrableValidations
   include ApplicationHelper
+
   OBJ_TYPE_ERRORS = {
     from_id: { field: 'from_id', error: 'could not be found' },
     from_type: { field: 'from_type', error: 'is not valid for transfers' },

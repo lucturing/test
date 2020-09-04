@@ -1,6 +1,7 @@
 module Mutations
   class EditTransfer < BaseMutation
     include ApplicationHelper
+
     description 'Edit an transfer'
 
     argument :id, ID, required: true

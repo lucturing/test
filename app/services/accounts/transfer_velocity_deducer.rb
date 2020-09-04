@@ -7,8 +7,7 @@ module Accounts
       @load_dates = { credit: {}, debit: {} }
     end
 
-    # Dont include instances of a recurring as that will be included in the recurring
-    # calculations.
+    # Dont include instances of a recurring as that will be included in the recurring calculations.
     def transfers(type:)
       if type.to_s == 'debit'
         Transfer.where(from: account, to_type: 'Counterparty')
