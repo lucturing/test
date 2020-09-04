@@ -1,6 +1,6 @@
 class AdminController < ApplicationController
   before_action :require_admin
-  before_action :log_admin_activity
+  # before_action :log_admin_activity
 
   layout 'application'
 
@@ -16,10 +16,10 @@ class AdminController < ApplicationController
     AdminLog.create(
       admin_id: current_admin&.id,
       browser: request.env['HTTP_USER_AGENT'],
-      ip_address: request.env["REMOTE_ADDR"],
+      ip_address: request.env['REMOTE_ADDR'],
       controller: controller_name,
       action: action_name,
-      params: params.except("action", "controller")
+      params: params.except('action', 'controller')
     )
   end
 end
