@@ -35,9 +35,9 @@ module RecurringTransfers
       validate_to
       validate_schedule
       validate_amount
-      validate_conflicts unless obj.book?
 
       if errors.empty?
+        validate_conflicts unless obj.book?
         if (from_type == 'Goal' || to_type == 'Goal')
           obj.skip_notification = true
         end

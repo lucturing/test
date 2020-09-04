@@ -49,7 +49,9 @@ describe Mutations::CreateRecurringTransfer do
       end
 
       it 'returns formatted errors if theyre present' do
-        resp = subject.resolve(args.merge(day_one: 0))
+        args2 = args
+        args2[:day_one] = 32
+        resp = subject.resolve(args2)
         expect(resp.recurring_transfer).to eq nil
         expect(resp.errors).to eq [
              {
@@ -86,7 +88,8 @@ describe Mutations::CreateRecurringTransfer do
         from_id: from.id,
         from_type: from.class.to_s,
         to_id: to.id,
-        to_type: to.class.to_s
+        to_type: to.class.to_s,
+        starts_at: Time.now.utc.beginning_of_month.iso8601
       }
     end
 
