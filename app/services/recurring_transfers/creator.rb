@@ -35,6 +35,7 @@ module RecurringTransfers
       validate_to
       validate_schedule
       validate_amount
+      validate_conflicts unless obj.book?
 
       if errors.empty?
         if (from_type == 'Goal' || to_type == 'Goal')
@@ -47,11 +48,6 @@ module RecurringTransfers
             @errors << { field: attr.to_s, error: value.join(', ') }
           end
         else
-          Rails.logger.debug(
-            "HERE: #{no_notify} #{obj.creator.partner&.email} #{from_type} #{
-              to_type
-            }"
-          )
           if !no_notify && obj.creator.partner &&
                (from_type == 'Goal' || to_type == 'Goal')
             goal_id = from_type == 'Goal' ? from_id : to_id

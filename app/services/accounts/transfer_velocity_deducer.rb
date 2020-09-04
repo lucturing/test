@@ -1,8 +1,5 @@
 module Accounts
   class TransferVelocityDeducer
-    CREDIT_LIMIT_IN_CENTS = 1_000_000 # $10,000
-    DEBIT_LIMIT_IN_CENTS = 1_000_000 # $10,000
-
     attr_reader :account, :load_dates
 
     def initialize(account:)
@@ -55,10 +52,14 @@ module Accounts
           end
         end
       end
-      load_dates[:credit] = load_dates[:credit].sort_by { |k, v| Time.parse(k) }
-      load_dates[:debit] = load_dates[:debit].sort_by { |k, v| Time.parse(k) }
+      load_dates[:credit] =
+        load_dates[:credit].sort_by { |k, v| Time.parse(k) }.to_h
+      load_dates[:debit] =
+        load_dates[:debit].sort_by { |k, v| Time.parse(k) }.to_h
       load_dates
     end
+
+    private
 
     def record(date:, amount_in_cents:, segment:)
       if @load_dates[segment].has_key?(date.to_s)

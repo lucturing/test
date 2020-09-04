@@ -44,6 +44,7 @@ module Transfers
       validate_to
       validate_process_at
       validate_amount
+      validate_conflicts unless obj.book?
 
       if errors.empty?
         obj.save if obj.valid?

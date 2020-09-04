@@ -4,7 +4,7 @@ RSpec.describe Transfers::Creator do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:to) { create(:goal, user_ids: account.user_ids, creator: user) }
-
+  let(:counterparty) { create(:counterparty, creator: user) }
   let(:data) do
     {
       from_id: account.id,
@@ -17,6 +17,12 @@ RSpec.describe Transfers::Creator do
     }
   end
   let(:subject) { described_class.new(user: user, data: data) }
+
+  before do
+    AccessibleCounterparty.create(
+      user: user, counterparty: counterparty, added_by_id: user.id
+    )
+  end
 
   describe '#new' do
     it 'expects arguments for user and data' do
@@ -67,73 +73,158 @@ RSpec.describe Transfers::Creator do
     end
   end
 
-  describe '#create' do
-    it 'validates the necessary things' do
-      expect(subject).to receive(:validate_from)
-      expect(subject).to receive(:validate_to)
-      expect(subject).to receive(:validate_process_at)
-      expect(subject).to receive(:validate_amount)
-      subject.create
+  describe '#validate_amount' do
+    context 'external transfer' do
+      let(:data) do
+        {
+          from_id: account.id,
+          from_type: account.class.to_s,
+          to_type: counterparty.class.to_s,
+          to_id: counterparty.id,
+          service: 'standard',
+          amount_in_cents: 1_000_001,
+          process_at: Transfers::Processor.next_standard_time.iso8601
+        }
+      end
+
+      it 'appends errors if the amount is over the limit' do
+        subject.validate_amount
+        expect(subject.errors).to eq [
+             {
+               field: 'amount_in_cents',
+               error: 'This exceeds your daily transfer limit of $10,000.00.'
+             }
+           ]
+      end
     end
 
-    it 'persists the transfer if there are no errors' do
-      subject.create
-      expect(subject.transfer.persisted?).to eq true
-    end
+    context 'book transfer' do
+      let(:data) do
+        {
+          from_id: account.id,
+          from_type: account.class.to_s,
+          to_id: to.id,
+          to_type: to.class.to_s,
+          service: 'standard',
+          amount_in_cents: 1_000_001,
+          process_at: Transfers::Processor.next_standard_time.iso8601
+        }
+      end
 
-    it 'appends model errors to the errors object' do
-      subject.transfer.creator = nil
-      subject.create
+      it 'doesnt append errors if the amount is over the limit' do
+        subject.validate_amount
+        expect(subject.errors).to eq []
+      end
+    end
+  end
+
+  describe '#validate_conflicts' do
+    let(:data) do
+      {
+        from_id: account.id,
+        from_type: account.class.to_s,
+        to_type: counterparty.class.to_s,
+        to_id: counterparty.id,
+        service: 'standard',
+        amount_in_cents: 10_000,
+        process_at: Transfers::Processor.next_standard_time.iso8601
+      }
+    end
+    it 'appends errors to the errors collection if there are conflicts' do
+      checker = Accounts::TransferConflictChecker.new(obj: Transfer.new(data))
+      conflict_time = 1.day.from_now
+      expect(checker).to receive(:conflicts).at_least(2).times.and_return [
+                                                         conflict_time
+                                                       ]
+      expect(Accounts::TransferConflictChecker).to receive(
+        :new
+      ).and_return checker
+      subject.validate_conflicts
       expect(subject.errors).to eq [
-           { field: 'creator_id', error: "can't be blank" },
-           { field: 'creator_type', error: "can't be blank" }
+           {
+             field: 'amount_in_cents',
+             error:
+               "Because of your upcoming transfer on #{
+                 conflict_time.strftime('%B %e')
+               } it exceeds your daily transfer limit of $10,000.00. Either edit the amount or move it to another day."
+           }
          ]
     end
 
-    context 'book transfers with process now set' do
-      let(:data) do
-        {
-          from_id: account.id,
-          from_type: account.class.to_s,
-          to_id: to.id,
-          to_type: to.class.to_s,
-          service: 'standard',
-          amount_in_cents: 10_000,
-          process_at: Transfers::Processor.next_standard_time.iso8601,
-          process_now: true
-        }
+    it 'doesnt append errors if there are no conflicts' do
+      subject.validate_conflicts
+      expect(subject.errors).to eq []
+    end
+  end
+
+  describe '#create' do
+    context 'book transfer' do
+      it 'validates the necessary things' do
+        expect(subject).to receive(:validate_from)
+        expect(subject).to receive(:validate_to)
+        expect(subject).to receive(:validate_process_at)
+        expect(subject).to receive(:validate_amount)
+        subject.create
       end
 
-      it 'processes the transfer' do
-        pr = Transfers::Processor.new(transfer: Transfer.new)
-        expect(pr).to receive(:process)
-        expect(Transfers::Processor).to receive(:new).and_return pr
-        expect(subject.create.persisted?).to eq true
+      it 'persists the transfer if there are no errors' do
+        subject.create
+        expect(subject.transfer.persisted?).to eq true
+      end
+
+      it 'appends model errors to the errors object' do
+        subject.transfer.creator = nil
+        subject.create
+        expect(subject.errors).to eq [
+             { field: 'creator_id', error: "can't be blank" },
+             { field: 'creator_type', error: "can't be blank" }
+           ]
+      end
+
+      context 'book transfers with process now set' do
+        let(:data) do
+          {
+            from_id: account.id,
+            from_type: account.class.to_s,
+            to_id: to.id,
+            to_type: to.class.to_s,
+            service: 'standard',
+            amount_in_cents: 10_000,
+            process_at: Transfers::Processor.next_standard_time.iso8601,
+            process_now: true
+          }
+        end
+
+        it 'processes the transfer' do
+          pr = Transfers::Processor.new(transfer: Transfer.new)
+          expect(pr).to receive(:process)
+          expect(Transfers::Processor).to receive(:new).and_return pr
+          expect(subject.create.persisted?).to eq true
+        end
+      end
+
+      context 'book transfers without process now set' do
+        let(:data) do
+          {
+            from_id: account.id,
+            from_type: account.class.to_s,
+            to_id: to.id,
+            to_type: to.class.to_s,
+            service: 'standard',
+            amount_in_cents: 10_000,
+            process_at: Transfers::Processor.next_standard_time.iso8601,
+            process_now: false
+          }
+        end
+
+        it 'processes the transfer' do
+          expect(Transfers::Processor).to_not receive(:new)
+          expect(subject.create.persisted?).to eq true
+        end
       end
     end
 
-    context 'book transfers without process now set' do
-      let(:data) do
-        {
-          from_id: account.id,
-          from_type: account.class.to_s,
-          to_id: to.id,
-          to_type: to.class.to_s,
-          service: 'standard',
-          amount_in_cents: 10_000,
-          process_at: Transfers::Processor.next_standard_time.iso8601,
-          process_now: false
-        }
-      end
-
-      it 'processes the transfer' do
-        expect(Transfers::Processor).to_not receive(:new)
-        expect(subject.create.persisted?).to eq true
-      end
-    end
-
-    context 'external transfers with process now set' do
-      let(:counterparty) { create(:counterparty, creator: user) }
+    context 'external transfers' do
       let(:data) do
         {
           from_id: account.id,
@@ -142,20 +233,51 @@ RSpec.describe Transfers::Creator do
           to_id: counterparty.id,
           service: 'standard',
           amount_in_cents: 10_000,
-          process_at: Transfers::Processor.next_standard_time.iso8601,
-          process_now: true
+          process_at: Transfers::Processor.next_standard_time.iso8601
         }
       end
 
-      before do
-        AccessibleCounterparty.create(
-          user: user, counterparty: counterparty, added_by_id: user.id
-        )
+      it 'validates the necessary things' do
+        expect(subject).to receive(:validate_from)
+        expect(subject).to receive(:validate_to)
+        expect(subject).to receive(:validate_process_at)
+        expect(subject).to receive(:validate_amount)
+        expect(subject).to receive(:validate_conflicts)
+        subject.create
       end
 
-      it 'doesnt immediately process the transfer' do
-        expect(Transfers::Processor).to_not receive(:new)
-        expect(subject.create.persisted?).to eq true
+      it 'persists the transfer if there are no errors' do
+        subject.create
+        expect(subject.transfer.persisted?).to eq true
+      end
+
+      it 'appends model errors to the errors object' do
+        subject.transfer.creator = nil
+        subject.create
+        expect(subject.errors).to eq [
+             { field: 'creator_id', error: "can't be blank" },
+             { field: 'creator_type', error: "can't be blank" }
+           ]
+      end
+
+      context 'external transfers with process now set' do
+        let(:data) do
+          {
+            from_id: account.id,
+            from_type: account.class.to_s,
+            to_type: counterparty.class.to_s,
+            to_id: counterparty.id,
+            service: 'standard',
+            amount_in_cents: 10_000,
+            process_at: Transfers::Processor.next_standard_time.iso8601,
+            process_now: true
+          }
+        end
+
+        it 'doesnt immediately process the transfer' do
+          expect(Transfers::Processor).to_not receive(:new)
+          expect(subject.create.persisted?).to eq true
+        end
       end
     end
   end
