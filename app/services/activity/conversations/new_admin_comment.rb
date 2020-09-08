@@ -9,6 +9,15 @@ module Activity
 
       def process
         return unless comment
+        Alert.create(
+          user: user,
+          title: 'Zeta sent you a message',
+          subtitle: '',
+          event: EVENT,
+          meta: meta.merge(grouping: 'conversations'),
+          source: comment.conversation
+        )
+
         PushNotifications::Creator.new(
           user: user,
           title: 'Zeta sent you a message',
