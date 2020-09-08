@@ -10,7 +10,7 @@ container{style="background-color: #F8F8F8;"}
       spacer{size="16"}
 
       p
-        | #{@sender.pending_partner_first_name}, welcome to Zeta’s Shared Account, an easy and painless way to manage money together. #{@sender.first_name} got your account setup but we need a few details to confirm your account.
+        | #{@sender.pending_partner_first_name.present? ? "#{@sender.pending_partner_first_name}, " : 'Hello and '} welcome to Zeta’s Shared Account, an easy and painless way to manage money together. #{@sender.first_name} got your account setup but we need a few details to confirm your account.
         br
         br
         | If you’re curious, here are some of the ways the Zeta Shared Account works hard for you both:
@@ -24,7 +24,7 @@ container{style="background-color: #F8F8F8;"}
         br
         | Ready to get started? <span style="font-weight:500;">You have 14 days to claim this invite.</span>
       spacer{size="32"}
-      button{href="https://card.askzeta.com/appstore"}Claim My Invite
+      button{href="#{@claim_url}"}Claim My Invite
       br
       p The Zeta Team
       br
