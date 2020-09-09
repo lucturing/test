@@ -7,6 +7,7 @@
 #  canceled_at           :datetime
 #  canceled_by_user      :boolean          default(FALSE)
 #  creator_type          :string           not null
+#  effective_date        :date
 #  from_type             :string           not null
 #  process_at            :datetime
 #  process_now           :boolean          default(FALSE), not null
