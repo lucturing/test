@@ -22,12 +22,18 @@ module Treasury
         client.post(
           resource: path, data: { account_id: account_id, type: 'debit' }
         )
-      ::Card.create(
-        user: User.find_by(tp_person_id: r.data.person_id),
-        account: ::Account.find_by(tp_id: r.data.account_id),
-        last_four: r.data.last4,
-        tp_id: r.data.id
-      )
+      if r.data&.id.present?
+        ::Card.create(
+          user: User.find_by(tp_person_id: r.data.person_id),
+          account: ::Account.find_by(tp_id: r.data.account_id),
+          last_four: r.data.last4,
+          tp_id: r.data.id
+        )
+      else
+        raise Exception.new(
+                "Card could not be issued for tp_person_id #{person_id}"
+              )
+      end
     end
 
     # returns an array of objects
