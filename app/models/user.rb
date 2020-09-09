@@ -73,8 +73,8 @@ class User < ApplicationRecord
     analytics_events
   ].map { |a| delegate a, to: :pfm_user, allow_nil: true }
 
-  after_create :log_creation
   after_create :initialize_identity
+  after_create :log_creation
   before_create :set_verification_code
 
   {
