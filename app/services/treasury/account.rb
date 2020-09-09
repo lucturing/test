@@ -28,6 +28,12 @@ module Treasury
       end
     end
 
+    def update(id:)
+      account = Account.find_by(tp_id: id)
+      data = Account.new(account: OpenStruct.new(tp_id: account.tp_id)).retrieve
+      account.update(params_from_data(data.to_h))
+    end
+
     def create_from_id(id:, account_application:)
       data = Account.new(account: OpenStruct.new(tp_id: id)).retrieve
       d =
