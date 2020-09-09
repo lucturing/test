@@ -41,23 +41,24 @@ module Mutations
       if !user
         pending_invitation = Invitation.find_by(email: email)
         if pending_invitation
-          {
-            user: nil,
-            token: pfm_user.auth_token,
-            errors: [],
-            pending_invitation_token: pending_invitation.claim_token,
-            new_user: false
-          }
+          return(
+            {
+              user: nil,
+              token: pfm_user.auth_token,
+              errors: [],
+              pending_invitation_token: pending_invitation.claim_token,
+              new_user: false
+            }
+          )
         end
         new_user = true
         user = User.create(pfm_user: pfm_user)
       end
 
-      if user.reportable_identity.nil?
+      if user.reload.reportable_identity.nil?
         user.track_event(event: 'user-created', event_at: user.created_at)
         user.reload
       end
-
       if global_tracking_id
         duplicate = PfmIdentity.find_by(global_id: global_tracking_id)
         if duplicate && duplicate.id != user.reportable_identity.id
