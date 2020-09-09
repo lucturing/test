@@ -38,6 +38,8 @@ class Admin::MailController < AdminController
         CardMailer.frozen(user: User.first, card: Card.new)
       elsif params[:t] == 'card_lost'
         CardMailer.lost(user: User.first, card: Card.new)
+      elsif params[:t] == 'card_sent'
+        CardMailer.sent(user: User.first)
       elsif params[:t] == 'card_stolen'
         CardMailer.stolen(user: User.first, card: Card.new)
       elsif params[:t] == 'card_damaged'

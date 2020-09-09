@@ -11,7 +11,7 @@ class UserMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'user-profile-changed'
     mail(
       to: user.delivery_email,
-      from: 'Zeta Team <no-reply@askzeta.com>',
+      from: 'Team Zeta',
       subject: 'Your Zeta profile information was changed'
     )
   end
@@ -27,7 +27,7 @@ class UserMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'user-reset-password'
     mail(
       to: user.delivery_email,
-      from: 'Zeta Team <no-reply@askzeta.com>',
+      from: 'Team Zeta',
       subject: 'You asked to reset your password.'
     )
   end
@@ -61,7 +61,7 @@ class UserMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
-      subject: 'First comes love, then comes money'
+      subject: 'Banking for two'
     )
   end
 

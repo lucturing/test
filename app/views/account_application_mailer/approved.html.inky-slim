@@ -5,14 +5,16 @@ container{style="background-color: #F8F8F8;"}
       img{style="width: 175px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/welcome1.png"}
       spacer{size="16"}
 
-      h1 Shared money, made easy.
+      h1.bold Shared money, made easy.
 
       spacer{size="16"}
 
       p
-        | Hi there, welcome to Zeta's Shared Accounts. We'd like nothing more than to make money management easier for you both. To help us get acquainted, here are a few highlights of what you get with Zeta:
+        | Welcome to Zeta!
         br
         br
+        | We're thrilled to come aboard as your team's new joint card and bank account! Our goal is to streamline and simplify your financial lives. 
+        | Now that we're getting seriously acquainted, here's what you can expect from Zeta Joint Card and Joint Account:
       p{style="padding-left:2.5rem;"}
         span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> A NO-FEE SHARED ACCOUNT
         br
@@ -37,6 +39,6 @@ container{style="background-color: #F8F8F8;"}
       p
         | Ready to get started? Fund your Zeta Shared Account.
       spacer{size="32"}
-      button{href="https://card.askzeta.com/appstore"}Fund our account
+      button{href="https://card.askzeta.com/appstore"}Fund Our Account
       br
       = render partial: "mailer_shared/footer"

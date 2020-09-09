@@ -11,7 +11,7 @@ class AccountMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Zeta Team <no-reply@askzeta.com>',
-      subject: 'A better life is waiting for you'
+      subject: 'A better financial life is waiting for you'
     )
   end
 

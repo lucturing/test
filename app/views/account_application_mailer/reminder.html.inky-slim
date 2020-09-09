@@ -5,19 +5,18 @@ container{style="background-color: #F8F8F8;"}
       img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/application_reminder.png"}
       spacer{size="16"}
 
-      h1.bold You're not done setting up your account.
-
-      spacer{size="16"}
-
+      h1 Hey, #{@user.first_name}, ready to start managing your money as a team?
+      br
       p
-        | #{@user.first_name}, you've got minutes to go before you have your very own Zeta Shared Account with #{@user.partner&.first_name || 'your partner'}. If you're not sure what Zeta can do for you, here are some fun facts:
+        | #{@user.partner&.first_name || 'your partner'} is waiting for you to finish signing up for your Zeta Joint Cards. Not ready to commit? Here are some facts about what you get:
+
       ul
-        li Zeta Shared Accounts are co-owned accounts that deliver a best-in-class money management experience for your family
-        li All our accounts are FDIC insured up to $500,000 thanks to our banking partner, Radius
-        li We're serious about security and follow industry-leading security protocols to ensure your safety
+        li Power-boost: You get a joint account with your card, making it easy to manage your money, get to your goals, and pay your bills.
+        li Easy and automatic: Set up your account and watch your money do exactly what you need it to do, no legwork needed.
+        li Safe and secure: Safety first: Your deposits are FDIC-insured up to the highest possible amount –  $500,000. We also leverage industry-leading security protocols to ensure your money and privacy is secure.
 
       p
-        | Need some help with your application? You can send us a note <a href="mailto:support@askzeta.com">here.</a>
+        | Complete your sign up now.
       spacer{size="16"}
-      button{href="#"}Finish my application
+      button{href="#"}FINISH SETTING UP MY ACCOUNT
       = render partial: "mailer_shared/footer"

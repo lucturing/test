@@ -5,7 +5,7 @@ container{style="background-color: #F8F8F8;"}
       img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/invite_reminder.png"}
       spacer{size="16"}
 
-      h1 You're part of #{@sender.first_name}'s team.
+      h1.bold You're part of #{@sender.first_name}'s team.
 
       spacer{size="16"}
 
@@ -21,8 +21,8 @@ container{style="background-color: #F8F8F8;"}
           li Give you two cards to spend from
       p
         br
-        | Ready to rumble? <span style="font-weight:500;">You have 9 days to claim this invite.</span>
+        | Ready to rumble? <b>You have 9 days to claim this invite.</b>
       spacer{size="32"}
-      button{href="https://card.askzeta.com/appstore"}Claim My Invite
+      button{href="https://card.askzeta.com/appstore"}CLAIM MY INVITE
       br
       = render partial: "mailer_shared/footer"

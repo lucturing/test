@@ -5,7 +5,7 @@ class AccountApplicationMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Aditi, Zeta CEO <support@askzeta.com>',
-      subject: 'Meet your new Shared Account'
+      subject: 'Meet your new Zeta Joint Card & Joint Account'
     )
     EmailLog.create(
       user: user,
@@ -43,7 +43,7 @@ class AccountApplicationMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Zeta Support <support@askzeta.com>',
-      subject: 'Your account approval was denied'
+      subject: 'Your Zeta Joint Card Application'
     )
   end
 
@@ -59,7 +59,7 @@ class AccountApplicationMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Zeta Support <support@askzeta.com>',
-      subject: 'Your account approval was denied'
+      subject: 'Your Zeta Joint Card Application'
     )
   end
 end
