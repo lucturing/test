@@ -56,6 +56,7 @@ class Transfer < ApplicationRecord
   SUBMITTED_STATUSES = %w[pending canceled processing sent returned]
   DEFAULT_SERVICE = 'standard'
   DEFAULT_SEC_CODE = 'web'
+  COMPLETED_STATUSES = %w[canceled sent returned]
 
   scope :unprocessed,
         lambda {
@@ -67,6 +68,18 @@ class Transfer < ApplicationRecord
   def self.enqueue_ready_transfers
     unprocessed.where('process_at <= ?', Time.now.utc).pluck(:id).map do |id|
       Transfers::SubmittalJob.perform_later(transfer_id: id)
+    end
+  end
+
+  def self.enqueue_status_checks
+    where.not(processed_at: nil).where.not(tp_id: nil).where.not(
+      status: COMPLETED_STATUSES
+    ).pluck(:id).map do |id|
+      Transfers::StatusUpdaterJob.perform_later(transfer_id: id)
+    end
+    where.not(processed_at: nil).where.not(tp_id: nil).where(status: 'sent')
+      .where('processed_at >= ?', 10.days.ago).pluck(:id).map do |id|
+      Transfers::StatusUpdaterJob.perform_later(transfer_id: id)
     end
   end
 
