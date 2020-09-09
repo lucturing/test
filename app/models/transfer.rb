@@ -54,6 +54,7 @@ class Transfer < ApplicationRecord
   CANCELED_STATUS = 'canceled'
   SUBMITTED_STATUSES = %w[pending canceled processing sent returned]
   DEFAULT_SERVICE = 'standard'
+  DEFAULT_SEC_CODE = 'web'
 
   scope :unprocessed,
         lambda {

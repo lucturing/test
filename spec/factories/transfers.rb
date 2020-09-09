@@ -38,7 +38,7 @@
 
 FactoryBot.define do
   factory :transfer do
-    service { 'ppd' }
+    service { Transfer::DEFAULT_SEC_CODE }
     status { 'hold' }
   end
 end

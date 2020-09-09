@@ -77,7 +77,7 @@ module Transfers
             amount: amount_in_dollars,
             counterparty_id: to.tp_id,
             direction: 'debit',
-            sec_code: 'ppd',
+            sec_code: Transfer::DEFAULT_SEC_CODE,
             service: service
           }
         elsif to.is_a?(Account)
@@ -86,7 +86,7 @@ module Transfers
             amount: amount_in_dollars,
             counterparty_id: from.tp_id,
             direction: 'credit',
-            sec_code: 'ppd',
+            sec_code: Transfer::DEFAULT_SEC_CODE,
             service: service
           }
         else

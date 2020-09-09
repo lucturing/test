@@ -70,7 +70,7 @@ module Transfers
             account_id: account.tp_id,
             amount: amount_in_dollars,
             counterparty_id: to.tp_id,
-            sec_code: 'ppd',
+            sec_code: Transfer::DEFAULT_SEC_CODE,
             service: service,
             direction: 'debit'
           }
@@ -79,7 +79,7 @@ module Transfers
             account_id: account.tp_id,
             amount: amount_in_dollars,
             counterparty_id: from.tp_id,
-            sec_code: 'ppd',
+            sec_code: Transfer::DEFAULT_SEC_CODE,
             service: service,
             direction: 'credit'
           }

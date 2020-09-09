@@ -94,7 +94,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
           amount: '100.00',
           counterparty_id: 'abc123',
           direction: 'debit',
-          sec_code: 'ppd',
+          sec_code: Transfer::DEFAULT_SEC_CODE,
           service: 'standard'
         }
       )
@@ -108,7 +108,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
           amount: '100.00',
           counterparty_id: 'abc123',
           direction: 'credit',
-          sec_code: 'ppd',
+          sec_code: Transfer::DEFAULT_SEC_CODE,
           service: 'standard'
         }
       )
