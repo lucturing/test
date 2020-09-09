@@ -107,6 +107,24 @@ class CardMailer < ApplicationMailer
     )
   end
 
+  def replace(user:, card:)
+    @user = user
+    @card = card
+    headers['X-MC-Tags'] = 'card-replace'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'CardMailer',
+      mailer: 'replace'
+    )
+
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta',
+      subject: 'Replacing your Zeta Joint Card'
+    )
+  end
+
   def sent(user:)
     @user = user
     headers['X-MC-Tags'] = 'card-sent'

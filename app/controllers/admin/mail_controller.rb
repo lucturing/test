@@ -28,6 +28,8 @@ class Admin::MailController < AdminController
         UserMailer.welcome_part_two(user: User.first)
       elsif params[:t] == 'fund_account'
         AccountMailer.fund_account(user: User.first)
+      elsif params[:t] == 'monthly_statement'
+        AccountMailer.monthly_statement(user: User.first)
       elsif params[:t] == 'use_card_reminder'
         CardMailer.use_card_reminder(user: User.first)
       elsif params[:t] == 'remind_to_activate'
@@ -38,6 +40,8 @@ class Admin::MailController < AdminController
         CardMailer.frozen(user: User.first, card: Card.new)
       elsif params[:t] == 'card_lost'
         CardMailer.lost(user: User.first, card: Card.new)
+      elsif params[:t] == 'card_replace'
+        CardMailer.replace(user: User.first, card: Card.new)
       elsif params[:t] == 'card_sent'
         CardMailer.sent(user: User.first)
       elsif params[:t] == 'card_stolen'

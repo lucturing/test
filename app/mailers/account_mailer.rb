@@ -41,4 +41,20 @@ class AccountMailer < ApplicationMailer
       subject: 'Zeta Direct Deposit Form'
     )
   end
+
+  def monthly_statement(user:)
+    @user = user
+    headers['X-MC-Tags'] = 'monthly-statement'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountMailer',
+      mailer: 'monthly_statement'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta',
+      subject: 'Monthly Satement for your Zeta Joint Card'
+    )
+  end
 end

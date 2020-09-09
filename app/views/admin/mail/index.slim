@@ -35,6 +35,8 @@
     br
     = link_to "Direct Deposit", "/admin/mail-preview?t=direct_deposit", class: 'btn btn-primary mb-2', target: "_blank"
     br
+    = link_to "Monthly Statement", "/admin/mail-preview?t=monthly_statement", class: 'btn btn-primary mb-2', target: "_blank"
+    br
     br
     h3 Cards
     = link_to "Card Activated", "/admin/mail-preview?t=card_activated", class: 'btn btn-primary mb-2', target: "_blank"
@@ -42,6 +44,8 @@
     = link_to "Card Activation Reminder (plain text)", "/admin/mail-preview?t=remind_to_activate", class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to "Card Frozen", "/admin/mail-preview?t=card_frozen", class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to "Replace Card", "/admin/mail-preview?t=card_replace", class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to "Card Lost", "/admin/mail-preview?t=card_lost", class: 'btn btn-primary mb-2', target: "_blank"
     br
