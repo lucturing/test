@@ -30,7 +30,7 @@ module Treasury
           tp_id: r.data.id
         )
       else
-        raise Exception.new(
+        raise ::Treasury::Errors::CardIssueError.new(
                 "Card could not be issued for tp_person_id #{person_id}"
               )
       end

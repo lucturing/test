@@ -1,0 +1,1 @@
+class MissingUserError < StandardError; end
