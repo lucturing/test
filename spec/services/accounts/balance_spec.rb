@@ -128,7 +128,7 @@ RSpec.describe Accounts::Balance do
   end
 
   describe '#query_upstream_data' do
-    it 'calls retrive on the client if in non HT mode' do
+    it 'calls retrieve on the client if in non HT mode' do
       expect(HiddenTemple::Client).to receive(:online?).and_return false
       expect(subject.client).to receive(:retrieve).and_return OpenStruct.new
       subject.query_upstream_data
