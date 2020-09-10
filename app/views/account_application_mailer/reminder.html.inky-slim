@@ -18,5 +18,5 @@ container{style="background-color: #F8F8F8;"}
       p
         | Complete your sign up now.
       spacer{size="16"}
-      button{href="#"}FINISH SETTING UP MY ACCOUNT
+      button{href="#"}Finishing Setting up my Account
       = render partial: "mailer_shared/footer"

@@ -25,11 +25,14 @@ module Accounts
       d = OpenStruct.new(data)
       date = Date.parse("#{d[:date]}-01").end_of_month
       existing = account.statements.find_by(date: date, scope: d.type)
+
       if existing
         existing.update(url: d.url)
         existing # return the object
       else
-        account.statements.create(date: date, url: d.url, scope: d.type)
+        statement =
+          account.statements.create(date: date, url: d.url, scope: d.type)
+        statement.notify_owners if statement.persisted?
       end
     end
 

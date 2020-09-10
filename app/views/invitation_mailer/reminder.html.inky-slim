@@ -23,6 +23,6 @@ container{style="background-color: #F8F8F8;"}
         br
         | Ready to rumble? <b>You have 9 days to claim this invite.</b>
       spacer{size="32"}
-      button{href="https://card.askzeta.com/appstore"}CLAIM MY INVITE
+      button{href="https://card.askzeta.com/appstore"}Claim My Invite
       br
       = render partial: "mailer_shared/footer"

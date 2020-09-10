@@ -16,9 +16,9 @@ class InvitationMailer < ApplicationMailer
       if @sender.pending_partner_first_name.present?
         "#{
           @sender.pending_partner_first_name
-        }, I've opened a Zeta Shared Account for us."
+        }, I signed us up for Zeta’s Joint Cards!"
       else
-        "I've opened a Zeta Shared Account for us."
+        'I signed us up for Zeta’s Joint Cards!'
       end
     mail(
       to: invitation.delivery_email,

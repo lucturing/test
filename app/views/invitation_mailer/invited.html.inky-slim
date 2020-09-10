@@ -10,19 +10,26 @@ container{style="background-color: #F8F8F8;"}
       spacer{size="16"}
 
       p
-        | #{@sender.pending_partner_first_name.present? ? "#{@sender.pending_partner_first_name}, " : 'Hello and '} welcome to Zeta’s Shared Account, an easy and painless way to manage money together. #{@sender.first_name} got your account setup but we need a few details to confirm your account.
+        | #{@sender.pending_partner_first_name}, good news! #{@sender.first_name} has signed you both up for Zeta’s Joint Card. 
+        | As part of the program, you’ll each receive a Zeta Debit Card and a Zeta Joint Account to use together. 
+        | Once you’re onboard, you’ll be able to manage your shared money easily and painlessly.
         br
         br
-        | If you’re curious, here are some of the ways the Zeta Shared Account works hard for you both:
+        | To finish setting up your joint account, we need a few final details from you.
+        br
+        br
+        | FYI, here's how your Zeta Joint Account works hard for your team:
+        br
         ul
-          li We help you split and share your household expenses
-          li We auto-fund your account based on your custom rules
-          li We help you save together for your goals
-          li We help you manage & pay your upcoming bills
-          li We give you two free debit cards to spend as a team
+          li One account: A joint account helps you manage shared money as a team
+          li Never run low: We auto-fund your account based on your custom rules
+          li Pay bills together: We help you reserve money for your bills so you’re always covered
+          li Save as a team: We make it easy to sock away money toward your goals, together
+          li Two free debit cards: We make it easy to swipe, pay, and chat about your shared expenses
+          li Safety first: Your deposits are FDIC-insured up to the highest possible amount –  $500,000.
       p
         br
-        | Ready to get started? <span style="font-weight:500;">You have 14 days to claim this invite.</span>
+        | #{@sender.first_name} is waiting! You have 14 days to claim this invite.
       spacer{size="32"}
       button{href="#{@claim_url}"}Claim My Invite
       br

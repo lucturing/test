@@ -13,7 +13,7 @@ class MessageMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'message-digest'
     mail(
       to: digest.user.delivery_email,
-      from: 'Team Zeta',
+      from: 'Team Zeta <no-reply@askzeta.com>',
       subject: "New message from #{@user.partner.first_name}"
     )
   end
@@ -29,6 +29,10 @@ class MessageMailer < ApplicationMailer
       mailer: 'admin_comment_created'
     )
     headers['X-MC-Tags'] = 'message-from-admin'
-    mail(to: user.email, from: 'Team Zeta', subject: 'New message from Zeta')
+    mail(
+      to: user.email,
+      from: 'Team Zeta <no-reply@askzeta.com>',
+      subject: 'New message from Zeta'
+    )
   end
 end

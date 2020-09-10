@@ -12,7 +12,7 @@ class CardMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'Zeta Team <no-reply@askzeta.com>',
+      from: 'Team Zeta <no-reply@askzeta.com>',
       subject: 'Your Zeta Card is ready for primetime'
     )
   end
@@ -52,7 +52,7 @@ class CardMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'Zeta Support <support@@askzeta.com>',
+      from: 'Team Zeta <no-reply@askzeta.com>',
       subject: "Your Zeta Card hasn't been Activated",
       body: msg
     )
@@ -71,7 +71,7 @@ class CardMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'Zeta Team <no-reply@askzeta.com>',
+      from: 'Team Zeta <no-reply@askzeta.com>',
       subject: 'Your Zeta Card is frozen'
     )
   end
@@ -88,7 +88,7 @@ class CardMailer < ApplicationMailer
     )
     mail(
       to: user.delivery_email,
-      from: 'Zeta Team <no-reply@askzeta.com>',
+      from: 'Team Zeta <no-reply@askzeta.com>',
       subject: 'Your Zeta Card is unfrozen'
     )
   end
@@ -102,7 +102,7 @@ class CardMailer < ApplicationMailer
     )
     mail(
       to: user.delivery_email,
-      from: 'Zeta Team <no-reply@askzeta.com>',
+      from: 'Team Zeta <no-reply@askzeta.com>',
       subject: 'A new Zeta Card was ordered'
     )
   end
@@ -120,7 +120,7 @@ class CardMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta',
+      from: 'Team Zeta <no-reply@askzeta.com>',
       subject: 'Replacing your Zeta Joint Card'
     )
   end
@@ -134,7 +134,7 @@ class CardMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'Zeta Team <no-reply@askzeta.com>',
+      from: 'Team Zeta <no-reply@askzeta.com>',
       subject: 'Your Zeta Joint Card is on its way!'
     )
   end
@@ -152,7 +152,7 @@ class CardMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'Zeta Team <no-reply@askzeta.com>',
+      from: 'Team Zeta <no-reply@askzeta.com>',
       subject: 'A new Zeta Card was ordered'
     )
   end
@@ -170,7 +170,7 @@ class CardMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'Zeta Team <no-reply@askzeta.com>',
+      from: 'Team Zeta <no-reply@askzeta.com>',
       subject: 'A new Zeta Card was ordered'
     )
   end

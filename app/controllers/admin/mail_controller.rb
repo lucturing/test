@@ -22,6 +22,8 @@ class Admin::MailController < AdminController
         AccountApplicationMailer.equifax_rejected(User.first)
       elsif params[:t] == 'approved'
         AccountApplicationMailer.approved(User.first)
+      elsif params[:t] == 'general_decline'
+        AccountApplicationMailer.general_decline(User.first)
       elsif params[:t] == 'card_activated'
         CardMailer.activated(user: User.first, card: Card.new)
       elsif params[:t] == 'welcome_part_two'
@@ -29,7 +31,11 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'fund_account'
         AccountMailer.fund_account(user: User.first)
       elsif params[:t] == 'monthly_statement'
-        AccountMailer.monthly_statement(user: User.first)
+        AccountMailer.monthly_statement(
+          user: User.first,
+          statement:
+            Statement.new(date: Date.today, url: 'https://www.askzeta.com')
+        )
       elsif params[:t] == 'use_card_reminder'
         CardMailer.use_card_reminder(user: User.first)
       elsif params[:t] == 'remind_to_activate'
