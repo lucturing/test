@@ -92,6 +92,10 @@ class User < ApplicationRecord
     end
   end
 
+  def main_account
+    accounts.first
+  end
+
   def full_name
     "#{first_name} #{last_name}"
   end
