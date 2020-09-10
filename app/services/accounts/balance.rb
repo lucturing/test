@@ -27,6 +27,8 @@ module Accounts
           last_current_balance: data.current_balance,
           last_balance_updates_at: Time.now.utc
         )
+      elsif data.available_balance == nil # account is too new for balance data
+        account.update(last_balance_updates_at: Time.now.utc)
       end
     end
 
