@@ -62,6 +62,10 @@ class Account < ApplicationRecord
     tp_data.account_number
   end
 
+  def funded?
+    initially_funded_at.present?
+  end
+
   def tp_data
     @tp_data ||= Treasury::Account.new(account: self).retrieve
   end

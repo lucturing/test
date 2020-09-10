@@ -9,10 +9,14 @@ module Accounts
 
         bp = Accounts::BalancePresenter.new(account: account).present
         event =
-          if bp.total_balance <= 0
-            'low_balance_update'
-          elsif bp.bill_reserve_balance < bp.bill_reserve_target_balance
-            'low_bill_reserve_update'
+          if account.funded?
+            if bp.total_balance <= 0
+              'low_balance_update'
+            elsif bp.bill_reserve_balance < bp.bill_reserve_target_balance
+              'low_bill_reserve_update'
+            else
+              'balance_update'
+            end
           else
             'balance_update'
           end
