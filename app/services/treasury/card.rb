@@ -18,30 +18,28 @@ module Treasury
 
     def issue_for_person_to_account(person_id:, account_id:)
       path = RESOURCE + "/#{person_id}" + RESOURCE_SUFFIX
-      client.post(
-        resource: path,
-        data: { person_id: person_id, account_id: account_id, type: 'debit' }
-      )
+      r =
+        client.post(
+          resource: path, data: { account_id: account_id, type: 'debit' }
+        )
+      if r.data&.id.present?
+        ::Card.create(
+          user: User.find_by(tp_person_id: r.data.person_id),
+          account: ::Account.find_by(tp_id: r.data.account_id),
+          last_four: r.data.last4,
+          tp_id: r.data.id
+        )
+      else
+        raise ::Treasury::Errors::CardIssueError.new(
+                "Card could not be issued for tp_person_id #{person_id}"
+              )
+      end
     end
 
     # returns an array of objects
     def retrieve_from_person_id(person_id:)
       path = RESOURCE + "/#{person_id}" + RESOURCE_SUFFIX
       client.get(resource: path)
-    end
-
-    def create_from_response(response)
-      d = OpenStruct.new(response)
-      user = User.find_by(tp_id: d.person_id)
-      account = Account.find_by(tp_id: d.account_id)
-      unless user && account && account.user_ids.include?(user.id.to_s)
-        return nil
-      end
-      if Card.find_by(user: user, account: account, last_four: d.last4)
-        return nil
-      end
-
-      @card = Card.create(user: user, account: account, last_four: d.last4)
     end
   end
 end

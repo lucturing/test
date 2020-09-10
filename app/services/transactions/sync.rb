@@ -15,7 +15,7 @@ module Transactions
         t = Transactions::Upserter.new(account: account, data: t_data).process
         @transactions << t if t.persisted?
       end
-      if transactions
+      if transactions.present?
         Processor.new(transactions: transactions, account: account).process
       end
     end

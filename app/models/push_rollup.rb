@@ -21,7 +21,7 @@
 #
 
 class PushRollup < ApplicationRecord
-  ADMIN_ONLY_EVENTS = %w()
+  ADMIN_ONLY_EVENTS = %w[]
 
   has_many :push_events
   belongs_to :user
@@ -32,13 +32,17 @@ class PushRollup < ApplicationRecord
 
   def enqueue_for_delivery(deliver_at: nil)
     update(status: 'scheduling')
-    PushNotifications::RollupScheduler.new(push_rollup: self).enqueue(deliver_at: deliver_at)
+    PushNotifications::RollupScheduler.new(push_rollup: self).enqueue(
+      deliver_at: deliver_at
+    )
   end
 
   def deliver
-    return if push_events.count.zero?
+    if push_events.count.zero? || !user || user.push_tokens.empty?
+      update(delivered_at: Time.now.utc)
+      return
+    end
     return if status != 'enqueued'
-    return if !user || user.push_tokens.empty?
 
     self.delivered_title = title
     self.delivered_body = body
@@ -46,7 +50,9 @@ class PushRollup < ApplicationRecord
 
     update(status: 'delivering') # this prevents a double send
     if user_should_receive?
-      update_args = { status: deliver_to_push_tokens, delivered_at: Time.now.utc }
+      update_args = {
+        status: deliver_to_push_tokens, delivered_at: Time.now.utc
+      }
     else
       update_args = { status: 'skipped', delivered_at: Time.now.utc }
     end
@@ -80,14 +86,15 @@ class PushRollup < ApplicationRecord
   def deliver_to_push_tokens
     deliveries = []
     user.push_tokens.map do |token|
-      deliveries << expo_adapter.deliver(
-        token: token,
-        title: delivered_title,
-        body: delivered_body,
-        type: event,
-        data: delivered_meta,
-        rollup: self
-      )
+      deliveries <<
+        expo_adapter.deliver(
+          token: token,
+          title: delivered_title,
+          body: delivered_body,
+          type: event,
+          data: delivered_meta,
+          rollup: self
+        )
     end
     if deliveries.empty?
       'no_tokens'

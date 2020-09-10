@@ -18,7 +18,7 @@ module Accounts
           from: from, to: to
         )
       else
-        client.retrive(from: from, to: to)
+        client.retrieve(from: from, to: to)
       end
     end
   end

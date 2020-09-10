@@ -636,6 +636,7 @@ ActiveRecord::Schema.define(version: 2020_09_10_195717) do
     t.boolean "canceled_by_user", default: false
     t.string "tp_error"
     t.boolean "process_now", default: false, null: false
+    t.date "effective_date"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["creator_id", "creator_type"], name: "index_transfers_on_creator_id_and_creator_type"
     t.index ["from_id", "from_type"], name: "index_transfers_on_from_id_and_from_type"

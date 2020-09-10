@@ -14,7 +14,14 @@ module Resolvers
           google_maps_key: ENV.fetch('GOOGLE_MAPS_KEY')
         )
       else
-        OpenStruct.new
+        OpenStruct.new(
+          id: SecureRandom.hex,
+          moneypass: '',
+          plaid_public_key: '',
+          plaid_callback_url: '',
+          plaid_env: '',
+          google_maps_key: ''
+        )
       end
     end
   end

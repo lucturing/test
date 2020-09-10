@@ -73,6 +73,41 @@ RSpec.describe Maintenance::Tasks do
       end
     end
 
+    context 'Transfer Status Updater' do
+      [0, 4, 8, 12, 16, 20].map do |i|
+        it "enqueues the job on the #{i} hour" do
+          expect(Transfers::StatusUpdaterJob).to receive(:perform_later)
+          Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+        end
+      end
+
+      [
+        1,
+        2,
+        3,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        13,
+        14,
+        15,
+        17,
+        18,
+        19,
+        21,
+        22,
+        23
+      ].map do |i|
+        it "doesnt enqueue the job on the #{i} hour" do
+          expect(Transfers::StatusUpdaterJob).to_not receive(:perform_later)
+          Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+        end
+      end
+    end
+
     it 'runs the digest mailer job every call' do
       expect(Mailers::DigestMailerJob).to receive(:perform_later)
       subject.run_hourly

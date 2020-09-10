@@ -24,7 +24,7 @@ module Accounts
     def upsert(data:)
       d = OpenStruct.new(data)
       date = Date.parse("#{d[:date]}-01").end_of_month
-      existing = account.statements.find_by(date: date, scope: d.type)
+      existing = Statement.find_by(date: date, scope: d.type, account: account)
 
       if existing
         existing.update(url: d.url)

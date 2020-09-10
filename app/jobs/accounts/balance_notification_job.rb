@@ -5,7 +5,7 @@ module Accounts
     def perform(account_id: nil)
       if account_id
         account = Account.find_by(id: account_id)
-        return false unless account
+        return false unless account && account.funded?
 
         bp = Accounts::BalancePresenter.new(account: account).present
         event =

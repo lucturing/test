@@ -21,11 +21,16 @@ module Treasury
       if account_data.person_ids
         account_data.person_ids.map do |p_id|
           p_data = client.get(resource: RESOURCE + "/#{p_id}").data
-          puts p_data.email
 
           if p_data && p_data.email
             user = account.users.select { |u| u.email == p_data.email }.first
-            user.update(tp_person_id: p_id) if user
+            if user
+              user.update(tp_person_id: p_id)
+              # ISSUE THE USERS CARD. THIS WILL CHANGE LATER
+              ::Cards::IssueCardJob.perform_later(
+                user_id: user.id, account_id: account.id
+              )
+            end
           end
         end
       end

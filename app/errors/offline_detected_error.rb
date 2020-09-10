@@ -1,0 +1,1 @@
+class OfflineDetectedError < StandardError; end

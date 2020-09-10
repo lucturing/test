@@ -3,7 +3,11 @@ module Treasury
     RESOURCE = '/account'
     FEATURE = 'tp_uptime'
 
-    RESCUABLE = [Faraday::ConnectionFailed, Faraday::TimeoutError]
+    RESCUABLE = [
+      Faraday::ConnectionFailed,
+      Faraday::TimeoutError,
+      OfflineDetectedError
+    ]
 
     def self.online?
       SystemFeature.get(feature: FEATURE)&.value == 'up'
@@ -16,10 +20,12 @@ module Treasury
     end
 
     def self.check
-      connection.get do |req|
-        req.url url
-        req.headers['Content-Type'] = 'application/json'
-      end
+      r =
+        connection.get do |req|
+          req.url url
+          req.headers['Content-Type'] = 'application/json'
+        end
+      raise OfflineDetectedError.new if r.status == 503
       if !online?
         SlackNotifier.send('*RESOLVED:* Treasury Prime API is UP', eng: true)
       end

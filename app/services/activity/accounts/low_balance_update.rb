@@ -11,10 +11,11 @@ module Activity
             title: 'Low balance',
             body:
               "Your balance is #{
-                cents_to_dollars(meta['balance']).to_s.gsub("-", "-$")
+                cents_to_dollars(meta['balance']).to_s.gsub('-', '-$')
               }. Tap to send money to your Zeta account 🧾",
             event: EVENT,
-            meta: meta.merge(grouping: 'move_money')
+            meta: meta.merge(grouping: 'move_money'),
+            no_rollup: true
           ).create
         end
       end
