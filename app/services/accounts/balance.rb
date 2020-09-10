@@ -11,10 +11,11 @@ module Accounts
     def fetch
       update_snapshot
       trigger_overdraft if account.last_available_balance < 0
+
       OpenStruct.new(
         available_balance: account.last_available_balance,
         current_balance: account.last_current_balance,
-        last_balance_updates_at: account.last_balance_updates_at
+        last_balance_updates_at: account.last_balance_updates_at || Time.now.utc
       )
     end
 
