@@ -4,17 +4,15 @@ class ExpoAdapter
     args = {
       to: token,
       title: deliverable_title(title),
-      body: body,
-      data:
-        # merge all the messaging into data so mobile app can handle foreground receipt
-        data.merge(type: type, title: deliverable_title(title), body: body)
+      body: body, # merge all the messaging into data so mobile app can handle foreground receipt
+      data: data.merge(type: type, title: deliverable_title(title), body: body)
     }
 
     response = handle_delivery_and_log(args: args, rollup: rollup)
-    Rails.logger.debug("Response: #{response}")
-    success = (response || { 'status' => 'fail' })['status'] == 'ok'
-    log_analytics(rollup) if success && rollup
-    success
+    single_response = response[0] || {}
+    successful = single_response['status'] == 'ok'
+    log_analytics(rollup) if successful && rollup
+    successful
   end
 
   def deliverable_title(title)
