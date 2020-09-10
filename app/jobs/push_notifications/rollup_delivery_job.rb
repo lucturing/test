@@ -6,7 +6,12 @@ module PushNotifications
       return if push_rollup_id.nil?
       push_rollup = PushRollup.where(id: push_rollup_id).first
 
-      push_rollup.deliver if push_rollup
+      if push_rollup
+        push_rollup.deliver
+        unless push_rollup.delivered_at
+          push_rollup.update(delivered_at: Time.now.utc)
+        end
+      end
     rescue ActiveRecord::ConnectionTimeoutError
       fail
     end
