@@ -33,17 +33,9 @@ RSpec.describe Accounts::BalanceNotificationJob, type: :job do
     expect(evt.meta).to eq({ 'id' => account.id, 'balance' => 0 })
   end
 
-  it 'creates a normal balance event for an eligible unfunded account ' do
+  it 'doesnt create any event for an eligible unfunded account ' do
     account.update(initially_funded_at: nil)
-    expect(account).to receive(:raw_balance_data).at_least(1).times.and_return(
-      OpenStruct.new(available_balance: 0)
-    )
-    expect(Account).to receive(:find_by).with(id: account.id).and_return account
-    expect { perform }.to change(ActivityEvent, :count).by(1)
-    evt = ActivityEvent.last
-    expect(evt.event).to eq 'balance_update'
-    expect(evt.user).to eq account.users.first
-    expect(evt.meta).to eq({ 'id' => account.id, 'balance' => 0 })
+    expect { perform }.to change(ActivityEvent, :count).by(0)
   end
 
   it 'creates a low bill reserve balance event for an eligible account if provided an id' do
