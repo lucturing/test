@@ -30,11 +30,13 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
         title: 'Low balance',
-        body: 'Your balance is -$1.20. Tap to send money to your Zeta account 🧾',
+        body:
+          'Your balance is -$1.20. Tap to send money to your Zeta account 🧾',
         event: Activity::Accounts::LowBalanceUpdate::EVENT,
         meta: {
           'account_id' => account.id, 'balance' => -120, grouping: 'move_money'
-        }
+        },
+        no_rollup: true
       ).and_return creator
       subject.process
     end

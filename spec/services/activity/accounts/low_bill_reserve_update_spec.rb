@@ -33,9 +33,10 @@ RSpec.describe Activity::Accounts::LowBillReserveUpdate do
         user: user,
         title: 'Top up your bill reserve.',
         body:
-          "Your bill reserve is below the target, tap to send money to your Zeta account. 🧾",
+          'Your bill reserve is below the target, tap to send money to your Zeta account. 🧾',
         event: Activity::Accounts::LowBillReserveUpdate::EVENT,
-        meta: { 'id' => account.id, 'balance' => 120, grouping: 'move_money' }
+        meta: { 'id' => account.id, 'balance' => 120, grouping: 'move_money' },
+        no_rollup: true
       ).and_return creator
       subject.process
     end

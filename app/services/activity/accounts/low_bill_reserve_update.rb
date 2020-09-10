@@ -13,7 +13,8 @@ module Activity
             body:
               'Your bill reserve is below the target, tap to send money to your Zeta account. 🧾',
             event: EVENT,
-            meta: meta.merge(grouping: 'move_money')
+            meta: meta.merge(grouping: 'move_money'),
+            no_rollup: true
           ).create
         end
       end

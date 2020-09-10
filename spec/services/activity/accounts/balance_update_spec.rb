@@ -33,7 +33,8 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
         body:
           "Your checking balance is $1.20 on #{Time.now.utc.strftime('%b %d')}",
         event: Activity::Accounts::BalanceUpdate::EVENT,
-        meta: { 'id' => account.id, 'balance' => 120, grouping: 'overview' }
+        meta: { 'id' => account.id, 'balance' => 120, grouping: 'overview' },
+        no_rollup: true
       ).and_return creator
       subject.process
     end
