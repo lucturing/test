@@ -4,7 +4,7 @@ module PlaidApi
       response = retrieve(access_token: counterparty.plaid_access_token)
       (response.dig('numbers', 'ach') || []).select do |account_data|
         account_data['account_id'] == counterparty.plaid_account_id
-      end.first
+      end.first || {}
     end
 
     def retrieve(access_token:)
