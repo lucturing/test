@@ -29,6 +29,10 @@ module Types
     field :creator, Types::UserType, null: true
     field :recurring_transfer, Types::RecurringTransferType, null: true
     field :direction, String, null: true
+    def direction
+      @object.account_direction
+    end
+
     field :transactions, [Types::TransactionType], null: true
     def transactions
       @object.trans

@@ -94,6 +94,18 @@ class Transfer < ApplicationRecord
     return :debit if to_type == 'Counterparty'
   end
 
+  # #direction is for the Treasury ACH direction, which is the inverse of the way
+  # we utilize direction for business logic for non-book transfers.
+  def account_direction
+    if book?
+      direction
+    elsif to_type == 'Counterparty'
+      'debit'
+    elsif from_type == 'Counterparty'
+      'credit'
+    end
+  end
+
   def daily_transfer_limit
     return nil if book?
     if transfer_type == :credit
