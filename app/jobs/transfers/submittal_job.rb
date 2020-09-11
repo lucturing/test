@@ -12,7 +12,11 @@ module Transfers
         end
         Transfers::Processor.new(transfer: xfer).process
       else
-        Transfer.enqueue_ready_transfers
+        enqueued = Transfer.enqueue_ready_transfers
+        SlackNotifier.send(
+          "Transfers: #{enqueued.count} transfers being submitted to Treasury",
+          eng: ENV['SERVER_ENV'] == 'preprod'
+        )
       end
     end
   end
