@@ -64,6 +64,7 @@ class Transfer < ApplicationRecord
             status: SUBMITTED_STATUSES
           )
         }
+  scope :not_completed, -> { where.not(status: COMPLETED_STATUSES) }
 
   def self.enqueue_ready_transfers
     # Transfers are enqueued for 18:45 hour mark. Job runs at 18:00
