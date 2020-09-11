@@ -121,7 +121,7 @@ class Transfer < ApplicationRecord
 
   def update_from_tp
     return false unless tp_id
-    tp_data = Treasury::Ach.new.retrieve(id: 'ach_11fh40aq117ts0')
+    tp_data = Treasury::Ach.new.retrieve(id: tp_id)
     update(status: tp_data.status, tp_error: tp_data.error)
     update(canceled_at: Time.now.utc) if tp_data.status == 'canceled'
   end
