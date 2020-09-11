@@ -112,8 +112,8 @@ class Transfer < ApplicationRecord
   end
 
   def direction
-    return 'debit' if to_type == 'Counterparty'
-    return 'credit' if from_type == 'Counterparty'
+    return 'credit' if to_type == 'Counterparty'
+    return 'debit' if from_type == 'Counterparty'
 
     if from_type == 'Account' && to_type == 'Goal'
       'credit'
@@ -130,6 +130,7 @@ class Transfer < ApplicationRecord
 
   def cancel!(by_user: true)
     return false if status == 'canceled'
+    Treasury::Ach.new.cancel(id: tp_id) if tp_id
     update(
       status: 'canceled', canceled_at: Time.now.utc, canceled_by_user: by_user
     )

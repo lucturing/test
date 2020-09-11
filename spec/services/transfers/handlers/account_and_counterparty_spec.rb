@@ -92,27 +92,27 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
   end
 
   describe '#create_params' do
-    it 'returns the expected hash for a debit transfer' do
-      expect(subject.create_params).to eq(
-        {
-          account_id: '321cba',
-          amount: '100.00',
-          counterparty_id: 'abc123',
-          direction: 'debit',
-          sec_code: Transfer::DEFAULT_SEC_CODE,
-          service: 'standard'
-        }
-      )
-    end
-
-    it 'returns the expected hash for a credit transfer' do
-      xfer.update(from: cp, to: account)
+    it 'returns the expected hash for a debit of the account transfer' do
       expect(subject.create_params).to eq(
         {
           account_id: '321cba',
           amount: '100.00',
           counterparty_id: 'abc123',
           direction: 'credit',
+          sec_code: Transfer::DEFAULT_SEC_CODE,
+          service: 'standard'
+        }
+      )
+    end
+
+    it 'returns the expected hash for a credit to the account transfer' do
+      xfer.update(from: cp, to: account)
+      expect(subject.create_params).to eq(
+        {
+          account_id: '321cba',
+          amount: '100.00',
+          counterparty_id: 'abc123',
+          direction: 'debit',
           sec_code: Transfer::DEFAULT_SEC_CODE,
           service: 'standard'
         }

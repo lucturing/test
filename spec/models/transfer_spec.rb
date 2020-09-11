@@ -169,15 +169,15 @@ RSpec.describe Transfer, type: :model do
   end
 
   describe '#direction' do
-    it 'returns debit if the to object is a counterparty' do
+    it 'returns credit if the to object is a counterparty' do
       subject.from = account
       subject.to = build(:counterparty)
-      expect(subject.direction).to eq 'debit'
+      expect(subject.direction).to eq 'credit'
     end
 
-    it 'returns credit if the from object is a counterparty' do
+    it 'returns debit if the from object is a counterparty' do
       subject.from = build(:counterparty)
-      expect(subject.direction).to eq 'credit'
+      expect(subject.direction).to eq 'debit'
     end
 
     it 'returns credit if its from the account to the goal' do
