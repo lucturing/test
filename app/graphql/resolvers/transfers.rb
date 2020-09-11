@@ -17,7 +17,7 @@ module Resolvers
     )
       return Transfer.none unless current_user
 
-      user_ids = [current_user, current_user.partner&.id].compact
+      user_ids = [current_user.id, current_user.partner&.id].compact
       base =
         if obj_type && obj_id
           Transfer.where(

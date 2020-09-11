@@ -9,7 +9,7 @@ module Resolvers
       account = current_user.accounts.find_by(id: account_id)
       return Transfer.none unless account
 
-      user_ids = [current_user, current_user.partner&.id].compact
+      user_ids = [current_user.id, current_user.partner&.id].compact
 
       Transfer.where(creator_id: user_ids, from: account).or(
         Transfer.where(creator_id: user_ids, to: account)
