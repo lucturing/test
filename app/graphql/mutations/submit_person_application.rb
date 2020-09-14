@@ -3,7 +3,7 @@ module Mutations
     argument :send_partner, Boolean, required: false
     description 'Creates a person application for the logged in user or their partner'
 
-    field :account_application, Types::AccountApplicationType, null: true
+    field :user, Types::AccountApplicationType, null: true
     field :onboarding_status, String, null: true
     field :errors, [Types::ErrorType], null: true
 
@@ -11,7 +11,7 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            account_application: nil,
+            user: nil,
             onboarding_status: nil,
             errors: [error_response('user', 'must be signed in')]
           )
@@ -23,7 +23,7 @@ module Mutations
       unless target
         return(
           OpenStruct.new(
-            account_application: nil,
+            user: nil,
             onboarding_status: nil,
             errors: [
               error_response(send_partner ? 'partner' : 'user', 'must exist')
@@ -42,7 +42,7 @@ module Mutations
             target.update(onboarding_status: User::ONBOARDING_STATUSES[:error])
             return(
               OpenStruct.new(
-                account_application: nil,
+                user: target,
                 errors: [{ path: [], message: 'unable to submit application' }],
                 onboarding_status: target.onboarding_status
               )
@@ -53,7 +53,7 @@ module Mutations
           return(
             target.update(onboarding_status: User::ONBOARDING_STATUSES[:error])
             OpenStruct.new(
-              account_application: nil,
+              user: target,
               errors: [{ path: [], message: e.message }],
               onboarding_status: User::ONBOARDING_STATUSES[:error]
             )
@@ -67,9 +67,7 @@ module Mutations
       )
       return(
         OpenStruct.new(
-          account_application: nil,
-          errors: [],
-          onboarding_status: target.onboarding_status
+          user: target, errors: [], onboarding_status: target.onboarding_status
         )
       )
     end
