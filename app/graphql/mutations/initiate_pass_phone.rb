@@ -1,0 +1,59 @@
+module Mutations
+  class InitiatePassPhone < BaseMutation
+    description 'Creates a Wasabi user and an authenticatable identity in Zeta'
+
+    argument :email, String, required: true
+    argument :global_id, String, required: false
+
+    field :user, Types::UserType, null: true
+    field :errors, [Types::ErrorType], null: true
+    field :auth_token, String, null: true
+
+    def resolve(email:, password:, global_id: nil)
+      errors = []
+      # errors << error_response('user', 'cannot be currently signed in') if current_user
+      errors << error_response('email', 'must be present') unless email.present?
+      unless password.present?
+        errors << error_response('password', 'must be present')
+      end
+
+      # stop initial validation of email existence here as a protection mechanism to keep from errors
+      if errors.present?
+        return OpenStruct.new(user: nil, errors: errors, auth_token: nil)
+      end
+      if PfmUser.exists?(email: email)
+        errors << error_response('email', 'is already taken')
+      end
+      if errors.present?
+        return OpenStruct.new(user: nil, errors: errors, auth_token: nil)
+      end
+      existing_pfm = true
+      pfm_user = PfmUser.find_by(email: email)
+
+      if !pfm_user
+        pfm_user = PfmUser.new(email: email, password: password)
+        existing_pfm = false
+      end
+
+      if pfm_user.save
+        user = User.create(pfm_user_id: pfm_user.id)
+        identity = PfmIdentity.find_by(global_id: global_id)
+        if identity && !identity.source_id.present?
+          identity.update(source: pfm_user)
+        end
+        AnalyticsEvent.create(
+          pfm_identity: user.reportable_identity,
+          name: 'user-sign-up',
+          data: { pfm_user: existing_pfm, user_type: 'primary' },
+          source: 'ruby',
+          target: 'mixpanel'
+        )
+        OpenStruct.new(user: user, errors: [], auth_token: pfm_user.auth_token)
+      else
+        OpenStruct.new(
+          user: nil, errors: model_errors(pfm_user), auth_token: nil
+        )
+      end
+    end
+  end
+end

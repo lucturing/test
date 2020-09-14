@@ -44,6 +44,7 @@ class Types::MutationType < Types::BaseObject
   field :skip_transfer, mutation: Mutations::SkipTransfer
   field :submit_account_application,
         mutation: Mutations::SubmitAccountApplication
+  field :submit_person_application, mutation: Mutations::SubmitPersonApplication
   field :subscribe_to_list, mutation: Mutations::SubscribeToList
   field :verify_user, mutation: Mutations::VerifyUser
   field :verify_password_reset, mutation: Mutations::VerifyPasswordReset

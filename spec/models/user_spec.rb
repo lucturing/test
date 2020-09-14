@@ -2,29 +2,30 @@
 #
 # Table name: users
 #
-#  id                          :bigint           not null, primary key
-#  cohort                      :string
-#  completed_onboarding_at     :datetime
-#  demo                        :boolean          default(FALSE), not null
-#  onboarding_status           :string
-#  pending_partner_first_name  :string
-#  pending_partner_last_name   :string
-#  pending_relationship_status :string
-#  push_balance_updates        :boolean          default(FALSE), not null
-#  push_new_charges            :boolean          default(FALSE), not null
-#  push_partner_alerts         :boolean          default(FALSE), not null
-#  reset_password_code         :integer
-#  seen_ftes                   :text             default([]), is an Array
-#  sent_love_note_at           :datetime
-#  team_name                   :string
-#  user_type                   :string           default("primary"), not null
-#  verification_code           :integer
-#  verified_at                 :datetime
-#  created_at                  :datetime         not null
-#  updated_at                  :datetime         not null
-#  pfm_user_id                 :integer          not null
-#  tp_id                       :string
-#  tp_person_id                :string
+#  id                            :bigint           not null, primary key
+#  cohort                        :string
+#  completed_onboarding_at       :datetime
+#  demo                          :boolean          default(FALSE), not null
+#  onboarding_status             :string
+#  pending_partner_date_of_birth :date
+#  pending_partner_first_name    :string
+#  pending_partner_last_name     :string
+#  pending_relationship_status   :string
+#  push_balance_updates          :boolean          default(FALSE), not null
+#  push_new_charges              :boolean          default(FALSE), not null
+#  push_partner_alerts           :boolean          default(FALSE), not null
+#  reset_password_code           :integer
+#  seen_ftes                     :text             default([]), is an Array
+#  sent_love_note_at             :datetime
+#  team_name                     :string
+#  user_type                     :string           default("primary"), not null
+#  verification_code             :integer
+#  verified_at                   :datetime
+#  created_at                    :datetime         not null
+#  updated_at                    :datetime         not null
+#  pfm_user_id                   :integer          not null
+#  tp_id                         :string
+#  tp_person_id                  :string
 #
 # Indexes
 #

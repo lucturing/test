@@ -106,7 +106,7 @@ module Mutations
         end
       end
 
-      user.team_name = invitation.sender.team_name
+      user.team_name = sender.team_name
 
       if user.save
         AnalyticsEvent.create(
@@ -118,11 +118,11 @@ module Mutations
         )
         invitation.update(claimed_at: Time.now.utc)
         Relationship.create_couple(
-          user: invitation.sender,
+          user: sender,
           partner: user,
-          status: invitation.sender.pending_relationship_status
+          status: sender.pending_relationship_status
         )
-        invitation.sender.update(
+        sender.update(
           pending_partner_first_name: nil,
           pending_partner_last_name: nil,
           pending_relationship_status: nil
@@ -134,7 +134,8 @@ module Mutations
           street_address_2: partner_profile.street_address_2,
           city: partner_profile.city,
           state: partner_profile.state,
-          zipcode: partner_profile.zipcode
+          zipcode: partner_profile.zipcode,
+          date_of_birth: sender.pending_partner_date_of_birth
         )
 
         OpenStruct.new(

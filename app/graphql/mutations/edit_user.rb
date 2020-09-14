@@ -28,6 +28,7 @@ module Mutations
     # Partner attrs
     argument :pending_partner_first_name, String, required: false
     argument :pending_partner_last_name, String, required: false
+    argument :pending_partner_date_of_birth, STring, required: false
 
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -164,6 +165,11 @@ module Mutations
       end
       if args[:pending_partner_last_name]
         to_update[:pending_partner_last_name] = args[:pending_partner_last_name]
+      end
+
+      if args[:pending_partner_date_of_birth]
+        to_update[:pending_partner_date_of_birth] =
+          args[:pending_partner_date_of_birth]
       end
 
       # Encrypted data - Strongbox auto-encrypts on setting
