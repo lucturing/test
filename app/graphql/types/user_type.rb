@@ -34,5 +34,6 @@ module Types
     def waitlists
       @object.waitlists.map(&:name)
     end
+    field :tp_id, String, null: true
   end
 end
