@@ -21,7 +21,7 @@ module Accounts
 
     def update_snapshot
       query_upstream_data unless data
-      if data && data.has_key?(:available_balance)
+      if data && data.to_h.has_key?(:available_balance)
         account.update(
           last_available_balance: data.available_balance.to_f * 100,
           last_current_balance: data.current_balance.to_f * 100,
