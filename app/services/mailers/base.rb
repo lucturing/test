@@ -4,5 +4,6 @@ module Mailers
       def do_not_email_list
         []
       end
+    end
   end
 end
