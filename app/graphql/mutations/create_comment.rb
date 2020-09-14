@@ -177,7 +177,7 @@ module Mutations
         if convo.helpdesk
           convo.reopen!
           creator = ::Admin.system_account
-          if creator
+          if creator && !convo.received_helpdesk_autoresponse
             helpdesk_auto_comment =
               Comment.create(
                 body:
@@ -186,6 +186,7 @@ module Mutations
                 conversation: convo,
                 link_target: 'https://help.askzeta.com'
               )
+            convo.update(received_helpdesk_autoresponse: Time.now.utc)
           end
         end
 

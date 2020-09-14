@@ -2,21 +2,22 @@
 #
 # Table name: conversations
 #
-#  id                :bigint           not null, primary key
-#  chat_enabled      :boolean          default(FALSE), not null
-#  deleted_at        :datetime
-#  helpdesk          :boolean          default(FALSE)
-#  helpdesk_status   :string           default("pending"), not null
-#  label             :string
-#  resolved_at       :datetime
-#  source_type       :string
-#  subject           :text
-#  sublabel          :string
-#  created_at        :datetime         not null
-#  updated_at        :datetime         not null
-#  assigned_admin_id :integer
-#  resolved_by_id    :integer
-#  source_id         :integer
+#  id                             :bigint           not null, primary key
+#  chat_enabled                   :boolean          default(FALSE), not null
+#  deleted_at                     :datetime
+#  helpdesk                       :boolean          default(FALSE)
+#  helpdesk_status                :string           default("pending"), not null
+#  label                          :string
+#  received_helpdesk_autoresponse :datetime
+#  resolved_at                    :datetime
+#  source_type                    :string
+#  subject                        :text
+#  sublabel                       :string
+#  created_at                     :datetime         not null
+#  updated_at                     :datetime         not null
+#  assigned_admin_id              :integer
+#  resolved_by_id                 :integer
+#  source_id                      :integer
 #
 # Indexes
 #
