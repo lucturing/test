@@ -22,12 +22,20 @@ class Admin::MailController < AdminController
         AccountApplicationMailer.equifax_rejected(User.first)
       elsif params[:t] == 'approved'
         AccountApplicationMailer.approved(User.first)
+      elsif params[:t] == 'general_decline'
+        AccountApplicationMailer.general_decline(User.first)
       elsif params[:t] == 'card_activated'
         CardMailer.activated(user: User.first, card: Card.new)
       elsif params[:t] == 'welcome_part_two'
         UserMailer.welcome_part_two(user: User.first)
       elsif params[:t] == 'fund_account'
         AccountMailer.fund_account(user: User.first)
+      elsif params[:t] == 'monthly_statement'
+        AccountMailer.monthly_statement(
+          user: User.first,
+          statement:
+            Statement.new(date: Date.today, url: 'https://www.askzeta.com')
+        )
       elsif params[:t] == 'use_card_reminder'
         CardMailer.use_card_reminder(user: User.first)
       elsif params[:t] == 'remind_to_activate'
@@ -38,6 +46,10 @@ class Admin::MailController < AdminController
         CardMailer.frozen(user: User.first, card: Card.new)
       elsif params[:t] == 'card_lost'
         CardMailer.lost(user: User.first, card: Card.new)
+      elsif params[:t] == 'card_replace'
+        CardMailer.replace(user: User.first, card: Card.new)
+      elsif params[:t] == 'card_sent'
+        CardMailer.sent(user: User.first)
       elsif params[:t] == 'card_stolen'
         CardMailer.stolen(user: User.first, card: Card.new)
       elsif params[:t] == 'card_damaged'

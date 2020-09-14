@@ -5,8 +5,7 @@ module Mailers
     def perform(id:)
       invitation = Invitation.find_by(id: id)
       raise SafeJobRetryError unless invitation
-
-      Mailers::InvitePartnerMailer.new(invitation: invitation).deliver
+      invitation.deliver
     end
   end
 end

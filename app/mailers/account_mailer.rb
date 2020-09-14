@@ -10,8 +10,8 @@ class AccountMailer < ApplicationMailer
     )
     mail(
       to: user.delivery_email,
-      from: 'Zeta Team <no-reply@askzeta.com>',
-      subject: 'A better life is waiting for you'
+      from: 'Team Zeta <no-reply@askzeta.com>',
+      subject: 'A better financial life is waiting for you'
     )
   end
 
@@ -37,8 +37,28 @@ class AccountMailer < ApplicationMailer
 
     mail(
       to: user.delivery_email,
-      from: 'Zeta Team <no-reply@askzeta.com>',
+      from: 'Team Zeta <no-reply@askzeta.com>',
       subject: 'Zeta Direct Deposit Form'
+    )
+  end
+
+  def monthly_statement(user:, statement:)
+    @user = user
+    @statement = statement
+    headers['X-MC-Tags'] = 'monthly-statement'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountMailer',
+      mailer: 'monthly_statement'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <no-reply@askzeta.com>',
+      subject:
+        "#{
+          statement.date.strftime('%B')
+        } Monthly Statement for your Zeta Joint Card"
     )
   end
 end

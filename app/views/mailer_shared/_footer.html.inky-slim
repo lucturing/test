@@ -2,18 +2,10 @@ br
 div{style="height: 1px;width:100%;border-bottom: 1px solid #cacaca;"}&nbsp;
 br
 p.footer
-  | Sent with ❤️ from Zeta
+  | The Zeta Joint Card and Joint Account is offered by Radius Bank, Member FDIC. Zeta Help Inc. 
+  | is a service provider of the issuing bank. All deposit accounts of the same 
+  | ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate,
+  |  up to $500,000. The Zeta Joint Debit Card, provided by MasterCard, may be used 
+  | everywhere where MasterCard Debit Cards are accepted.
   br
-  br
-  | &copy; #{Time.now.utc.year} ZetaHelp Inc. All rights reserved.
-  br
-  | PO Box 410342, San Francisco, CA 94141
-  br
-  br
-  | Please do not reply to this email. The account isn't monitored and we'd hate to miss your message.
-  br
-  br
-  | Banking services provided by The Bancorp Bank, Member FDIC. The Zeta MasterCard Debit Card is issued by The Bancorp Bank pursuant to a license from MasterCard Inc. and may be used everywhere MasterCard debit cards are accepted.
-  br
-  br
-  | This email was sent to you because you opened an account at askzeta.com
+

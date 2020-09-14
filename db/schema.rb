@@ -571,6 +571,7 @@ ActiveRecord::Schema.define(version: 2020_09_11_215818) do
     t.date "date", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.datetime "processed_notifications_at"
     t.index ["account_id", "date", "scope"], name: "index_statements_on_account_id_and_date_and_scope", unique: true
   end
 

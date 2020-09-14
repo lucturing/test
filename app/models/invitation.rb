@@ -57,6 +57,18 @@ class Invitation < ApplicationRecord
     generate_verification_code unless verification_code.present?
   end
 
+  def delivery_email
+    if ENV['SERVER_ENV'] == 'production'
+      email
+    else
+      "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
+    end
+  end
+
+  def deliver
+    InvitationMailer.invited(self).deliver
+  end
+
   def enqueue_delivery
     Mailers::InvitationMailerJob.perform_later(id: id)
   end

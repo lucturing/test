@@ -1,0 +1,20 @@
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      p
+        | Hi #{@user.first_name},
+      p
+        | We noticed that you haven’t used your Zeta Joint Card or Joint Account yet. We’re curious, what’s holding you back?
+        br
+        br
+        | We’re in the early days of building a joint bank account for couples like you and your feedback would help us get this right.
+        br
+        br
+        | We appreciate your insights!
+        br
+        br  
+        | Jess,
+        br
+        | Product Manager @ Team Zeta
+      = render partial: "mailer_shared/footer"

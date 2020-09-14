@@ -4,14 +4,26 @@ class AccountApplicationMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'account-approved'
     mail(
       to: user.delivery_email,
-      from: 'Aditi, Zeta CEO <support@askzeta.com>',
-      subject: 'Meet your new Shared Account'
+      from: 'Aditi, Zeta CEO <vip@askzeta.com>',
+      subject: 'Meet your new Zeta Joint Card & Joint Account'
     )
     EmailLog.create(
       user: user,
       email: user.email,
       mailer_class: 'AccountApplicationMailer',
       mailer: 'approved'
+    )
+  end
+
+  def general_decline(user)
+    @user = user
+    headers['X-MC-Tags'] = 'account-general-decline'
+    mail(to: user.delivery_email, subject: 'Your Zeta Joint Card Application')
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountApplicationMailer',
+      mailer: 'general_decline'
     )
   end
 
@@ -26,7 +38,7 @@ class AccountApplicationMailer < ApplicationMailer
     )
     mail(
       to: user.delivery_email,
-      from: 'Zeta Team <support@askzeta.com>',
+      from: 'Team Zeta <no-reply@askzeta.com>',
       subject: "You're on the verge of something great"
     )
   end
@@ -42,8 +54,8 @@ class AccountApplicationMailer < ApplicationMailer
     )
     mail(
       to: user.delivery_email,
-      from: 'Zeta Support <support@askzeta.com>',
-      subject: 'Your account approval was denied'
+      from: 'Team Zeta <no-reply@askzeta.com>',
+      subject: 'Your Zeta Joint Card Application'
     )
   end
 
@@ -58,8 +70,8 @@ class AccountApplicationMailer < ApplicationMailer
     )
     mail(
       to: user.delivery_email,
-      from: 'Zeta Support <support@askzeta.com>',
-      subject: 'Your account approval was denied'
+      from: 'Team Zeta <no-reply@askzeta.com>',
+      subject: 'Your Zeta Joint Card Application'
     )
   end
 end

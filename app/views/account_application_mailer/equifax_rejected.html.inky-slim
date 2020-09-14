@@ -9,39 +9,46 @@ container{style="background-color: #F8F8F8;"}
         | Hi #{@user.first_name},
         br
         br
-        ' You are receiving this email because you recently applied for an account with Zeta. We regret to inform you
-        ' that we could not open your Zeta account at this time. A review of the information submitted determined that
-        ' the application did not meet all of the requirements for the selected product.
+        | Thanks a ton for your interest in Zeta!
+        | Unfortunately, we could not open your Zeta Joint Card. Unfortunately, after carefully reviewing the 
+        | information you submitted, we determined that your application didn’t meet all of the requirements.
         br
         br
-        ' Our decision was based (in whole or in part) on information obtained in a report from Equifax Credit
-        ' Information Services, Inc. (Equifax). You have the right under the Fair Credit Reporting Act to know
-        ' the information contained in your credit file at Equifax. You also have the right to a free copy of
-        ' your report from Equifax, if you request it no later than 60 days after you receive this notice. In
-        ' addition, if you find that any information contained in the eport you receive is inaccurate or incomplete,
-        ' you have the right to dispute the matter with the reporting agency (Equifax). The reporting agency played
-        ' no part in our decision and is unable to supply specific reasons why we have denied your application.
+        | Our decision was based (in whole or in part) on information obtained in a report from Equifax Credit
+        | Information Services, Inc. (Equifax). You have the right under the Fair Credit Reporting Act to know
+        | the information contained in your credit file at Equifax. You also have the right to a free copy of
+        | your report from Equifax, if you request it no later than 60 days after you receive this notice. In
+        | addition, if you find that any information contained in the eport you receive is inaccurate or incomplete,
+        | you have the right to dispute the matter with the reporting agency (Equifax). The reporting agency played
+        | no part in our decision and is unable to supply specific reasons why we have denied your application.
         br
         br
-        ' To contact Equifax, please call 800.685.111. To contact Equifax in writing forward your request including your
-        ' name, address, former address (if you have been at your current address less than two years),
-        ' social security number, and name of the company that referred you to Equifax (Zeta Help Inc) to:
+        | That said, we wanted to give you more information on why this happened. Our decision was based, in whole or in part, on information obtained in a report from Equifax Credit Information Services, Inc. (Equifax). You have the right under the Fair Credit Reporting Act to know the information contained in your credit file at Equifax. You also have the right to a free copy of your report form Equifax, if you request it no later than 60 days after you receive this notice. If you find that any information contained in the report you receive is inaccurate or incomplete, you have the right to dispute the matter with the reporting agency (Equifax). The reporting agency played no part in our decision and won’t be able to supply specific reasons for why we have denied your application.
         br
         br
-        ' EQUIFAX CREDIT INFORMATION SERVICES
+        | To contact Equifax, you can call 800.685.111. To contact Equifax in writing, 
+        | forward your request including your name, address, former address 
+        | (if you have been at your current address less than two years), 
+        | social security number, and name of the company that referred you to Equifax (Zeta Help Inc) to:
         br
-        ' P.O. BOX 740241
         br
-        ' Atlanta, GA 30374
+        | EQUIFAX CREDIT INFORMATION SERVICES
+        br
+        | P.O. BOX 740241
+        br
+        | Atlanta, GA 30374
         br
         br
-        ' If you feel you are receiving this message as the result of an error, please contact
-        = link_to 'Customer Service.', 'mailto:vip@askzeta.com'
-        ' Thank you for your understanding and we apologize for any inconvenience this may have caused.
-
+        | If you think we might have made a mistake, feel free to send us an email.
+        = link_to 'email.', 'mailto:vip@askzeta.com'
+        |  Otherwise, we hope our paths cross again in the future.
+        br
+        | We've also sent #{@user.partner&.first_name || 'your partner'} a message so they're in the loop.
+        br
+        | With regrets,
       br
       p
-        | The Zeta Team.
+        | Team Zeta.
         br
         br
         | PLEASE DO NOT REPLY TO THIS EMAIL WITH YOUR PRIVATE INFORMATION

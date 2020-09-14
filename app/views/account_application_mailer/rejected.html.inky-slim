@@ -12,15 +12,21 @@ container{style="background-color: #F8F8F8;"}
         | Thanks a ton for your interest in Zeta!
         br
         br
-        | We regret to inform you that we could not open your Zeta account at this time. This could be
-        | due to any number of reasons, ranging from ID verification to missing or inaccurate information.
+        | Unfortunately, we could not open your Zeta Joint Card. This happens for a few different reasons, 
+        | ranging from an inability to verify your identity or information that may be inaccurate.
         br
         br
-        | If you feel you are receiving this message because of an error, please contact <a href='mailto:vip@askzeta.com'>Customer Service</a>.
-        |  Thank you for your understanding and we apoligize for any inconvenience this may have caused.
-      br
-      p
-        | The Zeta Team.
+        | If you think we might have made a mistake, feel free to send us an 
+        = link_to 'email.', 'mailto:vip@askzeta.com'
+        |  Otherwise, we hope our paths cross again in the future.
+        br
+        br
+        | We've also sent #{@user.partner&.first_name || 'your partner'} a message so they're in the loop.
+        br
+        br
+        | With regrets,
+        br
+        | Team Zeta.
         br
         br
         | PLEASE DO NOT REPLY TO THIS EMAIL WITH YOUR PRIVATE INFORMATION

@@ -1,8 +1,10 @@
 class InvitationMailer < ApplicationMailer
+  include RouteHelper
+
   def invited(invitation)
     @invitation = invitation
     @sender = invitation.sender
-
+    @claim_url = invitation_claim_url(invitation.claim_token)
     EmailLog.create(
       user: nil,
       email: invitation.email,
@@ -10,20 +12,18 @@ class InvitationMailer < ApplicationMailer
       mailer: 'invited'
     )
     headers['X-MC-Tags'] = 'invitation-send'
-    mail(
-      to:
-        (
-          if ENV['SERVER_ENV'] == 'production'
-            @invitation.email
-          else
-            "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
-          end
-        ),
-      from: "#{@sender.first_name} via Zeta <no-reply@askzeta.com>",
-      subject:
+    subject =
+      if @sender.pending_partner_first_name.present?
         "#{
           @sender.pending_partner_first_name
-        }, I've opened a Zeta Shared Account for us."
+        }, I signed us up for Zeta’s Joint Cards!"
+      else
+        'I signed us up for Zeta’s Joint Cards!'
+      end
+    mail(
+      to: invitation.delivery_email,
+      from: "#{@sender.first_name} via Zeta <no-reply@askzeta.com>",
+      subject: subject
     )
   end
 
