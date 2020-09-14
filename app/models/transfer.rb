@@ -6,6 +6,7 @@
 #  amount_in_cents       :integer          not null
 #  canceled_at           :datetime
 #  canceled_by_user      :boolean          default(FALSE)
+#  completion_estimate   :datetime
 #  creator_type          :string           not null
 #  effective_date        :date
 #  from_type             :string           not null
@@ -66,6 +67,8 @@ class Transfer < ApplicationRecord
         }
   scope :not_completed, -> { where.not(status: COMPLETED_STATUSES) }
 
+  before_create :estimate_completion
+
   def self.enqueue_ready_transfers
     # Transfers are enqueued for 18:45 hour mark. Job runs at 18:00
     ids_to_enqueue =
@@ -87,6 +90,11 @@ class Transfer < ApplicationRecord
       .where('processed_at >= ?', 10.days.ago).pluck(:id).map do |id|
       Transfers::StatusUpdaterJob.perform_later(transfer_id: id)
     end
+  end
+
+  def estimate_completion
+    self.completion_estimate =
+      Transfers::CompletionEstimator.new(transfer: self).estimate
   end
 
   def transfer_type

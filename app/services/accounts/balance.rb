@@ -23,8 +23,8 @@ module Accounts
       query_upstream_data unless data
       if data && data.available_balance && data.current_balance
         account.update(
-          last_available_balance: data.available_balance,
-          last_current_balance: data.current_balance,
+          last_available_balance: data.available_balance.to_f * 100,
+          last_current_balance: data.current_balance.to_f * 100,
           last_balance_updates_at: Time.now.utc
         )
       elsif data.available_balance == nil # account is too new for balance data
