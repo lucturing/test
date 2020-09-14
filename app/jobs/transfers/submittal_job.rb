@@ -15,7 +15,7 @@ module Transfers
         enqueued = Transfer.enqueue_ready_transfers
         SlackNotifier.send(
           "Transfers: #{enqueued.count} transfers being submitted to Treasury",
-          eng: ENV['SERVER_ENV'] == 'preprod'
+          eng: ENV['SERVER_ENV'] != 'production'
         )
       end
     end
