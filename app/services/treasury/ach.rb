@@ -30,5 +30,12 @@ module Treasury
       t = Transfer.find_by(tp_id: id)
       t.update(effective_date: data.effective_date, status: data.status)
     end
+
+    def cancel(id:)
+      client.post(
+        resource: "#{RESOURCE}/#{id}",
+        data: { status: Transfer::CANCELED_STATUS }
+      )
+    end
   end
 end

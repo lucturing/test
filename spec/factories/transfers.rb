@@ -6,6 +6,7 @@
 #  amount_in_cents       :integer          not null
 #  canceled_at           :datetime
 #  canceled_by_user      :boolean          default(FALSE)
+#  completion_estimate   :datetime
 #  creator_type          :string           not null
 #  effective_date        :date
 #  from_type             :string           not null

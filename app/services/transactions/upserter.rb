@@ -42,7 +42,7 @@ module Transactions
     def params_from_data
       {
         account_balance_in_cents: (data.balance.to_f * 100).to_i,
-        amount_in_cents: (data.amount.to_f * 100).to_i,
+        amount_in_cents: (BigDecimal(data.amount) * 100).to_i,
         check_number: data.check_number,
         description: data.desc,
         fingerprint: data.fingerprint,

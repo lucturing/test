@@ -29,6 +29,10 @@ module Types
     field :creator, Types::UserType, null: true
     field :recurring_transfer, Types::RecurringTransferType, null: true
     field :direction, String, null: true
+    def direction
+      @object.account_direction
+    end
+
     field :transactions, [Types::TransactionType], null: true
     def transactions
       @object.trans
@@ -37,6 +41,11 @@ module Types
     field :editable, Boolean, null: true
     def editable
       @object.editable?
+    end
+
+    field :completion_estimate, String, null: true
+    def completion_estimate
+      @object.completion_estimate&.iso8601
     end
   end
 end

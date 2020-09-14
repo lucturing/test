@@ -14,7 +14,7 @@
             td= @recurring.id
           tr
             td Status
-            td= @recurring.active? 'Active' : "Deactivated at #{admin_time(@recurring.deleted_at)}"
+            td= @recurring.active? ? 'Active' : "Deactivated at #{admin_time(@recurring.deleted_at)}"
           tr
             td Amount
             td= cents_to_dollars @recurring.amount_in_cents

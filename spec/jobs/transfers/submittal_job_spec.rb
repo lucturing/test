@@ -52,7 +52,7 @@ RSpec.describe Transfers::SubmittalJob, type: :job do
   end
 
   it 'enqueues processors if no transfer id is specified' do
-    expect(Transfer).to receive(:enqueue_ready_transfers)
+    expect(Transfer).to receive(:enqueue_ready_transfers).and_call_original
     described_class.new.perform
   end
 

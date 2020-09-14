@@ -6,6 +6,7 @@
 #  amount_in_cents       :integer          not null
 #  canceled_at           :datetime
 #  canceled_by_user      :boolean          default(FALSE)
+#  completion_estimate   :datetime
 #  creator_type          :string           not null
 #  effective_date        :date
 #  from_type             :string           not null
@@ -64,11 +65,19 @@ class Transfer < ApplicationRecord
             status: SUBMITTED_STATUSES
           )
         }
+  scope :not_completed, -> { where.not(status: COMPLETED_STATUSES) }
+
+  before_create :estimate_completion
 
   def self.enqueue_ready_transfers
-    unprocessed.where('process_at <= ?', Time.now.utc).pluck(:id).map do |id|
+    # Transfers are enqueued for 18:45 hour mark. Job runs at 18:00
+    ids_to_enqueue =
+      unprocessed.where('process_at <= ?', Treasury::Ach.next_standard_time)
+        .pluck(:id)
+    ids_to_enqueue.map do |id|
       Transfers::SubmittalJob.perform_later(transfer_id: id)
     end
+    ids_to_enqueue
   end
 
   def self.enqueue_status_checks
@@ -83,10 +92,27 @@ class Transfer < ApplicationRecord
     end
   end
 
+  def estimate_completion
+    self.completion_estimate =
+      Transfers::CompletionEstimator.new(transfer: self).estimate
+  end
+
   def transfer_type
     return :book if book?
     return :credit if from_type == 'Counterparty'
     return :debit if to_type == 'Counterparty'
+  end
+
+  # #direction is for the Treasury ACH direction, which is the inverse of the way
+  # we utilize direction for business logic for non-book transfers.
+  def account_direction
+    if book?
+      direction
+    elsif to_type == 'Counterparty'
+      'debit'
+    elsif from_type == 'Counterparty'
+      'credit'
+    end
   end
 
   def daily_transfer_limit
@@ -104,14 +130,18 @@ class Transfer < ApplicationRecord
 
   def update_from_tp
     return false unless tp_id
-    tp_data = Treasury::Ach.new.retrieve(id: 'ach_11fh40aq117ts0')
-    update(status: tp_data.status, tp_error: tp_data.error)
-    update(canceled_at: Time.now.utc) if tp_data.status == 'canceled'
+
+    update(status: treasury_data.status, tp_error: treasury_data.error)
+    update(canceled_at: Time.now.utc) if treasury_data.status == 'canceled'
+  end
+
+  def treasury_data
+    @treasury_data ||= Treasury::Ach.new.retrieve(id: tp_id)
   end
 
   def direction
-    return 'debit' if to_type == 'Counterparty'
-    return 'credit' if from_type == 'Counterparty'
+    return 'credit' if to_type == 'Counterparty'
+    return 'debit' if from_type == 'Counterparty'
 
     if from_type == 'Account' && to_type == 'Goal'
       'credit'
@@ -128,6 +158,7 @@ class Transfer < ApplicationRecord
 
   def cancel!(by_user: true)
     return false if status == 'canceled'
+    Treasury::Ach.new.cancel(id: tp_id) if tp_id
     update(
       status: 'canceled', canceled_at: Time.now.utc, canceled_by_user: by_user
     )
