@@ -68,10 +68,7 @@ RSpec.describe Accounts::BalanceNotificationJob, type: :job do
     expect { described_class.new.perform(account_id: 1234) }.to_not raise_error
   end
 
-  it 'enqueues a job for each account where the user is subscribed to update' do
-    account2 = create(:account)
-    account2.account_ownerships.last.destroy
-    account2.users.first.update(push_balance_updates: false)
+  it 'enqueues a job for each account' do
     expect(Accounts::BalanceNotificationJob).to receive(:perform_later).with(
       account_id: account.id
     )

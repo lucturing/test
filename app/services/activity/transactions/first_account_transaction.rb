@@ -3,14 +3,20 @@ module Activity
     class FirstAccountTransaction < Activity::Base
       EVENT = 'first_account_transaction'
 
+      def transaction
+        Tran.find_by(id: meta['transaction_id'])
+      end
+
       def process
-        PushNotifications::Creator.new(
+        return unless transaction
+        Alert.create(
           user: user,
-          title: 'Yay',
-          body: 'You spent money',
+          title:
+            "Yay! You #{transaction.credit? ? 'earned' : 'spent'} some money!",
           event: EVENT,
+          expires_at: 10.days.from_now,
           meta: meta.merge(grouping: 'transaction')
-        ).create if user.push_new_charges
+        )
         notify_partner if user.partner && user.partner.push_new_charges
       end
 
@@ -19,13 +25,14 @@ module Activity
       end
 
       def notify_partner
-        PushNotifications::Creator.new(
+        Alert.create(
           user: user.partner,
-          title: 'Yay',
-          body: 'You spent money',
+          title:
+            "Yay! You #{transaction.credit? ? 'earned' : 'spent'} some money!",
           event: EVENT,
+          expires_at: 10.days.from_now,
           meta: meta.merge(grouping: 'transaction')
-        ).create
+        )
       end
     end
   end

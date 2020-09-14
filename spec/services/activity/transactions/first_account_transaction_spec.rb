@@ -2,6 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Activity::Transactions::FirstAccountTransaction do
   let(:account) { create(:account) }
+  let(:tx) { create(:tran, account: account, amount_in_cents: -10_000) }
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:relationship) do
@@ -12,7 +13,7 @@ RSpec.describe Activity::Transactions::FirstAccountTransaction do
     ActivityEvent.new(
       user: user,
       event: 'first_account_transaction',
-      meta: { account_id: account.id, id: 123 }
+      meta: { transaction_id: tx.id, id: 123 }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -26,43 +27,37 @@ RSpec.describe Activity::Transactions::FirstAccountTransaction do
   end
 
   describe '#process' do
-    it 'creates a push notification to the user and the partner' do
-      creator =
-        PushNotifications::Creator.new(
-          user: user, title: '', body: '', event: ''
+    it 'creates an alert to the user and the partner' do
+      Timecop.freeze do
+        expect(Alert).to receive(:create).with(
+          user: user,
+          title: 'Yay! You spent some money!',
+          event: Activity::Transactions::FirstAccountTransaction::EVENT,
+          meta: {
+            'transaction_id' => tx.id, 'id' => 123, grouping: 'transaction'
+          },
+          expires_at: 10.days.from_now
         )
-      expect(creator).to receive(:create)
-      expect(PushNotifications::Creator).to receive(:new).with(
-        user: user,
-        title: 'Yay',
-        body: 'You spent money',
-        event: Activity::Transactions::FirstAccountTransaction::EVENT,
-        meta: {
-          'account_id' => account.id, 'id' => 123, grouping: 'transaction'
-        }
-      ).and_return creator
-      expect(subject).to receive(:notify_partner)
-      subject.process
+        expect(subject).to receive(:notify_partner)
+        subject.process
+      end
     end
   end
 
   describe '#notify_partner' do
     it 'creates a push notification to the partner' do
-      creator =
-        PushNotifications::Creator.new(
-          user: partner, title: '', body: '', event: ''
+      Timecop.freeze do
+        expect(Alert).to receive(:create).with(
+          user: partner,
+          title: 'Yay! You spent some money!',
+          event: Activity::Transactions::FirstAccountTransaction::EVENT,
+          meta: {
+            'transaction_id' => tx.id, 'id' => 123, grouping: 'transaction'
+          },
+          expires_at: 10.days.from_now
         )
-      expect(creator).to receive(:create)
-      expect(PushNotifications::Creator).to receive(:new).with(
-        user: partner,
-        title: 'Yay',
-        body: 'You spent money',
-        event: Activity::Transactions::FirstAccountTransaction::EVENT,
-        meta: {
-          'account_id' => account.id, 'id' => 123, grouping: 'transaction'
-        }
-      ).and_return creator
-      subject.notify_partner
+        subject.notify_partner
+      end
     end
   end
 

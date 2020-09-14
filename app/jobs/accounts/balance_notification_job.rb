@@ -16,7 +16,7 @@ module Accounts
           else
             'balance_update'
           end
-        account.users.map do |user|
+        account.users.where(push_balance_updates: true).map do |user|
           ActivityEvent.create(
             event: event,
             user: user,
@@ -27,10 +27,8 @@ module Accounts
           )
         end
       else
-        User.where(push_balance_updates: true).find_each do |user|
-          user.accounts.map do |a|
-            BalanceNotificationJob.perform_later(account_id: a.id)
-          end
+        Account.find_each do |a|
+          BalanceNotificationJob.perform_later(account_id: a.id)
         end
       end
     end
