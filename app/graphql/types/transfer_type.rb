@@ -42,5 +42,10 @@ module Types
     def editable
       @object.editable?
     end
+
+    field :completion_estimate, String, null: true
+    def completion_estimate
+      @object.completion_estimate&.iso8601
+    end
   end
 end
