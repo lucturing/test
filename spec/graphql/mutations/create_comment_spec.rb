@@ -275,6 +275,7 @@ describe Mutations::CreateComment do
     end
 
     describe 'auto replies' do
+      let(:conversation) { create(:conversation, source: source) }
       it 'creates an auto-reply comment for a helpdesk convo' do
         admin = create(:admin)
         expect(Admin).to receive(:system_account).and_return admin
@@ -287,6 +288,17 @@ describe Mutations::CreateComment do
         expect(cmt.creator).to eq admin
         expect(cmt.conversation).to eq response.comments.first.conversation
         expect(cmt.link_target).to eq 'https://help.askzeta.com'
+        expect(cmt.conversation.received_helpdesk_autoresponse).to_not eq nil
+      end
+
+      it 'doesnt auto-reply when the receieved_helpdesk_autoresponse flag is set' do
+        expect(conversation.received_helpdesk_autoresponse).to eq nil
+        conversation.update(received_helpdesk_autoresponse: Time.now.utc)
+        expect(conversation.received_helpdesk_autoresponse).to_not eq nil
+        response = subject.resolve({ body: 'hi', helpdesk: true })
+        expect(response.comments.count).to eq 1
+        cmt = response.comments.last
+        expect(cmt.body).to eq 'hi'
       end
 
       it 'doesnt auto-reply for a non-helpdesk convo' do
