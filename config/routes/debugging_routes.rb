@@ -18,6 +18,8 @@ module DebuggingRoutes
               ::Digest::SHA256.hexdigest(ENV['SIDEKIQ_PASSWORD'])
             )
         end
+      end
+      if ENV.fetch('SERVER_ENV', 'production') == 'development'
         mount GraphiQL::Rails::Engine, at: '/graphiql', graphql_path: '/graphql'
       end
       mount Sidekiq::Web, at: '/sidekiq'
