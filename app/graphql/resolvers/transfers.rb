@@ -29,7 +29,7 @@ module Resolvers
           )
         else
           Transfer.where(creator_id: user_ids)
-        end.includes(:trans)
+        end
 
       base =
         if include_all
@@ -43,7 +43,8 @@ module Resolvers
 
       base =
         if exclude_completed
-          base.select { |transfer| transfer.trans.empty? }
+          base.where('process_at >= ?', 1.week.ago).includes(:trans)
+            .select { |transfer| transfer.trans.empty? }
         else
           base
         end
