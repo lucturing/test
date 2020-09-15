@@ -8,9 +8,12 @@ module Accounts
       @account = account
     end
 
-    def fetch
-      update_snapshot
-      trigger_overdraft if account.last_available_balance < 0
+    def fetch(force_refresh: false)
+      if force_refresh || account.last_balance_updates_at.nil? ||
+           account.last_balance_updates_at < 2.minutes.ago
+        update_snapshot
+        trigger_overdraft if account.last_available_balance < 0
+      end
 
       OpenStruct.new(
         available_balance: account.last_available_balance,
@@ -23,8 +26,9 @@ module Accounts
       query_upstream_data unless data
       if data && data.to_h.has_key?(:available_balance)
         account.update(
-          last_available_balance: data.available_balance.to_f * 100,
-          last_current_balance: data.current_balance.to_f * 100,
+          last_available_balance:
+            (BigDecimal(data.available_balance) * 100).to_i,
+          last_current_balance: (BigDecimal(data.current_balance) * 100).to_i,
           last_balance_updates_at: Time.now.utc
         )
       else
@@ -49,8 +53,8 @@ module Accounts
           event: Activity::Accounts::NegativeBalanceTriggered::EVENT,
           meta: {
             id: account.id,
-            available_balance: data.available_balance,
-            current_balance: data.current_balance
+            available_balance: account.last_available_balance,
+            current_balance: account.last_current_balance
           }
         )
       end

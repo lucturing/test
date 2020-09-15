@@ -23,7 +23,10 @@ RSpec.describe Accounts::Balance do
       allow(HiddenTemple::Client).to receive(:online?).and_return true
       allow_any_instance_of(HiddenTemple::Account).to receive(
         :fetch_balances
-      ).and_return OpenStruct.new(current_balance: 100, available_balance: 99)
+      ).and_return OpenStruct.new(
+                                            current_balance: '100.00',
+                                            available_balance: '99.00'
+                                          )
     end
 
     it 'triggers an upstream query if data isnt set' do
@@ -42,8 +45,8 @@ RSpec.describe Accounts::Balance do
       expect(account.last_current_balance).to eq 0
       expect(account.last_balance_updates_at).to eq nil
       subject.update_snapshot
-      expect(account.reload.last_available_balance).to eq 99
-      expect(account.last_current_balance).to eq 100
+      expect(account.reload.last_available_balance).to eq 9900
+      expect(account.last_current_balance).to eq 10_000
       expect(account.last_balance_updates_at).to_not eq nil
     end
 
@@ -51,14 +54,14 @@ RSpec.describe Accounts::Balance do
       expect(HiddenTemple::Client).to receive(:online?).and_return false
       t = 10.minutes.ago
       account.update(
-        last_available_balance: 100,
-        last_current_balance: 100,
+        last_available_balance: 10_000,
+        last_current_balance: 10_000,
         last_balance_updates_at: t
       )
       expect(subject.client).to receive(:retrieve).and_return OpenStruct.new
       subject.update_snapshot
-      expect(account.reload.last_available_balance).to eq 100
-      expect(account.last_current_balance).to eq 100
+      expect(account.reload.last_available_balance).to eq 10_000
+      expect(account.last_current_balance).to eq 10_000
       expect(account.last_balance_updates_at > t).to eq true
     end
 
@@ -79,23 +82,6 @@ RSpec.describe Accounts::Balance do
       expect(account.last_balance_updates_at).to_not eq t
       expect(account.last_balance_updates_at > t).to eq true
     end
-
-    it 'doesnt update the account if the data is missing the current balance' do
-      expect(HiddenTemple::Client).to receive(:online?).and_return false
-      t = 10.minutes.ago
-      account.update(
-        last_available_balance: 100,
-        last_current_balance: 100,
-        last_balance_updates_at: t
-      )
-      expect(subject.client).to receive(:retrieve).and_return OpenStruct.new(
-                                      available_balance: 150
-                                    )
-      subject.update_snapshot
-      expect(account.reload.last_available_balance).to eq 100
-      expect(account.last_current_balance).to eq 100
-      expect(account.last_balance_updates_at).to eq t
-    end
   end
 
   describe '#trigger_overdraft' do
@@ -110,19 +96,23 @@ RSpec.describe Accounts::Balance do
       allow_any_instance_of(HiddenTemple::Account).to receive(
         :fetch_balances
       ).and_return OpenStruct.new(
-                                            current_balance: -200,
-                                            available_balance: -100
+                                            current_balance: '-200.00',
+                                            available_balance: '-100.00'
                                           )
-      subject.query_upstream_data
+      subject.update_snapshot
       expect(ActivityEvent).to receive(:create).with(
         user: account.users.first,
         event: Activity::Accounts::NegativeBalanceTriggered::EVENT,
-        meta: { id: account.id, available_balance: -100, current_balance: -200 }
+        meta: {
+          id: account.id, available_balance: -10_000, current_balance: -20_000
+        }
       )
       expect(ActivityEvent).to receive(:create).with(
         user: account.users.last,
         event: Activity::Accounts::NegativeBalanceTriggered::EVENT,
-        meta: { id: account.id, available_balance: -100, current_balance: -200 }
+        meta: {
+          id: account.id, available_balance: -10_000, current_balance: -20_000
+        }
       )
       subject.trigger_overdraft
     end
@@ -174,21 +164,10 @@ RSpec.describe Accounts::Balance do
       end
     end
 
-    it 'returns the account last data if data from retrieval is missing current balance' do
-      expect(subject.client).to receive(:retrieve).and_return OpenStruct.new(
-                                      available_balance: 150
-                                    )
-      expect(subject.fetch).to eq OpenStruct.new(
-           available_balance: 100,
-           current_balance: 100,
-           last_balance_updates_at: t
-         )
-    end
-
     it 'returns the account last data if data from retrieval is missing available balance' do
       Timecop.freeze do
         expect(subject.client).to receive(:retrieve).and_return OpenStruct.new(
-                                        current_balance: 150
+                                        current_balance: '150.00'
                                       )
         expect(subject.fetch).to eq OpenStruct.new(
              available_balance: 100,
@@ -201,12 +180,12 @@ RSpec.describe Accounts::Balance do
     it 'returns the account last data if data from retrieval is good' do
       Timecop.freeze do
         expect(subject.client).to receive(:retrieve).and_return OpenStruct.new(
-                                        current_balance: 150,
-                                        available_balance: 150
+                                        current_balance: '0.29',
+                                        available_balance: '0.28'
                                       )
         expect(subject.fetch).to eq OpenStruct.new(
-             available_balance: 150,
-             current_balance: 150,
+             available_balance: 28,
+             current_balance: 29,
              last_balance_updates_at: Time.now.utc
            )
       end
