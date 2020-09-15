@@ -1,57 +1,167 @@
 module Mutations
   class InitiatePassPhone < BaseMutation
-    description 'Creates a Wasabi user and an authenticatable identity in Zeta'
+    description 'Fast tracks invitation claiming for the signed in user to bring their partner online for pass the phone workflow'
 
-    argument :email, String, required: true
-    argument :global_id, String, required: false
+    argument :claim_token,
+             String,
+             required: true,
+             description:
+               'The claim token of the invitation sent by the current user.'
 
-    field :user, Types::UserType, null: true
-    field :errors, [Types::ErrorType], null: true
-    field :auth_token, String, null: true
+    field :partner,
+          Types::UserType,
+          null: true, description: 'The newly created partner'
+    field :temp_pass,
+          String,
+          null: true,
+          description: 'The temp pass needed to set a password for the new user'
+    field :errors,
+          [Types::ErrorType],
+          null: true, description: 'Any errors that occur during initiation'
+    field :existing_pfm,
+          Boolean,
+          null: true,
+          description: 'Whether the new partner was an existing pfm user or not'
 
-    def resolve(email:, password:, global_id: nil)
-      errors = []
-      # errors << error_response('user', 'cannot be currently signed in') if current_user
-      errors << error_response('email', 'must be present') unless email.present?
-      unless password.present?
-        errors << error_response('password', 'must be present')
+    def resolve(claim_token:)
+      unless current_user
+        return(
+          OpenStruct.new(
+            partner: nil,
+            errors: [error_response('user', 'must be signed in')],
+            temp_pass: nil,
+            existing_pfm: false
+          )
+        )
       end
 
-      # stop initial validation of email existence here as a protection mechanism to keep from errors
-      if errors.present?
-        return OpenStruct.new(user: nil, errors: errors, auth_token: nil)
-      end
-      if PfmUser.exists?(email: email)
-        errors << error_response('email', 'is already taken')
-      end
-      if errors.present?
-        return OpenStruct.new(user: nil, errors: errors, auth_token: nil)
-      end
-      existing_pfm = true
-      pfm_user = PfmUser.find_by(email: email)
-
-      if !pfm_user
-        pfm_user = PfmUser.new(email: email, password: password)
-        existing_pfm = false
+      if current_user.partner
+        return(
+          OpenStruct.new(
+            partner: nil,
+            errors: [error_response('user', 'already has a partner')],
+            temp_pass: nil,
+            existing_pfm: false
+          )
+        )
       end
 
-      if pfm_user.save
-        user = User.create(pfm_user_id: pfm_user.id)
-        identity = PfmIdentity.find_by(global_id: global_id)
-        if identity && !identity.source_id.present?
-          identity.update(source: pfm_user)
-        end
+      inv = current_user.invitations.find_by(claim_token: claim_token)
+      unless inv
+        return(
+          OpenStruct.new(
+            partner: nil,
+            errors: [error_response('claim_token', 'is invalid')],
+            temp_pass: nil,
+            existing_pfm: false
+          )
+        )
+      end
+
+      if inv.claimed?
+        return(
+          OpenStruct.new(
+            errors: [error_response('claim_token', 'is already claimed')],
+            partner: nil,
+            temp_pass: nil,
+            existing_pfm: false
+          )
+        )
+      end
+
+      pfm = PfmUser.find_by(email: inv.email)
+
+      if pfm && pfm.user.present?
+        return(
+          OpenStruct.new(
+            errors: [error_response('email', 'is already taken')],
+            partner: nil,
+            temp_pass: nil,
+            existing_pfm: false
+          )
+        )
+      end
+
+      partner = User.new(user_type: 'partner', team_name: sender.team_name)
+      temp_pass = SecureRandom.hex
+      existing_pfm = pfm.present?
+
+      if pfm
+        pfm.update(
+          first_name: current_user.pending_partner_first_name.to_s,
+          last_name: current_user.pending_partner_last_name.to_s,
+          phone_number: inv.phone_number
+        )
+      else
+        pfm =
+          PfmUser.create(
+            first_name: current_user.pending_partner_first_name.to_s,
+            last_name: current_user.pending_partner_last_name.to_s,
+            email: inv.email,
+            phone_number: inv.phone_number
+          )
+
+        return(
+          unless pfm.persisted?
+            OpenStruct.new(
+              partner: nil,
+              errors: model_errors(pfm),
+              temp_pass: nil,
+              existing_pfm: false
+            )
+          end
+        )
+      end
+
+      partner.pfm_user = pfm
+
+      if partner.save
         AnalyticsEvent.create(
-          pfm_identity: user.reportable_identity,
+          pfm_identity: partner.reportable_identity,
           name: 'user-sign-up',
-          data: { pfm_user: existing_pfm, user_type: 'primary' },
+          data: {
+            pfm_user: existing_pfm,
+            user_type: 'partner',
+            method: 'pass-the-phone'
+          },
           source: 'ruby',
           target: 'mixpanel'
         )
-        OpenStruct.new(user: user, errors: [], auth_token: pfm_user.auth_token)
+        inv.claim!
+        Relationship.create_couple(
+          user: current_user,
+          partner: partner,
+          status: current_user.pending_relationship_status
+        )
+
+        partner.profile.update(
+          street_address_1: current_user.profile.street_address_1,
+          street_address_2: current_user.profile.street_address_2,
+          city: current_user.profile.city,
+          state: current_user.profile.state,
+          zipcode: current_user.profile.zipcode,
+          date_of_birth: current_user.pending_partner_date_of_birth
+        )
+
+        current_user.update(
+          pending_partner_first_name: nil,
+          pending_partner_last_name: nil,
+          pending_relationship_status: nil,
+          pending_partner_date_of_birth: nil
+        )
+
+        OpenStruct.new(
+          errors: [],
+          partner: partner,
+          temp_pass: temp_pass,
+          existing_pfm: existing_pfm
+        )
       else
         OpenStruct.new(
-          user: nil, errors: model_errors(pfm_user), auth_token: nil
+          partner: nil,
+          errors: model_errors(partner),
+          temp_pass: nil,
+          existing_pfm: existing_pfm
         )
       end
     end

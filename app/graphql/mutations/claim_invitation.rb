@@ -122,11 +122,6 @@ module Mutations
           partner: user,
           status: sender.pending_relationship_status
         )
-        sender.update(
-          pending_partner_first_name: nil,
-          pending_partner_last_name: nil,
-          pending_relationship_status: nil
-        )
 
         partner_profile = user.partner.profile
         user.profile.update(
@@ -136,6 +131,13 @@ module Mutations
           state: partner_profile.state,
           zipcode: partner_profile.zipcode,
           date_of_birth: sender.pending_partner_date_of_birth
+        )
+
+        sender.update(
+          pending_partner_first_name: nil,
+          pending_partner_last_name: nil,
+          pending_relationship_status: nil,
+          pending_partner_date_of_birth: nil
         )
 
         OpenStruct.new(

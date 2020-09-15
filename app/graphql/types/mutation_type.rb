@@ -28,6 +28,7 @@ class Types::MutationType < Types::BaseObject
   field :edit_transaction, mutation: Mutations::EditTransaction
   field :edit_transfer, mutation: Mutations::EditTransfer
   field :edit_user, mutation: Mutations::EditUser
+  field :initiate_pass_phone, mutation: Mutations::InitiatePassPhone
   field :join_waitlist, mutation: Mutations::JoinWaitlist
   field :login, mutation: Mutations::Login
   field :mark_conversation_read, mutation: Mutations::MarkConversationRead

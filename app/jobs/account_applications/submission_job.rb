@@ -14,11 +14,17 @@ module AccountApplications
           )
         end
       else
-        raise InvalidAccountApplicationError.new(
-                "AccountApplication ##{app.id} is not valid: #{
-                  app.missing_submission_keys.join(', ')
-                } must be present"
-              )
+        if app
+          raise InvalidAccountApplicationError.new(
+                  "AccountApplication ##{app.id} is not valid: #{
+                    app.missing_submission_keys.join(', ')
+                  } must be present"
+                )
+        else
+          raise InvalidAccountApplicationError.new(
+                  "AccountApplication ##{id} does not exist"
+                )
+        end
       end
     end
   end
