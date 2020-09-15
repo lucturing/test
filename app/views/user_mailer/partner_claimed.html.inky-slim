@@ -5,13 +5,13 @@ container{style="background-color: #F8F8F8;"}
       img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/partner_invited.png"}
       spacer{size="16"}
 
-      h1.bold #{@user.partner.first_name} is onboard!
+      h1.bold #{@user.partner&.first_name || "Your partner"} is onboard!
 
       spacer{size="16"}
 
       p
-        | #{@user.partner.first_name} just joined Zeta and #{@user.team_name} is complete. We consider this a milestone, so tap below to send #{@user.partner.first_name} some love.
+        | #{@user.partner&.first_name || "Your partner"} just joined Zeta and #{@user.team_name} is complete. We consider this a milestone, so tap below to send #{@user.partner&.first_name || "them"} some love.
       spacer{size="16"}
-      button{href="#"}Send #{@user.partner.first_name} a high five
+      button{href="/chat"}Send #{@user.partner&.first_name || "Your partner"} a high five
 
       = render partial: "mailer_shared/footer"

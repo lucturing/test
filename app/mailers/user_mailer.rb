@@ -46,7 +46,7 @@ class UserMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: "#{@user.partner.first_name} has joined Zeta!"
+      subject: "#{@user.partner&.first_name} has joined Zeta!"
     )
   end
 
