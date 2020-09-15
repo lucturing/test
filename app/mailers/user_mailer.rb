@@ -18,12 +18,14 @@ class UserMailer < ApplicationMailer
 
   def reset_password(user:)
     @user = user
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'UserMailer',
-      mailer: 'reset_password'
-    )
+    if user.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: 'UserMailer',
+        mailer: 'reset_password'
+      )
+    end
     headers['X-MC-Tags'] = 'user-reset-password'
     mail(
       to: user.delivery_email,
