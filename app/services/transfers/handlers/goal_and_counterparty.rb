@@ -72,7 +72,7 @@ module Transfers
             counterparty_id: to.tp_id,
             sec_code: Transfer::DEFAULT_SEC_CODE,
             service: service,
-            direction: 'debit'
+            direction: transfer.direction
           }
         elsif to.is_a? Goal
           {
@@ -81,7 +81,7 @@ module Transfers
             counterparty_id: from.tp_id,
             sec_code: Transfer::DEFAULT_SEC_CODE,
             service: service,
-            direction: 'credit'
+            direction: transfer.direction
           }
         end
       end
