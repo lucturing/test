@@ -28,7 +28,7 @@ module Mutations
     # Partner attrs
     argument :pending_partner_first_name, String, required: false
     argument :pending_partner_last_name, String, required: false
-    argument :pending_partner_date_of_birth, STring, required: false
+    argument :pending_partner_date_of_birth, String, required: false
 
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
