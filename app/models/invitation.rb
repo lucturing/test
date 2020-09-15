@@ -100,4 +100,9 @@ class Invitation < ApplicationRecord
     return false if claimed?
     update(claimed_at: Time.now.utc)
   end
+
+  def unclaim!
+    return false if !claimed?
+    update(claimed_at: nil)
+  end
 end
