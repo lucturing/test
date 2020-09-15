@@ -77,12 +77,14 @@ class User < ApplicationRecord
   after_create :log_creation
   before_create :set_verification_code
 
-  {
+  ADMINS = {
     kevin: 'kevin@askzeta.com',
     onex: 'oag101@gmail.com',
     aditi: 'aditi@askzeta.com',
     jess: 'jessica@askzeta.com'
-  }.map do |m, e|
+  }
+
+  ADMINS.map do |m, e|
     define_singleton_method "#{m}" do
       User.find_by(pfm_user_id: PfmUser.find_by(email: e).id)
     end
@@ -178,7 +180,7 @@ class User < ApplicationRecord
   end
 
   def team_member?
-    true
+    email.in? ADMINS.values
   end
 
   def push_tokens

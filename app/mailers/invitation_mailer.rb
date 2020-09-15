@@ -39,14 +39,7 @@ class InvitationMailer < ApplicationMailer
     )
 
     mail(
-      to:
-        (
-          if ENV['SERVER_ENV'] == 'production'
-            @invitation.email
-          else
-            "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
-          end
-        ),
+      to: invitation.delivery_email,
       from: 'no-reply@askzeta.com',
       subject: "Don't leave #{@sender.first_name} hanging."
     )

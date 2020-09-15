@@ -30,7 +30,7 @@ class MessageMailer < ApplicationMailer
     )
     headers['X-MC-Tags'] = 'message-from-admin'
     mail(
-      to: user.email,
+      to: user.deliver_email,
       from: 'Team Zeta <no-reply@askzeta.com>',
       subject: 'New message from Zeta'
     )
