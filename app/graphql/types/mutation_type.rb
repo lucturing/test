@@ -23,6 +23,7 @@ class Types::MutationType < Types::BaseObject
   field :edit_goal, mutation: Mutations::EditGoal
   field :edit_invitation, mutation: Mutations::EditInvitation
   field :edit_comment, mutation: Mutations::EditComment
+  field :edit_partner, mutation: Mutations::EditPartner
   field :edit_password, mutation: Mutations::EditPassword
   field :edit_push_settings, mutation: Mutations::EditPushSettings
   field :edit_transaction, mutation: Mutations::EditTransaction
