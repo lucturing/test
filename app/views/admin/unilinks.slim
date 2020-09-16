@@ -1,0 +1,15 @@
+
+.row
+  .col.s12
+    - if ENV['SERVER_ENV'] != 'production'
+      h1 Universal Links (Preprod)
+      - @links.map do |name, link|
+        = link_to name, "https://card-preprod.askzeta.com#{link}"
+        br
+        br
+    - if ENV['SERVER_ENV'] == 'production'
+      h1 Universal Links (Production)
+      - @links.map do |name, link|
+        = link_to name, "https://card.askzeta.com#{link}"
+        br
+        br

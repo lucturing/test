@@ -1,4 +1,9 @@
 module RouteHelper
+  def messages_url
+    return 'https://card-preprod.askzeta.com/chat'
+    to_url 'chat'
+  end
+
   def password_reset_url(token)
     to_url "reset-password?token=#{token}"
   end
@@ -20,7 +25,9 @@ module RouteHelper
   end
 
   def edit_user_password_url(user, reset_password_token:)
-    to_url "user/reset-password/#{user.id}?reset_password_token=#{reset_password_token}"
+    to_url "user/reset-password/#{user.id}?reset_password_token=#{
+             reset_password_token
+           }"
   end
 
   def user_unlock_url(unlock_token:)
@@ -80,7 +87,7 @@ module RouteHelper
   end
 
   def welcome_url
-    to_url "welcome"
+    to_url 'welcome'
   end
 
   def affiliate_record_path(affiliate)
@@ -92,7 +99,7 @@ module RouteHelper
   end
 
   def referrals_dashboard_url
-    to_url "profile/referrals"
+    to_url 'profile/referrals'
   end
 
   def shortlink_url(slug:)

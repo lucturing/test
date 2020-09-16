@@ -1,4 +1,6 @@
 class UserMailer < ApplicationMailer
+  include RouteHelper
+
   def profile_changed(user:, fields:)
     @user = user
     @fields = fields
@@ -42,6 +44,7 @@ class UserMailer < ApplicationMailer
       mailer_class: 'UserMailer',
       mailer: 'partner_claimed'
     )
+    @cta_url = messages_url
     headers['X-MC-Tags'] = 'user-partner-claimed'
     mail(
       to: user.delivery_email,
