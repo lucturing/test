@@ -1,6 +1,5 @@
 module RouteHelper
   def messages_url
-    return 'https://card-preprod.askzeta.com/chat'
     to_url 'chat'
   end
 

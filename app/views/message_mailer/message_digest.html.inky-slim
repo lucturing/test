@@ -10,9 +10,9 @@ container{style="background-color: #F8F8F8;"}
 
       spacer{size="16"}
       p
-        | #{@user.partner.first_name} sent you #{ct > 1 ? "a handful of messages." : "a new message."} Click below to read and respond.
+        | #{@user.partner&.first_name || 'Your partner'} sent you #{ct > 1 ? "a handful of messages." : "a new message."} Click below to read and respond.
 
       spacer{size="16"}
-      button{href="#"}View #{ct > 1 ? 'messages' : 'message'}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Messages"}
 
       = render partial: "mailer_shared/footer"

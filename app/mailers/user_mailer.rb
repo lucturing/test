@@ -55,7 +55,7 @@ class UserMailer < ApplicationMailer
 
   def welcome_part_two(user:)
     @user = user
-
+    @claim_url = overview_url
     EmailLog.create(
       user: user,
       email: user.email,
@@ -67,23 +67,6 @@ class UserMailer < ApplicationMailer
       to: user.delivery_email,
       from: 'Team Zeta <no-reply@askzeta.com>',
       subject: 'Banking for two'
-    )
-  end
-
-  def verify(user:)
-    @user = user
-
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'UserMailer',
-      mailer: 'verify'
-    )
-    headers['X-MC-Tags'] = 'user-verify'
-    mail(
-      to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'Verify your email'
     )
   end
 end

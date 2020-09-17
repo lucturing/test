@@ -2,7 +2,7 @@ module Activity
   module Cards
     class Unfrozen < Activity::Base
       def process
-        CardMailer.unfrozen(user: user, card: Card.find(meta['id'])).deliver
+        true
       end
 
       def process_async

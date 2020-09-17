@@ -10,15 +10,6 @@ RSpec.describe Activity::Cards::Stolen do
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
-    it 'sends an email to the user about their card' do
-      mail_obj = CardMailer.stolen(user: user, card: card)
-      expect(mail_obj).to receive(:deliver)
-      expect(Card).to receive(:find).with(card.id).and_return card
-      expect(CardMailer).to receive(:stolen).with(
-        user: user, card: card
-      ).and_return mail_obj
-      subject.process
-    end
   end
 
   describe '#process_async' do

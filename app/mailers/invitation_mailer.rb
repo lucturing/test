@@ -30,6 +30,7 @@ class InvitationMailer < ApplicationMailer
   def reminder(invitation)
     @invitation = invitation
     @sender = invitation.sender
+    @claim_url = invitation_claim_url(invitation.claim_token)
     headers['X-MC-Tags'] = 'invitation-reminder'
     EmailLog.create(
       user: nil,

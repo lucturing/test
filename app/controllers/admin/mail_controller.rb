@@ -24,8 +24,6 @@ class Admin::MailController < AdminController
         AccountApplicationMailer.approved(User.first)
       elsif params[:t] == 'general_decline'
         AccountApplicationMailer.general_decline(User.first)
-      elsif params[:t] == 'card_activated'
-        CardMailer.activated(user: User.first, card: Card.new)
       elsif params[:t] == 'welcome_part_two'
         UserMailer.welcome_part_two(user: User.first)
       elsif params[:t] == 'fund_account'
@@ -38,24 +36,8 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'use_card_reminder'
         CardMailer.use_card_reminder(user: User.first)
-      elsif params[:t] == 'remind_to_activate'
-        CardMailer.remind_to_activate(user: User.first, card: Card.new)
       elsif params[:t] == 'partner_claimed'
         UserMailer.partner_claimed(user: User.first)
-      elsif params[:t] == 'card_frozen'
-        CardMailer.frozen(user: User.first, card: Card.new)
-      elsif params[:t] == 'card_lost'
-        CardMailer.lost(user: User.first, card: Card.new)
-      elsif params[:t] == 'card_replace'
-        CardMailer.replace(user: User.first, card: Card.new)
-      elsif params[:t] == 'card_sent'
-        CardMailer.sent(user: User.first)
-      elsif params[:t] == 'card_stolen'
-        CardMailer.stolen(user: User.first, card: Card.new)
-      elsif params[:t] == 'card_damaged'
-        CardMailer.damaged(user: User.first, card: Card.new)
-      elsif params[:t] == 'card_unfrozen'
-        CardMailer.unfrozen(user: User.first, card: Card.new)
       elsif params[:t] == 'reset_password'
         UserMailer.reset_password(
           user:
@@ -68,8 +50,6 @@ class Admin::MailController < AdminController
         UserMailer.profile_changed(
           user: User.first, fields: %w[password email address phone_number]
         )
-      elsif params[:t] == 'verify'
-        UserMailer.verify(user: User.first)
       elsif params[:t] == 'new_admin_message'
         MessageMailer.admin_comment_created(
           user: User.first, comment: Comment.new(body: 'Hi there')

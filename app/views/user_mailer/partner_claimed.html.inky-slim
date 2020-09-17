@@ -12,6 +12,6 @@ container{style="background-color: #F8F8F8;"}
       p
         | #{@user.partner&.first_name || "Your partner"} just joined Zeta and #{@user.team_name} is complete. We consider this a milestone, so tap below to send #{@user.partner&.first_name || "them"} some love.
       spacer{size="16"}
-      button{href="#{@cta_url}"}Send #{@user.partner&.first_name || "Your partner"} a high five
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Send #{@user.partner&.first_name || "your partner"} a high five"}
 
       = render partial: "mailer_shared/footer"
