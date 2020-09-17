@@ -1,6 +1,9 @@
 class AccountApplicationMailer < ApplicationMailer
+  include RouteHelper
+
   def approved(user)
     @user = user
+    @cta_url = overview_url
     headers['X-MC-Tags'] = 'account-approved'
     mail(
       to: user.delivery_email,
@@ -29,6 +32,7 @@ class AccountApplicationMailer < ApplicationMailer
 
   def reminder(user)
     @user = user
+    @cta_url = overview_url
     headers['X-MC-Tags'] = 'account-reminder'
     EmailLog.create(
       user: user,

@@ -15,11 +15,9 @@
     br
     = link_to "Profile Changed", "/admin/mail-preview?t=profile_changed", class: 'btn btn-primary mb-2', target: "_blank"
     br
-    = link_to "Verify", "/admin/mail-preview?t=verify", class: 'btn btn-primary mb-2', target: "_blank"
-    br
     br
     h3 Welcome Series
-    = link_to "Welcome pt. 1 (CIP approved)", "/admin/mail-preview?t=approved", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "Welcome pt. 1 (Account Approved)", "/admin/mail-preview?t=approved", class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to "Welcome pt. 2", "/admin/mail-preview?t=welcome_part_two", class: 'btn btn-primary mb-2', target: "_blank"
     br
@@ -27,13 +25,11 @@
     br
     br
     h3 Accounts & Approvals
-    = link_to "Account App Submittal", "/admin/mail-preview?t=submit_reminder", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "Submit Reminder", "/admin/mail-preview?t=submit_reminder", class: 'btn btn-primary mb-2', target: "_blank"
     br
-    = link_to "CIP rejected", "/admin/mail-preview?t=rejected", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "Account Denied", "/admin/mail-preview?t=rejected", class: 'btn btn-primary mb-2', target: "_blank"
     br
-    = link_to "Equifax rejected", "/admin/mail-preview?t=equifax_rejected", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Direct Deposit", "/admin/mail-preview?t=direct_deposit", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "Equifax Denied", "/admin/mail-preview?t=equifax_rejected", class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to "Monthly Statement", "/admin/mail-preview?t=monthly_statement", class: 'btn btn-primary mb-2', target: "_blank"
     br
@@ -41,24 +37,6 @@
     br
     br
     h3 Cards
-    = link_to "Card Activated", "/admin/mail-preview?t=card_activated", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Card Activation Reminder (plain text)", "/admin/mail-preview?t=remind_to_activate", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Card Frozen", "/admin/mail-preview?t=card_frozen", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Replace Card", "/admin/mail-preview?t=card_replace", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Card Lost", "/admin/mail-preview?t=card_lost", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Card Sent", "/admin/mail-preview?t=card_sent", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Card Stolen", "/admin/mail-preview?t=card_stolen", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Card Damaged", "/admin/mail-preview?t=card_damaged", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Card UnFrozen", "/admin/mail-preview?t=card_unfrozen", class: 'btn btn-primary mb-2', target: "_blank"
-    br
     = link_to "Unused Card Reminder", "/admin/mail-preview?t=use_card_reminder", class: 'btn btn-primary mb-2', target: "_blank"
     br
     h3 Features

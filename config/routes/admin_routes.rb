@@ -2,6 +2,7 @@ module AdminRoutes
   def self.extended(router)
     router.instance_exec do
       get '/admin', to: 'admin#index', as: :admin
+      get '/admin/unilinks', to: 'admin#unilinks', as: :unilinks
       namespace :admin do
         get '/mail-preview', to: 'mail#preview'
         get '/pdf-preview', to: 'pdf#preview'

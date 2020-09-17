@@ -12,7 +12,7 @@ module Activity
           no_rollup: true,
           meta: meta.merge(grouping: 'overview')
         ).create
-        CardMailer.remind_to_activate(user: user, card: Card.find(meta['id'])).deliver
+        true
       end
 
       def process_async

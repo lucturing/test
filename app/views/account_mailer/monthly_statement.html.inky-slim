@@ -13,16 +13,16 @@ container{style="background-color: #F8F8F8;"}
         | It’s time for your money date. You can find all the transactions from your joint account in your monthly statement.
         br
         br
-        button{href="#{@statement.url}"}Access Statement
+        = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @statement.url, text: "Access Statement"}
         br
         br
-      p  
+      p
         | If you ever want to access these statements, you can find them in the Zeta Joint Card app under Settings > Account Management> View Statements.
         br
         br
-      p  
+      p
         | Cheers,
         br
         | Team Zeta
-      
+
       = render partial: "mailer_shared/footer"

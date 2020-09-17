@@ -9,6 +9,7 @@ RSpec.describe Activity::Accounts::Approved do
   let(:event) do
     ActivityEvent.new(user: user, event: 'account_created_as_partner')
   end
+  let!(:system_account) { create(:system_account_admin) }
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
@@ -29,6 +30,13 @@ RSpec.describe Activity::Accounts::Approved do
       expect(evt.data).to eq({ 'response' => 'pass' })
       expect(evt.source).to eq 'ruby'
       expect(evt.target).to eq 'mixpanel'
+    end
+
+    it 'creates a conversation with the user' do
+      subject.process
+      expect(
+        user.conversations.last.comments.first.body
+      ).to eq "We're excited to be a part of your financial journey! Just as an FYI, you can use messages to chat with your partner or ask Team Zeta for help. Feel free to say 'hi' to us to test it out!"
     end
   end
 

@@ -18,5 +18,5 @@ container{style="background-color: #F8F8F8;"}
       p
         | Complete your sign up now.
       spacer{size="16"}
-      button{href="#"}Finishing Setting up my Account
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Finish Setting Up My Account"}
       = render partial: "mailer_shared/footer"

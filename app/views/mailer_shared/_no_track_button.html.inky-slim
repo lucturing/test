@@ -1,0 +1,9 @@
+table.button
+  tbody
+    tr
+    td
+      table
+        tbody
+          tr
+            td
+              <a href="#{cta_url}" mc:disable-tracking>#{text}</a>
