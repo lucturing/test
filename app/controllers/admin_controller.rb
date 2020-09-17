@@ -10,6 +10,15 @@ class AdminController < ApplicationController
 
   def index; end
 
+  def unilinks
+    @links = {
+      'Chat' => '/chat',
+      'Goals' => '/goals',
+      'Overview' => '/overview',
+      'Settings' => '/settings'
+    }
+  end
+
   private
 
   def log_admin_activity

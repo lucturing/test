@@ -30,6 +30,7 @@ class InvitationMailer < ApplicationMailer
   def reminder(invitation)
     @invitation = invitation
     @sender = invitation.sender
+    @claim_url = invitation_claim_url(invitation.claim_token)
     headers['X-MC-Tags'] = 'invitation-reminder'
     EmailLog.create(
       user: nil,
@@ -39,14 +40,7 @@ class InvitationMailer < ApplicationMailer
     )
 
     mail(
-      to:
-        (
-          if ENV['SERVER_ENV'] == 'production'
-            @invitation.email
-          else
-            "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
-          end
-        ),
+      to: invitation.delivery_email,
       from: 'no-reply@askzeta.com',
       subject: "Don't leave #{@sender.first_name} hanging."
     )

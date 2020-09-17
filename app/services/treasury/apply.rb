@@ -60,7 +60,9 @@ module Treasury
           )
           account_application.users.map do |u|
             ActivityEvent.create(
-              event: 'account_approved', user: u, meta: { async: true }
+              event: Activity::Accounts::Approved::EVENT,
+              user: u,
+              meta: { async: true }
             )
           end
         end

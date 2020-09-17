@@ -12,7 +12,7 @@ module Types
           String,
           null: true, description: 'The date and time of occurrence in ISO8601'
     def occurred_at
-      @object.occurred_at&.iso8601
+      @object.occurred_at&.to_date&.iso8601
     end
 
     field :id,

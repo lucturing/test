@@ -37,6 +37,6 @@ container{style="background-color: #F8F8F8;"}
       p
         | The more you know.
       spacer{size="32"}
-      button{href="https://card.askzeta.com/fund_account"}Fund Our Account
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Fund Our Account"}
       br
       = render partial: "mailer_shared/footer"

@@ -1,8 +1,10 @@
 class MessageMailer < ApplicationMailer
+  include RouteHelper
+
   def message_digest(digest:)
     @user = digest.user
     @digest = digest
-    return false unless @user.partner
+    @cta_url = messages_url
 
     EmailLog.create(
       user: @user,
@@ -14,13 +16,14 @@ class MessageMailer < ApplicationMailer
     mail(
       to: digest.user.delivery_email,
       from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: "New message from #{@user.partner.first_name}"
+      subject: "New message from #{@user.partner&.first_name || 'your partner'}"
     )
   end
 
   def admin_comment_created(comment:, user:)
     @user = user
     @comment = comment
+    @cta_url = messages_url
     return false unless user && comment
     EmailLog.create(
       user: user,
@@ -30,7 +33,7 @@ class MessageMailer < ApplicationMailer
     )
     headers['X-MC-Tags'] = 'message-from-admin'
     mail(
-      to: user.email,
+      to: user.delivery_email,
       from: 'Team Zeta <no-reply@askzeta.com>',
       subject: 'New message from Zeta'
     )

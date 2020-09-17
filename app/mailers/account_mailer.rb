@@ -1,6 +1,9 @@
 class AccountMailer < ApplicationMailer
+  include RouteHelper
+
   def fund_account(user:)
     @user = user
+    @cta_url = overview_url
     headers['X-MC-Tags'] = 'account-fund'
     EmailLog.create(
       user: user,
