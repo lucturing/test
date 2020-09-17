@@ -18,6 +18,7 @@ module Types
     field :pending_partner_first_name, String, null: true
     field :pending_partner_last_name, String, null: true
     field :pending_relationship_status, String, null: true
+    field :pending_partner_date_of_birth, String, null: true
     field :phone_number, String, null: true
     field :profile, Types::ProfileType, null: true
     field :relationships, [Types::RelationshipType], null: true
