@@ -3,7 +3,7 @@ module Mutations
     argument :send_partner, Boolean, required: false
     description 'Creates a person application for the logged in user or their partner'
 
-    field :user, Types::AccountApplicationType, null: true
+    field :user, Types::UserType, null: true
     field :onboarding_status, String, null: true
     field :errors, [Types::ErrorType], null: true
 
