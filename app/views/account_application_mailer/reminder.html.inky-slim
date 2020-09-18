@@ -5,10 +5,12 @@ container{style="background-color: #F8F8F8;"}
       img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/application_reminder.png"}
       spacer{size="16"}
 
-      h1 Hey, #{@user.first_name}, ready to start managing your money as a team?
+      h1 Hey #{@user.first_name}, ready to start managing your money as a team?
       br
       p
-        | #{@user.partner&.first_name || 'your partner'} is waiting for you to finish signing up for your Zeta Joint Cards. Not ready to commit? Here are some facts about what you get:
+        - if @user.partner.present?
+          | #{@user.partner&.first_name || 'Your partner'} is waiting for you to finish signing up for your Zeta Joint Cards. Not ready to commit?
+        |  Here are some facts about what you get:
 
       ul
         li Power-boost: You get a joint account with your card, making it easy to manage your money, get to your goals, and pay your bills.

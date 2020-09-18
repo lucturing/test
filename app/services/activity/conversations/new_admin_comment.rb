@@ -25,6 +25,9 @@ module Activity
           event: EVENT,
           meta: meta.merge(grouping: 'messages')
         ).create
+
+        MessageMailer.admin_comment_created(user: user, comment: comment)
+          .deliver
       end
 
       def process_async
