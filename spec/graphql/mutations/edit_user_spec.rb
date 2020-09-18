@@ -80,9 +80,18 @@ describe Mutations::EditUser do
           source_of_income: 'paycheck',
           individual_annual_income: '10,000',
           pay_frequency: 'bi-weekly',
-          ssn: '111-11-1111'
+          ssn: '111-11-1111',
+          pending_partner_date_of_birth: '2000-01-01',
+          pending_partner_first_name: 'Hello',
+          pending_partner_last_name: 'There'
         }
-        args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
+        args.map do |k, v|
+          if k.to_s.include?('pending_partner')
+            expect(user.send(k)).to_not eq v
+          else
+            expect(user.profile.send(k)).to_not eq v
+          end
+        end
 
         expect(
           subject.resolve(args.merge(skip_address_verify: true))
@@ -95,6 +104,12 @@ describe Mutations::EditUser do
           elsif k == :ssn
             expect(user.profile.decrypted_ssn(decrypter: user)).to eq v
             expect(user.profile.ssn_last_4).to eq '1111'
+          elsif k.to_s.include?('pending_partner')
+            if k == :pending_partner_date_of_birth
+              expect(user.send(k).to_s).to eq v
+            else
+              expect(user.send(k)).to eq v
+            end
           else
             expect(user.profile.send(k)).to eq v
           end

@@ -86,6 +86,21 @@ module Mutations
         end
       end
 
+      # Partner Details
+      if args[:pending_partner_first_name]
+        current_user.pending_partner_first_name =
+          args[:pending_partner_first_name]
+      end
+      if args[:pending_partner_last_name]
+        current_user.pending_partner_last_name =
+          args[:pending_partner_last_name]
+      end
+
+      if args[:pending_partner_date_of_birth]
+        current_user.pending_partner_date_of_birth =
+          args[:pending_partner_date_of_birth]
+      end
+
       changed_fields = fields_changed_to_notify(args)
       if changed_fields.present? && current_user.accounts.present?
         UserMailer.profile_changed(user: current_user, fields: changed_fields)
@@ -156,20 +171,6 @@ module Mutations
       end
       if args[:source_of_income].present?
         to_update[:source_of_income] = args[:source_of_income]
-      end
-
-      # Partner Details
-      if args[:pending_partner_first_name]
-        to_update[:pending_partner_first_name] =
-          args[:pending_partner_first_name]
-      end
-      if args[:pending_partner_last_name]
-        to_update[:pending_partner_last_name] = args[:pending_partner_last_name]
-      end
-
-      if args[:pending_partner_date_of_birth]
-        to_update[:pending_partner_date_of_birth] =
-          args[:pending_partner_date_of_birth]
       end
 
       # Encrypted data - Strongbox auto-encrypts on setting
