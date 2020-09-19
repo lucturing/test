@@ -82,7 +82,7 @@ module Mutations
         )
       end
 
-      partner = User.new(user_type: 'partner', team_name: sender.team_name)
+      partner = User.new(user_type: 'partner', team_name: inv.sender.team_name)
       temp_pass = SecureRandom.hex
       existing_pfm = pfm.present?
 
@@ -98,7 +98,8 @@ module Mutations
             first_name: current_user.pending_partner_first_name.to_s,
             last_name: current_user.pending_partner_last_name.to_s,
             email: inv.email,
-            phone_number: inv.phone_number
+            phone_number: inv.phone_number,
+            password: temp_pass
           )
 
         return(
@@ -114,6 +115,7 @@ module Mutations
       end
 
       partner.pfm_user = pfm
+      partner.team_name = inv.sender.team_name
 
       if partner.save
         AnalyticsEvent.create(
@@ -127,7 +129,7 @@ module Mutations
           source: 'ruby',
           target: 'mixpanel'
         )
-        inv.claim!
+        inv.update(claimed_at: Time.now.utc)
         Relationship.create_couple(
           user: current_user,
           partner: partner,
