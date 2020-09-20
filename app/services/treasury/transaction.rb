@@ -10,12 +10,14 @@ module Treasury
       "/account/#{id}/transaction"
     end
 
-    def retrieve(from:, to: Time.now.utc)
+    # to date is non-inclusive. if you provide 12/31 it only includes <= 12/30
+    def retrieve(from:, to: nil)
       page_size = 100
       url =
         "#{resource}?page_size=#{page_size}&from_date=#{
           from.strftime('%Y-%m-%d')
-        }&to_date=#{to.strftime('%Y-%m-%d')}"
+        }"
+      url += "&to_date=#{to.strftime('%Y-%m-%d')}" if to
       response = client.get(resource: url)
       transactions = []
       if response.data&.data && response.data.data != []
