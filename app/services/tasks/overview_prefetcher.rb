@@ -9,9 +9,7 @@ module Tasks
     def process
       user.counterparties.map(&:update_balances)
       user.accounts.map do |account|
-        Transactions::Sync.new(account: account).process(
-          from: 2.days.ago, to: Time.now.utc
-        )
+        Transactions::Sync.new(account: account).process(from: 2.days.ago)
       end
     end
   end
