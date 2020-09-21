@@ -100,6 +100,7 @@ module Mutations
         current_user.pending_partner_date_of_birth =
           args[:pending_partner_date_of_birth]
       end
+      current_user.save
 
       changed_fields = fields_changed_to_notify(args)
       if changed_fields.present? && current_user.accounts.present?
