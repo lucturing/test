@@ -96,14 +96,18 @@ describe Mutations::InitiatePassPhone do
          )
     end
 
-    it 'creates and records all the necessary information for a clean pass the phone',
-       focus: true do
+    it 'creates and records all the necessary information for a clean pass the phone' do
       resp = resolve
       expect(resolve.partner).to be_a User
       expect(resolve.partner.email).to eq tmp_user.email
       expect(resolve.errors).to eq []
       expect(resolve.temp_pass).to_not eq nil
       expect(resolve.existing_pfm).to_not eq nil
+      expect(
+        resolve.partner.pfm_user.valid_password?(resolve.temp_pass)
+      ).to eq true
+      expect(user.reload.partner).to eq resolve.partner
+      expect(user.invitations.first.claimed?).to eq true
     end
   end
 end
