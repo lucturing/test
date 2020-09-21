@@ -101,17 +101,16 @@ module Mutations
             phone_number: inv.phone_number,
             password: temp_pass
           )
-
-        return(
-          unless pfm.persisted?
+        unless pfm.persisted?
+          return(
             OpenStruct.new(
               partner: nil,
               errors: model_errors(pfm),
               temp_pass: nil,
               existing_pfm: false
             )
-          end
-        )
+          )
+        end
       end
 
       partner.pfm_user = pfm

@@ -96,7 +96,7 @@ class Invitation < ApplicationRecord
     true
   end
 
-  def claim!(user)
+  def claim!
     return false if claimed?
     update(claimed_at: Time.now.utc)
   end
