@@ -10,7 +10,8 @@ module Transactions
       @activity_events = []
     end
 
-    def process(from:, to: Time.now.utc)
+    # allow nil sync so we dont force a blockage on treasury query for non-inclusive end date
+    def process(from:, to: nil)
       api_client.fetch(from: from, to: to).map do |t_data|
         t = Transactions::Upserter.new(account: account, data: t_data).process
         @transactions << t if t.persisted?
