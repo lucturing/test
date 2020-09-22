@@ -76,7 +76,7 @@ module Mutations
 
       if args[:email].present? && args[:email] != current_user.email
         if PfmUser.where(email: args[:email]).where.not(id: partner.pfm_user.id)
-             .exists?
+             .map(&:user).present?
           return(
             OpenStruct.new(
               user: nil,
@@ -107,8 +107,8 @@ module Mutations
       if args[:phone_number].present? &&
            args[:phone_number] != current_user.phone_number
         if PfmUser.where(phone_number: args[:phone_number]).where.not(
-             id: current_user.pfm_user.id
-           ).exists?
+             id: partner.pfm_user.id
+           ).map(&:user).present?
           return(
             OpenStruct.new(
               user: nil,
