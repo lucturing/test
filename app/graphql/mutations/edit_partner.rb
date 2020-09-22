@@ -70,7 +70,76 @@ module Mutations
         )
       end
 
-      update_pfm_user(args)
+      to_update = {}
+      to_update[:first_name] = args[:first_name] if args[:first_name].present?
+      to_update[:last_name] = args[:last_name] if args[:last_name].present?
+
+      if args[:email].present? && args[:email] != current_user.email
+        if PfmUser.where(email: args[:email]).where.not(id: partner.pfm_user.id)
+             .exists?
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response('email', 'That email address is already in-use.')
+              ]
+            )
+          )
+        else
+          if Invitation.unclaimed.where(email: args[:email]).exists?
+            return(
+              OpenStruct.new(
+                user: nil,
+                errors: [
+                  error_response(
+                    'email',
+                    'An invitation for that email already exists.'
+                  )
+                ]
+              )
+            )
+          else
+            to_update[:email] = args[:email]
+          end
+        end
+      end
+
+      if args[:phone_number].present? &&
+           args[:phone_number] != current_user.phone_number
+        if PfmUser.where(phone_number: args[:phone_number]).where.not(
+             id: current_user.pfm_user.id
+           ).exists?
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'phone_number',
+                  'That phone number is already in-use.'
+                )
+              ]
+            )
+          )
+        else
+          if Invitation.unclaimed.where(email: args[:email]).exists?
+            return(
+              OpenStruct.new(
+                user: nil,
+                errors: [
+                  error_response(
+                    'email',
+                    'That phone number has an unclaimed invitation.'
+                  )
+                ]
+              )
+            )
+          else
+            to_update[:phone_number] = args[:phone_number]
+          end
+        end
+      end
+
+      partner.pfm_user.update(to_update) if to_update.keys.size > 0
 
       if args_includes_address?(args) &&
            args[:skip_address_verify].to_s != 'true'
@@ -95,24 +164,6 @@ module Mutations
         end
       end
 
-      update_user_profile(args)
-
-      return OpenStruct.new(user: partner, errors: [])
-    end
-
-    def update_pfm_user(args)
-      to_update = {}
-      to_update[:first_name] = args[:first_name] if args[:first_name].present?
-      to_update[:last_name] = args[:last_name] if args[:last_name].present?
-      to_update[:email] = args[:email] if args[:email].present?
-      if args[:phone_number].present?
-        to_update[:phone_number] = args[:phone_number]
-      end
-
-      current_user.partner.pfm_user.update(to_update) if to_update.keys.size > 0
-    end
-
-    def update_user_profile(args)
       to_update = {}
       %i[street_address1 city state zipcode date_of_birth].map do |key|
         to_update[key] = args[key] if args[key].present?
@@ -124,7 +175,9 @@ module Mutations
         to_update[:ssn_last_4] = args[:ssn].last(4)
       end
 
-      current_user.partner.profile.update(to_update) if to_update.keys.size > 0
+      partner.profile.update(to_update) if to_update.keys.size > 0
+
+      return OpenStruct.new(user: partner, errors: [])
     end
 
     def args_includes_address?(args)
