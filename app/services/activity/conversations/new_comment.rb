@@ -9,7 +9,7 @@ module Activity
       end
 
       def title
-        "#{comment.conversation.subject} message"
+        "#{comment.creator.first_name} sent you a message"
       end
 
       def body

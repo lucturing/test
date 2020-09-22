@@ -39,7 +39,7 @@ RSpec.describe Activity::Conversations::NewComment do
         expect(creator).to receive(:create)
         expect(PushNotifications::Creator).to receive(:new).with(
           user: partner,
-          title: 'Family Goal message',
+          title: "#{user.first_name} sent you a message",
           body: 'I made dis',
           event: Activity::Conversations::NewComment::EVENT,
           meta: { grouping: 'messages', 'async' => true, 'id' => comment.id }
@@ -84,7 +84,7 @@ RSpec.describe Activity::Conversations::NewComment do
     it 'creates an alert for the user' do
       expect(Alert).to receive(:create).with(
         user: partner,
-        title: 'Family Goal message',
+        title: "#{user.first_name} sent you a message",
         subtitle: 'I made dis',
         event: Activity::Conversations::NewComment::EVENT,
         meta: { 'id' => comment.id },
