@@ -18,16 +18,21 @@ module Treasury
 
     def issue_for_person_to_account(person_id:, account_id:)
       path = RESOURCE + "/#{person_id}" + RESOURCE_SUFFIX
+      account = ::Account.find_by(tp_id: r.data.account_id)
       r =
         client.post(
           resource: path, data: { account_id: account_id, type: 'debit' }
         )
       if r.data&.id.present?
-        ::Card.create(
-          user: User.find_by(tp_person_id: r.data.person_id),
-          account: ::Account.find_by(tp_id: r.data.account_id),
-          last_four: r.data.last4,
-          tp_id: r.data.id
+        card =
+          ::Card.create(
+            user: User.find_by(tp_person_id: r.data.person_id),
+            account: account,
+            last_four: r.data.last4,
+            tp_id: r.data.id
+          )
+        ActivityEvent.create(
+          user: user, event: 'account_card_on_its_way', meta: { id: account.id }
         )
       else
         raise ::Treasury::Errors::CardIssueError.new(
