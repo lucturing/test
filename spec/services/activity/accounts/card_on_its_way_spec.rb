@@ -15,7 +15,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
       expect(alert.event).to eq Activity::Accounts::CardOnItsWay::EVENT
       expect(
         alert.subtitle
-      ).to eq 'Look out for a green envelope over the next 7 days.'
+      ).to eq 'Look out for a white envelope over the next 7 days.'
       expect(alert.expires_at).to_not eq nil
     end
   end
