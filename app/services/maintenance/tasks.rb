@@ -29,7 +29,6 @@ module Maintenance
     end
 
     def run_daily
-      Accounts::CardOnItsWayJob.perform_later
       Alerter::ExpireJob.perform_later
       Cards::UsageReminderJob.perform_later
       AccountApplications::ReminderJob.perform_later
