@@ -35,9 +35,14 @@ module Mutations
           )
         )
       end
+      pfm_user = partner.pfm_user
 
       partner.profile.destroy
       partner.destroy
+
+      # if this was a wasabi only identity, destroy it
+      pfm_user.destroy if !pfm_user.env_initialized_on && !pfm_user.claimed_on
+
       current_user.relationships.last.destroy
       current_user.invitations.last.unclaim!
 
