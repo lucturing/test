@@ -17,6 +17,26 @@ module Accounts
             'balance_update'
           end
         account.users.where(push_balance_updates: true).map do |user|
+          if event == 'low_bill_reserve_update'
+            notified_yesterday =
+              ActivityEvent.where(
+                event: event,
+                user: user,
+                created_at: 1.day.ago.beginning_of_day..Time.now.utc
+              ).exists?
+            if notified_yesterday
+              next
+            else
+              notification_count =
+                ActivityEvent.where(
+                  event: event,
+                  user: user,
+                  created_at: 3.days.ago.beginning_of_day..Time.now.utc
+                ).count
+            end
+
+            next if notification_count >= 3
+          end
           ActivityEvent.create(
             event: event,
             user: user,
