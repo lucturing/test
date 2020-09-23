@@ -225,9 +225,7 @@ describe Mutations::CreateTransfer do
              {
                'path' => %w[attributes fromFunds],
                'message' =>
-                 "Balance of Goal #{
-                   from.id
-                 } must be greater than or equal to 100.00"
+                 'Balance of Goal must be greater than or equal to 100.00'
              }
            ]
       end

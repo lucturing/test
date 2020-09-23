@@ -6,9 +6,7 @@ module Transfers
       def validate_transfer
         unless from_has_funds
           raise InsufficientGoalFundsError.new(
-                  "Balance of #{from.class.to_s} #{
-                    from.id
-                  } must be greater than or equal to #{
+                  "Balance must be greater than or equal to #{
                     '%.2f' % (amount_in_cents.to_f / 100)
                   }"
                 )

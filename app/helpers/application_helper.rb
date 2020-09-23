@@ -27,4 +27,9 @@ module ApplicationHelper
     ('%.2f' % (amt.to_i.to_f / 100)).reverse.gsub(/(\d{3})(?=\d)/, '\\1,')
       .reverse
   end
+
+  def cents_to_dollars_string(amt)
+    amount = cents_to_dollars(amt)
+    amt < 0 ? "- $#{amount.gsub('-', '')}" : "$#{amount}"
+  end
 end
