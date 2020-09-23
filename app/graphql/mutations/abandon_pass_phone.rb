@@ -35,6 +35,12 @@ module Mutations
           )
         )
       end
+      current_user.update(
+        pending_partner_first_name: partner.first_name,
+        pending_partner_last_name: partner.last_name,
+        pending_partner_date_of_birth: partner.profile.date_of_birth,
+        pending_relationship_status: current_user.relationships.last.status
+      )
       pfm_user = partner.pfm_user
 
       partner.profile.destroy
