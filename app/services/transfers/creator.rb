@@ -66,7 +66,7 @@ module Transfers
     rescue FailedTransferError => e
       @errors << { field: 'from', error: e.message }
     rescue InsufficientGoalFundsError => e
-      @errors << { field: 'from_funds', error: e.message }
+      @errors << { field: 'amountInCents', error: e.message }
     end
   end
 end
