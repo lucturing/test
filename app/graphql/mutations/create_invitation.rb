@@ -25,7 +25,7 @@ module Mutations
         return(
           OpenStruct.new(
             invitation: nil,
-            errors: [error_response('user', 'must be signed in')],
+            errors: [error_response('user', 'Must be signed in')],
             pending_invitation_token: nil
           )
         )
@@ -35,7 +35,7 @@ module Mutations
         return(
           OpenStruct.new(
             invitation: nil,
-            errors: [error_response('user', 'already has a partner')],
+            errors: [error_response('user', 'Already has a partner')],
             pending_invitation_token: nil
           )
         )
@@ -45,7 +45,7 @@ module Mutations
         return(
           OpenStruct.new(
             invitation: nil,
-            errors: [error_response('phone_number', 'is invalid')],
+            errors: [error_response('phone_number', 'Is invalid')],
             pending_invitation_token: nil
           )
         )
@@ -55,7 +55,7 @@ module Mutations
         return(
           OpenStruct.new(
             invitation: nil,
-            errors: [error_response('email', 'is invalid')],
+            errors: [error_response('email', 'Is invalid')],
             pending_invitation_token: nil
           )
         )
@@ -63,25 +63,56 @@ module Mutations
 
       invitation = nil
       if current_user.invitations.unclaimed.empty?
-        if Invitation.exists?(email: email)
+        clean_number = phone_number.gsub(/\D+/, '')
+        existing_pfm = PfmUser.find_by(email: email)
+        if existing_pfm && existing_pfm.phone_number != clean_number
           return(
             OpenStruct.new(
               invitation: nil,
-              errors: [error_response('email', 'has been previously invited')],
+              errors: [
+                error_response(
+                  'phone_number',
+                  "Doesn't match what we have on file for #{email}."
+                )
+              ],
               pending_invitation_token: nil
             )
           )
         end
 
-        unless ENV.fetch('SMS_WHITELIST', []).include?(
-                 phone_number.gsub(/\D+/, '')
-               )
+        existing_pfm = PfmUser.find_by(phone_number: clean_number)
+        if existing_pfm && existing_pfm.email != email
+          return(
+            OpenStruct.new(
+              invitation: nil,
+              errors: [
+                error_response(
+                  'email',
+                  "Doesn't match what we have on file for #{phone_number}."
+                )
+              ],
+              pending_invitation_token: nil
+            )
+          )
+        end
+
+        if Invitation.exists?(email: email)
+          return(
+            OpenStruct.new(
+              invitation: nil,
+              errors: [error_response('email', 'Has been previously invited')],
+              pending_invitation_token: nil
+            )
+          )
+        end
+
+        unless ENV.fetch('SMS_WHITELIST', []).include?(clean_number)
           if Invitation.exists?(phone_number: phone_number)
             return(
               OpenStruct.new(
                 invitation: nil,
                 errors: [
-                  error_response('phone_number', 'has already been used')
+                  error_response('phone_number', 'Has already been used')
                 ],
                 pending_invitation_token: nil
               )
@@ -96,7 +127,7 @@ module Mutations
           return(
             OpenStruct.new(
               invitation: nil,
-              errors: [error_response('email', 'has been previously invited')],
+              errors: [error_response('email', 'Has been previously invited')],
               pending_invitation_token: nil
             )
           )
@@ -112,7 +143,7 @@ module Mutations
               OpenStruct.new(
                 invitation: nil,
                 errors: [
-                  error_response('phone_number', 'has already been used')
+                  error_response('phone_number', 'Has already been used')
                 ],
                 pending_invitation_token: nil
               )

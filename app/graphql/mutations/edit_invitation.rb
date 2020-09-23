@@ -45,6 +45,15 @@ module Mutations
       end
 
       if email.present?
+        unless Devise.email_regexp.match?(email)
+          return(
+            OpenStruct.new(
+              invitation: nil,
+              errors: [error_response('email', 'Is not a valid email')]
+            )
+          )
+        end
+
         inv_exists =
           Invitation.where(email: email).where.not(id: invitation.id).exists?
         user_exists =
@@ -54,20 +63,30 @@ module Mutations
           return(
             OpenStruct.new(
               invitation: nil,
-              errors: [error_response('email', 'is already in use')]
+              errors: [error_response('email', 'Is already in use')]
             )
           )
         end
 
-        unless Devise.email_regexp.match?(email)
+        clean_phone =
+          phone_number ? phone_number.gsub(/\D+/, '') : invitation.phone_number
+        existing_pfm = PfmUser.find_by(phone_number: clean_phone)
+
+        if existing_pfm && existing_pfm.email != email
           return(
             OpenStruct.new(
-              invitation: nil, errors: [error_response('email', 'is invalid')]
+              invitation: nil,
+              errors: [
+                error_response(
+                  'email',
+                  "Doesn't match what we have on file for #{email}."
+                )
+              ],
+              pending_invitation_token: nil
             )
           )
         end
-
-        invitation.update(email: email) if email.present?
+        invitation.update(email: email)
       end
 
       if phone_number.present?
@@ -80,19 +99,34 @@ module Mutations
             Invitation.where(phone_number: clean_number).where.not(
               id: invitation.id
             ).exists?
-          user_exists =
-            User.where(
-              pfm_user_id: PfmUser.where(phone_number: clean_number).pluck(:id)
-            ).exists?
-          if inv_exists || user_exists
+
+          existing_pfm = PfmUser.find_by(phone_number: clean_number)
+          if inv_exists || (existing_pfm && existing_pfm.user.present?)
             return(
               OpenStruct.new(
                 invitation: nil,
-                errors: [error_response('phone_number', 'is already in use')]
+                errors: [error_response('phone_number', 'Is already in use')]
               )
             )
           end
-          invitation.update(phone_number: phone_number) if phone_number.present?
+
+          existing_pfm = PfmUser.find_by(email: invitation.email)
+          if existing_pfm && existing_pfm.phone_number != phone_number
+            return(
+              OpenStruct.new(
+                invitation: nil,
+                errors: [
+                  error_response(
+                    'phone_number',
+                    "Doesn't match what we have on file for #{phone_number}."
+                  )
+                ],
+                pending_invitation_token: nil
+              )
+            )
+          end
+
+          invitation.update(phone_number: phone_number)
         end
       end
 
