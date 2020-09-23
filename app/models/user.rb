@@ -180,7 +180,7 @@ class User < ApplicationRecord
   end
 
   def team_member?
-    email.in? ADMINS.values
+    email.in?(ADMINS.values) || email.include?('@askzeta.com')
   end
 
   def push_tokens
