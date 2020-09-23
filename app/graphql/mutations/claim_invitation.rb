@@ -111,8 +111,10 @@ module Mutations
       if user.save
         AnalyticsEvent.create(
           pfm_identity: user.reportable_identity,
-          name: 'user-sign-up',
-          data: { pfm_user: existing_pfm, user_type: 'partner' },
+          name: 'sign-up',
+          data: {
+            pfm_user: existing_pfm, user_type: 'partner', path: 'invite'
+          },
           source: 'ruby',
           target: 'mixpanel'
         )

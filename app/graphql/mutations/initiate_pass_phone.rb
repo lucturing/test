@@ -119,11 +119,9 @@ module Mutations
       if partner.save
         AnalyticsEvent.create(
           pfm_identity: partner.reportable_identity,
-          name: 'user-sign-up',
+          name: 'sign-up',
           data: {
-            pfm_user: existing_pfm,
-            user_type: 'partner',
-            method: 'pass-the-phone'
+            pfm_user: existing_pfm, user_type: 'partner', path: 'pass-the-phone'
           },
           source: 'ruby',
           target: 'mixpanel'
