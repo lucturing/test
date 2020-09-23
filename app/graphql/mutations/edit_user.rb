@@ -169,6 +169,8 @@ module Mutations
           args[:pending_partner_date_of_birth]
       end
 
+      current_user.save
+
       changed_fields = fields_changed_to_notify(args)
       if changed_fields.present? && current_user.accounts.present?
         UserMailer.profile_changed(user: current_user, fields: changed_fields)

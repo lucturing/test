@@ -37,6 +37,7 @@ module Mutations
       end
 
       partner.profile.destroy
+      partner.destroy
       current_user.relationships.last.destroy
       current_user.invitations.last.unclaim!
 
