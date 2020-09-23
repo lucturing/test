@@ -14,7 +14,7 @@ module Activity
           PushNotifications::Creator.new(
             user: user,
             title: title,
-            body: '',
+            body: body,
             event: EVENT,
             meta: meta.merge(grouping: 'transaction')
           ).create
@@ -26,10 +26,13 @@ module Activity
       end
 
       def title
-        str = 'Your '
-        str += 'Zeta Account made a purchase for '
-        str += "$#{cents_to_dollars(transaction.amount_in_cents)} "
-        str + "at #{transaction.name}"
+        transaction.name.truncate(22)
+      end
+
+      def body
+        "#{cents_to_dollars_string(transaction.amount_in_cents)}\n#{
+          transaction.occurred_at.strftime('%b %d, %Y')
+        }"
       end
     end
   end

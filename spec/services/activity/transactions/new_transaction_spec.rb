@@ -8,7 +8,13 @@ RSpec.describe Activity::Transactions::NewTransaction do
     Relationship.create_couple(user: user, partner: partner)
   end
   let(:transaction) do
-    create(:tran, account: account, amount_in_cents: 123, name: 'Bojangles')
+    create(
+      :tran,
+      account: account,
+      amount_in_cents: -123,
+      name: 'Bojangles',
+      occurred_at: Date.parse('2020-09-23')
+    )
   end
   let(:event) do
     ActivityEvent.new(
@@ -41,8 +47,8 @@ RSpec.describe Activity::Transactions::NewTransaction do
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
-        title: 'Your Zeta Account made a purchase for $1.23 at Bojangles',
-        body: '',
+        title: subject.title,
+        body: subject.body,
         event: Activity::Transactions::NewTransaction::EVENT,
         meta: {
           'id' => transaction.id, 'owner' => 'me', grouping: 'transaction'
@@ -61,9 +67,18 @@ RSpec.describe Activity::Transactions::NewTransaction do
 
   describe '#title' do
     it 'returns the correct title' do
-      expect(
-        subject.title
-      ).to eq 'Your Zeta Account made a purchase for $1.23 at Bojangles'
+      expect(subject.title).to eq 'Bojangles'
+    end
+  end
+
+  describe '#body' do
+    it 'returns the correct body for a debit' do
+      expect(subject.body).to eq "- $1.23\nSep 23, 2020"
+    end
+
+    it 'returns the correct body for a credit' do
+      transaction.update(amount_in_cents: 123)
+      expect(subject.body).to eq "$1.23\nSep 23, 2020"
     end
   end
 end
