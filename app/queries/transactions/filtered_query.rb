@@ -66,7 +66,7 @@ module Transactions
           Tran.where(account_id: user.partner.accounts.pluck(:id))
         else
           Tran.none
-        end.where.not(tp_type: 'hold')
+        end
     end
   end
 end
