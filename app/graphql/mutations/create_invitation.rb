@@ -65,19 +65,21 @@ module Mutations
       if current_user.invitations.unclaimed.empty?
         clean_number = phone_number.gsub(/\D+/, '')
         existing_pfm = PfmUser.find_by(email: email)
-        if existing_pfm && existing_pfm.phone_number != clean_number
-          return(
-            OpenStruct.new(
-              invitation: nil,
-              errors: [
-                error_response(
-                  'phone_number',
-                  "Doesn't match what we have on file for #{email}."
-                )
-              ],
-              pending_invitation_token: nil
+        if existing_pfm && existing_pfm.phone_number.present?
+          if existing_pfm.phone_number.to_s.gsub(/\D+/, '') != clean_number
+            return(
+              OpenStruct.new(
+                invitation: nil,
+                errors: [
+                  error_response(
+                    'phone_number',
+                    "Doesn't match what we have on file for #{email}."
+                  )
+                ],
+                pending_invitation_token: nil
+              )
             )
-          )
+          end
         end
 
         existing_pfm = PfmUser.find_by(phone_number: clean_number)

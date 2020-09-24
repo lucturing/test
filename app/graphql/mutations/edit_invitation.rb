@@ -111,7 +111,8 @@ module Mutations
           end
 
           existing_pfm = PfmUser.find_by(email: invitation.email)
-          if existing_pfm && existing_pfm.phone_number != phone_number
+          if existing_pfm && existing_pfm.phone_number.present? &&
+               existing_pfm.phone_number.to_s.gsub(/\D+/, '') != phone_number
             return(
               OpenStruct.new(
                 invitation: nil,
