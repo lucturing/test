@@ -29,7 +29,7 @@ module Transactions
           base.posted
         elsif status == :pending
           base.pending
-        end.where(occurred_at: from..to)
+        end.where(occurred_at: from..to).where.not(tp_type: 'hold')
 
       if search.present?
         possible_amount = search.include?('.') || search.include?('$')
