@@ -179,7 +179,9 @@ module Mutations
             SlackNotifier.send(
               "Message update - Convo Id ##{
                 convo.id
-              }.  See Jarvis for more information."
+              }.  See https://jarvis.askzeta.com/conversations/#{
+                convo.id
+              } for more information."
             )
           rescue Exception => e
             # let this always fall through - dont stop comment creation in case slack is down,
