@@ -8,6 +8,9 @@ RSpec.describe Transactions::FilteredQuery do
   let!(:other_user_account) { create(:account) }
   let!(:other_user) { account.users.first }
   let!(:other_posted) { create(:posted_tran, account: other_user_account) }
+  let!(:other_hold_posted) do
+    create(:posted_tran, account: other_user_account, tp_type: 'hold')
+  end
 
   describe '#new' do
     it 'expects a user argument' do
@@ -48,37 +51,5 @@ RSpec.describe Transactions::FilteredQuery do
         ).to match_array [pending.id]
       end
     end
-
-    # @todo - fix these once we figure out attribution
-    # context 'ownership filters' do
-    #   let(:partner) { create(:user) }
-    #   let!(:relationship) do
-    #     Relationship.create_couple(user: user, partner: partner)
-    #   end
-    #   let(:partner_account) { create(:account, user_ids: [partner.id]) }
-    #   let!(:partner_posted) { create(:posted_tran, account: partner_account) }
-
-    #   it 'returns expected transactions for all ownership' do
-    #     expect(
-    #       described_class.new(user: user, ownership: :all).transactions.pluck(
-    #         :id
-    #       )
-    #     ).to match_array [pending.id, posted.id, partner_posted.id]
-    #   end
-
-    #   it 'returns expected transactions for all personal' do
-    #     expect(
-    #       described_class.new(user: user, ownership: :personal).transactions
-    #         .pluck(:id)
-    #     ).to match_array [pending.id, posted.id]
-    #   end
-
-    #   it 'returns expected transactions for all partner' do
-    #     expect(
-    #       described_class.new(user: user, ownership: :partner).transactions
-    #         .pluck(:id)
-    #     ).to match_array [partner_posted.id]
-    #   end
-    # end
   end
 end
