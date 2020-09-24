@@ -179,7 +179,7 @@ module Mutations
             SlackNotifier.send(
               "Message update - Convo Id ##{
                 convo.id
-              }.  See https://jarvis.askzeta.com/conversations/#{
+              }.  See https://jarvis.askzeta.com/support-session?id=#{
                 convo.id
               } for more information."
             )
