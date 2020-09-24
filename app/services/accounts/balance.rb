@@ -27,8 +27,9 @@ module Accounts
       if data && data.to_h.has_key?(:available_balance)
         account.update(
           last_available_balance:
-            (BigDecimal(data.available_balance) * 100).to_i,
-          last_current_balance: (BigDecimal(data.current_balance) * 100).to_i,
+            (BigDecimal(data.available_balance || 0) * 100).to_i,
+          last_current_balance:
+            (BigDecimal(data.current_balance || 0) * 100).to_i,
           last_balance_updates_at: Time.now.utc
         )
       else
