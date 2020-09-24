@@ -1,6 +1,6 @@
 module RouteHelper
   def messages_url
-    to_url 'chat'
+    to_url 'messages'
   end
 
   def password_reset_url(token)
