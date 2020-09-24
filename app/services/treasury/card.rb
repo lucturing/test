@@ -24,9 +24,10 @@ module Treasury
           resource: path, data: { account_id: account_id, type: 'debit' }
         )
       if r.data&.id.present?
+        user = User.find_by(tp_person_id: r.data.person_id)
         card =
           ::Card.create(
-            user: User.find_by(tp_person_id: r.data.person_id),
+            user: user,
             account: account,
             last_four: r.data.last4,
             tp_id: r.data.id
