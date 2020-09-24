@@ -175,9 +175,16 @@ module Mutations
         helpdesk_auto_comment = nil
 
         if convo.helpdesk
-          SlackNotifier.send(
-            'A new support conversation has been created.  See Jarvis for more information.'
-          )
+          begin
+            SlackNotifier.send(
+              "Message update - Convo Id ##{
+                convo.id
+              }.  See Jarvis for more information."
+            )
+          rescue Exception => e
+            # let this always fall through - dont stop comment creation in case slack is down,
+            # it times out, or anything.
+          end
           convo.reopen!
           creator = ::Admin.system_account
           if creator && !convo.received_helpdesk_autoresponse
