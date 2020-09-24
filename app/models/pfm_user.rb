@@ -151,4 +151,12 @@ class PfmUser < PfmBase
   def normalize_phone_number
     self.phone_number = phone_number.gsub(/[^0-9]/, '') if phone_number
   end
+
+  def delivery_email
+    if ENV['SERVER_ENV'] == 'production' || user&.team_member?
+      email
+    else
+      "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
+    end
+  end
 end

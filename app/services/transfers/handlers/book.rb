@@ -1,13 +1,14 @@
 module Transfers
   module Handlers
     class Book < Base
+      include ApplicationHelper
       attr_reader :from_tx, :to_tx
 
       def validate_transfer
         unless from_has_funds
           raise InsufficientGoalFundsError.new(
                   "Balance must be greater than or equal to #{
-                    '%.2f' % (amount_in_cents.to_f / 100)
+                    cents_to_dollars_string(amount_in_cents)
                   }"
                 )
         end

@@ -55,7 +55,6 @@ module Transactions
 
     private
 
-    # @todo - find a way to segment personal vs partner transactions
     def base
       @base ||=
         if ownership == :all
@@ -67,7 +66,7 @@ module Transactions
           Tran.where(account_id: user.partner.accounts.pluck(:id))
         else
           Tran.none
-        end
+        end.where.not(tp_type: 'hold')
     end
   end
 end

@@ -106,26 +106,23 @@ module Mutations
         end
       end
 
-      user.team_name = invitation.sender.team_name
+      user.team_name = sender.team_name
 
       if user.save
         AnalyticsEvent.create(
           pfm_identity: user.reportable_identity,
-          name: 'user-sign-up',
-          data: { pfm_user: existing_pfm, user_type: 'partner' },
+          name: 'sign-up',
+          data: {
+            pfm_user: existing_pfm, user_type: 'partner', path: 'invite'
+          },
           source: 'ruby',
           target: 'mixpanel'
         )
         invitation.update(claimed_at: Time.now.utc)
         Relationship.create_couple(
-          user: invitation.sender,
+          user: sender,
           partner: user,
-          status: invitation.sender.pending_relationship_status
-        )
-        invitation.sender.update(
-          pending_partner_first_name: nil,
-          pending_partner_last_name: nil,
-          pending_relationship_status: nil
+          status: sender.pending_relationship_status
         )
 
         partner_profile = user.partner.profile
@@ -134,7 +131,15 @@ module Mutations
           street_address_2: partner_profile.street_address_2,
           city: partner_profile.city,
           state: partner_profile.state,
-          zipcode: partner_profile.zipcode
+          zipcode: partner_profile.zipcode,
+          date_of_birth: sender.pending_partner_date_of_birth
+        )
+
+        sender.update(
+          pending_partner_first_name: nil,
+          pending_partner_last_name: nil,
+          pending_relationship_status: nil,
+          pending_partner_date_of_birth: nil
         )
 
         OpenStruct.new(

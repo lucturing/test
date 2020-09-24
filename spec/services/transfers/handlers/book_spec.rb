@@ -57,7 +57,7 @@ RSpec.describe Transfers::Handlers::Book do
         goal.goal_ledger_items.last.destroy
         expect { subject.validate_transfer }.to raise_error(
           InsufficientGoalFundsError,
-          'Balance of Goal must be greater than or equal to 100.00'
+          'Balance must be greater than or equal to $100.00'
         )
       end
 
@@ -90,7 +90,7 @@ RSpec.describe Transfers::Handlers::Book do
         goal.goal_ledger_items.last.destroy
         expect { subject.validate_transfer }.to raise_error(
           InsufficientGoalFundsError,
-          'Balance of Goal must be greater than or equal to 100.00'
+          'Balance must be greater than or equal to $100.00'
         )
       end
 
@@ -110,9 +110,7 @@ RSpec.describe Transfers::Handlers::Book do
         expect(account).to receive(:available_balance).and_return 0
         expect { subject.validate_transfer }.to raise_error(
           InsufficientGoalFundsError,
-          "Balance of Account #{
-            account.id
-          } must be greater than or equal to 100.00"
+          'Balance must be greater than or equal to $100.00'
         )
       end
 

@@ -44,8 +44,10 @@ module Mutations
         end
         AnalyticsEvent.create(
           pfm_identity: user.reportable_identity,
-          name: 'user-sign-up',
-          data: { pfm_user: existing_pfm, user_type: 'primary' },
+          name: 'sign-up',
+          data: {
+            pfm_user: existing_pfm, user_type: 'primary', path: 'priamry'
+          },
           source: 'ruby',
           target: 'mixpanel'
         )

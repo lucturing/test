@@ -1,4 +1,5 @@
 class Types::MutationType < Types::BaseObject
+  field :abandon_pass_phone, mutation: Mutations::AbandonPassPhone
   field :claim_invitation, mutation: Mutations::ClaimInvitation
   field :create_analytics_event, mutation: Mutations::CreateAnalyticsEvent
   field :create_counterparties, mutation: Mutations::CreateCounterparties
@@ -23,18 +24,20 @@ class Types::MutationType < Types::BaseObject
   field :edit_goal, mutation: Mutations::EditGoal
   field :edit_invitation, mutation: Mutations::EditInvitation
   field :edit_comment, mutation: Mutations::EditComment
+  field :edit_partner, mutation: Mutations::EditPartner
   field :edit_password, mutation: Mutations::EditPassword
   field :edit_push_settings, mutation: Mutations::EditPushSettings
   field :edit_transaction, mutation: Mutations::EditTransaction
   field :edit_transfer, mutation: Mutations::EditTransfer
   field :edit_user, mutation: Mutations::EditUser
+  field :initiate_pass_phone, mutation: Mutations::InitiatePassPhone
   field :join_waitlist, mutation: Mutations::JoinWaitlist
   field :login, mutation: Mutations::Login
   field :mark_conversation_read, mutation: Mutations::MarkConversationRead
 
   field :refresh_card_status, mutation: Mutations::RefreshCardStatus
   field :relink_counterparty, mutation: Mutations::RelinkCounterparty
-  field :reset_password, mutation: Mutations::ResetPassword
+  field :reset_forgot_password, mutation: Mutations::ResetForgotPassword
   field :send_invitation_code, mutation: Mutations::SendInvitationCode
   field :send_invitation_reminder, mutation: Mutations::SendInvitationReminder
   field :send_direct_deposit, mutation: Mutations::SendDirectDeposit
@@ -44,6 +47,7 @@ class Types::MutationType < Types::BaseObject
   field :skip_transfer, mutation: Mutations::SkipTransfer
   field :submit_account_application,
         mutation: Mutations::SubmitAccountApplication
+  field :submit_person_application, mutation: Mutations::SubmitPersonApplication
   field :subscribe_to_list, mutation: Mutations::SubscribeToList
   field :verify_user, mutation: Mutations::VerifyUser
   field :verify_password_reset, mutation: Mutations::VerifyPasswordReset

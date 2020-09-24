@@ -28,6 +28,7 @@ module Mutations
     # Partner attrs
     argument :pending_partner_first_name, String, required: false
     argument :pending_partner_last_name, String, required: false
+    argument :pending_partner_date_of_birth, String, required: false
 
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -41,7 +42,75 @@ module Mutations
         )
       end
 
-      update_pfm_user(args)
+      to_update = {}
+      to_update[:first_name] = args[:first_name] if args[:first_name].present?
+      to_update[:last_name] = args[:last_name] if args[:last_name].present?
+      if args[:email].present? && args[:email] != current_user.email
+        if PfmUser.where(email: args[:email]).where.not(
+             id: current_user.pfm_user.id
+           ).map(&:user).present?
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response('email', 'That email address is already in-use.')
+              ]
+            )
+          )
+        else
+          if Invitation.unclaimed.where(email: args[:email]).exists?
+            return(
+              OpenStruct.new(
+                user: nil,
+                errors: [
+                  error_response(
+                    'email',
+                    'An invitation for that email already exists.'
+                  )
+                ]
+              )
+            )
+          else
+            to_update[:email] = args[:email]
+          end
+        end
+      end
+      if args[:phone_number].present? &&
+           args[:phone_number] != current_user.phone_number
+        if PfmUser.where(phone_number: args[:phone_number]).where.not(
+             id: current_user.pfm_user.id
+           ).map(&:user).present?
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'phone_number',
+                  'That phone number is already in-use.'
+                )
+              ]
+            )
+          )
+        else
+          if Invitation.unclaimed.where(email: args[:email]).exists?
+            return(
+              OpenStruct.new(
+                user: nil,
+                errors: [
+                  error_response(
+                    'email',
+                    'That phone number has an unclaimed invitation.'
+                  )
+                ]
+              )
+            )
+          else
+            to_update[:phone_number] = args[:phone_number]
+          end
+        end
+      end
+
+      current_user.pfm_user.update(to_update) if to_update.keys.size > 0
 
       if args_includes_address?(args) &&
            args[:skip_address_verify].to_s != 'true'
@@ -85,6 +154,23 @@ module Mutations
         end
       end
 
+      # Partner Details
+      if args[:pending_partner_first_name]
+        current_user.pending_partner_first_name =
+          args[:pending_partner_first_name]
+      end
+      if args[:pending_partner_last_name]
+        current_user.pending_partner_last_name =
+          args[:pending_partner_last_name]
+      end
+
+      if args[:pending_partner_date_of_birth]
+        current_user.pending_partner_date_of_birth =
+          args[:pending_partner_date_of_birth]
+      end
+
+      current_user.save
+
       changed_fields = fields_changed_to_notify(args)
       if changed_fields.present? && current_user.accounts.present?
         UserMailer.profile_changed(user: current_user, fields: changed_fields)
@@ -92,18 +178,6 @@ module Mutations
       end
 
       return OpenStruct.new(user: current_user, errors: [])
-    end
-
-    def update_pfm_user(args)
-      to_update = {}
-      to_update[:first_name] = args[:first_name] if args[:first_name].present?
-      to_update[:last_name] = args[:last_name] if args[:last_name].present?
-      to_update[:email] = args[:email] if args[:email].present?
-      if args[:phone_number].present?
-        to_update[:phone_number] = args[:phone_number]
-      end
-
-      current_user.pfm_user.update(to_update) if to_update.keys.size > 0
     end
 
     def update_user_profile(args)
@@ -155,15 +229,6 @@ module Mutations
       end
       if args[:source_of_income].present?
         to_update[:source_of_income] = args[:source_of_income]
-      end
-
-      # Partner Details
-      if args[:pending_partner_first_name]
-        to_update[:pending_partner_first_name] =
-          args[:pending_partner_first_name]
-      end
-      if args[:pending_partner_last_name]
-        to_update[:pending_partner_last_name] = args[:pending_partner_last_name]
       end
 
       # Encrypted data - Strongbox auto-encrypts on setting

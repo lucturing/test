@@ -82,7 +82,7 @@ describe Mutations::CreateUser do
           user = subject.resolve(email: email, password: password).user
           expect(user.analytics_events.count).to eq 1
           evt = user.analytics_events.last
-          expect(evt.name).to eq 'user-sign-up'
+          expect(evt.name).to eq 'sign-up'
           expect(evt.data).to eq(
             { 'pfm_user' => false, 'user_type' => 'primary' }
           )
