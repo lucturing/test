@@ -175,6 +175,9 @@ module Mutations
         helpdesk_auto_comment = nil
 
         if convo.helpdesk
+          SlackNotifier.send(
+            'A new support conversation has been created.  See Jarvis for more information.'
+          )
           convo.reopen!
           creator = ::Admin.system_account
           if creator && !convo.received_helpdesk_autoresponse
