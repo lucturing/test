@@ -18,7 +18,7 @@ module Treasury
 
     def issue_for_person_to_account(person_id:, account_id:)
       path = RESOURCE + "/#{person_id}" + RESOURCE_SUFFIX
-      account = ::Account.find_by(tp_id: r.data.account_id)
+      account = ::Account.find_by(tp_id: account_id)
       r =
         client.post(
           resource: path, data: { account_id: account_id, type: 'debit' }
