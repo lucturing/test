@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_09_14_225436) do
+ActiveRecord::Schema.define(version: 2020_09_24_211226) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -601,7 +601,7 @@ ActiveRecord::Schema.define(version: 2020_09_14_225436) do
     t.string "tp_wire_id"
     t.string "tp_check_id"
     t.string "check_number"
-    t.string "tp_type"
+    t.string "tp_type", default: "purchase", null: false
     t.string "wire"
     t.integer "goal_id"
     t.datetime "processed_data_at"
@@ -615,6 +615,7 @@ ActiveRecord::Schema.define(version: 2020_09_14_225436) do
     t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"
     t.index ["processed_notifications_at"], name: "index_trans_on_processed_notifications_at"
     t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true
+    t.index ["tp_type"], name: "index_trans_on_tp_type"
   end
 
   create_table "transfers", force: :cascade do |t|

@@ -49,7 +49,7 @@ module Transactions
         name: data.summary,
         occurred_at: DateTime.parse(data.date),
         pending: false,
-        tp_type: data.type,
+        tp_type: data.type || 'purchase',
         wire: data.wire,
         account: account,
         tp_ach_id: data.ach_id,
