@@ -18,19 +18,12 @@ class UserMailer < ApplicationMailer
     )
   end
 
-  def reset_password(user:)
-    @user = user
-    if user.persisted?
-      EmailLog.create(
-        user: user,
-        email: user.email,
-        mailer_class: 'UserMailer',
-        mailer: 'reset_password'
-      )
-    end
+  def reset_password(pfm_user:)
+    @pfm_user = pfm_user
+
     headers['X-MC-Tags'] = 'user-reset-password'
     mail(
-      to: user.delivery_email,
+      to: pfm_user.delivery_email,
       from: 'Team Zeta <no-reply@askzeta.com>',
       subject: 'You asked to reset your password.'
     )

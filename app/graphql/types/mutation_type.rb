@@ -37,7 +37,7 @@ class Types::MutationType < Types::BaseObject
 
   field :refresh_card_status, mutation: Mutations::RefreshCardStatus
   field :relink_counterparty, mutation: Mutations::RelinkCounterparty
-  field :reset_password, mutation: Mutations::ResetPassword
+  field :reset_forgot_password, mutation: Mutations::ResetForgotPassword
   field :send_invitation_code, mutation: Mutations::SendInvitationCode
   field :send_invitation_reminder, mutation: Mutations::SendInvitationReminder
   field :send_direct_deposit, mutation: Mutations::SendDirectDeposit
