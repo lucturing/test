@@ -8,5 +8,7 @@ Rails.application.routes.draw do
   extend ApiRoutes
   extend DebuggingRoutes
 
+  get '/messages' => redirect('https://card.askzeta.com/messages')
+
   root to: 'application#index'
 end
