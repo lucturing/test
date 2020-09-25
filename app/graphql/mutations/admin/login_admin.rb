@@ -25,6 +25,12 @@ module Mutations
             )
           )
         end
+        AdminLog.create(
+          action: 'Mutations::Admin::LoginAdmin',
+          admin: admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser)
+        )
         return { admin: admin, token: admin.auth_token, errors: [] }
       end
     end

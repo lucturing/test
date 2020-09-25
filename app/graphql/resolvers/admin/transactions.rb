@@ -40,6 +40,14 @@ module Resolvers
           end
 
         account = Account.find(args[:account_id])
+        AdminLog.create(
+          action: 'Resolvers::Admin::Transactions',
+          params: args,
+          admin: current_admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser),
+          conversation_id: context.dig(:log_params, :conversation_id)
+        )
         trans =
           ::Transactions::FilteredQuery.new(
             user: account.users.first,

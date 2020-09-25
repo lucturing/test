@@ -17,6 +17,14 @@ module Resolvers
         end
 
         user = User.find_by(tp_person_id: tp_person_id)
+        AdminLog.create(
+          action: 'Resolvers::Admin::PersonTpData',
+          params: { id: user&.id },
+          admin: current_admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser),
+          conversation_id: context.dig(:log_params, :conversation_id)
+        )
         if user
           OpenStruct.new(
             id: user.id,

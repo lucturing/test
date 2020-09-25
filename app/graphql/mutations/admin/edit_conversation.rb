@@ -67,6 +67,21 @@ module Mutations
 
         conversation.sublabel = sublabel if sublabel.present?
 
+        AdminLog.create(
+          action: 'Mutations::Admin::EditConversation',
+          params: {
+            id: id,
+            assigned_admin_id: assigned_admin_id,
+            resolved: resolved,
+            label: label,
+            sublabel: sublabel
+          },
+          admin: current_admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser),
+          conversation_id: id
+        )
+
         if conversation.save
           OpenStruct.new(conversation: conversation, errors: [])
         else

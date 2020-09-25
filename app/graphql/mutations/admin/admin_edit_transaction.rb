@@ -27,6 +27,14 @@ module Mutations
             )
           )
         end
+        AdminLog.create(
+          action: 'Mutations::Admin::AdminEditTransaction',
+          params: { id: id, name: name },
+          admin: current_admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser),
+          conversation_id: context.dig(:log_params, :conversation_id)
+        )
         t.update(name: name) if name.present?
 
         OpenStruct.new(transaction: t, errors: [])

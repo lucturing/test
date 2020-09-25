@@ -6,7 +6,13 @@ module Resolvers
 
       def resolve(filter: 'open')
         return ::Conversation.none unless current_admin
-
+        AdminLog.create(
+          action: 'Resolvers::Admin::Conversations',
+          params: { filter: filter },
+          admin: current_admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser)
+        )
         convos =
           ::Conversation.where(helpdesk: true).includes(:comments).order(
             'comments.created_at DESC'

@@ -41,6 +41,15 @@ module Mutations
         end
         comment =
           conversation.comments.create(creator: current_admin, body: body)
+
+        AdminLog.create(
+          action: 'Mutations::Admin::CreateAdminComment',
+          params: { id: comment.id },
+          admin: current_admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser),
+          conversation_id: convo_id
+        )
         if comment.persisted?
           OpenStruct.new(conversation: conversation, errors: [])
         else

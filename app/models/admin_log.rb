@@ -19,4 +19,6 @@
 #  index_admin_logs_on_conversation_id  (conversation_id)
 #
 
-class AdminLog < ApplicationRecord; end
+class AdminLog < ApplicationRecord
+  belongs_to :admin
+end
