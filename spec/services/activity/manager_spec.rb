@@ -131,6 +131,12 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Holidays::ValentinesDay
     end
 
+    it 'has the correct processor for link_micro_deposits' do
+      expect(
+        Activity::Manager::PROCESSORS[:link_micro_deposits]
+      ).to eq Activity::Counterparties::VerificationReminder
+    end
+
     it 'has the correct processor for low_balance_update' do
       expect(
         Activity::Manager::PROCESSORS[:low_balance_update]
