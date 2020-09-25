@@ -47,6 +47,7 @@
 #
 
 class Counterparty < ApplicationRecord
+  MANUAL_VERIFICATION_KEY = 'pending_manual_verification'
   belongs_to :creator, class_name: 'User'
   has_many :accessible_counterparties
   has_many :users, through: :accessible_counterparties
