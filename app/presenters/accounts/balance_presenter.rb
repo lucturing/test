@@ -1,15 +1,16 @@
 module Accounts
   class BalancePresenter
-    attr_reader :account
+    attr_reader :account, :force_realtime
 
-    def initialize(account:)
+    def initialize(account:, force_realtime: false)
       @account = account
+      @force_realtime = force_realtime
     end
 
     def present
       OpenStruct.new(
         id: account.id,
-        total_current_balance: account.current_balance,
+        total_current_balance: account.current_balance(realtime: realtime),
         total_balance: balance,
         savings_balance: savings_balance,
         checking_balance: checking_balance,
@@ -20,15 +21,20 @@ module Accounts
       )
     end
 
+    def realtime
+      return true if force_realtime || account.last_balance_updates_at.nil?
+      account.last_balance_updates_at > 1.hour.ago
+    end
+
     def balance
-      @total ||= account.available_balance || 0
+      @total ||= account.available_balance(realtime: realtime) || 0
     end
 
     def savings_balance
       @savings_balance ||=
-        Goal.where(user_ids: account.user_ids.map(&:to_s)).sum(
-          &:balance_in_cents
-        ) || 0
+        Goal.where(user_ids: account.user_ids.map(&:to_s)).includes(
+          :goal_ledger_items
+        ).sum(&:balance_in_cents) || 0
     end
 
     def checking_balance
