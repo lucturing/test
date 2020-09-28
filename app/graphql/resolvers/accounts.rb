@@ -2,9 +2,16 @@ module Resolvers
   class Accounts < BaseResolver
     type [Types::AccountType], null: true
 
-    def resolve
-      return Account.none unless current_user
+    argument :force_refresh, Boolean, required: false
 
+    def resolve(force_refresh: false)
+      return Account.none unless current_user
+      if force_refresh
+        # force a reload
+        current_user.accounts.map do |a|
+          a.raw_balance_data(force_refresh: true)
+        end
+      end
       current_user.accounts
     end
   end

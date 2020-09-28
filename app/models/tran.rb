@@ -54,6 +54,8 @@ class Tran < ApplicationRecord
   scope :credit, -> { where('amount_in_cents > ?', 0) }
   scope :debit, -> { where('amount_in_cents < ?', 0) }
 
+  scope :not_hold, -> { where.not(tp_type: 'hold') }
+
   after_create :handle_create
 
   def credit?

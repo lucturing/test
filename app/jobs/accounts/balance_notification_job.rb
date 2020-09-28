@@ -7,7 +7,9 @@ module Accounts
         account = Account.find_by(id: account_id)
         return false unless account && account.funded?
 
-        bp = Accounts::BalancePresenter.new(account: account).present
+        bp =
+          Accounts::BalancePresenter.new(account: account, force_realtime: true)
+            .present
         event =
           if bp.total_balance <= 0
             'low_balance_update'

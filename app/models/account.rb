@@ -74,9 +74,11 @@ class Account < ApplicationRecord
     Accounts::BalancePresenter.new(account: self).present
   end
 
-  def raw_balance_data
+  def raw_balance_data(force_refresh: false)
     @raw_balance_data ||=
-      OpenStruct.new(Accounts::Balance.new(account: self).fetch)
+      OpenStruct.new(
+        Accounts::Balance.new(account: self).fetch(force_refresh: force_refresh)
+      )
   end
 
   def update_from_tp
@@ -87,12 +89,12 @@ class Account < ApplicationRecord
     self.save
   end
 
-  def available_balance
-    raw_balance_data&.available_balance
+  def available_balance(realtime: false)
+    realtime ? raw_balance_data&.available_balance : last_available_balance
   end
 
-  def current_balance
-    raw_balance_data&.current_balance
+  def current_balance(realtime: false)
+    realtime ? raw_balance_data&.current_balance : last_available_balance
   end
 
   def mark_first_transaction(transaction:)
