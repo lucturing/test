@@ -14,7 +14,10 @@ module Activity
         AccountApplicationMailer.approved(user).deliver
         convo =
           Conversation.create(
-            subject: 'Welcome to Zeta! 👯‍♂️', helpdesk: true, chat_enabled: true
+            subject: 'Welcome to Zeta! 👯‍♂️',
+            helpdesk: true,
+            chat_enabled: true,
+            code: Conversation::GENERAL_CODE
           )
         convo.user_conversations.create(user_id: user.id)
         comment =

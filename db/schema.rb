@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_09_24_211226) do
+ActiveRecord::Schema.define(version: 2020_09_28_205729) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -260,8 +260,10 @@ ActiveRecord::Schema.define(version: 2020_09_24_211226) do
     t.string "label"
     t.string "sublabel"
     t.datetime "received_helpdesk_autoresponse"
+    t.string "code", default: "general"
     t.index ["assigned_admin_id"], name: "index_conversations_on_assigned_admin_id"
     t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
+    t.index ["code"], name: "index_conversations_on_code"
     t.index ["deleted_at"], name: "index_conversations_on_deleted_at"
     t.index ["helpdesk"], name: "index_conversations_on_helpdesk"
     t.index ["helpdesk_status"], name: "index_conversations_on_helpdesk_status"
@@ -310,6 +312,27 @@ ActiveRecord::Schema.define(version: 2020_09_24_211226) do
     t.index ["plaid_account_id"], name: "index_counterparties_on_plaid_account_id"
     t.index ["plaid_verification_expired_at"], name: "index_counterparties_on_plaid_verification_expired_at"
     t.index ["tp_id"], name: "index_counterparties_on_tp_id"
+  end
+
+  create_table "cx_emails", force: :cascade do |t|
+    t.string "from", null: false
+    t.string "to", null: false
+    t.string "subject", null: false
+    t.text "content", null: false
+    t.datetime "delivered_at"
+    t.integer "status_code"
+    t.integer "sender_id"
+    t.string "sender_type"
+    t.string "direction", null: false
+    t.integer "conversation_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.integer "archived_by_id"
+    t.datetime "archived_at"
+    t.index ["archived_at"], name: "index_cx_emails_on_archived_at"
+    t.index ["conversation_id"], name: "index_cx_emails_on_conversation_id"
+    t.index ["from"], name: "index_cx_emails_on_from"
+    t.index ["sender_type", "sender_id"], name: "index_cx_emails_on_sender_type_and_sender_id"
   end
 
   create_table "decryption_logs", force: :cascade do |t|
