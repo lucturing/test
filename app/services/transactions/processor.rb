@@ -54,7 +54,8 @@ module Transactions
     def handle_notifications
       account.users.map do |user|
         if user.push_new_charges
-          transactions.where(processed_notifications_at: nil).map do |t|
+          transactions.where(processed_notifications_at: nil).not_hold
+            .map do |t|
             @activity_events <<
               ActivityEvent.create(
                 event: Activity::Transactions::NewTransaction::EVENT,
