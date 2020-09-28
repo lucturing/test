@@ -16,7 +16,7 @@ module Activity
             title: title,
             body: body,
             event: EVENT,
-            meta: meta.merge(grouping: 'transaction')
+            meta: meta.merge(grouping: 'transaction'),
             no_rollup: true
           ).create
         end

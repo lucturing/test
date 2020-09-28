@@ -50,6 +50,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
         title: subject.title,
         body: subject.body,
         event: Activity::Transactions::NewTransaction::EVENT,
+        no_rollup: true,
         meta: {
           'id' => transaction.id, 'owner' => 'me', grouping: 'transaction'
         }
@@ -73,12 +74,12 @@ RSpec.describe Activity::Transactions::NewTransaction do
 
   describe '#body' do
     it 'returns the correct body for a debit' do
-      expect(subject.body).to eq "- $1.23\nSep 23, 2020"
+      expect(subject.body).to eq '- $1.23'
     end
 
     it 'returns the correct body for a credit' do
       transaction.update(amount_in_cents: 123)
-      expect(subject.body).to eq "$1.23\nSep 23, 2020"
+      expect(subject.body).to eq '$1.23'
     end
   end
 end
