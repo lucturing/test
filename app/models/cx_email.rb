@@ -40,6 +40,7 @@ class CxEmail < ApplicationRecord
     end
 
   belongs_to :conversation, optional: true
+  belongs_to :sender, optional: true
 
   def deliver
     response =
