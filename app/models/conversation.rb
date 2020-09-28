@@ -33,11 +33,14 @@
 #
 
 class Conversation < ApplicationRecord
+  RADIUS_TZ = 'Eastern Time (US & Canada)'
+
   belongs_to :source, polymorphic: true, optional: true
   has_many :comments
   has_many :user_conversations
   has_many :users, through: :user_conversations
   has_many :admin_notes, as: :source
+  has_many :cx_emails
   belongs_to :assigned_admin, optional: true, class_name: 'Admin'
 
   scope :for_helpdesk, -> { where(helpdesk: true) }
@@ -51,5 +54,13 @@ class Conversation < ApplicationRecord
     self.resolved_by_id = nil
     self.helpdesk_status = assigned_admin_id.present? ? 'assigned' : 'pending'
     self.save
+  end
+
+  def stringified_chat_log
+    comments.order(created_at: :asc).map do |comment|
+      "#{
+        comment.created_at.in_time_zone(RADIUS_TZ).strftime('%m/%d/%Y %r %z')
+      }\n#{comment.creator.full_name}: #{comment.body}"
+    end.join("\n\n")
   end
 end

@@ -24,6 +24,8 @@ class WebhooksController < ApplicationController
   end
 
   def sendgrid_cx
-    WebhookRecord.create(source: 'sendgrid-cx', params: params)
+    Webhooks::SendgridJob.perform_later(
+      id: WebhookRecord.create(source: 'sendgrid-cx', params: params).id
+    )
   end
 end

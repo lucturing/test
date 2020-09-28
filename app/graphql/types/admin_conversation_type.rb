@@ -29,4 +29,6 @@ class Types::AdminConversationType < Types::BaseObject
   field :users, [Types::AdminUserType], null: true
   field :user_ids, [ID], null: true
   field :admin_notes, [Types::AdminNoteType], null: true
+
+  field :cx_emails, [Types::AdminCxEmailType], null: true
 end
