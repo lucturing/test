@@ -14,7 +14,7 @@ module Resolvers
           browser: context.dig(:log_params, :browser)
         )
         convos =
-          ::Conversation.where(code: Conversation::SUPPORT_CODE).includes(
+          ::Conversation.where(code: ::Conversation::SUPPORT_CODE).includes(
             :comments
           ).order('comments.created_at DESC')
 

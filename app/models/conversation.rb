@@ -4,7 +4,7 @@
 #
 #  id                             :bigint           not null, primary key
 #  chat_enabled                   :boolean          default(FALSE), not null
-#  code                           :string           default("general")
+#  code                           :string           default("general"), not null
 #  deleted_at                     :datetime
 #  helpdesk                       :boolean          default(FALSE)
 #  helpdesk_status                :string           default("pending"), not null

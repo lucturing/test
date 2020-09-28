@@ -5,7 +5,7 @@ module Activity
       EVENT = 'low_balance_update'
 
       def process
-        if user.push_balance_updates
+        if user&.push_balance_updates
           PushNotifications::Creator.new(
             user: user,
             title: 'Low balance',
