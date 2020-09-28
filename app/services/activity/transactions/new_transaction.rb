@@ -17,6 +17,7 @@ module Activity
             body: body,
             event: EVENT,
             meta: meta.merge(grouping: 'transaction')
+            no_rollup: true
           ).create
         end
       end
@@ -30,9 +31,7 @@ module Activity
       end
 
       def body
-        "#{cents_to_dollars_string(transaction.amount_in_cents)}\n#{
-          transaction.occurred_at.strftime('%b %d, %Y')
-        }"
+        "#{cents_to_dollars_string(transaction.amount_in_cents)}"
       end
     end
   end
