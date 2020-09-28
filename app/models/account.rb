@@ -87,12 +87,12 @@ class Account < ApplicationRecord
     self.save
   end
 
-  def available_balance
-    raw_balance_data&.available_balance
+  def available_balance(realtime: false)
+    realtime ? raw_balance_data&.available_balance : last_available_balance
   end
 
-  def current_balance
-    raw_balance_data&.current_balance
+  def current_balance(realtime: false)
+    realtime ? raw_balance_data&.current_balance : last_available_balance
   end
 
   def mark_first_transaction(transaction:)
