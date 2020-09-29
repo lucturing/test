@@ -3,7 +3,7 @@ module Mutations
     class CreateCxEmail < BaseMutation
       description 'Edit a transaction'
 
-      argument :to, ID, required: true
+      argument :to, ID, required: false
       argument :subject, String, required: true
       argument :content, String, required: true
       argument :conversation_id, ID, required: true
@@ -14,7 +14,7 @@ module Mutations
       field :errors, [Types::ErrorType], null: true
 
       def resolve(
-        to:,
+        to: CxEmail::DEFAULT_TO,
         subject:,
         content:,
         conversation_id:,
