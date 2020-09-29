@@ -30,7 +30,7 @@ module Mutations
           )
         end
 
-        conversation = Conversation.find_by(id: convo_id)
+        conversation = Conversation.find_by(id: conversation_id)
 
         unless conversation
           return(

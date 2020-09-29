@@ -6,7 +6,7 @@ module Resolvers
 
       type [Types::AdminCxEmailType], null: true
 
-      def resolve(filter: 'all', conversation_id: 'id')
+      def resolve(filter: 'all', conversation_id: nil)
         return ::CxEmail.none unless current_admin
         AdminLog.create(
           action: 'Resolvers::Admin::CxEmails',
