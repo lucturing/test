@@ -4,7 +4,7 @@ module Resolvers
       argument :filter, String, required: false
       type [Types::AdminCxEmailType], null: true
 
-      def resolve(filter: 'open')
+      def resolve(filter: 'all')
         return ::CxEmail.none unless current_admin
         AdminLog.create(
           action: 'Resolvers::Admin::CxEmails',
