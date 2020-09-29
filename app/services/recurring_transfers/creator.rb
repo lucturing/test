@@ -62,9 +62,10 @@ module RecurringTransfers
           # issue cards
           if from_type == 'Counterparty'
             if to_type == 'Account'
-              obj.to.issue_cards
+              obj.to.issue_cards unless obj.to.cards_issued?
             elsif to_type == 'Goal'
-              obj.creator.accounts.last.issue_cards
+              account = obj.creator.accounts.last
+              account.issue_cards unless account.cards_issued?
             end
           end
         end

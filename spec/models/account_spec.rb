@@ -4,6 +4,7 @@
 #
 #  id                           :bigint           not null, primary key
 #  bill_reserve_target_in_cents :integer          default(0), not null
+#  cards_issued_at              :datetime
 #  demo                         :boolean          default(FALSE), not null
 #  first_debited_at             :datetime
 #  first_transaction_at         :datetime
@@ -27,6 +28,7 @@
 # Indexes
 #
 #  index_accounts_on_account_application_id  (account_application_id)
+#  index_accounts_on_cards_issued_at         (cards_issued_at)
 #  index_accounts_on_demo                    (demo)
 #  index_accounts_on_first_debited_at        (first_debited_at)
 #  index_accounts_on_first_transaction_at    (first_transaction_at)
@@ -99,6 +101,16 @@ RSpec.describe Account, type: :model do
         "User #{user.id} already has a card for Account #{account.id}"
       )
       account.issue_cards
+    end
+
+    it 'updates the issued timestamp' do
+      expect(account.cards_issued_at).to eq nil
+      partner.destroy
+      expect_any_instance_of(Treasury::Person).to receive(
+        :update_local_person_ids_from_account
+      ).with(account: account)
+      account.issue_cards
+      expect(account.reload.cards_issued_at).to_not eq nil
     end
   end
 end

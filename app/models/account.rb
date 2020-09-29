@@ -4,6 +4,7 @@
 #
 #  id                           :bigint           not null, primary key
 #  bill_reserve_target_in_cents :integer          default(0), not null
+#  cards_issued_at              :datetime
 #  demo                         :boolean          default(FALSE), not null
 #  first_debited_at             :datetime
 #  first_transaction_at         :datetime
@@ -27,6 +28,7 @@
 # Indexes
 #
 #  index_accounts_on_account_application_id  (account_application_id)
+#  index_accounts_on_cards_issued_at         (cards_issued_at)
 #  index_accounts_on_demo                    (demo)
 #  index_accounts_on_first_debited_at        (first_debited_at)
 #  index_accounts_on_first_transaction_at    (first_transaction_at)
@@ -122,6 +124,10 @@ class Account < ApplicationRecord
     end
   end
 
+  def cards_issued?
+    cards_issued_at.present?
+  end
+
   def issue_cards
     users.map do |user|
       if user.cards.where(account: self).exists?
@@ -135,5 +141,6 @@ class Account < ApplicationRecord
       end
       ::Cards::IssueCardJob.perform_later(user_id: user.id, account_id: id)
     end
+    update(cards_issued_at: Time.now.utc)
   end
 end
