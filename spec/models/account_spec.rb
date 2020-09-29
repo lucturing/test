@@ -64,4 +64,41 @@ RSpec.describe Account, type: :model do
       expect(evt.meta).to eq({ 'id' => account.id, 'transaction_id' => tx.id })
     end
   end
+
+  describe '#issue_cards' do
+    let(:user) { account.users.first }
+    let(:partner) { account.users.last }
+
+    it 'issues a card for each user that has a tp_person_id' do
+      user.update(tp_person_id: '1234')
+      expect(user.cards).to_not be_present
+      partner.destroy
+      expect(Cards::IssueCardJob).to receive(:perform_later).with(
+        user_id: user.id, account_id: account.id
+      )
+      account.issue_cards
+    end
+
+    it 'gets a tp id and then issues cards if the user doesnt have a tp id' do
+      expect(user.tp_person_id).to eq nil
+      partner.destroy
+      expect_any_instance_of(Treasury::Person).to receive(
+        :update_local_person_ids_from_account
+      ).with(account: account)
+      expect(Cards::IssueCardJob).to receive(:perform_later).with(
+        user_id: user.id, account_id: account.id
+      )
+      account.issue_cards
+    end
+
+    it 'raises a sentry error if the user already has cards for the account' do
+      partner.destroy
+      user.cards << create(:card, account: account)
+      user.save
+      expect(Raven).to receive(:capture_message).with(
+        "User #{user.id} already has a card for Account #{account.id}"
+      )
+      account.issue_cards
+    end
+  end
 end

@@ -121,4 +121,19 @@ class Account < ApplicationRecord
       false
     end
   end
+
+  def issue_cards
+    users.map do |user|
+      if user.cards.where(account: self).exists?
+        Raven.capture_message(
+          "User #{user.id} already has a card for Account #{id}"
+        )
+        next
+      end
+      if user.tp_person_id.nil?
+        Treasury::Person.new.update_local_person_ids_from_account(account: self)
+      end
+      ::Cards::IssueCardJob.perform_later(user_id: user.id, account_id: id)
+    end
+  end
 end

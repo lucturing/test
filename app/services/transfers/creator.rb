@@ -51,6 +51,13 @@ module Transfers
 
         if obj.persisted?
           handle_processing if obj.book? && process_now
+          if from_type == 'Counterparty'
+            if to_type == 'Account'
+              obj.to.issue_cards
+            elsif to_type == 'Goal'
+              obj.creator.accounts.last.issue_cards
+            end
+          end
         else
           obj.errors.messages.map do |attr, value|
             @errors << { field: attr.to_s, error: value.join(', ') }

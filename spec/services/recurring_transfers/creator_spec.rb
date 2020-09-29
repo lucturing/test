@@ -134,6 +134,11 @@ RSpec.describe RecurringTransfers::Creator do
   end
 
   describe '#create' do
+    before do
+      allow_any_instance_of(Treasury::Person).to receive(
+        :update_local_person_ids_from_account
+      ).and_return true
+    end
     context 'external transfer' do
       it 'validates the necessary fields' do
         expect(creator).to receive(:validate_from)
@@ -173,6 +178,17 @@ RSpec.describe RecurringTransfers::Creator do
       expect(creator.errors).to match_array [
                     { field: 'creator_id', error: "can't be blank" }
                   ]
+    end
+
+    it 'triggers card issuing if created' do
+      expect_any_instance_of(Account).to receive(:issue_cards).and_return true
+      creator.create
+    end
+
+    it 'doesnt trigger card issuing if not persisted' do
+      expect_any_instance_of(Account).to_not receive(:issue_cards)
+      creator.errors << { field: 'random', error: 'is not valid' }
+      creator.create
     end
   end
 
