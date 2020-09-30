@@ -6,7 +6,7 @@ module Mutations
       argument :to, ID, required: false
       argument :subject, String, required: true
       argument :content, String, required: true
-      argument :conversation_id, ID, required: true
+      argument :conversation_id, ID, required: false
       argument :include_chat_history, Boolean, required: false
       argument :include_sender, Boolean, required: false
       argument :root_email_id, ID, required: false
@@ -18,7 +18,7 @@ module Mutations
         to: CxEmail::DEFAULT_TO,
         subject:,
         content:,
-        conversation_id:,
+        conversation_id: nil,
         include_chat_history: false,
         include_sender: true,
         root_email_id: nil
