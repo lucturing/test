@@ -46,7 +46,8 @@ module Resolvers
 
         return(
           OpenStruct.new(
-            conversations: convos, page_count: ::Conversation.count
+            conversations: convos,
+            page_count: (::Conversation.count.to_f / PER_PAGE).ceil
           )
         )
       end
