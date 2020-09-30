@@ -70,7 +70,7 @@ module Mutations
             root_email_id:
               root_email_id ? root_email_id : conversation&.first_email&.id
           )
-
+        email.deliver
         AdminLog.create(
           action: 'Mutations::Admin::CreateCxEmail',
           params: {

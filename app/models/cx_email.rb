@@ -38,7 +38,7 @@ class CxEmail < ApplicationRecord
     if ENV.fetch('SERVER_ENV', '') == 'production'
       ENV.fetch('RADIUS_CX_SENDER')
     else
-      "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
+      "test+#{ENV['SERVER_ENV'].downcase}@cx.askzeta.com"
     end
 
   belongs_to :conversation, optional: true
