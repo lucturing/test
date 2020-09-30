@@ -51,7 +51,11 @@ class CxEmail < ApplicationRecord
       SendgridClient.new.send(
         from: from, to: to, subject: subject, content: content
       )
-    update(status_code: response.status_code)
+    update(
+      status_code: response.status_code,
+      delivered_at:
+        response.status_code.in?([200, 201, 202]) ? Time.now.utc : nil
+    )
   end
 
   def inbox_url
