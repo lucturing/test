@@ -4,7 +4,6 @@
 #
 #  id                           :bigint           not null, primary key
 #  bill_reserve_target_in_cents :integer          default(0), not null
-#  cards_issued_at              :datetime
 #  demo                         :boolean          default(FALSE), not null
 #  first_debited_at             :datetime
 #  first_transaction_at         :datetime
@@ -28,7 +27,6 @@
 # Indexes
 #
 #  index_accounts_on_account_application_id  (account_application_id)
-#  index_accounts_on_cards_issued_at         (cards_issued_at)
 #  index_accounts_on_demo                    (demo)
 #  index_accounts_on_first_debited_at        (first_debited_at)
 #  index_accounts_on_first_transaction_at    (first_transaction_at)

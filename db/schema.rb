@@ -75,9 +75,7 @@ ActiveRecord::Schema.define(version: 2020_09_30_040935) do
     t.datetime "first_debited_at"
     t.datetime "last_transaction_posted_at"
     t.boolean "demo", default: false, null: false
-    t.datetime "cards_issued_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
-    t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
     t.index ["demo"], name: "index_accounts_on_demo"
     t.index ["first_debited_at"], name: "index_accounts_on_first_debited_at"
     t.index ["first_transaction_at"], name: "index_accounts_on_first_transaction_at"
