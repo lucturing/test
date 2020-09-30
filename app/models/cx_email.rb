@@ -61,7 +61,7 @@ class CxEmail < ApplicationRecord
   end
 
   def inbox_url
-    "https://jarvis.askzeta.com/inbox?id=#{id}"
+    "https://jarvis.askzeta.com/inbox/show?id=#{id}"
   end
 
   def convo_url
