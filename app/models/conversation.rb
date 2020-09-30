@@ -37,6 +37,8 @@
 class Conversation < ApplicationRecord
   RADIUS_TZ = 'Eastern Time (US & Canada)'
 
+  GENERAL_CODE = 'general'
+  SUPPORT_CODE = 'support'
   belongs_to :source, polymorphic: true, optional: true
   has_many :comments
   has_many :user_conversations

@@ -15,7 +15,7 @@ class WebhooksController < ApplicationController
     record = WebhookRecord.create(source: 'tp', params: params)
     Webhooks::TreasuryPrimeJob.perform_later(id: record.id)
 
-    render json: {}, status: :pk
+    render json: {}, status: :ok
   end
 
   def mandrill

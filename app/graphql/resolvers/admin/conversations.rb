@@ -14,9 +14,9 @@ module Resolvers
           browser: context.dig(:log_params, :browser)
         )
         convos =
-          ::Conversation.where(helpdesk: true).includes(:comments).order(
-            'comments.created_at DESC'
-          )
+          ::Conversation.where(code: ::Conversation::SUPPORT_CODE).includes(
+            :comments
+          ).order('comments.created_at DESC')
 
         return convos if filter == 'open'
 

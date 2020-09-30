@@ -114,7 +114,13 @@ module Mutations
               source_type: source.class,
               chat_enabled: chat_enabled || body.include?('@'),
               subject: source.convo_title,
-              helpdesk: helpdesk
+              helpdesk: helpdesk,
+              code:
+                if helpdesk
+                  Conversation::SUPPORT_CODE
+                else
+                  Conversation::GENERAL_CODE
+                end
             )
           (user_ids.map(&:to_i) + [current_user.id]).uniq
             .map do |participant_id|
@@ -154,10 +160,17 @@ module Mutations
 
         # escalates it to the messaging center & makes sure both users can see it
         convo.update(chat_enabled: true) if body.include?('@') || chat_enabled
+        if convo.helpdesk && convo.code != Conversation::SUPPORT_CODE
+          convo.update(code: Conversation::SUPPORT_CODE)
+        end
       else
         convo =
           Conversation.create(
-            chat_enabled: true, subject: subject || 'Hey...', helpdesk: helpdesk
+            chat_enabled: true,
+            subject: subject || 'Hey...',
+            helpdesk: helpdesk,
+            code:
+              helpdesk ? Conversation::SUPPORT_CODE : Conversation::GENERAL_CODE
           )
         (user_ids.map(&:to_i) + [current_user.id]).uniq.map do |participant_id|
           convo.user_conversations.create(user_id: participant_id)
@@ -174,7 +187,7 @@ module Mutations
         convo.user_conversations.update_all(deleted_at: nil)
         helpdesk_auto_comment = nil
 
-        if convo.helpdesk
+        if convo.helpdesk && convo.code == Conversation::SUPPORT_CODE
           begin
             SlackNotifier.send(
               "Message update - Convo Id ##{
