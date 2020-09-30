@@ -17,9 +17,12 @@ module Resolvers
           ::Conversation.includes(:comments).order('comments.created_at DESC')
             .where(helpdesk: true)
 
-        if filter != 'non_support'
-          convos = convos.where(code: ::Conversation::SUPPORT_CODE)
-        end
+        convos =
+          if filter == 'non_support'
+            convos.where(code: ::Conversation::GENERAL_CODE)
+          else
+            convos.where(code: ::Conversation::SUPPORT_CODE)
+          end
 
         return convos if filter == 'open'
 
