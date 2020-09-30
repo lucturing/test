@@ -14,9 +14,11 @@ module Resolvers
           browser: context.dig(:log_params, :browser)
         )
         convos =
-          ::Conversation.where(code: ::Conversation::SUPPORT_CODE).includes(
-            :comments
-          ).order('comments.created_at DESC')
+          ::Conversation.includes(:comments).order('comments.created_at DESC')
+
+        if filter != 'non_support'
+          convos = convos.where(code: ::Conversation::SUPPORT_CODE)
+        end
 
         return convos if filter == 'open'
 
@@ -28,7 +30,7 @@ module Resolvers
           convos.where(helpdesk_status: 'pending')
         elsif filter == 'mine'
           convos.where(assigned_admin_id: current_admin.id)
-        elsif filter == 'all'
+        elsif filter == 'all' || filter == 'non_support'
           convos
         else
           convos.where(helpdesk_status: filter)
