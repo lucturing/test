@@ -42,12 +42,12 @@ module Resolvers
             convos
           else
             convos.where(helpdesk_status: filter)
-          end.paginate(page: page, per_page: PER_PAGE)
+          end
 
         return(
           OpenStruct.new(
-            conversations: convos,
-            page_count: (::Conversation.count.to_f / PER_PAGE).ceil
+            conversations: convos.paginate(page: page, per_page: PER_PAGE),
+            page_count: (convos.count.to_f / PER_PAGE).ceil
           )
         )
       end
