@@ -25,7 +25,7 @@ module Resolvers
         if filter == 'archived'
           emails.where.not(archived_at: nil)
         elsif filter == 'orphaned'
-          emails.where(conversation_id: nil)
+          emails.where(conversation_id: nil, root_email_id: nil)
         else
           emails
         end

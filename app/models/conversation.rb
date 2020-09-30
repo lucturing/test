@@ -4,6 +4,7 @@
 #
 #  id                             :bigint           not null, primary key
 #  chat_enabled                   :boolean          default(FALSE), not null
+#  code                           :string           default("general"), not null
 #  deleted_at                     :datetime
 #  helpdesk                       :boolean          default(FALSE)
 #  helpdesk_status                :string           default("pending"), not null
@@ -23,6 +24,7 @@
 #
 #  index_conversations_on_assigned_admin_id          (assigned_admin_id)
 #  index_conversations_on_chat_enabled               (chat_enabled)
+#  index_conversations_on_code                       (code)
 #  index_conversations_on_deleted_at                 (deleted_at)
 #  index_conversations_on_helpdesk                   (helpdesk)
 #  index_conversations_on_helpdesk_status            (helpdesk_status)
@@ -62,5 +64,9 @@ class Conversation < ApplicationRecord
         comment.created_at.in_time_zone(RADIUS_TZ).strftime('%m/%d/%Y %r %z')
       }\n#{comment.creator.full_name}: #{comment.body}"
     end.join("\n\n")
+  end
+
+  def first_email
+    @first_email ||= cx_emails.order(:created_at).first
   end
 end

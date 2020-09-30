@@ -31,8 +31,12 @@ module Webhooks
     end
 
     def handle_convo_email
-      log = CxEmail.create(base_create_params.merge(conversation_id: convo.id))
-      if
+      log =
+        CxEmail.create(
+          base_create_params.merge(
+            conversation_id: convo.id, root_email_id: convo.first_email&.id
+          )
+        )
       log.notify_zeta_of_convo_update
     end
 

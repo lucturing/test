@@ -16,6 +16,7 @@
 #  updated_at      :datetime         not null
 #  archived_by_id  :integer
 #  conversation_id :integer
+#  root_email_id   :integer
 #  sender_id       :integer
 #
 # Indexes
@@ -23,6 +24,7 @@
 #  index_cx_emails_on_archived_at                (archived_at)
 #  index_cx_emails_on_conversation_id            (conversation_id)
 #  index_cx_emails_on_from                       (from)
+#  index_cx_emails_on_root_email_id              (root_email_id)
 #  index_cx_emails_on_sender_type_and_sender_id  (sender_type,sender_id)
 #
 class CxEmail < ApplicationRecord
@@ -30,7 +32,7 @@ class CxEmail < ApplicationRecord
     if ENV.fetch('SERVER_ENV', '') == 'production'
       ENV.fetch('RADIUS_CX_EMAIL')
     else
-      'secure@cx.askzeta.com'
+      "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
     end
   DEFAULT_FROM =
     if ENV.fetch('SERVER_ENV', '') == 'production'
@@ -41,6 +43,8 @@ class CxEmail < ApplicationRecord
 
   belongs_to :conversation, optional: true
   belongs_to :sender, optional: true, polymorphic: true
+  belongs_to :root_email, class_name: 'CxEmail', optional: true
+  has_many :replies, class_name: 'CxEmail', foreign_key: :root_email_id
 
   def deliver
     response =

@@ -22,4 +22,5 @@ class Types::AdminCxEmailType < Types::BaseObject
   end
 
   field :conversation, Types::AdminConversationType, null: true
+  field :replies, [Types::AdminCxEmailType], null: true
 end

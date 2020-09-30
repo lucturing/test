@@ -9,6 +9,7 @@ module Mutations
       argument :conversation_id, ID, required: true
       argument :include_chat_history, Boolean, required: false
       argument :include_sender, Boolean, required: false
+      argument :root_email_id, ID, required: false
 
       field :cx_email, Types::AdminCxEmailType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -19,12 +20,13 @@ module Mutations
         content:,
         conversation_id:,
         include_chat_history: false,
-        include_sender: true
+        include_sender: true,
+        root_email_id: nil
       )
         unless current_admin
           return(
             OpenStruct.new(
-              transaction: nil,
+              cx_email: nil,
               errors: [error_response('admin', 'must be logged in')]
             )
           )
@@ -32,27 +34,15 @@ module Mutations
 
         conversation = Conversation.find_by(id: conversation_id)
 
-        unless conversation
+        if conversation_id && !conversation
           return(
             OpenStruct.new(
-              conversation: nil,
-              errors: [error_response('convo_id', 'could not be found')]
+              cx_email: nil,
+              errors: [error_response('conversation_id', 'could not be found')]
             )
           )
         end
-        unless conversation.assigned_admin_id == current_admin.id
-          return(
-            OpenStruct.new(
-              conversation: nil,
-              errors: [
-                error_response(
-                  'convo_id',
-                  'could not be emailed about by current admin'
-                )
-              ]
-            )
-          )
-        end
+
         sendable_subject = subject + " | Zeta ID #{conversation.id}"
         sendable_content = content
 
@@ -76,7 +66,9 @@ module Mutations
             subject: sendable_subject,
             content: sendable_content,
             conversation_id: conversation.id,
-            direction: 'outbound'
+            direction: 'outbound',
+            root_email_id:
+              root_email_id ? root_email_id : conversation&.first_email&.id
           )
 
         AdminLog.create(
