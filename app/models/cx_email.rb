@@ -1,0 +1,82 @@
+# == Schema Information
+#
+# Table name: cx_emails
+#
+#  id              :bigint           not null, primary key
+#  archived_at     :datetime
+#  content         :text             not null
+#  delivered_at    :datetime
+#  direction       :string           not null
+#  from            :string           not null
+#  sender_type     :string
+#  status_code     :integer
+#  subject         :string           not null
+#  to              :string           not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  archived_by_id  :integer
+#  conversation_id :integer
+#  root_email_id   :integer
+#  sender_id       :integer
+#
+# Indexes
+#
+#  index_cx_emails_on_archived_at                (archived_at)
+#  index_cx_emails_on_conversation_id            (conversation_id)
+#  index_cx_emails_on_from                       (from)
+#  index_cx_emails_on_root_email_id              (root_email_id)
+#  index_cx_emails_on_sender_type_and_sender_id  (sender_type,sender_id)
+#
+class CxEmail < ApplicationRecord
+  DEFAULT_TO =
+    if ENV.fetch('SERVER_ENV', '') == 'production'
+      ENV.fetch('RADIUS_CX_EMAIL')
+    else
+      "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
+    end
+  DEFAULT_FROM =
+    if ENV.fetch('SERVER_ENV', '') == 'production'
+      ENV.fetch('RADIUS_CX_SENDER')
+    else
+      "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
+    end
+
+  belongs_to :conversation, optional: true
+  belongs_to :sender, optional: true, polymorphic: true
+  belongs_to :root_email, class_name: 'CxEmail', optional: true
+  has_many :replies, class_name: 'CxEmail', foreign_key: :root_email_id
+
+  def deliver
+    response =
+      SendgridClient.new.send(
+        from: from, to: to, subject: subject, content: content
+      )
+    update(status_code: response.status_code)
+  end
+
+  def inbox_url
+    "https://jarvis.askzeta.com/inbox?id=#{id}"
+  end
+
+  def convo_url
+    "https://jarvis.askzeta.com/support-session?id=#{convo.id}"
+  end
+
+  def notify_zeta_of_convo_update
+    if convo && convo.assigned_admin
+      SlackNotifier.send(
+        "Inbound email for #{convo.assigned_admin.first_name} at #{convo_url}"
+      )
+    else
+      SlackNotifier.send(
+        "Inbound email for unassigned conversation at #{inbox_url}"
+      )
+    end
+  end
+
+  def notify_zeta_of_orphan
+    SlackNotifier.send(
+      "Unassigned inbound email from #{to} is in our inbox at #{inbox_url}"
+    )
+  end
+end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_09_28_211359) do
+ActiveRecord::Schema.define(version: 2020_09_30_040935) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -75,7 +75,9 @@ ActiveRecord::Schema.define(version: 2020_09_28_211359) do
     t.datetime "first_debited_at"
     t.datetime "last_transaction_posted_at"
     t.boolean "demo", default: false, null: false
+    t.datetime "cards_issued_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
+    t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
     t.index ["demo"], name: "index_accounts_on_demo"
     t.index ["first_debited_at"], name: "index_accounts_on_first_debited_at"
     t.index ["first_transaction_at"], name: "index_accounts_on_first_transaction_at"
@@ -329,9 +331,11 @@ ActiveRecord::Schema.define(version: 2020_09_28_211359) do
     t.datetime "updated_at", precision: 6, null: false
     t.integer "archived_by_id"
     t.datetime "archived_at"
+    t.integer "root_email_id"
     t.index ["archived_at"], name: "index_cx_emails_on_archived_at"
     t.index ["conversation_id"], name: "index_cx_emails_on_conversation_id"
     t.index ["from"], name: "index_cx_emails_on_from"
+    t.index ["root_email_id"], name: "index_cx_emails_on_root_email_id"
     t.index ["sender_type", "sender_id"], name: "index_cx_emails_on_sender_type_and_sender_id"
   end
 

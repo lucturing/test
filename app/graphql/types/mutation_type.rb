@@ -63,4 +63,6 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::Admin::AdminDeleteRecurringTransfer
   field :admin_create_comment, mutation: Mutations::Admin::CreateAdminComment
   field :admin_create_note, mutation: Mutations::Admin::CreateAdminNote
+  field :admin_create_cx_email, mutation: Mutations::Admin::CreateCxEmail
+  field :admin_edit_cx_email, mutation: Mutations::Admin::EditCxEmail
 end
