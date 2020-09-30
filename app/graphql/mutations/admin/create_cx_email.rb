@@ -70,7 +70,7 @@ module Mutations
             from: CxEmail::DEFAULT_FROM,
             subject: sendable_subject,
             content: sendable_content,
-            conversation_id: conversation.id,
+            conversation_id: conversation&.id,
             direction: 'outbound',
             root_email_id:
               root_email_id ? root_email_id : conversation&.first_email&.id
