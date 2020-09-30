@@ -20,12 +20,14 @@ module Resolvers
             ::CxEmail.where(conversation_id: conversation_id)
           else
             ::CxEmail.all
-          end
+          end.where(root_email_id: nil)
 
         if filter == 'archived'
           emails.where.not(archived_at: nil)
         elsif filter == 'orphaned'
-          emails.where(conversation_id: nil, root_email_id: nil)
+          emails.where(conversation_id: nil, archived_at: nil)
+        elsif filter == 'all_no_archive'
+          emails.where(archived_at: nil)
         else
           emails
         end

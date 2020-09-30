@@ -5,11 +5,12 @@ module Mutations
 
       argument :id, ID, required: true
       argument :conversation_id, ID, required: false
+      argument :archive, Boolean, required: false
 
       field :cx_email, Types::AdminCxEmailType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, conversation_id: nil)
+      def resolve(id:, conversation_id: nil, archive: nil)
         unless current_admin
           return(
             OpenStruct.new(
@@ -20,7 +21,7 @@ module Mutations
         end
 
         email = CxEmail.find_by(id: id)
-        unless t
+        unless email
           return(
             OpenStruct.new(
               transaction: nil, errors: [error_response('id', 'does not exist')]
@@ -37,6 +38,16 @@ module Mutations
         )
         if conversation_id.present?
           email.update(conversation_id: conversation_id)
+        end
+
+        if archive != nil
+          if archive && email.archived_at.nil?
+            email.update(
+              archived_at: Time.now.utc, archived_by_id: current_admin.id
+            )
+          else
+            email.update(archived_at: nil, archived_by_id: nil)
+          end
         end
 
         OpenStruct.new(cx_email: email, errors: [])

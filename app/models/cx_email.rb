@@ -44,6 +44,8 @@ class CxEmail < ApplicationRecord
   belongs_to :conversation, optional: true
   belongs_to :sender, optional: true, polymorphic: true
   belongs_to :root_email, class_name: 'CxEmail', optional: true
+  belongs_to :archiver,
+             class_name: 'Admin', foreign_key: :archived_by_id, optional: true
   has_many :replies, class_name: 'CxEmail', foreign_key: :root_email_id
 
   def deliver
