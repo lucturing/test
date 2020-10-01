@@ -71,6 +71,7 @@ module Mutations
             subject: sendable_subject,
             content: sendable_content,
             conversation_id: conversation&.id,
+            sender: current_admin,
             direction: 'outbound',
             root_email_id:
               root_email_id ? root_email_id : conversation&.first_email&.id

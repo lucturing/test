@@ -56,7 +56,7 @@ class CxEmail < ApplicationRecord
     update(
       status_code: response.status_code,
       delivered_at:
-        response.status_code.in?([200, 201, 202]) ? Time.now.utc : nil
+        response.status_code.to_s.in?(%w[200 201 202]) ? Time.now.utc : nil
     )
   end
 
