@@ -8,7 +8,7 @@ module RouteHelper
   end
 
   def invitation_claim_url(token)
-    to_url "partner-welcome?claim_token=#{token}"
+    to_url "onboarding/partner-welcome?claimToken=#{token}"
   end
 
   def new_invitation_url
@@ -106,6 +106,6 @@ module RouteHelper
   end
 
   def to_url(path)
-    Rails.application.routes.url_helpers.root_url + path
+    ENV.fetch('EMAIL_HOST_URL', 'localhost:3000') + '/' + path
   end
 end
