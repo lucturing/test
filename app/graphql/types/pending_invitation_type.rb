@@ -16,5 +16,7 @@ module Types
     def recipient_first_name
       @object.sender.pending_partner_first_name
     end
+
+    field :email, String, null: true
   end
 end
