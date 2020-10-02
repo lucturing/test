@@ -16,22 +16,22 @@ container{style="background-color: #F8F8F8;"}
         | We're thrilled to come aboard as your team's new joint card and bank account! Our goal is to streamline and simplify your financial lives. 
         | Now that we're getting seriously acquainted, here's what you can expect from Zeta Joint Card and Joint Account:
       p{style="padding-left:2.5rem;"}
-        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> Zeta Joint Mastercard Debit Card x 2
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> ZETA JOINT MASTERCARD DEBIT CARD X 2
         br
         | Your Zeta Joint Card offers you both full access to your money both online or in person. Both you and #{@user.partner&.first_name || 'your partner'} get your own cards, with notifications about all your transactions.
         br
         br
-        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> A No-Fee Joint Account
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> A NO-FEE JOINT ACCOUNT
         br
         | Your joint account helps you and #{@user.partner&.first_name || 'your partner'} stay in sync about your money. Automatically fund your account, reserve money for your bills or access cash for free via your local MoneyPass ATM.
         br
         br
-        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> Your Zeta Joint Card App
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> YOUR ZETA JOINT CARD APP
         br
         | The Zeta Card App helps you manage your money anywhere, anytime. Whether you need to freeze your card, find an ATM, or message your partner about a transaction, our app takes care of that.
         br
         br
-        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> Your Very Own Concierge
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> YOUR VERY OWN CONCIERGE
         br
         | We obsess over our members (ie. you!). If you need help, have a question or just want to talk about the weather, you have a dedicated Zeta Concierge who’s got your back.
         br
