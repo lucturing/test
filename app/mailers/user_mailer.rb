@@ -58,8 +58,8 @@ class UserMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'user-welcome-2'
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'Banking for two'
+      from: 'Zeta Concierge',
+      subject: 'Hi, I’m your Zeta Concierge'
     )
   end
 end

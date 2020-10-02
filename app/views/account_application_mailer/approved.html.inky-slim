@@ -13,31 +13,31 @@ container{style="background-color: #F8F8F8;"}
         | Welcome to Zeta!
         br
         br
-        | We're thrilled to come aboard as your team's new joint card and bank account! Our goal is to streamline and simplify your financial lives.
+        | We're thrilled to come aboard as your team's new joint card and bank account! Our goal is to streamline and simplify your financial lives. 
         | Now that we're getting seriously acquainted, here's what you can expect from Zeta Joint Card and Joint Account:
       p{style="padding-left:2.5rem;"}
-        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> A NO-FEE SHARED ACCOUNT
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> Zeta Joint Mastercard Debit Card x 2
         br
-        | A free joint account that helps you and #{@user.partner&.first_name || 'your partner'} stay on track. Whether it's automatically funding your account, reserving money for your bills or accessing cash via an ATM, Zeta does it all.
-        br
-        br
-        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> YOUR ZETA MASTERCARD DEBIT CARD X 2
-        br
-        | Your Zeta Card can be used both in person and online, giving you full access to your money. Both you and #{@user.partner&.first_name || 'your partner'} get your own cards, making it easy to see who swiped for what.
+        | Your Zeta Joint Card offers you both full access to your money both online or in person. Both you and #{@user.partner&.first_name || 'your partner'} get your own cards, with notifications about all your transactions.
         br
         br
-        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> YOUR ZETA CARD APP
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> A No-Fee Joint Account
         br
-        | The Zeta Card App helps you manage your money anywhere, anytime. Whether you need to freeze your card, find an ATM or mail a check, our app takes care of that.
+        | Your joint account helps you and #{@user.partner&.first_name || 'your partner'} stay in sync about your money. Automatically fund your account, reserve money for your bills or access cash for free via your local MoneyPass ATM.
         br
         br
-        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> SUPERB CUSTOMER SERVICE
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> Your Zeta Joint Card App
         br
-        | We obsess over our customers (i.e. you!). If you need some help, have a question or just want to talk about the weather, our team is a message away.
+        | The Zeta Card App helps you manage your money anywhere, anytime. Whether you need to freeze your card, find an ATM, or message your partner about a transaction, our app takes care of that.
+        br
+        br
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> Your Very Own Concierge
+        br
+        | We obsess over our members (ie. you!). If you need help, have a question or just want to talk about the weather, you have a dedicated Zeta Concierge who’s got your back.
         br
         br
       p
-        | Ready to get started? Fund your Zeta Shared Account.
+        | Ready to take the plunge together? Start by funding your Zeta Joint Card.
       spacer{size="32"}
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Fund Our Account"}
       br
