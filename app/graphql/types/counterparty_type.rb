@@ -16,6 +16,10 @@ class Types::CounterpartyType < Types::BaseObject
   end
 
   field :plaid_institution_name, String, null: true
+  def plaid_institution_name
+    @object.plaid_institution_name || 'My Account'
+  end
+
   field :logo_base64, String, null: true
   field :brand_color, String, null: true
 
