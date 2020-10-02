@@ -8,7 +8,8 @@ module Goals
     end
 
     def can_adjust_goal?
-      tx.account.user_ids.map(&:to_s) == goal.user_ids.map(&:to_s)
+      tx.account.user_ids.map(&:to_s) == goal.user_ids.map(&:to_s) ||
+        tx.account.user_ids.map(&:to_s) == goal.user_ids.map(&:to_s).reverse
     end
 
     def already_adjusted?
