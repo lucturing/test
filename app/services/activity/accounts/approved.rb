@@ -26,7 +26,7 @@ module Activity
               "Hi #{
                 user.first_name
               }, so excited to be a part of your financial journey! I’m your dedicated Zeta Concierge and am here for any and all questions you may have. You can message me if you get stuck or are curious about how something works. I’ll check in with you from time to time to see how things are going and can even do an onboarding session to help you and #{
-                user.partner&.first_name
+                user.partner&.first_name || 'your partner'
               } get acquainted with Zeta.",
             creator: Admin.system_account,
             conversation: convo

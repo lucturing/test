@@ -1,7 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Accounts::Approved do
-  let!(:user) { create(:user) }
+  let!(:user) do
+    create(:user, pfm_user: create(:pfm_user, first_name: 'Brian'))
+  end
   let!(:partner) do
     create(:user, pfm_user: create(:pfm_user, first_name: 'Dave'))
   end
@@ -34,11 +36,9 @@ RSpec.describe Activity::Accounts::Approved do
 
     it 'creates a conversation with the user' do
       subject.process
-      expect(user.conversations.last.comments.first.body).to eq "Hi #{
-           user.first_name
-         }, so excited to be a part of your financial journey! I’m your dedicated Zeta Concierge and am here for any and all questions you may have. You can message me if you get stuck or are curious about how something works. I’ll check in with you from time to time to see how things are going and can even do an onboarding session to help you and #{
-           user.partner&.first_name
-         } get acquainted with Zeta."
+      expect(
+        user.conversations.last.comments.first.body
+      ).to eq 'Hi Brian, so excited to be a part of your financial journey! I’m your dedicated Zeta Concierge and am here for any and all questions you may have. You can message me if you get stuck or are curious about how something works. I’ll check in with you from time to time to see how things are going and can even do an onboarding session to help you and Dave get acquainted with Zeta.'
     end
   end
 

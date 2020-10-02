@@ -20,7 +20,7 @@ container{style="background-color: #F8F8F8;"}
         br
         | Before I sign off, I don’t want to miss this opportunity to tell you about some of the amazing features that we’ve designed for you.
         | If you need any help getting set up, you can book an onboarding call with me 
-        = link_to ' here.', 'http://zeta.life/concierge'
+        = link_to ' here.', 'https://card.askzeta.com/messages'
         br
         br
         | Excited to be a part of your financial journey!
