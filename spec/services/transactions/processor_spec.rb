@@ -31,6 +31,8 @@ RSpec.describe Transactions::Processor do
   end
 
   describe '#process' do
+    before { allow(account).to receive(:issue_cards).and_return true }
+
     it 'calls to update the account timestamps' do
       expect(subject).to receive(:update_account_timestamps)
       subject.process
@@ -85,6 +87,7 @@ RSpec.describe Transactions::Processor do
     end
 
     it 'triggers the account to mark its first transaction if not set' do
+      allow(account).to receive(:issue_cards).and_return true
       expect(subject.account.first_transaction_at).to eq nil
       expect(subject.account).to receive(:mark_first_transaction).with(
         transaction: t1
@@ -93,12 +96,14 @@ RSpec.describe Transactions::Processor do
     end
 
     it 'doesnt trigger the account to mark its first if its been set' do
+      allow(account).to receive(:issue_cards).and_return true
       account.update(first_transaction_at: 1.day.ago)
       expect(account).to_not receive(:mark_first_transaction)
       subject.update_account_timestamps
     end
 
     it 'marks the account funded and records an event if there is a credit transaction and funded hasnt been set' do
+      allow(account).to receive(:issue_cards).and_return true
       expect(account.initially_funded_at).to eq nil
       subject.update_account_timestamps
       expect(account.reload.initially_funded_at).to_not eq nil
@@ -110,6 +115,12 @@ RSpec.describe Transactions::Processor do
         expect(evt.source).to eq 'ruby'
         expect(evt.target).to eq 'mixpanel'
       end
+    end
+
+    it 'calls to issue cards if the account is first funded' do
+      expect(account.initially_funded_at).to eq nil
+      expect(account).to receive(:issue_cards)
+      subject.update_account_timestamps
     end
 
     it 'doesnt change the account funded and event if the account is already funded' do

@@ -4,6 +4,7 @@
 #
 #  id                           :bigint           not null, primary key
 #  bill_reserve_target_in_cents :integer          default(0), not null
+#  cards_issued_at              :datetime
 #  demo                         :boolean          default(FALSE), not null
 #  first_debited_at             :datetime
 #  first_transaction_at         :datetime
@@ -27,6 +28,7 @@
 # Indexes
 #
 #  index_accounts_on_account_application_id  (account_application_id)
+#  index_accounts_on_cards_issued_at         (cards_issued_at)
 #  index_accounts_on_demo                    (demo)
 #  index_accounts_on_first_debited_at        (first_debited_at)
 #  index_accounts_on_first_transaction_at    (first_transaction_at)
@@ -62,6 +64,53 @@ RSpec.describe Account, type: :model do
       evt = ActivityEvent.where(user_id: account.users.first.id).last
       expect(evt.event).to eq 'first_account_transaction'
       expect(evt.meta).to eq({ 'id' => account.id, 'transaction_id' => tx.id })
+    end
+  end
+
+  describe '#issue_cards' do
+    let(:user) { account.users.first }
+    let(:partner) { account.users.last }
+
+    it 'issues a card for each user that has a tp_person_id' do
+      user.update(tp_person_id: '1234')
+      expect(user.cards).to_not be_present
+      partner.destroy
+      expect(Cards::IssueCardJob).to receive(:perform_later).with(
+        user_id: user.id, account_id: account.id
+      )
+      account.issue_cards
+    end
+
+    it 'gets a tp id and then issues cards if the user doesnt have a tp id' do
+      expect(user.tp_person_id).to eq nil
+      partner.destroy
+      expect_any_instance_of(Treasury::Person).to receive(
+        :update_local_person_ids_from_account
+      ).with(account: account)
+      expect(Cards::IssueCardJob).to receive(:perform_later).with(
+        user_id: user.id, account_id: account.id
+      )
+      account.issue_cards
+    end
+
+    it 'raises a sentry error if the user already has cards for the account' do
+      partner.destroy
+      user.cards << create(:card, account: account)
+      user.save
+      expect(Raven).to receive(:capture_message).with(
+        "User #{user.id} already has a card for Account #{account.id}"
+      )
+      account.issue_cards
+    end
+
+    it 'updates the issued timestamp' do
+      expect(account.cards_issued_at).to eq nil
+      partner.destroy
+      expect_any_instance_of(Treasury::Person).to receive(
+        :update_local_person_ids_from_account
+      ).with(account: account)
+      account.issue_cards
+      expect(account.reload.cards_issued_at).to_not eq nil
     end
   end
 end

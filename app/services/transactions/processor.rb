@@ -32,6 +32,7 @@ module Transactions
 
       if account.initially_funded_at.nil? && transactions.credit.count > 0
         account.update(initially_funded_at: Time.now.utc)
+        account.issue_cards unless account.cards_issued?
         account.users.map do |user|
           AnalyticsEvent.create(
             pfm_identity: user.reportable_identity,

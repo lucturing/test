@@ -260,6 +260,12 @@ RSpec.describe Transfers::Creator do
            ]
       end
 
+      it 'doesnt trigger card issuing' do
+        expect_any_instance_of(Account).to_not receive(:issue_cards)
+        subject.create
+        expect(subject.obj.persisted?).to eq true
+      end
+
       context 'external transfers with process now set' do
         let(:data) do
           {
@@ -277,6 +283,52 @@ RSpec.describe Transfers::Creator do
         it 'doesnt immediately process the transfer' do
           expect(Transfers::Processor).to_not receive(:new)
           expect(subject.create.persisted?).to eq true
+        end
+      end
+
+      context 'from a counterparty to an account' do
+        let(:data) do
+          {
+            from_id: counterparty.id,
+            from_type: counterparty.class.to_s,
+            to_type: account.class.to_s,
+            to_id: account.id,
+            service: 'standard',
+            amount_in_cents: 10_000,
+            process_at: Transfers::Processor.next_standard_time.iso8601
+          }
+        end
+
+        it 'calls to issue cards' do
+          expect_any_instance_of(Account).to receive(:issue_cards)
+          subject.create
+        end
+
+        it 'doesnt trigger card issuing if already issuedcreated' do
+          expect_any_instance_of(Account).to receive(
+            :cards_issued?
+          ).and_return true
+          expect_any_instance_of(Account).to_not receive(:issue_cards)
+          subject.create
+        end
+      end
+
+      context 'from a counterparty to a goal' do
+        let(:data) do
+          {
+            from_id: counterparty.id,
+            from_type: counterparty.class.to_s,
+            to_type: to.class.to_s,
+            to_id: to.id,
+            service: 'standard',
+            amount_in_cents: 10_000,
+            process_at: Transfers::Processor.next_standard_time.iso8601
+          }
+        end
+
+        it 'calls to issue cards' do
+          expect_any_instance_of(Account).to receive(:issue_cards)
+          subject.create
         end
       end
     end
