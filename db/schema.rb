@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_09_30_040935) do
+ActiveRecord::Schema.define(version: 2020_10_05_213530) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -499,6 +499,11 @@ ActiveRecord::Schema.define(version: 2020_09_30_040935) do
     t.date "anniversary"
     t.string "citizenship"
     t.string "ssn_last_4"
+    t.string "mailing_street_address_1"
+    t.string "mailing_street_address_2"
+    t.string "mailing_city"
+    t.string "mailing_state"
+    t.string "mailing_zipcode"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
@@ -634,8 +639,10 @@ ActiveRecord::Schema.define(version: 2020_09_30_040935) do
     t.datetime "processed_data_at"
     t.datetime "processed_notifications_at"
     t.string "code", default: "other"
+    t.date "display_date"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["code"], name: "index_trans_on_code"
+    t.index ["display_date"], name: "index_trans_on_display_date"
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["pending"], name: "index_trans_on_pending"
