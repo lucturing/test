@@ -27,6 +27,8 @@ module Resolvers
           ::Transactions::FilteredQuery.new(
             user: current_user, from: d, to: d.end_of_day
           ).transactions.debit
+        # exclude non-TP transactions as those would be books which are just money allocation
+        trans = trans.where.not(tp_id: nil)
         amount_in_cents = trans.sum(:amount_in_cents).to_i
         segments <<
           { date: d.strftime('%Y-%m-%d'), amount_in_cents: amount_in_cents }
