@@ -1,0 +1,1 @@
+class MissingRequiredFieldError < StandardError; end
