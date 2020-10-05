@@ -303,6 +303,14 @@ RSpec.describe Transfers::Creator do
           expect_any_instance_of(Account).to receive(:issue_cards)
           subject.create
         end
+
+        it 'doesnt trigger card issuing if already issuedcreated' do
+          expect_any_instance_of(Account).to receive(
+            :cards_issued?
+          ).and_return true
+          expect_any_instance_of(Account).to_not receive(:issue_cards)
+          subject.create
+        end
       end
 
       context 'from a counterparty to a goal' do

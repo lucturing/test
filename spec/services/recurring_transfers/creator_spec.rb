@@ -185,6 +185,12 @@ RSpec.describe RecurringTransfers::Creator do
       creator.create
     end
 
+    it 'doesnt trigger card issuing if already issuedcreated' do
+      expect_any_instance_of(Account).to receive(:cards_issued?).and_return true
+      expect_any_instance_of(Account).to_not receive(:issue_cards)
+      creator.create
+    end
+
     it 'doesnt trigger card issuing if not persisted' do
       expect_any_instance_of(Account).to_not receive(:issue_cards)
       creator.errors << { field: 'random', error: 'is not valid' }
