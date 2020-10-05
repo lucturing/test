@@ -30,11 +30,15 @@ module Accounts
       @total ||= account.available_balance(realtime: realtime) || 0
     end
 
-    def savings_balance
-      @savings_balance ||=
+    def goals
+      @goals ||=
         Goal.where(user_ids: account.user_ids.map(&:to_s)).or(
           Goal.where(user_ids: account.user_ids.map(&:to_s).reverse)
-        ).sum(&:balance_in_cents) || 0
+        ).includes(:goal_ledger_items)
+    end
+
+    def savings_balance
+      @savings_balance ||= goals.sum(&:balance_in_cents) || 0
     end
 
     def checking_balance
