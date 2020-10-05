@@ -79,7 +79,7 @@ module Resolvers
         trans.debit
       else
         trans
-      end.order(occurred_at: :desc)
+      end.order(display_date: :desc)
     end
   end
 end

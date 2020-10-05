@@ -8,6 +8,7 @@
 #  check_number               :string
 #  code                       :string           default("other")
 #  description                :string
+#  display_date               :date
 #  fingerprint                :string
 #  name                       :string           not null
 #  occurred_at                :datetime
@@ -30,6 +31,7 @@
 #
 #  index_trans_on_account_id                  (account_id)
 #  index_trans_on_code                        (code)
+#  index_trans_on_display_date                (display_date)
 #  index_trans_on_goal_id                     (goal_id)
 #  index_trans_on_occurred_at                 (occurred_at)
 #  index_trans_on_pending                     (pending)
@@ -56,7 +58,14 @@ class Tran < ApplicationRecord
 
   scope :not_hold, -> { where.not(tp_type: 'hold') }
 
+  before_create :set_display_date
   after_create :handle_create
+
+  def set_display_date
+    return if display_date
+    self.display_date =
+      occurred_at.to_date > Date.today ? Date.today : occurred_at.to_date
+  end
 
   def credit?
     !debit?
