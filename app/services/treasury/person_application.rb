@@ -74,7 +74,9 @@ module Treasury
       ].map { |field| errors << field if params[field].in?([nil, '', {}]) }
       if errors.present?
         raise ::Treasury::Errors::PersonApplicationError.new(
-                "#{errors.join(', ')} must be present"
+                "#{
+                  errors.map(&:to_s).map(&:humanize).join(', ')
+                } must be present"
               )
       end
       params

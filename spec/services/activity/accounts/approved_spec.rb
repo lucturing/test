@@ -1,7 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Accounts::Approved do
-  let!(:user) { create(:user) }
+  let!(:user) do
+    create(:user, pfm_user: create(:pfm_user, first_name: 'Brian'))
+  end
   let!(:partner) do
     create(:user, pfm_user: create(:pfm_user, first_name: 'Dave'))
   end
@@ -13,6 +15,12 @@ RSpec.describe Activity::Accounts::Approved do
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
+    let(:msg) do
+      "Hi Brian so excited to be a part of your financial journey! I’m your dedicated Zeta Concierge and am here for any and all questions you may have.
+      \n\nYou can message me if you get stuck or are curious about how something works. I’ll check in with you from time to time to see how things are going and can even do an onboarding session to help you and Dave
+         get acquainted with Zeta.
+      \n\nFeel free to say hi back. 👋🏾"
+    end
     it 'sends the approved mailer' do
       mailer = AccountApplicationMailer.approved(user)
       expect(mailer).to receive(:deliver)
@@ -36,7 +44,7 @@ RSpec.describe Activity::Accounts::Approved do
       subject.process
       expect(
         user.conversations.last.comments.first.body
-      ).to eq "We're excited to be a part of your financial journey! Just as an FYI, you can use messages to chat with your partner or ask Team Zeta for help. Feel free to say 'hi' to us to test it out!"
+      ).to eq "Hi Brian, so excited to be a part of your financial journey! I’m your dedicated Zeta Concierge and am here for any and all questions you may have.\n\nYou can message me if you get stuck or are curious about how something works. I’ll check in with you from time to time to see how things are going and can even do an onboarding session to help you and Dave get acquainted with Zeta.\n\nFeel free to say hi back. 👋🏾"
     end
   end
 

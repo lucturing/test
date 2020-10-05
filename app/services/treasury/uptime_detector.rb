@@ -27,10 +27,7 @@ module Treasury
         end
       raise OfflineDetectedError.new if r.status == 503
       if !online?
-        SlackNotifier.send(
-          '*RESOLVED:* Treasury Prime API is UP',
-          eng: ENV['SERVER_ENV'] != 'production'
-        )
+        SlackNotifier.send('*RESOLVED:* Treasury Prime API is UP', eng: true)
       end
       SystemFeature.set(feature: FEATURE, value: 'up')
       return 'up'
@@ -43,10 +40,7 @@ module Treasury
         end
       rescue StandardError
         if online?
-          SlackNotifier.send(
-            '*DOWN*: Treasury Prime API is DOWN',
-            eng: ENV['SERVER_ENV'] != 'production'
-          )
+          SlackNotifier.send('*DOWN*: Treasury Prime API is DOWN', eng: true)
         end
         SystemFeature.set(feature: FEATURE, value: 'down')
         return 'down'

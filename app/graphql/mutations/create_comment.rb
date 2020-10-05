@@ -206,11 +206,18 @@ module Mutations
             helpdesk_auto_comment =
               Comment.create(
                 body:
-                  "Thanks for your message! We'll get back to you within 1 business day or less. Meanwhile, check out our helpdesk for frequently asked questions.",
+                  "Thanks for your message #{
+                    current_user.first_name
+                  }! I'll get back to you within a business day or less. Meanwhile, you might find a quick answer in our frequently asked questions.",
                 creator: creator,
-                conversation: convo,
-                link_target: 'https://help.askzeta.com'
+                conversation: convo
               )
+            Comment.create(
+              body: 'See our FAQs',
+              creator: creator,
+              conversation: convo,
+              link_target: 'https://www.askzeta.com/help'
+            )
             convo.update(received_helpdesk_autoresponse: Time.now.utc)
           end
         end

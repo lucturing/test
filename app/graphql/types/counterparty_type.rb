@@ -4,6 +4,10 @@ class Types::CounterpartyType < Types::BaseObject
   field :id, ID, null: true
   field :mask, String, null: true
   field :name, String, null: true
+  def name
+    @object.name || 'My Account'
+  end
+
   field :name_on_account, String, null: true
   field :plaid_verification_status, String, null: true
   field :usable, Boolean, null: true
@@ -12,6 +16,10 @@ class Types::CounterpartyType < Types::BaseObject
   end
 
   field :plaid_institution_name, String, null: true
+  def plaid_institution_name
+    @object.plaid_institution_name || 'My Account'
+  end
+
   field :logo_base64, String, null: true
   field :brand_color, String, null: true
 

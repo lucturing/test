@@ -32,9 +32,9 @@ module Accounts
 
     def savings_balance
       @savings_balance ||=
-        Goal.where(user_ids: account.user_ids.map(&:to_s)).sum(
-          &:balance_in_cents
-        ) || 0
+        Goal.where(user_ids: account.user_ids.map(&:to_s)).or(
+          Goal.where(user_ids: account.user_ids.map(&:to_s).reverse)
+        ).sum(&:balance_in_cents) || 0
     end
 
     def checking_balance

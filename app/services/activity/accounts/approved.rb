@@ -20,12 +20,30 @@ module Activity
             code: Conversation::GENERAL_CODE
           )
         convo.user_conversations.create(user_id: user.id)
+
+        msg_one =
+          "Hi #{
+            user.first_name
+          }, so excited to be a part of your financial journey! I’m your dedicated Zeta Concierge and am here for any and all questions you may have."
+        msg_one +=
+          "\n\nYou can message me if you get stuck or are curious about how something works. I’ll check in with you from time to time to see how things are going and can even do an onboarding session to help you and #{
+            user.partner&.first_name || 'your partner'
+          } get acquainted with Zeta."
+        msg_one += "\n\nFeel free to say hi back. 👋🏾"
+
+        msg_two = 'Book your onboarding session here.'
+
         comment =
           Comment.create(
-            body:
-              "We're excited to be a part of your financial journey! Just as an FYI, you can use messages to chat with your partner or ask Team Zeta for help. Feel free to say 'hi' to us to test it out!",
+            body: msg_one, creator: Admin.system_account, conversation: convo
+          )
+
+        comment_two =
+          Comment.create(
+            body: msg_two,
             creator: Admin.system_account,
-            conversation: convo
+            conversation: convo,
+            link_target: 'https://calendly.com/askzeta/zetaconcierge'
           )
       end
 
