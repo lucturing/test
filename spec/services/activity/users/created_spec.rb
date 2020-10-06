@@ -23,8 +23,10 @@ RSpec.describe Activity::Users::Created do
       expect(user.alerts.count).to eq 0
       expect { subject.process }.to change(Alert, :count).by(1)
       alert = user.reload.alerts.last
-      expect(alert.title).to eq 'Fund your account'
-      expect(alert.subtitle).to eq 'Add 💰 to your account to get started.'
+      expect(alert.title).to eq 'Welcome to Zeta Joint Cards'
+      expect(
+        alert.subtitle
+      ).to eq "We can't wait to make your life a whole lot easier."
       expect(alert.event).to eq Activity::Users::Created::FUNDING_ALERT_EVENT
     end
 
