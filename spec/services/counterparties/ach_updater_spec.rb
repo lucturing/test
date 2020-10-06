@@ -4,7 +4,7 @@ RSpec.describe Counterparties::AchUpdater do
   let(:counterparty) do
     create(
       :counterparty,
-      creator: create(:user), plaid_access_token: '1234', linked: true
+      creator: create(:user), plaid_access_token: '1234', linked: false
     )
   end
   let(:subject) { described_class.new(counterparty: counterparty) }
@@ -23,11 +23,6 @@ RSpec.describe Counterparties::AchUpdater do
 
     it 'returns false if it already has a treasury prime id' do
       subject.counterparty.tp_id = '1234'
-      expect(subject.counterparty_eligible?).to eq false
-    end
-
-    it 'returns false if its unlinked' do
-      subject.counterparty.linked = false
       expect(subject.counterparty_eligible?).to eq false
     end
   end
