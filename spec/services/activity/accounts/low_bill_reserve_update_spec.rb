@@ -31,9 +31,9 @@ RSpec.describe Activity::Accounts::LowBillReserveUpdate do
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
-        title: 'Top up your bill reserve.',
+        title: '☀️ Morning Dave',
         body:
-          'Your bill reserve is below the target, tap to send money to your Zeta account. 🧾',
+          'Your checking balance is $1.20 and your bill reserve is low. Tap to add funds.',
         event: Activity::Accounts::LowBillReserveUpdate::EVENT,
         meta: { 'id' => account.id, 'balance' => 120, grouping: 'move_money' },
         no_rollup: true
