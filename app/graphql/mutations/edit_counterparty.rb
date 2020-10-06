@@ -4,11 +4,12 @@ module Mutations
 
     argument :id, ID, required: true
     argument :name, String, required: false
+    argument :scope, String, required: false
 
     field :counterparty, Types::CounterpartyType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(id:, name: nil)
+    def resolve(id:, name: nil, scope: nil)
       unless current_user
         return(
           OpenStruct.new(
@@ -29,6 +30,7 @@ module Mutations
         )
       end
 
+      cp.scope = scope if scope.present?
       cp.name = name if name.present?
       cp.save
 
