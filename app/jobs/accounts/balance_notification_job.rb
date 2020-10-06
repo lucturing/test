@@ -6,6 +6,8 @@ module Accounts
       if account_id
         account = Account.find_by(id: account_id)
         return false unless account && account.funded?
+        to_notify = account.users.where(push_balance_updates: true)
+        return false if to_notify.empty?
 
         bp =
           Accounts::BalancePresenter.new(account: account, force_realtime: true)
@@ -13,32 +15,14 @@ module Accounts
         event =
           if bp.total_balance <= 0
             'low_balance_update'
-          elsif bp.bill_reserve_balance < bp.bill_reserve_target_balance
-            'low_bill_reserve_update'
           else
-            'balance_update'
-          end
-        account.users.where(push_balance_updates: true).map do |user|
-          if event == 'low_bill_reserve_update'
-            notified_yesterday =
-              ActivityEvent.where(
-                event: event,
-                user: user,
-                created_at: 1.day.ago.beginning_of_day..Time.now.utc
-              ).exists?
-            if notified_yesterday
-              next
+            if bp.bill_reserve_balance < bp.bill_reserve_target_balance
+              'low_bill_reserve_update'
             else
-              notification_count =
-                ActivityEvent.where(
-                  event: event,
-                  user: user,
-                  created_at: 3.days.ago.beginning_of_day..Time.now.utc
-                ).count
+              'balance_update'
             end
-
-            next if notification_count >= 3
           end
+        to_notify.map do |user|
           ActivityEvent.create(
             event: event,
             user: user,

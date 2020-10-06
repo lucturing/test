@@ -42,6 +42,18 @@ class Admin < ApplicationRecord
 
   has_many :decryption_logs, as: :decrypter
 
+  ROLES = %i[
+    admin
+    affiliate
+    coach
+    customer
+    demo
+    marketing
+    superadmin
+    take_over
+    team_member
+  ].freeze
+
   {
     kevin: 'kevin@askzeta.com',
     onex: 'onex@askzeta.com',
@@ -55,6 +67,17 @@ class Admin < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def add_role(role)
+    return false unless ROLES.include?(role.to_sym)
+    return true if roles.include?(role.to_s)
+    update(roles: roles + [role.to_s], skip_mixpanel: true)
+  end
+
+  def remove_role(role)
+    return false unless ROLES.include?(role.to_sym)
+    update(roles: roles - [role.to_s], skip_mixpanel: true)
   end
 
   def self.system_account
