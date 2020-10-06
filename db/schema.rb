@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_10_05_195627) do
+ActiveRecord::Schema.define(version: 2020_10_06_202300) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -143,6 +143,7 @@ ActiveRecord::Schema.define(version: 2020_10_05_195627) do
     t.string "time_zone"
     t.string "reset_password_token"
     t.string "reset_password_sent_at"
+    t.text "roles", default: [], array: true
     t.index ["email"], name: "index_admins_on_email", unique: true
     t.index ["reset_password_token"], name: "index_admins_on_reset_password_token"
     t.index ["unlock_token"], name: "index_admins_on_unlock_token", unique: true
@@ -305,6 +306,7 @@ ActiveRecord::Schema.define(version: 2020_10_05_195627) do
     t.datetime "last_balance_updates_at"
     t.string "plaid_identity_names"
     t.boolean "identity_passed", default: false, null: false
+    t.string "scope", default: "personal"
     t.index ["creator_id"], name: "index_counterparties_on_creator_id"
     t.index ["deleted_at"], name: "index_counterparties_on_deleted_at"
     t.index ["identity_passed"], name: "index_counterparties_on_identity_passed"
@@ -722,6 +724,7 @@ ActiveRecord::Schema.define(version: 2020_10_05_195627) do
     t.string "cohort"
     t.boolean "demo", default: false, null: false
     t.date "pending_partner_date_of_birth"
+    t.text "roles", default: [], array: true
     t.index ["cohort"], name: "index_users_on_cohort"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
     t.index ["tp_id"], name: "index_users_on_tp_id"
