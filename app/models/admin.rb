@@ -16,6 +16,7 @@
 #  remember_created_at    :datetime
 #  reset_password_sent_at :string
 #  reset_password_token   :string
+#  roles                  :text             default([]), is an Array
 #  sign_in_count          :integer          default(0), not null
 #  time_zone              :string
 #  unlock_token           :string
