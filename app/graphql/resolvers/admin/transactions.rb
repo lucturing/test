@@ -75,7 +75,7 @@ module Resolvers
           trans
         end
 
-        trans.order(occurred_at: :desc)
+        trans.order(display_date: :desc)
       end
     end
   end

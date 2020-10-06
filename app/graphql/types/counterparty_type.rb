@@ -26,6 +26,8 @@ class Types::CounterpartyType < Types::BaseObject
   field :balances, Types::CounterpartyBalancesType, null: true
   field :linked, Boolean, null: true
 
+  field :scope, String, null: true
+
   field :transferrable_type, String, null: true
   def transferrable_type
     'Counterparty'

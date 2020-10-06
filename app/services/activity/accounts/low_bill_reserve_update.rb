@@ -9,9 +9,11 @@ module Activity
         if user.push_balance_updates
           PushNotifications::Creator.new(
             user: user,
-            title: 'Top up your bill reserve.',
+            title: "☀️ Morning #{user.first_name}",
             body:
-              'Your bill reserve is below the target, tap to send money to your Zeta account. 🧾',
+              "Your checking balance is $#{
+                cents_to_dollars(meta['balance'])
+              } and your bill reserve is low. Tap to add funds.",
             event: EVENT,
             meta: meta.merge(grouping: 'move_money'),
             no_rollup: true

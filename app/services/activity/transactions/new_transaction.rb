@@ -31,7 +31,9 @@ module Activity
       end
 
       def body
-        "#{cents_to_dollars_string(transaction.amount_in_cents)}"
+        "#{cents_to_dollars_string(transaction.amount_in_cents)}\n#{
+          transaction.display_date.strftime('%b %d')
+        }"
       end
     end
   end

@@ -8,6 +8,7 @@
 #  check_number               :string
 #  code                       :string           default("other")
 #  description                :string
+#  display_date               :date
 #  fingerprint                :string
 #  name                       :string           not null
 #  occurred_at                :datetime
@@ -30,6 +31,7 @@
 #
 #  index_trans_on_account_id                  (account_id)
 #  index_trans_on_code                        (code)
+#  index_trans_on_display_date                (display_date)
 #  index_trans_on_goal_id                     (goal_id)
 #  index_trans_on_occurred_at                 (occurred_at)
 #  index_trans_on_pending                     (pending)
@@ -42,5 +44,36 @@
 require 'rails_helper'
 
 RSpec.describe Tran, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  describe '#set_display_date' do
+    subject { build(:tran) }
+    it 'is called on before_create' do
+      expect(subject.display_date).to eq nil
+      subject.save
+      expect(subject.display_date).to_not eq nil
+    end
+
+    it 'uses the occurrence date if it equals today' do
+      subject.occurred_at = Date.today
+      subject.save
+      expect(subject.display_date).to eq Date.today
+    end
+
+    it 'uses today if the occurrence date is tomorrow' do
+      subject.occurred_at = 1.day.from_now.to_date
+      subject.save
+      expect(subject.display_date).to eq Date.today
+    end
+
+    it 'uses the occurnce date if it was yesterday' do
+      subject.occurred_at = 1.day.ago.to_date
+      subject.save
+      expect(subject.display_date).to eq 1.day.ago.to_date
+    end
+
+    it 'doesnt override the date if set' do
+      subject.display_date = 10.years.ago.to_date
+      subject.save
+      expect(subject.display_date).to eq 10.years.ago.to_date
+    end
+  end
 end

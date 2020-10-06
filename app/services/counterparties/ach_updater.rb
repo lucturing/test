@@ -9,7 +9,7 @@ module Counterparties
     end
 
     def counterparty_eligible?
-      tp_id.nil? && plaid_access_token.present? && linked?
+      tp_id.nil? && plaid_access_token.present?
     end
 
     def process

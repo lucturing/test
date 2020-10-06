@@ -16,6 +16,7 @@
 #  remember_created_at    :datetime
 #  reset_password_sent_at :string
 #  reset_password_token   :string
+#  roles                  :text             default([]), is an Array
 #  sign_in_count          :integer          default(0), not null
 #  time_zone              :string
 #  unlock_token           :string
@@ -41,6 +42,18 @@ class Admin < ApplicationRecord
 
   has_many :decryption_logs, as: :decrypter
 
+  ROLES = %i[
+    admin
+    affiliate
+    coach
+    customer
+    demo
+    marketing
+    superadmin
+    take_over
+    team_member
+  ].freeze
+
   {
     kevin: 'kevin@askzeta.com',
     onex: 'onex@askzeta.com',
@@ -54,6 +67,17 @@ class Admin < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def add_role(role)
+    return false unless ROLES.include?(role.to_sym)
+    return true if roles.include?(role.to_s)
+    update(roles: roles + [role.to_s], skip_mixpanel: true)
+  end
+
+  def remove_role(role)
+    return false unless ROLES.include?(role.to_sym)
+    update(roles: roles - [role.to_s], skip_mixpanel: true)
   end
 
   def self.system_account

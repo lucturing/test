@@ -194,7 +194,8 @@ module Mutations
                 convo.id
               }.  See https://jarvis.askzeta.com/support-session?id=#{
                 convo.id
-              } for more information."
+              } for more information.",
+              eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
             )
           rescue Exception => e
             # let this always fall through - dont stop comment creation in case slack is down,
@@ -212,18 +213,24 @@ module Mutations
                 creator: creator,
                 conversation: convo
               )
-            Comment.create(
-              body: 'See our FAQs',
-              creator: creator,
-              conversation: convo,
-              link_target: 'https://www.askzeta.com/help'
-            )
+            helpdesk_auto_comment_2 =
+              Comment.create(
+                body: 'See our FAQs',
+                creator: creator,
+                conversation: convo,
+                link_target: 'https://www.askzeta.com/help'
+              )
             convo.update(received_helpdesk_autoresponse: Time.now.utc)
           end
         end
 
         OpenStruct.new(
-          comments: [comment, helpdesk_auto_comment].compact, errors: []
+          comments: [
+            comment,
+            helpdesk_auto_comment,
+            helpdesk_auto_comment_2
+          ].compact,
+          errors: []
         )
       else
         OpenStruct.new(comments: [comment], errors: model_errors(comment))

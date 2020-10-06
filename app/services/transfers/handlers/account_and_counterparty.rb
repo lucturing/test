@@ -37,7 +37,8 @@ module Transfers
           transfer.update(
             status: 'canceled',
             processed_at: Time.now.utc,
-            canceled_by_user: false
+            canceled_by_user: false,
+            canceled_at: Time.now.utc
           )
           raise Transfers::ProcessingError.new(
                   "Counterparty #{

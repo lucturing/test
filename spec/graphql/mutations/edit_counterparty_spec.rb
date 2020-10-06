@@ -69,6 +69,26 @@ describe Mutations::EditCounterparty do
         expect(counterparty.reload.name).to_not eq nil
       end
     end
+
+    context 'changing scope' do
+      it 'updates the scope if provided' do
+        expect(counterparty.scope).to_not eq 'bogus'
+        subject.resolve(id: counterparty.id, scope: 'bogus')
+        expect(counterparty.reload.scope).to eq 'bogus'
+      end
+
+      it 'doesnt update the scope if its empty' do
+        expect(counterparty.scope).to_not eq ''
+        subject.resolve(id: counterparty.id, scope: 'bogus')
+        expect(counterparty.reload.scope).to_not eq ''
+      end
+
+      it 'doesnt update the scope if nil is passed' do
+        expect(counterparty.scope).to_not eq nil
+        subject.resolve(id: counterparty.id, scope: nil)
+        expect(counterparty.reload.scope).to_not eq nil
+      end
+    end
   end
 
   describe 'integration' do
@@ -79,6 +99,7 @@ describe Mutations::EditCounterparty do
           counterparty {
             id
             name
+            scope
           }
         }
       }
@@ -88,7 +109,9 @@ describe Mutations::EditCounterparty do
     let(:response) do
       mutation(
         mutation_string,
-        variables: { input: { id: counterparty.id, name: 'bogus' } },
+        variables: {
+          input: { id: counterparty.id, name: 'bogus', scope: 'shared' }
+        },
         context: ctx
       )
     end
@@ -96,8 +119,9 @@ describe Mutations::EditCounterparty do
     it 'should return the expected response' do
       cp = response.data.dig('editCounterparty', 'counterparty')
       expect(cp).to be_present
-      expect(cp['name']).to eq 'bogus'
       expect(cp['id']).to eq counterparty.id.to_s
+      expect(cp['name']).to eq 'bogus'
+      expect(cp['scope']).to eq 'shared'
     end
   end
 end
