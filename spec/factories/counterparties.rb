@@ -21,6 +21,7 @@
 #  plaid_verification_expired_at :datetime
 #  plaid_verification_status     :string
 #  postal_code                   :string
+#  scope                         :string           default("personal")
 #  state                         :string
 #  street_line_1                 :string
 #  street_line_2                 :string

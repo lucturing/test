@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_10_05_195627) do
+ActiveRecord::Schema.define(version: 2020_10_06_154601) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -305,6 +305,7 @@ ActiveRecord::Schema.define(version: 2020_10_05_195627) do
     t.datetime "last_balance_updates_at"
     t.string "plaid_identity_names"
     t.boolean "identity_passed", default: false, null: false
+    t.string "scope", default: "personal"
     t.index ["creator_id"], name: "index_counterparties_on_creator_id"
     t.index ["deleted_at"], name: "index_counterparties_on_deleted_at"
     t.index ["identity_passed"], name: "index_counterparties_on_identity_passed"
