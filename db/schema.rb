@@ -724,7 +724,6 @@ ActiveRecord::Schema.define(version: 2020_10_06_202300) do
     t.string "cohort"
     t.boolean "demo", default: false, null: false
     t.date "pending_partner_date_of_birth"
-    t.text "roles", default: [], array: true
     t.index ["cohort"], name: "index_users_on_cohort"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
     t.index ["tp_id"], name: "index_users_on_tp_id"

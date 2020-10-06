@@ -15,7 +15,6 @@
 #  push_new_charges              :boolean          default(FALSE), not null
 #  push_partner_alerts           :boolean          default(FALSE), not null
 #  reset_password_code           :integer
-#  roles                         :text             default([]), is an Array
 #  seen_ftes                     :text             default([]), is an Array
 #  sent_love_note_at             :datetime
 #  team_name                     :string
