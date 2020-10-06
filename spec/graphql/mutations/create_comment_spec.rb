@@ -280,14 +280,19 @@ describe Mutations::CreateComment do
         admin = create(:admin)
         expect(Admin).to receive(:system_account).and_return admin
         response = subject.resolve({ body: 'hi', helpdesk: true })
-        expect(response.comments.count).to eq 2
-        cmt = response.comments.last
-        expect(
-          cmt.body
-        ).to eq "Thanks for your message! We'll get back to you within 1 business day or less. Meanwhile, check out our helpdesk for frequently asked questions."
+        expect(response.comments.count).to eq 3
+        cmt = response.comments.second
+        expect(cmt.body).to eq "Thanks for your message #{
+             user.first_name
+           }! I'll get back to you within a business day or less. Meanwhile, you might find a quick answer in our frequently asked questions."
         expect(cmt.creator).to eq admin
         expect(cmt.conversation).to eq response.comments.first.conversation
-        expect(cmt.link_target).to eq 'https://help.askzeta.com'
+        expect(cmt.link_target).to eq nil
+        cmt = response.comments.last
+        expect(cmt.body).to eq 'See our FAQs'
+        expect(cmt.creator).to eq admin
+        expect(cmt.conversation).to eq response.comments.first.conversation
+        expect(cmt.link_target).to eq 'https://www.askzeta.com/help'
         expect(cmt.conversation.received_helpdesk_autoresponse).to_not eq nil
       end
 
