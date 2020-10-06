@@ -8,6 +8,7 @@
 #  check_number               :string
 #  code                       :string           default("other")
 #  description                :string
+#  display_date               :date
 #  fingerprint                :string
 #  name                       :string           not null
 #  occurred_at                :datetime
@@ -30,6 +31,7 @@
 #
 #  index_trans_on_account_id                  (account_id)
 #  index_trans_on_code                        (code)
+#  index_trans_on_display_date                (display_date)
 #  index_trans_on_goal_id                     (goal_id)
 #  index_trans_on_occurred_at                 (occurred_at)
 #  index_trans_on_pending                     (pending)

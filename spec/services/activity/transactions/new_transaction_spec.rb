@@ -74,12 +74,12 @@ RSpec.describe Activity::Transactions::NewTransaction do
 
   describe '#body' do
     it 'returns the correct body for a debit' do
-      expect(subject.body).to eq '- $1.23'
+      expect(subject.body).to eq "- $1.23\nSep 23"
     end
 
     it 'returns the correct body for a credit' do
       transaction.update(amount_in_cents: 123)
-      expect(subject.body).to eq '$1.23'
+      expect(subject.body).to eq "$1.23\nSep 23"
     end
   end
 end
