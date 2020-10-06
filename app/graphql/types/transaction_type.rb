@@ -10,9 +10,16 @@ module Types
           null: true, description: 'The amount of the transaction in cents'
     field :occurred_at,
           String,
-          null: true, description: 'The date and time of occurrence in ISO8601'
+          null: true, description: 'The date of occurrence in ISO8601'
     def occurred_at
       @object.occurred_at&.to_date&.iso8601
+    end
+
+    field :display_date,
+          String,
+          null: true, description: 'The date for display in ISO8601'
+    def display_date
+      @object.display_date&.iso8601
     end
 
     field :id,

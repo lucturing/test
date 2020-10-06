@@ -100,7 +100,7 @@ class Account < ApplicationRecord
   end
 
   def mark_first_transaction(transaction:)
-    update(first_transaction_at: transaction.occurred_at)
+    update(first_transaction_at: transaction.display_date)
     users.map do |user|
       ActivityEvent.create(
         event: 'first_account_transaction',
