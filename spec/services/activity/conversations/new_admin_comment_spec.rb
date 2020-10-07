@@ -56,6 +56,38 @@ RSpec.describe Activity::Conversations::NewAdminComment do
       expect(PushNotifications::Creator).to_not receive(:new)
       subject.process
     end
+
+    context 'message digest' do
+      it 'creates a new message digest' do
+        Timecop.freeze do
+          expect { subject.process }.to change(MessageDigest, :count)
+          expect(subject.digest.user_id).to eq user.id
+          expect(subject.digest.comment_ids).to eq [comment.id.to_s]
+          expect(subject.digest.deliver_after.to_i).to eq 10.minutes.from_now
+               .to_i
+          expect(subject.digest.scope).to eq 'admin'
+        end
+      end
+
+      it 'updates an existing digest if one is in flight' do
+        initial_time = 2.minutes.from_now
+        digest =
+          MessageDigest.create(
+            user: user,
+            comment_ids: %w[123],
+            deliver_after: initial_time,
+            scope: 'admin'
+          )
+        expect { subject.process }.to change(MessageDigest, :count).by(0)
+        expect(subject.digest.id).to eq digest.id
+        expect(subject.digest.comment_ids).to match_array [
+                      '123',
+                      comment.id.to_s
+                    ]
+        expect(subject.digest.deliver_after).to_not eq initial_time
+        expect(subject.digest.scope).to eq 'admin'
+      end
+    end
   end
 
   describe '#process_async' do

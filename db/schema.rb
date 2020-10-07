@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_10_06_202300) do
+ActiveRecord::Schema.define(version: 2020_10_07_202626) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -477,7 +477,9 @@ ActiveRecord::Schema.define(version: 2020_10_06_202300) do
     t.datetime "delivered_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "scope", default: "user"
     t.index ["deliver_after", "delivered_at"], name: "index_message_digests_on_deliver_after_and_delivered_at"
+    t.index ["scope"], name: "index_message_digests_on_scope"
     t.index ["user_id"], name: "index_message_digests_on_user_id"
   end
 

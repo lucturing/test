@@ -6,6 +6,7 @@
 #  comment_ids   :text             default([]), not null, is an Array
 #  deliver_after :datetime         not null
 #  delivered_at  :datetime
+#  scope         :string           default("user")
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
 #  user_id       :integer          not null
@@ -13,6 +14,7 @@
 # Indexes
 #
 #  index_message_digests_on_deliver_after_and_delivered_at  (deliver_after,delivered_at)
+#  index_message_digests_on_scope                           (scope)
 #  index_message_digests_on_user_id                         (user_id)
 #
 

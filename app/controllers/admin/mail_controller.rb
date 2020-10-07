@@ -52,7 +52,8 @@ class Admin::MailController < AdminController
         UserMailer.profile_changed(
           user: User.first, fields: %w[password email address phone_number]
         )
-      elsif params[:t] == 'new_admin_message'
+      elsif params[:t] == 'new_admin_digest'
+        Rails.logger.debug('hello')
         digest =
           OpenStruct.new(
             user: User.first,
@@ -64,11 +65,7 @@ class Admin::MailController < AdminController
               )
             ]
           )
-        MessageMailer.admin_comment_created(
-          user: User.first,
-          comment: Comment.new(body: 'Hi there'),
-          digest: digest
-        )
+        MessageMailer.admin_message_digest(digest: digest, admin_view: true)
       elsif params[:t] == 'new_message_digest'
         digest =
           OpenStruct.new(
