@@ -10,7 +10,7 @@ container{style="background-color: #F8F8F8;"}
 
       spacer{size="16"}
       p
-        | Your concierge sent you a #{ct > 1 ? "a handful of messages." : "a new message."}. Click below to read it and respond.
+        | Your concierge sent you #{ct > 1 ? "a handful of messages." : "a new message."} Click below to read it and respond.
 
       spacer{size="16"}
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Messages"}
