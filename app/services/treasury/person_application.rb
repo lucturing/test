@@ -36,7 +36,6 @@ module Treasury
         email_address: user.email,
         first_name: user.first_name,
         last_name: user.last_name,
-        mailing_address: address_from_user(user),
         middle_name: nil,
         occupation: user.profile.occupation,
         phone_number: user.phone_number,
