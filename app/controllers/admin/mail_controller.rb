@@ -53,7 +53,6 @@ class Admin::MailController < AdminController
           user: User.first, fields: %w[password email address phone_number]
         )
       elsif params[:t] == 'new_admin_digest'
-        Rails.logger.debug('hello')
         digest =
           OpenStruct.new(
             user: User.first,
