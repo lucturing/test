@@ -20,10 +20,12 @@ class MessageMailer < ApplicationMailer
     )
   end
 
-  def admin_comment_created(comment:, user:)
+  def admin_comment_created(comment:, user:, digest:)
     @user = user
+    @digest = digest
     @comment = comment
     @cta_url = messages_url
+
     return false unless user && comment
     EmailLog.create(
       user: user,
@@ -34,7 +36,7 @@ class MessageMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'message-from-admin'
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <vip@askzeta.com>',
       subject: 'New message from Zeta'
     )
   end

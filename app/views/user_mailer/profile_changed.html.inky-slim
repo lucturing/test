@@ -11,6 +11,6 @@ container{style="background-color: #F8F8F8;"}
 
       p If this was you, you can safely ignore this message. If this wasn't you, get in touch with us to get this sorted out ASAP
       spacer{size="16"}
-      button{href="mailto:support@askzeta.com"}Contact Zeta
+      button{href="mailto:support@askzeta.com"}Contact Your Concierge
 
       = render partial: "mailer_shared/footer"

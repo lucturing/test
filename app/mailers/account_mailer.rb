@@ -13,7 +13,7 @@ class AccountMailer < ApplicationMailer
     )
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <vip@askzeta.com>',
       subject: 'A better financial life is waiting for you'
     )
   end

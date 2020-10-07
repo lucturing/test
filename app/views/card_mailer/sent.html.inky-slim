@@ -1,0 +1,23 @@
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      spacer{size="16"}
+
+      h1.bold Your custom card is en route.
+
+      spacer{size="16"}
+
+      p
+        | Your Zeta Joint Card has been shipped to the address below. Expect it to arrive within the next 7-10 days.
+        br
+        br
+        | #{@user.profile.street_address_1}, #{@user.profile.street_address_2}
+        br
+        | #{@user.profile.city} #{@user.profile.zipcode}
+        br
+      p
+        | If this isn't the right address, message us via the Zeta Card App.
+      spacer{size="32"}
+      button{href="mailto:support@askzeta.com"}Contact Zeta
+      = render partial: "mailer_shared/footer"

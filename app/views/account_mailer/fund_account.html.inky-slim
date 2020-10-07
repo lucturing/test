@@ -10,9 +10,9 @@ container{style="background-color: #F8F8F8;"}
       spacer{size="16"}
 
       p
-        | We know you’re ready to build a strong financial future together. To get started with Zeta,
-        | you’ll want to add money to your Zeta Joint Card. You can do that from an existing joint account,
-        | your own individual accounts or even directly from your paycheck. Here are your options:
+        | I know you’re ready to build a strong financial future together. To get started with Zeta,
+        |  you’ll want to add money to your Zeta Joint Card. You can do that from an existing joint account,
+        |  your own individual accounts or even directly from your paycheck. Here are your options:
         br
         br
       p{style="padding-left:2.5rem;"}
@@ -34,7 +34,7 @@ container{style="background-color: #F8F8F8;"}
       p
         | Ready to go? We're here to make it easy.
       spacer{size="32"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Fund Our Account"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Fund My Account"}
       br
       br
       p
