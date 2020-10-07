@@ -61,6 +61,13 @@ class Tran < ApplicationRecord
   before_create :set_display_date
   after_create :handle_create
 
+  has_paper_trail ignore: %i[
+                    processed_notifications_at
+                    processed_data_at
+                    created_at
+                    updated_at
+                  ]
+
   def set_display_date
     return if display_date
     self.display_date =

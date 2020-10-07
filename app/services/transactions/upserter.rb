@@ -9,11 +9,37 @@ module Transactions
 
     def process
       tx = Tran.find_by(account: account, tp_id: data.id)
+      params = params_from_data
 
       if tx
-        tx.update(params_from_data)
+        run_goal_adjuster = false
+        if tx.tp_ach_id && !params[:tp_ach_id]
+          # if it had an ach id but now doesnt
+          ErrorLog.create(
+            source: tx,
+            message:
+              "Tran ##{tx.id} attempt clear tp_ach_id from #{tx.tp_ach_id}",
+            location: 'Transactions::Upserter#process'
+          )
+        elsif !tx.tp_ach_id && params[:tp_ach_id]
+          # if it didnt have an ach id but now does
+          params[:transfer_id] = matched_ach&.id
+          params[:goal_id] = goal&.id
+          run_goal_adjuster = true
+        elsif tx.tp_ach_id != params[:tp_ach_id]
+          # if it has an ach id that doesnt match the new one
+          ErrorLog.create(
+            source: tx,
+            message:
+              "Tran ##{tx.id} attempt to change tp_ach_id from #{
+                tx.tp_ach_id
+              } to #{params[:tp_ach_id]}",
+            location: 'Transactions::Upserter#process'
+          )
+        end
+        tx.update(params)
+        Goals::Adjuster.new(tx: tx).process if run_goal_adjuster
       else
-        params = params_from_data
         params[:transfer_id] = matched_ach&.id
         params[:goal_id] = goal&.id
         tx = Tran.create(params)

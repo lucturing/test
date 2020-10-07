@@ -1,0 +1,29 @@
+# == Schema Information
+#
+# Table name: error_logs
+#
+#  id          :bigint           not null, primary key
+#  location    :string
+#  message     :text             not null
+#  reviewed_at :datetime
+#  source_type :string           not null
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  source_id   :integer          not null
+#
+# Indexes
+#
+#  index_error_logs_on_reviewed_at                (reviewed_at)
+#  index_error_logs_on_source_id_and_source_type  (source_id,source_type)
+#
+class ErrorLog < ApplicationRecord
+  belongs_to :source, polymorphic: true
+
+  after_create :notify_admin
+
+  def notify_admin
+    SlackNotifier.send(message, eng: true)
+  rescue StandardError
+    true
+  end
+end
