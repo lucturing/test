@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_10_06_202300) do
+ActiveRecord::Schema.define(version: 2020_10_07_223227) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -387,6 +387,18 @@ ActiveRecord::Schema.define(version: 2020_10_06_202300) do
     t.index ["user_id"], name: "index_email_logs_on_user_id"
   end
 
+  create_table "error_logs", force: :cascade do |t|
+    t.integer "source_id", null: false
+    t.string "source_type", null: false
+    t.text "message", null: false
+    t.string "location"
+    t.datetime "reviewed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["reviewed_at"], name: "index_error_logs_on_reviewed_at"
+    t.index ["source_id", "source_type"], name: "index_error_logs_on_source_id_and_source_type"
+  end
+
   create_table "external_api_logs", force: :cascade do |t|
     t.integer "source_id"
     t.string "source_type"
@@ -501,6 +513,11 @@ ActiveRecord::Schema.define(version: 2020_10_06_202300) do
     t.date "anniversary"
     t.string "citizenship"
     t.string "ssn_last_4"
+    t.string "mailing_street_address_1"
+    t.string "mailing_street_address_2"
+    t.string "mailing_city"
+    t.string "mailing_state"
+    t.string "mailing_zipcode"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 

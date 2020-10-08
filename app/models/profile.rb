@@ -8,6 +8,11 @@
 #  city                     :string
 #  date_of_birth            :date
 #  individual_annual_income :string
+#  mailing_city             :string
+#  mailing_state            :string
+#  mailing_street_address_1 :string
+#  mailing_street_address_2 :string
+#  mailing_zipcode          :string
 #  occupation               :string
 #  pay_frequency            :string
 #  source_of_income         :string
