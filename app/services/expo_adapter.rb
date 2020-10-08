@@ -4,8 +4,10 @@ class ExpoAdapter
     args = {
       to: token,
       title: deliverable_title(title),
-      body: body, # merge all the messaging into data so mobile app can handle foreground receipt
-      data: data.merge(type: type, title: deliverable_title(title), body: body)
+      body: body,
+      data:
+        # merge all the messaging into data so mobile app can handle foreground receipt
+        data.merge(type: type, title: deliverable_title(title), body: body)
     }
 
     response = handle_delivery_and_log(args: args, rollup: rollup)
@@ -42,7 +44,7 @@ class ExpoAdapter
   def handle_delivery_and_log(args:, rollup: nil)
     begin
       response = client.publish([args])
-    rescue JSON::ParserError => e # Expo gateway times out, we get a 502.
+    rescue JSON::ParserError, Exponent::Push::UnknownError => e # Expo gateway times out, we get a 502.
       response = { exception: e, action: 'none' }
     rescue Exponent::Push::DeviceNotRegisteredError => e
       response = { exception: e, action: 'deactivating token' }
