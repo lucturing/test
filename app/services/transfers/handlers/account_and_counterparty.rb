@@ -40,11 +40,17 @@ module Transfers
             canceled_by_user: false,
             canceled_at: Time.now.utc
           )
-          raise Transfers::ProcessingError.new(
-                  "Counterparty #{
-                    cp&.id
-                  } must be registered in TP to process Transfer #{transfer.id}"
-                )
+          msg =
+            "Counterparty #{
+              cp&.id
+            } must be registered in TP to process Transfer #{transfer.id}"
+          ErrorLog.create(
+            location:
+              'Transfers::Handlers::AccountAndCounterparty#validate_counterparty',
+            message: msg,
+            source: transfer
+          )
+          raise Transfers::ProcessingError.new(msg)
         end
       end
 
