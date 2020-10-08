@@ -29,31 +29,23 @@ module Treasury
       end
     end
 
-    def address_from_user(user)
-      {
-        street_line_1: user.profile.street_address_1,
-        street_line_2: user.profile.street_address_2,
-        city: user.profile.city,
-        state: user.profile.state,
-        #US State - 2 letter abbr.
-        postal_code: user.profile.zipcode
-      }
-    end
-
     def params_from_user(user)
       params = {
-        bankdata: {},
         citizenship: user.profile.citizenship,
-        # 2 char ISO country code
         date_of_birth: user.profile.date_of_birth,
         email_address: user.email,
         first_name: user.first_name,
         last_name: user.last_name,
-        mailing_address: address_from_user(user),
         middle_name: nil,
         occupation: user.profile.occupation,
         phone_number: user.phone_number,
-        physical_address: address_from_user(user),
+        physical_address: {
+          street_line_1: user.profile.street_address_1,
+          street_line_2: user.profile.street_address_2,
+          city: user.profile.city,
+          state: user.profile.state,
+          postal_code: user.profile.zipcode
+        },
         tin:
           user.profile.decrypted_ssn(
             decrypter: Admin.system_account,
@@ -61,6 +53,17 @@ module Treasury
           ),
         userdata: { user_id: user.id }
       }
+
+      if user.profile.mailing_street_address_1.present?
+        params[:mailing_address] = {
+          street_line_1: user.profile.mailing_street_address_1,
+          street_line_2: user.profile.mailing_street_address_2,
+          city: user.profile.mailing_city,
+          state: user.profile.mailing_state,
+          postal_code: user.profile.mailing_zipcode
+        }
+      end
+
       errors = []
       %i[
         tin
