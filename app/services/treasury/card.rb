@@ -44,7 +44,7 @@ module Treasury
         client.post(
           resource: path,
           data: { account_id: account_id, type: 'debit' },
-          idempotency_key: first_issue_idempotency_key
+          idempotency_key: first_issue_idempotency_key(person_id: person_id)
         )
       if r.data&.id.present?
         user = User.find_by(tp_person_id: r.data.person_id)
