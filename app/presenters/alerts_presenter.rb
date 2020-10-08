@@ -27,6 +27,7 @@ class AlertsPresenter
     end
     quote = random_quote
     obj << quote if quote
+
     obj
   end
 
