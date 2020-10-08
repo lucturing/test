@@ -2,6 +2,7 @@ module Activity
   module Conversations
     class NewAdminComment < Activity::Base
       EVENT = 'new_admin_comment'
+      attr_reader :digest
 
       def comment
         @comment ||= Comment.find_by(id: meta['id'])
@@ -26,8 +27,25 @@ module Activity
           meta: meta.merge(grouping: 'messages')
         ).create
 
-        MessageMailer.admin_comment_created(user: user, comment: comment)
-          .deliver
+        @digest =
+          MessageDigest.where(user: user, scope: 'admin').undelivered.order(
+            :deliver_after
+          ).last
+
+        if @digest
+          @digest.update(
+            deliver_after: 10.minutes.from_now,
+            comment_ids: (@digest.comment_ids + [meta['id']]).uniq
+          )
+        else
+          @digest =
+            MessageDigest.create(
+              user: user,
+              scope: 'admin',
+              comment_ids: [meta['id']],
+              deliver_after: 10.minutes.from_now
+            )
+        end
       end
 
       def process_async

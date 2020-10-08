@@ -83,7 +83,12 @@ describe Mutations::EditUser do
           ssn: '111-11-1111',
           pending_partner_date_of_birth: '2000-01-01',
           pending_partner_first_name: 'Hello',
-          pending_partner_last_name: 'There'
+          pending_partner_last_name: 'There',
+          mailing_street_address_1: '456 My Rd',
+          mailing_street_address_2: 'Box 213',
+          mailing_city: 'San Bernadino',
+          mailing_state: 'CA',
+          mailing_zipcode: '94351'
         }
         args.map do |k, v|
           if k.to_s.include?('pending_partner')
@@ -128,7 +133,12 @@ describe Mutations::EditUser do
           source_of_income: '',
           individual_annual_income: '',
           pay_frequency: '',
-          ssn: ''
+          ssn: '',
+          mailing_street_address_1: '',
+          mailing_street_address_2: '',
+          mailing_city: '',
+          mailing_state: '',
+          mailing_zipcode: ''
         }
 
         args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
@@ -137,7 +147,9 @@ describe Mutations::EditUser do
            )
         user.profile.reload
         args.map do |k, v|
-          expect(user.profile.send(k)).to_not eq v unless k == :street_address_2
+          unless k.in?(%i[street_address_2 mailing_street_address_2])
+            expect(user.profile.send(k)).to_not eq v
+          end
         end
       end
 

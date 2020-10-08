@@ -489,7 +489,9 @@ ActiveRecord::Schema.define(version: 2020_10_07_223227) do
     t.datetime "delivered_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "scope", default: "user"
     t.index ["deliver_after", "delivered_at"], name: "index_message_digests_on_deliver_after_and_delivered_at"
+    t.index ["scope"], name: "index_message_digests_on_scope"
     t.index ["user_id"], name: "index_message_digests_on_user_id"
   end
 

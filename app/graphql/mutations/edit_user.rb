@@ -25,6 +25,14 @@ module Mutations
     argument :street_address_2, String, required: false
     argument :zipcode, String, required: false
 
+    # Address & Verification
+    argument :mailing_city, String, required: false
+    argument :mailing_skip_address_verify, Boolean, required: false
+    argument :mailing_state, String, required: false
+    argument :mailing_street_address_1, String, required: false
+    argument :mailing_street_address_2, String, required: false
+    argument :mailing_zipcode, String, required: false
+
     # Partner attrs
     argument :pending_partner_first_name, String, required: false
     argument :pending_partner_last_name, String, required: false
@@ -135,6 +143,35 @@ module Mutations
         end
       end
 
+      if args_includes_mailing_address?(args) &&
+           args[:skip_address_verify].to_s != 'true'
+        verified =
+          Address::Verifier.new(
+            street_address_one:
+              (
+                args[:mailing_street_address_1] ||
+                  args[:mailing_street_address1]
+              ),
+            city: args[:mailing_city],
+            state: args[:mailing_state],
+            zipcode: args[:mailing_zipcode]
+          ).verified?
+
+        if !verified
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [
+                error_response(
+                  'mailing_street_address_1',
+                  'is not a valid address'
+                )
+              ]
+            )
+          )
+        end
+      end
+
       update_user_profile(args)
 
       if args[:seen_ftes] && args[:seen_ftes].present?
@@ -200,6 +237,29 @@ module Mutations
       to_update[:state] = args[:state] if args[:state].present?
       to_update[:zipcode] = args[:zipcode] if args[:zipcode].present?
 
+      # Mailing Address Details - the missing _ before 1 and 2 is important b/c of how it formats fields
+      if args[:mailing_street_address_1].present?
+        to_update[:mailing_street_address_1] = args[:mailing_street_address_1]
+      end
+      if args[:mailing_street_address_2] != nil
+        to_update[:mailing_street_address_2] = args[:mailing_street_address_2]
+      end
+      if args[:mailing_street_address1].present?
+        to_update[:mailing_street_address_1] = args[:mailing_street_address1]
+      end
+      if args[:mailing_street_address2] != nil
+        to_update[:mailing_street_address_2] = args[:mailing_street_address2]
+      end
+      if args[:mailing_city].present?
+        to_update[:mailing_city] = args[:mailing_city]
+      end
+      if args[:mailing_state].present?
+        to_update[:mailing_state] = args[:mailing_state]
+      end
+      if args[:mailing_zipcode].present?
+        to_update[:mailing_zipcode] = args[:mailing_zipcode]
+      end
+
       # Demographic Details
 
       if args[:anniversary].present?
@@ -243,6 +303,14 @@ module Mutations
     def args_includes_address?(args)
       (args[:street_address_1].present? || args[:street_address1].present?) &&
         args[:city].present? && args[:state].present? && args[:zipcode].present?
+    end
+
+    def args_includes_mailing_address?(args)
+      (
+        args[:mailing_street_address_1].present? ||
+          args[:mailing_street_address1].present?
+      ) && args[:mailing_city].present? && args[:mailing_state].present? &&
+        args[:mailing_zipcode].present?
     end
 
     def fields_changed_to_notify(args)
