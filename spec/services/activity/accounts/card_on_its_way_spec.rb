@@ -18,6 +18,13 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
       ).to eq 'Look out for a white envelope over the next 7 days.'
       expect(alert.expires_at).to_not eq nil
     end
+
+    it 'sends them an email their card is on the way' do
+      mail_obj = CardMailer.sent(user: user)
+      expect(mail_obj).to receive(:deliver)
+      expect(CardMailer).to receive(:sent).with(user: user).and_return mail_obj
+      subject.process
+    end
   end
 
   describe '#process_async' do

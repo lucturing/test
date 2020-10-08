@@ -11,6 +11,7 @@ module Activity
           event: EVENT,
           expires_at: 5.days.from_now
         )
+        CardMailer.sent(user: user).deliver
       end
 
       def process_async

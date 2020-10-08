@@ -36,6 +36,8 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'use_card_reminder'
         CardMailer.use_card_reminder(user: User.first)
+      elsif params[:t] == 'card_sent'
+        CardMailer.sent(user: User.first)
       elsif params[:t] == 'partner_claimed'
         UserMailer.partner_claimed(user: User.first)
       elsif params[:t] == 'reset_password'
@@ -50,10 +52,19 @@ class Admin::MailController < AdminController
         UserMailer.profile_changed(
           user: User.first, fields: %w[password email address phone_number]
         )
-      elsif params[:t] == 'new_admin_message'
-        MessageMailer.admin_comment_created(
-          user: User.first, comment: Comment.new(body: 'Hi there')
-        )
+      elsif params[:t] == 'new_admin_digest'
+        digest =
+          OpenStruct.new(
+            user: User.first,
+            comments: [
+              Comment.new(body: 'hey there', created_at: 20.minutes.ago),
+              Comment.new(body: 'you have new', created_at: 5.minutes.ago),
+              Comment.new(
+                body: 'messages from your partner', created_at: 20.seconds.ago
+              )
+            ]
+          )
+        MessageMailer.admin_message_digest(digest: digest, admin_view: true)
       elsif params[:t] == 'new_message_digest'
         digest =
           OpenStruct.new(
