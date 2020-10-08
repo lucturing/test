@@ -15,6 +15,7 @@ class Types::QueryType < Types::BaseObject
   field :funding_options, resolver: Resolvers::FundingOptions, null: true
   field :goal, resolver: Resolvers::Goal, null: true
   field :goals, resolver: Resolvers::Goals, null: true
+  field :link_token, resolver: Resolvers::LinkToken, null: true
   field :overview_coming_up, resolver: Resolvers::OverviewComingUp, null: true
   field :transaction, resolver: Resolvers::Transaction, null: true
   field :transactions, resolver: Resolvers::Transactions, null: true

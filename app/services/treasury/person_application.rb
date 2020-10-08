@@ -36,7 +36,6 @@ module Treasury
         email_address: user.email,
         first_name: user.first_name,
         last_name: user.last_name,
-        mailing_address: address_from_user(user),
         middle_name: nil,
         occupation: user.profile.occupation,
         phone_number: user.phone_number,
@@ -55,13 +54,12 @@ module Treasury
         userdata: { user_id: user.id }
       }
 
-      if user_has_mailing_address?(user)
+      if user.profile.mailing_street_address_1.present?
         params[:mailing_address] = {
           street_line_1: user.profile.mailing_street_address_1,
           street_line_2: user.profile.mailing_street_address_2,
           city: user.profile.mailing_city,
           state: user.profile.mailing_state,
-          #US State - 2 letter abbr.
           postal_code: user.profile.mailing_zipcode
         }
       end
