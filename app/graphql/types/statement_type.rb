@@ -9,5 +9,8 @@ module Types
     end
     field :scope, String, null: true
     field :url, String, null: true
+    def url
+      @object.display_url
+    end
   end
 end

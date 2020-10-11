@@ -9,6 +9,7 @@ Rails.application.routes.draw do
   extend DebuggingRoutes
 
   get '/messages' => redirect('https://card.askzeta.com/messages')
+  get '/files/statement' => 'files#statement'
 
   root to: 'application#index'
 end

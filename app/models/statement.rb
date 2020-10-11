@@ -3,6 +3,7 @@
 # Table name: statements
 #
 #  id                         :bigint           not null, primary key
+#  access_token               :string
 #  date                       :date             not null
 #  processed_notifications_at :datetime
 #  scope                      :string           not null
@@ -13,6 +14,7 @@
 #
 # Indexes
 #
+#  index_statements_on_access_token                   (access_token)
 #  index_statements_on_account_id_and_date_and_scope  (account_id,date,scope) UNIQUE
 #
 class Statement < ApplicationRecord
@@ -21,6 +23,7 @@ class Statement < ApplicationRecord
   validates_presence_of :scope, :url, :account_id
 
   scope :monthly, -> { where(scope: 'monthly') }
+  before_create :set_access_token
 
   def notify_owners
     return if processed_notifications_at
@@ -28,5 +31,17 @@ class Statement < ApplicationRecord
       AccountMailer.monthly_statement(user: user, statement: self).deliver
     end
     update(processed_notifications_at: Time.now.utc)
+  end
+
+  def set_access_token
+    self.access_token = SecureRandom.hex unless access_token
+  end
+
+  def display_url
+    host = ENV.fetch('HOST')
+    unless host.include?('http')
+      host = host.include?('localhost') ? "http://#{host}" : "https://#{host}"
+    end
+    "#{host}/files/statement?id=#{id}&token=#{access_token}"
   end
 end

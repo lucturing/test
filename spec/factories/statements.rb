@@ -3,6 +3,7 @@
 # Table name: statements
 #
 #  id                         :bigint           not null, primary key
+#  access_token               :string
 #  date                       :date             not null
 #  processed_notifications_at :datetime
 #  scope                      :string           not null
@@ -13,6 +14,7 @@
 #
 # Indexes
 #
+#  index_statements_on_access_token                   (access_token)
 #  index_statements_on_account_id_and_date_and_scope  (account_id,date,scope) UNIQUE
 #
 FactoryBot.define do
