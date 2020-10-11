@@ -48,6 +48,7 @@ class AccountMailer < ApplicationMailer
   def monthly_statement(user:, statement:)
     @user = user
     @statement = statement
+    @cta_url = statements_url
     headers['X-MC-Tags'] = 'monthly-statement'
     EmailLog.create(
       user: user,
