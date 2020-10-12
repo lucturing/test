@@ -14,7 +14,7 @@ class UserMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'Your Zeta profile information was changed'
+      subject: 'Your Zeta Joint Cards profile information was updated'
     )
   end
 
