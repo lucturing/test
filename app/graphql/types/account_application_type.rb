@@ -22,5 +22,13 @@ module Types
         end
       end
     end
+
+    field :tp_id, String, null: true
+    field :created_at, String, null: true
+    def created_at
+      @object.created_at&.iso8601
+    end
+
+    field :account_id, ID, null: true
   end
 end
