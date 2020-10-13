@@ -15,7 +15,7 @@ module Resolvers
           browser: context.dig(:log_params, :browser),
           conversation_id: context.dig(:log_params, :conversation_id)
         )
-        creator = User.find_by(id: creator_id)
+        creator = ::User.find_by(id: creator_id)
         transfers =
           Transfer.where(creator_id: [creator.id, creator.partner&.id].compact)
       end
