@@ -46,7 +46,7 @@ module Mutations
           pfm_identity: user.reportable_identity,
           name: 'sign-up',
           data: {
-            pfm_user: existing_pfm, user_type: 'primary', path: 'priamry'
+            pfm_user: existing_pfm, user_type: 'primary', path: 'primary'
           },
           source: 'ruby',
           target: 'mixpanel'
