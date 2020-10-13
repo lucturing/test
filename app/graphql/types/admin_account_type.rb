@@ -32,4 +32,10 @@ class Types::AdminAccountType < Types::BaseObject
   end
 
   field :tp_locked, Boolean, null: true
+
+  field :funded, Boolean, null: true
+  def funded
+    @object.initially_funded_at.present? ||
+      (@object.users.pluck(:seen_ftes) || []).flatten.include?('funding')
+  end
 end
