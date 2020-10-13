@@ -9,6 +9,7 @@ module Types
     def completed_onboarding_at
       @object.completed_onboarding_at&.iso8601
     end
+    field :counterparties, [Types::CounterpartyType], null: true
     field :email, String, null: true
     field :first_name, String, null: true
     field :invitations, [Types::InvitationType], null: true
@@ -20,7 +21,7 @@ module Types
     field :phone_number, String, null: true
     field :profile, Types::ProfileType, null: true
     field :relationships, [Types::AdminRelationshipType], null: true
-
+    field :goals, [Types::GoalType], null: true
     field :team_name, String, null: true
     field :user_type, String, null: true
 

@@ -30,5 +30,30 @@ module Types
     def transferrable_type
       'Goal'
     end
+
+    field :completed_at, String, null: true
+    def completed_at
+      @object.completed_at&.iso8601
+    end
+
+    field :funded_full_at, String, null: true
+    def funded_full_at
+      @object.funded_full_at&.iso8601
+    end
+
+    field :funded_half_at, String, null: true
+    def funded_half_at
+      @object.funded_half_at&.iso8601
+    end
+
+    field :funded_three_quarters_at, String, null: true
+    def funded_three_quarters_at
+      @object.funded_three_quarters_at&.iso8601
+    end
+
+    field :created_at, String, null: true
+    def created_at
+      @object.created_at&.iso8601
+    end
   end
 end

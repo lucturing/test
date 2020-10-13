@@ -1,7 +1,7 @@
 module Resolvers
   module Admin
     class AnalyticsEvents < BaseResolver
-      PER_PAGE_DEFAULT = 500
+      PER_PAGE_DEFAULT = 100
       argument :user_id,
                ID,
                required: false,
@@ -15,30 +15,25 @@ module Resolvers
                Integer,
                required: false, description: 'What page of results'
 
-      type Types::AnalyticsEventQueryType, null: true
+      type Types::AnalyticsEventPaginationType, null: true
 
       def resolve(user_id: nil, page: 1, per_page: PER_PAGE_DEFAULT)
-        unless current_user
-          return(
-            OpenStruct.new(
-              events: [], per_page: per_page, page: page, total_pages: 0
-            )
-          )
+        unless current_admin
+          return OpenStruct.new(events: [], page_count: 1, user: nil)
         end
-
+        user = nil
         evts =
           if user_id
-            user = User.find_by(id: user_id)
+            user = ::User.find_by(id: user_id)
             user ? user.analytics_events : AnalyticsEvent.none
           else
-            AnalyticsEvent.order(created_at: :desc)
-          end
+            AnalyticsEvent.all
+          end.order(id: :desc)
 
         OpenStruct.new(
           events: evts.paginate(page: page, per_page: per_page),
-          per_page: per_page,
-          page: page,
-          total_pages: (evts.count.to_f / per_page).ceil
+          page_count: (evts.count.to_f / per_page).ceil,
+          user: user
         )
       end
     end
