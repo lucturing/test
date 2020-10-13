@@ -19,7 +19,7 @@ module Resolvers
           conversation_id: context.dig(:log_params, :conversation_id)
         )
         if ids.present?
-          return OpenStruct.new(users: User.where(id: ids), page_count: 1)
+          return OpenStruct.new(users: ::User.where(id: ids), page_count: 1)
         end
 
         users = ::User.order(created_at: :desc)
