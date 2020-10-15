@@ -9,6 +9,7 @@ module Types
     def completed_onboarding_at
       @object.completed_onboarding_at&.iso8601
     end
+    field :concierge, Types::AdminType, null: true
     field :counterparties, [Types::CounterpartyType], null: true
     field :email, String, null: true
     field :first_name, String, null: true

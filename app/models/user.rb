@@ -23,6 +23,7 @@
 #  verified_at                   :datetime
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
+#  concierge_id                  :integer
 #  pfm_user_id                   :integer          not null
 #  tp_id                         :string
 #  tp_person_id                  :string
@@ -30,6 +31,7 @@
 # Indexes
 #
 #  index_users_on_cohort        (cohort)
+#  index_users_on_concierge_id  (concierge_id)
 #  index_users_on_pfm_user_id   (pfm_user_id)
 #  index_users_on_tp_id         (tp_id)
 #  index_users_on_tp_person_id  (tp_person_id) UNIQUE
@@ -43,6 +45,7 @@ class User < ApplicationRecord
   attr_accessor :do_not_email_create
 
   belongs_to :pfm_user
+  belongs_to :concierge, optional: true, class_name: 'Admin'
   has_one :profile
   has_many :alerts
   has_many :invitations, foreign_key: :sender_id

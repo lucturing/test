@@ -53,6 +53,7 @@ class Types::MutationType < Types::BaseObject
   field :verify_password_reset, mutation: Mutations::VerifyPasswordReset
 
   # Admin
+  field :admin_assign_concierge, mutation: Mutations::Admin::AssignConcierge
   field :admin_login, mutation: Mutations::Admin::LoginAdmin
   field :admin_edit_conversation, mutation: Mutations::Admin::EditConversation
   field :admin_edit_transaction,

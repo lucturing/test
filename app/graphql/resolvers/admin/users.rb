@@ -19,7 +19,12 @@ module Resolvers
           browser: context.dig(:log_params, :browser)
         )
         if ids.present?
-          return OpenStruct.new(users: ::User.where(id: ids), page_count: 1)
+          return(
+            OpenStruct.new(
+              users: ::User.where(id: ids).order(created_at: :desc),
+              page_count: 1
+            )
+          )
         end
 
         users = ::User.none
@@ -32,7 +37,6 @@ module Resolvers
               search_param,
               search_param
             ).pluck(:id)
-          Rails.logger.debug("Results: #{pfm_user_ids.count}")
           users = ::User.where(pfm_user_id: pfm_user_ids)
         else
           users = ::User.all

@@ -42,17 +42,7 @@ class Admin < ApplicationRecord
 
   has_many :decryption_logs, as: :decrypter
 
-  ROLES = %i[
-    admin
-    affiliate
-    coach
-    customer
-    demo
-    marketing
-    superadmin
-    take_over
-    team_member
-  ].freeze
+  ROLES = %i[admin superadmin concierge].freeze
 
   {
     kevin: 'kevin@askzeta.com',
@@ -69,15 +59,17 @@ class Admin < ApplicationRecord
     end
   end
 
+  scope :concierge, -> { where('roles @> ?', '{concierge}') }
+
   def add_role(role)
     return false unless ROLES.include?(role.to_sym)
     return true if roles.include?(role.to_s)
-    update(roles: roles + [role.to_s], skip_mixpanel: true)
+    update(roles: roles + [role.to_s])
   end
 
   def remove_role(role)
     return false unless ROLES.include?(role.to_sym)
-    update(roles: roles - [role.to_s], skip_mixpanel: true)
+    update(roles: roles - [role.to_s])
   end
 
   def self.system_account
