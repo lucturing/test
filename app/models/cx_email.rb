@@ -47,11 +47,16 @@ class CxEmail < ApplicationRecord
   belongs_to :archiver,
              class_name: 'Admin', foreign_key: :archived_by_id, optional: true
   has_many :replies, class_name: 'CxEmail', foreign_key: :root_email_id
+  has_many :cx_attachments
 
   def deliver
     response =
       SendgridClient.new.send(
-        from: from, to: to, subject: subject, content: content
+        from: from,
+        to: to,
+        subject: subject,
+        content: content,
+        attachments: cx_attachments
       )
     update(
       status_code: response.status_code,

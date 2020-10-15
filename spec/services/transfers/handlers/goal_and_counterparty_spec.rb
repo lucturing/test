@@ -51,6 +51,9 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
         Transfers::ProcessingError,
         "Transfer #{xfer.id} could not locate the account to use"
       )
+      expect(xfer.reload.error_message).to eq 'could not locate account'
+      expect(xfer.canceled_at).to_not eq nil
+      expect(xfer.canceled_by_user).to eq false
     end
 
     it 'raises an error if the "from" is nil' do
@@ -67,6 +70,9 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
         Transfers::ProcessingError,
         "'from' must be an Goal or a Counterparty"
       )
+      expect(xfer.reload.error_message).to eq 'invalid from_type'
+      expect(xfer.canceled_at).to_not eq nil
+      expect(xfer.canceled_by_user).to eq false
     end
 
     it 'raises an error if the "to" is nil' do
@@ -83,6 +89,9 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
         Transfers::ProcessingError,
         "'to' must be an Goal or a Counterparty"
       )
+      expect(xfer.reload.error_message).to eq 'invalid to_type'
+      expect(xfer.canceled_at).to_not eq nil
+      expect(xfer.canceled_by_user).to eq false
     end
   end
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_10_11_194651) do
+ActiveRecord::Schema.define(version: 2020_10_15_164322) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -316,6 +316,16 @@ ActiveRecord::Schema.define(version: 2020_10_11_194651) do
     t.index ["plaid_account_id"], name: "index_counterparties_on_plaid_account_id"
     t.index ["plaid_verification_expired_at"], name: "index_counterparties_on_plaid_verification_expired_at"
     t.index ["tp_id"], name: "index_counterparties_on_tp_id"
+  end
+
+  create_table "cx_attachments", force: :cascade do |t|
+    t.integer "cx_email_id", null: false
+    t.integer "admin_id", null: false
+    t.string "file_name", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["admin_id"], name: "index_cx_attachments_on_admin_id"
+    t.index ["cx_email_id"], name: "index_cx_attachments_on_cx_email_id"
   end
 
   create_table "cx_emails", force: :cascade do |t|
@@ -692,6 +702,7 @@ ActiveRecord::Schema.define(version: 2020_10_11_194651) do
     t.boolean "process_now", default: false, null: false
     t.date "effective_date"
     t.datetime "completion_estimate"
+    t.string "error_message"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["creator_id", "creator_type"], name: "index_transfers_on_creator_id_and_creator_type"
     t.index ["from_id", "from_type"], name: "index_transfers_on_from_id_and_from_type"

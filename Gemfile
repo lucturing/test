@@ -5,7 +5,8 @@ ruby '2.6.6'
 
 gem 'dotenv-rails', groups: [:development, :test]
 gem 'rails', '~> 6.0.3'
-
+gem 'apollo_upload_server'
+gem 'aws-sdk-s3'
 gem 'bootsnap', '>= 1.4.2', require: false
 gem 'city-state'
 gem 'clockwork'

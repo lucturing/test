@@ -59,6 +59,9 @@ RSpec.describe Transfers::Handlers::Book do
           InsufficientGoalFundsError,
           'Balance must be greater than or equal to $100.00'
         )
+        expect(g_to_a.reload.error_message).to eq 'insufficient funds'
+        expect(g_to_a.canceled_at).to_not eq nil
+        expect(g_to_a.canceled_by_user).to eq false
       end
 
       it 'raises an error if the goal cant transfer to the account' do
@@ -69,6 +72,9 @@ RSpec.describe Transfers::Handlers::Book do
           FailedTransferError,
           "Goal #{goal.id} and Account #{account.id} cannot transfer"
         )
+        expect(g_to_a.reload.error_message).to eq 'invalid transfer targets'
+        expect(g_to_a.canceled_at).to_not eq nil
+        expect(g_to_a.canceled_by_user).to eq false
       end
     end
 

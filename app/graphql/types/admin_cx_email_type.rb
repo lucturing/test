@@ -23,4 +23,9 @@ class Types::AdminCxEmailType < Types::BaseObject
 
   field :conversation, Types::AdminConversationType, null: true
   field :replies, [Types::AdminCxEmailType], null: true
+
+  field :attachments, [Types::AdminCxAttachmentType], null: true
+  def attachments
+    @object.cx_attachments
+  end
 end

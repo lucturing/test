@@ -18,24 +18,44 @@ module Transfers
         end
 
         unless from.class.to_s.in?(%w[Counterparty Goal])
+          transfer.update(
+            error_message: 'invalid from_type',
+            canceled_at: Time.now.utc,
+            canceled_by_user: false
+          )
           raise Transfers::ProcessingError.new(
                   "'from' must be an Goal or a Counterparty"
                 )
         end
 
         unless to.class.to_s.in?(%w[Counterparty Goal])
+          transfer.update(
+            error_message: 'invalid to_type',
+            canceled_at: Time.now.utc,
+            canceled_by_user: false
+          )
           raise Transfers::ProcessingError.new(
                   "'to' must be an Goal or a Counterparty"
                 )
         end
 
         unless account
+          transfer.update(
+            error_message: 'could not locate account',
+            canceled_at: Time.now.utc,
+            canceled_by_user: false
+          )
           raise Transfers::ProcessingError.new(
                   "Transfer #{transfer.id} could not locate the account to use"
                 )
         end
 
         if account.demo?
+          transfer.update(
+            error_message: 'demo accounts cannot transfer funds',
+            canceled_at: Time.now.utc,
+            canceled_by_user: false
+          )
           raise Transfers::ProcessingError.new(
                   'Demo accounts cannot transfer funds'
                 )
