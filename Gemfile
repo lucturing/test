@@ -8,7 +8,6 @@ gem 'rails', '~> 6.0.3'
 gem 'apollo_upload_server'
 gem 'aws-sdk-s3'
 gem 'bootsnap', '>= 1.4.2', require: false
-gem 'carrierwave'
 gem 'city-state'
 gem 'clockwork'
 gem 'dalli'
