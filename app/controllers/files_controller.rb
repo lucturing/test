@@ -1,8 +1,4 @@
 class FilesController < ApplicationController
-  def upload
-    return render status: 401, body: nil unless params[:id] && params[:token]
-  end
-
   def statement
     return render status: 401, body: nil unless params[:id] && params[:token]
 
