@@ -9,6 +9,7 @@
 #  completion_estimate   :datetime
 #  creator_type          :string           not null
 #  effective_date        :date
+#  error_message         :string
 #  from_type             :string           not null
 #  process_at            :datetime
 #  process_now           :boolean          default(FALSE), not null

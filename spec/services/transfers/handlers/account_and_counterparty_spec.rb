@@ -61,6 +61,9 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
         Transfers::ProcessingError,
         "'from' must be an Account or a Counterparty"
       )
+      expect(xfer.reload.error_message).to eq 'invalid from_type'
+      expect(xfer.canceled_at).to_not eq nil
+      expect(xfer.canceled_by_user).to eq false
     end
 
     it 'raises an error if the "to" is nil' do
@@ -77,6 +80,9 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
         Transfers::ProcessingError,
         "'to' must be an Account or a Counterparty"
       )
+      expect(xfer.reload.error_message).to eq 'invalid to_type'
+      expect(xfer.canceled_at).to_not eq nil
+      expect(xfer.canceled_by_user).to eq false
     end
   end
 

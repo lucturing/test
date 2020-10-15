@@ -38,22 +38,29 @@ RSpec.describe Transfers::Processor do
         Transfers::ProcessingError,
         "#{xfer.id} has already been processed"
       )
+      expect(xfer.reload.error_message).to eq nil
     end
 
     it 'raises if the from is not a valid object' do
-      xfer.from = User.new
+      xfer.from = create(:user)
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
         "'from' must be an Account, Counterparty or a Goal"
       )
+      expect(xfer.reload.error_message).to eq 'invalid from_type'
+      expect(xfer.canceled_at).to_not eq nil
+      expect(xfer.canceled_by_user).to eq false
     end
 
     it 'raises if the to is not a valid object' do
-      xfer.to = User.new
+      xfer.to = create(:user)
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
         "'to' must be an Account, Counterparty or a Goal"
       )
+      expect(xfer.reload.error_message).to eq 'invalid to_type'
+      expect(xfer.canceled_at).to_not eq nil
+      expect(xfer.canceled_by_user).to eq false
     end
   end
 

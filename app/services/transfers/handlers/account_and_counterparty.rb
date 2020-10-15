@@ -8,18 +8,33 @@ module Transfers
                 )
         end
         unless from.class.to_s.in?(%w[Counterparty Account])
+          transfer.update(
+            error_message: 'invalid from_type',
+            canceled_at: Time.now.utc,
+            canceled_by_user: false
+          )
           raise Transfers::ProcessingError.new(
                   "'from' must be an Account or a Counterparty"
                 )
         end
 
         unless to.class.to_s.in?(%w[Counterparty Account])
+          transfer.update(
+            error_message: 'invalid to_type',
+            canceled_at: Time.now.utc,
+            canceled_by_user: false
+          )
           raise Transfers::ProcessingError.new(
                   "'to' must be an Account or a Counterparty"
                 )
         end
         if (from.is_a?(Account) && from.demo?) ||
              (to.is_a?(Account) && to.demo?)
+          transfer.update(
+            error_message: 'demo accounts cannot transfer funds',
+            canceled_at: Time.now.utc,
+            canceled_by_user: false
+          )
           raise Transfers::ProcessingError.new(
                   'Demo accounts cannot transfer funds'
                 )
@@ -38,7 +53,8 @@ module Transfers
             status: 'canceled',
             processed_at: Time.now.utc,
             canceled_by_user: false,
-            canceled_at: Time.now.utc
+            canceled_at: Time.now.utc,
+            error_message: 'counterparty not registed with TP'
           )
           msg =
             "Counterparty #{

@@ -10,6 +10,7 @@ module Mutations
       argument :include_chat_history, Boolean, required: false
       argument :include_sender, Boolean, required: false
       argument :root_email_id, ID, required: false
+      argument :attachments, [ApolloUploadServer::Upload], required: false
 
       field :cx_email, Types::AdminCxEmailType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -21,7 +22,8 @@ module Mutations
         conversation_id: nil,
         include_chat_history: false,
         include_sender: true,
-        root_email_id: nil
+        root_email_id: nil,
+        attachments: []
       )
         unless current_admin
           return(
@@ -76,24 +78,29 @@ module Mutations
             root_email_id:
               root_email_id ? root_email_id : conversation&.first_email&.id
           )
-        email.deliver
-        AdminLog.create(
-          action: 'Mutations::Admin::CreateCxEmail',
-          params: {
-            to: to,
-            subject: sendable_subject,
-            content: sendable_content.truncate(60) + '...',
-            conversation_id: conversation_id,
-            include_chat_history: include_chat_history,
-            include_sender: include_sender
-          },
-          admin: current_admin,
-          ip_address: context.dig(:log_params, :ip_address),
-          browser: context.dig(:log_params, :browser),
-          conversation_id: context.dig(:log_params, :conversation_id)
-        )
 
-        OpenStruct.new(cx_email: email, errors: [])
+        if email.persisted?
+          attachments.map do |attachment|
+            SecureFiles::CxUploader.new(
+              file: attachment, creator: current_admin, cx_email: email
+            ).process
+          end
+          email.reload
+          email.deliver
+
+          AdminLog.create(
+            action: 'Mutations::Admin::CreateCxEmail',
+            params: { to: to, cx_email_id: email.id },
+            admin: current_admin,
+            ip_address: context.dig(:log_params, :ip_address),
+            browser: context.dig(:log_params, :browser),
+            conversation_id: context.dig(:log_params, :conversation_id)
+          )
+
+          OpenStruct.new(cx_email: email, errors: [])
+        else
+          OpenStruct.new(cx_email: nil, errors: model_errors(email))
+        end
       end
     end
   end

@@ -40,12 +40,22 @@ module Transfers
               )
       end
       unless from.class.to_s.in?(%w[Goal Counterparty Account])
+        transfer.update(
+          error_message: 'invalid from_type',
+          canceled_at: Time.now.utc,
+          canceled_by_user: false
+        )
         raise Transfers::ProcessingError.new(
                 "'from' must be an Account, Counterparty or a Goal"
               )
       end
 
       unless to.class.to_s.in?(%w[Goal Counterparty Account])
+        transfer.update(
+          error_message: 'invalid to_type',
+          canceled_at: Time.now.utc,
+          canceled_by_user: false
+        )
         raise Transfers::ProcessingError.new(
                 "'to' must be an Account, Counterparty or a Goal"
               )
