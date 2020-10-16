@@ -5,9 +5,10 @@ module Resolvers
       argument :ids, [ID], required: false
       argument :page, Integer, required: false
       argument :search, String, required: false
+      argument :concierge_id, ID, required: false
       type Types::AdminUsersPaginationType, null: true
 
-      def resolve(ids: [], page: 1, search: nil)
+      def resolve(ids: [], page: 1, search: nil, concierge_id: nil)
         unless current_admin
           return OpenStruct.new(users: ::User.none, page_count: 1)
         end
@@ -40,10 +41,15 @@ module Resolvers
           users = ::User.where(pfm_user_id: pfm_user_ids)
         else
           users = ::User.all
-        end.order(created_at: :desc)
+        end
+
+        users = users.where(concierge_id: concierge_id) if concierge_id
 
         OpenStruct.new(
-          users: users.paginate(page: page, per_page: PER_PAGE),
+          users:
+            users.order(created_at: :desc).paginate(
+              page: page, per_page: PER_PAGE
+            ),
           page_count: (users.count.to_f / PER_PAGE).ceil
         )
       end
