@@ -35,5 +35,21 @@ module Types
     def transferrable_type
       'Account'
     end
+
+    field :over_age_threshold, Boolean, null: true
+    def over_age_threshold
+      @object.created_at >
+        Transfers::CompletionEstimator::AGE_THRESHOLD.days.ago
+    end
+
+    field :transfer_hold_days, Int, null: true
+    def transfer_hold_days
+      threshold = Transfers::CompletionEstimator::AGE_THRESHOLD.days.ago
+      if @object.created_at > threshold
+        Transfers::CompletionEstimator::NORMAL_HOLD_DAYS
+      else
+        Transfers::CompletionEstimator::NEW_HOLD_DAYS
+      end
+    end
   end
 end

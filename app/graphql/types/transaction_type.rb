@@ -57,5 +57,14 @@ module Types
     field :code,
           String,
           null: true, description: 'The internal code of the transaction'
+
+    field :transfer_completion_estimate,
+          String,
+          null: true,
+          description: 'The date the associated transfer will be completed'
+    def transfer_completion_estimate
+      return nil unless @object.transfer_id
+      @object.transfer&.completion_estimate&.iso8601
+    end
   end
 end
