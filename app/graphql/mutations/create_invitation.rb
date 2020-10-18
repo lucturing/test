@@ -61,6 +61,10 @@ module Mutations
         )
       end
 
+      unless BetaEmail.exists?(email: email)
+        BetaEmail.create(email: email, creator: Admin.system_account)
+      end
+
       invitation = nil
       if current_user.invitations.unclaimed.empty?
         clean_number = phone_number.gsub(/\D+/, '')
