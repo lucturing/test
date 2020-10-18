@@ -8,11 +8,15 @@ module Mutations
     argument :list,
              Types::Enum::MailingListsType,
              required: true, description: 'The list to subscribe the email to'
+    argument :features,
+             [String],
+             required: false,
+             description: 'Any features to convert to list merge vars'
 
     field :ok, Boolean, null: false
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(email:, list:)
+    def resolve(email:, list:, features: [])
       unless email.present? && email.include?('@')
         return(
           OpenStruct.new(
@@ -38,7 +42,16 @@ module Mutations
         )
       end
 
-      lister.subscribe(email: email, list: list)
+      merge_vars = {}
+
+      if features.present?
+        merge_vars['BILLS_INT'] = features.include?('bills')
+        merge_vars['GOALS_INT'] = features.include?('goals')
+        merge_vars['CONC_INT'] = features.include?('concierge')
+        merge_vars['FEES_INT'] = features.include?('no_fees')
+      end
+
+      lister.subscribe(email: email, list: list, merge_fields: merge_vars)
 
       OpenStruct.new(ok: true, errors: [])
     end

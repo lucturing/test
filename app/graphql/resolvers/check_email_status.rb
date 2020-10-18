@@ -36,7 +36,9 @@ module Resolvers
         )
       end
 
-      beta_listed = BetaEmail.where('lower(email) = ?', email.downcase).exists?
+      beta_listed =
+        email.include?('askzeta.com') ||
+          BetaEmail.where('lower(email) = ?', email.downcase).exists?
 
       if pfm_user
         return(
