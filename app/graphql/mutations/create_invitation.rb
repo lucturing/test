@@ -62,7 +62,7 @@ module Mutations
       end
 
       unless BetaEmail.exists?(email: email)
-        BetaEmail.create(email: email, creator: Admin.system_account)
+        BetaEmail.create(email: email, creator: ::Admin.system_account)
       end
 
       invitation = nil
