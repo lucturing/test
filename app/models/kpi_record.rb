@@ -45,13 +45,19 @@ class KpiRecord < ApplicationRecord
     record
   end
 
+  def aggregator
+    @aggregator ||=
+      if scope
+        Kpis::CohortEngagementData.new(
+          range_start: range_start, range_end: range_end, cohort: scope
+        )
+      else
+        Kpis::DashboardData.new(range_start: range_start, range_end: range_end)
+      end
+  end
+
   def update_data
-    update(
-      data:
-        Kpis::DashboardData.new(
-          range_start: range_start, range_end: range_end, range_type: range_type
-        ).present
-    )
+    update(data: aggregator.present)
   end
 
   def range_end

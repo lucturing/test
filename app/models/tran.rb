@@ -57,6 +57,7 @@ class Tran < ApplicationRecord
   scope :debit, -> { where('amount_in_cents < ?', 0) }
 
   scope :not_hold, -> { where.not(tp_type: 'hold') }
+  scope :real, -> { where.not(tp_id: nil) }
 
   before_create :set_display_date
   after_create :handle_create

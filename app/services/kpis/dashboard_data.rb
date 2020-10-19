@@ -1,17 +1,10 @@
 module Kpis
-  class DashboardData
-    FEE_PER_ACCOUNT_IN_CENTS = 500
-    FEE_PER_APP_IN_CENTS = 1500
-    FEE_PER_CARD_IN_CENTS = 500
-    INTERCHANGE_RATE = 0.01
-    PORTIONALITY_FOR_INTERCHANGE = 0.3
+  class DashboardData < Base
+    attr_reader :range_start, :range_end
 
-    attr_reader :range_start, :range_end, :range_type
-
-    def initialize(range_start:, range_end:, range_type:)
+    def initialize(range_start:, range_end:)
       @range_start = range_start
       @range_end = range_end
-      @range_type = range_type
     end
 
     def present
@@ -86,7 +79,7 @@ module Kpis
     # Transaction Metrics
     def total_debit_transaction_value
       @total_debit_transaction_value ||=
-        Tran.where(occurred_at: range_start..range_end).debit.sum(
+        Tran.real.where(occurred_at: range_start..range_end).debit.sum(
           :amount_in_cents
         ).to_i.abs
     end
