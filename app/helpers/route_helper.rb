@@ -12,7 +12,7 @@ module RouteHelper
   end
 
   def invitation_claim_url(token)
-    to_url "onboarding/partner-welcome?claimToken=#{token}"
+    to_url "auth/invited/welcome/confirm-invite?claimToken=#{token}"
   end
 
   def overview_url
