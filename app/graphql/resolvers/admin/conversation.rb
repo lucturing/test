@@ -14,7 +14,7 @@ module Resolvers
           browser: context.dig(:log_params, :browser),
           conversation_id: convo.id
         )
-        current_admin.id == convo.assigned_admin_id ? convo : nil
+        convo
       end
     end
   end
