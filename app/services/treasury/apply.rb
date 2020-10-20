@@ -36,7 +36,7 @@ module Treasury
         elsif data.status == MANUAL_REVIEW
           account_application.users.map do |u|
             AnalyticsEvent.create(
-              pfm_identity: user.reportable_identity,
+              pfm_identity: u.reportable_identity,
               name: 'application-submitted',
               data: { response: 'other' },
               source: 'ruby',
@@ -47,9 +47,11 @@ module Treasury
 
         if data.account_id.present? && account_application.account.nil?
           unless ::Account.not_demo.where(id: data.account_id).exists?
-            Account.new.create_from_id(
-              id: data.account_id, account_application: account_application
-            )
+            acc =
+              Account.new.create_from_id(
+                id: data.account_id, account_application: account_application
+              )
+            account_application.update(account_id: acc.id)
           end
           ActivityEvent.create(
             user:
