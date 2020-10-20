@@ -14,12 +14,15 @@ module Kpis
         apps_approved_ct: apps_approved.count,
         apps_rejected_ct: apps_rejected.count,
         apps_manual_review_ct: apps_manually_reviewed.count,
-        avg_to_submit_days: avg(days_to_submit_app_collection),
-        avg_to_approval_days: median(days_to_submit_app_collection),
+        avg_to_submit_days: avg(days_to_submit_app_collection, round: true),
+        avg_to_approval_days:
+          median(days_to_submit_app_collection, round: true),
         accounts_funded_perc: accounts_funded_perc,
         accounts_with_transaction_ct: accounts_ids_with_transactions.count,
-        avg_engagement_per_couple_days: avg(days_couple_engaged_collection),
-        med_engagement_per_couple_days: median(days_couple_engaged_collection),
+        avg_engagement_per_couple_days:
+          avg(days_couple_engaged_collection, round: true),
+        med_engagement_per_couple_days:
+          median(days_couple_engaged_collection, round: true),
         couples_with_active_goals_ct: couples_with_active_goals_ct,
         avg_active_goals_per_couple_ct: avg(active_goals_per_couple_collection),
         med_active_goals_per_couple_ct:

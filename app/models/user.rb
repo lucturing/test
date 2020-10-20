@@ -80,6 +80,7 @@ class User < ApplicationRecord
   after_create :initialize_identity
   after_create :log_creation
   before_create :set_verification_code
+  before_create :set_cohort
 
   ADMINS = {
     kevin: 'kevin@askzeta.com',
@@ -96,6 +97,10 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def set_cohort
+    self.cohort = 'cohort-a'
   end
 
   def main_account
