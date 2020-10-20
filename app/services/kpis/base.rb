@@ -7,14 +7,15 @@ module Kpis
     PORTIONALITY_FOR_INTERCHANGE = 0.3
 
     def avg(arr)
-      arr.sum.to_f / arr.size
+      ('%.2f' % (arr.sum.to_f / arr.size)).to_f
     end
 
     def median(arr)
       return nil if arr.empty?
       sorted = arr.sort
       len = sorted.length
-      (sorted[(len - 1) / 2] + sorted[len / 2]) / 2.0
+      base = (sorted[(len - 1) / 2] + sorted[len / 2]) / 2.0
+      ('%.2f' % base).to_f
     end
   end
 end

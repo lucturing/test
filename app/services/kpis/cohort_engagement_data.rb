@@ -100,7 +100,7 @@ module Kpis
 
     def accounts_funded_perc
       funded_ct = accounts.where.not(initially_funded_at: nil).count
-      (funded_ct.to_f / accounts.count) * 100
+      ('%.2f' % ((funded_ct.to_f / accounts.count) * 100)).to_f
     end
 
     def accounts_ids_with_transactions

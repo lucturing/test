@@ -5,11 +5,14 @@ module KpiRecords
     queue_as :low
 
     def perform(date: Time.now.utc.to_date.to_s, range_type: 'all', scope: nil)
+      cohorts = User.distinct(:cohort).pluck(:cohort).compact
       if range_type == 'all'
-        cohorts = User.distinct(:cohort).pluck(:cohort).compact
-        range_types = KpiRecord::RANGE_TYPES
-        range_types.each do |rt|
-          UpdateJob.perform_later(date: date, range_type: rt)
+        KpiRecord::RANGE_TYPES.each do |rt|
+          unless rt == 'alltime'
+            # dont do alltime for the full user set
+            UpdateJob.perform_later(date: date, range_type: rt)
+          end
+          # for each cohort, do the range time including all time
           cohorts.map do |cohort|
             UpdateJob.perform_later(date: date, range_type: rt, scope: cohort)
           end

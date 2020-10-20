@@ -9,7 +9,7 @@ module KpiRecords
     end
 
     def data
-      @date ||= OpenStruct.new(record.data)
+      @data ||= OpenStruct.new(record.data)
     end
 
     def present

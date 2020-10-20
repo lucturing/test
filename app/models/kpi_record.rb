@@ -16,7 +16,7 @@
 #  index_kpi_records_on_scope                                 (scope)
 #
 class KpiRecord < ApplicationRecord
-  RANGE_TYPES = %w[month day]
+  RANGE_TYPES = %w[month day alltime]
   TZ_CODE = 'Pacific Time (US & Canada)'
 
   def self.adjusted_date_for_range(date:, range_type:)
@@ -25,6 +25,8 @@ class KpiRecord < ApplicationRecord
         date.beginning_of_month
       elsif range_type == 'day'
         date.beginning_of_day
+      elsif range_type == 'alltime'
+        DateTime.parse('01-01-2020').beginning_of_day
       end
 
     range_start =
@@ -66,16 +68,21 @@ class KpiRecord < ApplicationRecord
         range_start + 1.day - 1.second
       elsif range_type == 'month'
         range_start + 1.month - 1.second
+      elsif range_type == 'alltime'
+        range_start + 2.years - 1.second
       else
         range_start
       end.in_time_zone('UTC')
   end
 
   def presenter
-    scope.nil? ? KpiRecords::DashboardPresenter : KpiRecords::CohortPresenter
+    obj =
+      scope.nil? ? KpiRecords::DashboardPresenter : KpiRecords::CohortPresenter
+    obj.new(record: self)
   end
 
   def last_sibling
+    return nil if range_type == 'alltime'
     return @last_sibling if @last_sibling
     modifier = range_type == 'month' ? 1.month : 1.day
     return nil unless modifier

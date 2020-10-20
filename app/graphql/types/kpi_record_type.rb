@@ -45,7 +45,7 @@ module Types
             'The KPI record right before this one based on range type'
     def last_sibling
       return nil unless @object.last_sibling
-      @object.presenter.new(record: @object.last_sibling).present
+      @object.last_sibling.presenter.present
     end
   end
 end

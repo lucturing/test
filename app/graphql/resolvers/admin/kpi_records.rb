@@ -17,14 +17,12 @@ module Resolvers
             KpiRecord.adjusted_date_for_range(
               range_type: range, date: DateTime.parse(date)
             )
-          base = KpiRecord.where(range_start: range_start, range_type: range)
-          if cohort.to_s.present?
-            records << base.where(scope: cohort)
-          else
-            records << base
-          end
+          records <<
+            KpiRecord.where(
+              range_start: range_start, range_type: range, scope: cohort
+            )
         end
-        records.flatten.map { |r| r.presenter.new(record: r).present }
+        records.flatten.map { |r| r.presenter.present }
       end
     end
   end
