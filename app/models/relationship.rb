@@ -19,8 +19,11 @@
 class Relationship < ApplicationRecord
   belongs_to :primary_user, class_name: 'User'
   has_many :admin_notes, as: :source
+  has_one :bill_info
 
   scope :active, -> { where(ended_at: nil) }
+
+  after_create :generate_bill_info_initial_state
 
   class << self
     def create_couple(user:, partner:, status: 'dating')
@@ -35,5 +38,10 @@ class Relationship < ApplicationRecord
 
   def users
     @users ||= User.where(id: user_ids)
+  end
+
+  def generate_bill_info_initial_state
+    return true if bill_info.present?
+    self.create_bill_info
   end
 end
