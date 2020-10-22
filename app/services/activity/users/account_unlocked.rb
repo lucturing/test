@@ -1,0 +1,23 @@
+module Activity
+  module Users
+    class AccountUnlocked < Activity::Base
+      EVENT = 'user_account_unlocked'
+
+      def account
+        @account ||= user.accounts.find_by(id: meta['id'])
+      end
+
+      def process
+        user.update(locked_at: nil, locked_by: nil)
+        SlackNotifier.send(
+          "Account #{account.id} has just been unlocked.",
+          eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
+        )
+      end
+
+      def process_async
+        process # no need for async
+      end
+    end
+  end
+end

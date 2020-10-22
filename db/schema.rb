@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_10_15_214103) do
+ActiveRecord::Schema.define(version: 2020_10_22_194410) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -202,6 +202,16 @@ ActiveRecord::Schema.define(version: 2020_10_15_214103) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["email"], name: "index_beta_emails_on_email"
+  end
+
+  create_table "bill_infos", force: :cascade do |t|
+    t.jsonb "data", default: {}, null: false
+    t.integer "relationship_id", null: false
+    t.integer "last_editor_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.jsonb "shared_split_data", default: {}, null: false
+    t.index ["relationship_id"], name: "index_bill_infos_on_relationship_id", unique: true
   end
 
   create_table "cards", force: :cascade do |t|
@@ -757,8 +767,12 @@ ActiveRecord::Schema.define(version: 2020_10_15_214103) do
     t.boolean "demo", default: false, null: false
     t.date "pending_partner_date_of_birth"
     t.integer "concierge_id"
+    t.datetime "locked_at"
+    t.string "locked_by_type"
+    t.integer "locked_by_id"
     t.index ["cohort"], name: "index_users_on_cohort"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
+    t.index ["locked_at"], name: "index_users_on_locked_at"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
     t.index ["tp_id"], name: "index_users_on_tp_id"
     t.index ["tp_person_id"], name: "index_users_on_tp_person_id", unique: true

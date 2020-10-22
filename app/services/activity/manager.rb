@@ -37,6 +37,8 @@ module Activity
       partner_claimed: Activity::Users::PartnerClaimed,
       posted_ach: Activity::Transactions::PostedAch,
       use_card_reminder: Activity::Cards::UseCardReminder,
+      user_account_locked: Activity::Users::AccountLocked,
+      user_account_unlocked: Activity::Users::AccountUnlocked,
       user_created: Activity::Users::Created
     }
 

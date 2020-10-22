@@ -6,6 +6,8 @@
 #  cohort                        :string
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
+#  locked_at                     :datetime
+#  locked_by_type                :string
 #  onboarding_status             :string
 #  pending_partner_date_of_birth :date
 #  pending_partner_first_name    :string
@@ -24,6 +26,7 @@
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
 #  concierge_id                  :integer
+#  locked_by_id                  :integer
 #  pfm_user_id                   :integer          not null
 #  tp_id                         :string
 #  tp_person_id                  :string
@@ -32,6 +35,7 @@
 #
 #  index_users_on_cohort        (cohort)
 #  index_users_on_concierge_id  (concierge_id)
+#  index_users_on_locked_at     (locked_at)
 #  index_users_on_pfm_user_id   (pfm_user_id)
 #  index_users_on_tp_id         (tp_id)
 #  index_users_on_tp_person_id  (tp_person_id) UNIQUE
@@ -46,6 +50,8 @@ class User < ApplicationRecord
 
   belongs_to :pfm_user
   belongs_to :concierge, optional: true, class_name: 'Admin'
+  belongs_to :locked_by, optional: true, polymorphic: true
+
   has_one :profile
   has_many :alerts
   has_many :invitations, foreign_key: :sender_id
@@ -97,6 +103,10 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def locked?
+    locked_at.present?
   end
 
   def set_cohort
