@@ -8,6 +8,7 @@ module Accounts
 
     def lock
       account.users.map do |user|
+        next if user.locked?
         ActivityEvent.create(
           event: Activity::Users::AccountLocked::EVENT,
           user: user,
@@ -18,6 +19,7 @@ module Accounts
 
     def unlock
       account.users.map do |user|
+        next unless user.locked?
         ActivityEvent.create(
           event: Activity::Users::AccountUnlocked::EVENT,
           user: user,

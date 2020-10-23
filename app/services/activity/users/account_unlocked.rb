@@ -10,7 +10,7 @@ module Activity
       def process
         user.update(locked_at: nil, locked_by: nil)
         SlackNotifier.send(
-          "Account #{account.id} has just been unlocked.",
+          "User #{user.id} with account #{account.id} has just been unlocked.",
           eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
         )
       end

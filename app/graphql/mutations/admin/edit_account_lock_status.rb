@@ -38,23 +38,10 @@ module Mutations
           )
         end
 
-        if locked && account.tp_locked
-          return(
-            OpenStruct.new(
-              account: nil, errors: [error_response('id', 'is already locked')]
-            )
-          )
-        elsif !locked && !account.tp_locked
-          return(
-            OpenStruct.new(
-              account: nil,
-              errors: [error_response('id', 'is already unlocked')]
-            )
-          )
-        elsif locked && !account.tp_locked
-          Accounts::Locker.new(account: account).unlock
-        elsif !locked && account.tp_locked
+        if locked
           Accounts::Locker.new(account: account).lock
+        elsif !locked
+          Accounts::Locker.new(account: account).unlock
         end
 
         OpenStruct.new(account: account.reload, errors: [])

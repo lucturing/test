@@ -8,7 +8,9 @@ module Resolvers
       return ::Conversation.none unless current_user
 
       if current_user.locked?
-        return ::Conversation.where(code: ::Conversation::LOCKED_CODE)
+        return(
+          current_user.conversations.where(code: ::Conversation::LOCKED_CODE)
+        )
       end
 
       if include_deleted

@@ -1,6 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Accounts::Locker do
+  let!(:system_account) { create(:system_account_admin) }
   let!(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:subject) { described_class.new(account: account) }
