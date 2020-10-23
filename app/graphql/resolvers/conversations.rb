@@ -7,6 +7,10 @@ module Resolvers
     def resolve(include_deleted: false)
       return ::Conversation.none unless current_user
 
+      if current_user.locked?
+        return ::Conversation.where(code: ::Conversation::LOCKED_CODE)
+      end
+
       if include_deleted
         current_user.conversations.includes(:comments).order(
           'comments.created_at DESC'

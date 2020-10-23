@@ -13,6 +13,22 @@ module Activity
           "Account #{account.id} has just been locked.",
           eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
         )
+        convo =
+          Conversation.create(
+            subject: 'LOCKED ACCOUNT',
+            helpdesk: true,
+            chat_enabled: true,
+            code: Conversation::LOCKED_CODE
+          )
+        convo.user_conversations.create(user_id: user.id)
+        msg =
+          "Hi #{
+            user.first_name
+          }, your Zeta Joint Card account has been locked and you will no longer be able to use your account and any debit cards for that account. Please message us if you believe this is in error."
+        comment =
+          Comment.create(
+            body: msg, creator: Admin.system_account, conversation: convo
+          )
       end
 
       def process_async
