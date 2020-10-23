@@ -100,7 +100,7 @@ class User < ApplicationRecord
   end
 
   def set_cohort
-    self.cohort = 'cohort-a'
+    self.cohort = 'alpha-a'
   end
 
   def main_account
