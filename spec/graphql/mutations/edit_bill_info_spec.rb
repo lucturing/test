@@ -2,8 +2,9 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::EditBillInfo do
-  let(:user) { create(:user) }
-  let(:partner) { create(:user) }
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+  let(:partner) { account.users.last }
   let!(:relationship) do
     Relationship.create_couple(user: user, partner: partner)
   end
@@ -19,6 +20,7 @@ describe Mutations::EditBillInfo do
       it 'returns an error response' do
         expect(subject.resolve(id: bill_info.id)).to eq OpenStruct.new(
              bill_info: nil,
+             account: nil,
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
              ]
@@ -49,13 +51,15 @@ describe Mutations::EditBillInfo do
       end
 
       context 'updating data' do
-        it 'updates the budgeted amounts' do
+        it 'updates the budgeted amounts and bill target' do
+          expect(account.bill_reserve_target_in_cents).to eq 0
           expect(bill_info.data).to eq BillInfo::INITIAL_STATE
           new_state = BillInfo::INITIAL_STATE
-          new_state[0]['amount_in_cents'] = 3500
-          new_state[1]['amount_in_cents'] = 10_000
+          new_state[0]['amountInCents'] = 3500
+          new_state[1]['amountInCents'] = 10_000
           subject.resolve(id: bill_info.id, data: new_state.to_json)
           expect(bill_info.reload.data).to eq new_state
+          expect(account.reload.bill_reserve_target_in_cents).to eq 13_500
         end
       end
     end

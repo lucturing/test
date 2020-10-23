@@ -15,6 +15,7 @@ module Mutations
                'An array of objects with specific bill schema - must be JSON encoded'
 
     field :bill_info, Types::BillInfoType, null: true
+    field :account, Types::AccountType, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(id:, shared_split_data: nil, data: nil)
@@ -22,6 +23,7 @@ module Mutations
         return(
           OpenStruct.new(
             bill_info: nil,
+            account: nil,
             errors: [error_response('user', 'must be signed in')]
           )
         )
@@ -34,7 +36,9 @@ module Mutations
       unless bill_info
         return(
           OpenStruct.new(
-            bill_info: nil, errors: [error_response('id', 'could not be found')]
+            bill_info: nil,
+            account: nil,
+            errors: [error_response('id', 'could not be found')]
           )
         )
       end
@@ -42,9 +46,16 @@ module Mutations
       if shared_split_data && shared_split_data.length > 0
         bill_info.update(shared_split_data: JSON.parse(shared_split_data))
       end
-      bill_info.update(data: JSON.parse(data)) if data && data.length > 0
+      if data && data.length > 0
+        updated_data = JSON.parse(data)
+        amounts = updated_data.map { |seg| seg['amountInCents'] }.map(&:to_i)
+        bill_target = amounts.sum
+        bill_info.update(data: updated_data)
+        account = bill_info.relationship.users.first.accounts.last
+        account.update(bill_reserve_target_in_cents: bill_target)
+      end
 
-      OpenStruct.new(bill_info: bill_info, errors: [])
+      OpenStruct.new(bill_info: bill_info, account: account, errors: [])
     end
   end
 end
