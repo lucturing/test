@@ -19,7 +19,7 @@ module DebuggingRoutes
             )
         end
       end
-      if ENV.fetch('SERVER_ENV', 'production') == 'development'
+      if ENV.fetch('SERVER_ENV', 'production').in?(%w[development preprod])
         mount GraphiQL::Rails::Engine, at: '/graphiql', graphql_path: '/graphql'
       end
       mount Sidekiq::Web, at: '/sidekiq'
