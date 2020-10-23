@@ -21,19 +21,20 @@ RSpec.describe Accounts::Locker do
         event: Activity::Users::AccountLocked::EVENT,
         user: user,
         meta: { id: account.id }
-      ).and_call_original
-      expect { subject.lock }.to change(ActivityEvent, :count).by(1)
+      )
+      subject.lock
     end
   end
 
   describe '#unlock' do
     it 'generates an activity event for lock status' do
+      user.update(locked_at: Time.now.utc)
       expect(ActivityEvent).to receive(:create).with(
         event: Activity::Users::AccountUnlocked::EVENT,
         user: user,
         meta: { id: account.id }
-      ).and_call_original
-      expect { subject.unlock }.to change(ActivityEvent, :count).by(1)
+      )
+      subject.unlock
     end
   end
 end
