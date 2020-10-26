@@ -76,7 +76,7 @@ module Mutations
         RecurringTransfers::Creator.new(
           data: args.except(:bill_info_partner_notify).to_h,
           user: current_user,
-          bill_info_notification: bill_info_partner_notify
+          bill_info_notification: args[:bill_info_partner_notify]
         )
       creator.create
       if creator.recurring_transfer.persisted?
