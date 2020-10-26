@@ -12,6 +12,7 @@ module Mutations
     field :user, Types::UserType, null: true
     field :new_user, Boolean, null: true
     field :pending_invitation_token, String, null: true
+    field :needs_beta_listed, Boolean, null: true
 
     field :errors, [Types::ErrorType], null: false
 
@@ -25,6 +26,7 @@ module Mutations
             {
               user: nil,
               token: nil,
+              needs_beta_listed: false,
               errors: [
                 error_response('password', 'Incorrect email or password')
               ],
@@ -39,12 +41,27 @@ module Mutations
       user = pfm_user.user
 
       if !user
+        unless BetaEmail.exists?(email: email)
+          return(
+            OpenStruct.new(
+              {
+                user: nil,
+                token: nil,
+                needs_beta_listed: true,
+                errors: [error_response('email', 'Must be on the beta list')],
+                new_user: true,
+                pending_invitation_token: nil
+              }
+            )
+          )
+        end
         pending_invitation = Invitation.find_by(email: email)
         if pending_invitation
           return(
             {
               user: nil,
               token: pfm_user.auth_token,
+              needs_beta_listed: false,
               errors: [],
               pending_invitation_token: pending_invitation.claim_token,
               new_user: false
@@ -68,16 +85,15 @@ module Mutations
         end
       end
 
-      return(
-        {
-          user: user,
-          token: pfm_user.auth_token,
-          errors: [],
-          global_tracking_id: user.global_tracking_id,
-          new_user: new_user,
-          pending_invitation_token: nil
-        }
-      )
+      {
+        user: user,
+        token: pfm_user.auth_token,
+        needs_beta_listed: false,
+        errors: [],
+        global_tracking_id: user.global_tracking_id,
+        new_user: new_user,
+        pending_invitation_token: nil
+      }
     end
   end
 end
