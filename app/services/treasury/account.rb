@@ -31,7 +31,20 @@ module Treasury
     def update(id:)
       account = Account.find_by(tp_id: id)
       data = Account.new(account: OpenStruct.new(tp_id: account.tp_id)).retrieve
-      account.update(params_from_data(data.to_h))
+      update_params = params_from_data(data.to_h)
+
+      previous_lock_status = account.tp_locked ? 'locked' : 'unlocked'
+      new_lock_status = update_params.tp_locked ? 'locked' : 'unlocked'
+
+      account.update(update_params)
+
+      if previous_lock_status == 'unlocked' && new_lock_status == 'locked'
+        Accounts::Locker.new(account: account).lock
+      elsif previous_lock_status == 'locked' && new_lock_status == 'unlocked'
+        Accounts::Locker.new(account: account).unlock
+      end
+
+      account
     end
 
     def create_from_id(id:, account_application:)

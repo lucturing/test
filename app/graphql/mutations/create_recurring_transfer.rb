@@ -53,6 +53,11 @@ module Mutations
              String,
              required: false,
              description: 'The date that the schedule should start based on'
+    argument :bill_info_partner_notify,
+             Boolean,
+             required: false,
+             description:
+               'Should we notify the partner of the split amounts from bill info?'
 
     field :recurring_transfer, Types::RecurringTransferType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -68,9 +73,20 @@ module Mutations
       end
 
       creator =
-        RecurringTransfers::Creator.new(data: args.to_h, user: current_user)
+        RecurringTransfers::Creator.new(
+          data: args.except(:bill_info_partner_notify).to_h,
+          user: current_user,
+          bill_info_notification: bill_info_partner_notify
+        )
       creator.create
       if creator.recurring_transfer.persisted?
+        if args[:bill_info_partner_notify]
+          ActivityEvent.create(
+            event: Activity::Transfers::BillInfoTransferCreated::EVENT,
+            user: current_user.partner,
+            meta: { id: creator.recurring_transfer.id }
+          )
+        end
         OpenStruct.new(
           recurring_transfer: creator.recurring_transfer, errors: []
         )

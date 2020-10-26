@@ -38,4 +38,6 @@ class Types::AdminAccountType < Types::BaseObject
     @object.initially_funded_at.present? ||
       (@object.users.pluck(:seen_ftes) || []).flatten.include?('funding')
   end
+
+  field :users, [Types::AdminUserType], null: true
 end

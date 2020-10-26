@@ -9,8 +9,8 @@ module Activity
         unless Alert.exists?(user_id: user.id, event: FUNDING_ALERT_EVENT)
           Alert.create(
             user: user,
-            title: 'Welcome to Zeta Joint Cards',
-            subtitle: "We can't wait to make your life a whole lot easier.",
+            title: 'Welcome to better banking.',
+            subtitle: 'Fund your account so we can ship your cards.',
             event: FUNDING_ALERT_EVENT
           )
         end

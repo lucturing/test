@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_10_21_162546) do
+ActiveRecord::Schema.define(version: 2020_10_22_194410) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -767,8 +767,12 @@ ActiveRecord::Schema.define(version: 2020_10_21_162546) do
     t.boolean "demo", default: false, null: false
     t.date "pending_partner_date_of_birth"
     t.integer "concierge_id"
+    t.datetime "locked_at"
+    t.string "locked_by_type"
+    t.integer "locked_by_id"
     t.index ["cohort"], name: "index_users_on_cohort"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
+    t.index ["locked_at"], name: "index_users_on_locked_at"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
     t.index ["tp_id"], name: "index_users_on_tp_id"
     t.index ["tp_person_id"], name: "index_users_on_tp_person_id", unique: true
