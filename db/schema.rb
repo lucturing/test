@@ -242,6 +242,10 @@ ActiveRecord::Schema.define(version: 2020_10_27_155435) do
     t.string "back_image_file_name"
     t.string "tp_id"
     t.datetime "submitted_at"
+    t.string "os_name"
+    t.string "os_version"
+    t.string "front_tp_file_id"
+    t.string "back_tp_file_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["creator_id"], name: "index_check_deposits_on_creator_id"

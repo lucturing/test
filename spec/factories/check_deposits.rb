@@ -7,11 +7,15 @@
 #  back_image_file_name  :string
 #  front_image_file_name :string
 #  memo                  :string
+#  os_name               :string
+#  os_version            :string
 #  submitted_at          :datetime
 #  to_type               :string           not null
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
+#  back_tp_file_id       :string
 #  creator_id            :integer          not null
+#  front_tp_file_id      :string
 #  to_id                 :integer          not null
 #  tp_id                 :string
 #

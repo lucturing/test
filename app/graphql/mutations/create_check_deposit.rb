@@ -38,23 +38,44 @@ module Mutations
     field :check_deposit, Types::CheckDepositType, null: true
     field :errors, [Types::ErrorType], null: true
 
+    def upload_back_image(file)
+      up = SecureFiles::CheckImageUploader.new(file: file).process
+      tp =
+        Treasury::File.new.create(
+          params: {
+            content_hash: Digest::SHA1.digest(File.read(file.tempfile)),
+            content_length: File.size(file.tempfile),
+            content_type: file.content_type
+          }
+        )
+      [up, tp]
+    end
+
     def resolve(
-      front_image:, back_image:, to_id:, to_type:, amount_in_cents:, memo: '', os_name:, os_version:
+      front_image:,
+      back_image:,
+      to_id:,
+      to_type:,
+      amount_in_cents:,
+      memo: '',
+      os_name:,
+      os_version:
     )
       unless current_user
         return(
           OpenStruct.new(
-            goals: [], errors: [error_response('user', 'must be signed in')]
+            check_deposit: [],
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
 
-      front_uploader =
-        SecureFiles::CheckImageUploader.new(file: front_image).process
-      if front_uploader.dig(:response, :status) != 200
+      front_uploader, front_tp_response = upload_front_image(front_image)
+      if front_uploader.dig(:response, :status) != 200 ||
+           !front_tp_response.data['id'].present?
         return(
           OpenStruct.new(
-            check_deposit: [],
+            check_deposit: nil,
             errors: [
               error_response(
                 'front_image',
@@ -64,10 +85,10 @@ module Mutations
           )
         )
       end
+      back_uploader, back_tp_response = upload_back_image(back_image)
 
-      back_uploader =
-        SecureFiles::CheckImageUploader.new(file: back_image).process
-      if back_uploader.dig(:response, :status) != 200
+      if back_uploader.dig(:response, :status) != 200 ||
+           !back_tp_response.data['id'].present?
         return(
           OpenStruct.new(
             check_deposit: [],
@@ -88,7 +109,11 @@ module Mutations
           to: to_obj,
           creator: current_user,
           back_image_file_name: back_uploader[:file_name],
-          front_image_file_name: front_uploader[:file_name]
+          front_image_file_name: front_uploader[:file_name],
+          os_name: os_name,
+          os_version: os_version,
+          back_tp_file_id: back_tp_response.data['id'],
+          front_tp_file_id: front_tp_response.data['id']
         )
 
       unless check_deposit.persisted?
@@ -99,12 +124,16 @@ module Mutations
         )
       end
 
-      depositer = Treasury::CheckDeposit.new.create(params: {
-        account_id: check_deposit.deposit_account.tp_id,
-        amount: "%2.f" % (amount_in_cents / 100),
-        back_image_file_id: '',
-        device:
-      })
+      depositer =
+        Treasury::CheckDeposit.new.create(
+          params: {
+            account_id: check_deposit.deposit_account.tp_id,
+            amount: '%2.f' % (amount_in_cents / 100),
+            back_image_file_id: '',
+            front_image_file_id: '',
+            device: { os_name: os_name, os_version: os_version }
+          }
+        )
 
       return OpenStruct.new(check_deposit: check_deposit, errors: [])
     end

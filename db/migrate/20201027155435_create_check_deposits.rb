@@ -10,7 +10,10 @@ class CreateCheckDeposits < ActiveRecord::Migration[6.0]
       t.string :back_image_file_name
       t.string :tp_id
       t.datetime :submitted_at
-
+      t.string :os_name
+      t.string :os_version
+      t.string :front_tp_file_id
+      t.string :back_tp_file_id
       t.timestamps
     end
 
