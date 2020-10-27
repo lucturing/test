@@ -39,6 +39,7 @@ class Conversation < ApplicationRecord
 
   GENERAL_CODE = 'general'
   SUPPORT_CODE = 'support'
+  LOCKED_CODE = 'locked'
   belongs_to :source, polymorphic: true, optional: true
   has_many :comments
   has_many :user_conversations

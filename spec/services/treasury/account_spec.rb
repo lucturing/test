@@ -4,8 +4,6 @@ RSpec.describe Treasury::Account do
   let(:account) { create(:account) }
   let(:subject) { described_class.new(account: account) }
 
-  before { allow(ENV).to receive(:[]).with('HT_ENABLED').and_return 'false' }
-
   describe '#initialize' do
     it 'optionally takes an account' do
       expect { described_class.new }.to_not raise_error

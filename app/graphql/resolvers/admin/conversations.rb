@@ -26,7 +26,9 @@ module Resolvers
           if filter == 'non_support'
             convos.where(code: ::Conversation::GENERAL_CODE)
           else
-            convos.where(code: ::Conversation::SUPPORT_CODE)
+            convos.where(
+              code: [::Conversation::SUPPORT_CODE, ::Conversation::LOCKED_CODE]
+            )
           end
 
         convos =

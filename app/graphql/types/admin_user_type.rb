@@ -15,6 +15,10 @@ module Types
     field :first_name, String, null: true
     field :invitations, [Types::InvitationType], null: true
     field :last_name, String, null: true
+    field :locked_at, String, null: true
+    def locked_at
+      @object.locked_at&.iso8601
+    end
     field :partner, Types::AdminUserType, null: true
     field :pending_partner_first_name, String, null: true
     field :pending_partner_last_name, String, null: true
