@@ -76,17 +76,10 @@ module Mutations
         RecurringTransfers::Creator.new(
           data: args.except(:bill_info_partner_notify).to_h,
           user: current_user,
-          bill_info_notification: args[:bill_info_partner_notify]
+          bill_info_notification: args[:bill_info_partner_notify] || false
         )
       creator.create
       if creator.recurring_transfer.persisted?
-        if args[:bill_info_partner_notify]
-          ActivityEvent.create(
-            event: Activity::Transfers::BillInfoTransferCreated::EVENT,
-            user: current_user.partner,
-            meta: { id: creator.recurring_transfer.id }
-          )
-        end
         OpenStruct.new(
           recurring_transfer: creator.recurring_transfer, errors: []
         )
