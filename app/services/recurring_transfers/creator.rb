@@ -19,13 +19,10 @@ module RecurringTransfers
 
     alias recurring_transfer obj
 
-    def initialize(
-      data:, user:, no_notify: false, bill_info_notification: false
-    )
+    def initialize(data:, user:, no_notify: false)
       @data_obj = OpenStruct.new(data.merge(creator_id: user.id))
       @user = user
       @no_notify = no_notify
-      @bill_info_notification = bill_info_notification
       @errors = []
       build
       self
@@ -58,17 +55,8 @@ module RecurringTransfers
             @errors << { field: attr.to_s, error: value.join(', ') }
           end
         else
-          if bill_info_notification &&
-               RecurringTransfer.where(
-                 creator: [obj.creator, obj.creator.partner].compact
-               ).empty?
-            ActivityEvent.create(
-              event: Activity::Transfers::BillInfoTransferCreated::EVENT,
-              user: obj.creator.partner,
-              meta: { id: obj.id }
-            )
-          elsif !no_notify && obj.creator.partner &&
-                (from_type == 'Goal' || to_type == 'Goal')
+          if !no_notify && obj.creator.partner &&
+               (from_type == 'Goal' || to_type == 'Goal')
             goal_id = from_type == 'Goal' ? from_id : to_id
             ActivityEvent.create(
               event: Activity::Goals::RecurringTransferCreated::EVENT,

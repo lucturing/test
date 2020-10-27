@@ -44,6 +44,8 @@ class Types::MutationType < Types::BaseObject
   field :send_direct_deposit, mutation: Mutations::SendDirectDeposit
   field :send_love_note, mutation: Mutations::SendLoveNote
   field :send_password_reset, mutation: Mutations::SendPasswordReset
+  field :send_partner_bill_info_event,
+        mutation: Mutations::SendPartnerBillInfoEvent
   field :send_sms, mutation: Mutations::SendSms
   field :skip_transfer, mutation: Mutations::SkipTransfer
   field :submit_account_application,

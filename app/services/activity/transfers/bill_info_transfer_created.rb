@@ -5,13 +5,13 @@ module Activity
 
       EVENT = 'bill_info_transfer_created'
 
-      def transfer
-        @transfer ||= RecurringTransfer.find(meta['id'])
-      end
-
       def process
         sender = user.partner
         bill_info = user.relationships.active.last.bill_info
+        if bill_info.shared_split_data.map { |seg| seg['percentage'] }.uniq ==
+             [100]
+          return
+        end
         split_segment =
           bill_info.shared_split_data.select { |seg| seg['userId'] == user.id }[
             0
