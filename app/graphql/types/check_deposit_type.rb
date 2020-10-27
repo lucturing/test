@@ -1,0 +1,26 @@
+module Types
+  class CheckDepositType < BaseObject
+    description 'A check deposit record'
+
+    field :id, ID, null: true
+    field :to_id, ID, null: true
+    field :to_type, String, null: true
+    field :to, Types::Union::TransferrableSource, null: true
+    field :memo, String, null: true
+    field :submitted_at, String, null: true
+    def submitted_at
+      @object.submitted_at&.iso8601
+    end
+
+    field :created_at, String, null: true
+    def created_at
+      @object.created_at&.iso8601
+    end
+
+    field :creator_id, ID, null: true
+    field :creator, Types::UserType, null: true
+
+    field :back_image_url, String, null: true
+    field :front_image_url, String, null: true
+  end
+end

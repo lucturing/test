@@ -4,6 +4,7 @@ class Types::MutationType < Types::BaseObject
   field :create_analytics_event, mutation: Mutations::CreateAnalyticsEvent
   field :create_counterparties, mutation: Mutations::CreateCounterparties
   field :create_invitation, mutation: Mutations::CreateInvitation
+  field :create_check_deposit, mutation: Mutations::CreateCheckDeposit
   field :create_comment, mutation: Mutations::CreateComment
   field :create_device_token, mutation: Mutations::CreateDeviceToken
   field :create_link_log, mutation: Mutations::CreateLinkLog
