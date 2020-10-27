@@ -60,17 +60,6 @@ describe Mutations::CreateRecurringTransfer do
              }
            ]
       end
-
-      it 'pass the bill info notification param into the creator' do
-        expect(RecurringTransfers::Creator).to receive(:new).with(
-          data: args, user: user, bill_info_notification: false
-        ).and_call_original
-        subject.resolve(args)
-        expect(RecurringTransfers::Creator).to receive(:new).with(
-          data: args, user: user, bill_info_notification: true
-        ).and_call_original
-        subject.resolve(args.merge(bill_info_partner_notify: true))
-      end
     end
   end
 
