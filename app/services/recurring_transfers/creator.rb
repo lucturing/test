@@ -25,6 +25,7 @@ module RecurringTransfers
       @data_obj = OpenStruct.new(data.merge(creator_id: user.id))
       @user = user
       @no_notify = no_notify
+      @bill_info_notification = bill_info_notification
       @errors = []
       build
       self
