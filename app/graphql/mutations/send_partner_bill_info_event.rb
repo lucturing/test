@@ -15,7 +15,7 @@ module Mutations
       end
 
       if RecurringTransfer.where(
-           creator: [obj.creator, obj.creator.partner].compact
+           creator_id: [current_user.id, current_user.partner.id].compact
          ).present?
         return OpenStruct.new(ok: true, errors: [])
       end
