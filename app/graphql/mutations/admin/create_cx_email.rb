@@ -46,10 +46,10 @@ module Mutations
         end
 
         sendable_subject =
-          if subject.include?('Zeta ID') || !conversation
+          if subject.include?('Zeta ID #') || !conversation
             subject
           else
-            subject + " | Zeta ID #{conversation.id}"
+            subject + " | Zeta ID ##{conversation.id}"
           end
         sendable_content = content
 
