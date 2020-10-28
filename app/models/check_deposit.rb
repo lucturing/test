@@ -46,6 +46,11 @@ class CheckDeposit < ApplicationRecord
     end
   end
 
+  def update_from_tp
+    CheckDeposits::Updater.new(check_deposit: self).process
+    self.reload
+  end
+
   def back_image_url
     SecureFiles::CheckImageUploader.get_url_for(back_image_file_name)
   end
