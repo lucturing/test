@@ -1,0 +1,20 @@
+class MailgunClient
+  def send(
+    from: 'support@cx.askzeta.com', to:, subject:, content:, attachments: []
+  )
+    mb = Mailgun::MessageBuilder.new
+    mb.from(from)
+    mb.add_recipient(:to, to)
+    mb.subject(subject)
+    mb.body_text(content)
+    mb.body_html("<html><body>#{content}</body></html>")
+
+    attachments.map { |att| mb.add_attachment(att.tempfile, att.file_name) }
+
+    client.send_message ENV['CX_MAIL_DOMAIN'], mb
+  end
+
+  def client
+    @client ||= Mailgun::Client.new(ENV['CX_MAILGUN_KEY'])
+  end
+end

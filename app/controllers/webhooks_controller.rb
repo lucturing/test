@@ -23,9 +23,9 @@ class WebhooksController < ApplicationController
     Webhooks::MandrillJob.perform_later(id: record.id)
   end
 
-  def sendgrid_cx
-    Webhooks::SendgridJob.perform_later(
-      id: WebhookRecord.create(source: 'sendgrid-cx', params: params).id
+  def mailgun
+    Webhooks::MailgunJob.perform_later(
+      id: WebhookRecord.create(source: 'mailgun', params: params).id
     )
   end
 end
