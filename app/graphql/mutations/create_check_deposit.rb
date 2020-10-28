@@ -51,16 +51,7 @@ module Mutations
       [up, tp]
     end
 
-    def resolve(
-      front_image:,
-      back_image:,
-      to_id:,
-      to_type:,
-      amount_in_cents:,
-      memo: '',
-      os_name:,
-      os_version:
-    )
+    def resolve(**args)
       unless current_user
         return(
           OpenStruct.new(
@@ -70,72 +61,27 @@ module Mutations
         )
       end
 
-      front_uploader, front_tp_response = upload_front_image(front_image)
-      if front_uploader.dig(:response, :status) != 200 ||
-           !front_tp_response.data['id'].present?
+      creator = CheckDeposits::Creator.new(**args.merge(user: current_user))
+      creator.process
+      if creator.errors.present?
         return(
           OpenStruct.new(
             check_deposit: nil,
-            errors: [
-              error_response(
-                'front_image',
-                'encountered an error while uploading.'
-              )
-            ]
+            errors:
+              creator.errors.map do |err|
+                error_response(err.keys[0].to_s, err.values[0])
+              end
           )
         )
       end
-      back_uploader, back_tp_response = upload_back_image(back_image)
 
-      if back_uploader.dig(:response, :status) != 200 ||
-           !back_tp_response.data['id'].present?
+      unless creator.obj.id.present?
         return(
-          OpenStruct.new(
-            check_deposit: [],
-            errors: [
-              error_response(
-                'back_image',
-                'encountered an error while uploading.'
-              )
-            ]
-          )
+          OpenStruct.new(check_deposit: nil, errors: model_errors(creator.obj))
         )
       end
 
-      check_deposit =
-        CheckDeposit.create(
-          amount_in_cents: amount_in_cents,
-          memo: memo,
-          to: to_obj,
-          creator: current_user,
-          back_image_file_name: back_uploader[:file_name],
-          front_image_file_name: front_uploader[:file_name],
-          os_name: os_name,
-          os_version: os_version,
-          back_tp_file_id: back_tp_response.data['id'],
-          front_tp_file_id: front_tp_response.data['id']
-        )
-
-      unless check_deposit.persisted?
-        return(
-          OpenStruct.new(
-            check_deposit: nil, errors: model_errors(check_deposit)
-          )
-        )
-      end
-
-      depositer =
-        Treasury::CheckDeposit.new.create(
-          params: {
-            account_id: check_deposit.deposit_account.tp_id,
-            amount: '%2.f' % (amount_in_cents / 100),
-            back_image_file_id: '',
-            front_image_file_id: '',
-            device: { os_name: os_name, os_version: os_version }
-          }
-        )
-
-      return OpenStruct.new(check_deposit: check_deposit, errors: [])
+      return OpenStruct.new(check_deposit: creator.obj, errors: [])
     end
   end
 end

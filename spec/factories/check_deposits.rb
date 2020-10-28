@@ -11,6 +11,8 @@
 #  os_version            :string
 #  submitted_at          :datetime
 #  to_type               :string           not null
+#  tp_error              :string
+#  tp_status             :string
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
 #  back_tp_file_id       :string
@@ -24,17 +26,15 @@
 #  index_check_deposits_on_creator_id         (creator_id)
 #  index_check_deposits_on_to_id_and_to_type  (to_id,to_type)
 #  index_check_deposits_on_tp_id              (tp_id) UNIQUE
+#  index_check_deposits_on_tp_status          (tp_status)
 #
 FactoryBot.define do
   factory :check_deposit do
     creator_id { 1 }
-    to_id { 1 }
-    to_type { "MyString" }
+    to { create(:account) }
     amount_in_cents { 1 }
-    memo { "MyString" }
-    front_image_url { "MyString" }
-    back_image_url { "MyString" }
-    tp_id { "MyString" }
-    submitted_at { "2020-10-27 11:54:35" }
+    memo { 'MyString' }
+    tp_id { 'MyString' }
+    submitted_at { '2020-10-27 11:54:35' }
   end
 end

@@ -11,6 +11,8 @@
 #  os_version            :string
 #  submitted_at          :datetime
 #  to_type               :string           not null
+#  tp_error              :string
+#  tp_status             :string
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
 #  back_tp_file_id       :string
@@ -24,12 +26,25 @@
 #  index_check_deposits_on_creator_id         (creator_id)
 #  index_check_deposits_on_to_id_and_to_type  (to_id,to_type)
 #  index_check_deposits_on_tp_id              (tp_id) UNIQUE
+#  index_check_deposits_on_tp_status          (tp_status)
 #
 class CheckDeposit < ApplicationRecord
   belongs_to :creator, class_name: 'User'
   belongs_to :to, polymorphic: true
 
   validates :amount_in_cents, :to_type, :to_id, :creator_id, presence: true
+
+  scope :in_tp, -> { where.not(tp_id: nil) }
+
+  # @todo - to implement
+  def self.enqueue_status_updates
+    in_tp.where(
+      submitted_at: 30.days.ago.beginning_of_day..Time.now.utc,
+      tp_status: %w[pending submitted sent]
+    ).find_each do |deposit|
+      CheckDeposits::StatusCheckerJob.perform_later(id: deposit.id)
+    end
+  end
 
   def back_image_url
     SecureFiles::CheckImageUploader.get_url_for(back_image_file_name)
@@ -51,13 +66,13 @@ class CheckDeposit < ApplicationRecord
 
   def deposit
     if tp_id.present?
-      raise Exception.new("CheckDeposit #{id} has already been submitted")
+      raise Exception.new("#{self.class} ##{id} has already been submitted")
     end
 
     Treasury::CheckDeposit.new.create(
       params: {
         account_id: deposit_account.tp_id,
-        amount: '%2.f' % (amount_in_cents / 100),
+        amount: '%.2f' % (amount_in_cents.to_f / 100),
         back_image_file_id: back_tp_file_id,
         front_image_file_id: front_tp_file_id,
         device: { os_name: os_name, os_version: os_version },

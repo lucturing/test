@@ -10,7 +10,6 @@ module Treasury
 
     def create(params:)
       @response = client.post(resource: RESOURCE, data: params)
-      response&.data
     end
   end
 end

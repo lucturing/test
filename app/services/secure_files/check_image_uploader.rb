@@ -29,11 +29,13 @@ module SecureFiles
     end
 
     def process
-      file_name =
-        "#{Time.now.utc.to_i}-#{file.original_filename.gsub(' ', '_')}"
       obj = bucket.object(file_name)
       resp = obj.upload_file(file.tempfile)
       { file_name: file_name, response: resp }
+    end
+
+    def file_name
+      "#{Time.now.utc.to_i}-#{file.original_filename.gsub(' ', '_')}"
     end
 
     def bucket

@@ -89,6 +89,18 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Cards::Unfrozen
     end
 
+    it 'has the correct processor for check_deposit_error' do
+      expect(
+        Activity::Manager::PROCESSORS[:check_deposit_error]
+      ).to eq Activity::CheckDeposits::DepositError
+    end
+
+    it 'has the correct processor for check_deposit_returned_error' do
+      expect(
+        Activity::Manager::PROCESSORS[:check_deposit_returned_error]
+      ).to eq Activity::CheckDeposits::ReturnedError
+    end
+
     it 'has the correct processor for counterparty_unlinked' do
       expect(
         Activity::Manager::PROCESSORS[:counterparty_unlinked]
