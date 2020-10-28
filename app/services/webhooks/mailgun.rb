@@ -22,7 +22,7 @@ module Webhooks
     def base_create_params
       {
         from: data.from,
-        to: data.to,
+        to: data['To'],
         delivered_at: Time.now.utc,
         subject: data.subject,
         content: data['stripped-text'],
