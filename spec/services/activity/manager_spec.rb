@@ -95,6 +95,12 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::CheckDeposits::DepositError
     end
 
+    it 'has the correct processor for check_deposit_partner_submitted' do
+      expect(
+        Activity::Manager::PROCESSORS[:check_deposit_partner_submitted]
+      ).to eq Activity::CheckDeposits::PartnerSubmitted
+    end
+
     it 'has the correct processor for check_deposit_returned_error' do
       expect(
         Activity::Manager::PROCESSORS[:check_deposit_returned_error]

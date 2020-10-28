@@ -8,7 +8,15 @@ module Activity
       end
 
       def process
-        # implement user notification
+        PushNotifications::Creator.new(
+          user: user,
+          title: 'Check Returned',
+          body:
+            'The check you deposited was returned by the issuing bank. Tap for more details.',
+          event: EVENT,
+          meta: meta.merge(grouping: 'check_deposit'),
+          no_rollup: true
+        ).create
       end
 
       def process_async

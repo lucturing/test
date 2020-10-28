@@ -8,7 +8,14 @@ module Activity
       end
 
       def process
-        # implement user notification
+        PushNotifications::Creator.new(
+          user: user,
+          title: 'Check Error',
+          body: 'There was an error with your check image',
+          event: EVENT,
+          meta: meta.merge(grouping: 'check_deposit'),
+          no_rollup: true
+        ).create
       end
 
       def process_async

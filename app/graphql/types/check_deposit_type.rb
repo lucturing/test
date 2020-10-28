@@ -23,5 +23,6 @@ module Types
 
     field :back_image_url, String, null: true
     field :front_image_url, String, null: true
+    field :tp_error, String, null: true
   end
 end

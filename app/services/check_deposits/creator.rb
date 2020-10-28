@@ -66,6 +66,11 @@ module CheckDeposits
             tp_status: resp.data['status'],
             submitted_at: Time.now.utc
           )
+          ActivityEvent.create(
+            user: user,
+            event: Activity::CheckDeposits::PartnerSubmitted::EVENT,
+            meta: { id: obj.id }
+          )
         else
           obj.update(submitted_at: Time.now.utc, tp_error: resp.data['error'])
           @errors << { submittal: resp.data['error'] }
