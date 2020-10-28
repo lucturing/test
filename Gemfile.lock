@@ -219,6 +219,8 @@ GEM
     lumberjack (1.2.6)
     mail (2.7.1)
       mini_mime (>= 0.1.1)
+    mailgun-ruby (1.1.10)
+      rest-client (~> 2.0)
     marcel (0.3.3)
       mimemagic (~> 0.3.2)
     method_source (1.0.0)
@@ -400,7 +402,6 @@ GEM
     rubocop-rspec (1.40.0)
       rubocop (>= 0.68.1)
     ruby-progressbar (1.10.1)
-    ruby_http_client (3.5.1)
     rubyzip (2.3.0)
     safe_yaml (1.0.5)
     sass-rails (6.0.0)
@@ -415,8 +416,6 @@ GEM
       sprockets (> 3.0)
       sprockets-rails
       tilt
-    sendgrid-ruby (6.3.4)
-      ruby_http_client (~> 3.4)
     sentry-raven (3.0.0)
       faraday (>= 1.0)
     shellany (0.0.1)
@@ -538,6 +537,7 @@ DEPENDENCIES
   listen
   lob
   lograge
+  mailgun-ruby
   mixpanel-ruby
   newrelic_rpm
   paper_trail
@@ -556,7 +556,6 @@ DEPENDENCIES
   rubocop
   rubocop-rspec
   sass-rails
-  sendgrid-ruby
   sentry-raven
   shoulda-matchers
   sidekiq

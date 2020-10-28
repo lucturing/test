@@ -5,7 +5,7 @@ module ApiRoutes
       post '/webhooks/plaid', to: 'webhooks#plaid'
       post '/webhooks/tp', to: 'webhooks#tp'
       post '/webhooks/mandrill', to: 'webhooks#mandrill'
-      post '/webhooks/sendgrid-cx', to: 'webhooks#sendgrid_cx'
+      post '/webhooks/mailgun', to: 'webhooks#mailgun'
       mount ActionCable.server, at: '/cable'
     end
   end

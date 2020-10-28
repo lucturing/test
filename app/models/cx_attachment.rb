@@ -33,6 +33,10 @@ class CxAttachment < ApplicationRecord
     end
   end
 
+  def tempfile
+    File.new(tempfile_path)
+  end
+
   def file_contents
     @file_contents ||= File.read(tempfile_path)
   end

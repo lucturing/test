@@ -1,5 +1,5 @@
 module Webhooks
-  class Sendgrid
+  class Mailgun
     attr_reader :record, :data
 
     def initialize(record:)

@@ -51,7 +51,7 @@ class CxEmail < ApplicationRecord
 
   def deliver
     response =
-      SendgridClient.new.send(
+      MailgunClient.new.send(
         from: from,
         to: to,
         subject: subject,
@@ -59,9 +59,8 @@ class CxEmail < ApplicationRecord
         attachments: cx_attachments
       )
     update(
-      status_code: response.status_code,
-      delivered_at:
-        response.status_code.to_s.in?(%w[200 201 202]) ? Time.now.utc : nil
+      status_code: response.code,
+      delivered_at: response.code.to_s.in?(%w[200 201 202]) ? Time.now.utc : nil
     )
   end
 

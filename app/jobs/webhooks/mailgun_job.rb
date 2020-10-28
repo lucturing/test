@@ -1,12 +1,12 @@
 module Webhooks
-  class SendgridJob < ActiveJob::Base
+  class MailgunJob < ActiveJob::Base
     queue_as :low
 
     def perform(id:)
       record = WebhookRecord.find_by(id: id)
       raise SafeJobRetryError unless record
 
-      Webhooks::Sendgrid.new(record: record).process
+      Webhooks::Mailgun.new(record: record).process
     end
   end
 end
