@@ -7,7 +7,7 @@ class MailgunClient
     mb.add_recipient(:to, to)
     mb.subject(subject)
     mb.body_text(content)
-    mb.body_html("<html><body>#{content}</body></html>")
+    mb.body_html("<html><body>#{content.gsub("\n", '<br />')}</body></html>")
 
     attachments.map { |att| mb.add_attachment(att.tempfile, att.file_name) }
 
