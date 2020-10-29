@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_10_28_031731) do
+ActiveRecord::Schema.define(version: 2020_10_29_181911) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -702,7 +702,9 @@ ActiveRecord::Schema.define(version: 2020_10_28_031731) do
     t.datetime "processed_notifications_at"
     t.string "code", default: "other"
     t.date "display_date"
+    t.integer "check_deposit_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
+    t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
     t.index ["code"], name: "index_trans_on_code"
     t.index ["display_date"], name: "index_trans_on_display_date"
     t.index ["goal_id"], name: "index_trans_on_goal_id"
