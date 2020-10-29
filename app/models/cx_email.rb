@@ -69,13 +69,15 @@ class CxEmail < ApplicationRecord
   end
 
   def convo_url
-    "https://jarvis.askzeta.com/support-session?id=#{convo.id}"
+    "https://jarvis.askzeta.com/support-session?id=#{conversation.id}"
   end
 
   def notify_zeta_of_convo_update
     if conversation && conversation.assigned_admin
       SlackNotifier.send(
-        "Inbound email for #{convo.assigned_admin.first_name} at #{convo_url}"
+        "Inbound email for #{conversation.assigned_admin.first_name} at #{
+          convo_url
+        }"
       )
     else
       SlackNotifier.send(
