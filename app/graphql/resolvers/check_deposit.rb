@@ -7,7 +7,9 @@ module Resolvers
     def resolve(id:)
       return nil unless current_user
 
-      current_user.check_deposits.find_by(id: id)
+      CheckDeposit.find_by(
+        id: id, creator_id: [current_user.id, current_user&.partner&.id].compact
+      )
     end
   end
 end

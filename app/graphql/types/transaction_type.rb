@@ -54,6 +54,10 @@ module Types
     field :goal,
           Types::GoalType,
           null: true, description: 'A goal associated with this transaction'
+    field :check_deposit,
+          Types::CheckDepositType,
+          null: true,
+          description: 'A check deposit associated with this transaction'
     field :code,
           String,
           null: true, description: 'The internal code of the transaction'
