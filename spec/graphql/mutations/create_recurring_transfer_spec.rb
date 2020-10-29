@@ -17,7 +17,7 @@ describe Mutations::CreateRecurringTransfer do
       from_type: from.class.to_s,
       to_id: to.id,
       to_type: to.class.to_s,
-      starts_at: Time.now.utc.beginning_of_month.iso8601
+      starts_at: 1.month.from_now.iso8601
     }
   end
 
@@ -25,6 +25,7 @@ describe Mutations::CreateRecurringTransfer do
     AccessibleCounterparty.create!(
       counterparty: from, user: user, added_by_id: user.id
     )
+    allow_any_instance_of(Account).to receive(:issue_cards).and_return true
   end
 
   describe '#resolve' do
@@ -89,7 +90,7 @@ describe Mutations::CreateRecurringTransfer do
         from_type: from.class.to_s,
         to_id: to.id,
         to_type: to.class.to_s,
-        starts_at: Time.now.utc.beginning_of_month.iso8601
+        starts_at: 1.month.from_now.iso8601
       }
     end
 

@@ -3,7 +3,12 @@ module RecurringTransfers
     include ::TransferrableLookup
     include ::TransferrableValidations
 
-    attr_reader :data_obj, :user, :obj, :errors, :no_notify
+    attr_reader :data_obj,
+                :user,
+                :obj,
+                :errors,
+                :no_notify,
+                :bill_info_notification
 
     delegate :from_id,
              :from_type,

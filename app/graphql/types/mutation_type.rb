@@ -19,6 +19,7 @@ class Types::MutationType < Types::BaseObject
   field :delete_recurring_transfer, mutation: Mutations::DeleteRecurringTransfer
   field :edit_account, mutation: Mutations::EditAccount
   field :edit_alert, mutation: Mutations::EditAlert
+  field :edit_bill_info, mutation: Mutations::EditBillInfo
   field :edit_card, mutation: Mutations::EditCard
   field :edit_counterparty, mutation: Mutations::EditCounterparty
   field :edit_goal, mutation: Mutations::EditGoal
@@ -43,6 +44,8 @@ class Types::MutationType < Types::BaseObject
   field :send_direct_deposit, mutation: Mutations::SendDirectDeposit
   field :send_love_note, mutation: Mutations::SendLoveNote
   field :send_password_reset, mutation: Mutations::SendPasswordReset
+  field :send_partner_bill_info_event,
+        mutation: Mutations::SendPartnerBillInfoEvent
   field :send_sms, mutation: Mutations::SendSms
   field :skip_transfer, mutation: Mutations::SkipTransfer
   field :submit_account_application,

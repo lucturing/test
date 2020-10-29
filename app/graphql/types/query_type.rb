@@ -5,6 +5,7 @@ class Types::QueryType < Types::BaseObject
   field :account_application, resolver: Resolvers::AccountApplication
   field :alerts, resolver: Resolvers::Alerts
   field :app_keys, resolver: Resolvers::AppKeys
+  field :bill_info, resolver: Resolvers::BillInfo
   field :check_email_status, resolver: Resolvers::CheckEmailStatus
   field :checking_transfers_view, resolver: Resolvers::CheckingTransfersView
   field :conversations, resolver: Resolvers::Conversations
