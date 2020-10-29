@@ -73,7 +73,7 @@ class CxEmail < ApplicationRecord
   end
 
   def notify_zeta_of_convo_update
-    if convo && convo.assigned_admin
+    if conversation && conversation.assigned_admin
       SlackNotifier.send(
         "Inbound email for #{convo.assigned_admin.first_name} at #{convo_url}"
       )
