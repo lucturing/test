@@ -1,5 +1,5 @@
 module Resolvers
-  class CheckDeposit < BaseResolver
+  class CheckDeposits < BaseResolver
     argument :id, ID, required: false
 
     type [Types::CheckDepositType], null: true
