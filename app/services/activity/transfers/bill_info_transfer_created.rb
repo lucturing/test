@@ -13,10 +13,12 @@ module Activity
           return
         end
         split_segment =
-          bill_info.shared_split_data.select { |seg| seg['userId'] == user.id }[
+          bill_info.shared_split_data.select do |seg|
+            seg['userId'] == user.id.to_s
+          end[
             0
           ] || {}
-        contrib_perc = split_segment['percentage']
+        contrib_perc = split_segment['percentage'].to_i
 
         return unless contrib_perc > 0
 

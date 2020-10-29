@@ -22,7 +22,8 @@ module Mutations
 
       ActivityEvent.create(
         event: Activity::Transfers::BillInfoTransferCreated::EVENT,
-        user: current_user.partner
+        user: current_user.partner,
+        meta: { async: true }
       )
       OpenStruct.new(ok: true, errors: [])
     end
