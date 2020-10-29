@@ -25,9 +25,6 @@ class AlertsPresenter
         end
       end
     end
-    quote = random_quote
-    obj << quote if quote
-
     obj
   end
 
@@ -83,22 +80,6 @@ class AlertsPresenter
     when 'new_comment'
       "You have #{alerts.count} new messages"
     end
-  end
-
-  def random_quote
-    quote = Quote.offset(rand(Quote.count)).first
-    return nil unless quote
-    OpenStruct.new(
-      id: nil,
-      ids: nil,
-      title: quote&.title,
-      subtitle: quote&.author,
-      event: 'quote',
-      source: nil,
-      source_id: nil,
-      source_type: nil,
-      status: 'active'
-    )
   end
 
   private

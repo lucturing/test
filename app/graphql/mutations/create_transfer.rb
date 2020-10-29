@@ -85,7 +85,7 @@ module Mutations
             meta: { id: xfer.id }
           )
         end
-        OpenStruct.new(transfer: xfer, errors: [])
+        OpenStruct.new(transfer: xfer.reload, errors: [])
       else
         if xfer.persisted? && xfer.status != 'canceled'
           xfer.cancel!
@@ -93,7 +93,7 @@ module Mutations
           xfer.status = 'canceled'
         end
         OpenStruct.new(
-          transfer: xfer,
+          transfer: xfer.reload,
           errors:
             creator.errors.flatten.map do |e|
               error_response(e[:field], e[:error])

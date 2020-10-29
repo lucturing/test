@@ -8,6 +8,7 @@ module Activity
       add_anniversary: Activity::Users::AddAnniversary,
       anniversary: Activity::Users::Anniversary,
       balance_update: Activity::Accounts::BalanceUpdate,
+      bill_info_transfer_created: Activity::Transfers::BillInfoTransferCreated,
       bill_reserve_changed: Activity::Accounts::BillReserveChanged,
       birthday: Activity::Users::Birthday,
       card_activated: Activity::Cards::Activated,
