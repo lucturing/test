@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_10_22_194410) do
+ActiveRecord::Schema.define(version: 2020_10_28_031731) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -230,6 +230,30 @@ ActiveRecord::Schema.define(version: 2020_10_22_194410) do
     t.index ["last_transaction_at"], name: "index_cards_on_last_transaction_at"
     t.index ["tp_id"], name: "index_cards_on_tp_id", unique: true
     t.index ["user_id"], name: "index_cards_on_user_id"
+  end
+
+  create_table "check_deposits", force: :cascade do |t|
+    t.integer "creator_id", null: false
+    t.integer "to_id", null: false
+    t.string "to_type", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "memo"
+    t.string "front_image_file_name"
+    t.string "back_image_file_name"
+    t.string "tp_id"
+    t.datetime "submitted_at"
+    t.string "os_name"
+    t.string "os_version"
+    t.string "front_tp_file_id"
+    t.string "back_tp_file_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "tp_status"
+    t.string "tp_error"
+    t.index ["creator_id"], name: "index_check_deposits_on_creator_id"
+    t.index ["to_id", "to_type"], name: "index_check_deposits_on_to_id_and_to_type"
+    t.index ["tp_id"], name: "index_check_deposits_on_tp_id", unique: true
+    t.index ["tp_status"], name: "index_check_deposits_on_tp_status"
   end
 
   create_table "comment_read_receipts", force: :cascade do |t|
