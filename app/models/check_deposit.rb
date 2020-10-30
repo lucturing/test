@@ -31,6 +31,7 @@
 class CheckDeposit < ApplicationRecord
   belongs_to :creator, class_name: 'User'
   belongs_to :to, polymorphic: true
+  has_many :trans
 
   validates :amount_in_cents, :to_type, :to_id, :creator_id, presence: true
 

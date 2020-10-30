@@ -14,7 +14,12 @@ module Activity
           body:
             'The check you deposited was returned by the issuing bank. Tap for more details.',
           event: EVENT,
-          meta: meta.merge(grouping: 'check_deposit'),
+          meta:
+            meta.merge(
+              grouping: 'check_deposit_returned',
+              id: deposit.id,
+              tran_id: deposit.trans.order(:created_at).last&.id
+            ),
           no_rollup: true
         ).create
       end
