@@ -7,7 +7,7 @@ module Transfers
     delegate :disbursements, to: :transfer
 
     def initialize(tx:)
-      @tx = tx
+      @tx = tx.reload
       @transfer = tx.transfer
     end
 
@@ -15,6 +15,8 @@ module Transfers
       return false unless transfer&.persisted? && disbursements.present?
 
       disbursements.map do |disbursement|
+        next if disbursement.processed_at
+        user = disbursement.creator
         disbursement.effects.map do |effect|
           if effect['to_type'] == 'Goal'
             goal =
@@ -44,6 +46,13 @@ module Transfers
             # do nothing because this is a proxy for 'available to spend'
           elsif effect['to_type'] == 'Counterparty'
             # do absolutely nothing. this is wrong
+            ErrorLog.create!(
+              source: tx,
+              message:
+                "Attempted disbursement to Counterparty ##{
+                  effect['to_id']
+                } could not be processed"
+            )
           end
         end
         disbursement.update(processed_at: Time.now.utc)
