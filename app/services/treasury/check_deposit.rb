@@ -1,6 +1,6 @@
 module Treasury
   class CheckDeposit < Base
-    RESOURCE = '/counterparty'
+    RESOURCE = '/check_deposit'
     attr_accessor :response
 
     def retrieve(id:)

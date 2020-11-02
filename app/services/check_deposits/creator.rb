@@ -104,28 +104,20 @@ module CheckDeposits
     def treasury_front_upload
       @treasury_front_upload ||=
         Treasury::File.new.create(
-          params: {
-            content_hash: Digest::SHA1.digest(File.read(front_image.tempfile)),
-            content_length: File.size(front_image.tempfile),
-            content_type: front_image.content_type
-          }
+          params: { file: front_image.tempfile }, content_type: 'image/jpeg'
         )
     end
 
     def treasury_back_upload
       @treasury_back_upload ||=
         Treasury::File.new.create(
-          params: {
-            content_hash: Digest::SHA1.digest(File.read(back_image.tempfile)),
-            content_length: File.size(back_image.tempfile),
-            content_type: back_image.content_type
-          }
+          params: { file: back_image.tempfile, content_type: 'image/jpeg' }
         )
     end
 
     def handle_front_image
       secure_result = secure_front_uploader.process
-      if secure_result.dig(:response, :status) != 200
+      if !secure_result[:response]
         @errors <<
           {
             front_image:
@@ -146,7 +138,7 @@ module CheckDeposits
 
     def handle_back_image
       secure_result = secure_back_uploader.process
-      if secure_result.dig(:response, :status) != 200
+      if !secure_result[:response]
         @errors <<
           {
             back_image:

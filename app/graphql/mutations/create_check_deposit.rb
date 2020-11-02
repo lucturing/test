@@ -33,7 +33,7 @@ module Mutations
              String,
              required: true,
              description:
-               'The major version number of the operation system the upload is from (e.g. "12", "7", etc). Allows "unknown" as well.'
+               'The major version number of the operating system the upload is from (e.g. "12", "7", etc). Allows "unknown" as well.'
 
     field :check_deposit, Types::CheckDepositType, null: true
     field :errors, [Types::ErrorType], null: true

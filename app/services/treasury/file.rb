@@ -8,8 +8,11 @@ module Treasury
       response.data
     end
 
-    def create(params:)
-      @response = client.post(resource: RESOURCE, data: params)
+    def create(params:, content_type: 'image/jpeg')
+      @response =
+        client.post(
+          resource: RESOURCE, data: params, content_type: content_type
+        )
     end
   end
 end
