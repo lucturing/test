@@ -45,6 +45,7 @@ class Transfer < ApplicationRecord
   belongs_to :recurring_transfer, optional: true
   belongs_to :creator, optional: true, polymorphic: true
   has_many :trans
+  has_many :disbursements, as: :source
 
   validates_presence_of :from_id,
                         :from_type,

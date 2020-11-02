@@ -39,6 +39,11 @@ module Mutations
              Types::Enum::TransferServiceType,
              required: false,
              description: 'The service used to transfer - sameday or standard'
+    argument :disbursements,
+             [Types::Input::DisbursementType],
+             required: false,
+             description:
+               'A collection of any disbursements for the transfer aside from the `to` object'
 
     field :transfer, Types::TransferType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -51,7 +56,8 @@ module Mutations
       to_id:,
       process_at: Time.now.utc.iso8601,
       process_now: false,
-      service: 'standard'
+      service: 'standard',
+      disbursements: []
     )
       unless current_user
         return(
@@ -70,7 +76,8 @@ module Mutations
             to_id: to_id,
             process_at: process_at,
             process_now: process_now,
-            service: service
+            service: service,
+            disbursements: disbursements
           },
           user: current_user
         )

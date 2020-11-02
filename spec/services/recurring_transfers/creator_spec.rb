@@ -196,6 +196,43 @@ RSpec.describe RecurringTransfers::Creator do
       creator.errors << { field: 'random', error: 'is not valid' }
       creator.create
     end
+
+    context 'with disbursements' do
+      let(:data) do
+        {
+          amount_in_cents: 10_000,
+          frequency: 'semi_yearly',
+          day_one: 1,
+          month_one: 1,
+          day_two: 1,
+          month_two: 6,
+          from_id: counterparty.id,
+          from_type: counterparty.class.to_s,
+          to_id: account.id,
+          to_type: account.class.to_s,
+          starts_at: 1.month.from_now.iso8601,
+          disbursements: [
+            { amount_in_cents: 5000, to_id: goal.id, to_type: goal.class.to_s }
+          ]
+        }
+      end
+
+      before do
+        allow_any_instance_of(Account).to receive(:issue_cards).and_return true
+      end
+      it 'creates any expected disbursements' do
+        expect { creator.create }.to change(Disbursement, :count).by(1)
+        obj = creator.obj
+        expect(obj.disbursements.count).to eq 1
+        expect(obj.disbursements.last.effects.length).to eq 1
+        expect(
+          obj.disbursements.last.effects.first['amount_in_cents']
+        ).to eq 5000
+        expect(obj.disbursements.last.effects.first['to_id']).to eq goal.id
+        expect(obj.disbursements.last.effects.first['to_type']).to eq goal.class
+             .to_s
+      end
+    end
   end
 
   describe '#validate_amount' do

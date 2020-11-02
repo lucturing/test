@@ -1,26 +1,17 @@
 module RecurringTransfers
   class Creator
+    include ::TransferrableDisbursements
     include ::TransferrableLookup
     include ::TransferrableValidations
 
-    attr_reader :data_obj,
-                :user,
-                :obj,
-                :errors,
-                :no_notify,
-                :bill_info_notification
+    attr_reader :data, :user, :obj, :errors, :no_notify, :bill_info_notification
 
-    delegate :from_id,
-             :from_type,
-             :to_id,
-             :to_type,
-             :amount_in_cents,
-             to: :data_obj
+    delegate :from_id, :from_type, :to_id, :to_type, :amount_in_cents, to: :data
 
     alias recurring_transfer obj
 
     def initialize(data:, user:, no_notify: false)
-      @data_obj = OpenStruct.new(data.merge(creator_id: user.id))
+      @data = OpenStruct.new(data.merge(creator_id: user.id))
       @user = user
       @no_notify = no_notify
       @errors = []
@@ -29,7 +20,7 @@ module RecurringTransfers
     end
 
     def build
-      attrs = data_obj.to_h
+      attrs = data.to_h.except(:disbursements)
       attrs[:starts_at] = DateTime.parse(attrs[:starts_at]) if attrs[:starts_at]
       @obj = RecurringTransfer.new(attrs)
       @obj.frequency = obj.frequency&.downcase
@@ -55,15 +46,8 @@ module RecurringTransfers
             @errors << { field: attr.to_s, error: value.join(', ') }
           end
         else
-          if !no_notify && obj.creator.partner &&
-               (from_type == 'Goal' || to_type == 'Goal')
-            goal_id = from_type == 'Goal' ? from_id : to_id
-            ActivityEvent.create(
-              event: Activity::Goals::RecurringTransferCreated::EVENT,
-              user: obj.creator.partner,
-              meta: { id: goal_id }
-            )
-          end
+          create_disbursements
+
           # issue cards
           if from_type == 'Counterparty'
             if to_type == 'Account'
@@ -72,6 +56,15 @@ module RecurringTransfers
               account = obj.creator.accounts.last
               account.issue_cards unless account.cards_issued?
             end
+          end
+
+          if !no_notify && obj.creator.partner &&
+               (from_type == 'Goal' || to_type == 'Goal')
+            ActivityEvent.create(
+              event: Activity::Goals::RecurringTransferCreated::EVENT,
+              user: obj.creator.partner,
+              meta: { id: from_type == 'Goal' ? from_id : to_id }
+            )
           end
         end
       end

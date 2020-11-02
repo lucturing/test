@@ -32,6 +32,7 @@ class RecurringTransfer < ApplicationRecord
   belongs_to :from, polymorphic: true
   belongs_to :to, polymorphic: true
   belongs_to :creator, class_name: 'User', optional: true
+  has_many :disbursements, as: :source
 
   has_many :transfers
   attr_accessor :skip_notification

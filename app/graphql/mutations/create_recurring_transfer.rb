@@ -53,6 +53,11 @@ module Mutations
              String,
              required: false,
              description: 'The date that the schedule should start based on'
+    argument :disbursements,
+             [Types::Input::DisbursementType],
+             required: false,
+             description:
+               'A collection of any disbursements for the transfer aside from the `to` object'
 
     field :recurring_transfer, Types::RecurringTransferType, null: true
     field :errors, [Types::ErrorType], null: true
