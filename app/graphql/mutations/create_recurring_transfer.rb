@@ -54,7 +54,7 @@ module Mutations
              required: false,
              description: 'The date that the schedule should start based on'
     argument :disbursements,
-             [Types::Input::DisbursementType],
+             [Types::Input::DisbursementInputType],
              required: false,
              description:
                'A collection of any disbursements for the transfer aside from the `to` object'

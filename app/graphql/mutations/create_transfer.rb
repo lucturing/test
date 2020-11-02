@@ -40,7 +40,7 @@ module Mutations
              required: false,
              description: 'The service used to transfer - sameday or standard'
     argument :disbursements,
-             [Types::Input::DisbursementType],
+             [Types::Input::DisbursementInputType],
              required: false,
              description:
                'A collection of any disbursements for the transfer aside from the `to` object'
@@ -100,7 +100,7 @@ module Mutations
           xfer.status = 'canceled'
         end
         OpenStruct.new(
-          transfer: xfer.reload,
+          transfer: xfer.persisted? ? xfer.reload : xfer,
           errors:
             creator.errors.flatten.map do |e|
               error_response(e[:field], e[:error])

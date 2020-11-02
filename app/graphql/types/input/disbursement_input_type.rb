@@ -1,6 +1,6 @@
 module Types
   module Input
-    class DisbursementType < Types::BaseInputObject
+    class DisbursementInputType < Types::BaseInputObject
       argument :to_id,
                ID,
                required: true,

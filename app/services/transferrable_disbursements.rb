@@ -20,14 +20,12 @@ module TransferrableDisbursements
         obj.disbursements.create(creator: user, effects: effects)
       else
         @errors <<
-          [
-            {
-              disbursements: {
-                field: 'amount_in_cents',
-                error: 'Exceeds the amount for the transfer'
-              }
+          {
+            disbursements: {
+              field: 'amount_in_cents',
+              error: 'Exceeds the amount for the transfer'
             }
-          ]
+          }
       end
     end
   end
