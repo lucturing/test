@@ -37,12 +37,17 @@ class CheckDeposit < ApplicationRecord
 
   scope :in_tp, -> { where.not(tp_id: nil) }
 
+  scope :in_processing,
+        lambda {
+          where(
+            submitted_at: 30.days.ago.beginning_of_day..Time.now.utc,
+            tp_status: %w[pending submitted sent]
+          )
+        }
+
   # @todo - to implement
   def self.enqueue_status_updates
-    in_tp.where(
-      submitted_at: 30.days.ago.beginning_of_day..Time.now.utc,
-      tp_status: %w[pending submitted sent]
-    ).find_each do |deposit|
+    in_tp.in_processing.find_each do |deposit|
       CheckDeposits::StatusCheckerJob.perform_later(id: deposit.id)
     end
   end
