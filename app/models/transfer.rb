@@ -70,6 +70,7 @@ class Transfer < ApplicationRecord
   scope :not_completed, -> { where.not(status: COMPLETED_STATUSES) }
 
   before_create :estimate_completion
+  after_create :ensure_disbursements
 
   def self.enqueue_ready_transfers
     # Transfers are enqueued for 18:45 hour mark. Job runs at 18:00
@@ -170,5 +171,17 @@ class Transfer < ApplicationRecord
     valid_transferrables = %w[Account Goal]
     ![from_type, to_type].include?('Counterparty') &&
       from_type.in?(valid_transferrables) && to_type.in?(valid_transferrables)
+  end
+
+  def ensure_disbursements
+    unless recurring_transfer && recurring_transfer.disbursements.present?
+      return false
+    end
+    return false unless disbursements.none?
+    recurring_transfer.disbursements.map do |disbursement|
+      disbursements.create(
+        effects: disbursement.effects, creator_id: disbursement.creator_id
+      )
+    end
   end
 end
