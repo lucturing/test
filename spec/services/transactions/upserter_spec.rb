@@ -101,6 +101,12 @@ RSpec.describe Transactions::Upserter do
         expect_any_instance_of(Goals::Adjuster).to receive(:process)
         subject.process
       end
+
+      it 'runs the transfer disburser' do
+        expect(Transfers::Disburser).to receive(:new).and_call_original
+        expect_any_instance_of(Transfers::Disburser).to receive(:process)
+        subject.process
+      end
     end
   end
 end

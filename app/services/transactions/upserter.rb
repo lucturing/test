@@ -13,6 +13,8 @@ module Transactions
 
       if tx
         run_goal_adjuster = false
+        run_transfer_disbursements = false
+
         if tx.tp_ach_id && !params[:tp_ach_id]
           # if it had an ach id but now doesnt
           ErrorLog.create(
@@ -26,6 +28,7 @@ module Transactions
           params[:transfer_id] = matched_ach&.id
           params[:goal_id] = goal&.id
           run_goal_adjuster = true
+          run_transfer_disbursements = true
         elsif tx.tp_ach_id != params[:tp_ach_id]
           # if it has an ach id that doesnt match the new one
           ErrorLog.create(
@@ -39,11 +42,15 @@ module Transactions
         end
         tx.update(params)
         Goals::Adjuster.new(tx: tx).process if run_goal_adjuster
+        Transfers::Disburser.new(tx: tx).process if run_transfer_disbursements
       else
         params[:transfer_id] = matched_ach&.id
         params[:goal_id] = goal&.id
         tx = Tran.create(params)
         Goals::Adjuster.new(tx: tx).process if tx.persisted? && tx.goal_id
+        if tx.persisted? && tx.transfer_id
+          Transfers::Disburser.new(tx: tx).process
+        end
       end
       tx
     end
