@@ -8,6 +8,15 @@ module Types
     field :to_type, String, null: true
     field :to, Types::Union::TransferrableSource, null: true
     field :memo, String, null: true
+    field :name, String, null: true
+    def name
+      if @object.tp_status == 'returned'
+        'Mobile Check Returned'
+      else
+        'Mobile Check Deposit'
+      end
+    end
+
     field :submitted_at, String, null: true
     def submitted_at
       @object.submitted_at&.iso8601
