@@ -35,7 +35,8 @@ module SecureFiles
     end
 
     def file_name
-      "#{Time.now.utc.to_i}-#{file.original_filename.gsub(' ', '_')}"
+      @file_name ||=
+        "#{Time.now.utc.to_i}-#{file.original_filename.gsub(' ', '_')}"
     end
 
     def bucket
