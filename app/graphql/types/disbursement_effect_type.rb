@@ -7,22 +7,22 @@ module Types
 
     field :amount_in_cents, Integer, null: true
     def amount_in_cents
-      @object['amountInCents']
+      @object['amount_in_cents']
     end
 
     field :to, Types::Union::TransferrableSource, null: true
     def to
-      @object['toType'].constantize.find_by(id: @object['toId'])
+      @object['to_type'].constantize.find_by(id: @object['to_id'])
     end
 
     field :to_id, ID, null: true
     def to_id
-      @object['toId']
+      @object['to_id']
     end
 
     field :to_type, String, null: true
     def to_type
-      @object['toType']
+      @object['to_type']
     end
   end
 end
