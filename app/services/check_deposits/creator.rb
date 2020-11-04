@@ -97,7 +97,7 @@ module CheckDeposits
     end
 
     def secure_back_uploader
-      @secure_front_uploader ||=
+      @secure_back_uploader ||=
         SecureFiles::CheckImageUploader.new(file: back_image)
     end
 
