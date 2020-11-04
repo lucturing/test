@@ -165,8 +165,11 @@ module Mutations
       end
 
       to_update = {}
-      %i[street_address1 city state zipcode date_of_birth].map do |key|
+      %i[street_address_1 city state zipcode date_of_birth].map do |key|
         to_update[key] = args[key] if args[key].present?
+      end
+      if args[:street_address1].present?
+        to_update[:street_address_1] = args[:street_address1]
       end
       to_update[:street_address_2] = args[:street_address2]
 
