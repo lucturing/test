@@ -47,7 +47,8 @@ module RecurringTransfers
           end
         else
           create_disbursements
-
+          obj.reload
+          obj.transfers.first.ensure_disbursements if obj.disbursements.present?
           # issue cards
           if from_type == 'Counterparty'
             if to_type == 'Account'
