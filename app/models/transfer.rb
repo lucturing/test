@@ -67,6 +67,7 @@ class Transfer < ApplicationRecord
           )
         }
   scope :not_completed, -> { where.not(status: COMPLETED_STATUSES) }
+  scope :not_canceled, -> { where.not(status: CANCELED_STATUS) }
 
   before_create :estimate_completion
 
