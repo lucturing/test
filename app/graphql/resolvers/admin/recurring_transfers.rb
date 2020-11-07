@@ -8,7 +8,7 @@ module Resolvers
       def resolve(user_id:)
         return nil unless current_admin
 
-        user = User.find_by(id: user_id)
+        user = ::User.find_by(id: user_id)
         AdminLog.create(
           action: 'Resolvers::Admin::RecurringTransfers',
           params: { id: user_id },
