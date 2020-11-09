@@ -42,6 +42,7 @@ module Accounts
         end
 
       ::Transactions::Sync.new(account: account).process(from: trans_from_time)
+      ::Accounts::Holds.new(account: account).refresh
     end
   end
 end

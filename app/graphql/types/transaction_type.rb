@@ -38,7 +38,8 @@ module Types
           description: 'The non-editable description of the transaction'
     field :pending,
           Boolean,
-          null: true, description: 'Indicator of pending vs posted state'
+          null: true,
+          description: 'Indicator of pending (active hold) vs posted state'
 
     field :ownership,
           String,
