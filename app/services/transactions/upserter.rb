@@ -72,6 +72,7 @@ module Transactions
         check_number: data.check_number,
         description: data.desc,
         fingerprint: data.fingerprint,
+        original_name: data.summary,
         name: data.summary,
         occurred_at: DateTime.parse(data.date),
         pending: false,
@@ -81,7 +82,9 @@ module Transactions
         tp_ach_id: data.ach_id,
         tp_check_id: data.check_id,
         tp_wire_id: data.wire_id,
-        tp_id: data.id
+        tp_id: data.id,
+        category: Tran::DEFAULT_CATEGORY,
+        original_category: Tran::DEFAULT_CATEGORY
       }
     end
   end

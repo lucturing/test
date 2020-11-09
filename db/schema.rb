@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_10_22_194410) do
+ActiveRecord::Schema.define(version: 2020_11_09_215142) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -232,6 +232,30 @@ ActiveRecord::Schema.define(version: 2020_10_22_194410) do
     t.index ["user_id"], name: "index_cards_on_user_id"
   end
 
+  create_table "check_deposits", force: :cascade do |t|
+    t.integer "creator_id", null: false
+    t.integer "to_id", null: false
+    t.string "to_type", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "memo"
+    t.string "front_image_file_name"
+    t.string "back_image_file_name"
+    t.string "tp_id"
+    t.datetime "submitted_at"
+    t.string "os_name"
+    t.string "os_version"
+    t.string "front_tp_file_id"
+    t.string "back_tp_file_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "tp_status"
+    t.string "tp_error"
+    t.index ["creator_id"], name: "index_check_deposits_on_creator_id"
+    t.index ["to_id", "to_type"], name: "index_check_deposits_on_to_id_and_to_type"
+    t.index ["tp_id"], name: "index_check_deposits_on_tp_id", unique: true
+    t.index ["tp_status"], name: "index_check_deposits_on_tp_status"
+  end
+
   create_table "comment_read_receipts", force: :cascade do |t|
     t.integer "comment_id", null: false
     t.integer "user_id", null: false
@@ -395,6 +419,19 @@ ActiveRecord::Schema.define(version: 2020_10_22_194410) do
     t.datetime "updated_at", precision: 6, null: false
     t.string "platform"
     t.string "name"
+  end
+
+  create_table "disbursements", force: :cascade do |t|
+    t.integer "creator_id", null: false
+    t.jsonb "effects", default: {}, null: false
+    t.integer "source_id"
+    t.string "source_type"
+    t.datetime "processed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["creator_id"], name: "index_disbursements_on_creator_id"
+    t.index ["processed_at"], name: "index_disbursements_on_processed_at"
+    t.index ["source_id", "source_type"], name: "index_disbursements_on_source_id_and_source_type"
   end
 
   create_table "email_logs", force: :cascade do |t|
@@ -678,7 +715,14 @@ ActiveRecord::Schema.define(version: 2020_10_22_194410) do
     t.datetime "processed_notifications_at"
     t.string "code", default: "other"
     t.date "display_date"
+    t.integer "check_deposit_id"
+    t.string "category", default: "other expense", null: false
+    t.string "original_category", default: "other expense", null: false
+    t.string "original_name"
+    t.integer "vendor_matcher_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
+    t.index ["category"], name: "index_trans_on_category"
+    t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
     t.index ["code"], name: "index_trans_on_code"
     t.index ["display_date"], name: "index_trans_on_display_date"
     t.index ["goal_id"], name: "index_trans_on_goal_id"
@@ -688,6 +732,7 @@ ActiveRecord::Schema.define(version: 2020_10_22_194410) do
     t.index ["processed_notifications_at"], name: "index_trans_on_processed_notifications_at"
     t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true
     t.index ["tp_type"], name: "index_trans_on_tp_type"
+    t.index ["vendor_matcher_id"], name: "index_trans_on_vendor_matcher_id"
   end
 
   create_table "transfers", force: :cascade do |t|
