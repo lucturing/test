@@ -2,28 +2,29 @@
 #
 # Table name: goals
 #
-#  id                       :bigint           not null, primary key
-#  archived_at              :datetime
-#  completed_at             :datetime
-#  funded_full_at           :datetime
-#  funded_half_at           :datetime
-#  funded_quarter_at        :datetime
-#  funded_three_quarters_at :datetime
-#  goal_type                :string           not null
-#  nickname                 :string           not null
-#  target_amount_in_cents   :integer
-#  target_date              :date
-#  user_ids                 :text             default([]), not null, is an Array
-#  created_at               :datetime         not null
-#  updated_at               :datetime         not null
-#  archiver_id              :integer
-#  creator_id               :integer          not null
+#  id                                :bigint           not null, primary key
+#  additional_data                   :jsonb            not null
+#  goal_type                         :string           not null
+#  initial_target_date               :datetime         not null
+#  monthly_contribution_in_cents     :bigint           default(0), not null
+#  monthly_contribution_shared_split :float
+#  name                              :string           not null
+#  ownership                         :string           default("personal"), not null
+#  primary_contribution_in_cents     :bigint           default(0), not null
+#  secondary_contribution_in_cents   :bigint
+#  target_accounts                   :string
+#  target_amount_in_cents            :bigint           default(0), not null
+#  user_ids                          :text             default([]), not null, is an Array
+#  visibility                        :string           default("private"), not null
+#  created_at                        :datetime         not null
+#  updated_at                        :datetime         not null
 #
 # Indexes
 #
-#  index_goals_on_completed_at  (completed_at)
-#  index_goals_on_target_date   (target_date)
-#  index_goals_on_user_ids      (user_ids) USING gin
+#  index_goals_on_goal_type   (goal_type)
+#  index_goals_on_ownership   (ownership)
+#  index_goals_on_user_ids    (user_ids)
+#  index_goals_on_visibility  (visibility)
 #
 
 class Goal < ApplicationRecord

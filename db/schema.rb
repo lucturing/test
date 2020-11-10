@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_11_10_182729) do
+ActiveRecord::Schema.define(version: 2020_11_09_215142) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -230,19 +230,6 @@ ActiveRecord::Schema.define(version: 2020_11_10_182729) do
     t.index ["last_transaction_at"], name: "index_cards_on_last_transaction_at"
     t.index ["tp_id"], name: "index_cards_on_tp_id", unique: true
     t.index ["user_id"], name: "index_cards_on_user_id"
-  end
-
-  create_table "categories", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "hashtag", null: false
-    t.boolean "custom", default: false, null: false
-    t.string "grouping", default: "spend", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["custom"], name: "index_categories_on_custom"
-    t.index ["grouping"], name: "index_categories_on_grouping"
-    t.index ["hashtag"], name: "index_categories_on_hashtag", unique: true
-    t.index ["name"], name: "index_categories_on_name", unique: true
   end
 
   create_table "check_deposits", force: :cascade do |t|
@@ -780,14 +767,6 @@ ActiveRecord::Schema.define(version: 2020_11_10_182729) do
     t.index ["status"], name: "index_transfers_on_status"
     t.index ["to_id", "to_type"], name: "index_transfers_on_to_id_and_to_type"
     t.index ["tp_id"], name: "index_transfers_on_tp_id"
-  end
-
-  create_table "user_categories", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.integer "category_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["user_id", "category_id"], name: "index_user_categories_on_user_id_and_category_id", unique: true
   end
 
   create_table "user_conversations", force: :cascade do |t|
