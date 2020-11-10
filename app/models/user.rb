@@ -72,6 +72,8 @@ class User < ApplicationRecord
   has_many :recurring_transfers, foreign_key: :creator_id
   has_many :cards
   has_many :email_logs
+  has_many :user_categories
+  has_many :categories, through: :user_categories
 
   %i[
     first_name

@@ -1,0 +1,11 @@
+module Types
+  class CategoryType < BaseObject
+    description 'A category the user can use'
+
+    field :id, ID, null: true
+    field :name, String, null: true
+    field :grouping, String, null: true
+    field :hashtag, String, null: true
+    field :custom, Boolean, null: true
+  end
+end
