@@ -1,13 +1,10 @@
 require 'rails_helper'
 
 RSpec.describe Kpis::DashboardData do
-  let(:range_type) { 'month' }
   let(:start_date) { Date.today.beginning_of_month }
   let(:end_date) { Date.today.end_of_month }
   let(:subject) do
-    described_class.new(
-      range_start: start_date, range_end: end_date, range_type: range_type
-    )
+    described_class.new(range_start: start_date, range_end: end_date)
   end
 
   describe '#new' do

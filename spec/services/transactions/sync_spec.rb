@@ -37,10 +37,10 @@ RSpec.describe Transactions::Sync do
       end
     end
 
-    it 'defaults the to arg as todays date' do
+    it 'defaults the to arg as nil' do
       Timecop.freeze do
         expect(subject.api_client).to receive(:fetch).with(
-          from: 1.day.ago, to: Time.now.utc
+          from: 1.day.ago, to: nil
         ).and_return []
         subject.process(from: 1.day.ago)
       end

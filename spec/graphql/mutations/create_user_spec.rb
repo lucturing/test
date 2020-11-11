@@ -84,7 +84,9 @@ describe Mutations::CreateUser do
           evt = user.analytics_events.last
           expect(evt.name).to eq 'sign-up'
           expect(evt.data).to eq(
-            { 'pfm_user' => false, 'user_type' => 'primary' }
+            {
+              'pfm_user' => false, 'user_type' => 'primary', 'path' => 'primary'
+            }
           )
           expect(evt.source).to eq 'ruby'
           expect(evt.target).to eq 'mixpanel'

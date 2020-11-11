@@ -71,7 +71,6 @@ class Tran < ApplicationRecord
   scope :real, -> { where.not(tp_id: nil) }
 
   before_create :set_display_date
-  after_create :handle_create
 
   has_paper_trail ignore: %i[
                     processed_notifications_at
@@ -103,5 +102,12 @@ class Tran < ApplicationRecord
     name
   end
 
-  def handle_create; end
+  def ownership
+    'shared'
+  end
+
+  def transfer_completion_estimate
+    return nil unless transfer_id
+    transfer&.completion_estimate&.iso8601
+  end
 end

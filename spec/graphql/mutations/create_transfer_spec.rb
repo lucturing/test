@@ -21,6 +21,10 @@ describe Mutations::CreateTransfer do
     }
   end
 
+  before do
+    allow_any_instance_of(Account).to receive(:issue_cards).and_return true
+  end
+
   describe '#resolve' do
     before do
       AccessibleCounterparty.create!(
@@ -223,9 +227,8 @@ describe Mutations::CreateTransfer do
         expect(xfer['transactions']).to be_empty
         expect(errors).to eq [
              {
-               'path' => %w[attributes fromFunds],
-               'message' =>
-                 'Balance of Goal must be greater than or equal to 100.00'
+               'path' => %w[attributes amountInCents],
+               'message' => 'Balance must be greater than or equal to $100.00'
              }
            ]
       end

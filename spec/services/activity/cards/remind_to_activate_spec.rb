@@ -21,7 +21,6 @@ RSpec.describe Activity::Cards::RemindToActivate do
 
   describe '#process' do
     it 'creates a push notification to the user' do
-      allow(CardMailer).to receive_message_chain(:remind_to_activate, :deliver)
       creator =
         PushNotifications::Creator.new(
           user: user, title: '', body: '', event: ''

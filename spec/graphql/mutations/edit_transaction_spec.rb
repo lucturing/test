@@ -65,6 +65,26 @@ describe Mutations::EditTransaction do
         expect(tx.reload.name).to eq expected
       end
     end
+
+    describe 'editing the category' do
+      it 'successfully updates the category when provided' do
+        expect(tx.category).to_not eq 'new category'
+        subject.resolve(id: tx.id, category: 'new category')
+        expect(tx.reload.category).to eq 'new category'
+      end
+
+      it 'doesnt modify the category when nil is provided' do
+        expected = tx.category
+        subject.resolve(id: tx.id, category: nil)
+        expect(tx.reload.category).to eq expected
+      end
+
+      it 'doesnt modify the category when empty string is provided' do
+        expected = tx.category
+        subject.resolve(id: tx.id, category: '')
+        expect(tx.reload.category).to eq expected
+      end
+    end
   end
 
   describe 'integration' do
@@ -74,24 +94,27 @@ describe Mutations::EditTransaction do
           editTransaction(input: $input) {
             transaction {
               id
-              account {
-                id
-              }
-              amountInCents
-              occurredAt
-              comments {
-                id
-              }
-              name
-              description
-              pending
-              goal {
-                id
-              }
-              transfer {
-                id
-              }
-              ownership
+            account {
+              id
+            }
+            amountInCents
+            category
+            comments {
+              id
+            }
+            displayDate
+            description
+            goal {
+              id
+            }
+            name
+            occurredAt
+            ownership
+            pending
+            transfer {
+              id
+            }
+            transferCompletionEstimate
             }
             errors {
               path
@@ -113,9 +136,21 @@ describe Mutations::EditTransaction do
 
       it 'should return the expected response' do
         expect(response.data['errors']).to eq nil
-        expect(
-          response.data['editTransaction']['transaction']
-        ).to eq TypeMutators::Tran.present(tx.reload)
+        t = OpenStruct.new(response.data['editTransaction']['transaction'])
+        expect(t.id).to eq tx.id.to_s
+        expect(t.account).to eq({ 'id' => account.id.to_s })
+        expect(t.amountInCents).to eq tx.amount_in_cents
+        expect(t.category).to eq tx.category
+        expect(t.comments).to eq []
+        expect(t.displayDate).to eq tx.display_date&.iso8601
+        expect(t.description).to eq tx.description
+        expect(t.goal).to eq nil
+        expect(t.name).to eq 'integration name'
+        expect(t.occurredAt).to eq tx.occurred_at.to_date.iso8601
+        expect(t.ownership).to eq tx.ownership
+        expect(t.pending).to eq false
+        expect(t.transfer).to eq nil
+        expect(t.transferCompletionEstimate).to eq nil
       end
     end
   end

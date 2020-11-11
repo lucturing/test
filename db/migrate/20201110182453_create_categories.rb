@@ -8,6 +8,7 @@ class CreateCategories < ActiveRecord::Migration[6.0]
       t.integer :relationship_id, null: false
       t.timestamps
     end
+
     add_index :categories, :custom
     add_index :categories, :relationship_id
     add_index :categories, :grouping

@@ -51,8 +51,14 @@ RSpec.describe CommentReadReceipt, type: :model do
     end
 
     it 'expires active alerts for the user' do
-      sleep(1) # this shits async yo
-      alert = user.reload.alerts.where(event: 'new_comment').last
+      ActivityEvent.create(
+        user: user,
+        event: Activity::Conversations::NewComment::EVENT,
+        meta: { id: comment.id, convo_id: conversation.id }
+      )
+      alert =
+        user.alerts.where(event: Activity::Conversations::NewComment::EVENT)
+          .last
       expect(alert.status).to eq 'active'
       read_receipt.save
       expect(alert.reload.status).to_not eq 'active'

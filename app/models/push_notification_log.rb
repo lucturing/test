@@ -11,10 +11,6 @@
 #  updated_at     :datetime         not null
 #  push_rollup_id :integer
 #
-# Indexes
-#
-#  index_push_notification_logs_on_push_rollup_id  (push_rollup_id)
-#
 
 class PushNotificationLog < ApplicationRecord
   belongs_to :push_rollup, optional: true

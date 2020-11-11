@@ -23,8 +23,7 @@ class CommentReadReceipt < ApplicationRecord
 
   def expire_active_alerts
     Alert.active.where(
-      user_id: user_id,
-      event: Activity::Conversations::NewComment::EVENT
+      user_id: user_id, event: Activity::Conversations::NewComment::EVENT
     ).map(&:dismiss!)
   end
 end

@@ -26,6 +26,7 @@ describe Mutations::EditTransfer do
     AccessibleCounterparty.create!(
       counterparty: from, user: user, added_by_id: user.id
     )
+    allow_any_instance_of(Account).to receive(:issue_cards).and_return true
   end
 
   describe '#resolve' do

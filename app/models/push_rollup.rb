@@ -5,7 +5,7 @@
 #  id              :bigint           not null, primary key
 #  delivered_at    :datetime
 #  delivered_body  :string
-#  delivered_meta  :jsonb
+#  delivered_meta  :jsonb            not null
 #  delivered_title :string
 #  enqueued_at     :datetime
 #  event           :string           not null

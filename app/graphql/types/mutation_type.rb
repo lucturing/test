@@ -2,6 +2,7 @@ class Types::MutationType < Types::BaseObject
   field :abandon_pass_phone, mutation: Mutations::AbandonPassPhone
   field :claim_invitation, mutation: Mutations::ClaimInvitation
   field :create_analytics_event, mutation: Mutations::CreateAnalyticsEvent
+  field :create_category, mutation: Mutations::CreateCategory
   field :create_counterparties, mutation: Mutations::CreateCounterparties
   field :create_invitation, mutation: Mutations::CreateInvitation
   field :create_comment, mutation: Mutations::CreateComment
@@ -12,6 +13,7 @@ class Types::MutationType < Types::BaseObject
   field :create_recurring_transfer, mutation: Mutations::CreateRecurringTransfer
   field :create_transfer, mutation: Mutations::CreateTransfer
   field :create_user, mutation: Mutations::CreateUser
+  field :delete_category, mutation: Mutations::DeleteCategory
   field :delete_comment, mutation: Mutations::DeleteComment
   field :delete_conversation, mutation: Mutations::DeleteConversation
   field :delete_counterparty, mutation: Mutations::DeleteCounterparty

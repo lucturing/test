@@ -2,47 +2,18 @@
 #
 # Table name: kpi_records
 #
-#  id                                    :bigint           not null, primary key
-#  activated_couples                     :integer
-#  average_number_of_engaged_days        :integer
-#  average_number_of_engaged_days_email  :integer
-#  average_number_of_engaged_days_mobile :integer
-#  average_number_of_engaged_days_web    :integer
-#  cohort_retention                      :jsonb
-#  deleted_couples_count                 :integer          default(0)
-#  engaged_couples                       :integer
-#  fb_paid_activations                   :integer          default(0)
-#  fb_paid_impressions                   :integer          default(0)
-#  fb_paid_registrations                 :integer          default(0)
-#  invited_couples                       :integer
-#  not_fb_paid_activations               :integer          default(0)
-#  not_fb_paid_impressions               :integer          default(0)
-#  not_fb_paid_registrations             :integer          default(0)
-#  organic_activations                   :integer          default(0)
-#  organic_impressions                   :integer          default(0)
-#  organic_registrations                 :integer          default(0)
-#  paid_activations                      :integer          default(0)
-#  paid_impressions                      :integer          default(0)
-#  paid_registrations                    :integer          default(0)
-#  range_start_date                      :datetime
-#  range_type                            :string
-#  referral_general_activated            :integer          default(0)
-#  referral_general_claimed              :integer          default(0)
-#  referral_invites_activated            :integer          default(0)
-#  referral_invites_claimed              :integer          default(0)
-#  referral_invites_sent                 :integer          default(0)
-#  registered_couples                    :integer
-#  retained_couples                      :integer
-#  retained_couples_email                :integer
-#  retained_couples_mobile               :integer
-#  retained_couples_web                  :integer
-#  two_partner_couples                   :integer
-#  created_at                            :datetime         not null
-#  updated_at                            :datetime         not null
+#  id          :bigint           not null, primary key
+#  data        :jsonb            not null
+#  range_start :datetime         not null
+#  range_type  :string           not null
+#  scope       :string
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
 #
 # Indexes
 #
-#  index_kpi_records_on_range_type_and_range_start_date  (range_type,range_start_date)
+#  index_kpi_records_on_range_start_and_scope_and_range_type  (range_start,scope,range_type) UNIQUE
+#  index_kpi_records_on_scope                                 (scope)
 #
 require 'rails_helper'
 
@@ -54,7 +25,7 @@ RSpec.describe KpiRecord, type: :model do
   end
   describe 'RANGE_TYPES' do
     it 'returns the expected value' do
-      expect(KpiRecord::RANGE_TYPES).to eq %w[month day]
+      expect(KpiRecord::RANGE_TYPES).to eq %w[month day alltime]
     end
   end
 
@@ -169,33 +140,25 @@ RSpec.describe KpiRecord, type: :model do
     end
   end
   describe '#range_end' do
+    let(:range_start) { Time.now.utc }
+
     context 'for a day range' do
       let(:subject) do
-        described_class.new(
-          range_type: 'day',
-          range_start: DateTime.parse('2020-08-18 00:00:00 PDT')
-        )
+        described_class.new(range_type: 'day', range_start: range_start)
       end
 
       it 'gives the expected end date' do
-        expect(subject.range_end).to eq DateTime.parse(
-             '2020-08-18 23:59:59.999999999 PDT'
-           )
+        expect(subject.range_end).to eq range_start + 1.day - 1.second
       end
     end
 
     context 'for a month range' do
       let(:subject) do
-        described_class.new(
-          range_type: 'month',
-          range_start: DateTime.parse('2020-08-18 00:00:00 PDT')
-        )
+        described_class.new(range_type: 'month', range_start: range_start)
       end
 
       it 'gives the expected end date' do
-        expect(subject.range_end).to eq DateTime.parse(
-             '2020-08-31 23:59:59.999999999 PDT'
-           )
+        expect(subject.range_end).to eq range_start + 1.month - 1.second
       end
     end
   end
@@ -203,15 +166,10 @@ RSpec.describe KpiRecord, type: :model do
   describe '#update_data' do
     context 'when scope is nil' do
       it 'updates the data value with the output from dashboard data' do
-        dd =
-          Kpis::DashboardData.new(
-            range_start: nil, range_end: nil, range_type: nil
-          )
+        dd = Kpis::DashboardData.new(range_start: nil, range_end: nil)
         expect(dd).to receive(:present).and_return({ foo: 'bar' })
         expect(Kpis::DashboardData).to receive(:new).with(
-          range_start: subject.range_start,
-          range_end: subject.range_end,
-          range_type: subject.range_type
+          range_start: subject.range_start, range_end: subject.range_end
         ).and_return dd
         subject.update_data
       end

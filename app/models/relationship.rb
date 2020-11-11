@@ -2,26 +2,25 @@
 #
 # Table name: relationships
 #
-#  id                :bigint           not null, primary key
-#  active            :boolean          default(TRUE)
-#  relationship_type :string
-#  team_name         :string
-#  user_ids          :text             default([]), is an Array
-#  created_at        :datetime         not null
-#  updated_at        :datetime         not null
-#  creator_id        :integer          not null
+#  id              :bigint           not null, primary key
+#  active_at       :datetime
+#  ended_at        :datetime
+#  status          :string
+#  user_ids        :text             default([]), is an Array
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  primary_user_id :integer
 #
 # Indexes
 #
-#  index_relationships_on_active      (active)
-#  index_relationships_on_creator_id  (creator_id)
-#  index_relationships_on_user_ids    (user_ids) USING gin
+#  index_relationships_on_user_ids  (user_ids) UNIQUE
 #
 
 class Relationship < ApplicationRecord
   belongs_to :primary_user, class_name: 'User'
   has_many :admin_notes, as: :source
   has_one :bill_info
+  has_many :categories
 
   scope :active, -> { where(ended_at: nil) }
 
