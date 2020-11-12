@@ -34,7 +34,7 @@ class CxAttachment < ApplicationRecord
   end
 
   def tempfile
-    File.new(tempfile_path)
+    @tempfile ||= File.new(tempfile_path)
   end
 
   def file_contents

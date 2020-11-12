@@ -220,11 +220,18 @@ RSpec.describe RecurringTransfers::Creator do
       before do
         allow_any_instance_of(Account).to receive(:issue_cards).and_return true
       end
-      it 'creates any expected disbursements' do
-        expect { creator.create }.to change(Disbursement, :count).by(1)
+      it 'creates any expected disbursements for the recurring and the subsequent first transfer' do
+        expect { creator.create }.to change(Disbursement, :count).by(2)
         obj = creator.obj
-        expect(obj.disbursements.count).to eq 1
-        expect(obj.disbursements.last.effects.length).to eq 1
+
+        expect(obj.transfers.count).to eq 1
+        transfer = obj.transfers.first
+        expect(transfer.disbursements.count).to eq 1
+        disb = transfer.disbursements.last
+        expect(disb.effects.first['amount_in_cents']).to eq 5000
+        expect(disb.effects.first['to_id']).to eq goal.id
+        expect(disb.effects.first['to_type']).to eq goal.class.to_s
+
         expect(
           obj.disbursements.last.effects.first['amount_in_cents']
         ).to eq 5000

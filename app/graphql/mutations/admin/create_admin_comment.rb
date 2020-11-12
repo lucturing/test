@@ -26,19 +26,19 @@ module Mutations
             )
           )
         end
-        unless conversation.assigned_admin_id == current_admin.id
-          return(
-            OpenStruct.new(
-              conversation: nil,
-              errors: [
-                error_response(
-                  'convo_id',
-                  'could not be commented by current admin'
-                )
-              ]
-            )
-          )
-        end
+        # unless conversation.assigned_admin_id == current_admin.id
+        #   return(
+        #     OpenStruct.new(
+        #       conversation: nil,
+        #       errors: [
+        #         error_response(
+        #           'convo_id',
+        #           'could not be commented by current admin'
+        #         )
+        #       ]
+        #     )
+        #   )
+        # end
         comment =
           conversation.comments.create(creator: current_admin, body: body)
 

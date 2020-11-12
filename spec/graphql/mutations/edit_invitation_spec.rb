@@ -30,7 +30,7 @@ describe Mutations::EditInvitation do
         expect(subject.resolve(id: invitation.id)).to eq OpenStruct.new(
              invitation: nil,
              errors: [
-               { path: %w[attributes user], message: 'must be signed in' }
+               { path: %w[attributes user], message: 'Must be signed in' }
              ]
            )
       end
@@ -41,7 +41,7 @@ describe Mutations::EditInvitation do
         expect(subject.resolve(id: 1234)).to eq OpenStruct.new(
              invitation: nil,
              errors: [
-               { path: %w[attributes id], message: 'could not be found' }
+               { path: %w[attributes id], message: 'Could not be found' }
              ]
            )
       end
@@ -81,7 +81,7 @@ describe Mutations::EditInvitation do
         ).to eq OpenStruct.new(
              invitation: nil,
              errors: [
-               { path: %w[attributes email], message: 'is already in use' }
+               { path: %w[attributes email], message: 'Is already in use' }
              ]
            )
       end
@@ -93,7 +93,7 @@ describe Mutations::EditInvitation do
         ).to eq OpenStruct.new(
              invitation: nil,
              errors: [
-               { path: %w[attributes email], message: 'is already in use' }
+               { path: %w[attributes email], message: 'Is already in use' }
              ]
            )
       end
@@ -103,7 +103,9 @@ describe Mutations::EditInvitation do
           subject.resolve(id: invitation.id, email: 'bademail@')
         ).to eq OpenStruct.new(
              invitation: nil,
-             errors: [{ path: %w[attributes email], message: 'is invalid' }]
+             errors: [
+               { path: %w[attributes email], message: 'Is not a valid email' }
+             ]
            )
       end
 
@@ -124,7 +126,7 @@ describe Mutations::EditInvitation do
              invitation: nil,
              errors: [
                {
-                 path: %w[attributes phoneNumber], message: 'is already in use'
+                 path: %w[attributes phoneNumber], message: 'Is already in use'
                }
              ]
            )

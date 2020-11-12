@@ -2,7 +2,7 @@ require 'us_bank_holidays'
 
 module Transfers
   class CompletionEstimator
-    NEW_HOLD_DAYS = 5
+    NEW_HOLD_DAYS = 4 # actually five but it shares the first day with the Processing last day
     NORMAL_HOLD_DAYS = 2
     AGE_THRESHOLD = 30
     PROCESSING_DAYS = 3

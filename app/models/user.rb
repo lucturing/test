@@ -72,6 +72,7 @@ class User < ApplicationRecord
   has_many :recurring_transfers, foreign_key: :creator_id
   has_many :cards
   has_many :email_logs
+  has_many :check_deposits, as: :creator
 
   %i[
     first_name
@@ -103,6 +104,10 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def categories
+    relationships.active.last&.categories || []
   end
 
   def locked?

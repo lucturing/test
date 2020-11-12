@@ -13,10 +13,20 @@ RSpec.describe Accounts::BalancePresenter do
   before do
     allow(account).to receive(:available_balance).and_return 100_000
     allow(account).to receive(:current_balance).and_return 120_000
-    allow(goal).to receive(:balance_in_cents).and_return 50_000
-    allow(goal2).to receive(:balance_in_cents).and_return 35_000
-    allow(Goal).to receive(:where).with(user_ids: account.user_ids.map(&:to_s))
-      .and_return([goal, goal2])
+    source = create(:system_account_admin)
+    goal.goal_ledger_items.create!(
+      credit_amount_in_cents: 50_000,
+      ending_balance_in_cents: 50_000,
+      source: source
+    )
+    goal2.goal_ledger_items.create!(
+      credit_amount_in_cents: 35_000,
+      ending_balance_in_cents: 35_000,
+      source: source
+    )
+    allow(account).to receive(:goals).and_return(
+      Goal.where(id: [goal.id, goal2.id])
+    )
   end
 
   describe '#present' do

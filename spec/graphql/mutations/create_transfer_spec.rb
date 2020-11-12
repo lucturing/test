@@ -22,6 +22,10 @@ describe Mutations::CreateTransfer do
     }
   end
 
+  before do
+    allow_any_instance_of(Account).to receive(:issue_cards).and_return true
+  end
+
   describe '#resolve' do
     before do
       AccessibleCounterparty.create!(
@@ -115,13 +119,15 @@ describe Mutations::CreateTransfer do
             }
             disbursements {
               id
-              amountInCents
-              to {
-                ... on Account {
-                  id
-                }
-                ... on Goal {
-                  id
+              effects {
+                amountInCents
+                to {
+                  ... on Account {
+                    id
+                  }
+                  ... on Goal {
+                    id
+                  }
                 }
               }
             }

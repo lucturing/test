@@ -56,6 +56,12 @@ class Account < ApplicationRecord
     users.map(&:id)
   end
 
+  def goals
+    Goal.where(user_ids: user_ids.map(&:to_s)).or(
+      Goal.where(user_ids: user_ids.map(&:to_s).reverse)
+    )
+  end
+
   def routing_number
     tp_data.routing_number
   end

@@ -21,7 +21,8 @@ module RecurringTransfers
 
     def build
       attrs = data.to_h.except(:disbursements)
-      attrs[:starts_at] = DateTime.parse(attrs[:starts_at]) if attrs[:starts_at]
+      attrs[:starts_at] =
+        attrs[:starts_at] ? DateTime.parse(attrs[:starts_at]) : Time.now.utc
       @obj = RecurringTransfer.new(attrs)
       @obj.frequency = obj.frequency&.downcase
     end

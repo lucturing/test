@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_11_02_192732) do
+ActiveRecord::Schema.define(version: 2020_11_10_182729) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -230,6 +230,21 @@ ActiveRecord::Schema.define(version: 2020_11_02_192732) do
     t.index ["last_transaction_at"], name: "index_cards_on_last_transaction_at"
     t.index ["tp_id"], name: "index_cards_on_tp_id", unique: true
     t.index ["user_id"], name: "index_cards_on_user_id"
+  end
+
+  create_table "categories", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "hashtag", null: false
+    t.string "grouping", default: "spend", null: false
+    t.boolean "custom", default: false, null: false
+    t.integer "relationship_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["custom"], name: "index_categories_on_custom"
+    t.index ["grouping"], name: "index_categories_on_grouping"
+    t.index ["name", "relationship_id"], name: "index_categories_on_name_and_relationship_id", unique: true
+    t.index ["name"], name: "index_categories_on_name"
+    t.index ["relationship_id"], name: "index_categories_on_relationship_id"
   end
 
   create_table "check_deposits", force: :cascade do |t|
@@ -716,7 +731,12 @@ ActiveRecord::Schema.define(version: 2020_11_02_192732) do
     t.string "code", default: "other"
     t.date "display_date"
     t.integer "check_deposit_id"
+    t.string "category", default: "other expense", null: false
+    t.string "original_category", default: "other expense", null: false
+    t.string "original_name"
+    t.integer "vendor_matcher_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
+    t.index ["category"], name: "index_trans_on_category"
     t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
     t.index ["code"], name: "index_trans_on_code"
     t.index ["display_date"], name: "index_trans_on_display_date"
@@ -727,6 +747,7 @@ ActiveRecord::Schema.define(version: 2020_11_02_192732) do
     t.index ["processed_notifications_at"], name: "index_trans_on_processed_notifications_at"
     t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true
     t.index ["tp_type"], name: "index_trans_on_tp_type"
+    t.index ["vendor_matcher_id"], name: "index_trans_on_vendor_matcher_id"
   end
 
   create_table "transfers", force: :cascade do |t|

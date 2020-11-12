@@ -39,6 +39,7 @@ class Profile < ApplicationRecord
   has_many :decryption_logs, as: :source
 
   validates_presence_of :user_id
+  has_paper_trail ignore: %i[created_at updated_at ssn ssn_iv ssn_key]
 
   before_create :set_default_citizenship
 

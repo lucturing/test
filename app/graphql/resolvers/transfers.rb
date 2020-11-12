@@ -29,7 +29,7 @@ module Resolvers
           )
         else
           Transfer.where(creator_id: user_ids)
-        end
+        end.not_canceled
 
       base =
         if include_all

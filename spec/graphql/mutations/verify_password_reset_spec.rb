@@ -20,6 +20,7 @@ describe Mutations::VerifyPasswordReset do
     it 'returns an error response if a user with the matching reset password code doesnt exist' do
       expect(subject.resolve(code: '1234')).to eq OpenStruct.new(
            user: nil,
+           email: nil,
            temp_pass: nil,
            errors: [{ path: %w[attributes code], message: 'is not valid' }],
            auth_token: nil
@@ -31,6 +32,7 @@ describe Mutations::VerifyPasswordReset do
       expect(subject.resolve(code: user.reset_password_code)).to eq OpenStruct
            .new(
            user: user,
+           email: user.email,
            temp_pass: '123',
            errors: [],
            auth_token: user.pfm_user.auth_token

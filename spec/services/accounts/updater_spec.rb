@@ -56,15 +56,43 @@ RSpec.describe Accounts::Updater do
     let!(:system_account) { create(:system_account_admin) }
 
     it 'gets balance data from the treasury adapter' do
+      allow_any_instance_of(Transactions::Sync).to receive(
+        :process
+      ).and_return true
+      allow_any_instance_of(Accounts::Holds).to receive(:refresh)
       balance_data = OpenStruct.new(available_balance: 100.00)
-      VCR.use_cassette('treasury/balance') do
-        treasury = Accounts::Balance.new(account: account)
-        expect(treasury).to receive(:fetch).and_return balance_data
-        expect(Accounts::Balance).to receive(:new).with(
-          account: account
-        ).and_return treasury
-        subject.process
-      end
+      treasury = Accounts::Balance.new(account: account)
+      expect(treasury).to receive(:fetch).and_return balance_data
+      expect(Accounts::Balance).to receive(:new).with(
+        account: account
+      ).and_return treasury
+      subject.process
+    end
+
+    it 'refreshes holds on the account' do
+      allow_any_instance_of(Accounts::Balance).to receive(:fetch)
+      allow_any_instance_of(Transactions::Sync).to receive(
+        :process
+      ).and_return true
+      holder = Accounts::Holds.new(account: account)
+      expect(holder).to receive(:refresh)
+      expect(Accounts::Holds).to receive(:new).with(
+        account: account
+      ).and_return holder
+      subject.process
+    end
+
+    it 'syncs transactions with the correct day if trans have never syncd' do
+      allow_any_instance_of(Accounts::Holds).to receive(:refresh)
+      allow_any_instance_of(Accounts::Balance).to receive(:fetch)
+      sync = Transactions::Sync.new(account: account)
+      expect(sync).to receive(:process).with(
+        from: account.created_at.beginning_of_day
+      )
+      expect(Transactions::Sync).to receive(:new).with(
+        account: account
+      ).and_return sync
+      subject.process
     end
   end
 end

@@ -1,7 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Goals::Creator do
-  let!(:user) { create(:user) }
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
   let!(:counterparty) { create(:counterparty, creator: user) }
   let(:data) do
     {
@@ -81,6 +82,10 @@ RSpec.describe Goals::Creator do
   describe '#setup_autosave' do
     let(:creator) { described_class.new(user: user, data: data) }
 
+    before do
+      allow_any_instance_of(Account).to receive(:issue_cards).and_return true
+    end
+
     it 'calls to the creator to create the transfer' do
       data[:autosave] = false
       creator.create
@@ -104,7 +109,7 @@ RSpec.describe Goals::Creator do
       creator.setup_autosave
     end
 
-    it 'doesnt create additional transfers if it oddly already has one (idempotent)' do
+    it 'doesnt create additional transfers if it already has one (idempotent)' do
       creator.create
       expect(creator.goal.incoming_recurring_transfers.count).to eq 1
       expect { creator.setup_autosave }.to change(RecurringTransfer, :count).by(

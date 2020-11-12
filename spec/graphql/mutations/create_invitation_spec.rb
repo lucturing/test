@@ -17,7 +17,7 @@ describe Mutations::CreateInvitation do
         expect(resolve).to eq OpenStruct.new(
              invitation: nil,
              errors: [
-               { path: %w[attributes user], message: 'must be signed in' }
+               { path: %w[attributes user], message: 'Must be signed in' }
              ],
              pending_invitation_token: nil
            )
@@ -33,7 +33,7 @@ describe Mutations::CreateInvitation do
         expect(resolve).to eq OpenStruct.new(
              invitation: nil,
              errors: [
-               { path: %w[attributes user], message: 'already has a partner' }
+               { path: %w[attributes user], message: 'Already has a partner' }
              ],
              pending_invitation_token: nil
            )
@@ -91,7 +91,7 @@ describe Mutations::CreateInvitation do
              errors: [
                {
                  path: %w[attributes email],
-                 message: 'has been previously invited'
+                 message: 'Has been previously invited'
                }
              ],
              pending_invitation_token: nil
@@ -122,7 +122,7 @@ describe Mutations::CreateInvitation do
              errors: [
                {
                  path: %w[attributes phoneNumber],
-                 message: 'has already been used'
+                 message: 'Has already been used'
                }
              ],
              pending_invitation_token: nil
@@ -148,19 +148,19 @@ describe Mutations::CreateInvitation do
           subject.resolve(email: '', phone_number: pending_phone_number)
         ).to eq OpenStruct.new(
              invitation: nil,
-             errors: [{ path: %w[attributes email], message: 'is invalid' }],
+             errors: [{ path: %w[attributes email], message: 'Is invalid' }],
              pending_invitation_token: nil
            )
       end
 
-      it 'returns an error response if the email is invalid format' do
+      it 'returns an error response if the email Is invalid format' do
         expect(
           subject.resolve(
             email: 'notvalid.com', phone_number: pending_phone_number
           )
         ).to eq OpenStruct.new(
              invitation: nil,
-             errors: [{ path: %w[attributes email], message: 'is invalid' }],
+             errors: [{ path: %w[attributes email], message: 'Is invalid' }],
              pending_invitation_token: nil
            )
       end
@@ -171,7 +171,7 @@ describe Mutations::CreateInvitation do
         ).to eq OpenStruct.new(
              invitation: nil,
              errors: [
-               { path: %w[attributes phoneNumber], message: 'is invalid' }
+               { path: %w[attributes phoneNumber], message: 'Is invalid' }
              ],
              pending_invitation_token: nil
            )

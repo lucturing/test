@@ -1,0 +1,140 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Mutations::CreateCategory do
+  let(:user) { create(:user) }
+  let(:partner) { create(:user) }
+  let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
+  let(:ctx) { { current_user: user } }
+  let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+
+  describe '#resolve' do
+    context 'without an authenticated user' do
+      let(:ctx) { {} }
+
+      it 'returns an error response' do
+        expect(subject.resolve(name: 'abc', grouping: 'spend')).to eq OpenStruct
+             .new(
+             category: nil,
+             errors: [
+               { path: %w[attributes user], message: 'must be signed in' }
+             ]
+           )
+      end
+    end
+
+    context 'with an authenticated user' do
+      it 'expects a present name' do
+        expect(subject.resolve(name: '', grouping: 'spend')).to eq OpenStruct
+             .new(
+             category: nil,
+             errors: [{ path: %w[attributes name], message: 'must be present' }]
+           )
+      end
+
+      it 'expects a present grouping' do
+        expect(subject.resolve(name: 'test', grouping: '')).to eq OpenStruct
+             .new(
+             category: nil,
+             errors: [
+               { path: %w[attributes grouping], message: 'must be present' }
+             ]
+           )
+      end
+
+      it 'expects the grouping to be valid' do
+        expect(
+          subject.resolve(name: 'test', grouping: 'spuds')
+        ).to eq OpenStruct.new(
+             category: nil,
+             errors: [
+               {
+                 path: %w[attributes grouping],
+                 message: 'must be one of spend, deposit, transfer'
+               }
+             ]
+           )
+      end
+
+      it 'expects the provided relationship id to exist for the user' do
+        rel2 = create(:relationship)
+        expect(
+          subject.resolve(
+            name: 'test', grouping: 'spend', relationship_id: rel2.id
+          )
+        ).to eq OpenStruct.new(
+             category: nil,
+             errors: [
+               {
+                 path: %w[attributes user], message: 'must have a relationship'
+               }
+             ]
+           )
+      end
+
+      it 'wont create a duplicate category' do
+        cat =
+          Category.create!(
+            name: 'test', grouping: 'spend', relationship_id: rel.id
+          )
+        expect(
+          subject.resolve(name: 'test', grouping: 'spend')
+        ).to eq OpenStruct.new(
+             category: cat,
+             errors: [
+               { path: %w[attributes name], message: 'already exists in Spend' }
+             ]
+           )
+      end
+
+      it 'creates a new valid category' do
+        response = subject.resolve(name: 'test', grouping: 'spend')
+        expect(response.errors).to eq []
+        expect(response.category.id).to_not eq nil
+        expect(response.category.name).to eq 'test'
+        expect(response.category.grouping).to eq 'spend'
+        expect(response.category.hashtag).to eq '#Test'
+        expect(response.category.relationship_id).to eq rel.id
+      end
+    end
+  end
+
+  describe 'integration' do
+    let(:mutation_string) do
+      <<-GRAPHQL
+      mutation createCategory($input: CreateCategoryInput!) {
+        createCategory(input: $input) {
+          category {
+            id
+            name
+            grouping
+            hashtag
+            relationshipId
+          }
+
+          errors {
+            path
+            message
+          }
+        }
+      }
+      GRAPHQL
+    end
+
+    let(:response) do
+      mutation(
+        mutation_string,
+        variables: { input: { name: 'test', grouping: 'spend' } }, context: ctx
+      )
+    end
+
+    it 'should return the expected response' do
+      cat = response.data.dig('createCategory', 'category')
+      expect(cat['id']).to_not eq nil
+      expect(cat['name']).to eq 'test'
+      expect(cat['grouping']).to eq 'spend'
+      expect(cat['hashtag']).to eq '#Test'
+      expect(cat['relationshipId']).to eq rel.id.to_s
+    end
+  end
+end
