@@ -107,7 +107,7 @@ class User < ApplicationRecord
   end
 
   def categories
-    relationships.active.last&.categories || []
+    relationships.active.last&.categories || Category.none
   end
 
   def locked?

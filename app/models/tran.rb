@@ -5,7 +5,6 @@
 #  id                         :bigint           not null, primary key
 #  account_balance_in_cents   :bigint
 #  amount_in_cents            :bigint           not null
-#  category                   :string           default("other expense"), not null
 #  check_number               :string
 #  code                       :string           default("other")
 #  description                :string
@@ -24,6 +23,7 @@
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null
 #  account_id                 :integer          not null
+#  category_id                :integer
 #  check_deposit_id           :integer
 #  goal_id                    :integer
 #  tp_ach_id                  :string
@@ -36,7 +36,7 @@
 # Indexes
 #
 #  index_trans_on_account_id                  (account_id)
-#  index_trans_on_category                    (category)
+#  index_trans_on_category_id                 (category_id)
 #  index_trans_on_check_deposit_id            (check_deposit_id)
 #  index_trans_on_code                        (code)
 #  index_trans_on_display_date                (display_date)
@@ -60,6 +60,7 @@ class Tran < ApplicationRecord
   belongs_to :check_deposit, optional: true
   has_one :conversation, as: :source
   has_many :comments, through: :conversation
+  belongs_to :category, optional: true
 
   validates_presence_of :account_id, :amount_in_cents, :name
 
@@ -73,6 +74,8 @@ class Tran < ApplicationRecord
   scope :real, -> { where.not(tp_id: nil) }
 
   before_create :set_display_date
+  before_create :ensure_category
+  before_save :ensure_category
 
   has_paper_trail ignore: %i[
                     processed_notifications_at
@@ -86,6 +89,10 @@ class Tran < ApplicationRecord
     return if display_date
     self.display_date =
       occurred_at.to_date > Date.today ? Date.today : occurred_at.to_date
+  end
+
+  def category_name
+    category&.name
   end
 
   def credit?
@@ -111,5 +118,21 @@ class Tran < ApplicationRecord
   def transfer_completion_estimate
     return nil unless transfer_id
     transfer&.completion_estimate&.iso8601
+  end
+
+  def ensure_category
+    return if category_id
+    default_category =
+      account.users.first.categories.find_by(name: DEFAULT_CATEGORY)
+    if !default_category
+      return unless account.users.first.relationships.first
+      Category.generate_for_relationship(
+        account.users.first.relationships.first
+      )
+      default_category =
+        account.users.first.categories.find_by(name: DEFAULT_CATEGORY)
+    end
+
+    self.category_id = default_category.id
   end
 end

@@ -73,13 +73,16 @@ module Resolvers
         trans
       end
 
-      if args[:amount_type] == 'credit'
-        trans.credit
-      elsif args[:amount_type] == 'debit'
-        trans.debit
-      else
-        trans
-      end.order(display_date: :desc)
+      trans =
+        if args[:amount_type] == 'credit'
+          trans.credit
+        elsif args[:amount_type] == 'debit'
+          trans.debit
+        else
+          trans
+        end.order(display_date: :desc)
+
+      ::Transactions::Index.new(user: current_user).present(base_query: trans)
     end
   end
 end

@@ -5,7 +5,6 @@
 #  id                         :bigint           not null, primary key
 #  account_balance_in_cents   :bigint
 #  amount_in_cents            :bigint           not null
-#  category                   :string           default("other expense"), not null
 #  check_number               :string
 #  code                       :string           default("other")
 #  description                :string
@@ -24,6 +23,7 @@
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null
 #  account_id                 :integer          not null
+#  category_id                :integer
 #  check_deposit_id           :integer
 #  goal_id                    :integer
 #  tp_ach_id                  :string
@@ -36,7 +36,7 @@
 # Indexes
 #
 #  index_trans_on_account_id                  (account_id)
-#  index_trans_on_category                    (category)
+#  index_trans_on_category_id                 (category_id)
 #  index_trans_on_check_deposit_id            (check_deposit_id)
 #  index_trans_on_code                        (code)
 #  index_trans_on_display_date                (display_date)

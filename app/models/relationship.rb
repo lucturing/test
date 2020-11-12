@@ -25,6 +25,7 @@ class Relationship < ApplicationRecord
   scope :active, -> { where(ended_at: nil) }
 
   after_create :generate_bill_info_initial_state
+  after_create :generate_categories
 
   class << self
     def create_couple(user:, partner:, status: 'dating')
@@ -44,5 +45,9 @@ class Relationship < ApplicationRecord
   def generate_bill_info_initial_state
     return true if bill_info.present?
     self.create_bill_info
+  end
+
+  def generate_categories
+    Category.generate_for_relationship(self)
   end
 end

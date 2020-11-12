@@ -1,0 +1,38 @@
+module Transactions
+  class Index
+    attr_reader :user
+
+    def initialize(user:)
+      @user = user
+    end
+
+    def present(base_query:)
+      base_query.includes(:account, :transfer, :check_deposit, :goal, :comments)
+        .map do |t|
+        OpenStruct.new(
+          id: t.id,
+          account: t.account,
+          account_id: t.account_id,
+          amount_in_cents: t.amount_in_cents,
+          category_name: t.category&.name,
+          category: t.category,
+          check_deposit: t.check_deposit,
+          code: t.code,
+          comments: t.comments,
+          description: t.description,
+          display_date: t.display_date,
+          goal: t.goal,
+          merchant_hold_expires_at: t.merchant_hold_expires_at,
+          name: t.name,
+          occurred_at: t.occurred_at,
+          original_category: t.original_category,
+          original_name: t.original_name,
+          ownership: t.ownership,
+          pending: t.pending,
+          transfer: t.transfer,
+          transfer_completion_estimate: t.transfer_completion_estimate
+        )
+      end
+    end
+  end
+end

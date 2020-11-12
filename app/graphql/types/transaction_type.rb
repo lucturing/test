@@ -19,9 +19,14 @@ module Types
           Integer,
           null: true, description: 'The amount of the transaction in cents'
 
-    field :category,
+    field :category_name,
           String,
-          null: true, description: 'The category of the transaction'
+          null: true, description: 'The category name of the transaction'
+
+    field :category,
+          Types::CategoryType,
+          null: true, description: 'The associated category object'
+
     field :check_deposit,
           Types::CheckDepositType,
           null: true,

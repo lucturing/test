@@ -4,6 +4,9 @@ include GraphQL::TestHelpers
 describe Resolvers::Transactions do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
+  let!(:relationship) do
+    Relationship.create_couple(user: user, partner: account.users.last)
+  end
   let!(:pending) { create(:pending_tran, account: account) }
   let!(:posted) { create(:posted_tran, account: account) }
   let!(:other_user_account) { create(:account) }
@@ -26,7 +29,11 @@ describe Resolvers::Transactions do
               id
             }
             amountInCents
-            category
+            categoryName
+            category {
+              id
+              name
+            }
             comments {
               body
             }
@@ -58,7 +65,13 @@ describe Resolvers::Transactions do
         expect(t.id).to eq posted.id.to_s
         expect(t.account).to eq({ 'id' => account.id.to_s })
         expect(t.amountInCents).to eq posted.amount_in_cents
-        expect(t.category).to eq posted.category
+        expect(t.categoryName).to eq 'other expense'
+        expect(t.category).to eq(
+          {
+            'id' => user.categories.find_by(name: 'other expense').id.to_s,
+            'name' => 'other expense'
+          }
+        )
         expect(t.comments).to eq []
         expect(t.displayDate).to eq posted.display_date&.iso8601
         expect(t.description).to eq posted.description
@@ -86,15 +99,15 @@ describe Resolvers::Transactions do
 
     context 'with an authenticated user' do
       it 'returns all transactions a user has' do
-        expect(subject.resolve.pluck(:id)).to eq [posted.id, pending.id]
+        expect(subject.resolve.map(&:id)).to eq [posted.id, pending.id]
       end
 
       it 'returns all pending transactions a user has when specified' do
-        expect(subject.resolve(status: 'pending').pluck(:id)).to eq [pending.id]
+        expect(subject.resolve(status: 'pending').map(&:id)).to eq [pending.id]
       end
 
       it 'returns all posted transactions a user has when specified' do
-        expect(subject.resolve(status: 'posted').pluck(:id)).to eq [posted.id]
+        expect(subject.resolve(status: 'posted').map(&:id)).to eq [posted.id]
       end
 
       context 'with several days of transactions' do
@@ -111,7 +124,7 @@ describe Resolvers::Transactions do
 
         it 'returns all expected transactions when date range matches' do
           transactions = subject.resolve(from: 1.month.ago.strftime('%Y-%m-%d'))
-          expect(transactions.pluck(:id)).to match_array [
+          expect(transactions.map(&:id)).to match_array [
                         pending.id,
                         posted.id,
                         @one_week_ago.id,
@@ -121,7 +134,7 @@ describe Resolvers::Transactions do
 
         it 'returns specific transactions in a date from-based date range' do
           transactions = subject.resolve(from: 1.week.ago.strftime('%Y-%m-%d'))
-          expect(transactions.pluck(:id)).to match_array [
+          expect(transactions.map(&:id)).to match_array [
                         pending.id,
                         posted.id,
                         @one_week_ago.id
@@ -134,7 +147,7 @@ describe Resolvers::Transactions do
               from: 1.month.ago.strftime('%Y-%m-%d'),
               to: 1.week.ago.strftime('%Y-%m-%d')
             )
-          expect(transactions.pluck(:id)).to match_array [
+          expect(transactions.map(&:id)).to match_array [
                         @one_week_ago.id,
                         @two_weeks_ago.id
                       ]
@@ -160,8 +173,8 @@ describe Resolvers::Transactions do
               )
             Transfers::Handlers::Book.new(transfer: xfer).create_trans
             expect(xfer.trans.pluck(:account_id).uniq).to eq [account.id]
-            resolved_ids = subject.resolve(from: 1.week.ago).pluck(:id)
-            xfer.trans.pluck(:id).map do |id|
+            resolved_ids = subject.resolve(from: 1.week.ago).map(&:id)
+            xfer.trans.map(&:id).map do |id|
               expect(resolved_ids.include?(id)).to eq false
             end
           end
@@ -181,7 +194,7 @@ describe Resolvers::Transactions do
               )
             Transfers::Handlers::Book.new(transfer: xfer).create_trans
             expect(xfer.trans.pluck(:account_id).uniq).to eq [account.id]
-            resolved_ids = subject.resolve(from: 1.week.ago).pluck(:id)
+            resolved_ids = subject.resolve(from: 1.week.ago).map(&:id)
             xfer.trans.map do |trans|
               if trans.code == 'book' && !trans.goal_id &&
                    trans.amount_in_cents > 0
@@ -207,7 +220,7 @@ describe Resolvers::Transactions do
               )
             Transfers::Handlers::Book.new(transfer: xfer).create_trans
             expect(xfer.trans.pluck(:account_id).uniq).to eq [account.id]
-            resolved_ids = subject.resolve(from: 1.week.ago).pluck(:id)
+            resolved_ids = subject.resolve(from: 1.week.ago).map(&:id)
             xfer.trans.map do |trans|
               if trans.code == 'book' && !trans.goal_id &&
                    trans.amount_in_cents < 0

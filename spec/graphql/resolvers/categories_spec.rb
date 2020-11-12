@@ -50,7 +50,7 @@ describe Resolvers::Categories do
         expected_cat_response =
           Category.where(relationship_id: rel.id).map do |cat|
             {
-              'id' => cat.id,
+              'id' => cat.id.to_s,
               'name' => cat.name,
               'grouping' => cat.grouping,
               'hashtag' => cat.hashtag,

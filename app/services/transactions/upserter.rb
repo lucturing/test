@@ -112,9 +112,7 @@ module Transactions
         tp_ach_id: data.ach_id,
         tp_check_id: data.check_id,
         tp_wire_id: data.wire_id,
-        tp_id: data.id,
-        category: Tran::DEFAULT_CATEGORY,
-        original_category: Tran::DEFAULT_CATEGORY
+        tp_id: data.id
       }
     end
   end

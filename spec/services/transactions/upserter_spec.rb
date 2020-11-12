@@ -57,9 +57,7 @@ RSpec.describe Transactions::Upserter do
           tp_ach_id: 'ach_1234567',
           tp_check_id: 'ck-123',
           tp_wire_id: 'wr-123',
-          tp_id: 'mtx_113333abcd',
-          category: 'other expense',
-          original_category: 'other expense'
+          tp_id: 'mtx_113333abcd'
         }
       )
     end

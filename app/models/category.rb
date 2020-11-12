@@ -23,40 +23,41 @@ class Category < ApplicationRecord
   GROUPINGS = %w[spend deposit transfer]
   SOURCE_CATEGORIES = {
     spend: [
-      'Car',
-      'Cash',
-      'Credit Card Payment',
-      'Eating Out',
-      'Education',
-      'Entertainment',
-      'Fees',
-      'Gifts & Philanthropy',
-      'Groceries',
-      'Health',
-      'Personal Care',
-      'Insurance',
-      'Kids',
-      'Loan Payment',
-      'Other Expense',
-      'Pets',
-      'Transportation',
-      'Ride Share',
-      'Rent/Mortgage',
-      'Shopping',
-      'Student Loans',
-      'Taxes',
-      'Travel',
-      'Utilities',
-      'Work Expenses'
+      'car',
+      'cash',
+      'credit card payment',
+      'eating out',
+      'education',
+      'entertainment',
+      'fees',
+      'gifts & philanthropy',
+      'groceries',
+      'health',
+      'personal care',
+      'insurance',
+      'kids',
+      'loan payment',
+      'other expense',
+      'pets',
+      'transportation',
+      'ride share',
+      'rent/mortgage',
+      'shopping',
+      'student loans',
+      'taxes',
+      'travel',
+      'utilities',
+      'work expenses'
     ],
-    deposit: ['Paycheck', 'Deposit Transfer', 'Cash Deposit'],
-    transfer: %w[Transfer]
+    deposit: ['paycheck', 'deposit transfer', 'cash deposit'],
+    transfer: %w[transfer]
   }
 
   belongs_to :relationship
 
   before_create :ensure_hashtag
   before_save :ensure_hashtag
+  before_save :ensure_name
 
   # validates :grouping, inclusion: GROUPINGS
 
@@ -72,17 +73,25 @@ class Category < ApplicationRecord
     end
     SOURCE_CATEGORIES.map do |group, cats|
       cats.map do |cat_name|
-        Category.create(
-          name: cat_name,
-          grouping: group,
-          custom: false,
-          relationship_id: rel.id
-        )
+        begin
+          Category.create(
+            name: cat_name,
+            grouping: group,
+            custom: false,
+            relationship_id: rel.id
+          )
+        rescue ActiveRecord::RecordNotUnique
+          next
+        end
       end
     end
   end
 
   def ensure_hashtag
     self.hashtag = Hashtag.to_hashtag(name) unless hashtag.present?
+  end
+
+  def ensure_name
+    self.name = self.name.downcase
   end
 end

@@ -7,14 +7,10 @@ RSpec.describe Categories::Destroyer do
     Relationship.create_couple(user: user, partner: account.users.last)
   end
   let(:custom) { create(:category, relationship: rel, custom: true) }
-  let!(:matching_trans) do
-    create(:tran, category: custom.name, account: account)
-  end
+  let!(:matching_trans) { create(:tran, category: custom, account: account) }
+  let(:category) { user.categories.first }
   let!(:not_matching_trans) do
-    create(:tran, category: Tran::DEFAULT_CATEGORY, account: account)
-  end
-  let!(:not_owned_matching_trans) do
-    create(:tran, category: custom.name, account: create(:account))
+    create(:tran, category: category, account: account)
   end
 
   let(:subject) { described_class.new(category: custom) }
@@ -40,13 +36,13 @@ RSpec.describe Categories::Destroyer do
 
   describe '#process' do
     it 'updates the expected transactions to the default category' do
-      expect(matching_trans.category).to eq custom.name
-      expect(not_matching_trans.category).to eq Tran::DEFAULT_CATEGORY
-      expect(not_owned_matching_trans.category).to eq custom.name
+      expect(matching_trans.category).to eq custom
+      expect(not_matching_trans.category).to eq category
       subject.process
-      expect(matching_trans.reload.category).to eq Tran::DEFAULT_CATEGORY
-      expect(not_matching_trans.reload.category).to eq Tran::DEFAULT_CATEGORY
-      expect(not_owned_matching_trans.reload.category).to eq custom.name
+      expect(matching_trans.reload.category).to eq user.categories.find_by(
+           name: Tran::DEFAULT_CATEGORY
+         )
+      expect(not_matching_trans.reload.category).to eq category
     end
 
     it 'deletes the category object' do

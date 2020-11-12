@@ -3,6 +3,11 @@ include GraphQL::TestHelpers
 
 describe Resolvers::Transaction do
   let(:account) { create(:account) }
+  let!(:rel) do
+    Relationship.create_couple(
+      user: account.users.first, partner: account.users.last
+    )
+  end
   let(:user) { account.users.first }
   let!(:posted) { create(:posted_tran, account: account) }
   let!(:other_posted) { create(:posted_tran) }
@@ -52,7 +57,11 @@ describe Resolvers::Transaction do
               id
             }
             amountInCents
-            category
+            categoryName
+            category {
+              id
+              name
+            }
             comments {
               id
             }
@@ -83,7 +92,10 @@ describe Resolvers::Transaction do
       expect(t.id).to eq posted.id.to_s
       expect(t.account).to eq({ 'id' => account.id.to_s })
       expect(t.amountInCents).to eq posted.amount_in_cents
-      expect(t.category).to eq posted.category
+      expect(t.categoryName).to eq 'other expense'
+      expect(t.category).to eq(
+        { 'id' => posted.category.id.to_s, 'name' => 'other expense' }
+      )
       expect(t.comments).to eq []
       expect(t.displayDate).to eq posted.display_date&.iso8601
       expect(t.description).to eq posted.description

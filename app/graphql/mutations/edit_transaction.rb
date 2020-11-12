@@ -4,12 +4,12 @@ module Mutations
 
     argument :id, ID, required: true
     argument :name, String, required: false
-    argument :category, String, required: false
+    argument :category_id, ID, required: false
 
     field :transaction, Types::TransactionType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(id:, name: nil, category: nil)
+    def resolve(id:, name: nil, category_id: nil)
       unless current_user
         return(
           OpenStruct.new(
@@ -32,8 +32,11 @@ module Mutations
       end
 
       tx.name = name if name.present?
-      tx.category = category if category.present?
 
+      if category_id.present? &&
+           new_cat = current_user.categories.find_by(id: category_id)
+        tx.category = new_cat if new_cat
+      end
       tx.save
 
       OpenStruct.new(transaction: tx, errors: [])

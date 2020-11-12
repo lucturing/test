@@ -14,12 +14,17 @@ module Categories
     def trans_to_reset
       Tran.where(
         account_id: primary_relationship_user_account_ids,
-        category: category.name
+        category_id: category.id
       )
     end
 
     def process
-      trans_to_reset.update_all(category: Tran::DEFAULT_CATEGORY)
+      trans_to_reset.distinct(:account_id).map do |t|
+        other_expense =
+          t.account.users.first.categories.find_by(name: Tran::DEFAULT_CATEGORY)
+        Tran.where(account_id: t.account_id, category_id: category.id)
+          .update_all(category_id: other_expense&.id)
+      end
       category.destroy
     end
   end

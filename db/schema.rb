@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_11_12_185704) do
+ActiveRecord::Schema.define(version: 2020_11_12_212036) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -731,13 +731,13 @@ ActiveRecord::Schema.define(version: 2020_11_12_185704) do
     t.string "code", default: "other"
     t.date "display_date"
     t.integer "check_deposit_id"
-    t.string "category", default: "other expense", null: false
     t.string "original_category", default: "other expense", null: false
     t.string "original_name"
     t.integer "vendor_matcher_id"
     t.datetime "merchant_hold_expires_at"
+    t.integer "category_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
-    t.index ["category"], name: "index_trans_on_category"
+    t.index ["category_id"], name: "index_trans_on_category_id"
     t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
     t.index ["code"], name: "index_trans_on_code"
     t.index ["display_date"], name: "index_trans_on_display_date"
