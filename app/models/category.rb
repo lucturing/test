@@ -46,7 +46,6 @@ class Category < ApplicationRecord
       'Student Loans',
       'Taxes',
       'Travel',
-      'Investment/Retirement',
       'Utilities',
       'Work Expenses'
     ],
