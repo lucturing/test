@@ -133,7 +133,7 @@ RSpec.describe RecurringTransfers::Creator do
     end
   end
 
-  describe '#handle_instant_book_processing', focus: true do
+  describe '#handle_instant_book_processing' do
     let(:data) do
       {
         amount_in_cents: 10_000,
