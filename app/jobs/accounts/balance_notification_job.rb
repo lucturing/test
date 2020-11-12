@@ -12,6 +12,7 @@ module Accounts
         bp =
           Accounts::BalancePresenter.new(account: account, force_realtime: true)
             .present
+        balance = bp.total_balance
         event =
           if bp.total_balance <= 0
             'low_balance_update'
@@ -19,17 +20,13 @@ module Accounts
             if bp.bill_reserve_balance < bp.bill_reserve_target_balance
               'low_bill_reserve_update'
             else
+              balance = bp.available_checking_balance
               'balance_update'
             end
           end
         to_notify.map do |user|
           ActivityEvent.create(
-            event: event,
-            user: user,
-            meta: {
-              id: account_id,
-              balance: account.raw_balance_data.available_balance
-            }
+            event: event, user: user, meta: { id: account_id, balance: balance }
           )
         end
       else

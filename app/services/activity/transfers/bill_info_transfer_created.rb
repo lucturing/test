@@ -43,6 +43,14 @@ module Activity
         Comment.create(
           body: msg, creator: Admin.system_account, conversation: convo
         )
+
+        Alert.create(
+          user: user,
+          title: "#{sender.first_name} funded the account.",
+          subtitle: "Now it's your turn. Tap to set up your contribution",
+          event: EVENT,
+          expires_at: 10.days.from_now
+        )
       end
 
       def process_async

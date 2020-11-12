@@ -11,7 +11,7 @@ module Activity
             user: user,
             title: "☀️ Morning #{user.first_name}",
             body:
-              "Your checking balance is $#{
+              "Your Zeta Joint Account balance is $#{
                 cents_to_dollars(meta['balance'])
               } and your bill reserve is low. Tap to add funds.",
             event: EVENT,

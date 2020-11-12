@@ -11,7 +11,9 @@ module Activity
             user: user,
             title: "☀️ Morning #{user.first_name}",
             body:
-              "Your checking balance is $#{cents_to_dollars(meta['balance'])}.",
+              "Your available to spend balance is $#{
+                cents_to_dollars(meta['balance'])
+              }.",
             event: EVENT,
             meta: meta.merge(grouping: 'overview'),
             no_rollup: true

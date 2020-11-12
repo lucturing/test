@@ -38,19 +38,6 @@ module Mutations
     field :check_deposit, Types::CheckDepositType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def upload_back_image(file)
-      up = SecureFiles::CheckImageUploader.new(file: file).process
-      tp =
-        Treasury::File.new.create(
-          params: {
-            content_hash: Digest::SHA1.digest(File.read(file.tempfile)),
-            content_length: File.size(file.tempfile),
-            content_type: file.content_type
-          }
-        )
-      [up, tp]
-    end
-
     def resolve(**args)
       unless current_user
         return(

@@ -11,6 +11,7 @@
 #  description                :string
 #  display_date               :date
 #  fingerprint                :string
+#  merchant_hold_expires_at   :datetime
 #  name                       :string           not null
 #  occurred_at                :datetime
 #  original_category          :string           default("other expense"), not null

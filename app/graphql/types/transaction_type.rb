@@ -51,6 +51,14 @@ module Types
           Types::GoalType,
           null: true, description: 'A goal associated with this transaction'
 
+    field :merchant_hold_expires_at,
+          String,
+          null: true,
+          description: 'The date that a merchant hold on this amount expires'
+    def merchant_hold_expires_at
+      @object.merchant_hold_expires_at&.iso8601
+    end
+
     field :name,
           String,
           null: true, description: 'The user-editable name of the transaction'
