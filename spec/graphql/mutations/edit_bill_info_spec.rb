@@ -54,7 +54,7 @@ describe Mutations::EditBillInfo do
         it 'updates the budgeted amounts and bill target' do
           expect(account.bill_reserve_target_in_cents).to eq 0
           expect(bill_info.data).to eq BillInfo::INITIAL_STATE
-          new_state = BillInfo::INITIAL_STATE
+          new_state = bill_info.data
           new_state[0]['amountInCents'] = 3500
           new_state[1]['amountInCents'] = 10_000
           subject.resolve(id: bill_info.id, data: new_state.to_json)
