@@ -28,7 +28,7 @@ module Mutations
         return(
           OpenStruct.new(
             invitation: nil,
-            errors: [error_response('user', 'must be signed in')]
+            errors: [error_response('user', 'Must be signed in')]
           )
         )
       end
@@ -39,7 +39,7 @@ module Mutations
         return(
           OpenStruct.new(
             invitation: nil,
-            errors: [error_response('id', 'could not be found')]
+            errors: [error_response('id', 'Could not be found')]
           )
         )
       end

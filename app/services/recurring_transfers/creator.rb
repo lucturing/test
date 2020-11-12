@@ -30,7 +30,8 @@ module RecurringTransfers
 
     def build
       attrs = data_obj.to_h
-      attrs[:starts_at] = DateTime.parse(attrs[:starts_at]) if attrs[:starts_at]
+      attrs[:starts_at] =
+        attrs[:starts_at] ? DateTime.parse(attrs[:starts_at]) : Time.now.utc
       @obj = RecurringTransfer.new(attrs)
       @obj.frequency = obj.frequency&.downcase
     end

@@ -31,7 +31,7 @@ describe Mutations::EditBillInfo do
     context 'with an authenticated user' do
       it 'returns successfully if no attributes are passed' do
         expect(subject.resolve(id: bill_info.id)).to eq OpenStruct.new(
-             bill_info: bill_info, errors: []
+             bill_info: bill_info, errors: [], account: account
            )
       end
 

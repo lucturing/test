@@ -22,7 +22,7 @@ describe Resolvers::Alerts do
     context 'with an authenticated user' do
       it 'returns alerts a user has' do
         expect(subject.resolve.to_a.map { |a| a[:title] }).to match_array(
-          ['Fund your account', alert.title]
+          [Activity::Users::Created::TITLE, alert.title]
         )
       end
     end

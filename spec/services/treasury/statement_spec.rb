@@ -17,7 +17,7 @@ RSpec.describe Treasury::Statement do
 
     it 'makes a client request for the expected date' do
       expect(subject.client).to receive(:get).with(
-        resource: '/account/1234/statement?date=2020-08'
+        resource: "/account/1234/statement?date=#{Date.today.strftime('%Y-%m')}"
       )
       subject.retrieve(date: Time.now.utc)
     end

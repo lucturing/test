@@ -31,10 +31,7 @@ module Accounts
     end
 
     def goals
-      @goals ||=
-        Goal.where(user_ids: account.user_ids.map(&:to_s)).or(
-          Goal.where(user_ids: account.user_ids.map(&:to_s).reverse)
-        ).includes(:goal_ledger_items)
+      @goals ||= account.goals.includes(:goal_ledger_items)
     end
 
     def savings_balance

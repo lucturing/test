@@ -106,6 +106,10 @@ class User < ApplicationRecord
     end
   end
 
+  def categories
+    relationships.active.last&.categories || []
+  end
+
   def locked?
     locked_at.present?
   end

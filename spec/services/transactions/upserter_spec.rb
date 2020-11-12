@@ -47,6 +47,7 @@ RSpec.describe Transactions::Upserter do
           check_number: '123',
           description: 'EXT-XFER Sq. Nbr.: 123456',
           fingerprint: '2k7vxetham4i1v3ceb5vs6',
+          original_name: 'ACME CORP VENDOR PMT',
           name: 'ACME CORP VENDOR PMT',
           occurred_at: DateTime.parse('2017-11-27'),
           pending: false,
@@ -56,7 +57,9 @@ RSpec.describe Transactions::Upserter do
           tp_ach_id: 'ach_1234567',
           tp_check_id: 'ck-123',
           tp_wire_id: 'wr-123',
-          tp_id: 'mtx_113333abcd'
+          tp_id: 'mtx_113333abcd',
+          category: 'other expense',
+          original_category: 'other expense'
         }
       )
     end

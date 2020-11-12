@@ -47,7 +47,7 @@ describe Resolvers::Statements do
       it 'should return the expected response' do
         s = OpenStruct.new(response.data['statements'][0])
         expect(s.id).to eq statement.id.to_s
-        expect(s.url).to eq statement.url
+        expect(s.url).to eq statement.display_url
         expect(s.date).to eq statement.date.strftime('%Y-%m-%d')
         expect(s.scope).to eq statement.scope
       end

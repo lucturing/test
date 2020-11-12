@@ -5,6 +5,7 @@
 #  id                         :bigint           not null, primary key
 #  account_balance_in_cents   :bigint
 #  amount_in_cents            :bigint           not null
+#  category                   :string           default("other expense"), not null
 #  check_number               :string
 #  code                       :string           default("other")
 #  description                :string
@@ -12,6 +13,8 @@
 #  fingerprint                :string
 #  name                       :string           not null
 #  occurred_at                :datetime
+#  original_category          :string           default("other expense"), not null
+#  original_name              :string
 #  pending                    :boolean          default(FALSE)
 #  processed_data_at          :datetime
 #  processed_notifications_at :datetime
@@ -27,10 +30,12 @@
 #  tp_id                      :string
 #  tp_wire_id                 :string
 #  transfer_id                :integer
+#  vendor_matcher_id          :integer
 #
 # Indexes
 #
 #  index_trans_on_account_id                  (account_id)
+#  index_trans_on_category                    (category)
 #  index_trans_on_check_deposit_id            (check_deposit_id)
 #  index_trans_on_code                        (code)
 #  index_trans_on_display_date                (display_date)
@@ -41,9 +46,13 @@
 #  index_trans_on_processed_notifications_at  (processed_notifications_at)
 #  index_trans_on_tp_id                       (tp_id) UNIQUE
 #  index_trans_on_tp_type                     (tp_type)
+#  index_trans_on_vendor_matcher_id           (vendor_matcher_id)
 #
 
 class Tran < ApplicationRecord
+  DEFAULT_CATEGORY = 'other expense'
+  attr_accessor :editor
+
   belongs_to :account
   belongs_to :transfer, optional: true
   belongs_to :goal, optional: true
@@ -63,14 +72,14 @@ class Tran < ApplicationRecord
   scope :real, -> { where.not(tp_id: nil) }
 
   before_create :set_display_date
-  after_create :handle_create
 
   has_paper_trail ignore: %i[
                     processed_notifications_at
                     processed_data_at
                     created_at
                     updated_at
-                  ]
+                  ],
+                  editor: proc { |tran| tran.editor&.full_name }
 
   def set_display_date
     return if display_date
@@ -94,5 +103,12 @@ class Tran < ApplicationRecord
     name
   end
 
-  def handle_create; end
+  def ownership
+    'shared'
+  end
+
+  def transfer_completion_estimate
+    return nil unless transfer_id
+    transfer&.completion_estimate&.iso8601
+  end
 end

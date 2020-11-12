@@ -32,7 +32,9 @@ describe Mutations::SubscribeToList do
 
     it 'subscribes to mailchimp if all is valid and returns ok' do
       mc = Lists::Mailchimp.new
-      expect(mc).to receive(:subscribe).with(email: email, list: list)
+      expect(mc).to receive(:subscribe).with(
+        email: email, list: list, merge_fields: {}
+      )
       expect(Lists::Mailchimp).to receive(:new).and_return mc
       expect(resolve).to eq OpenStruct.new(ok: true, errors: [])
     end

@@ -22,7 +22,6 @@ module PushNotifications
       else
         return false unless response.has_key?('data')
         data = response['data']
-
         if data.has_key?(push_id)
           status = data[push_id]['status']
           log.push_rollup.update(status: status)
@@ -60,15 +59,13 @@ module PushNotifications
 
     def handle_analytics(status)
       return unless status == GOOD_STATUS
-      # AnalyticsEvent.create(
-      #   reportable_identity_id: log.push_rollup.user.reportable_identity.id,
-      #   name: 'push-notification-received',
-      #   data: {
-      #     type: log.push_rollup.event
-      #   },
-      #   target: 'mixpanel',
-      #   source: 'ignore'
-      # )
+      AnalyticsEvent.create(
+        reportable_identity_id: log.push_rollup.user.reportable_identity.id,
+        name: 'push-notification-received',
+        data: { type: log.push_rollup.event },
+        target: 'mixpanel',
+        source: 'ignore'
+      )
     end
   end
 end

@@ -18,9 +18,8 @@
 
 FactoryBot.define do
   factory :relationship do
-    user_ids { "MyText" }
-    active_at { "2019-12-31 10:36:36" }
-    ended_at { "2019-12-31 10:36:36" }
-    primary_user_id { "2019-12-31 10:36:36" }
+    primary_user { create(:user) }
+    user_ids { [primary_user.id, create(:user).id] }
+    active_at { Time.now.utc }
   end
 end

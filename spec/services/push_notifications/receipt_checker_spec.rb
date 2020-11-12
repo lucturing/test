@@ -2,21 +2,21 @@ require 'rails_helper'
 
 RSpec.describe PushNotifications::ReceiptChecker do
   let!(:push_rollup) { create(:push_rollup) }
-  let(:message_id) { "7382f928-0f34-4293-b4bb-cadb01882e76" }
+  let(:message_id) { '7382f928-0f34-4293-b4bb-cadb01882e76' }
   let!(:log) do
     PushNotificationLog.create(
       payload: {
-        "to" => "REDACTED",
-        "body" => "Test Split\nYou owe $12.50",
-        "data" => {
-          "body" => "Test Split\nYou owe $12.50",
-          "type" => "split",
-          "title" => "Courtney split a transaction with you"
+        'to' => 'REDACTED',
+        'body' => "Test Split\nYou owe $12.50",
+        'data' => {
+          'body' => "Test Split\nYou owe $12.50",
+          'type' => 'split',
+          'title' => 'Courtney split a transaction with you'
         },
-        "title" => "Courtney split a transaction with you"
+        'title' => 'Courtney split a transaction with you'
       },
-      response: { "id" => message_id, "status" => "ok" },
-      token: "REDACTED",
+      response: [{ 'id' => message_id, 'status' => 'ok' }],
+      token: 'REDACTED',
       push_rollup: push_rollup
     )
   end
@@ -36,14 +36,19 @@ RSpec.describe PushNotifications::ReceiptChecker do
     end
 
     it 'returns the raw response from the Expo::Receipt adapter' do
-      expect(Expo::Receipt).to receive(:new).with(id: message_id).and_call_original
-      expect_any_instance_of(Expo::Receipt).to receive(:fetch).and_return({ hi: 'friend' }.to_json)
+      expect(Expo::Receipt).to receive(:new).with(id: message_id)
+        .and_call_original
+      expect_any_instance_of(Expo::Receipt).to receive(:fetch).and_return(
+        { hi: 'friend' }.to_json
+      )
       expect(subject.response).to eq({ hi: 'friend' }.to_json)
     end
   end
 
   describe '#process' do
-    let(:response) { "{\"data\":{\"7382f928-0f34-4293-b4bb-cadb01882e76\":{\"status\":\"ok\"}}}" }
+    let(:response) do
+      "{\"data\":{\"7382f928-0f34-4293-b4bb-cadb01882e76\":{\"status\":\"ok\"}}}"
+    end
 
     context 'bad response' do
       it 'should return false if the response is bad' do
@@ -54,7 +59,8 @@ RSpec.describe PushNotifications::ReceiptChecker do
 
     context 'good response' do
       before do
-        allow_any_instance_of(Expo::Receipt).to receive(:fetch).and_return JSON.parse(response)
+        allow_any_instance_of(Expo::Receipt).to receive(:fetch).and_return JSON
+                                     .parse(response)
       end
 
       it 'updates the push rollup with the status' do
@@ -67,25 +73,23 @@ RSpec.describe PushNotifications::ReceiptChecker do
         expect(log.reload.receipt).to eq({ 'status' => 'ok' })
       end
 
-      # it 'calls to mixpanel to track an event' do
-      #   expect(AnalyticsEvent).to receive(:create).with(
-      #     reportable_identity_id: push_rollup.user.reportable_identity.id,
-      #     name: 'push-notification-received',
-      #     data: {
-      #       type: push_rollup.event
-      #     },
-      #     target: 'mixpanel',
-      #     source: 'ignore'
-      #   )
-      #   subject.process
-      # end
+      it 'calls to mixpanel to track an event' do
+        expect(AnalyticsEvent).to receive(:create).with(
+          reportable_identity_id: push_rollup.user.reportable_identity.id,
+          name: 'push-notification-received',
+          data: { type: push_rollup.event },
+          target: 'mixpanel',
+          source: 'ignore'
+        )
+        subject.process
+      end
     end
 
     context 'unavailable response' do
       before do
-        allow_any_instance_of(Expo::Receipt).to receive(:fetch).and_return({
-                                                                             'data' => {}
-                                                                           })
+        allow_any_instance_of(Expo::Receipt).to receive(:fetch).and_return(
+          { 'data' => {} }
+        )
       end
 
       it 'enqueues a job retry' do

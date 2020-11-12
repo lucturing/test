@@ -7,7 +7,15 @@ describe Resolvers::AppKeys do
 
   describe '#resolve' do
     it 'returns an empty response for an invalid key' do
-      expect(subject.resolve(zeta_app_key: 'yay!')).to eq OpenStruct.new
+      allow(SecureRandom).to receive(:hex).and_return 'good'
+      expect(subject.resolve(zeta_app_key: 'yay!')).to eq OpenStruct.new(
+           id: 'good',
+           moneypass: '',
+           plaid_public_key: '',
+           plaid_callback_url: '',
+           plaid_env: '',
+           google_maps_key: ''
+         )
     end
 
     it 'returns the expected response for a valid key' do

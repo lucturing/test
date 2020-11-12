@@ -26,20 +26,23 @@ describe Resolvers::Transactions do
               id
             }
             amountInCents
-            occurredAt
+            category
             comments {
               body
             }
-            name
+            displayDate
             description
-            pending
-            ownership
-            transfer {
-              id
-            }
             goal {
               id
             }
+            name
+            occurredAt
+            ownership
+            pending
+            transfer {
+              id
+            }
+            transferCompletionEstimate
           }
         }
       GRAPHQL
@@ -47,13 +50,25 @@ describe Resolvers::Transactions do
 
     context 'transaction type' do
       let(:response) { query(query_string, variables: {}, context: context) }
+      before { pending.destroy }
 
-      # it 'should return the expected response' do
-      #   expect(response.data['transactions']).to match_array [
-      #                 TypeMutators::Tran.present(pending),
-      #                 TypeMutators::Tran.present(posted)
-      #               ]
-      # end
+      it 'should return the expected response' do
+        t = OpenStruct.new(response.data['transactions'].first)
+        expect(t.id).to eq posted.id.to_s
+        expect(t.account).to eq({ 'id' => account.id.to_s })
+        expect(t.amountInCents).to eq posted.amount_in_cents
+        expect(t.category).to eq posted.category
+        expect(t.comments).to eq []
+        expect(t.displayDate).to eq posted.display_date&.iso8601
+        expect(t.description).to eq posted.description
+        expect(t.goal).to eq nil
+        expect(t.name).to eq posted.name
+        expect(t.occurredAt).to eq posted.occurred_at.to_date.iso8601
+        expect(t.ownership).to eq posted.ownership
+        expect(t.pending).to eq false
+        expect(t.transfer).to eq nil
+        expect(t.transferCompletionEstimate).to eq nil
+      end
     end
   end
 

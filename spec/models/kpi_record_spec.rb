@@ -25,7 +25,7 @@ RSpec.describe KpiRecord, type: :model do
   end
   describe 'RANGE_TYPES' do
     it 'returns the expected value' do
-      expect(KpiRecord::RANGE_TYPES).to eq %w[month day]
+      expect(KpiRecord::RANGE_TYPES).to eq %w[month day alltime]
     end
   end
 
@@ -140,33 +140,25 @@ RSpec.describe KpiRecord, type: :model do
     end
   end
   describe '#range_end' do
+    let(:range_start) { Time.now.utc }
+
     context 'for a day range' do
       let(:subject) do
-        described_class.new(
-          range_type: 'day',
-          range_start: DateTime.parse('2020-08-18 00:00:00 PDT')
-        )
+        described_class.new(range_type: 'day', range_start: range_start)
       end
 
       it 'gives the expected end date' do
-        expect(subject.range_end).to eq DateTime.parse(
-             '2020-08-18 23:59:59.999999999 PDT'
-           )
+        expect(subject.range_end).to eq range_start + 1.day - 1.second
       end
     end
 
     context 'for a month range' do
       let(:subject) do
-        described_class.new(
-          range_type: 'month',
-          range_start: DateTime.parse('2020-08-18 00:00:00 PDT')
-        )
+        described_class.new(range_type: 'month', range_start: range_start)
       end
 
       it 'gives the expected end date' do
-        expect(subject.range_end).to eq DateTime.parse(
-             '2020-08-31 23:59:59.999999999 PDT'
-           )
+        expect(subject.range_end).to eq range_start + 1.month - 1.second
       end
     end
   end
@@ -174,15 +166,10 @@ RSpec.describe KpiRecord, type: :model do
   describe '#update_data' do
     context 'when scope is nil' do
       it 'updates the data value with the output from dashboard data' do
-        dd =
-          Kpis::DashboardData.new(
-            range_start: nil, range_end: nil, range_type: nil
-          )
+        dd = Kpis::DashboardData.new(range_start: nil, range_end: nil)
         expect(dd).to receive(:present).and_return({ foo: 'bar' })
         expect(Kpis::DashboardData).to receive(:new).with(
-          range_start: subject.range_start,
-          range_end: subject.range_end,
-          range_type: subject.range_type
+          range_start: subject.range_start, range_end: subject.range_end
         ).and_return dd
         subject.update_data
       end
