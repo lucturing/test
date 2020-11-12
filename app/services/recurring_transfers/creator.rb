@@ -50,6 +50,11 @@ module RecurringTransfers
           create_disbursements
           obj.reload
           obj.transfers.first.ensure_disbursements if obj.disbursements.present?
+
+          if obj.book? && obj.starts_at <= Time.now.utc
+            handle_instant_book_processing
+          end
+
           # issue cards
           if from_type == 'Counterparty'
             if to_type == 'Account'
@@ -71,6 +76,17 @@ module RecurringTransfers
         end
       end
       obj
+    end
+
+    def handle_instant_book_processing
+      return unless obj.book?
+      first_xfer = obj.reload.transfers.first
+      return unless first_xfer
+      Transfers::Processor.new(transfer: first_xfer).process
+    rescue FailedTransferError => e
+      @errors << { field: 'from', error: e.message }
+    rescue InsufficientGoalFundsError => e
+      @errors << { field: 'amountInCents', error: e.message }
     end
   end
 end

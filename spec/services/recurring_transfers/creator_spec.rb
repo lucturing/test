@@ -133,6 +133,82 @@ RSpec.describe RecurringTransfers::Creator do
     end
   end
 
+  describe '#handle_instant_book_processing', focus: true do
+    let(:data) do
+      {
+        amount_in_cents: 10_000,
+        frequency: 'semi_yearly',
+        day_one: 1,
+        month_one: 1,
+        day_two: 1,
+        month_two: 6,
+        from_id: account.id,
+        from_type: account.class.to_s,
+        to_id: goal.id,
+        to_type: goal.class.to_s,
+        starts_at: Time.now.utc.iso8601
+      }
+    end
+
+    before do
+      allow(Time).to receive_message_chain(:now, :utc).and_return 1.month
+                                                    .from_now # to keep it from triggering in create
+      allow_any_instance_of(Account).to receive(
+        :available_balance
+      ).and_return 10_000
+      creator.create
+    end
+
+    it 'returns without procesing if the recurring transfer isnt a book' do
+      expect(creator.obj).to receive(:book?).and_return false
+      expect_any_instance_of(Transfers::Processor).to_not receive(:process)
+      expect(creator.handle_instant_book_processing).to eq nil
+    end
+
+    it 'returns without doing anything if theres no first transfer for whatever reason' do
+      expect(creator.obj.reload.transfers.count).to eq 1
+      creator.obj.transfers.destroy_all
+      expect_any_instance_of(Transfers::Processor).to_not receive(:process)
+      expect(creator.handle_instant_book_processing).to eq nil
+    end
+
+    it 'calls the processor for the transfer' do
+      processor = Transfers::Processor.new(transfer: build(:transfer))
+      expect(processor).to receive(:process)
+      expect(Transfers::Processor).to receive(:new).with(
+        transfer: creator.obj.transfers.first
+      ).and_return processor
+      creator.handle_instant_book_processing
+    end
+
+    it 'gracefully handles a failed transfer error' do
+      processor = Transfers::Processor.new(transfer: build(:transfer))
+      expect(processor).to receive(:process).and_raise FailedTransferError.new(
+                                    'hi'
+                                  )
+      expect(Transfers::Processor).to receive(:new).with(
+        transfer: creator.obj.transfers.first
+      ).and_return processor
+
+      expect { creator.handle_instant_book_processing }.to_not raise_error
+      expect(creator.errors.last).to eq ({ field: 'from', error: 'hi' })
+    end
+
+    it 'gracefully handles an NSF transfer error' do
+      processor = Transfers::Processor.new(transfer: build(:transfer))
+      expect(processor).to receive(
+        :process
+      ).and_raise InsufficientGoalFundsError.new('hi')
+      expect(Transfers::Processor).to receive(:new).with(
+        transfer: creator.obj.transfers.first
+      ).and_return processor
+      expect { creator.handle_instant_book_processing }.to_not raise_error
+      expect(creator.errors.last).to eq (
+           { field: 'amountInCents', error: 'hi' }
+         )
+    end
+  end
+
   describe '#create' do
     before do
       allow_any_instance_of(Treasury::Person).to receive(
@@ -151,11 +227,45 @@ RSpec.describe RecurringTransfers::Creator do
     end
 
     context 'book transfer' do
+      let(:data) do
+        {
+          amount_in_cents: 10_000,
+          frequency: 'semi_yearly',
+          day_one: 1,
+          month_one: 1,
+          day_two: 1,
+          month_two: 6,
+          from_id: account.id,
+          from_type: account.class.to_s,
+          to_id: goal.id,
+          to_type: goal.class.to_s,
+          starts_at: Time.now.utc.iso8601
+        }
+      end
+
+      before do
+        allow_any_instance_of(Account).to receive(
+          :available_balance
+        ).and_return 10_000
+      end
+
       it 'validates the necessary fields' do
         expect(creator).to receive(:validate_from)
         expect(creator).to receive(:validate_to)
         expect(creator).to receive(:validate_schedule)
         expect(creator).to receive(:validate_amount)
+        expect(creator).to_not receive(:validate_conflicts)
+        creator.create
+      end
+
+      it 'instantly processes the first transfer if the starts_at is less than when created' do
+        expect(creator).to receive(:handle_instant_book_processing)
+        creator.create
+      end
+
+      it 'doesnt instantly process the first transfer if the starts_at is in the future' do
+        data[:starts_at] = 5.days.from_now.iso8601
+        expect(creator).to_not receive(:handle_instant_book_processing)
         creator.create
       end
     end

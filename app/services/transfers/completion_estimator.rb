@@ -5,7 +5,7 @@ module Transfers
     NEW_HOLD_DAYS = 4 # actually five but it shares the first day with the Processing last day
     NORMAL_HOLD_DAYS = 2
     AGE_THRESHOLD = 30
-    PROCESSING_DAYS = 3
+    PROCESSING_DAYS = 2 # three days but the third is quick into the hold time
 
     BLOCKED_DAYS = [0, 6] # Sunday and Saturday - is wday
 
@@ -15,15 +15,23 @@ module Transfers
       @transfer = transfer
     end
 
+    def baseline_at
+      if transfer.process_at <= Treasury::Ach.next_standard_time
+        Treasury::Ach.next_standard_time
+      else
+        transfer.process_at
+      end
+    end
+
     def estimate
       return nil unless transfer.process_at && account
       return transfer.process_at if transfer.book?
 
-      d = next_valid_time(transfer.process_at)
+      d = next_valid_time(baseline_at)
 
       # Add each processing day, adjust for blackout days, and continue until processing days to add is 0
       # subtract 1 day assuming day 1 is the first day
-      days_to_add = PROCESSING_DAYS + hold_days - 1
+      days_to_add = PROCESSING_DAYS + hold_days
       while days_to_add > 0
         d = next_valid_time(d + 1.day)
         days_to_add -= 1
