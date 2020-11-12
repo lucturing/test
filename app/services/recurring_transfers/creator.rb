@@ -56,6 +56,9 @@ module RecurringTransfers
             @errors << { field: attr.to_s, error: value.join(', ') }
           end
         else
+          if obj.book? && obj.starts_at <= Time.now.utc
+            handle_instant_book_processing
+          end
           if !no_notify && obj.creator.partner &&
                (from_type == 'Goal' || to_type == 'Goal')
             goal_id = from_type == 'Goal' ? from_id : to_id
@@ -77,6 +80,16 @@ module RecurringTransfers
         end
       end
       obj
+    end
+
+    def handle_instant_book_processing
+      first_xfer = obj.reload.transfers.first
+      return unless first_xfer
+      Transfers::Processor.new(transfer: first_xfer).process
+    rescue FailedTransferError => e
+      @errors << { field: 'from', error: e.message }
+    rescue InsufficientGoalFundsError => e
+      @errors << { field: 'amountInCents', error: e.message }
     end
   end
 end

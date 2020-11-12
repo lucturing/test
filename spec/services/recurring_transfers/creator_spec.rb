@@ -133,6 +133,36 @@ RSpec.describe RecurringTransfers::Creator do
     end
   end
 
+  describe '#handle_instant_book_processing' do
+    let(:data) do
+      {
+        amount_in_cents: 10_000,
+        frequency: 'semi_yearly',
+        day_one: 1,
+        month_one: 1,
+        day_two: 1,
+        month_two: 6,
+        from_id: account.id,
+        from_type: account.class.to_s,
+        to_id: goal.id,
+        to_type: goal.class.to_s,
+        starts_at: Time.now.utc.iso8601
+      }
+    end
+
+    before do
+      expect(creator).to receive(:handle_instant_book_processing).and_return
+      allow_any_instance_of(Account).to receive(
+        :available_balance
+      ).and_return 10_000
+    end
+
+    it 'returns without procesing if the recurring transfer isnt a book' do
+      expect(creator.obj).to receive(:book?).and_return false
+      creator.handle_instant_book_processing
+    end
+  end
+
   describe '#create' do
     before do
       allow_any_instance_of(Treasury::Person).to receive(
@@ -151,11 +181,45 @@ RSpec.describe RecurringTransfers::Creator do
     end
 
     context 'book transfer' do
+      let(:data) do
+        {
+          amount_in_cents: 10_000,
+          frequency: 'semi_yearly',
+          day_one: 1,
+          month_one: 1,
+          day_two: 1,
+          month_two: 6,
+          from_id: account.id,
+          from_type: account.class.to_s,
+          to_id: goal.id,
+          to_type: goal.class.to_s,
+          starts_at: Time.now.utc.iso8601
+        }
+      end
+
+      before do
+        allow_any_instance_of(Account).to receive(
+          :available_balance
+        ).and_return 10_000
+      end
+
       it 'validates the necessary fields' do
         expect(creator).to receive(:validate_from)
         expect(creator).to receive(:validate_to)
         expect(creator).to receive(:validate_schedule)
         expect(creator).to receive(:validate_amount)
+        expect(creator).to_not receive(:validate_conflicts)
+        creator.create
+      end
+
+      it 'instantly processes the first transfer if the starts_at is less than when created' do
+        expect(creator).to receive(:handle_instant_book_processing)
+        creator.create
+      end
+
+      it 'doesnt instantly process the first transfer if the starts_at is in the future' do
+        data[:starts_at] = 5.days.from_now.iso8601
+        expect(creator).to_not receive(:handle_instant_book_processing)
         creator.create
       end
     end
