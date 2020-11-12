@@ -35,6 +35,7 @@ describe Resolvers::Transactions do
             goal {
               id
             }
+            merchantHoldExpiresAt
             name
             occurredAt
             ownership
@@ -62,6 +63,7 @@ describe Resolvers::Transactions do
         expect(t.displayDate).to eq posted.display_date&.iso8601
         expect(t.description).to eq posted.description
         expect(t.goal).to eq nil
+        expect(t.merchantHoldExpiresAt).to eq nil
         expect(t.name).to eq posted.name
         expect(t.occurredAt).to eq posted.occurred_at.to_date.iso8601
         expect(t.ownership).to eq posted.ownership
