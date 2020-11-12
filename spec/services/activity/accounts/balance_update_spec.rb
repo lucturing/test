@@ -30,7 +30,7 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
         title: '☀️ Morning Dave',
-        body: 'Your checking balance is $1.20.',
+        body: 'Your available to spend balance is $1.20.',
         event: Activity::Accounts::BalanceUpdate::EVENT,
         meta: { 'id' => account.id, 'balance' => 120, grouping: 'overview' },
         no_rollup: true

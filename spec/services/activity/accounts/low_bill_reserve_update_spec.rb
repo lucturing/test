@@ -33,7 +33,7 @@ RSpec.describe Activity::Accounts::LowBillReserveUpdate do
         user: user,
         title: '☀️ Morning Dave',
         body:
-          'Your checking balance is $1.20 and your bill reserve is low. Tap to add funds.',
+          'Your Zeta Joint Account balance is $1.20 and your bill reserve is low. Tap to add funds.',
         event: Activity::Accounts::LowBillReserveUpdate::EVENT,
         meta: { 'id' => account.id, 'balance' => 120, grouping: 'move_money' },
         no_rollup: true
