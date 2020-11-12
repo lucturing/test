@@ -22,6 +22,10 @@ module Types
     field :category,
           String,
           null: true, description: 'The category of the transaction'
+    field :check_deposit,
+          Types::CheckDepositType,
+          null: true,
+          description: 'A check deposit associated with this transaction'
 
     field :code,
           String,

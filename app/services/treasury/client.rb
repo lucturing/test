@@ -4,11 +4,16 @@ module Treasury
       ENV['TP_API_URL']
     end
 
-    def post(resource:, data: {}, idempotency_key: nil)
+    def post(
+      resource:,
+      data: {},
+      idempotency_key: nil,
+      content_type: 'application/json'
+    )
       Response.new(
         connection.post do |req|
           req.url format_url(resource)
-          req.headers['Content-Type'] = 'application/json'
+          req.headers['Content-Type'] = content_type
           req.headers['X-Idempotency-Key'] = idempotency_key if idempotency_key
           req.body = data.to_json
         end
@@ -17,11 +22,16 @@ module Treasury
       Response.new(OpenStruct.new(status: 443, body: {}.to_json))
     end
 
-    def get(resource:, data: {}, idempotency_key: nil)
+    def get(
+      resource:,
+      data: {},
+      idempotency_key: nil,
+      content_type: 'application/json'
+    )
       Response.new(
         connection.get do |req|
           req.url format_url(resource)
-          req.headers['Content-Type'] = 'application/json'
+          req.headers['Content-Type'] = content_type
           req.headers['X-Idempotency-Key'] = idempotency_key if idempotency_key
           req.body = data.to_json
         end

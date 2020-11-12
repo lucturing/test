@@ -37,11 +37,36 @@ module Transactions
             location: 'Transactions::Upserter#process'
           )
         end
+
+        if tx.tp_check_id && !params[:tp_check_id]
+          # it had a check id but now it doesnt
+          ErrorLog.create(
+            source: tx,
+            message:
+              "Tran ##{tx.id} attempt clear tp_check_id from #{tx.tp_check_id}",
+            location: 'Transactions::Upserter#process'
+          )
+        elsif !tx.tp_check_id && params[:tp_check_id]
+          # it didnt have a check id but now does
+          params[:check_deposit_id] = matched_check&.id
+        elsif tx.tp_check_id != params[:tp_check_id]
+          # it has a check id that doesnt match the new one
+          ErrorLog.create(
+            source: tx,
+            message:
+              "Tran ##{tx.id} attempt to change tp_check_id from #{
+                tx.tp_check_id
+              } to #{params[:tp_check_id]}",
+            location: 'Transactions::Upserter#process'
+          )
+        end
+
         tx.update(params)
         Goals::Adjuster.new(tx: tx).process if run_goal_adjuster
       else
         params[:transfer_id] = matched_ach&.id
         params[:goal_id] = goal&.id
+        params[:check_deposit_id] = matched_check&.id
         tx = Tran.create(params)
         Goals::Adjuster.new(tx: tx).process if tx.persisted? && tx.goal_id
       end
@@ -51,6 +76,11 @@ module Transactions
     def matched_ach
       return nil unless data.ach_id
       @matched_ach ||= Transfer.find_by(tp_id: data.ach_id)
+    end
+
+    def matched_check
+      return nil unless data.check_id
+      @matched_check ||= CheckDeposit.find_by(tp_id: data.check_id)
     end
 
     def goal
