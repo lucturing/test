@@ -83,6 +83,7 @@ module RecurringTransfers
     end
 
     def handle_instant_book_processing
+      return unless obj.book?
       first_xfer = obj.reload.transfers.first
       return unless first_xfer
       Transfers::Processor.new(transfer: first_xfer).process

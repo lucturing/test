@@ -133,7 +133,7 @@ RSpec.describe RecurringTransfers::Creator do
     end
   end
 
-  describe '#handle_instant_book_processing' do
+  describe '#handle_instant_book_processing', focus: true do
     let(:data) do
       {
         amount_in_cents: 10_000,
@@ -151,15 +151,61 @@ RSpec.describe RecurringTransfers::Creator do
     end
 
     before do
-      expect(creator).to receive(:handle_instant_book_processing).and_return
+      allow(Time).to receive_message_chain(:now, :utc).and_return 1.month
+                                                    .from_now # to keep it from triggering in create
       allow_any_instance_of(Account).to receive(
         :available_balance
       ).and_return 10_000
+      creator.create
     end
 
     it 'returns without procesing if the recurring transfer isnt a book' do
       expect(creator.obj).to receive(:book?).and_return false
+      expect_any_instance_of(Transfers::Processor).to_not receive(:process)
+      expect(creator.handle_instant_book_processing).to eq nil
+    end
+
+    it 'returns without doing anything if theres no first transfer for whatever reason' do
+      expect(creator.obj.reload.transfers.count).to eq 1
+      creator.obj.transfers.destroy_all
+      expect_any_instance_of(Transfers::Processor).to_not receive(:process)
+      expect(creator.handle_instant_book_processing).to eq nil
+    end
+
+    it 'calls the processor for the transfer' do
+      processor = Transfers::Processor.new(transfer: build(:transfer))
+      expect(processor).to receive(:process)
+      expect(Transfers::Processor).to receive(:new).with(
+        transfer: creator.obj.transfers.first
+      ).and_return processor
       creator.handle_instant_book_processing
+    end
+
+    it 'gracefully handles a failed transfer error' do
+      processor = Transfers::Processor.new(transfer: build(:transfer))
+      expect(processor).to receive(:process).and_raise FailedTransferError.new(
+                                    'hi'
+                                  )
+      expect(Transfers::Processor).to receive(:new).with(
+        transfer: creator.obj.transfers.first
+      ).and_return processor
+
+      expect { creator.handle_instant_book_processing }.to_not raise_error
+      expect(creator.errors.last).to eq ({ field: 'from', error: 'hi' })
+    end
+
+    it 'gracefully handles an NSF transfer error' do
+      processor = Transfers::Processor.new(transfer: build(:transfer))
+      expect(processor).to receive(
+        :process
+      ).and_raise InsufficientGoalFundsError.new('hi')
+      expect(Transfers::Processor).to receive(:new).with(
+        transfer: creator.obj.transfers.first
+      ).and_return processor
+      expect { creator.handle_instant_book_processing }.to_not raise_error
+      expect(creator.errors.last).to eq (
+           { field: 'amountInCents', error: 'hi' }
+         )
     end
   end
 
