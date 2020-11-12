@@ -18,7 +18,8 @@ module Treasury
       if response.success?
         response.data
       else
-        if Treasury::UptimeDetector.online?
+        if Treasury::UptimeDetector.online? &&
+             ENV['SERVER_ENV'].in?(%w[test production])
           Raven.capture_message(
             "Account #{account.tp_id} could not be retrieved from TP",
             extra: { account_id: account.id }

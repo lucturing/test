@@ -14,12 +14,6 @@ module Mutations
         )
       end
 
-      if RecurringTransfer.where(
-           creator_id: [current_user.id, current_user.partner.id].compact
-         ).present?
-        return OpenStruct.new(ok: true, errors: [])
-      end
-
       ActivityEvent.create(
         event: Activity::Transfers::BillInfoTransferCreated::EVENT,
         user: current_user.partner,
