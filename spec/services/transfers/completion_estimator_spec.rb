@@ -1,0 +1,68 @@
+require 'rails_helper'
+
+RSpec.describe Transfers::CompletionEstimator do
+  let(:goal) { build(:goal) }
+  let(:counterparty) { build(:counterparty) }
+  let(:account) { create(:account) }
+
+  let(:xfer) do
+    build(:transfer, process_at: process_at, to: account, from: counterparty)
+  end
+  let(:process_at) { Time.now.utc }
+  let(:subject) { described_class.new(transfer: xfer) }
+
+  let(:new_hold) { Transfers::CompletionEstimator::NEW_HOLD_DAYS }
+  let(:normal_hold) { Transfers::CompletionEstimator::NORMAL_HOLD_DAYS }
+  let(:processing_hold) { Transfers::CompletionEstimator::PROCESSING_DAYS }
+
+  describe '#estimate' do
+    it 'returns nil if process at isnt set' do
+      xfer.process_at = nil
+      expect(subject.estimate).to eq nil
+    end
+
+    it 'returns the process_at if the xfer is a book ' do
+      xfer.from = account
+      xfer.to = goal
+      expect(subject.estimate).to eq process_at
+    end
+
+    context 'for an account under the age threshold' do
+      it 'returns the expected date for a `realtime` external transfer before cutoff' do
+        Timecop.freeze(DateTime.parse('2020-11-12 8:00:00 UTC')) do
+          expected = DateTime.parse('2020-11-20 00:00:00')
+
+          expect(subject.estimate.to_date).to eq expected.to_date
+        end
+      end
+
+      it 'returns the expected date for a `realtime` external transfer after cutoff' do
+        Timecop.freeze(DateTime.parse('2020-11-12 21:00:00 UTC')) do
+          expected = DateTime.parse('2020-11-23 21:00:00') # ends on a weekend
+
+          expect(subject.estimate.to_date).to eq expected.to_date
+        end
+      end
+
+      it 'returns the expected date for a scheduled transfer' do
+        Timecop.freeze(DateTime.parse('2020-11-12 8:00:00 UTC')) do
+          new_date = DateTime.parse('2020-11-16 00:00:00 UTC')
+          xfer.process_at = new_date
+
+          expected = DateTime.parse('2020-11-24 00:00:00')
+          expect(subject.estimate.to_date).to eq expected.to_date
+        end
+      end
+
+      it 'returns the expected date for a transfer scheduled for tomorrow' do
+        Timecop.freeze(DateTime.parse('2020-11-12 8:00:00 UTC')) do
+          new_date = DateTime.parse('2020-11-13 00:00:00 UTC')
+          xfer.process_at = new_date
+
+          expected = DateTime.parse('2020-11-23 00:00:00')
+          expect(subject.estimate.to_date).to eq expected.to_date
+        end
+      end
+    end
+  end
+end
