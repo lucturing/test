@@ -27,7 +27,8 @@ module Accounts
             amount_in_cents: float_str_to_cents_int(hold[:amount]),
             description: hold[:desc],
             name: hold[:desc],
-            occurred_at: hold[:created_at]
+            occurred_at: hold[:created_at],
+            merchant_hold_expires_at: hold[:expires_at]
           )
       end
     end
