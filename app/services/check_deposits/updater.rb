@@ -1,0 +1,36 @@
+module CheckDeposits
+  class Updater
+    attr_accessor :obj
+
+    def initialize(check_deposit:)
+      @obj = check_deposit
+    end
+
+    def tp_data
+      @tp_data ||= Treasury::CheckDeposit.new.retrieve(id: obj.tp_id).data
+    end
+
+    def process
+      tp_data # invoke the query to the remote
+      previous_status = obj.tp_status
+      obj.update(
+        tp_status: tp_data['status'],
+        amount_in_cents: (BigDecimal(tp_data['amount']) * 100).to_i,
+        tp_error: tp_data['error']
+      )
+      if previous_status != 'error' && obj.tp_status == 'error'
+        ActivityEvent.create(
+          user: obj.creator,
+          event: Activity::CheckDeposits::DepositError::EVENT,
+          meta: { id: obj.id }
+        )
+      elsif previous_status != 'returned' && obj.tp_status == 'returned'
+        ActivityEvent.create(
+          user: obj.creator,
+          event: Activity::CheckDeposits::ReturnedError::EVENT,
+          meta: { id: obj.id }
+        )
+      end
+    end
+  end
+end

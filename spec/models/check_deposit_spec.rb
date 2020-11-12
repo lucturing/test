@@ -1,0 +1,145 @@
+# == Schema Information
+#
+# Table name: check_deposits
+#
+#  id                    :bigint           not null, primary key
+#  amount_in_cents       :integer          not null
+#  back_image_file_name  :string
+#  front_image_file_name :string
+#  memo                  :string
+#  os_name               :string
+#  os_version            :string
+#  submitted_at          :datetime
+#  to_type               :string           not null
+#  tp_error              :string
+#  tp_status             :string
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  back_tp_file_id       :string
+#  creator_id            :integer          not null
+#  front_tp_file_id      :string
+#  to_id                 :integer          not null
+#  tp_id                 :string
+#
+# Indexes
+#
+#  index_check_deposits_on_creator_id         (creator_id)
+#  index_check_deposits_on_to_id_and_to_type  (to_id,to_type)
+#  index_check_deposits_on_tp_id              (tp_id) UNIQUE
+#  index_check_deposits_on_tp_status          (tp_status)
+#
+require 'rails_helper'
+
+RSpec.describe CheckDeposit, type: :model do
+  let(:account) { create(:account, tp_id: 'cba321') }
+  let(:user) { account.users.first }
+  let(:goal) { create(:goal, user_ids: [user.id], creator: user) }
+  let(:args) do
+    {
+      id: 1234,
+      front_image_file_name: 'front.jpg',
+      back_image_file_name: 'back.jpg',
+      to: account,
+      creator: user,
+      amount_in_cents: 10_000,
+      memo: 'This is for a test',
+      os_name: 'ios',
+      os_version: '14',
+      submitted_at: Time.now.utc,
+      back_tp_file_id: 'file1',
+      front_tp_file_id: 'file2'
+    }
+  end
+  let(:subject) { CheckDeposit.new(args) }
+
+  describe '.enqueue_status_updates' do
+    let(:to_enqueue) do
+      subject.id = nil
+      subject.tp_id = 'abc123'
+      subject.tp_status = 'pending'
+      subject.save!
+      subject
+    end
+
+    let(:past_time) do
+      dep = CheckDeposit.new(args.except(:id))
+      dep.tp_id = 'abc124'
+      subject.tp_status = 'pending'
+      subject.submitted_at = 31.days.ago
+      dep.save!
+      dep
+    end
+
+    let(:completed) do
+      dep = CheckDeposit.new(args.except(:id))
+      dep.tp_id = 'abc125'
+      subject.tp_status = 'returned'
+      dep.save!
+      dep
+    end
+
+    it 'enqueues a job for eligible deposits' do
+      expect(CheckDeposits::StatusCheckerJob).to receive(:perform_later).with(
+        id: to_enqueue.id
+      )
+      expect(CheckDeposits::StatusCheckerJob).to_not receive(:perform_later)
+                                                       .with(id: past_time.id)
+      expect(CheckDeposits::StatusCheckerJob).to_not receive(:perform_later)
+                                                       .with(id: completed.id)
+      described_class.enqueue_status_updates
+    end
+  end
+
+  describe '#back_image_url' do
+    it 'returns the results of the check image uploader get request' do
+      expect(SecureFiles::CheckImageUploader).to receive(:get_url_for).with(
+        'back.jpg'
+      ).and_return 'http://hi.com'
+      expect(subject.back_image_url).to eq 'http://hi.com'
+    end
+  end
+
+  describe '#front_image_url' do
+    it 'returns the results of the check image uploader get request' do
+      expect(SecureFiles::CheckImageUploader).to receive(:get_url_for).with(
+        'front.jpg'
+      ).and_return 'http://hi.com'
+      expect(subject.front_image_url).to eq 'http://hi.com'
+    end
+  end
+
+  describe 'deposit_account' do
+    it 'returns the account when the to is the account' do
+      expect(subject.deposit_account).to eq account
+    end
+
+    it 'returns the account when the to is a goal' do
+      args[:to] = goal
+      expect(subject.to_type).to eq 'Goal'
+      expect(subject.deposit_account).to eq account
+    end
+  end
+
+  describe '#deposit' do
+    it 'raises an error if it has a tp_id' do
+      subject.tp_id = 'abc123'
+      expect { subject.deposit }.to raise_error(Exception)
+    end
+
+    it 'triggers the check deposit creator' do
+      tpdepo = Treasury::CheckDeposit.new
+      expect(tpdepo).to receive(:create).with(
+        params: {
+          account_id: 'cba321',
+          amount: '100.00',
+          back_image_file_id: 'file1',
+          front_image_file_id: 'file2',
+          device: { os_name: 'ios', os_version: '14' },
+          person_id: user.tp_person_id
+        }
+      )
+      expect(Treasury::CheckDeposit).to receive(:new).and_return tpdepo
+      subject.deposit
+    end
+  end
+end

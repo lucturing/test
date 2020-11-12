@@ -7,7 +7,10 @@ class Types::QueryType < Types::BaseObject
   field :app_keys, resolver: Resolvers::AppKeys
   field :bill_info, resolver: Resolvers::BillInfo
   field :check_email_status, resolver: Resolvers::CheckEmailStatus
+  field :checking_scheduled_view, resolver: Resolvers::CheckingScheduledView
   field :checking_transfers_view, resolver: Resolvers::CheckingTransfersView
+  field :check_deposit, resolver: Resolvers::CheckDeposit
+  field :check_deposits, resolver: Resolvers::CheckDeposits
   field :conversations, resolver: Resolvers::Conversations
   field :conversation, resolver: Resolvers::Conversation
   field :counterparties, resolver: Resolvers::Counterparties
