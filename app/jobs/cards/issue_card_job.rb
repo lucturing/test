@@ -9,11 +9,8 @@ module Cards
       account = Account.find_by(id: account_id)
       raise MissingAccountError.new unless account && account.tp_id
 
-      if Card.where(user: user, account: account).exists?
-        raise Treasury::Errors::CardIssueError.new(
-                "User ##{user_id} already has a card for Account ##{account_id}"
-              )
-      end
+      return true if Card.where(user: user, account: account).exists?
+
       begin
         Treasury::Card.new.issue_for_person_to_account(
           person_id: user.tp_person_id, account_id: account.tp_id
