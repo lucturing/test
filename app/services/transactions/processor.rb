@@ -63,14 +63,6 @@ module Transactions
                 user: user,
                 meta: { id: t.id }
               )
-
-            if t.transfer_id
-              ActivityEvent.create(
-                event: Activity::Transactions::PostedAch::EVENT,
-                user: user,
-                meta: { id: t.id }
-              )
-            end
           end
         end
       end

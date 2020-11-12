@@ -40,7 +40,6 @@ module Activity
       new_scheduled_transfer: Activity::Transfers::Scheduled,
       new_transaction: Activity::Transactions::NewTransaction,
       partner_claimed: Activity::Users::PartnerClaimed,
-      posted_ach: Activity::Transactions::PostedAch,
       use_card_reminder: Activity::Cards::UseCardReminder,
       user_account_locked: Activity::Users::AccountLocked,
       user_account_unlocked: Activity::Users::AccountUnlocked,
