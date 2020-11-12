@@ -87,11 +87,7 @@ RSpec.describe CheckDeposits::Creator do
     it 'returns the result of creating from the treasury file class' do
       f = Treasury::File.new
       expect(f).to receive(:create).with(
-        params: {
-          content_hash: Digest::SHA1.digest(File.read(front_image.tempfile)),
-          content_length: File.size(front_image.tempfile),
-          content_type: front_image.content_type
-        }
+        params: { file: front_image.tempfile, content_type: 'image/jpeg' }
       ).and_return OpenStruct.new(data: { 'id' => '123' })
       expect(Treasury::File).to receive(:new).and_return(f)
       expect(creator.treasury_front_upload).to eq OpenStruct.new(
@@ -104,11 +100,7 @@ RSpec.describe CheckDeposits::Creator do
     it 'returns the result of creating from the treasury file class' do
       f = Treasury::File.new
       expect(f).to receive(:create).with(
-        params: {
-          content_hash: Digest::SHA1.digest(File.read(back_image.tempfile)),
-          content_length: File.size(back_image.tempfile),
-          content_type: back_image.content_type
-        }
+        params: { file: back_image.tempfile, content_type: 'image/jpeg' }
       ).and_return OpenStruct.new(data: { 'id' => '123' })
       expect(Treasury::File).to receive(:new).and_return(f)
       expect(creator.treasury_back_upload).to eq OpenStruct.new(
@@ -121,7 +113,7 @@ RSpec.describe CheckDeposits::Creator do
     it 'returns errors for an unsuccessful secure file upload' do
       expect(creator.secure_front_uploader).to receive(
         :process
-      ).and_return OpenStruct.new(response: { status: 500 })
+      ).and_return OpenStruct.new(status: 500)
       creator.handle_front_image
       expect(creator.errors).to eq [
            {
@@ -165,7 +157,7 @@ RSpec.describe CheckDeposits::Creator do
     it 'returns errors for an unsuccessful secure file upload' do
       expect(creator.secure_back_uploader).to receive(
         :process
-      ).and_return OpenStruct.new(response: { status: 500 })
+      ).and_return OpenStruct.new(status: 500)
       creator.handle_back_image
       expect(creator.errors).to eq [
            {
@@ -227,7 +219,7 @@ RSpec.describe CheckDeposits::Creator do
     it 'stops execution and records errors if the front image handling fails' do
       expect(creator.secure_front_uploader).to receive(
         :process
-      ).and_return OpenStruct.new(response: { status: 500 })
+      ).and_return OpenStruct.new(status: 500)
       expect(creator).to_not receive(:handle_back_image)
       expect(creator.process).to eq nil
       expect(creator.errors).to eq [
@@ -242,7 +234,7 @@ RSpec.describe CheckDeposits::Creator do
       expect(creator).to receive(:handle_front_image).and_return true
       expect(creator.secure_back_uploader).to receive(
         :process
-      ).and_return OpenStruct.new(response: { status: 500 })
+      ).and_return OpenStruct.new(status: 500)
       expect(creator.process).to eq nil
       expect(creator.errors).to eq [
            {
