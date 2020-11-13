@@ -40,6 +40,7 @@ module Maintenance
       if Time.now.utc.month == 2 && Time.now.utc.day == 14
         Holidays::ValentinesDayJob.perform_later
       end
+      Categories::FrequentlyUsedUpdaterJob.perform_later
       true
     end
 
