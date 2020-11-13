@@ -7,6 +7,7 @@ class Types::QueryType < Types::BaseObject
   field :app_keys, resolver: Resolvers::AppKeys
   field :bill_info, resolver: Resolvers::BillInfo
   field :budget_tracking, resolver: Resolvers::BudgetTracking
+  field :budget_trackings, resolver: Resolvers::BudgetTrackings
   field :categories, resolver: Resolvers::Categories
   field :check_email_status, resolver: Resolvers::CheckEmailStatus
   field :checking_scheduled_view, resolver: Resolvers::CheckingScheduledView

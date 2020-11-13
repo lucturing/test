@@ -15,24 +15,41 @@ module Resolvers
     argument :frequency, String, required: true, description: 'week or month'
     argument :grouping,
              String,
-             required: true,
+             required: false,
              description:
                'The grouping of categories the segment is for. One of all, spend, deposit, transfer.'
 
-    def resolve(day: 1, month:, year:, grouping:, frequency:)
-      return [] unless current_user
-      origin = Date.parse("#{year}-#{month}-#{day}").beginning_of_day
+    def resolve(day: 1, month:, year:, grouping: 'spend', frequency:)
+      return nil unless current_user
+      origin =
+        begin
+          Date.parse("#{year}-#{month}-#{day}").beginning_of_day
+        rescue ArgumentError
+          return nil
+        end
+
+      week_days =
+        if month == 2
+          [[1, 7], [8, 14], [15, 21], [22, origin.end_of_month.day]]
+        else
+          [[1, 7], [8, 14], [15, 21], [22, 28], [29, origin.end_of_month.day]]
+        end
+
       range_start = nil
       range_end = nil
+
       if frequency == 'week'
-        range_start = origin.beginning_of_week
-        range_end = origin.end_of_week
+        week_range = week_days.select { |r| day >= r[0] && day <= r[1] }.first
+        return nil unless week_range
+        range_start =
+          Date.parse("#{year}-#{month}-#{week_range[0]}").beginning_of_day
+        range_end = Date.parse("#{year}-#{month}-#{week_range[1]}").end_of_day
       elsif frequency == 'month'
         range_start = origin.beginning_of_month
         range_end = origin.end_of_month
       end
 
-      return [] unless range_start && range_end
+      return nil unless range_start && range_end
 
       Budgets::Tracking.new(
         user: current_user,

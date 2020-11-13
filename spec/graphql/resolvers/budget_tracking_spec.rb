@@ -8,8 +8,8 @@ describe Resolvers::BudgetTracking do
     Relationship.create_couple(user: user, partner: account.users.last)
   end
   let!(:posted) { create(:posted_tran, account: account) }
-  let(:range_start) { 1.month.ago.iso8601 }
-  let(:range_end) { Time.now.utc.iso8601 }
+  let(:month) { Time.now.utc.month }
+  let(:year) { Time.now.utc.year }
 
   let(:context) { { current_user: user } }
   let(:subject) do
@@ -19,8 +19,8 @@ describe Resolvers::BudgetTracking do
   describe 'integration' do
     let(:query_string) do
       <<-GRAPHQL
-        query budgetTracking($rangeStart: String!, $rangeEnd: String!, $grouping: String!) {
-          budgetTracking(rangeStart: $rangeStart, rangeEnd: $rangeEnd, grouping: $grouping) {
+        query budgetTracking($day: Integer, $month: Integer!, $year: Integer!, $grouping: String!, $frequency: String!) {
+          budgetTracking(day: $day, month: $month, year: $year, grouping: $grouping, frequency: $frequency) {
             id
             grouping
             rangeStart
@@ -48,18 +48,19 @@ describe Resolvers::BudgetTracking do
         query(
           query_string,
           variables: {
-            range_start: range_start, range_end: range_end, grouping: 'spend'
+            month: month, year: year, grouping: 'spend', frequency: 'month'
           },
           context: context
         )
       end
 
       it 'should return the expected response' do
+        binding.pry
         t = OpenStruct.new(response.data['budgetTracking'])
         expect(t.id).to_not eq nil
         expect(t.grouping).to eq 'spend'
-        expect(t.rangeStart).to eq DateTime.parse(range_start).iso8601
-        expect(t.rangeEnd).to eq DateTime.parse(range_end).iso8601
+        expect(t.rangeStart).to eq Time.now.utc.beginning_of_month.iso8601
+        expect(t.rangeEnd).to eq Time.now.utc.end_of_month.iso8601
         expect(t.budgetAmountInCents).to eq 0
         expect(t.budgetSetByUser).to eq false
         expect(t.amountInCents).to eq posted.amount_in_cents
