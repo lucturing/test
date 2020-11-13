@@ -3,11 +3,12 @@ module Mutations
     class CreateAdminComment < BaseMutation
       argument :convo_id, ID, required: true
       argument :body, String, required: true
+      argument :link_target, String, required: false
 
       field :conversation, Types::AdminConversationType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(convo_id:, body:)
+      def resolve(convo_id:, body:, link_target: nil)
         unless current_admin
           return(
             OpenStruct.new(
@@ -40,7 +41,9 @@ module Mutations
         #   )
         # end
         comment =
-          conversation.comments.create(creator: current_admin, body: body)
+          conversation.comments.create(
+            creator: current_admin, body: body, link_target: link_target
+          )
 
         AdminLog.create(
           action: 'Mutations::Admin::CreateAdminComment',
