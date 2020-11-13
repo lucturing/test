@@ -19,6 +19,7 @@ module Categories
     end
 
     def process
+      return unless primary_account
       relationship.categories.update_all(frequently_used: false)
       update_actual_transaction_categories
       update_most_frequent_categories
@@ -29,7 +30,7 @@ module Categories
     end
 
     def primary_account
-      @primary_account ||= relationship.primary_user.accounts.last
+      @primary_account ||= relationship.primary_user&.accounts&.last
     end
 
     def update_actual_transaction_categories
