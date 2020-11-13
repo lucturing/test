@@ -245,6 +245,17 @@ RSpec.describe Transfers::Handlers::Book do
         ).and_return OpenStruct.new(current_balance: 0, available_balance: 0)
         expect(subject.from_has_funds).to eq false
       end
+
+      it 'returns false if the account has enough funds, but not because of bill reserve' do
+        allow_any_instance_of(Accounts::Balance).to receive(
+          :fetch
+        ).and_return OpenStruct.new(
+                                     current_balance: 200_000,
+                                     available_balance: 200_000
+                                   )
+        account.update(bill_reserve_target_in_cents: 199_999)
+        expect(subject.from_has_funds).to eq false
+      end
     end
 
     context 'where from is a goal' do

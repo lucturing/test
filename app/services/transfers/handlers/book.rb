@@ -44,8 +44,8 @@ module Transfers
 
       def from_has_funds
         if from.is_a?(Account)
-          Accounts::BalancePresenter.new(account: from).checking_balance >=
-            amount_in_cents
+          Accounts::BalancePresenter.new(account: from)
+            .available_checking_balance >= amount_in_cents
         elsif from.is_a?(Goal)
           from.balance_in_cents >= amount_in_cents
         else
