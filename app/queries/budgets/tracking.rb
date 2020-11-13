@@ -1,8 +1,10 @@
 module Budgets
   class Tracking
-    attr_reader :user, :range_start, :range_end, :grouping
+    attr_reader :user, :range_start, :range_end, :grouping, :appended_opts
 
-    def initialize(user:, range_start:, range_end:, grouping:)
+    def initialize(
+      user:, range_start:, range_end:, grouping:, appended_opts: {}
+    )
       unless grouping.to_s.downcase.in?(Category::GROUPINGS)
         raise Exception.new(
                 "grouping must be one of #{Category::GROUPINGS.join(',')}"
@@ -14,19 +16,21 @@ module Budgets
       @range_end =
         range_end.is_a?(String) ? DateTime.parse(range_end) : range_end
       @grouping = grouping.downcase
+      @appended_opts = appended_opts
     end
 
     def data
-      h = {
-        id: "#{user.id}-#{grouping}-#{range_start.to_i}-#{range_end.to_i}",
-        grouping: grouping,
-        range_start: range_start.iso8601,
-        range_end: range_end.iso8601,
-        budget_amount_in_cents: 0,
-        budget_set_by_user: false,
-        amount_in_cents: base_trans.pluck(:amount_in_cents).sum,
-        segments: []
-      }
+      h =
+        {
+          id: "#{user.id}-#{grouping}-#{range_start.to_i}-#{range_end.to_i}",
+          grouping: grouping,
+          range_start: range_start.iso8601,
+          range_end: range_end.iso8601,
+          budget_amount_in_cents: 0,
+          budget_set_by_user: false,
+          amount_in_cents: base_trans.pluck(:amount_in_cents).sum,
+          segments: []
+        }.merge(appended_opts)
       categories.map do |category|
         h[:segments] <<
           {

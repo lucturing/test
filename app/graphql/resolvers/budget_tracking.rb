@@ -7,10 +7,10 @@ module Resolvers
              required: false,
              description: 'The day number being queried (necessary for weekly)'
     argument :month,
-             String,
+             Integer,
              required: true, description: 'The month number being queried'
     argument :year,
-             String,
+             Integer,
              required: true, description: 'The year number being queried'
     argument :frequency, String, required: true, description: 'week or month'
     argument :grouping,
@@ -21,6 +21,14 @@ module Resolvers
 
     def resolve(day: 1, month:, year:, grouping: 'spend', frequency:)
       return nil unless current_user
+      account = current_user.accounts.last
+      return nil unless account.first_debited_at
+
+      # if we're within the first 7 days since the account was debited
+      account_within_initial =
+        Time.now.utc < (account.first_debited_at + 7.days)
+      return nil if account_within_initial
+
       origin =
         begin
           Date.parse("#{year}-#{month}-#{day}").beginning_of_day
@@ -38,7 +46,10 @@ module Resolvers
       range_start = nil
       range_end = nil
 
-      if frequency == 'week'
+      if frequency == 'day'
+        range_start = origin.beginning_of_day
+        range_start = origin.end_of_day
+      elsif frequency == 'week'
         week_range = week_days.select { |r| day >= r[0] && day <= r[1] }.first
         return nil unless week_range
         range_start =
@@ -55,7 +66,8 @@ module Resolvers
         user: current_user,
         range_start: range_start,
         range_end: range_end,
-        grouping: grouping
+        grouping: grouping,
+        appended_opts: { frequency: frequency }
       ).data
     end
   end

@@ -19,7 +19,7 @@ describe Resolvers::BudgetTracking do
   describe 'integration' do
     let(:query_string) do
       <<-GRAPHQL
-        query budgetTracking($day: Integer, $month: Integer!, $year: Integer!, $grouping: String!, $frequency: String!) {
+        query budgetTracking($day: Int, $month: Int!, $year: Int!, $grouping: String!, $frequency: String!) {
           budgetTracking(day: $day, month: $month, year: $year, grouping: $grouping, frequency: $frequency) {
             id
             grouping
@@ -54,25 +54,41 @@ describe Resolvers::BudgetTracking do
         )
       end
 
-      it 'should return the expected response' do
-        binding.pry
-        t = OpenStruct.new(response.data['budgetTracking'])
-        expect(t.id).to_not eq nil
-        expect(t.grouping).to eq 'spend'
-        expect(t.rangeStart).to eq Time.now.utc.beginning_of_month.iso8601
-        expect(t.rangeEnd).to eq Time.now.utc.end_of_month.iso8601
-        expect(t.budgetAmountInCents).to eq 0
-        expect(t.budgetSetByUser).to eq false
-        expect(t.amountInCents).to eq posted.amount_in_cents
-        expect(t.segments.present?).to eq true
-        seg =
-          OpenStruct.new(
-            t.segments.select { |s| s['id'] == posted.category_name }.first
-          )
-        expect(seg.id).to eq posted.category_name
-        expect(seg.category['id']).to eq posted.category_id.to_s
-        expect(seg.amountInCents).to eq posted.amount_in_cents
-        expect(seg.budgetSetByUser).to eq false
+      context 'an account that hasnt been debited' do
+        it 'should return nil' do
+          expect(response.data['budgetTracking']).to eq nil
+        end
+      end
+
+      context 'an account within the initial 7 days of first debit' do
+        it 'should return nil' do
+          account.update(first_debited_at: 4.days.ago)
+          expect(response.data['budgetTracking']).to eq nil
+        end
+      end
+
+      context 'an account outside the initial window' do
+        before { account.update(first_debited_at: 1.month.ago) }
+
+        it 'should return the expected response' do
+          t = OpenStruct.new(response.data['budgetTracking'])
+          expect(t.id).to_not eq nil
+          expect(t.grouping).to eq 'spend'
+          expect(t.rangeStart).to eq Time.now.utc.beginning_of_month.iso8601
+          expect(t.rangeEnd).to eq Time.now.utc.end_of_month.iso8601
+          expect(t.budgetAmountInCents).to eq 0
+          expect(t.budgetSetByUser).to eq false
+          expect(t.amountInCents).to eq posted.amount_in_cents
+          expect(t.segments.present?).to eq true
+          seg =
+            OpenStruct.new(
+              t.segments.select { |s| s['id'] == posted.category_name }.first
+            )
+          expect(seg.id).to eq posted.category_name
+          expect(seg.category['id']).to eq posted.category_id.to_s
+          expect(seg.amountInCents).to eq posted.amount_in_cents
+          expect(seg.budgetSetByUser).to eq false
+        end
       end
     end
   end
