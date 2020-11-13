@@ -117,8 +117,8 @@ describe Mutations::EditTransfer do
         expect(checker).to receive(:conflicts).at_least(1).time.and_return [
                                                           conflict_time
                                                         ]
-        expect(subject).to receive(:recurring_transfer_checker).at_least(1)
-          .time.and_return checker
+        expect(subject).to receive(:recurring_transfer_checker).with(rt)
+          .at_least(1).time.and_return checker
 
         expect(
           subject.resolve(id: xfer.id, amount_in_cents: 50_000)
