@@ -1,0 +1,64 @@
+module Budgets
+  class Tracking
+    attr_reader :user, :range_start, :range_end, :grouping, :appended_opts
+
+    def initialize(
+      user:, range_start:, range_end:, grouping:, appended_opts: {}
+    )
+      unless grouping.to_s.downcase.in?(Category::GROUPINGS)
+        raise Exception.new(
+                "grouping must be one of #{Category::GROUPINGS.join(',')}"
+              )
+      end
+      @user = user
+      @range_start =
+        range_start.is_a?(String) ? DateTime.parse(range_start) : range_start
+      @range_end =
+        range_end.is_a?(String) ? DateTime.parse(range_end) : range_end
+      @grouping = grouping.downcase
+      @appended_opts = appended_opts
+    end
+
+    def data
+      h =
+        {
+          id: "#{user.id}-#{grouping}-#{range_start.to_i}-#{range_end.to_i}",
+          grouping: grouping,
+          range_start: range_start.iso8601,
+          range_end: range_end.iso8601,
+          budget_amount_in_cents: 0,
+          budget_set_by_user: false,
+          amount_in_cents: base_trans.pluck(:amount_in_cents).sum,
+          segments: []
+        }.merge(appended_opts)
+      categories.map do |category|
+        h[:segments] <<
+          {
+            id: category.name,
+            category: category,
+            amount_in_cents: trans_amount_for(category),
+            budget_amount_in_cents: 0,
+            budget_set_by_user: false
+          }
+      end
+      OpenStruct.new(h)
+    end
+
+    def categories
+      @categories ||= user.categories.send(grouping.to_sym)
+    end
+
+    def trans_amount_for(category)
+      base_trans.map do |t|
+        t.category_id == category.id ? t.amount_in_cents : 0
+      end.sum
+    end
+
+    def base_trans
+      @base_trans ||=
+        Transactions::FilteredQuery.new(
+          user: user, from: range_start, to: range_end
+        ).transactions
+    end
+  end
+end
