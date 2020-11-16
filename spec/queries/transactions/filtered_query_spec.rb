@@ -2,6 +2,11 @@ require 'rails_helper'
 
 RSpec.describe Transactions::FilteredQuery do
   let(:account) { create(:account) }
+  let!(:relationship) do
+    Relationship.create_couple(
+      user: account.users.first, partner: account.users.last
+    )
+  end
   let(:user) { account.users.first }
   let!(:pending) { create(:pending_tran, account: account) }
   let!(:posted) { create(:posted_tran, account: account) }
@@ -49,6 +54,23 @@ RSpec.describe Transactions::FilteredQuery do
             :id
           )
         ).to match_array [pending.id]
+      end
+    end
+
+    context 'category search' do
+      let(:category) do
+        create(
+          :category,
+          name: 'booyah', hashtag: '#Booyah', relationship: relationship
+        )
+      end
+      it 'returns the expected results' do
+        posted.update(category: category)
+        expect(
+          described_class.new(user: user, search: '#Booyah').transactions.pluck(
+            :id
+          )
+        ).to eq [posted.id]
       end
     end
   end
