@@ -61,7 +61,8 @@ module Transactions
           )
         end
 
-        tx.update(params)
+        tx.update(params.except(:name)) # dont update the name - user may have edited.
+
         Goals::Adjuster.new(tx: tx).process if run_goal_adjuster
       else
         params[:transfer_id] = matched_ach&.id
