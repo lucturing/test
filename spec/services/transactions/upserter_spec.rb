@@ -68,11 +68,12 @@ RSpec.describe Transactions::Upserter do
       expect { subject.process }.to change(Tran, :count).by(1)
     end
 
-    it 'updates the existing one if one is found with the same id' do
+    it 'updates the existing one if one is found with the same id except the name' do
       t = subject.process
-      t.update(name: 'blong')
+      t.update(name: 'blong', original_name: 'blong')
       expect { subject.process }.to_not change(Tran, :count)
-      expect(t.reload.name).to eq 'ACME CORP VENDOR PMT'
+      expect(t.reload.name).to_not eq 'ACME CORP VENDOR PMT'
+      expect(t.reload.original_name).to eq 'ACME CORP VENDOR PMT'
     end
 
     context 'from an original transfer' do
