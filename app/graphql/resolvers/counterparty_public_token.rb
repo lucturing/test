@@ -9,9 +9,35 @@ module Resolvers
 
       cp = current_user.counterparties.active.find_by(id: id)
       return nil unless cp
-      token =
-        PlaidApi::Auth.new.get_public_token(access_token: cp.plaid_access_token)
-      return token
+
+      client = PlaidApi::Base.new.client
+      args = {
+        user: { client_user_id: current_user.id.to_s },
+        client_name: 'AskZeta',
+        products: %w[auth],
+        country_codes: %w[US CA],
+        language: 'en',
+        webhook: ENV.fetch('PLAID_CALLBACK_URL')
+      }
+
+      if cp
+        args[:access_token] = cp.plaid_access_token
+        args[:products] = []
+      end
+
+      response =
+        begin
+          client.link_token.create(args)
+        rescue Plaid::InvalidInputError => e
+          { error_code: e.error_code, message: e.message, link_token: nil }
+        end
+      LinkLog.create(
+        data: response,
+        source: 'Resolvers::CounterpartyPublicToken',
+        user_id: current_user.id
+      )
+
+      response['link_token']
     end
   end
 end
