@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_11_12_212036) do
+ActiveRecord::Schema.define(version: 2020_11_13_223455) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -240,10 +240,12 @@ ActiveRecord::Schema.define(version: 2020_11_12_212036) do
     t.integer "relationship_id", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.boolean "frequently_used", default: false
     t.index ["custom"], name: "index_categories_on_custom"
     t.index ["grouping"], name: "index_categories_on_grouping"
     t.index ["name", "relationship_id"], name: "index_categories_on_name_and_relationship_id", unique: true
     t.index ["name"], name: "index_categories_on_name"
+    t.index ["relationship_id", "frequently_used"], name: "index_categories_on_relationship_id_and_frequently_used"
     t.index ["relationship_id"], name: "index_categories_on_relationship_id"
   end
 
