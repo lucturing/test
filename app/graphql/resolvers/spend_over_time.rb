@@ -17,8 +17,18 @@ module Resolvers
         )
       end
 
-      from_date = Date.parse(from).beginning_of_day
-      to_date = Date.parse(to).end_of_day
+      from_date =
+        begin
+          Date.parse(from).beginning_of_day
+        rescue StandardError
+          Time.now.utc.beginning_of_day
+        end
+      to_date =
+        begin
+          Date.parse(to).end_of_day
+        rescue StandardError
+          Time.now.utc.end_of_day
+        end
 
       d = from_date.beginning_of_day
       segments = []

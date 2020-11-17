@@ -39,7 +39,6 @@ class Types::MutationType < Types::BaseObject
   field :login, mutation: Mutations::Login
   field :mark_conversation_read, mutation: Mutations::MarkConversationRead
 
-  field :refresh_card_status, mutation: Mutations::RefreshCardStatus
   field :relink_counterparty, mutation: Mutations::RelinkCounterparty
   field :reset_forgot_password, mutation: Mutations::ResetForgotPassword
   field :send_invitation_code, mutation: Mutations::SendInvitationCode
