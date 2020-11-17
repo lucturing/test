@@ -20,5 +20,6 @@ module Types
     end
 
     field :next_transfer, Types::TransferType, null: true
+    field :disbursements, [Types::DisbursementType], null: true
   end
 end
