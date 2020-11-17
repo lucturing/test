@@ -123,6 +123,7 @@ RSpec.describe Maintenance::Tasks do
       expect(Counterparties::ManualVerificationReminderJob).to receive(
         :perform_later
       )
+      expect(Categories::FrequentlyUsedUpdaterJob).to receive(:perform_later)
       subject.run_daily
     end
 
