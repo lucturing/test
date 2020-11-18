@@ -4,6 +4,10 @@ class UserMailer < ApplicationMailer
   def profile_changed(user:, fields:)
     @user = user
     @fields = fields
+    if user.email == 'demo@askzeta.com' ||
+         user.email == 'demo+partner@askzeta.com'
+      return true
+    end
     EmailLog.create(
       user: user,
       email: user.email,
