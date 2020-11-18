@@ -86,6 +86,7 @@ class Tran < ApplicationRecord
                     created_at
                     updated_at
                   ],
+                  on: %i[update destroy],
                   editor: proc { |tran| tran.editor&.full_name }
 
   def set_display_date
