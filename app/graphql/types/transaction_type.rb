@@ -68,6 +68,10 @@ module Types
           String,
           null: true, description: 'The user-editable name of the transaction'
 
+    field :notes,
+          [Types::NoteType],
+          null: true, description: 'Notes about the transaction'
+
     field :occurred_at,
           String,
           null: true, description: 'The date of occurrence in ISO8601'
