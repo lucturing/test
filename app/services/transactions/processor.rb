@@ -29,14 +29,15 @@ module Transactions
                 trans.id.to_i == t_data.id.to_i
               end.first
             if to_update
-              new_category_id =
+              new_category =
                 categories.select do |cat|
                   cat.name.downcase == t_data.category.downcase
-                end.first&.id || to_update.category_id
+                end.first || to_update.category
 
               to_update.update(
                 name: t_data.vendor_name || t_data.clean_name,
-                category_id: new_category_id,
+                category: new_category,
+                original_category: new_category&.name,
                 vendor_matcher_id: t_data.vendor_matcher_id
               )
             end
