@@ -9,11 +9,40 @@ module Transactions
     end
 
     def process
+      handle_enrichment
       update_account_timestamps
       handle_notifications
       transactions.where(processed_data_at: nil).update_all(
         processed_data_at: Time.now.utc
       )
+    end
+
+    def handle_enriched_categories_and_name
+      categories = account.users.first.categories
+      enrichment =
+        Bureau.new.enrich(trans: transactions.select(&:eligible_for_enrichment))
+      if enrichment.status == 200
+        enrichment.data.map do |t_data|
+          if t_data && t_data.id
+            to_update =
+              transactions.select do |trans|
+                trans.id.to_i == t_data.id.to_i
+              end.first
+            if to_update
+              new_category_id =
+                categories.select do |cat|
+                  cat.name.downcase == t_data.category.downcase
+                end.first&.id || to_update.category_id
+
+              to_update.update(
+                name: t_data.vendor_name || t_data.clean_name,
+                category_id: new_category_id,
+                vendor_matcher_id: t_data.vendor_matcher_id
+              )
+            end
+          end
+        end
+      end
     end
 
     def update_account_timestamps

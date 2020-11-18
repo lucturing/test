@@ -135,4 +135,9 @@ class Tran < ApplicationRecord
 
     self.category_id = default_category.id
   end
+
+  def eligible_for_enrichment
+    tp_id.present? && transfer_id.nil? && check_deposit_id.nil? &&
+      goal_id.nil? && tp_wire_id.nil?
+  end
 end
