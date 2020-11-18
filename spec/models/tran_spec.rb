@@ -27,6 +27,7 @@
 #  category_id                :integer
 #  check_deposit_id           :integer
 #  goal_id                    :integer
+#  name_editor_id             :integer
 #  tp_ach_id                  :string
 #  tp_check_id                :string
 #  tp_id                      :string

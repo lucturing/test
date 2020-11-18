@@ -35,7 +35,12 @@ module Transactions
                 end.first || to_update.category
 
               to_update.update(
-                name: t_data.vendor_name || t_data.clean_name,
+                name:
+                  if to_update.name_editor_id.present?
+                    to_update.name
+                  else
+                    t_data.vendor_name || t_data.clean_name
+                  end,
                 category: new_category,
                 original_category: new_category&.name,
                 vendor_matcher_id: t_data.vendor_matcher_id

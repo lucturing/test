@@ -31,7 +31,10 @@ module Mutations
         )
       end
 
-      tx.name = name if name.present?
+      if name.present?
+        tx.name = name
+        tx.name_editor_id = current_user.id
+      end
 
       if category_id.present?
         new_cat = current_user.categories.find_by(id: category_id)
