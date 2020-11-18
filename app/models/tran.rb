@@ -23,6 +23,7 @@
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null
 #  account_id                 :integer          not null
+#  category_editor_id         :integer
 #  category_id                :integer
 #  check_deposit_id           :integer
 #  goal_id                    :integer
@@ -138,6 +139,6 @@ class Tran < ApplicationRecord
 
   def eligible_for_enrichment
     tp_id.present? && transfer_id.nil? && check_deposit_id.nil? &&
-      goal_id.nil? && tp_wire_id.nil?
+      goal_id.nil? && tp_wire_id.nil? && category_edited_id.nil?
   end
 end

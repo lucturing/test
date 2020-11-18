@@ -23,6 +23,7 @@
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null
 #  account_id                 :integer          not null
+#  category_editor_id         :integer
 #  category_id                :integer
 #  check_deposit_id           :integer
 #  goal_id                    :integer
