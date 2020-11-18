@@ -41,6 +41,7 @@ module Maintenance
         Holidays::ValentinesDayJob.perform_later
       end
       Categories::FrequentlyUsedUpdaterJob.perform_later
+      System::MetricsNotifierJob.perform_later
       true
     end
 

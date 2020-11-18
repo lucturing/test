@@ -124,6 +124,7 @@ RSpec.describe Maintenance::Tasks do
         :perform_later
       )
       expect(Categories::FrequentlyUsedUpdaterJob).to receive(:perform_later)
+      expect(System::MetricsNotifierJob).to receive(:perform_later)
       subject.run_daily
     end
 
