@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_11_18_203116) do
+ActiveRecord::Schema.define(version: 2020_11_18_212059) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -76,12 +76,21 @@ ActiveRecord::Schema.define(version: 2020_11_18_203116) do
     t.datetime "last_transaction_posted_at"
     t.boolean "demo", default: false, null: false
     t.datetime "cards_issued_at"
+    t.datetime "requested_close_at"
+    t.integer "close_requester_id"
+    t.string "close_requester_type"
+    t.datetime "closed_at"
+    t.integer "closer_id"
+    t.string "closer_type"
+    t.string "closure_reason"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
+    t.index ["closed_at"], name: "index_accounts_on_closed_at"
     t.index ["demo"], name: "index_accounts_on_demo"
     t.index ["first_debited_at"], name: "index_accounts_on_first_debited_at"
     t.index ["first_transaction_at"], name: "index_accounts_on_first_transaction_at"
     t.index ["last_updated_at"], name: "index_accounts_on_last_updated_at"
+    t.index ["requested_close_at"], name: "index_accounts_on_requested_close_at"
     t.index ["tp_id"], name: "index_accounts_on_tp_id", unique: true
   end
 
