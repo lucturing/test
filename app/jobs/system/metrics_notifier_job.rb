@@ -37,7 +37,7 @@ module System
       msg += "\n_#{quote.title}_ - *#{quote.author}*"
       msg += "\n\n=========================\n\n"
 
-      SlackNotifier.send(msg)
+      SlackNotifier.send(msg, eng: ENV['SERVER_ENV'] == 'production')
     end
   end
 end
