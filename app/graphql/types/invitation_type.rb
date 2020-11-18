@@ -4,6 +4,7 @@ module Types
 
     field :id, ID, null: true
     field :body, String, null: true
+    field :claim_url, String, null: true
     field :claimed_at, String, null: true
     def claimed_at
       @object.claimed_at&.iso8601

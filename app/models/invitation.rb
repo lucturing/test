@@ -23,6 +23,7 @@
 #
 
 class Invitation < ApplicationRecord
+  include RouteHelper
   belongs_to :sender, class_name: 'User'
 
   before_create :set_default_values
@@ -34,6 +35,10 @@ class Invitation < ApplicationRecord
 
   def claimed?
     claimed_at.present?
+  end
+
+  def claim_url
+    invitation_claim_url(claim_token)
   end
 
   def normalize_phone_number
