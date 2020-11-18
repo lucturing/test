@@ -9,7 +9,7 @@ module Transactions
     end
 
     def process
-      handle_enrichment
+      handle_enriched_categories_and_name
       update_account_timestamps
       handle_notifications
       transactions.where(processed_data_at: nil).update_all(
