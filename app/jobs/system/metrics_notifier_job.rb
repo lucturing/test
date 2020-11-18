@@ -22,7 +22,9 @@ module System
           Card.where(created_at: start_time..end_time).count,
         'New Accounts Funded' =>
           Account.where(cards_issued_at: start_time..end_time).count,
-        'New (Real) Debit Transactions' => Tran.real.not_hold.debit.count
+        'New (Real) Debit Transactions' =>
+          Tran.real.not_hold.debit.where(occurred_at: start_time..end_time)
+            .count
       }
 
       msg = "=========================\n\n"
@@ -37,7 +39,7 @@ module System
       msg += "\n_#{quote.title}_ - *#{quote.author}*"
       msg += "\n\n=========================\n\n"
 
-      SlackNotifier.send(msg, eng: ENV['SERVER_ENV'] == 'production')
+      SlackNotifier.send(msg, eng: ENV['SERVER_ENV'] != 'production')
     end
   end
 end
