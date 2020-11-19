@@ -59,7 +59,7 @@ module Budgets
       @base_trans ||=
         Transactions::FilteredQuery.new(
           user: user, from: range_start, to: range_end
-        ).transactions
+        ).transactions.where(category: categories)
     end
   end
 end
