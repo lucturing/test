@@ -20,9 +20,10 @@ module Budgets
     end
 
     def data
+      base_id = "#{user.id}-#{grouping}-#{range_start.to_i}-#{range_end.to_i}"
       h =
         {
-          id: "#{user.id}-#{grouping}-#{range_start.to_i}-#{range_end.to_i}",
+          id: base_id,
           grouping: grouping,
           range_start: range_start.iso8601,
           range_end: range_end.iso8601,
@@ -34,7 +35,8 @@ module Budgets
       categories.map do |category|
         h[:segments] <<
           {
-            id: category.name,
+            id: "#{base_id}-#{category.name}",
+            name: category.name,
             category: category,
             amount_in_cents: trans_amount_for(category),
             budget_amount_in_cents: 0,
