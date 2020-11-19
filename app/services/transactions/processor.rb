@@ -19,6 +19,13 @@ module Transactions
 
     def handle_enriched_categories_and_name
       categories = account.users.first.categories
+      transfer_cat = categories.find_by(name: 'transfer')
+      transactions.select do |t|
+        t.transfer_id.present? && t.category_editor_id.nil?
+      end.map do |t|
+        t.update(category: transfer_cat, original_category: transfer_cat.name)
+      end
+
       enrichment =
         Bureau.new.enrich(trans: transactions.select(&:eligible_for_enrichment))
       if enrichment.status == 200

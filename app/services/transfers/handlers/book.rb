@@ -100,7 +100,7 @@ module Transfers
         name =
           "Transfer from #{
             from.respond_to?(:nickname) ? from.nickname : from.name
-          } to #{to.respond_to?(:nickname) ? to.nickname : to.name}"
+          }"
         from_args = {
           occurred_at: Time.now.utc,
           processed_data_at: Time.now.utc,
@@ -109,7 +109,9 @@ module Transfers
           name: name,
           description: name,
           account: from.is_a?(Account) ? from : to,
-          amount_in_cents: amount_in_cents * -1
+          amount_in_cents: amount_in_cents * -1,
+          original_category: 'transfer',
+          category: transfer.creator.categories.find_by(name: 'transfer')
         }
         to_args = from_args.merge(amount_in_cents: amount_in_cents)
 
