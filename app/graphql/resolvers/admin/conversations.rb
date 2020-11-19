@@ -5,19 +5,41 @@ module Resolvers
 
       argument :filter, String, required: false
       argument :page, Integer, required: false
+      argument :user_id,
+               ID,
+               required: false,
+               description: 'If you want conversations for a specific user'
       type Types::AdminConversationsPaginationType, null: true
 
-      def resolve(filter: 'open', page: 1)
+      def resolve(filter: 'open', page: 1, user_id: nil)
         unless current_admin
           return OpenStruct.new(conversations: [], page_count: 1)
         end
         AdminLog.create(
           action: 'Resolvers::Admin::Conversations',
-          params: { filter: filter, page: page },
+          params: { filter: filter, page: page, user_id: user_id },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser)
         )
+
+        if user_id
+          user = ::User.find_by(id: user_id)
+          return(
+            OpenStruct.new(
+              conversations:
+                user.conversations.where(
+                  code: [
+                    ::Conversation::SUPPORT_CODE,
+                    ::Conversation::LOCKED_CODE,
+                    ::Conversation::GENERAL_CODE
+                  ]
+                ),
+              page_count: 1
+            )
+          )
+        end
+
         convos =
           ::Conversation.includes(:comments).order('comments.created_at DESC')
             .where(helpdesk: true)

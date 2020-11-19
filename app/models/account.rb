@@ -68,6 +68,10 @@ class Account < ApplicationRecord
     users.map(&:id)
   end
 
+  def nickname
+    'Available to Spend'
+  end
+
   def goals
     Goal.where(user_ids: user_ids.map(&:to_s)).or(
       Goal.where(user_ids: user_ids.map(&:to_s).reverse)
