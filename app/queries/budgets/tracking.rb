@@ -36,7 +36,6 @@ module Budgets
         h[:segments] <<
           {
             id: "#{base_id}-#{category.name}",
-            name: category.name,
             category: category,
             amount_in_cents: trans_amount_for(category),
             budget_amount_in_cents: 0,
