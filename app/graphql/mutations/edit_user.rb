@@ -212,11 +212,15 @@ module Mutations
       end
 
       # Partner Details
-      if args[:pending_partner_first_name]
+      if args[:pending_partner_first_name] &&
+           args[:pending_partner_first_name].gsub(/[^0-9A-Za-z]/, '') ==
+             args[:pending_partner_first_name]
         current_user.pending_partner_first_name =
           args[:pending_partner_first_name]
       end
-      if args[:pending_partner_last_name]
+      if args[:pending_partner_last_name] &&
+           args[:pending_partner_last_name].gsub(/[^0-9A-Za-z]/, '') ==
+             args[:pending_partner_last_name]
         current_user.pending_partner_last_name =
           args[:pending_partner_last_name]
       end
@@ -253,7 +257,10 @@ module Mutations
       if args[:street_address2] != nil
         to_update[:street_address_2] = args[:street_address2]
       end
-      to_update[:city] = args[:city] if args[:city].present?
+      if args[:city].present? &&
+           args[:city].gsub(/[^0-9A-Za-z]/, '') == args[:city].gsub(/\s/, '')
+        to_update[:city] = args[:city]
+      end
       to_update[:state] = args[:state] if args[:state].present?
       to_update[:zipcode] = args[:zipcode] if args[:zipcode].present?
 
@@ -270,10 +277,13 @@ module Mutations
       if args[:mailing_street_address2] != nil
         to_update[:mailing_street_address_2] = args[:mailing_street_address2]
       end
-      if args[:mailing_city].present?
+      if args[:mailing_city].present? &&
+           args[:mailing_city].gsub(/[^0-9A-Za-z]/, '') ==
+             args[:mailing_city].gsub(/\s/, '')
         to_update[:mailing_city] = args[:mailing_city]
       end
-      if args[:mailing_state].present?
+      if args[:mailing_state].present? &&
+           args[:mailing_state].gsub(/[^0-9A-Za-z]/, '') == args[:mailing_state]
         to_update[:mailing_state] = args[:mailing_state]
       end
       if args[:mailing_zipcode].present?
