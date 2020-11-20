@@ -68,11 +68,12 @@ RSpec.describe Transactions::Upserter do
       expect { subject.process }.to change(Tran, :count).by(1)
     end
 
-    it 'updates the existing one if one is found with the same id' do
+    it 'updates the existing one if one is found with the same id except the name' do
       t = subject.process
-      t.update(name: 'blong')
+      t.update(name: 'blong', original_name: 'blong')
       expect { subject.process }.to_not change(Tran, :count)
-      expect(t.reload.name).to eq 'ACME CORP VENDOR PMT'
+      expect(t.reload.name).to_not eq 'ACME CORP VENDOR PMT'
+      expect(t.reload.original_name).to eq 'ACME CORP VENDOR PMT'
     end
 
     context 'from an original transfer' do
@@ -100,6 +101,12 @@ RSpec.describe Transactions::Upserter do
       it 'runs the goal adjuster' do
         expect(Goals::Adjuster).to receive(:new).and_call_original
         expect_any_instance_of(Goals::Adjuster).to receive(:process)
+        subject.process
+      end
+
+      it 'runs the transfer disburser' do
+        expect(Transfers::Disburser).to receive(:new).and_call_original
+        expect_any_instance_of(Transfers::Disburser).to receive(:process)
         subject.process
       end
     end

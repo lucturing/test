@@ -60,17 +60,20 @@ module CheckDeposits
 
       if obj.save && obj.persisted?
         resp = obj.deposit
+
         if resp.data['id']
           obj.update(
             tp_id: resp.data['id'],
             tp_status: resp.data['status'],
             submitted_at: Time.now.utc
           )
-          ActivityEvent.create(
-            user: user,
-            event: Activity::CheckDeposits::PartnerSubmitted::EVENT,
-            meta: { id: obj.id }
-          )
+          if user.partner
+            ActivityEvent.create(
+              user: user.partner,
+              event: Activity::CheckDeposits::PartnerSubmitted::EVENT,
+              meta: { id: obj.id }
+            )
+          end
         else
           obj.update(submitted_at: Time.now.utc, tp_error: resp.data['error'])
           @errors << { submittal: resp.data['error'] }

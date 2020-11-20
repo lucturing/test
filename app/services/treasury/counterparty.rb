@@ -36,8 +36,8 @@ module Treasury
           data: {
             name_on_account: name_on_account,
             ach: {
-              account_number: ach_data.account,
-              routing_number: ach_data.routing,
+              account_number: (ach_data.account || ach_data.account_number),
+              routing_number: (ach_data.routing || ach_data.routing_number),
               account_type: ach_data.account_type
             }
           }

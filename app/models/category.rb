@@ -68,6 +68,7 @@ class Category < ApplicationRecord
   scope :transfer, -> { where(grouping: 'transfer') }
   scope :not_custom, -> { where(custom: false) }
   scope :custom, -> { where(custom: true) }
+  scope :frequent, -> { where(frequently_used: true) }
 
   def self.generate_for_relationship(rel)
     unless rel && rel.id

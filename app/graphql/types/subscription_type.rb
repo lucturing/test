@@ -3,9 +3,6 @@ module Types
     field :conversations,
           subscription: Subscriptions::Conversations,
           subscription_scope: :current_user_id
-    field :time_and_color,
-          subscription: Subscriptions::TimeAndColor,
-          subscription_scope: :current_user_id
 
     field :conversation,
           Types::ConversationType,

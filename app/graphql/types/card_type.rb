@@ -3,7 +3,7 @@ module Types
     description 'A debit card record'
 
     field :id, ID, null: true
-    field :account, [Types::AccountType], null: true
+    field :account, Types::AccountType, null: true
     field :activated_at, String, null: true
     def activated_at
       @object.activated_at&.iso8601

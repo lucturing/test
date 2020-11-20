@@ -8,6 +8,9 @@ module Counterparties
     end
 
     def process
+      unless counterparty.name_on_account.present?
+        counterparty.update(name_on_account: counterparty.creator.full_name)
+      end
       response =
         Treasury::Counterparty.new(
           ach: format_ach_from_plaid_to_treasury,
@@ -18,6 +21,10 @@ module Counterparties
         counterparty.process_holds
         return true
       else
+        Raven.capture_message(
+          "Counterparty ##{counterparty.id} could not be TP Enrolled",
+          extra: response
+        )
         return false
       end
     end

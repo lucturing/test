@@ -17,7 +17,8 @@ describe Mutations::CreateTransfer do
       to_type: to.class.to_s,
       process_at: 10.minutes.from_now.iso8601,
       service: 'standard',
-      process_now: false
+      process_now: false,
+      disbursements: []
     }
   end
 
@@ -30,6 +31,7 @@ describe Mutations::CreateTransfer do
       AccessibleCounterparty.create!(
         counterparty: from, user: user, added_by_id: user.id
       )
+      allow_any_instance_of(Account).to receive(:issue_cards).and_return true
     end
 
     context 'user is not signed in' do
@@ -115,6 +117,20 @@ describe Mutations::CreateTransfer do
               amountInCents
               code
             }
+            disbursements {
+              id
+              effects {
+                amountInCents
+                to {
+                  ... on Account {
+                    id
+                  }
+                  ... on Goal {
+                    id
+                  }
+                }
+              }
+            }
           }
           errors {
             path
@@ -152,6 +168,7 @@ describe Mutations::CreateTransfer do
         AccessibleCounterparty.create!(
           counterparty: from, user: user, added_by_id: user.id
         )
+        allow_any_instance_of(Account).to receive(:issue_cards).and_return true
       end
 
       it 'should return the expected response' do

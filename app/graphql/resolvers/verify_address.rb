@@ -9,6 +9,7 @@ module Resolvers
 
     def resolve(street_address_one:, city:, state:, zipcode:)
       return false unless current_user
+      return false unless street_address_one.present?
 
       Address::Verifier.new(
         street_address_one: street_address_one,

@@ -4,6 +4,7 @@ module Types
 
     field :id, ID, null: true
     field :name, String, null: true
+    field :frequently_used, Boolean, null: true
     field :grouping, String, null: true
     field :hashtag, String, null: true
     field :custom, Boolean, null: true

@@ -39,6 +39,15 @@ module Mutations
       end
 
       pfm_user = PfmUser.find_by(email: email)
+      unless pfm_user
+        return(
+          OpenStruct.new(
+            status: 'error',
+            errors: [error_response('password', 'is incorrect')]
+          )
+        )
+      end
+
       unless pfm_user.valid_password?(password)
         return(
           OpenStruct.new(

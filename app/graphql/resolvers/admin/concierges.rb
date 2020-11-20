@@ -4,6 +4,7 @@ module Resolvers
       type [Types::AdminType], null: true
 
       def resolve
+        return Admin.none unless current_admin
         ::Admin.concierge
       end
     end

@@ -47,5 +47,7 @@ module Types
     def completion_estimate
       @object.completion_estimate&.iso8601
     end
+
+    field :disbursements, [Types::DisbursementType], null: true
   end
 end

@@ -12,6 +12,7 @@ class Types::MutationType < Types::BaseObject
   field :create_goals, mutation: Mutations::CreateGoals
   field :create_pin, mutation: Mutations::CreatePin
   field :create_recurring_transfer, mutation: Mutations::CreateRecurringTransfer
+  field :create_transaction_note, mutation: Mutations::CreateTransactionNote
   field :create_transfer, mutation: Mutations::CreateTransfer
   field :create_user, mutation: Mutations::CreateUser
   field :delete_category, mutation: Mutations::DeleteCategory
@@ -39,7 +40,6 @@ class Types::MutationType < Types::BaseObject
   field :login, mutation: Mutations::Login
   field :mark_conversation_read, mutation: Mutations::MarkConversationRead
 
-  field :refresh_card_status, mutation: Mutations::RefreshCardStatus
   field :relink_counterparty, mutation: Mutations::RelinkCounterparty
   field :reset_forgot_password, mutation: Mutations::ResetForgotPassword
   field :send_invitation_code, mutation: Mutations::SendInvitationCode
@@ -63,6 +63,8 @@ class Types::MutationType < Types::BaseObject
   field :admin_edit_account_lock_status,
         mutation: Mutations::Admin::EditAccountLockStatus
   field :admin_login, mutation: Mutations::Admin::LoginAdmin
+  field :admin_create_conversation,
+        mutation: Mutations::Admin::AdminCreateConversation
   field :admin_edit_conversation, mutation: Mutations::Admin::EditConversation
   field :admin_edit_transaction,
         mutation: Mutations::Admin::AdminEditTransaction

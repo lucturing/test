@@ -35,6 +35,7 @@ describe Resolvers::Categories do
           categories {
             id
             name
+            frequentlyUsed
             grouping
             hashtag
             relationshipId
@@ -52,6 +53,7 @@ describe Resolvers::Categories do
             {
               'id' => cat.id.to_s,
               'name' => cat.name,
+              'frequentlyUsed' => false,
               'grouping' => cat.grouping,
               'hashtag' => cat.hashtag,
               'relationshipId' => cat.relationship_id.to_s

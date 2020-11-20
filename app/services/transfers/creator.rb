@@ -1,5 +1,6 @@
 module Transfers
   class Creator
+    include ::TransferrableDisbursements
     include ::TransferrableLookup
     include ::TransferrableValidations
 
@@ -23,7 +24,7 @@ module Transfers
       @errors = []
       @obj =
         Transfer.new(
-          data.to_h.merge(
+          data.to_h.except(:disbursements).merge(
             process_at: format_date(data[:process_at]), creator: user
           )
         )
@@ -50,7 +51,9 @@ module Transfers
         obj.save if obj.valid?
 
         if obj.persisted?
+          create_disbursements
           handle_processing if obj.book? && process_now
+
           if from_type == 'Counterparty'
             if to_type == 'Account'
               obj.to.issue_cards unless obj.to.cards_issued?

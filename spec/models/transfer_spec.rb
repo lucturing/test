@@ -240,4 +240,70 @@ RSpec.describe Transfer, type: :model do
       expect(subject.book?).to eq false
     end
   end
+
+  describe '#ensure_disbursements' do
+    let(:recurring) do
+      create(
+        :recurring_transfer,
+        from: goal,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        frequency: 'monthly',
+        day_one: 1
+      )
+    end
+
+    let(:subject) do
+      build(
+        :transfer,
+        from: goal,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        process_at: Time.now.utc,
+        service: Transfer::DEFAULT_SERVICE,
+        recurring_transfer_id: recurring.id
+      )
+    end
+
+    it 'doesnt do anything if the transfer isnt from a recurring transfer' do
+      subject.recurring_transfer_id = nil
+      expect(subject).to receive(:ensure_disbursements)
+      expect { subject.save }.to_not change(subject.disbursements, :count)
+    end
+
+    it 'doesnt do anything if the recurring has no disbursements' do
+      expect(subject).to receive(:ensure_disbursements)
+      expect { subject.save }.to_not change(subject.disbursements, :count)
+    end
+
+    it 'copies the disbursements if the recurring has them' do
+      Disbursement.create(
+        source: recurring,
+        creator: user,
+        effects: [{ to_id: goal.id, to_type: 'Goal', amount_in_cents: 2500 }]
+      )
+      expect { subject.save }.to change(subject.disbursements, :count).by(1)
+      expect(subject.disbursements.first.id).to_not eq nil
+      expect(subject.disbursements.first.source).to eq subject
+      expect(subject.disbursements.first.creator).to eq user
+      expect(subject.disbursements.first.effects).to eq [
+           {
+             'to_id' => goal.id, 'to_type' => 'Goal', 'amount_in_cents' => 2500
+           }
+         ]
+    end
+
+    it 'doesnt do anything if the transfer already has disbursements' do
+      subject.disbursements <<
+        Disbursement.new(
+          source: subject,
+          creator: user,
+          effects: [{ to_id: goal.id, to_type: 'Goal', amount_in_cents: 2500 }]
+        )
+      subject.save
+      expect(subject.disbursements.length).to eq 1
+    end
+  end
 end

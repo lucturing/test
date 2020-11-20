@@ -23,9 +23,11 @@
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null
 #  account_id                 :integer          not null
+#  category_editor_id         :integer
 #  category_id                :integer
 #  check_deposit_id           :integer
 #  goal_id                    :integer
+#  name_editor_id             :integer
 #  tp_ach_id                  :string
 #  tp_check_id                :string
 #  tp_id                      :string
@@ -61,6 +63,7 @@ class Tran < ApplicationRecord
   has_one :conversation, as: :source
   has_many :comments, through: :conversation
   belongs_to :category, optional: true
+  has_many :notes, as: :source
 
   validates_presence_of :account_id, :amount_in_cents, :name
 
@@ -83,6 +86,7 @@ class Tran < ApplicationRecord
                     created_at
                     updated_at
                   ],
+                  on: %i[update destroy],
                   editor: proc { |tran| tran.editor&.full_name }
 
   def set_display_date
@@ -134,5 +138,10 @@ class Tran < ApplicationRecord
     end
 
     self.category_id = default_category.id
+  end
+
+  def eligible_for_enrichment
+    tp_id.present? && transfer_id.nil? && check_deposit_id.nil? &&
+      goal_id.nil? && tp_wire_id.nil? && category_editor_id.nil?
   end
 end

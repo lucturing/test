@@ -7,8 +7,14 @@ module Transactions
     end
 
     def present(base_query:)
-      base_query.includes(:account, :transfer, :check_deposit, :goal, :comments)
-        .map do |t|
+      base_query.includes(
+        :account,
+        :transfer,
+        :check_deposit,
+        :goal,
+        :comments,
+        :notes
+      ).map do |t|
         OpenStruct.new(
           id: t.id,
           account: t.account,
@@ -24,6 +30,7 @@ module Transactions
           goal: t.goal,
           merchant_hold_expires_at: t.merchant_hold_expires_at,
           name: t.name,
+          notes: t.notes,
           occurred_at: t.occurred_at,
           original_category: t.original_category,
           original_name: t.original_name,

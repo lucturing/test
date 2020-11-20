@@ -44,6 +44,13 @@ module Activity
           body: msg, creator: Admin.system_account, conversation: convo
         )
 
+        Comment.create(
+          body: 'Tap to set up transfer',
+          creator: Admin.system_account,
+          conversation: convo,
+          link_target: 'zeta:fund_account_partner'
+        )
+
         Alert.create(
           user: user,
           title: "#{sender.first_name} funded the account.",
