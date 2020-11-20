@@ -16,7 +16,7 @@ module Mutations
                required: true,
                description: 'The reason this account is being closed'
 
-      field :account, Types::AccountType, null: true
+      field :account, Types::AdminAccountType, null: true
       field :errors, [Types::ErrorType], null: true
 
       def resolve(id:, possible_close_date: nil, closure_reason:)
@@ -24,7 +24,7 @@ module Mutations
           return(
             OpenStruct.new(
               account: nil,
-              errors: [error_response('user', 'must be signed in')]
+              errors: [error_response('admin', 'must be signed in')]
             )
           )
         end
@@ -39,13 +39,14 @@ module Mutations
           )
         end
 
-        if account.closed_at || account.requested_close_at
+        if account.closed_at || account.close_requested_at
           return OpenStruct.new(account: account, errors: [])
         end
 
         Accounts::Closer.new(account: account, admin: current_admin)
-          .request_closure(
-          possible_close_date: possible_close_date, closure_reason: reason
+          .mark_pending_closure(
+          possible_close_date: possible_close_date,
+          closure_reason: closure_reason
         )
 
         AdminLog.create(

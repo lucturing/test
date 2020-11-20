@@ -1,0 +1,98 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Mutations::Admin::MarkAccountClosed do
+  let!(:sys_admin) { create(:system_account_admin) }
+  let(:admin) { create(:admin) }
+  let(:account) { create(:account) }
+
+  let(:ctx) { { current_admin: admin } }
+  let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+
+  let(:args) { { id: account.id } }
+
+  context 'admin is not signed in' do
+    let(:ctx) { { current_admin: nil } }
+
+    it 'returns an empty response' do
+      expect(subject.resolve(args)).to eq OpenStruct.new(
+           account: nil,
+           errors: [
+             { path: %w[attributes admin], message: 'must be signed in' }
+           ]
+         )
+    end
+  end
+
+  context 'with a valid admin' do
+    it 'returns an error response if the account cant be found' do
+      expect(subject.resolve(id: 1234)).to eq OpenStruct.new(
+           account: nil,
+           errors: [{ path: %w[attributes id], message: 'could not be found' }]
+         )
+    end
+
+    it 'closes the account successfully' do
+      expect(subject.resolve(args)).to eq OpenStruct.new(
+           account: account.reload, errors: []
+         )
+      expect(account.closed?).to eq true
+    end
+  end
+
+  describe 'integration' do
+    let(:query_string) do
+      <<-GRAPHQL
+        mutation adminMarkAccountClosed($input: MarkAccountClosedInput!) {
+          adminMarkAccountClosed(input: $input) {
+            account {
+              id
+              closeRequestedAt
+              possibleCloseDate
+              closedAt
+              closureReason
+              closer {
+                id
+              }
+              closeRequester {
+                id
+              }
+            }
+            errors {
+              path
+              message
+            }
+          }
+        }
+      GRAPHQL
+    end
+
+    context 'success' do
+      let(:response) do
+        mutation(
+          query_string,
+          variables: { input: args }, context: { current_admin: admin }
+        )
+      end
+
+      it 'should return the expected response' do
+        Timecop.freeze do
+          expect(
+            response.data['adminMarkAccountPendingClosure']['errors']
+          ).to eq []
+          account =
+            OpenStruct.new(
+              response.data.dig('adminMarkAccountPendingClosure', 'account')
+            )
+          expect(account.id).to eq account.id.to_s
+          expect(account.closeRequestedAt).to eq Time.now.utc.iso8601
+          expect(account.closureReason).to eq 'One bad apple'
+          expect(account.possibleCloseDate).to eq 5.days.from_now.to_date.to_s
+          expect(account.closedAt).to eq nil
+          expect(account.closer).to eq nil
+          expect(account.closeRequester['id']).to eq admin.id.to_s
+        end
+      end
+    end
+  end
+end

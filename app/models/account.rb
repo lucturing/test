@@ -63,9 +63,15 @@ class Account < ApplicationRecord
   has_many :statements
 
   scope :not_demo, -> { where(demo: false) }
+  scope :pending_closure,
+        -> { where.not(close_requested_at: nil).where(closed_at: nil) }
 
   def user_ids
     users.map(&:id)
+  end
+
+  def pending_close?
+    close_requested_at.present? && closed_at.nil?
   end
 
   def nickname
