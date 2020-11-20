@@ -8,7 +8,7 @@ module Mutations
                required: true,
                description: 'The ID of the account the user wants to close'
 
-      field :account, Types::AccountType, null: true
+      field :account, Types::AdminAccountType, null: true
       field :errors, [Types::ErrorType], null: true
 
       def resolve(id:)
@@ -31,12 +31,9 @@ module Mutations
           )
         end
 
-        if account.closed_at || account.requested_close_at
-          return OpenStruct.new(account: account, errors: [])
-        end
+        return OpenStruct.new(account: account, errors: []) if account.closed_at
 
-        Accounts::Closer.new(account: account, admin: current_admin)
-          .mark_closed(by: current_admin)
+        Accounts::Closer.new(account: account, admin: current_admin).mark_closed
 
         AdminLog.create(
           action: 'Mutations::Admin::MarkAccountClosed',

@@ -71,7 +71,11 @@ class Account < ApplicationRecord
   end
 
   def pending_close?
-    close_requested_at.present? && closed_at.nil?
+    close_requested_at.present?
+  end
+
+  def closed?
+    closed_at.present?
   end
 
   def nickname
