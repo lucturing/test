@@ -22,6 +22,28 @@ describe Mutations::EditUser do
     context 'with an authenticated user' do
       let(:pfm_user) { user.pfm_user }
 
+      it 'raises an error when the first name is invalid' do
+        expect(
+          subject.resolve(first_name: "') UNION ALL select NULL --")
+        ).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               { path: %w[attributes firstName], message: 'Is not valid' }
+             ]
+           )
+      end
+
+      it 'raises an error when the last name is invalid' do
+        expect(
+          subject.resolve(last_name: "') UNION ALL select NULL --")
+        ).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               { path: %w[attributes lastName], message: 'Is not valid' }
+             ]
+           )
+      end
+
       it 'updates the pfm_user with expected attributes' do
         args = {
           email: 'test@test.com',

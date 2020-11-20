@@ -50,6 +50,26 @@ module Mutations
         )
       end
 
+      if args[:first_name]
+        unless args[:first_name].gsub(/[^0-9A-Za-z]/, '') == args[:first_name]
+          return(
+            OpenStruct.new(
+              user: nil, errors: [error_response('first_name', 'Is not valid')]
+            )
+          )
+        end
+      end
+
+      if args[:last_name]
+        unless args[:last_name].gsub(/[^0-9A-Za-z]/, '') == args[:last_name]
+          return(
+            OpenStruct.new(
+              user: nil, errors: [error_response('last_name', 'Is not valid')]
+            )
+          )
+        end
+      end
+
       to_update = {}
       to_update[:first_name] = args[:first_name] if args[:first_name].present?
       to_update[:last_name] = args[:last_name] if args[:last_name].present?
