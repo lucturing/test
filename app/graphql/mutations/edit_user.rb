@@ -50,6 +50,26 @@ module Mutations
         )
       end
 
+      if args[:first_name]
+        unless args[:first_name].gsub(/[^0-9A-Za-z]/, '') == args[:first_name]
+          return(
+            OpenStruct.new(
+              user: nil, errors: [error_response('first_name', 'Is not valid')]
+            )
+          )
+        end
+      end
+
+      if args[:last_name]
+        unless args[:last_name].gsub(/[^0-9A-Za-z]/, '') == args[:last_name]
+          return(
+            OpenStruct.new(
+              user: nil, errors: [error_response('last_name', 'Is not valid')]
+            )
+          )
+        end
+      end
+
       to_update = {}
       to_update[:first_name] = args[:first_name] if args[:first_name].present?
       to_update[:last_name] = args[:last_name] if args[:last_name].present?
@@ -279,16 +299,6 @@ module Mutations
         #   )
         # )
         to_update[:date_of_birth] = args[:date_of_birth]
-      end
-      if args[:individual_annual_income].present?
-        to_update[:individual_annual_income] = args[:individual_annual_income]
-      end
-      to_update[:occupation] = args[:occupation] if args[:occupation].present?
-      if args[:pay_frequency].present?
-        to_update[:pay_frequency] = args[:pay_frequency]
-      end
-      if args[:source_of_income].present?
-        to_update[:source_of_income] = args[:source_of_income]
       end
 
       # Encrypted data - Strongbox auto-encrypts on setting

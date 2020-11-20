@@ -31,7 +31,12 @@ RSpec.describe Transactions::Processor do
   end
 
   describe '#process' do
-    before { allow(account).to receive(:issue_cards).and_return true }
+    before do
+      allow(account).to receive(:issue_cards).and_return true
+      expect(subject).to receive(
+        :handle_enriched_categories_and_name
+      ).and_return true
+    end
 
     it 'calls to update the account timestamps' do
       expect(subject).to receive(:update_account_timestamps)
@@ -131,5 +136,9 @@ RSpec.describe Transactions::Processor do
       expect(AnalyticsEvent.count).to eq orig_count
       expect(account.reload.initially_funded_at).to eq t
     end
+  end
+
+  describe '#handle_enriched_categories_and_sum' do
+    pending
   end
 end
