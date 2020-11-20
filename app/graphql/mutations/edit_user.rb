@@ -300,16 +300,6 @@ module Mutations
         # )
         to_update[:date_of_birth] = args[:date_of_birth]
       end
-      if args[:individual_annual_income].present?
-        to_update[:individual_annual_income] = args[:individual_annual_income]
-      end
-      to_update[:occupation] = args[:occupation] if args[:occupation].present?
-      if args[:pay_frequency].present?
-        to_update[:pay_frequency] = args[:pay_frequency]
-      end
-      if args[:source_of_income].present?
-        to_update[:source_of_income] = args[:source_of_income]
-      end
 
       # Encrypted data - Strongbox auto-encrypts on setting
       if args[:ssn].present?
