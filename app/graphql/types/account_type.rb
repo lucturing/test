@@ -51,5 +51,15 @@ module Types
         Transfers::CompletionEstimator::NEW_HOLD_DAYS
       end
     end
+
+    field :closed_at, String, null: true
+    def closed_at
+      @object.closed_at&.iso8601
+    end
+
+    field :possible_close_date, String, null: true
+    def possible_close_date
+      @object.possible_close_date&.iso8601
+    end
   end
 end
