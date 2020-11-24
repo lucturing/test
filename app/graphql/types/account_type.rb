@@ -61,5 +61,10 @@ module Types
     def possible_close_date
       @object.possible_close_date&.iso8601
     end
+
+    field :close_requested_at, String, null: true
+    def close_requested_at
+      @object.close_requested_at&.iso8601
+    end
   end
 end
