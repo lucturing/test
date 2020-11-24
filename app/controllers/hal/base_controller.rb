@@ -14,13 +14,19 @@ class Hal::BaseController < ApplicationController
 
   def current_user
     @current_user ||=
-      PfmUser.find_by(phone_number: params[:phone_number].to_i)&.user
+      PfmUser.find_by(
+        phone_number:
+          params[:phone_number].to_s.gsub('+1', '').gsub(' 1', '').to_i
+      )&.user
   end
 
   helper_method :current_user
 
   def require_phone_number
-    unless params[:phone_number] && valid_phone(params[:phone_number])
+    unless params[:phone_number] &&
+             valid_phone(
+               params[:phone_number].to_s.gsub('+1', '').gsub(' 1', '')
+             )
       return(
         render status: 403,
                json: { error: 'Phone number must be present and valid' }
