@@ -10,6 +10,7 @@ module ApiRoutes
       # IVR
       namespace :hal do
         get '/first_name', to: 'users#first_name'
+        get '/send_app_link', to: 'users#send_app_link'
       end
 
       mount ActionCable.server, at: '/cable'

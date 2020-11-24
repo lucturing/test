@@ -3,6 +3,22 @@ class Hal::BaseController < ApplicationController
 
   http_basic_authenticate_with name: ENV['IVR_UN'], password: ENV['IVR_PW']
 
+  def require_current_user
+    unless current_user
+      return(
+        render status: 403,
+               json: { error: 'Phone number must be present and valid' }
+      )
+    end
+  end
+
+  def current_user
+    @current_user ||=
+      PfmUser.find_by(phone_number: params[:phone_number].to_i)&.user
+  end
+
+  helper_method :current_user
+
   def require_phone_number
     unless params[:phone_number] && valid_phone(params[:phone_number])
       return(
