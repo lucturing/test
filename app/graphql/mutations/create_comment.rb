@@ -188,19 +188,32 @@ module Mutations
         helpdesk_auto_comment = nil
 
         if convo.helpdesk && convo.code == Conversation::SUPPORT_CODE
-          begin
-            SlackNotifier.send(
-              "Message update - Convo Id ##{
-                convo.id
-              }.  See https://jarvis.askzeta.com/support-session?id=#{
-                convo.id
-              } for more information.",
-              eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
-            )
-          rescue Exception => e
-            # let this always fall through - dont stop comment creation in case slack is down,
-            # it times out, or anything.
+          if convo.subject.include?('Close our')
+            begin
+              SlackNotifier.send(
+                "Account Close Request - https://jarvis.askzeta.com/support-session?id=#{
+                  convo.id
+                }",
+                eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
+              )
+            rescue Exception => e
+              # let this always fall through - dont stop comment creation in case slack is down,
+              # it times out, or anything.
+            end
+          else
+            begin
+              SlackNotifier.send(
+                "New Message - https://jarvis.askzeta.com/support-session?id=#{
+                  convo.id
+                }",
+                eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
+              )
+            rescue Exception => e
+              # let this always fall through - dont stop comment creation in case slack is down,
+              # it times out, or anything.
+            end
           end
+
           convo.reopen!
           creator = ::Admin.system_account
           if creator && !convo.received_helpdesk_autoresponse

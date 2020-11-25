@@ -40,4 +40,21 @@ class Types::AdminAccountType < Types::BaseObject
   end
 
   field :users, [Types::AdminUserType], null: true
+
+  # Closure fields
+  field :close_requested_at, String, null: true
+  def close_requested_at
+    @object.close_requested_at&.iso8601
+  end
+  field :possible_close_date, String, null: true
+  def possible_close_date
+    @object.possible_close_date&.iso8601
+  end
+  field :closed_at, String, null: true
+  def closed_at
+    @object.closed_at&.iso8601
+  end
+  field :closure_reason, String, null: true
+  field :closer, Types::AdminType, null: true
+  field :close_requester, Types::AdminType, null: true
 end

@@ -94,5 +94,43 @@ RSpec.describe Accounts::Updater do
       ).and_return sync
       subject.process
     end
+
+    it 'doesnt call the closer if the account isnt pending closure' do
+      allow_any_instance_of(Accounts::Holds).to receive(:refresh)
+      allow_any_instance_of(Accounts::Balance).to receive(:fetch)
+      allow_any_instance_of(Transactions::Sync).to receive(
+        :process
+      ).and_return true
+      expect(Accounts::Closer).to_not receive(:new)
+      subject.process
+    end
+
+    context 'an account pending closure' do
+      let(:system_account) { create(:system_account_admin) }
+      before do
+        allow_any_instance_of(Accounts::Holds).to receive(:refresh)
+        allow_any_instance_of(Transactions::Sync).to receive(
+          :process
+        ).and_return true
+        allow_any_instance_of(Accounts::Balance).to receive(:fetch)
+        expect(account).to receive(:pending_close?).and_return true
+      end
+
+      it 'doesnt call the closer if theres still a balance' do
+        account.update(last_available_balance: 100, last_current_balance: 100)
+        expect(Accounts::Closer).to_not receive(:new)
+        subject.process
+      end
+
+      it 'calls the closer if theres no balance' do
+        closer =
+          Accounts::Closer.new(account: account, admin: Admin.system_account)
+        expect(closer).to receive(:mark_closed)
+        expect(Accounts::Closer).to receive(:new).with(
+          account: account, admin: Admin.system_account
+        ).and_return closer
+        subject.process
+      end
+    end
   end
 end

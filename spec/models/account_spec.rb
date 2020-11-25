@@ -5,6 +5,11 @@
 #  id                           :bigint           not null, primary key
 #  bill_reserve_target_in_cents :integer          default(0), not null
 #  cards_issued_at              :datetime
+#  close_requested_at           :datetime
+#  close_requester_type         :string
+#  closed_at                    :datetime
+#  closer_type                  :string
+#  closure_reason               :string
 #  demo                         :boolean          default(FALSE), not null
 #  first_debited_at             :datetime
 #  first_transaction_at         :datetime
@@ -16,6 +21,7 @@
 #  last_updated_at              :datetime
 #  mask                         :integer
 #  name                         :string
+#  possible_close_date          :date
 #  status                       :string           not null
 #  tp_funded                    :boolean
 #  tp_locked                    :boolean
@@ -23,12 +29,16 @@
 #  created_at                   :datetime
 #  updated_at                   :datetime
 #  account_application_id       :integer          not null
+#  close_requester_id           :integer
+#  closer_id                    :integer
 #  tp_id                        :string           not null
 #
 # Indexes
 #
 #  index_accounts_on_account_application_id  (account_application_id)
 #  index_accounts_on_cards_issued_at         (cards_issued_at)
+#  index_accounts_on_close_requested_at      (close_requested_at)
+#  index_accounts_on_closed_at               (closed_at)
 #  index_accounts_on_demo                    (demo)
 #  index_accounts_on_first_debited_at        (first_debited_at)
 #  index_accounts_on_first_transaction_at    (first_transaction_at)
