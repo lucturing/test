@@ -24,6 +24,8 @@ class Admin::MailController < AdminController
         AccountApplicationMailer.approved(User.first)
       elsif params[:t] == 'general_decline'
         AccountApplicationMailer.general_decline(User.first)
+      elsif params[:t] == 'temporary_general_decline'
+        AccountApplicationMailer.temporary_general_decline(User.first)
       elsif params[:t] == 'welcome_part_two'
         UserMailer.welcome_part_two(user: User.first)
       elsif params[:t] == 'fund_account'
