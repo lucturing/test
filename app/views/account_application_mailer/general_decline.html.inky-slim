@@ -7,10 +7,28 @@ container{style="background-color: #F8F8F8;"}
         | Hi #{@user.first_name},
         br
         br
-        | Thanks a ton for your interest in Zeta!
+        | Thanks so much for your interest in Zeta Joint Cards. Unfortunately, we could not open your account.
         br
         br
-        | Unfortunately, we could not open your Zeta Joint Card. 
+        | The decision to decline your account is based on our banking partner, Radius Bank’s overall evaluated risk tolerance, and could be due to one or more reasons, including, but not limited to, inability to verify ID, missing or incorrect information, or information provided from third-party vendors.
+        br
+        | In evaluating your applications, the bank may use the following consumer reporting agency/agencies to provide us with information that may have, in whole or in part, influenced our decision. These agencies did not make the decision to decline your account application and are unable to provide you with specific reasons why the decision was made. You have rights under state and federal laws. Included in these rights are:
+        ul 
+          li The right to obtain a free copy of your consumer report if you make such a request to the consumer reporting agency within 60 days of your receipt of this notice; and
+          li The right to dispute the completeness or accuracy of any information contained in such report by notifying the consumer reporting agency directly of your dispute.
+      p
+        | Our decision may have been based (in whole or in part) on information obtained in a report from Equifax Credit Information Services, Inc. (Equifax). You have the right under the Fair Credit Reporting Act to know the information contained in your credit file at Equifax. You also have the right to a free copy of your report from Equifax if you request it no later than 60 days after you receive this notice. In addition, if you find that any information contained in the report you receive is inaccurate or incomplete, you have the right to dispute the matter with the reporting agency (Equifax). The reporting agency played no part in our decision and is unable to supply specific reasons why we have denied your application.
+        br
+        br
+        | To contact Equifax, please call 800.685.1111. To contact Equifax in writing, forward your request including your name, address, former address (if you have been at your current address less than two years), social security number, and the name of the company that referred you to Equifax (Radius Bank) to:
+        br
+        br
+        | EQUIFAX CREDIT INFORMATION SERVICES
+        br
+        | P.O. BOX 740241
+        br
+        | Atlanta, GA 30374
+        br
         br
         | If you think we might have made a mistake, feel free to send us an 
         = link_to 'email.', 'mailto:vip@askzeta.com'
@@ -28,3 +46,8 @@ container{style="background-color: #F8F8F8;"}
         | PLEASE DO NOT REPLY TO THIS EMAIL WITH YOUR PRIVATE INFORMATION
       br
       = render partial: "mailer_shared/footer"
+
+
+
+
+
