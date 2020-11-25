@@ -9,7 +9,7 @@ module Resolvers
       if force_refresh
         # force a reload
         current_user.accounts.map do |a|
-          a.raw_balance_data(force_refresh: true)
+          ::Accounts::Updater.new(account: a).process
         end
       end
       current_user.accounts

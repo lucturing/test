@@ -8,7 +8,7 @@ module Mutations
                required: true,
                description: 'The ID of the account the user wants to close'
 
-      field :account, Types::AccountType, null: true
+      field :account, Types::AdminAccountType, null: true
       field :errors, [Types::ErrorType], null: true
 
       def resolve(id:)
@@ -32,7 +32,7 @@ module Mutations
         end
 
         Accounts::Closer.new(account: account, admin: current_admin)
-          .reverse_closure(by: current_admin)
+          .reverse_closure
 
         AdminLog.create(
           action: 'Mutations::Admin::ReverseAccountClosure',
