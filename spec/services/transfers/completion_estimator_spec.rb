@@ -21,10 +21,10 @@ RSpec.describe Transfers::CompletionEstimator do
       expect(subject.estimate).to eq nil
     end
 
-    it 'returns the process_at if the xfer is a book ' do
+    it 'returns the begining of the day of the process_at if the xfer is a book ' do
       xfer.from = account
       xfer.to = goal
-      expect(subject.estimate).to eq process_at
+      expect(subject.estimate).to eq process_at.beginning_of_day
     end
 
     context 'for an account under the age threshold' do

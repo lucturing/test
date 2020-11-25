@@ -51,7 +51,13 @@ class Category < ApplicationRecord
       'utilities',
       'work expenses'
     ],
-    deposit: ['paycheck', 'deposit transfer', 'cash deposit'],
+    deposit: [
+      'paycheck',
+      'deposit transfer',
+      'cash deposit',
+      'interest',
+      'other income'
+    ],
     transfer: %w[transfer]
   }
 

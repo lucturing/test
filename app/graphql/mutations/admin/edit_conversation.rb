@@ -57,6 +57,11 @@ module Mutations
             conversation.resolved_at = Time.now.utc
             conversation.resolved_by_id = current_admin.id
             conversation.helpdesk_status = 'resolved'
+          elsif !resolved
+            conversation.resolved_at = nil
+            conversation.resolved_by_id = nil
+            conversation.helpdesk_status = 'assigned'
+            conversation.assigned_admin_id = current_admin.id
           end
         end
 

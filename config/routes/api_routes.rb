@@ -6,6 +6,13 @@ module ApiRoutes
       post '/webhooks/tp', to: 'webhooks#tp'
       post '/webhooks/mandrill', to: 'webhooks#mandrill'
       post '/webhooks/mailgun', to: 'webhooks#mailgun'
+
+      # IVR
+      namespace :hal do
+        get '/first_name', to: 'users#first_name'
+        get '/send_app_link', to: 'users#send_app_link'
+      end
+
       mount ActionCable.server, at: '/cable'
     end
   end

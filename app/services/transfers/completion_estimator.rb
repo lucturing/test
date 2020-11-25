@@ -25,7 +25,7 @@ module Transfers
 
     def estimate
       return nil unless transfer.process_at && account
-      return transfer.process_at if transfer.book?
+      return transfer.process_at.beginning_of_day if transfer.book?
 
       d = next_valid_time(baseline_at)
 

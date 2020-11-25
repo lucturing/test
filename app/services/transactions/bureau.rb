@@ -3,7 +3,9 @@ module Transactions
     def enrich(trans:)
       data =
         trans.map do |t|
-          { id: t.id, name: t.name, amount_in_cents: t.amount_in_cents }
+          {
+            id: t.id, name: t.original_name, amount_in_cents: t.amount_in_cents
+          }
         end
       response =
         connection.get do |req|

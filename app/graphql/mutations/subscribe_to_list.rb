@@ -40,28 +40,21 @@ module Mutations
         )
       end
 
-      lister = Lists::Mailchimp.new
-
-      unless lister.valid_list?(list: list)
-        return(
-          OpenStruct.new(
-            ok: false, errors: [error_response('list', 'must be valid')]
-          )
-        )
+      conn =
+        Faraday.new(url: ENV['HIVE_URL']) do |conn|
+          conn.adapter Faraday.default_adapter
+        end
+      conn.post do |req|
+        req.url '/subscribers/upsert'
+        req.headers['Content-Type'] = 'application/json'
+        req.body = {
+          email: email,
+          gender: gender,
+          relationship_type: relationship_type,
+          jc_interests: features.join(','),
+          source: 'card-platform'
+        }.to_json
       end
-
-      merge_vars = {}
-      merge_vars['GENDER'] = gender if gender.present?
-      merge_vars['REL_TYPE'] = relationship_type if relationship_type.present?
-
-      if features.present?
-        merge_vars['BILLS_INT'] = features.include?('bills')
-        merge_vars['GOALS_INT'] = features.include?('goals')
-        merge_vars['CONC_INT'] = features.include?('concierge')
-        merge_vars['FEES_INT'] = features.include?('no_fees')
-      end
-
-      lister.subscribe(email: email, list: list, merge_fields: merge_vars)
 
       OpenStruct.new(ok: true, errors: [])
     end
