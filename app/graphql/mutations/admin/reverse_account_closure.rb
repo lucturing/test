@@ -31,7 +31,7 @@ module Mutations
           )
         end
 
-        Accounts::Closer.new(account: account, admin: current_admin)
+        Accounts::Closer.new(account: account, by: current_admin)
           .reverse_closure
 
         AdminLog.create(

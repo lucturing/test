@@ -65,4 +65,21 @@ class AccountMailer < ApplicationMailer
         } Monthly Statement for your Zeta Joint Card"
     )
   end
+
+  def close_account(user:, account:)
+    @user = user
+    @account = account
+    headers['X-MC-Tags'] = 'close-account'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountMailer',
+      mailer: 'close_account'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Zeta Concierge <no-reply@askzeta.com>',
+      subject: 'Your request to close your account'
+    )
+  end
 end

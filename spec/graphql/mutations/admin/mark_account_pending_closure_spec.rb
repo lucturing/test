@@ -5,6 +5,10 @@ describe Mutations::Admin::MarkAccountPendingClosure do
   let!(:admin) { create(:system_account_admin) }
   let(:admin) { create(:admin) }
   let(:account) { create(:account) }
+  let(:conversation) { create(:conversation) }
+  let!(:comment) do
+    create(:comment, conversation: conversation, creator: account.users.first)
+  end
 
   let(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
@@ -13,7 +17,8 @@ describe Mutations::Admin::MarkAccountPendingClosure do
     {
       id: account.id,
       possible_close_date: 5.days.from_now.to_date.to_s,
-      closure_reason: 'One bad apple'
+      closure_reason: 'One bad apple',
+      conversation_id: conversation.id
     }
   end
 
@@ -86,17 +91,17 @@ describe Mutations::Admin::MarkAccountPendingClosure do
           expect(
             response.data['adminMarkAccountPendingClosure']['errors']
           ).to eq []
-          account =
+          a =
             OpenStruct.new(
               response.data.dig('adminMarkAccountPendingClosure', 'account')
             )
-          expect(account.id).to eq account.id.to_s
-          expect(account.closeRequestedAt).to eq Time.now.utc.iso8601
-          expect(account.closureReason).to eq 'One bad apple'
-          expect(account.possibleCloseDate).to eq 5.days.from_now.to_date.to_s
-          expect(account.closedAt).to eq nil
-          expect(account.closer).to eq nil
-          expect(account.closeRequester['id']).to eq admin.id.to_s
+          expect(a.id).to eq account.id.to_s
+          expect(a.closeRequestedAt).to eq Time.now.utc.iso8601
+          expect(a.closureReason).to eq 'One bad apple'
+          expect(a.possibleCloseDate).to eq 5.days.from_now.to_date.to_s
+          expect(a.closedAt).to eq nil
+          expect(a.closer).to eq nil
+          expect(a.closeRequester['id']).to eq account.users.first.id.to_s
         end
       end
     end

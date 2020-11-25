@@ -77,22 +77,22 @@ describe Mutations::Admin::MarkAccountClosed do
 
       it 'should return the expected response' do
         Timecop.freeze do
-          Accounts::Closer.new(account: account, admin: admin)
+          Accounts::Closer.new(account: account, by: account.users.first)
             .mark_pending_closure(
             closure_reason: 'because', possible_close_date: 5.days.from_now
           )
           expect(response.data['adminMarkAccountClosed']['errors']).to eq []
-          account =
+          a =
             OpenStruct.new(
               response.data.dig('adminMarkAccountClosed', 'account')
             )
-          expect(account.id).to eq account.id.to_s
-          expect(account.closeRequestedAt).to eq Time.now.utc.iso8601
-          expect(account.closureReason).to eq 'because'
-          expect(account.possibleCloseDate).to eq 5.days.from_now.to_date.to_s
-          expect(account.closedAt).to eq Time.now.utc.iso8601
-          expect(account.closer['id']).to eq admin.id.to_s
-          expect(account.closeRequester['id']).to eq admin.id.to_s
+          expect(a.id).to eq account.id.to_s
+          expect(a.closeRequestedAt).to eq Time.now.utc.iso8601
+          expect(a.closureReason).to eq 'because'
+          expect(a.possibleCloseDate).to eq 5.days.from_now.to_date.to_s
+          expect(a.closedAt).to eq Time.now.utc.iso8601
+          expect(a.closer['id']).to eq admin.id.to_s
+          expect(a.closeRequester['id']).to eq account.users.first.id.to_s
         end
       end
     end

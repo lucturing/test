@@ -33,7 +33,7 @@ module Mutations
 
         return OpenStruct.new(account: account, errors: []) if account.closed_at
 
-        Accounts::Closer.new(account: account, admin: current_admin).mark_closed
+        Accounts::Closer.new(account: account, by: current_admin).mark_closed
 
         AdminLog.create(
           action: 'Mutations::Admin::MarkAccountClosed',
