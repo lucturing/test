@@ -124,10 +124,10 @@ RSpec.describe Accounts::Updater do
 
       it 'calls the closer if theres no balance' do
         closer =
-          Accounts::Closer.new(account: account, admin: Admin.system_account)
+          Accounts::Closer.new(account: account, by: Admin.system_account)
         expect(closer).to receive(:mark_closed)
         expect(Accounts::Closer).to receive(:new).with(
-          account: account, admin: Admin.system_account
+          account: account, by: Admin.system_account
         ).and_return closer
         subject.process
       end
