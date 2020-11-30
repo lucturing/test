@@ -95,6 +95,7 @@ describe Mutations::CreateCategory do
         expect(response.category.grouping).to eq 'spend'
         expect(response.category.hashtag).to eq '#Test'
         expect(response.category.relationship_id).to eq rel.id
+        expect(response.category.custom).to eq true
       end
     end
   end
@@ -110,6 +111,7 @@ describe Mutations::CreateCategory do
             grouping
             hashtag
             relationshipId
+            custom
           }
 
           errors {
@@ -135,6 +137,7 @@ describe Mutations::CreateCategory do
       expect(cat['grouping']).to eq 'spend'
       expect(cat['hashtag']).to eq '#Test'
       expect(cat['relationshipId']).to eq rel.id.to_s
+      expect(cat['custom']).to eq true
     end
   end
 end

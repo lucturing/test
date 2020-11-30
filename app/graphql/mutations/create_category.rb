@@ -75,7 +75,8 @@ module Mutations
         Category.create(
           name: name.downcase,
           grouping: grouping.downcase,
-          relationship_id: rel_id
+          relationship_id: rel_id,
+          custom: true
         )
 
       if category.persisted?
