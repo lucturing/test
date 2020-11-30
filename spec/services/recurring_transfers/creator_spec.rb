@@ -211,9 +211,7 @@ RSpec.describe RecurringTransfers::Creator do
 
   describe '#create' do
     before do
-      allow_any_instance_of(Treasury::Person).to receive(
-        :update_local_person_ids_from_account
-      ).and_return true
+      allow_any_instance_of(Account).to receive(:issue_cards).and_return true
     end
     context 'external transfer' do
       it 'validates the necessary fields' do
@@ -271,6 +269,7 @@ RSpec.describe RecurringTransfers::Creator do
     end
 
     it 'creates the recurring_transfer if there are no validation errors' do
+      expect_any_instance_of(Account).to receive(:issue_cards).and_return true
       creator.create
       expect(creator.recurring_transfer.persisted?).to eq true
     end

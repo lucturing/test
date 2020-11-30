@@ -25,7 +25,7 @@ module Treasury
       @idempotency_key ||= Base64.encode64("#{person_id}-first-issue")
     end
 
-    def issue_for_person_to_account(person_id:, account_id:)
+    def issue_for_person_to_account(person_id:, account_id:, idempotency_key:)
       unless person_id.present?
         raise MissingRequiredFieldError.new(
                 'person_id must be a non-empty string'
@@ -44,7 +44,7 @@ module Treasury
         client.post(
           resource: path,
           data: { account_id: account_id, type: 'debit' },
-          idempotency_key: first_issue_idempotency_key(person_id: person_id)
+          idempotency_key: idempotency_key
         )
       if r.data&.id.present?
         user = User.find_by(tp_person_id: r.data.person_id)

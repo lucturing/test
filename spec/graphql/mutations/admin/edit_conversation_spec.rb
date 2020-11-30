@@ -42,12 +42,12 @@ describe Mutations::Admin::EditConversation do
       expect(convo.resolved_by_id).to eq admin.id
     end
 
-    it 'doesnt change resolve values if already resolved' do
+    it 'updates resolve values if already resolved' do
       t = Time.now.utc
       convo.update(resolved_at: t, resolved_by_id: 1234)
       subject.resolve(id: convo.id, resolved: false)
-      expect(convo.reload.resolved_at).to eq t
-      expect(convo.resolved_by_id).to eq 1234
+      expect(convo.reload.resolved_at).to eq nil
+      expect(convo.resolved_by_id).to eq nil
     end
 
     it 'doesnt change resolve values if already resolved and resolved is nil' do

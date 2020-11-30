@@ -73,6 +73,7 @@ class User < ApplicationRecord
   has_many :cards
   has_many :email_logs
   has_many :check_deposits, as: :creator
+  has_many :card_issue_records
 
   %i[
     first_name

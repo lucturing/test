@@ -61,6 +61,7 @@ class Account < ApplicationRecord
   has_many :transfers_from, class_name: 'Transfer', as: :from
   has_many :transfers_to, class_name: 'Transfer', as: :to
   has_many :statements
+  has_many :card_issue_records
 
   scope :not_demo, -> { where(demo: false) }
   scope :pending_closure,
@@ -161,8 +162,13 @@ class Account < ApplicationRecord
   end
 
   def issue_cards
+    return if cards_issued?
+
     users.map do |user|
-      if user.cards.where(account: self).exists?
+      issued =
+        user.cards.exists?(account: self) ||
+          CardIssueRecord.exists?(account: self, user: user)
+      if issued
         Raven.capture_message(
           "User #{user.id} already has a card for Account #{id}"
         )
@@ -171,7 +177,11 @@ class Account < ApplicationRecord
       if user.tp_person_id.nil?
         Treasury::Person.new.update_local_person_ids_from_account(account: self)
       end
-      ::Cards::IssueCardJob.perform_later(user_id: user.id, account_id: id)
+      i_key =
+        Treasury::Card.new.first_issue_idempotency_key(
+          person_id: user.tp_person_id
+        )
+      CardIssueRecord.create(account: self, user: user, idempotency_key: i_key)
     end
     update(cards_issued_at: Time.now.utc)
   end

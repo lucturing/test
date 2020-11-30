@@ -81,46 +81,44 @@ RSpec.describe Account, type: :model do
     let(:user) { account.users.first }
     let(:partner) { account.users.last }
 
-    it 'issues a card for each user that has a tp_person_id' do
+    before { partner.destroy }
+
+    it 'issues the cards' do
       user.update(tp_person_id: '1234')
+      expect(account.cards_issued_at).to eq nil
       expect(user.cards).to_not be_present
-      partner.destroy
-      expect(Cards::IssueCardJob).to receive(:perform_later).with(
-        user_id: user.id, account_id: account.id
-      )
-      account.issue_cards
+
+      expect_any_instance_of(Treasury::Card).to receive(
+        :first_issue_idempotency_key
+      ).with(person_id: '1234').and_return 'idempo'
+
+      expect { account.issue_cards }.to change(CardIssueRecord, :count).by(1)
+
+      cir = user.reload.card_issue_records.last
+      expect(cir.account).to eq account
+      expect(cir.idempotency_key).to eq 'idempo'
+      expect(account.cards_issued_at).to_not eq nil
     end
 
     it 'gets a tp id and then issues cards if the user doesnt have a tp id' do
       expect(user.tp_person_id).to eq nil
-      partner.destroy
       expect_any_instance_of(Treasury::Person).to receive(
         :update_local_person_ids_from_account
       ).with(account: account)
-      expect(Cards::IssueCardJob).to receive(:perform_later).with(
-        user_id: user.id, account_id: account.id
-      )
-      account.issue_cards
+
+      expect_any_instance_of(Treasury::Card).to receive(
+        :first_issue_idempotency_key
+      ).and_return 'idempo'
+      expect { account.issue_cards }.to change(CardIssueRecord, :count).by(1)
     end
 
     it 'raises a sentry error if the user already has cards for the account' do
-      partner.destroy
       user.cards << create(:card, account: account)
       user.save
       expect(Raven).to receive(:capture_message).with(
         "User #{user.id} already has a card for Account #{account.id}"
       )
       account.issue_cards
-    end
-
-    it 'updates the issued timestamp' do
-      expect(account.cards_issued_at).to eq nil
-      partner.destroy
-      expect_any_instance_of(Treasury::Person).to receive(
-        :update_local_person_ids_from_account
-      ).with(account: account)
-      account.issue_cards
-      expect(account.reload.cards_issued_at).to_not eq nil
     end
   end
 end

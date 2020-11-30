@@ -83,9 +83,11 @@ describe Resolvers::BudgetTrackings do
           expect(t.segments.present?).to eq true
           seg =
             OpenStruct.new(
-              t.segments.select { |s| s['id'] == posted.category_name }.first
+              t.segments.select do |s|
+                s['category']['name'] == posted.category_name
+              end.first
             )
-          expect(seg.id).to eq posted.category_name
+          expect(seg.id).to_not eq nil
           expect(seg.category['id']).to eq posted.category_id.to_s
           expect(seg.amountInCents).to eq posted.amount_in_cents
           expect(seg.budgetSetByUser).to eq false

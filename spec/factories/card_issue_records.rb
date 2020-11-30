@@ -1,0 +1,25 @@
+# == Schema Information
+#
+# Table name: card_issue_records
+#
+#  id              :bigint           not null, primary key
+#  idempotency_key :string
+#  processed_at    :datetime
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  account_id      :integer
+#  user_id         :integer
+#
+# Indexes
+#
+#  index_card_issue_records_on_account_id_and_user_id  (account_id,user_id)
+#  index_card_issue_records_on_idempotency_key         (idempotency_key) UNIQUE
+#
+FactoryBot.define do
+  factory :card_issue_record do
+    account_id { 1 }
+    user_id { 1 }
+    idempotency_key { "MyString" }
+    processed_at { "2020-11-30 10:19:36" }
+  end
+end

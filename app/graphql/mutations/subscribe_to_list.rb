@@ -52,7 +52,9 @@ module Mutations
           gender: gender,
           relationship_type: relationship_type,
           jc_interests: features.join(','),
-          source: 'card-platform'
+          source: 'card-platform',
+          jc_wt_sub: list == 'joint_account',
+          jc_up_sub: list == 'joint_account'
         }.to_json
       end
 

@@ -1,0 +1,48 @@
+# == Schema Information
+#
+# Table name: card_issue_records
+#
+#  id              :bigint           not null, primary key
+#  idempotency_key :string
+#  processed_at    :datetime
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  account_id      :integer
+#  user_id         :integer
+#
+# Indexes
+#
+#  index_card_issue_records_on_account_id_and_user_id  (account_id,user_id)
+#  index_card_issue_records_on_idempotency_key         (idempotency_key) UNIQUE
+#
+require 'rails_helper'
+
+RSpec.describe CardIssueRecord, type: :model do
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+
+  let(:subject) do
+    described_class.new(user: user, account: account, idempotency_key: '1234')
+  end
+
+  it 'validates uniqueness of idempotency_key' do
+    subject.save
+    new_subject =
+      described_class.new(user: user, account: account, idempotency_key: '1234')
+    new_subject.save
+    expect(new_subject.persisted?).to eq false
+  end
+
+  describe '#enqueue_issuing' do
+    it 'is called after create' do
+      expect(subject).to receive(:enqueue_issuing)
+      subject.save
+    end
+
+    it 'is not called after save' do
+      subject.save
+      expect(subject).to_not receive(:enqueue_issuing)
+      subject.update(idempotency_key: '4321')
+    end
+  end
+end

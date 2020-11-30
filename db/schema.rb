@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_11_18_212059) do
+ActiveRecord::Schema.define(version: 2020_11_30_151936) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -222,6 +222,17 @@ ActiveRecord::Schema.define(version: 2020_11_18_212059) do
     t.datetime "updated_at", precision: 6, null: false
     t.jsonb "shared_split_data", default: {}, null: false
     t.index ["relationship_id"], name: "index_bill_infos_on_relationship_id", unique: true
+  end
+
+  create_table "card_issue_records", force: :cascade do |t|
+    t.integer "account_id"
+    t.integer "user_id"
+    t.string "idempotency_key"
+    t.datetime "processed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["account_id", "user_id"], name: "index_card_issue_records_on_account_id_and_user_id"
+    t.index ["idempotency_key"], name: "index_card_issue_records_on_idempotency_key", unique: true
   end
 
   create_table "cards", force: :cascade do |t|

@@ -6,17 +6,17 @@ describe Resolvers::CounterpartyPublicToken do
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
   let!(:counterparty) do
-    create(:counterparty, creator_id: user.id, name: 'Hooah')
+    create(
+      :counterparty,
+      creator_id: user.id, name: 'Hooah', plaid_access_token: '4321'
+    )
   end
   let(:pt) { '1234' }
-
+  let(:plaid_client) { PlaidApi::Base.new.client.link_token }
   before do
     AccessibleCounterparty.create(
       user: user, counterparty: counterparty, added_by_id: user.id
     )
-    allow_any_instance_of(PlaidApi::Auth).to receive(:get_public_token).with(
-      access_token: counterparty.plaid_access_token
-    ).and_return pt
   end
 
   context 'user is not signed in' do
@@ -29,7 +29,17 @@ describe Resolvers::CounterpartyPublicToken do
 
   context 'with an authenticated user' do
     context 'without including deleted counterparties' do
-      it 'returns counterparties for the current user' do
+      it 'returns tokens for the counterparty', focus: true do
+        expect(plaid_client).to receive(:create).with(
+          user: { client_user_id: user.id.to_s },
+          client_name: 'AskZeta',
+          products: %w[auth],
+          country_codes: %w[US],
+          language: 'en',
+          webhook: '',
+          access_token: '4321'
+        ).and_return({ 'link_token' => pt })
+
         expect(subject.resolve(id: counterparty.id)).to eq pt
       end
     end
@@ -50,6 +60,16 @@ describe Resolvers::CounterpartyPublicToken do
       end
 
       it 'should return the expected response' do
+        expect(client).to receive(:create).with(
+          user: { client_user_id: user.id.to_s },
+          client_name: 'AskZeta',
+          products: %w[auth],
+          country_codes: %w[US],
+          language: 'en',
+          webhook: '',
+          access_token: '4321'
+        ).and_return({ 'link_token' => pt })
+
         token = response.data['counterpartyPublicToken']
         expect(token).to eq pt
       end
