@@ -97,6 +97,17 @@ describe Mutations::CreateCategory do
         expect(response.category.relationship_id).to eq rel.id
         expect(response.category.custom).to eq true
       end
+
+      it 'creates a category from a hashtag name' do
+        response = subject.resolve(name: '#TestExpense', grouping: 'spend')
+        expect(response.errors).to eq []
+        expect(response.category.id).to_not eq nil
+        expect(response.category.name).to eq 'test expense'
+        expect(response.category.grouping).to eq 'spend'
+        expect(response.category.hashtag).to eq '#TestExpense'
+        expect(response.category.relationship_id).to eq rel.id
+        expect(response.category.custom).to eq true
+      end
     end
   end
 

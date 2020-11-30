@@ -57,8 +57,9 @@ module Mutations
           )
         )
       end
-
-      category = Category.find_by(name: name.downcase, relationship_id: rel_id)
+      clean_name =
+        name.include?('#') ? Hashtag.from_hashtag(name) : name.downcase
+      category = Category.find_by(name: clean_name, relationship_id: rel_id)
 
       if category
         return(
@@ -73,7 +74,7 @@ module Mutations
 
       category =
         Category.create(
-          name: name.downcase,
+          name: clean_name,
           grouping: grouping.downcase,
           relationship_id: rel_id,
           custom: true
