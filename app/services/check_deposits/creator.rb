@@ -106,16 +106,12 @@ module CheckDeposits
 
     def treasury_front_upload
       @treasury_front_upload ||=
-        Treasury::File.new.create(
-          params: { file: front_image.tempfile, content_type: 'image/jpeg' }
-        )
+        Treasury::File.new.create(file: front_image, content_type: 'image/jpeg')
     end
 
     def treasury_back_upload
       @treasury_back_upload ||=
-        Treasury::File.new.create(
-          params: { file: back_image.tempfile, content_type: 'image/jpeg' }
-        )
+        Treasury::File.new.create(file: back_image, content_type: 'image/jpeg')
     end
 
     def handle_front_image

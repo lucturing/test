@@ -8,10 +8,14 @@ module Treasury
       response.data
     end
 
-    def create(params:, content_type: 'image/jpeg')
-      @response =
-        client.post(
-          resource: RESOURCE, data: params, content_type: content_type
+    def create(file:, content_type: 'image/jpeg')
+      @response ||=
+        Response.new(
+          client.connection.post do |req|
+            req.url client.format_url(RESOURCE)
+            req.headers['Content-Type'] = content_type
+            req.body = ::File.read(file.tempfile)
+          end
         )
     end
   end
