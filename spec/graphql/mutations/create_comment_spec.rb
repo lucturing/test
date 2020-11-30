@@ -275,10 +275,12 @@ describe Mutations::CreateComment do
     end
 
     describe 'auto replies' do
+      let!(:admin) { create(:system_account_admin) }
       let(:conversation) { create(:conversation, source: source) }
+
+      before { UserConversation.create(user: user, conversation: conversation) }
+
       it 'creates an auto-reply comment for a helpdesk convo' do
-        admin = create(:admin)
-        expect(Admin).to receive(:system_account).and_return admin
         response = subject.resolve({ body: 'hi', helpdesk: true })
         expect(response.comments.count).to eq 3
         cmt = response.comments.second
@@ -296,11 +298,32 @@ describe Mutations::CreateComment do
         expect(cmt.conversation.received_helpdesk_autoresponse).to_not eq nil
       end
 
+      it 'creates an auto reply with the correct message for an account closure request' do
+        response =
+          subject.resolve(
+            {
+              body: 'hi',
+              helpdesk: true,
+              subject: 'Close our Zeta Joint Card Account'
+            }
+          )
+        expect(response.comments.count).to eq 2
+        cmt = response.comments.second
+        expect(
+          cmt.body
+        ).to eq "We're sorry to see you go. I'll get back to you within a business day to get the process started."
+        expect(cmt.creator).to eq admin
+        expect(cmt.conversation).to eq response.comments.first.conversation
+        expect(cmt.link_target).to eq nil
+      end
+
       it 'doesnt auto-reply when the receieved_helpdesk_autoresponse flag is set' do
-        expect(conversation.received_helpdesk_autoresponse).to eq nil
         conversation.update(received_helpdesk_autoresponse: Time.now.utc)
-        expect(conversation.received_helpdesk_autoresponse).to_not eq nil
-        response = subject.resolve({ body: 'hi', helpdesk: true })
+
+        response =
+          subject.resolve(
+            { body: 'hi', helpdesk: true, conversation_id: conversation.id }
+          )
         expect(response.comments.count).to eq 1
         cmt = response.comments.last
         expect(cmt.body).to eq 'hi'

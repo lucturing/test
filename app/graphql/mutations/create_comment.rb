@@ -216,23 +216,35 @@ module Mutations
 
           convo.reopen!
           creator = ::Admin.system_account
+
           if creator && !convo.received_helpdesk_autoresponse
+            not_close_account =
+              !convo.subject.downcase.include?(
+                'close our zeta joint card account'
+              )
+            auto_msg =
+              if not_close_account
+                "Thanks for your message #{
+                  current_user.first_name
+                }! I'll get back to you within a business day or less. Meanwhile, you might find a quick answer in our frequently asked questions."
+              else
+                "We're sorry to see you go. I'll get back to you within a business day to get the process started."
+              end
+
+            send_faq = not_close_account
             helpdesk_auto_comment =
               Comment.create(
-                body:
-                  "Thanks for your message #{
-                    current_user.first_name
-                  }! I'll get back to you within a business day or less. Meanwhile, you might find a quick answer in our frequently asked questions.",
-                creator: creator,
-                conversation: convo
+                body: auto_msg, creator: creator, conversation: convo
               )
-            helpdesk_auto_comment_2 =
-              Comment.create(
-                body: 'See our FAQs',
-                creator: creator,
-                conversation: convo,
-                link_target: 'https://www.askzeta.com/help'
-              )
+            if send_faq
+              helpdesk_auto_comment_2 =
+                Comment.create(
+                  body: 'See our FAQs',
+                  creator: creator,
+                  conversation: convo,
+                  link_target: 'https://www.askzeta.com/help'
+                )
+            end
             convo.update(received_helpdesk_autoresponse: Time.now.utc)
           end
         end
