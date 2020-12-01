@@ -52,7 +52,7 @@ class UserMailer < ApplicationMailer
 
   def welcome_part_two(user:)
     @user = user
-    @claim_url = overview_url
+    @cta_url = overview_url
     EmailLog.create(
       user: user,
       email: user.email,
