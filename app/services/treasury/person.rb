@@ -27,7 +27,7 @@ module Treasury
             user.update(tp_person_id: p_id) if user
           end
         end
-      elsif ENV['SERVER_ENV'] == 'preprod'
+      elsif ENV['SERVER_ENV'].in?(%w[development preprod])
         account.users.map { |user| user.update(tp_person_id: SecureRandom.hex) }
       end
     end

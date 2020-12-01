@@ -101,14 +101,17 @@ RSpec.describe Account, type: :model do
     end
 
     it 'gets a tp id and then issues cards if the user doesnt have a tp id' do
+      partner.destroy
       expect(user.tp_person_id).to eq nil
-      expect_any_instance_of(Treasury::Person).to receive(
-        :update_local_person_ids_from_account
-      ).with(account: account)
-
+      expect_any_instance_of(Treasury::Account).to receive(
+        :retrieve
+      ).and_return OpenStruct.new(person_ids: %w[abc123])
+      expect_any_instance_of(Treasury::Client).to receive(
+        :get
+      ).and_return OpenStruct.new(data: OpenStruct.new(email: user.email))
       expect_any_instance_of(Treasury::Card).to receive(
         :first_issue_idempotency_key
-      ).and_return 'idempo'
+      ).with(person_id: 'abc123').and_return 'idempo'
       expect { account.issue_cards }.to change(CardIssueRecord, :count).by(1)
     end
 

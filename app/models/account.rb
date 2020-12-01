@@ -177,11 +177,23 @@ class Account < ApplicationRecord
       if user.tp_person_id.nil?
         Treasury::Person.new.update_local_person_ids_from_account(account: self)
       end
-      i_key =
-        Treasury::Card.new.first_issue_idempotency_key(
-          person_id: user.tp_person_id
+
+      if user.reload.tp_person_id.present?
+        i_key =
+          Treasury::Card.new.first_issue_idempotency_key(
+            person_id: user.reload.tp_person_id
+          )
+        CardIssueRecord.create(
+          account: self, user: user, idempotency_key: i_key
         )
-      CardIssueRecord.create(account: self, user: user, idempotency_key: i_key)
+      else
+        SlackNotifier.send(
+          "Account ##{id} could not issue cards to User ##{
+            user.id
+          } - tp_person_id is nil",
+          eng: ENV['SERVER_ENV'] != 'production'
+        )
+      end
     end
     update(cards_issued_at: Time.now.utc)
   end
