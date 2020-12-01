@@ -20,6 +20,6 @@ module RouteHelper
   end
 
   def to_url(path)
-    ENV.fetch('EMAIL_HOST_URL', 'localhost:3000') + '/' + path
+    ENV.fetch('EMAIL_HOST_URL', 'http://localhost:3000') + '/' + path
   end
 end

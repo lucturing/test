@@ -30,7 +30,7 @@ Rails.application.configure do
 
   config.action_mailer.default_url_options = { host: 'localhost', port: 3000 }
   config.after_initialize do
-     Rails.application.routes.default_url_options[:host] = ENV.fetch("HOST")
+    Rails.application.routes.default_url_options[:host] = ENV.fetch('HOST')
   end
   config.action_mailer.raise_delivery_errors = false
   config.action_mailer.perform_caching = false
@@ -43,7 +43,7 @@ Rails.application.configure do
   }
 
   # ActionCable settings.
-  config.action_cable.allowed_request_origins = [ /http:\/\/localhost.*/ ]
+  config.action_cable.allowed_request_origins = [%r{http:\/\/localhost.*}]
 
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
