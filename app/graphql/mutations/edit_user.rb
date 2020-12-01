@@ -49,9 +49,9 @@ module Mutations
           )
         )
       end
-
       if args[:first_name]
-        unless args[:first_name].gsub(/[^0-9A-Za-z]/, '') == args[:first_name]
+        unless args[:first_name].gsub(/[^A-Za-z\s-]/, '') ==
+                 args[:first_name].gsub("\w", '')
           return(
             OpenStruct.new(
               user: nil, errors: [error_response('first_name', 'Is not valid')]
@@ -61,7 +61,7 @@ module Mutations
       end
 
       if args[:last_name]
-        unless args[:last_name].gsub(/[^0-9A-Za-z]/, '') == args[:last_name]
+        unless args[:last_name].gsub(/[^A-Za-z\s-]/, '') == args[:last_name]
           return(
             OpenStruct.new(
               user: nil, errors: [error_response('last_name', 'Is not valid')]

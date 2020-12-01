@@ -47,8 +47,8 @@ describe Mutations::EditUser do
       it 'updates the pfm_user with expected attributes' do
         args = {
           email: 'test@test.com',
-          first_name: 'Zeta',
-          last_name: 'User',
+          first_name: 'Zeta Multiname',
+          last_name: 'User Multiname',
           phone_number: '1234567890'
         }
 
@@ -58,6 +58,41 @@ describe Mutations::EditUser do
            )
         pfm_user.reload
         args.map { |k, v| expect(pfm_user.send(k)).to eq v }
+      end
+
+      it 'allows hyphenated names' do
+        args = { first_name: 'Zeta-Multiname', last_name: 'User-Multiname' }
+
+        args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
+        expect(subject.resolve(args)).to eq OpenStruct.new(
+             user: user, errors: []
+           )
+        pfm_user.reload
+        args.map { |k, v| expect(pfm_user.send(k)).to eq v }
+      end
+
+      it 'disallows first names with numbers' do
+        expect(pfm_user.first_name).to_not eq 'Zeta 1'
+        expect(subject.resolve(first_name: 'Zeta 1')).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               { path: %w[attributes firstName], message: 'Is not valid' }
+             ]
+           )
+        pfm_user.reload
+        expect(pfm_user.first_name).to_not eq 'Zeta 1'
+      end
+
+      it 'disallows last names with numbers' do
+        expect(pfm_user.last_name).to_not eq 'Zeta 1'
+        expect(subject.resolve(last_name: 'Zeta 1')).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               { path: %w[attributes lastName], message: 'Is not valid' }
+             ]
+           )
+        pfm_user.reload
+        expect(pfm_user.last_name).to_not eq 'Zeta 1'
       end
 
       it 'wont update the pfm_user with blank values' do
