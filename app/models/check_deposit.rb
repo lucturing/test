@@ -91,4 +91,65 @@ class CheckDeposit < ApplicationRecord
       }
     )
   end
+
+  # DO NOT USE PROGAMMATICALLY. ONLY USE IF YOU KNOW WHAT YOURE DOING
+  def reprocess
+    front_path = "#{Rails.root}/front-#{id}.jpg"
+    back_path = "#{Rails.root}/back-#{id}.jpg"
+    front_file =
+      SecureFiles::CheckImageUploader.get_object_for(front_image_file_name).get(
+        response_target: front_path
+      )
+    back_file =
+      SecureFiles::CheckImageUploader.get_object_for(back_image_file_name).get(
+        response_target: back_path
+      )
+
+    front_response =
+      Treasury::Response.new(
+        Treasury::File.new.client.connection.post do |req|
+          req.url '/file'
+          req.headers['Content-Type'] = 'image/jpeg'
+          req.body = File.read(front_path)
+        end
+      )
+
+    front_done = false
+    if front_response.data['id']
+      self.front_tp_file_id = front_response.data['id']
+      front_done = true
+    end
+
+    back_response =
+      Treasury::Response.new(
+        Treasury::File.new.client.connection.post do |req|
+          req.url '/file'
+          req.headers['Content-Type'] = 'image/jpeg'
+          req.body = File.read(back_path)
+        end
+      )
+
+    back_done = false
+    if back_response.data['id']
+      self.back_tp_file_id = back_response.data['id']
+      back_done = true
+    end
+
+    if front_done && back_done
+      self.tp_id = nil
+      save
+      deposit_response = deposit
+      if deposit_response.data['id']
+        update(
+          tp_id: deposit_response.data['id'],
+          tp_status: deposit_response.data['status'],
+          submitted_at: Time.now.utc
+        )
+        File.delete(front_path)
+        File.delete(back_path)
+      end
+    else
+      raise Exception.new("could not reprocess Check ##{id}")
+    end
+  end
 end
