@@ -21,7 +21,9 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            transfer: nil, errors: [error_response('user', 'must be signed in')]
+            recurring_transfer: nil,
+            transfer: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -31,6 +33,7 @@ module Mutations
       unless xfer
         return(
           OpenStruct.new(
+            recurring_transfer: nil,
             transfer: nil,
             errors: [error_response('transfer_id', 'could not be found')]
           )
