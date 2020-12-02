@@ -1,0 +1,15 @@
+class Feature
+  DEFAULTS = { 'overview_charts' => false, 'mobile_check_deposit' => false }
+
+  def self.all
+    DEFAULTS.keys
+  end
+
+  def self.on_by_default
+    DEFAULTS.select { |name, on| on }.keys
+  end
+
+  def self.off_by_default
+    DEFAULTS.select { |name, on| !on }.keys
+  end
+end

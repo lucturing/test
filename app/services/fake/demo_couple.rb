@@ -32,7 +32,7 @@ module Fake
       user =
         User.create!(
           pfm_user: pfm_user,
-          cohort: 'demo',
+          cohort_id: Cohort.first.id,
           demo: true,
           completed_onboarding_at: Time.now.utc,
           team_name: 'Demo',
@@ -43,7 +43,7 @@ module Fake
       partner =
         User.create!(
           pfm_user: pfm_partner,
-          cohort: 'demo',
+          cohort_id: Cohort.first.id,
           demo: true,
           completed_onboarding_at: Time.now.utc,
           team_name: 'Demo',

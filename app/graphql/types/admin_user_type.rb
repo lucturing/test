@@ -12,6 +12,7 @@ module Types
     field :concierge, Types::AdminType, null: true
     field :counterparties, [Types::CounterpartyType], null: true
     field :email, String, null: true
+    field :features, [String], null: true
     field :first_name, String, null: true
     field :invitations, [Types::InvitationType], null: true
     field :last_name, String, null: true

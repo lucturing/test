@@ -5,7 +5,7 @@ module KpiRecords
     queue_as :low
 
     def perform(date: Time.now.utc.to_date.to_s, range_type: 'all', scope: nil)
-      cohorts = User.distinct(:cohort).pluck(:cohort).compact
+      cohorts = Cohort.pluck(:name)
       if range_type == 'all'
         KpiRecord::RANGE_TYPES.each do |rt|
           unless rt == 'alltime'

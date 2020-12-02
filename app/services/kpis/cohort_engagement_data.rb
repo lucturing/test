@@ -39,8 +39,12 @@ module Kpis
       }
     end
 
+    def cohort_obj
+      Cohort.find_by(name: cohort)
+    end
+
     def user_ids
-      @user_ids ||= User.where(cohort: cohort).pluck(:id)
+      @user_ids ||= User.where(cohort_id: cohort_obj.id).pluck(:id)
     end
 
     def accounts
@@ -68,7 +72,7 @@ module Kpis
     def unperformant_account_applications
       @unperformant_account_applications ||=
         AccountApplication.not_demo.where(created_at: range_start..range_end)
-          .select { |app| app.users.first&.cohort == cohort }
+          .select { |app| app.users.first&.cohort_id == cohort_obj.id }
     end
 
     def apps_submitted

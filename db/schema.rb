@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_11_30_151936) do
+ActiveRecord::Schema.define(version: 2020_12_02_163542) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -292,6 +292,16 @@ ActiveRecord::Schema.define(version: 2020_11_30_151936) do
     t.index ["to_id", "to_type"], name: "index_check_deposits_on_to_id_and_to_type"
     t.index ["tp_id"], name: "index_check_deposits_on_tp_id", unique: true
     t.index ["tp_status"], name: "index_check_deposits_on_tp_status"
+  end
+
+  create_table "cohorts", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "features", default: [], null: false, array: true
+    t.boolean "active", default: false, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["active"], name: "index_cohorts_on_active"
+    t.index ["name"], name: "index_cohorts_on_name"
   end
 
   create_table "comment_read_receipts", force: :cascade do |t|
@@ -860,15 +870,17 @@ ActiveRecord::Schema.define(version: 2020_11_30_151936) do
     t.string "onboarding_status"
     t.datetime "sent_love_note_at"
     t.string "tp_person_id"
-    t.string "cohort"
     t.boolean "demo", default: false, null: false
     t.date "pending_partner_date_of_birth"
     t.integer "concierge_id"
     t.datetime "locked_at"
     t.string "locked_by_type"
     t.integer "locked_by_id"
-    t.index ["cohort"], name: "index_users_on_cohort"
+    t.text "features", default: [], array: true
+    t.integer "cohort_id"
+    t.index ["cohort_id"], name: "index_users_on_cohort_id"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
+    t.index ["features"], name: "index_users_on_features", using: :gin
     t.index ["locked_at"], name: "index_users_on_locked_at"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
     t.index ["tp_id"], name: "index_users_on_tp_id"

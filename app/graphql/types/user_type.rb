@@ -9,6 +9,7 @@ module Types
       @object.completed_onboarding_at&.iso8601
     end
     field :email, String, null: true
+    field :features, [String], null: true
     field :first_name, String, null: true
     field :global_id, String, null: true
     field :locked_at, String, null: true

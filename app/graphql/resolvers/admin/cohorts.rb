@@ -1,11 +1,11 @@
 module Resolvers
   module Admin
     class Cohorts < BaseResolver
-      type [String], null: true
+      type [Types::CohortType], null: true
 
       def resolve
         return nil unless current_admin
-        ::User.distinct(:cohort).pluck(:cohort).compact
+        ::Cohort.all
       end
     end
   end

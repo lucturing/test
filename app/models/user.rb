@@ -3,9 +3,9 @@
 # Table name: users
 #
 #  id                            :bigint           not null, primary key
-#  cohort                        :string
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
+#  features                      :text             default([]), is an Array
 #  locked_at                     :datetime
 #  locked_by_type                :string
 #  onboarding_status             :string
@@ -25,6 +25,7 @@
 #  verified_at                   :datetime
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
+#  cohort_id                     :integer
 #  concierge_id                  :integer
 #  locked_by_id                  :integer
 #  pfm_user_id                   :integer          not null
@@ -33,8 +34,9 @@
 #
 # Indexes
 #
-#  index_users_on_cohort        (cohort)
+#  index_users_on_cohort_id     (cohort_id)
 #  index_users_on_concierge_id  (concierge_id)
+#  index_users_on_features      (features) USING gin
 #  index_users_on_locked_at     (locked_at)
 #  index_users_on_pfm_user_id   (pfm_user_id)
 #  index_users_on_tp_id         (tp_id)
@@ -116,7 +118,7 @@ class User < ApplicationRecord
   end
 
   def set_cohort
-    self.cohort = 'alpha-b'
+    self.cohort_id = Cohort.where(active: true).last&.id
   end
 
   def main_account
