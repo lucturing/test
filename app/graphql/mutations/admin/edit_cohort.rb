@@ -5,11 +5,12 @@ module Mutations
 
       argument :id, ID, required: true
       argument :features, [String], required: false
+      argument :active, Boolean, required: false
 
       field :cohort, Types::CohortType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, features: nil)
+      def resolve(id:, features: nil, active: nil)
         unless current_admin
           return(
             OpenStruct.new(
@@ -28,6 +29,8 @@ module Mutations
         end
 
         cohort.update_features(features) if features.present?
+
+        cohort.update(active: active) if active != nil
 
         AdminLog.create(
           action: 'Mutations::Admin::EditCohort',

@@ -50,6 +50,23 @@ describe Mutations::Admin::EditCohort do
       subject.resolve(id: cohort.id, features: %w[overview_charts])
       expect(user.reload.features).to eq %w[overview_charts]
     end
+
+    it 'deactivates a cohort' do
+      expect(cohort.active).to eq true
+      subject.resolve(id: cohort.id, active: false)
+      expect(cohort.reload.active).to eq false
+    end
+
+    it 'activates a cohort' do
+      cohort.update(active: false)
+      subject.resolve(id: cohort.id, active: true)
+      expect(cohort.reload.active).to eq true
+    end
+
+    it 'does nothing if cohort is nil' do
+      subject.resolve(id: cohort.id)
+      expect(cohort.reload.active).to eq true
+    end
   end
 
   describe 'integration' do
