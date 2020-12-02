@@ -23,6 +23,13 @@ RSpec.describe Budgets::Tracking do
   end
 
   describe '#data' do
+    before do
+      @category = user.categories.spend.last
+      @category.category_trackings.create(
+        scope: 'month', amount_in_cents: 100, creator: user, last_editor: user
+      )
+    end
+
     it 'returns the expected object' do
       obj = subject.data
       expect(obj.id).to eq "#{user.id}-spend-#{
@@ -36,6 +43,10 @@ RSpec.describe Budgets::Tracking do
       expect(obj.amount_in_cents).to eq pending.amount_in_cents +
            posted.amount_in_cents
       expect(obj.segments.present?).to eq true
+      seg = obj.segments.select { |s| s[:category][:name] == @category.name }[0]
+      expect(seg[:amount_in_cents]).to eq 0
+      expect(seg[:budget_amount_in_cents]).to eq 100
+      expect(seg[:budget_set_by_user]).to eq true
     end
   end
 end
