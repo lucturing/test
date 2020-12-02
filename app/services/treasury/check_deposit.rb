@@ -4,12 +4,11 @@ module Treasury
     attr_accessor :response
 
     def retrieve(id:)
-      response = client.get(resource: RESOURCE + "/#{id}")
-      response.data
+      client.get(resource: RESOURCE + "/#{id}")
     end
 
     def create(params:)
-      @response = client.post(resource: RESOURCE, data: params)
+      client.post(resource: RESOURCE, data: params)
     end
   end
 end
