@@ -16,8 +16,6 @@ module Counterparties
       update_snapshot
 
       if data && data.available_balance
-        trigger_overdraft if data.available_balance < 0
-
         OpenStruct.new(
           available_balance: data.available_balance,
           current_balance: data.current_balance,
