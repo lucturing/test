@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_12_02_163542) do
+ActiveRecord::Schema.define(version: 2020_12_02_202401) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -268,6 +268,17 @@ ActiveRecord::Schema.define(version: 2020_12_02_163542) do
     t.index ["name"], name: "index_categories_on_name"
     t.index ["relationship_id", "frequently_used"], name: "index_categories_on_relationship_id_and_frequently_used"
     t.index ["relationship_id"], name: "index_categories_on_relationship_id"
+  end
+
+  create_table "category_trackings", force: :cascade do |t|
+    t.integer "category_id", null: false
+    t.string "scope", null: false
+    t.integer "amount_in_cents", default: 0, null: false
+    t.integer "creator_id", null: false
+    t.integer "last_editor_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["category_id", "scope"], name: "index_category_trackings_on_category_id_and_scope", unique: true
   end
 
   create_table "check_deposits", force: :cascade do |t|

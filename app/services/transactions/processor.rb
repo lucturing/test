@@ -31,7 +31,7 @@ module Transactions
 
       transactions.select do |t|
         t.check_deposit_id.present? && t.category_editor_id.nil? ||
-          t.name.include?(MOBLIE_DEPOSIT)
+          t.name.include?(MOBILE_DEPOSIT)
       end.map do |t|
         t.update(category: transfer_cat, original_category: transfer_cat.name)
       end

@@ -61,6 +61,8 @@ class Category < ApplicationRecord
     transfer: %w[transfer]
   }
 
+  has_many :category_trackings
+
   belongs_to :relationship
 
   before_create :ensure_hashtag
