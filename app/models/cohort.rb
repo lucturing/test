@@ -15,4 +15,11 @@
 #  index_cohorts_on_name    (name)
 #
 class Cohort < ApplicationRecord
+  has_many :users
+
+  def update_features(features)
+    return false unless features.present?
+    update(features: features)
+    users.update_all(features: features)
+  end
 end

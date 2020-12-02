@@ -1,6 +1,6 @@
 class AssignCohortIdsToUsers < ActiveRecord::Migration[6.0]
   def up
-    User.distinct(:cohort).pluck(:cohort).map do |name|
+    User.distinct(:cohort).pluck(:cohort).compact.map do |name|
       cohort = Cohort.find_by(name: name)
       unless cohort
         cohort = Cohort.create(name: name, active: false, features: [])
