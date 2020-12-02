@@ -1,6 +1,7 @@
 module Transactions
   class Processor
     TRANSFER_NAME = 'Zeta EXT-XFER'
+    MOBILE_DEPOSIT = 'Mobile Deposit - ID:'
     attr_reader :transactions, :account, :activity_events
 
     def initialize(transactions:, account:)
@@ -24,6 +25,13 @@ module Transactions
       transactions.select do |t|
         t.transfer_id.present? && t.category_editor_id.nil? ||
           t.name == TRANSFER_NAME
+      end.map do |t|
+        t.update(category: transfer_cat, original_category: transfer_cat.name)
+      end
+
+      transactions.select do |t|
+        t.check_deposit_id.present? && t.category_editor_id.nil? ||
+          t.name.include?(MOBLIE_DEPOSIT)
       end.map do |t|
         t.update(category: transfer_cat, original_category: transfer_cat.name)
       end
