@@ -39,6 +39,17 @@ describe Resolvers::Categories do
             grouping
             hashtag
             relationshipId
+            categoryTrackings {
+              id
+              amountInCents
+              scope
+              creator {
+                id
+              }
+              lastEditor {
+                id
+              }
+            }
           }
         }
       GRAPHQL
@@ -56,7 +67,8 @@ describe Resolvers::Categories do
               'frequentlyUsed' => false,
               'grouping' => cat.grouping,
               'hashtag' => cat.hashtag,
-              'relationshipId' => cat.relationship_id.to_s
+              'relationshipId' => cat.relationship_id.to_s,
+              'categoryTrackings' => []
             }
           end
         expect(response.data['categories']).to match_array(

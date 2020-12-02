@@ -10,5 +10,7 @@ module Types
     field :custom, Boolean, null: true
     field :relationship_id, ID, null: true
     field :relationship, Types::RelationshipType, null: true
+
+    field :category_trackings, [Types::CategoryTrackingType], null: true
   end
 end
