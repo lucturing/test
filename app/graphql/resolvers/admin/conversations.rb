@@ -31,8 +31,7 @@ module Resolvers
                 user.conversations.where(
                   code: [
                     ::Conversation::SUPPORT_CODE,
-                    ::Conversation::LOCKED_CODE,
-                    ::Conversation::GENERAL_CODE
+                    ::Conversation::LOCKED_CODE
                   ]
                 ),
               page_count: 1
