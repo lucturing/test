@@ -18,7 +18,7 @@ class Cohort < ApplicationRecord
   has_many :users
 
   def update_features(features)
-    return false unless features.present?
+    return false unless features != nil
     update(features: features)
     users.update_all(features: features)
   end
