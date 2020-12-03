@@ -16,6 +16,7 @@ class Types::MutationType < Types::BaseObject
   field :create_transfer, mutation: Mutations::CreateTransfer
   field :create_user, mutation: Mutations::CreateUser
   field :delete_category, mutation: Mutations::DeleteCategory
+  field :delete_category_tracking, mutation: Mutations::DeleteCategoryTracking
   field :delete_comment, mutation: Mutations::DeleteComment
   field :delete_conversation, mutation: Mutations::DeleteConversation
   field :delete_counterparty, mutation: Mutations::DeleteCounterparty

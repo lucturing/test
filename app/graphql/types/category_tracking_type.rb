@@ -17,5 +17,8 @@ module Types
     field :last_editor,
           Types::UserType,
           null: true, description: 'Who last edited it'
+    field :category,
+          Types::CategoryType,
+          null: true, description: 'The category it belongs to'
   end
 end

@@ -16,13 +16,16 @@ module Mutations
              required: true, description: 'The amount to track to'
 
     field :category, Types::CategoryType, null: true
+    field :category_tracking, Types::CategoryTrackingType, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(id:, scope:, amount_in_cents:)
       unless current_user
         return(
           OpenStruct.new(
-            category: nil, errors: [error_response('user', 'must be signed in')]
+            category: nil,
+            category_tracking: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -32,7 +35,9 @@ module Mutations
       unless category
         return(
           OpenStruct.new(
-            category: nil, errors: [error_response('id', 'could not be found')]
+            category: nil,
+            category_tracking: nil,
+            errors: [error_response('id', 'could not be found')]
           )
         )
       end
@@ -44,15 +49,18 @@ module Mutations
           amount_in_cents: amount_in_cents, last_editor: current_user
         )
       else
-        category.category_trackings.create(
-          scope: scope,
-          amount_in_cents: amount_in_cents,
-          creator: current_user,
-          last_editor: current_user
-        )
+        tracking =
+          category.category_trackings.create(
+            scope: scope,
+            amount_in_cents: amount_in_cents,
+            creator: current_user,
+            last_editor: current_user
+          )
       end
 
-      OpenStruct.new(category: category.reload, errors: [])
+      OpenStruct.new(
+        category_tracking: tracking, category: category.reload, errors: []
+      )
     end
   end
 end

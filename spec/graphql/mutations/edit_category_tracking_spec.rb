@@ -20,6 +20,7 @@ describe Mutations::EditCategoryTracking do
           subject.resolve(id: custom.id, amount_in_cents: 100, scope: 'month')
         ).to eq OpenStruct.new(
              category: nil,
+             category_tracking: nil,
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
              ]
@@ -33,6 +34,7 @@ describe Mutations::EditCategoryTracking do
           subject.resolve(id: '1234', amount_in_cents: 100, scope: 'month')
         ).to eq OpenStruct.new(
              category: nil,
+             category_tracking: nil,
              errors: [
                { path: %w[attributes id], message: 'could not be found' }
              ]
@@ -52,7 +54,9 @@ describe Mutations::EditCategoryTracking do
         it 'updates the existing tracking' do
           expect(
             subject.resolve(id: custom.id, amount_in_cents: 100, scope: 'month')
-          ).to eq OpenStruct.new(category: custom, errors: [])
+          ).to eq OpenStruct.new(
+               category: custom, errors: [], category_tracking: tracking.reload
+             )
           expect(tracking.reload.amount_in_cents).to eq 100
           expect(tracking.creator).to eq user
           expect(tracking.last_editor).to eq user
@@ -62,9 +66,10 @@ describe Mutations::EditCategoryTracking do
       context 'non-existing category tracking' do
         it 'creates a new tracking' do
           expect(custom.category_trackings.count).to eq 0
-          expect(
+          d =
             subject.resolve(id: custom.id, amount_in_cents: 100, scope: 'month')
-          ).to eq OpenStruct.new(category: custom, errors: [])
+          expect(d.category).to eq custom
+          expect(d.errors).to eq []
           expect(custom.reload.category_trackings.count).to eq 1
           tracking = custom.category_trackings.first
           expect(tracking.amount_in_cents).to eq 100
