@@ -24,7 +24,7 @@ module Mutations
 
       tracking =
         CategoryTracking.find_by(
-          id: id, category: nil, category_id: user.categories.pluck(:id)
+          id: id, category: nil, category_id: current_user.categories.pluck(:id)
         )
 
       unless tracking
