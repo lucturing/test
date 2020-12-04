@@ -28,7 +28,7 @@ module Mutations
           )
         end
 
-        cohort.update_features(features) if features.present?
+        cohort.update_features(features) if features != nil # allow empty array
 
         cohort.update(active: active) if active != nil
 

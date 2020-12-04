@@ -22,6 +22,7 @@ module Cards
           account_id: account.tp_id,
           idempotency_key: cir.idempotency_key
         )
+        cir.update(processed_at: Time.now.utc)
       rescue Treasury::Errors::CardIssueError => e
         return true if ENV['SERVER_ENV'] != 'production'
         Raven.capture_message(

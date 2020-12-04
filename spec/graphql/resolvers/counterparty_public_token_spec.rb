@@ -29,7 +29,7 @@ describe Resolvers::CounterpartyPublicToken do
 
   context 'with an authenticated user' do
     context 'without including deleted counterparties' do
-      it 'returns tokens for the counterparty', focus: true do
+      it 'returns tokens for the counterparty' do
         expect(plaid_client).to receive(:create).with(
           user: { client_user_id: user.id.to_s },
           client_name: 'AskZeta',
