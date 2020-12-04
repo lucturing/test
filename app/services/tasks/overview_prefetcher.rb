@@ -9,8 +9,11 @@ module Tasks
     def process
       user.counterparties.map(&:update_balances)
       user.accounts.map do |account|
-        account.raw_balance_data(force_refresh: true)
-        Transactions::Sync.new(account: account).process(from: 2.days.ago)
+        Accounts::Updater.new(account: account).process
+        # warm cache
+        account.account_number
+        account.routing_number
+        true
       end
     end
   end

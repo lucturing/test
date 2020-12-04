@@ -90,11 +90,15 @@ class Account < ApplicationRecord
   end
 
   def routing_number
-    tp_data.routing_number
+    Rails.cache.fetch("account-#{id}-RN", expires_in: 15.minutes) do
+      tp_data.routing_number
+    end
   end
 
   def account_number
-    tp_data.account_number
+    Rails.cache.fetch("account-#{id}-AN", expires_in: 15.minutes) do
+      tp_data.account_number
+    end
   end
 
   def funded?
