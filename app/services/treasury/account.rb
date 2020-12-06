@@ -61,6 +61,10 @@ module Treasury
         params_from_data(data.to_h).merge(
           account_application_id: account_application.id
         )
+
+      # bomb out if the account already exists
+      return false if ::Account.find_by(tp_id: d[:tp_id])
+
       @account = ::Account.create(d)
       account_application.users.map do |user|
         account.account_ownerships.create(user: user)
