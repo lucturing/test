@@ -31,6 +31,8 @@ class Types::QueryType < Types::BaseObject
   field :push_settings, resolver: Resolvers::PushSettings
   field :ping, resolver: Resolvers::Ping
   field :quotes, resolver: Resolvers::Quotes
+  field :segmented_category_trackings,
+        resolver: Resolvers::SegmentedCategoryTrackings
   field :spend_over_time, resolver: Resolvers::SpendOverTime
   field :statements, resolver: Resolvers::Statements
   field :verify_address, resolver: Resolvers::VerifyAddress

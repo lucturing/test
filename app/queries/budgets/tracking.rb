@@ -33,13 +33,14 @@ module Budgets
           segments: []
         }.merge(appended_opts)
       categories.map do |category|
+        tracking = category.category_trackings.first
         h[:segments] <<
           {
             id: "#{base_id}-#{category.name}",
             category: category,
             amount_in_cents: trans_amount_for(category),
-            budget_amount_in_cents: 0,
-            budget_set_by_user: false
+            budget_amount_in_cents: tracking ? tracking.amount_in_cents : 0,
+            budget_set_by_user: tracking ? true : false
           }
       end
       OpenStruct.new(h)
