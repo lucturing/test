@@ -54,7 +54,7 @@ module Transfers
             processed_at: Time.now.utc,
             canceled_by_user: false,
             canceled_at: Time.now.utc,
-            error_message: 'counterparty not registed with TP'
+            error_message: 'counterparty not registered with TP'
           )
           msg =
             "Counterparty #{

@@ -64,10 +64,40 @@ module Transfers
 
       def process
         validate_transfer
+        validate_counterparty
         transfer.update(status: 'submitting')
         handle_response(Treasury::Ach.new.create(create_params))
         HiddenTemple::Ach.new(transfer: transfer).create
         transfer
+      end
+
+      def validate_counterparty
+        cp =
+          if from.is_a?(Counterparty)
+            from
+          elsif to.is_a?(Counterparty)
+            to
+          end
+        unless cp.tp_id.present?
+          transfer.update(
+            status: 'canceled',
+            processed_at: Time.now.utc,
+            canceled_by_user: false,
+            canceled_at: Time.now.utc,
+            error_message: 'counterparty not registered with TP'
+          )
+          msg =
+            "Counterparty #{
+              cp&.id
+            } must be registered in TP to process Transfer #{transfer.id}"
+          ErrorLog.create(
+            location:
+              'Transfers::Handlers::AccountAndCounterparty#validate_counterparty',
+            message: msg,
+            source: transfer
+          )
+          raise Transfers::ProcessingError.new(msg)
+        end
       end
 
       def handle_response(response)

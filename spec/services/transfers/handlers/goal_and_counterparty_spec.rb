@@ -151,6 +151,11 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       subject.process
     end
 
+    it 'ensures the counterparty is validated first' do
+      expect(subject).to receive(:validate_counterparty)
+      subject.process
+    end
+
     it 'puts the transfer into a submitting state' do
       expect(subject).to receive(:handle_response).and_return true
       subject.process
@@ -169,6 +174,20 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
         transfer: xfer
       ).and_return ht
       subject.process
+    end
+  end
+
+  describe 'validate_counterparty' do
+    it 'cancels the transfer if the counterparty isnt registed in tp' do
+      cp.update(tp_id: nil)
+      expect {
+        subject.validate_counterparty
+      }.to raise_error Transfers::ProcessingError
+      expect(xfer.reload.status).to eq 'canceled'
+      expect(xfer.processed_at).to_not eq nil
+      expect(xfer.canceled_by_user).to eq false
+      expect(xfer.canceled_at).to_not eq nil
+      expect(xfer.error_message).to eq 'counterparty not registered with TP'
     end
   end
 
