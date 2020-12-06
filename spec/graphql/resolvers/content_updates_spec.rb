@@ -54,6 +54,7 @@ describe Resolvers::ContentUpdates do
         it 'returns no new content updates' do
           expect(subject.resolve(app_version: '3.0.3').to_a).to eq []
           expect(user.reload.last_seen_content_update_id).to eq cu6.id
+          expect(user.last_app_version).to eq 303
         end
       end
 
@@ -63,6 +64,7 @@ describe Resolvers::ContentUpdates do
         it 'returns no new content updates' do
           expect(subject.resolve(app_version: '3.0.3').to_a).to eq [cu6]
           expect(user.reload.last_seen_content_update_id).to eq cu6.id
+          expect(user.last_app_version).to eq 303
         end
       end
     end

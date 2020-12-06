@@ -21,8 +21,10 @@ module Resolvers
         ).limit(3)
 
       if updates.present?
-        current_user.update(last_seen_content_update_id: updates.first.id)
+        current_user.last_seen_content_update_id = updates.first.id
       end
+      current_user.last_app_version = queryable_version
+      current_user.save
 
       updates
     end
