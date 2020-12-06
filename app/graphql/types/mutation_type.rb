@@ -15,6 +15,8 @@ class Types::MutationType < Types::BaseObject
   field :create_transaction_note, mutation: Mutations::CreateTransactionNote
   field :create_transfer, mutation: Mutations::CreateTransfer
   field :create_user, mutation: Mutations::CreateUser
+  field :delete_bill_counterparty, mutation: Mutations::DeleteBillCounterparty
+  field :delete_bill_payment, mutation: Mutations::DeleteBillPayment
   field :delete_category, mutation: Mutations::DeleteCategory
   field :delete_category_tracking, mutation: Mutations::DeleteCategoryTracking
   field :delete_comment, mutation: Mutations::DeleteComment

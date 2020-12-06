@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_12_06_173912) do
+ActiveRecord::Schema.define(version: 2020_12_06_215538) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -214,6 +214,28 @@ ActiveRecord::Schema.define(version: 2020_12_06_173912) do
     t.index ["email"], name: "index_beta_emails_on_email"
   end
 
+  create_table "bill_counterparties", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "creator_id", null: false
+    t.string "street_address_1", null: false
+    t.string "street_address_2"
+    t.string "city", null: false
+    t.string "state", null: false
+    t.string "zipcode", null: false
+    t.string "bill_account_number"
+    t.string "name", null: false
+    t.string "tp_id"
+    t.datetime "tp_registered_at"
+    t.integer "deleter_id"
+    t.string "deleter_type"
+    t.datetime "deleted_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["account_id"], name: "index_bill_counterparties_on_account_id"
+    t.index ["deleted_at"], name: "index_bill_counterparties_on_deleted_at"
+    t.index ["tp_id"], name: "index_bill_counterparties_on_tp_id"
+  end
+
   create_table "bill_infos", force: :cascade do |t|
     t.jsonb "data", default: {}, null: false
     t.integer "relationship_id", null: false
@@ -222,6 +244,30 @@ ActiveRecord::Schema.define(version: 2020_12_06_173912) do
     t.datetime "updated_at", precision: 6, null: false
     t.jsonb "shared_split_data", default: {}, null: false
     t.index ["relationship_id"], name: "index_bill_infos_on_relationship_id", unique: true
+  end
+
+  create_table "bill_payments", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.integer "amount_in_cents", null: false
+    t.integer "bill_counterparty_id", null: false
+    t.string "memo"
+    t.integer "creator_id", null: false
+    t.date "send_date", null: false
+    t.datetime "processed_at"
+    t.string "tp_id"
+    t.string "tp_error"
+    t.string "tp_status"
+    t.datetime "canceled_at"
+    t.integer "canceler_id"
+    t.integer "canceler_type"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["account_id"], name: "index_bill_payments_on_account_id"
+    t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
+    t.index ["canceled_at"], name: "index_bill_payments_on_canceled_at"
+    t.index ["send_date", "processed_at"], name: "index_bill_payments_on_send_date_and_processed_at"
+    t.index ["tp_id"], name: "index_bill_payments_on_tp_id"
+    t.index ["tp_status"], name: "index_bill_payments_on_tp_status"
   end
 
   create_table "card_issue_records", force: :cascade do |t|

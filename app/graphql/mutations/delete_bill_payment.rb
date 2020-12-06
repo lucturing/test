@@ -1,0 +1,44 @@
+module Mutations
+  class DeleteBillPayment < BaseMutation
+    description 'Cancels a bill payment'
+
+    argument :id, String, required: true
+
+    field :bill_payment, Types::BillPaymentType, null: true
+    field :errors, [Types::ErrorType], null: true
+
+    def resolve(id:)
+      unless current_user
+        return(
+          OpenStruct.new(
+            bill_payment: nil,
+            errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
+
+      bp =
+        BillPayment.find_by(
+          id: id, account_id: current_user.accounts.pluck(:id)
+        ).where(processed_at: nil, canceled_at: nil)
+
+      unless bp
+        return(
+          OpenStruct.new(
+            bill_payment: nil,
+            errors: [error_response('id', 'could not be found')]
+          )
+        )
+      end
+
+      if bp.mark_canceled
+        OpenStruct.new(bill_payemtn: bp, errors: [])
+      else
+        OpenStruct.new(
+          bill_payment: bp,
+          errors: [error_response('id', 'could not be deleted')]
+        )
+      end
+    end
+  end
+end

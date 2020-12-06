@@ -1,0 +1,19 @@
+module Types
+  class BillCounterpartyType < BaseObject
+    description 'A Counterparty for BillPay'
+
+    field :id, ID, null: true
+    field :deleted_at, String, null: true
+    def deleted_at
+      @object.deleted_at&.iso8601
+    end
+
+    field :name, String, null: true
+    field :street_address_1, String, null: true
+    field :street_address_2, String, null: true
+    field :city, String, null: true
+    field :state, String, null: true
+    field :zipcode, String, null: true
+    field :account, Types::AccountType, null: true
+  end
+end
