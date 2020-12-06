@@ -87,7 +87,7 @@ RSpec.describe CheckDeposits::Creator do
     it 'returns the result of creating from the treasury file class' do
       f = Treasury::File.new
       expect(f).to receive(:create).with(
-        params: { file: front_image.tempfile, content_type: 'image/jpeg' }
+        file: front_image, content_type: 'image/jpeg'
       ).and_return OpenStruct.new(data: { 'id' => '123' })
       expect(Treasury::File).to receive(:new).and_return(f)
       expect(creator.treasury_front_upload).to eq OpenStruct.new(
@@ -100,7 +100,7 @@ RSpec.describe CheckDeposits::Creator do
     it 'returns the result of creating from the treasury file class' do
       f = Treasury::File.new
       expect(f).to receive(:create).with(
-        params: { file: back_image.tempfile, content_type: 'image/jpeg' }
+        file: back_image, content_type: 'image/jpeg'
       ).and_return OpenStruct.new(data: { 'id' => '123' })
       expect(Treasury::File).to receive(:new).and_return(f)
       expect(creator.treasury_back_upload).to eq OpenStruct.new(

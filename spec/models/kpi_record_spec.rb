@@ -18,6 +18,7 @@
 require 'rails_helper'
 
 RSpec.describe KpiRecord, type: :model do
+  let!(:cohort) { create(:cohort, name: 'cohort') }
   let(:subject) do
     described_class.new(
       range_type: 'day', range_start: Date.today.beginning_of_day
