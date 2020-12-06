@@ -35,17 +35,17 @@ RSpec.describe Treasury::Account do
       expect(account.tp_id).to_not eq nil
       expect(subject.client).to receive(:get).with(
         resource: "#{Treasury::Account::RESOURCE}/#{account.tp_id}"
-      ).and_return Treasury::Response.new(
-                                                                                                  OpenStruct
-                                                                                                    .new(
-                                                                                                    status:
-                                                                                                      443,
-                                                                                                    body: {
-                                                                                                      foo:
-                                                                                                        'bar'
-                                                                                                    }.to_json
-                                                                                                  )
-                                                                                                )
+      ).exactly(2).times.and_return Treasury::Response.new(
+                                                                                                                   OpenStruct
+                                                                                                                     .new(
+                                                                                                                     status:
+                                                                                                                       443,
+                                                                                                                     body: {
+                                                                                                                       foo:
+                                                                                                                         'bar'
+                                                                                                                     }.to_json
+                                                                                                                   )
+                                                                                                                 )
       expect(Raven).to receive(:capture_message).with(
         "Account #{account.tp_id} could not be retrieved from TP",
         extra: { account_id: account.id }

@@ -20,10 +20,17 @@ module Treasury
       else
         if Treasury::UptimeDetector.online? &&
              ENV['SERVER_ENV'].in?(%w[test production])
-          Raven.capture_message(
-            "Account #{account.tp_id} could not be retrieved from TP",
-            extra: { account_id: account.id }
-          )
+          # retry one more time
+          sleep(2)
+          response = full_response
+          if response.success?
+            return response.data
+          else
+            Raven.capture_message(
+              "Account #{account.tp_id} could not be retrieved from TP",
+              extra: { account_id: account.id }
+            )
+          end
         end
         return OpenStruct.new
       end
