@@ -63,12 +63,18 @@ class Types::MutationType < Types::BaseObject
 
   # Admin
   field :admin_assign_concierge, mutation: Mutations::Admin::AssignConcierge
+  field :admin_delete_content_update,
+        mutation: Mutations::Admin::DeleteContentUpdate
   field :admin_edit_account_lock_status,
         mutation: Mutations::Admin::EditAccountLockStatus
   field :admin_login, mutation: Mutations::Admin::LoginAdmin
+  field :admin_create_content_update,
+        mutation: Mutations::Admin::CreateContentUpdate
   field :admin_create_conversation,
         mutation: Mutations::Admin::AdminCreateConversation
   field :admin_edit_cohort, mutation: Mutations::Admin::EditCohort
+  field :admin_edit_content_update,
+        mutation: Mutations::Admin::EditContentUpdate
   field :admin_edit_conversation, mutation: Mutations::Admin::EditConversation
   field :admin_edit_transaction,
         mutation: Mutations::Admin::AdminEditTransaction

@@ -14,6 +14,7 @@ class Types::QueryType < Types::BaseObject
   field :checking_transfers_view, resolver: Resolvers::CheckingTransfersView
   field :check_deposit, resolver: Resolvers::CheckDeposit
   field :check_deposits, resolver: Resolvers::CheckDeposits
+  field :content_updates, resolver: Resolvers::ContentUpdates
   field :conversations, resolver: Resolvers::Conversations
   field :conversation, resolver: Resolvers::Conversation
   field :counterparties, resolver: Resolvers::Counterparties
@@ -44,6 +45,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_account_balances, resolver: Resolvers::Admin::AccountBalances
   field :admin_analytics_events, resolver: Resolvers::Admin::AnalyticsEvents
   field :admin_cohorts, resolver: Resolvers::Admin::Cohorts
+  field :admin_content_updates, resolver: Resolvers::Admin::ContentUpdates
   field :admin_concierges, resolver: Resolvers::Admin::Concierges
   field :admin_current_admin, resolver: Resolvers::Admin::CurrentAdmin
   field :admin_conversation, resolver: Resolvers::Admin::Conversation
