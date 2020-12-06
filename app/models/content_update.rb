@@ -1,0 +1,19 @@
+# == Schema Information
+#
+# Table name: content_updates
+#
+#  id          :bigint           not null, primary key
+#  app_version :integer
+#  body        :string           not null
+#  title       :string           not null
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  creator_id  :integer          not null
+#
+# Indexes
+#
+#  index_content_updates_on_app_version  (app_version)
+#
+class ContentUpdate < ApplicationRecord
+  belongs_to :creator, class_name: 'Admin'
+end

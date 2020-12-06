@@ -1,0 +1,24 @@
+# == Schema Information
+#
+# Table name: content_updates
+#
+#  id          :bigint           not null, primary key
+#  app_version :integer
+#  body        :string           not null
+#  title       :string           not null
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  creator_id  :integer          not null
+#
+# Indexes
+#
+#  index_content_updates_on_app_version  (app_version)
+#
+FactoryBot.define do
+  factory :content_update do
+    title { "MyString" }
+    body { "MyString" }
+    creator_id { 1 }
+    app_version { "MyString" }
+  end
+end

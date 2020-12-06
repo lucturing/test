@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_12_02_202401) do
+ActiveRecord::Schema.define(version: 2020_12_06_173912) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -338,6 +338,16 @@ ActiveRecord::Schema.define(version: 2020_12_02_202401) do
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
     t.index ["creator_type", "creator_id"], name: "index_comments_on_creator_type_and_creator_id"
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"
+  end
+
+  create_table "content_updates", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "body", null: false
+    t.integer "creator_id", null: false
+    t.integer "app_version"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["app_version"], name: "index_content_updates_on_app_version"
   end
 
   create_table "conversations", force: :cascade do |t|
@@ -889,6 +899,8 @@ ActiveRecord::Schema.define(version: 2020_12_02_202401) do
     t.integer "locked_by_id"
     t.text "features", default: [], array: true
     t.integer "cohort_id"
+    t.integer "last_seen_content_update_id"
+    t.integer "last_app_version"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
     t.index ["features"], name: "index_users_on_features", using: :gin

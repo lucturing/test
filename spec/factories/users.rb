@@ -6,6 +6,7 @@
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
 #  features                      :text             default([]), is an Array
+#  last_app_version              :integer
 #  locked_at                     :datetime
 #  locked_by_type                :string
 #  onboarding_status             :string
@@ -27,6 +28,7 @@
 #  updated_at                    :datetime         not null
 #  cohort_id                     :integer
 #  concierge_id                  :integer
+#  last_seen_content_update_id   :integer
 #  locked_by_id                  :integer
 #  pfm_user_id                   :integer          not null
 #  tp_id                         :string

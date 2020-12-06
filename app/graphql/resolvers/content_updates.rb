@@ -1,0 +1,32 @@
+module Resolvers
+  class ContentUpdates < BaseResolver
+    argument :app_version, String, required: true
+
+    type [Types::ContentUpdateType], null: true
+
+    def resolve(app_version:)
+      return ContentUpdate.none unless current_user
+      queryable_version = app_version.gsub('.', '').to_i
+
+      updates =
+        if current_user.last_seen_content_update_id
+          ContentUpdate.where(
+            'id > ?',
+            current_user.last_seen_content_update_id
+          )
+        else
+          ContentUpdate.all
+        end.where('app_version <= ?', queryable_version).order(
+          created_at: :desc
+        ).limit(3)
+
+      if updates.present?
+        current_user.last_seen_content_update_id = updates.first.id
+      end
+      current_user.last_app_version = queryable_version
+      current_user.save
+
+      updates
+    end
+  end
+end
