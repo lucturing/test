@@ -30,7 +30,7 @@ module Webhooks
       elsif event == 'check.update'
         # nothing atm
       elsif event == 'check_deposit.update'
-        CheckDeposit.find(tp_id: obj_id)
+        CheckDeposit.find_by(tp_id: obj_id)
       elsif event == 'counterparty.update'
         Counterparty.find_by(tp_id: obj_id)
       elsif event == 'person.update'
