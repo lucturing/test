@@ -43,7 +43,8 @@ module Activity
             body: msg_two,
             creator: Admin.system_account,
             conversation: convo,
-            link_target: 'https://calendly.com/askzeta/zetaconcierge'
+            link_target:
+              'https://calendly.com/emilyatzeta/zjc-onboarding-session'
           )
       end
 
