@@ -20,6 +20,7 @@ module Treasury
     def update_from_source
       return false unless account_application
       data = retrieve
+
       if data && data.status
         account_application.update(
           status: data.status, kyc_status: (data.bankdata || {})['kyc_status']
@@ -46,13 +47,15 @@ module Treasury
         end
 
         if data.account_id.present? && account_application.account.nil?
-          unless ::Account.not_demo.where(id: data.account_id).exists?
-            acc =
-              Account.new.create_from_id(
-                id: data.account_id, account_application: account_application
-              )
-            account_application.update(account_id: acc.id)
+          if ::Account.not_demo.where(id: data.account_id).exists?
+            return account_application
           end
+          acc =
+            Account.new.create_from_id(
+              id: data.account_id, account_application: account_application
+            )
+          return account_application unless acc && acc.persisted?
+          account_application.update(account_id: acc.id)
           ActivityEvent.create(
             user:
               account_application.users.first.relationships.active.last

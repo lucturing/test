@@ -63,7 +63,7 @@ module Treasury
         )
 
       # bomb out if the account already exists
-      return false if ::Account.find_by(tp_id: d[:tp_id])
+      return nil if ::Account.find_by(tp_id: d[:tp_id])
 
       @account = ::Account.create(d)
       account_application.users.map do |user|
