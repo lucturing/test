@@ -2,7 +2,7 @@ module Mutations
   class DeleteBillCounterparty < BaseMutation
     description 'Deletes a bill counterparty'
 
-    argument :id, String, required: true
+    argument :id, ID, required: true
 
     field :ok, Boolean, null: true
     field :errors, [Types::ErrorType], null: true
@@ -29,7 +29,7 @@ module Mutations
         )
       end
 
-      if bcp.mark_deleted
+      if bcp.mark_deleted(deleter: current_user)
         OpenStruct.new(ok: true, errors: [])
       else
         OpenStruct.new(

@@ -30,12 +30,9 @@
 #
 FactoryBot.define do
   factory :bill_payment do
-    account_id { 1 }
-    amount_in_cents { 1 }
-    bill_counterparty_id { 1 }
-    memo { "MyString" }
+    amount_in_cents { 100 }
+    memo { 'MyString' }
     creator_id { 1 }
-    send_date { "2020-12-06" }
-    processed_at { "2020-12-06 16:55:38" }
+    send_date { Date.today + 1.day }
   end
 end

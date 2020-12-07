@@ -1,5 +1,5 @@
 module Types
-  class BillCounterpartyType < BaseObject
+  class BillPaymentType < BaseObject
     description 'A bill payment from an account to a bill counterparty'
 
     field :id, ID, null: true
@@ -18,6 +18,11 @@ module Types
     field :tp_status, String, null: true
     field :account, Types::AccountType, null: true
     field :bill_counterparty, Types::BillCounterpartyType, null: true
-    field :creator, Types::UserType
+    field :creator, Types::UserType, null: true
+    field :canceler, Types::UserType, null: true
+    field :canceled_at, String, null: true
+    def canceled_at
+      @object.canceled_at&.iso8601
+    end
   end
 end

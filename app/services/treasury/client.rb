@@ -22,6 +22,24 @@ module Treasury
       Response.new(OpenStruct.new(status: 443, body: {}.to_json))
     end
 
+    def post(
+      resource:,
+      data: {},
+      idempotency_key: nil,
+      content_type: 'application/json'
+    )
+      Response.new(
+        connection.patch do |req|
+          req.url format_url(resource)
+          req.headers['Content-Type'] = content_type
+          req.headers['X-Idempotency-Key'] = idempotency_key if idempotency_key
+          req.body = data.to_json
+        end
+      )
+    rescue Faraday::ConnectionFailed, Faraday::TimeoutError
+      Response.new(OpenStruct.new(status: 443, body: {}.to_json))
+    end
+
     def get(
       resource:,
       data: {},

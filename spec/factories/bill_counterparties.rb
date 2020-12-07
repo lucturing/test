@@ -30,16 +30,13 @@ FactoryBot.define do
   factory :bill_counterparty do
     account_id { 1 }
     creator_id { 1 }
-    street_address_1 { "MyString" }
-    street_address_2 { "MyString" }
-    city { "MyString" }
-    state { "MyString" }
-    zipcode { "MyString" }
-    bill_account_number { "MyString" }
-    name { "MyString" }
-    tp_id { "MyString" }
-    deleter_id { 1 }
-    deleter_type { "MyString" }
-    deleted_at { "2020-12-06 14:56:36" }
+    street_address_1 { 'MyString' }
+    street_address_2 { 'MyString' }
+    city { 'MyString' }
+    state { 'MyString' }
+    zipcode { 'MyString' }
+    bill_account_number { 'MyString' }
+    name { 'MyString' }
+    tp_id { 'MyString' }
   end
 end

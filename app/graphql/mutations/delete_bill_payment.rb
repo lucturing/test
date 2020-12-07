@@ -2,7 +2,7 @@ module Mutations
   class DeleteBillPayment < BaseMutation
     description 'Cancels a bill payment'
 
-    argument :id, String, required: true
+    argument :id, ID, required: true
 
     field :bill_payment, Types::BillPaymentType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -19,8 +19,11 @@ module Mutations
 
       bp =
         BillPayment.find_by(
-          id: id, account_id: current_user.accounts.pluck(:id)
-        ).where(processed_at: nil, canceled_at: nil)
+          id: id,
+          account_id: current_user.accounts.pluck(:id),
+          tp_status: %w[pending],
+          canceled_at: nil
+        )
 
       unless bp
         return(
@@ -31,8 +34,8 @@ module Mutations
         )
       end
 
-      if bp.mark_canceled
-        OpenStruct.new(bill_payemtn: bp, errors: [])
+      if bp.mark_canceled(canceler: current_user)
+        OpenStruct.new(bill_payment: bp, errors: [])
       else
         OpenStruct.new(
           bill_payment: bp,

@@ -2,6 +2,7 @@ class Types::MutationType < Types::BaseObject
   field :abandon_pass_phone, mutation: Mutations::AbandonPassPhone
   field :claim_invitation, mutation: Mutations::ClaimInvitation
   field :create_analytics_event, mutation: Mutations::CreateAnalyticsEvent
+  field :create_bill_payment, mutation: Mutations::CreateBillPayment
   field :create_category, mutation: Mutations::CreateCategory
   field :create_counterparties, mutation: Mutations::CreateCounterparties
   field :create_invitation, mutation: Mutations::CreateInvitation

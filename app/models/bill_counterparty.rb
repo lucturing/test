@@ -39,7 +39,11 @@ class BillCounterparty < ApplicationRecord
                         :creator_id,
                         :account_id
 
-  def mark_deleted
-    raise Exception.new('TO BE IMPLEMENTED')
+  def mark_deleted(deleter:)
+    update(deleted_at: Time.now.utc, deleter: deleter)
+  end
+
+  def active?
+    !deleted_at
   end
 end

@@ -14,12 +14,22 @@ module BillPayments
       d = OpenStruct.new(params)
       bcp = d.bill_counterparty
 
-      set_error('user', 'must be present') unless user.present?
-      set_error('account', 'must be present') unless account.present?
-      set_error('bill_counterparty', 'must be present') unless bcp.present?
+      set_error('user', 'Must be present') unless user.present?
+      unless user.tp_person_id.present?
+        set_error('user', 'Is not ready to make bill payments')
+      end
+      set_error('account', 'Must be present') unless account.present?
+      set_error('bill_counterparty', 'Must be present') unless bcp.present?
+
+      unless bcp.tp_id.present?
+        set_error(
+          'bill_counterparty',
+          'Is not yet registered to receive payments'
+        )
+      end
 
       unless user.accounts.pluck(:id).include?(bcp.account_id)
-        set_error('bill_counterparty', 'cannot be accessed by the user')
+        set_error('bill_counterparty', 'Cannot be accessed by the user')
       end
 
       return nil if @errors.present?
@@ -38,12 +48,12 @@ module BillPayments
 
       unless bp.persisted?
         bp.errors.messages.map { |attr, val| set_error(attr.to_s, val) }
-        return nil
+        return bp
       end
 
       response = Treasury::BillPayment.new.create(params: tp_params)
 
-      if response.success? && response.data&.id.present?
+      if response.data&.id.present?
         bp.update(
           tp_id: response.data.id,
           processed_at: Time.now.utc,
@@ -54,9 +64,9 @@ module BillPayments
         bp.update(
           processed_at: Time.now.utc,
           tp_error: response.data.error,
-          status: response.data.status
+          tp_status: response.data.status
         )
-        set_error('amount_in_cents', 'could not be registered in tp')
+        set_error('amount_in_cents', 'Could not be scheduled')
       end
       bp
     end
@@ -67,7 +77,7 @@ module BillPayments
         amount: (bp.amount_in_cents.to_f / 100).to_s,
         billpay_counterparty_id: bp.bill_counterparty.tp_id,
         memo: bp.memo,
-        person_id: bp.user.tp_person_id,
+        person_id: bp.creator.tp_person_id,
         start_date: bp.send_date
       }
     end

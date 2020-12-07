@@ -29,16 +29,24 @@
 #  index_bill_payments_on_tp_status                   (tp_status)
 #
 class BillPayment < ApplicationRecord
+  CANCELED_STATUS = 'canceled'
+
   belongs_to :account
   belongs_to :creator, class_name: 'User'
   belongs_to :bill_counterparty
+  belongs_to :canceler, polymorphic: true, optional: true
 
   validates_presence_of :amount_in_cents,
                         :creator_id,
                         :account_id,
                         :bill_counterparty_id
 
-  def mark_canceled
-    raise Exception.new('TO BE IMPLEMENTED')
+  def mark_canceled(canceler:)
+    return true if canceled?
+    update(canceled_at: Time.now.utc, canceler: canceler)
+  end
+
+  def canceled?
+    canceled_at.present? && tp_status == CANCELED_STATUS
   end
 end

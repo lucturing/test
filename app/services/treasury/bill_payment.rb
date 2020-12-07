@@ -9,5 +9,9 @@ module Treasury
     def create(params:)
       client.post(resource: RESOURCE, data: params)
     end
+
+    def update(params:)
+      client.patch(resource: RESOURCE + "/#{id}", data: params)
+    end
   end
 end
