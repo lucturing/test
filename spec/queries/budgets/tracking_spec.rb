@@ -12,13 +12,15 @@ RSpec.describe Budgets::Tracking do
   let!(:posted) { create(:posted_tran, account: account) }
   let(:range_start) { 1.month.ago.iso8601 }
   let(:range_end) { Time.now.utc.iso8601 }
+  let(:frequency) { 'month' }
 
   subject do
     described_class.new(
       user: user,
       range_start: range_start,
       range_end: range_end,
-      grouping: 'spend'
+      grouping: 'spend',
+      appended_opts: { frequency: frequency }
     )
   end
 
@@ -27,6 +29,9 @@ RSpec.describe Budgets::Tracking do
       @category = user.categories.spend.last
       @category.category_trackings.create(
         scope: 'month', amount_in_cents: 100, creator: user, last_editor: user
+      )
+      @category.category_trackings.create(
+        scope: 'week', amount_in_cents: 150, creator: user, last_editor: user
       )
     end
 

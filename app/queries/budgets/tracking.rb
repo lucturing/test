@@ -33,7 +33,14 @@ module Budgets
           segments: []
         }.merge(appended_opts)
       categories.map do |category|
-        tracking = category.category_trackings.first
+        tracking =
+          if appended_opts[:frequency]
+            category.category_trackings.find_by(
+              scope: appended_opts[:frequency]
+            )
+          else
+            nil
+          end
         h[:segments] <<
           {
             id: "#{base_id}-#{category.name}",
