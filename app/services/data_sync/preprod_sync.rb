@@ -243,7 +243,7 @@ module DataSync
 
         if attrs[:check_deposit_id].present?
           attrs[:check_deposit_id] =
-            transfer_map["source-#{attrs[:check_deposit_id]}"]
+            check_deposit_map["source-#{attrs[:check_deposit_id]}"]
         end
 
         if attrs[:goal_id].present?
