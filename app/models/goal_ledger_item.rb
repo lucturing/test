@@ -19,6 +19,8 @@
 #
 
 class GoalLedgerItem < ApplicationRecord
+  attr_accessor :skip_funding_trigger
+
   belongs_to :goal
   belongs_to :source, polymorphic: true
 
@@ -32,6 +34,8 @@ class GoalLedgerItem < ApplicationRecord
   after_create :trigger_funding_level_check
 
   def trigger_funding_level_check
+    return if skip_funding_trigger
+
     goal.trigger_funding_level_check
   end
 end
