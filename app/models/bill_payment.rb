@@ -63,6 +63,16 @@ class BillPayment < ApplicationRecord
     end
   end
 
+  def update_from_tp
+    return false unless tp_id
+    response = Treasury::BillPayment.new.retrieve(id: tp_id)
+
+    if response.data
+      d = response.data
+      update(tp_status: d.status, tp_error: d.error)
+    end
+  end
+
   def canceled?
     canceled_at.present? && tp_status == CANCELED_STATUS
   end
