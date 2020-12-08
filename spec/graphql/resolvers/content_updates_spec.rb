@@ -4,12 +4,42 @@ include GraphQL::TestHelpers
 describe Resolvers::ContentUpdates do
   let(:user) { create(:user) }
   let(:admin) { create(:admin) }
-  let!(:cu1) { create(:content_update, app_version: 100, creator: admin) }
-  let!(:cu2) { create(:content_update, app_version: 101, creator: admin) }
-  let!(:cu3) { create(:content_update, app_version: 104, creator: admin) }
-  let!(:cu4) { create(:content_update, app_version: 301, creator: admin) }
-  let!(:cu5) { create(:content_update, app_version: 302, creator: admin) }
-  let!(:cu6) { create(:content_update, app_version: 303, creator: admin) }
+  let!(:cu1) do
+    create(
+      :content_update,
+      app_version: 100, creator: admin, image_url: 'https://www.askzeta.com'
+    )
+  end
+  let!(:cu2) do
+    create(
+      :content_update,
+      app_version: 101, creator: admin, image_url: 'https://www.askzeta.com'
+    )
+  end
+  let!(:cu3) do
+    create(
+      :content_update,
+      app_version: 104, creator: admin, image_url: 'https://www.askzeta.com'
+    )
+  end
+  let!(:cu4) do
+    create(
+      :content_update,
+      app_version: 301, creator: admin, image_url: 'https://www.askzeta.com'
+    )
+  end
+  let!(:cu5) do
+    create(
+      :content_update,
+      app_version: 302, creator: admin, image_url: 'https://www.askzeta.com'
+    )
+  end
+  let!(:cu6) do
+    create(
+      :content_update,
+      app_version: 303, creator: admin, image_url: 'https://www.askzeta.com'
+    )
+  end
 
   let(:context) { { current_user: user } }
   let(:subject) do
@@ -78,6 +108,7 @@ describe Resolvers::ContentUpdates do
             id
             title
             body
+            imageUrl
           }
         }
       GRAPHQL
@@ -95,7 +126,12 @@ describe Resolvers::ContentUpdates do
 
       it 'should return the expected response' do
         expect(response.data['contentUpdates']).to eq [
-             { 'id' => cu6.id.to_s, 'title' => cu6.title, 'body' => cu6.body }
+             {
+               'id' => cu6.id.to_s,
+               'title' => cu6.title,
+               'body' => cu6.body,
+               'imageUrl' => cu6.image_url
+             }
            ]
       end
     end

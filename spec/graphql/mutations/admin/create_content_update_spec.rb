@@ -7,7 +7,12 @@ describe Mutations::Admin::CreateContentUpdate do
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
   let(:args) do
-    { app_version: '3.0.3', title: 'Whats up!', body: 'This is awesome' }
+    {
+      app_version: '3.0.3',
+      title: 'Whats up!',
+      body: 'This is awesome',
+      image_url: 'https://www.askzeta.com'
+    }
   end
 
   context 'admin is not signed in' do
@@ -31,6 +36,7 @@ describe Mutations::Admin::CreateContentUpdate do
       expect(resp.content_update.title).to eq 'Whats up!'
       expect(resp.content_update.body).to eq 'This is awesome'
       expect(resp.content_update.app_version).to eq 303
+      expect(resp.content_update.image_url).to eq 'https://www.askzeta.com'
     end
   end
 
@@ -44,6 +50,7 @@ describe Mutations::Admin::CreateContentUpdate do
               title
               body
               appVersion
+              imageUrl
             }
             errors {
               path
@@ -78,6 +85,9 @@ describe Mutations::Admin::CreateContentUpdate do
             'appVersion'
           ]
         ).to eq 303
+        expect(
+          response.data['adminCreateContentUpdate']['contentUpdate']['imageUrl']
+        ).to eq 'https://www.askzeta.com'
       end
     end
   end

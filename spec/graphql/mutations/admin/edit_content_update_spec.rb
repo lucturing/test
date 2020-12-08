@@ -4,7 +4,13 @@ include GraphQL::TestHelpers
 describe Mutations::Admin::EditContentUpdate do
   let!(:admin) { create(:admin) }
   let(:cu) do
-    create(:content_update, creator: admin, title: 'do not', body: 'match')
+    create(
+      :content_update,
+      creator: admin,
+      title: 'do not',
+      body: 'match',
+      image_url: 'http://localhost:3000'
+    )
   end
   let(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
@@ -52,6 +58,13 @@ describe Mutations::Admin::EditContentUpdate do
       expect(resp.content_update.id).to eq cu.id
       expect(resp.content_update.app_version).to eq 1001
     end
+
+    it 'updates the image url' do
+      resp = subject.resolve(id: cu.id, image_url: 'https://www.askzeta.com')
+      expect(resp.errors).to eq []
+      expect(resp.content_update.id).to eq cu.id
+      expect(resp.content_update.image_url).to eq 'https://www.askzeta.com'
+    end
   end
 
   describe 'integration' do
@@ -64,6 +77,7 @@ describe Mutations::Admin::EditContentUpdate do
               title
               body
               appVersion
+              imageUrl
             }
             errors {
               path
@@ -83,7 +97,8 @@ describe Mutations::Admin::EditContentUpdate do
               id: cu.id,
               title: 'today',
               body: 'is the best',
-              app_version: '12.3.2'
+              app_version: '12.3.2',
+              image_url: 'https://www2.askzeta.com'
             }
           },
           context: { current_admin: admin }
@@ -104,6 +119,9 @@ describe Mutations::Admin::EditContentUpdate do
         expect(
           response.data['adminEditContentUpdate']['contentUpdate']['appVersion']
         ).to eq 1232
+        expect(
+          response.data['adminEditContentUpdate']['contentUpdate']['imageUrl']
+        ).to eq 'https://www2.askzeta.com'
       end
     end
   end

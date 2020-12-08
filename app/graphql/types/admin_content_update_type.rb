@@ -4,4 +4,5 @@ class Types::AdminContentUpdateType < Types::BaseObject
   field :body, String, null: true
   field :creator, Types::AdminType, null: true
   field :app_version, Integer, null: true
+  field :image_url, String, null: true
 end
