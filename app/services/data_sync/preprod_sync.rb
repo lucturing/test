@@ -178,9 +178,9 @@ module DataSync
         end
 
         if attrs[:creator_id] == remote_primary.id
-          attrs[:creator_id] == local_primary.id
+          attrs[:creator_id] = local_primary.id
         else
-          attrs[:creator_id] == local_partner.id
+          attrs[:creator_id] = local_partner.id
         end
 
         begin
