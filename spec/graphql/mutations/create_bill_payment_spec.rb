@@ -101,6 +101,7 @@ describe Mutations::CreateBillPayment do
             processedAt
             sendDate
             tpStatus
+            deliverByDate
             account {
               id
             }
@@ -136,7 +137,9 @@ describe Mutations::CreateBillPayment do
       ).and_return OpenStruct.new(
                                     data:
                                       OpenStruct.new(
-                                        id: 'bp123', status: 'submitted'
+                                        id: 'bp123',
+                                        status: 'submitted',
+                                        deliver_by_date: '2020-10-10'
                                       )
                                   )
     end
@@ -154,6 +157,7 @@ describe Mutations::CreateBillPayment do
       expect(bp['creator']['id']).to eq user.id.to_s
       expect(bp['canceler']).to eq nil
       expect(bp['canceledAt']).to eq nil
+      expect(bp['deliverByDate']).to eq '2020-10-10'
     end
   end
 end

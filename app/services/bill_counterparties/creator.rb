@@ -55,10 +55,10 @@ module BillCounterparties
 
       response = Treasury::BillCounterparty.new.create(params: tp_params)
 
-      if response.success? && response.data&.id.present?
+      if response.data&.id.present?
         bcp.update(tp_id: response.data.id, tp_registered_at: Time.now.utc)
       else
-        set_error('name', 'could not be registered in TP')
+        set_error('name', 'Could not be registered as a bill merchant')
         bcp.destroy
       end
 
@@ -74,7 +74,7 @@ module BillCounterparties
           street_line_2: bcp.street_address_2,
           city: bcp.city,
           state: bcp.state,
-          zipcode: bcp.zipcode
+          postal_code: bcp.zipcode
         }
       }
     end

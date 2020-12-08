@@ -15,5 +15,6 @@ module Types
     field :state, String, null: true
     field :zipcode, String, null: true
     field :account, Types::AccountType, null: true
+    field :tp_id, String, null: true
   end
 end

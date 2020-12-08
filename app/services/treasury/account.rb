@@ -18,18 +18,22 @@ module Treasury
       if response.success?
         response.data
       else
+        # retry one more time
+
         if Treasury::UptimeDetector.online? &&
              ENV['SERVER_ENV'].in?(%w[test production])
-          # retry one more time
           sleep(2)
           response = full_response
+
           if response.success?
             return response.data
           else
-            Raven.capture_message(
-              "Account #{account.tp_id} could not be retrieved from TP",
-              extra: { account_id: account.id }
-            )
+            if account.updated_at < 6.hours.ago
+              Raven.capture_message(
+                "Account #{account.tp_id} could not be retrieved from TP",
+                extra: { account_id: account.id }
+              )
+            end
           end
         end
         return OpenStruct.new
@@ -63,7 +67,7 @@ module Treasury
         )
 
       # bomb out if the account already exists
-      return false if ::Account.find_by(tp_id: d[:tp_id])
+      return nil if ::Account.find_by(tp_id: d[:tp_id])
 
       @account = ::Account.create(d)
       account_application.users.map do |user|

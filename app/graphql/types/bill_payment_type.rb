@@ -24,5 +24,10 @@ module Types
     def canceled_at
       @object.canceled_at&.iso8601
     end
+
+    field :deliver_by_date, String, null: true
+    def deliver_by_date
+      @object.deliver_by_date&.iso8601
+    end
   end
 end

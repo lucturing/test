@@ -6,6 +6,7 @@
 #  amount_in_cents      :integer          not null
 #  canceled_at          :datetime
 #  canceler_type        :integer
+#  deliver_by_date      :date
 #  memo                 :string
 #  processed_at         :datetime
 #  send_date            :date             not null
@@ -24,6 +25,7 @@
 #  index_bill_payments_on_account_id                  (account_id)
 #  index_bill_payments_on_bill_counterparty_id        (bill_counterparty_id)
 #  index_bill_payments_on_canceled_at                 (canceled_at)
+#  index_bill_payments_on_deliver_by_date             (deliver_by_date)
 #  index_bill_payments_on_send_date_and_processed_at  (send_date,processed_at)
 #  index_bill_payments_on_tp_id                       (tp_id)
 #  index_bill_payments_on_tp_status                   (tp_status)

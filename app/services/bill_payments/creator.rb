@@ -58,7 +58,8 @@ module BillPayments
           tp_id: response.data.id,
           processed_at: Time.now.utc,
           tp_error: nil,
-          tp_status: response.data.status
+          tp_status: response.data.status,
+          deliver_by_date: response.data.deliver_by_date
         )
       else
         bp.update(
