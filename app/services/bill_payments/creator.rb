@@ -75,7 +75,7 @@ module BillPayments
     def tp_params
       {
         account_id: bp.account.tp_id,
-        amount: (bp.amount_in_cents.to_f / 100).to_s,
+        amount: '%.2f' % (bp.amount_in_cents.to_f / 100),
         billpay_counterparty_id: bp.bill_counterparty.tp_id,
         memo: bp.memo,
         person_id: bp.creator.tp_person_id,

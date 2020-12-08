@@ -22,7 +22,7 @@ module Treasury
       Response.new(OpenStruct.new(status: 443, body: {}.to_json))
     end
 
-    def post(
+    def patch(
       resource:,
       data: {},
       idempotency_key: nil,
