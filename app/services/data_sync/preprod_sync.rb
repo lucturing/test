@@ -1,0 +1,291 @@
+module DataSync
+  class PreprodSync
+    attr_reader :local_account,
+                :remote_account,
+                :local_primary,
+                :local_partner,
+                :remote_primary,
+                :remote_partner,
+                :remote_relationship,
+                :local_relationship,
+                :counterparty_map,
+                :category_map,
+                :check_deposit_map,
+                :transfer_map,
+                :goal_map,
+                :trans_map
+
+    def initialize(local_account_id:, remote_account_id:, key: nil)
+      @local_account = Account.find_by(id: local_account_id)
+      unless local_account
+        raise Exception.new("Local account couldnt be found for #{key}")
+      end
+
+      @local_primary = local_account.users.find_by(user_type: 'primary')
+      @local_partner = local_account.users.find_by(user_type: 'partner')
+
+      @remote_account = SourceAccount.find_by(id: remote_account_id)
+      unless remote_account
+        raise Exception.new("Remote account couldnt be found for #{key}")
+      end
+
+      remote_user_ids =
+        SourceAccountOwnership.where(account_id: remote_account.id).pluck(
+          :user_id
+        )
+      @remote_primary =
+        SourceUser.find_by(id: remote_user_ids, user_type: 'primary')
+      @remote_partner =
+        SourceUser.find_by(id: remote_user_ids, user_type: 'primary')
+
+      @local_relationship =
+        Relationship.where(
+          user_ids: [local_primary.id.to_s, local_partner.id.to_s]
+        ).or(
+          Relationship.where(
+            user_ids: [local_partner.id.to_s, local_primary.id.to_s]
+          )
+        ).first
+      unless local_relationship
+        raise Exception.new("Local relationship couldnt be found for #{key}")
+      end
+      @remote_relationship =
+        Relationship.where(
+          user_ids: [local_primary.id.to_s, local_partner.id.to_s]
+        ).or(
+          Relationship.where(
+            user_ids: [local_partner.id.to_s, local_primary.id.to_s]
+          )
+        ).first
+      unless remote_relationship
+        raise Exception.new("Remote relationship couldnt be found for #{key}")
+      end
+
+      @counterparty_map = {}
+      @category_map = {}
+      @goal_map = {}
+      @check_deposit_map = {}
+      @transfer_map = {}
+      @trans_map = {}
+    end
+
+    def nuke_old_data
+      user_ids = [local_primary.id, local_partner.id]
+      Tran.where(account_id: local_account.id).destroy_all
+      Transfer.where(creator_id: user_ids).destroy_all
+      goals = Goal.where(creator_id: user_ids)
+      GoalLedgerItem.where(goal_id: goals.pluck(:id)).destroy_all
+      goals.destroy_all
+
+      local_primary.counterparties.delete_all
+      CheckDeposit.where(creator_id: user_ids).delete_all
+      Category.where(relationship_id: local_relationship.id).delete_all
+    end
+
+    def move_counterparties
+      SourceCounterparty.where(creator_id: remote_primary.id).map do |scp|
+        attrs =
+          scp.attributes.symbolize_keys.except(:id).merge(
+            creator_id: local_primary.id,
+            plaid_access_token:
+              if scp.plaid_access_token
+                scp.plaid_access_token.gsub('production', 'sandbox')
+              else
+                nil
+              end,
+            linked: false
+          )
+        cp = Counterparty.create!(attrs)
+        AccessibleCounterparty.create(
+          user: local_primary, counterparty: cp, added_by_id: local_primary
+        )
+        AccessibleCounterparty.create(
+          user: local_partner, counterparty: cp, added_by_id: local_primary
+        )
+        counterparty_map["source-#{scp.id}"] = cp.id
+      end
+
+      SourceCounterparty.where(creator_id: remote_partner.id).map do |scp|
+        attrs =
+          scp.attributes.symbolize_keys.except(:id).merge(
+            creator_id: local_primary.id,
+            plaid_access_token:
+              if scp.plaid_access_token
+                scp.plaid_access_token.gsub('production', 'sandbox')
+              else
+                nil
+              end,
+            linked: false
+          )
+        cp = Counterparty.create!(attrs)
+        AccessibleCounterparty.create(
+          user: local_primary, counterparty: cp, added_by_id: local_partner
+        )
+        AccessibleCounterparty.create(
+          user: local_partner, counterparty: cp, added_by_id: local_partner
+        )
+        counterparty_map["source-#{scp.id}"] = cp.id
+      end
+    end
+
+    def move_goals
+      SourceGoal.where(creator_id: [remote_primary.id, remote_partner.id])
+        .map do |sg|
+        g =
+          Goal.create!(
+            sg.attributes.symbolize_keys.except(:id).merge(
+              creator_id: local_primary.id,
+              user_ids: [local_primary.id, local_partner.id]
+            )
+          )
+        goal_map["source-#{sg.id}"] = g.id
+      end
+    end
+
+    def move_check_deposits
+      SourceCheckDeposit.where(
+        creator_id: [remote_primary.id, remote_partner.id]
+      ).map do |sc|
+        c =
+          CheckDeposit.create!(
+            sc.attributes.symbolize_keys.except(:id).merge(
+              creator_id: local_primary.id, to_id: local_account.id
+            )
+          )
+        check_deposit_map["source-#{sc.id}"] = c.id
+      end
+    end
+
+    def move_transfers
+      SourceTransfer.where(creator_id: [remote_primary.id, remote_partner.id])
+        .map do |st|
+        attrs = st.attributes.symbolize_keys.except(:id)
+
+        if attrs[:from_type] == 'Counterparty'
+          attrs[:from_id] = counterparty_map["source-#{attrs[:from_id]}"]
+        elsif attrs[:from_type] == 'Goal'
+          attrs[:from_id] = goal_map["source-#{attrs[:from_id]}"]
+        elsif attrs[:from_type] == 'Account'
+          attrs[:from_id] = local_account.id
+        end
+
+        if attrs[:to_type] == 'Counterparty'
+          attrs[:to_id] = counterparty_map["source-#{attrs[:to_id]}"]
+        elsif attrs[:to_type] == 'Goal'
+          attrs[:to_id] = goal_map["source-#{attrs[:to_id]}"]
+        elsif attrs[:to_type] == 'Account'
+          attrs[:to_id] = local_account.id
+        end
+
+        if attrs[:creator_id] == remote_primary.id
+          attrs[:creator_id] == local_primary.id
+        else
+          attrs[:creator_id] == local_partner.id
+        end
+
+        begin
+          t = Transfer.create!(attrs)
+        rescue ActiveRecord::RecordInvalid => e
+          if e.message.include?('To must exist') ||
+               e.message.include?('From must exist')
+            next
+          end
+        end
+        transfer_map["source-#{st.id}"] = t.id if t
+      end
+    end
+
+    def move_categories
+      SourceCategory.where(relationship_id: remote_relationship.id).map do |sc|
+        c =
+          Category.create!(
+            sc.attributes.symbolize_keys.except(:id).merge(
+              relationship_id: local_relationship.id
+            )
+          )
+        category_map["source-#{sc.id}"] = c.id
+      end
+    end
+
+    def move_category_trackings
+      SourceCategoryTracking.where(
+        creator_id: [remote_primary.id, remote_partner.id]
+      ).map do |sct|
+        attrs = sct.attributes.symbolize_keys.except(:id)
+        attrs[:category_id] = category_map["source-#{attrs[:category_id]}"]
+        attrs[:creator_id] =
+          if attrs[:creator_id] == remote_primary.id
+            local_primary.id
+          else
+            local_partner.id
+          end
+        attrs[:last_editor_id] =
+          if attrs[:last_editor_id] == remote_primary.id
+            local_primary.id
+          else
+            local_partner.id
+          end
+
+        CategoryTracking.create!(attrs)
+      end
+    end
+
+    def move_trans
+      SourceTran.where(account_id: remote_account.id).order(:id).map do |st|
+        attrs =
+          st.attributes.symbolize_keys.except(:id).merge(
+            account_id: local_account.id
+          )
+
+        if attrs[:transfer_id].present?
+          attrs[:transfer_id] = transfer_map["source-#{attrs[:transfer_id]}"]
+        end
+
+        if attrs[:check_deposit_id].present?
+          attrs[:check_deposit_id] =
+            transfer_map["source-#{attrs[:check_deposit_id]}"]
+        end
+
+        if attrs[:goal_id].present?
+          attrs[:goal_id] = transfer_map["source-#{attrs[:goal_id]}"]
+        end
+
+        attrs[:category_id] = category_map["source-#{attrs[:category_id]}"]
+        t = Tran.create!(attrs)
+        trans_map["source-#{st.id}"] = t.id
+      end
+    end
+
+    def move_ledger_items
+      SourceGoal.where(creator_id: [remote_primary.id, remote_partner.id])
+        .pluck(:id).map do |sg_id|
+        SourceGoalLedgerItem.where(goal_id: sg_id).map do |sgli|
+          next unless goal_map["source-#{sg_id}"].present?
+          attrs = sgli.attributes.symbolize_keys.except(:id)
+          if attrs[:source_type] == 'Tran'
+            attrs[:source_id] = trans_map["source-#{attrs[:source_id]}"]
+          end
+          attrs[:goal_id] = goal_map["source-#{sg_id}"]
+          begin
+            GoalLedgerItem.create!(attrs.merge(skip_funding_trigger: true))
+          rescue ActiveRecord::RecordInvalid => e
+            next if e.message.include?('Source must exist')
+          end
+        end
+      end
+    end
+
+    def run
+      nuke_old_data
+      move_counterparties
+      move_check_deposits
+      move_categories
+      move_category_trackings
+      move_goals
+      move_transfers
+      move_trans
+      move_ledger_items
+      true
+    end
+  end
+end

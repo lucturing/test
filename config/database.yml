@@ -15,6 +15,10 @@ development:
     username: <%= ENV.fetch('PFM_DB_USERNAME', 'root') %>
     password: <%= ENV.fetch('PFM_DB_PASSWORD', '') %>
     migrations_paths: db/pfm_migrate
+  source:
+    adapter: postgresql
+    pool: <%= ENV.fetch("DB_POOL", 5) %>
+    url: <%= ENV['PREPROD_FOLLOWER_URL'] %>
 
 test:
   primary:
@@ -28,6 +32,11 @@ test:
     username: <%= ENV.fetch('TEST_PFM_DB_USERNAME', 'root') %>
     password: <%= ENV.fetch('TEST_PFM_DB_PASSWORD', '') %>
     migrations_paths: db/pfm_migrate
+  source:
+    <<: *default
+    database: <%= ENV.fetch('TEST_DB_NAME', 'wasabi_test') %>
+    username: <%= ENV.fetch('TEST_DB_USERNAME', 'root') %>
+    password: <%= ENV.fetch('TEST_DB_PASSWORD', '') %>
 
 production:
   primary:
@@ -39,3 +48,7 @@ production:
     pool: <%= ENV.fetch("DB_POOL", 5) %>
     url: <%= ENV.fetch("PFM_DATABASE_URL", '') %>
     migrations_paths: db/pfm_migrate
+  source:
+    adapter: postgresql
+    pool: <%= ENV.fetch("DB_POOL", 5) %>
+    url: <%= ENV.fetch("PROD_FOLLOWER_URL", '') %>
