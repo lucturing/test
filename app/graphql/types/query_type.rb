@@ -5,6 +5,8 @@ class Types::QueryType < Types::BaseObject
   field :account_application, resolver: Resolvers::AccountApplication
   field :alerts, resolver: Resolvers::Alerts
   field :app_keys, resolver: Resolvers::AppKeys
+  field :bill_counterparties, resolver: Resolvers::BillCounterparties
+  field :bill_payment, resolver: Resolvers::BillPayments
   field :bill_info, resolver: Resolvers::BillInfo
   field :budget_tracking, resolver: Resolvers::BudgetTracking
   field :budget_trackings, resolver: Resolvers::BudgetTrackings

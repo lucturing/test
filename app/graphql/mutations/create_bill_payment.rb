@@ -1,0 +1,79 @@
+module Mutations
+  class CreateBillPayment < BaseMutation
+    description 'Creates a bill payment'
+
+    argument :bill_counterparty_id, ID, required: true
+    argument :account_id, ID, required: true
+    argument :amount_in_cents, Int, required: true
+    argument :send_date, String, required: true
+    argument :memo, String, required: false
+
+    field :bill_payment, Types::BillPaymentType, null: true
+    field :errors, [Types::ErrorType], null: true
+
+    def resolve(
+      bill_counterparty_id:,
+      account_id:,
+      amount_in_cents:,
+      send_date:,
+      memo: nil
+    )
+      unless current_user
+        return(
+          OpenStruct.new(
+            bill_payment: nil,
+            errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
+
+      unless account = current_user.accounts.find_by(id: account_id)
+        return(
+          OpenStruct.new(
+            bill_payment: nil,
+            errors: [error_response('account_id', 'could not be found')]
+          )
+        )
+      end
+
+      unless bcp =
+               BillCounterparty.find_by(
+                 id: bill_counterparty_id, account_id: account.id
+               )
+        return(
+          OpenStruct.new(
+            bill_payment: nil,
+            errors: [
+              error_response('bill_counterparty_id', 'could not be found')
+            ]
+          )
+        )
+      end
+
+      creator = BillPayments::Creator.new
+      bill_payment =
+        creator.create(
+          user: current_user,
+          account: account,
+          params: {
+            amount_in_cents: amount_in_cents,
+            memo: memo,
+            send_date: Date.parse(send_date),
+            bill_counterparty: bcp
+          }
+        )
+
+      if bill_payment && bill_payment.persisted? && creator.errors.empty?
+        OpenStruct.new(bill_payment: bill_payment, errors: [])
+      else
+        OpenStruct.new(
+          bill_payment: nil,
+          errors:
+            creator.errors.flatten.map do |e|
+              error_response(e[:field], e[:error])
+            end
+        )
+      end
+    end
+  end
+end

@@ -1,0 +1,79 @@
+# == Schema Information
+#
+# Table name: bill_payments
+#
+#  id                   :bigint           not null, primary key
+#  amount_in_cents      :integer          not null
+#  canceled_at          :datetime
+#  canceler_type        :integer
+#  deliver_by_date      :date
+#  memo                 :string
+#  processed_at         :datetime
+#  send_date            :date             not null
+#  tp_error             :string
+#  tp_status            :string
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  account_id           :integer          not null
+#  bill_counterparty_id :integer          not null
+#  canceler_id          :integer
+#  creator_id           :integer          not null
+#  tp_id                :string
+#
+# Indexes
+#
+#  index_bill_payments_on_account_id                  (account_id)
+#  index_bill_payments_on_bill_counterparty_id        (bill_counterparty_id)
+#  index_bill_payments_on_canceled_at                 (canceled_at)
+#  index_bill_payments_on_deliver_by_date             (deliver_by_date)
+#  index_bill_payments_on_send_date_and_processed_at  (send_date,processed_at)
+#  index_bill_payments_on_tp_id                       (tp_id)
+#  index_bill_payments_on_tp_status                   (tp_status)
+#
+class BillPayment < ApplicationRecord
+  CANCELED_STATUS = 'canceled'
+
+  belongs_to :account
+  belongs_to :creator, class_name: 'User'
+  belongs_to :bill_counterparty
+  belongs_to :canceler, polymorphic: true, optional: true
+
+  validates_presence_of :amount_in_cents,
+                        :creator_id,
+                        :account_id,
+                        :bill_counterparty_id
+
+  def mark_canceled(canceler:)
+    return true if canceled?
+    if tp_id
+      response =
+        Treasury::BillPayment.new.update(
+          id: tp_id, params: { status: 'canceled' }
+        )
+
+      if response.data && response.data.status == 'canceled'
+        update(
+          canceled_at: Time.now.utc,
+          canceler: canceler,
+          tp_status: response.data.status
+        )
+      end
+    else
+      update(canceled_at: Time.now.utc, canceler: canceler)
+    end
+  end
+
+  def update_from_tp
+    return false unless tp_id
+    response = Treasury::BillPayment.new.retrieve(id: tp_id)
+
+    if response.data
+      d = response.data
+      update(tp_status: d.status, tp_error: d.error)
+    end
+  end
+
+  def canceled?
+    canceled_at.present? && tp_status == CANCELED_STATUS
+  end
+end
