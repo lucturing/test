@@ -288,4 +288,48 @@ module DataSync
       true
     end
   end
+
+  class SourceAccount < ::SourceBase
+    self.table_name = 'accounts'
+  end
+
+  class SourceAccountOwnership < ::SourceBase
+    self.table_name = 'account_ownerships'
+  end
+
+  class SourceCategoryTracking < ::SourceBase
+    self.table_name = 'category_trackings'
+  end
+
+  class SourceCategory < ::SourceBase
+    self.table_name = 'categories'
+  end
+
+  class SourceCheckDeposit < ::SourceBase
+    self.table_name = 'check_deposits'
+  end
+
+  class SourceCounterparty < ::SourceBase
+    self.table_name = 'counterparties'
+  end
+
+  class SourceGoalLedgerItem < ::SourceBase
+    self.table_name = 'goal_ledger_items'
+  end
+
+  class SourceGoal < ::SourceBase
+    self.table_name = 'goals'
+  end
+
+  class SourceTran < ::SourceBase
+    self.table_name = 'trans'
+  end
+
+  class SourceTransfer < ::SourceBase
+    self.table_name = 'transfers'
+  end
+
+  class SourceUser < ::SourceBase
+    self.table_name = 'users'
+  end
 end
