@@ -11,6 +11,9 @@ module ApiRoutes
       namespace :hal do
         get '/first_name', to: 'users#first_name'
         get '/send_app_link', to: 'users#send_app_link'
+        get '/birthdate_auth', to: 'users#birthdate_auth'
+        get '/validate_ssn', to: 'users#validate_ssn'
+        get '/balances/show', to: 'balances#current_balance'
       end
 
       mount ActionCable.server, at: '/cable'

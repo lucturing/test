@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_11_06_185231) do
+ActiveRecord::Schema.define(version: 2020_07_10_151010) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
@@ -289,7 +289,6 @@ ActiveRecord::Schema.define(version: 2020_11_06_185231) do
     t.integer "amount_in_cents", default: 0, null: false
     t.datetime "stopped_at"
     t.datetime "initial_due_date_two"
-    t.date "last_pmt_date"
     t.index ["active_on"], name: "index_bills_on_active_on"
     t.index ["budget_included"], name: "index_bills_on_budget_included"
     t.index ["category"], name: "index_bills_on_category"

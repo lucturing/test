@@ -6,6 +6,8 @@
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
 #  features                      :text             default([]), is an Array
+#  ivr_key_1                     :string
+#  ivr_key_2                     :string
 #  last_app_version              :integer
 #  locked_at                     :datetime
 #  locked_by_type                :string
@@ -18,6 +20,7 @@
 #  push_new_charges              :boolean          default(FALSE), not null
 #  push_partner_alerts           :boolean          default(FALSE), not null
 #  reset_password_code           :integer
+#  rotate_ivr_keys_at            :datetime
 #  seen_ftes                     :text             default([]), is an Array
 #  sent_love_note_at             :datetime
 #  team_name                     :string
@@ -39,6 +42,8 @@
 #  index_users_on_cohort_id     (cohort_id)
 #  index_users_on_concierge_id  (concierge_id)
 #  index_users_on_features      (features) USING gin
+#  index_users_on_ivr_key_1     (ivr_key_1)
+#  index_users_on_ivr_key_2     (ivr_key_2)
 #  index_users_on_locked_at     (locked_at)
 #  index_users_on_pfm_user_id   (pfm_user_id)
 #  index_users_on_tp_id         (tp_id)
