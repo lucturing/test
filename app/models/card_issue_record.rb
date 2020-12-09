@@ -23,8 +23,7 @@ class CardIssueRecord < ApplicationRecord
 
   after_create :enqueue_issuing
 
-  # DISABLED TILL WE GET GOAHEAD. Create the record so i can process postfacto
   def enqueue_issuing
-    # ::Cards::IssueCardJob.perform_later(id: id)
+    ::Cards::IssueCardJob.perform_later(id: id)
   end
 end
