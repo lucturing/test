@@ -112,6 +112,11 @@ RSpec.describe Maintenance::Tasks do
       expect(Mailers::DigestMailerJob).to receive(:perform_later)
       subject.run_hourly
     end
+
+    it 'runs the ivr key expiry job every call' do
+      expect(Users::IvrKeyExpiryJob).to receive(:perform_later)
+      subject.run_hourly
+    end
   end
 
   describe '#run_daily' do
