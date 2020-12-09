@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_12_08_182427) do
+ActiveRecord::Schema.define(version: 2020_12_08_205526) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -950,9 +950,14 @@ ActiveRecord::Schema.define(version: 2020_12_08_182427) do
     t.integer "cohort_id"
     t.integer "last_seen_content_update_id"
     t.integer "last_app_version"
+    t.string "ivr_key_1"
+    t.string "ivr_key_2"
+    t.datetime "rotate_ivr_keys_at"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
     t.index ["features"], name: "index_users_on_features", using: :gin
+    t.index ["ivr_key_1"], name: "index_users_on_ivr_key_1"
+    t.index ["ivr_key_2"], name: "index_users_on_ivr_key_2"
     t.index ["locked_at"], name: "index_users_on_locked_at"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
     t.index ["tp_id"], name: "index_users_on_tp_id"
