@@ -45,8 +45,8 @@ module Accounts
       ::Transactions::Sync.new(account: account).process(from: trans_from_time)
       ::Accounts::Holds.new(account: account).refresh
 
-      if account.reload.pending_close? && account.last_available_balance == 0 &&
-           account.last_current_balance == 0
+      if account.reload.pending_close? && account.last_available_balance <= 0 &&
+           account.last_current_balance <= 0
         Accounts::Closer.new(account: account, by: Admin.system_account)
           .mark_closed
       end
