@@ -25,6 +25,7 @@ module Maintenance
       if p_time.hour.in?(TRANSFER_STATUS_HOURS)
         Transfers::StatusUpdaterJob.perform_later
       end
+      Users::IvrKeyExpiryJob.perform_later
       true
     end
 
