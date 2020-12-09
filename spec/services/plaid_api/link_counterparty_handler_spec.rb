@@ -85,6 +85,9 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
     end
 
     it 'updates existing counterparties and returns in the collection' do
+      expect_any_instance_of(PlaidApi::Auth).to receive(
+        :data_for
+      ).and_return nil
       allow_any_instance_of(PlaidApi::TokenExchanger).to receive(
         :exchange_public_token
       ).and_return '1234'
@@ -186,6 +189,9 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
     end
 
     it 'updates the plaid verification status of the existing object' do
+      expect_any_instance_of(PlaidApi::Auth).to receive(
+        :data_for
+      ).and_return nil
       expect(
         counterparty.plaid_verification_status
       ).to_not eq 'manually_verified'
@@ -193,7 +199,21 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
       expect(counterparty.plaid_verification_status).to eq 'manually_verified'
     end
 
+    it 'updates the plaid verification status for a data request regardless of the existing object
+    ' do
+      expect_any_instance_of(PlaidApi::Auth).to receive(:data_for).with(
+        access_token: counterparty.plaid_access_token,
+        account_id: counterparty.plaid_account_id
+      ).and_return OpenStruct.new(verification_status: 'not-real-status')
+      expect(counterparty.plaid_verification_status).to_not eq 'not-real-status'
+      subject.update(existing: counterparty, data: update_data)
+      expect(counterparty.plaid_verification_status).to eq 'not-real-status'
+    end
+
     it 'returns the counterparty' do
+      expect_any_instance_of(PlaidApi::Auth).to receive(
+        :data_for
+      ).and_return nil
       c = subject.update(existing: counterparty, data: update_data)
       expect(c).to eq counterparty.reload
     end

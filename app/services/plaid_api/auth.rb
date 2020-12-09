@@ -13,6 +13,12 @@ module PlaidApi
       return {}
     end
 
+    def data_for(access_token:, account_id:)
+      response = retrieve(access_token: access_token)
+      return nil unless response&.accounts
+      response.accounts.select { |a| a.account_id == account_id }.first
+    end
+
     def get_public_token(access_token:)
       public_token_api.create(access_token)['public_token']
     rescue ::Plaid::InvalidRequestError, ::Plaid::ItemError => e

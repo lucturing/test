@@ -62,6 +62,17 @@ module PlaidApi
       return unless existing.plaid_account_id == d.id
 
       existing.update(plaid_verification_status: d.verification_status)
+
+      update_response =
+        PlaidApi::Auth.new.data_for(
+          access_token: existing.plaid_access_token,
+          account_id: existing.plaid_account_id
+        )
+      if update_response && update_response&.verification_status
+        existing.update(
+          plaid_verification_status: update_response.verification_status
+        )
+      end
       existing
     end
 
