@@ -61,7 +61,9 @@ module PlaidApi
       d = OpenStruct.new(data)
       return unless existing.plaid_account_id == d.id
 
-      existing.update(plaid_verification_status: d.verification_status)
+      if d.verification_status.present?
+        existing.update(plaid_verification_status: d.verification_status)
+      end
 
       update_response =
         PlaidApi::Auth.new.data_for(
