@@ -15,7 +15,7 @@ development:
     username: <%= ENV.fetch('PFM_DB_USERNAME', 'root') %>
     password: <%= ENV.fetch('PFM_DB_PASSWORD', '') %>
     migrations_paths: db/pfm_migrate
-  <% if ENV['PROD_FOLLOWER_URL'].present? %>
+  <% if ENV['PREPROD_FOLLOWER_URL'].present? %>
   source:
     <<: *default
     database: <%= ENV.fetch('DEV_DB_NAME', 'wasabi_dev') %>
