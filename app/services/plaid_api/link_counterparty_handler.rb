@@ -73,6 +73,9 @@ module PlaidApi
           plaid_verification_status: update_response.verification_status
         )
       end
+
+      attempt_treasury_sync(existing) unless existing.tp_id.present?
+
       existing
     end
 
