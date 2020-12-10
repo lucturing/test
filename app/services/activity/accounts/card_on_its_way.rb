@@ -7,7 +7,7 @@ module Activity
         Alert.create(
           user: user,
           title: 'Your cards are on their way',
-          subtitle: 'Look out for a white envelope over the next 7 days.',
+          subtitle: 'Look out for a green envelope over the next 7 days.',
           event: EVENT,
           expires_at: 5.days.from_now
         )
