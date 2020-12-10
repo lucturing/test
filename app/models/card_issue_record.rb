@@ -24,6 +24,7 @@ class CardIssueRecord < ApplicationRecord
   after_create :enqueue_issuing
 
   def enqueue_issuing
-    ::Cards::IssueCardJob.perform_later(id: id)
+    # disabling again
+    # ::Cards::IssueCardJob.perform_later(id: id)
   end
 end
