@@ -37,7 +37,8 @@ module Transactions
           ownership: t.ownership,
           pending: t.pending,
           transfer: t.transfer,
-          transfer_completion_estimate: t.transfer_completion_estimate
+          transfer_completion_estimate: t.transfer_completion_estimate,
+          check_deposit_completion_estimate: t.check_deposit_completion_estimate
         )
       end
     end

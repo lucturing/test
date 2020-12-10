@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_12_08_205526) do
+ActiveRecord::Schema.define(version: 2020_12_10_164029) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -347,6 +347,7 @@ ActiveRecord::Schema.define(version: 2020_12_08_205526) do
     t.datetime "updated_at", precision: 6, null: false
     t.string "tp_status"
     t.string "tp_error"
+    t.datetime "completion_estimate"
     t.index ["creator_id"], name: "index_check_deposits_on_creator_id"
     t.index ["to_id", "to_type"], name: "index_check_deposits_on_to_id_and_to_type"
     t.index ["tp_id"], name: "index_check_deposits_on_tp_id", unique: true

@@ -51,6 +51,7 @@ describe Resolvers::Transactions do
               id
             }
             transferCompletionEstimate
+            checkDepositCompletionEstimate
           }
         }
       GRAPHQL
@@ -83,6 +84,7 @@ describe Resolvers::Transactions do
         expect(t.pending).to eq false
         expect(t.transfer).to eq nil
         expect(t.transferCompletionEstimate).to eq nil
+        expect(t.checkDepositCompletionEstimate).to eq nil
       end
     end
   end
