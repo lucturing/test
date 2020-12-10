@@ -21,6 +21,7 @@ development:
     database: <%= ENV.fetch('DEV_DB_NAME', 'wasabi_dev') %>
     username: <%= ENV.fetch('DEV_DB_USERNAME', 'root') %>
     password: <%= ENV.fetch('DEV_DB_PASSWORD', '') %>
+    migrations_paths: db/pfm_migrate
   <% end %>
 
 test:
@@ -56,4 +57,5 @@ production:
     adapter: postgresql
     pool: <%= ENV.fetch("DB_POOL", 5) %>
     url: <%= ENV.fetch("PROD_FOLLOWER_URL", '') %>
+    migrations_path: 'db/pfm_migrate'
   <% end %>
