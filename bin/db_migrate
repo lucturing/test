@@ -1,0 +1,9 @@
+#!/bin/bash
+
+# accepts arguments for environment
+# usage as bin/db_migrate staging or bin/db_migrate production
+
+default_remote="staging"
+remote=${1:-$default_remote}
+
+heroku run rails db:migrate:primary -r $remote
