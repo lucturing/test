@@ -64,6 +64,8 @@ module Activity
           meta: meta.merge(grouping: grouping),
           no_rollup: true
         ).create
+
+        CheckDepositMailer.returned(check_deposit: deposit, user: user).deliver
       end
 
       def process_async
