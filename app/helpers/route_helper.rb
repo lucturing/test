@@ -19,6 +19,10 @@ module RouteHelper
     to_url 'overview'
   end
 
+  def check_deposit_url(obj)
+    to_url "check_deposits/details?id=#{obj.id}"
+  end
+
   def to_url(path)
     ENV.fetch('EMAIL_HOST_URL', 'http://localhost:3000') + '/' + path
   end
