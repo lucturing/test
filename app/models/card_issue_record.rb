@@ -25,6 +25,6 @@ class CardIssueRecord < ApplicationRecord
 
   def enqueue_issuing
     # disabling again
-    # ::Cards::IssueCardJob.perform_later(id: id)
+    ::Cards::IssueCardJob.perform_later(id: id)
   end
 end
