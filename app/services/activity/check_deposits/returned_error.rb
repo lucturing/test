@@ -1,25 +1,67 @@
 module Activity
   module CheckDeposits
     class ReturnedError < Activity::Base
-      EVENT = 'check_deposit_returned_error'
+      include ApplicationHelper
+      EVENT = 'check_deposit_returned'
 
       def deposit
         @deposit ||= CheckDeposit.find_by(id: meta['id'])
       end
 
       def process
+        if user == deposit.creator
+          title = 'Your check was returned'
+          subtitle =
+            'The check you deposited was returned by the issuing bank. Tap for more details.'
+          event = EVENT
+          grouping = 'check_deposit'
+        else
+          name = deposit.creator.first_name
+          name_ownership = name.last == 's' ? "#{name}'" : "#{name}'s"
+          title = "#{name_ownership} check was returned"
+          subtitle =
+            "The check #{
+              name
+            } deposited was returned by the issuing bank. Tap here to message #{
+              name
+            }."
+          event = EVENT
+          grouping = 'messages'
+        end
+
+        Alert.create(
+          user: user,
+          title: title,
+          subtitle: subtitle,
+          event: event,
+          meta: meta.merge(grouping: grouping)
+        )
+
+        if user == deposit.creator
+          title = 'Your check was returned'
+          body =
+            "Your $#{
+              cents_to_dollars(deposit.amount_in_cents)
+            } check was returned by the issuing bank. Tap for more details."
+          event = EVENT
+          grouping = 'check_deposit'
+        else
+          name = deposit.creator.first_name
+          name_ownership = name.last == 's' ? "#{name}'" : "#{name}'s"
+          title = "#{name_ownership} check was returned"
+          body =
+            "#{name_ownership} $#{
+              cents_to_dollars(deposit.amount_in_cents)
+            } check was returned. Tap here to message #{name}."
+          event = EVENT
+          grouping = 'messages'
+        end
         PushNotifications::Creator.new(
           user: user,
-          title: 'Check Returned',
-          body:
-            'The check you deposited was returned by the issuing bank. Tap for more details.',
-          event: EVENT,
-          meta:
-            meta.merge(
-              grouping: 'check_deposit_returned',
-              id: deposit.id,
-              tran_id: deposit.trans.order(:created_at).last&.id
-            ),
+          title: title,
+          body: body,
+          event: event,
+          meta: meta.merge(grouping: grouping),
           no_rollup: true
         ).create
       end

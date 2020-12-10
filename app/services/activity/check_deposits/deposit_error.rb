@@ -9,22 +9,53 @@ module Activity
       end
 
       def process
+        if user == deposit.creator
+          title = 'Your check had an error'
+          subtitle = 'There was an error with your check image.'
+          event = EVENT
+          grouping = 'check_deposit'
+        else
+          name = deposit.creator.first_name
+          name_ownership = name.last == 's' ? "#{name}'" : "#{name}'s"
+          title = "#{name_ownership} check had an error"
+          subtitle = "There was an error with #{name_ownership} check image."
+          event = EVENT
+          grouping = 'messages'
+        end
+
         Alert.create(
           user: user,
-          title: 'Your check had an error',
-          subtitle: 'There was an error with your check image.',
-          event: EVENT,
-          meta: meta.merge(grouping: 'check_deposit')
+          title: title,
+          subtitle: subtitle,
+          event: event,
+          meta: meta.merge(grouping: grouping)
         )
-        PushNotifications::Creator.new(
-          user: user,
-          title: 'Your check had an error',
-          body:
+
+        if user == deposit.creator
+          title = 'Your check had an error'
+          body =
             "There was an error with your $#{
               cents_to_dollars(deposit.amount_in_cents)
-            } check image. Tap here to take another photo and resend.",
-          event: EVENT,
-          meta: meta.merge(grouping: 'check_deposit'),
+            } check image. Tap here to take another photo and resend."
+          event = EVENT
+          grouping = 'check_deposit'
+        else
+          name = deposit.creator.first_name
+          name_ownership = name.last == 's' ? "#{name}'" : "#{name}'s"
+          title = "#{name_ownership} check had an error"
+          body =
+            "There was an error with #{name_ownership} $#{
+              cents_to_dollars(deposit.amount_in_cents)
+            } check image. Tap here to message #{name}."
+          event = EVENT
+          grouping = 'messages'
+        end
+        PushNotifications::Creator.new(
+          user: user,
+          title: title,
+          body: body,
+          event: event,
+          meta: meta.merge(grouping: grouping),
           no_rollup: true
         ).create
       end
