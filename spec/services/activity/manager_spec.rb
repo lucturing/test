@@ -215,6 +215,18 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Users::PartnerClaimed
     end
 
+    it 'has the correct processor for transfer_errored' do
+      expect(
+        Activity::Manager::PROCESSORS[:transfer_errored]
+      ).to eq Activity::Transfers::Errored
+    end
+
+    it 'has the correct processor for transfer_returned' do
+      expect(
+        Activity::Manager::PROCESSORS[:transfer_returned]
+      ).to eq Activity::Transfers::Returned
+    end
+
     it 'has the correct processor for use_card_reminder' do
       expect(
         Activity::Manager::PROCESSORS[:use_card_reminder]

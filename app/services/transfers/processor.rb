@@ -45,6 +45,15 @@ module Transfers
           canceled_at: Time.now.utc,
           canceled_by_user: false
         )
+        ActivityEvent.create(
+          user: transfer.creator, event: Activity::Transfers::Errored::EVENT
+        )
+        if transfer.creator.partner
+          ActivityEvent.create(
+            user: transfer.creator.partner,
+            event: Activity::Transfers::Errored::EVENT
+          )
+        end
         raise Transfers::ProcessingError.new(
                 "'from' must be an Account, Counterparty or a Goal"
               )
@@ -56,6 +65,15 @@ module Transfers
           canceled_at: Time.now.utc,
           canceled_by_user: false
         )
+        ActivityEvent.create(
+          user: transfer.creator, event: Activity::Transfers::Errored::EVENT
+        )
+        if transfer.creator.partner
+          ActivityEvent.create(
+            user: transfer.creator.partner,
+            event: Activity::Transfers::Errored::EVENT
+          )
+        end
         raise Transfers::ProcessingError.new(
                 "'to' must be an Account, Counterparty or a Goal"
               )
