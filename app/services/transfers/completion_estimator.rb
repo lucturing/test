@@ -23,22 +23,29 @@ module Transfers
       end
     end
 
+    def banking_days_from(base:, days_to_add:)
+      d = next_valid_time(base)
+      d2 = days_to_add
+      while d2 > 0
+        d = next_valid_time(d + 1.day)
+        d2 -= 1
+      end
+      d
+    end
+
     def estimate
       return nil unless transfer.process_at && account
       return transfer.process_at.beginning_of_day if transfer.book?
 
-      d = next_valid_time(baseline_at)
-
-      # Add each processing day, adjust for blackout days, and continue until processing days to add is 0
-      # subtract 1 day assuming day 1 is the first day
-      days_to_add = PROCESSING_DAYS + hold_days
-      while days_to_add > 0
-        d = next_valid_time(d + 1.day)
-        days_to_add -= 1
+      if transfer.effective_date
+        days = hold_days
+        base = transfer.effective_date
+      else
+        days = PROCESSING_DAYS + hold_days
+        base = baseline_at
       end
 
-      # final estimate after adjusting for # of processing days where each day cant be a holiday or weekend
-      d
+      banking_days_from(base: base, days_to_add: days)
     end
 
     def account

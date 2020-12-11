@@ -78,6 +78,9 @@ module Transactions
           Transfers::Disburser.new(tx: tx).process
         end
       end
+
+      matched_ach.estimate_completion if matched_ach
+
       tx
     end
 
