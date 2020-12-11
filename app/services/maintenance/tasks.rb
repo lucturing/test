@@ -26,6 +26,7 @@ module Maintenance
         Transfers::StatusUpdaterJob.perform_later
       end
       Users::IvrKeyExpiryJob.perform_later
+      CheckDeposits::StatusCheckerJob.perform_later
       true
     end
 
