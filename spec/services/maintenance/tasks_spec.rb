@@ -117,6 +117,11 @@ RSpec.describe Maintenance::Tasks do
       expect(Users::IvrKeyExpiryJob).to receive(:perform_later)
       subject.run_hourly
     end
+
+    it 'runs the check status job every call' do
+      expect(CheckDeposits::StatusCheckerJob).to receive(:perform_later)
+      subject.run_hourly
+    end
   end
 
   describe '#run_daily' do

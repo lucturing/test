@@ -86,6 +86,9 @@ module Transactions
             .update
         end
       end
+
+      matched_ach.estimate_completion if matched_ach
+
       tx
     end
 

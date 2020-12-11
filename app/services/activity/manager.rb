@@ -41,6 +41,8 @@ module Activity
       new_scheduled_transfer: Activity::Transfers::Scheduled,
       new_transaction: Activity::Transactions::NewTransaction,
       partner_claimed: Activity::Users::PartnerClaimed,
+      transfer_errored: Activity::Transfers::Errored,
+      transfer_returned: Activity::Transfers::Returned,
       use_card_reminder: Activity::Cards::UseCardReminder,
       user_account_locked: Activity::Users::AccountLocked,
       user_account_unlocked: Activity::Users::AccountUnlocked,

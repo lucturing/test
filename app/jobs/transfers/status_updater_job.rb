@@ -10,7 +10,8 @@ module Transfers
                   "id #{transfer_id} could not be found"
                 )
         end
-        Treasury::Ach.new.update(id: xfer.tp_id)
+
+        Updater.new(transfer: xfer).process
       else
         Transfer.enqueue_status_checks
       end
