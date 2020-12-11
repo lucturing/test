@@ -18,6 +18,11 @@ module Resolvers
           10.days.ago
         ).pluck(:id)
 
+      ids <<
+        Transfer.where(
+          creator_id: user_ids, status: %w[canceled], canceled_by_user: false
+        ).where('processed_at >= ?', 10.days.ago).pluc(:id)
+
       Transfer.where(id: ids.flatten)
     end
   end
