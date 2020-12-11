@@ -56,10 +56,10 @@ class Transfer < ApplicationRecord
                         :creator_id,
                         :creator_type
   CANCELED_STATUS = 'canceled'
-  SUBMITTED_STATUSES = %w[pending canceled processing sent returned]
+  SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
   DEFAULT_SERVICE = 'standard'
   DEFAULT_SEC_CODE = 'web'
-  COMPLETED_STATUSES = %w[canceled sent returned]
+  COMPLETED_STATUSES = %w[canceled sent returned error]
 
   scope :unprocessed,
         lambda {
