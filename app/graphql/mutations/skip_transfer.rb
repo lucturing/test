@@ -31,6 +31,15 @@ module Mutations
       xfer = Transfer.find_by(id: transfer_id, creator_id: current_user.id)
 
       unless xfer
+        log_event(
+          name: 'transfer-skip-failed',
+          source: 'Mutations::SkipTransfer',
+          data: {
+            id: transfer_id,
+            recurring_transfer_id: recurring_transfer_id,
+            errors: [error_response('transfer_id', 'could not be found')]
+          }
+        )
         return(
           OpenStruct.new(
             recurring_transfer: nil,
@@ -50,6 +59,12 @@ module Mutations
         end
 
       recurring.create_next_transfer_from_skip if recurring
+
+      log_event(
+        name: 'transfer-skipped',
+        source: 'Mutations::SkipTransfer',
+        data: { id: transfer_id, recurring_transfer_id: recurring_transfer_id }
+      )
 
       OpenStruct.new(transfer: xfer, recurring_transfer: recurring, errors: [])
     end

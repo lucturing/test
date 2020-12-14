@@ -19,6 +19,16 @@ module Mutations
 
       # If theres already an application inflight, just return it
       if account_app = current_user.account_applications.last
+        log_event(
+          name: 'account-app-submission-processing',
+          source: 'Mutations::SubmitAccountApplication',
+          data: {
+            id: account_app.id,
+            errors: [
+              error_response('application', 'is already being submitted')
+            ]
+          }
+        )
         return(
           OpenStruct.new(
             account_application: account_app,
@@ -30,6 +40,15 @@ module Mutations
 
       # if the user doesnt have a TP id, fail out
       unless current_user.tp_id && current_user.partner.tp_id
+        log_event(
+          name: 'account-app-submission-failed',
+          source: 'Mutations::SubmitAccountApplication',
+          data: {
+            errors: [
+              error_response('user', 'must have a person application first')
+            ]
+          }
+        )
         return(
           OpenStruct.new(
             account_application: nil,
@@ -55,6 +74,11 @@ module Mutations
       account_app = Treasury::Apply.new(user: user, partner: partner).submit
 
       if account_app.persisted?
+        log_event(
+          name: 'account-app-submitted',
+          source: 'Mutations::SubmitAccountApplication',
+          data: { id: account_app.id }
+        )
         user.update(
           completed_onboarding_at: Time.now.utc,
           onboarding_status: User::ONBOARDING_STATUSES[:completed]
@@ -80,6 +104,11 @@ module Mutations
           completed_onboarding_at:
             current_user.partner.completed_onboarding_at || Time.now.utc,
           onboarding_status: 'error'
+        )
+        log_event(
+          name: 'account-app-submission-failed',
+          source: 'Mutations::SubmitAccountApplication',
+          data: { errors: [error_response('response', account_app.response)] }
         )
         return(
           OpenStruct.new(

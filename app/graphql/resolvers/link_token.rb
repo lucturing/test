@@ -22,7 +22,8 @@ module Resolvers
       if obj_type
         # new flow
         if obj_type == 'Counterparty'
-          cp = current_user.counterparties.find_by(id: obj_id)
+          cp =
+            current_user.counterparties.find_by(id: obj_id || counterparty_id)
           if cp
             args[:access_token] = cp.plaid_access_token
             args[:products] = []

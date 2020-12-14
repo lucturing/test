@@ -28,6 +28,11 @@ module Mutations
       Counterparties::Destroyer.new(counterparty: cp, user: current_user)
         .process
 
+      log_event(
+        name: 'counterparty-deleted',
+        source: 'Mutations::DeleteCounterparty',
+        data: { id: cp.id }
+      )
       OpenStruct.new(ok: true, errors: [])
     end
   end

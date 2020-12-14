@@ -21,6 +21,15 @@ module Mutations
           params: JSON.parse(metadata_json), user: current_user
         )
       handler.process
+
+      if handler.counterparties.present?
+        log_event(
+          name: 'counterparties-created',
+          source: 'Mutations::CreateCounterparties',
+          data: { id: handler.counterparties.first.id }
+        )
+      end
+
       OpenStruct.new(counterparties: handler.counterparties, errors: [])
     end
   end

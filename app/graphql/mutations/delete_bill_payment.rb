@@ -35,8 +35,18 @@ module Mutations
       end
 
       if bp.mark_canceled(canceler: current_user)
+        log_event(
+          name: 'bill-payment-deleted',
+          source: 'Mutations::DeleteBillPayment',
+          data: { id: bp.id }
+        )
         OpenStruct.new(bill_payment: bp, errors: [])
       else
+        log_event(
+          name: 'bill-payment-deletion-failed',
+          source: 'Mutations::DeleteBillPayment',
+          data: { id: bp.id }
+        )
         OpenStruct.new(
           bill_payment: bp,
           errors: [error_response('id', 'could not be deleted')]
