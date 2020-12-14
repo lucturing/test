@@ -16,7 +16,8 @@ describe Mutations::CreateBillCounterparty do
       city: 'Washington',
       state: 'DC',
       zipcode: '20500',
-      account_id: account.id
+      account_id: account.id,
+      external_account_id: '1234'
     }
   end
 
@@ -64,6 +65,7 @@ describe Mutations::CreateBillCounterparty do
         expect(bcp.state).to eq 'DC'
         expect(bcp.zipcode).to eq '20500'
         expect(bcp.account).to eq account
+        expect(bcp.external_account_id).to eq '1234'
       end
 
       it 'returns errors if the creator cannot create it' do
@@ -91,6 +93,7 @@ describe Mutations::CreateBillCounterparty do
           billCounterparty {
             id
             name
+            externalAccountId
             streetAddress1
             streetAddress2
             city
@@ -132,6 +135,7 @@ describe Mutations::CreateBillCounterparty do
     it 'should return the expected response' do
       bcp = response.data.dig('createBillCounterparty', 'billCounterparty')
       expect(bcp['id']).to_not eq nil
+      expect(bcp['externalAccountId']).to eq '1234'
     end
   end
 end
