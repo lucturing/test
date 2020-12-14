@@ -93,15 +93,7 @@ class CheckDeposit < ApplicationRecord
     if tp_id.present?
       raise Exception.new("#{self.class} ##{id} has already been submitted")
     end
-    resp = Treasury::CheckDeposit.new.create(params: deposit_params)
-
-    if HiddenTemple::Client.online?
-      HiddenTemple::Check.new(check_deposit: self).create(
-        params: deposit_params
-      )
-    end
-
-    resp
+    Treasury::CheckDeposit.new.create(params: deposit_params)
   end
 
   # DO NOT USE PROGAMMATICALLY. ONLY USE IF YOU KNOW WHAT YOURE DOING
