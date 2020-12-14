@@ -3,6 +3,7 @@ module Types
     description 'An external account record'
 
     field :id, ID, null: true
+    field :account_type, String, null: true
     field :apr_percentage_x_100, Integer, null: true
     field :apr_type, String, null: true
     field :balance_in_cents, Integer, null: true
@@ -23,8 +24,10 @@ module Types
     def last_statement_issue_date
       @object.last_statement_issue_date&.iso8601
     end
-
+    field :linked, Boolean, null: true
+    field :mask, String, null: true
     field :minimum_payment_amount_in_cents, Integer, null: true
+    field :name, String, null: true
     field :next_payment_due_date, String, null: true
     def next_payment_due_date
       @object.next_payment_due_date&.iso8601

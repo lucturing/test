@@ -3,6 +3,7 @@
 # Table name: external_accounts
 #
 #  id                              :bigint           not null, primary key
+#  account_type                    :string
 #  apr_percentage_x_100            :integer
 #  apr_type                        :string
 #  balance_in_cents                :integer
@@ -14,10 +15,16 @@
 #  last_payment_date               :date
 #  last_statement_balance_in_cents :integer
 #  last_statement_issue_date       :string
+#  limit_in_cents                  :integer
+#  linked                          :boolean
+#  mask                            :string
 #  minimum_payment_amount_in_cents :integer
+#  name                            :string
 #  next_payment_due_date           :date
+#  official_name                   :string
 #  plaid_access_token              :string
 #  plaid_public_token              :string
+#  unlinked_first_at               :datetime
 #  created_at                      :datetime         not null
 #  updated_at                      :datetime         not null
 #  account_id                      :integer
@@ -29,7 +36,9 @@
 # Indexes
 #
 #  index_external_accounts_on_account_id          (account_id)
+#  index_external_accounts_on_account_type        (account_type)
 #  index_external_accounts_on_creator_id          (creator_id)
+#  index_external_accounts_on_linked              (linked)
 #  index_external_accounts_on_plaid_access_token  (plaid_access_token)
 #  index_external_accounts_on_plaid_webhook_id    (plaid_webhook_id)
 #
