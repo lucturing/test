@@ -29,6 +29,9 @@ describe Resolvers::Transactions do
               id
             }
             amountInCents
+            billPayment {
+              id
+            }
             categoryName
             category {
               id
@@ -85,6 +88,7 @@ describe Resolvers::Transactions do
         expect(t.transfer).to eq nil
         expect(t.transferCompletionEstimate).to eq nil
         expect(t.checkDepositCompletionEstimate).to eq nil
+        expect(t.billPayment).to eq nil
       end
     end
   end
