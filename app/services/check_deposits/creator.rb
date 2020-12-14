@@ -67,6 +67,11 @@ module CheckDeposits
             tp_status: resp.data['status'],
             submitted_at: Time.now.utc
           )
+          if HiddenTemple::Client.online?
+            HiddenTemple::Check.new(check_deposit: self).create(
+              params: obj.deposit_params
+            )
+          end
           if user.partner
             ActivityEvent.create(
               user: user.partner,
