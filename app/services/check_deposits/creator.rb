@@ -68,7 +68,7 @@ module CheckDeposits
             submitted_at: Time.now.utc
           )
           if HiddenTemple::Client.online?
-            HiddenTemple::Check.new(check_deposit: self).create(
+            HiddenTemple::Check.new(check_deposit: obj).create(
               params: obj.deposit_params
             )
           end
