@@ -92,6 +92,11 @@ module Mutations
             meta: { id: xfer.id }
           )
         end
+        log_event(
+          name: 'transfer-created',
+          source: 'Mutations::CreateTransfer',
+          data: { id: xfer.id }
+        )
         OpenStruct.new(transfer: xfer.reload, errors: [])
       else
         if xfer.persisted? && xfer.status != 'canceled'
@@ -99,6 +104,11 @@ module Mutations
         else
           xfer.status = 'canceled'
         end
+        log_event(
+          name: 'transfer-created-but-canceled',
+          source: 'Mutations::CreateTransfer',
+          data: { id: xfer.id, errors: creator.errors.flatten }
+        )
         OpenStruct.new(
           transfer: xfer.persisted? ? xfer.reload : xfer,
           errors:

@@ -5,13 +5,14 @@ class Types::MutationType < Types::BaseObject
   field :create_bill_counterparty, mutation: Mutations::CreateBillCounterparty
   field :create_bill_payment, mutation: Mutations::CreateBillPayment
   field :create_category, mutation: Mutations::CreateCategory
-  field :create_counterparties, mutation: Mutations::CreateCounterparties
-  field :create_invitation, mutation: Mutations::CreateInvitation
   field :create_check_deposit, mutation: Mutations::CreateCheckDeposit
   field :create_comment, mutation: Mutations::CreateComment
+  field :create_counterparties, mutation: Mutations::CreateCounterparties
   field :create_device_token, mutation: Mutations::CreateDeviceToken
-  field :create_link_log, mutation: Mutations::CreateLinkLog
+  field :create_external_account, mutation: Mutations::CreateExternalAccount
   field :create_goals, mutation: Mutations::CreateGoals
+  field :create_invitation, mutation: Mutations::CreateInvitation
+  field :create_link_log, mutation: Mutations::CreateLinkLog
   field :create_pin, mutation: Mutations::CreatePin
   field :create_recurring_transfer, mutation: Mutations::CreateRecurringTransfer
   field :create_transaction_note, mutation: Mutations::CreateTransactionNote
@@ -24,6 +25,7 @@ class Types::MutationType < Types::BaseObject
   field :delete_comment, mutation: Mutations::DeleteComment
   field :delete_conversation, mutation: Mutations::DeleteConversation
   field :delete_counterparty, mutation: Mutations::DeleteCounterparty
+  field :delete_external_account, mutation: Mutations::DeleteExternalAccount
   field :delete_goal, mutation: Mutations::DeleteGoal
   field :delete_recurring_transfer, mutation: Mutations::DeleteRecurringTransfer
   field :edit_account, mutation: Mutations::EditAccount

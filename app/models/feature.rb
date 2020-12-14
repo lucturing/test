@@ -1,5 +1,9 @@
 class Feature
-  DEFAULTS = { 'overview_charts' => false, 'mobile_check_deposit' => false }
+  DEFAULTS = {
+    'overview_charts' => false,
+    'mobile_check_deposit' => false,
+    'credit_card_reserve' => false
+  }
 
   def self.all
     DEFAULTS.keys

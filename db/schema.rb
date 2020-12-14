@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_12_08_205526) do
+ActiveRecord::Schema.define(version: 2020_12_14_033120) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -199,10 +199,12 @@ ActiveRecord::Schema.define(version: 2020_12_08_205526) do
     t.integer "available_balance"
     t.integer "current_balance"
     t.datetime "recorded_at"
-    t.integer "account_id"
+    t.integer "obj_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["account_id", "recorded_at"], name: "index_balance_snapshots_on_account_id_and_recorded_at"
+    t.string "obj_type"
+    t.index ["obj_id", "recorded_at"], name: "index_balance_snapshots_on_obj_id_and_recorded_at"
+    t.index ["obj_type", "obj_id"], name: "index_balance_snapshots_on_obj_type_and_obj_id"
   end
 
   create_table "beta_emails", force: :cascade do |t|
@@ -347,6 +349,7 @@ ActiveRecord::Schema.define(version: 2020_12_08_205526) do
     t.datetime "updated_at", precision: 6, null: false
     t.string "tp_status"
     t.string "tp_error"
+    t.datetime "completion_estimate"
     t.index ["creator_id"], name: "index_check_deposits_on_creator_id"
     t.index ["to_id", "to_type"], name: "index_check_deposits_on_to_id_and_to_type"
     t.index ["tp_id"], name: "index_check_deposits_on_tp_id", unique: true
@@ -572,6 +575,47 @@ ActiveRecord::Schema.define(version: 2020_12_08_205526) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["reviewed_at"], name: "index_error_logs_on_reviewed_at"
     t.index ["source_id", "source_type"], name: "index_error_logs_on_source_id_and_source_type"
+  end
+
+  create_table "external_accounts", force: :cascade do |t|
+    t.string "plaid_institution_id"
+    t.string "plaid_access_token"
+    t.string "plaid_id"
+    t.string "plaid_public_token"
+    t.string "plaid_webhook_id"
+    t.integer "account_id"
+    t.integer "balance_in_cents"
+    t.integer "apr_percentage_x_100"
+    t.string "apr_type"
+    t.integer "balance_in_cents_subject_to_apr"
+    t.integer "interest_charge_amount_in_cents"
+    t.boolean "is_overdue"
+    t.integer "last_payment_amount_in_cents"
+    t.date "last_payment_date"
+    t.integer "last_statement_balance_in_cents"
+    t.string "last_statement_issue_date"
+    t.integer "minimum_payment_amount_in_cents"
+    t.date "next_payment_due_date"
+    t.integer "creator_id"
+    t.datetime "last_data_update_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "name"
+    t.boolean "linked"
+    t.datetime "unlinked_first_at"
+    t.string "account_type"
+    t.string "mask"
+    t.integer "limit_in_cents"
+    t.string "official_name"
+    t.datetime "deleted_at"
+    t.integer "deleted_by_id"
+    t.index ["account_id"], name: "index_external_accounts_on_account_id"
+    t.index ["account_type"], name: "index_external_accounts_on_account_type"
+    t.index ["creator_id"], name: "index_external_accounts_on_creator_id"
+    t.index ["deleted_at"], name: "index_external_accounts_on_deleted_at"
+    t.index ["linked"], name: "index_external_accounts_on_linked"
+    t.index ["plaid_access_token"], name: "index_external_accounts_on_plaid_access_token"
+    t.index ["plaid_webhook_id"], name: "index_external_accounts_on_plaid_webhook_id"
   end
 
   create_table "external_api_logs", force: :cascade do |t|

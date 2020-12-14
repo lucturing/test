@@ -5,6 +5,7 @@
 #  id                    :bigint           not null, primary key
 #  amount_in_cents       :integer          not null
 #  back_image_file_name  :string
+#  completion_estimate   :datetime
 #  front_image_file_name :string
 #  memo                  :string
 #  os_name               :string
