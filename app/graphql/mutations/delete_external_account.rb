@@ -28,6 +28,12 @@ module Mutations
       ExternalAccounts::Destroyer.new(external_account: ea, user: current_user)
         .process
 
+      log_event(
+        name: 'external-account-deleted',
+        source: 'Mutations::DeleteExternalAccount',
+        data: { id: ea.id }
+      )
+
       OpenStruct.new(ok: true, errors: [])
     end
   end

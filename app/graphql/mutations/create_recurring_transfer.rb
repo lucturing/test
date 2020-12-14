@@ -76,10 +76,20 @@ module Mutations
         RecurringTransfers::Creator.new(data: args.to_h, user: current_user)
       creator.create
       if creator.recurring_transfer.persisted?
+        log_event(
+          name: 'recurring-transfer-created',
+          source: 'Mutations::CreateRecurringTransfer',
+          data: { id: creator.recurring_transfer.id }
+        )
         OpenStruct.new(
           recurring_transfer: creator.recurring_transfer, errors: []
         )
       else
+        log_event(
+          name: 'recurring-transfer-creation-failed',
+          source: 'Mutations::CreateRecurringTransfer',
+          data: { errors: creator.errors.flatten }
+        )
         OpenStruct.new(
           recurring_transfer: nil,
           errors:

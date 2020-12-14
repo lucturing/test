@@ -33,6 +33,12 @@ module Mutations
         recurring_transfer: xfer, user: current_user
       ).process
 
+      log_event(
+        name: 'recurring-transfer-deleted',
+        source: 'Mutations::DeleteRecurringTransfer',
+        data: { id: xfer.id }
+      )
+
       OpenStruct.new(ok: true, errors: [])
     end
   end

@@ -56,8 +56,18 @@ module Mutations
         )
 
       if bcp && bcp.persisted? && creator.errors.empty?
+        log_event(
+          name: 'bill-counterparty-created',
+          source: 'Mutations::CreateBillCounterparty',
+          data: { id: bcp.id }
+        )
         OpenStruct.new(bill_counterparty: bcp, errors: [])
       else
+        log_event(
+          name: 'bill-counterparty-creation-failed',
+          source: 'Mutations::CreateBillCounterparty',
+          data: { errors: creator.errors.flatten }
+        )
         OpenStruct.new(
           bill_counterparty: nil,
           errors:

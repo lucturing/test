@@ -21,6 +21,15 @@ module Mutations
           params: JSON.parse(metadata_json), user: current_user
         )
       handler.process
+
+      if handler.external_account.persisted?
+        log_event(
+          name: 'external-account-created',
+          source: 'Mutations::CreateExternalAccount',
+          data: { id: handler.external_account.id }
+        )
+      end
+
       OpenStruct.new(external_account: handler.external_account, errors: [])
     end
   end
