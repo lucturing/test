@@ -8,6 +8,12 @@ module Types
       @object.deleted_at&.iso8601
     end
 
+    field :external_account_id,
+          String,
+          null: true,
+          description:
+            'An arbitrary string of identitying info, e.g. your biller account number'
+
     field :name, String, null: true
     field :street_address_1, String, null: true
     field :street_address_2, String, null: true
