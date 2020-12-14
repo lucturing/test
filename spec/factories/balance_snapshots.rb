@@ -5,14 +5,16 @@
 #  id                :bigint           not null, primary key
 #  available_balance :integer
 #  current_balance   :integer
+#  obj_type          :string
 #  recorded_at       :datetime
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
-#  account_id        :integer
+#  obj_id            :integer
 #
 # Indexes
 #
-#  index_balance_snapshots_on_account_id_and_recorded_at  (account_id,recorded_at)
+#  index_balance_snapshots_on_obj_id_and_recorded_at  (obj_id,recorded_at)
+#  index_balance_snapshots_on_obj_type_and_obj_id     (obj_type,obj_id)
 #
 
 FactoryBot.define do
