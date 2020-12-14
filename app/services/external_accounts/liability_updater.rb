@@ -5,7 +5,7 @@ module ExternalAccounts
     delegate :plaid_access_token, :plaid_id, to: :external_account
 
     def self.enqueue_for_update
-      ExternalAccount.where(linked: true).pluck(:id).map do |id|
+      ExternalAccount.where(linked: true).not_deleted.pluck(:id).map do |id|
         ExternalAccounts::UpdateJob.perform_later(external_account_id: id)
       end
     end

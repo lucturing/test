@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_12_14_023114) do
+ActiveRecord::Schema.define(version: 2020_12_14_030953) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -605,9 +605,12 @@ ActiveRecord::Schema.define(version: 2020_12_14_023114) do
     t.string "mask"
     t.integer "limit_in_cents"
     t.string "official_name"
+    t.datetime "deleted_at"
+    t.integer "deleted_by_id"
     t.index ["account_id"], name: "index_external_accounts_on_account_id"
     t.index ["account_type"], name: "index_external_accounts_on_account_type"
     t.index ["creator_id"], name: "index_external_accounts_on_creator_id"
+    t.index ["deleted_at"], name: "index_external_accounts_on_deleted_at"
     t.index ["linked"], name: "index_external_accounts_on_linked"
     t.index ["plaid_access_token"], name: "index_external_accounts_on_plaid_access_token"
     t.index ["plaid_webhook_id"], name: "index_external_accounts_on_plaid_webhook_id"

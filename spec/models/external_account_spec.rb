@@ -8,6 +8,7 @@
 #  apr_type                        :string
 #  balance_in_cents                :integer
 #  balance_in_cents_subject_to_apr :integer
+#  deleted_at                      :datetime
 #  interest_charge_amount_in_cents :integer
 #  is_overdue                      :boolean
 #  last_data_update_at             :datetime
@@ -29,6 +30,7 @@
 #  updated_at                      :datetime         not null
 #  account_id                      :integer
 #  creator_id                      :integer
+#  deleted_by_id                   :integer
 #  plaid_id                        :string
 #  plaid_institution_id            :string
 #  plaid_webhook_id                :string
@@ -38,6 +40,7 @@
 #  index_external_accounts_on_account_id          (account_id)
 #  index_external_accounts_on_account_type        (account_type)
 #  index_external_accounts_on_creator_id          (creator_id)
+#  index_external_accounts_on_deleted_at          (deleted_at)
 #  index_external_accounts_on_linked              (linked)
 #  index_external_accounts_on_plaid_access_token  (plaid_access_token)
 #  index_external_accounts_on_plaid_webhook_id    (plaid_webhook_id)

@@ -25,6 +25,7 @@ class Types::MutationType < Types::BaseObject
   field :delete_comment, mutation: Mutations::DeleteComment
   field :delete_conversation, mutation: Mutations::DeleteConversation
   field :delete_counterparty, mutation: Mutations::DeleteCounterparty
+  field :delete_external_account, mutation: Mutations::DeleteExternalAccount
   field :delete_goal, mutation: Mutations::DeleteGoal
   field :delete_recurring_transfer, mutation: Mutations::DeleteRecurringTransfer
   field :edit_account, mutation: Mutations::EditAccount
