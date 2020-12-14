@@ -7,7 +7,12 @@ module CheckDeposits
     end
 
     def tp_data
-      @tp_data ||= Treasury::CheckDeposit.new.retrieve(id: obj.tp_id).data
+      @tp_data ||=
+        if HiddenTemple::Client.online?
+          OpenStruct.new(HiddenTemple::Check.new(check_deposit: obj).retrieve)
+        else
+          Treasury::CheckDeposit.new.retrieve(id: obj.tp_id).data
+        end
     end
 
     def process
