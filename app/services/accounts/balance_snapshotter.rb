@@ -15,7 +15,7 @@ module Accounts
       account.balances if needs_updated
       existing =
         BalanceSnapshot.find_by(
-          account: account, recorded_at: Time.now.utc.beginning_of_day
+          obj: account, recorded_at: Time.now.utc.beginning_of_day
         )
       if existing
         existing.update(
@@ -24,7 +24,7 @@ module Accounts
         )
       else
         BalanceSnapshot.create(
-          account: account,
+          obj: account,
           recorded_at: Time.now.utc.beginning_of_day,
           available_balance: account.last_available_balance,
           current_balance: account.last_current_balance
@@ -32,7 +32,7 @@ module Accounts
       end
     rescue ActiveRecord::RecordNotUnique
       BalanceSnapshot.find_by(
-        account: account, recorded_at: Time.now.utc.beginning_of_day
+        obj: account, recorded_at: Time.now.utc.beginning_of_day
       ).update(
         available_balance: account.last_available_balance,
         current_balance: account.last_current_balance

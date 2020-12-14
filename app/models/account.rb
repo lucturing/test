@@ -52,7 +52,7 @@ class Account < ApplicationRecord
   belongs_to :closer, polymorphic: true, optional: true
 
   has_many :cards, dependent: :destroy
-  has_many :balance_snapshots, dependent: :destroy
+  has_many :balance_snapshots, dependent: :destroy, as: :obj
   has_many :trans
   has_many :account_ownerships
   has_many :users, through: :account_ownerships
