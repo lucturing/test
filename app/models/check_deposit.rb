@@ -76,23 +76,28 @@ class CheckDeposit < ApplicationRecord
     end
   end
 
+  def deposit_params
+    @deposit_params ||=
+      {
+        account_id: deposit_account.tp_id,
+        amount: '%.2f' % (amount_in_cents.to_f / 100),
+        back_image_file_id: back_tp_file_id,
+        front_image_file_id: front_tp_file_id,
+        device: { os_name: os_name, os_version: os_version },
+        person_id: creator.tp_person_id
+      }
+  end
+
   def deposit
     if tp_id.present?
       raise Exception.new("#{self.class} ##{id} has already been submitted")
     end
-    params = {
-      account_id: deposit_account.tp_id,
-      amount: '%.2f' % (amount_in_cents.to_f / 100),
-      back_image_file_id: back_tp_file_id,
-      front_image_file_id: front_tp_file_id,
-      device: { os_name: os_name, os_version: os_version },
-      person_id: creator.tp_person_id
-    }
-
-    resp = Treasury::CheckDeposit.new.create(params: params)
+    resp = Treasury::CheckDeposit.new.create(params: deposit_params)
 
     if HiddenTemple::Client.online?
-      HiddenTemple::Check.new(check_deposit: self).create(params: params)
+      HiddenTemple::Check.new(check_deposit: self).create(
+        params: deposit_params
+      )
     end
 
     resp
