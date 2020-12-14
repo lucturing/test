@@ -27,6 +27,32 @@ RSpec.describe Transfers::CompletionEstimator do
       expect(subject.estimate).to eq process_at.beginning_of_day
     end
 
+    context 'when the transfer has an effective_date' do
+      let(:xfer) do
+        build(
+          :transfer,
+          process_at: process_at,
+          to: account,
+          from: counterparty,
+          effective_date: '2020-12-07'
+        )
+      end
+
+      context 'and the account has a long hold' do
+        it 'returns the expected date from the transfer effective date' do
+          expect(subject.estimate.to_date).to eq Date.parse('2020-12-11')
+        end
+      end
+
+      context 'and the account has a short hold' do
+        before { account.update(created_at: 45.days.ago) }
+
+        it 'returns the expected date from the transfer effective date' do
+          expect(subject.estimate.to_date).to eq Date.parse('2020-12-09')
+        end
+      end
+    end
+
     context 'for an account under the age threshold' do
       it 'returns the expected date for a `realtime` external transfer before cutoff' do
         Timecop.freeze(DateTime.parse('2020-11-12 8:00:00 UTC')) do

@@ -27,6 +27,9 @@ RSpec.describe Maintenance::Tasks do
       [Maintenance::Tasks::SNAPSHOT_HOUR].map do |i|
         it "enqueues the snapshot job on the #{i} hour" do
           expect(Accounts::BalanceSnapshotJob).to receive(:perform_later)
+          expect(ExternalAccounts::BalanceSnapshotJob).to receive(
+            :perform_later
+          )
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
         end
       end
@@ -34,6 +37,9 @@ RSpec.describe Maintenance::Tasks do
       ((0..23).to_a - [Maintenance::Tasks::SNAPSHOT_HOUR]).map do |i|
         it "doenst enqueue the snapshot job on the #{i} hour" do
           expect(Accounts::BalanceSnapshotJob).to_not receive(:perform_later)
+          expect(ExternalAccounts::BalanceSnapshotJob).to_not receive(
+                                                                :perform_later
+                                                              )
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
         end
       end
@@ -117,6 +123,11 @@ RSpec.describe Maintenance::Tasks do
       expect(Users::IvrKeyExpiryJob).to receive(:perform_later)
       subject.run_hourly
     end
+
+    it 'runs the check status job every call' do
+      expect(CheckDeposits::StatusCheckerJob).to receive(:perform_later)
+      subject.run_hourly
+    end
   end
 
   describe '#run_daily' do
@@ -130,6 +141,7 @@ RSpec.describe Maintenance::Tasks do
       )
       expect(Categories::FrequentlyUsedUpdaterJob).to receive(:perform_later)
       expect(System::MetricsNotifierJob).to receive(:perform_later)
+      expect(ExternalAccounts::UpdateJob).to receive(:perform_later)
       subject.run_daily
     end
 

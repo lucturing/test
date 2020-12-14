@@ -30,8 +30,18 @@ module Mutations
       end
 
       if bcp.mark_deleted(deleter: current_user)
+        log_event(
+          name: 'bill-counterparty-deleted',
+          source: 'Mutations::DeleteBillCounterparty',
+          data: { id: bcp.id }
+        )
         OpenStruct.new(ok: true, errors: [])
       else
+        log_event(
+          name: 'bill-counterparty-deletion-failed',
+          source: 'Mutations::DeleteBillCounterparty',
+          data: { id: bcp.id }
+        )
         OpenStruct.new(
           ok: false, errors: [error_response('id', 'could not be deleted')]
         )

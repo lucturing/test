@@ -32,6 +32,11 @@ module Mutations
       end
 
       if current_user.partner
+        log_event(
+          name: 'invitation-creation-failed',
+          source: 'Mutations::CreateInvitation',
+          data: { errors: [error_response('user', 'Already has a partner')] }
+        )
         return(
           OpenStruct.new(
             invitation: nil,
@@ -42,6 +47,11 @@ module Mutations
       end
 
       if phone_number.empty?
+        log_event(
+          name: 'invitation-creation-failed',
+          source: 'Mutations::CreateInvitation',
+          data: { errors: [error_response('phone_number', 'Is invalid')] }
+        )
         return(
           OpenStruct.new(
             invitation: nil,
@@ -52,6 +62,11 @@ module Mutations
       end
 
       if email.empty? || !Devise.email_regexp.match?(email)
+        log_event(
+          name: 'invitation-creation-failed',
+          source: 'Mutations::CreateInvitation',
+          data: { errors: [error_response('email', 'Is invalid')] }
+        )
         return(
           OpenStruct.new(
             invitation: nil,
@@ -71,6 +86,15 @@ module Mutations
         existing_pfm = PfmUser.find_by(email: email)
         if existing_pfm && existing_pfm.phone_number.present?
           if existing_pfm.phone_number.to_s.gsub(/\D+/, '') != clean_number
+            log_event(
+              name: 'invitation-creation-failed',
+              source: 'Mutations::CreateInvitation',
+              data: {
+                errors: [
+                  error_response('phone_number', 'doesnt match for email')
+                ]
+              }
+            )
             return(
               OpenStruct.new(
                 invitation: nil,
@@ -88,6 +112,13 @@ module Mutations
 
         existing_pfm = PfmUser.find_by(phone_number: clean_number)
         if existing_pfm && existing_pfm.email != email
+          log_event(
+            name: 'invitation-creation-failed',
+            source: 'Mutations::CreateInvitation',
+            data: {
+              errors: [error_response('email', 'doesnt match for phone number')]
+            }
+          )
           return(
             OpenStruct.new(
               invitation: nil,
@@ -103,6 +134,13 @@ module Mutations
         end
 
         if Invitation.exists?(email: email)
+          log_event(
+            name: 'invitation-creation-failed',
+            source: 'Mutations::CreateInvitation',
+            data: {
+              errors: [error_response('email', 'has been previously invited')]
+            }
+          )
           return(
             OpenStruct.new(
               invitation: nil,
@@ -114,6 +152,15 @@ module Mutations
 
         unless ENV.fetch('SMS_WHITELIST', []).include?(clean_number)
           if Invitation.exists?(phone_number: phone_number)
+            log_event(
+              name: 'invitation-creation-failed',
+              source: 'Mutations::CreateInvitation',
+              data: {
+                errors: [
+                  error_response('phone_number', 'Has already been used')
+                ]
+              }
+            )
             return(
               OpenStruct.new(
                 invitation: nil,
@@ -131,6 +178,13 @@ module Mutations
              id: current_user.invitations.unclaimed.pluck(:id)
            ).where(email: email).present?
           return(
+            log_event(
+              name: 'invitation-creation-failed',
+              source: 'Mutations::CreateInvitation',
+              data: {
+                errors: [error_response('email', 'Has been previously invited')]
+              }
+            )
             OpenStruct.new(
               invitation: nil,
               errors: [error_response('email', 'Has been previously invited')],
@@ -145,6 +199,15 @@ module Mutations
           if Invitation.where.not(
                id: current_user.invitations.unclaimed.pluck(:id)
              ).where(phone_number: phone_number).present?
+            log_event(
+              name: 'invitation-creation-failed',
+              source: 'Mutations::CreateInvitation',
+              data: {
+                errors: [
+                  error_response('phone_number', 'Has already been used')
+                ]
+              }
+            )
             return(
               OpenStruct.new(
                 invitation: nil,
@@ -165,6 +228,18 @@ module Mutations
       if existing_invite_for_me
         if existing_invite_for_me.phone_number !=
              current_user.phone_number.gsub(/[^0-9]/, '')
+          log_event(
+            name: 'invitation-creation-failed',
+            source: 'Mutations::CreateInvitation',
+            data: {
+              errors: [
+                error_response(
+                  'pending_invite',
+                  'current_user has pending invite but phone doesnt match'
+                )
+              ]
+            }
+          )
           return(
             OpenStruct.new(
               invitation: nil,
@@ -212,6 +287,11 @@ module Mutations
       end
 
       if invitation.persisted?
+        log_event(
+          name: 'invitation-created',
+          source: 'Mutations::CreateInvitation',
+          data: { id: invitation.id }
+        )
         OpenStruct.new(
           invitation: invitation, errors: [], pending_invitation_token: nil
         )

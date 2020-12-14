@@ -27,6 +27,11 @@ module Mutations
         )
       end
       unless password.present?
+        log_event(
+          name: 'password-update-failed',
+          source: 'Mutations::EditPassword',
+          data: { errors: [error_response('password', 'cannot be empty')] }
+        )
         return(
           OpenStruct.new(
             status: 'error',
@@ -35,6 +40,11 @@ module Mutations
         )
       end
       unless new_password.present?
+        log_event(
+          name: 'password-update-failed',
+          source: 'Mutations::EditPassword',
+          data: { errors: [error_response('new_password', 'cannot be empty')] }
+        )
         return(
           OpenStruct.new(
             status: 'error',
@@ -45,6 +55,13 @@ module Mutations
 
       if for_partner
         unless current_user.partner
+          log_event(
+            name: 'password-update-failed',
+            source: 'Mutations::EditPassword',
+            data: {
+              errors: [error_response('user', 'must have a partner first')]
+            }
+          )
           return(
             OpenStruct.new(
               status: 'error',
@@ -53,6 +70,11 @@ module Mutations
           )
         end
         if current_user.partner.tp_id
+          log_event(
+            name: 'password-update-failed',
+            source: 'Mutations::EditPassword',
+            data: { errors: [error_response('user', 'cannot do this')] }
+          )
           return(
             OpenStruct.new(
               status: 'error',
@@ -65,6 +87,11 @@ module Mutations
       pfm_user =
         for_partner ? current_user.partner.pfm_user : current_user.pfm_user
       unless pfm_user.valid_password?(password)
+        log_event(
+          name: 'password-update-failed',
+          source: 'Mutations::EditPassword',
+          data: { errors: [error_response('password', 'is incorrect')] }
+        )
         return(
           OpenStruct.new(
             status: 'error',
@@ -78,8 +105,14 @@ module Mutations
           UserMailer.profile_changed(user: current_user, fields: %w[password])
             .deliver
         end
+        log_event(name: 'password-updated', source: 'Mutations::EditPassword')
         return OpenStruct.new(status: 'ok', errors: [])
       else
+        log_event(
+          name: 'password-update-failed',
+          source: 'Mutations::EditPassword',
+          data: { errors: model_errors(pfm_user) }
+        )
         return OpenStruct.new(status: 'error', errors: model_errors(pfm_user))
       end
     end

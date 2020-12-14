@@ -39,6 +39,15 @@ module Mutations
 
           # if something goes wrong and the user doesnt get a TP id, return the error
           unless target.tp_id
+            log_event(
+              name: 'person-app-submission-failed',
+              source: 'Mutations::SubmitPersonApplication',
+              data: {
+                errors: [
+                  error_response('application', 'unable to submit application')
+                ]
+              }
+            )
             target.update(onboarding_status: User::ONBOARDING_STATUSES[:error])
             return(
               OpenStruct.new(
@@ -50,6 +59,15 @@ module Mutations
           end
         rescue ::Treasury::Errors::PersonApplicationError => e
           # if something is invalid, return the error from the person application
+          log_event(
+            name: 'person-app-submission-failed',
+            source: 'Mutations::SubmitPersonApplication',
+            data: {
+              errors: [
+                error_response('application', 'unable to submit application')
+              ]
+            }
+          )
           return(
             target.update(onboarding_status: User::ONBOARDING_STATUSES[:error])
             OpenStruct.new(
@@ -60,6 +78,12 @@ module Mutations
           )
         end
       end
+
+      log_event(
+        name: 'person-app-submitted',
+        source: 'Mutations::SubmitPersonApplication',
+        data: { id: target.id }
+      )
 
       target.update(
         completed_onboarding_at: target.completed_onboarding_at || Time.now.utc,

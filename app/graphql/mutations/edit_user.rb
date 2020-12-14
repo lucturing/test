@@ -137,7 +137,14 @@ module Mutations
         end
       end
 
-      current_user.pfm_user.update(to_update) if to_update.keys.size > 0
+      if to_update.keys.size > 0
+        current_user.pfm_user.update(to_update)
+        log_event(
+          name: 'pfm-user-updated',
+          source: 'Mutations::EditUser',
+          data: { updates: to_update.keys }
+        )
+      end
 
       if args_includes_address?(args) &&
            args[:skip_address_verify].to_s != 'true'
@@ -151,6 +158,15 @@ module Mutations
           ).verified?
 
         if !verified
+          log_event(
+            name: 'user-update-failed',
+            source: 'Mutations::EditUser',
+            data: {
+              errors: [
+                error_response('street_address_1', 'is not a valid address')
+              ]
+            }
+          )
           return(
             OpenStruct.new(
               user: current_user,
@@ -177,6 +193,18 @@ module Mutations
           ).verified?
 
         if !verified
+          log_event(
+            name: 'user-update-failed',
+            source: 'Mutations::EditUser',
+            data: {
+              errors: [
+                error_response(
+                  'mailing_street_address_1',
+                  'is not a valid address'
+                )
+              ]
+            }
+          )
           return(
             OpenStruct.new(
               user: current_user,
@@ -236,6 +264,8 @@ module Mutations
         UserMailer.profile_changed(user: current_user, fields: changed_fields)
           .deliver
       end
+
+      log_event(name: 'user-updated', source: 'Mutations::EditUser')
 
       return OpenStruct.new(user: current_user, errors: [])
     end

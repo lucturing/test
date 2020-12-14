@@ -49,6 +49,11 @@ module Mutations
       end
 
       unless pfm_user.valid_password?(password)
+        log_event(
+          name: 'forgot-password-failed',
+          source: 'Mutations::ResetForgotPassword',
+          data: { errors: [error_response('password', 'is incorrect')] }
+        )
         return(
           OpenStruct.new(
             status: 'error',
@@ -58,8 +63,17 @@ module Mutations
       end
 
       if pfm_user.update(password: new_password)
+        log_event(
+          name: 'forgot-password-updated',
+          source: 'Mutations::ResetForgotPassword'
+        )
         return OpenStruct.new(status: 'ok', errors: [])
       else
+        log_event(
+          name: 'forgot-password-failed',
+          source: 'Mutations::ResetForgotPassword',
+          data: { errors: [model_errors(pfm_user)] }
+        )
         return OpenStruct.new(status: 'error', errors: model_errors(pfm_user))
       end
     end

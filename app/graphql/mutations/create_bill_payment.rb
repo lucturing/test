@@ -64,8 +64,18 @@ module Mutations
         )
 
       if bill_payment && bill_payment.persisted? && creator.errors.empty?
+        log_event(
+          name: 'bill-payment-created',
+          source: 'Mutations::CreateBillPayment',
+          data: { id: bill_payment.id }
+        )
         OpenStruct.new(bill_payment: bill_payment, errors: [])
       else
+        log_event(
+          name: 'bill-counterparty-creation-failed',
+          source: 'Mutations::CreateBillCounterparty',
+          data: { errors: creator.errors.flatten }
+        )
         OpenStruct.new(
           bill_payment: nil,
           errors:

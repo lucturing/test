@@ -17,6 +17,9 @@ module Maintenance
       Transfers::SubmittalJob.perform_later if p_time.hour == TRANSFER_HOUR
       Mailers::DigestMailerJob.perform_later
       Accounts::BalanceSnapshotJob.perform_later if p_time.hour == SNAPSHOT_HOUR
+      if p_time.hour == SNAPSHOT_HOUR
+        ExternalAccounts::BalanceSnapshotJob.perform_later
+      end
       if p_time.hour == BALANCE_UPDATE_HOUR
         Accounts::BalanceNotificationJob.perform_later
       end
@@ -26,6 +29,7 @@ module Maintenance
         Transfers::StatusUpdaterJob.perform_later
       end
       Users::IvrKeyExpiryJob.perform_later
+      CheckDeposits::StatusCheckerJob.perform_later
       true
     end
 
@@ -44,6 +48,7 @@ module Maintenance
       Categories::FrequentlyUsedUpdaterJob.perform_later
       System::MetricsNotifierJob.perform_later
       DataSync::PreprodSyncJob.perform_later if ENV['SERVER_ENV'] == 'preprod'
+      ExternalAccounts::UpdateJob.perform_later
       true
     end
 

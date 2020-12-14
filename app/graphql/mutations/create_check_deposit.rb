@@ -51,6 +51,11 @@ module Mutations
       creator = CheckDeposits::Creator.new(**args.merge(user: current_user))
       creator.process
       if creator.errors.present?
+        log_event(
+          name: 'check-deposit-creation-failed',
+          source: 'Mutations::CreateCheckDeposit',
+          data: { errors: creator.errors }
+        )
         return(
           OpenStruct.new(
             check_deposit: nil,
@@ -63,11 +68,21 @@ module Mutations
       end
 
       unless creator.obj.id.present?
+        log_event(
+          name: 'check-deposit-creation-failed',
+          source: 'Mutations::CreateCheckDeposit',
+          data: { errors: model_errors(creator.obj) }
+        )
         return(
           OpenStruct.new(check_deposit: nil, errors: model_errors(creator.obj))
         )
       end
 
+      log_event(
+        name: 'check-deposit-created',
+        source: 'Mutations::CreateCheckDeposit',
+        data: { id: creator.obj.id }
+      )
       return OpenStruct.new(check_deposit: creator.obj, errors: [])
     end
   end
