@@ -16,7 +16,8 @@ RSpec.describe Transactions::Upserter do
       summary: 'ACME CORP VENDOR PMT',
       type: 'charge',
       wire: 'standard',
-      wire_id: 'wr-123'
+      wire_id: 'wr-123',
+      billpay_payment_id: 'bp-123'
     }
   end
 
@@ -57,7 +58,8 @@ RSpec.describe Transactions::Upserter do
           tp_ach_id: 'ach_1234567',
           tp_check_id: 'ck-123',
           tp_wire_id: 'wr-123',
-          tp_id: 'mtx_113333abcd'
+          tp_id: 'mtx_113333abcd',
+          tp_billpay_payment_id: 'bp-123'
         }
       )
     end

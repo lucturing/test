@@ -13,13 +13,15 @@ module Transactions
         :check_deposit,
         :goal,
         :comments,
-        :notes
+        :notes,
+        :bill_payment
       ).map do |t|
         OpenStruct.new(
           id: t.id,
           account: t.account,
           account_id: t.account_id,
           amount_in_cents: t.amount_in_cents,
+          bill_payment: t.bill_payment,
           category_name: t.category&.name,
           category: t.category,
           check_deposit: t.check_deposit,

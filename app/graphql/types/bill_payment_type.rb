@@ -29,5 +29,10 @@ module Types
     def deliver_by_date
       @object.deliver_by_date&.iso8601
     end
+
+    field :transaction, Types::TransactionType, null: true
+    def transaction
+      @object.trans.first
+    end
   end
 end

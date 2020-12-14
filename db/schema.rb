@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_12_14_033120) do
+ActiveRecord::Schema.define(version: 2020_12_14_172936) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -896,7 +896,10 @@ ActiveRecord::Schema.define(version: 2020_12_14_033120) do
     t.integer "category_id"
     t.integer "category_editor_id"
     t.integer "name_editor_id"
+    t.string "tp_billpay_payment_id"
+    t.integer "bill_payment_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
+    t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
     t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
     t.index ["code"], name: "index_trans_on_code"
