@@ -83,6 +83,7 @@ class User < ApplicationRecord
   has_many :email_logs
   has_many :check_deposits, as: :creator
   has_many :card_issue_records
+  has_many :external_accounts, as: :creator
 
   %i[
     first_name
@@ -114,6 +115,10 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def all_external_accounts
+    ExternalAccount.where(account_id: accounts.pluck(:id))
   end
 
   def categories

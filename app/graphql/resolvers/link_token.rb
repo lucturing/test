@@ -3,8 +3,10 @@ module Resolvers
     type String, null: true
 
     argument :counterparty_id, ID, required: false
+    argument :obj_id, ID, required: false
+    argument :obj_type, String, required: false
 
-    def resolve(counterparty_id: nil)
+    def resolve(counterparty_id: nil, obj_id: nil, obj_type: 'Counterparty')
       return nil unless current_user
 
       client = PlaidApi::Base.new.client
@@ -17,11 +19,34 @@ module Resolvers
         webhook: ENV.fetch('PLAID_CALLBACK_URL')
       }
 
-      if counterparty_id
-        cp = Counterparty.find_by(id: counterparty_id)
-        if cp
-          args[:access_token] = cp.plaid_access_token
-          args[:products] = []
+      if obj_type
+        # new flow
+        if obj_type == 'Counterparty'
+          cp = current_user.counterparties.find_by(id: obj_id)
+          if cp
+            args[:access_token] = cp.plaid_access_token
+            args[:products] = []
+          end
+        elsif obj_type == 'ExternalAccount'
+          acc = current_user.all_external_accounts.find_by(id: obj_id)
+          if acc
+            args[:access_token] = acc.plaid_access_token
+            args[:products] = []
+          else
+            args[:products] = %w[liabilities]
+            args[:account_filters] = {
+              credit: { account_subtypes: ['credit card'] }
+            }
+          end
+        end
+      else
+        # old flow - assume a counterparty
+        if counterparty_id
+          cp = Counterparty.find_by(id: counterparty_id)
+          if cp
+            args[:access_token] = cp.plaid_access_token
+            args[:products] = []
+          end
         end
       end
 
