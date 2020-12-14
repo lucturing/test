@@ -17,6 +17,9 @@ module Maintenance
       Transfers::SubmittalJob.perform_later if p_time.hour == TRANSFER_HOUR
       Mailers::DigestMailerJob.perform_later
       Accounts::BalanceSnapshotJob.perform_later if p_time.hour == SNAPSHOT_HOUR
+      if p_time.hour == SNAPSHOT_HOUR
+        ExternalAccounts::BalanceSnapshotJob.perform_later
+      end
       if p_time.hour == BALANCE_UPDATE_HOUR
         Accounts::BalanceNotificationJob.perform_later
       end
