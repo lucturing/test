@@ -4,7 +4,7 @@ class CheckDepositMailer < ApplicationMailer
   def returned(check_deposit:, user:)
     @user = user
     @check_deposit = check_deposit
-    @cta_url = check_deposit_url(check_deposit)
+    @cta_url = check_deposit_returned_url(check_deposit)
 
     if user.persisted?
       EmailLog.create(
@@ -39,7 +39,7 @@ class CheckDepositMailer < ApplicationMailer
   def error(check_deposit:, user:)
     @user = user
     @check_deposit = check_deposit
-    @cta_url = check_deposit_url(check_deposit)
+    @cta_url = check_deposit_errored_url(check_deposit)
 
     if user.persisted?
       EmailLog.create(
