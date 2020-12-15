@@ -8,9 +8,8 @@ module Resolvers
       return nil unless current_user
 
       base =
-        BillPayment.where(account_id: current_user.accounts.pluck(:id)).include(
-          :trans
-        )
+        BillPayment.where(account_id: current_user.accounts.pluck(:id))
+          .includes(:trans)
 
       if limit
         # all pending and hold
