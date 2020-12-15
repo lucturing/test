@@ -219,7 +219,7 @@ class User < ApplicationRecord
   end
 
   def team_member?
-    email.in?(ADMINS.values) || email.include?('@askzeta.com')
+    email.in?(ADMINS.values) || email.to_s.include?('@askzeta.com')
   end
 
   def push_tokens
