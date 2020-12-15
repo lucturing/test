@@ -89,7 +89,11 @@ class Admin::MailController < AdminController
               creator: User.new(pfm_user: PfmUser.new(first_name: 'Admin')),
               submitted_at: 1.day.ago
             ),
-          user: User.new(pfm_user: PfmUser.new(first_name: 'Admin'))
+          user:
+            User.new(
+              pfm_user:
+                PfmUser.new(first_name: 'Admin', email: current_admin.email)
+            )
         )
       elsif params[:t] == 'check_deposit_error'
         CheckDepositMailer.error(
@@ -98,7 +102,11 @@ class Admin::MailController < AdminController
               creator: User.new(pfm_user: PfmUser.new(first_name: 'Admin')),
               submitted_at: 1.day.ago
             ),
-          user: User.new(pfm_user: PfmUser.new(first_name: 'Admin'))
+          user:
+            User.new(
+              pfm_user:
+                PfmUser.new(first_name: 'Admin', email: current_admin.email)
+            )
         )
       else
         OpenStruct.new(body: '')
