@@ -82,6 +82,24 @@ class Admin::MailController < AdminController
         AccountMailer.direct_deposit(
           user: User.first, account: nil, no_attachment: true
         )
+      elsif params[:t] == 'check_deposit_returned'
+        CheckDepositMailer.returned(
+          check_deposit:
+            CheckDeposit.new(
+              creator: User.new(pfm_user: PfmUser.new(first_name: 'Admin')),
+              submitted_at: 1.day.ago
+            ),
+          user: User.new(pfm_user: PfmUser.new(first_name: 'Admin'))
+        )
+      elsif params[:t] == 'check_deposit_error'
+        CheckDepositMailer.error(
+          check_deposit:
+            CheckDeposit.new(
+              creator: User.new(pfm_user: PfmUser.new(first_name: 'Admin')),
+              submitted_at: 1.day.ago
+            ),
+          user: User.new(pfm_user: PfmUser.new(first_name: 'Admin'))
+        )
       else
         OpenStruct.new(body: '')
       end

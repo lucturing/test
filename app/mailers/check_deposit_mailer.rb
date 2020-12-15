@@ -4,14 +4,16 @@ class CheckDepositMailer < ApplicationMailer
   def returned(check_deposit:, user:)
     @user = user
     @check_deposit = check_deposit
-    @cta_url = check_deposit_url(check_deposit)
+    @cta_url = check_deposit_returned_url(check_deposit)
 
-    EmailLog.create(
-      user: @user,
-      email: @user.email,
-      mailer_class: 'CheckDepositMailer',
-      mailer: 'returned'
-    )
+    if user.persisted?
+      EmailLog.create(
+        user: @user,
+        email: @user.email,
+        mailer_class: 'CheckDepositMailer',
+        mailer: 'returned'
+      )
+    end
     headers['X-MC-Tags'] = 'check-deposit-returned'
     name =
       if check_deposit.creator.first_name.last == 2
@@ -22,14 +24,14 @@ class CheckDepositMailer < ApplicationMailer
 
     subject =
       if check_deposit.creator_id == user.id
-        'Your check was returned by the issuing bank'
+        'Your check was returned'
       else
-        "#{name} check was returned by the issuing bank"
+        "#{name} check was returned"
       end
 
     mail(
       to: @user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <no-reply@askzeta.com>',
       subject: subject
     )
   end
@@ -37,14 +39,16 @@ class CheckDepositMailer < ApplicationMailer
   def error(check_deposit:, user:)
     @user = user
     @check_deposit = check_deposit
-    @cta_url = check_deposit_url(check_deposit)
+    @cta_url = check_deposit_errored_url(check_deposit)
 
-    EmailLog.create(
-      user: @user,
-      email: @user.email,
-      mailer_class: 'CheckDepositMailer',
-      mailer: 'error'
-    )
+    if user.persisted?
+      EmailLog.create(
+        user: @user,
+        email: @user.email,
+        mailer_class: 'CheckDepositMailer',
+        mailer: 'error'
+      )
+    end
     headers['X-MC-Tags'] = 'check-deposit-error'
     name =
       if check_deposit.creator.first_name.last == 2
@@ -55,14 +59,14 @@ class CheckDepositMailer < ApplicationMailer
 
     subject =
       if check_deposit.creator_id == user.id
-        'Your check was could not be deposited'
+        'Your check was canceled'
       else
-        "#{name} check could not be deposited"
+        "#{name} check was canceled"
       end
 
     mail(
       to: @user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Zeta Concierge <no-reply@askzeta.com>',
       subject: subject
     )
   end
