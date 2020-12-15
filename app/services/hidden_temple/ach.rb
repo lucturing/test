@@ -6,6 +6,11 @@ module HiddenTemple
       @transfer = transfer
     end
 
+    def retrieve
+      resp = client.get(resource: "/aches/#{transfer.tp_id}").body
+      JSON.parse(resp)['ach']
+    end
+
     def params
       if transfer.from.is_a?(Goal) || transfer.to.is_a?(Goal)
         Transfers::Handlers::GoalAndCounterparty

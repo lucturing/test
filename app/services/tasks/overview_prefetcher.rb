@@ -9,7 +9,7 @@ module Tasks
     def process
       user.counterparties.map(&:update_balances)
       user.accounts.map do |account|
-        Accounts::Updater.new(account: account).process
+        Accounts::Updater.new(account: account).process(force_refresh: true)
         # warm cache
         account.account_number
         account.routing_number

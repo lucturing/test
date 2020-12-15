@@ -134,13 +134,8 @@ class Transfer < ApplicationRecord
 
   def update_from_tp
     return false unless tp_id
-
-    update(status: treasury_data.status, tp_error: treasury_data.error)
-    update(canceled_at: Time.now.utc) if treasury_data.status == 'canceled'
-  end
-
-  def treasury_data
-    @treasury_data ||= Treasury::Ach.new.retrieve(id: tp_id)
+    Transfers::Updater.new(transfer: self).process
+    Accounts::Updater.new(account: to).process(force_refresh: true)
   end
 
   def direction
