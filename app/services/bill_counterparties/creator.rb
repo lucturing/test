@@ -41,7 +41,8 @@ module BillCounterparties
           street_address_2: d.street_address_2,
           city: d.city,
           state: d.state,
-          zipcode: d.zipcode
+          zipcode: d.zipcode,
+          external_account_id: d.external_account_id
         )
 
       bcp.save

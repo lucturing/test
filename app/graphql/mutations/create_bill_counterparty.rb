@@ -9,6 +9,7 @@ module Mutations
     argument :city, String, required: true
     argument :state, String, required: true
     argument :zipcode, String, required: true
+    argument :external_account_id, String, required: false
 
     field :bill_counterparty, Types::BillCounterpartyType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -20,7 +21,8 @@ module Mutations
       street_address_2: nil,
       city:,
       state:,
-      zipcode:
+      zipcode:,
+      external_account_id: nil
     )
       unless current_user
         return(
@@ -51,7 +53,8 @@ module Mutations
             street_address_2: street_address_2,
             city: city,
             state: state,
-            zipcode: zipcode
+            zipcode: zipcode,
+            external_account_id: external_account_id
           }
         )
 

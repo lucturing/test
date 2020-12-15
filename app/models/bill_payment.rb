@@ -37,6 +37,7 @@ class BillPayment < ApplicationRecord
   belongs_to :creator, class_name: 'User'
   belongs_to :bill_counterparty
   belongs_to :canceler, polymorphic: true, optional: true
+  has_many :trans
 
   validates_presence_of :amount_in_cents,
                         :creator_id,

@@ -19,6 +19,10 @@ module Types
           Integer,
           null: true, description: 'The amount of the transaction in cents'
 
+    field :bill_payment,
+          Types::BillPaymentType,
+          null: true, description: 'The associated bill payment object'
+
     field :category_name,
           String,
           null: true, description: 'The category name of the transaction'

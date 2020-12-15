@@ -15,7 +15,20 @@ module DataSync
         ).run
       else
         [
-          { key: 'Kevin & Courtney', local_account_id: 7, remote_account_id: 1 }
+          {
+            key: 'Kevin & Courtney', local_account_id: 202, remote_account_id: 1
+          },
+          {
+            key: 'Jess & Brittany', local_account_id: 204, remote_account_id: 3
+          },
+          {
+            key: 'Aditi & Dalmar', local_account_id: 205, remote_account_id: 2
+          },
+          {
+            key: 'Simon & Christine',
+            local_account_id: 203,
+            remote_account_id: 5
+          }
         ].map do |set|
           PreprodSyncJob.perform_later(
             local_account_id: set[:local_account_id],
@@ -23,16 +36,6 @@ module DataSync
             key: set[:key]
           )
         end
-
-        # { key: 'Jess & Brittany', local_account_id: 9, remote_account_id: 3 },
-        #   {
-        #     key: 'Aditi & Dalmar', local_account_id: 197, remote_account_id: 2
-        #   },
-        #   {
-        #     key: 'Simon & Christine',
-        #     local_account_id: 103,
-        #     remote_account_id: 5
-        #   }
       end
     end
   end

@@ -64,7 +64,9 @@ module Transactions
           )
         end
 
-        tx.update(params.except(:name)) # dont update the name - user or vendor may have edited.
+        params[:bill_payment_id] = matched_bill_payment&.id
+
+        tx.update(params.except(:name)) # dont update the name - user may have edited.
 
         Goals::Adjuster.new(tx: tx).process if run_goal_adjuster
         Transfers::Disburser.new(tx: tx).process if run_transfer_disbursements
@@ -76,6 +78,7 @@ module Transactions
         params[:transfer_id] = matched_ach&.id
         params[:goal_id] = goal&.id
         params[:check_deposit_id] = matched_check&.id
+        params[:bill_payment_id] = matched_bill_payment&.id
         tx = Tran.create(params)
         Goals::Adjuster.new(tx: tx).process if tx.persisted? && tx.goal_id
         if tx.persisted? && tx.transfer_id
@@ -100,6 +103,12 @@ module Transactions
     def matched_check
       return nil unless data.check_id
       @matched_check ||= CheckDeposit.find_by(tp_id: data.check_id)
+    end
+
+    def matched_bill_payment
+      return nil unless data.billpay_payment_id
+      @matched_bill_payment ||=
+        BillPayment.find_by(tp_id: data.billpay_payment_id)
     end
 
     def goal
@@ -131,6 +140,7 @@ module Transactions
         tp_ach_id: data.ach_id,
         tp_check_id: data.check_id,
         tp_wire_id: data.wire_id,
+        tp_billpay_payment_id: data.billpay_payment_id,
         tp_id: data.id
       }
     end
