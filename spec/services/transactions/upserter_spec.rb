@@ -112,5 +112,40 @@ RSpec.describe Transactions::Upserter do
         subject.process
       end
     end
+
+    context 'from a check' do
+      let(:data) do
+        {
+          ach_id: 'ach_1234567',
+          amount: '1975.00',
+          balance: '256147.27',
+          check_id: 'ck-123',
+          check_number: '123',
+          date: '2017-11-27',
+          desc: 'EXT-XFER Sq. Nbr.: 123456',
+          fingerprint: '2k7vxetham4i1v3ceb5vs6',
+          id: 'mtx_113333abcd',
+          summary: 'ACME CORP VENDOR PMT',
+          type: 'charge'
+        }
+      end
+      it 'runs the check deposit completion estimator' do
+        check_deposit =
+          create(
+            :check_deposit,
+            tp_id: 'ck-123',
+            to: account,
+            creator: account.users.first,
+            amount_in_cents: 1234
+          )
+        comp =
+          CheckDeposits::CompletionEstimator.new(check_deposit: check_deposit)
+        expect(comp).to receive(:update)
+        expect(CheckDeposits::CompletionEstimator).to receive(:new).with(
+          check_deposit: check_deposit
+        ).and_return comp
+        subject.process
+      end
+    end
   end
 end

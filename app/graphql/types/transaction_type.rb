@@ -110,5 +110,9 @@ module Types
           String,
           null: true,
           description: 'The date the associated transfer will be completed'
+    field :check_deposit_completion_estimate,
+          String,
+          null: true,
+          description: 'The date the associated check deposit will be completed'
   end
 end

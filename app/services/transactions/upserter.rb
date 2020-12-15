@@ -70,6 +70,10 @@ module Transactions
 
         Goals::Adjuster.new(tx: tx).process if run_goal_adjuster
         Transfers::Disburser.new(tx: tx).process if run_transfer_disbursements
+        if matched_check
+          CheckDeposits::CompletionEstimator.new(check_deposit: matched_check)
+            .update
+        end
       else
         params[:transfer_id] = matched_ach&.id
         params[:goal_id] = goal&.id
@@ -79,6 +83,10 @@ module Transactions
         Goals::Adjuster.new(tx: tx).process if tx.persisted? && tx.goal_id
         if tx.persisted? && tx.transfer_id
           Transfers::Disburser.new(tx: tx).process
+        end
+        if matched_check
+          CheckDeposits::CompletionEstimator.new(check_deposit: matched_check)
+            .update
         end
       end
 
