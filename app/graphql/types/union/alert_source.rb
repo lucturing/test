@@ -21,7 +21,7 @@ class Types::Union::AlertSource < Types::Union::Base
     elsif object.is_a? Conversation
       Types::ConversationType
     elsif object.is_a? CheckDeposit
-      Types::ChecekDepositType
+      Types::CheckDepositType
     end
   end
 end
