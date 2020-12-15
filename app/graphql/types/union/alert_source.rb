@@ -5,7 +5,8 @@ class Types::Union::AlertSource < Types::Union::Base
                  Types::UserType,
                  Types::InvitationType,
                  Types::TransactionType,
-                 Types::ConversationType
+                 Types::ConversationType,
+                 Types::CheckDepositType
 
   def self.resolve_type(object, context)
     if object.is_a? Account
