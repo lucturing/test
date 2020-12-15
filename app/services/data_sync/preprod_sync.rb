@@ -50,10 +50,10 @@ module DataSync
         raise Exception.new("Local relationship couldnt be found for #{key}")
       end
       @remote_relationship =
-        Relationship.where(
+        SourceRelationship.where(
           user_ids: [remote_primary.id.to_s, remote_partner.id.to_s]
         ).or(
-          Relationship.where(
+          SourceRelationship.where(
             user_ids: [remote_partner.id.to_s, remote_primary.id.to_s]
           )
         ).first
@@ -319,6 +319,10 @@ module DataSync
 
   class SourceGoal < ::SourceBase
     self.table_name = 'goals'
+  end
+
+  class SourceRelationship < ::SourceBase
+    self.table_name = 'relationships'
   end
 
   class SourceTran < ::SourceBase
