@@ -21,8 +21,6 @@
 #
 
 class PushRollup < ApplicationRecord
-  ADMIN_ONLY_EVENTS = %w[]
-
   has_many :push_events
   belongs_to :user
   has_many :push_notification_logs
@@ -49,20 +47,10 @@ class PushRollup < ApplicationRecord
     self.delivered_meta = meta
 
     update(status: 'delivering') # this prevents a double send
-    if user_should_receive?
-      update_args = {
-        status: deliver_to_push_tokens, delivered_at: Time.now.utc
-      }
-    else
-      update_args = { status: 'skipped', delivered_at: Time.now.utc }
-    end
+    update_args = { status: deliver_to_push_tokens, delivered_at: Time.now.utc }
 
     update(update_args)
     status == 'delivered'
-  end
-
-  def user_should_receive?
-    event.in?(ADMIN_ONLY_EVENTS) ? user.admin? : true
   end
 
   def expo_adapter
