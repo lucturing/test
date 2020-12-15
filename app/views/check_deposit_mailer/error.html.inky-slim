@@ -2,15 +2,12 @@ container{style="background-color: #F8F8F8;"}
   = render partial: 'mailer_shared/logo_header'
   row
     columns
-      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/application_reminder.png"}
+      p
+        ' Hi #{@user.first_name},
+        br
+        br
+        ' The check you submitted for deposit on #{@check_deposit.submitted_at.strftime('%b %d, %Y')} was canceled. Click below to view the check. If you have any questions, or need assistance, send us a message.
       spacer{size="16"}
-
-      h1.bold Check could not be deposited.
-
-      spacer{size="16"}
-
-      p If this was you, you can safely ignore this message. If this wasn't you, get in touch with us to get this sorted out ASAP.
-      spacer{size="16"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Contact Your Concierge"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Check"}
 
       = render partial: "mailer_shared/footer"
