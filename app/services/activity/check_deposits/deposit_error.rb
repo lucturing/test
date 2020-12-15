@@ -28,6 +28,7 @@ module Activity
           title: title,
           subtitle: subtitle,
           event: event,
+          source: deposit,
           meta: meta.merge(grouping: grouping)
         )
 
