@@ -48,6 +48,11 @@ module Types
       @object.completion_estimate&.iso8601
     end
 
+    field :error, String, null: true
+    def error
+      @object.tp_error || @object.error_message
+    end
+
     field :disbursements, [Types::DisbursementType], null: true
   end
 end

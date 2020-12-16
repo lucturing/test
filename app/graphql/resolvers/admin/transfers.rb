@@ -17,7 +17,9 @@ module Resolvers
         )
         creator = ::User.find_by(id: creator_id)
         transfers =
-          Transfer.where(creator_id: [creator.id, creator.partner&.id].compact)
+          ::Transfer.where(
+            creator_id: [creator.id, creator.partner&.id].compact
+          )
       end
     end
   end
