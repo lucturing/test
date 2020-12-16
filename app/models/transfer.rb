@@ -128,8 +128,26 @@ class Transfer < ApplicationRecord
     end
   end
 
+  def frequency
+    recurring_transfer ? recurring_transfer.frequency : 'onetime'
+  end
+
   def editable?
     !processed_at.present?
+  end
+
+  def error_category
+    return nil unless status.in?(%w[canceled error returned])
+    return nil if status == 'canceled' && canceled_by_user
+
+    if error_message.to_s.include?('counterparty')
+      'counterparty'
+    elsif error_message.to_s.include?('fund') ||
+          tp_error.to_s == 'non-sufficient funds'
+      'funds'
+    elsif 'error'
+      'error'
+    end
   end
 
   def update_from_tp

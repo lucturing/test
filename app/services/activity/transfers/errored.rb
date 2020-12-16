@@ -96,6 +96,10 @@ module Activity
           event: EVENT,
           meta: meta.merge(grouping: 'transfers')
         ).create
+
+        if transfer.creator.id == user.id
+          TransferMailer.error(transfer: transfer, user: user).deliver
+        end
       end
 
       def process_async
