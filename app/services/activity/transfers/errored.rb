@@ -86,6 +86,7 @@ module Activity
           title: title,
           subtitle: alert_body,
           event: event,
+          source: transfer,
           meta: meta.merge(grouping: 'transfers')
         )
         PushNotifications::Creator.new(
