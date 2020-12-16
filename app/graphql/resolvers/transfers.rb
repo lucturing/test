@@ -15,7 +15,7 @@ module Resolvers
       exclude_completed: false,
       exclude_book: false
     )
-      return Transfer.none unless current_user
+      return ::Transfer.none unless current_user
 
       user_ids = [current_user.id, current_user.partner&.id].compact
       base =

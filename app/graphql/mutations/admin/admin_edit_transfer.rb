@@ -27,7 +27,7 @@ module Mutations
           conversation_id: context.dig(:log_params, :conversation_id)
         )
         if cancel_now
-          transfer = Transfer.find_by(id: tran_id)
+          transfer = ::Transfer.find_by(id: tran_id)
           transfer.cancel!(by_user: false)
         end
         OpenStruct.new(errors: [], transfer: transfer)
