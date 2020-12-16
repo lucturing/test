@@ -15,7 +15,7 @@ module Resolvers
 
       transfers =
         ::Transfer.where(creator_id: user_ids, from: account).or(
-          Transfer.where(creator_id: user_ids, to: account)
+          ::Transfer.where(creator_id: user_ids, to: account)
         ).or(
           ::Transfer.where(
             creator_id: user_ids, from_type: 'Counterparty', to_type: 'Goal'
