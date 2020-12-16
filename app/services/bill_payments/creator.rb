@@ -62,12 +62,28 @@ module BillPayments
           deliver_by_date: response.data.deliver_by_date
         )
       else
-        bp.update(
-          processed_at: Time.now.utc,
-          tp_error: response.data.error,
-          tp_status: response.data.status
-        )
-        set_error('amount_in_cents', 'Could not be scheduled')
+        if response.data.error.present?
+          err = response.data.error.to_s
+          if err.include?('cannot be made on start date')
+            if bp.send_date <= Date.today
+              cutoff_time = Time.parse("#{bp.send_date} 15:00:00.000Z")
+              set_error(
+                'start_date',
+                "It's past today's cut-off time, this will need scheduled for the next business day"
+              )
+            else
+              set_error(
+                'start_date',
+                "This can't be scheduled for a Saturday, Sunday, or a holiday."
+              )
+            end
+          else
+            set_error('amount_in_cents', 'Could not be scheduled')
+          end
+        else
+          set_error('amount_in_cents', 'Could not be scheduled')
+        end
+        bp.destroy
       end
       bp
     end
