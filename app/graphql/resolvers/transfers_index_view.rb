@@ -3,7 +3,7 @@ module Resolvers
     type [Types::TransferType], null: true
 
     def resolve
-      return Transfer.none unless current_user
+      return ::Transfer.none unless current_user
 
       user_ids = [current_user.id, current_user.partner&.id].compact
       ids =

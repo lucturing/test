@@ -5,9 +5,9 @@ module Resolvers
     argument :account_id, ID, required: false
 
     def resolve(account_id:)
-      return Transfer.none unless current_user
+      return ::Transfer.none unless current_user
       account = current_user.accounts.find_by(id: account_id)
-      return Transfer.none unless account
+      return ::Transfer.none unless account
 
       user_ids = [current_user.id, current_user.partner&.id].compact
 
