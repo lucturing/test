@@ -27,6 +27,14 @@ module RouteHelper
     to_url "check_deposits/errored?id=#{obj.id}"
   end
 
+  def transfer_returned_url(obj)
+    to_url "transfers?id=#{obj.id}"
+  end
+
+  def transfer_errored_url(obj)
+    to_url "transfers?id=#{obj.id}"
+  end
+
   def to_url(path)
     ENV.fetch('EMAIL_HOST_URL', 'http://localhost:3000') + '/' + path
   end
