@@ -19,6 +19,10 @@ module Types
           Integer,
           null: true, description: 'The amount of the transaction in cents'
 
+    field :bill_payment,
+          Types::BillPaymentType,
+          null: true, description: 'The associated bill payment object'
+
     field :category_name,
           String,
           null: true, description: 'The category name of the transaction'
@@ -106,5 +110,9 @@ module Types
           String,
           null: true,
           description: 'The date the associated transfer will be completed'
+    field :check_deposit_completion_estimate,
+          String,
+          null: true,
+          description: 'The date the associated check deposit will be completed'
   end
 end

@@ -3,6 +3,9 @@ require 'rails_helper'
 RSpec.describe CheckDeposits::Updater do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
+  let!(:rel) do
+    Relationship.create_couple(user: user, partner: account.users.last)
+  end
 
   let(:args) do
     {
@@ -77,12 +80,11 @@ RSpec.describe CheckDeposits::Updater do
                                         'error' => ''
                                       }
                                     )
-      expect(ActivityEvent).to receive(:create).with(
-        user: user,
-        event: Activity::CheckDeposits::DepositError::EVENT,
-        meta: { id: deposit.id }
-      )
-      subject.process
+      expect { subject.process }.to change(ActivityEvent, :count).by(2)
+      expect(
+        ActivityEvent.where(event: Activity::CheckDeposits::DepositError::EVENT)
+          .pluck(:user_id)
+      ).to match_array [user.id, user.partner.id]
     end
 
     it 'doesnt create an activity event if the status already was error' do
@@ -110,12 +112,12 @@ RSpec.describe CheckDeposits::Updater do
                                         'error' => ''
                                       }
                                     )
-      expect(ActivityEvent).to receive(:create).with(
-        user: user,
-        event: Activity::CheckDeposits::ReturnedError::EVENT,
-        meta: { id: deposit.id }
-      )
-      subject.process
+      expect { subject.process }.to change(ActivityEvent, :count).by(2)
+      expect(
+        ActivityEvent.where(
+          event: Activity::CheckDeposits::ReturnedError::EVENT
+        ).pluck(:user_id)
+      ).to match_array [user.id, user.partner.id]
     end
 
     it 'doesnt create an activity event if the status already was returned' do

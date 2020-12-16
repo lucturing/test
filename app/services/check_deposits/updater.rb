@@ -18,18 +18,33 @@ module CheckDeposits
         amount_in_cents: (BigDecimal(tp_data['amount']) * 100).to_i,
         tp_error: tp_data['error']
       )
+
       if previous_status != 'error' && obj.tp_status == 'error'
         ActivityEvent.create(
           user: obj.creator,
           event: Activity::CheckDeposits::DepositError::EVENT,
           meta: { id: obj.id }
         )
+        if obj.creator.partner
+          ActivityEvent.create(
+            user: obj.creator.partner,
+            event: Activity::CheckDeposits::DepositError::EVENT,
+            meta: { id: obj.id }
+          )
+        end
       elsif previous_status != 'returned' && obj.tp_status == 'returned'
         ActivityEvent.create(
           user: obj.creator,
           event: Activity::CheckDeposits::ReturnedError::EVENT,
           meta: { id: obj.id }
         )
+        if obj.creator.partner
+          ActivityEvent.create(
+            user: obj.creator.partner,
+            event: Activity::CheckDeposits::ReturnedError::EVENT,
+            meta: { id: obj.id }
+          )
+        end
       end
     end
   end

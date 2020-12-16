@@ -18,6 +18,7 @@
 #  account_id          :integer          not null
 #  creator_id          :integer          not null
 #  deleter_id          :integer
+#  external_account_id :string
 #  tp_id               :string
 #
 # Indexes

@@ -16,7 +16,8 @@ RSpec.describe Transactions::Upserter do
       summary: 'ACME CORP VENDOR PMT',
       type: 'charge',
       wire: 'standard',
-      wire_id: 'wr-123'
+      wire_id: 'wr-123',
+      billpay_payment_id: 'bp-123'
     }
   end
 
@@ -57,7 +58,8 @@ RSpec.describe Transactions::Upserter do
           tp_ach_id: 'ach_1234567',
           tp_check_id: 'ck-123',
           tp_wire_id: 'wr-123',
-          tp_id: 'mtx_113333abcd'
+          tp_id: 'mtx_113333abcd',
+          tp_billpay_payment_id: 'bp-123'
         }
       )
     end
@@ -107,6 +109,41 @@ RSpec.describe Transactions::Upserter do
       it 'runs the transfer disburser' do
         expect(Transfers::Disburser).to receive(:new).and_call_original
         expect_any_instance_of(Transfers::Disburser).to receive(:process)
+        subject.process
+      end
+    end
+
+    context 'from a check' do
+      let(:data) do
+        {
+          ach_id: 'ach_1234567',
+          amount: '1975.00',
+          balance: '256147.27',
+          check_id: 'ck-123',
+          check_number: '123',
+          date: '2017-11-27',
+          desc: 'EXT-XFER Sq. Nbr.: 123456',
+          fingerprint: '2k7vxetham4i1v3ceb5vs6',
+          id: 'mtx_113333abcd',
+          summary: 'ACME CORP VENDOR PMT',
+          type: 'charge'
+        }
+      end
+      it 'runs the check deposit completion estimator' do
+        check_deposit =
+          create(
+            :check_deposit,
+            tp_id: 'ck-123',
+            to: account,
+            creator: account.users.first,
+            amount_in_cents: 1234
+          )
+        comp =
+          CheckDeposits::CompletionEstimator.new(check_deposit: check_deposit)
+        expect(comp).to receive(:update)
+        expect(CheckDeposits::CompletionEstimator).to receive(:new).with(
+          check_deposit: check_deposit
+        ).and_return comp
         subject.process
       end
     end

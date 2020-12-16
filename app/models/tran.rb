@@ -23,12 +23,14 @@
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null
 #  account_id                 :integer          not null
+#  bill_payment_id            :integer
 #  category_editor_id         :integer
 #  category_id                :integer
 #  check_deposit_id           :integer
 #  goal_id                    :integer
 #  name_editor_id             :integer
 #  tp_ach_id                  :string
+#  tp_billpay_payment_id      :string
 #  tp_check_id                :string
 #  tp_id                      :string
 #  tp_wire_id                 :string
@@ -38,6 +40,7 @@
 # Indexes
 #
 #  index_trans_on_account_id                  (account_id)
+#  index_trans_on_bill_payment_id             (bill_payment_id)
 #  index_trans_on_category_id                 (category_id)
 #  index_trans_on_check_deposit_id            (check_deposit_id)
 #  index_trans_on_code                        (code)
@@ -60,6 +63,8 @@ class Tran < ApplicationRecord
   belongs_to :transfer, optional: true
   belongs_to :goal, optional: true
   belongs_to :check_deposit, optional: true
+  belongs_to :bill_payment, optional: true
+
   has_one :conversation, as: :source
   has_many :comments, through: :conversation
   belongs_to :category, optional: true
@@ -122,6 +127,11 @@ class Tran < ApplicationRecord
   def transfer_completion_estimate
     return nil unless transfer_id
     transfer&.completion_estimate&.iso8601
+  end
+
+  def check_deposit_completion_estimate
+    return nil unless check_deposit_id
+    check_deposit&.completion_estimate&.iso8601
   end
 
   def ensure_category

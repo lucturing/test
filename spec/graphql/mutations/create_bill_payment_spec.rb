@@ -115,6 +115,9 @@ describe Mutations::CreateBillPayment do
               id
             }
             canceledAt
+            transactions {
+              id
+            }
           }
 
           errors {
@@ -158,6 +161,7 @@ describe Mutations::CreateBillPayment do
       expect(bp['canceler']).to eq nil
       expect(bp['canceledAt']).to eq nil
       expect(bp['deliverByDate']).to eq '2020-10-10'
+      expect(bp['transaction']).to eq nil
     end
   end
 end

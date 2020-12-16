@@ -19,6 +19,7 @@ module Activity
       card_unfrozen: Activity::Cards::Unfrozen,
       card_stolen: Activity::Cards::Stolen,
       check_deposit_error: Activity::CheckDeposits::DepositError,
+      check_deposit_returned: Activity::CheckDeposits::ReturnedError,
       check_deposit_partner_submitted:
         Activity::CheckDeposits::PartnerSubmitted,
       check_deposit_returned_error: Activity::CheckDeposits::ReturnedError,
