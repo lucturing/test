@@ -36,7 +36,7 @@ module DataSync
       @remote_primary =
         SourceUser.find_by(id: remote_user_ids, user_type: 'primary')
       @remote_partner =
-        SourceUser.find_by(id: remote_user_ids, user_type: 'primary')
+        SourceUser.find_by(id: remote_user_ids, user_type: 'partner')
 
       @local_relationship =
         Relationship.where(
