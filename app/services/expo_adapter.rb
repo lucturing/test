@@ -1,13 +1,12 @@
 class ExpoAdapter
-  def deliver(token:, title:, body:, type:, data: {}, rollup: nil)
+  def deliver(token:, title:, body:, type:, data: {}, rollup: nil, badge: nil)
     return false if should_gate_check? && !whitelisted?(token)
     args = {
       to: token,
       title: deliverable_title(title),
       body: body,
-      data:
-        # merge all the messaging into data so mobile app can handle foreground receipt
-        data.merge(type: type, title: deliverable_title(title), body: body)
+      badge: badge, # merge all the messaging into data so mobile app can handle foreground receipt
+      data: data.merge(type: type, title: deliverable_title(title), body: body)
     }
 
     response = handle_delivery_and_log(args: args, rollup: rollup)
