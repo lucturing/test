@@ -5,9 +5,9 @@ class ExpoAdapter
       to: token,
       title: deliverable_title(title),
       body: body,
-      badge: badge, # merge all the messaging into data so mobile app can handle foreground receipt
       data: data.merge(type: type, title: deliverable_title(title), body: body)
     }
+    args[:badge] = badge if badge
 
     response = handle_delivery_and_log(args: args, rollup: rollup)
     single_response = response[0] || {}
