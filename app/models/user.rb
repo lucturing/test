@@ -84,6 +84,7 @@ class User < ApplicationRecord
   has_many :check_deposits, as: :creator
   has_many :card_issue_records
   has_many :external_accounts, as: :creator
+  has_many :device_registrations
 
   %i[
     first_name

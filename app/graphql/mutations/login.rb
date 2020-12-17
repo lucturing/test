@@ -6,6 +6,7 @@ module Mutations
     argument :password, String, required: true
     argument :platform, String, required: false
     argument :global_tracking_id, String, required: false
+    argument :duuid, String, required: false
 
     field :token, String, null: true
     field :global_tracking_id, String, null: true
@@ -16,7 +17,9 @@ module Mutations
 
     field :errors, [Types::ErrorType], null: false
 
-    def resolve(email:, password:, platform: 'mobile', global_tracking_id: nil)
+    def resolve(
+      email:, password:, platform: 'mobile', global_tracking_id: nil, duuid: nil
+    )
       return unless email.present? && password.present?
 
       pfm_user = PfmUser.find_by(email: email.downcase)
@@ -85,6 +88,16 @@ module Mutations
         end
       end
 
+      new_device = false
+      if duuid
+        unless user.device_registrations.exists?(duuid: duuid)
+          new_device = true
+          user.device_registrations.create(duuid: duuid)
+        end
+      end
+
+      new_location = false
+
       {
         user: user,
         token: pfm_user.auth_token,
@@ -92,7 +105,9 @@ module Mutations
         errors: [],
         global_tracking_id: user.global_tracking_id,
         new_user: new_user,
-        pending_invitation_token: nil
+        pending_invitation_token: nil,
+        new_device: new_device,
+        new_location: new_location
       }
     end
   end

@@ -7,6 +7,7 @@ module Mutations
     argument :target, String, required: false
     argument :data, String, required: false
     argument :global_id, String, required: false
+    argument :duuid, String, required: false
 
     field :ok, Boolean, null: false
 
@@ -16,10 +17,16 @@ module Mutations
       target: 'system',
       data: nil,
       global_id: nil,
-      utm_data: {}
+      utm_data: {},
+      duuid: nil
     )
       if current_user
         identity = current_user.reportable_identity
+        if duuid
+          unless current_user.device_registrations.exists?(duuid: duuid)
+            current_user.device_registrations.create(duuid: duuid)
+          end
+        end
       elsif global_id.present? || global_id_cookie.present?
         identity =
           PfmIdentity.find_by(global_id: (global_id || global_id_cookie))
@@ -29,6 +36,8 @@ module Mutations
         identity.update(ip_address: request_ip)
         e =
           AnalyticsEvent.new(
+            user: current_user,
+            duuid: duuid,
             pfm_identity: identity,
             name: name,
             target: target,

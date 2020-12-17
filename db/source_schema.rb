@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_12_14_214158) do
+ActiveRecord::Schema.define(version: 2020_12_17_211852) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -192,7 +192,10 @@ ActiveRecord::Schema.define(version: 2020_12_14_214158) do
     t.string "ip_address"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "user_id"
+    t.string "duuid"
     t.index ["reportable_identity_id"], name: "index_analytics_events_on_reportable_identity_id"
+    t.index ["user_id"], name: "index_analytics_events_on_user_id"
   end
 
   create_table "balance_snapshots", force: :cascade do |t|
@@ -530,6 +533,16 @@ ActiveRecord::Schema.define(version: 2020_12_14_214158) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["code"], name: "index_device_pins_on_code"
     t.index ["pfm_user_id"], name: "index_device_pins_on_pfm_user_id"
+  end
+
+  create_table "device_registrations", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "name"
+    t.string "duuid", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["duuid"], name: "index_device_registrations_on_duuid"
+    t.index ["user_id"], name: "index_device_registrations_on_user_id"
   end
 
   create_table "device_tokens", force: :cascade do |t|
