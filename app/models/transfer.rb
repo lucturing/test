@@ -145,7 +145,7 @@ class Transfer < ApplicationRecord
     elsif error_message.to_s.include?('fund') ||
           tp_error.to_s == 'non-sufficient funds'
       'funds'
-    elsif 'error'
+    else
       'error'
     end
   end
