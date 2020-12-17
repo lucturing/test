@@ -31,12 +31,15 @@ module Transfers
 
       if transfer.status == 'error' && previous_status != 'error'
         ActivityEvent.create(
-          user: transfer.creator, event: Activity::Transfers::Errored::EVENT
+          user: transfer.creator,
+          event: Activity::Transfers::Errored::EVENT,
+          meta: { id: transfer.id }
         )
         if transfer.creator.partner
           ActivityEvent.create(
             user: transfer.creator.partner,
-            event: Activity::Transfers::Errored::EVENT
+            event: Activity::Transfers::Errored::EVENT,
+            meta: { id: transfer.id }
           )
         end
       elsif transfer.status == 'returned' && previous_status != 'returned'
@@ -46,7 +49,8 @@ module Transfers
         if transfer.creator.partner
           ActivityEvent.create(
             user: transfer.creator.partner,
-            event: Activity::Transfers::Returned::EVENT
+            event: Activity::Transfers::Returned::EVENT,
+            meta: { id: transfer.id }
           )
         end
       end
