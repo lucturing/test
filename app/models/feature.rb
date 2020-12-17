@@ -2,7 +2,8 @@ class Feature
   DEFAULTS = {
     'overview_charts' => false,
     'mobile_check_deposit' => false,
-    'credit_card_reserve' => false
+    'credit_card_reserve' => false,
+    'mail_a_check' => false
   }
 
   def self.all
