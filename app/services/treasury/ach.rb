@@ -25,12 +25,6 @@ module Treasury
       client.get(resource: "#{RESOURCE}/#{id}").data
     end
 
-    def update(id:)
-      data = retrieve(id: id)
-      t = Transfer.find_by(tp_id: id)
-      t.update(effective_date: data.effective_date, status: data.status)
-    end
-
     def cancel(id:)
       client.post(
         resource: "#{RESOURCE}/#{id}",

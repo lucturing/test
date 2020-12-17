@@ -6,6 +6,7 @@ class Types::Union::AlertSource < Types::Union::Base
                  Types::InvitationType,
                  Types::TransactionType,
                  Types::ConversationType,
+                 Types::TransferType,
                  Types::CheckDepositType
 
   def self.resolve_type(object, context)
@@ -21,6 +22,8 @@ class Types::Union::AlertSource < Types::Union::Base
       Types::TransactionType
     elsif object.is_a? Conversation
       Types::ConversationType
+    elsif object.is_a? Transfer
+      Types::TransferType
     elsif object.is_a? CheckDeposit
       Types::CheckDepositType
     end

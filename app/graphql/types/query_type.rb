@@ -30,7 +30,10 @@ class Types::QueryType < Types::BaseObject
   field :overview_coming_up, resolver: Resolvers::OverviewComingUp, null: true
   field :transaction, resolver: Resolvers::Transaction, null: true
   field :transactions, resolver: Resolvers::Transactions, null: true
+  field :transfer, resolver: Resolvers::Transfer, null: true
   field :transfers, resolver: Resolvers::Transfers, null: true
+  field :transfers_index_view,
+        resolver: Resolvers::TransfersIndexView, null: true
   field :pending_invitation, resolver: Resolvers::PendingInvitation
   field :push_settings, resolver: Resolvers::PushSettings
   field :ping, resolver: Resolvers::Ping

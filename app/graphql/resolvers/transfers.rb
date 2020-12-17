@@ -15,20 +15,20 @@ module Resolvers
       exclude_completed: false,
       exclude_book: false
     )
-      return Transfer.none unless current_user
+      return ::Transfer.none unless current_user
 
       user_ids = [current_user.id, current_user.partner&.id].compact
       base =
         if obj_type && obj_id
-          Transfer.where(
+          ::Transfer.where(
             creator_id: user_ids, from_type: obj_type, from_id: obj_id
           ).or(
-            Transfer.where(
+            ::Transfer.where(
               creator_id: user_ids, to_type: obj_type, to_id: obj_id
             )
           )
         else
-          Transfer.where(creator_id: user_ids)
+          ::Transfer.where(creator_id: user_ids)
         end.not_canceled
 
       base =

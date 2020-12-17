@@ -31,8 +31,10 @@ module Accounts
       @account = account
     end
 
-    def process
-      Accounts::Balance.new(account: account).fetch(force_refresh: true)
+    def process(force_refresh:)
+      Accounts::Balance.new(account: account).fetch(
+        force_refresh: force_refresh
+      )
 
       trans_from_time =
         if account.last_transaction_posted_at

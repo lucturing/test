@@ -56,10 +56,10 @@ class Transfer < ApplicationRecord
                         :creator_id,
                         :creator_type
   CANCELED_STATUS = 'canceled'
-  SUBMITTED_STATUSES = %w[pending canceled processing sent returned]
+  SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
   DEFAULT_SERVICE = 'standard'
   DEFAULT_SEC_CODE = 'web'
-  COMPLETED_STATUSES = %w[canceled sent returned]
+  COMPLETED_STATUSES = %w[canceled sent returned error]
 
   scope :unprocessed,
         lambda {
@@ -128,19 +128,32 @@ class Transfer < ApplicationRecord
     end
   end
 
+  def frequency
+    recurring_transfer ? recurring_transfer.frequency : 'onetime'
+  end
+
   def editable?
     !processed_at.present?
   end
 
-  def update_from_tp
-    return false unless tp_id
+  def error_category
+    return nil unless status.in?(%w[canceled error returned])
+    return nil if status == 'canceled' && canceled_by_user
 
-    update(status: treasury_data.status, tp_error: treasury_data.error)
-    update(canceled_at: Time.now.utc) if treasury_data.status == 'canceled'
+    if error_message.to_s.include?('counterparty')
+      'counterparty'
+    elsif error_message.to_s.include?('fund') ||
+          tp_error.to_s == 'non-sufficient funds'
+      'funds'
+    elsif 'error'
+      'error'
+    end
   end
 
-  def treasury_data
-    @treasury_data ||= Treasury::Ach.new.retrieve(id: tp_id)
+  def update_from_tp
+    return false unless tp_id
+    Transfers::Updater.new(transfer: self).process
+    Accounts::Updater.new(account: to).process(force_refresh: true)
   end
 
   def direction

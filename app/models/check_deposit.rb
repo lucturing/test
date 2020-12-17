@@ -55,6 +55,7 @@ class CheckDeposit < ApplicationRecord
 
   def update_from_tp
     CheckDeposits::Updater.new(check_deposit: self).process
+    Accounts::Updater.new(account: to).process(force_refresh: true)
     self.reload
   end
 
@@ -76,13 +77,9 @@ class CheckDeposit < ApplicationRecord
     end
   end
 
-  def deposit
-    if tp_id.present?
-      raise Exception.new("#{self.class} ##{id} has already been submitted")
-    end
-
-    Treasury::CheckDeposit.new.create(
-      params: {
+  def deposit_params
+    @deposit_params ||=
+      {
         account_id: deposit_account.tp_id,
         amount: '%.2f' % (amount_in_cents.to_f / 100),
         back_image_file_id: back_tp_file_id,
@@ -90,7 +87,13 @@ class CheckDeposit < ApplicationRecord
         device: { os_name: os_name, os_version: os_version },
         person_id: creator.tp_person_id
       }
-    )
+  end
+
+  def deposit
+    if tp_id.present?
+      raise Exception.new("#{self.class} ##{id} has already been submitted")
+    end
+    Treasury::CheckDeposit.new.create(params: deposit_params)
   end
 
   # DO NOT USE PROGAMMATICALLY. ONLY USE IF YOU KNOW WHAT YOURE DOING

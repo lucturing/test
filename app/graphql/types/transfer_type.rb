@@ -17,13 +17,7 @@ module Types
     end
 
     field :frequency, String, null: true
-    def frequency
-      if @object.recurring_transfer
-        @object.recurring_transfer.frequency
-      else
-        'onetime'
-      end
-    end
+
     field :service, String, null: true
     field :creator_id, ID, null: true
     field :creator, Types::UserType, null: true
@@ -46,6 +40,11 @@ module Types
     field :completion_estimate, String, null: true
     def completion_estimate
       @object.completion_estimate&.iso8601
+    end
+
+    field :error, String, null: true
+    def error
+      @object.tp_error || @object.error_message
     end
 
     field :disbursements, [Types::DisbursementType], null: true

@@ -6,7 +6,7 @@ module Resolvers
       argument :creator_id, ID, required: true
 
       def resolve(creator_id:)
-        return Transfer.none unless current_admin
+        return ::Transfer.none unless current_admin
         AdminLog.create(
           action: 'Resolvers::Admin::Transfers',
           params: { id: creator_id },
@@ -17,7 +17,9 @@ module Resolvers
         )
         creator = ::User.find_by(id: creator_id)
         transfers =
-          Transfer.where(creator_id: [creator.id, creator.partner&.id].compact)
+          ::Transfer.where(
+            creator_id: [creator.id, creator.partner&.id].compact
+          )
       end
     end
   end

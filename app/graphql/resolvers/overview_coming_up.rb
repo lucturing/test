@@ -13,7 +13,7 @@ module Resolvers
       end
 
       base =
-        Transfer.where(
+        ::Transfer.where(
           creator_id: [current_user.id, current_user.partner&.id].compact
         ).not_completed.order(:process_at)
 

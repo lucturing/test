@@ -28,7 +28,7 @@ module Mutations
         )
       end
 
-      xfer = Transfer.find_by(id: transfer_id, creator_id: current_user.id)
+      xfer = ::Transfer.find_by(id: transfer_id, creator_id: current_user.id)
 
       unless xfer
         log_event(

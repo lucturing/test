@@ -5,7 +5,9 @@ module Accounts
     def perform(account_id: nil)
       if account_id
         account = Account.find_by(id: account_id)
-        Accounts::Updater.new(account: account).process if account
+        if account
+          Accounts::Updater.new(account: account).process(force_refresh: true)
+        end
       else
         Accounts::Updater.enqueue
       end

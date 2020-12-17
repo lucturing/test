@@ -82,6 +82,10 @@ class BillPayment < ApplicationRecord
   end
 
   def canceled?
-    canceled_at.present? && tp_status == CANCELED_STATUS
+    if tp_id
+      canceled_at.present? && tp_status == CANCELED_STATUS
+    else
+      canceled_at.present?
+    end
   end
 end

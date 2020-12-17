@@ -32,4 +32,8 @@ module ApplicationHelper
     amount = cents_to_dollars(amt)
     amt < 0 ? "- $#{amount.gsub('-', '')}" : "$#{amount}"
   end
+
+  def name_as_ownership(name)
+    name.last == 's' ? "#{name}'" : "#{name}'s"
+  end
 end

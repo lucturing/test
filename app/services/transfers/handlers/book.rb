@@ -6,11 +6,7 @@ module Transfers
 
       def validate_transfer
         unless from_has_funds
-          transfer.update(
-            canceled_at: Time.now.utc,
-            canceled_by_user: false,
-            error_message: 'insufficient funds'
-          )
+          cancel!(msg: 'insufficient funds')
           raise InsufficientGoalFundsError.new(
                   "Balance must be greater than or equal to #{
                     cents_to_dollars_string(amount_in_cents)
@@ -18,11 +14,7 @@ module Transfers
                 )
         end
         unless from.can_transfer_to?(to)
-          transfer.update(
-            canceled_at: Time.now.utc,
-            canceled_by_user: false,
-            error_message: 'invalid transfer targets'
-          )
+          cancel!(msg: 'invalid transfer targets')
           raise FailedTransferError.new(
                   "#{from.class} #{from.id} and #{to.class} #{
                     to.id
