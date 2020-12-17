@@ -104,7 +104,9 @@ class User < ApplicationRecord
     kevin: 'kevin@askzeta.com',
     onex: 'oag101@gmail.com',
     aditi: 'aditi@askzeta.com',
-    jess: 'jessica@askzeta.com'
+    aditi2: 'aditishekar@gmail.com',
+    jess: 'jessica@askzeta.com',
+    jess2: 'jtskeete@gmail.com'
   }
 
   ADMINS.map do |m, e|
