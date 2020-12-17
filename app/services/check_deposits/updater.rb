@@ -18,6 +18,9 @@ module CheckDeposits
     def process
       tp_data # invoke the query to the remote
       previous_status = obj.tp_status
+
+      return false unless tp_data && tp_data['status'].present?
+
       obj.update(
         tp_status: tp_data['status'],
         amount_in_cents: (BigDecimal(tp_data['amount']) * 100).to_i,
