@@ -13,9 +13,7 @@ module AccountApplications
             id: id
           )
         elsif app.status == 'manual_review'
-          SubmissionJob.set(wait_until: 5.minutes.from_now).perform_later(
-            id: id
-          )
+          SubmissionJob.set(wait_until: 1.hour.from_now).perform_later(id: id)
         end
       else
         if app

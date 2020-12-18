@@ -36,13 +36,15 @@ module Treasury
           end
         elsif data.status == MANUAL_REVIEW
           account_application.users.map do |u|
-            AnalyticsEvent.create(
-              pfm_identity: u.reportable_identity,
-              name: 'application-submitted',
-              data: { response: 'other' },
-              source: 'ruby',
-              target: 'mixpanel'
-            )
+            unless account_application.created_at > 5.minutes.ago # this re-triggers for syncing
+              AnalyticsEvent.create(
+                pfm_identity: u.reportable_identity,
+                name: 'application-submitted',
+                data: { response: 'other' },
+                source: 'ruby',
+                target: 'mixpanel'
+              )
+            end
           end
         end
 
