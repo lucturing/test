@@ -36,7 +36,7 @@ module Mutations
       else
         inv.enqueue_delivery
       end
-      OpenStruct.new(ok: true, errors: [], invitation: nil)
+      OpenStruct.new(ok: true, errors: [], invitation: inv)
     end
   end
 end
