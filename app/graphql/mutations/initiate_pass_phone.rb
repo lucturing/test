@@ -115,6 +115,7 @@ module Mutations
 
       partner.pfm_user = pfm
       partner.team_name = inv.sender.team_name
+      partner.onboarding_status = 'pass-device-pre-password'
 
       if partner.save
         AnalyticsEvent.create(

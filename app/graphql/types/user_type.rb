@@ -20,6 +20,7 @@ module Types
     field :id, ID, null: true
     field :invitations, [Types::InvitationType], null: true
     field :last_name, String, null: true
+    field :onboarding_status, String, null: true
     field :partner, Types::UserType, null: true
     field :pending_partner_first_name, String, null: true
     field :pending_partner_last_name, String, null: true
