@@ -81,12 +81,14 @@ module Mutations
         name: 'reset-partner-pass-phone',
         data: { password_reset: temp_pass.present? },
         source: 'ruby',
-        target: 'mixpanel',
-        existing_pfm: existing_pfm
+        target: 'mixpanel'
       )
 
       OpenStruct.new(
-        errors: [], partner: current_user.partner, temp_pass: temp_pass
+        errors: [],
+        partner: current_user.partner,
+        temp_pass: temp_pass,
+        existing_pfm: existing_pfm
       )
     end
   end
