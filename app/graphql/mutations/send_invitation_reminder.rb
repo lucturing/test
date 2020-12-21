@@ -5,13 +5,16 @@ module Mutations
     argument :send_now, Boolean, required: false
 
     field :errors, [Types::ErrorType], null: true
+    field :invitation, Types::InvitationType, null: true
     field :ok, Boolean, null: false
 
     def resolve(send_now: false)
       unless current_user
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('user', 'must be logged in')]
+            ok: false,
+            errors: [error_response('user', 'must be logged in')],
+            invitation: nil
           )
         )
       end
@@ -22,7 +25,8 @@ module Mutations
         return(
           OpenStruct.new(
             ok: false,
-            errors: [error_response('invitation', 'could not be found')]
+            errors: [error_response('invitation', 'could not be found')],
+            invitation: nil
           )
         )
       end
@@ -32,7 +36,7 @@ module Mutations
       else
         inv.enqueue_delivery
       end
-      OpenStruct.new(ok: true, errors: [])
+      OpenStruct.new(ok: true, errors: [], invitation: nil)
     end
   end
 end
