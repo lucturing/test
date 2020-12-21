@@ -27,23 +27,12 @@ module Mutations
             )
           )
         end
-        # unless conversation.assigned_admin_id == current_admin.id
-        #   return(
-        #     OpenStruct.new(
-        #       conversation: nil,
-        #       errors: [
-        #         error_response(
-        #           'convo_id',
-        #           'could not be commented by current admin'
-        #         )
-        #       ]
-        #     )
-        #   )
-        # end
+
         comment =
           conversation.comments.create(
             creator: current_admin, body: body, link_target: link_target
           )
+        conversation.user_conversations.update_all(deleted_at: nil)
 
         AdminLog.create(
           action: 'Mutations::Admin::CreateAdminComment',
