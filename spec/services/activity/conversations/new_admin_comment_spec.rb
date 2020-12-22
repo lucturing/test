@@ -45,7 +45,12 @@ RSpec.describe Activity::Conversations::NewAdminComment do
           title: 'Zeta sent you a message',
           body: comment.body,
           event: Activity::Conversations::NewAdminComment::EVENT,
-          meta: { grouping: 'messages', 'async' => true, 'id' => comment.id }
+          meta: {
+            grouping: 'messages',
+            'async' => true,
+            'id' => comment.id,
+            badge_count: 0
+          }
         ).and_return creator
         subject.process
       end

@@ -1,5 +1,5 @@
 class ExpoAdapter
-  def deliver(token:, title:, body:, type:, data: {}, rollup: nil, badge: nil)
+  def deliver(token:, title:, body:, type:, data: {}, rollup: nil)
     return false if should_gate_check? && !whitelisted?(token)
     args = {
       to: token,
@@ -7,7 +7,9 @@ class ExpoAdapter
       body: body,
       data: data.merge(type: type, title: deliverable_title(title), body: body)
     }
-    args[:badge] = badge if badge
+    if data.with_indifferent_access['badge_count']
+      args[:badge] = data.with_indifferent_access['badge_count']
+    end
 
     response = handle_delivery_and_log(args: args, rollup: rollup)
     single_response = response[0] || {}

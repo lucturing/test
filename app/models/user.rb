@@ -239,4 +239,20 @@ class User < ApplicationRecord
     # later will do something with this.
     tp_data = Treasury::PersonApplication.new.retrieve(id: tp_id)
   end
+
+  def unread_conversations
+    unread = []
+    conversations.includes(comments: :comment_read_receipts).map do |convo|
+      receipts =
+        convo.comments.order(:created_at).last&.comment_read_receipts ||
+          CommentReadReceipt.none
+      if receipts.empty?
+        unread << convo
+      elsif receipts.select { |crr| crr.user_id == id }.empty?
+        unread << convo
+      end
+    end
+    return Conversation.none unless unread.present?
+    conversations.where(id: unread.map(&:id))
+  end
 end
