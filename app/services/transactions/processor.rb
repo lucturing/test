@@ -114,7 +114,7 @@ module Transactions
               ActivityEvent.create(
                 event: Activity::Transactions::NewTransaction::EVENT,
                 user: user,
-                meta: { id: t.id }
+                meta: { id: t.id, async: true }
               )
           end
         end

@@ -23,7 +23,14 @@ module Activity
       end
 
       def process_async
-        process
+        if transaction.credit? &&
+             transaction.transfer&.completion_estimate.present?
+          Activity::AsyncProcessJob.set(
+            wait_until: transaction.transfer.completion_estimate
+          ).perform_later(activity_event_id: id)
+        else
+          process
+        end
       end
 
       def title
