@@ -175,7 +175,7 @@ class Transfer < ApplicationRecord
 
   def cancel!(by_user: true)
     return false if status == 'canceled'
-    if tp_id && status == 'sent'
+    if tp_id && status != 'sent'
       response = Treasury::Ach.new.cancel(id: tp_id)
       if response.success?
         update(
