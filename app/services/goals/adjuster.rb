@@ -29,6 +29,7 @@ module Goals
       return false if already_adjusted? || !direction
       amt = tx.amount_in_cents.abs
       goal.goal_ledger_items.create(
+        skip_funding_trigger: tx.debit?,
         source: tx,
         credit_amount_in_cents: direction == 'credit' ? amt : 0,
         debit_amount_in_cents: direction == 'debit' ? amt : 0,
