@@ -175,10 +175,26 @@ class Transfer < ApplicationRecord
 
   def cancel!(by_user: true)
     return false if status == 'canceled'
-    Treasury::Ach.new.cancel(id: tp_id) if tp_id
-    update(
-      status: 'canceled', canceled_at: Time.now.utc, canceled_by_user: by_user
-    )
+    if tp_id && status == 'sent'
+      response = Treasury::Ach.new.cancel(id: tp_id)
+      if response.success?
+        update(
+          status: 'canceled',
+          canceled_at: Time.now.utc,
+          canceled_by_user: by_user
+        )
+      else
+        Raven.capture_message(
+          "Transfer ##{id} could not be canceled",
+          extra: { response: response.data.to_h }
+        )
+        return false
+      end
+    elsif !tp_id
+      update(
+        status: 'canceled', canceled_at: Time.now.utc, canceled_by_user: by_user
+      )
+    end
   end
 
   def book?

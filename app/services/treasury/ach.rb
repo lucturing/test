@@ -26,7 +26,7 @@ module Treasury
     end
 
     def cancel(id:)
-      client.post(
+      client.patch(
         resource: "#{RESOURCE}/#{id}",
         data: { status: Transfer::CANCELED_STATUS }
       )

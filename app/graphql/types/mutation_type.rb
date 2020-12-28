@@ -64,6 +64,7 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::SubmitAccountApplication
   field :submit_person_application, mutation: Mutations::SubmitPersonApplication
   field :subscribe_to_list, mutation: Mutations::SubscribeToList
+  field :undelete_conversation, mutation: Mutations::UndeleteConversation
   field :verify_user, mutation: Mutations::VerifyUser
   field :verify_password_reset, mutation: Mutations::VerifyPasswordReset
 
