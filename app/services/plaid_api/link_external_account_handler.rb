@@ -42,7 +42,10 @@ module PlaidApi
         )
       if acc.persisted?
         response =
-          webhook_api.update(access_token, ENV.fetch('PLAID_CALLBACK_URL'))
+          webhook_api(keyset: 'zeta').update(
+            access_token,
+            ENV.fetch('PLAID_CALLBACK_URL')
+          )
         acc.update(plaid_webhook_id: response['item']['item_id'])
         ExternalAccounts::LiabilityUpdater.new(external_account: acc).update
       end
