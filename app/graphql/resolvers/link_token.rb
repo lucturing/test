@@ -9,7 +9,13 @@ module Resolvers
     def resolve(counterparty_id: nil, obj_id: nil, obj_type: 'Counterparty')
       return nil unless current_user
 
-      client = PlaidApi::Base.new.client
+      client =
+        if obj_type == 'ExternalAccount'
+          PlaidApi::Base.new.zeta_client # Zeta keys
+        else
+          PlaidApi::Base.new.client # Radius keys
+        end
+
       args = {
         user: { client_user_id: current_user.id.to_s },
         client_name: 'AskZeta',

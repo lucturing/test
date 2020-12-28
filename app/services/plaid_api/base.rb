@@ -26,6 +26,15 @@ module PlaidApi
         )
     end
 
+    def zeta_client
+      @client ||=
+        ::Plaid::Client.new(
+          env: ENV.fetch('ZETA_PLAID_ENV').to_sym,
+          client_id: ENV.fetch('ZETA_PLAID_CLIENT_ID'),
+          secret: ENV.fetch('ZETA_PLAID_SECRET')
+        )
+    end
+
     def public_token_api
       client.item.public_token
     end
