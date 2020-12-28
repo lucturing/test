@@ -50,6 +50,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_account_tp_data, resolver: Resolvers::Admin::AccountTpData
   field :admin_account_balances, resolver: Resolvers::Admin::AccountBalances
   field :admin_analytics_events, resolver: Resolvers::Admin::AnalyticsEvents
+  field :admin_beta_emails, resolver: Resolvers::Admin::BetaEmails
   field :admin_cohorts, resolver: Resolvers::Admin::Cohorts
   field :admin_content_updates, resolver: Resolvers::Admin::ContentUpdates
   field :admin_concierges, resolver: Resolvers::Admin::Concierges

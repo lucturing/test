@@ -69,6 +69,8 @@ class Types::MutationType < Types::BaseObject
 
   # Admin
   field :admin_assign_concierge, mutation: Mutations::Admin::AssignConcierge
+  field :admin_create_beta_email, mutation: Mutations::Admin::CreateBetaEmail
+  field :admin_delete_beta_email, mutation: Mutations::Admin::DeleteBetaEmail
   field :admin_delete_content_update,
         mutation: Mutations::Admin::DeleteContentUpdate
   field :admin_edit_account_lock_status,
