@@ -14,6 +14,16 @@ class Admin::MailController < AdminController
         InvitationMailer.reminder(
           Invitation.new(sender: User.first, email: 'test@test.com')
         )
+      elsif params[:t] == 'birthday'
+        UserMailer.birthday(user: current_admin)
+      elsif params[:t] == 'anniversary'
+        user =
+          OpenStruct.new(
+            first_name: current_admin.first_name,
+            email: current_admin.email,
+            partner: OpenStruct.new(first_name: 'Bob')
+          )
+        UserMailer.anniversary(user: user)
       elsif params[:t] == 'submit_reminder'
         AccountApplicationMailer.reminder(User.first)
       elsif params[:t] == 'rejected'

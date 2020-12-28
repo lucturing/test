@@ -21,6 +21,7 @@ module Activity
           meta: meta,
           expires_at: 7.days.from_now
         )
+        UserMailer.birthday(user: user).deliver
       end
 
       def process_async

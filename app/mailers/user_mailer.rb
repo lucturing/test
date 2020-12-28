@@ -8,12 +8,14 @@ class UserMailer < ApplicationMailer
          user.email == 'demo+partner@askzeta.com'
       return true
     end
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'UserMailer',
-      mailer: 'profile_changed'
-    )
+    if user.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: 'UserMailer',
+        mailer: 'profile_changed'
+      )
+    end
     headers['X-MC-Tags'] = 'user-profile-changed'
     mail(
       to: user.delivery_email,
@@ -35,12 +37,14 @@ class UserMailer < ApplicationMailer
 
   def partner_claimed(user:)
     @user = user
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'UserMailer',
-      mailer: 'partner_claimed'
-    )
+    if user.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: 'UserMailer',
+        mailer: 'partner_claimed'
+      )
+    end
     @cta_url = messages_url
     headers['X-MC-Tags'] = 'user-partner-claimed'
     mail(
@@ -53,17 +57,55 @@ class UserMailer < ApplicationMailer
   def welcome_part_two(user:)
     @user = user
     @cta_url = overview_url
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'UserMailer',
-      mailer: 'welcome_part_two'
-    )
+    if user.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: 'UserMailer',
+        mailer: 'welcome_part_two'
+      )
+    end
     headers['X-MC-Tags'] = 'user-welcome-2'
     mail(
       to: user.delivery_email,
       from: 'Zeta Concierge <no-reply@askzeta.com>',
       subject: "Hi, I'm your Zeta Concierge"
+    )
+  end
+
+  def birthday(user:)
+    @user = user
+    if user.persisted? && user.is_a?(User)
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: 'UserMailer',
+        mailer: 'birthday'
+      )
+    end
+    headers['X-MC-Tags'] = 'birthday'
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <no-reply@askzeta.com>',
+      subject: 'We remembered!'
+    )
+  end
+
+  def anniversary(user:)
+    @user = user
+    if user.persisted? && user.is_a?(User)
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: 'UserMailer',
+        mailer: 'anniversary'
+      )
+    end
+    headers['X-MC-Tags'] = 'anniversary'
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <no-reply@askzeta.com>',
+      subject: 'To the best couple we know'
     )
   end
 end

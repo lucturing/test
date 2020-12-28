@@ -13,7 +13,10 @@ RSpec.describe Activity::Users::Birthday do
 
   describe '#process' do
     it 'generates a push notification' do
-      creator = PushNotifications::Creator.new(user: user, title: '', body: '', event: '')
+      creator =
+        PushNotifications::Creator.new(
+          user: user, title: '', body: '', event: ''
+        )
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
@@ -27,12 +30,16 @@ RSpec.describe Activity::Users::Birthday do
     end
 
     it 'creates an alert for the user' do
-      expect{ subject.process }.to change(Alert, :count).by(1)
-      a = user.reload.alerts.last
-      expect(a.title).to eq 'Happy Birthday'
-      expect(a.subtitle).to eq "And you thought we forgot. Here's to more cake! 🍰"
-      expect(a.event).to eq Activity::Users::Birthday::EVENT
-      expect(a.expires_at.to_i).to eq 7.days.from_now.to_i
+      Timecop.freeze do
+        expect { subject.process }.to change(Alert, :count).by(1)
+        a = user.reload.alerts.last
+        expect(a.title).to eq 'Happy Birthday'
+        expect(
+          a.subtitle
+        ).to eq "And you thought we forgot. Here's to more cake! 🍰"
+        expect(a.event).to eq Activity::Users::Birthday::EVENT
+        expect(a.expires_at.to_i).to eq 7.days.from_now.to_i
+      end
     end
   end
 

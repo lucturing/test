@@ -4,7 +4,10 @@ module Activity
       EVENT = 'anniversary'
 
       def process
-        message = "We're all celebrating you and #{user.partner&.first_name || 'your partner'} today! 🍾"
+        message =
+          "We're all celebrating you and #{
+            user.partner&.first_name || 'your partner'
+          } today! 🍾"
         PushNotifications::Creator.new(
           user: user,
           title: 'Happy Anniversary',
@@ -20,6 +23,7 @@ module Activity
           event: EVENT,
           expires_at: 7.days.from_now
         )
+        UserMailer.anniversary(user: user).deliver
       end
 
       def process_async
