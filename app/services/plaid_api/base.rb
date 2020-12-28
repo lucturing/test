@@ -35,36 +35,44 @@ module PlaidApi
         )
     end
 
-    def public_token_api
-      client.item.public_token
+    def public_token_api(keyset: 'radius')
+      if keyset == 'zeta'
+        zeta_client.item.public_token
+      else
+        client.item.public_token
+      end
     end
 
     def auth_api
       client.auth
     end
 
-    def accounts_api
-      client.accounts
+    def accounts_api(keyset: 'radius')
+      keyset == 'zeta' ? zeta_client.accounts : client.accounts
     end
 
     def liabilities_api
-      client.liabilities
+      zeta_client.liabilities
     end
 
-    def webhook_api
-      item_api.webhook
+    def webhook_api(keyset: 'radius')
+      item_api(keyset: keyset).webhook
     end
 
-    def item_api
-      client.item
+    def item_api(keyset: 'radius')
+      keyset == 'zeta' ? zeta_client.item : client.item
     end
 
     def identity_api
       client.identity
     end
 
-    def sandbox_item_api
-      client.sandbox.sandbox_item
+    def sandbox_item_api(keyset: 'radius')
+      if keyset == 'zeta'
+        zeta_client.sandbox.sandbox_item
+      else
+        client.sandbox.sandbox_item
+      end
     end
 
     private
@@ -79,10 +87,6 @@ module PlaidApi
 
     def secret
       ENV.fetch('PLAID_SECRET')
-    end
-
-    def public_key
-      ENV.fetch('PLAID_PUBLIC_KEY')
     end
   end
 end

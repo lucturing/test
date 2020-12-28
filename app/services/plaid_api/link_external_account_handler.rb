@@ -52,7 +52,7 @@ module PlaidApi
     def access_token
       @access_token ||=
         TokenExchanger.new.exchange_public_token(
-          public_token: params.public_token
+          public_token: params.public_token, keyset: 'zeta'
         )
     rescue Plaid::InvalidRequestError => e
       if e.error_message != 'public_token must be a non-empty string'
