@@ -105,6 +105,11 @@ module Mutations
           UserMailer.profile_changed(user: current_user, fields: %w[password])
             .deliver
         end
+        if for_partner
+          current_user.partner.update(
+            onboarding_status: 'pass-device-post-password'
+          )
+        end
         log_event(name: 'password-updated', source: 'Mutations::EditPassword')
         return OpenStruct.new(status: 'ok', errors: [])
       else

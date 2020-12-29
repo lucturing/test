@@ -51,6 +51,7 @@ class Types::MutationType < Types::BaseObject
 
   field :relink_counterparty, mutation: Mutations::RelinkCounterparty
   field :reset_forgot_password, mutation: Mutations::ResetForgotPassword
+  field :reset_partner_pass_device, mutation: Mutations::ResetPartnerPassDevice
   field :send_invitation_code, mutation: Mutations::SendInvitationCode
   field :send_invitation_reminder, mutation: Mutations::SendInvitationReminder
   field :send_direct_deposit, mutation: Mutations::SendDirectDeposit
