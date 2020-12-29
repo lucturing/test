@@ -85,13 +85,6 @@ module Mutations
       xfer = creator.transfer
 
       if xfer.persisted? && creator.errors.empty?
-        if current_user.partner
-          ActivityEvent.create(
-            event: Activity::Transfers::Scheduled::EVENT,
-            user: current_user.partner,
-            meta: { id: xfer.id }
-          )
-        end
         log_event(
           name: 'transfer-created',
           source: 'Mutations::CreateTransfer',

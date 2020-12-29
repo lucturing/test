@@ -37,9 +37,6 @@ module RecurringTransfers
         validate_conflicts unless obj.book?
         return obj unless errors.empty?
 
-        if (from_type == 'Goal' || to_type == 'Goal')
-          obj.skip_notification = true
-        end
         obj.save if obj.valid?
 
         if !obj.persisted?
@@ -70,7 +67,10 @@ module RecurringTransfers
             ActivityEvent.create(
               event: Activity::Goals::RecurringTransferCreated::EVENT,
               user: obj.creator.partner,
-              meta: { id: from_type == 'Goal' ? from_id : to_id }
+              meta: {
+                id: from_type == 'Goal' ? from_id : to_id,
+                recurring_transfer_id: obj.id
+              }
             )
           end
         end
