@@ -11,8 +11,7 @@ module Activity
 
       def process
         return unless transfer && user.push_partner_alerts
-        return unless user.id == transfer.creator_id
-        return if transfer.book?
+        return if user.id == transfer.creator_id || transfer.book?
 
         adj = transfer.to_type == 'Counterparty' ? 'withdrawal' : 'deposit'
         title = "#{transfer.creator.first_name} setup a #{adj}"

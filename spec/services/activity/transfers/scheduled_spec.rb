@@ -21,7 +21,7 @@ RSpec.describe Activity::Transfers::Scheduled do
   let(:transfer) do
     create(
       :transfer,
-      from: account, to: cp, amount_in_cents: 12_345, creator: partner
+      from: account, to: cp, amount_in_cents: 12_345, creator: user
     )
   end
 
@@ -62,10 +62,10 @@ RSpec.describe Activity::Transfers::Scheduled do
       expect(pn).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
         user: partner,
-        title: "#{partner.first_name} setup a withdrawal",
+        title: "#{user.first_name} setup a withdrawal",
         body:
           "#{
-            partner.first_name
+            user.first_name
           } setup a onetime $123.45 withdrawal to Yeah Boi. Tap to view.",
         event: 'new_scheduled_transfer',
         meta: { 'id' => transfer.id, grouping: 'transfers' }
@@ -82,10 +82,10 @@ RSpec.describe Activity::Transfers::Scheduled do
       expect(pn).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
         user: partner,
-        title: "#{partner.first_name} setup a deposit",
+        title: "#{user.first_name} setup a deposit",
         body:
           "#{
-            partner.first_name
+            user.first_name
           } setup a onetime $123.45 deposit from Yeah Boi. Tap to view.",
         event: 'new_scheduled_transfer',
         meta: { 'id' => transfer.id, grouping: 'transfers' }
@@ -113,10 +113,10 @@ RSpec.describe Activity::Transfers::Scheduled do
         expect(pn).to receive(:create)
         expect(PushNotifications::Creator).to receive(:new).with(
           user: partner,
-          title: "#{partner.first_name} setup a deposit",
+          title: "#{user.first_name} setup a deposit",
           body:
             "#{
-              partner.first_name
+              user.first_name
             } setup a monthly $123.45 deposit from Yeah Boi. Tap to view.",
           event: 'new_scheduled_transfer',
           meta: { 'id' => transfer.id, grouping: 'transfers' }
@@ -134,10 +134,10 @@ RSpec.describe Activity::Transfers::Scheduled do
         expect(pn).to receive(:create)
         expect(PushNotifications::Creator).to receive(:new).with(
           user: partner,
-          title: "#{partner.first_name} setup a deposit",
+          title: "#{user.first_name} setup a deposit",
           body:
             "#{
-              partner.first_name
+              user.first_name
             } setup a semi yearly $123.45 deposit from Yeah Boi. Tap to view.",
           event: 'new_scheduled_transfer',
           meta: { 'id' => transfer.id, grouping: 'transfers' }
