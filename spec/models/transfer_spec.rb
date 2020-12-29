@@ -339,11 +339,6 @@ RSpec.describe Transfer, type: :model do
       expect { subject.save }.to_not change(ActivityEvent, :count)
     end
 
-    it 'doesnt create an activity if the transfer hasnt been processed' do
-      subject.processed_at = nil
-      expect { subject.save }.to_not change(ActivityEvent, :count)
-    end
-
     it 'creates an activity event for the partner when expected' do
       subject.skip_notifications = true
       subject.save

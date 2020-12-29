@@ -220,7 +220,7 @@ class Transfer < ApplicationRecord
 
   def notify_creator_partner
     return if skip_notifications
-    return unless persisted? && processed_at
+    return unless persisted?
     return unless creator.partner && !book?
     evt =
       ActivityEvent.new(
