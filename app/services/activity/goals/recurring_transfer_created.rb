@@ -3,26 +3,41 @@ module Activity
     class RecurringTransferCreated < Activity::Base
       EVENT = 'goal_recurring_transfer_created'
 
+      def rt
+        @rt ||= RecurringTransfer.find_by(id: meta['recurring_transfer_id'])
+      end
+
+      def goal
+        @goal ||= user.goals.find_by(id: meta['id'])
+      end
+
       def process
-        goal = user.goals.find_by(id: meta['id'])
         return unless goal
-        title =
-          "#{goal.creator.first_name} setup an auto-save for #{
-            goal.nickname
-          } goal."
+        return if rt.creator_id == user.id
+        return unless rt.from_type == 'Goal' || rt.to_type == 'Goal'
+
         Alert.create(
           user: user,
-          title: title,
+          title:
+            "#{rt.creator.first_name} setup an auto-save for #{
+              goal.nickname
+            } goal.",
           subtitle: 'See goal.',
           event: EVENT,
-          meta: meta,
+          meta: meta.merge(grouping: 'goals'),
           source: goal
         )
         if user.push_partner_alerts
+          title = "#{rt.creator.first_name} setup an auto-save."
+          body =
+            "#{rt.creator.first_name} setup an auto-save for #{
+              goal.nickname
+            } goal. Tap to view."
+
           PushNotifications::Creator.new(
             user: user,
             title: title,
-            body: 'Tap to view',
+            body: body,
             event: EVENT,
             meta: meta.merge(grouping: 'goals')
           ).create

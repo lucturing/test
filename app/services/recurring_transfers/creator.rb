@@ -67,7 +67,10 @@ module RecurringTransfers
             ActivityEvent.create(
               event: Activity::Goals::RecurringTransferCreated::EVENT,
               user: obj.creator.partner,
-              meta: { id: from_type == 'Goal' ? from_id : to_id }
+              meta: {
+                id: from_type == 'Goal' ? from_id : to_id,
+                recurring_transfer_id: obj.id
+              }
             )
           end
         end
