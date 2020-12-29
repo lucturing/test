@@ -48,7 +48,7 @@ module Mutations
         )
       end
 
-      if args[:amount_in_cents] > CheckDeposit::DEPOSIT_LIMIT_IN_CENTS
+      if args[:amount_in_cents].to_i > CheckDeposit::DEPOSIT_LIMIT_IN_CENTS
         return(
           OpenStruct.new(
             check_deposit: nil,
