@@ -37,9 +37,6 @@ module RecurringTransfers
         validate_conflicts unless obj.book?
         return obj unless errors.empty?
 
-        if (from_type == 'Goal' || to_type == 'Goal')
-          obj.skip_notification = true
-        end
         obj.save if obj.valid?
 
         if !obj.persisted?

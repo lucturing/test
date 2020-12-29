@@ -3,6 +3,8 @@ require 'rails_helper'
 RSpec.describe Transfers::Handlers::Book do
   let(:account) { create(:account, name: 'Mattress') }
   let(:user) { account.users.first }
+  let(:partner) { account.users.last }
+  let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let(:goal) do
     create(:goal, creator: user, user_ids: account.user_ids, nickname: 'Cave')
   end
@@ -175,6 +177,18 @@ RSpec.describe Transfers::Handlers::Book do
       it 'updates the transfer status to sent' do
         subject.process
         expect(a_to_g.reload.status).to eq 'sent'
+      end
+
+      it 'generates an activity event for the partner' do
+        xfer = subject.process
+        expect(
+          ActivityEvent.where(event: Activity::Transfers::BookProcessed::EVENT)
+            .count
+        ).to eq 1
+
+        evt = partner.activity_events.last
+        expect(evt.event).to eq Activity::Transfers::BookProcessed::EVENT
+        expect(evt.meta).to eq({ 'id' => xfer.id, 'async' => true })
       end
     end
 

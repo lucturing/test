@@ -40,6 +40,8 @@
 #
 
 class Transfer < ApplicationRecord
+  attr_accessor :skip_notifications
+
   belongs_to :from, polymorphic: true
   belongs_to :to, polymorphic: true
   belongs_to :recurring_transfer, optional: true
@@ -72,6 +74,7 @@ class Transfer < ApplicationRecord
 
   before_create :estimate_completion
   after_create :ensure_disbursements
+  after_create :notify_creator_partner
 
   def self.enqueue_ready_transfers
     # Transfers are enqueued for 18:45 hour mark. Job runs at 18:00
@@ -213,5 +216,18 @@ class Transfer < ApplicationRecord
         effects: disbursement.effects, creator_id: disbursement.creator_id
       )
     end
+  end
+
+  def notify_creator_partner
+    return if skip_notifications
+    return unless persisted? && processed_at
+    return unless creator.partner && !book?
+    evt =
+      ActivityEvent.new(
+        event: Activity::Transfers::Scheduled::EVENT,
+        user: creator.partner,
+        meta: { id: id, async: true }
+      )
+    evt if evt.save
   end
 end

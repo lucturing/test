@@ -306,4 +306,52 @@ RSpec.describe Transfer, type: :model do
       expect(subject.disbursements.length).to eq 1
     end
   end
+
+  describe '#notify_creator_partner' do
+    let(:partner) { account.users.last }
+    let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
+
+    let(:subject) do
+      build(
+        :transfer,
+        from: cp,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        process_at: Time.now.utc,
+        processed_at: Time.now.utc,
+        service: Transfer::DEFAULT_SERVICE
+      )
+    end
+
+    it 'is triggered on create' do
+      expect(subject).to receive(:notify_creator_partner)
+      subject.save
+    end
+
+    it 'does nothing if the transfer is a book' do
+      subject.from = goal
+      expect { subject.save }.to_not change(ActivityEvent, :count)
+    end
+
+    it 'doesnt create an activity if notifications are being skipped' do
+      subject.skip_notifications = true
+      expect { subject.save }.to_not change(ActivityEvent, :count)
+    end
+
+    it 'doesnt create an activity if the transfer hasnt been processed' do
+      subject.processed_at = nil
+      expect { subject.save }.to_not change(ActivityEvent, :count)
+    end
+
+    it 'creates an activity event for the partner when expected' do
+      subject.skip_notifications = true
+      subject.save
+      subject.skip_notifications = false
+      evt = subject.notify_creator_partner
+      expect(evt.event).to eq Activity::Transfers::Scheduled::EVENT
+      expect(evt.user).to eq partner
+      expect(evt.meta).to eq({ 'id' => subject.id, 'async' => true })
+    end
+  end
 end

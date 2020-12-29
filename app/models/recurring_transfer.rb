@@ -35,7 +35,6 @@ class RecurringTransfer < ApplicationRecord
   has_many :disbursements, as: :source
 
   has_many :transfers
-  attr_accessor :skip_notification
 
   validates_presence_of :amount_in_cents,
                         :frequency,
@@ -130,14 +129,6 @@ class RecurringTransfer < ApplicationRecord
         creator: creator,
         service: Transfer::DEFAULT_SERVICE
       )
-
-    if creator.partner && !skip_notification
-      ActivityEvent.create(
-        event: Activity::Transfers::Scheduled::EVENT,
-        user: creator.partner,
-        meta: { id: xfer.id }
-      )
-    end
   end
 
   def book?

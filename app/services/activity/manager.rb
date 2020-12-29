@@ -11,6 +11,7 @@ module Activity
       bill_info_transfer_created: Activity::Transfers::BillInfoTransferCreated,
       bill_reserve_changed: Activity::Accounts::BillReserveChanged,
       birthday: Activity::Users::Birthday,
+      book_transfer_processed: Activity::Transfers::BookProcessed,
       card_activated: Activity::Cards::Activated,
       card_awaiting_activation: Activity::Cards::RemindToActivate,
       card_damaged: Activity::Cards::Damaged,
