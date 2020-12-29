@@ -32,7 +32,10 @@ describe Mutations::SendInvitationReminder do
         described_class.new(object: nil, context: {}, field: nil).resolve
       ).to eq OpenStruct.new(
            ok: false,
-           errors: [{ path: %w[attributes user], message: 'must be logged in' }]
+           errors: [
+             { path: %w[attributes user], message: 'must be logged in' }
+           ],
+           invitation: nil
          )
     end
 
@@ -42,7 +45,8 @@ describe Mutations::SendInvitationReminder do
            ok: false,
            errors: [
              { path: %w[attributes invitation], message: 'could not be found' }
-           ]
+           ],
+           invitation: nil
          )
     end
 
@@ -59,7 +63,7 @@ describe Mutations::SendInvitationReminder do
         :perform
       ).with(id: invitation.id)
       expect(subject.resolve(send_now: true)).to eq OpenStruct.new(
-           ok: true, errors: []
+           ok: true, errors: [], invitation: invitation
          )
     end
   end
@@ -74,6 +78,9 @@ describe Mutations::SendInvitationReminder do
             path
             message
           }
+          invitation {
+            id
+          }
         }
       }
       GRAPHQL
@@ -87,6 +94,7 @@ describe Mutations::SendInvitationReminder do
       d = response.data.dig('sendInvitationReminder')
       expect(d['ok']).to eq true
       expect(d['errors']).to eq []
+      expect(d['invitation']['id']).to eq invitation.id.to_s
     end
   end
 end
