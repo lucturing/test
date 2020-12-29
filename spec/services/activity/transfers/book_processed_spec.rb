@@ -62,7 +62,7 @@ RSpec.describe Activity::Transfers::BookProcessed do
             body:
               "#{user.first_name} deposited $123.45 to My Goal. Tap to view",
             event: 'book_transfer_processed',
-            meta: { 'id' => transfer.id, grouping: 'transfers' }
+            meta: { id: goal.id, grouping: 'goals' }
           ).and_return pn
           subject.process
         end
@@ -87,7 +87,7 @@ RSpec.describe Activity::Transfers::BookProcessed do
             body:
               "#{user.first_name} withdrew $123.45 from My Goal. Tap to view",
             event: 'book_transfer_processed',
-            meta: { 'id' => transfer.id, grouping: 'transfers' }
+            meta: { id: goal.id, grouping: 'goals' }
           ).and_return pn
           subject.process
         end

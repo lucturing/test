@@ -19,7 +19,7 @@ module Activity
           title: title,
           body: body,
           event: EVENT,
-          meta: meta.merge(grouping: 'transfers')
+          meta: { id: goal.id, grouping: 'goals' }
         ).create
       end
 
