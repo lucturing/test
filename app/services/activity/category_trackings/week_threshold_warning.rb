@@ -1,0 +1,54 @@
+module Activity
+  module CategoryTrackings
+    class WeekThresholdWarning < Activity::Base
+      include ApplicationHelper
+
+      EVENT = 'category_tracking_warning'
+
+      def tracking
+        @tracking ||= CategoryTracking.find(meta['id'])
+      end
+
+      def process
+        return false unless tracking
+        Alert.create(
+          user: user,
+          title: title,
+          subtitle: body,
+          event: EVENT,
+          expires_at: 10.days.from_now,
+          meta: meta.merge(grouping: 'overview')
+        )
+        if user.push_new_charges
+          PushNotifications::Creator.new(
+            user: user,
+            title: title,
+            body: body,
+            event: EVENT,
+            meta:
+              meta.merge(
+                grouping: 'transactions', search: tracking.category.hashtag
+              ),
+            no_rollup: true
+          ).create
+        end
+      end
+
+      def process_async
+        process
+      end
+
+      def title
+        "Your #{tracking.category.hashtag} tracker is at #{meta['perc']}%"
+      end
+
+      def body
+        "You've spent #{
+          cents_to_dollars_string meta['amount_in_cents']
+        } out of your #{cents_to_dollars_string tracking.amount_in_cents} #{
+          tracking.category.hashtag
+        } limit. Tap here for more info."
+      end
+    end
+  end
+end

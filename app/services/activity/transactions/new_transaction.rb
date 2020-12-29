@@ -20,6 +20,11 @@ module Activity
             no_rollup: true
           ).create
         end
+
+        if user.push_balance_updates
+          ::CategoryTrackings::Tracker.new(user: user, transaction: transaction)
+            .process
+        end
       end
 
       def process_async

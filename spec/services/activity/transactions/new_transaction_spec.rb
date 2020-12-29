@@ -57,6 +57,15 @@ RSpec.describe Activity::Transactions::NewTransaction do
       ).and_return creator
       subject.process
     end
+
+    it 'triggers the category tracking tracker' do
+      tr = CategoryTrackings::Tracker.new(user: nil, transaction: nil)
+      expect(tr).to receive(:process)
+      expect(CategoryTrackings::Tracker).to receive(:new).with(
+        user: user, transaction: transaction
+      ).and_return tr
+      subject.process
+    end
   end
 
   describe '#process_async' do
