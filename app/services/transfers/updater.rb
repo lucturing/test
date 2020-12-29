@@ -21,7 +21,7 @@ module Transfers
 
     def process
       data = treasury_data.data
-      return unless data
+      return unless data && data.status
 
       previous_status = transfer.status
 
