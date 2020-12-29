@@ -42,8 +42,22 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            check_deposit: [],
+            check_deposit: nil,
             errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
+
+      if args[:amount_in_cents] > CheckDeposit::DEPOSIT_LIMIT_IN_CENTS
+        return(
+          OpenStruct.new(
+            check_deposit: nil,
+            errors: [
+              error_response(
+                'amount_in_cents',
+                'Exceeds limit for mobile check deposit.'
+              )
+            ]
           )
         )
       end

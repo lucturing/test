@@ -38,7 +38,7 @@ describe Mutations::CreateCheckDeposit do
 
       it 'returns an empty response' do
         expect(subject.resolve(args)).to eq OpenStruct.new(
-             check_deposit: [],
+             check_deposit: nil,
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
              ]
@@ -49,7 +49,20 @@ describe Mutations::CreateCheckDeposit do
     context 'with a logged in user' do
       let(:creator) { CheckDeposits::Creator.new(**args.merge(user: user)) }
 
-      before { expect(creator).to receive(:process).and_return true }
+      before { allow(creator).to receive(:process).and_return true }
+
+      it 'raises an error if the amount is over the limit' do
+        args[:amount_in_cents] = CheckDeposit::DEPOSIT_LIMIT_IN_CENTS + 1
+        expect(subject.resolve(args)).to eq OpenStruct.new(
+             check_deposit: nil,
+             errors: [
+               {
+                 path: %w[attributes amountInCents],
+                 message: 'Exceeds limit for mobile check deposit.'
+               }
+             ]
+           )
+      end
 
       it 'passes the expect arguments to the check deposit creator' do
         expect(creator).to receive(:errors).and_return []
