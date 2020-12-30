@@ -15,6 +15,14 @@ module Webhooks
     end
 
     def process
+      # Not a real webhook currently, this drives from HT
+
+      if event == 'transaction.update'
+        a = Account.find_by(tp_id: obj_id)
+        Accounts::UpdaterJob.perform_later(account_id: a.id) if a
+        return true
+      end
+
       if event == 'account.update'
         Account.find_by(tp_id: obj_id)
       elsif event == 'ach.update'
