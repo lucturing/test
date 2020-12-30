@@ -27,7 +27,7 @@ module Activity
             event: EVENT,
             meta:
               meta.merge(
-                grouping: 'transactions', search: tracking.category.hashtag
+                grouping: 'transaction', search: tracking.category.hashtag
               ),
             no_rollup: true
           ).create
