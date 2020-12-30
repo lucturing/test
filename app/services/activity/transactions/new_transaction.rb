@@ -22,8 +22,9 @@ module Activity
         end
 
         if user.push_balance_updates
-          ::CategoryTrackings::Tracker.new(user: user, transaction: transaction)
-            .process
+          ::CategoryTrackings::Tracker.new(
+            user: user, category: transaction.category
+          ).process
         end
       end
 

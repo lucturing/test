@@ -4,19 +4,19 @@ module CategoryTrackings
     NOTIF_LIMIT = 3
 
     attr_reader :user,
-                :transaction,
+                :category,
                 :week_event,
                 :month_event,
                 :origin,
                 :weekly_tracking,
                 :monthly_tracking
 
-    def initialize(user:, transaction:)
+    def initialize(user:, category:)
       @user = user
-      @transaction = transaction
+      @category = category
       @origin = Time.now.utc
-      @weekly_tracking = transaction.category.category_trackings.weekly.first
-      @monthly_tracking = transaction.category.category_trackings.monthly.first
+      @weekly_tracking = category.category_trackings.weekly.first
+      @monthly_tracking = category.category_trackings.monthly.first
     end
 
     def process
@@ -57,8 +57,10 @@ module CategoryTrackings
             event: Activity::CategoryTrackings::ThresholdWarning::EVENT,
             meta: {
               id: weekly_tracking.id,
-              perc: perc, # sign flip again as clients expect debits to be negative
-              amount_in_cents: amount * -1,
+              perc: perc,
+              amount_in_cents:
+                # sign flip again as clients expect debits to be negative
+                amount * -1,
               scope: weekly_tracking.scope
             }
           )
@@ -89,8 +91,10 @@ module CategoryTrackings
             event: Activity::CategoryTrackings::ThresholdWarning::EVENT,
             meta: {
               id: monthly_tracking.id,
-              perc: perc, # sign flip again as clients expect debits to be negative
-              amount_in_cents: amount * -1,
+              perc: perc,
+              amount_in_cents:
+                # sign flip again as clients expect debits to be negative
+                amount * -1,
               scope: monthly_tracking.scope
             }
           )

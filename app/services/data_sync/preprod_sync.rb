@@ -79,7 +79,10 @@ module DataSync
 
       local_primary.counterparties.delete_all
       CheckDeposit.where(creator_id: user_ids).delete_all
-      Category.where(relationship_id: local_relationship.id).delete_all
+
+      categories = Category.where(relationship_id: local_relationship.id)
+      CategoryTracking.where(category_id: categories.pluck(:id))
+      categories.delete_all
     end
 
     def move_counterparties

@@ -16,6 +16,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
       occurred_at: Date.parse('2020-09-23')
     )
   end
+  let(:category) { transaction.category }
   let(:event) do
     ActivityEvent.new(
       user: user,
@@ -59,10 +60,10 @@ RSpec.describe Activity::Transactions::NewTransaction do
     end
 
     it 'triggers the category tracking tracker' do
-      tr = CategoryTrackings::Tracker.new(user: user, transaction: transaction)
+      tr = CategoryTrackings::Tracker.new(user: user, category: category)
       expect(tr).to receive(:process)
       expect(CategoryTrackings::Tracker).to receive(:new).with(
-        user: user, transaction: transaction
+        user: user, category: category
       ).and_return tr
       subject.process
     end
