@@ -3,7 +3,8 @@ class Feature
     'overview_charts' => false,
     'mobile_check_deposit' => false,
     'credit_card_reserve' => false,
-    'mail_a_check' => false
+    'mail_a_check' => false,
+    'category_threshold_notif' => false
   }
 
   def self.all

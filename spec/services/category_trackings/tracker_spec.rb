@@ -16,6 +16,8 @@ RSpec.describe CategoryTrackings::Tracker do
 
   let(:subject) { described_class.new(user: user, transaction: transaction) }
 
+  before { user.update(features: %w[category_threshold_notif]) }
+
   describe '#new' do
     it 'requires an user and transaction arguments' do
       expect { described_class.new }.to raise_error ArgumentError

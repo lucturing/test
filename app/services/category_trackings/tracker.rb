@@ -20,6 +20,7 @@ module CategoryTrackings
     end
 
     def process
+      return false unless user.features.include?('category_threshold_notif')
       if weekly_tracking
         unless scoped_events_between(scope: 'week').count >= NOTIF_LIMIT
           handle_weekly
