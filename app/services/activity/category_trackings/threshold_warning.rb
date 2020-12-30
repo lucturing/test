@@ -26,7 +26,7 @@ module Activity
             body: body,
             event: EVENT,
             meta:
-              meta.merge(
+              meta.except('id').merge(
                 grouping: 'transaction', search: tracking.category.hashtag
               ),
             no_rollup: true
