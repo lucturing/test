@@ -1,12 +1,12 @@
 module Activity
   module CategoryTrackings
-    class WeekThresholdWarning < Activity::Base
+    class ThresholdWarning < Activity::Base
       include ApplicationHelper
 
       EVENT = 'category_tracking_warning'
 
       def tracking
-        @tracking ||= CategoryTracking.find(meta['id'])
+        @tracking ||= CategoryTracking.find_by(id: meta['id'])
       end
 
       def process

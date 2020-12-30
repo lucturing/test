@@ -18,6 +18,7 @@ module Activity
       card_lost: Activity::Cards::Lost,
       card_unfrozen: Activity::Cards::Unfrozen,
       card_stolen: Activity::Cards::Stolen,
+      category_tracking_warning: Activity::CategoryTrackings::ThresholdWarning,
       check_deposit_error: Activity::CheckDeposits::DepositError,
       check_deposit_returned: Activity::CheckDeposits::ReturnedError,
       check_deposit_partner_submitted:

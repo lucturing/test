@@ -59,7 +59,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
     end
 
     it 'triggers the category tracking tracker' do
-      tr = CategoryTrackings::Tracker.new(user: nil, transaction: nil)
+      tr = CategoryTrackings::Tracker.new(user: user, transaction: transaction)
       expect(tr).to receive(:process)
       expect(CategoryTrackings::Tracker).to receive(:new).with(
         user: user, transaction: transaction
