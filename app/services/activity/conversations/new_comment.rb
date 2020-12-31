@@ -24,7 +24,11 @@ module Activity
             title: title,
             body: body,
             event: EVENT,
-            meta: meta.merge(grouping: 'messages')
+            meta:
+              meta.merge(
+                grouping: 'messages',
+                badge_count: user.unread_conversations.for_chat.count
+              )
           ).create
         else
           @digest =

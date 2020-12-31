@@ -42,7 +42,12 @@ RSpec.describe Activity::Conversations::NewComment do
           title: "#{user.first_name} sent you a message",
           body: 'I made dis',
           event: Activity::Conversations::NewComment::EVENT,
-          meta: { grouping: 'messages', 'async' => true, 'id' => comment.id }
+          meta: {
+            grouping: 'messages',
+            'async' => true,
+            'id' => comment.id,
+            badge_count: 0
+          }
         ).and_return creator
         subject.process
       end

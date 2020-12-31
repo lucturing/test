@@ -49,6 +49,7 @@ class Conversation < ApplicationRecord
   belongs_to :assigned_admin, optional: true, class_name: 'Admin'
 
   scope :for_helpdesk, -> { where(helpdesk: true) }
+  scope :for_chat, -> { where(chat_enabled: true) }
 
   def user_ids
     user_conversations.map(&:user_id)
