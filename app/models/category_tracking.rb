@@ -19,4 +19,7 @@ class CategoryTracking < ApplicationRecord
   belongs_to :creator, class_name: 'User'
   belongs_to :last_editor, class_name: 'User'
   belongs_to :category
+
+  scope :weekly, -> { where(scope: 'week') }
+  scope :monthly, -> { where(scope: 'month') }
 end
