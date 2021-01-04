@@ -9,6 +9,7 @@
 #  helpdesk                       :boolean          default(FALSE)
 #  helpdesk_status                :string           default("pending"), not null
 #  label                          :string
+#  product_raised                 :boolean
 #  received_helpdesk_autoresponse :datetime
 #  resolved_at                    :datetime
 #  source_type                    :string

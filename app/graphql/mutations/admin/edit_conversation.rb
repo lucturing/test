@@ -8,12 +8,18 @@ module Mutations
       argument :resolved, Boolean, required: false
       argument :label, String, required: false
       argument :sublabel, String, required: false
+      argument :product_raised, Boolean, required: false
 
       field :conversation, Types::AdminConversationType, null: true
       field :errors, [Types::ErrorType], null: true
 
       def resolve(
-        id:, assigned_admin_id: nil, resolved: nil, label: nil, sublabel: nil
+        id:,
+        assigned_admin_id: nil,
+        resolved: nil,
+        label: nil,
+        sublabel: nil,
+        product_raised: nil
       )
         unless current_admin
           return(
@@ -71,6 +77,14 @@ module Mutations
         end
 
         conversation.sublabel = sublabel if sublabel.present?
+
+        if product_raised.present? && product_raised == nil
+          conversation.product_raised = product_raised
+        end
+
+        if conversation.product_raised != nil
+          conversation.update(product_raised: product_raised)
+        end
 
         AdminLog.create(
           action: 'Mutations::Admin::EditConversation',

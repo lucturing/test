@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_12_17_211852) do
+ActiveRecord::Schema.define(version: 2021_01_04_214718) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -423,6 +423,7 @@ ActiveRecord::Schema.define(version: 2020_12_17_211852) do
     t.string "sublabel"
     t.datetime "received_helpdesk_autoresponse"
     t.string "code", default: "general", null: false
+    t.boolean "product_raised"
     t.index ["assigned_admin_id"], name: "index_conversations_on_assigned_admin_id"
     t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
     t.index ["code"], name: "index_conversations_on_code"
