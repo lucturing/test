@@ -156,7 +156,9 @@ class Transfer < ApplicationRecord
   def update_from_tp
     return false unless tp_id
     Transfers::Updater.new(transfer: self).process
-    Accounts::Updater.new(account: to).process(force_refresh: true)
+    Accounts::Updater.new(account: involved_account).process(
+      force_refresh: true
+    )
   end
 
   def direction
@@ -169,6 +171,20 @@ class Transfer < ApplicationRecord
       'debit'
     else
       'credit'
+    end
+  end
+
+  def involved_account
+    if to_type == 'Account'
+      to
+    elsif from_type == 'Account'
+      from
+    elsif to_type == 'Goal'
+      to.primary_account
+    elsif from_type == 'Goal'
+      from.primary_account
+    else
+      nil
     end
   end
 
