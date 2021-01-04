@@ -1,5 +1,5 @@
 class AddProductRaisedToConversations < ActiveRecord::Migration[6.0]
   def change
-    add_column :conversations, :product_raised, :boolean
+    add_column :conversations, :product_raised, :boolean, default: false
   end
 end

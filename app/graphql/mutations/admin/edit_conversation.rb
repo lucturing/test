@@ -78,10 +78,6 @@ module Mutations
 
         conversation.sublabel = sublabel if sublabel.present?
 
-        if product_raised.present? && product_raised == nil
-          conversation.product_raised = product_raised
-        end
-
         if conversation.product_raised != nil
           conversation.update(product_raised: product_raised)
         end
