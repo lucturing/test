@@ -60,6 +60,7 @@ class User < ApplicationRecord
   belongs_to :pfm_user
   belongs_to :concierge, optional: true, class_name: 'Admin'
   belongs_to :locked_by, optional: true, polymorphic: true
+  belongs_to :cohort, optional: true
 
   has_one :profile
   has_many :alerts
@@ -133,7 +134,9 @@ class User < ApplicationRecord
   end
 
   def set_cohort
-    self.cohort_id = Cohort.where(active: true).last&.id
+    active_cohort = Cohort.where(active: true).last
+    self.cohort_id = active_cohort&.id
+    self.features = active_cohort&.features
   end
 
   def main_account

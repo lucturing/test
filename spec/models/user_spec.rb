@@ -54,9 +54,9 @@
 require 'rails_helper'
 
 RSpec.describe User, type: :model do
-  describe '#log_creation' do
-    let(:user) { build(:user) }
+  let(:user) { build(:user) }
 
+  describe '#log_creation' do
     it 'is called on create' do
       expect(user).to receive(:log_creation)
       user.save
@@ -72,6 +72,17 @@ RSpec.describe User, type: :model do
     it 'logs the event' do
       expect { user.save }.to change(ActivityEvent, :count).by(1)
       expect(user.activity_events.first.event).to eq 'user_created'
+    end
+  end
+
+  describe '#set_cohort' do
+    let!(:cohort) { create(:cohort, features: %w[booyah], active: true) }
+
+    it 'is set on create w/ the cohorts features' do
+      expect(user).to receive(:set_cohort).and_call_original
+      user.save
+      expect(user.cohort).to eq cohort
+      expect(user.features).to eq cohort.features
     end
   end
 
