@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_12_17_211852) do
+ActiveRecord::Schema.define(version: 2020_12_31_213431) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -222,12 +222,11 @@ ActiveRecord::Schema.define(version: 2020_12_17_211852) do
   create_table "bill_counterparties", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "creator_id", null: false
-    t.string "street_address_1", null: false
+    t.string "street_address_1"
     t.string "street_address_2"
-    t.string "city", null: false
-    t.string "state", null: false
-    t.string "zipcode", null: false
-    t.string "bill_account_number"
+    t.string "city"
+    t.string "state"
+    t.string "zipcode"
     t.string "name", null: false
     t.string "tp_id"
     t.datetime "tp_registered_at"
@@ -237,8 +236,10 @@ ActiveRecord::Schema.define(version: 2020_12_17_211852) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "external_account_id"
+    t.string "payment_method", default: "check", null: false
     t.index ["account_id"], name: "index_bill_counterparties_on_account_id"
     t.index ["deleted_at"], name: "index_bill_counterparties_on_deleted_at"
+    t.index ["payment_method"], name: "index_bill_counterparties_on_payment_method"
     t.index ["tp_id"], name: "index_bill_counterparties_on_tp_id"
   end
 
@@ -276,6 +277,25 @@ ActiveRecord::Schema.define(version: 2020_12_17_211852) do
     t.index ["send_date", "processed_at"], name: "index_bill_payments_on_send_date_and_processed_at"
     t.index ["tp_id"], name: "index_bill_payments_on_tp_id"
     t.index ["tp_status"], name: "index_bill_payments_on_tp_status"
+  end
+
+  create_table "bills", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "amount_in_cents", null: false
+    t.integer "day_one", null: false
+    t.integer "day_two"
+    t.datetime "deleted_at"
+    t.integer "deleter_id"
+    t.string "frequency", null: false
+    t.integer "month_one"
+    t.integer "month_two"
+    t.integer "creator_id", null: false
+    t.integer "bill_counterparty_id"
+    t.datetime "auto_pay_enabled_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["auto_pay_enabled_at"], name: "index_bills_on_auto_pay_enabled_at"
+    t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"
   end
 
   create_table "card_issue_records", force: :cascade do |t|
@@ -848,6 +868,14 @@ ActiveRecord::Schema.define(version: 2020_12_17_211852) do
     t.index ["user_ids"], name: "index_relationships_on_user_ids", unique: true
   end
 
+  create_table "sensor_runs", force: :cascade do |t|
+    t.string "processor", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "processed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
   create_table "sms_logs", force: :cascade do |t|
     t.integer "recipient_id", null: false
     t.string "phone_number", null: false
@@ -972,6 +1000,19 @@ ActiveRecord::Schema.define(version: 2020_12_17_211852) do
     t.index ["user_id"], name: "index_user_conversations_on_user_id"
   end
 
+  create_table "user_locations", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "city"
+    t.string "state"
+    t.string "country"
+    t.decimal "lat"
+    t.decimal "lng"
+    t.string "ip"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id"], name: "index_user_locations_on_user_id"
+  end
+
   create_table "user_waitlists", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "waitlist_id", null: false
@@ -1041,6 +1082,20 @@ ActiveRecord::Schema.define(version: 2020_12_17_211852) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["name"], name: "index_waitlists_on_name"
+  end
+
+  create_table "watchdog_events", force: :cascade do |t|
+    t.integer "account_id"
+    t.integer "user_id"
+    t.string "event", null: false
+    t.string "message"
+    t.jsonb "meta", default: {}, null: false
+    t.string "triggered_by"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["account_id"], name: "index_watchdog_events_on_account_id"
+    t.index ["event"], name: "index_watchdog_events_on_event"
+    t.index ["user_id"], name: "index_watchdog_events_on_user_id"
   end
 
   create_table "webhook_records", force: :cascade do |t|

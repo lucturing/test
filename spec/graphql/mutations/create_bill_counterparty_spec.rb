@@ -48,6 +48,55 @@ describe Mutations::CreateBillCounterparty do
            )
       end
 
+      context 'manual bill counterparty' do
+        it 'creates a new bill counterparty when valid' do
+          allow_any_instance_of(Treasury::BillCounterparty).to receive(
+            :create
+          ).and_return OpenStruct.new(data: OpenStruct.new(id: 'bp123'))
+
+          user.update(tp_person_id: 'abc123')
+          response = subject.resolve(bcp_args)
+          expect(response.errors).to eq []
+          bcp = response.bill_counterparty
+          expect(bcp.id).to_not eq nil
+          expect(bcp.name).to eq 'George Washington'
+          expect(bcp.street_address_1).to eq '1600 Pennsylvania Ave'
+          expect(bcp.street_address_2).to eq 'Apt A'
+          expect(bcp.city).to eq 'Washington'
+          expect(bcp.state).to eq 'DC'
+          expect(bcp.zipcode).to eq '20500'
+          expect(bcp.account).to eq account
+          expect(bcp.external_account_id).to eq '1234'
+          expect(bcp.payment_method).to eq 'check'
+        end
+
+        it 'returns errors if the creator cannot create it' do
+          allow_any_instance_of(Treasury::BillCounterparty).to receive(
+            :create
+          ).and_return OpenStruct.new(data: OpenStruct.new(id: nil))
+
+          response = subject.resolve(bcp_args)
+          expect(response.bill_counterparty).to eq nil
+          expect(response.errors).to eq [
+               {
+                 path: %w[attributes name],
+                 message: 'Could not be registered as a bill merchant'
+               }
+             ]
+        end
+      end
+    end
+
+    context 'registered bill counterparty' do
+      let(:bcp_args) do
+        {
+          name: 'George Washington',
+          account_id: account.id,
+          external_account_id: '1234',
+          merchant_code: 'abc123'
+        }
+      end
+
       it 'creates a new bill counterparty when valid' do
         allow_any_instance_of(Treasury::BillCounterparty).to receive(
           :create
@@ -59,28 +108,9 @@ describe Mutations::CreateBillCounterparty do
         bcp = response.bill_counterparty
         expect(bcp.id).to_not eq nil
         expect(bcp.name).to eq 'George Washington'
-        expect(bcp.street_address_1).to eq '1600 Pennsylvania Ave'
-        expect(bcp.street_address_2).to eq 'Apt A'
-        expect(bcp.city).to eq 'Washington'
-        expect(bcp.state).to eq 'DC'
-        expect(bcp.zipcode).to eq '20500'
         expect(bcp.account).to eq account
         expect(bcp.external_account_id).to eq '1234'
-      end
-
-      it 'returns errors if the creator cannot create it' do
-        allow_any_instance_of(Treasury::BillCounterparty).to receive(
-          :create
-        ).and_return OpenStruct.new(data: OpenStruct.new(id: nil))
-
-        response = subject.resolve(bcp_args)
-        expect(response.bill_counterparty).to eq nil
-        expect(response.errors).to eq [
-             {
-               path: %w[attributes name],
-               message: 'Could not be registered as a bill merchant'
-             }
-           ]
+        expect(bcp.payment_method).to eq 'ach'
       end
     end
   end

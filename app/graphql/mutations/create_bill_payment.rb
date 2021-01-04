@@ -72,8 +72,8 @@ module Mutations
         OpenStruct.new(bill_payment: bill_payment, errors: [])
       else
         log_event(
-          name: 'bill-counterparty-creation-failed',
-          source: 'Mutations::CreateBillCounterparty',
+          name: 'bill-payment-creation-failed',
+          source: 'Mutations::CreateBillPayment',
           data: { errors: creator.errors.flatten }
         )
         OpenStruct.new(

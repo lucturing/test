@@ -3,16 +3,16 @@
 # Table name: bill_counterparties
 #
 #  id                  :bigint           not null, primary key
-#  bill_account_number :string
-#  city                :string           not null
+#  city                :string
 #  deleted_at          :datetime
 #  deleter_type        :string
 #  name                :string           not null
-#  state               :string           not null
-#  street_address_1    :string           not null
+#  payment_method      :string           default("check"), not null
+#  state               :string
+#  street_address_1    :string
 #  street_address_2    :string
 #  tp_registered_at    :datetime
-#  zipcode             :string           not null
+#  zipcode             :string
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #  account_id          :integer          not null
@@ -23,9 +23,10 @@
 #
 # Indexes
 #
-#  index_bill_counterparties_on_account_id  (account_id)
-#  index_bill_counterparties_on_deleted_at  (deleted_at)
-#  index_bill_counterparties_on_tp_id       (tp_id)
+#  index_bill_counterparties_on_account_id      (account_id)
+#  index_bill_counterparties_on_deleted_at      (deleted_at)
+#  index_bill_counterparties_on_payment_method  (payment_method)
+#  index_bill_counterparties_on_tp_id           (tp_id)
 #
 FactoryBot.define do
   factory :bill_counterparty do
