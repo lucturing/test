@@ -56,6 +56,19 @@ require 'rails_helper'
 RSpec.describe User, type: :model do
   let(:user) { build(:user) }
 
+  describe '#set_pfm_flag' do
+    it 'is called on create' do
+      expect(user).to receive(:set_pfm_flag)
+      user.save
+    end
+
+    it 'updates the pfm user roles' do
+      expect(user.pfm_user.roles).to be_empty
+      user.save
+      expect(user.pfm_user.roles).to eq %w[joint_cards]
+    end
+  end
+
   describe '#log_creation' do
     it 'is called on create' do
       expect(user).to receive(:log_creation)

@@ -101,7 +101,7 @@ class User < ApplicationRecord
   after_create :log_creation
   before_create :set_verification_code
   before_create :set_cohort
-  before_create :set_pfm_flag
+  after_create :set_pfm_flag
 
   ADMINS = {
     kevin: 'kevin@askzeta.com',
