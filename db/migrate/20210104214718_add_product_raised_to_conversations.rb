@@ -3,7 +3,7 @@ class AddProductRaisedToConversations < ActiveRecord::Migration[6.0]
     add_column :conversations,
                :product_raised,
                :boolean,
-               default: false, null: false
+               null: false, default: false
     add_index :conversations, :product_raised
   end
 end
