@@ -26,8 +26,6 @@ module Bills
       end
     end
 
-    private
-
     def payment_schedule
       @payment_schedule ||= Schedule.new(bill: bill).list
     end

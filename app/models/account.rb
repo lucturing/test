@@ -166,6 +166,8 @@ class Account < ApplicationRecord
     cards_issued_at.present?
   end
 
+  def update_bill_reserve_window(days: 14); end
+
   def issue_cards
     return if cards_issued?
 

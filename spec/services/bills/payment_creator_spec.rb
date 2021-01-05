@@ -24,6 +24,30 @@ RSpec.describe Bills::PaymentCreator do
 
   let(:subject) { described_class.new(bill: bill) }
 
+  describe '#payment_schedule' do
+    it 'asks the scheduler what the schedule is' do
+      sch = Bills::Schedule.new(bill: bill)
+      expect(sch).to receive(:list)
+      expect(Bills::Schedule).to receive(:new).with(bill: bill).and_return sch
+      subject.payment_schedule
+    end
+  end
+
+  describe '#bill_reserve_window_end' do
+    it 'returns the expected date for a 14 day window' do
+      Timecop.freeze(Date.parse('2021-01-05').to_time) do
+        expect(subject.bill_reserve_window_end).to eq Date.parse('2021-01-19')
+      end
+    end
+
+    it 'returns the expected date for a 30 day window' do
+      account.update(bill_reserve_window_days: 30)
+      Timecop.freeze(Date.parse('2021-01-05').to_time) do
+        expect(subject.bill_reserve_window_end).to eq Date.parse('2021-02-05')
+      end
+    end
+  end
+
   describe '#process' do
     before { allow(bill).to receive(:create_first_payments).and_return true }
 
@@ -60,6 +84,22 @@ RSpec.describe Bills::PaymentCreator do
           expect(pmt.bill_counterparty).to eq bcp
           expect(pmt.amount_in_cents).to eq 12_345
           expect(pmt.due_date).to eq Date.parse('2021-01-15')
+        end
+      end
+    end
+
+    context 'yearly payment' do
+      before { bill.update(frequency: 'yearly', day_one: 6, month_one: 1) } #Friday
+
+      it 'creates the first payment for a yearly' do
+        Timecop.freeze(Date.parse('2021-01-05').to_time) do
+          expect { subject.process }.to change(BillPayment, :count).by(1)
+          pmt = subject.payments.first
+          expect(pmt.creator).to eq user
+          expect(pmt.account).to eq account
+          expect(pmt.bill_counterparty).to eq bcp
+          expect(pmt.amount_in_cents).to eq 12_345
+          expect(pmt.due_date).to eq Date.parse('2021-01-06')
         end
       end
     end
