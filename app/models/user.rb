@@ -101,6 +101,7 @@ class User < ApplicationRecord
   after_create :log_creation
   before_create :set_verification_code
   before_create :set_cohort
+  before_create :set_pfm_flag
 
   ADMINS = {
     kevin: 'kevin@askzeta.com',
@@ -111,6 +112,8 @@ class User < ApplicationRecord
     jess2: 'jtskeete@gmail.com'
   }
 
+  PFM_ROLE_FLAG = 'joint_cards'
+
   ADMINS.map do |m, e|
     define_singleton_method "#{m}" do
       User.find_by(pfm_user_id: PfmUser.find_by(email: e).id)
@@ -119,6 +122,10 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def set_pfm_flag
+    pfm_user.update(roles: (pfm_user.roles + [PFM_ROLE_FLAG]).uniq)
   end
 
   def all_external_accounts
