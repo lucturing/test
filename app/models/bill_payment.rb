@@ -4,9 +4,11 @@
 #
 #  id                   :bigint           not null, primary key
 #  amount_in_cents      :integer          not null
+#  bill_idempotency_key :string
 #  canceled_at          :datetime
 #  canceler_type        :integer
 #  deliver_by_date      :date
+#  due_date             :date             not null
 #  memo                 :string
 #  processed_at         :datetime
 #  send_date            :date             not null
@@ -15,7 +17,8 @@
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
 #  account_id           :integer          not null
-#  bill_counterparty_id :integer          not null
+#  bill_counterparty_id :integer
+#  bill_id              :integer
 #  canceler_id          :integer
 #  creator_id           :integer          not null
 #  tp_id                :string
@@ -24,6 +27,8 @@
 #
 #  index_bill_payments_on_account_id                  (account_id)
 #  index_bill_payments_on_bill_counterparty_id        (bill_counterparty_id)
+#  index_bill_payments_on_bill_id                     (bill_id)
+#  index_bill_payments_on_bill_idempotency_key        (bill_idempotency_key) UNIQUE
 #  index_bill_payments_on_canceled_at                 (canceled_at)
 #  index_bill_payments_on_deliver_by_date             (deliver_by_date)
 #  index_bill_payments_on_send_date_and_processed_at  (send_date,processed_at)
@@ -44,11 +49,22 @@ class BillPayment < ApplicationRecord
                         :account_id,
                         :bill_counterparty_id
 
+  before_create :set_bill_idempotency_key
+
   def self.enqueue_eligible_for_update
     all.where(
       tp_status: %w[pending processing sent],
       created_at: 30.days.ago.beginning_of_day..Time.now.utc
     ).pluck(:id).map { |id| BillPayments::UpdaterJob.perform_later(id: id) }
+  end
+
+  def set_bill_idempotency_key
+    self.bill_idempotency_key =
+      if bill_id
+        Digest::MD5.hexdigest("bill-#{bill_id}-date-#{due_date}")
+      else
+        SecureRandom.hex
+      end
   end
 
   def mark_canceled(canceler:)

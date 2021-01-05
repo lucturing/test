@@ -4,27 +4,60 @@
 #
 #  id                   :bigint           not null, primary key
 #  amount_in_cents      :integer          not null
-#  auto_pay_enabled_at  :datetime
 #  day_one              :integer          not null
 #  day_two              :integer
 #  deleted_at           :datetime
-#  frequency            :string           not null
+#  frequency            :string           default("monthly"), not null
 #  month_one            :integer
 #  month_two            :integer
 #  name                 :string           not null
+#  starts_on            :date             not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
+#  account_id           :integer          not null
 #  bill_counterparty_id :integer
 #  creator_id           :integer          not null
 #  deleter_id           :integer
+#  original_trans_id    :integer
 #
 # Indexes
 #
-#  index_bills_on_auto_pay_enabled_at   (auto_pay_enabled_at)
+#  index_bills_on_account_id            (account_id)
 #  index_bills_on_bill_counterparty_id  (bill_counterparty_id)
+#  index_bills_on_deleted_at            (deleted_at)
+#  index_bills_on_original_trans_id     (original_trans_id)
 #
 require 'rails_helper'
 
 RSpec.describe Bill, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+
+  let(:bill) do
+    build(
+      :bill,
+      creator: user,
+      account: account,
+      frequency: 'monthly',
+      day_one: 5,
+      amount_in_cents: 12_345,
+      starts_on: Date.today
+    )
+  end
+
+  describe '#create_first_payments' do
+    it 'is called on create' do
+      expect(bill).to receive(:create_first_payments)
+      bill.save
+    end
+
+    it 'triggers the payment creator' do
+      creator = Bills::PaymentCreator.new(bill: bill)
+      expect(creator).to receive(:process)
+      expect(Bills::PaymentCreator).to receive(:new).with(
+        bill: bill
+      ).and_return creator
+      bill.save
+    end
+  end
 end

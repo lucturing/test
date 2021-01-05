@@ -41,7 +41,8 @@ module BillPayments
           bill_counterparty: bcp,
           amount_in_cents: d.amount_in_cents,
           memo: d.memo,
-          send_date: d.send_date
+          send_date: d.send_date,
+          due_date: d.due_date || d.send_date
         )
 
       bp.save

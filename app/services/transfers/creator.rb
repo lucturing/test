@@ -3,6 +3,7 @@ module Transfers
     include ::TransferrableDisbursements
     include ::TransferrableLookup
     include ::TransferrableValidations
+    include ::SchedulingValidations
 
     attr_reader :data, :user, :obj, :errors
 

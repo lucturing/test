@@ -1,0 +1,84 @@
+module Mutations
+  class CreateBill < BaseMutation
+    description 'Creates recurring (or onetime) bill for an account'
+
+    argument :account_id,
+             Integer,
+             required: true,
+             description: 'The account the bill is being tied to'
+    argument :amount_in_cents,
+             Integer,
+             required: true, description: 'The amount being billed'
+    argument :frequency,
+             Types::Enum::TransferFrequencyType,
+             required: true, description: 'The frequency of payments'
+    argument :day_one,
+             Integer,
+             required: false,
+             description:
+               'The first day number of the bill payments relative to the frequency. Weekly should be between 1 and 7, monthly between 1 and 31 (depending on day count)'
+    argument :day_two,
+             Integer,
+             required: false,
+             description:
+               'The second day number of the bill payments relative to the frequency (2x only). Should between 1 and 31 (depending on day count in the month)'
+    argument :month_one,
+             Integer,
+             required: false,
+             description:
+               'The month number for the first day when needed for payment scheduling. Between 1-12'
+    argument :month_two,
+             Integer,
+             required: false,
+             description:
+               'The month number for the second day when needed for payment scheduling. Between 1-12'
+    argument :starts_on,
+             String,
+             required: false,
+             description:
+               'The date that the schedule should start from (defaults to today)'
+    argument :name, String, required: true, description: 'The name of the bill'
+    argument :original_trans_id,
+             ID,
+             required: false,
+             description:
+               'The ID of the transaction that the user is basing this bill off of'
+
+    field :bill, Types::BillType, null: true
+    field :errors, [Types::ErrorType], null: true
+
+    def resolve(**args)
+      unless current_user
+        return(
+          OpenStruct.new(
+            bill: nil, errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
+
+      creator = Bills::Creator.new(data: args.to_h, user: current_user)
+      creator.create
+      if creator.bill.persisted?
+        log_event(
+          name: 'bill-created',
+          source: 'Mutations::CreateBill',
+          data: { id: creator.bill.id }
+        )
+        OpenStruct.new(bill: creator.bill, errors: [])
+      else
+        log_event(
+          name: 'bill-creation-failed',
+          source: 'Mutations::CreateBill',
+          data: { errors: creator.errors.flatten }
+        )
+        OpenStruct.new(
+          bill: nil,
+          errors:
+            creator.errors.flatten.map do |e|
+              error_response(e[:field], e[:error])
+            end
+        )
+      end
+    end
+  end
+end

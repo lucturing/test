@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_12_31_213431) do
+ActiveRecord::Schema.define(version: 2021_01_05_170954) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -84,6 +84,7 @@ ActiveRecord::Schema.define(version: 2020_12_31_213431) do
     t.string "closer_type"
     t.string "closure_reason"
     t.date "possible_close_date"
+    t.integer "bill_reserve_window_days", default: 14, null: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
     t.index ["close_requested_at"], name: "index_accounts_on_close_requested_at"
@@ -256,7 +257,7 @@ ActiveRecord::Schema.define(version: 2020_12_31_213431) do
   create_table "bill_payments", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "amount_in_cents", null: false
-    t.integer "bill_counterparty_id", null: false
+    t.integer "bill_counterparty_id"
     t.string "memo"
     t.integer "creator_id", null: false
     t.date "send_date", null: false
@@ -270,8 +271,13 @@ ActiveRecord::Schema.define(version: 2020_12_31_213431) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.date "deliver_by_date"
+    t.integer "bill_id"
+    t.string "bill_idempotency_key"
+    t.date "due_date", null: false
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
+    t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
+    t.index ["bill_idempotency_key"], name: "index_bill_payments_on_bill_idempotency_key", unique: true
     t.index ["canceled_at"], name: "index_bill_payments_on_canceled_at"
     t.index ["deliver_by_date"], name: "index_bill_payments_on_deliver_by_date"
     t.index ["send_date", "processed_at"], name: "index_bill_payments_on_send_date_and_processed_at"
@@ -280,22 +286,26 @@ ActiveRecord::Schema.define(version: 2020_12_31_213431) do
   end
 
   create_table "bills", force: :cascade do |t|
-    t.string "name", null: false
     t.integer "amount_in_cents", null: false
     t.integer "day_one", null: false
     t.integer "day_two"
     t.datetime "deleted_at"
-    t.integer "deleter_id"
-    t.string "frequency", null: false
+    t.string "frequency", default: "monthly", null: false
     t.integer "month_one"
     t.integer "month_two"
+    t.date "starts_on", null: false
+    t.integer "deleter_id"
     t.integer "creator_id", null: false
+    t.integer "original_trans_id"
+    t.string "name", null: false
     t.integer "bill_counterparty_id"
-    t.datetime "auto_pay_enabled_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["auto_pay_enabled_at"], name: "index_bills_on_auto_pay_enabled_at"
+    t.integer "account_id", null: false
+    t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"
+    t.index ["deleted_at"], name: "index_bills_on_deleted_at"
+    t.index ["original_trans_id"], name: "index_bills_on_original_trans_id"
   end
 
   create_table "card_issue_records", force: :cascade do |t|

@@ -1,0 +1,44 @@
+module Bills
+  class PaymentCreator
+    attr_reader :bill, :payments
+
+    delegate :account, to: :bill
+
+    def initialize(bill:)
+      @bill = bill
+      @payments = []
+    end
+
+    def payment_schedule
+      @payment_schedule ||= Schedule.new(bill: bill).list
+    end
+
+    def bill_reserve_window_end
+      Date.today + account.bill_reserve_window_days.days
+    end
+
+    def process
+      eligible_dates =
+        payment_schedule.select do |d|
+          d >= Date.today && d <= bill_reserve_window_end
+        end
+      return false unless eligible_dates.present?
+
+      eligible_dates.map do |d|
+        pmt = create_for(d)
+        @payments << pmt if pmt
+      end
+    end
+
+    def create_for(d)
+      return nil if Bill.exists?(bill: bill, due_date: d)
+      BillPayment.create(
+        creator: bill.creator,
+        account: bill.account,
+        bill_counterparty: bill.counterparty,
+        amount_in_cents: bill.amount_in_cents,
+        due_date: d
+      )
+    end
+  end
+end

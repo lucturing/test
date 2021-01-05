@@ -115,7 +115,7 @@ describe Mutations::CreateBillPayment do
               id
             }
             canceledAt
-            transactions {
+            transaction {
               id
             }
           }

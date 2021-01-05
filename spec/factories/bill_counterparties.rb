@@ -37,7 +37,6 @@ FactoryBot.define do
     city { 'MyString' }
     state { 'MyString' }
     zipcode { 'MyString' }
-    bill_account_number { 'MyString' }
     name { 'MyString' }
     tp_id { 'MyString' }
   end
