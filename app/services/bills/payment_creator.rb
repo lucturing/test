@@ -2,12 +2,31 @@ module Bills
   class PaymentCreator
     attr_reader :bill, :payments
 
-    delegate :account, to: :bill
+    delegate :account, :bill_counterparty, to: :bill
 
     def initialize(bill:)
       @bill = bill
       @payments = []
     end
+
+    def process
+      eligible_dates =
+        payment_schedule.select do |d|
+          d >= Date.today && d <= bill_reserve_window_end
+        end
+
+      if eligible_dates.present?
+        eligible_dates.map do |d|
+          pmt = create_for(d)
+          @payments << pmt if pmt
+        end
+      else
+        pmt = create_for(payment_schedule.first)
+        @payments << pmt
+      end
+    end
+
+    private
 
     def payment_schedule
       @payment_schedule ||= Schedule.new(bill: bill).list
@@ -17,28 +36,16 @@ module Bills
       Date.today + account.bill_reserve_window_days.days
     end
 
-    def process
-      eligible_dates =
-        payment_schedule.select do |d|
-          d >= Date.today && d <= bill_reserve_window_end
-        end
-      return false unless eligible_dates.present?
-
-      eligible_dates.map do |d|
-        pmt = create_for(d)
-        @payments << pmt if pmt
-      end
-    end
-
     def create_for(d)
-      return nil if Bill.exists?(bill: bill, due_date: d)
+      return nil if BillPayment.exists?(bill: bill, due_date: d)
+
       BillPayment.create(
         creator: bill.creator,
         account: bill.account,
-        bill_counterparty: bill.counterparty,
+        bill_counterparty: bill_counterparty,
         amount_in_cents: bill.amount_in_cents,
         due_date: d
-      )
+      ) #send_date is set by the payment on create
     end
   end
 end

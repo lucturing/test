@@ -36,26 +36,43 @@
 #  index_bill_payments_on_tp_status                   (tp_status)
 #
 class BillPayment < ApplicationRecord
+  ACH_BUFFER_DAYS = 3
+  CHECK_BUFFER_DAYS = 10
   CANCELED_STATUS = 'canceled'
 
   belongs_to :account
+  belongs_to :bill, optional: true
   belongs_to :creator, class_name: 'User'
-  belongs_to :bill_counterparty
+  belongs_to :bill_counterparty, optional: true
   belongs_to :canceler, polymorphic: true, optional: true
   has_many :trans
 
-  validates_presence_of :amount_in_cents,
-                        :creator_id,
-                        :account_id,
-                        :bill_counterparty_id
+  validates_presence_of :amount_in_cents, :creator_id, :account_id
 
   before_create :set_bill_idempotency_key
+  before_create :set_send_date
+  before_save :set_send_date
 
   def self.enqueue_eligible_for_update
     all.where(
       tp_status: %w[pending processing sent],
       created_at: 30.days.ago.beginning_of_day..Time.now.utc
     ).pluck(:id).map { |id| BillPayments::UpdaterJob.perform_later(id: id) }
+  end
+
+  def set_send_date
+    return if send_date.present?
+    unless bill_counterparty && bill_counterparty.payment_method.present?
+      self.send_date = due_date
+      return
+    end
+
+    self.send_date =
+      if bill_counterparty.payment_method == 'ach'
+        due_date - ACH_BUFFER_DAYS.days
+      elsif bill_counterparty.payment_method == 'check'
+        due_date - CHECK_BUFFER_DAYS.days
+      end
   end
 
   def set_bill_idempotency_key
