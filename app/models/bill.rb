@@ -42,9 +42,9 @@ class Bill < ApplicationRecord
                         :account_id,
                         :creator_id
 
-  after_create :create_first_payments
+  after_create :create_upcoming_payments
 
-  def create_first_payments
+  def create_upcoming_payments
     Bills::PaymentCreator.new(bill: self).process
   end
 end

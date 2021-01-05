@@ -45,9 +45,9 @@ RSpec.describe Bill, type: :model do
     )
   end
 
-  describe '#create_first_payments' do
+  describe '#create_upcoming_payments' do
     it 'is called on create' do
-      expect(bill).to receive(:create_first_payments)
+      expect(bill).to receive(:create_upcoming_payments)
       bill.save
     end
 

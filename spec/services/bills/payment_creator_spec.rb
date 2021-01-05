@@ -43,13 +43,13 @@ RSpec.describe Bills::PaymentCreator do
     it 'returns the expected date for a 30 day window' do
       account.update(bill_reserve_window_days: 30)
       Timecop.freeze(Date.parse('2021-01-05').to_time) do
-        expect(subject.bill_reserve_window_end).to eq Date.parse('2021-02-05')
+        expect(subject.bill_reserve_window_end).to eq Date.parse('2021-02-04')
       end
     end
   end
 
   describe '#process' do
-    before { allow(bill).to receive(:create_first_payments).and_return true }
+    before { allow(bill).to receive(:create_upcoming_payments).and_return true }
 
     context 'monthly payment' do
       it 'creates the first payment for a monthly outside the bill reserve range' do
