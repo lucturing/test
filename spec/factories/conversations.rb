@@ -9,6 +9,7 @@
 #  helpdesk                       :boolean          default(FALSE)
 #  helpdesk_status                :string           default("pending"), not null
 #  label                          :string
+#  product_raised                 :boolean          default(FALSE), not null
 #  received_helpdesk_autoresponse :datetime
 #  resolved_at                    :datetime
 #  source_type                    :string
@@ -29,6 +30,7 @@
 #  index_conversations_on_helpdesk                   (helpdesk)
 #  index_conversations_on_helpdesk_status            (helpdesk_status)
 #  index_conversations_on_label                      (label)
+#  index_conversations_on_product_raised             (product_raised)
 #  index_conversations_on_resolved_at                (resolved_at)
 #  index_conversations_on_resolved_by_id             (resolved_by_id)
 #  index_conversations_on_source_type_and_source_id  (source_type,source_id)

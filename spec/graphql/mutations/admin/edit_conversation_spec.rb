@@ -42,6 +42,12 @@ describe Mutations::Admin::EditConversation do
       expect(convo.resolved_by_id).to eq admin.id
     end
 
+    it 'sets product_raised if product_raised' do
+      expect(convo.product_raised).to eq false
+      subject.resolve(id: convo.id, product_raised: true)
+      expect(convo.reload.product_raised).to eq true
+    end
+
     it 'updates resolve values if already resolved' do
       t = Time.now.utc
       convo.update(resolved_at: t, resolved_by_id: 1234)
