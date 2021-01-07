@@ -878,14 +878,6 @@ ActiveRecord::Schema.define(version: 2021_01_05_170954) do
     t.index ["user_ids"], name: "index_relationships_on_user_ids", unique: true
   end
 
-  create_table "sensor_runs", force: :cascade do |t|
-    t.string "processor", null: false
-    t.jsonb "data", default: {}, null: false
-    t.datetime "processed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-  end
-
   create_table "sms_logs", force: :cascade do |t|
     t.integer "recipient_id", null: false
     t.string "phone_number", null: false
@@ -1010,19 +1002,6 @@ ActiveRecord::Schema.define(version: 2021_01_05_170954) do
     t.index ["user_id"], name: "index_user_conversations_on_user_id"
   end
 
-  create_table "user_locations", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.string "city"
-    t.string "state"
-    t.string "country"
-    t.decimal "lat"
-    t.decimal "lng"
-    t.string "ip"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["user_id"], name: "index_user_locations_on_user_id"
-  end
-
   create_table "user_waitlists", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "waitlist_id", null: false
@@ -1092,20 +1071,6 @@ ActiveRecord::Schema.define(version: 2021_01_05_170954) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["name"], name: "index_waitlists_on_name"
-  end
-
-  create_table "watchdog_events", force: :cascade do |t|
-    t.integer "account_id"
-    t.integer "user_id"
-    t.string "event", null: false
-    t.string "message"
-    t.jsonb "meta", default: {}, null: false
-    t.string "triggered_by"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["account_id"], name: "index_watchdog_events_on_account_id"
-    t.index ["event"], name: "index_watchdog_events_on_event"
-    t.index ["user_id"], name: "index_watchdog_events_on_user_id"
   end
 
   create_table "webhook_records", force: :cascade do |t|
