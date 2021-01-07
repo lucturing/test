@@ -5,7 +5,8 @@ module Cards
     def perform(id:)
       cir = CardIssueRecord.find_by(id: id)
       unless cir
-        IssueCardJob.set(wait_until: 2.minutes.from_now).perform_later(id: id)
+        IssueCardJob.set(wait_until: 1.minute.from_now).perform_later(id: id)
+        return true
       end
 
       user = User.find_by(id: cir.user_id)
