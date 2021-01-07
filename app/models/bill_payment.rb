@@ -53,6 +53,8 @@ class BillPayment < ApplicationRecord
   before_create :set_send_date
   before_save :set_send_date
 
+  scope :not_canceled, -> { where(canceled_at: nil) }
+
   def self.enqueue_eligible_for_update
     all.where(
       tp_status: %w[pending processing sent],
@@ -96,11 +98,19 @@ class BillPayment < ApplicationRecord
         update(
           canceled_at: Time.now.utc,
           canceler: canceler,
-          tp_status: response.data.status
+          tp_status: response.data.status,
+          bill_idempotency_key:
+            bill_id ? "#{bill_idempotency_key}-canceled-#{Time.now.to_i}" : nil
         )
       end
     else
-      update(canceled_at: Time.now.utc, canceler: canceler)
+      update(
+        canceled_at: Time.now.utc,
+        canceler: canceler,
+        tp_status: 'canceled',
+        bill_idempotency_key:
+          bill_id ? "#{bill_idempotency_key}-canceled-#{Time.now.to_i}" : nil
+      )
     end
   end
 
@@ -120,5 +130,27 @@ class BillPayment < ApplicationRecord
     else
       canceled_at.present?
     end
+  end
+
+  def tp_params
+    return nil unless bill_counterparty
+    {
+      account_id: account.tp_id,
+      amount: '%.2f' % (amount_in_cents.to_f / 100),
+      billpay_counterparty_id: bill_counterparty.tp_id,
+      memo: memo,
+      person_id: creator.tp_person_id,
+      start_date: send_date
+    }
+  end
+
+  def update_from_tp_data(data)
+    update(
+      tp_id: data.id,
+      processed_at: Time.now.utc,
+      tp_error: nil,
+      tp_status: data.status,
+      deliver_by_date: data.delivery_by_date
+    )
   end
 end

@@ -1,0 +1,96 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Resolvers::BillsWithInfo do
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+  let(:partner) { account.users.last }
+  let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
+  let(:bill_info) { rel.bill_info }
+  let!(:bill) do
+    create(
+      :bill,
+      creator: user,
+      account: account,
+      day_one: 1,
+      frequency: 'monthly',
+      starts_on: Date.today,
+      amount_in_cents: 12_345,
+      name: 'Verizon'
+    )
+  end
+  let(:context) { { current_user: user } }
+  let(:subject) do
+    described_class.new(object: nil, context: context, field: nil)
+  end
+  let(:new_bill_info_state) do
+    [{ 'name' => 'Rent/Mortgage', 'amountInCents' => 200_000 }]
+  end
+
+  before { bill_info.update(data: new_bill_info_state) }
+
+  describe '#resolve' do
+    context 'without an authenticated user' do
+      it 'returns an empty response' do
+        expect(
+          described_class.new(object: nil, context: {}, field: nil).resolve
+        ).to eq Bill.none
+      end
+    end
+
+    context 'with an authenticated user' do
+      it 'returns bill info for the users last active relationship' do
+        expect(subject.resolve.to_a).to match_array [
+                      bill,
+                      OpenStruct.new(
+                        id: 'bill-info-Rent/Mortgage',
+                        name: 'Rent/Mortgage',
+                        amount_in_cents: 200_000,
+                        bill_payments: [],
+                        day_one: nil,
+                        day_two: nil,
+                        frequency: 'monthly',
+                        month_one: nil,
+                        month_two: nil,
+                        starts_on: nil,
+                        account: nil,
+                        bill_counterparty: nil,
+                        creator: user,
+                        deleter: nil,
+                        deleted_at: nil,
+                        split_data: {}
+                      )
+                    ]
+      end
+    end
+  end
+
+  describe 'integration' do
+    let(:query_string) do
+      <<-GRAPHQL
+        query billsWithInfo {
+          billsWithInfo {
+            id
+            name
+            amountInCents
+          }
+        }
+      GRAPHQL
+    end
+
+    context 'bills type' do
+      let(:response) { query(query_string, variables: {}, context: context) }
+
+      it 'should return the expected response' do
+        expect(response.data['billsWithInfo'][0]['id']).to eq bill.id.to_s
+        expect(response.data['billsWithInfo'][0]['name']).to eq 'Verizon'
+        expect(response.data['billsWithInfo'][0]['amountInCents']).to eq 12_345
+        expect(
+          response.data['billsWithInfo'][1]['id']
+        ).to eq 'bill-info-Rent/Mortgage'
+        expect(response.data['billsWithInfo'][1]['name']).to eq 'Rent/Mortgage'
+        expect(response.data['billsWithInfo'][1]['amountInCents']).to eq 200_000
+      end
+    end
+  end
+end

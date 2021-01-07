@@ -25,6 +25,9 @@ module Types
     field :pending_partner_last_name, String, null: true
     field :pending_relationship_status, String, null: true
     field :phone_number, String, null: true
+    field :push_balance_updates, Boolean, null: true
+    field :push_new_charges, Boolean, null: true
+    field :push_partner_alerts, Boolean, null: true
     field :profile, Types::ProfileType, null: true
     field :relationships, [Types::AdminRelationshipType], null: true
     field :goals, [Types::GoalType], null: true

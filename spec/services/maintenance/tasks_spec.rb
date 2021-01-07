@@ -142,6 +142,7 @@ RSpec.describe Maintenance::Tasks do
       expect(Categories::FrequentlyUsedUpdaterJob).to receive(:perform_later)
       expect(System::MetricsNotifierJob).to receive(:perform_later)
       expect(ExternalAccounts::UpdateJob).to receive(:perform_later)
+      expect(BillPayments::UpdaterJob).to receive(:perform_later)
       subject.run_daily
     end
 

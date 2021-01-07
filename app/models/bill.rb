@@ -11,6 +11,7 @@
 #  month_one            :integer
 #  month_two            :integer
 #  name                 :string           not null
+#  split_data           :jsonb            not null
 #  starts_on            :date             not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
@@ -33,6 +34,7 @@ class Bill < ApplicationRecord
   belongs_to :deleter, class_name: 'User', optional: true
   belongs_to :bill_counterparty, optional: true
   belongs_to :original_trans, class_name: 'Tran', optional: true
+  has_many :bill_payments
 
   validates_presence_of :amount_in_cents,
                         :day_one,
@@ -46,5 +48,18 @@ class Bill < ApplicationRecord
 
   def create_upcoming_payments
     Bills::PaymentCreator.new(bill: self).process
+  end
+
+  def upcoming_payments
+    bill_payments.where(tp_status: [nil, 'hold', 'pending'])
+  end
+
+  def cancel_upcoming_payments(user:)
+    upcoming_payments.map { |bp| bp.mark_canceled(canceler: user) }
+  end
+
+  def reissue_upcoming_payments(user:)
+    cancel_upcoming_payments(user: user)
+    create_upcoming_payments
   end
 end

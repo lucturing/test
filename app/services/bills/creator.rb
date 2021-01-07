@@ -18,23 +18,23 @@ module Bills
       attrs = data.to_h
       attrs[:starts_on] =
         attrs[:starts_on] ? Date.parse(attrs[:starts_on]) : Date.today
-      @bill = Bill.new(attrs)
+      @bill = Bill.new(attrs.except(:split_data))
+      if attrs[:split_data] && attrs[:split_data].length > 0
+        @bill.split_data = JSON.parse(attrs[:split_data])
+      end
       @bill.frequency = bill.frequency&.downcase
     end
 
     def create
       validate_schedule
       validate_amount
+      return bill unless errors.empty?
 
-      if errors.empty?
-        return bill unless errors.empty?
+      bill.save if bill.valid?
 
-        bill.save if bill.valid?
-
-        if !bill.persisted?
-          bill.errors.messages.map do |attr, value|
-            @errors << { field: attr.to_s, error: value.join(', ') }
-          end
+      if !bill.persisted?
+        bill.errors.messages.map do |attr, value|
+          @errors << { field: attr.to_s, error: value.join(', ') }
         end
       end
       bill
