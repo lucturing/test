@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_01_07_032652) do
+ActiveRecord::Schema.define(version: 2021_01_07_212927) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -296,17 +296,19 @@ ActiveRecord::Schema.define(version: 2021_01_07_032652) do
     t.date "starts_on", null: false
     t.integer "deleter_id"
     t.integer "creator_id", null: false
-    t.integer "original_trans_id"
+    t.integer "source_id"
     t.string "name", null: false
     t.integer "bill_counterparty_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.integer "account_id", null: false
     t.jsonb "split_data", default: {}, null: false
+    t.string "source_type"
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"
     t.index ["deleted_at"], name: "index_bills_on_deleted_at"
-    t.index ["original_trans_id"], name: "index_bills_on_original_trans_id"
+    t.index ["source_id"], name: "index_bills_on_source_id"
+    t.index ["source_type", "source_id"], name: "index_bills_on_source_type_and_source_id"
   end
 
   create_table "card_issue_records", force: :cascade do |t|

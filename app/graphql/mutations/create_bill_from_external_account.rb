@@ -1,0 +1,106 @@
+module Mutations
+  class CreateBillFromExternalAccount < BaseMutation
+    description 'Creates recurring bill for an external account that tracks the payments as the account updates'
+
+    argument :external_account_id,
+             ID,
+             required: true,
+             description:
+               'The external account (e.g. credit card) the bill is being tied to'
+    argument :account_id,
+             ID,
+             required: true,
+             description: 'The zeta account that this bill will be tied to'
+    argument :amount_basis,
+             Types::Enum::ExternalAccountPaymentBasisType,
+             required: true,
+             description:
+               'The bill payment basis of the credit card balance - options are current, mininum or statement'
+
+    field :bill, Types::BillType, null: true
+    field :errors, [Types::ErrorType], null: true
+
+    def resolve(external_account_id:, account_id:, amount_basis:)
+      unless current_user
+        return(
+          OpenStruct.new(
+            bill: nil, errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
+
+      unless account_id
+        return(
+          OpenStruct.new(
+            bill: nil, errors: [error_response('account_id', 'must be present')]
+          )
+        )
+      end
+      account = current_user.accounts.find_by(id: account_id)
+      unless account
+        return(
+          OpenStruct.new(
+            bill: nil,
+            errors: [
+              error_response('account_id', 'must be accessible by the user')
+            ]
+          )
+        )
+      end
+
+      unless external_account_id
+        return(
+          OpenStruct.new(
+            bill: nil,
+            errors: [error_response('external_account_id', 'must be present')]
+          )
+        )
+      end
+      external_account =
+        current_user.all_external_accounts.find_by(id: external_account_id)
+      unless external_account
+        return(
+          OpenStruct.new(
+            bill: nil,
+            errors: [
+              error_response(
+                'external_account_id',
+                'must be accessible by the user'
+              )
+            ]
+          )
+        )
+      end
+
+      creator =
+        Bills::CreditCardCreator.new(
+          user: current_user,
+          external_account: external_account,
+          amount_basis: amount_basis,
+          account: account
+        )
+      creator.create
+      if creator.bill.persisted?
+        log_event(
+          name: 'bill-created',
+          source: 'Mutations::CreateBillFromExternalAccount',
+          data: { id: creator.bill.id }
+        )
+        OpenStruct.new(bill: creator.bill.reload, errors: [])
+      else
+        log_event(
+          name: 'bill-creation-failed',
+          source: 'Mutations::CreateBillFromExternalAccount',
+          data: { errors: creator.errors.flatten }
+        )
+        OpenStruct.new(
+          bill: nil,
+          errors:
+            creator.errors.flatten.map do |e|
+              error_response(e[:field], e[:error])
+            end
+        )
+      end
+    end
+  end
+end

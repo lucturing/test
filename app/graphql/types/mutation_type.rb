@@ -4,6 +4,8 @@ class Types::MutationType < Types::BaseObject
   field :create_analytics_event, mutation: Mutations::CreateAnalyticsEvent
   field :create_bill, mutation: Mutations::CreateBill
   field :create_bill_counterparty, mutation: Mutations::CreateBillCounterparty
+  field :create_bill_from_external_account,
+        mutation: Mutations::CreateBillFromExternalAccount
   field :create_bill_payment, mutation: Mutations::CreateBillPayment
   field :create_category, mutation: Mutations::CreateCategory
   field :create_check_deposit, mutation: Mutations::CreateCheckDeposit

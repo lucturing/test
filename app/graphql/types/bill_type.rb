@@ -29,5 +29,9 @@ module Types
 
     field :name, String, null: true
     field :split_data, [Types::BillSplitDataType], null: true
+
+    field :source_id, ID, null: true
+    field :source_type, String, null: true
+    field :source, Types::Union::BillSourceType, null: true
   end
 end
