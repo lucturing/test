@@ -14,7 +14,8 @@ describe Mutations::EditBill do
       account: account,
       creator: user,
       starts_on: Date.today,
-      amount_in_cents: 10_000
+      amount_in_cents: 10_000,
+      frequency: 'monthly'
     )
   end
 
@@ -48,6 +49,34 @@ describe Mutations::EditBill do
                                                                             .id
                                                                         ]
     end
+  end
+
+  context 'when updating the day one of a monthly bill' do
+    it 'raises an error if the day is invalid' do
+      expect(subject.resolve(id: bill.id, day_one: 32)).to eq OpenStruct.new(
+           bill: bill,
+           errors: [
+             {
+               path: %w[attributes dayOne], message: 'must be between 1 and 31'
+             }
+           ]
+         )
+    end
+
+    it 'updates the day, cancels existing payment, and issues a new one for a valid day' do
+      expect(bill.day_one).to_not eq 27
+      expect(bill.bill_payments.count).to eq 1
+      expect(bill.bill_payments.first.due_date.day).to eq bill.day_one
+      resp = subject.resolve(id: bill.id, day_one: 27)
+      expect(resp.errors).to eq []
+      expect(resp.bill.day_one).to eq 27
+      expect(resp.bill.bill_payments.count).to eq 2
+      expect(resp.bill.bill_payments.not_canceled.first.due_date.day).to eq 27
+    end
+  end
+
+  context 'when updating more date fields' do
+    pending
   end
 
   describe 'integration' do

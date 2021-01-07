@@ -19,16 +19,17 @@ module Bills
     end
 
     def process
-      validate_schedule if should_validate_schedule
-      validate_amount if data.amount_in_cents
-
-      return bill unless errors.empty?
-
       bill.amount_in_cents = data.amount_in_cents if data.amount_in_cents != nil
       bill.day_one = data.day_one if data.day_one != nil
       bill.day_two = data.day_two if data.day_two != nil
       bill.month_one = data.month_one if data.month_one != nil
       bill.month_two = data.month_two if data.month_two != nil
+
+      validate_schedule
+      validate_amount
+
+      return bill.reload unless errors.empty?
+
       bill.reissue_upcoming_payments(user: user) if bill.save
     end
 

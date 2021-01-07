@@ -39,12 +39,12 @@ module Mutations
         log_event(
           name: 'bill-editing-failed',
           source: 'Mutations::EditBill',
-          data: { errors: creator.errors.flatten }
+          data: { errors: editor.errors.flatten }
         )
         OpenStruct.new(
           bill: bill.reload,
           errors:
-            creator.errors.flatten.map do |e|
+            editor.errors.flatten.map do |e|
               error_response(e[:field], e[:error])
             end
         )
