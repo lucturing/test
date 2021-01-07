@@ -22,7 +22,7 @@ module Bills
         end
       else
         pmt = create_for(payment_schedule.first)
-        @payments << pmt
+        @payments << pmt if pmt
       end
     end
 
@@ -35,15 +35,33 @@ module Bills
     end
 
     def create_for(d)
-      return nil if BillPayment.exists?(bill: bill, due_date: d)
+      if BillPayment.exists?(bill: bill, due_date: d, canceled_at: nil)
+        return nil
+      end
 
-      BillPayment.create(
-        creator: bill.creator,
-        account: bill.account,
-        bill_counterparty: bill_counterparty,
-        amount_in_cents: bill.amount_in_cents,
-        due_date: d
-      ) #send_date is set by the payment on create
+      bp =
+        BillPayment.create(
+          creator: bill.creator,
+          account: bill.account,
+          bill_counterparty: bill_counterparty,
+          amount_in_cents: bill.amount_in_cents,
+          due_date: d,
+          bill: bill
+        ) #send_date is set by the payment on create
+
+      return nil unless bp.persisted?
+
+      begin
+        if bill_counterparty&.tp_id.present?
+          BillPayments::Registerer.new(payment: bp).process(
+            retry_date_errors: true
+          )
+        end
+      rescue BillPaymentRegistrationError => e
+        bp.destroy
+      end
+
+      bp
     end
   end
 end

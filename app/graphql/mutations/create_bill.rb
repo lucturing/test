@@ -9,6 +9,11 @@ module Mutations
     argument :amount_in_cents,
              Integer,
              required: true, description: 'The amount being billed'
+    argument :bill_counterparty_id,
+             ID,
+             required: false,
+             description:
+               'The ID of the bill counterparty that should be paid for the bill'
     argument :frequency,
              Types::Enum::TransferFrequencyType,
              required: true, description: 'The frequency of payments'
@@ -43,6 +48,11 @@ module Mutations
              required: false,
              description:
                'The ID of the transaction that the user is basing this bill off of'
+    argument :split_data,
+             String,
+             required: false,
+             description:
+               'A JSON string of an array of objects specifying the split schema'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -64,7 +74,7 @@ module Mutations
           source: 'Mutations::CreateBill',
           data: { id: creator.bill.id }
         )
-        OpenStruct.new(bill: creator.bill, errors: [])
+        OpenStruct.new(bill: creator.bill.reload, errors: [])
       else
         log_event(
           name: 'bill-creation-failed',

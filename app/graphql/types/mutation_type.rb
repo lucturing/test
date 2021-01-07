@@ -2,6 +2,7 @@ class Types::MutationType < Types::BaseObject
   field :abandon_pass_phone, mutation: Mutations::AbandonPassPhone
   field :claim_invitation, mutation: Mutations::ClaimInvitation
   field :create_analytics_event, mutation: Mutations::CreateAnalyticsEvent
+  field :create_bill, mutation: Mutations::CreateBill
   field :create_bill_counterparty, mutation: Mutations::CreateBillCounterparty
   field :create_bill_payment, mutation: Mutations::CreateBillPayment
   field :create_category, mutation: Mutations::CreateCategory
@@ -18,6 +19,7 @@ class Types::MutationType < Types::BaseObject
   field :create_transaction_note, mutation: Mutations::CreateTransactionNote
   field :create_transfer, mutation: Mutations::CreateTransfer
   field :create_user, mutation: Mutations::CreateUser
+  field :delete_bill, mutation: Mutations::DeleteBill
   field :delete_bill_counterparty, mutation: Mutations::DeleteBillCounterparty
   field :delete_bill_payment, mutation: Mutations::DeleteBillPayment
   field :delete_category, mutation: Mutations::DeleteCategory
@@ -30,6 +32,7 @@ class Types::MutationType < Types::BaseObject
   field :delete_recurring_transfer, mutation: Mutations::DeleteRecurringTransfer
   field :edit_account, mutation: Mutations::EditAccount
   field :edit_alert, mutation: Mutations::EditAlert
+  field :edit_bill, mutation: Mutations::EditBill
   field :edit_bill_info, mutation: Mutations::EditBillInfo
   field :edit_card, mutation: Mutations::EditCard
   field :edit_category, mutation: Mutations::EditCategory

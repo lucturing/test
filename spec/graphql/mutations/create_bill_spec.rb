@@ -1,0 +1,129 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Mutations::CreateBill do
+  let(:account) { create(:account, bill_reserve_window_days: 30) }
+  let!(:user) { account.users.first }
+  let!(:partner) { account.users.last }
+  let!(:bcp) do
+    create(:bill_counterparty, creator: user, account: account, tp_id: nil)
+  end
+  let(:ctx) { { current_user: user } }
+  let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+
+  let(:args) do
+    {
+      amount_in_cents: 10_000,
+      frequency: 'monthly',
+      day_one: 1,
+      account_id: account.id,
+      bill_counterparty_id: bcp.id,
+      starts_on: Date.today.iso8601,
+      name: 'Verizon',
+      original_trans_id: 123,
+      split_data: [
+        { 'userId' => user.id.to_s, 'percentage' => 73 },
+        { 'userId' => partner.id.to_s, 'percentage' => 27 }
+      ].to_json
+    }
+  end
+
+  describe '#resolve' do
+    context 'user is not signed in' do
+      let(:ctx) { { current_user: nil } }
+
+      it 'returns an empty response' do
+        expect(subject.resolve(args)).to eq OpenStruct.new(
+             bill: nil,
+             errors: [
+               { path: %w[attributes user], message: 'must be signed in' }
+             ]
+           )
+      end
+    end
+
+    context 'with a logged in user' do
+      it 'returns the expected bill if valid and persisted' do
+        resp = subject.resolve(args)
+        expect(resp.bill).to_not be_nil
+        expect(resp.errors).to be_empty
+      end
+
+      it 'returns formatted errors if theyre present' do
+        args2 = args
+        args2[:day_one] = 32
+        resp = subject.resolve(args2)
+        expect(resp.bill).to eq nil
+        expect(resp.errors).to eq [
+             {
+               path: %w[attributes dayOne], message: 'must be between 1 and 31'
+             }
+           ]
+      end
+    end
+  end
+
+  describe 'integration' do
+    let(:mutation_string) do
+      <<-GRAPHQL
+      mutation createBill($input: CreateBillInput!) {
+        createBill(input: $input) {
+          bill {
+            id
+            amountInCents
+            frequency
+            billCounterparty {
+              id
+            }
+            account {
+              id
+            }
+            billPayments {
+              id
+            }
+            splitData {
+              userId
+              percentage
+            }
+          }
+        }
+      }
+      GRAPHQL
+    end
+    let(:args) do
+      {
+        amount_in_cents: 10_000,
+        frequency: 'monthly',
+        day_one: 1,
+        account_id: account.id,
+        bill_counterparty_id: bcp.id,
+        starts_on: Date.today.iso8601,
+        name: 'Verizon',
+        original_trans_id: 123,
+        split_data: [
+          { 'userId' => user.id.to_s, 'percentage' => 73 },
+          { 'userId' => partner.id.to_s, 'percentage' => 27 }
+        ].to_json
+      }
+    end
+
+    let(:response) do
+      mutation(mutation_string, variables: { input: args }, context: ctx)
+    end
+
+    it 'should return the expected response' do
+      bill = response.data.dig('createBill', 'bill')
+      expect(bill).to be_present
+      expect(bill['id']).to_not eq nil
+      expect(bill['amountInCents']).to eq 10_000
+      expect(bill['frequency']).to eq 'monthly'
+      expect(bill.dig('account', 'id')).to eq account.id.to_s
+      expect(bill.dig('billCounterparty', 'id')).to eq bcp.id.to_s
+      expect(bill['billPayments'].length).to eq 1
+      expect(bill['splitData']).to eq [
+           { 'userId' => user.id.to_s, 'percentage' => 73 },
+           { 'userId' => partner.id.to_s, 'percentage' => 27 }
+         ]
+    end
+  end
+end

@@ -6,7 +6,7 @@ RSpec.describe Bills::PaymentCreator do
   let(:bcp) do
     create(
       :bill_counterparty,
-      creator: user, account: account, payment_method: 'check'
+      creator: user, account: account, payment_method: 'check', tp_id: nil
     )
   end
   let(:bill) do
