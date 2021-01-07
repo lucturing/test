@@ -11,6 +11,7 @@
 #  month_one            :integer
 #  month_two            :integer
 #  name                 :string           not null
+#  source_type          :string
 #  split_data           :jsonb            not null
 #  starts_on            :date             not null
 #  created_at           :datetime         not null
@@ -19,14 +20,15 @@
 #  bill_counterparty_id :integer
 #  creator_id           :integer          not null
 #  deleter_id           :integer
-#  original_trans_id    :integer
+#  source_id            :integer
 #
 # Indexes
 #
-#  index_bills_on_account_id            (account_id)
-#  index_bills_on_bill_counterparty_id  (bill_counterparty_id)
-#  index_bills_on_deleted_at            (deleted_at)
-#  index_bills_on_original_trans_id     (original_trans_id)
+#  index_bills_on_account_id                 (account_id)
+#  index_bills_on_bill_counterparty_id       (bill_counterparty_id)
+#  index_bills_on_deleted_at                 (deleted_at)
+#  index_bills_on_source_id                  (source_id)
+#  index_bills_on_source_type_and_source_id  (source_type,source_id)
 #
 FactoryBot.define do
   factory :bill do
