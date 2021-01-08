@@ -16,7 +16,7 @@ module Mutations
              description:
                'A JSON stringified object from Plaid Link about the relinked account'
 
-    field :object,
+    field :obj,
           Types::Union::LinkableItemType,
           null: true, description: 'The object that was relinked'
     field :errors,
@@ -27,7 +27,7 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            object: nil, errors: [error_response('user', 'must be signed in')]
+            obj: nil, errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -43,10 +43,10 @@ module Mutations
 
       if handler
         handler.process
-        OpenStruct.new(object: handler.obj, errors: [])
+        OpenStruct.new(obj: handler.obj, errors: [])
       else
         OpenStruct.new(
-          object: nil,
+          obj: nil,
           errors: [error_response('object_type', "doesn't have a handler")]
         )
       end
