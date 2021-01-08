@@ -7,7 +7,7 @@ module Resolvers
       argument :user_id, ID, required: true
       argument :page, Integer, required: false
 
-      def resolve(user_id:, page: nil)
+      def resolve(user_id:, page: 1)
         return nil unless current_admin
 
         user = ::User.find_by(id: user_id)

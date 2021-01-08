@@ -80,7 +80,7 @@ module Resolvers
         OpenStruct.new(
           transactions:
             trans.order(display_date: :desc).paginate(
-              page: args[:page], per_page: PER_PAGE
+              page: args[:page] || 1, per_page: PER_PAGE
             ),
           page_count: (trans.count.to_f / PER_PAGE).ceil
         )

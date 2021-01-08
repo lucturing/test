@@ -7,7 +7,7 @@ module Resolvers
       argument :creator_id, ID, required: true
       argument :page, Integer, required: false
 
-      def resolve(creator_id:, page: nil)
+      def resolve(creator_id:, page: 1)
         return ::Transfer.none unless current_admin
         AdminLog.create(
           action: 'Resolvers::Admin::Transfers',
