@@ -8,6 +8,7 @@ class Types::QueryType < Types::BaseObject
   field :bills, resolver: Resolvers::Bills
   field :bills_with_info, resolver: Resolvers::BillsWithInfo
   field :bill_counterparties, resolver: Resolvers::BillCounterparties
+  field :bill_merchant_search, resolver: Resolvers::BillMerchantSearch
   field :bill_payment, resolver: Resolvers::BillPayments
   field :bill_info, resolver: Resolvers::BillInfo
   field :budget_tracking, resolver: Resolvers::BudgetTracking
