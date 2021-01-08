@@ -33,21 +33,6 @@ RSpec.describe Bills::PaymentCreator do
     end
   end
 
-  describe '#bill_reserve_window_end' do
-    it 'returns the expected date for a 14 day window' do
-      Timecop.freeze(Date.parse('2021-01-05').to_time) do
-        expect(subject.bill_reserve_window_end).to eq Date.parse('2021-01-19')
-      end
-    end
-
-    it 'returns the expected date for a 30 day window' do
-      account.update(bill_reserve_window_days: 30)
-      Timecop.freeze(Date.parse('2021-01-05').to_time) do
-        expect(subject.bill_reserve_window_end).to eq Date.parse('2021-02-04')
-      end
-    end
-  end
-
   describe '#process' do
     before { allow(bill).to receive(:create_upcoming_payments).and_return true }
 

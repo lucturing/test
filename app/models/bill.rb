@@ -56,6 +56,10 @@ class Bill < ApplicationRecord
     bill_payments.where(tp_status: [nil, 'hold', 'pending'])
   end
 
+  def upcoming_or_uncashed_bill_payments
+    bill_payments.where(tp_status: [nil, 'hold', 'pending', 'sent'])
+  end
+
   def cancel_upcoming_payments(user:)
     upcoming_payments.map { |bp| bp.mark_canceled(canceler: user) }
   end

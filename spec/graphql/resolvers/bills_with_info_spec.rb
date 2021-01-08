@@ -2,7 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::BillsWithInfo do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, bill_reserve_window_days: 30) }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
@@ -61,6 +61,11 @@ describe Resolvers::BillsWithInfo do
                         split_data: {}
                       )
                     ]
+      end
+
+      it 'doesnt return bills with payments outside the bill reserve range for upcoming' do
+        bill.bill_payments.first.update(due_date: 31.days.from_now)
+        expect(subject.resolve.to_a.map(&:id)).to eq %w[bill-info-Rent/Mortgage]
       end
     end
   end

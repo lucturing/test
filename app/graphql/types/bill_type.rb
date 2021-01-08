@@ -8,6 +8,9 @@ module Types
     def bill_payments
       @object.bill_payments.not_canceled
     end
+    field :upcoming_or_uncashed_bill_payments,
+          [Types::BillPaymentType],
+          null: true
     field :day_one, Integer, null: true
     field :day_two, Integer, null: true
     field :frequency, String, null: true

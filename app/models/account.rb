@@ -207,4 +207,8 @@ class Account < ApplicationRecord
     end
     update(cards_issued_at: Time.now.utc)
   end
+
+  def bill_reserve_window_end
+    Date.today + bill_reserve_window_days.days
+  end
 end

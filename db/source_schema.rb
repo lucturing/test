@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_01_07_212927) do
+ActiveRecord::Schema.define(version: 2021_01_08_184044) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -274,11 +274,13 @@ ActiveRecord::Schema.define(version: 2021_01_07_212927) do
     t.integer "bill_id"
     t.string "bill_idempotency_key"
     t.date "due_date", null: false
+    t.date "cashed_on"
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
     t.index ["bill_idempotency_key"], name: "index_bill_payments_on_bill_idempotency_key", unique: true
     t.index ["canceled_at"], name: "index_bill_payments_on_canceled_at"
+    t.index ["cashed_on"], name: "index_bill_payments_on_cashed_on"
     t.index ["deliver_by_date"], name: "index_bill_payments_on_deliver_by_date"
     t.index ["send_date", "processed_at"], name: "index_bill_payments_on_send_date_and_processed_at"
     t.index ["tp_id"], name: "index_bill_payments_on_tp_id"

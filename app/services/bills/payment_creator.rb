@@ -12,7 +12,7 @@ module Bills
     def process
       eligible_dates =
         payment_schedule.select do |d|
-          d >= Date.today && d <= bill_reserve_window_end
+          d >= Date.today && d <= account.bill_reserve_window_end
         end
 
       if eligible_dates.present?
@@ -28,10 +28,6 @@ module Bills
 
     def payment_schedule
       @payment_schedule ||= Schedule.new(bill: bill).list
-    end
-
-    def bill_reserve_window_end
-      Date.today + account.bill_reserve_window_days.days
     end
 
     def create_for(d)
