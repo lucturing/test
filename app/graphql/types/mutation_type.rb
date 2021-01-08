@@ -53,7 +53,7 @@ class Types::MutationType < Types::BaseObject
   field :join_waitlist, mutation: Mutations::JoinWaitlist
   field :login, mutation: Mutations::Login
   field :mark_conversation_read, mutation: Mutations::MarkConversationRead
-
+  field :relink_counterparty, mutation: Mutations::RelinkCounterparty
   field :relink_plaid_item, mutation: Mutations::RelinkPlaidItem
   field :reset_forgot_password, mutation: Mutations::ResetForgotPassword
   field :reset_partner_pass_device, mutation: Mutations::ResetPartnerPassDevice
