@@ -22,7 +22,7 @@ module Resolvers
           name: name, bill_account_number: bill_account_number, zipcode: zipcode
         ).data
 
-      response.data.map { |m| OpenStruct.new(m) }
+      response.data&.map { |m| OpenStruct.new(m) } || []
     end
   end
 end
