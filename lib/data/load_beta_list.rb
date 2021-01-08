@@ -1,3 +1,4 @@
+require 'csv'
 csv = CSV.read(File.open("#{Rails.root}/lib/data/jc_waitlist_emails.csv"))
 
 csv.map do |row|
