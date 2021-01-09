@@ -1,0 +1,11 @@
+module Types
+  class AdminTransactionsPaginationType < BaseObject
+    description 'The transactions and page count'
+    field :id, ID, null: true
+    def id
+      SecureRandom.hex
+    end
+    field :transactions, [Types::TransactionType], null: true
+    field :page_count, Integer, null: true
+  end
+end
