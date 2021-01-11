@@ -67,6 +67,7 @@ module Mutations
 
         if response.data&.id.present?
           bcp.update(tp_id: response.data.id, tp_registered_at: Time.now.utc)
+          bcp.update_bills_from_activation
           log_event(
             name: 'bill-counterparty-edited',
             source: 'Mutations::EditBillCounterparty',

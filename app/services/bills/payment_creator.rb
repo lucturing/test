@@ -54,6 +54,7 @@ module Bills
           )
         end
       rescue BillPaymentRegistrationError => e
+        Raven.capture_message(e.message, extra: { bill_id: bill.id, date: d })
         bp.destroy
       end
 

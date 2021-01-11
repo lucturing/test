@@ -33,6 +33,7 @@ class BillCounterparty < ApplicationRecord
   belongs_to :creator, class_name: 'User'
   belongs_to :account
   belongs_to :deleter, polymorphic: true, optional: true
+  has_many :bills
 
   validates_presence_of :name, :creator_id, :account_id
 
@@ -73,5 +74,14 @@ class BillCounterparty < ApplicationRecord
         postal_code: zipcode
       }
     }
+  end
+
+  def update_bills_from_activation
+    bills.map do |bill|
+      bill.bill_payments.where('send_date > ?', Date.today).map do |bp|
+        bp.set_send_date(force_override: true)
+        bp.save
+      end
+    end
   end
 end

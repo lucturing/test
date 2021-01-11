@@ -33,41 +33,21 @@ RSpec.describe PushRollup, type: :model do
     end
 
     it 'uses the scheduler to enqueue the rollup' do
-      expect(PushNotifications::RollupScheduler).to receive(:new).with(push_rollup: rollup).and_call_original
-      expect_any_instance_of(PushNotifications::RollupScheduler).to receive(:enqueue).and_call_original
+      expect(PushNotifications::RollupScheduler).to receive(:new).with(
+        push_rollup: rollup
+      ).and_call_original
+      expect_any_instance_of(PushNotifications::RollupScheduler).to receive(
+        :enqueue
+      ).and_call_original
       rollup.enqueue_for_delivery
     end
 
     it 'optionally takes a deliver at time and proxies to the scheduler' do
       t = 10.minutes.from_now
-      expect_any_instance_of(
-        PushNotifications::RollupScheduler
-      ).to receive(:enqueue).with(deliver_at: t)
+      expect_any_instance_of(PushNotifications::RollupScheduler).to receive(
+        :enqueue
+      ).with(deliver_at: t)
       rollup.enqueue_for_delivery(deliver_at: t)
-    end
-  end
-
-  describe '#user_should_receive?' do
-    it 'returns true for a non transaction_update event type ' do
-      rollup = create(:push_rollup, event: 'normal update')
-      expect(rollup.user_should_receive?).to eq true
-    end
-
-    context 'admin only events' do
-      let(:rollup) { build(:push_rollup) }
-
-      PushRollup::ADMIN_ONLY_EVENTS.map do |evt|
-        it 'returns false for non admins' do
-          rollup.event = evt
-          expect(rollup.user_should_receive?).to eq false
-        end
-
-        it 'returns true for admins' do
-          rollup.user.add_role(:admin)
-          rollup.event = evt
-          expect(rollup.user_should_receive?).to eq true
-        end
-      end
     end
   end
 
@@ -119,17 +99,6 @@ RSpec.describe PushRollup, type: :model do
           rollup.enqueue_for_delivery
           rollup.deliver
           expect(rollup.status).to eq 'failed'
-          expect(rollup.delivered_at).to_not eq nil
-        end
-      end
-
-      context 'when the user should not receive' do
-        it 'does not deliver and sets status to skpped' do
-          expect(rollup).to receive(:user_should_receive?).and_return false
-          expect(rollup.expo_adapter).to_not receive(:deliver)
-          rollup.enqueue_for_delivery
-          rollup.deliver
-          expect(rollup.status).to eq 'skipped'
           expect(rollup.delivered_at).to_not eq nil
         end
       end
