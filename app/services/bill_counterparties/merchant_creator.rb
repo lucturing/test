@@ -20,9 +20,6 @@ module BillCounterparties
       d = OpenStruct.new(params)
 
       set_error('name', 'must be present') unless d.name.present?
-      unless d.merchant_code.present?
-        set_error('merchant_code', 'must be included')
-      end
 
       return nil if errors.present?
 

@@ -36,6 +36,16 @@ class BillCounterparty < ApplicationRecord
 
   validates_presence_of :name, :creator_id, :account_id
 
+  before_save :ensure_payment_method
+
+  def ensure_payment_method
+    if merchant_code
+      self.payment_method = 'ach'
+    else
+      self.payment_method = 'check'
+    end
+  end
+
   def mark_deleted(deleter:)
     update(deleted_at: Time.now.utc, deleter: deleter)
   end

@@ -60,7 +60,7 @@ module Mutations
           external_account_id: external_account_id,
           payment_method: 'ach'
         }
-      elsif street_address_1
+      else
         creator = BillCounterparties::ManualCreator.new
         params = {
           name: name,
@@ -72,25 +72,6 @@ module Mutations
           external_account_id: external_account_id,
           payment_method: 'check'
         }
-      else
-        log_event(
-          name: 'bill-counterparty-creation-failed',
-          source: 'Mutations::CreateBillCounterparty',
-          data: {
-            errors: ['missing merchant_code', 'missing_street_address_1']
-          }
-        )
-        return(
-          OpenStruct.new(
-            bill_counterparty: nil,
-            errors: [
-              error_response(
-                'user',
-                'Must have a merchant_code or valid address information'
-              )
-            ]
-          )
-        )
       end
 
       bcp = creator.create(user: current_user, account: account, params: params)

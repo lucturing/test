@@ -18,8 +18,7 @@ describe Mutations::EditBillCounterparty do
       street_address_2: 'Apt A',
       city: 'Washington',
       state: 'DC',
-      zipcode: '20500',
-      account_id: account.id
+      zipcode: '20500'
     }
   end
 
@@ -98,6 +97,7 @@ describe Mutations::EditBillCounterparty do
               id
             }
             tpId
+            paymentMethod
           }
 
           errors {
@@ -116,6 +116,14 @@ describe Mutations::EditBillCounterparty do
       )
     end
 
+    let(:ach_response) do
+      mutation(
+        mutation_string,
+        variables: { input: { id: bcp.id, merchant_code: 'm123' } },
+        context: ctx
+      )
+    end
+
     before do
       user.update(tp_person_id: 'p123')
       allow_any_instance_of(Treasury::BillCounterparty).to receive(
@@ -129,10 +137,17 @@ describe Mutations::EditBillCounterparty do
     end
 
     it 'should return the expected response' do
-      puts response.inspect
+      expect(bcp.payment_method).to eq 'check'
       bcp = response.data.dig('editBillCounterparty', 'billCounterparty')
       expect(bcp['id']).to_not eq nil
       expect(bcp['tpId']).to eq 'bp123'
+    end
+
+    it 'updates the payment method for ach' do
+      expect(bcp.payment_method).to eq 'check'
+      bcp = ach_response.data.dig('editBillCounterparty', 'billCounterparty')
+      expect(BillCounterparty.find(bcp['id']).merchant_code).to eq 'm123'
+      expect(bcp['paymentMethod']).to eq 'ach'
     end
   end
 end
