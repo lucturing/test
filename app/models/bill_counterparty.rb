@@ -6,6 +6,7 @@
 #  city                :string
 #  deleted_at          :datetime
 #  deleter_type        :string
+#  merchant_code       :string
 #  name                :string           not null
 #  payment_method      :string           default("check"), not null
 #  state               :string
@@ -32,8 +33,19 @@ class BillCounterparty < ApplicationRecord
   belongs_to :creator, class_name: 'User'
   belongs_to :account
   belongs_to :deleter, polymorphic: true, optional: true
+  has_many :bills
 
   validates_presence_of :name, :creator_id, :account_id
+
+  before_save :ensure_payment_method
+
+  def ensure_payment_method
+    if merchant_code
+      self.payment_method = 'ach'
+    else
+      self.payment_method = 'check'
+    end
+  end
 
   def mark_deleted(deleter:)
     update(deleted_at: Time.now.utc, deleter: deleter)
@@ -41,5 +53,35 @@ class BillCounterparty < ApplicationRecord
 
   def active?
     !deleted_at
+  end
+
+  def activatable?
+    return false if tp_id.present?
+    return true if merchant_code.present?
+    street_address_1.present? && city.present? && state.present? &&
+      zipcode.present?
+  end
+
+  def tp_registration_params
+    {
+      name: name,
+      account_id: account.tp_id,
+      address: {
+        street_line_1: street_address_1,
+        street_line_2: street_address_2,
+        city: city,
+        state: state,
+        postal_code: zipcode
+      }
+    }
+  end
+
+  def update_bills_from_activation
+    bills.map do |bill|
+      bill.bill_payments.where('send_date > ?', Date.today).map do |bp|
+        bp.set_send_date(force_override: true)
+        bp.save
+      end
+    end
   end
 end

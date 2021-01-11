@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_01_08_184044) do
+ActiveRecord::Schema.define(version: 2021_01_11_144500) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -238,6 +238,7 @@ ActiveRecord::Schema.define(version: 2021_01_08_184044) do
     t.datetime "updated_at", precision: 6, null: false
     t.string "external_account_id"
     t.string "payment_method", default: "check", null: false
+    t.string "merchant_code"
     t.index ["account_id"], name: "index_bill_counterparties_on_account_id"
     t.index ["deleted_at"], name: "index_bill_counterparties_on_deleted_at"
     t.index ["payment_method"], name: "index_bill_counterparties_on_payment_method"

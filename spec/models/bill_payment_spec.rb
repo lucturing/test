@@ -40,5 +40,34 @@
 require 'rails_helper'
 
 RSpec.describe BillPayment, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+
+  describe '.enqueue_eligible_for_processing' do
+    let!(:bill_payment) do
+      create(
+        :bill_payment,
+        account: account,
+        creator: user,
+        due_date: 10.days.from_now,
+        send_date: Date.today
+      )
+    end
+    let!(:bill_payment2) do
+      create(
+        :bill_payment,
+        send_date: 2.days.from_now,
+        account: account,
+        creator: user,
+        due_date: 10.days.from_now
+      )
+    end
+
+    it 'enqueues a job for eligible bill payments' do
+      expect(BillPayments::ProcessorJob).to receive(:perform_later).with(
+        id: bill_payment.id
+      )
+      described_class.enqueue_eligible_for_processing
+    end
+  end
 end

@@ -20,9 +20,6 @@ module BillCounterparties
       d = OpenStruct.new(params)
 
       set_error('name', 'must be present') unless d.name.present?
-      unless d.merchant_code.present?
-        set_error('merchant_code', 'must be included')
-      end
 
       return nil if errors.present?
 
@@ -44,20 +41,22 @@ module BillCounterparties
         return nil
       end
 
-      response =
-        Treasury::BillCounterparty.new.create(
-          params: {
-            name: bcp.name,
-            account_id: bcp.account.tp_id,
-            merchant_code: d.merchant_code
-          }
-        )
+      if bcp.activatable?
+        response =
+          Treasury::BillCounterparty.new.create(
+            params: {
+              name: bcp.name,
+              account_id: bcp.account.tp_id,
+              merchant_code: d.merchant_code
+            }
+          )
 
-      if response.data&.id.present?
-        bcp.update(tp_id: response.data.id, tp_registered_at: Time.now.utc)
-      else
-        set_error('name', 'Could not be registered as a bill merchant')
-        bcp.destroy
+        if response.data&.id.present?
+          bcp.update(tp_id: response.data.id, tp_registered_at: Time.now.utc)
+        else
+          set_error('name', 'Could not be registered as a bill merchant')
+          bcp.destroy
+        end
       end
 
       bcp

@@ -56,6 +56,7 @@ RSpec.describe Bills::PaymentCreator do
 
       it 'creates the first two payments for a weekly' do
         Timecop.freeze(Date.parse('2021-01-05').to_time) do
+          bill.update(starts_on: Date.today)
           expect { subject.process }.to change(BillPayment, :count).by(2)
           pmt = subject.payments.first
           expect(pmt.creator).to eq user

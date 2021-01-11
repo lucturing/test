@@ -21,6 +21,14 @@ module Types
     field :state, String, null: true
     field :zipcode, String, null: true
     field :account, Types::AccountType, null: true
-    field :tp_id, String, null: true
+    field :tp_id,
+          String,
+          null: true,
+          description:
+            'The id of the registered entity in TreasuryPrime - if present, it can receive payments'
+    field :payment_method,
+          String,
+          null: true,
+          description: 'How the counterparty is paid - via check or ach'
   end
 end

@@ -64,8 +64,14 @@ class BillPayment < ApplicationRecord
     ).pluck(:id).map { |id| BillPayments::UpdaterJob.perform_later(id: id) }
   end
 
-  def set_send_date
-    return if send_date.present?
+  def self.enqueue_eligible_for_processing
+    all.where(send_date: Date.today).pluck(:id).map do |id|
+      BillPayments::ProcessorJob.perform_later(id: id)
+    end
+  end
+
+  def set_send_date(force_override: false)
+    return if !force_override && send_date.present?
     unless bill_counterparty && bill_counterparty.payment_method.present?
       self.send_date = due_date
       return
