@@ -7,6 +7,7 @@
 #  bill_idempotency_key :string
 #  canceled_at          :datetime
 #  canceler_type        :integer
+#  cashed_on            :date
 #  deliver_by_date      :date
 #  due_date             :date             not null
 #  memo                 :string
@@ -30,6 +31,7 @@
 #  index_bill_payments_on_bill_id                     (bill_id)
 #  index_bill_payments_on_bill_idempotency_key        (bill_idempotency_key) UNIQUE
 #  index_bill_payments_on_canceled_at                 (canceled_at)
+#  index_bill_payments_on_cashed_on                   (cashed_on)
 #  index_bill_payments_on_deliver_by_date             (deliver_by_date)
 #  index_bill_payments_on_send_date_and_processed_at  (send_date,processed_at)
 #  index_bill_payments_on_tp_id                       (tp_id)

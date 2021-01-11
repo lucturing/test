@@ -112,6 +112,12 @@ describe Mutations::CreateBillCounterparty do
         expect(bcp.external_account_id).to eq '1234'
         expect(bcp.payment_method).to eq 'ach'
       end
+
+      it 'allows the creation of a counterparty with minimal required attributes' do
+        resp = subject.resolve(name: 'My Bill', account_id: account.id)
+        expect(resp.errors).to eq []
+        expect(resp.bill_counterparty.id).to_not eq nil
+      end
     end
   end
 

@@ -10,7 +10,11 @@ module Mutations
     argument :state, String, required: false
     argument :zipcode, String, required: false
     argument :external_account_id, String, required: false
-    argument :merchant_code, String, required: false
+    argument :merchant_code,
+             String,
+             required: false,
+             description:
+               'The merchant code coming from external billpay systems (FIS)'
 
     field :bill_counterparty, Types::BillCounterpartyType, null: true
     field :errors, [Types::ErrorType], null: true

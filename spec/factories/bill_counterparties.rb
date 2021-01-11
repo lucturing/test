@@ -6,6 +6,7 @@
 #  city                :string
 #  deleted_at          :datetime
 #  deleter_type        :string
+#  merchant_code       :string
 #  name                :string           not null
 #  payment_method      :string           default("check"), not null
 #  state               :string
@@ -30,14 +31,6 @@
 #
 FactoryBot.define do
   factory :bill_counterparty do
-    account_id { 1 }
-    creator_id { 1 }
-    street_address_1 { 'MyString' }
-    street_address_2 { 'MyString' }
-    city { 'MyString' }
-    state { 'MyString' }
-    zipcode { 'MyString' }
-    name { 'MyString' }
-    tp_id { 'MyString' }
+    name { 'My Bill' }
   end
 end

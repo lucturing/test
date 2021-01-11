@@ -6,6 +6,7 @@
 #  city                :string
 #  deleted_at          :datetime
 #  deleter_type        :string
+#  merchant_code       :string
 #  name                :string           not null
 #  payment_method      :string           default("check"), not null
 #  state               :string

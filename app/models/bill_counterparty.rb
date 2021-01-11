@@ -6,6 +6,7 @@
 #  city                :string
 #  deleted_at          :datetime
 #  deleter_type        :string
+#  merchant_code       :string
 #  name                :string           not null
 #  payment_method      :string           default("check"), not null
 #  state               :string
@@ -41,5 +42,26 @@ class BillCounterparty < ApplicationRecord
 
   def active?
     !deleted_at
+  end
+
+  def activatable?
+    return false if tp_id.present?
+    return true if merchant_code.present?
+    street_address_1.present? && city.present? && state.present? &&
+      zipcode.present?
+  end
+
+  def tp_registration_params
+    {
+      name: name,
+      account_id: account.tp_id,
+      address: {
+        street_line_1: street_address_1,
+        street_line_2: street_address_2,
+        city: city,
+        state: state,
+        postal_code: zipcode
+      }
+    }
   end
 end

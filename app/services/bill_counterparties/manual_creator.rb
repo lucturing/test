@@ -20,15 +20,6 @@ module BillCounterparties
       d = OpenStruct.new(params)
 
       set_error('name', 'must be present') unless d.name.present?
-      if d.state.length > 2
-        set_error('state', 'must be the 2 letter abbreviation')
-      end
-      unless d.street_address_1.present?
-        set_error('street_address_1', 'must be present')
-      end
-      set_error('city', 'must be present') unless d.city.present?
-      set_error('state', 'must be present') unless d.state.present?
-      set_error('zipcode', 'must be present') unless d.zipcode.present?
 
       return nil if errors.present?
 
@@ -55,30 +46,21 @@ module BillCounterparties
         return nil
       end
 
-      response = Treasury::BillCounterparty.new.create(params: tp_params)
+      if bcp.activatable?
+        response =
+          Treasury::BillCounterparty.new.create(
+            params: bcp.tp_registration_params
+          )
 
-      if response.data&.id.present?
-        bcp.update(tp_id: response.data.id, tp_registered_at: Time.now.utc)
-      else
-        set_error('name', 'Could not be registered as a bill merchant')
-        bcp.destroy
+        if response.data&.id.present?
+          bcp.update(tp_id: response.data.id, tp_registered_at: Time.now.utc)
+        else
+          set_error('name', 'Could not be registered as a bill merchant')
+          bcp.destroy
+        end
       end
 
       bcp
-    end
-
-    def tp_params
-      {
-        name: bcp.name,
-        account_id: bcp.account.tp_id,
-        address: {
-          street_line_1: bcp.street_address_1,
-          street_line_2: bcp.street_address_2,
-          city: bcp.city,
-          state: bcp.state,
-          postal_code: bcp.zipcode
-        }
-      }
     end
   end
 end
