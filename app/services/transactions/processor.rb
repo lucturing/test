@@ -22,6 +22,7 @@ module Transactions
     def handle_enriched_categories_and_name
       categories = account.users.first.categories
       transfer_cat = categories.find_by(name: 'transfer')
+      other_income_cat = categories.find_by(name: 'other income')
       transactions.select do |t|
         t.transfer_id.present? && t.category_editor_id.nil? ||
           t.name == TRANSFER_NAME
@@ -33,7 +34,9 @@ module Transactions
         t.check_deposit_id.present? && t.category_editor_id.nil? ||
           t.name.include?(MOBILE_DEPOSIT)
       end.map do |t|
-        t.update(category: transfer_cat, original_category: transfer_cat.name)
+        t.update(
+          category: other_income_cat, original_category: other_income_cat.name
+        )
       end
 
       enrichment =
