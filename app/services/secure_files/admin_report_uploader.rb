@@ -2,7 +2,7 @@ require 'aws-sdk-s3'
 
 module SecureFiles
   class AdminReportUploader
-    EXPIRY_LIMIT = 60*60*12 # 12 hours
+    EXPIRY_LIMIT = 60 * 60 * 12 # 12 hours
     attr_reader :file, :report
 
     def self.client
@@ -22,16 +22,15 @@ module SecureFiles
       get_object_for(key)&.presigned_url(:get, expires_in: EXPIRY_LIMIT)
     end
 
-    def initialize(file: nil, report: nil,)
+    def initialize(file: nil, report: nil)
       @file = file
       @report = report
     end
 
     def process
-      file_name =
-        "#{Time.now.utc.to_i}-#{file.original_filename.gsub(' ', '_')}"
+      file_name = "#{Time.now.utc.to_i}-#{File.basename(file)}"
       obj = bucket.object(file_name)
-      resp = obj.upload_file(file.tempfile)
+      resp = obj.upload_file(file)
       report.update(output_url: file_name)
     end
 
@@ -44,4 +43,3 @@ module SecureFiles
     end
   end
 end
-# SecureFiles::AdminReportUploader.get_url_for(report.output_url)

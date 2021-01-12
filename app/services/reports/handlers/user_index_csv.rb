@@ -7,16 +7,23 @@ module Reports
         @report = report
       end
 
-      def process
-        data = [header]
-        User.where(user_type: 'primary').find_each do |user|
-          data << row_data_for(user)
+      def csv_data
+        return @data if @data
+        @data = [header]
+        users.find_each { |user| @data << row_data_for(user) }
+        @data
+      end
+
+      def generate_csv_file
+        File.open(file_path, 'wb') do |f|
+          f << header.to_csv
+          users.find_each { |user| f << row_data_for(user).to_csv }
         end
-        file_name = "#{report.name}-#{Time.now.utc.to_id}.csv"
-        CSV.open("#{Rails.root}/tmp/#{file_name}.csv", 'wb') { csv << data }
-        SecureFiles::AdminReportUploader.new(
-          file: File.open("#{Rails.root}/tmp/#{file_name}.csv"), report: report
-        )
+      end
+
+      def process
+        generate_csv_file
+        upload_file
         if report.reload.output_url.present?
           report.update(processed_at: Time.now.utc)
         else
@@ -24,6 +31,12 @@ module Reports
             "report ##{report.id} could not finish processing"
           )
         end
+      end
+
+      def upload_file
+        SecureFiles::AdminReportUploader.new(
+          file: File.open(file_path), report: report
+        ).process
       end
 
       def header
@@ -53,6 +66,20 @@ module Reports
           user.partner&.last_name,
           user.partner&.email
         ]
+      end
+
+      private
+
+      def file_name
+        @file_name ||= "#{report.name}-#{Time.now.utc.to_i}"
+      end
+
+      def file_path
+        @file_path ||= "#{Rails.root}/tmp/#{file_name}.csv"
+      end
+
+      def users
+        @users ||= User.where(user_type: 'primary')
       end
     end
   end

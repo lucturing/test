@@ -58,6 +58,8 @@ class Admin::MailController < AdminController
               reset_password_code: rand(100_000..999_999)
             )
         )
+      elsif params[:t] == 'user_csv_report'
+        AdminReportMailer.user_csv_report(requester: current_admin)
       elsif params[:t] == 'profile_changed'
         UserMailer.profile_changed(
           user: User.first, fields: %w[password email address phone_number]

@@ -8,6 +8,9 @@ module Reports
 
     def process
       handler.process
+      if report.processed_at.present?
+        AdminReportMailer.user_csv_report(report: report).deliver
+      end
     end
 
     def handler
