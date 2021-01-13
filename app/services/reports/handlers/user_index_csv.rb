@@ -1,3 +1,4 @@
+require 'csv'
 module Reports
   module Handlers
     class UserIndexCsv
