@@ -68,7 +68,7 @@ module Reports
         account_app = user.account_applications.last
         a = account.last_transaction_posted_at
         has_current_trans =
-          account.last_transaction_posted_at&.month == Date.today.month
+          account&.last_transaction_posted_at&.month == Date.today.month
         [
           user.id,
           user.first_name,
@@ -80,11 +80,11 @@ module Reports
           user.partner&.email,
           user.relationships.first&.id,
           user.partner&.created_at,
-          account.created_at,
-          account.initially_funded_at,
-          account.first_transaction_at,
-          account.first_debited_at,
-          account.bill_reserve_target_in_cents,
+          account&.created_at,
+          account&.initially_funded_at,
+          account&.first_transaction_at,
+          account&.first_debited_at,
+          account&.bill_reserve_target_in_cents,
           user.goals ? true : false,
           has_current_trans
         ]
