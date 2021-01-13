@@ -77,7 +77,7 @@ module Reports
           user.partner&.first_name,
           user.partner&.last_name,
           user.partner&.email,
-          user.relationship_id,
+          user.relationships.first&.id,
           user.partner&.created_at,
           account.created_at,
           account.initially_funded_at,
