@@ -1,0 +1,29 @@
+module Mutations
+  module Admin
+    class AdminCreateReport < BaseMutation
+      argument :name, Types::Enum::AdminReportsType, required: true
+
+      field :ok, Boolean, null: true
+      field :errors, [Types::ErrorType], null: true
+
+      def resolve(name:)
+        unless current_admin
+          return(
+            OpenStruct.new(
+              admin_note: nil,
+              errors: [error_response('admin', 'must be signed in')]
+            )
+          )
+        end
+
+        report = Report.create(name: name, requester: current_admin)
+
+        if report.persisted?
+          OpenStruct.new(ok: true, errors: [])
+        else
+          OpenStruct.new(ok: false, errors: model_errors(report))
+        end
+      end
+    end
+  end
+end
