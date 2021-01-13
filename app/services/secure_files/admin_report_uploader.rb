@@ -19,7 +19,10 @@ module SecureFiles
     end
 
     def self.get_url_for(key)
-      get_object_for(key)&.presigned_url(:get, expires_in: EXPIRY_LIMIT)
+      get_object_for(key)&.presigned_url(
+        :get,
+        expires_in: EXPIRY_LIMIT, response_content_disposition: 'text/csv'
+      )
     end
 
     def initialize(file: nil, report: nil)
