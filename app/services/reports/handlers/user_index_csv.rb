@@ -66,7 +66,6 @@ module Reports
       def row_data_for(user)
         account = user.main_account
         account_app = user.account_applications.last
-        a = account.last_transaction_posted_at
         has_current_trans =
           account&.last_transaction_posted_at&.month == Date.today.month
         [
