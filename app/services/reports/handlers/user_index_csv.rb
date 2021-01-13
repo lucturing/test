@@ -66,7 +66,7 @@ module Reports
         account = user.main_account
         account_app = user.account_applications.last
         a = account.last_transaction_posted_at
-        tran_this_month = Date.today.strftime('%b, %Y') == a.strftime('%b, %Y')
+        has_current_trans = account.last_transaction_posted_at&.month == Date.today.month
         [
           user.id,
           user.first_name,
