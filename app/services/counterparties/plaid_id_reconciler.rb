@@ -44,7 +44,7 @@ module Counterparties
 
     def upstream_data
       @upstream_data ||=
-        PlaidApi::Balances.new(token: counterparty.plaid_access_token).fetch
+        PlaidApi::Balances.new(counterparty: counterparty).fetch
     end
 
     def mask_matchers
