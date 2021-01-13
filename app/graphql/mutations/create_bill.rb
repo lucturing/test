@@ -53,6 +53,10 @@ module Mutations
              required: false,
              description:
                'A JSON string of an array of objects specifying the split schema'
+    argument :bill_info_name,
+             String,
+             required: false,
+             description: 'The name of the object being promoted from bill info'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -66,9 +70,18 @@ module Mutations
         )
       end
 
-      creator = Bills::Creator.new(data: args.to_h, user: current_user)
+      creator =
+        Bills::Creator.new(
+          data: args.except(:bill_info_name), user: current_user
+        )
       creator.create
       if creator.bill.persisted?
+        bi = current_user.relationships.last&.bill_info
+        if bi
+          bi.update(
+            data: bi.data.select { |d| d['name'] != args[:bill_info_name] }
+          )
+        end
         log_event(
           name: 'bill-created',
           source: 'Mutations::CreateBill',

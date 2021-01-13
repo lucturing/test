@@ -110,7 +110,7 @@ describe Mutations::CreateBillCounterparty do
         expect(bcp.name).to eq 'George Washington'
         expect(bcp.account).to eq account
         expect(bcp.external_account_id).to eq '1234'
-        expect(bcp.payment_method).to eq 'ach'
+        expect(bcp.payment_method).to eq 'check'
       end
 
       it 'allows the creation of a counterparty with minimal required attributes' do

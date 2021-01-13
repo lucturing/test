@@ -55,7 +55,7 @@ module BillPayments
       response = Treasury::BillPayment.new.create(params: bp.tp_params)
 
       if response.data&.id.present?
-        payment.update_from_tp_data(response.data)
+        bp.update_from_tp_data(response.data)
       else
         if response.data.error.present?
           err = response.data.error.to_s

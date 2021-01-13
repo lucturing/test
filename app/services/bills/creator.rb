@@ -18,7 +18,13 @@ module Bills
       attrs = data.to_h
       attrs[:starts_on] =
         attrs[:starts_on] ? Date.parse(attrs[:starts_on]) : Date.today
-      @bill = Bill.new(attrs.except(:split_data))
+      @bill = Bill.new(attrs.except(:split_data, :original_trans_id))
+
+      if (attrs[:original_trans_id])
+        tx = Tran.find_by(id: attrs[:original_trans_id], account: user.accounts)
+        @bill.source = tx if tx
+      end
+
       if attrs[:split_data] && attrs[:split_data].length > 0
         @bill.split_data = JSON.parse(attrs[:split_data])
       end

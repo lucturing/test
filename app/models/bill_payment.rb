@@ -128,7 +128,11 @@ class BillPayment < ApplicationRecord
 
     if response.data
       d = response.data
-      update(tp_status: d.status, tp_error: d.error)
+      update(
+        tp_status: d.status,
+        tp_error: d.error,
+        deliver_by_date: d.deliver_by_date
+      )
     end
   end
 
@@ -158,7 +162,7 @@ class BillPayment < ApplicationRecord
       processed_at: Time.now.utc,
       tp_error: nil,
       tp_status: data.status,
-      deliver_by_date: data.delivery_by_date
+      deliver_by_date: data.deliver_by_date
     )
   end
 end
