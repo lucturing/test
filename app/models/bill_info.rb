@@ -25,8 +25,7 @@ class BillInfo < ApplicationRecord
   INITIAL_STATE = [
     { 'name' => 'Rent/Mortgage', 'amountInCents' => 0 },
     { 'name' => 'Credit Card', 'amountInCents' => 0 },
-    { 'name' => 'Utilities', 'amountInCents' => 0 },
-    { 'name' => 'Everything Else', 'amountInCents' => 0 }
+    { 'name' => 'Utilities', 'amountInCents' => 0 }
   ].freeze
 
   def ensure_data_is_valid
