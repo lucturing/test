@@ -15,6 +15,7 @@ module Mutations
              required: false,
              description:
                'The merchant code coming from external billpay systems (FIS)'
+    argument :requested_payment_method, String, required: false
 
     field :bill_counterparty, Types::BillCounterpartyType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -28,7 +29,8 @@ module Mutations
       state: nil,
       zipcode: nil,
       external_account_id: nil,
-      merchant_code: nil
+      merchant_code: nil,
+      requested_payment_method: nil
     )
       unless current_user
         return(
@@ -77,6 +79,9 @@ module Mutations
       bcp = creator.create(user: current_user, account: account, params: params)
 
       if bcp && bcp.persisted? && creator.errors.empty?
+        if requested_payment_method
+          bcp.update(requested_payment_method: requested_payment_method)
+        end
         log_event(
           name: 'bill-counterparty-created',
           source: 'Mutations::CreateBillCounterparty',
