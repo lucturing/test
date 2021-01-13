@@ -1,9 +1,11 @@
 module Resolvers
   module Admin
     class Transactions < BaseResolver
+      PER_PAGE = 50
       argument :account_id, ID, required: true
       argument :from, String, required: false
       argument :to, String, required: false
+      argument :page, Integer, required: false
 
       argument :search,
                String,
@@ -13,7 +15,7 @@ module Resolvers
                ID,
                required: false, description: 'Goal ID to filter transactions by'
 
-      type [Types::TransactionType], null: true
+      type Types::AdminTransactionsPaginationType, null: true
 
       def resolve(**args)
         return Tran.none unless current_admin
@@ -75,7 +77,13 @@ module Resolvers
           trans
         end
 
-        trans.order(display_date: :desc)
+        OpenStruct.new(
+          transactions:
+            trans.order(display_date: :desc).paginate(
+              page: args[:page] || 1, per_page: PER_PAGE
+            ),
+          page_count: (trans.count.to_f / PER_PAGE).ceil
+        )
       end
     end
   end

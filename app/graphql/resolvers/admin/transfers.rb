@@ -1,11 +1,13 @@
 module Resolvers
   module Admin
     class Transfers < BaseResolver
-      type [Types::TransferType], null: true
+      PER_PAGE = 50
+      type Types::AdminTransfersPaginationType, null: true
 
       argument :creator_id, ID, required: true
+      argument :page, Integer, required: false
 
-      def resolve(creator_id:)
+      def resolve(creator_id:, page: 1)
         return ::Transfer.none unless current_admin
         AdminLog.create(
           action: 'Resolvers::Admin::Transfers',
@@ -20,6 +22,11 @@ module Resolvers
           ::Transfer.where(
             creator_id: [creator.id, creator.partner&.id].compact
           )
+
+        OpenStruct.new(
+          transfers: transfers.paginate(page: page, per_page: PER_PAGE),
+          page_count: (transfers.count.to_f / PER_PAGE).ceil
+        )
       end
     end
   end

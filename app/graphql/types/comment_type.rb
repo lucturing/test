@@ -1,6 +1,7 @@
 class Types::CommentType < Types::BaseObject
   field :id, ID, null: true
   field :body, String, null: true
+  field :creator_type, String, null: true
   field :creator, Types::UserType, null: true
 
   field :created_at, String, null: true
