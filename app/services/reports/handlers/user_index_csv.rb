@@ -86,7 +86,7 @@ module Reports
           account.first_debited_at,
           account.bill_reserve_target_in_cents,
           user.goals ? true : false,
-          tran_this_month
+          has_current_trans
         ]
       end
 
