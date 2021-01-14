@@ -15,7 +15,7 @@ module Transactions
         :comments,
         :notes,
         :bill_payment,
-        :originated_bill
+        :originated_bills
       ).map do |t|
         OpenStruct.new(
           id: t.id,
@@ -43,7 +43,7 @@ module Transactions
           transfer_completion_estimate: t.transfer_completion_estimate,
           check_deposit_completion_estimate:
             t.check_deposit_completion_estimate,
-          originated_bill: t.originated_bill
+          originated_bills: t.originated_bills
         )
       end
     end

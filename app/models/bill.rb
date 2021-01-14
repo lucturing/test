@@ -48,6 +48,8 @@ class Bill < ApplicationRecord
 
   after_create :create_upcoming_payments
 
+  scope :not_deleted, -> { where(deleted_at: nil) }
+
   def create_upcoming_payments
     Bills::PaymentCreator.new(bill: self).process
   end
