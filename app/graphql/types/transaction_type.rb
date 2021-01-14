@@ -88,10 +88,13 @@ module Types
       @object.occurred_at&.to_date&.iso8601
     end
 
-    field :originated_bill,
-          Types::BillType,
+    field :originated_bills,
+          [Types::BillType],
           null: true,
           description: 'A bill that was spawned from this transaction'
+    def originated_bills
+      @object.originated_bills.not_deleted
+    end
 
     field :original_category,
           String,

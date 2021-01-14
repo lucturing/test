@@ -66,7 +66,7 @@ class Tran < ApplicationRecord
   belongs_to :bill_payment, optional: true
 
   has_one :conversation, as: :source
-  has_one :originated_bill, as: :source, class_name: 'Bill'
+  has_many :originated_bills, as: :source, class_name: 'Bill'
   has_many :comments, through: :conversation
   belongs_to :category, optional: true
   has_many :notes, as: :source

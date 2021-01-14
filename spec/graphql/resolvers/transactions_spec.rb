@@ -54,7 +54,7 @@ describe Resolvers::Transactions do
             merchantHoldExpiresAt
             name
             occurredAt
-            originatedBill {
+            originatedBills {
               id
             }
             ownership
@@ -98,7 +98,7 @@ describe Resolvers::Transactions do
         expect(t.transferCompletionEstimate).to eq nil
         expect(t.checkDepositCompletionEstimate).to eq nil
         expect(t.billPayment).to eq nil
-        expect(t.originatedBill['id']).to eq bill.id.to_s
+        expect(t.originatedBills[0]['id']).to eq bill.id.to_s
       end
     end
   end
