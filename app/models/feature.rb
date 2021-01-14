@@ -4,7 +4,8 @@ class Feature
     'mobile_check_deposit' => false,
     'credit_card_reserve' => false,
     'mail_a_check' => false,
-    'category_threshold_notif' => false
+    'category_threshold_notif' => false,
+    'bill_autopay' => false
   }
 
   def self.all
