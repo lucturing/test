@@ -778,23 +778,6 @@ ActiveRecord::Schema.define(version: 2021_01_13_160515) do
     t.index ["source_id", "source_type"], name: "index_notes_on_source_id_and_source_type"
   end
 
-  create_table "prediction_items", force: :cascade do |t|
-    t.integer "source_id"
-    t.string "source_type"
-    t.integer "account_id", null: false
-    t.jsonb "meta", default: {}, null: false
-    t.string "status", default: "inactive", null: false
-    t.integer "confidence_score"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.integer "amount_in_cents", null: false
-    t.string "amount_type", null: false
-    t.string "code", null: false
-    t.index ["account_id"], name: "index_prediction_items_on_account_id"
-    t.index ["source_type", "source_id"], name: "index_prediction_items_on_source_type_and_source_id", unique: true
-    t.index ["status"], name: "index_prediction_items_on_status"
-  end
-
   create_table "profiles", force: :cascade do |t|
     t.integer "user_id", null: false
     t.date "date_of_birth"
@@ -968,7 +951,6 @@ ActiveRecord::Schema.define(version: 2021_01_13_160515) do
     t.integer "name_editor_id"
     t.string "tp_billpay_payment_id"
     t.integer "bill_payment_id"
-    t.integer "prediction_item_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
@@ -978,7 +960,6 @@ ActiveRecord::Schema.define(version: 2021_01_13_160515) do
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["pending"], name: "index_trans_on_pending"
-    t.index ["prediction_item_id"], name: "index_trans_on_prediction_item_id"
     t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"
     t.index ["processed_notifications_at"], name: "index_trans_on_processed_notifications_at"
     t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true
