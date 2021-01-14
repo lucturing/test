@@ -8,7 +8,7 @@ module Resolvers
       return nil unless current_user
 
       base =
-        BillPayment.where(account_id: current_user.accounts.pluck(:id))
+        ::BillPayment.where(account_id: current_user.accounts.pluck(:id))
           .includes(:trans)
 
       if limit
@@ -34,12 +34,12 @@ module Resolvers
 
         # Get ids of the newest LIMIT bill payments
         ids <<
-          BillPayment.where(id: limited_ids.flatten.uniq).order(
+          ::BillPayment.where(id: limited_ids.flatten.uniq).order(
             send_date: :desc
           ).limit(limit).pluck(:id)
 
         # Return bill payments for all the collected ids
-        BillPayment.where(id: ids.flatten).order(send_date: :desc)
+        ::BillPayment.where(id: ids.flatten).order(send_date: :desc)
       else
         base
       end
