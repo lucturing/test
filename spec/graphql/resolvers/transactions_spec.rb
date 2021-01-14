@@ -7,6 +7,12 @@ describe Resolvers::Transactions do
   let!(:relationship) do
     Relationship.create_couple(user: user, partner: account.users.last)
   end
+  let!(:bill) do
+    create(
+      :bill,
+      source: posted, account: account, creator: user, starts_on: Date.today
+    )
+  end
   let!(:pending) { create(:pending_tran, account: account) }
   let!(:posted) { create(:posted_tran, account: account) }
   let!(:other_user_account) { create(:account) }
@@ -48,6 +54,9 @@ describe Resolvers::Transactions do
             merchantHoldExpiresAt
             name
             occurredAt
+            originatedBill {
+              id
+            }
             ownership
             pending
             transfer {
@@ -89,6 +98,7 @@ describe Resolvers::Transactions do
         expect(t.transferCompletionEstimate).to eq nil
         expect(t.checkDepositCompletionEstimate).to eq nil
         expect(t.billPayment).to eq nil
+        expect(t.originatedBill['id']).to eq bill.id.to_s
       end
     end
   end
@@ -105,7 +115,7 @@ describe Resolvers::Transactions do
 
     context 'with an authenticated user' do
       it 'returns all transactions a user has' do
-        expect(subject.resolve.map(&:id)).to eq [posted.id, pending.id]
+        expect(subject.resolve.map(&:id)).to match_array [posted.id, pending.id]
       end
 
       it 'returns all pending transactions a user has when specified' do

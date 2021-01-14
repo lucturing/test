@@ -3,8 +3,8 @@ module Resolvers
     type [Types::BillType], null: true
 
     def resolve
-      return Bill.none unless current_user
-      Bill.where(account_id: current_user.accounts.map(&:id))
+      return ::Bill.none unless current_user
+      ::Bill.where(account_id: current_user.accounts.map(&:id))
     end
   end
 end
