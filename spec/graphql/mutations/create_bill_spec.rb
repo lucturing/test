@@ -8,6 +8,7 @@ describe Mutations::CreateBill do
   let!(:bcp) do
     create(:bill_counterparty, creator: user, account: account, tp_id: nil)
   end
+  let(:trans) { create(:tran, account: account) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -20,7 +21,7 @@ describe Mutations::CreateBill do
       bill_counterparty_id: bcp.id,
       starts_on: Date.today.iso8601,
       name: 'Verizon',
-      original_trans_id: 123,
+      original_trans_id: trans.id,
       split_data: [
         { 'userId' => user.id.to_s, 'percentage' => 73 },
         { 'userId' => partner.id.to_s, 'percentage' => 27 }
@@ -85,6 +86,11 @@ describe Mutations::CreateBill do
               userId
               percentage
             }
+            source {
+              ... on Transaction {
+                id
+              }
+            }
           }
         }
       }
@@ -99,7 +105,7 @@ describe Mutations::CreateBill do
         bill_counterparty_id: bcp.id,
         starts_on: Date.today.iso8601,
         name: 'Verizon',
-        original_trans_id: 123,
+        original_trans_id: trans.id,
         split_data: [
           { 'userId' => user.id.to_s, 'percentage' => 73 },
           { 'userId' => partner.id.to_s, 'percentage' => 27 }
@@ -124,6 +130,7 @@ describe Mutations::CreateBill do
            { 'userId' => user.id.to_s, 'percentage' => 73 },
            { 'userId' => partner.id.to_s, 'percentage' => 27 }
          ]
+      expect(bill['source']['id']).to eq trans.id.to_s
     end
   end
 end

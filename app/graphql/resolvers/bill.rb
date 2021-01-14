@@ -7,7 +7,7 @@ module Resolvers
     def resolve(id:)
       return nil unless current_user
 
-      Bill.find_by(id: id, account_id: current_user.accounts.map(&:id))
+      ::Bill.find_by(id: id, account_id: current_user.accounts.map(&:id))
     end
   end
 end

@@ -7,9 +7,9 @@ module Resolvers
     type [Types::BillType], null: true
 
     def resolve(filter: 'upcoming')
-      return Bill.none unless current_user
+      return ::Bill.none unless current_user
 
-      bills = Bill.where(account_id: current_user.accounts.map(&:id))
+      bills = ::Bill.where(account_id: current_user.accounts.map(&:id))
 
       if filter == 'upcoming'
         bills =
