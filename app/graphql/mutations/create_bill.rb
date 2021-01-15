@@ -57,6 +57,9 @@ module Mutations
              String,
              required: false,
              description: 'The name of the object being promoted from bill info'
+    argument :notes,
+             String,
+             required: false, description: 'Any notes about the bill'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true

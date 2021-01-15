@@ -25,7 +25,8 @@ describe Mutations::CreateBill do
       split_data: [
         { 'userId' => user.id.to_s, 'percentage' => 73 },
         { 'userId' => partner.id.to_s, 'percentage' => 27 }
-      ].to_json
+      ].to_json,
+      notes: 'This is a note'
     }
   end
 
