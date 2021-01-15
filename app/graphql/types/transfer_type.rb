@@ -42,12 +42,12 @@ module Types
       @object.completion_estimate&.iso8601
     end
 
-    field :location, String, null: true
+    field :error_location, String, null: true
     def location
       @object.returned_error_object&.location
     end
 
-    field :cta, String, null: true
+    field :error_cta, String, null: true
     def cta
       @object.returned_error_object&.cta
     end
