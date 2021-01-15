@@ -8,6 +8,7 @@ module Mutations
     argument :day_two, Integer, required: false
     argument :month_one, Integer, required: false
     argument :month_two, Integer, required: false
+    argument :notes, String, required: false
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_01_13_160515) do
+ActiveRecord::Schema.define(version: 2021_01_15_154731) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -308,6 +308,7 @@ ActiveRecord::Schema.define(version: 2021_01_13_160515) do
     t.integer "account_id", null: false
     t.jsonb "split_data", default: {}, null: false
     t.string "source_type"
+    t.text "notes"
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"
     t.index ["deleted_at"], name: "index_bills_on_deleted_at"
@@ -902,6 +903,16 @@ ActiveRecord::Schema.define(version: 2021_01_13_160515) do
     t.datetime "updated_at", precision: 6, null: false
     t.string "status"
     t.index ["user_ids"], name: "index_relationships_on_user_ids", unique: true
+  end
+
+  create_table "reports", force: :cascade do |t|
+    t.integer "requester_id", null: false
+    t.string "name"
+    t.string "requester_type"
+    t.datetime "processed_at"
+    t.string "output_url"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
   create_table "sensor_runs", force: :cascade do |t|

@@ -11,6 +11,7 @@
 #  month_one            :integer
 #  month_two            :integer
 #  name                 :string           not null
+#  notes                :text
 #  source_type          :string
 #  split_data           :jsonb            not null
 #  starts_on            :date             not null

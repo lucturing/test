@@ -31,6 +31,7 @@ module Types
     end
 
     field :name, String, null: true
+    field :notes, String, null: true
     field :split_data, [Types::BillSplitDataType], null: true
 
     field :source_id, ID, null: true

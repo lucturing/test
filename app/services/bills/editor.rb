@@ -24,6 +24,7 @@ module Bills
       bill.day_two = data.day_two if data.day_two != nil
       bill.month_one = data.month_one if data.month_one != nil
       bill.month_two = data.month_two if data.month_two != nil
+      bill.notes = data.notes if data.notes != nil
 
       validate_schedule
       validate_amount
