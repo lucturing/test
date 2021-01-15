@@ -66,11 +66,13 @@ class Tran < ApplicationRecord
   belongs_to :goal, optional: true
   belongs_to :check_deposit, optional: true
   belongs_to :bill_payment, optional: true
+  belongs_to :prediction_item, optional: true
 
   has_one :conversation, as: :source
   has_many :comments, through: :conversation
   belongs_to :category, optional: true
   has_many :notes, as: :source
+  has_many :predicted_items, class_name: 'PredictionItem', as: :source
 
   validates_presence_of :account_id, :amount_in_cents, :name
 
@@ -95,6 +97,10 @@ class Tran < ApplicationRecord
                   ],
                   on: %i[update destroy],
                   editor: proc { |tran| tran.editor&.full_name }
+
+  def self.expired_predictions
+    where.not(prediction_item_id: nil).where('occurred_at <= ?', Date.today)
+  end
 
   def set_display_date
     return if display_date

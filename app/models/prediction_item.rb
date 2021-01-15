@@ -28,8 +28,14 @@ class PredictionItem < ApplicationRecord
   validates_presence_of :account_id
 
   before_create :derive_schedule
+  after_create :quick_predict
 
   def derive_schedule
     Predictive::TransDeriver.new(item: self).process if source_type == 'Tran'
+  end
+
+  def quick_predict
+    return unless source_type == 'CheckDeposit'
+    Predictive::TransDeriver.new(item: self).process
   end
 end

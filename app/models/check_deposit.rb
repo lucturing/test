@@ -47,7 +47,8 @@ class CheckDeposit < ApplicationRecord
           )
         }
 
-  # @todo - to implement
+  after_create :run_predictions
+
   def self.enqueue_status_updates
     in_tp.in_processing.find_each do |deposit|
       CheckDeposits::StatusCheckerJob.perform_later(id: deposit.id)
@@ -156,5 +157,16 @@ class CheckDeposit < ApplicationRecord
     else
       raise Exception.new("could not reprocess Check ##{id}")
     end
+  end
+
+  def run_predictions
+    PredictionItem.create(
+      source: self,
+      amount_in_cents: amount_in_cents,
+      amount_type: 'credit',
+      code: 'check_deposit',
+      status: 'active',
+      confidence_score: 100
+    )
   end
 end
