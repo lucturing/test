@@ -9,6 +9,16 @@ module Mutations
     argument :month_one, Integer, required: false
     argument :month_two, Integer, required: false
     argument :notes, String, required: false
+    argument :split_data,
+             String,
+             required: false,
+             description:
+               'A JSON string of an array of objects specifying the split schema'
+    argument :amount_basis,
+             Types::Enum::ExternalAccountPaymentBasisType,
+             required: false,
+             description:
+               'The bill payment basis of the credit card balance - options are current, mininum or statement'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true

@@ -40,7 +40,8 @@ module Bills
           account: account,
           name: external_account.name,
           amount_in_cents: payment_amount,
-          source: external_account
+          source: external_account,
+          amount_basis: amount_basis
         )
     end
 

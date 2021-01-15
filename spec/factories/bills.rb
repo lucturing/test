@@ -3,6 +3,7 @@
 # Table name: bills
 #
 #  id                   :bigint           not null, primary key
+#  amount_basis         :string
 #  amount_in_cents      :integer          not null
 #  day_one              :integer          not null
 #  day_two              :integer

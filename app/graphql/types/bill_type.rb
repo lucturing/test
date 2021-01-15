@@ -3,6 +3,7 @@ module Types
     description 'A bill object'
 
     field :id, ID, null: true
+    field :amount_basis, String, null: true
     field :amount_in_cents, Integer, null: true
     field :bill_payments, [Types::BillPaymentType], null: true
     def bill_payments
