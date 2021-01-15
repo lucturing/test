@@ -43,12 +43,12 @@ module Types
     end
 
     field :error_location, String, null: true
-    def location
+    def error_location
       @object.returned_error_object&.location
     end
 
     field :error_cta, String, null: true
-    def cta
+    def error_cta
       @object.returned_error_object&.cta
     end
 
