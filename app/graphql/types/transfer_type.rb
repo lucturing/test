@@ -42,11 +42,6 @@ module Types
       @object.completion_estimate&.iso8601
     end
 
-    field :tp_error, String, null: true
-    def tp_error
-      @object.returned_error_object&.message
-    end
-
     field :location, String, null: true
     def location
       @object.returned_error_object&.location
@@ -59,7 +54,7 @@ module Types
 
     field :error, String, null: true
     def error
-      @object.tp_error || @object.error_message
+      @object.returned_error_object&.message || @object.error_message
     end
 
     field :disbursements, [Types::DisbursementType], null: true

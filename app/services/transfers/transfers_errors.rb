@@ -1,5 +1,5 @@
 module Transfers
-  class TransfersErrors < StandardError
+  class TransfersErrors
     DEFAULT_MESSAGE =
       'Your transfer was returned because there was an error. Message your Concierge for next steps.'
 
