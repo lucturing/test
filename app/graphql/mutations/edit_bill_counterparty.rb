@@ -9,6 +9,7 @@ module Mutations
     argument :city, String, required: false
     argument :state, String, required: false
     argument :zipcode, String, required: false
+    argument :external_account_id, String, required: false
     argument :merchant_code,
              String,
              required: false,
@@ -56,7 +57,9 @@ module Mutations
         city: args[:city] || bcp.city,
         state: args[:state] || bcp.state,
         zipcode: args[:zipcode] || bcp.zipcode,
-        merchant_code: args[:merchant_code] || bcp.merchant_code
+        merchant_code: args[:merchant_code] || bcp.merchant_code,
+        external_account_id:
+          args[:external_account_id] || bcp.external_account_id
       )
 
       if bcp.activatable?
