@@ -124,6 +124,10 @@ class User < ApplicationRecord
     end
   end
 
+  def bills
+    Bill.where(account_id: accounts.map(&:id))
+  end
+
   def set_pfm_flag
     pfm_user.update(roles: (pfm_user.roles + [PFM_ROLE_FLAG]).uniq)
   end

@@ -35,6 +35,7 @@ class Types::MutationType < Types::BaseObject
   field :edit_account, mutation: Mutations::EditAccount
   field :edit_alert, mutation: Mutations::EditAlert
   field :edit_bill, mutation: Mutations::EditBill
+  field :edit_bill_payment, mutation: Mutations::EditBillPayment
   field :edit_bill_counterparty, mutation: Mutations::EditBillCounterparty
   field :edit_bill_info, mutation: Mutations::EditBillInfo
   field :edit_card, mutation: Mutations::EditCard

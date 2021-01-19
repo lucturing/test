@@ -72,4 +72,8 @@ class Bill < ApplicationRecord
     cancel_upcoming_payments(user: user)
     create_upcoming_payments
   end
+
+  def next_bill_payment
+    bill_payments.where('due_date >= ?', Date.today).order(:due_date).first
+  end
 end

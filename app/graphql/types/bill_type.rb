@@ -9,6 +9,7 @@ module Types
     def bill_payments
       @object.bill_payments.not_canceled
     end
+
     field :upcoming_or_uncashed_bill_payments,
           [Types::BillPaymentType],
           null: true
@@ -38,5 +39,7 @@ module Types
     field :source_id, ID, null: true
     field :source_type, String, null: true
     field :source, Types::Union::BillSourceType, null: true
+
+    field :next_bill_payment, Types::BillPaymentType, null: true
   end
 end

@@ -32,9 +32,19 @@ module Types
       @object.canceled_at&.iso8601
     end
 
+    field :due_date, String, null: true
+    def due_date
+      @object.due_date&.iso8601
+    end
+
     field :deliver_by_date, String, null: true
     def deliver_by_date
       @object.deliver_by_date&.iso8601
+    end
+
+    field :editable, Boolean, null: true
+    def editable
+      @object.editable?
     end
 
     field :transaction, Types::TransactionType, null: true

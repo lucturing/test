@@ -70,6 +70,18 @@ class BillPayment < ApplicationRecord
     end
   end
 
+  def editable?
+    Date.today < send_date
+  end
+
+  def derived_send_date(d)
+    if bill_counterparty.payment_method == 'ach'
+      d - ACH_BUFFER_DAYS.days
+    elsif bill_counterparty.payment_method == 'check'
+      d - CHECK_BUFFER_DAYS.days
+    end
+  end
+
   def set_send_date(force_override: false)
     return if !force_override && send_date.present?
     unless bill_counterparty && bill_counterparty.payment_method.present?
@@ -77,12 +89,7 @@ class BillPayment < ApplicationRecord
       return
     end
 
-    self.send_date =
-      if bill_counterparty.payment_method == 'ach'
-        due_date - ACH_BUFFER_DAYS.days
-      elsif bill_counterparty.payment_method == 'check'
-        due_date - CHECK_BUFFER_DAYS.days
-      end
+    self.send_date = derived_send_date(due_date)
   end
 
   def set_bill_idempotency_key
