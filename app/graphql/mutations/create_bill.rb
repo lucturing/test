@@ -3,7 +3,7 @@ module Mutations
     description 'Creates recurring (or onetime) bill for an account'
 
     argument :account_id,
-             Integer,
+             ID,
              required: true,
              description: 'The account the bill is being tied to'
     argument :amount_in_cents,
