@@ -780,23 +780,6 @@ ActiveRecord::Schema.define(version: 2021_01_15_173233) do
     t.index ["source_id", "source_type"], name: "index_notes_on_source_id_and_source_type"
   end
 
-  create_table "prediction_items", force: :cascade do |t|
-    t.integer "source_id"
-    t.string "source_type"
-    t.integer "account_id", null: false
-    t.jsonb "meta", default: {}, null: false
-    t.string "status", default: "inactive", null: false
-    t.integer "confidence_score"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.integer "amount_in_cents", null: false
-    t.string "amount_type", null: false
-    t.string "code", null: false
-    t.index ["account_id"], name: "index_prediction_items_on_account_id"
-    t.index ["source_type", "source_id"], name: "index_prediction_items_on_source_type_and_source_id", unique: true
-    t.index ["status"], name: "index_prediction_items_on_status"
-  end
-
   create_table "profiles", force: :cascade do |t|
     t.integer "user_id", null: false
     t.date "date_of_birth"
@@ -906,24 +889,6 @@ ActiveRecord::Schema.define(version: 2021_01_15_173233) do
     t.index ["user_ids"], name: "index_relationships_on_user_ids", unique: true
   end
 
-  create_table "reports", force: :cascade do |t|
-    t.integer "requester_id", null: false
-    t.string "name"
-    t.string "requester_type"
-    t.datetime "processed_at"
-    t.string "output_url"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-  end
-
-  create_table "sensor_runs", force: :cascade do |t|
-    t.string "processor", null: false
-    t.jsonb "data", default: {}, null: false
-    t.datetime "processed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-  end
-
   create_table "sms_logs", force: :cascade do |t|
     t.integer "recipient_id", null: false
     t.string "phone_number", null: false
@@ -988,7 +953,6 @@ ActiveRecord::Schema.define(version: 2021_01_15_173233) do
     t.integer "name_editor_id"
     t.string "tp_billpay_payment_id"
     t.integer "bill_payment_id"
-    t.integer "prediction_item_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
@@ -998,7 +962,6 @@ ActiveRecord::Schema.define(version: 2021_01_15_173233) do
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["pending"], name: "index_trans_on_pending"
-    t.index ["prediction_item_id"], name: "index_trans_on_prediction_item_id"
     t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"
     t.index ["processed_notifications_at"], name: "index_trans_on_processed_notifications_at"
     t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true
@@ -1048,19 +1011,6 @@ ActiveRecord::Schema.define(version: 2021_01_15_173233) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["conversation_id"], name: "index_user_conversations_on_conversation_id"
     t.index ["user_id"], name: "index_user_conversations_on_user_id"
-  end
-
-  create_table "user_locations", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.string "city"
-    t.string "state"
-    t.string "country"
-    t.decimal "lat"
-    t.decimal "lng"
-    t.string "ip"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["user_id"], name: "index_user_locations_on_user_id"
   end
 
   create_table "user_waitlists", force: :cascade do |t|
@@ -1132,20 +1082,6 @@ ActiveRecord::Schema.define(version: 2021_01_15_173233) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["name"], name: "index_waitlists_on_name"
-  end
-
-  create_table "watchdog_events", force: :cascade do |t|
-    t.integer "account_id"
-    t.integer "user_id"
-    t.string "event", null: false
-    t.string "message"
-    t.jsonb "meta", default: {}, null: false
-    t.string "triggered_by"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["account_id"], name: "index_watchdog_events_on_account_id"
-    t.index ["event"], name: "index_watchdog_events_on_event"
-    t.index ["user_id"], name: "index_watchdog_events_on_user_id"
   end
 
   create_table "webhook_records", force: :cascade do |t|
