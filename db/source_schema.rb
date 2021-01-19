@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_01_13_153217) do
+ActiveRecord::Schema.define(version: 2021_01_19_164042) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -239,6 +239,7 @@ ActiveRecord::Schema.define(version: 2021_01_13_153217) do
     t.string "external_account_id"
     t.string "payment_method", default: "check", null: false
     t.string "merchant_code"
+    t.string "requested_payment_method"
     t.index ["account_id"], name: "index_bill_counterparties_on_account_id"
     t.index ["deleted_at"], name: "index_bill_counterparties_on_deleted_at"
     t.index ["payment_method"], name: "index_bill_counterparties_on_payment_method"
@@ -307,6 +308,8 @@ ActiveRecord::Schema.define(version: 2021_01_13_153217) do
     t.integer "account_id", null: false
     t.jsonb "split_data", default: {}, null: false
     t.string "source_type"
+    t.text "notes"
+    t.string "amount_basis"
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"
     t.index ["deleted_at"], name: "index_bills_on_deleted_at"
@@ -789,7 +792,12 @@ ActiveRecord::Schema.define(version: 2021_01_13_153217) do
     t.integer "amount_in_cents", null: false
     t.string "amount_type", null: false
     t.string "code", null: false
+    t.datetime "resolved_at"
+    t.string "resolution"
+    t.integer "resolver_id"
+    t.string "resolver_type"
     t.index ["account_id"], name: "index_prediction_items_on_account_id"
+    t.index ["resolved_at"], name: "index_prediction_items_on_resolved_at"
     t.index ["source_type", "source_id"], name: "index_prediction_items_on_source_type_and_source_id", unique: true
     t.index ["status"], name: "index_prediction_items_on_status"
   end
@@ -901,6 +909,16 @@ ActiveRecord::Schema.define(version: 2021_01_13_153217) do
     t.datetime "updated_at", precision: 6, null: false
     t.string "status"
     t.index ["user_ids"], name: "index_relationships_on_user_ids", unique: true
+  end
+
+  create_table "reports", force: :cascade do |t|
+    t.integer "requester_id", null: false
+    t.string "name"
+    t.string "requester_type"
+    t.datetime "processed_at"
+    t.string "output_url"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
   create_table "sensor_runs", force: :cascade do |t|
