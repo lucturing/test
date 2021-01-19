@@ -4,6 +4,7 @@ include GraphQL::TestHelpers
 describe Mutations::EditBill do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
+  let(:partner) { account.users.last }
   let!(:bcp) do
     create(:bill_counterparty, creator: user, account: account, tp_id: nil)
   end
@@ -87,6 +88,11 @@ describe Mutations::EditBill do
             bill {
               id
               amountInCents
+              amountBasis
+              splitData {
+                userId
+                percentage
+              }
             }
             errors {
               path
@@ -101,15 +107,31 @@ describe Mutations::EditBill do
       let(:response) do
         mutation(
           query_string,
-          variables: { input: { id: bill.id, amount_in_cents: 54_321 } },
+          variables: {
+            input: {
+              id: bill.id,
+              amount_in_cents: 54_321,
+              amount_basis: 'current',
+              split_data: [
+                { 'userId' => user.id.to_s, 'percentage' => 73 },
+                { 'userId' => partner.id.to_s, 'percentage' => 27 }
+              ].to_json
+            }
+          },
           context: { current_user: user }
         )
       end
 
       it 'should return the expected response' do
         expect(response.data['errors']).to eq nil
-        expect(response.data['editBill']['bill']['id']).to eq bill.id.to_s
-        expect(response.data['editBill']['bill']['amountInCents']).to eq 54_321
+        b = response.data['editBill']['bill']
+        expect(b['id']).to eq bill.id.to_s
+        expect(b['amountInCents']).to eq 54_321
+        expect(b['amountBasis']).to eq 'current'
+        expect(b['splitData']).to eq [
+             { 'userId' => user.id.to_s, 'percentage' => 73 },
+             { 'userId' => partner.id.to_s, 'percentage' => 27 }
+           ]
       end
     end
   end

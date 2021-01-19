@@ -25,6 +25,11 @@ module Bills
       bill.month_one = data.month_one if data.month_one != nil
       bill.month_two = data.month_two if data.month_two != nil
       bill.notes = data.notes if data.notes != nil
+      bill.amount_basis = data.amount_basis if data.amount_basis != nil
+
+      if data.split_data && data.split_data.length > 0
+        @bill.split_data = JSON.parse(data.split_data)
+      end
 
       validate_schedule
       validate_amount
