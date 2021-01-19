@@ -11,6 +11,7 @@ module Types
     end
     field :concierge, Types::AdminType, null: true
     field :counterparties, [Types::CounterpartyType], null: true
+    field :device_tokens, [Types::DeviceTokenType], null: true
     field :email, String, null: true
     field :features, [String], null: true
     field :first_name, String, null: true
