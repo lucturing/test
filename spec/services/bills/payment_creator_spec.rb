@@ -36,6 +36,23 @@ RSpec.describe Bills::PaymentCreator do
   describe '#process' do
     before { allow(bill).to receive(:create_upcoming_payments).and_return true }
 
+    context 'onetime payment' do
+      before { bill.update(frequency: 'onetime', day_one: 6, month_one: 2) }
+
+      it 'creates the only payment' do
+        Timecop.freeze(Date.parse('2021-01-05').to_time) do
+          expect { subject.process }.to change(BillPayment, :count).by(1)
+          expect(subject.payments.length).to eq 1
+          pmt = subject.payments.first
+          expect(pmt.creator).to eq user
+          expect(pmt.account).to eq account
+          expect(pmt.bill_counterparty).to eq bcp
+          expect(pmt.amount_in_cents).to eq 12_345
+          expect(pmt.due_date).to eq Date.parse('2021-02-06')
+        end
+      end
+    end
+
     context 'monthly payment' do
       it 'creates the first payment for a monthly outside the bill reserve range' do
         Timecop.freeze(Date.parse('2021-01-05').to_time) do
