@@ -17,27 +17,6 @@ RSpec.describe Activity::Users::Created do
       expect(user).to_not receive(:create_profile)
       subject.process
     end
-
-    it 'creates an alert for the user if they dont have a matching one' do
-      user.alerts.destroy_all
-      expect(user.alerts.count).to eq 0
-      expect { subject.process }.to change(Alert, :count).by(1)
-      alert = user.reload.alerts.last
-      expect(alert.title).to eq 'Welcome to better banking.'
-      expect(
-        alert.subtitle
-      ).to eq 'Fund your account so we can ship your cards.'
-      expect(alert.event).to eq Activity::Users::Created::FUNDING_ALERT_EVENT
-    end
-
-    it 'doesnt create a funding alert if the user already has been alerted' do
-      expect(
-        Alert.exists?(
-          user_id: user.id, event: Activity::Users::Created::FUNDING_ALERT_EVENT
-        )
-      ).to eq true
-      expect { subject.process }.to_not change(Alert, :count)
-    end
   end
 
   describe '#process_async' do

@@ -4,7 +4,9 @@ RSpec.describe Activity::Holidays::ValentinesDay do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:event) do
-    ActivityEvent.new(user: user, event: Activity::Holidays::ValentinesDay::EVENT)
+    ActivityEvent.new(
+      user: user, event: Activity::Holidays::ValentinesDay::EVENT
+    )
   end
   let(:subject) { described_class.new(activity_event: event) }
 
@@ -27,9 +29,19 @@ RSpec.describe Activity::Holidays::ValentinesDay do
         user: user,
         title: "Happy Valentine's Day",
         body: "Here's some extra ❤️  today.",
-        event: Activity::Holidays::ValentinesDay::EVENT,
+        event: Activity::Holidays::ValentinesDay::EVENT
       ).and_return creator
       subject.process
+    end
+
+    it 'creates an alert' do
+      user.alerts.destroy_all
+      expect(user.alerts.count).to eq 0
+      expect { subject.process }.to change(Alert, :count).by(1)
+      alert = user.reload.alerts.last
+      expect(alert.title).to eq "Happy Valentine's Day"
+      expect(alert.subtitle).to eq "Here's some extra ❤️  today."
+      expect(alert.expires_at).to_not eq nil
     end
   end
 

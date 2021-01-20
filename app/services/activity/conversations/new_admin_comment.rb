@@ -12,7 +12,7 @@ module Activity
         return unless comment
         Alert.create(
           user: user,
-          title: 'Zeta sent you a message',
+          title: 'New 💌 from Zeta',
           subtitle: '',
           event: EVENT,
           meta: meta.merge(grouping: 'conversations'),
