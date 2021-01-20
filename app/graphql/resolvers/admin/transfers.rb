@@ -8,7 +8,9 @@ module Resolvers
       argument :page, Integer, required: false
 
       def resolve(creator_id:, page: 1)
-        return ::Transfer.none unless current_admin
+        unless current_admin
+          return OpenStruct.new(transfers: ::Transfer.none, page_count: 1)
+        end
         AdminLog.create(
           action: 'Resolvers::Admin::Transfers',
           params: { id: creator_id },
