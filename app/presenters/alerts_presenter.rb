@@ -68,6 +68,8 @@ class AlertsPresenter
       'this is a forced rollup'
     when 'new_comment'
       'New Messages'
+    when 'new_admin_comment'
+      'New Messages'
     else
       alerts.first&.title
     end
@@ -78,6 +80,8 @@ class AlertsPresenter
     when 'force-rollup'
       'this is a forced rollup'
     when 'new_comment'
+      "You have #{alerts.count} new messages"
+    when 'new_admin_comment'
       "You have #{alerts.count} new messages"
     end
   end
