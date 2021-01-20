@@ -54,7 +54,8 @@ module Types
 
     field :error, String, null: true
     def error
-      @object.returned_error_object&.message || @object.error_message
+      @object.returned_error_object&.message || @object.tp_error ||
+        @object.error_message
     end
 
     field :disbursements, [Types::DisbursementType], null: true
