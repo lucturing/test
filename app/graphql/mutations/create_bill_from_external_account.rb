@@ -15,12 +15,19 @@ module Mutations
              Types::Enum::ExternalAccountPaymentBasisType,
              required: true,
              description:
-               'The bill payment basis of the credit card balance - options are current, mininum or statement'
+               'The bill payment basis of the credit card balance - options are current, mininum, statement or other'
+    argument :amount_in_cents,
+             Integer,
+             required: false,
+             description:
+               'The amount to use when `other` is selected as the amount basis.'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(external_account_id:, account_id:, amount_basis:)
+    def resolve(
+      external_account_id:, account_id:, amount_basis:, amount_in_cents: nil
+    )
       unless current_user
         return(
           OpenStruct.new(
@@ -72,12 +79,27 @@ module Mutations
         )
       end
 
+      if amount_basis == 'other' && amount_in_cents.to_i <= 0
+        return(
+          OpenStruct.new(
+            bill: nil,
+            errors: [
+              error_response(
+                'amount_in_cents',
+                'must be a positive amount in cents when choosing a custom amount'
+              )
+            ]
+          )
+        )
+      end
+
       creator =
         Bills::CreditCardCreator.new(
           user: current_user,
           external_account: external_account,
           amount_basis: amount_basis,
-          account: account
+          account: account,
+          amount_in_cents: amount_in_cents
         )
       creator.create
       if creator.bill.persisted?

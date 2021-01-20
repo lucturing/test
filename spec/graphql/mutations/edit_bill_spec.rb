@@ -52,6 +52,23 @@ describe Mutations::EditBill do
     end
   end
 
+  context 'when editing amount basis' do
+    it 'returns an error if the amount basis is custom but the amount isnt specified' do
+      expect(
+        subject.resolve(id: bill.id, amount_basis: 'other')
+      ).to eq OpenStruct.new(
+           bill: nil,
+           errors: [
+             {
+               path: %w[attributes amountInCents],
+               message:
+                 'must be a positive amount in cents when choosing a custom amount'
+             }
+           ]
+         )
+    end
+  end
+
   context 'when updating the day one of a monthly bill' do
     it 'raises an error if the day is invalid' do
       expect(subject.resolve(id: bill.id, day_one: 32)).to eq OpenStruct.new(

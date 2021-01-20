@@ -5,15 +5,19 @@ module Bills
                 :bill,
                 :errors,
                 :amount_basis,
-                :account
+                :account,
+                :amount_in_cents
 
     delegate :next_payment_due_date, to: :external_account
 
-    def initialize(external_account:, user:, amount_basis:, account:)
+    def initialize(
+      external_account:, user:, amount_basis:, account:, amount_in_cents: nil
+    )
       @amount_basis = amount_basis
       @user = user
       @account = account
       @external_account = external_account
+      @amount_in_cents = amount_in_cents
       @errors = []
       build
       self
@@ -26,6 +30,8 @@ module Bills
         external_account.minimum_payment_amount_in_cents
       elsif amount_basis == 'statement'
         external_account.last_statement_balance_in_cents
+      elsif amount_basis == 'other'
+        amount_in_cents
       end
     end
 

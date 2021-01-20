@@ -7,6 +7,7 @@ module Types
       value 'current'
       value 'minimum'
       value 'statement'
+      value 'other'
     end
   end
 end

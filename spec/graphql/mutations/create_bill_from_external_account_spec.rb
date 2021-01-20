@@ -59,6 +59,35 @@ describe Mutations::CreateBillFromExternalAccount do
              }
            ]
       end
+
+      it 'returns an error if a custom amount is specified but not provided' do
+        args[:amount_basis] = 'other'
+        expect(subject.resolve(args)).to eq OpenStruct.new(
+             bill: nil,
+             errors: [
+               {
+                 path: %w[attributes amountInCents],
+                 message:
+                   'must be a positive amount in cents when choosing a custom amount'
+               }
+             ]
+           )
+      end
+
+      it 'returns an error if a custom amount is specified but not valid' do
+        args[:amount_basis] = 'other'
+        args[:amount_in_cents] = -12_345
+        expect(subject.resolve(args)).to eq OpenStruct.new(
+             bill: nil,
+             errors: [
+               {
+                 path: %w[attributes amountInCents],
+                 message:
+                   'must be a positive amount in cents when choosing a custom amount'
+               }
+             ]
+           )
+      end
     end
   end
 

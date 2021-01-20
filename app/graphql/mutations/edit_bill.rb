@@ -18,7 +18,7 @@ module Mutations
              Types::Enum::ExternalAccountPaymentBasisType,
              required: false,
              description:
-               'The bill payment basis of the credit card balance - options are current, mininum or statement'
+               'The bill payment basis of the credit card balance - options are current, mininum, statement or other'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -38,6 +38,20 @@ module Mutations
         return(
           OpenStruct.new(
             bill: nil, errors: [error_response('id', 'could not be found')]
+          )
+        )
+      end
+
+      if args[:amount_basis] == 'other' && args[:amount_in_cents].to_i <= 0
+        return(
+          OpenStruct.new(
+            bill: nil,
+            errors: [
+              error_response(
+                'amount_in_cents',
+                'must be a positive amount in cents when choosing a custom amount'
+              )
+            ]
           )
         )
       end
