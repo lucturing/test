@@ -67,7 +67,9 @@ module Reports
         account = user.main_account
         account_app = user.account_applications.last
         has_current_trans =
-          account&.last_transaction_posted_at&.month == Date.today.month
+          account.trans.where.not(name: 'Dividend / Interest').where(
+            occurred_at: Date.today.beginning_of_month..Date.today.end_of_month
+          ).present?
 
         [
           user.id,
