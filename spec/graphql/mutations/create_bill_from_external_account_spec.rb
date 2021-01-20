@@ -72,9 +72,6 @@ describe Mutations::CreateBillFromExternalAccount do
             amountInCents
             frequency
             dayOne
-            billCounterparty {
-              id
-            }
             account {
               id
             }
@@ -94,6 +91,10 @@ describe Mutations::CreateBillFromExternalAccount do
             splitData {
               userId
               percentage
+            }
+            billCounterparty {
+              id
+              name
             }
           }
         }
@@ -120,12 +121,14 @@ describe Mutations::CreateBillFromExternalAccount do
       expect(bill['frequency']).to eq 'monthly'
       expect(bill['dayOne']).to eq due_date.day
       expect(bill.dig('account', 'id')).to eq account.id.to_s
-      expect(bill.dig('billCounterparty', 'id')).to eq nil
       expect(bill['billPayments'].length).to eq 1
       expect(bill['splitData']).to eq []
       expect(bill['sourceId']).to eq external_account.id.to_s
       expect(bill['sourceType']).to eq 'ExternalAccount'
       expect(bill['source']['id']).to eq external_account.id.to_s
+      expect(bill.dig('billCounterparty', 'id')).to_not eq nil
+      expect(bill.dig('billCounterparty', 'name')).to eq external_account.name
+           .to_s
     end
   end
 end

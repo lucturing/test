@@ -41,7 +41,11 @@ module Bills
           name: external_account.name,
           amount_in_cents: payment_amount,
           source: external_account,
-          amount_basis: amount_basis
+          amount_basis: amount_basis,
+          bill_counterparty:
+            BillCounterparty.new(
+              account: account, name: external_account.name, creator: user
+            )
         )
     end
 
@@ -50,7 +54,7 @@ module Bills
       validate_ownerships
       return bill unless errors.empty?
 
-      bill.save if bill.valid?
+      bill.save && bill.bill_counterparty.save if bill.valid?
 
       if !bill.persisted?
         bill.errors.messages.map do |attr, value|
