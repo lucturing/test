@@ -29,6 +29,7 @@ class PushRollup < ApplicationRecord
   scope :not_in_delivery_progress, -> { where.not(status: 'delivering') }
 
   def enqueue_for_delivery(deliver_at: nil)
+    return if enqueued_at.present?
     update(status: 'scheduling')
     PushNotifications::RollupScheduler.new(push_rollup: self).enqueue(
       deliver_at: deliver_at
