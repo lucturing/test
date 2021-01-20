@@ -170,6 +170,25 @@ RSpec.describe Transfer, type: :model do
     end
   end
 
+  describe '#returned_error_object' do
+    it 'returns nil if tp status is not set to returned' do
+      subject.update(status: 'sent')
+      expect(subject.returned_error_object).to eq nil
+    end
+
+    it 'returns nil if a tp_error is not present' do
+      subject.update(tp_error: nil)
+      expect(subject.returned_error_object).to eq nil
+    end
+
+    it 'returns an error object with message, cta and location' do
+      subject.update(status: 'returned', tp_error: 'R03')
+      expect(subject.returned_error_object).to eq OpenStruct.new(
+           Transfers::TransfersErrors::TRANSFERS_ERRORS['R03']
+         )
+    end
+  end
+
   describe '#direction' do
     it 'returns credit if the to object is a counterparty' do
       subject.from = account
