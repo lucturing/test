@@ -7,7 +7,7 @@ module Types
     field :name, String, null: true
     field :platform, String, null: true
     field :token, String, null: true
-    field :user_id, Integer, null: true
+    field :user_id, ID, null: true
 
     field :created_at, String, null: true
     def created_at
