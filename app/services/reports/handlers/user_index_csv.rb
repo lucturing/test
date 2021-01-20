@@ -41,25 +41,25 @@ module Reports
       end
 
       def header
-        %w[
-          ID
-          FName
-          LName
-          Email
-          PartnerID
-          PartnerFName
-          PartnerLName
-          PartnerEmail
-          AccountStatus
-          RelationshipID
-          PartnerJoinedAt
-          AccountOnlineAt
-          AccountFundedAt
-          FirstCreditedAt
-          FirstDebitedAt
-          HasBillReserve
-          HasGoals
-          HasTransactionThisMonth
+        [
+          'ID',
+          'FName',
+          'LName',
+          'Email',
+          'Partner ID',
+          'Partner FName',
+          'Partner LName',
+          'Partner Email',
+          'Account Status',
+          'Relationship ID',
+          'Partner Joined At',
+          'Account Created At',
+          'Account Funded At',
+          'First Credited At',
+          'First Debited At',
+          'Has Bill Reserve',
+          'Has Goals',
+          'Has Transactions This Month'
         ]
       end
 
@@ -68,6 +68,7 @@ module Reports
         account_app = user.account_applications.last
         has_current_trans =
           account&.last_transaction_posted_at&.month == Date.today.month
+
         [
           user.id,
           user.first_name,
@@ -77,14 +78,15 @@ module Reports
           user.partner&.first_name,
           user.partner&.last_name,
           user.partner&.email,
+          user.account_applications[0]&.status,
           user.relationships.first&.id,
           user.partner&.created_at,
           account&.created_at,
           account&.initially_funded_at,
           account&.first_transaction_at,
           account&.first_debited_at,
-          account&.bill_reserve_target_in_cents,
-          user.goals ? true : false,
+          account&.bill_reserve_target_in_cents.to_i > 0,
+          user.goals.present?,
           has_current_trans
         ]
       end
