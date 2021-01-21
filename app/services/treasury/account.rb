@@ -60,7 +60,10 @@ module Treasury
     end
 
     def create_from_id(id:, account_application:)
-      data = Account.new(account: OpenStruct.new(tp_id: id)).retrieve
+      data =
+        Account.new(
+          account: OpenStruct.new(tp_id: id, updated_at: Time.now.utc)
+        ).retrieve
       d =
         params_from_data(data.to_h).merge(
           account_application_id: account_application.id
