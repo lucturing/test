@@ -13,9 +13,9 @@ module Activity
         Alert.create(
           user: user,
           title: 'New 💌 from Zeta',
-          subtitle: '',
+          subtitle: comment.body.truncate(20),
           event: EVENT,
-          meta: meta.merge(grouping: 'conversations'),
+          meta: meta.merge(grouping: 'messages'),
           source: comment.conversation
         )
 
