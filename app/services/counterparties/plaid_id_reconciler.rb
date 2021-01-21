@@ -46,11 +46,13 @@ module Counterparties
 
     def upstream_data
       @upstream_data ||=
-        PlaidApi::Balances.new(counterparty: counterparty).fetch
+        PlaidApi::Balances.new(counterparty: counterparty).fetch || {}
     end
 
     def mask_matchers
-      return [] unless upstream_data.present?
+      unless upstream_data.present? && upstream_data.has_key?('accounts')
+        return []
+      end
       upstream_data['accounts'].select { |a| a['mask'] == counterparty.mask }
     end
 
