@@ -29,7 +29,7 @@ module PlaidApi
     end
 
     def item_removed?
-      error&.error_code.to_S == 'ITEM_NOT_FOUND'
+      error&.error_code.to_s == 'ITEM_NOT_FOUND'
     end
   end
 end
