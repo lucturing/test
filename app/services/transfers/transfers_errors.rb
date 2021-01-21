@@ -7,13 +7,13 @@ module Transfers
       'R01' => {
         message:
           "Your transfer was returned because there aren't enough funds in your account. You can try again if you'd like.",
-        location: 'move_money',
+        location: 'new_transfer',
         cta: 'Try again'
       },
       'R02' => {
         message:
           'Your transfer was returned because your linked account is closed. Select a different account and try again.',
-        location: 'move_money',
+        location: 'new_transfer',
         cta: 'Try again'
       },
       'R03' => {
@@ -23,13 +23,13 @@ module Transfers
         cta: 'Message us'
       },
       'R04' => {
-        message: DEFAULT_MESSAGE, location: 'move_money', cta: 'Try again'
+        message: DEFAULT_MESSAGE, location: 'new_message', cta: 'Message us'
       },
       'R05' => {
-        message: DEFAULT_MESSAGE, location: 'move_money', cta: 'Try again'
+        message: DEFAULT_MESSAGE, location: 'new_message', cta: 'Message us'
       },
       'R06' => {
-        message: DEFAULT_MESSAGE, location: 'move_money', cta: 'Try again'
+        message: DEFAULT_MESSAGE, location: 'new_message', cta: 'Message us'
       },
       'R07' => {
         message:
@@ -40,20 +40,20 @@ module Transfers
       'R08' => {
         message:
           'This transfer was returned because of a stop payment. If you like, create a new transfer to try again.',
-        location: 'move_money',
+        location: 'new_transfer',
         cta: 'Create new transfer'
       },
       'R09' => {
         message:
           "Your transfer was returned because there aren't enough funds in your account. You can try again if you'd like.",
-        location: 'move_money',
+        location: 'new_transfer',
         cta: 'Try again'
       },
       'R10' => {
-        message: DEFAULT_MESSAGE, location: 'move_money', cta: 'Try again'
+        message: DEFAULT_MESSAGE, location: 'new_message', cta: 'Message us'
       },
       'R11' => {
-        message: DEFAULT_MESSAGE, location: 'move_money', cta: 'Try again'
+        message: DEFAULT_MESSAGE, location: 'new_message', cta: 'Message us'
       },
       'R12' => {
         message:
@@ -62,10 +62,10 @@ module Transfers
         cta: 'Link new institution'
       },
       'R13' => {
-        message: DEFAULT_MESSAGE, location: 'move_money', cta: 'Try again'
+        message: DEFAULT_MESSAGE, location: 'new_message', cta: 'Message us'
       },
       'R14' => {
-        message: DEFAULT_MESSAGE, location: 'move_money', cta: 'Try again'
+        message: DEFAULT_MESSAGE, location: 'new_message', cta: 'Message us'
       },
       'R15' => {
         message:
@@ -85,10 +85,10 @@ module Transfers
         cta: 'Contact concierge'
       },
       'R20' => {
-        message: DEFAULT_MESSAGE, location: 'move_money', cta: 'Try again'
+        message: DEFAULT_MESSAGE, location: 'new_message', cta: 'Message us'
       },
       'R21' => {
-        message: DEFAULT_MESSAGE, location: 'move_money', cta: 'Try again'
+        message: DEFAULT_MESSAGE, location: 'new_message', cta: 'Message us'
       },
       'R22' => {
         message:
@@ -97,19 +97,19 @@ module Transfers
         cta: 'Message us'
       },
       'R23' => {
-        message: DEFAULT_MESSAGE, location: 'move_money', cta: 'Try again'
+        message: DEFAULT_MESSAGE, location: 'new_message', cta: 'Message us'
       },
       'R24' => {
-        message: DEFAULT_MESSAGE, location: 'move_money', cta: 'Try again'
+        message: DEFAULT_MESSAGE, location: 'new_message', cta: 'Message us'
       },
       'R29' => {
-        message: DEFAULT_MESSAGE, location: 'move_money', cta: 'Try again'
+        message: DEFAULT_MESSAGE, location: 'new_message', cta: 'Message us'
       },
       'R31' => {
-        message: DEFAULT_MESSAGE, location: 'move_money', cta: 'Try again'
+        message: DEFAULT_MESSAGE, location: 'new_message', cta: 'Message us'
       },
       'R33' => {
-        message: DEFAULT_MESSAGE, location: 'move_money', cta: 'Try again'
+        message: DEFAULT_MESSAGE, location: 'new_message', cta: 'Message us'
       },
       'generic' => {
         message:
