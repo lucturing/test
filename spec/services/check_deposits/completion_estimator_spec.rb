@@ -15,7 +15,14 @@ RSpec.describe CheckDeposits::CompletionEstimator do
     )
   end
 
-  let!(:tx) { create(:tran, account: account, check_deposit: check_deposit) }
+  let!(:tx) do
+    create(
+      :tran,
+      account: account,
+      check_deposit: check_deposit,
+      created_at: Time.now.utc.end_of_day
+    )
+  end
 
   let(:subject) { described_class.new(check_deposit: check_deposit) }
 
@@ -35,7 +42,7 @@ RSpec.describe CheckDeposits::CompletionEstimator do
     end
 
     context 'for an account over the age threshold' do
-      before { account.update(created_at: 40.days.ago) }
+      before { account.update(created_at: Date.parse('2020-10-01')) }
 
       it 'returns the expected date (Wednesday)' do
         Timecop.freeze(DateTime.parse('2020-12-07 8:00:00 UTC')) do

@@ -1,6 +1,6 @@
 module Counterparties
   class BalancePresenter
-    THRESHOLD = 5 # minutes
+    THRESHOLD = 180 # minutes
     attr_reader :counterparty
 
     def initialize(counterparty:)
