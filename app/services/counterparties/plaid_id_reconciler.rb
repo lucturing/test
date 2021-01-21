@@ -7,7 +7,9 @@ module Counterparties
     end
 
     def should_check?
+      return false if counterparty.deleted_at
       return false unless counterparty.linked?
+
       # If plaid ids match current external id, account is valid
       # !account_ids.include?(counterparty.plaid_account_id)
       true
