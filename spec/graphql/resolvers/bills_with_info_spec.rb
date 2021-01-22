@@ -24,7 +24,10 @@ describe Resolvers::BillsWithInfo do
     described_class.new(object: nil, context: context, field: nil)
   end
   let(:new_bill_info_state) do
-    [{ 'name' => 'Rent/Mortgage', 'amountInCents' => 200_000 }]
+    [
+      { 'name' => 'Rent/Mortgage', 'amountInCents' => 200_000 },
+      { 'name' => 'bogus', 'amountInCents' => 0 }
+    ]
   end
 
   before { bill_info.update(data: new_bill_info_state) }
@@ -39,7 +42,7 @@ describe Resolvers::BillsWithInfo do
     end
 
     context 'with an authenticated user' do
-      it 'returns bill info for the users last active relationship' do
+      it 'returns bill info for the users last active relationship excluding bills for 0 value' do
         obj_id = 'bill-info-Rent/Mortgage'
         bp =
           OpenStruct.new(

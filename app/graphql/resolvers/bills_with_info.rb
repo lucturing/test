@@ -26,8 +26,10 @@ module Resolvers
       bill_info = current_user.relationships.active.last&.bill_info
 
       bills = bills.to_a
+
       if bill_info
         bill_info.data.map do |bi|
+          next if bi['amountInCents'].to_i <= 0
           id = "bill-info-#{bi['name']}"
           bp =
             OpenStruct.new(
