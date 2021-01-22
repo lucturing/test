@@ -4,6 +4,7 @@ include GraphQL::TestHelpers
 describe Mutations::CreateBillFromExternalAccount do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
+  let(:partner) { account.users.last }
   let(:due_date) { 1.week.from_now.to_date }
   let(:external_account) do
     create(
@@ -22,7 +23,11 @@ describe Mutations::CreateBillFromExternalAccount do
     {
       external_account_id: external_account.id,
       account_id: account.id,
-      amount_basis: 'current'
+      amount_basis: 'current',
+      split_data: [
+        { 'userId' => user.id.to_s, 'percentage' => 73 },
+        { 'userId' => partner.id.to_s, 'percentage' => 27 }
+      ].to_json
     }
   end
 
@@ -45,6 +50,10 @@ describe Mutations::CreateBillFromExternalAccount do
         resp = subject.resolve(args)
         expect(resp.errors).to be_empty
         expect(resp.bill).to_not be_nil
+        expect(resp.bill.split_data).to eq [
+             { 'userId' => user.id.to_s, 'percentage' => 73 },
+             { 'userId' => partner.id.to_s, 'percentage' => 27 }
+           ]
       end
 
       it 'returns formatted errors if theyre present' do

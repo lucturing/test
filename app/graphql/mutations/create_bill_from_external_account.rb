@@ -21,12 +21,21 @@ module Mutations
              required: false,
              description:
                'The amount to use when `other` is selected as the amount basis.'
+    argument :split_data,
+             String,
+             required: false,
+             description:
+               'A JSON string of an array of objects specifying the split schema'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(
-      external_account_id:, account_id:, amount_basis:, amount_in_cents: nil
+      external_account_id:,
+      account_id:,
+      amount_basis:,
+      amount_in_cents: nil,
+      split_data: ''
     )
       unless current_user
         return(
@@ -99,7 +108,8 @@ module Mutations
           external_account: external_account,
           amount_basis: amount_basis,
           account: account,
-          amount_in_cents: amount_in_cents
+          amount_in_cents: amount_in_cents,
+          split_data: split_data
         )
       creator.create
       if creator.bill.persisted?

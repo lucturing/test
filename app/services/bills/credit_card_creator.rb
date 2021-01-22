@@ -6,18 +6,25 @@ module Bills
                 :errors,
                 :amount_basis,
                 :account,
-                :amount_in_cents
+                :amount_in_cents,
+                :split_data
 
     delegate :next_payment_due_date, to: :external_account
 
     def initialize(
-      external_account:, user:, amount_basis:, account:, amount_in_cents: nil
+      external_account:,
+      user:,
+      amount_basis:,
+      account:,
+      amount_in_cents: nil,
+      split_data: nil
     )
       @amount_basis = amount_basis
       @user = user
       @account = account
       @external_account = external_account
       @amount_in_cents = amount_in_cents
+      @split_data = split_data
       @errors = []
       build
       self
@@ -51,7 +58,8 @@ module Bills
           bill_counterparty:
             BillCounterparty.new(
               account: account, name: external_account.name, creator: user
-            )
+            ),
+          split_data: split_data.present? ? JSON.parse(split_data) : []
         )
     end
 
