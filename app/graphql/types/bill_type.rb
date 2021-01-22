@@ -7,7 +7,11 @@ module Types
     field :amount_in_cents, Integer, null: true
     field :bill_payments, [Types::BillPaymentType], null: true
     def bill_payments
-      @object.bill_payments.not_canceled
+      if @object.bill_payments.respond_to?(:not_canceled)
+        @object.bill_payments.not_canceled
+      else
+        @object.bill_payments
+      end
     end
 
     field :upcoming_or_uncashed_bill_payments,

@@ -28,24 +28,37 @@ module Resolvers
       bills = bills.to_a
       if bill_info
         bill_info.data.map do |bi|
+          id = "bill-info-#{bi['name']}"
+          bp =
+            OpenStruct.new(
+              ::BillPayment.new.attributes.symbolize_keys.merge(
+                id: "#{id}-pmt",
+                amount_in_cents: bi['amountInCents'],
+                account: nil,
+                bill: nil,
+                bill_counterparty: nil,
+                creator: nil,
+                canceler: nil,
+                editable: false,
+                trans: []
+              )
+            )
           bills <<
             OpenStruct.new(
-              id: "bill-info-#{bi['name']}",
-              name: bi['name'],
-              amount_in_cents: bi['amountInCents'],
-              bill_payments: [],
-              day_one: nil,
-              day_two: nil,
-              frequency: 'monthly',
-              month_one: nil,
-              month_two: nil,
-              starts_on: nil,
-              account: nil,
-              bill_counterparty: nil,
-              creator: current_user,
-              deleter: nil,
-              deleted_at: nil,
-              split_data: {}
+              ::Bill.new.attributes.symbolize_keys.merge(
+                account: nil,
+                amount_in_cents: bi['amountInCents'],
+                bill_counterparty: nil,
+                bill_payments: [bp],
+                creator: current_user,
+                deleter: nil,
+                frequency: 'monthly',
+                id: id,
+                name: bi['name'],
+                next_bill_payment: bp,
+                source: nil,
+                upcoming_or_uncashed_bill_payments: [bp]
+              )
             )
         end
       end

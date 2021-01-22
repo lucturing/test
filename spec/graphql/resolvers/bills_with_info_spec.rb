@@ -40,25 +40,38 @@ describe Resolvers::BillsWithInfo do
 
     context 'with an authenticated user' do
       it 'returns bill info for the users last active relationship' do
+        obj_id = 'bill-info-Rent/Mortgage'
+        bp =
+          OpenStruct.new(
+            BillPayment.new.attributes.symbolize_keys.merge(
+              id: "#{obj_id}-pmt",
+              amount_in_cents: 200_000,
+              account: nil,
+              bill: nil,
+              bill_counterparty: nil,
+              creator: nil,
+              canceler: nil,
+              editable: false,
+              trans: []
+            )
+          )
         expect(subject.resolve.to_a).to match_array [
                       bill,
                       OpenStruct.new(
-                        id: 'bill-info-Rent/Mortgage',
-                        name: 'Rent/Mortgage',
-                        amount_in_cents: 200_000,
-                        bill_payments: [],
-                        day_one: nil,
-                        day_two: nil,
-                        frequency: 'monthly',
-                        month_one: nil,
-                        month_two: nil,
-                        starts_on: nil,
-                        account: nil,
-                        bill_counterparty: nil,
-                        creator: user,
-                        deleter: nil,
-                        deleted_at: nil,
-                        split_data: {}
+                        Bill.new.attributes.symbolize_keys.merge(
+                          account: nil,
+                          amount_in_cents: 200_000,
+                          bill_counterparty: nil,
+                          bill_payments: [bp],
+                          creator: user,
+                          deleter: nil,
+                          frequency: 'monthly',
+                          id: obj_id,
+                          name: 'Rent/Mortgage',
+                          next_bill_payment: bp,
+                          source: nil,
+                          upcoming_or_uncashed_bill_payments: [bp]
+                        )
                       )
                     ]
       end
@@ -75,9 +88,81 @@ describe Resolvers::BillsWithInfo do
       <<-GRAPHQL
         query billsWithInfo {
           billsWithInfo {
-            id
-            name
+            account {
+              id
+            }
+            amountBasis
             amountInCents
+            billCounterparty {
+              id
+            }
+            billPayments {
+              id
+            }
+            creator {
+              id
+            }
+            deleter {
+              id
+            }
+            deletedAt
+            dayOne
+            dayTwo
+            frequency
+            id
+            monthOne
+            monthTwo
+            name
+            nextBillPayment {
+              id
+              amountInCents
+              memo
+              processedAt
+              sendDate
+              tpStatus
+              account {
+                id
+              }
+              bill {
+                id
+              }
+              billId
+              billCounterparty {
+                id
+              }
+              creator {
+                id
+              }
+              canceler {
+                id
+              }
+              canceledAt
+              dueDate
+              deliverByDate
+              editable
+              transaction {
+                id
+              }
+            }
+            notes
+            sourceId
+            sourceType
+            source {
+              ... on Transaction {
+                id
+              }
+              ... on ExternalAccount {
+                id
+              }
+            }
+            splitData {
+              userId
+              percentage
+            }
+            startsOn
+            upcomingOrUncashedBillPayments {
+              id
+            }
           }
         }
       GRAPHQL
