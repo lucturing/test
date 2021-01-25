@@ -12,8 +12,8 @@ module Bills
 
     def process
       eligible_dates =
-        bpc.payment_schedule.select do |d|
-          d >= Date.today && d <= bpc.account.bill_reserve_window_end
+        payment_schedule.select do |d|
+          d >= Date.today && d <= account.bill_reserve_window_end
         end
 
       if eligible_dates.present?
