@@ -57,11 +57,12 @@ class Bill < ApplicationRecord
   end
 
   def upcoming_payments
-    bill_payments.where(tp_status: [nil, 'hold', 'pending'])
+    bill_payments.where(tp_status: [nil, 'hold', 'pending']).not_canceled
   end
 
   def upcoming_or_uncashed_bill_payments
     bill_payments.where(tp_status: [nil, 'hold', 'pending', 'sent'])
+      .not_canceled
   end
 
   def cancel_upcoming_payments(user:)
