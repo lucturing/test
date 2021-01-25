@@ -4,7 +4,7 @@ module Resolvers
 
     def resolve
       return ::Bill.none unless current_user
-      ::Bill.where(account_id: current_user.accounts.map(&:id))
+      ::Bill.where(account_id: current_user.accounts.map(&:id)).not_deleted
     end
   end
 end
