@@ -12,8 +12,8 @@ module Bills
 
     def process
       eligible_dates =
-        payment_schedule.select do |d|
-          d >= Date.today && d <= account.bill_reserve_window_end
+        bpc.payment_schedule.select do |d|
+          d >= Date.today && d <= bpc.account.bill_reserve_window_end
         end
 
       if eligible_dates.present?
@@ -24,13 +24,21 @@ module Bills
       else
         pmt = create_for(payment_schedule.first)
 
-        if pmt
-          @payments << pmt
-        else
-          pmt = create_for(payment_schedule.second)
-          @payments << pmt if pmt
+        @payments << pmt if pmt && pmt.persisted?
+      end
+
+      # after the fact check to make sure theres atleast 1 uncancelled future payment.
+
+      if BillPayment.where(bill: bill).where('due_date >= ?', Date.today)
+           .not_canceled.count == 0
+        i = 0
+        while @payments.empty?
+          pmt = create_for(payment_schedule[i])
+          @payments << pmt if pmt && pmt.persisted?
         end
       end
+
+      @payments
     end
 
     def payment_schedule
