@@ -9,7 +9,8 @@ module Resolvers
     def resolve(filter: 'upcoming')
       return ::Bill.none unless current_user
 
-      bills = ::Bill.where(account_id: current_user.accounts.map(&:id))
+      bills =
+        ::Bill.where(account_id: current_user.accounts.map(&:id)).not_deleted
 
       if filter == 'upcoming'
         bills =
