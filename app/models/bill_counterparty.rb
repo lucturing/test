@@ -64,17 +64,21 @@ class BillCounterparty < ApplicationRecord
   end
 
   def tp_registration_params
-    {
-      name: name,
-      account_id: account.tp_id,
-      address: {
-        street_line_1: street_address_1,
-        street_line_2: street_address_2,
-        city: city,
-        state: state,
-        postal_code: zipcode
+    if merchant_code
+      { name: name, account_id: account.tp_id, merchant_code: merchant_code }
+    else
+      {
+        name: name,
+        account_id: account.tp_id,
+        address: {
+          street_line_1: street_address_1,
+          street_line_2: street_address_2,
+          city: city,
+          state: state,
+          postal_code: zipcode
+        }
       }
-    }
+    end
   end
 
   def update_bills_from_activation
