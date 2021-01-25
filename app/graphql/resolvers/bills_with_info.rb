@@ -29,7 +29,15 @@ module Resolvers
 
       if bill_info
         bill_info.data.map do |bi|
-          next if bi['amountInCents'].to_i <= 0
+          if (
+               begin
+                 bi['amountInCents'].to_i
+               rescue TypeError
+                 0
+               end
+             ) <= 0
+            next
+          end
           id = "bill-info-#{bi['name']}"
           bp =
             OpenStruct.new(

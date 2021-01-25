@@ -21,7 +21,7 @@ module Mutations
         BillPayment.find_by(
           id: id,
           account_id: current_user.accounts.pluck(:id),
-          tp_status: %w[pending],
+          tp_status: [nil, 'pending'],
           canceled_at: nil
         )
 
@@ -30,6 +30,15 @@ module Mutations
           OpenStruct.new(
             bill_payment: nil,
             errors: [error_response('id', 'could not be found')]
+          )
+        )
+      end
+
+      unless bp.editable?
+        return(
+          OpenStruct.new(
+            bill_payment: nil,
+            errors: [error_response('id', 'cannot be deleted')]
           )
         )
       end

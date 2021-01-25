@@ -104,6 +104,7 @@ class BillPayment < ApplicationRecord
   def mark_canceled(canceler:)
     return true if canceled?
     if tp_id
+      return false unless editable?
       response =
         Treasury::BillPayment.new.update(
           id: tp_id, params: { status: 'canceled' }
