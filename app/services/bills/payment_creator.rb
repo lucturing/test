@@ -55,6 +55,11 @@ module Bills
         end
       return nil if existing
 
+      if BillPayment.new(bill_counterparty: bill_counterparty)
+           .derived_send_date(d) > Date.today
+        return nil
+      end
+
       bp =
         BillPayment.create(
           creator: bill.creator,
