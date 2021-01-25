@@ -23,7 +23,13 @@ module Bills
         end
       else
         pmt = create_for(payment_schedule.first)
-        @payments << pmt if pmt
+
+        if pmt
+          @payments << pmt
+        else
+          pmt = create_for(payment_schedule.second)
+          @payments << pmt if pmt
+        end
       end
     end
 
