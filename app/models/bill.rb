@@ -52,6 +52,10 @@ class Bill < ApplicationRecord
 
   scope :not_deleted, -> { where(deleted_at: nil) }
 
+  def active?
+    deleted_at.nil?
+  end
+
   def create_upcoming_payments
     Bills::PaymentCreator.new(bill: self).process
   end
@@ -71,7 +75,7 @@ class Bill < ApplicationRecord
 
   def reissue_upcoming_payments(user:)
     cancel_upcoming_payments(user: user)
-    create_upcoming_payments
+    Bills::PaymentCreator.new(bill: self, reissue: true).process
   end
 
   def next_bill_payment

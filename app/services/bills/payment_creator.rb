@@ -1,11 +1,12 @@
 module Bills
   class PaymentCreator
-    attr_reader :bill, :payments
+    attr_reader :bill, :payments, :reissue
 
     delegate :account, :bill_counterparty, to: :bill
 
-    def initialize(bill:)
+    def initialize(bill:, reissue: false)
       @bill = bill
+      @reissue = reissue
       @payments = []
     end
 
@@ -31,9 +32,13 @@ module Bills
     end
 
     def create_for(d)
-      if BillPayment.exists?(bill: bill, due_date: d, canceled_at: nil)
-        return nil
-      end
+      existing =
+        if reissue
+          BillPayment.exists?(bill: bill, due_date: d, canceled_at: nil)
+        else
+          BillPayment.exists?(bill: bill, due_date: d)
+        end
+      return nil if existing
 
       bp =
         BillPayment.create(

@@ -128,6 +128,7 @@ class BillPayment < ApplicationRecord
           bill_id ? "#{bill_idempotency_key}-canceled-#{Time.now.to_i}" : nil
       )
     end
+    bill.create_upcoming_payments if bill && bill&.active?
   end
 
   def update_from_tp
