@@ -35,6 +35,7 @@ module Bills
         while @payments.empty?
           pmt = create_for(payment_schedule[i])
           @payments << pmt if pmt && pmt.persisted?
+          i += 1
         end
       end
 
