@@ -75,6 +75,8 @@ class Bill < ApplicationRecord
   end
 
   def next_bill_payment
-    bill_payments.where('due_date >= ?', Date.today).order(:due_date).first
+    bill_payments.not_canceled.where('due_date >= ?', Date.today).order(
+      :due_date
+    ).first
   end
 end
