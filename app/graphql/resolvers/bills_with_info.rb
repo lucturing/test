@@ -21,7 +21,7 @@ module Resolvers
               due_date:
                 Date.today..current_user.main_account.bill_reserve_window_end
             }
-          )
+          ).distinct(:id)
       end
 
       bill_info = current_user.relationships.active.last&.bill_info
