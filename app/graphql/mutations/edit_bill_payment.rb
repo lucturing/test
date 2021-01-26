@@ -61,7 +61,7 @@ module Mutations
             )
           )
         end
-        pmt.amount_in_cents = amount_in_cents
+        pmt.update_amount_and_reissue(amount_in_cents: amount_in_cents)
       end
 
       if pmt.bill

@@ -182,4 +182,25 @@ class BillPayment < ApplicationRecord
     return if tp_id.present? || tp_status == 'canceled'
     BillPayments::Registerer.new(payment: self).process(retry_date_errors: true)
   end
+
+  def update_amount_and_reissue(amount_in_cents:)
+    return false unless amount_in_cents.to_i > 0
+    if tp_id
+      return false unless editable?
+      cancelation =
+        Treasury::BillPayment.new.update(
+          id: tp_id, params: { status: 'canceled' }
+        )
+      if cancelation.data && cancelation.data.status == 'canceled'
+        update(amount_in_cents: amount_in_cents)
+        BillPayments::Registerer.new(payment: self).process(
+          retry_date_errors: true
+        )
+      else
+        return false
+      end
+    else
+      update(amount_in_cents: amount_in_cents)
+    end
+  end
 end
