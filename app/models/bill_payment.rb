@@ -178,7 +178,7 @@ class BillPayment < ApplicationRecord
 
   def enroll_in_tp
     return unless bill_counterparty&.tp_id.present?
-    return if tp_id.present?
+    return if tp_id.present? || tp_status == 'canceled'
     BillPayments::Registerer.new(payment: self).process(retry_date_errors: true)
   end
 end
