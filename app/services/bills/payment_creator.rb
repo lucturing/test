@@ -73,11 +73,7 @@ module Bills
       return nil unless bp.persisted?
 
       begin
-        if bill_counterparty&.tp_id.present?
-          BillPayments::Registerer.new(payment: bp).process(
-            retry_date_errors: true
-          )
-        end
+        bp.enroll_in_tp
       rescue BillPaymentRegistrationError => e
         Raven.capture_message(e.message, extra: { bill_id: bill.id, date: d })
         bp.destroy

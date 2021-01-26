@@ -82,10 +82,20 @@ class BillCounterparty < ApplicationRecord
   end
 
   def update_bills_from_activation
+    return unless tp_id.present?
     bills.map do |bill|
       bill.bill_payments.where('send_date > ?', Date.today).map do |bp|
         bp.set_send_date(force_override: true)
-        bp.save
+        if bp.save
+          begin
+            bp.enroll_in_tp
+          rescue BillPaymentRegistrationError => e
+            Raven.capture_message(
+              e.message,
+              extra: { bill_id: bill.id, date: d }
+            )
+          end
+        end
       end
     end
   end
