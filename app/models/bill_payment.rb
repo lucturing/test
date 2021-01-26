@@ -6,7 +6,7 @@
 #  amount_in_cents      :integer          not null
 #  bill_idempotency_key :string
 #  canceled_at          :datetime
-#  canceler_type        :integer
+#  canceler_type        :string
 #  cashed_on            :date
 #  deliver_by_date      :date
 #  due_date             :date             not null
