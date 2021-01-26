@@ -7,7 +7,18 @@ module Webhooks
       @data = OpenStruct.new(record.params)
     end
 
+    def is_autoresponder?
+      content.include?(
+        'Recently you requested personal assistance from our on-line support'
+      ) || content.include?('The following question has been received:')
+    end
+
+    def content
+      @content ||= data['stripped-text']
+    end
+
     def process
+      return true if is_autoresponder?
       convo ? handle_convo_email : handle_orphan_email
       record.update(processed_at: Time.now.utc)
     end
@@ -15,6 +26,7 @@ module Webhooks
     def convo
       return @convo if @convo
       id_line = data.subject.match(/Zeta ID #\+?\d+/).to_s
+      id_line = content.match(/Zeta ID #\+?\d+/).to_s unless id_line
       id = id_line.gsub('Zeta ID #', '').to_s.to_i
       @convo = Conversation.find_by(id: id)
     end
@@ -25,7 +37,7 @@ module Webhooks
         to: data['To'],
         delivered_at: Time.now.utc,
         subject: data.subject,
-        content: data['stripped-text'],
+        content: content,
         direction: 'inbound'
       }
     end
