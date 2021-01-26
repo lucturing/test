@@ -59,7 +59,7 @@ class AlertsPresenter
   end
 
   def rollup_events
-    %w[force-rollup new_comment]
+    %w[force-rollup new_comment new_admin_comment]
   end
 
   def rollup_title(alerts)
