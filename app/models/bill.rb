@@ -70,7 +70,11 @@ class Bill < ApplicationRecord
   end
 
   def cancel_upcoming_payments(user:)
-    upcoming_payments.map { |bp| bp.mark_canceled(canceler: user) }
+    if bill_counterparty&.tp_id
+      upcoming_payments.where('send_at > ?', Date.today)
+    else
+      upcoming_payments
+    end.map { |bp| bp.mark_canceled(canceler: user) }
   end
 
   def reissue_upcoming_payments(user:)
