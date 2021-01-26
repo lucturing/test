@@ -50,6 +50,7 @@ module Reports
           'Partner FName',
           'Partner LName',
           'Partner Email',
+          'Primary Sent Invite',
           'Account Status',
           'Relationship ID',
           'Partner Joined At',
@@ -68,7 +69,7 @@ module Reports
         account_app = user.account_applications.last
         has_current_trans =
           if account.present?
-            account.trans.where.not(name: 'Dividend / Interest').where(
+            account.trans.where.not(name: 'Savings Boost').where(
               occurred_at:
                 Date.today.beginning_of_month..Date.today.end_of_month
             ).present?
@@ -85,6 +86,7 @@ module Reports
           user.partner&.first_name,
           user.partner&.last_name,
           user.partner&.email,
+          user.invitations.present?,
           user.account_applications[0]&.status,
           user.relationships.first&.id,
           user.partner&.created_at,

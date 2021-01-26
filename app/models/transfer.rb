@@ -153,6 +153,13 @@ class Transfer < ApplicationRecord
     end
   end
 
+  def returned_error_object
+    return nil unless status == 'returned'
+    return nil unless tp_error.present?
+    @returned_error_object ||=
+      OpenStruct.new(Transfers::TransfersErrors::TRANSFERS_ERRORS[tp_error])
+  end
+
   def update_from_tp
     return false unless tp_id
     Transfers::Updater.new(transfer: self).process
