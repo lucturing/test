@@ -18,6 +18,11 @@ module Bills
         data.month_two != nil
     end
 
+    def should_reissue_pmts
+      data.amount_in_cents != nil || should_validate_schedule ||
+        data.amount_basis != nil
+    end
+
     def process
       bill.amount_in_cents = data.amount_in_cents if data.amount_in_cents != nil
       bill.day_one = data.day_one if data.day_one != nil
@@ -36,7 +41,11 @@ module Bills
 
       return bill.reload unless errors.empty?
 
-      bill.reissue_upcoming_payments(user: user) if bill.save
+      if bill.save
+        bill.reissue_upcoming_payments(user: user) if should_reissue_pmts
+      end
+
+      bill
     end
 
     def validate_amount
