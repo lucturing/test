@@ -57,6 +57,7 @@ class Bill < ApplicationRecord
   end
 
   def create_upcoming_payments
+    return false unless active?
     Bills::PaymentCreator.new(bill: self).process
   end
 
@@ -78,6 +79,7 @@ class Bill < ApplicationRecord
   end
 
   def reissue_upcoming_payments(user:)
+    return false unless active?
     cancel_upcoming_payments(user: user)
     Bills::PaymentCreator.new(bill: self, reissue: true).process
   end
