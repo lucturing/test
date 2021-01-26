@@ -53,20 +53,16 @@ RSpec.describe Address::Autocompleter do
   describe '#state' do
     it 'returns the only state name if theres one suggestion' do
       expect(subject).to receive(:suggestions).at_least(1).time.and_return(
-        [{ 'state' => 'New York' }]
+        [{ 'state' => 'NY' }]
       )
-      expect(subject.state).to eq 'New York'
+      expect(subject.state).to eq 'NY'
     end
 
     it 'returns the highest frequency state name if theres more than one suggestion' do
       expect(subject).to receive(:suggestions).at_least(1).time.and_return(
-        [
-          { 'state' => 'NEW YORK' },
-          { 'state' => 'VIRGINIA' },
-          { 'state' => 'VIRGINIA' }
-        ]
+        [{ 'state' => 'NY' }, { 'state' => 'VA' }, { 'state' => 'VA' }]
       )
-      expect(subject.state).to eq 'Virginia'
+      expect(subject.state).to eq 'VA'
     end
 
     it 'returns nil if there is no suggestion' do

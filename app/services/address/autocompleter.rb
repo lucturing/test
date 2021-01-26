@@ -31,17 +31,9 @@ module Address
     def state
       @state ||=
         if suggestions.one?
-          suggestions.first['state'].split(' ').map(&:capitalize).join(' ')
+          suggestions.first['state']
         elsif suggestions.present?
-          frequency_by_count(
-            suggestions.map do |s|
-              s['state'].split(' ').map(&:capitalize).join(' ')
-            end
-          )[
-            0
-          ][
-            0
-          ]
+          frequency_by_count(suggestions.map { |s| s['state'] })[0][0]
         else
           nil
         end
