@@ -52,6 +52,14 @@ RSpec.describe Transfers::Processor do
       expect(xfer.canceled_by_user).to eq false
     end
 
+    it 'raises if the involved account has been locked' do
+      account.update(tp_locked: true)
+      expect { subject.validate_transfer }.to raise_error(
+        Transfers::ProcessingError,
+        'account locked, transfer will not be proccessed '
+      )
+    end
+
     it 'raises if the to is not a valid object' do
       xfer.to = create(:user)
       expect { subject.validate_transfer }.to raise_error(

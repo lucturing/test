@@ -54,6 +54,7 @@ module Transfers
             event: Activity::Transfers::Errored::EVENT
           )
         end
+
         raise Transfers::ProcessingError.new(
                 "'from' must be an Account, Counterparty or a Goal"
               )
@@ -76,6 +77,12 @@ module Transfers
         end
         raise Transfers::ProcessingError.new(
                 "'to' must be an Account, Counterparty or a Goal"
+              )
+      end
+
+      if transfer.involved_account.tp_locked.present?
+        raise Transfers::ProcessingError.new(
+                'account locked, transfer will not be proccessed '
               )
       end
     end
