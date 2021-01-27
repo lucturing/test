@@ -5,7 +5,8 @@ class Feature
     'credit_card_reserve' => false,
     'mail_a_check' => false,
     'category_threshold_notif' => false,
-    'bill_autopay' => false
+    'bill_autopay' => false,
+    'transaction_bill_matching' => false
   }
 
   def self.all
