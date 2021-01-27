@@ -10,7 +10,11 @@ module Webhooks
     def is_autoresponder?
       content.include?(
         'Recently you requested personal assistance from our on-line support'
-      ) || content.include?('The following question has been received:')
+      ) || content.include?('The following question has been received:') ||
+        content.include?(
+          'You should expect a response from us
+        shortly'
+        )
     end
 
     def content
