@@ -100,6 +100,14 @@ RSpec.describe Users::OwnerSync do
           expect(user.reload.tp_person_id).to eq 'abc123'
         end
 
+        it 'reenqueues the job if treasury doesnt give us person data back' do
+          expect_any_instance_of(Treasury::Person).to receive(:retrieve).with(
+            id: 'abc123'
+          ).and_return nil
+          expect(subject).to receive(:enqueue)
+          subject.process
+        end
+
         context 'with missing TP data' do
           before do
             expect_any_instance_of(Treasury::Person).to receive(:retrieve).with(
