@@ -9,12 +9,9 @@ module Webhooks
 
     def is_autoresponder?
       content.include?(
-        'Recently you requested personal assistance from our on-line support'
-      ) ||
-        content.include?(
-          'You should expect a response from us
+        'You should expect a response from us
         shortly'
-        )
+      )
     end
 
     def content
@@ -22,7 +19,7 @@ module Webhooks
     end
 
     def process
-      return true if is_autoresponder?
+      # return true if is_autoresponder?
       convo ? handle_convo_email : handle_orphan_email
       record.update(processed_at: Time.now.utc)
     end
