@@ -106,9 +106,9 @@ RSpec.describe Account, type: :model do
       expect_any_instance_of(Treasury::Account).to receive(
         :retrieve
       ).and_return OpenStruct.new(person_ids: %w[abc123])
-      expect_any_instance_of(Treasury::Client).to receive(
-        :get
-      ).and_return OpenStruct.new(data: OpenStruct.new(email: user.email))
+      expect_any_instance_of(Treasury::PersonApplication).to receive(
+        :retrieve
+      ).and_return OpenStruct.new(person_id: 'abc123')
       expect_any_instance_of(Treasury::Card).to receive(
         :first_issue_idempotency_key
       ).with(person_id: 'abc123').and_return 'idempo'
