@@ -104,7 +104,7 @@ RSpec.describe Users::OwnerSync do
           expect_any_instance_of(Treasury::Person).to receive(:retrieve).with(
             id: 'abc123'
           ).and_return nil
-          expect(subject).to receive(:enqueue)
+          expect(subject).to receive(:reenqueue)
           subject.process
         end
 
