@@ -131,7 +131,8 @@ module Reports
         total_debits = account ? real_trans.debit : Tran.none
         sum_of_total_debits = total_debits.sum(:amount_in_cents).abs
         debit_interchange =
-          trans_in_range.hold * Kpis::DashboardData::INTERCHANGE_RATE
+          trans_in_range.hold.sum(:amount_in_cents) *
+            Kpis::DashboardData::INTERCHANGE_RATE
 
         [
           user.id,
