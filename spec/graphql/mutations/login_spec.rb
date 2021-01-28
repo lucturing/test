@@ -40,17 +40,13 @@ describe Mutations::Login do
       context 'and not betalisted' do
         it 'returns the expected response' do
           resp = subject.resolve(email: pfm_user.email, password: 'P@ssw0rd')
-          expect(resp[:token]).to eq nil
-          expect(resp[:user]).to eq nil
-          expect(resp[:errors]).to eq(
-            [
-              {
-                path: %w[attributes email], message: 'Must be on the beta list'
-              }
-            ]
-          )
+          expect(resp[:token]).to_not eq nil
+          verify = AuthToken.verify(resp[:token])
+          expect(verify.payload[:pfm_user_id]).to eq pfm_user.id
+          expect(resp[:user]).to_not eq nil
+          expect(resp[:errors]).to eq []
           expect(resp[:new_user]).to eq true
-          expect(resp[:needs_beta_listed]).to eq true
+          expect(resp[:needs_beta_listed]).to eq false
         end
       end
 
