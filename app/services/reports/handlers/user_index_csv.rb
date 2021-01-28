@@ -48,19 +48,20 @@ module Reports
           'FName',
           'LName',
           'Email',
+          'Cohort Name',
           'Partner ID',
           'Partner FName',
           'Partner LName',
           'Partner Email',
-          'Primary Sent Invite',
+          'Application Status',
           'Account Status',
           'Relationship ID',
           'Partner Invited At',
           'Partner Joined At',
-          'Monthly Primary User App Signins',
-          'Montly Partner App Signins',
-          'Weekly Primary User App Signins',
-          'Weekly Partner App Signins',
+          'Primary Sessions This Month (# days)',
+          'Partner Sessions This Month (# days)',
+          'Primary Sessions Last 7 Days (# days)',
+          'Partner Sessions Last 7 Days (# days)',
           'Account Created At',
           'Account Funded At',
           'First Funded Amount',
@@ -73,8 +74,7 @@ module Reports
           'Sum of Total Monthly Credits No Interest',
           'Debit Interchange',
           'Has Bill Reserve',
-          'Has Goals',
-          'Has Transactions This Month'
+          'Has Goals'
         ]
       end
 
@@ -138,12 +138,13 @@ module Reports
           user.first_name,
           user.last_name,
           user.email,
+          user.cohort.name,
           user.partner&.id,
           user.partner&.first_name,
           user.partner&.last_name,
           user.partner&.email,
-          user.invitations.present?,
           user.account_applications[0]&.status,
+          account&.status,
           user.relationships.active.last&.id,
           user.invitations.last&.created_at,
           user.partner&.created_at,
@@ -163,8 +164,7 @@ module Reports
           cents_to_dollars_string(total_credits_without_interest),
           cents_to_dollars_string(debit_interchange),
           account&.bill_reserve_target_in_cents.to_i > 0,
-          user.goals.present?,
-          has_current_trans
+          user.goals.present?
         ]
       end
 
