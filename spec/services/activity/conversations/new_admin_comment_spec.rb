@@ -11,7 +11,9 @@ RSpec.describe Activity::Conversations::NewAdminComment do
   let!(:comment) do
     create(
       :comment,
-      conversation: conversation, creator: admin, body: 'I made dis'
+      conversation: conversation,
+      creator: admin,
+      body: 'I made dis comment and its mine'
     )
   end
 
@@ -60,6 +62,17 @@ RSpec.describe Activity::Conversations::NewAdminComment do
       comment.destroy
       expect(PushNotifications::Creator).to_not receive(:new)
       subject.process
+    end
+
+    it 'creates an alert' do
+      user.alerts.destroy_all
+      expect(user.alerts.count).to eq 0
+      expect { subject.process }.to change(Alert, :count).by(1)
+      alert = user.reload.alerts.last
+      expect(alert.title).to eq 'New 💌 from Zeta'
+      expect(alert.subtitle).to eq 'I made dis commen...'
+      expect(alert.expires_at).to_not eq nil
+      expect(alert.event).to eq 'new_admin_comment'
     end
 
     context 'message digest' do

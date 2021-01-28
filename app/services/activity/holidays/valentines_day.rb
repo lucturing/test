@@ -6,11 +6,17 @@ module Activity
       EVENT = 'holiday_valentines_day'
 
       def process
-        PushNotifications::Creator.new(
+        title = "Happy Valentine's Day"
+        body = "Here's some extra ❤️  today."
+        Alert.create(
           user: user,
-          title: "Happy Valentine's Day",
-          body: "Here's some extra ❤️  today.",
-          event: EVENT
+          title: title,
+          subtitle: body,
+          event: EVENT,
+          expires_at: 2.days.from_now
+        )
+        PushNotifications::Creator.new(
+          user: user, title: title, body: body, event: EVENT
         ).create
       end
 
