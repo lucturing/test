@@ -1,7 +1,9 @@
 require 'csv'
+
 module Reports
   module Handlers
     class UserIndexCsv
+      include ApplicationHelper
       attr_reader :report
 
       def initialize(report:)
@@ -53,11 +55,23 @@ module Reports
           'Primary Sent Invite',
           'Account Status',
           'Relationship ID',
+          'Partner Invited At',
           'Partner Joined At',
+          'Monthly Primary User App Signins',
+          'Montly Partner App Signins',
+          'Weekly Primary User App Signins',
+          'Weekly Partner App Signins',
           'Account Created At',
           'Account Funded At',
+          'First Funded Amount',
+          'Current Balance',
           'First Credited At',
           'First Debited At',
+          'Total Monthly Debits',
+          'Total Monthly Credits',
+          'Sum of Total Monthly Debits',
+          'Sum of Total Monthly Credits No Interest',
+          'Debit Interchange',
           'Has Bill Reserve',
           'Has Goals',
           'Has Transactions This Month'
@@ -77,6 +91,48 @@ module Reports
             false
           end
 
+        monthly_primary_logins = new_session_count(user: user, scope: 'month')
+
+        weekly_primary_logins = new_session_count(user: user, scope: 'week')
+
+        monthly_partner_logins =
+          new_session_count(user: user.partner, scope: 'month')
+
+        weekly_partner_logins =
+          new_session_count(user: user.partner, scope: 'week')
+
+        first_funded_amount =
+          if account
+            account.trans.not_hold.credit.order(:occurred_at).first
+              &.amount_in_cents
+          else
+            nil
+          end
+
+        trans_in_range =
+          if account
+            account.trans.not_hold.where(
+              created_at:
+                Time.now.utc.beginning_of_month..Time.now.utc.end_of_month
+            )
+          else
+            Tran.none
+          end
+
+        total_credits =
+          if account
+            trans_in_range.credit.where.not(name: 'Savings Boost')
+          else
+            Tran.none
+          end
+        total_credits_without_interest = total_credits.sum(:amount_in_cents)
+        total_debits = account ? trans_in_range.debit : Tran.none
+        sum_of_total_debits = total_debits.sum(:amount_in_cents).abs
+        debit_interchange =
+          sum_of_total_debits *
+            Kpis::DashboardData::PORTIONALITY_FOR_INTERCHANGE *
+            Kpis::DashboardData::INTERCHANGE_RATE
+
         [
           user.id,
           user.first_name,
@@ -88,12 +144,24 @@ module Reports
           user.partner&.email,
           user.invitations.present?,
           user.account_applications[0]&.status,
-          user.relationships.first&.id,
+          user.relationships.active.last&.id,
+          user.invitations.last&.created_at,
           user.partner&.created_at,
+          monthly_primary_logins,
+          monthly_partner_logins,
+          weekly_primary_logins,
+          weekly_partner_logins,
           account&.created_at,
           account&.initially_funded_at,
-          account&.first_transaction_at,
-          account&.first_debited_at,
+          cents_to_dollars_string(first_funded_amount),
+          cents_to_dollars_string(account&.last_current_balance),
+          account&.first_transaction_at&.to_date,
+          account&.first_debited_at&.to_date,
+          total_debits.count,
+          total_credits.count,
+          cents_to_dollars_string(sum_of_total_debits),
+          cents_to_dollars_string(total_credits_without_interest),
+          cents_to_dollars_string(debit_interchange),
           account&.bill_reserve_target_in_cents.to_i > 0,
           user.goals.present?,
           has_current_trans
@@ -101,6 +169,22 @@ module Reports
       end
 
       private
+
+      def new_session_count(user:, scope: 'month')
+        return 0 unless user
+        range =
+          if scope == 'month'
+            [Time.now.utc.beginning_of_month, Time.now.utc.end_of_month]
+          else
+            [6.days.ago.beginning_of_day, Time.now.utc.end_of_day]
+          end
+
+        AnalyticsEvent.where(
+          user: user,
+          created_at: range.first..range.last,
+          name: 'new-user-session'
+        ).group('DATE(created_at)').pluck('DATE(created_at)').count
+      end
 
       def file_name
         @file_name ||= "#{report.name}-#{Time.now.utc.to_i}"

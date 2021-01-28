@@ -30,7 +30,7 @@ module ApplicationHelper
 
   def cents_to_dollars_string(amt)
     amount = cents_to_dollars(amt)
-    amt < 0 ? "- $#{amount.gsub('-', '')}" : "$#{amount}"
+    amt.to_i < 0 ? "- $#{amount.gsub('-', '')}" : "$#{amount}"
   end
 
   def name_as_ownership(name)
