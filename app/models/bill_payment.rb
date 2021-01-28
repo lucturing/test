@@ -79,6 +79,8 @@ class BillPayment < ApplicationRecord
       d - ACH_BUFFER_DAYS.days
     elsif bill_counterparty.payment_method == 'check'
       d - CHECK_BUFFER_DAYS.days
+    elsif bill_counterparty.payment_method == 'tracked'
+      d
     end
   end
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_01_15_173233) do
+ActiveRecord::Schema.define(version: 2021_01_28_221331) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -237,7 +237,7 @@ ActiveRecord::Schema.define(version: 2021_01_15_173233) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "external_account_id"
-    t.string "payment_method", default: "check", null: false
+    t.string "payment_method", default: "tracked", null: false
     t.string "merchant_code"
     t.string "requested_payment_method"
     t.index ["account_id"], name: "index_bill_counterparties_on_account_id"
@@ -269,7 +269,6 @@ ActiveRecord::Schema.define(version: 2021_01_15_173233) do
     t.string "tp_status"
     t.datetime "canceled_at"
     t.integer "canceler_id"
-    t.integer "canceler_type"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.date "deliver_by_date"
@@ -277,6 +276,7 @@ ActiveRecord::Schema.define(version: 2021_01_15_173233) do
     t.string "bill_idempotency_key"
     t.date "due_date", null: false
     t.date "cashed_on"
+    t.string "canceler_type"
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
@@ -310,7 +310,9 @@ ActiveRecord::Schema.define(version: 2021_01_15_173233) do
     t.string "source_type"
     t.text "notes"
     t.string "amount_basis"
+    t.datetime "autopay_enabled_at"
     t.index ["account_id"], name: "index_bills_on_account_id"
+    t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
     t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"
     t.index ["deleted_at"], name: "index_bills_on_deleted_at"
     t.index ["source_id"], name: "index_bills_on_source_id"
@@ -792,7 +794,12 @@ ActiveRecord::Schema.define(version: 2021_01_15_173233) do
     t.integer "amount_in_cents", null: false
     t.string "amount_type", null: false
     t.string "code", null: false
+    t.datetime "resolved_at"
+    t.string "resolution"
+    t.integer "resolver_id"
+    t.string "resolver_type"
     t.index ["account_id"], name: "index_prediction_items_on_account_id"
+    t.index ["resolved_at"], name: "index_prediction_items_on_resolved_at"
     t.index ["source_type", "source_id"], name: "index_prediction_items_on_source_type_and_source_id", unique: true
     t.index ["status"], name: "index_prediction_items_on_status"
   end

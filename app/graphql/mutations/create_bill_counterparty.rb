@@ -3,7 +3,7 @@ module Mutations
     description 'Creates a bill counterparty'
 
     argument :account_id, ID, required: true
-    argument :name, String, required: true
+    argument :name, String, required: false
     argument :street_address_1, String, required: false
     argument :street_address_2, String, required: false
     argument :city, String, required: false
@@ -22,7 +22,7 @@ module Mutations
 
     def resolve(
       account_id:,
-      name:,
+      name: nil,
       street_address_1: nil,
       street_address_2: nil,
       city: nil,

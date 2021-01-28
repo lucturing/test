@@ -8,7 +8,7 @@
 #  deleter_type             :string
 #  merchant_code            :string
 #  name                     :string           not null
-#  payment_method           :string           default("check"), not null
+#  payment_method           :string           default("tracked"), not null
 #  requested_payment_method :string
 #  state                    :string
 #  street_address_1         :string

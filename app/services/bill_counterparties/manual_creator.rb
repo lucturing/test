@@ -19,8 +19,6 @@ module BillCounterparties
 
       d = OpenStruct.new(params)
 
-      set_error('name', 'must be present') unless d.name.present?
-
       return nil if errors.present?
 
       @bcp =

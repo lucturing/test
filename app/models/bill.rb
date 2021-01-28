@@ -5,6 +5,7 @@
 #  id                   :bigint           not null, primary key
 #  amount_basis         :string
 #  amount_in_cents      :integer          not null
+#  autopay_enabled_at   :datetime
 #  day_one              :integer          not null
 #  day_two              :integer
 #  deleted_at           :datetime
@@ -27,6 +28,7 @@
 # Indexes
 #
 #  index_bills_on_account_id                 (account_id)
+#  index_bills_on_autopay_enabled_at         (autopay_enabled_at)
 #  index_bills_on_bill_counterparty_id       (bill_counterparty_id)
 #  index_bills_on_deleted_at                 (deleted_at)
 #  index_bills_on_source_id                  (source_id)

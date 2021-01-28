@@ -8,7 +8,7 @@
 #  deleter_type             :string
 #  merchant_code            :string
 #  name                     :string           not null
-#  payment_method           :string           default("check"), not null
+#  payment_method           :string           default("tracked"), not null
 #  requested_payment_method :string
 #  state                    :string
 #  street_address_1         :string
@@ -43,8 +43,10 @@ class BillCounterparty < ApplicationRecord
   def ensure_payment_method
     if merchant_code
       self.payment_method = 'ach'
-    else
+    elsif street_address_1.present?
       self.payment_method = 'check'
+    else
+      self.payment_method = 'tracked'
     end
   end
 
@@ -84,6 +86,7 @@ class BillCounterparty < ApplicationRecord
   def update_bills_from_activation
     return unless tp_id.present?
     bills.map do |bill|
+      bill.update(autopay_enabled_at: Time.now.utc)
       bill.bill_payments.where('send_date > ?', Date.today).map do |bp|
         bp.set_send_date(force_override: true)
         if bp.save
