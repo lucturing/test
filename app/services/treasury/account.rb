@@ -78,7 +78,11 @@ module Treasury
       end
       account_application.update(status: 'approved')
       HiddenTemple::Account.new(account: account).upsert
-      Accounts::SyncOwnerIdsJob.perform_later(account_id: account.id)
+      account.users.pluck(:user_id).map do |user_id|
+        Users::OwnerSyncJob.perform_later(
+          account_id: account.id, user_id: user_id
+        )
+      end
       account
     end
 

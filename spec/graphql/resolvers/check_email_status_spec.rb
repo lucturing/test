@@ -42,7 +42,7 @@ describe Resolvers::CheckEmailStatus do
              pending_invitation_token: nil,
              first_name: pfm_user.first_name,
              partner_first_name: nil,
-             beta_listed: false
+             beta_listed: true
            )
       end
     end

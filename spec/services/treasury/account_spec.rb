@@ -177,25 +177,27 @@ RSpec.describe Treasury::Account do
     end
 
     it 'retrieves account data from Treasury Prime' do
-      standin = Treasury::Account.new(account: OpenStruct.new(tp_id: tp_id))
-      expect(standin).to receive(:retrieve).and_return Treasury::Response.new(
-                                      OpenStruct.new(
-                                        status: 200,
-                                        body: {
-                                          id: tp_id,
-                                          mask: tp_data[:mask],
-                                          available_balance:
-                                            tp_data[:last_available_balance],
-                                          name: tp_data[:name],
-                                          account_type: tp_data[:tp_type],
-                                          status: tp_data[:status]
-                                        }.to_json
-                                      )
-                                    ).data
-      expect(Treasury::Account).to receive(:new).with(
-        account: OpenStruct.new(tp_id: tp_id)
-      ).and_return standin
-      action
+      Timecop.freeze do
+        standin = Treasury::Account.new(account: OpenStruct.new(tp_id: tp_id))
+        expect(standin).to receive(:retrieve).and_return Treasury::Response.new(
+                                        OpenStruct.new(
+                                          status: 200,
+                                          body: {
+                                            id: tp_id,
+                                            mask: tp_data[:mask],
+                                            available_balance:
+                                              tp_data[:last_available_balance],
+                                            name: tp_data[:name],
+                                            account_type: tp_data[:tp_type],
+                                            status: tp_data[:status]
+                                          }.to_json
+                                        )
+                                      ).data
+        expect(Treasury::Account).to receive(:new).with(
+          account: OpenStruct.new(tp_id: tp_id, updated_at: Time.now.utc)
+        ).and_return standin
+        action
+      end
     end
 
     context 'with a mocked TP retrieve' do
