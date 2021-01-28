@@ -77,11 +77,14 @@ module Kpis
     end
 
     # Transaction Metrics
+    def trans_in_range
+      @trans_in_range ||=
+        Tran.real.where(occurred_at: range_start..range_end).debit
+    end
+
     def total_debit_transaction_value
       @total_debit_transaction_value ||=
-        Tran.real.where(occurred_at: range_start..range_end).debit.sum(
-          :amount_in_cents
-        ).to_i.abs
+        trans_in_range.not_hold.sum(:amount_in_cents).to_i.abs
     end
 
     # BAAS metrics
@@ -98,10 +101,8 @@ module Kpis
     end
 
     def baas_interchange_in_cents
-      (
-        total_debit_transaction_value * PORTIONALITY_FOR_INTERCHANGE *
-          INTERCHANGE_RATE
-      ).to_i
+      (trans_in_range.hold.sum(:amount_in_cents).to_i.abs * INTERCHANGE_RATE)
+        .to_i
     end
   end
 end

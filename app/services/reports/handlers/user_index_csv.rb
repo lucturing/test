@@ -111,7 +111,7 @@ module Reports
 
         trans_in_range =
           if account
-            account.trans.not_hold.where(
+            account.trans.where(
               created_at:
                 Time.now.utc.beginning_of_month..Time.now.utc.end_of_month
             )
@@ -119,19 +119,19 @@ module Reports
             Tran.none
           end
 
+        real_trans = trans_in_range.not_hold
+
         total_credits =
           if account
-            trans_in_range.credit.where.not(name: 'Savings Boost')
+            real_trans.credit.where.not(name: 'Savings Boost')
           else
             Tran.none
           end
         total_credits_without_interest = total_credits.sum(:amount_in_cents)
-        total_debits = account ? trans_in_range.debit : Tran.none
+        total_debits = account ? real_trans.debit : Tran.none
         sum_of_total_debits = total_debits.sum(:amount_in_cents).abs
         debit_interchange =
-          sum_of_total_debits *
-            Kpis::DashboardData::PORTIONALITY_FOR_INTERCHANGE *
-            Kpis::DashboardData::INTERCHANGE_RATE
+          trans_in_range.hold * Kpis::DashboardData::INTERCHANGE_RATE
 
         [
           user.id,
