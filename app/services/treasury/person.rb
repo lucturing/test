@@ -14,22 +14,5 @@ module Treasury
               )
       end
     end
-
-    def update_local_person_ids_from_account(account:)
-      account_data = Account.new(account: account).retrieve
-
-      if account_data.person_ids
-        account_data.person_ids.map do |p_id|
-          p_data = client.get(resource: RESOURCE + "/#{p_id}").data
-
-          if p_data && p_data.email
-            user = account.users.select { |u| u.email == p_data.email }.first
-            user.update(tp_person_id: p_id) if user
-          end
-        end
-      elsif ENV['SERVER_ENV'].in?(%w[development preprod])
-        account.users.map { |user| user.update(tp_person_id: SecureRandom.hex) }
-      end
-    end
   end
 end

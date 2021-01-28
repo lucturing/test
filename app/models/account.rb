@@ -179,13 +179,14 @@ class Account < ApplicationRecord
         next
       end
       if user.tp_person_id.nil?
-        Treasury::Person.new.update_local_person_ids_from_account(account: self)
+        Users::OwnerSync.new(account: self, user: user).process
+        user.reload
       end
 
-      if user.reload.tp_person_id.present?
+      if user.tp_person_id.present?
         i_key =
           Treasury::Card.new.first_issue_idempotency_key(
-            person_id: user.reload.tp_person_id
+            person_id: user.tp_person_id
           )
         CardIssueRecord.create(
           account: self, user: user, idempotency_key: i_key
