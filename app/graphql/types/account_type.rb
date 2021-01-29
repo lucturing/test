@@ -51,7 +51,7 @@ module Types
       if @object.created_at > threshold
         Transfers::CompletionEstimator::NORMAL_HOLD_DAYS
       else
-        Transfers::CompletionEstimator::NEW_HOLD_DAYS
+        Transfers::CompletionEstimator::NEW_HOLD_DAYS + 1
       end
     end
 

@@ -61,6 +61,8 @@ module PlaidApi
         SlackNotifier.send(
           "Institution Offline - #{account&.institution&.name}"
         )
+      elsif error.item_removed?
+        counterparty.flag_unlinked
       else
         Raven.capture_message(
           e.message,

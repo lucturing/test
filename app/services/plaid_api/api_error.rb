@@ -27,5 +27,9 @@ module PlaidApi
     def institution_offline?
       error&.error_code.to_s == 'INSTITUTION_NOT_RESPONDING'
     end
+
+    def item_removed?
+      error&.error_code.to_s == 'ITEM_NOT_FOUND'
+    end
   end
 end

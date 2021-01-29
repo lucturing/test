@@ -1,0 +1,65 @@
+module Users
+  class OwnerSync
+    attr_reader :account, :user
+
+    def initialize(account:, user:)
+      @account = account
+      @user = user
+    end
+
+    def account_owner_ids
+      @account_owner_ids ||=
+        Treasury::Account.new(account: account).retrieve&.person_ids || []
+    end
+
+    def reenqueue
+      OwnerSyncJob.set(wait_until: 20.seconds.from_now).perform_later(
+        account_id: account.id, user_id: user.id
+      )
+    end
+
+    def process
+      return true if user.tp_person_id
+      return false unless account_owner_ids.present?
+
+      person_app = Treasury::PersonApplication.new.retrieve(id: user.tp_id)
+
+      if person_app && person_app.person_id.present?
+        user.update(tp_person_id: person_app.person_id)
+        return true
+      end
+
+      persons = []
+      account_owner_ids.map do |owner_id|
+        person = Treasury::Person.new.retrieve(id: owner_id)
+        persons << person if person&.id
+      end
+
+      unless persons.present?
+        reenqueue
+        return false
+      end
+
+      matching_person =
+        persons.select do |person|
+          (person.email.present? && person.email == user.email) ||
+            (
+              person.phone_number.present? &&
+                person.phone_number == user.phone_number
+            ) ||
+            (
+              person.tin_last4.present? &&
+                person.tin_last4 == user.profile.ssn_last_4
+            )
+        end.first
+
+      if matching_person
+        user.update(tp_person_id: matching_person.id)
+      else
+        Raven.capture_message(
+          "User ##{user.id} could not auto-match for person_id. Please assist."
+        )
+      end
+    end
+  end
+end

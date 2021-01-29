@@ -6,9 +6,12 @@ module Resolvers
       argument :page, Integer, required: false
       argument :search, String, required: false
       argument :concierge_id, ID, required: false
+      argument :primary_only, Boolean, required: false
       type Types::AdminUsersPaginationType, null: true
 
-      def resolve(ids: [], page: 1, search: nil, concierge_id: nil)
+      def resolve(
+        ids: [], page: 1, search: nil, concierge_id: nil, primary_only: false
+      )
         unless current_admin
           return OpenStruct.new(users: ::User.none, page_count: 1)
         end
@@ -44,6 +47,7 @@ module Resolvers
         end
 
         users = users.where(concierge_id: concierge_id) if concierge_id
+        users = users.where(user_type: 'primary') if primary_only
 
         OpenStruct.new(
           users:

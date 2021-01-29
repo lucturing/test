@@ -44,7 +44,8 @@ module Mutations
       user = pfm_user.user
 
       if !user
-        unless email.include?('askzeta.com') || BetaEmail.exists?(email: email)
+        unless email.include?('askzeta.com') || pfm_user.present? ||
+                 BetaEmail.exists?(email: email)
           return(
             OpenStruct.new(
               {

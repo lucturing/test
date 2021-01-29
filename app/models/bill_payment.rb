@@ -59,7 +59,7 @@ class BillPayment < ApplicationRecord
 
   def self.enqueue_eligible_for_update
     all.where(
-      tp_status: %w[pending processing sent],
+      tp_status: [nil, 'pending', 'processing', 'sent'],
       created_at: 30.days.ago.beginning_of_day..Time.now.utc
     ).pluck(:id).map { |id| BillPayments::UpdaterJob.perform_later(id: id) }
   end

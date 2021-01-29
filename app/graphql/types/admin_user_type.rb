@@ -5,12 +5,14 @@ module Types
     field :id, ID, null: true
     field :account_applications, [Types::AccountApplicationType], null: true
     field :accounts, [Types::AdminAccountType], null: true
+    field :card_issue_records, [Types::AdminCardIssueRecordType], null: true
     field :completed_onboarding_at, String, null: true
     def completed_onboarding_at
       @object.completed_onboarding_at&.iso8601
     end
     field :concierge, Types::AdminType, null: true
     field :counterparties, [Types::CounterpartyType], null: true
+    field :device_tokens, [Types::DeviceTokenType], null: true
     field :email, String, null: true
     field :features, [String], null: true
     field :first_name, String, null: true

@@ -52,6 +52,8 @@ module Accounts
         Accounts::Closer.new(account: account, by: Admin.system_account)
           .mark_closed
       end
+
+      account.update(last_updated_at: Time.now.utc)
     end
   end
 end

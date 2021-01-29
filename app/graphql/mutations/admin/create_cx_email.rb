@@ -45,12 +45,6 @@ module Mutations
           )
         end
 
-        sendable_subject =
-          if subject.include?('Zeta ID #') || !conversation
-            subject
-          else
-            subject + " | Zeta ID ##{conversation.id}"
-          end
         sendable_content = content
 
         if include_sender
@@ -64,13 +58,15 @@ module Mutations
         end
 
         sendable_content +=
-          "\n\nThis message was automated from Zeta. Please ensure to reply to support@cx.askzeta.com for automated tracking."
+          "\n\nThis message was automated from Zeta. Please ensure to reply to support@cx.askzeta.com for automated tracking. | Zeta ID ##{
+            conversation.id
+          }"
 
         email =
           CxEmail.create(
             to: CxEmail::DEFAULT_TO,
             from: CxEmail::DEFAULT_FROM,
-            subject: sendable_subject,
+            subject: subject,
             content: sendable_content,
             conversation_id: conversation&.id,
             sender: current_admin,

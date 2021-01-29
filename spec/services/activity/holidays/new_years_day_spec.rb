@@ -27,9 +27,21 @@ RSpec.describe Activity::Holidays::NewYearsDay do
         user: user,
         title: "Happy #{Time.now.utc.year}",
         body: "Here's to a little extra 💵 in your pockets.",
-        event: Activity::Holidays::NewYearsDay::EVENT,
+        event: Activity::Holidays::NewYearsDay::EVENT
       ).and_return creator
       subject.process
+    end
+
+    it 'creates an alert' do
+      user.alerts.destroy_all
+      expect(user.alerts.count).to eq 0
+      expect { subject.process }.to change(Alert, :count).by(1)
+      alert = user.reload.alerts.last
+      expect(alert.title).to eq "Happy #{Time.now.utc.year}"
+      expect(
+        alert.subtitle
+      ).to eq "Here's to a little extra 💵 in your pockets."
+      expect(alert.expires_at).to_not eq nil
     end
   end
 
