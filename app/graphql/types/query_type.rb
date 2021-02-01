@@ -52,6 +52,8 @@ class Types::QueryType < Types::BaseObject
   field :admin_analytics_events, resolver: Resolvers::Admin::AnalyticsEvents
   field :admin_beta_emails, resolver: Resolvers::Admin::BetaEmails
   field :admin_card_issue_records, resolver: Resolvers::Admin::CardIssueRecords
+  field :admin_category_trackers,
+        resolver: Resolvers::Admin::AdminCategoryTrackers
   field :admin_cohorts, resolver: Resolvers::Admin::Cohorts
   field :admin_content_updates, resolver: Resolvers::Admin::ContentUpdates
   field :admin_concierges, resolver: Resolvers::Admin::Concierges
