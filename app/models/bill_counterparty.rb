@@ -7,7 +7,7 @@
 #  deleted_at               :datetime
 #  deleter_type             :string
 #  merchant_code            :string
-#  name                     :string           not null
+#  name                     :string
 #  payment_method           :string           default("tracked"), not null
 #  requested_payment_method :string
 #  state                    :string
@@ -36,7 +36,7 @@ class BillCounterparty < ApplicationRecord
   belongs_to :deleter, polymorphic: true, optional: true
   has_many :bills
 
-  validates_presence_of :name, :creator_id, :account_id
+  validates_presence_of :creator_id, :account_id
 
   before_save :ensure_payment_method
 
