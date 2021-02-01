@@ -63,6 +63,12 @@ class Bill < ApplicationRecord
     Bills::PaymentCreator.new(bill: self).process
   end
 
+  def not_user_canceled_upcoming_payments
+    bill_payments.where(tp_status: [nil, 'hold', 'pending', 'canceled']).where(
+      canceler_id: nil, remediation_expired_at: nil
+    )
+  end
+
   def upcoming_payments
     bill_payments.where(tp_status: [nil, 'hold', 'pending']).not_canceled
   end

@@ -7,8 +7,8 @@ module Types
     field :amount_in_cents, Integer, null: true
     field :bill_payments, [Types::BillPaymentType], null: true
     def bill_payments
-      if @object.bill_payments.respond_to?(:not_canceled)
-        @object.bill_payments.not_canceled
+      if @object.bill_payments.respond_to?(:not_user_canceled_upcoming_payments)
+        @object.bill_payments.not_user_canceled_upcoming_payments
       else
         @object.bill_payments
       end

@@ -7,6 +7,7 @@ module Mutations
              Integer,
              required: false,
              description: 'The updated amount of the bill payment'
+    argument :name, String, required: false
     argument :notes, String, required: false
     argument :split_data,
              String,
@@ -17,7 +18,9 @@ module Mutations
     field :bill_payment, Types::BillPaymentType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(id:, amount_in_cents: nil, notes: nil, split_data: nil)
+    def resolve(
+      id:, amount_in_cents: nil, notes: nil, split_data: nil, name: nil
+    )
       unless current_user
         return(
           OpenStruct.new(
@@ -65,6 +68,7 @@ module Mutations
       end
 
       if pmt.bill
+        pmt.bill.name = name if name != nil
         pmt.bill.notes = notes if notes != nil
         if split_data && split_data.length > 0
           pmt.bill.split_data = JSON.parse(split_data)

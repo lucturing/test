@@ -13,7 +13,10 @@ module Resolvers
 
       if limit
         # all pending and hold
-        ids = base.where(tp_status: %w[pending hold processing]).pluck(:id)
+        ids =
+          base.where(tp_status: [nil, 'pending', 'hold', 'processing']).pluck(
+            :id
+          )
 
         # all sent that have no transaction yet (not cashed)
         ids <<

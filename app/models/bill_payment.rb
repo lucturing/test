@@ -61,26 +61,28 @@ class BillPayment < ApplicationRecord
 
   scope :not_canceled, -> { where(canceled_at: nil) }
 
-  def self.enqueue_eligible_for_update
-    all.where(
-      tp_status: [nil, 'pending', 'processing', 'sent'],
-      created_at: 30.days.ago.beginning_of_day..Time.now.utc
-    ).where.not(tp_id: nil).pluck(:id).map do |id|
-      BillPayments::UpdaterJob.perform_later(id: id)
+  class << self
+    def enqueue_eligible_for_update
+      all.where(
+        tp_status: [nil, 'pending', 'processing', 'sent'],
+        created_at: 30.days.ago.beginning_of_day..Time.now.utc
+      ).where.not(tp_id: nil).pluck(:id).map do |id|
+        BillPayments::UpdaterJob.perform_later(id: id)
+      end
     end
-  end
 
-  def self.enqueue_eligible_for_processing
-    all.where(send_date: Date.today).pluck(:id).map do |id|
-      BillPayments::ProcessorJob.perform_later(id: id)
+    def enqueue_eligible_for_processing
+      all.where(send_date: Date.today).pluck(:id).map do |id|
+        BillPayments::ProcessorJob.perform_later(id: id)
+      end
     end
-  end
 
-  def self.enqueue_eligible_for_expiry
-    all.where(
-      tp_status: 'canceled', canceler_id: nil, remediation_expired_at: nil
-    ).pluck(:id).map do |id|
-      BillPayments::RemediationExpiryJob.perform_later(id: id)
+    def enqueue_eligible_for_expiry
+      all.where(
+        tp_status: 'canceled', canceler_id: nil, remediation_expired_at: nil
+      ).pluck(:id).map do |id|
+        BillPayments::RemediationExpiryJob.perform_later(id: id)
+      end
     end
   end
 
