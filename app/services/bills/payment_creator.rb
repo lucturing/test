@@ -27,9 +27,9 @@ module Bills
         @payments << pmt if pmt && pmt.persisted?
       end
 
-      # after the fact check to make sure theres atleast 1 uncancelled future payment.
+      # after the processing check to make sure theres atleast 1 uncancelled future payment.
 
-      if BillPayment.where(bill: bill).where('due_date >= ?', Date.today)
+      if BillPayment.where(bill: bill).where('send_date > ?', Date.today)
            .not_canceled.count == 0
         i = 0
         while @payments.empty?
