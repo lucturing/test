@@ -26,6 +26,10 @@ module Mutations
              required: false,
              description:
                'A JSON string of an array of objects specifying the split schema'
+    argument :bill_info_name,
+             String,
+             required: false,
+             description: 'The name of the object being promoted from bill info'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -35,7 +39,8 @@ module Mutations
       account_id:,
       amount_basis:,
       amount_in_cents: nil,
-      split_data: ''
+      split_data: '',
+      bill_info_name: nil
     )
       unless current_user
         return(
@@ -113,6 +118,10 @@ module Mutations
         )
       creator.create
       if creator.bill.persisted?
+        bi = current_user.relationships.last&.bill_info
+        if bi
+          bi.update(data: bi.data.select { |d| d['name'] != bill_info_name })
+        end
         log_event(
           name: 'bill-created',
           source: 'Mutations::CreateBillFromExternalAccount',
