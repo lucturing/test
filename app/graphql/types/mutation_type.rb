@@ -91,6 +91,7 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::Admin::AdminEditTransaction
 
   field :admin_edit_transfer, mutation: Mutations::Admin::AdminEditTransfer
+  field :admin_edit_user_profile, mutation: Mutations::Admin::EditUserProfile
   field :admin_delete_recurring_transfer,
         mutation: Mutations::Admin::AdminDeleteRecurringTransfer
   field :admin_create_comment, mutation: Mutations::Admin::CreateAdminComment
