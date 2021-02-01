@@ -11,6 +11,13 @@ module Mutations
       argument :state, String, required: false
       argument :zipcode, String, required: false
 
+      # Mailing Address
+      argument :mailing_city, String, required: false
+      argument :mailing_state, String, required: false
+      argument :mailing_street_address_1, String, required: false
+      argument :mailing_street_address_2, String, required: false
+      argument :mailing_zipcode, String, required: false
+
       field :user, Types::UserType, null: true
       field :errors, [Types::ErrorType], null: true
 
@@ -26,38 +33,6 @@ module Mutations
         end
         user = User.find_by(id: args[:id]) if args[:id]
 
-        if args_includes_address?(args) &&
-             args[:skip_address_verify].to_s != 'true'
-          verified =
-            Address::Verifier.new(
-              street_address_one:
-                (args[:street_address_1] || args[:street_address1]),
-              city: args[:city],
-              state: args[:state],
-              zipcode: args[:zipcode]
-            ).verified?
-
-          if !verified
-            log_event(
-              name: 'edit-user-profile-failed',
-              source: 'Mutations::EditUserProfile',
-              data: {
-                errors: [
-                  error_response('street_address_1', 'is not a valid address')
-                ]
-              }
-            )
-            return(
-              OpenStruct.new(
-                user: user,
-                errors: [
-                  error_response('street_address_1', 'is not a valid address')
-                ]
-              )
-            )
-          end
-        end
-
         if args[:street_address_1].present?
           to_update[:street_address_1] = args[:street_address_1]
         end
@@ -70,9 +45,7 @@ module Mutations
         if args[:street_address2] != nil
           to_update[:street_address_2] = args[:street_address2]
         end
-        if args[:city].present? &&
-             args[:city].gsub(/[^0-9A-Za-z\s-]/, '') == args[:city]
-          to_update[:city] = args[:city]
+        if args[:city].present? && to_update[:city] = args[:city]
         end
         to_update[:state] = args[:state] if args[:state].present?
         to_update[:zipcode] = args[:zipcode].to_i if args[:zipcode].present?
@@ -81,15 +54,35 @@ module Mutations
           to_update[:date_of_birth] = args[:date_of_birth]
         end
 
+        if args[:mailing_street_address_1].present?
+          to_update[:mailing_street_address_1] = args[:mailing_street_address_1]
+        end
+        if args[:mailing_street_address_2] != nil
+          to_update[:mailing_street_address_2] = args[:mailing_street_address_2]
+        end
+        if args[:mailing_street_address1].present?
+          to_update[:mailing_street_address_1] = args[:mailing_street_address1]
+        end
+        if args[:mailing_street_address2] != nil
+          to_update[:mailing_street_address_2] = args[:mailing_street_address2]
+        end
+        if args[:mailing_city].present? &&
+             args[:mailing_city].gsub(/[^0-9A-Za-z\s-]/, '') ==
+               args[:mailing_city]
+          to_update[:mailing_city] = args[:mailing_city]
+        end
+        if args[:mailing_state].present? &&
+             args[:mailing_state].gsub(/[^0-9A-Za-z\s-]/, '') ==
+               args[:mailing_state]
+          to_update[:mailing_state] = args[:mailing_state]
+        end
+        if args[:mailing_zipcode].present?
+          to_update[:mailing_zipcode] = args[:mailing_zipcode]
+        end
+
         user.profile.update(to_update) if to_update.keys.size > 0
 
         return OpenStruct.new(user: user, errors: [])
-      end
-
-      def args_includes_address?(args)
-        (args[:street_address_1].present? || args[:street_address1].present?) &&
-          args[:city].present? && args[:state].present? &&
-          args[:zipcode].present?
       end
     end
   end
