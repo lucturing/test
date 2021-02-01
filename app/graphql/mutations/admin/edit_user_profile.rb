@@ -31,6 +31,15 @@ module Mutations
             )
           )
         end
+
+        AdminLog.create(
+          action: 'Mutations::Admin::EditUserProfile',
+          params: { id: id },
+          admin: current_admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser)
+        )
+
         user = User.find_by(id: args[:id]) if args[:id]
 
         if args[:street_address_1].present?
