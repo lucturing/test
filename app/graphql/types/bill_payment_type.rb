@@ -51,5 +51,7 @@ module Types
     def transaction
       @object.trans.first
     end
+
+    field :will_deliver, Boolean, null: true
   end
 end
