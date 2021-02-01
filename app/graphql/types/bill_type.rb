@@ -45,5 +45,6 @@ module Types
     field :source, Types::Union::BillSourceType, null: true
 
     field :next_bill_payment, Types::BillPaymentType, null: true
+    field :next_autopay_bill_payment, Types::BillPaymentType, null: true
   end
 end

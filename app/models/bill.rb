@@ -91,4 +91,11 @@ class Bill < ApplicationRecord
       :due_date
     ).first
   end
+
+  def next_autopay_bill_payment
+    bill_payments.not_canceled.where.not(tp_id: nil).where(
+      'due_date >= ?',
+      Date.today
+    ).order(:due_date).first
+  end
 end

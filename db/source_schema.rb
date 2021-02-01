@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_02_01_160009) do
+ActiveRecord::Schema.define(version: 2021_02_01_200115) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -228,7 +228,7 @@ ActiveRecord::Schema.define(version: 2021_02_01_160009) do
     t.string "city"
     t.string "state"
     t.string "zipcode"
-    t.string "name", null: false
+    t.string "name"
     t.string "tp_id"
     t.datetime "tp_registered_at"
     t.integer "deleter_id"
@@ -278,6 +278,8 @@ ActiveRecord::Schema.define(version: 2021_02_01_160009) do
     t.date "cashed_on"
     t.string "canceler_type"
     t.boolean "will_deliver", default: true, null: false
+    t.datetime "remediation_expired_at"
+    t.date "original_send_date"
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"

@@ -1,6 +1,7 @@
 module BillPayments
   class Registerer
     DATE_BASED_ERROR = 'cannot be made on start date'
+    RETRY_DAY_LIMIT = 5
 
     attr_reader :payment
 
@@ -9,7 +10,10 @@ module BillPayments
     end
 
     def process(retry_date_errors: false)
-      return false if payment.send_date <= Date.today
+      if payment.send_date <= Date.today
+        payment.update(tp_status: 'canceled')
+        return false
+      end
       response = Treasury::BillPayment.new.create(params: payment.tp_params)
 
       if response.data&.id.present?
@@ -30,7 +34,7 @@ module BillPayments
 
     def retry_registration
       retry_count = 0
-      while retry_count < 5 && payment.tp_id.nil?
+      while retry_count < RETRY_DAY_LIMIT && payment.tp_id.nil?
         retry_count += 1
         payment.update(send_date: payment.send_date + retry_count.days)
 

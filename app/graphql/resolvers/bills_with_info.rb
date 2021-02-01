@@ -8,9 +8,9 @@ module Resolvers
 
     def resolve(filter: 'upcoming')
       return ::Bill.none unless current_user
-
-      bills =
+      base =
         ::Bill.where(account_id: current_user.accounts.map(&:id)).not_deleted
+      bills = base
 
       if filter == 'upcoming'
         bills =
@@ -26,7 +26,16 @@ module Resolvers
 
       bill_info = current_user.relationships.active.last&.bill_info
 
+      existing_ids = bills.pluck(:id)
       bills = bills.to_a
+
+      base.joins(:bill_payments).where(
+        bill_payments: {
+          tp_status: 'canceled', canceler_id: nil, remediation_expired_at: nil
+        }
+      ).distinct(:id).map do |bill|
+        bills << bill unless existing_ids.include?(bill.id)
+      end
 
       if bill_info
         bill_info.data.map do |bi|
