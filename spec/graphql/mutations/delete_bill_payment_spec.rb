@@ -11,7 +11,9 @@ describe Mutations::DeleteBillPayment do
       bill_counterparty: bcp,
       account: account,
       creator: user,
-      tp_status: 'pending'
+      tp_status: 'pending',
+      send_date: 1.week.from_now,
+      due_date: 1.week.from_now
     )
   end
 
@@ -32,9 +34,36 @@ describe Mutations::DeleteBillPayment do
   context 'with valid arguments' do
     it 'marks the bill payment as canceled' do
       expect(bp.canceled?).to eq false
+
       resp = subject.resolve(id: bp.id)
       expect(resp.errors).to eq []
       expect(resp.bill_payment.canceled?).to eq true
+    end
+
+    it 'returns an error if the bill payment is no longer editable' do
+      bp.update(send_date: Date.today)
+      resp = subject.resolve(id: bp.id)
+      expect(resp.errors).to eq [
+           {
+             message:
+               'This bill payment is no longer editable - it has been sent.',
+             path: %w[attributes id]
+           }
+         ]
+      expect(bp.reload.canceled?).to eq false
+    end
+
+    it 'returns an error if the bill cant be canceled' do
+      expect_any_instance_of(BillPayment).to receive(:mark_canceled).with(
+        canceler: user
+      ).and_return false
+      resp = subject.resolve(id: bp.id)
+      expect(resp.errors).to eq [
+           {
+             message: 'This bill payment could not be canceled',
+             path: %w[attributes id]
+           }
+         ]
     end
   end
 

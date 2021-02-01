@@ -15,6 +15,7 @@
 #  send_date            :date             not null
 #  tp_error             :string
 #  tp_status            :string
+#  will_deliver         :boolean          default(TRUE), not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
 #  account_id           :integer          not null
@@ -36,6 +37,7 @@
 #  index_bill_payments_on_send_date_and_processed_at  (send_date,processed_at)
 #  index_bill_payments_on_tp_id                       (tp_id)
 #  index_bill_payments_on_tp_status                   (tp_status)
+#  index_bill_payments_on_will_deliver                (will_deliver)
 #
 FactoryBot.define do
   factory :bill_payment do

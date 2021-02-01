@@ -15,6 +15,7 @@
 #  send_date            :date             not null
 #  tp_error             :string
 #  tp_status            :string
+#  will_deliver         :boolean          default(TRUE), not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
 #  account_id           :integer          not null
@@ -36,6 +37,7 @@
 #  index_bill_payments_on_send_date_and_processed_at  (send_date,processed_at)
 #  index_bill_payments_on_tp_id                       (tp_id)
 #  index_bill_payments_on_tp_status                   (tp_status)
+#  index_bill_payments_on_will_deliver                (will_deliver)
 #
 class BillPayment < ApplicationRecord
   ACH_BUFFER_DAYS = 3
@@ -61,7 +63,9 @@ class BillPayment < ApplicationRecord
     all.where(
       tp_status: [nil, 'pending', 'processing', 'sent'],
       created_at: 30.days.ago.beginning_of_day..Time.now.utc
-    ).pluck(:id).map { |id| BillPayments::UpdaterJob.perform_later(id: id) }
+    ).where.not(tp_id: nil).pluck(:id).map do |id|
+      BillPayments::UpdaterJob.perform_later(id: id)
+    end
   end
 
   def self.enqueue_eligible_for_processing
@@ -75,6 +79,8 @@ class BillPayment < ApplicationRecord
   end
 
   def derived_send_date(d)
+    # return Date.today unless d
+    return d unless bill_counterparty
     if bill_counterparty.payment_method == 'ach'
       d - ACH_BUFFER_DAYS.days
     elsif bill_counterparty.payment_method == 'check'
@@ -132,6 +138,7 @@ class BillPayment < ApplicationRecord
       )
     end
     bill.create_upcoming_payments if bill && bill&.active?
+    true
   end
 
   def update_from_tp
@@ -179,10 +186,15 @@ class BillPayment < ApplicationRecord
   end
 
   def enroll_in_tp
+    return false if tp_id.present? || tp_status == 'canceled'
     return false if bill && !bill.active?
-    return unless bill_counterparty&.tp_id.present?
-    return if tp_id.present? || tp_status == 'canceled'
-    BillPayments::Registerer.new(payment: self).process(retry_date_errors: true)
+    unless bill_counterparty&.tp_id.present? &&
+             bill_counterparty.payment_method != 'tracked'
+      return false
+    end
+    BillPayments::Registerer.new(payment: self).process(
+      retry_date_errors: send_date >= Date.today
+    )
   end
 
   def update_amount_and_reissue(amount_in_cents:)

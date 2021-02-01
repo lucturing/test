@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_01_28_221331) do
+ActiveRecord::Schema.define(version: 2021_02_01_160009) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -277,6 +277,7 @@ ActiveRecord::Schema.define(version: 2021_01_28_221331) do
     t.date "due_date", null: false
     t.date "cashed_on"
     t.string "canceler_type"
+    t.boolean "will_deliver", default: true, null: false
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
@@ -287,6 +288,7 @@ ActiveRecord::Schema.define(version: 2021_01_28_221331) do
     t.index ["send_date", "processed_at"], name: "index_bill_payments_on_send_date_and_processed_at"
     t.index ["tp_id"], name: "index_bill_payments_on_tp_id"
     t.index ["tp_status"], name: "index_bill_payments_on_tp_status"
+    t.index ["will_deliver"], name: "index_bill_payments_on_will_deliver"
   end
 
   create_table "bills", force: :cascade do |t|

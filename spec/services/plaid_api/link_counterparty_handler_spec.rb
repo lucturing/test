@@ -39,7 +39,9 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
     allow(subject.webhook_api).to receive(:update).and_return(
       { 'item' => { 'item_id' => '1234' } }
     )
-    allow(ENV).to receive(:[]).with('HT_ENABLED').and_return 'false'
+    allow_any_instance_of(HiddenTemple::Counterparty).to receive(
+      :upsert
+    ).and_return true
   end
 
   describe '#initialize' do
@@ -76,6 +78,9 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
       allow_any_instance_of(PlaidApi::TokenExchanger).to receive(
         :exchange_public_token
       ).and_return '1234'
+      allow_any_instance_of(PlaidApi::Auth).to receive(
+        :ach_data_for_counterparty
+      ).and_return({})
     end
 
     it 'returns the created counterparties collection' do
@@ -192,6 +197,9 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
       expect_any_instance_of(PlaidApi::Auth).to receive(
         :data_for
       ).and_return nil
+      allow_any_instance_of(PlaidApi::Auth).to receive(
+        :ach_data_for_counterparty
+      ).and_return({})
       expect(
         counterparty.plaid_verification_status
       ).to_not eq 'manually_verified'
@@ -205,6 +213,9 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
         access_token: counterparty.plaid_access_token,
         account_id: counterparty.plaid_account_id
       ).and_return OpenStruct.new(verification_status: 'not-real-status')
+      allow_any_instance_of(PlaidApi::Auth).to receive(
+        :ach_data_for_counterparty
+      ).and_return({})
       expect(counterparty.plaid_verification_status).to_not eq 'not-real-status'
       subject.update(existing: counterparty, data: update_data)
       expect(counterparty.plaid_verification_status).to eq 'not-real-status'

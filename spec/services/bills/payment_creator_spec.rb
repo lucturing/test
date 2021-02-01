@@ -49,6 +49,7 @@ RSpec.describe Bills::PaymentCreator do
           expect(pmt.bill_counterparty).to eq bcp
           expect(pmt.amount_in_cents).to eq 12_345
           expect(pmt.due_date).to eq Date.parse('2021-02-06')
+          expect(pmt.will_deliver).to eq false
         end
       end
     end
@@ -64,6 +65,7 @@ RSpec.describe Bills::PaymentCreator do
           expect(pmt.bill_counterparty).to eq bcp
           expect(pmt.amount_in_cents).to eq 12_345
           expect(pmt.due_date).to eq Date.parse('2021-02-05')
+          expect(pmt.will_deliver).to eq false
         end
       end
     end
@@ -81,12 +83,14 @@ RSpec.describe Bills::PaymentCreator do
           expect(pmt.bill_counterparty).to eq bcp
           expect(pmt.amount_in_cents).to eq 12_345
           expect(pmt.due_date).to eq Date.parse('2021-01-08')
+          expect(pmt.will_deliver).to eq false
           pmt = subject.payments.last
           expect(pmt.creator).to eq user
           expect(pmt.account).to eq account
           expect(pmt.bill_counterparty).to eq bcp
           expect(pmt.amount_in_cents).to eq 12_345
           expect(pmt.due_date).to eq Date.parse('2021-01-15')
+          expect(pmt.will_deliver).to eq false
         end
       end
     end
@@ -103,6 +107,7 @@ RSpec.describe Bills::PaymentCreator do
           expect(pmt.bill_counterparty).to eq bcp
           expect(pmt.amount_in_cents).to eq 12_345
           expect(pmt.due_date).to eq Date.parse('2021-01-06')
+          expect(pmt.will_deliver).to eq false
         end
       end
     end

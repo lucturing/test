@@ -9,10 +9,12 @@ module BillPayments
     end
 
     def process(retry_date_errors: false)
+      return false if payment.send_date <= Date.today
       response = Treasury::BillPayment.new.create(params: payment.tp_params)
 
       if response.data&.id.present?
         payment.update_from_tp_data(response.data)
+        payment.update(will_deliver: true)
       elsif response.data.error.present?
         err = response.data.error.to_s
         if err.include?(DATE_BASED_ERROR)
@@ -41,6 +43,7 @@ module BillPayments
     end
 
     def raise_error(err)
+      payment.update(will_deliver: false)
       raise BillPaymentRegistrationError.new(
               "BillPayment ##{payment.id} - #{err}"
             )

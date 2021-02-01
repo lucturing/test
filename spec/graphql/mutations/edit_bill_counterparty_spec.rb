@@ -7,6 +7,17 @@ describe Mutations::EditBillCounterparty do
   let(:bcp) do
     create(:bill_counterparty, name: 'Verizon', creator: user, account: account)
   end
+  let(:bill) do
+    create(
+      :bill,
+      creator: user,
+      bill_counterparty: bcp,
+      frequency: 'monthly',
+      day_one: 1.week.from_now.day,
+      account: account,
+      starts_on: Date.today
+    )
+  end
 
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
@@ -18,8 +29,15 @@ describe Mutations::EditBillCounterparty do
       street_address_2: 'Apt A',
       city: 'Washington',
       state: 'DC',
-      zipcode: '20500'
+      zipcode: '20500',
+      bill_id: bill.id
     }
+  end
+
+  before do
+    allow_any_instance_of(Treasury::BillPayment).to receive(
+      :create
+    ).and_return OpenStruct.new(data: OpenStruct.new(id: 'bp_1234'))
   end
 
   describe '#resolve' do
@@ -29,6 +47,7 @@ describe Mutations::EditBillCounterparty do
       it 'returns an error response' do
         expect(subject.resolve(id: bcp.id, **bcp_args)).to eq OpenStruct.new(
              bill_counterparty: nil,
+             bill: nil,
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
              ]
@@ -42,6 +61,7 @@ describe Mutations::EditBillCounterparty do
         bcp.update(account_id: account2.id)
         expect(subject.resolve(id: bcp.id, **bcp_args)).to eq OpenStruct.new(
              bill_counterparty: nil,
+             bill: nil,
              errors: [
                { path: %w[attributes id], message: 'could not be found' }
              ]
@@ -66,6 +86,7 @@ describe Mutations::EditBillCounterparty do
         expect(bcp.zipcode).to eq '20500'
         expect(bcp.account).to eq account
         expect(bcp.tp_id).to eq 'bp123'
+        expect(response.bill.id).to eq bill.id
       end
 
       it 'doesnt attempt to register unless the bill counterparty is registerable' do
@@ -75,6 +96,7 @@ describe Mutations::EditBillCounterparty do
         response = subject.resolve(id: bcp.id, **bcp_args)
         expect(response.errors).to eq []
         expect(response.bill_counterparty.tp_id).to eq nil
+        expect(response.bill.id).to eq bill.id
       end
     end
   end
@@ -100,6 +122,10 @@ describe Mutations::EditBillCounterparty do
             paymentMethod
           }
 
+          bill {
+            id
+          }
+
           errors {
             path
             message
@@ -119,7 +145,9 @@ describe Mutations::EditBillCounterparty do
     let(:ach_response) do
       mutation(
         mutation_string,
-        variables: { input: { id: bcp.id, merchant_code: 'm123' } },
+        variables: {
+          input: { id: bcp.id, merchant_code: 'm123', bill_id: bill.id }
+        },
         context: ctx
       )
     end
@@ -137,17 +165,22 @@ describe Mutations::EditBillCounterparty do
     end
 
     it 'should return the expected response' do
-      expect(bcp.payment_method).to eq 'check'
-      bcp = response.data.dig('editBillCounterparty', 'billCounterparty')
-      expect(bcp['id']).to_not eq nil
-      expect(bcp['tpId']).to eq 'bp123'
+      expect(bcp.payment_method).to eq 'tracked'
+      bcp2 = response.data.dig('editBillCounterparty', 'billCounterparty')
+      expect(bcp2['id']).to_not eq nil
+      expect(bcp2['paymentMethod']).to eq 'check'
+      expect(bcp2['tpId']).to eq 'bp123'
+      bill2 = response.data.dig('editBillCounterparty', 'bill')
+      expect(bill2['id']).to eq bill.id.to_s
     end
 
     it 'updates the payment method for ach' do
-      expect(bcp.payment_method).to eq 'check'
-      bcp = ach_response.data.dig('editBillCounterparty', 'billCounterparty')
-      expect(BillCounterparty.find(bcp['id']).merchant_code).to eq 'm123'
-      expect(bcp['paymentMethod']).to eq 'ach'
+      expect(bcp.payment_method).to eq 'tracked'
+      bcp2 = ach_response.data.dig('editBillCounterparty', 'billCounterparty')
+      expect(BillCounterparty.find(bcp2['id']).merchant_code).to eq 'm123'
+      expect(bcp2['paymentMethod']).to eq 'ach'
+      bill2 = response.data.dig('editBillCounterparty', 'bill')
+      expect(bill2['id']).to eq bill.id.to_s
     end
   end
 end

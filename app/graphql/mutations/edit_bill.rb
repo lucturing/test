@@ -8,6 +8,7 @@ module Mutations
     argument :day_two, Integer, required: false
     argument :month_one, Integer, required: false
     argument :month_two, Integer, required: false
+    argument :name, String, required: false
     argument :notes, String, required: false
     argument :split_data,
              String,

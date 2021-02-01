@@ -87,6 +87,9 @@ class BillCounterparty < ApplicationRecord
     return unless tp_id.present?
     bills.map do |bill|
       bill.update(autopay_enabled_at: Time.now.utc)
+      bill.bill_payments.where('send_date <= ?', Date.today).update_all(
+        will_deliver: false
+      )
       bill.bill_payments.where('send_date > ?', Date.today).map do |bp|
         bp.set_send_date(force_override: true)
         if bp.save

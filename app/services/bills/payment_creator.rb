@@ -55,11 +55,6 @@ module Bills
         end
       return nil if existing
 
-      unless BillPayment.new(bill_counterparty: bill_counterparty)
-               .derived_send_date(d) > Date.today
-        return nil
-      end
-
       bp =
         BillPayment.create(
           creator: bill.creator,
@@ -67,7 +62,8 @@ module Bills
           bill_counterparty: bill_counterparty,
           amount_in_cents: bill.amount_in_cents,
           due_date: d,
-          bill: bill
+          bill: bill,
+          will_deliver: false
         ) #send_date is set by the payment on create
 
       return nil unless bp.persisted?

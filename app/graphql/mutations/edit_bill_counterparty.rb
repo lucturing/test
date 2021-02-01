@@ -16,7 +16,14 @@ module Mutations
              description:
                '(ACH only) The merchant code coming from external billpay systems (FIS)'
 
+    argument :bill_id,
+             ID,
+             required: false,
+             description:
+               'The ID of a bill associated with the BillCounterparty being edited that the client wants reloaded and returned'
+
     field :bill_counterparty, Types::BillCounterpartyType, null: true
+    field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(id:, **args)
@@ -24,6 +31,7 @@ module Mutations
         return(
           OpenStruct.new(
             bill_counterparty: nil,
+            bill: nil,
             errors: [error_response('user', 'must be signed in')]
           )
         )
@@ -36,15 +44,19 @@ module Mutations
         return(
           OpenStruct.new(
             bill_counterparty: nil,
+            bill: nil,
             errors: [error_response('id', 'could not be found')]
           )
         )
       end
 
+      bill = bcp.bills.find_by(id: args[:bill_id])
+
       if bcp.tp_registered_at.present?
         return(
           OpenStruct.new(
             bill_counterparty: bcp,
+            bill: bill,
             errors: [error_response('id', 'can no longer be edited')]
           )
         )
@@ -62,6 +74,8 @@ module Mutations
           args[:external_account_id] || bcp.external_account_id
       )
 
+      bill = bill.reload if bill
+
       if bcp.activatable?
         response =
           Treasury::BillCounterparty.new.create(
@@ -76,7 +90,7 @@ module Mutations
             source: 'Mutations::EditBillCounterparty',
             data: { id: bcp.id, activated: true, **args }
           )
-          OpenStruct.new(bill_counterparty: bcp, errors: [])
+          OpenStruct.new(bill_counterparty: bcp, bill: bill, errors: [])
         else
           log_event(
             name: 'bill-counterparty-edited',
@@ -85,6 +99,7 @@ module Mutations
           )
           OpenStruct.new(
             bill_counterparty: bcp,
+            bill: bill,
             errors: [error_response('id', 'could not be activated.')]
           )
         end
@@ -94,7 +109,7 @@ module Mutations
           source: 'Mutations::EditBillCounterparty',
           data: { id: bcp.id, activated: false, **args }
         )
-        OpenStruct.new(bill_counterparty: bcp, errors: [])
+        OpenStruct.new(bill_counterparty: bcp, bill: bill, errors: [])
       end
     end
   end

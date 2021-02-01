@@ -38,7 +38,12 @@ module Mutations
         return(
           OpenStruct.new(
             bill_payment: nil,
-            errors: [error_response('id', 'cannot be deleted')]
+            errors: [
+              error_response(
+                'id',
+                'This bill payment is no longer editable - it has been sent.'
+              )
+            ]
           )
         )
       end
@@ -58,7 +63,9 @@ module Mutations
         )
         OpenStruct.new(
           bill_payment: bp,
-          errors: [error_response('id', 'could not be deleted')]
+          errors: [
+            error_response('id', 'This bill payment could not be canceled')
+          ]
         )
       end
     end

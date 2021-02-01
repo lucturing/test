@@ -15,6 +15,7 @@
 #  send_date            :date             not null
 #  tp_error             :string
 #  tp_status            :string
+#  will_deliver         :boolean          default(TRUE), not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
 #  account_id           :integer          not null
@@ -36,24 +37,38 @@
 #  index_bill_payments_on_send_date_and_processed_at  (send_date,processed_at)
 #  index_bill_payments_on_tp_id                       (tp_id)
 #  index_bill_payments_on_tp_status                   (tp_status)
+#  index_bill_payments_on_will_deliver                (will_deliver)
 #
 require 'rails_helper'
 
 RSpec.describe BillPayment, type: :model do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
+  let(:bcp) do
+    create(
+      :bill_counterparty,
+      account: account,
+      creator: user,
+      payment_method: 'check',
+      street_address_1: '10 Something St',
+      tp_id: 'bcp_123'
+    )
+  end
+  let(:bill) do
+    create(
+      :bill,
+      frequency: 'monthly',
+      starts_on: Date.today,
+      day_one: 10.days.from_now.day,
+      account: account,
+      bill_counterparty: bcp,
+      creator: user
+    )
+  end
+  let!(:bp) { bill.bill_payments.first }
 
   describe '.enqueue_eligible_for_processing' do
-    let!(:bill_payment) do
-      create(
-        :bill_payment,
-        account: account,
-        creator: user,
-        due_date: 10.days.from_now,
-        send_date: Date.today
-      )
-    end
-    let!(:bill_payment2) do
+    let!(:bp2) do
       create(
         :bill_payment,
         send_date: 2.days.from_now,
@@ -65,9 +80,57 @@ RSpec.describe BillPayment, type: :model do
 
     it 'enqueues a job for eligible bill payments' do
       expect(BillPayments::ProcessorJob).to receive(:perform_later).with(
-        id: bill_payment.id
+        id: bp.id
       )
       described_class.enqueue_eligible_for_processing
+    end
+  end
+
+  describe '#enroll_in_tp' do
+    let(:reg) { BillPayments::Registerer.new(payment: bp) }
+
+    it 'does nothing if the payment is already enrolled' do
+      bp.update(tp_id: 'bp_123')
+      expect(BillPayments::Registerer).to_not receive(:new)
+      expect(bp.enroll_in_tp).to eq false
+    end
+
+    context 'for a payment with no bill' do
+      before { bill.destroy }
+
+      it 'registers the payment if valid' do
+        expect(reg).to receive(:process).with(
+          retry_date_errors: true
+        ).and_return true
+        expect(BillPayments::Registerer).to receive(:new).with(
+          payment: bp
+        ).and_return reg
+        bp.enroll_in_tp
+      end
+    end
+
+    context 'for a payment with a bill' do
+      it 'does nothing if the bill is deleted' do
+        bill.update(deleted_at: Time.now.utc)
+        expect(BillPayments::Registerer).to_not receive(:new)
+        expect(bp.enroll_in_tp).to eq false
+      end
+
+      it 'does nothing if the counterparty is tracked only' do
+        bcp.update(payment_method: 'tracked', street_address_1: nil)
+        expect(BillPayments::Registerer).to_not receive(:new)
+        expect(bp.enroll_in_tp).to eq false
+      end
+
+      it 'calls the registerer if everything is valid' do
+        expect(reg).to receive(:process).with(
+          retry_date_errors: true
+        ).and_return true
+        expect(BillPayments::Registerer).to receive(:new).with(
+          payment: bp
+        ).and_return reg
+        bp.enroll_in_tp
+      end
     end
   end
 end
