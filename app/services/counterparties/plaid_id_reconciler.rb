@@ -50,10 +50,10 @@ module Counterparties
     end
 
     def mask_matchers
-      unless upstream_data.present? && upstream_data.has_key?('accounts')
+      unless upstream_data.present? && upstream_data.respond_to?(:accounts)
         return []
       end
-      upstream_data['accounts'].select { |a| a['mask'] == counterparty.mask }
+      upstream_data.accounts.select { |a| a['mask'] == counterparty.mask }
     end
 
     def mask_and_name_matchers
