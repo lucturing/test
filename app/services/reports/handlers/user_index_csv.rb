@@ -74,7 +74,8 @@ module Reports
           'Sum of Total Monthly Credits No Interest',
           'Debit Interchange',
           'Has Bill Reserve',
-          'Has Goals'
+          'Has Goals',
+          'Has Recurring Credit'
         ]
       end
 
@@ -134,6 +135,11 @@ module Reports
           trans_in_range.hold.sum(:amount_in_cents) *
             Kpis::DashboardData::INTERCHANGE_RATE
 
+        has_recurring_trans =
+          RecurringTransfer.where(
+            creator_id: [user.id, user.partner&.id].compact
+          ).active.exists?
+
         [
           user.id,
           user.first_name,
@@ -147,14 +153,14 @@ module Reports
           user.account_applications[0]&.status,
           account&.status,
           user.relationships.active.last&.id,
-          user.invitations.last&.created_at,
-          user.partner&.created_at,
+          user.invitations.last&.created_at&.to_date,
+          user.partner&.created_at&.to_date,
           monthly_primary_logins,
           monthly_partner_logins,
           weekly_primary_logins,
           weekly_partner_logins,
-          account&.created_at,
-          account&.initially_funded_at,
+          account&.created_at&.to_date,
+          account&.initially_funded_at&.to_date,
           cents_to_dollars_string(first_funded_amount),
           cents_to_dollars_string(account&.last_current_balance),
           account&.first_transaction_at&.to_date,
@@ -165,7 +171,8 @@ module Reports
           cents_to_dollars_string(total_credits_without_interest),
           cents_to_dollars_string(debit_interchange),
           account&.bill_reserve_target_in_cents.to_i > 0,
-          user.goals.present?
+          user.goals.present?,
+          has_recurring_trans
         ]
       end
 
