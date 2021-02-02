@@ -1,0 +1,31 @@
+module Transactions
+  module Processors
+    class ReturnedTransferClawback
+      attr_reader :tx
+
+      def initialize(tx:)
+        @tx = tx
+      end
+
+      def process
+        return false if tx.transfer_id.present?
+        unless tx.name.downcase.include?(
+                 ::Transactions::Enricher::RETURNED_TRANSFER_MATCHER
+               )
+          return false
+        end
+
+        return false unless matched_transfer
+        tx.update(transfer_id: matched_transfer)
+      end
+
+      def matched_transfer
+        Transfer.where(
+          creator_id: tx.account.user_ids,
+          status: 'returned',
+          amount_in_cents: tx.amount_in_cents.abs
+        ).where.not(tp_id: nil).select { |xfer| xfer.trans.length == 1 }.first
+      end
+    end
+  end
+end

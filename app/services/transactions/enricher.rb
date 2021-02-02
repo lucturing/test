@@ -4,6 +4,7 @@ module Transactions
     OTHER_INCOME_CAT_NAME = 'other income'
     TRANSFER_NAME = 'Zeta EXT-XFER'
     MOBILE_DEPOSIT = 'Mobile Deposit - ID:'
+    RETURNED_TRANSFER_MATCHER = 'ach return r'
 
     attr_reader :transactions, :account
 
@@ -31,6 +32,12 @@ module Transactions
 
     def handle_local_modifications
       transactions.map do |t|
+        if t.name.downcase.include?(RETURNED_TRANSFER_MATCHER) &&
+             t.transfer_id.nil?
+          Processors::ReturnedTransferClawback.new(tx: t).process
+          next
+        end
+
         if t.transfer_id.present? && t.category_editor_id.nil? ||
              t.name == TRANSFER_NAME
           Processors::Transfer.new(tx: t, category: transfer_category).process
