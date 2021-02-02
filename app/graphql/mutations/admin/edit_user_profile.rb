@@ -67,7 +67,15 @@ module Mutations
         to_update[:zipcode] = args[:zipcode].to_i if args[:zipcode].present?
 
         if args[:date_of_birth].present?
-          to_update[:date_of_birth] = args[:date_of_birth]
+          if (
+               begin
+                 Date.parse(args[:date_of_birth])
+               rescue StandardError
+                 false
+               end
+             )
+            to_update[:date_of_birth] = args[:date_of_birth]
+          end
         end
 
         if args[:mailing_street_address_1].present?
