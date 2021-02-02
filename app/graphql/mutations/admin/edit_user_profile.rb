@@ -26,21 +26,28 @@ module Mutations
         unless current_admin
           return(
             OpenStruct.new(
-              profile_update: nil,
-              errors: [error_response('admin', 'must be signed in')]
+              user: nil, errors: [error_response('admin', 'must be signed in')]
             )
           )
         end
 
-        AdminLog.create(
-          action: 'Mutations::Admin::EditUserProfile',
-          params: { id: id },
-          admin: current_admin,
-          ip_address: context.dig(:log_params, :ip_address),
-          browser: context.dig(:log_params, :browser)
-        )
+        unless args[:id].present?
+          return(
+            OpenStruct.new(
+              user: nil, errors: [error_response('id', 'must be provided')]
+            )
+          )
+        end
 
-        user = User.find_by(id: args[:id]) if args[:id]
+        user = User.find_by(id: args[:id])
+
+        unless user
+          return(
+            OpenStruct.new(
+              user: nil, errors: [error_response('id', 'could not be found')]
+            )
+          )
+        end
 
         if args[:street_address_1].present?
           to_update[:street_address_1] = args[:street_address_1]
@@ -89,9 +96,18 @@ module Mutations
           to_update[:mailing_zipcode] = args[:mailing_zipcode]
         end
 
-        user.profile.update(to_update) if to_update.keys.size > 0
-
-        return OpenStruct.new(user: user, errors: [])
+        if to_update.keys.size > 0 && user.profile.update(to_update)
+          AdminLog.create(
+            action: 'Mutations::Admin::EditUserProfile',
+            params: args,
+            admin: current_admin,
+            ip_address: context.dig(:log_params, :ip_address),
+            browser: context.dig(:log_params, :browser)
+          )
+          OpenStruct.new(user: user, errors: [])
+        else
+          OpenStruct.new(user: user, errors: model_errors(user))
+        end
       end
     end
   end
