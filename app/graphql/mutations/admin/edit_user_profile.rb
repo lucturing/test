@@ -70,7 +70,7 @@ module Mutations
           if (
                begin
                  Date.parse(args[:date_of_birth])
-               rescue StandardError
+               rescue ArgumentError
                  false
                end
              )
