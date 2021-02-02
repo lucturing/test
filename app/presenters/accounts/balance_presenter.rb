@@ -57,7 +57,13 @@ module Accounts
     end
 
     def bill_reserve_target_balance
-      account.bill_reserve_target_in_cents
+      bill_payments_in_reserve_window.pluck(:amount_in_cents).sum.abs
+    end
+
+    def bill_payments_in_reserve_window
+      account.bill_payments.where(
+        due_date: Date.today..account.bill_reserve_window_end
+      )
     end
   end
 end
