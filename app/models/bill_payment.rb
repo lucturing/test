@@ -90,6 +90,10 @@ class BillPayment < ApplicationRecord
     Date.today < send_date
   end
 
+  def eligible_for_remediation?
+    tp_status == 'canceled' && tp_id.nil?
+  end
+
   def derived_send_date(d)
     # return Date.today unless d
     return d unless bill_counterparty

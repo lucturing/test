@@ -11,7 +11,7 @@ module BillPayments
 
     def process(retry_date_errors: false)
       if payment.send_date <= Date.today
-        payment.update(tp_status: 'canceled')
+        payment.update(tp_status: 'canceled', will_deliver: false)
         return false
       end
       response = Treasury::BillPayment.new.create(params: payment.tp_params)
@@ -19,7 +19,7 @@ module BillPayments
       if response.data&.id.present?
         payment.update_from_tp_data(response.data)
         payment.update(will_deliver: true)
-      elsif response.data.error.present?
+      elsif response.data&.error.present?
         err = response.data.error.to_s
         if err.include?(DATE_BASED_ERROR)
           retry_date_errors ? retry_registration : raise_error(err)
