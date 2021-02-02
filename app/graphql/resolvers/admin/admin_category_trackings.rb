@@ -18,7 +18,10 @@ module Resolvers
 
         user = ::User.find_by(id: user_id)
 
-        CategoryTracking.where(creator_id: [user.id, user.partner&.id].compact)
+        CategoryTracking.where(
+          creator_id: [user.id, user.partner&.id].compact,
+          category_id: user.categories.pluck(:id)
+        )
       end
     end
   end
