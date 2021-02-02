@@ -6,10 +6,10 @@ module Resolvers
       argument :user_id, ID, required: true
 
       def resolve(user_id:)
-        return ::CategoryTracking.none unless current_admin
+        return ::CategoryTracking.none unless current_admin && user_id
         AdminLog.create(
-          action: 'Resolvers::Admin::AdminCategoryTracking',
-          params: { id: user_id },
+          action: 'Resolvers::Admin::AdminCategoryTrackings',
+          params: { user_id: user_id },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser),
