@@ -14,6 +14,7 @@
 #  name                       :string           not null
 #  occurred_at                :datetime
 #  original_category          :string           default("other expense"), not null
+#  original_description       :string
 #  original_name              :string
 #  pending                    :boolean          default(FALSE)
 #  processed_data_at          :datetime

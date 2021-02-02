@@ -33,9 +33,9 @@ RSpec.describe Transactions::Processor do
   describe '#process' do
     before do
       allow(account).to receive(:issue_cards).and_return true
-      expect(subject).to receive(
-        :handle_enriched_categories_and_name
-      ).and_return true
+      allow_any_instance_of(Transactions::Bureau).to receive(
+        :enrich
+      ).and_return OpenStruct.new(data: OpenStruct.new)
     end
 
     it 'calls to update the account timestamps' do
@@ -45,6 +45,15 @@ RSpec.describe Transactions::Processor do
 
     it 'calls to handle notifications' do
       expect(subject).to receive(:handle_notifications)
+      subject.process
+    end
+
+    it 'enriches the transactions' do
+      er = Transactions::Enricher.new(transactions: [], account: account)
+      expect(er).to receive(:process)
+      expect(Transactions::Enricher).to receive(:new).with(
+        transactions: [t1, t2], account: account
+      ).and_return er
       subject.process
     end
   end
@@ -136,9 +145,5 @@ RSpec.describe Transactions::Processor do
       expect(AnalyticsEvent.count).to eq orig_count
       expect(account.reload.initially_funded_at).to eq t
     end
-  end
-
-  describe '#handle_enriched_categories_and_sum' do
-    pending
   end
 end
