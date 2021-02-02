@@ -20,7 +20,7 @@ module Transactions
         tx.update(
           category: category,
           original_category: tx.category.name,
-          name: name,
+          name: name_editor_id.present? ? tx.name : name,
           original_name: tx.name,
           description: description,
           original_description: tx.description
