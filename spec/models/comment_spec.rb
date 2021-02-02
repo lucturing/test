@@ -75,6 +75,12 @@ RSpec.describe Comment, type: :model do
       it 'doesnt create an activity event if there is no mention and the convo isnt chat enabled' do
         expect { comment.save }.to change(ActivityEvent, :count).by(0)
       end
+
+      it 'skips notifications when specified' do
+        comment.body = "Hello @#{partner.first_name}"
+        comment.skip_notifications = true
+        expect { comment.save }.to change(ActivityEvent, :count).by(0)
+      end
     end
 
     context 'when the creator is an admin' do
@@ -93,6 +99,11 @@ RSpec.describe Comment, type: :model do
         expect(evt.meta).to eq(
           { 'id' => comment.id, 'async' => true, 'convo_id' => conversation.id }
         )
+      end
+
+      it 'skips notifications when specified' do
+        comment.skip_notifications = true
+        expect { comment.save }.to change(ActivityEvent, :count).by(0)
       end
     end
   end

@@ -234,7 +234,10 @@ module Mutations
             send_faq = not_close_account
             helpdesk_auto_comment =
               Comment.create(
-                body: auto_msg, creator: creator, conversation: convo
+                body: auto_msg,
+                creator: creator,
+                conversation: convo,
+                skip_notifications: true
               )
             if send_faq
               helpdesk_auto_comment_2 =
@@ -242,6 +245,7 @@ module Mutations
                   body: 'See our FAQs',
                   creator: creator,
                   conversation: convo,
+                  skip_notifications: true,
                   link_target: 'https://www.askzeta.com/help'
                 )
             end
