@@ -1,6 +1,6 @@
 module Resolvers
   module Admin
-    class AdminCategoryTracking < BaseResolver
+    class AdminCategoryTrackings < BaseResolver
       type [Types::CategoryTrackingType], null: true
 
       argument :user_id, ID, required: true
