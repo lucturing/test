@@ -74,8 +74,10 @@ class Bill < ApplicationRecord
   end
 
   def upcoming_or_uncashed_bill_payments
-    bill_payments.where(tp_status: [nil, 'hold', 'pending', 'sent'])
-      .not_canceled
+    bill_payments.where(tp_status: [nil, 'hold', 'pending', 'sent']).where(
+      'due_date <= ?',
+      account.bill_reserve_window_end
+    ).not_canceled
   end
 
   def cancel_upcoming_payments(user:)

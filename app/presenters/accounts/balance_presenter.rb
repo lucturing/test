@@ -57,11 +57,18 @@ module Accounts
     end
 
     def bill_reserve_target_balance
-      bill_payments_in_reserve_window.pluck(:amount_in_cents).sum.abs
+      bill_payments_in_reserve_window.pluck(:amount_in_cents).sum.abs +
+        bill_info.data.map { |d| d['amountInCents'] }.sum
+    end
+
+    def bill_info
+      @bill_info ||=
+        account.users.first.relationships.active&.last&.bill_info ||
+          OpenStruct.new(data: [])
     end
 
     def bill_payments_in_reserve_window
-      account.bill_payments.where(
+      account.bill_payments.not_canceled.where(
         due_date: Date.today..account.bill_reserve_window_end
       )
     end

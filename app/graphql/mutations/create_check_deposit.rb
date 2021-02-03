@@ -55,7 +55,7 @@ module Mutations
             errors: [
               error_response(
                 'amount_in_cents',
-                'Exceeds limit for mobile check deposit.'
+                'Exceeds your $25,000.00 limit for mobile check deposit.'
               )
             ]
           )
