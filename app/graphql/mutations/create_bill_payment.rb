@@ -1,6 +1,6 @@
 module Mutations
   class CreateBillPayment < BaseMutation
-    description 'Creates a bill payment'
+    description 'Creates a bill payment from the checkbook'
 
     argument :bill_counterparty_id, ID, required: true
     argument :account_id, ID, required: true
@@ -59,7 +59,8 @@ module Mutations
             amount_in_cents: amount_in_cents,
             memo: memo,
             send_date: Date.parse(send_date),
-            bill_counterparty: bcp
+            bill_counterparty: bcp,
+            context: 'checkbook'
           }
         )
 

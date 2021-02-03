@@ -42,7 +42,8 @@ module BillPayments
           amount_in_cents: d.amount_in_cents,
           memo: d.memo,
           send_date: d.send_date,
-          due_date: d.due_date || d.send_date
+          due_date: d.due_date || d.send_date,
+          context: d.context
         )
 
       bp.save
