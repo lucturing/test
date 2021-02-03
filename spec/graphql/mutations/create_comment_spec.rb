@@ -280,7 +280,8 @@ describe Mutations::CreateComment do
 
       before { UserConversation.create(user: user, conversation: conversation) }
 
-      it 'creates an auto-reply comment for a helpdesk convo' do
+      it 'creates an auto-reply comment for a helpdesk convo but doesnt notify' do
+        user.activity_events.delete_all
         response = subject.resolve({ body: 'hi', helpdesk: true })
         expect(response.comments.count).to eq 3
         cmt = response.comments.second
@@ -296,6 +297,7 @@ describe Mutations::CreateComment do
         expect(cmt.conversation).to eq response.comments.first.conversation
         expect(cmt.link_target).to eq 'https://www.askzeta.com/help'
         expect(cmt.conversation.received_helpdesk_autoresponse).to_not eq nil
+        expect(user.reload.activity_events.count).to eq 0
       end
 
       it 'creates an auto reply with the correct message for an account closure request' do
