@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_01_11_162030) do
+ActiveRecord::Schema.define(version: 2021_02_03_213526) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -84,6 +84,7 @@ ActiveRecord::Schema.define(version: 2021_01_11_162030) do
     t.string "closer_type"
     t.string "closure_reason"
     t.date "possible_close_date"
+    t.integer "bill_reserve_window_days", default: 14, null: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
     t.index ["close_requested_at"], name: "index_accounts_on_close_requested_at"
@@ -222,12 +223,11 @@ ActiveRecord::Schema.define(version: 2021_01_11_162030) do
   create_table "bill_counterparties", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "creator_id", null: false
-    t.string "street_address_1", null: false
+    t.string "street_address_1"
     t.string "street_address_2"
-    t.string "city", null: false
-    t.string "state", null: false
-    t.string "zipcode", null: false
-    t.string "bill_account_number"
+    t.string "city"
+    t.string "state"
+    t.string "zipcode"
     t.string "name", null: false
     t.string "tp_id"
     t.datetime "tp_registered_at"
@@ -237,8 +237,12 @@ ActiveRecord::Schema.define(version: 2021_01_11_162030) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "external_account_id"
+    t.string "payment_method", default: "check", null: false
+    t.string "merchant_code"
+    t.string "requested_payment_method"
     t.index ["account_id"], name: "index_bill_counterparties_on_account_id"
     t.index ["deleted_at"], name: "index_bill_counterparties_on_deleted_at"
+    t.index ["payment_method"], name: "index_bill_counterparties_on_payment_method"
     t.index ["tp_id"], name: "index_bill_counterparties_on_tp_id"
   end
 
@@ -255,7 +259,7 @@ ActiveRecord::Schema.define(version: 2021_01_11_162030) do
   create_table "bill_payments", force: :cascade do |t|
     t.integer "account_id", null: false
     t.integer "amount_in_cents", null: false
-    t.integer "bill_counterparty_id", null: false
+    t.integer "bill_counterparty_id"
     t.string "memo"
     t.integer "creator_id", null: false
     t.date "send_date", null: false
@@ -265,17 +269,52 @@ ActiveRecord::Schema.define(version: 2021_01_11_162030) do
     t.string "tp_status"
     t.datetime "canceled_at"
     t.integer "canceler_id"
-    t.integer "canceler_type"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.date "deliver_by_date"
+    t.integer "bill_id"
+    t.string "bill_idempotency_key"
+    t.date "due_date", null: false
+    t.date "cashed_on"
+    t.string "canceler_type"
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
+    t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
+    t.index ["bill_idempotency_key"], name: "index_bill_payments_on_bill_idempotency_key", unique: true
     t.index ["canceled_at"], name: "index_bill_payments_on_canceled_at"
+    t.index ["cashed_on"], name: "index_bill_payments_on_cashed_on"
     t.index ["deliver_by_date"], name: "index_bill_payments_on_deliver_by_date"
     t.index ["send_date", "processed_at"], name: "index_bill_payments_on_send_date_and_processed_at"
     t.index ["tp_id"], name: "index_bill_payments_on_tp_id"
     t.index ["tp_status"], name: "index_bill_payments_on_tp_status"
+  end
+
+  create_table "bills", force: :cascade do |t|
+    t.integer "amount_in_cents", null: false
+    t.integer "day_one", null: false
+    t.integer "day_two"
+    t.datetime "deleted_at"
+    t.string "frequency", default: "monthly", null: false
+    t.integer "month_one"
+    t.integer "month_two"
+    t.date "starts_on", null: false
+    t.integer "deleter_id"
+    t.integer "creator_id", null: false
+    t.integer "source_id"
+    t.string "name", null: false
+    t.integer "bill_counterparty_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.integer "account_id", null: false
+    t.jsonb "split_data", default: {}, null: false
+    t.string "source_type"
+    t.text "notes"
+    t.string "amount_basis"
+    t.index ["account_id"], name: "index_bills_on_account_id"
+    t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"
+    t.index ["deleted_at"], name: "index_bills_on_deleted_at"
+    t.index ["source_id"], name: "index_bills_on_source_id"
+    t.index ["source_type", "source_id"], name: "index_bills_on_source_type_and_source_id"
   end
 
   create_table "card_issue_records", force: :cascade do |t|
@@ -424,9 +463,11 @@ ActiveRecord::Schema.define(version: 2021_01_11_162030) do
     t.datetime "received_helpdesk_autoresponse"
     t.string "code", default: "general", null: false
     t.boolean "product_raised", default: false, null: false
+    t.string "convo_status"
     t.index ["assigned_admin_id"], name: "index_conversations_on_assigned_admin_id"
     t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
     t.index ["code"], name: "index_conversations_on_code"
+    t.index ["convo_status"], name: "index_conversations_on_convo_status"
     t.index ["deleted_at"], name: "index_conversations_on_deleted_at"
     t.index ["helpdesk"], name: "index_conversations_on_helpdesk"
     t.index ["helpdesk_status"], name: "index_conversations_on_helpdesk_status"
@@ -860,6 +901,14 @@ ActiveRecord::Schema.define(version: 2021_01_11_162030) do
     t.datetime "updated_at", precision: 6, null: false
   end
 
+  create_table "sensor_runs", force: :cascade do |t|
+    t.string "processor", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "processed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
   create_table "sms_logs", force: :cascade do |t|
     t.integer "recipient_id", null: false
     t.string "phone_number", null: false
@@ -984,6 +1033,19 @@ ActiveRecord::Schema.define(version: 2021_01_11_162030) do
     t.index ["user_id"], name: "index_user_conversations_on_user_id"
   end
 
+  create_table "user_locations", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "city"
+    t.string "state"
+    t.string "country"
+    t.decimal "lat"
+    t.decimal "lng"
+    t.string "ip"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id"], name: "index_user_locations_on_user_id"
+  end
+
   create_table "user_waitlists", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "waitlist_id", null: false
@@ -1053,6 +1115,20 @@ ActiveRecord::Schema.define(version: 2021_01_11_162030) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["name"], name: "index_waitlists_on_name"
+  end
+
+  create_table "watchdog_events", force: :cascade do |t|
+    t.integer "account_id"
+    t.integer "user_id"
+    t.string "event", null: false
+    t.string "message"
+    t.jsonb "meta", default: {}, null: false
+    t.string "triggered_by"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["account_id"], name: "index_watchdog_events_on_account_id"
+    t.index ["event"], name: "index_watchdog_events_on_event"
+    t.index ["user_id"], name: "index_watchdog_events_on_user_id"
   end
 
   create_table "webhook_records", force: :cascade do |t|
