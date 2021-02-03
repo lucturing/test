@@ -20,7 +20,10 @@ module Users
 
     def process
       return true if user.tp_person_id
-      return false unless account_owner_ids.present?
+      unless account_owner_ids.present?
+        reenqueue
+        return false
+      end
 
       person_app = Treasury::PersonApplication.new.retrieve(id: user.tp_id)
 
@@ -56,6 +59,7 @@ module Users
       if matching_person
         user.update(tp_person_id: matching_person.id)
       else
+        reenqueue
         Raven.capture_message(
           "User ##{user.id} could not auto-match for person_id. Please assist."
         )
