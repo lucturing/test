@@ -1,15 +1,16 @@
 module Resolvers
   class BillPayments < BaseResolver
     argument :limit, Integer, required: false
-
+    argument :context, String, required: false
     type [Types::BillPaymentType], null: true
 
-    def resolve(limit: nil)
+    def resolve(limit: nil, context: 'checkbook')
       return nil unless current_user
 
       base =
-        ::BillPayment.where(account_id: current_user.accounts.pluck(:id))
-          .includes(:trans)
+        ::BillPayment.where(
+          account_id: current_user.accounts.pluck(:id), context: context
+        ).includes(:trans)
 
       if limit
         # all pending and hold

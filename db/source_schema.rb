@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_02_01_200115) do
+ActiveRecord::Schema.define(version: 2021_02_03_195114) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -280,12 +280,14 @@ ActiveRecord::Schema.define(version: 2021_02_01_200115) do
     t.boolean "will_deliver", default: true, null: false
     t.datetime "remediation_expired_at"
     t.date "original_send_date"
+    t.string "context", default: "billpay", null: false
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
     t.index ["bill_idempotency_key"], name: "index_bill_payments_on_bill_idempotency_key", unique: true
     t.index ["canceled_at"], name: "index_bill_payments_on_canceled_at"
     t.index ["cashed_on"], name: "index_bill_payments_on_cashed_on"
+    t.index ["context"], name: "index_bill_payments_on_context"
     t.index ["deliver_by_date"], name: "index_bill_payments_on_deliver_by_date"
     t.index ["send_date", "processed_at"], name: "index_bill_payments_on_send_date_and_processed_at"
     t.index ["tp_id"], name: "index_bill_payments_on_tp_id"
@@ -1000,6 +1002,7 @@ ActiveRecord::Schema.define(version: 2021_02_01_200115) do
     t.string "tp_billpay_payment_id"
     t.integer "bill_payment_id"
     t.integer "prediction_item_id"
+    t.string "original_description"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
