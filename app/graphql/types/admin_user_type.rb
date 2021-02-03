@@ -16,6 +16,7 @@ module Types
     field :email, String, null: true
     field :features, [String], null: true
     field :first_name, String, null: true
+    field :internal_status, String, null: true
     field :invitations, [Types::InvitationType], null: true
     field :last_name, String, null: true
     field :locked_at, String, null: true

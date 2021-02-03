@@ -12,6 +12,7 @@ module Types
     field :features, [String], null: true
     field :first_name, String, null: true
     field :global_id, String, null: true
+
     field :locked_at, String, null: true
     def locked_at
       @object.locked_at&.iso8601
