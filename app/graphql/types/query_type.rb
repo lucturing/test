@@ -32,6 +32,7 @@ class Types::QueryType < Types::BaseObject
   field :transactions, resolver: Resolvers::Transactions, null: true
   field :transfer, resolver: Resolvers::Transfer, null: true
   field :transfers, resolver: Resolvers::Transfers, null: true
+  field :transfers_for_goal, resolver: Resolvers::TransfersForGoal, null: true
   field :transfers_index_view,
         resolver: Resolvers::TransfersIndexView, null: true
   field :pending_invitation, resolver: Resolvers::PendingInvitation
