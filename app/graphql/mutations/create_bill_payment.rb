@@ -7,6 +7,7 @@ module Mutations
     argument :amount_in_cents, Int, required: true
     argument :send_date, String, required: true
     argument :memo, String, required: false
+    argument :context, String, required: false
 
     field :bill_payment, Types::BillPaymentType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -16,7 +17,8 @@ module Mutations
       account_id:,
       amount_in_cents:,
       send_date:,
-      memo: nil
+      memo: nil,
+      context: 'checkbook'
     )
       unless current_user
         return(
@@ -60,7 +62,7 @@ module Mutations
             memo: memo,
             send_date: Date.parse(send_date),
             bill_counterparty: bcp,
-            context: 'checkbook'
+            context: context
           }
         )
 
