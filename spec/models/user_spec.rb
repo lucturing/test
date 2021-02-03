@@ -158,4 +158,30 @@ RSpec.describe User, type: :model do
       expect(user.verification_code).to_not eq nil
     end
   end
+
+  describe '#internal_status' do
+    it 'returns incomplete for a user with no account applications' do
+      expect(user.internal_status).to eq 'incomplete'
+    end
+
+    it 'returns the account application status if the account application is present' do
+      create(:account_application, user_ids: [user.id], status: 'manual_review')
+      expect(user.internal_status).to eq 'manual_review'
+    end
+
+    it 'returns closed if the user has an account that is closed' do
+      a = create(:account, closed_at: Time.now.utc)
+      expect(a.users.first.internal_status).to eq 'closed'
+    end
+
+    it 'returns locked if the user has an account that is locked' do
+      a = create(:account, tp_locked: true)
+      expect(a.users.first.internal_status).to eq 'locked'
+    end
+
+    it 'returns active if the user has an active account' do
+      a = create(:account)
+      expect(a.users.first.internal_status).to eq 'active'
+    end
+  end
 end
