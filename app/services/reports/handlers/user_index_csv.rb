@@ -184,7 +184,7 @@ module Reports
           if scope == 'month'
             [Time.now.utc.beginning_of_month, Time.now.utc.end_of_month]
           else
-            [6.days.ago.beginning_of_day, Time.now.utc.end_of_day]
+            [Time.now.utc.beginning_of_week, Time.now.utc.end_of_week]
           end
 
         AnalyticsEvent.where(
