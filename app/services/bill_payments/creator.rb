@@ -73,6 +73,11 @@ module BillPayments
                 "This can't be scheduled for a Saturday, Sunday, or a holiday."
               )
             end
+          elsif err.downcase.include?(Registerer::LIMIT_ERROR)
+            set_error(
+              'amount_in_cents',
+              'Amount exceeds the limit for mailing a check.'
+            )
           else
             set_error('amount_in_cents', 'Could not be scheduled')
           end

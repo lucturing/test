@@ -1,6 +1,7 @@
 module BillPayments
   class Registerer
     DATE_BASED_ERROR = 'cannot be made on start date'
+    LIMIT_ERROR = 'amount exceeds the transaction limit'
     RETRY_DAY_LIMIT = 5
 
     attr_reader :payment

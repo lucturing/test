@@ -66,6 +66,28 @@ describe Mutations::CreateBillPayment do
            )
       end
 
+      it 'returns an error if the amount is over the limit' do
+        expect_any_instance_of(Treasury::BillPayment).to receive(
+          :create
+        ).and_return OpenStruct.new(
+                                      data:
+                                        OpenStruct.new(
+                                          error:
+                                            'Payment amount exceeds the transaction limit.'
+                                        )
+                                    )
+        user.update(tp_person_id: 'abc123')
+        expect(subject.resolve(bp_args)).to eq OpenStruct.new(
+             bill_payment: nil,
+             errors: [
+               {
+                 path: %w[attributes amountInCents],
+                 message: 'Amount exceeds the limit for mailing a check.'
+               }
+             ]
+           )
+      end
+
       it 'creates a new bill payment when valid' do
         user.update(tp_person_id: 'abc123')
         response = subject.resolve(bp_args)
