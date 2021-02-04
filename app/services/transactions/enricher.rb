@@ -2,7 +2,8 @@ module Transactions
   class Enricher
     TRANSFER_CAT_NAME = 'transfer'
     OTHER_INCOME_CAT_NAME = 'other income'
-    TRANSFER_NAME = 'Zeta EXT-XFER'
+    TRANSFER_NAME = 'ext-xfer'
+    TRANSFER_NAME_2 = 'extxfer'
     MOBILE_DEPOSIT = 'Mobile Deposit - ID:'
     RETURNED_TRANSFER_MATCHER = 'ach return r'
 
@@ -39,7 +40,7 @@ module Transactions
         end
 
         if t.transfer_id.present? && t.category_editor_id.nil? ||
-             t.name == TRANSFER_NAME
+             t.name.include?(TRANSFER_NAME) || t.name.include?(TRANSFER_NAME_2)
           Processors::Transfer.new(tx: t, category: transfer_category).process
         elsif t.check_deposit_id.present? && t.category_editor_id.nil? ||
               t.name.include?(MOBILE_DEPOSIT)
