@@ -1,19 +1,23 @@
 module Resolvers
   class BillPayments < BaseResolver
     argument :limit, Integer, required: false
-
+    argument :context, String, required: false
     type [Types::BillPaymentType], null: true
 
-    def resolve(limit: nil)
+    def resolve(limit: nil, context: 'checkbook')
       return nil unless current_user
 
       base =
-        BillPayment.where(account_id: current_user.accounts.pluck(:id))
-          .includes(:trans)
+        ::BillPayment.where(
+          account_id: current_user.accounts.pluck(:id), context: context
+        ).includes(:trans)
 
       if limit
         # all pending and hold
-        ids = base.where(tp_status: %w[pending hold processing]).pluck(:id)
+        ids =
+          base.where(tp_status: [nil, 'pending', 'hold', 'processing']).pluck(
+            :id
+          )
 
         # all sent that have no transaction yet (not cashed)
         ids <<
@@ -34,12 +38,12 @@ module Resolvers
 
         # Get ids of the newest LIMIT bill payments
         ids <<
-          BillPayment.where(id: limited_ids.flatten.uniq).order(
+          ::BillPayment.where(id: limited_ids.flatten.uniq).order(
             send_date: :desc
           ).limit(limit).pluck(:id)
 
         # Return bill payments for all the collected ids
-        BillPayment.where(id: ids.flatten).order(send_date: :desc)
+        ::BillPayment.where(id: ids.flatten).order(send_date: :desc)
       else
         base
       end

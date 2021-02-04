@@ -30,7 +30,7 @@
 #  index_check_deposits_on_tp_status          (tp_status)
 #
 class CheckDeposit < ApplicationRecord
-  DEPOSIT_LIMIT_IN_CENTS = 20_000_00
+  DEPOSIT_LIMIT_IN_CENTS = 25_000_00
   belongs_to :creator, class_name: 'User'
   belongs_to :to, polymorphic: true
   has_many :trans

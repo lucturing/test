@@ -88,6 +88,10 @@ module Transactions
           CheckDeposits::CompletionEstimator.new(check_deposit: matched_check)
             .update
         end
+
+        if matched_bill_payment
+          matched_bill_payment.update(cashed_on: tx.occurred_at)
+        end
       end
 
       matched_ach.estimate_completion if matched_ach

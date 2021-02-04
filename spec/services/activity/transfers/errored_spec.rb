@@ -13,7 +13,11 @@ RSpec.describe Activity::Transfers::Errored do
   let(:transfer) do
     create(
       :transfer,
-      from: counterparty, to: account, amount_in_cents: 12_345, creator: user
+      from: counterparty,
+      to: account,
+      amount_in_cents: 12_345,
+      creator: user,
+      process_at: Time.now.utc
     )
   end
 

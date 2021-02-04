@@ -2,6 +2,8 @@ module PlaidApi
   class RelinkCounterpartyHandler < Base
     attr_reader :params, :user, :counterparty
 
+    alias obj counterparty
+
     def initialize(params:, user:)
       @params = OpenStruct.new(params)
       @user = user

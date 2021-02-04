@@ -4,7 +4,9 @@ include GraphQL::TestHelpers
 describe Mutations::CreateBillPayment do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
-  let(:bcp) { create(:bill_counterparty, account: account, creator: user) }
+  let(:bcp) do
+    create(:bill_counterparty, account: account, creator: user, tp_id: 'abc123')
+  end
 
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
@@ -115,7 +117,7 @@ describe Mutations::CreateBillPayment do
               id
             }
             canceledAt
-            transactions {
+            transaction {
               id
             }
           }

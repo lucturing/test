@@ -41,7 +41,9 @@ module BillPayments
           bill_counterparty: bcp,
           amount_in_cents: d.amount_in_cents,
           memo: d.memo,
-          send_date: d.send_date
+          send_date: d.send_date,
+          due_date: d.due_date || d.send_date,
+          context: d.context
         )
 
       bp.save
@@ -51,20 +53,14 @@ module BillPayments
         return bp
       end
 
-      response = Treasury::BillPayment.new.create(params: tp_params)
+      response = Treasury::BillPayment.new.create(params: bp.tp_params)
 
       if response.data&.id.present?
-        bp.update(
-          tp_id: response.data.id,
-          processed_at: Time.now.utc,
-          tp_error: nil,
-          tp_status: response.data.status,
-          deliver_by_date: response.data.deliver_by_date
-        )
+        bp.update_from_tp_data(response.data)
       else
         if response.data.error.present?
           err = response.data.error.to_s
-          if err.include?('cannot be made on start date')
+          if err.include?(Registerer::DATE_BASED_ERROR)
             if bp.send_date <= Date.today
               cutoff_time = Time.parse("#{bp.send_date} 15:00:00.000Z")
               set_error(
@@ -86,17 +82,6 @@ module BillPayments
         bp.destroy
       end
       bp
-    end
-
-    def tp_params
-      {
-        account_id: bp.account.tp_id,
-        amount: '%.2f' % (bp.amount_in_cents.to_f / 100),
-        billpay_counterparty_id: bp.bill_counterparty.tp_id,
-        memo: bp.memo,
-        person_id: bp.creator.tp_person_id,
-        start_date: bp.send_date
-      }
     end
   end
 end

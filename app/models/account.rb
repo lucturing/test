@@ -4,6 +4,7 @@
 #
 #  id                           :bigint           not null, primary key
 #  bill_reserve_target_in_cents :integer          default(0), not null
+#  bill_reserve_window_days     :integer          default(14), not null
 #  cards_issued_at              :datetime
 #  close_requested_at           :datetime
 #  close_requester_type         :string
@@ -52,6 +53,8 @@ class Account < ApplicationRecord
   belongs_to :closer, polymorphic: true, optional: true
 
   has_many :cards, dependent: :destroy
+  has_many :bills
+  has_many :bill_payments
   has_many :balance_snapshots, dependent: :destroy, as: :obj
   has_many :trans
   has_many :account_ownerships
@@ -165,6 +168,11 @@ class Account < ApplicationRecord
     cards_issued_at.present?
   end
 
+  def update_bill_reserve_window(days: 14)
+    update(bill_reserve_window_days: days)
+    bills.map(&:create_upcoming_payments)
+  end
+
   def issue_cards
     return if cards_issued?
 
@@ -201,5 +209,9 @@ class Account < ApplicationRecord
       end
     end
     update(cards_issued_at: Time.now.utc)
+  end
+
+  def bill_reserve_window_end
+    Date.today + bill_reserve_window_days.days
   end
 end

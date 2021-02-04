@@ -51,17 +51,6 @@ RSpec.describe PushRollup, type: :model do
     end
   end
 
-  describe '#user_should_receive?' do
-    it 'returns true for a non transaction_update event type ' do
-      rollup = create(:push_rollup, event: 'normal update')
-      expect(rollup.user_should_receive?).to eq true
-    end
-
-    context 'admin only events' do
-      let(:rollup) { build(:push_rollup) }
-    end
-  end
-
   describe '#deliver' do
     let!(:rollup) { create(:push_rollup) }
     let!(:token) { create(:device_token, user: rollup.user) }
@@ -110,17 +99,6 @@ RSpec.describe PushRollup, type: :model do
           rollup.enqueue_for_delivery
           rollup.deliver
           expect(rollup.status).to eq 'failed'
-          expect(rollup.delivered_at).to_not eq nil
-        end
-      end
-
-      context 'when the user should not receive' do
-        it 'does not deliver and sets status to skpped' do
-          expect(rollup).to receive(:user_should_receive?).and_return false
-          expect(rollup.expo_adapter).to_not receive(:deliver)
-          rollup.enqueue_for_delivery
-          rollup.deliver
-          expect(rollup.status).to eq 'skipped'
           expect(rollup.delivered_at).to_not eq nil
         end
       end

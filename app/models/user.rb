@@ -125,6 +125,10 @@ class User < ApplicationRecord
     end
   end
 
+  def bills
+    Bill.where(account_id: accounts.map(&:id))
+  end
+
   def set_pfm_flag
     pfm_user.update(roles: (pfm_user.roles + [PFM_ROLE_FLAG]).uniq)
   end
@@ -144,7 +148,7 @@ class User < ApplicationRecord
   def set_cohort
     active_cohort = Cohort.where(active: true).last
     self.cohort_id = active_cohort&.id
-    self.features = active_cohort&.features
+    self.features = active_cohort&.features || []
   end
 
   def main_account

@@ -3,6 +3,7 @@ module RecurringTransfers
     include ::TransferrableDisbursements
     include ::TransferrableLookup
     include ::TransferrableValidations
+    include ::SchedulingValidations
 
     attr_reader :data, :user, :obj, :errors, :no_notify, :bill_info_notification
 

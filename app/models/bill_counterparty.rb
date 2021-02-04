@@ -2,43 +2,53 @@
 #
 # Table name: bill_counterparties
 #
-#  id                  :bigint           not null, primary key
-#  bill_account_number :string
-#  city                :string           not null
-#  deleted_at          :datetime
-#  deleter_type        :string
-#  name                :string           not null
-#  state               :string           not null
-#  street_address_1    :string           not null
-#  street_address_2    :string
-#  tp_registered_at    :datetime
-#  zipcode             :string           not null
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  account_id          :integer          not null
-#  creator_id          :integer          not null
-#  deleter_id          :integer
-#  external_account_id :string
-#  tp_id               :string
+#  id                       :bigint           not null, primary key
+#  city                     :string
+#  deleted_at               :datetime
+#  deleter_type             :string
+#  merchant_code            :string
+#  name                     :string
+#  payment_method           :string           default("tracked"), not null
+#  requested_payment_method :string
+#  state                    :string
+#  street_address_1         :string
+#  street_address_2         :string
+#  tp_registered_at         :datetime
+#  zipcode                  :string
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  account_id               :integer          not null
+#  creator_id               :integer          not null
+#  deleter_id               :integer
+#  external_account_id      :string
+#  tp_id                    :string
 #
 # Indexes
 #
-#  index_bill_counterparties_on_account_id  (account_id)
-#  index_bill_counterparties_on_deleted_at  (deleted_at)
-#  index_bill_counterparties_on_tp_id       (tp_id)
+#  index_bill_counterparties_on_account_id      (account_id)
+#  index_bill_counterparties_on_deleted_at      (deleted_at)
+#  index_bill_counterparties_on_payment_method  (payment_method)
+#  index_bill_counterparties_on_tp_id           (tp_id)
 #
 class BillCounterparty < ApplicationRecord
   belongs_to :creator, class_name: 'User'
   belongs_to :account
   belongs_to :deleter, polymorphic: true, optional: true
+  has_many :bills
 
-  validates_presence_of :city,
-                        :name,
-                        :state,
-                        :street_address_1,
-                        :zipcode,
-                        :creator_id,
-                        :account_id
+  validates_presence_of :creator_id, :account_id
+
+  before_save :ensure_payment_method
+
+  def ensure_payment_method
+    if merchant_code
+      self.payment_method = 'ach'
+    elsif street_address_1.present?
+      self.payment_method = 'check'
+    else
+      self.payment_method = 'tracked'
+    end
+  end
 
   def mark_deleted(deleter:)
     update(deleted_at: Time.now.utc, deleter: deleter)
@@ -46,5 +56,53 @@ class BillCounterparty < ApplicationRecord
 
   def active?
     !deleted_at
+  end
+
+  def activatable?
+    return false if tp_id.present?
+    return true if merchant_code.present?
+    street_address_1.present? && city.present? && state.present? &&
+      zipcode.present?
+  end
+
+  def tp_registration_params
+    if merchant_code
+      { name: name, account_id: account.tp_id, merchant_code: merchant_code }
+    else
+      {
+        name: name,
+        account_id: account.tp_id,
+        address: {
+          street_line_1: street_address_1,
+          street_line_2: street_address_2,
+          city: city,
+          state: state,
+          postal_code: zipcode
+        }
+      }
+    end
+  end
+
+  def update_bills_from_activation
+    return unless tp_id.present?
+    bills.map do |bill|
+      bill.update(autopay_enabled_at: Time.now.utc)
+      bill.bill_payments.where('send_date <= ?', Date.today).update_all(
+        will_deliver: false
+      )
+      bill.bill_payments.where('send_date > ?', Date.today).map do |bp|
+        bp.set_send_date(force_override: true)
+        if bp.save
+          begin
+            bp.enroll_in_tp
+          rescue BillPaymentRegistrationError => e
+            Raven.capture_message(
+              e.message,
+              extra: { bill_id: bill.id, date: d }
+            )
+          end
+        end
+      end
+    end
   end
 end
