@@ -8,16 +8,19 @@ module Expo
     end
 
     def fetch
-      JSON.parse(response_body || "{}")
+      JSON.parse(response_body || '{}')
+    rescue JSON::ParserError
+      {}
     end
 
     private
 
     def response_body
-      response = connection.post do |req|
-        req.headers['content-Type'] = 'application/json'
-        req.body = payload
-      end
+      response =
+        connection.post do |req|
+          req.headers['content-Type'] = 'application/json'
+          req.body = payload
+        end
       response&.body
     rescue Faraday::ConnectionFailed => e # execution expired or a timeout
       nil
