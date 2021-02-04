@@ -1,3 +1,4 @@
+# ***** DEPRECATED *****
 module Resolvers
   class CounterpartyPublicToken < BaseResolver
     argument :id, ID, required: true

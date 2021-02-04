@@ -40,9 +40,17 @@ module RecurringTransfers
       d = starts_at < Time.now.utc ? Time.now.utc : starts_at
       d =
         if frequency.in?(%w[semi_monthly])
-          Date.parse("#{d.year}-#{d.month}-#{day_two}")
+          begin
+            Date.parse("#{d.year}-#{d.month}-#{day_two}")
+          rescue ArgumentError
+            Date.parse("#{d.year}-#{d.month}-#{day_two - 1}")
+          end
         else
-          Date.parse("#{d.year}-#{month_two}-#{day_two}")
+          begin
+            Date.parse("#{d.year}-#{month_two}-#{day_two}")
+          rescue ArgumentError
+            Date.parse("#{d.year}-#{month_two}-#{day_two -1}")
+          end
         end
       d = d < Date.today ? d + modifier : d
       Time.parse("#{d.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}") -

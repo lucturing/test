@@ -59,7 +59,7 @@ module Address
         )
     rescue ArgumentError => e
       { 'suggestions' => [] }
-    rescue Log::InvalidRequestError
+    rescue Lob::InvalidRequestError
       { 'suggestions' => [] }
     end
   end

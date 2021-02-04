@@ -47,7 +47,7 @@ RSpec.describe Transfers::Handlers::Book do
         goal.goal_ledger_items.create(
           credit_amount_in_cents: 50_000,
           ending_balance_in_cents: 50_000,
-          source: user
+          source: create(:tran, account: account)
         )
       end
 
@@ -86,7 +86,7 @@ RSpec.describe Transfers::Handlers::Book do
         goal.goal_ledger_items.create(
           credit_amount_in_cents: 50_000,
           ending_balance_in_cents: 50_000,
-          source: user
+          source: create(:tran, account: account)
         )
       end
 
@@ -198,7 +198,7 @@ RSpec.describe Transfers::Handlers::Book do
         goal.goal_ledger_items.create(
           credit_amount_in_cents: 50_000,
           ending_balance_in_cents: 50_000,
-          source: user
+          source: create(:tran, account: account)
         )
       end
 
@@ -220,7 +220,7 @@ RSpec.describe Transfers::Handlers::Book do
         goal.goal_ledger_items.create(
           credit_amount_in_cents: 50_000,
           ending_balance_in_cents: 50_000,
-          source: user
+          source: create(:tran, account: account)
         )
       end
 
@@ -292,7 +292,7 @@ RSpec.describe Transfers::Handlers::Book do
       goal.goal_ledger_items.create(
         credit_amount_in_cents: 50_000,
         ending_balance_in_cents: 50_000,
-        source: user
+        source: create(:tran, account: account)
       )
       subject.create_trans
     end

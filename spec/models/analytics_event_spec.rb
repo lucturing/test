@@ -28,7 +28,10 @@ RSpec.describe AnalyticsEvent, type: :model do
   let(:event) do
     build(
       :analytics_event,
-      name: 'new-user-session', target: 'system', pfm_identity: identity
+      name: 'new-user-session',
+      target: 'system',
+      pfm_identity: identity,
+      user: user
     )
   end
 

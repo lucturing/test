@@ -1,0 +1,50 @@
+module Types
+  class BillType < BaseObject
+    description 'A bill object'
+
+    field :id, ID, null: true
+    field :amount_basis, String, null: true
+    field :amount_in_cents, Integer, null: true
+    field :bill_payments, [Types::BillPaymentType], null: true
+    def bill_payments
+      if @object.bill_payments.respond_to?(:not_user_canceled_upcoming_payments)
+        @object.bill_payments.not_user_canceled_upcoming_payments
+      else
+        @object.bill_payments
+      end
+    end
+
+    field :upcoming_or_uncashed_bill_payments,
+          [Types::BillPaymentType],
+          null: true
+    field :day_one, Integer, null: true
+    field :day_two, Integer, null: true
+    field :frequency, String, null: true
+    field :month_one, Integer, null: true
+    field :month_two, Integer, null: true
+    field :starts_on, String, null: true
+    def starts_on
+      @object.starts_on&.iso8601
+    end
+
+    field :account, Types::AccountType, null: true
+    field :bill_counterparty, Types::BillCounterpartyType, null: true
+    field :creator, Types::UserType, null: true
+    field :deleter, Types::UserType, null: true
+    field :deleted_at, String, null: true
+    def deleted_at
+      @object.deleted_at&.iso8601
+    end
+
+    field :name, String, null: true
+    field :notes, String, null: true
+    field :split_data, [Types::BillSplitDataType], null: true
+
+    field :source_id, ID, null: true
+    field :source_type, String, null: true
+    field :source, Types::Union::BillSourceType, null: true
+
+    field :next_bill_payment, Types::BillPaymentType, null: true
+    field :next_autopay_bill_payment, Types::BillPaymentType, null: true
+  end
+end

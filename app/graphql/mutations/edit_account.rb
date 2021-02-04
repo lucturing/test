@@ -4,11 +4,14 @@ module Mutations
 
     argument :id, ID, required: true
     argument :bill_reserve_target_in_cents, Integer, required: false
+    argument :bill_reserve_window_days, Integer, required: false
 
     field :account, Types::AccountType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(id:, bill_reserve_target_in_cents: nil)
+    def resolve(
+      id:, bill_reserve_target_in_cents: nil, bill_reserve_window_days: nil
+    )
       unless current_user
         return(
           OpenStruct.new(
@@ -37,6 +40,11 @@ module Mutations
           )
         end
       end
+
+      if bill_reserve_window_days.to_i > 0
+        account.update_bill_reserve_window(days: bill_reserve_window_days)
+      end
+
       account.save
       OpenStruct.new(account: account, errors: [])
     end

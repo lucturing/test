@@ -49,7 +49,7 @@ module Mutations
 
       account = bill_info.relationship.users.first.accounts.last
 
-      if data && data.length > 0
+      if data
         updated_data = JSON.parse(data)
         amounts = updated_data.map { |seg| seg['amountInCents'] }.map(&:to_i)
         bill_target = amounts.sum

@@ -63,8 +63,11 @@ RSpec.describe Activity::Goals::TargetReached do
       Relationship.create_couple(user: user, partner: partner)
       subject.process
       alert = user.reload.alerts.last
-      expect(alert.subtitle).to eq 'Click to celebrate with ' +
+      expect(
+        alert.subtitle
+      ).to eq "You deposited $240.00 to Save Cash which means you've reached your goal! Tap to celebrate with #{
            partner.first_name
+         }. 🥂"
     end
 
     it 'generates a push notification' do
@@ -75,11 +78,11 @@ RSpec.describe Activity::Goals::TargetReached do
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
-        title: 'Congratulations. You made it 🥳',
+        title: 'Congrats, you made it! 🥳',
         body:
-          "Save Cash goal is at #{
-            goal.funded_perc
-          }%. Tap to celebrate with your partner.",
+          "Save Cash goal is at #{goal.funded_perc}%. Tap to celebrate with #{
+            user.partner.first_name
+          }.",
         event: Activity::Goals::TargetReached::EVENT,
         meta: { 'id' => goal.id, 'grouping' => 'goal_complete' }
       ).and_return creator

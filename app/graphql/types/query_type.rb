@@ -5,8 +5,14 @@ class Types::QueryType < Types::BaseObject
   field :account_application, resolver: Resolvers::AccountApplication
   field :alerts, resolver: Resolvers::Alerts
   field :app_keys, resolver: Resolvers::AppKeys
+  field :bill, resolver: Resolvers::Bill
+  field :bills, resolver: Resolvers::Bills
+  field :bill_search, resolver: Resolvers::BillSearch
+  field :bills_with_info, resolver: Resolvers::BillsWithInfo
   field :bill_counterparties, resolver: Resolvers::BillCounterparties
-  field :bill_payment, resolver: Resolvers::BillPayments
+  field :bill_merchant_search, resolver: Resolvers::BillMerchantSearch
+  field :bill_payment, resolver: Resolvers::BillPayment
+  field :bill_payments, resolver: Resolvers::BillPayments
   field :bill_info, resolver: Resolvers::BillInfo
   field :budget_tracking, resolver: Resolvers::BudgetTracking
   field :budget_trackings, resolver: Resolvers::BudgetTrackings

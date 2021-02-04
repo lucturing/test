@@ -1,0 +1,104 @@
+module Bills
+  class Schedule
+    attr_reader :bill
+
+    delegate :frequency,
+             :day_one,
+             :day_two,
+             :month_one,
+             :month_two,
+             :starts_on,
+             to: :bill
+
+    def initialize(bill:)
+      @bill = bill
+    end
+
+    def date_one
+      d = starts_on < Date.today ? Date.today : starts_on
+      if frequency.in? %w[weekly every_other_week]
+        # day one is 1-7. wday is 0-6
+        d += 1.day while d.wday != (day_one - 1)
+        d
+      elsif frequency.in?(%w[monthly semi_monthly]) && !month_one
+        d += 1.day while d.day != day_one
+        d
+      else
+        return nil unless month_one && day_one
+        d = Date.parse("#{d.year}-#{month_one}-#{day_one}")
+      end
+
+      d = d <= Date.today ? d + modifier : d
+    end
+
+    def date_two
+      return nil unless frequency.in? %w[semi_monthly semi_yearly]
+      return nil unless day_two
+      d = starts_on
+      d =
+        if frequency.in?(%w[semi_monthly])
+          Date.parse("#{d.year}-#{d.month}-#{day_two}")
+        else
+          Date.parse("#{d.year}-#{month_two}-#{day_two}")
+        end
+      d = d <= Date.today ? d + modifier : d
+      d
+    end
+
+    def modifier
+      @modifier ||=
+        case frequency
+        when 'weekly'
+          1.week
+        when 'every_other_week'
+          2.weeks
+        when 'semi_monthly'
+          1.month
+        when 'monthly'
+          1.month
+        when 'semi_yearly'
+          1.year
+        when 'yearly'
+          1.year
+        else
+          0.days
+        end
+    end
+
+    def next_date
+      if frequency == 'onetime'
+        date_one < Date.today ? nil : date_one
+      else
+        list.reject { |d| d <= Date.today }[0]
+      end
+    end
+
+    def list(limit: 1.year.from_now)
+      dates = []
+      adjusted_limit =
+        frequency.in?(%w[yearly semi_yearly]) ? 2.year.from_now : limit
+
+      if frequency == 'onetime'
+        dates << date_one
+      elsif frequency.in? %w[weekly every_other_week monthly yearly]
+        d = date_one
+        while d <= adjusted_limit
+          dates << d
+          d += modifier
+        end
+      elsif frequency.in? %w[semi_monthly semi_yearly]
+        d = date_one
+        d2 = date_two
+
+        while d <= adjusted_limit
+          dates << d
+          d += modifier
+          dates << d2 if d2 <= adjusted_limit
+          d2 += modifier
+        end
+      end
+
+      dates.sort
+    end
+  end
+end

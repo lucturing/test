@@ -2,7 +2,10 @@ class Types::MutationType < Types::BaseObject
   field :abandon_pass_phone, mutation: Mutations::AbandonPassPhone
   field :claim_invitation, mutation: Mutations::ClaimInvitation
   field :create_analytics_event, mutation: Mutations::CreateAnalyticsEvent
+  field :create_bill, mutation: Mutations::CreateBill
   field :create_bill_counterparty, mutation: Mutations::CreateBillCounterparty
+  field :create_bill_from_external_account,
+        mutation: Mutations::CreateBillFromExternalAccount
   field :create_bill_payment, mutation: Mutations::CreateBillPayment
   field :create_category, mutation: Mutations::CreateCategory
   field :create_check_deposit, mutation: Mutations::CreateCheckDeposit
@@ -18,6 +21,7 @@ class Types::MutationType < Types::BaseObject
   field :create_transaction_note, mutation: Mutations::CreateTransactionNote
   field :create_transfer, mutation: Mutations::CreateTransfer
   field :create_user, mutation: Mutations::CreateUser
+  field :delete_bill, mutation: Mutations::DeleteBill
   field :delete_bill_counterparty, mutation: Mutations::DeleteBillCounterparty
   field :delete_bill_payment, mutation: Mutations::DeleteBillPayment
   field :delete_category, mutation: Mutations::DeleteCategory
@@ -30,6 +34,9 @@ class Types::MutationType < Types::BaseObject
   field :delete_recurring_transfer, mutation: Mutations::DeleteRecurringTransfer
   field :edit_account, mutation: Mutations::EditAccount
   field :edit_alert, mutation: Mutations::EditAlert
+  field :edit_bill, mutation: Mutations::EditBill
+  field :edit_bill_payment, mutation: Mutations::EditBillPayment
+  field :edit_bill_counterparty, mutation: Mutations::EditBillCounterparty
   field :edit_bill_info, mutation: Mutations::EditBillInfo
   field :edit_card, mutation: Mutations::EditCard
   field :edit_category, mutation: Mutations::EditCategory
@@ -48,8 +55,9 @@ class Types::MutationType < Types::BaseObject
   field :join_waitlist, mutation: Mutations::JoinWaitlist
   field :login, mutation: Mutations::Login
   field :mark_conversation_read, mutation: Mutations::MarkConversationRead
-
   field :relink_counterparty, mutation: Mutations::RelinkCounterparty
+  field :relink_plaid_item, mutation: Mutations::RelinkPlaidItem
+  field :remediate_bill_payment, mutation: Mutations::RemediateBillPayment
   field :reset_forgot_password, mutation: Mutations::ResetForgotPassword
   field :reset_partner_pass_device, mutation: Mutations::ResetPartnerPassDevice
   field :send_invitation_code, mutation: Mutations::SendInvitationCode
