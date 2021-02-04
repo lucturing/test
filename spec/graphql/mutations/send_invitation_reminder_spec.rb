@@ -54,7 +54,9 @@ describe Mutations::SendInvitationReminder do
       expect(Mailers::InvitationMailerJob).to receive(:perform_later).with(
         id: invitation.id
       )
-      expect(subject.resolve).to eq OpenStruct.new(ok: true, errors: [])
+      expect(subject.resolve).to eq OpenStruct.new(
+           ok: true, errors: [], invitation: invitation
+         )
     end
 
     it 'delivers the invitation now if specified' do

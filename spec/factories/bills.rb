@@ -1,0 +1,44 @@
+# == Schema Information
+#
+# Table name: bills
+#
+#  id                   :bigint           not null, primary key
+#  amount_basis         :string
+#  amount_in_cents      :integer          not null
+#  autopay_enabled_at   :datetime
+#  day_one              :integer          not null
+#  day_two              :integer
+#  deleted_at           :datetime
+#  frequency            :string           default("monthly"), not null
+#  month_one            :integer
+#  month_two            :integer
+#  name                 :string           not null
+#  notes                :text
+#  source_type          :string
+#  split_data           :jsonb            not null
+#  starts_on            :date             not null
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  account_id           :integer          not null
+#  bill_counterparty_id :integer
+#  creator_id           :integer          not null
+#  deleter_id           :integer
+#  source_id            :integer
+#
+# Indexes
+#
+#  index_bills_on_account_id                 (account_id)
+#  index_bills_on_autopay_enabled_at         (autopay_enabled_at)
+#  index_bills_on_bill_counterparty_id       (bill_counterparty_id)
+#  index_bills_on_deleted_at                 (deleted_at)
+#  index_bills_on_source_id                  (source_id)
+#  index_bills_on_source_type_and_source_id  (source_type,source_id)
+#
+FactoryBot.define do
+  factory :bill do
+    name { 'Bill' }
+    amount_in_cents { 100 }
+    day_one { 1 }
+    frequency { 'monthly' }
+  end
+end

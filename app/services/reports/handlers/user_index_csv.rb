@@ -92,16 +92,6 @@ module Reports
             false
           end
 
-        monthly_primary_logins = new_session_count(user: user, scope: 'month')
-
-        weekly_primary_logins = new_session_count(user: user, scope: 'week')
-
-        monthly_partner_logins =
-          new_session_count(user: user.partner, scope: 'month')
-
-        weekly_partner_logins =
-          new_session_count(user: user.partner, scope: 'week')
-
         first_funded_amount =
           if account
             account.trans.not_hold.credit.order(:occurred_at).first
@@ -155,10 +145,10 @@ module Reports
           user.relationships.active.last&.id,
           user.invitations.last&.created_at&.to_date,
           user.partner&.created_at&.to_date,
-          monthly_primary_logins,
-          monthly_partner_logins,
-          weekly_primary_logins,
-          weekly_partner_logins,
+          new_session_count(user: user, scope: 'month'),
+          new_session_count(user: user.partner, scope: 'month'),
+          new_session_count(user: user, scope: 'week'),
+          new_session_count(user: user.partner, scope: 'week'),
           account&.created_at&.to_date,
           account&.initially_funded_at&.to_date,
           cents_to_dollars_string(first_funded_amount),
@@ -170,7 +160,7 @@ module Reports
           cents_to_dollars_string(sum_of_total_debits),
           cents_to_dollars_string(total_credits_without_interest),
           cents_to_dollars_string(debit_interchange),
-          account&.bill_reserve_target_in_cents.to_i > 0,
+          user.bills.present?,
           user.goals.present?,
           has_recurring_trans
         ]
@@ -184,7 +174,7 @@ module Reports
           if scope == 'month'
             [Time.now.utc.beginning_of_month, Time.now.utc.end_of_month]
           else
-            [6.days.ago.beginning_of_day, Time.now.utc.end_of_day]
+            [Time.now.utc.beginning_of_week, Time.now.utc.end_of_week]
           end
 
         AnalyticsEvent.where(

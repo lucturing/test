@@ -4,6 +4,7 @@
 #
 #  id                           :bigint           not null, primary key
 #  bill_reserve_target_in_cents :integer          default(0), not null
+#  bill_reserve_window_days     :integer          default(14), not null
 #  cards_issued_at              :datetime
 #  close_requested_at           :datetime
 #  close_requester_type         :string

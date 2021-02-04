@@ -2,58 +2,136 @@
 #
 # Table name: bill_payments
 #
-#  id                   :bigint           not null, primary key
-#  amount_in_cents      :integer          not null
-#  canceled_at          :datetime
-#  canceler_type        :integer
-#  deliver_by_date      :date
-#  memo                 :string
-#  processed_at         :datetime
-#  send_date            :date             not null
-#  tp_error             :string
-#  tp_status            :string
-#  created_at           :datetime         not null
-#  updated_at           :datetime         not null
-#  account_id           :integer          not null
-#  bill_counterparty_id :integer          not null
-#  canceler_id          :integer
-#  creator_id           :integer          not null
-#  tp_id                :string
+#  id                     :bigint           not null, primary key
+#  amount_in_cents        :integer          not null
+#  bill_idempotency_key   :string
+#  canceled_at            :datetime
+#  canceler_type          :string
+#  cashed_on              :date
+#  context                :string           default("billpay"), not null
+#  deliver_by_date        :date
+#  due_date               :date             not null
+#  memo                   :string
+#  original_send_date     :date
+#  processed_at           :datetime
+#  remediation_expired_at :datetime
+#  send_date              :date             not null
+#  tp_error               :string
+#  tp_status              :string
+#  will_deliver           :boolean          default(TRUE), not null
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  account_id             :integer          not null
+#  bill_counterparty_id   :integer
+#  bill_id                :integer
+#  canceler_id            :integer
+#  creator_id             :integer          not null
+#  tp_id                  :string
 #
 # Indexes
 #
 #  index_bill_payments_on_account_id                  (account_id)
 #  index_bill_payments_on_bill_counterparty_id        (bill_counterparty_id)
+#  index_bill_payments_on_bill_id                     (bill_id)
+#  index_bill_payments_on_bill_idempotency_key        (bill_idempotency_key) UNIQUE
 #  index_bill_payments_on_canceled_at                 (canceled_at)
+#  index_bill_payments_on_cashed_on                   (cashed_on)
+#  index_bill_payments_on_context                     (context)
 #  index_bill_payments_on_deliver_by_date             (deliver_by_date)
 #  index_bill_payments_on_send_date_and_processed_at  (send_date,processed_at)
 #  index_bill_payments_on_tp_id                       (tp_id)
 #  index_bill_payments_on_tp_status                   (tp_status)
+#  index_bill_payments_on_will_deliver                (will_deliver)
 #
 class BillPayment < ApplicationRecord
+  ACH_BUFFER_DAYS = 3
+  CHECK_BUFFER_DAYS = 10
   CANCELED_STATUS = 'canceled'
 
   belongs_to :account
+  belongs_to :bill, optional: true
   belongs_to :creator, class_name: 'User'
-  belongs_to :bill_counterparty
+  belongs_to :bill_counterparty, optional: true
   belongs_to :canceler, polymorphic: true, optional: true
   has_many :trans
 
-  validates_presence_of :amount_in_cents,
-                        :creator_id,
-                        :account_id,
-                        :bill_counterparty_id
+  validates_presence_of :amount_in_cents, :creator_id, :account_id
 
-  def self.enqueue_eligible_for_update
-    all.where(
-      tp_status: [nil, 'pending', 'processing', 'sent'],
-      created_at: 30.days.ago.beginning_of_day..Time.now.utc
-    ).pluck(:id).map { |id| BillPayments::UpdaterJob.perform_later(id: id) }
+  before_create :set_bill_idempotency_key
+  before_create :set_send_date
+  before_save :set_send_date
+
+  scope :not_canceled, -> { where(canceled_at: nil) }
+
+  class << self
+    def enqueue_eligible_for_update
+      all.where(
+        tp_status: [nil, 'pending', 'processing', 'sent'],
+        created_at: 30.days.ago.beginning_of_day..Time.now.utc
+      ).where.not(tp_id: nil).pluck(:id).map do |id|
+        BillPayments::UpdaterJob.perform_later(id: id)
+      end
+    end
+
+    def enqueue_eligible_for_processing
+      all.where(send_date: Date.today).pluck(:id).map do |id|
+        BillPayments::ProcessorJob.perform_later(id: id)
+      end
+    end
+
+    def enqueue_eligible_for_expiry
+      all.where(
+        tp_status: 'canceled', canceler_id: nil, remediation_expired_at: nil
+      ).pluck(:id).map do |id|
+        BillPayments::RemediationExpiryJob.perform_later(id: id)
+      end
+    end
+  end
+
+  def editable?
+    Date.today < send_date
+  end
+
+  def eligible_for_remediation?
+    tp_status == 'canceled' && tp_id.nil?
+  end
+
+  def derived_send_date(d)
+    # return Date.today unless d
+    return d unless bill_counterparty
+    if bill_counterparty.payment_method == 'ach'
+      d - ACH_BUFFER_DAYS.days
+    elsif bill_counterparty.payment_method == 'check'
+      d - CHECK_BUFFER_DAYS.days
+    elsif bill_counterparty.payment_method == 'tracked'
+      d
+    end
+  end
+
+  def set_send_date(force_override: false)
+    return if !force_override && send_date.present?
+    unless bill_counterparty && bill_counterparty.payment_method.present?
+      self.send_date = due_date
+      return
+    end
+
+    self.send_date = derived_send_date(due_date)
+  end
+
+  def set_bill_idempotency_key
+    self.bill_idempotency_key =
+      if bill_id
+        Digest::MD5.hexdigest("bill-#{bill_id}-date-#{due_date}")
+      else
+        SecureRandom.hex
+      end
   end
 
   def mark_canceled(canceler:)
     return true if canceled?
+
     if tp_id
+      return false unless editable?
       response =
         Treasury::BillPayment.new.update(
           id: tp_id, params: { status: 'canceled' }
@@ -63,12 +141,22 @@ class BillPayment < ApplicationRecord
         update(
           canceled_at: Time.now.utc,
           canceler: canceler,
-          tp_status: response.data.status
+          tp_status: response.data.status,
+          bill_idempotency_key:
+            bill_id ? "#{bill_idempotency_key}-canceled-#{Time.now.to_i}" : nil
         )
       end
     else
-      update(canceled_at: Time.now.utc, canceler: canceler)
+      update(
+        canceled_at: Time.now.utc,
+        canceler: canceler,
+        tp_status: 'canceled',
+        bill_idempotency_key:
+          bill_id ? "#{bill_idempotency_key}-canceled-#{Time.now.to_i}" : nil
+      )
     end
+    bill.create_upcoming_payments if bill && bill&.active?
+    true
   end
 
   def update_from_tp
@@ -77,7 +165,11 @@ class BillPayment < ApplicationRecord
 
     if response.data
       d = response.data
-      update(tp_status: d.status, tp_error: d.error)
+      update(
+        tp_status: d.status,
+        tp_error: d.error,
+        deliver_by_date: d.deliver_by_date
+      )
     end
   end
 
@@ -86,6 +178,61 @@ class BillPayment < ApplicationRecord
       canceled_at.present? && tp_status == CANCELED_STATUS
     else
       canceled_at.present?
+    end
+  end
+
+  def tp_params
+    return nil unless bill_counterparty
+    {
+      account_id: account.tp_id,
+      amount: '%.2f' % (amount_in_cents.to_f / 100),
+      billpay_counterparty_id: bill_counterparty.tp_id,
+      memo: memo,
+      person_id: creator.tp_person_id,
+      start_date: send_date
+    }
+  end
+
+  def update_from_tp_data(data)
+    update(
+      tp_id: data.id,
+      processed_at: Time.now.utc,
+      tp_error: nil,
+      tp_status: data.status,
+      deliver_by_date: data.deliver_by_date
+    )
+  end
+
+  def enroll_in_tp
+    return false if tp_id.present? || tp_status == 'canceled'
+    return false if bill && !bill.active?
+    unless bill_counterparty&.tp_id.present? &&
+             bill_counterparty.payment_method != 'tracked'
+      return false
+    end
+    BillPayments::Registerer.new(payment: self).process(
+      retry_date_errors: send_date >= Date.today
+    )
+  end
+
+  def update_amount_and_reissue(amount_in_cents:)
+    return false unless amount_in_cents.to_i > 0
+    if tp_id
+      return false unless editable?
+      cancelation =
+        Treasury::BillPayment.new.update(
+          id: tp_id, params: { status: 'canceled' }
+        )
+      if cancelation.data && cancelation.data.status == 'canceled'
+        update(amount_in_cents: amount_in_cents)
+        BillPayments::Registerer.new(payment: self).process(
+          retry_date_errors: true
+        )
+      else
+        return false
+      end
+    else
+      update(amount_in_cents: amount_in_cents)
     end
   end
 end

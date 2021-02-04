@@ -45,7 +45,7 @@ module Activity
             user.partner&.first_name || 'your partner'
           }. 🥂"
 
-        if source && source.credit? && source.transfer
+        if source && source.is_a?(Tran) && source.credit? && source.transfer
           if source.transfer.creator_id == user.id
             "You deposited #{
               cents_to_dollars_string source.amount_in_cents

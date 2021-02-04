@@ -1,12 +1,13 @@
 module Mutations
   class CreateBillPayment < BaseMutation
-    description 'Creates a bill payment'
+    description 'Creates a bill payment from the checkbook'
 
     argument :bill_counterparty_id, ID, required: true
     argument :account_id, ID, required: true
     argument :amount_in_cents, Int, required: true
     argument :send_date, String, required: true
     argument :memo, String, required: false
+    argument :context, String, required: false
 
     field :bill_payment, Types::BillPaymentType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -16,7 +17,8 @@ module Mutations
       account_id:,
       amount_in_cents:,
       send_date:,
-      memo: nil
+      memo: nil,
+      context: 'checkbook'
     )
       unless current_user
         return(
@@ -59,7 +61,8 @@ module Mutations
             amount_in_cents: amount_in_cents,
             memo: memo,
             send_date: Date.parse(send_date),
-            bill_counterparty: bcp
+            bill_counterparty: bcp,
+            context: context
           }
         )
 
@@ -72,8 +75,8 @@ module Mutations
         OpenStruct.new(bill_payment: bill_payment, errors: [])
       else
         log_event(
-          name: 'bill-counterparty-creation-failed',
-          source: 'Mutations::CreateBillCounterparty',
+          name: 'bill-payment-creation-failed',
+          source: 'Mutations::CreateBillPayment',
           data: { errors: creator.errors.flatten }
         )
         OpenStruct.new(

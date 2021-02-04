@@ -33,5 +33,27 @@
 require 'rails_helper'
 
 RSpec.describe BillCounterparty, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+  let(:bcp) { create(:bill_counterparty, creator: user, account: account) }
+
+  describe '#update_bills_from_activation' do
+    let(:bill) do
+      create(
+        :bill,
+        creator: user,
+        account: account,
+        bill_counterparty: bcp,
+        starts_on: Date.today
+      )
+    end
+    let(:bp) { bill.bill_payments.last }
+
+    it 'force updates the send date when called' do
+      expected = 2.days.from_now
+      bp.update(send_date: expected)
+      bcp.update_bills_from_activation
+      expect(bp.reload.send_date).to_not eq expected
+    end
+  end
 end

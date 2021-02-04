@@ -50,7 +50,7 @@ RSpec.describe Activity::Goals::RecurringTransferCreated do
       subject.process
     end
 
-    it 'sends a push notification with expected args', focus: true do
+    it 'sends a push notification with expected args' do
       pn =
         PushNotifications::Creator.new(
           user: user, title: '', body: '', event: '', meta: {}
