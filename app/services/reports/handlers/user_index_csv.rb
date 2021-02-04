@@ -92,16 +92,6 @@ module Reports
             false
           end
 
-        monthly_primary_logins = new_session_count(user: user, scope: 'month')
-
-        weekly_primary_logins = new_session_count(user: user, scope: 'week')
-
-        monthly_partner_logins =
-          new_session_count(user: user.partner, scope: 'month')
-
-        weekly_partner_logins =
-          new_session_count(user: user.partner, scope: 'week')
-
         first_funded_amount =
           if account
             account.trans.not_hold.credit.order(:occurred_at).first
@@ -155,10 +145,10 @@ module Reports
           user.relationships.active.last&.id,
           user.invitations.last&.created_at&.to_date,
           user.partner&.created_at&.to_date,
-          monthly_primary_logins,
-          monthly_partner_logins,
-          weekly_primary_logins,
-          weekly_partner_logins,
+          new_session_count(user: user, scope: 'month'),
+          new_session_count(user: user.partner, scope: 'month'),
+          new_session_count(user: user, scope: 'week'),
+          new_session_count(user: user.partner, scope: 'week'),
           account&.created_at&.to_date,
           account&.initially_funded_at&.to_date,
           cents_to_dollars_string(first_funded_amount),
