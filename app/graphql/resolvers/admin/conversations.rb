@@ -64,9 +64,9 @@ module Resolvers
             convos.where(helpdesk_status: 'pending')
           elsif filter == 'mine'
             convos.where(assigned_admin_id: current_admin.id)
-          elsif filter == 'product_raised'
+          elsif filter == 'product raised'
             convos.where(product_raised: true)
-          elsif filter == 'all' || filter == 'non_support'
+          elsif filter == 'all' || filter == 'non support'
             convos
           else
             convos.where(helpdesk_status: filter)
