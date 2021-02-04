@@ -58,7 +58,7 @@ module Accounts
 
     def bill_reserve_target_balance
       bill_payments_in_reserve_window.pluck(:amount_in_cents).sum.abs +
-        bill_info.data.map { |d| d['amountInCents'] }.sum
+        bill_info.data.map { |d| d['amountInCents'].to_i }.sum
     end
 
     def bill_info
