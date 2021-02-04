@@ -170,7 +170,7 @@ module Reports
           cents_to_dollars_string(sum_of_total_debits),
           cents_to_dollars_string(total_credits_without_interest),
           cents_to_dollars_string(debit_interchange),
-          account&.bill_reserve_target_in_cents.to_i > 0,
+          user.bills.present?,
           user.goals.present?,
           has_recurring_trans
         ]
