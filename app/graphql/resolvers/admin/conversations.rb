@@ -4,6 +4,7 @@ module Resolvers
       PER_PAGE = 50
 
       argument :filter, String, required: false
+      argument :sub_filter, String, required: false
       argument :page, Integer, required: false
       argument :user_id,
                ID,
@@ -11,13 +12,15 @@ module Resolvers
                description: 'If you want conversations for a specific user'
       type Types::AdminConversationsPaginationType, null: true
 
-      def resolve(filter: 'open', page: 1, user_id: nil)
+      def resolve(filter: 'open', sub_filter: nil, page: 1, user_id: nil)
         unless current_admin
           return OpenStruct.new(conversations: [], page_count: 1)
         end
         AdminLog.create(
           action: 'Resolvers::Admin::Conversations',
-          params: { filter: filter, page: page, user_id: user_id },
+          params: {
+            filter: filter, sub_filter: sub_filter, page: page, user_id: user_id
+          },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser)
@@ -68,6 +71,8 @@ module Resolvers
           else
             convos.where(helpdesk_status: filter)
           end
+
+        convos = convos.where(convo_status: sub_filter) if sub_filter.present?
 
         return(
           OpenStruct.new(
