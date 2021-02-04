@@ -10,11 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-<<<<<<< HEAD
-ActiveRecord::Schema.define(version: 2021_02_03_213526) do
-=======
 ActiveRecord::Schema.define(version: 2021_02_03_195114) do
->>>>>>> 588170cc95b05a967c2ef3515e5c2db55d32f09d
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -232,11 +228,7 @@ ActiveRecord::Schema.define(version: 2021_02_03_195114) do
     t.string "city"
     t.string "state"
     t.string "zipcode"
-<<<<<<< HEAD
-    t.string "name", null: false
-=======
     t.string "name"
->>>>>>> 588170cc95b05a967c2ef3515e5c2db55d32f09d
     t.string "tp_id"
     t.datetime "tp_registered_at"
     t.integer "deleter_id"
@@ -245,11 +237,7 @@ ActiveRecord::Schema.define(version: 2021_02_03_195114) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "external_account_id"
-<<<<<<< HEAD
-    t.string "payment_method", default: "check", null: false
-=======
     t.string "payment_method", default: "tracked", null: false
->>>>>>> 588170cc95b05a967c2ef3515e5c2db55d32f09d
     t.string "merchant_code"
     t.string "requested_payment_method"
     t.index ["account_id"], name: "index_bill_counterparties_on_account_id"
@@ -289,23 +277,17 @@ ActiveRecord::Schema.define(version: 2021_02_03_195114) do
     t.date "due_date", null: false
     t.date "cashed_on"
     t.string "canceler_type"
-<<<<<<< HEAD
-=======
     t.boolean "will_deliver", default: true, null: false
     t.datetime "remediation_expired_at"
     t.date "original_send_date"
     t.string "context", default: "billpay", null: false
->>>>>>> 588170cc95b05a967c2ef3515e5c2db55d32f09d
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
     t.index ["bill_idempotency_key"], name: "index_bill_payments_on_bill_idempotency_key", unique: true
     t.index ["canceled_at"], name: "index_bill_payments_on_canceled_at"
     t.index ["cashed_on"], name: "index_bill_payments_on_cashed_on"
-<<<<<<< HEAD
-=======
     t.index ["context"], name: "index_bill_payments_on_context"
->>>>>>> 588170cc95b05a967c2ef3515e5c2db55d32f09d
     t.index ["deliver_by_date"], name: "index_bill_payments_on_deliver_by_date"
     t.index ["send_date", "processed_at"], name: "index_bill_payments_on_send_date_and_processed_at"
     t.index ["tp_id"], name: "index_bill_payments_on_tp_id"
