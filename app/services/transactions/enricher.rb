@@ -44,7 +44,7 @@ module Transactions
           Processors::Transfer.new(tx: t, category: transfer_category).process
         elsif t.check_deposit_id.present? && t.category_editor_id.nil? ||
               t.name.include?(MOBILE_DEPOSIT)
-          Processors::CheckDeposit.new(tx: t, category: other_income_cateogry)
+          Processors::CheckDeposit.new(tx: t, category: other_income_category)
         end
       end
     end
