@@ -21,6 +21,8 @@
 #
 
 class Comment < ApplicationRecord
+  attr_accessor :skip_notifications
+
   belongs_to :creator, polymorphic: true, optional: true
   belongs_to :conversation
   has_many :comment_read_receipts
@@ -40,6 +42,7 @@ class Comment < ApplicationRecord
   end
 
   def send_notifications
+    return if skip_notifications
     if creator.is_a? Admin
       User.where(id: (conversation.user_ids.map(&:to_i) - [creator_id]))
         .map do |user|

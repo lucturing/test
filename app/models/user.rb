@@ -109,7 +109,8 @@ class User < ApplicationRecord
     aditi: 'aditi@askzeta.com',
     aditi2: 'aditishekar@gmail.com',
     jess: 'jessica@askzeta.com',
-    jess2: 'jtskeete@gmail.com'
+    jess2: 'jtskeete@gmail.com',
+    simon: 'simon@askzeta.com'
   }
 
   PFM_ROLE_FLAG = 'joint_cards'
@@ -268,5 +269,17 @@ class User < ApplicationRecord
     end
     return Conversation.none unless unread.present?
     conversations.where(id: unread.map(&:id))
+  end
+
+  def internal_status
+    if main_account
+      return 'closed' if main_account.closed?
+      return 'locked' if main_account.tp_locked
+      'active'
+    elsif account_applications.present?
+      account_applications.first.status
+    else
+      'incomplete'
+    end
   end
 end
