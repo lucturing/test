@@ -80,8 +80,7 @@ describe Resolvers::TransfersForGoal do
     end
 
     context 'with an authenticated user' do
-      it 'returns all returns transfers the user can see for include_all',
-         focus: true do
+      it 'returns all returns transfers the user can see for include_all' do
         expect(subject.resolve(goal_id: goal.id)).to match_array [
                       book_xfer,
                       single_disbursement_xfer
