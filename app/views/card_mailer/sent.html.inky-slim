@@ -12,9 +12,9 @@ container{style="background-color: #F8F8F8;"}
         | Your Zeta Joint Card has been shipped to the address below. Expect it to arrive within the next 7-10 days.
         br
         br
-        | #{@user.profile.street_address_1}, #{@user.profile.street_address_2}
+        | #{@user.cards_delivery_address_obj.street_address_1}, #{@user.cards_delivery_address_obj.street_address_2}
         br
-        | #{@user.profile.city} #{@user.profile.zipcode}
+        | #{@user.cards_delivery_address_obj.city}, #{@user.cards_delivery_address_obj.state} #{@user.cards_delivery_address_obj.zipcode}
         br
       p
         | If this isn't the right address, message us via the Zeta Card App.
