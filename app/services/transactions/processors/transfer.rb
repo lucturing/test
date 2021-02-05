@@ -18,7 +18,7 @@ module Transactions
           return false
         end
         tx.update(
-          category: category,
+          category: tx.category_editor_id.present? ? tx.category : category,
           original_category: tx.category.name,
           name: tx.name_editor_id.present? ? tx.name : name,
           original_name: tx.name,
