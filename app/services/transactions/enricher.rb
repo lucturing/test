@@ -50,11 +50,11 @@ module Transactions
     def handle_local_modifications
       transactions.map do |tx|
         if returned_transfer_detected?(tx)
-          Processors::ReturnedTransferClawback.new(tx: t).process
-        elsif transfer_detected?(t)
-          Processors::Transfer.new(tx: t, category: transfer_category).process
-        elsif check_deposit_detected?(t)
-          Processors::CheckDeposit.new(tx: t, category: other_income_category)
+          Processors::ReturnedTransferClawback.new(tx: tx).process
+        elsif transfer_detected?(tx)
+          Processors::Transfer.new(tx: tx, category: transfer_category).process
+        elsif check_deposit_detected?(tx)
+          Processors::CheckDeposit.new(tx: tx, category: other_income_category)
         end
       end
     end
