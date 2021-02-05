@@ -9,7 +9,7 @@ module Mutations
       argument :label, String, required: false
       argument :sublabel, String, required: false
       argument :product_raised, Boolean, required: false
-      argument :convo_status, String, required: false
+      argument :status, String, required: false
 
       field :conversation, Types::AdminConversationType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -21,7 +21,7 @@ module Mutations
         label: nil,
         sublabel: nil,
         product_raised: nil,
-        convo_status: nil
+        status: nil
       )
         unless current_admin
           return(
@@ -84,7 +84,7 @@ module Mutations
           conversation.update(product_raised: product_raised)
         end
 
-        conversation.update(convo_status: convo_status) if convo_status != nil
+        conversation.update(status: status) if status != nil
 
         AdminLog.create(
           action: 'Mutations::Admin::EditConversation',
