@@ -26,7 +26,6 @@ module Resolvers
             from_id: goal_id
           )
         )
-      binding.pry
       base =
         base.unprocessed.where('process_at >= ?', 1.week.ago).includes(
           :disbursements,
