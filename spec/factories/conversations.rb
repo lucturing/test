@@ -13,7 +13,7 @@
 #  received_helpdesk_autoresponse :datetime
 #  resolved_at                    :datetime
 #  source_type                    :string
-#  status                         :string
+#  status                         :string           default("unread"), not null
 #  subject                        :text
 #  sublabel                       :string
 #  created_at                     :datetime         not null
