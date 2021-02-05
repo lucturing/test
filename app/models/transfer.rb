@@ -76,26 +76,34 @@ class Transfer < ApplicationRecord
   after_create :ensure_disbursements
   after_create :notify_creator_partner
 
-  def self.enqueue_ready_transfers
-    # Transfers are enqueued for 18:45 hour mark. Job runs at 18:00
-    ids_to_enqueue =
-      unprocessed.where('process_at <= ?', Treasury::Ach.next_standard_time)
-        .pluck(:id)
-    ids_to_enqueue.map do |id|
-      Transfers::SubmittalJob.perform_later(transfer_id: id)
+  class << self
+    def enqueue_ready_transfers
+      # Transfers are enqueued for 18:45 hour mark. Job runs at 18:00
+      ids_to_enqueue =
+        unprocessed.where('process_at <= ?', Treasury::Ach.next_standard_time)
+          .pluck(:id)
+      ids_to_enqueue.map do |id|
+        Transfers::SubmittalJob.perform_later(transfer_id: id)
+      end
+      ids_to_enqueue
     end
-    ids_to_enqueue
-  end
 
-  def self.enqueue_status_checks
-    where.not(processed_at: nil).where.not(tp_id: nil).where.not(
-      status: COMPLETED_STATUSES
-    ).pluck(:id).map do |id|
-      Transfers::StatusUpdaterJob.perform_later(transfer_id: id)
+    def enqueue_status_checks
+      where.not(processed_at: nil).where.not(tp_id: nil).where.not(
+        status: COMPLETED_STATUSES
+      ).pluck(:id).map do |id|
+        Transfers::StatusUpdaterJob.perform_later(transfer_id: id)
+      end
+      where.not(processed_at: nil).where.not(tp_id: nil).where(status: 'sent')
+        .where('processed_at >= ?', 10.days.ago).pluck(:id).map do |id|
+        Transfers::StatusUpdaterJob.perform_later(transfer_id: id)
+      end
     end
-    where.not(processed_at: nil).where.not(tp_id: nil).where(status: 'sent')
-      .where('processed_at >= ?', 10.days.ago).pluck(:id).map do |id|
-      Transfers::StatusUpdaterJob.perform_later(transfer_id: id)
+
+    def external_for_account_on_hold(account:, range_end: 1.month.from_now)
+      Transfer.where(from_type: 'Counterparty', to: account).or(
+        Transfer.where(from_type: 'Counterparty', to: account.users.first.goals)
+      ).where(status: 'sent').where(completion_estimate: Date.today..range_end)
     end
   end
 

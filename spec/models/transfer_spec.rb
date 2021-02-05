@@ -82,6 +82,60 @@ RSpec.describe Transfer, type: :model do
   describe '.enqueue_ready_transfers' do
   end
 
+  describe '.external_for_account_on_hold' do
+    let!(:xfer_for_account) do
+      create(
+        :transfer,
+        from: cp,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        process_at: Time.now.utc,
+        processed_at: Time.now.utc,
+        service: Transfer::DEFAULT_SERVICE,
+        completion_estimate: 2.days.from_now,
+        status: 'sent'
+      )
+    end
+    let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
+
+    let!(:xfer_for_account_goal) do
+      create(
+        :transfer,
+        from: cp,
+        to: goal,
+        creator: user,
+        amount_in_cents: 10_000,
+        process_at: Time.now.utc,
+        processed_at: Time.now.utc,
+        service: Transfer::DEFAULT_SERVICE,
+        completion_estimate: 2.days.from_now,
+        status: 'sent'
+      )
+    end
+
+    let!(:xfer_for_account_goal_book) do
+      create(
+        :transfer,
+        from: account,
+        to: goal,
+        creator: user,
+        amount_in_cents: 10_000,
+        process_at: Time.now.utc,
+        processed_at: Time.now.utc,
+        service: Transfer::DEFAULT_SERVICE,
+        completion_estimate: Date.today,
+        status: 'sent'
+      )
+    end
+
+    it 'returns the expected transfers' do
+      expect(
+        Transfer.external_for_account_on_hold(account: account).pluck(:id)
+      ).to match_array [xfer_for_account.id, xfer_for_account_goal.id]
+    end
+  end
+
   describe '.enqueue_status_checks' do
     let(:external_xfer) do
       create(
