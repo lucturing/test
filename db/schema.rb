@@ -981,6 +981,7 @@ ActiveRecord::Schema.define(version: 2021_02_05_153754) do
     t.integer "name_editor_id"
     t.string "tp_billpay_payment_id"
     t.integer "bill_payment_id"
+    t.string "original_description"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
