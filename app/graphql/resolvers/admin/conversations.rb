@@ -47,7 +47,7 @@ module Resolvers
             .where(helpdesk: true)
 
         convos =
-          if filter == 'non_support'
+          if filter == 'non support'
             convos.where(code: ::Conversation::GENERAL_CODE)
           else
             convos.where(
@@ -56,23 +56,17 @@ module Resolvers
           end
 
         convos =
-          if filter == 'open'
-            convos.where.not(helpdesk_status: 'resolved')
-          elsif filter == 'resolved'
-            convos.where(helpdesk_status: 'resolved')
-          elsif filter == 'unassigned'
-            convos.where(helpdesk_status: 'pending')
-          elsif filter == 'mine'
+          if filter == 'mine'
             convos.where(assigned_admin_id: current_admin.id)
           elsif filter == 'product raised'
             convos.where(product_raised: true)
-          elsif filter == 'all' || filter == 'non support'
-            convos
           else
-            convos.where(helpdesk_status: filter)
+            convos
           end
 
-        convos = convos.where(status: sub_filter) if sub_filter.present?
+        if sub_filter.present? && sub_filter != 'all'
+          convos = convos.where(status: sub_filter)
+        end
 
         return(
           OpenStruct.new(
