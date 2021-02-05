@@ -42,7 +42,8 @@ describe Resolvers::TransfersForGoal do
       effects: [
         { to_id: goal.id, to_type: 'Goal', amount_in_cents: 5000 },
         { to_id: account.id, to_type: 'Account', amount_in_cents: 5000 }
-      ]
+      ],
+      creator: user
     )
   end
 
@@ -59,7 +60,8 @@ describe Resolvers::TransfersForGoal do
 
   let!(:single_disbursement) do
     single_disbursement_xfer.disbursements.create(
-      effects: [{ to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_000 }]
+      effects: [{ to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_000 }],
+      creator: user
     )
   end
 
@@ -105,10 +107,9 @@ describe Resolvers::TransfersForGoal do
     end
 
     it 'should return the expected response' do
-      puts response.inspect
-      expect(response.data['transfers'].map(&:id)).to match_array [
-                    book_xfer.id.to_s,
-                    single_disbursement_xfer.id.to_s
+      expect(response.data['transfersForGoal']).to match_array [
+                    { 'id' => book_xfer.id.to_s },
+                    { 'id' => single_disbursement_xfer.id.to_s }
                   ]
     end
   end
