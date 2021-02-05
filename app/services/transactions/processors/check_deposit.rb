@@ -13,7 +13,7 @@ module Transactions
       end
 
       def process
-        t.update(category: category, original_category: category.name)
+        tx.update(category: category, original_category: category.name)
       end
     end
   end
