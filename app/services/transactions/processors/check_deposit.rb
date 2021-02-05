@@ -13,7 +13,12 @@ module Transactions
       end
 
       def process
-        t.update(category: category, original_category: category.name)
+        unless tx.category_editor_id
+          tx.update(category: category, original_category: category.name)
+        end
+        if tx.check_deposit.memo && tx.notes.empty?
+          tx.notes.create(body: tx.check_deposit.memo)
+        end
       end
     end
   end
