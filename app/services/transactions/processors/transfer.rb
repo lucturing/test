@@ -60,7 +60,9 @@ module Transactions
             "#{transfer.creator.first_name}'s"
           end
 
-        str += " #{transfer.frequency}" if transfer.recurring_transfer
+        if transfer.recurring_transfer
+          str += " #{transfer.frequency.humanize.downcase}"
+        end
 
         str += " transfer from #{from_name} to #{to_name}"
         str
