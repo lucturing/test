@@ -16,15 +16,15 @@ module Resolvers
         unless current_admin
           return OpenStruct.new(conversations: [], page_count: 1)
         end
-        AdminLog.create(
-          action: 'Resolvers::Admin::Conversations',
-          params: {
-            filter: filter, sub_filter: sub_filter, page: page, user_id: user_id
-          },
-          admin: current_admin,
-          ip_address: context.dig(:log_params, :ip_address),
-          browser: context.dig(:log_params, :browser)
-        )
+        # AdminLog.create(
+        #   action: 'Resolvers::Admin::Conversations',
+        #   params: {
+        #     filter: filter, sub_filter: sub_filter, page: page, user_id: user_id
+        #   },
+        #   admin: current_admin,
+        #   ip_address: context.dig(:log_params, :ip_address),
+        #   browser: context.dig(:log_params, :browser)
+        # )
 
         if user_id
           user = ::User.find_by(id: user_id)
@@ -72,7 +72,7 @@ module Resolvers
             convos.where(helpdesk_status: filter)
           end
 
-        convos = convos.where(convo_status: sub_filter) if sub_filter.present?
+        convos = convos.where(status: sub_filter) if sub_filter.present?
 
         return(
           OpenStruct.new(
