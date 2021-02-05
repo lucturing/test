@@ -12,7 +12,7 @@ module PlaidApi
       unless counterparty.present?
         raise Exception.new(
                 "Counterparty with id #{
-                  params.counterparty_id
+                  @params.counterparty_id
                 } could not be found"
               )
       end
