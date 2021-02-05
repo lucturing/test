@@ -129,23 +129,24 @@ module Transactions
 
     def params_from_data
       {
+        account: account,
         account_balance_in_cents: (BigDecimal(data.balance) * 100).to_i,
         amount_in_cents: (BigDecimal(data.amount) * 100).to_i,
         check_number: data.check_number,
         description: data.desc,
         fingerprint: data.fingerprint,
-        original_name: data.summary,
         name: data.summary,
+        original_name: data.summary,
+        original_description: data.desc,
         occurred_at: DateTime.parse(data.date),
         pending: false,
-        tp_type: data.type || 'purchase',
-        wire: data.wire,
-        account: account,
         tp_ach_id: data.ach_id,
-        tp_check_id: data.check_id,
-        tp_wire_id: data.wire_id,
         tp_billpay_payment_id: data.billpay_payment_id,
-        tp_id: data.id
+        tp_check_id: data.check_id,
+        tp_type: data.type || 'purchase',
+        tp_wire_id: data.wire_id,
+        tp_id: data.id,
+        wire: data.wire
       }
     end
   end

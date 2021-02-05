@@ -60,13 +60,15 @@ module Mutations
                'A collection of any disbursements for the transfer aside from the `to` object'
 
     field :recurring_transfer, Types::RecurringTransferType, null: true
+    field :first_transfer, Types::TransferType, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(**args)
       unless current_user
         return(
           OpenStruct.new(
-            recurring_transfer: [],
+            recurring_transfer: nil,
+            first_transfer: nil,
             errors: [error_response('user', 'must be signed in')]
           )
         )
@@ -82,7 +84,10 @@ module Mutations
           data: { id: creator.recurring_transfer.id }
         )
         OpenStruct.new(
-          recurring_transfer: creator.recurring_transfer, errors: []
+          recurring_transfer: creator.recurring_transfer,
+          first_transfer:
+            creator.recurring_transfer.transfers.order(:process_at).first,
+          errors: []
         )
       else
         log_event(
@@ -92,6 +97,7 @@ module Mutations
         )
         OpenStruct.new(
           recurring_transfer: nil,
+          first_transfer: nil,
           errors:
             creator.errors.flatten.map do |e|
               error_response(e[:field], e[:error])
