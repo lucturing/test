@@ -4,7 +4,7 @@ module Transactions
     OTHER_INCOME_CAT_NAME = 'other income'
     TRANSFER_NAME = 'ext-xfer'
     TRANSFER_NAME_2 = 'extxfer'
-    MOBILE_DEPOSIT = 'Mobile Deposit - ID:'
+    MOBILE_DEPOSIT = 'mobile deposit'
     RETURNED_TRANSFER_MATCHER = 'ach return r'
 
     attr_reader :transactions, :account
@@ -31,19 +31,29 @@ module Transactions
       enrich_from_bureau
     end
 
-    def handle_local_modifications
-      transactions.map do |t|
-        if t.name.downcase.include?(RETURNED_TRANSFER_MATCHER) &&
-             t.transfer_id.nil?
-          Processors::ReturnedTransferClawback.new(tx: t).process
-          next
-        end
+    def transfer_detected?(tx)
+      tx.transfer_id.present? && tx.category_editor_id.nil? ||
+        tx.name.downcase.include?(TRANSFER_NAME) ||
+        tx.name.downcase.include?(TRANSFER_NAME_2)
+    end
 
-        if t.transfer_id.present? && t.category_editor_id.nil? ||
-             t.name.include?(TRANSFER_NAME) || t.name.include?(TRANSFER_NAME_2)
+    def check_deposit_detected?(tx)
+      tx.check_deposit_id.present? && tx.category_editor_id.nil? ||
+        tx.name.downcase.include?(MOBILE_DEPOSIT)
+    end
+
+    def returned_transfer_detected?(tx)
+      tx.name.downcase.include?(RETURNED_TRANSFER_MATCHER) &&
+        tx.transfer_id.nil?
+    end
+
+    def handle_local_modifications
+      transactions.map do |tx|
+        if returned_transfer_detected?(tx)
+          Processors::ReturnedTransferClawback.new(tx: t).process
+        elsif transfer_detected?(t)
           Processors::Transfer.new(tx: t, category: transfer_category).process
-        elsif t.check_deposit_id.present? && t.category_editor_id.nil? ||
-              t.name.include?(MOBILE_DEPOSIT)
+        elsif check_deposit_detected?(t)
           Processors::CheckDeposit.new(tx: t, category: other_income_category)
         end
       end
