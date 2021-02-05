@@ -4,6 +4,7 @@ module Resolvers
       PER_PAGE = 50
 
       argument :filter, String, required: false
+      argument :sub_filter, String, required: false
       argument :page, Integer, required: false
       argument :user_id,
                ID,
@@ -11,17 +12,19 @@ module Resolvers
                description: 'If you want conversations for a specific user'
       type Types::AdminConversationsPaginationType, null: true
 
-      def resolve(filter: 'open', page: 1, user_id: nil)
+      def resolve(filter: 'open', sub_filter: nil, page: 1, user_id: nil)
         unless current_admin
           return OpenStruct.new(conversations: [], page_count: 1)
         end
-        AdminLog.create(
-          action: 'Resolvers::Admin::Conversations',
-          params: { filter: filter, page: page, user_id: user_id },
-          admin: current_admin,
-          ip_address: context.dig(:log_params, :ip_address),
-          browser: context.dig(:log_params, :browser)
-        )
+        # AdminLog.create(
+        #   action: 'Resolvers::Admin::Conversations',
+        #   params: {
+        #     filter: filter, sub_filter: sub_filter, page: page, user_id: user_id
+        #   },
+        #   admin: current_admin,
+        #   ip_address: context.dig(:log_params, :ip_address),
+        #   browser: context.dig(:log_params, :browser)
+        # )
 
         if user_id
           user = ::User.find_by(id: user_id)
@@ -61,13 +64,15 @@ module Resolvers
             convos.where(helpdesk_status: 'pending')
           elsif filter == 'mine'
             convos.where(assigned_admin_id: current_admin.id)
-          elsif filter == 'product_raised'
+          elsif filter == 'product raised'
             convos.where(product_raised: true)
-          elsif filter == 'all' || filter == 'non_support'
+          elsif filter == 'all' || filter == 'non support'
             convos
           else
             convos.where(helpdesk_status: filter)
           end
+
+        convos = convos.where(status: sub_filter) if sub_filter.present?
 
         return(
           OpenStruct.new(
