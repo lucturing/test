@@ -77,7 +77,7 @@ module Resolvers
           range_start: group[0],
           range_end: group[1],
           grouping: grouping,
-          appended_opts: { frequency: freq }
+          appended_opts: { frequency: frequency }
         ).data
       end
     end
