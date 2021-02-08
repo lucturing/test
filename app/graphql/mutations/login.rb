@@ -44,21 +44,6 @@ module Mutations
       user = pfm_user.user
 
       if !user
-        unless email.include?('askzeta.com') || pfm_user.present? ||
-                 BetaEmail.exists?(email: email)
-          return(
-            OpenStruct.new(
-              {
-                user: nil,
-                token: nil,
-                needs_beta_listed: true,
-                errors: [error_response('email', 'Must be on the beta list')],
-                new_user: true,
-                pending_invitation_token: nil
-              }
-            )
-          )
-        end
         pending_invitation = Invitation.find_by(email: email)
         if pending_invitation
           return(
