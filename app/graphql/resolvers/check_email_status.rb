@@ -36,10 +36,6 @@ module Resolvers
         )
       end
 
-      beta_listed =
-        email.include?('askzeta.com') || pfm_user.present? ||
-          BetaEmail.where('lower(email) = ?', email.downcase).exists?
-
       if pfm_user
         return(
           OpenStruct.new(
@@ -48,7 +44,7 @@ module Resolvers
             pending_invitation_token: nil,
             first_name: pfm_user&.first_name,
             partner_first_name: nil,
-            beta_listed: beta_listed
+            beta_listed: true
           )
         )
       end
@@ -59,7 +55,7 @@ module Resolvers
         pending_invitation_token: nil,
         first_name: nil,
         partner_first_name: nil,
-        beta_listed: beta_listed
+        beta_listed: true
       )
     end
   end
