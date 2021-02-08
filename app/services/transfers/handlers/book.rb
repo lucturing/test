@@ -30,7 +30,11 @@ module Transfers
         create_trans
         debit_from_goal if from.is_a?(Goal)
         credit_to_goal if to.is_a?(Goal)
-        transfer.update(status: 'sent', processed_at: Time.now.utc)
+        transfer.update(
+          status: 'sent',
+          processed_at: Time.now.utc,
+          transaction_appeared_at: Time.now.utc
+        )
         if transfer.creator.partner
           ActivityEvent.create(
             event: Activity::Transfers::BookProcessed::EVENT,

@@ -37,36 +37,15 @@ describe Mutations::Login do
     end
 
     context 'with a valid password' do
-      context 'and not betalisted' do
-        it 'returns the expected response' do
-          resp = subject.resolve(email: pfm_user.email, password: 'P@ssw0rd')
-          expect(resp[:token]).to_not eq nil
-          verify = AuthToken.verify(resp[:token])
-          expect(verify.payload[:pfm_user_id]).to eq pfm_user.id
-          expect(resp[:user]).to_not eq nil
-          expect(resp[:errors]).to eq []
-          expect(resp[:new_user]).to eq true
-          expect(resp[:needs_beta_listed]).to eq false
-        end
-      end
-
-      context 'and betalisted' do
-        before do
-          BetaEmail.create(
-            email: pfm_user.email, creator: create(:system_account_admin)
-          )
-        end
-
-        it 'should return an auth token with the and a new user' do
-          resp = subject.resolve(email: pfm_user.email, password: 'P@ssw0rd')
-          expect(resp[:token]).to_not eq nil
-          verify = AuthToken.verify(resp[:token])
-          expect(verify.payload[:pfm_user_id]).to eq pfm_user.id
-          expect(resp[:user]).to_not eq nil
-          expect(resp[:errors]).to eq([])
-          expect(resp[:new_user]).to eq true
-          expect(resp[:needs_beta_listed]).to eq false
-        end
+      it 'should return an auth token with the and a new user' do
+        resp = subject.resolve(email: pfm_user.email, password: 'P@ssw0rd')
+        expect(resp[:token]).to_not eq nil
+        verify = AuthToken.verify(resp[:token])
+        expect(verify.payload[:pfm_user_id]).to eq pfm_user.id
+        expect(resp[:user]).to_not eq nil
+        expect(resp[:errors]).to eq([])
+        expect(resp[:new_user]).to eq true
+        expect(resp[:needs_beta_listed]).to eq false
       end
     end
   end

@@ -26,6 +26,7 @@ module Resolvers
             from_id: goal_id
           )
         )
+      base = base.where.not(recurring_transfer_id: nil)
 
       base =
         base.unprocessed.where('process_at >= ?', 1.week.ago).includes(
