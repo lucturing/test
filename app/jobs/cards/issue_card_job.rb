@@ -26,7 +26,9 @@ module Cards
         cir.update(processed_at: Time.now.utc)
       rescue Treasury::Errors::CardIssueError => e
         return true if ENV['SERVER_ENV'] != 'production'
-        Raven.capture_message(e.message, extra: { card_issue_record_id: id })
+        if cir.created_at >= 5.minutes.ago
+          Raven.capture_message(e.message, extra: { card_issue_record_id: id })
+        end
         IssueCardJob.set(wait_until: 2.minutes.from_now).perform_later(id: id)
       end
     end
