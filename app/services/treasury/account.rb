@@ -72,7 +72,11 @@ module Treasury
       # bomb out if the account already exists
       return nil if ::Account.find_by(tp_id: d[:tp_id])
 
-      @account = ::Account.create(d)
+      begin
+        @account = ::Account.create(d)
+      rescue ActiveRecord::RecordNotUnique # its already in flight
+        return nil
+      end
       account_application.users.map do |user|
         account.account_ownerships.create(user: user)
       end
