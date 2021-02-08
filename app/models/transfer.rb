@@ -77,6 +77,7 @@ class Transfer < ApplicationRecord
   before_create :estimate_completion
   after_create :ensure_disbursements
   after_create :notify_creator_partner
+  after_create :run_predictions
 
   class << self
     def enqueue_ready_transfers
@@ -262,5 +263,19 @@ class Transfer < ApplicationRecord
         meta: { id: id, async: true }
       )
     evt if evt.save
+  end
+
+  def run_predictions
+    return true if book?
+    amount_type = from_type == 'Counterpart' ? 'credit' : 'debit'
+    PredictionItem.create(
+      source: self,
+      amount_in_cents: amount_in_cents,
+      amount_type: amount_type,
+      code: 'transfer',
+      status: 'active',
+      confidence_score: 100,
+      account: involved_account
+    )
   end
 end

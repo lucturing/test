@@ -47,6 +47,8 @@ class CheckDeposit < ApplicationRecord
           )
         }
 
+  after_create :run_predictions
+
   class << self
     def enqueue_status_updates
       in_tp.in_processing.find_each do |deposit|
@@ -175,7 +177,8 @@ class CheckDeposit < ApplicationRecord
       amount_type: 'credit',
       code: 'check_deposit',
       status: 'active',
-      confidence_score: 100
+      confidence_score: 100,
+      account: to
     )
   end
 end

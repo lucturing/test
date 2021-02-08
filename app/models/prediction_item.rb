@@ -29,20 +29,15 @@
 class PredictionItem < ApplicationRecord
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :account
-  belongs_to :resolver, polymorphic: true
+  belongs_to :resolver, polymorphic: true, optional: true
 
   has_many :trans
 
   validates_presence_of :account_id
 
-  before_create :derive_schedule
   after_create :run_predict
 
   scope :active, -> { where(resolved_at: nil) }
-
-  def derive_schedule
-    Predictive::TransDeriver.new(item: self).process if source_type == 'Tran'
-  end
 
   def run_predict
     if source_type == 'CheckDeposit'

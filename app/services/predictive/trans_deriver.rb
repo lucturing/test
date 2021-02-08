@@ -14,7 +14,7 @@ module Predictive
 
     def spawn_check_deposit
       Tran.create(
-        account: source.account,
+        account: item.account,
         occurred_at: source.completion_estimate,
         name: 'Mobile Check Deposit',
         description: 'Deposited Check',
