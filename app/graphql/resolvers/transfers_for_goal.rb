@@ -26,11 +26,13 @@ module Resolvers
             from_id: goal_id
           )
         )
+
       base =
         base.unprocessed.where('process_at >= ?', 1.week.ago).includes(
           :disbursements,
           :trans
-        )
+        ).to_a
+
       base =
         base.select do |xfer|
           return false if xfer.trans.present?
@@ -38,9 +40,28 @@ module Resolvers
             xfer.disbursements.first.effects.map { |e| e['to_type'] }.uniq ==
               %w[Goal]
           else
-            false
+            true
           end
         end
+
+      disbursement_checks =
+        ::Transfer.unprocessed.where('process_at >= ?', 1.week.ago).where(
+          creator_id: user_ids,
+          from_type: 'Counterparty',
+          to: current_user.main_account.id
+        )
+
+      base <<
+        disbursement_checks.select do |xfer|
+          if xfer.disbursements.empty?
+            false
+          else
+            xfer.disbursements.first.effects.map { |e| e['to_type'] }.uniq ==
+              %w[Goal]
+          end
+        end
+
+      base.flatten
     end
   end
 end

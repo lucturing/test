@@ -83,9 +83,6 @@ describe Mutations::EditAccount do
         editAccount(input: $input) {
           account {
             id
-            balances {
-              billReserveTargetBalance
-            }
           }
         }
       }
@@ -95,10 +92,7 @@ describe Mutations::EditAccount do
     let(:response) do
       mutation(
         mutation_string,
-        variables: {
-          input: { id: account.id, bill_reserve_target_in_cents: 200 }
-        },
-        context: ctx
+        variables: { input: { id: account.id } }, context: ctx
       )
     end
 
@@ -109,7 +103,6 @@ describe Mutations::EditAccount do
       acct = response.data.dig('editAccount', 'account')
       expect(acct).to be_present
       expect(acct['id']).to eq account.id.to_s
-      expect(acct['balances']['billReserveTargetBalance']).to eq 200
     end
   end
 end

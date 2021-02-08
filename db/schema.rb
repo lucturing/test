@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_02_05_153754) do
+ActiveRecord::Schema.define(version: 2021_02_08_155617) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -471,7 +471,7 @@ ActiveRecord::Schema.define(version: 2021_02_05_153754) do
     t.datetime "received_helpdesk_autoresponse"
     t.string "code", default: "general", null: false
     t.boolean "product_raised", default: false, null: false
-    t.string "status"
+    t.string "status", default: "unread", null: false
     t.index ["assigned_admin_id"], name: "index_conversations_on_assigned_admin_id"
     t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
     t.index ["code"], name: "index_conversations_on_code"
@@ -1021,6 +1021,7 @@ ActiveRecord::Schema.define(version: 2021_02_05_153754) do
     t.date "effective_date"
     t.datetime "completion_estimate"
     t.string "error_message"
+    t.datetime "transaction_appeared_at"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["creator_id", "creator_type"], name: "index_transfers_on_creator_id_and_creator_type"
     t.index ["from_id", "from_type"], name: "index_transfers_on_from_id_and_from_type"
@@ -1030,6 +1031,7 @@ ActiveRecord::Schema.define(version: 2021_02_05_153754) do
     t.index ["status"], name: "index_transfers_on_status"
     t.index ["to_id", "to_type"], name: "index_transfers_on_to_id_and_to_type"
     t.index ["tp_id"], name: "index_transfers_on_tp_id"
+    t.index ["transaction_appeared_at"], name: "index_transfers_on_transaction_appeared_at"
   end
 
   create_table "user_conversations", force: :cascade do |t|

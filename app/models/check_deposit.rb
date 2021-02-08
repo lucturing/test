@@ -47,10 +47,20 @@ class CheckDeposit < ApplicationRecord
           )
         }
 
-  # @todo - to implement
-  def self.enqueue_status_updates
-    in_tp.in_processing.find_each do |deposit|
-      CheckDeposits::StatusCheckerJob.perform_later(id: deposit.id)
+  class << self
+    def enqueue_status_updates
+      in_tp.in_processing.find_each do |deposit|
+        CheckDeposits::StatusCheckerJob.perform_later(id: deposit.id)
+      end
+    end
+
+    def for_account_on_hold(account:)
+      where(to: account, completion_estimate: Date.today..1.month.from_now).or(
+        CheckDeposit.where(
+          to: account.users.first.goals,
+          completion_estimate: Date.today..1.month.from_now
+        )
+      )
     end
   end
 
