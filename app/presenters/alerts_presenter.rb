@@ -59,7 +59,7 @@ class AlertsPresenter
   end
 
   def rollup_events
-    %w[force-rollup new_comment]
+    %w[force-rollup new_comment new_admin_comment]
   end
 
   def rollup_title(alerts)
@@ -67,6 +67,8 @@ class AlertsPresenter
     when 'force-rollup'
       'this is a forced rollup'
     when 'new_comment'
+      'New Messages'
+    when 'new_admin_comment'
       'New Messages'
     else
       alerts.first&.title
@@ -78,6 +80,8 @@ class AlertsPresenter
     when 'force-rollup'
       'this is a forced rollup'
     when 'new_comment'
+      "You have #{alerts.count} new messages"
+    when 'new_admin_comment'
       "You have #{alerts.count} new messages"
     end
   end

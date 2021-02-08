@@ -1,0 +1,115 @@
+# == Schema Information
+#
+# Table name: bills
+#
+#  id                   :bigint           not null, primary key
+#  amount_basis         :string
+#  amount_in_cents      :integer          not null
+#  autopay_enabled_at   :datetime
+#  day_one              :integer          not null
+#  day_two              :integer
+#  deleted_at           :datetime
+#  frequency            :string           default("monthly"), not null
+#  month_one            :integer
+#  month_two            :integer
+#  name                 :string           not null
+#  notes                :text
+#  source_type          :string
+#  split_data           :jsonb            not null
+#  starts_on            :date             not null
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  account_id           :integer          not null
+#  bill_counterparty_id :integer
+#  creator_id           :integer          not null
+#  deleter_id           :integer
+#  source_id            :integer
+#
+# Indexes
+#
+#  index_bills_on_account_id                 (account_id)
+#  index_bills_on_autopay_enabled_at         (autopay_enabled_at)
+#  index_bills_on_bill_counterparty_id       (bill_counterparty_id)
+#  index_bills_on_deleted_at                 (deleted_at)
+#  index_bills_on_source_id                  (source_id)
+#  index_bills_on_source_type_and_source_id  (source_type,source_id)
+#
+class Bill < ApplicationRecord
+  belongs_to :account
+  belongs_to :creator, class_name: 'User'
+  belongs_to :deleter, class_name: 'User', optional: true
+  belongs_to :bill_counterparty, optional: true
+  belongs_to :source, polymorphic: true, optional: true
+  has_many :bill_payments
+
+  validates_presence_of :amount_in_cents,
+                        :day_one,
+                        :frequency,
+                        :name,
+                        :starts_on,
+                        :account_id,
+                        :creator_id
+
+  after_create :create_upcoming_payments
+
+  scope :not_deleted, -> { where(deleted_at: nil) }
+
+  def active?
+    deleted_at.nil?
+  end
+
+  def create_upcoming_payments
+    return false unless active?
+    Bills::PaymentCreator.new(bill: self).process
+  end
+
+  def not_user_canceled_upcoming_payments
+    bill_payments.where(tp_status: [nil, 'hold', 'pending', 'canceled']).where(
+      canceler_id: nil, remediation_expired_at: nil
+    )
+  end
+
+  def upcoming_payments
+    bill_payments.where(tp_status: [nil, 'hold', 'pending']).not_canceled
+  end
+
+  def upcoming_or_uncashed_bill_payments
+    base =
+      bill_payments.where(tp_status: [nil, 'hold', 'pending', 'sent']).where(
+        'due_date <= ?',
+        account.bill_reserve_window_end
+      ).not_canceled
+    if bill_counterparty&.payment_method.in?(%w[check ach])
+      base
+    else
+      base.where('due_date >= ?', Date.today)
+    end
+  end
+
+  def cancel_upcoming_payments(user:)
+    if bill_counterparty&.tp_id
+      upcoming_payments.where('send_date > ?', Date.today)
+    else
+      upcoming_payments
+    end.map { |bp| bp.mark_canceled(canceler: user) }
+  end
+
+  def reissue_upcoming_payments(user:)
+    return false unless active?
+    cancel_upcoming_payments(user: user)
+    Bills::PaymentCreator.new(bill: self, reissue: true).process
+  end
+
+  def next_bill_payment
+    bill_payments.not_canceled.where('due_date >= ?', Date.today).order(
+      :due_date
+    ).first
+  end
+
+  def next_autopay_bill_payment
+    bill_payments.not_canceled.where.not(tp_id: nil).where(
+      'due_date >= ?',
+      Date.today
+    ).order(:due_date).first
+  end
+end

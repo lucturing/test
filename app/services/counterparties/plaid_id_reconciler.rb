@@ -7,7 +7,9 @@ module Counterparties
     end
 
     def should_check?
+      return false if counterparty.deleted_at
       return false unless counterparty.linked?
+
       # If plaid ids match current external id, account is valid
       # !account_ids.include?(counterparty.plaid_account_id)
       true
@@ -44,12 +46,14 @@ module Counterparties
 
     def upstream_data
       @upstream_data ||=
-        PlaidApi::Balances.new(token: counterparty.plaid_access_token).fetch
+        PlaidApi::Balances.new(counterparty: counterparty).fetch || {}
     end
 
     def mask_matchers
-      return [] unless upstream_data.present?
-      upstream_data['accounts'].select { |a| a['mask'] == counterparty.mask }
+      unless upstream_data.present? && upstream_data.respond_to?(:accounts)
+        return []
+      end
+      upstream_data.accounts.select { |a| a['mask'] == counterparty.mask }
     end
 
     def mask_and_name_matchers

@@ -2,9 +2,11 @@ require 'us_bank_holidays'
 
 module CheckDeposits
   class CompletionEstimator
-    NEW_HOLD_DAYS = 4 # actually five but it shares the first day with the Processing last day
-    NORMAL_HOLD_DAYS = 2
-    AGE_THRESHOLD = 30
+    NEW_HOLD_DAYS = 4 # days
+    NORMAL_HOLD_DAYS = 2 # days
+    LARGE_DEPOSIT_HOLD_DAYS = 5 # days
+    AGE_THRESHOLD = 30 # days
+    LARGE_DEPOSIT_LIMIT = 525_000 # $5,250.00
 
     BLOCKED_DAYS = [0, 6] # Sunday and Saturday - is wday
 
@@ -17,6 +19,10 @@ module CheckDeposits
     def update
       check_deposit.update(completion_estimate: estimate)
       PredictionItem.where(source: check_deposit).resolve if tx
+    end
+
+    def tx
+      @tx ||= check_deposit.trans.first
     end
 
     def tx
@@ -42,11 +48,19 @@ module CheckDeposits
     end
 
     def hold_days
-      if check_deposit.to.created_at <= AGE_THRESHOLD.days.ago
-        NORMAL_HOLD_DAYS
-      else
-        NEW_HOLD_DAYS
-      end
+      days =
+        if check_deposit.amount_in_cents >= LARGE_DEPOSIT_LIMIT
+          LARGE_DEPOSIT_HOLD_DAYS
+        elsif check_deposit.to.created_at <= AGE_THRESHOLD.days.ago
+          NORMAL_HOLD_DAYS
+        else
+          NEW_HOLD_DAYS
+        end
+
+      # if we have a transaction, and the transaction was created before 3p ET, subtract
+      # a day because the creation day is day 1. If after 3p ET, dont count the tx creation date
+      # as day 1 overlap.
+      tx && tx.created_at.hour < 22 ? days - 1 : days
     end
 
     def next_valid_date(t)

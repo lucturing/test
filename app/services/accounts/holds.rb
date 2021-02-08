@@ -8,6 +8,9 @@ module Accounts
     end
 
     def refresh
+      # turning off hold syncing for now
+      return true if ENV['SERVER_ENV'] == 'production'
+
       # delete all previous holds
       account.trans.pending.destroy_all
 

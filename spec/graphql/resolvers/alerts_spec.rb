@@ -22,7 +22,16 @@ describe Resolvers::Alerts do
     context 'with an authenticated user' do
       it 'returns alerts a user has' do
         expect(subject.resolve.to_a.map { |a| a[:title] }).to match_array(
-          [Activity::Users::Created::TITLE, alert.title]
+          [alert.title]
+        )
+      end
+
+      it 'rolls up admin comment alerts' do
+        create(:alert, user: user, event: 'new_admin_comment')
+        create(:alert, user: user, event: 'new_admin_comment')
+        create(:alert, user: user, event: 'new_admin_comment')
+        expect(subject.resolve.to_a.map { |a| a[:title] }).to match_array(
+          [alert.title, 'New Messages']
         )
       end
     end

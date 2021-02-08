@@ -13,6 +13,7 @@
 #  received_helpdesk_autoresponse :datetime
 #  resolved_at                    :datetime
 #  source_type                    :string
+#  status                         :string           default("unread"), not null
 #  subject                        :text
 #  sublabel                       :string
 #  created_at                     :datetime         not null
@@ -34,6 +35,7 @@
 #  index_conversations_on_resolved_at                (resolved_at)
 #  index_conversations_on_resolved_by_id             (resolved_by_id)
 #  index_conversations_on_source_type_and_source_id  (source_type,source_id)
+#  index_conversations_on_status                     (status)
 #
 
 FactoryBot.define do

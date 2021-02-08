@@ -34,7 +34,8 @@ describe Mutations::CreateRecurringTransfer do
 
       it 'returns an empty response' do
         expect(subject.resolve(args)).to eq OpenStruct.new(
-             recurring_transfer: [],
+             recurring_transfer: nil,
+             first_transfer: nil,
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
              ]
@@ -46,6 +47,8 @@ describe Mutations::CreateRecurringTransfer do
       it 'returns the expected recurring transfer if valid and persisted' do
         resp = subject.resolve(args)
         expect(resp.recurring_transfer).to_not be_nil
+        expect(resp.first_transfer).to eq resp.recurring_transfer.transfers
+             .first
         expect(resp.errors).to be_empty
       end
 
@@ -54,6 +57,7 @@ describe Mutations::CreateRecurringTransfer do
         args2[:day_one] = 32
         resp = subject.resolve(args2)
         expect(resp.recurring_transfer).to eq nil
+        expect(resp.first_transfer).to eq nil
         expect(resp.errors).to eq [
              {
                path: %w[attributes dayOne], message: 'must be between 1 and 31'

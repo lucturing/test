@@ -42,9 +42,20 @@ module Types
       @object.completion_estimate&.iso8601
     end
 
+    field :error_location, String, null: true
+    def error_location
+      @object.returned_error_object&.location
+    end
+
+    field :error_cta, String, null: true
+    def error_cta
+      @object.returned_error_object&.cta
+    end
+
     field :error, String, null: true
     def error
-      @object.tp_error || @object.error_message
+      @object.returned_error_object&.message || @object.tp_error ||
+        @object.error_message
     end
 
     field :disbursements, [Types::DisbursementType], null: true

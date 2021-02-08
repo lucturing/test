@@ -30,7 +30,7 @@
 #  index_check_deposits_on_tp_status          (tp_status)
 #
 class CheckDeposit < ApplicationRecord
-  DEPOSIT_LIMIT_IN_CENTS = 20_000_00
+  DEPOSIT_LIMIT_IN_CENTS = 25_000_00
   belongs_to :creator, class_name: 'User'
   belongs_to :to, polymorphic: true
   has_many :trans
@@ -47,11 +47,20 @@ class CheckDeposit < ApplicationRecord
           )
         }
 
-  after_create :run_predictions
+  class << self
+    def enqueue_status_updates
+      in_tp.in_processing.find_each do |deposit|
+        CheckDeposits::StatusCheckerJob.perform_later(id: deposit.id)
+      end
+    end
 
-  def self.enqueue_status_updates
-    in_tp.in_processing.find_each do |deposit|
-      CheckDeposits::StatusCheckerJob.perform_later(id: deposit.id)
+    def for_account_on_hold(account:)
+      where(to: account, completion_estimate: Date.today..1.month.from_now).or(
+        CheckDeposit.where(
+          to: account.users.first.goals,
+          completion_estimate: Date.today..1.month.from_now
+        )
+      )
     end
   end
 

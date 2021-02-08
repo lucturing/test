@@ -12,7 +12,12 @@ module Transfers
     end
 
     def process
-      return false unless transfer&.persisted? && disbursements.present?
+      return false unless transfer && transfer.persisted?
+      unless transfer.transaction_appeared_at
+        transfer.update(transaction_appeared_at: tx.created_at)
+      end
+
+      return false unless disbursements.present?
 
       disbursements.map do |disbursement|
         next if disbursement.processed_at

@@ -66,7 +66,7 @@ RSpec.describe Accounts::Updater do
       expect(Accounts::Balance).to receive(:new).with(
         account: account
       ).and_return treasury
-      subject.process
+      subject.process(force_refresh: false)
     end
 
     it 'refreshes holds on the account' do
@@ -79,7 +79,7 @@ RSpec.describe Accounts::Updater do
       expect(Accounts::Holds).to receive(:new).with(
         account: account
       ).and_return holder
-      subject.process
+      subject.process(force_refresh: false)
     end
 
     it 'syncs transactions with the correct day if trans have never syncd' do
@@ -92,7 +92,7 @@ RSpec.describe Accounts::Updater do
       expect(Transactions::Sync).to receive(:new).with(
         account: account
       ).and_return sync
-      subject.process
+      subject.process(force_refresh: false)
     end
 
     it 'doesnt call the closer if the account isnt pending closure' do
@@ -102,7 +102,7 @@ RSpec.describe Accounts::Updater do
         :process
       ).and_return true
       expect(Accounts::Closer).to_not receive(:new)
-      subject.process
+      subject.process(force_refresh: false)
     end
 
     context 'an account pending closure' do
@@ -119,7 +119,7 @@ RSpec.describe Accounts::Updater do
       it 'doesnt call the closer if theres still a balance' do
         account.update(last_available_balance: 100, last_current_balance: 100)
         expect(Accounts::Closer).to_not receive(:new)
-        subject.process
+        subject.process(force_refresh: false)
       end
 
       it 'calls the closer if theres no balance' do
@@ -129,7 +129,7 @@ RSpec.describe Accounts::Updater do
         expect(Accounts::Closer).to receive(:new).with(
           account: account, by: Admin.system_account
         ).and_return closer
-        subject.process
+        subject.process(force_refresh: false)
       end
     end
   end

@@ -4,6 +4,12 @@ module Activity
       EVENT = 'account_approved'
 
       def process
+        Alert.create(
+          user: user,
+          title: 'Welcome to Zeta Joint Cards',
+          subtitle: "We can't wait to make your life a whole lot easier.",
+          event: 'messages'
+        )
         AnalyticsEvent.create(
           pfm_identity: user.reportable_identity,
           name: 'application-submitted',

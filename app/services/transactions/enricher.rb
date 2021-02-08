@@ -1,0 +1,101 @@
+module Transactions
+  class Enricher
+    TRANSFER_CAT_NAME = 'transfer'
+    OTHER_INCOME_CAT_NAME = 'other income'
+    TRANSFER_NAME = 'ext-xfer'
+    TRANSFER_NAME_2 = 'extxfer'
+    MOBILE_DEPOSIT = 'mobile deposit'
+    RETURNED_TRANSFER_MATCHER = 'ach return r'
+
+    attr_reader :transactions, :account
+
+    def initialize(transactions:, account:)
+      @transactions = transactions
+      @account = account
+    end
+
+    def categories
+      @categories ||= account.users.first.categories
+    end
+
+    def transfer_category
+      @transfer_category ||= categories.find_by(name: TRANSFER_CAT_NAME)
+    end
+
+    def other_income_category
+      @other_income_category ||= categories.find_by(name: OTHER_INCOME_CAT_NAME)
+    end
+
+    def process
+      handle_local_modifications
+      enrich_from_bureau
+    end
+
+    def transfer_detected?(tx)
+      tx.transfer_id.present? && tx.category_editor_id.nil? ||
+        tx.name.downcase.include?(TRANSFER_NAME) ||
+        tx.name.downcase.include?(TRANSFER_NAME_2)
+    end
+
+    def check_deposit_detected?(tx)
+      tx.check_deposit_id.present? && tx.category_editor_id.nil? ||
+        tx.name.downcase.include?(MOBILE_DEPOSIT)
+    end
+
+    def returned_transfer_detected?(tx)
+      tx.name.downcase.include?(RETURNED_TRANSFER_MATCHER) &&
+        tx.transfer_id.nil?
+    end
+
+    def handle_local_modifications
+      transactions.map do |tx|
+        if returned_transfer_detected?(tx)
+          Processors::ReturnedTransferClawback.new(tx: tx).process
+        elsif transfer_detected?(tx)
+          Processors::Transfer.new(tx: tx, category: transfer_category).process
+        elsif check_deposit_detected?(tx)
+          Processors::CheckDeposit.new(tx: tx, category: other_income_category)
+        end
+      end
+    end
+
+    def update_check_deposit
+      t.update(
+        category: other_income_cat, original_category: other_income_cat.name
+      )
+    end
+
+    def enrich_from_bureau
+      enrichment =
+        Bureau.new.enrich(trans: transactions.select(&:eligible_for_enrichment))
+      return unless enrichment.status == 200
+
+      enrichment.data.map do |t_data|
+        next unless t_data && t_data.id
+        to_update =
+          transactions.select { |trans| trans.id.to_i == t_data.id.to_i }.first
+        next unless to_update
+
+        new_category =
+          categories.select do |cat|
+            cat.name.downcase == t_data.category.downcase
+          end.first || to_update.category
+
+        new_name =
+          if to_update.name_editor_id.present?
+            to_update.name
+          else
+            t_data.vendor_name ||
+              t_data.clean_name.split(' ').map(&:capitalize).join(' ')
+          end
+
+        to_update.update(
+          name: new_name,
+          category: new_category,
+          original_category: new_category&.name,
+          vendor_matcher_id: t_data.vendor_matcher_id
+        )
+      end
+    end
+  end
+end

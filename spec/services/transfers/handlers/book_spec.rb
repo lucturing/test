@@ -47,7 +47,7 @@ RSpec.describe Transfers::Handlers::Book do
         goal.goal_ledger_items.create(
           credit_amount_in_cents: 50_000,
           ending_balance_in_cents: 50_000,
-          source: user
+          source: create(:tran, account: account)
         )
       end
 
@@ -86,7 +86,7 @@ RSpec.describe Transfers::Handlers::Book do
         goal.goal_ledger_items.create(
           credit_amount_in_cents: 50_000,
           ending_balance_in_cents: 50_000,
-          source: user
+          source: create(:tran, account: account)
         )
       end
 
@@ -198,7 +198,7 @@ RSpec.describe Transfers::Handlers::Book do
         goal.goal_ledger_items.create(
           credit_amount_in_cents: 50_000,
           ending_balance_in_cents: 50_000,
-          source: user
+          source: create(:tran, account: account)
         )
       end
 
@@ -220,7 +220,7 @@ RSpec.describe Transfers::Handlers::Book do
         goal.goal_ledger_items.create(
           credit_amount_in_cents: 50_000,
           ending_balance_in_cents: 50_000,
-          source: user
+          source: create(:tran, account: account)
         )
       end
 
@@ -267,7 +267,9 @@ RSpec.describe Transfers::Handlers::Book do
                                      current_balance: 200_000,
                                      available_balance: 200_000
                                    )
-        account.update(bill_reserve_target_in_cents: 199_999)
+        allow_any_instance_of(Accounts::BalancePresenter).to receive(
+          :bill_reserve_target_balance
+        ).and_return 199_999
         expect(subject.from_has_funds).to eq false
       end
     end
@@ -292,7 +294,7 @@ RSpec.describe Transfers::Handlers::Book do
       goal.goal_ledger_items.create(
         credit_amount_in_cents: 50_000,
         ending_balance_in_cents: 50_000,
-        source: user
+        source: create(:tran, account: account)
       )
       subject.create_trans
     end

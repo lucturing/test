@@ -2,29 +2,30 @@
 #
 # Table name: transfers
 #
-#  id                    :bigint           not null, primary key
-#  amount_in_cents       :integer          not null
-#  canceled_at           :datetime
-#  canceled_by_user      :boolean          default(FALSE)
-#  completion_estimate   :datetime
-#  creator_type          :string           not null
-#  effective_date        :date
-#  error_message         :string
-#  from_type             :string           not null
-#  process_at            :datetime
-#  process_now           :boolean          default(FALSE), not null
-#  processed_at          :datetime
-#  service               :string           not null
-#  status                :string           default("hold"), not null
-#  to_type               :string           not null
-#  tp_error              :string
-#  created_at            :datetime         not null
-#  updated_at            :datetime         not null
-#  creator_id            :integer          not null
-#  from_id               :integer          not null
-#  recurring_transfer_id :integer
-#  to_id                 :integer          not null
-#  tp_id                 :string
+#  id                      :bigint           not null, primary key
+#  amount_in_cents         :integer          not null
+#  canceled_at             :datetime
+#  canceled_by_user        :boolean          default(FALSE)
+#  completion_estimate     :datetime
+#  creator_type            :string           not null
+#  effective_date          :date
+#  error_message           :string
+#  from_type               :string           not null
+#  process_at              :datetime
+#  process_now             :boolean          default(FALSE), not null
+#  processed_at            :datetime
+#  service                 :string           not null
+#  status                  :string           default("hold"), not null
+#  to_type                 :string           not null
+#  tp_error                :string
+#  transaction_appeared_at :datetime
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  creator_id              :integer          not null
+#  from_id                 :integer          not null
+#  recurring_transfer_id   :integer
+#  to_id                   :integer          not null
+#  tp_id                   :string
 #
 # Indexes
 #
@@ -37,6 +38,7 @@
 #  index_transfers_on_status                       (status)
 #  index_transfers_on_to_id_and_to_type            (to_id,to_type)
 #  index_transfers_on_tp_id                        (tp_id)
+#  index_transfers_on_transaction_appeared_at      (transaction_appeared_at)
 #
 
 require 'rails_helper'
@@ -80,6 +82,60 @@ RSpec.describe Transfer, type: :model do
   end
 
   describe '.enqueue_ready_transfers' do
+  end
+
+  describe '.external_for_account_on_hold' do
+    let!(:xfer_for_account) do
+      create(
+        :transfer,
+        from: cp,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        process_at: Time.now.utc,
+        processed_at: Time.now.utc,
+        service: Transfer::DEFAULT_SERVICE,
+        completion_estimate: 2.days.from_now,
+        status: 'sent'
+      )
+    end
+    let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
+
+    let!(:xfer_for_account_goal) do
+      create(
+        :transfer,
+        from: cp,
+        to: goal,
+        creator: user,
+        amount_in_cents: 10_000,
+        process_at: Time.now.utc,
+        processed_at: Time.now.utc,
+        service: Transfer::DEFAULT_SERVICE,
+        completion_estimate: 2.days.from_now,
+        status: 'sent'
+      )
+    end
+
+    let!(:xfer_for_account_goal_book) do
+      create(
+        :transfer,
+        from: account,
+        to: goal,
+        creator: user,
+        amount_in_cents: 10_000,
+        process_at: Time.now.utc,
+        processed_at: Time.now.utc,
+        service: Transfer::DEFAULT_SERVICE,
+        completion_estimate: Date.today,
+        status: 'sent'
+      )
+    end
+
+    it 'returns the expected transfers' do
+      expect(
+        Transfer.external_for_account_on_hold(account: account).pluck(:id)
+      ).to match_array [xfer_for_account.id, xfer_for_account_goal.id]
+    end
   end
 
   describe '.enqueue_status_checks' do
@@ -167,6 +223,25 @@ RSpec.describe Transfer, type: :model do
       expect(external_xfer.persisted?).to eq true
       expect(Transfers::StatusUpdaterJob).to_not receive(:perform_later)
       described_class.enqueue_status_checks
+    end
+  end
+
+  describe '#returned_error_object' do
+    it 'returns nil if tp status is not set to returned' do
+      subject.update(status: 'sent')
+      expect(subject.returned_error_object).to eq nil
+    end
+
+    it 'returns nil if a tp_error is not present' do
+      subject.update(tp_error: nil)
+      expect(subject.returned_error_object).to eq nil
+    end
+
+    it 'returns an error object with message, cta and location' do
+      subject.update(status: 'returned', tp_error: 'R03')
+      expect(subject.returned_error_object).to eq OpenStruct.new(
+           Transfers::TransfersErrors::TRANSFERS_ERRORS['R03']
+         )
     end
   end
 

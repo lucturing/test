@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_01_19_164042) do
+ActiveRecord::Schema.define(version: 2021_02_08_155617) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -228,7 +228,7 @@ ActiveRecord::Schema.define(version: 2021_01_19_164042) do
     t.string "city"
     t.string "state"
     t.string "zipcode"
-    t.string "name", null: false
+    t.string "name"
     t.string "tp_id"
     t.datetime "tp_registered_at"
     t.integer "deleter_id"
@@ -237,7 +237,7 @@ ActiveRecord::Schema.define(version: 2021_01_19_164042) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "external_account_id"
-    t.string "payment_method", default: "check", null: false
+    t.string "payment_method", default: "tracked", null: false
     t.string "merchant_code"
     t.string "requested_payment_method"
     t.index ["account_id"], name: "index_bill_counterparties_on_account_id"
@@ -269,7 +269,6 @@ ActiveRecord::Schema.define(version: 2021_01_19_164042) do
     t.string "tp_status"
     t.datetime "canceled_at"
     t.integer "canceler_id"
-    t.integer "canceler_type"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.date "deliver_by_date"
@@ -277,16 +276,23 @@ ActiveRecord::Schema.define(version: 2021_01_19_164042) do
     t.string "bill_idempotency_key"
     t.date "due_date", null: false
     t.date "cashed_on"
+    t.string "canceler_type"
+    t.boolean "will_deliver", default: true, null: false
+    t.datetime "remediation_expired_at"
+    t.date "original_send_date"
+    t.string "context", default: "billpay", null: false
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
     t.index ["bill_idempotency_key"], name: "index_bill_payments_on_bill_idempotency_key", unique: true
     t.index ["canceled_at"], name: "index_bill_payments_on_canceled_at"
     t.index ["cashed_on"], name: "index_bill_payments_on_cashed_on"
+    t.index ["context"], name: "index_bill_payments_on_context"
     t.index ["deliver_by_date"], name: "index_bill_payments_on_deliver_by_date"
     t.index ["send_date", "processed_at"], name: "index_bill_payments_on_send_date_and_processed_at"
     t.index ["tp_id"], name: "index_bill_payments_on_tp_id"
     t.index ["tp_status"], name: "index_bill_payments_on_tp_status"
+    t.index ["will_deliver"], name: "index_bill_payments_on_will_deliver"
   end
 
   create_table "bills", force: :cascade do |t|
@@ -310,7 +316,9 @@ ActiveRecord::Schema.define(version: 2021_01_19_164042) do
     t.string "source_type"
     t.text "notes"
     t.string "amount_basis"
+    t.datetime "autopay_enabled_at"
     t.index ["account_id"], name: "index_bills_on_account_id"
+    t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
     t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"
     t.index ["deleted_at"], name: "index_bills_on_deleted_at"
     t.index ["source_id"], name: "index_bills_on_source_id"
@@ -463,6 +471,7 @@ ActiveRecord::Schema.define(version: 2021_01_19_164042) do
     t.datetime "received_helpdesk_autoresponse"
     t.string "code", default: "general", null: false
     t.boolean "product_raised", default: false, null: false
+    t.string "status", default: "unread", null: false
     t.index ["assigned_admin_id"], name: "index_conversations_on_assigned_admin_id"
     t.index ["chat_enabled"], name: "index_conversations_on_chat_enabled"
     t.index ["code"], name: "index_conversations_on_code"
@@ -474,6 +483,7 @@ ActiveRecord::Schema.define(version: 2021_01_19_164042) do
     t.index ["resolved_at"], name: "index_conversations_on_resolved_at"
     t.index ["resolved_by_id"], name: "index_conversations_on_resolved_by_id"
     t.index ["source_type", "source_id"], name: "index_conversations_on_source_type_and_source_id"
+    t.index ["status"], name: "index_conversations_on_status"
   end
 
   create_table "counterparties", force: :cascade do |t|
@@ -994,6 +1004,7 @@ ActiveRecord::Schema.define(version: 2021_01_19_164042) do
     t.string "tp_billpay_payment_id"
     t.integer "bill_payment_id"
     t.integer "prediction_item_id"
+    t.string "original_description"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
@@ -1034,6 +1045,7 @@ ActiveRecord::Schema.define(version: 2021_01_19_164042) do
     t.date "effective_date"
     t.datetime "completion_estimate"
     t.string "error_message"
+    t.datetime "transaction_appeared_at"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["creator_id", "creator_type"], name: "index_transfers_on_creator_id_and_creator_type"
     t.index ["from_id", "from_type"], name: "index_transfers_on_from_id_and_from_type"
@@ -1043,6 +1055,7 @@ ActiveRecord::Schema.define(version: 2021_01_19_164042) do
     t.index ["status"], name: "index_transfers_on_status"
     t.index ["to_id", "to_type"], name: "index_transfers_on_to_id_and_to_type"
     t.index ["tp_id"], name: "index_transfers_on_tp_id"
+    t.index ["transaction_appeared_at"], name: "index_transfers_on_transaction_appeared_at"
   end
 
   create_table "user_conversations", force: :cascade do |t|

@@ -1,0 +1,154 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Mutations::EditBillPayment do
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
+  let(:partner) { account.users.last }
+  let!(:bcp) do
+    create(:bill_counterparty, creator: user, account: account, tp_id: nil)
+  end
+  let(:bill) do
+    create(
+      :bill,
+      bill_counterparty: bcp,
+      account: account,
+      creator: user,
+      starts_on: Date.today,
+      amount_in_cents: 10_000,
+      frequency: 'monthly'
+    )
+  end
+  let(:pmt) { bill.bill_payments.first }
+
+  let(:ctx) { { current_user: user } }
+  let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+
+  context 'user is not signed in' do
+    let(:ctx) { { current_user: nil } }
+
+    it 'returns an error response' do
+      expect(subject.resolve(id: pmt.id)).to eq OpenStruct.new(
+           bill_payment: nil,
+           errors: [{ path: %w[attributes user], message: 'must be signed in' }]
+         )
+    end
+  end
+
+  context 'user is signed in' do
+    it 'returns an error if the pmt cant be found' do
+      expect(subject.resolve(id: 12_345)).to eq OpenStruct.new(
+           bill_payment: nil,
+           errors: [{ path: %w[attributes id], message: 'could not be found' }]
+         )
+    end
+
+    it 'returns an error if the amount is zero' do
+      expect(subject.resolve(id: pmt.id, amount_in_cents: 0)).to eq OpenStruct
+           .new(
+           bill_payment: nil,
+           errors: [
+             {
+               path: %w[attributes amountInCents],
+               message: 'Must be a positive amount in cents'
+             }
+           ]
+         )
+    end
+
+    it 'returns an error if the payment is no longer editable' do
+      expect_any_instance_of(BillPayment).to receive(
+        :editable?
+      ).and_return false
+      expect(
+        subject.resolve(id: pmt.id, amount_in_cents: 12_345)
+      ).to eq OpenStruct.new(
+           bill_payment: nil,
+           errors: [
+             { path: %w[attributes id], message: 'Can no longer be edited' }
+           ]
+         )
+    end
+
+    it 'successfully updates the amount' do
+      expect(pmt.amount_in_cents).to_not eq 123
+      r = subject.resolve(id: pmt.id, amount_in_cents: 123)
+      expect(r.errors).to eq []
+      expect(r.bill_payment.amount_in_cents).to eq 123
+    end
+
+    it 'successfully updates the split data' do
+      d = [
+        { 'userId' => user.id.to_s, 'percentage' => 73 },
+        { 'userId' => partner.id.to_s, 'percentage' => 27 }
+      ].to_json
+      r = subject.resolve(id: pmt.id, split_data: d)
+      expect(r.errors).to eq []
+      expect(r.bill_payment.bill.split_data).to eq JSON.parse(d)
+    end
+
+    it 'successfully updates notes' do
+      r = subject.resolve(id: pmt.id, notes: 'hi there')
+      expect(r.errors).to eq []
+      expect(r.bill_payment.bill.notes).to eq 'hi there'
+    end
+  end
+
+  describe 'integration' do
+    let(:query_string) do
+      <<-GRAPHQL
+        mutation editBillPayment($input: EditBillPaymentInput!) {
+          editBillPayment(input: $input) {
+            billPayment {
+              id
+              amountInCents
+              bill {
+                notes
+                splitData {
+                  userId
+                  percentage
+                }
+              }
+            }
+            errors {
+              path
+              message
+            }
+          }
+        }
+      GRAPHQL
+    end
+
+    context 'bill payment type' do
+      let(:response) do
+        mutation(
+          query_string,
+          variables: {
+            input: {
+              id: pmt.id,
+              amount_in_cents: 54_321,
+              notes: 'Hi there',
+              split_data: [
+                { 'userId' => user.id.to_s, 'percentage' => 73 },
+                { 'userId' => partner.id.to_s, 'percentage' => 27 }
+              ].to_json
+            }
+          },
+          context: { current_user: user }
+        )
+      end
+
+      it 'should return the expected response' do
+        expect(response.data['errors']).to eq nil
+        b = response.data['editBillPayment']['billPayment']
+        expect(b['id']).to eq pmt.id.to_s
+        expect(b['amountInCents']).to eq 54_321
+        expect(b.dig('bill', 'notes')).to eq 'Hi there'
+        expect(b.dig('bill', 'splitData')).to eq [
+             { 'userId' => user.id.to_s, 'percentage' => 73 },
+             { 'userId' => partner.id.to_s, 'percentage' => 27 }
+           ]
+      end
+    end
+  end
+end

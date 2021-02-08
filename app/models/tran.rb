@@ -14,6 +14,7 @@
 #  name                       :string           not null
 #  occurred_at                :datetime
 #  original_category          :string           default("other expense"), not null
+#  original_description       :string
 #  original_name              :string
 #  pending                    :boolean          default(FALSE)
 #  processed_data_at          :datetime
@@ -69,6 +70,7 @@ class Tran < ApplicationRecord
   belongs_to :prediction_item, optional: true
 
   has_one :conversation, as: :source
+  has_many :originated_bills, as: :source, class_name: 'Bill'
   has_many :comments, through: :conversation
   belongs_to :category, optional: true
   has_many :notes, as: :source
@@ -83,6 +85,7 @@ class Tran < ApplicationRecord
   scope :debit, -> { where('amount_in_cents < ?', 0) }
 
   scope :not_hold, -> { where.not(tp_type: 'hold') }
+  scope :hold, -> { where(tp_type: 'hold') }
   scope :real, -> { where.not(tp_id: nil) }
 
   before_create :set_display_date

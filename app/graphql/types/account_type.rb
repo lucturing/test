@@ -4,7 +4,10 @@ module Types
 
     field :id, ID, null: true
     field :mask, Int, null: true
-
+    field :bill_reserve_window_days,
+          Int,
+          null: true,
+          description: 'The number of days the bill reserve indexes to'
     field :cards, [Types::CardType], null: true
     field :created_at, String, null: true
     def created_at
@@ -48,7 +51,7 @@ module Types
       if @object.created_at > threshold
         Transfers::CompletionEstimator::NORMAL_HOLD_DAYS
       else
-        Transfers::CompletionEstimator::NEW_HOLD_DAYS
+        Transfers::CompletionEstimator::NEW_HOLD_DAYS + 1
       end
     end
 

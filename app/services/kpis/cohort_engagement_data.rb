@@ -57,7 +57,7 @@ module Kpis
 
     def transactions
       @transactions ||=
-        Tran.where(
+        Tran.real.where(
           account_id: accounts.pluck(:id), occurred_at: range_start..range_end
         )
     end
@@ -111,7 +111,7 @@ module Kpis
     end
 
     def accounts_ids_with_transactions
-      transactions.distinct(:account_id).pluck(:account_id)
+      transactions.not_hold.distinct(:account_id).pluck(:account_id)
     end
 
     def days_couple_engaged_collection
@@ -184,10 +184,7 @@ module Kpis
     end
 
     def baas_interchange_in_cents
-      (
-        transactions.real.debit.sum(:amount_in_cents).to_i.abs *
-          PORTIONALITY_FOR_INTERCHANGE * INTERCHANGE_RATE
-      ).to_i
+      (transactions.hold.sum(:amount_in_cents).to_i.abs * INTERCHANGE_RATE).to_i
     end
 
     def baas_app_fees_in_cents

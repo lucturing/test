@@ -60,7 +60,10 @@ module Treasury
     end
 
     def create_from_id(id:, account_application:)
-      data = Account.new(account: OpenStruct.new(tp_id: id)).retrieve
+      data =
+        Account.new(
+          account: OpenStruct.new(tp_id: id, updated_at: Time.now.utc)
+        ).retrieve
       d =
         params_from_data(data.to_h).merge(
           account_application_id: account_application.id
@@ -69,13 +72,21 @@ module Treasury
       # bomb out if the account already exists
       return nil if ::Account.find_by(tp_id: d[:tp_id])
 
-      @account = ::Account.create(d)
+      begin
+        @account = ::Account.create(d)
+      rescue ActiveRecord::RecordNotUnique # its already in flight
+        return nil
+      end
       account_application.users.map do |user|
         account.account_ownerships.create(user: user)
       end
       account_application.update(status: 'approved')
       HiddenTemple::Account.new(account: account).upsert
-      Accounts::SyncOwnerIdsJob.perform_later(account_id: account.id)
+      account.users.pluck(:user_id).map do |user_id|
+        Users::OwnerSyncJob.perform_later(
+          account_id: account.id, user_id: user_id
+        )
+      end
       account
     end
 

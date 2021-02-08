@@ -71,11 +71,10 @@ RSpec.describe Activity::CategoryTrackings::ThresholdWarning do
         event: Activity::CategoryTrackings::ThresholdWarning::EVENT,
         no_rollup: true,
         meta: {
-          'id' => category_tracking.id,
           'perc' => 82,
           'amount_in_cents' => transaction.amount_in_cents,
           search: category.hashtag,
-          grouping: 'transactions'
+          grouping: 'transaction'
         }
       ).and_return creator
       subject.process

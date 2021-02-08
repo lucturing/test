@@ -48,7 +48,7 @@ module Resolvers
 
       if frequency == 'day'
         range_start = origin.beginning_of_day
-        range_start = origin.end_of_day
+        range_end = origin.end_of_day
       elsif frequency == 'week'
         week_range = week_days.select { |r| day >= r[0] && day <= r[1] }.first
         return nil unless week_range

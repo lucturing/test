@@ -1,9 +1,26 @@
 module Resolvers
   class TransfersIndexView < BaseResolver
+    argument :filter,
+             String,
+             required: false,
+             description:
+               "What filter set to return - options are 'current_and_future' or 'history'"
+    argument :version,
+             Integer,
+             required: false,
+             description: 'What version of results to display (1 or 2)'
+
     type [Types::TransferType], null: true
 
-    def resolve
+    def resolve(filter: 'current_and_future', version: 1)
       return ::Transfer.none unless current_user
+
+      if version == 2
+        return(
+          ::Transfers::Filtered.new(user: current_user, filter: filter)
+            .transfers
+        )
+      end
 
       user_ids = [current_user.id, current_user.partner&.id].compact
       ids =
@@ -20,7 +37,6 @@ module Resolvers
         ::Transfer.where(
           creator_id: user_ids, status: %w[canceled], canceled_by_user: false
         ).where('processed_at >= ?', 10.days.ago).pluck(:id)
-
       ::Transfer.where(id: ids.flatten)
     end
   end

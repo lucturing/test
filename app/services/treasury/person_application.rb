@@ -6,7 +6,7 @@ module Treasury
 
     def retrieve(id:)
       unless id
-        raise PersonApplicationError.new(
+        raise ::Treasury::Errors::PersonApplicationError.new(
                 "Cannot retrieve a PersonApplication for id #{id}"
               )
       end
@@ -14,7 +14,7 @@ module Treasury
       if response.success?
         response.data
       else
-        raise PersonApplicationError.new(
+        raise ::Treasury::Errors::PersonApplicationError.new(
                 "Cannot retrieve a PersonApplication for id #{id}"
               )
       end

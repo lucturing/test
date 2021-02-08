@@ -49,6 +49,7 @@ RSpec.describe Transactions::Upserter do
           description: 'EXT-XFER Sq. Nbr.: 123456',
           fingerprint: '2k7vxetham4i1v3ceb5vs6',
           original_name: 'ACME CORP VENDOR PMT',
+          original_description: 'EXT-XFER Sq. Nbr.: 123456',
           name: 'ACME CORP VENDOR PMT',
           occurred_at: DateTime.parse('2017-11-27'),
           pending: false,

@@ -20,7 +20,9 @@ module CategoryTrackings
     end
 
     def process
-      return false unless user.features.include?('category_threshold_notif')
+      unless user && user.features.include?('category_threshold_notif')
+        return false
+      end
       if weekly_tracking
         unless scoped_events_between(scope: 'week').count >= NOTIF_LIMIT
           handle_weekly
@@ -57,10 +59,8 @@ module CategoryTrackings
             event: Activity::CategoryTrackings::ThresholdWarning::EVENT,
             meta: {
               id: weekly_tracking.id,
-              perc: perc,
-              amount_in_cents:
-                # sign flip again as clients expect debits to be negative
-                amount * -1,
+              perc: perc, # sign flip again as clients expect debits to be negative
+              amount_in_cents: amount * -1,
               scope: weekly_tracking.scope
             }
           )
@@ -91,10 +91,8 @@ module CategoryTrackings
             event: Activity::CategoryTrackings::ThresholdWarning::EVENT,
             meta: {
               id: monthly_tracking.id,
-              perc: perc,
-              amount_in_cents:
-                # sign flip again as clients expect debits to be negative
-                amount * -1,
+              perc: perc, # sign flip again as clients expect debits to be negative
+              amount_in_cents: amount * -1,
               scope: monthly_tracking.scope
             }
           )

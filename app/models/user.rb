@@ -109,7 +109,8 @@ class User < ApplicationRecord
     aditi: 'aditi@askzeta.com',
     aditi2: 'aditishekar@gmail.com',
     jess: 'jessica@askzeta.com',
-    jess2: 'jtskeete@gmail.com'
+    jess2: 'jtskeete@gmail.com',
+    simon: 'simon@askzeta.com'
   }
 
   PFM_ROLE_FLAG = 'joint_cards'
@@ -122,6 +123,10 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def bills
+    Bill.where(account_id: accounts.map(&:id))
   end
 
   def set_pfm_flag
@@ -143,7 +148,7 @@ class User < ApplicationRecord
   def set_cohort
     active_cohort = Cohort.where(active: true).last
     self.cohort_id = active_cohort&.id
-    self.features = active_cohort&.features
+    self.features = active_cohort&.features || []
   end
 
   def main_account
@@ -264,5 +269,46 @@ class User < ApplicationRecord
     end
     return Conversation.none unless unread.present?
     conversations.where(id: unread.map(&:id))
+  end
+
+  def internal_status
+    if main_account
+      return 'closed' if main_account.closed?
+      return 'locked' if main_account.tp_locked
+      'active'
+    elsif account_applications.present?
+      account_applications.first.status
+    else
+      'incomplete'
+    end
+  end
+
+  def cards_delivery_address_obj
+    @cards_delivery_address_obj ||=
+      if profile.mailing_street_address_1.present?
+        OpenStruct.new(
+          street_address_1: profile.mailing_street_address_1,
+          street_address_2: profile.mailing_street_address_2,
+          city: profile.mailing_city,
+          state: profile.mailing_state,
+          zipcode: profile.zipcode
+        )
+      elsif partner.profile.mailing_street_address_1.present?
+        OpenStruct.new(
+          street_address_1: partner.profile.mailing_street_address_1,
+          street_address_2: partner.profile.mailing_street_address_2,
+          city: partner.profile.mailing_city,
+          state: partner.profile.mailing_state,
+          zipcode: partner.profile.zipcode
+        )
+      else
+        OpenStruct.new(
+          street_address_1: profile.street_address_1,
+          street_address_2: profile.street_address_2,
+          city: profile.city,
+          state: profile.state,
+          zipcode: profile.zipcode
+        )
+      end
   end
 end

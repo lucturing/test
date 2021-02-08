@@ -23,7 +23,7 @@ module Treasury
       if response.data&.data && response.data.data != []
         (transactions << response.data.data).flatten!
       end
-      while response.data.page_next.present?
+      while response.data&.page_next.present?
         url = response.data.page_next.split('treasuryprime.com')[1]
         response = client.get(resource: url)
         if response.data&.data && response.data.data != []

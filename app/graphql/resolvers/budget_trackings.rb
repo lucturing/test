@@ -22,8 +22,8 @@ module Resolvers
     def resolve(day: 1, month:, year:, grouping: 'spend', frequency:)
       return [] unless current_user
 
-      account = current_user.accounts.last
-      return [] unless account.first_debited_at
+      account = current_user.main_account
+      return [] unless account&.first_debited_at
 
       # if we're within the first 7 days since the account was debited
       account_within_initial =
