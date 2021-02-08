@@ -42,7 +42,10 @@ module Mutations
         pending_relationship_status: current_user.relationships.last.status
       )
       pfm_user = partner.pfm_user
-
+      SlackNotifier.send(
+        "[ZJC] Pass Device Abandoned: #{partner.email}",
+        user_activity: true
+      )
       partner.profile.destroy
       partner.destroy
 
