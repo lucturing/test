@@ -17,7 +17,7 @@ module PlaidApi
     end
 
     def find_counterparty
-      id = params.objId || params.counterparty_id
+      id = params.obj_id || params.counterparty_id || params.objId
       user.counterparties.find_by(id: id)
     end
 
