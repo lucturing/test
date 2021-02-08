@@ -4,10 +4,13 @@ class SlackNotifier
       ENV.fetch('ENABLE_SLACK', 'false') == 'true'
     end
 
-    def send(message, eng: false)
+    def send(message, eng: false, user_activity: false)
       return true unless enabled?
       begin
-        connection(eng: eng).post('', payload(message: message))
+        connection(eng: eng, user_activity: user_activity).post(
+          '',
+          payload(message: message)
+        )
       rescue Exception => e # never let this block things
         true
       end
@@ -18,19 +21,22 @@ class SlackNotifier
     end
 
     def prepared_message(message:)
-      "#{message} #{
-        Time.now.utc.in_time_zone('Eastern Time (US & Canada)').strftime(
-          '%B %d %I:%M%P'
-        )
-      } - *#{ENV['SERVER_ENV'].capitalize}*"
+      "#{message} - *#{ENV['SERVER_ENV'].capitalize}*"
     end
 
-    def connection(eng: false)
+    def connection(eng: false, user_activity: false)
       return engineering_connection if eng
+      return user_activity_connection if user_activity
       bots_connection
     end
 
     private
+
+    def user_activity_connection
+      Faraday.new(url: ENV.fetch('SLACK_USER_WEBHOOK_URL', '')) do |conn|
+        conn.adapter Faraday.default_adapter
+      end
+    end
 
     def bots_connection
       Faraday.new(url: ENV.fetch('SLACK_BOT_WEBHOOK_URL', '')) do |conn|

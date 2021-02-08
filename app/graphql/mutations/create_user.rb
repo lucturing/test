@@ -51,6 +51,10 @@ module Mutations
           source: 'ruby',
           target: 'mixpanel'
         )
+        SlackNotifier.send(
+          "[ZJC] #{user.email} has signed-up",
+          user_activity: true
+        )
         OpenStruct.new(user: user, errors: [], auth_token: pfm_user.auth_token)
       else
         OpenStruct.new(

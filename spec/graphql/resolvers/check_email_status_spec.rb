@@ -8,19 +8,7 @@ describe Resolvers::CheckEmailStatus do
 
   describe '#resolve' do
     context 'no matching email' do
-      it 'returns the expected empty response if the user isnt on the beta list' do
-        expect(subject.resolve(email: 'test@user.com')).to eq OpenStruct.new(
-             authenticatable: false,
-             registered: false,
-             pending_invitation_token: nil,
-             first_name: nil,
-             partner_first_name: nil,
-             beta_listed: false
-           )
-      end
-
-      it 'returns the expected response if the user is on the beta list' do
-        BetaEmail.create!(email: 'test@user.com', creator: create(:admin))
+      it 'returns the expected empty response' do
         expect(subject.resolve(email: 'test@user.com')).to eq OpenStruct.new(
              authenticatable: false,
              registered: false,
