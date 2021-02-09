@@ -58,7 +58,8 @@ describe Mutations::CreateCheckDeposit do
              errors: [
                {
                  path: %w[attributes amountInCents],
-                 message: 'Exceeds limit for mobile check deposit.'
+                 message:
+                   'Exceeds your $25,000.00 limit for mobile check deposit.'
                }
              ]
            )

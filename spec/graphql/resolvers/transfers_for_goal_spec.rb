@@ -6,6 +6,20 @@ describe Resolvers::TransfersForGoal do
   let(:user) { account.users.first }
   let(:cp) { create(:counterparty, creator_id: user.id) }
   let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
+  let(:recurring_xfer) do
+    xfer =
+      create(
+        :recurring_transfer,
+        creator: user,
+        from: cp,
+        to: goal,
+        starts_at: 1.month.ago,
+        day_one: 1,
+        frequency: 'monthly'
+      )
+    xfer.transfers.destroy_all
+    xfer
+  end
   let!(:xfer) do
     create(
       :transfer,
@@ -13,7 +27,8 @@ describe Resolvers::TransfersForGoal do
       to: account,
       creator: user,
       amount_in_cents: 10_000,
-      process_at: 1.day.from_now
+      process_at: 1.day.from_now,
+      recurring_transfer_id: recurring_xfer.id
     )
   end
   let!(:book_xfer) do
@@ -23,44 +38,47 @@ describe Resolvers::TransfersForGoal do
       to: goal,
       creator: user,
       amount_in_cents: 5_000,
-      process_at: 1.day.from_now
+      process_at: 1.day.from_now,
+      recurring_transfer_id: recurring_xfer.id
     )
   end
   let!(:multi_disbursements_xfer) do
-    create(
-      :transfer,
-      from: cp,
-      to: account,
-      creator: user,
-      amount_in_cents: 10_000,
-      process_at: 1.day.from_now
-    )
-  end
-
-  let!(:multi_disbursement) do
-    multi_disbursements_xfer.disbursements.create(
+    xfer =
+      create(
+        :transfer,
+        from: cp,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        process_at: 1.day.from_now,
+        recurring_transfer_id: recurring_xfer.id
+      )
+    xfer.disbursements.create(
       effects: [
         { to_id: goal.id, to_type: 'Goal', amount_in_cents: 5000 },
         { to_id: account.id, to_type: 'Account', amount_in_cents: 5000 }
-      ]
+      ],
+      creator: user
     )
+    xfer
   end
 
   let!(:single_disbursement_xfer) do
-    create(
-      :transfer,
-      from: cp,
-      to: account,
-      creator: user,
-      amount_in_cents: 10_000,
-      process_at: 1.day.from_now
+    xfer =
+      create(
+        :transfer,
+        from: cp,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        process_at: 1.day.from_now,
+        recurring_transfer_id: recurring_xfer.id
+      )
+    xfer.disbursements.create(
+      effects: [{ to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_000 }],
+      creator: user
     )
-  end
-
-  let!(:single_disbursement) do
-    single_disbursement_xfer.disbursements.create(
-      effects: [{ to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_000 }]
-    )
+    xfer
   end
 
   let(:context) { { current_user: user } }
@@ -80,8 +98,7 @@ describe Resolvers::TransfersForGoal do
     end
 
     context 'with an authenticated user' do
-      it 'returns all returns transfers the user can see for include_all',
-         focus: true do
+      it 'returns all returns transfers the user can see for include_all' do
         expect(subject.resolve(goal_id: goal.id)).to match_array [
                       book_xfer,
                       single_disbursement_xfer
@@ -106,10 +123,9 @@ describe Resolvers::TransfersForGoal do
     end
 
     it 'should return the expected response' do
-      puts response.inspect
-      expect(response.data['transfers'].map(&:id)).to match_array [
-                    book_xfer.id.to_s,
-                    single_disbursement_xfer.id.to_s
+      expect(response.data['transfersForGoal']).to match_array [
+                    { 'id' => book_xfer.id.to_s },
+                    { 'id' => single_disbursement_xfer.id.to_s }
                   ]
     end
   end

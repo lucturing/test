@@ -267,7 +267,9 @@ RSpec.describe Transfers::Handlers::Book do
                                      current_balance: 200_000,
                                      available_balance: 200_000
                                    )
-        account.update(bill_reserve_target_in_cents: 199_999)
+        allow_any_instance_of(Accounts::BalancePresenter).to receive(
+          :bill_reserve_target_balance
+        ).and_return 199_999
         expect(subject.from_has_funds).to eq false
       end
     end

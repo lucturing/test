@@ -142,6 +142,11 @@ module Mutations
           pending_partner_date_of_birth: nil
         )
 
+        SlackNotifier.send(
+          "[ZJC] Partner Claimed: #{user.email} has joined #{sender.email}",
+          user_activity: true
+        )
+
         OpenStruct.new(
           errors: [],
           user: user,

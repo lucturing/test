@@ -18,9 +18,9 @@ module Transactions
           return false
         end
         tx.update(
-          category: category,
+          category: tx.category_editor_id.present? ? tx.category : category,
           original_category: tx.category.name,
-          name: name_editor_id.present? ? tx.name : name,
+          name: tx.name_editor_id.present? ? tx.name : name,
           original_name: tx.name,
           description: description,
           original_description: tx.description
@@ -60,7 +60,9 @@ module Transactions
             "#{transfer.creator.first_name}'s"
           end
 
-        str += " #{transfer.frequency}" if transfer.recurring_transfer
+        if transfer.recurring_transfer
+          str += " #{transfer.frequency.humanize.downcase}"
+        end
 
         str += " transfer from #{from_name} to #{to_name}"
         str

@@ -215,6 +215,7 @@ module Mutations
           end
 
           convo.reopen!
+          convo.update(status: 'unread')
           creator = ::Admin.system_account
 
           if creator && !convo.received_helpdesk_autoresponse
