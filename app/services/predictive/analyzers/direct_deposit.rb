@@ -32,39 +32,29 @@ module Predictive
 
         freq.map do |name, trans|
           next if PredictionItem.where(source: trans).exists?
-
+          confidence_score = 100
+          tx = nil
           if trans.length > 1
             amounts = trans.map(&:amount_in_cents)
             if amounts.uniq.length > 1
-              t = trans.sort_by(&:amount_in_cents).last
-              PredictionItem.create(
-                source: t,
-                account: account,
-                confidence_score: 100 / trans.length,
-                amount_in_cents: t.amount_in_cents,
-                amount_type: 'credit',
-                code: 'paycheck'
-              )
+              tx = trans.sort_by(&:amount_in_cents).last
+              confidence_score = 100 / trans.length
             else
-              t = trans.last
-              PredictionItem.create(
-                source: t,
-                account: account,
-                confidence_score: 100,
-                amount_in_cents: t.amount_in_cents,
-                amount_type: 'credit',
-                code: 'paycheck'
-              )
+              tx = trans.last
             end
           elsif trans.length == 1
-            t = trans.first
+            tx = trans.first
+          end
+
+          if tx
             PredictionItem.create(
-              source: t,
+              source: tx,
               account: account,
-              confidence_score: 100,
-              amount_in_cents: t.amount_in_cents,
+              confidence_score: confidence_score,
+              amount_in_cents: tx.amount_in_cents,
               amount_type: 'credit',
-              code: 'paycheck'
+              code: 'paycheck',
+              meta: { type: 'recurring' }
             )
           end
         end

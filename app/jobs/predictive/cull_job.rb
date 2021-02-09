@@ -1,9 +1,9 @@
 module Predictive
   class CullJob < ActiveJob::Base
-    queue_as :medium
+    queue_as :urgent
 
     def perform
-      Tran.expired_predictions.delete_all
+      PossibleTran.expired_predictions.update_all(expired_at: Time.now.utc)
     end
   end
 end

@@ -31,7 +31,7 @@ class PredictionItem < ApplicationRecord
   belongs_to :account
   belongs_to :resolver, polymorphic: true, optional: true
 
-  has_many :trans
+  has_many :possible_trans
 
   validates_presence_of :account_id
 
@@ -52,7 +52,7 @@ class PredictionItem < ApplicationRecord
   end
 
   def resolve(resolver: nil, resolution: '')
-    trans.destroy_all
+    possible_tran.where(expired_at: nil).update_all(expired_at: Time.now.utc)
     update(
       resolved_at: Time.now.utc, resolver: resolver, resolution: resolution
     )
