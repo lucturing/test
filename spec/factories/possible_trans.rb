@@ -1,0 +1,50 @@
+# == Schema Information
+#
+# Table name: possible_trans
+#
+#  id                 :bigint           not null, primary key
+#  amount_in_cents    :integer          not null
+#  description        :string
+#  display_date       :integer          not null
+#  expired_at         :datetime
+#  name               :string           not null
+#  occurred_at        :date             not null
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
+#  account_id         :integer          not null
+#  bill_payment_id    :integer
+#  category_id        :integer
+#  check_deposit_id   :integer
+#  goal_id            :integer
+#  prediction_item_id :integer          not null
+#  transfer_id        :integer
+#
+# Indexes
+#
+#  index_possible_trans_on_account_id          (account_id)
+#  index_possible_trans_on_bill_payment_id     (bill_payment_id)
+#  index_possible_trans_on_category_id         (category_id)
+#  index_possible_trans_on_check_deposit_id    (check_deposit_id)
+#  index_possible_trans_on_expired_at          (expired_at)
+#  index_possible_trans_on_goal_id             (goal_id)
+#  index_possible_trans_on_occurred_at         (occurred_at)
+#  index_possible_trans_on_prediction_item_id  (prediction_item_id)
+#  index_possible_trans_on_transfer_id         (transfer_id)
+#
+FactoryBot.define do
+  factory :possible_tran do
+    account_id { 1 }
+    name { "MyString" }
+    description { "MyString" }
+    string { "MyString" }
+    occurred_at { "2021-02-08" }
+    bill_payment_id { 1 }
+    category_id { 1 }
+    check_deposit_id { 1 }
+    goal_id { 1 }
+    prediction_item_id { 1 }
+    transfer_id { 1 }
+    amount_in_cents { 1 }
+    display_date { 1 }
+  end
+end

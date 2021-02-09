@@ -101,10 +101,6 @@ class Tran < ApplicationRecord
                   on: %i[update destroy],
                   editor: proc { |tran| tran.editor&.full_name }
 
-  def self.expired_predictions
-    where.not(prediction_item_id: nil).where('occurred_at <= ?', Date.today)
-  end
-
   def set_display_date
     return if display_date
     self.display_date =
@@ -140,7 +136,7 @@ class Tran < ApplicationRecord
     transfer&.completion_estimate&.iso8601
   end
 
-  def check_deposit_completion_estimate
+  def check_deposit_completion_estimatesla
     return nil unless check_deposit_id
     check_deposit&.completion_estimate&.iso8601
   end

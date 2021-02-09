@@ -1,0 +1,63 @@
+# == Schema Information
+#
+# Table name: possible_trans
+#
+#  id                 :bigint           not null, primary key
+#  amount_in_cents    :integer          not null
+#  description        :string
+#  display_date       :integer          not null
+#  expired_at         :datetime
+#  name               :string           not null
+#  occurred_at        :date             not null
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
+#  account_id         :integer          not null
+#  bill_payment_id    :integer
+#  category_id        :integer
+#  check_deposit_id   :integer
+#  goal_id            :integer
+#  prediction_item_id :integer          not null
+#  transfer_id        :integer
+#
+# Indexes
+#
+#  index_possible_trans_on_account_id          (account_id)
+#  index_possible_trans_on_bill_payment_id     (bill_payment_id)
+#  index_possible_trans_on_category_id         (category_id)
+#  index_possible_trans_on_check_deposit_id    (check_deposit_id)
+#  index_possible_trans_on_expired_at          (expired_at)
+#  index_possible_trans_on_goal_id             (goal_id)
+#  index_possible_trans_on_occurred_at         (occurred_at)
+#  index_possible_trans_on_prediction_item_id  (prediction_item_id)
+#  index_possible_trans_on_transfer_id         (transfer_id)
+#
+class PossibleTran < ApplicationRecord
+  belongs_to :account
+  belongs_to :bill_payment, optional: true
+  belongs_to :check_deposit, optional: true
+  belongs_to :goal_id, optional: true
+  belongs_to :prediction_item
+  belongs_to :transfer, optional: true
+
+  before_create :set_display_date
+  before_create :ensure_category
+  before_save :ensure_category
+
+  def self.expired_predictions
+    where(expired_at: nil).where('occurred_at <= ?', Date.today)
+  end
+
+  def set_display_date
+    self.display_date = occurred_at
+  end
+
+  def primary_user
+    account.users.first
+  end
+
+  def ensure_category
+    return if category_id
+    default_category = primary_user.categories.find_by(name: DEFAULT_CATEGORY)
+    self.category_id = default_category&.id
+  end
+end

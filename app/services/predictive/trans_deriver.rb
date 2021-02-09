@@ -10,6 +10,7 @@ module Predictive
 
     def process
       spawn_check_deposit if item.source_type == 'CheckDeposit'
+      spawn_transfer_tx if item.source_type == 'Transfer'
     end
 
     def spawn_check_deposit
@@ -18,7 +19,14 @@ module Predictive
         occurred_at: source.completion_estimate,
         name: 'Mobile Check Deposit',
         description: 'Deposited Check',
-        check_deposit_id: source.id
+        check_deposit_id: source.id,
+        prediction_item: item
+      )
+    end
+
+    def spawn_transfer_tx
+      Tran.create(
+        account: item.account, occurred_at: source.completion_estimate
       )
     end
   end

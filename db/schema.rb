@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_02_08_155617) do
+ActiveRecord::Schema.define(version: 2021_02_08_233307) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -788,6 +788,33 @@ ActiveRecord::Schema.define(version: 2021_02_08_155617) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["source_id", "source_type"], name: "index_notes_on_source_id_and_source_type"
+  end
+
+  create_table "possible_trans", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "name", null: false
+    t.string "description"
+    t.date "occurred_at", null: false
+    t.integer "bill_payment_id"
+    t.integer "category_id"
+    t.integer "check_deposit_id"
+    t.integer "goal_id"
+    t.integer "prediction_item_id", null: false
+    t.integer "transfer_id"
+    t.integer "amount_in_cents", null: false
+    t.integer "display_date", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "expired_at"
+    t.index ["account_id"], name: "index_possible_trans_on_account_id"
+    t.index ["bill_payment_id"], name: "index_possible_trans_on_bill_payment_id"
+    t.index ["category_id"], name: "index_possible_trans_on_category_id"
+    t.index ["check_deposit_id"], name: "index_possible_trans_on_check_deposit_id"
+    t.index ["expired_at"], name: "index_possible_trans_on_expired_at"
+    t.index ["goal_id"], name: "index_possible_trans_on_goal_id"
+    t.index ["occurred_at"], name: "index_possible_trans_on_occurred_at"
+    t.index ["prediction_item_id"], name: "index_possible_trans_on_prediction_item_id"
+    t.index ["transfer_id"], name: "index_possible_trans_on_transfer_id"
   end
 
   create_table "prediction_items", force: :cascade do |t|

@@ -40,7 +40,7 @@ class PredictionItem < ApplicationRecord
   scope :active, -> { where(resolved_at: nil) }
 
   def run_predict
-    if source_type == 'CheckDeposit'
+    if source_type.in? %w[CheckDeposit Transfer]
       Predictive::TransDeriver.new(item: self).process
     else
       async_predict
