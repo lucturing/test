@@ -14,7 +14,7 @@ module BillPayments
         Bills::PaymentCreator.new(bill: bill_payment.bill).process
       end
 
-      unless bill_payment.counterparty.payment_method.in?(%w[check ach])
+      unless bill_payment.bill_counterparty.payment_method.in?(%w[check ach])
         bill_payment.update(tp_status: 'sent')
       end
     end
