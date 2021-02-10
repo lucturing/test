@@ -47,6 +47,23 @@ class AccountApplicationMailer < ApplicationMailer
     )
   end
 
+  def first_reminder(user)
+    @user = user
+    @cta_url = overview_url
+    headers['X-MC-Tags'] = 'first-account-reminder'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountApplicationMailer',
+      mailer: 'first_reminder'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <no-reply@askzeta.com>',
+      subject: "Don't forget about Zeta Joint Cards"
+    )
+  end
+
   def rejected(user)
     @user = user
     headers['X-MC-Tags'] = 'account-denied'

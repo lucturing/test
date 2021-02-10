@@ -26,6 +26,8 @@ class Admin::MailController < AdminController
         UserMailer.anniversary(user: user)
       elsif params[:t] == 'submit_reminder'
         AccountApplicationMailer.reminder(User.first)
+      elsif params[:t] == 'first_reminder'
+        AccountApplicationMailer.first_reminder(User.first)
       elsif params[:t] == 'rejected'
         AccountApplicationMailer.rejected(User.first)
       elsif params[:t] == 'equifax_rejected'

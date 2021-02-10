@@ -16,6 +16,10 @@ module AccountApplications
         puts 'mailer'
         AccountApplicationMailer.reminder(user).deliver
       end
+
+      User.where(created_at: 2.days.ago, tp_id: nil).map do |user|
+        AccountApplicationMailer.first_reminder(user).deliver
+      end
     end
   end
 end
