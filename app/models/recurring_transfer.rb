@@ -116,8 +116,14 @@ class RecurringTransfer < ApplicationRecord
 
   def create_next_transfer
     date = schedule_calc.next_date
-    if Transfer.where(recurring_transfer_id: id, process_at: date).exists?
-      return false
+    existing = Transfer.find_by(recurring_transfer_id: id, process_at: date)
+    return false if existing && existing.status != 'canceled'
+
+    if existing
+      date = schedule_calc.date_after_next
+      next_existing =
+        Transfer.find_by(recurring_transfer_id: id, process_at: date)
+      return false if existing
     end
 
     xfer =
