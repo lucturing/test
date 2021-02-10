@@ -2,11 +2,12 @@ module Mutations
   module Admin
     class AdminCreateReport < BaseMutation
       argument :name, Types::Enum::AdminReportsType, required: true
+      argument :date, String, required: true
 
       field :ok, Boolean, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(name:)
+      def resolve(name:, date:)
         unless current_admin
           return(
             OpenStruct.new(
@@ -16,7 +17,10 @@ module Mutations
           )
         end
 
-        report = Report.create(name: name, requester: current_admin)
+        report =
+          Report.create(
+            name: name, requester: current_admin, generation_date: date
+          )
 
         if report.persisted?
           OpenStruct.new(ok: true, errors: [])
