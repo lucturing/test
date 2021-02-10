@@ -121,7 +121,12 @@ module Transfers
     def process
       validate_transfer
       transfer.update(status: 'submitting')
-      handler.new(transfer: transfer).process
+      begin
+        handler.new(transfer: transfer).process
+      rescue FailedTransferError, InsufficientGoalFundsError => e
+        Raven.capture_message(e.message, extra: { transfer_id: transfer.id })
+      end
+
       transfer.update(processed_at: Time.now.utc) unless transfer.processed_at
       if transfer.recurring_transfer&.active?
         transfer.recurring_transfer.create_next_transfer
