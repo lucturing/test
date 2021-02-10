@@ -10,10 +10,7 @@ module Transfers
       @treasury_data ||=
         if HiddenTemple::Client.online?
           Treasury::Ach.new.retrieve(id: transfer.tp_id) # run this here just to make sure it doesnt error in code
-          OpenStruct.new(
-            data:
-              OpenStruct.new(HiddenTemple::Ach.new(transfer: transfer).retrieve)
-          )
+          OpenStruct.new(HiddenTemple::Ach.new(transfer: transfer).retrieve
         else
           Treasury::Ach.new.retrieve(id: transfer.tp_id)
         end
