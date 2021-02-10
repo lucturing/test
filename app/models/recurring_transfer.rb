@@ -121,9 +121,10 @@ class RecurringTransfer < ApplicationRecord
 
     if existing
       date = schedule_calc.date_after_next
-      next_existing =
-        Transfer.find_by(recurring_transfer_id: id, process_at: date)
-      return false if existing
+
+      if Transfer.exists?(recurring_transfer_id: id, process_at: date)
+        return false
+      end
     end
 
     xfer =
@@ -131,7 +132,7 @@ class RecurringTransfer < ApplicationRecord
         amount_in_cents: amount_in_cents,
         from: from,
         to: to,
-        process_at: schedule_calc.next_date,
+        process_at: date,
         creator: creator,
         service: Transfer::DEFAULT_SERVICE
       )
