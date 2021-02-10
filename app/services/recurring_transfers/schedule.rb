@@ -81,7 +81,27 @@ module RecurringTransfers
       if frequency == 'onetime'
         date_one < Time.now.utc ? nil : date_one
       else
-        list.reject { |d| d < Time.now.utc }[0]
+        if recurring_transfer.transfer_type == :book
+          # allow books to return "today" because we need the date to be accurate for instant processing
+          list.reject { |d| d.to_date < Date.today }[0]
+        else
+          list.reject { |d| d < Time.now.utc }[0]
+        end
+      end
+    end
+
+    def date_after_next
+      if frequency == 'onetime'
+        date_one < Time.now.utc ? nil : date_one
+      else
+        if recurring_transfer.transfer_type == :book
+          # allow books to return "today" because we need the date to be accurate for instant processing
+          list.reject { |d| d.to_date < Date.today }
+        else
+          list.reject { |d| d < Time.now.utc }
+        end[
+          1
+        ]
       end
     end
 
