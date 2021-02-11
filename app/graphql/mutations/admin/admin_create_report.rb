@@ -19,7 +19,9 @@ module Mutations
 
         report =
           Report.create(
-            name: name, requester: current_admin, generation_date: date
+            name: name,
+            requester: current_admin,
+            generation_date: Date.parse(date)
           )
 
         if report.persisted?
