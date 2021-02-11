@@ -193,7 +193,8 @@ module Reports
       end
 
       def file_name
-        @file_name ||= "#{report.name}-#{Time.now.utc.to_i}"
+        @file_name ||=
+          "#{report.name}-#{generation_date.to_date}-#{Time.now.utc.to_i}"
       end
 
       def file_path
