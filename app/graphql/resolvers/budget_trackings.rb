@@ -26,10 +26,10 @@ module Resolvers
       return [] unless account&.first_debited_at
 
       # if we're within the first 7 days since the account was debited
-      account_within_initial =
-        Time.now.utc < (account.first_debited_at + 7.days)
+      # account_within_initial =
+      #   Time.now.utc < (account.first_debited_at + 7.days)
 
-      freq = account_within_initial ? 'day' : frequency
+      # freq = account_within_initial ? 'day' : frequency
 
       origin =
         begin
@@ -46,7 +46,7 @@ module Resolvers
         end
 
       groups =
-        if freq == 'day'
+        if frequency == 'day'
           from = origin - 6.days
           sets = []
           while from <= origin
@@ -54,14 +54,14 @@ module Resolvers
             from += 1.day
           end
           sets
-        elsif freq == 'week'
+        elsif frequency == 'week'
           week_days.map do |r|
             [
               Date.parse("#{year}-#{month}-#{r[0]}").beginning_of_day,
               Date.parse("#{year}-#{month}-#{r[1]}").end_of_day
             ]
           end
-        elsif freq == 'month'
+        elsif frequency == 'month'
           (0..4).map do |i|
             [origin.beginning_of_month - i.month, origin.end_of_month - i.month]
           end
@@ -77,7 +77,7 @@ module Resolvers
           range_start: group[0],
           range_end: group[1],
           grouping: grouping,
-          appended_opts: { frequency: freq }
+          appended_opts: { frequency: frequency }
         ).data
       end
     end
