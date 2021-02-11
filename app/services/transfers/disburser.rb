@@ -31,20 +31,11 @@ module Transfers
       direction = transfer.from_type == 'Goal' ? 'from' : 'to'
       goal_id = direction == 'from' ? transfer.from_id : transfer.to_id
       goal =
-        Goal.find_by(
+        Goal.active.find_by(
           id: goal_id, creator_id: [user.id, user.partner&.id].compact
         )
+      return unless goal
 
-      unless goal
-        ErrorLog.create(
-          source: tx,
-          message:
-            "Attempted disbursement #{direction} Goal ##{
-              goal_id
-            } but could not be found"
-        )
-        return
-      end
       amount_in_cents =
         direction == 'to' ? transfer.amount_in_cents : -transfer.amount_in_cents
       target = direction == 'to' ? transfer.to : transfer.from
@@ -75,20 +66,11 @@ module Transfers
         disbursement.effects.map do |effect|
           next unless effect['to_type'] == 'Goal'
           goal =
-            Goal.find_by(
+            Goal.active.find_by(
               id: effect['to_id'],
               creator_id: [user.id, user.partner&.id].compact
             )
-          unless goal
-            ErrorLog.create(
-              source: tx,
-              message:
-                "Attempted disbursement to Goal ##{
-                  effect['to_id']
-                } but could not be found"
-            )
-            next
-          end
+          next unless goal
           if PendingDisbursement.where(
                target: goal, tran: tx, transfer: transfer
              ).exists?
