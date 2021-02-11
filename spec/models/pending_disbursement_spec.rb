@@ -43,7 +43,11 @@ RSpec.describe PendingDisbursement, type: :model do
   let(:pd) do
     create(
       :pending_disbursement,
-      transfer: transfer, target: goal, amount_in_cents: 10_000, tran: tx
+      transfer: transfer,
+      target: goal,
+      amount_in_cents: 10_000,
+      tran: tx,
+      process_on: transfer.completion_estimate
     )
   end
 
