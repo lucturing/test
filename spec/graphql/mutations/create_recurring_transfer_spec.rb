@@ -75,6 +75,10 @@ describe Mutations::CreateRecurringTransfer do
           recurringTransfer {
             id
             amountInCents
+            dayOne
+            dayTwo
+            monthOne
+            monthTwo
             frequency
             nextTransfer {
               id
