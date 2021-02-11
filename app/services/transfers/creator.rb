@@ -74,7 +74,7 @@ module Transfers
 
     def handle_processing
       obj.update(process_at: Time.now.utc)
-      Processor.new(transfer: obj).process
+      Processor.new(transfer: obj).process(raise_errors: true)
     rescue FailedTransferError => e
       @errors << { field: 'from', error: e.message }
     rescue InsufficientGoalFundsError => e

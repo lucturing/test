@@ -57,6 +57,7 @@ RSpec.describe Bills::PaymentCreator do
     context 'monthly payment' do
       it 'creates the first payment for a monthly outside the bill reserve range' do
         Timecop.freeze(Date.parse('2021-01-05').to_time) do
+          bill.update(starts_on: Date.today)
           expect { subject.process }.to change(BillPayment, :count).by(1)
           expect(subject.payments.length).to eq 1
           pmt = subject.payments.first

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_02_08_155617) do
+ActiveRecord::Schema.define(version: 2021_02_10_211927) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -790,6 +790,73 @@ ActiveRecord::Schema.define(version: 2021_02_08_155617) do
     t.index ["source_id", "source_type"], name: "index_notes_on_source_id_and_source_type"
   end
 
+  create_table "pending_disbursements", force: :cascade do |t|
+    t.integer "tran_id", null: false
+    t.integer "transfer_id", null: false
+    t.string "target_type", null: false
+    t.integer "target_id", null: false
+    t.date "process_on", null: false
+    t.datetime "processed_at"
+    t.integer "amount_in_cents", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["process_on"], name: "index_pending_disbursements_on_process_on"
+    t.index ["processed_at"], name: "index_pending_disbursements_on_processed_at"
+    t.index ["target_type", "target_id"], name: "index_pending_disbursements_on_target_type_and_target_id"
+    t.index ["tran_id", "target_type", "target_id"], name: "pending_disb_tran_target_uniq", unique: true
+    t.index ["tran_id"], name: "index_pending_disbursements_on_tran_id"
+    t.index ["transfer_id"], name: "index_pending_disbursements_on_transfer_id"
+  end
+
+  create_table "possible_trans", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "name", null: false
+    t.string "description"
+    t.date "occurred_at", null: false
+    t.integer "bill_payment_id"
+    t.integer "category_id"
+    t.integer "check_deposit_id"
+    t.integer "goal_id"
+    t.integer "prediction_item_id", null: false
+    t.integer "transfer_id"
+    t.integer "amount_in_cents", null: false
+    t.integer "display_date", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "expired_at"
+    t.index ["account_id"], name: "index_possible_trans_on_account_id"
+    t.index ["bill_payment_id"], name: "index_possible_trans_on_bill_payment_id"
+    t.index ["category_id"], name: "index_possible_trans_on_category_id"
+    t.index ["check_deposit_id"], name: "index_possible_trans_on_check_deposit_id"
+    t.index ["expired_at"], name: "index_possible_trans_on_expired_at"
+    t.index ["goal_id"], name: "index_possible_trans_on_goal_id"
+    t.index ["occurred_at"], name: "index_possible_trans_on_occurred_at"
+    t.index ["prediction_item_id"], name: "index_possible_trans_on_prediction_item_id"
+    t.index ["transfer_id"], name: "index_possible_trans_on_transfer_id"
+  end
+
+  create_table "prediction_items", force: :cascade do |t|
+    t.integer "source_id"
+    t.string "source_type"
+    t.integer "account_id", null: false
+    t.jsonb "meta", default: {}, null: false
+    t.string "status", default: "inactive", null: false
+    t.integer "confidence_score"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.integer "amount_in_cents", null: false
+    t.string "amount_type", null: false
+    t.string "code", null: false
+    t.datetime "resolved_at"
+    t.string "resolution"
+    t.integer "resolver_id"
+    t.string "resolver_type"
+    t.index ["account_id"], name: "index_prediction_items_on_account_id"
+    t.index ["resolved_at"], name: "index_prediction_items_on_resolved_at"
+    t.index ["source_type", "source_id"], name: "index_prediction_items_on_source_type_and_source_id", unique: true
+    t.index ["status"], name: "index_prediction_items_on_status"
+  end
+
   create_table "profiles", force: :cascade do |t|
     t.integer "user_id", null: false
     t.date "date_of_birth"
@@ -907,6 +974,8 @@ ActiveRecord::Schema.define(version: 2021_02_08_155617) do
     t.string "output_url"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.datetime "generation_date"
+    t.index ["generation_date"], name: "index_reports_on_generation_date"
   end
 
   create_table "sensor_runs", force: :cascade do |t|
@@ -981,6 +1050,7 @@ ActiveRecord::Schema.define(version: 2021_02_08_155617) do
     t.integer "name_editor_id"
     t.string "tp_billpay_payment_id"
     t.integer "bill_payment_id"
+    t.integer "prediction_item_id"
     t.string "original_description"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
@@ -991,6 +1061,7 @@ ActiveRecord::Schema.define(version: 2021_02_08_155617) do
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["pending"], name: "index_trans_on_pending"
+    t.index ["prediction_item_id"], name: "index_trans_on_prediction_item_id"
     t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"
     t.index ["processed_notifications_at"], name: "index_trans_on_processed_notifications_at"
     t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true

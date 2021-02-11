@@ -3,6 +3,10 @@ module Types
     field :id, ID, null: true
     field :amount_in_cents, Integer, null: true
     field :creator_id, ID, null: true
+    field :day_one, Integer, null: true
+    field :day_two, Integer, null: true
+    field :month_one, Integer, null: true
+    field :month_two, Integer, null: true
     field :frequency, Types::Enum::TransferFrequencyType, null: true
     field :from_type, String, null: true
     field :from, Types::Union::TransferrableSource, null: true

@@ -61,12 +61,12 @@ describe Resolvers::BudgetTrackings do
         end
       end
 
-      context 'an account within the initial 7 days of first debit' do
-        it 'should return days' do
-          account.update(first_debited_at: 4.days.ago)
-          expect(response.data['budgetTrackings'][0]['frequency']).to eq 'day'
-        end
-      end
+      # context 'an account within the initial 7 days of first debit' do
+      #   it 'should return days' do
+      #     account.update(first_debited_at: 4.days.ago)
+      #     expect(response.data['budgetTrackings'][0]['frequency']).to eq 'day'
+      #   end
+      # end
 
       context 'an account outside the initial window' do
         before { account.update(first_debited_at: 1.month.ago) }

@@ -51,6 +51,7 @@ module Maintenance
       ExternalAccounts::UpdateJob.perform_later
       BillPayments::UpdaterJob.perform_later
       BillPayments::ProcessorJob.perform_later
+      PendingDisbursements::ApplyJob.perform_later
       true
     end
 

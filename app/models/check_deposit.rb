@@ -64,6 +64,10 @@ class CheckDeposit < ApplicationRecord
     end
   end
 
+  def update_completion_estimate
+    CheckDeposits::CompletionEstimator.new(check_deposit: self).update
+  end
+
   def update_from_tp
     CheckDeposits::Updater.new(check_deposit: self).process
     Accounts::Updater.new(account: to).process(force_refresh: true)
