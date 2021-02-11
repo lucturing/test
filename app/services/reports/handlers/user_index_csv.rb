@@ -184,14 +184,6 @@ module Reports
         ).group('DATE(created_at)').pluck('DATE(created_at)').count
       end
 
-      def generation_date
-        @generation_date ||= report.generation_date
-      end
-
-      def current_month
-        @current_month ||= Date.parse(generation_date.to_s).strftime('%B')
-      end
-
       def file_name
         @file_name ||= "#{report.name}-#{Time.now.utc.to_i}"
       end
