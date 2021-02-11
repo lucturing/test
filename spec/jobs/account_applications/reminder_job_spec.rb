@@ -24,18 +24,42 @@ RSpec.describe AccountApplications::ReminderJob, type: :job do
     expect(described_class.new.queue_name).to eq('low')
   end
 
-  it 'sends a reminder to each user who has not completed between 5 and 6 days ago' do
-    Timecop.freeze do
+  describe '#perform' do
+    it 'calls to deliver the mailers' do
+      obj = described_class.new
+      expect(obj).to receive(:send_five_day)
+      expect(obj).to receive(:send_two_day)
+      obj.perform
+    end
+  end
+
+  describe '#send_five_day' do
+    it 'sends a reminder to each user who has not completed from 5 days ago' do
       EmailLog.destroy_all
-      expect(User).to receive(:where).with(created_at: 6.days.ago..5.days.ago)
-        .and_return([user])
-      expect(user).to receive_message_chain(:email_logs, :where).and_return []
+      expect(User).to receive(:where).with(
+        created_at: 5.days.ago.beginning_of_day..5.days.ago.end_of_day
+      ).and_return([user])
       msg_delivery = AccountApplicationMailer.reminder(user)
       expect(msg_delivery).to receive(:deliver)
       expect(AccountApplicationMailer).to receive(:reminder).with(
         user
       ).and_return msg_delivery
-      perform
+      described_class.new.send_five_day
+    end
+  end
+
+  describe '#send_two_day' do
+    it 'sends a reminder to each user who has not completed from 2 days ago' do
+      EmailLog.destroy_all
+      expect(User).to receive(:where).with(
+        created_at: 2.days.ago.beginning_of_day..2.days.ago.end_of_day
+      ).and_return([user])
+      msg_delivery = AccountApplicationMailer.first_reminder(user)
+      expect(msg_delivery).to receive(:deliver)
+      expect(AccountApplicationMailer).to receive(:first_reminder).with(
+        user
+      ).and_return msg_delivery
+      described_class.new.send_two_day
     end
   end
 

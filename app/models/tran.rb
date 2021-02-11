@@ -30,7 +30,6 @@
 #  check_deposit_id           :integer
 #  goal_id                    :integer
 #  name_editor_id             :integer
-#  prediction_item_id         :integer
 #  tp_ach_id                  :string
 #  tp_billpay_payment_id      :string
 #  tp_check_id                :string
@@ -50,7 +49,6 @@
 #  index_trans_on_goal_id                     (goal_id)
 #  index_trans_on_occurred_at                 (occurred_at)
 #  index_trans_on_pending                     (pending)
-#  index_trans_on_prediction_item_id          (prediction_item_id)
 #  index_trans_on_processed_data_at           (processed_data_at)
 #  index_trans_on_processed_notifications_at  (processed_notifications_at)
 #  index_trans_on_tp_id                       (tp_id) UNIQUE
