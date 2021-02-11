@@ -50,6 +50,7 @@ class Transfer < ApplicationRecord
   belongs_to :creator, optional: true, polymorphic: true
   has_many :trans
   has_many :disbursements, as: :source
+  has_many :pending_disbursements
 
   validates_presence_of :from_id,
                         :from_type,
@@ -112,6 +113,16 @@ class Transfer < ApplicationRecord
   def estimate_completion
     self.completion_estimate =
       Transfers::CompletionEstimator.new(transfer: self).estimate
+  end
+
+  def update_completion_estimate
+    orig_estimate = completion_estimate
+    estimate_completion
+    save
+    if completion_estimate != orig_estimate
+      pending_disbursements.update_all(process_on: completion_estimate)
+    end
+    self
   end
 
   def transfer_type

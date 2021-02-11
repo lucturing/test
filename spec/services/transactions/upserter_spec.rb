@@ -39,9 +39,9 @@ RSpec.describe Transactions::Upserter do
     end
   end
 
-  describe '#params_from_data' do
+  describe '#params' do
     it 'returns the expected params hash' do
-      expect(subject.params_from_data).to eq(
+      expect(subject.params).to eq(
         {
           account_balance_in_cents: 25_614_727,
           amount_in_cents: 197_500,
@@ -73,7 +73,11 @@ RSpec.describe Transactions::Upserter do
 
     it 'updates the existing one if one is found with the same id except the name' do
       t = subject.process
-      t.update(name: 'blong', original_name: 'blong')
+      t.update(
+        name: 'blong',
+        original_name: 'blong',
+        name_editor_id: account.users.first.id
+      )
       expect { subject.process }.to_not change(Tran, :count)
       expect(t.reload.name).to_not eq 'ACME CORP VENDOR PMT'
       expect(t.reload.original_name).to eq 'ACME CORP VENDOR PMT'
@@ -99,12 +103,6 @@ RSpec.describe Transactions::Upserter do
         tran = subject.process
         expect(tran.transfer_id).to eq xfer.id
         expect(tran.goal_id).to eq goal.id
-      end
-
-      it 'runs the goal adjuster' do
-        expect(Goals::Adjuster).to receive(:new).and_call_original
-        expect_any_instance_of(Goals::Adjuster).to receive(:process)
-        subject.process
       end
 
       it 'runs the transfer disburser' do
