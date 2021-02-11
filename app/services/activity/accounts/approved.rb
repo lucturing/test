@@ -23,7 +23,7 @@ module Activity
             subject: 'Welcome to Zeta! 👯‍♂️',
             helpdesk: true,
             chat_enabled: true,
-            code: Conversation::GENERAL_CODE
+            code: Conversation::PRODUCT_CODE
           )
         convo.user_conversations.create(user_id: user.id)
 
