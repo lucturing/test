@@ -21,7 +21,6 @@ class Report < ApplicationRecord
   after_create :enqueue_report
 
   def enqueue_report
-    #Reports::RunnerJob.perform_later(id: id)
     Reports::RunnerJob.set(wait_until: generation_date).perform_later(id: id)
   end
 end
