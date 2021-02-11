@@ -221,13 +221,13 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
       expect(counterparty.plaid_verification_status).to eq 'not-real-status'
     end
 
-    it 'returns the counterparty' do
-      expect_any_instance_of(PlaidApi::Auth).to receive(
-        :data_for
-      ).and_return nil
-      c = subject.update(existing: counterparty, data: update_data)
-      expect(c).to eq counterparty.reload
-    end
+    # it 'returns the counterparty' do
+    #   expect_any_instance_of(PlaidApi::Auth).to receive(
+    #     :data_for
+    #   ).and_return nil
+    #   c = subject.update(existing: counterparty, data: update_data)
+    #   expect(c).to eq counterparty.reload
+    # end
   end
 
   describe '#access_token' do
