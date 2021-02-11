@@ -8,9 +8,6 @@ module Accounts
     end
 
     def refresh
-      # turning off hold syncing for now
-      return true if ENV['SERVER_ENV'] == 'production'
-
       # delete all previous holds
       account.trans.pending.destroy_all
 
@@ -27,13 +24,18 @@ module Accounts
         holds <<
           account.trans.create(
             pending: true,
-            amount_in_cents: float_str_to_cents_int(hold[:amount]),
+            amount_in_cents:
+              to_debit_amount(float_str_to_cents_int(hold[:amount])),
             description: hold[:desc],
             name: hold[:desc],
             occurred_at: hold[:created_at],
             merchant_hold_expires_at: hold[:expires_at]
           )
       end
+    end
+
+    def to_debit_amount(amt)
+      amt.to_i.abs * -1
     end
 
     def float_str_to_cents_int(amt)

@@ -15,8 +15,13 @@ class UserFromAuthToken
     return PfmUser.find_by(email: token)&.user if Rails.env.test?
     auth_token = AuthToken.verify(token)
     @expired = auth_token.expired?
-    if auth_token.payload[:pfm_user_id] && auth_token.valid?
+    if auth_token.valid? && (auth_token.payload || {})[:pfm_user_id]
       PfmUser.find_by(id: auth_token.payload[:pfm_user_id])&.user
+    else
+      Rails.logger.debug(
+        'Auth Token is not valid - please clear your JWT and try logging in.'
+      )
+      nil
     end
   end
 
