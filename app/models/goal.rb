@@ -45,6 +45,10 @@ class Goal < ApplicationRecord
     creator.accounts.last
   end
 
+  def active?
+    archived_at.nil?
+  end
+
   def users
     User.where(id: user_ids.map(&:to_i))
   end

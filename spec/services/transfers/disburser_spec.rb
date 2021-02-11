@@ -30,54 +30,100 @@ RSpec.describe Transfers::Disburser do
   end
 
   describe '#process' do
-    before { disbursement }
+    let(:completion_estimate) { 3.days.from_now }
+    before do
+      transfer.update(completion_estimate: completion_estimate)
+      allow(subject.transfer).to receive(
+        :update_completion_estimate
+      ).and_return true
+    end
 
     it 'returns false if theres no transfer for the transaction' do
-      tx.update(transfer_id: nil)
+      subject.transfer.destroy
       expect(subject.process).to eq false
     end
 
-    it 'runs the expected effects of the disbursement' do
-      expect(goal.balance_in_cents).to eq 0
-      expect { subject.process }.to change(GoalLedgerItem, :count).by(1)
-      expect(goal.reload.balance_in_cents).to eq 2500
+    it 'doesnt do anything if the transfer doesnt involve a goal' do
+      subject.transfer.update(from: counterparty, to: account)
+      expect { subject.process }.to_not change(PendingDisbursement, :count)
     end
 
-    it 'marks the disbursement as processed' do
-      expect(disbursement.processed_at).to eq nil
+    it 'ensures that the transaction appeared at timestamp is set on the transfer' do
+      expect(transfer.transaction_appeared_at).to eq nil
       subject.process
-      expect(disbursement.reload.processed_at).to_not eq nil
+      expect(transfer.reload.transaction_appeared_at).to eq tx.created_at
     end
 
-    it 'wont process an already processed disbursement' do
-      disbursement.update(processed_at: Time.now.utc)
-      expect { subject.process }.to_not change(GoalLedgerItem, :count)
+    context 'for a transfer with disbursements present' do
+      before { disbursement }
+
+      it 'calls to process the disbursements' do
+        expect(subject).to receive(:process_disbursements)
+        subject.process
+      end
+
+      it 'runs the expected effects of the disbursement' do
+        expect { subject.process }.to change(PendingDisbursement, :count).by(1)
+        pd = transfer.pending_disbursements.last
+        expect(pd.target).to eq goal
+        expect(pd.amount_in_cents).to eq 2500
+        expect(pd.tran).to eq tx
+        expect(pd.process_on).to eq completion_estimate.to_date
+      end
+
+      it 'marks the disbursement as processed' do
+        expect(disbursement.processed_at).to eq nil
+        subject.process
+        expect(disbursement.reload.processed_at).to_not eq nil
+      end
+
+      it 'wont process an already processed disbursement' do
+        disbursement.update(processed_at: Time.now.utc)
+        expect { subject.process }.to_not change(PendingDisbursement, :count)
+      end
     end
 
-    context 'with a counterparty disbursement' do
-      let!(:disbursement) do
-        Disbursement.create(
-          source: transfer,
-          creator: user,
-          effects: [
-            { to_id: goal.id, to_type: 'Goal', amount_in_cents: 2500 },
-            {
-              to_id: counterparty.id,
-              to_type: counterparty.class.to_s,
-              amount_in_cents: 3000
-            }
-          ]
+    context 'for a transfer with no disbursements but a single target goal' do
+      let(:transfer) do
+        create(
+          :transfer,
+          creator: user, from: counterparty, to: goal, amount_in_cents: 50_000
         )
       end
-      it 'rejects the counterparty effect but processes the goal' do
-        expect(goal.balance_in_cents).to eq 0
-        expect { subject.process }.to change(ErrorLog, :count).by(1)
-        expect(goal.reload.balance_in_cents).to eq 2500
-        expect(
-          ErrorLog.last.message
-        ).to eq "Attempted disbursement to Counterparty ##{
-             counterparty.id
-           } could not be processed"
+
+      it 'calls to create a single target' do
+        expect(subject).to receive(:process_single_target)
+        subject.process
+      end
+
+      it 'creates the expected pending disbursement for a transfer to the goal' do
+        expect { subject.process }.to change(PendingDisbursement, :count).by(1)
+        pd = transfer.pending_disbursements.last
+        expect(pd.target).to eq goal
+        expect(pd.amount_in_cents).to eq transfer.amount_in_cents
+        expect(pd.tran).to eq tx
+        expect(pd.process_on).to eq completion_estimate.to_date
+      end
+
+      it 'creates the expected pending disbursement for a transfer from the goal and processes it' do
+        subject.transfer.update(from: goal, to: counterparty)
+        expect { subject.process }.to change(PendingDisbursement, :count).by(1)
+        pd = transfer.pending_disbursements.last
+        expect(pd.target).to eq goal
+        expect(pd.amount_in_cents).to eq transfer.amount_in_cents * -1
+        expect(pd.tran).to eq tx
+        expect(pd.process_on).to eq completion_estimate.to_date
+      end
+
+      it 'marks the disbursement as processed' do
+        expect(disbursement.processed_at).to eq nil
+        subject.process
+        expect(disbursement.reload.processed_at).to_not eq nil
+      end
+
+      it 'wont process an already processed disbursement' do
+        disbursement.update(processed_at: Time.now.utc)
+        expect { subject.process }.to_not change(PendingDisbursement, :count)
       end
     end
   end

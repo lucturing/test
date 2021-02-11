@@ -293,7 +293,7 @@ class User < ApplicationRecord
           state: profile.mailing_state,
           zipcode: profile.zipcode
         )
-      elsif partner.profile.mailing_street_address_1.present?
+      elsif partner && partner.profile.mailing_street_address_1.present?
         OpenStruct.new(
           street_address_1: partner.profile.mailing_street_address_1,
           street_address_2: partner.profile.mailing_street_address_2,
