@@ -53,7 +53,7 @@ module Treasury
       if previous_lock_status == 'unlocked' && new_lock_status == 'locked'
         Accounts::Locker.new(account: account).lock
       elsif previous_lock_status == 'locked' && new_lock_status == 'unlocked'
-        Accounts::Locker.new(account: account).unlock
+        Accounts::Locker.new(account: account).unlock unless id == 149
       end
 
       account
