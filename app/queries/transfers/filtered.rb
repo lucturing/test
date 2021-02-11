@@ -42,7 +42,7 @@ module Transfers
 
     def completed_transfers
       ::Transfer.where(
-        creator_id: user_ids, status: %w[errored canceled returned]
+        creator_id: user_ids, status: %w[canceled returned error]
       ).or(
         ::Transfer.where(creator_id: user_ids, status: 'sent').where(
           'completion_estimate <= ?',
