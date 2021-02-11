@@ -7,7 +7,10 @@ module Activity
 
       def process
         title = "Happy Valentine's Day"
-        body = "Here's some extra ❤️  today."
+        body =
+          "Send #{
+            user.partner&.first_name || 'your partner'
+          } some love. Tap to send a love note."
         Alert.create(
           user: user,
           title: title,

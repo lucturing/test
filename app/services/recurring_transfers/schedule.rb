@@ -108,7 +108,7 @@ module RecurringTransfers
     def list(limit: 1.year.from_now)
       dates = []
       adjusted_limit =
-        frequency.in?(%w[yearly semi_yearly]) ? 2.year.from_now : limit
+        frequency.in?(%w[yearly semi_yearly]) ? 5.years.from_now : limit
 
       if frequency == 'onetime'
         dates << date_one

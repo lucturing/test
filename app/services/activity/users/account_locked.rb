@@ -25,7 +25,7 @@ module Activity
           msg =
             "Hi #{
               user.first_name
-            }, your Zeta Joint Card account has been locked and you will no longer be able to use your account and any debit cards for that account. Please message us if you believe this is in error."
+            }, your Zeta Joint Card account has been locked and you will no longer be able to use your account and any debit cards for that account."
           comment =
             Comment.create(
               body: msg, creator: Admin.system_account, conversation: convo

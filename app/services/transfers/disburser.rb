@@ -11,54 +11,78 @@ module Transfers
       @transfer = tx.transfer
     end
 
+    def user
+      @user ||= transfer.creator
+    end
+
     def process
       return false unless transfer && transfer.persisted?
       unless transfer.transaction_appeared_at
         transfer.update(transaction_appeared_at: tx.created_at)
       end
 
-      return false unless disbursements.present?
+      transfer.update_completion_estimate
 
+      disbursements.present? ? process_disbursements : process_single_target
+    end
+
+    def process_single_target
+      return unless transfer.to_type == 'Goal' || transfer.from_type == 'Goal'
+      direction = transfer.from_type == 'Goal' ? 'from' : 'to'
+      goal_id = direction == 'from' ? transfer.from_id : transfer.to_id
+      goal =
+        Goal.active.find_by(
+          id: goal_id, creator_id: [user.id, user.partner&.id].compact
+        )
+      return unless goal
+
+      amount_in_cents =
+        direction == 'to' ? transfer.amount_in_cents : -transfer.amount_in_cents
+      target = direction == 'to' ? transfer.to : transfer.from
+
+      if PendingDisbursement.where(target: target, tran: tx, transfer: transfer)
+           .exists?
+        return
+      end
+
+      pd =
+        PendingDisbursement.create!(
+          amount_in_cents: amount_in_cents,
+          target: target,
+          tran: tx,
+          transfer: transfer,
+          process_on: transfer.completion_estimate
+        )
+
+      # outgoing transfers should not be deferred to remove funds
+      pd.process if transfer.from_type == 'Goal'
+    end
+
+    def process_disbursements
+      return false unless disbursements.present?
       disbursements.map do |disbursement|
         next if disbursement.processed_at
         user = disbursement.creator
         disbursement.effects.map do |effect|
-          if effect['to_type'] == 'Goal'
-            goal =
-              Goal.find_by(
-                id: effect['to_id'],
-                creator_id: [user.id, user.partner&.id].compact
-              )
-            if !goal
-              ErrorLog.create(
-                source: tx,
-                message:
-                  "Attempted disbursement to Goal ##{
-                    effect['to_id']
-                  } but could not be found"
-              )
-              next
-            end
-            # reloading the goal just to be super sure to get the most up to date balance
-            goal.reload.goal_ledger_items.create(
-              source: tx,
-              credit_amount_in_cents: effect['amount_in_cents'],
-              debit_amount_in_cents: 0,
-              ending_balance_in_cents:
-                goal.balance_in_cents + effect['amount_in_cents']
+          next unless effect['to_type'] == 'Goal'
+          goal =
+            Goal.active.find_by(
+              id: effect['to_id'],
+              creator_id: [user.id, user.partner&.id].compact
             )
-          elsif effect['to_type'] == 'Account'
-            # do nothing because this is a proxy for 'available to spend'
-          elsif effect['to_type'] == 'Counterparty'
-            # do absolutely nothing. this is wrong
-            ErrorLog.create!(
-              source: tx,
-              message:
-                "Attempted disbursement to Counterparty ##{
-                  effect['to_id']
-                } could not be processed"
-            )
+          next unless goal
+          if PendingDisbursement.where(
+               target: goal, tran: tx, transfer: transfer
+             ).exists?
+            next
           end
+          PendingDisbursement.create!(
+            amount_in_cents: effect['amount_in_cents'],
+            target: goal,
+            tran: tx,
+            transfer: transfer,
+            process_on: transfer.completion_estimate
+          )
         end
         disbursement.update(processed_at: Time.now.utc)
       end
