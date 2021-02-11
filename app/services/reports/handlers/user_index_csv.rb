@@ -25,7 +25,6 @@ module Reports
       end
 
       def process
-        binding.pry
         generate_csv_file
         upload_file
         if report.reload.output_url.present?
