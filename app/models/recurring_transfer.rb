@@ -99,7 +99,8 @@ class RecurringTransfer < ApplicationRecord
     dates = schedule_calc.list
     idx = 0
     date = dates[idx]
-    while Transfer.where(recurring_transfer_id: id, process_at: date).exists?
+    while idx < dates.length &&
+            Transfer.where(recurring_transfer_id: id, process_at: date).exists?
       idx += 1
       date = dates[idx]
     end
