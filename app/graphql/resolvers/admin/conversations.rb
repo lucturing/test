@@ -16,15 +16,6 @@ module Resolvers
         unless current_admin
           return OpenStruct.new(conversations: [], page_count: 1)
         end
-        # AdminLog.create(
-        #   action: 'Resolvers::Admin::Conversations',
-        #   params: {
-        #     filter: filter, sub_filter: sub_filter, page: page, user_id: user_id
-        #   },
-        #   admin: current_admin,
-        #   ip_address: context.dig(:log_params, :ip_address),
-        #   browser: context.dig(:log_params, :browser)
-        # )
 
         if user_id
           user = ::User.find_by(id: user_id)
@@ -35,7 +26,7 @@ module Resolvers
                   code: [
                     ::Conversation::SUPPORT_CODE,
                     ::Conversation::LOCKED_CODE,
-                    ::Conversation::GENERAL_CODE
+                    ::Conversation::PRODUCT_CODE
                   ]
                 ),
               page_count: 1
@@ -49,7 +40,7 @@ module Resolvers
 
         convos =
           if filter == 'non support'
-            convos.where(code: ::Conversation::GENERAL_CODE)
+            convos.where(code: ::Conversation::PRODUCT_CODE)
           else
             convos.where(
               code: [::Conversation::SUPPORT_CODE, ::Conversation::LOCKED_CODE]
