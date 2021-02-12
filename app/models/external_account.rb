@@ -50,6 +50,7 @@ class ExternalAccount < ApplicationRecord
           primary_key: :plaid_institution_id, foreign_key: :plaid_id
   belongs_to :creator, class_name: 'User'
   belongs_to :account
+  has_many :bills, as: :source
 
   scope :not_deleted, -> { where(deleted_at: nil) }
 

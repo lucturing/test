@@ -58,6 +58,20 @@ class Bill < ApplicationRecord
     deleted_at.nil?
   end
 
+  def next_credit_card_payment_amount_in_cents
+    return nil unless source_type == 'ExternalAccount'
+
+    if amount_basis == 'current'
+      source.balance_in_cents
+    elsif amount_basis == 'minimum'
+      source.minimum_payment_amount_in_cents
+    elsif amount_basis == 'statement'
+      source.last_statement_balance_in_cents
+    elsif amount_basis == 'other'
+      amount_in_cents
+    end
+  end
+
   def create_upcoming_payments
     return false unless active?
     Bills::PaymentCreator.new(bill: self).process
