@@ -7,7 +7,7 @@ module Users
         .map { |invitation| InvitationMailer.reminder(invitation).deliver }
       Invitation.unclaimed.where(
         created_at: 2.days.ago.beginning_of_day..2.days.ago.end_of_day
-      ).map { |invitation| InvitationMailer.reminder(invitation).deliver }
+      ).map { |invitation| InvitationMailer.early_reminder(invitation).deliver }
     end
   end
 end

@@ -20,10 +20,10 @@ container{style="background-color: #F8F8F8;"}
         br
         | Before I sign off, I don’t want to miss this opportunity to tell you about some of the amazing features that we’ve designed for you.
         | If you need any help getting set up, you can book an onboarding call with me 
-        = link_to ' here.', 'https://card.askzeta.com/messages'
+        = link_to ' here.', 'https://calendly.com/zeta-concierge/onboarding'
         br
         br
-        | Excited to be a part of your financial journey!
+        | Excited to be a part of your financial journey! Use the link below to fund your account and get your fancy new, green debit cards!
         br
         br
         | <em>Your Zeta Concierge

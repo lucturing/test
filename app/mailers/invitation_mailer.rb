@@ -45,4 +45,23 @@ class InvitationMailer < ApplicationMailer
       subject: "Don't leave #{@sender.first_name} hanging."
     )
   end
+
+  def early_reminder(invitation)
+    @invitation = invitation
+    @sender = invitation.sender
+    @claim_url = invitation_claim_url(invitation.claim_token)
+    headers['X-MC-Tags'] = 'early-invitation-reminder'
+    EmailLog.create(
+      user: nil,
+      email: invitation.email,
+      mailer_class: 'InvitationMailer',
+      mailer: 'early_reminder'
+    )
+
+    mail(
+      to: invitation.delivery_email,
+      from: 'no-reply@askzeta.com',
+      subject: "Don't leave #{@sender.first_name} hanging."
+    )
+  end
 end

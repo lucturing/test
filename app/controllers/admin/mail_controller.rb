@@ -40,6 +40,8 @@ class Admin::MailController < AdminController
         UserMailer.welcome_part_two(user: User.first)
       elsif params[:t] == 'fund_account'
         AccountMailer.fund_account(user: User.first)
+      elsif params[:t] == 'fund_account_reminder'
+        AccountMailer.fund_account_reminder(user: User.first)
       elsif params[:t] == 'monthly_statement'
         AccountMailer.monthly_statement(
           user: User.first,
@@ -50,6 +52,8 @@ class Admin::MailController < AdminController
         CardMailer.use_card_reminder(user: User.first)
       elsif params[:t] == 'card_sent'
         CardMailer.sent(user: User.first)
+      elsif params[:t] == 'sent_reminder'
+        CardMailer.sent_reminder(user: User.first)
       elsif params[:t] == 'partner_claimed'
         UserMailer.partner_claimed(user: User.first)
       elsif params[:t] == 'reset_password'

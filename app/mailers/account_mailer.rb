@@ -18,6 +18,23 @@ class AccountMailer < ApplicationMailer
     )
   end
 
+  def fund_account_reminder(user:)
+    @user = user
+    @cta_url = overview_url
+    headers['X-MC-Tags'] = 'account-fund-reminder'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountMailer',
+      mailer: 'fund_account_reminder'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Zeta Concierge <vip@askzeta.com>',
+      subject: "Don't forget about Zeta Joint Cards"
+    )
+  end
+
   def direct_deposit(user:, account:, no_attachment: false)
     @user = user
     @account = account
