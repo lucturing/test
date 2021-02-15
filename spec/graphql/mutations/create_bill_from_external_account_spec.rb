@@ -56,6 +56,14 @@ describe Mutations::CreateBillFromExternalAccount do
            ]
       end
 
+      it 'allows the creation of a credit card bill currently with a $0 balance' do
+        external_account.update(balance_in_cents: 0)
+        resp = subject.resolve(args)
+        expect(resp.errors).to be_empty
+        expect(resp.bill).to_not be_nil
+        expect(resp.bill.bill_payments.first.amount_in_cents).to eq 0
+      end
+
       it 'returns formatted errors if theyre present' do
         args2 = args
         args2[:account_id] = create(:account).id

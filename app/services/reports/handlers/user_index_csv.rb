@@ -5,6 +5,7 @@ module Reports
     class UserIndexCsv
       include ApplicationHelper
       attr_reader :report
+      delegate :generation_date, to: :report
 
       def initialize(report:)
         @report = report
@@ -86,7 +87,7 @@ module Reports
           if account.present?
             account.trans.where.not(name: 'Savings Boost').where(
               occurred_at:
-                Date.today.beginning_of_month..Date.today.end_of_month
+                generation_date.beginning_of_month..generation_date.end_of_month
             ).present?
           else
             false
@@ -104,7 +105,8 @@ module Reports
           if account
             account.trans.where(
               created_at:
-                Time.now.utc.beginning_of_month..Time.now.utc.end_of_month
+                generation_date.utc.beginning_of_month..generation_date.utc
+                  .end_of_month
             )
           else
             Tran.none
@@ -172,9 +174,15 @@ module Reports
         return 0 unless user
         range =
           if scope == 'month'
-            [Time.now.utc.beginning_of_month, Time.now.utc.end_of_month]
+            [
+              generation_date.utc.beginning_of_month,
+              generation_date.utc.end_of_month
+            ]
           else
-            [Time.now.utc.beginning_of_week, Time.now.utc.end_of_week]
+            [
+              generation_date.utc.beginning_of_week,
+              generation_date.utc.end_of_week
+            ]
           end
 
         AnalyticsEvent.where(
@@ -185,7 +193,8 @@ module Reports
       end
 
       def file_name
-        @file_name ||= "#{report.name}-#{Time.now.utc.to_i}"
+        @file_name ||=
+          "#{report.name}-#{generation_date.to_date}-#{Time.now.utc.to_i}"
       end
 
       def file_path

@@ -32,13 +32,13 @@ module Bills
 
     def payment_amount
       if amount_basis == 'current'
-        external_account.balance_in_cents
+        external_account.balance_in_cents.to_i
       elsif amount_basis == 'minimum'
-        external_account.minimum_payment_amount_in_cents
+        external_account.minimum_payment_amount_in_cents.to_i
       elsif amount_basis == 'statement'
-        external_account.last_statement_balance_in_cents
+        external_account.last_statement_balance_in_cents.to_i
       elsif amount_basis == 'other'
-        amount_in_cents
+        amount_in_cents.to_i
       end
     end
 
@@ -95,9 +95,7 @@ module Bills
 
     def validate_amount
       if bill.amount_in_cents.nil?
-        @errors << { field: 'amount_in_cents', error: 'Must be present' }
-      elsif bill.amount_in_cents.zero?
-        @errors << { field: 'amount_in_cents', error: 'Must not be zero' }
+        @errors << { field: 'amount_in_cents', error: 'Amount must be present' }
       elsif bill.amount_in_cents < 0
         @errors <<
           { field: 'amount_in_cents', error: 'Must be a positive integer' }

@@ -20,7 +20,7 @@ module Transactions
       end
 
       def matched_transfer
-        Transfer.where(
+        ::Transfer.where(
           creator_id: tx.account.user_ids,
           status: 'returned',
           amount_in_cents: tx.amount_in_cents.abs

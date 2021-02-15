@@ -62,8 +62,6 @@ module Bills
     def validate_amount
       if bill.amount_in_cents.nil?
         @errors << { field: 'amount_in_cents', error: 'Must be present' }
-      elsif bill.amount_in_cents.zero?
-        @errors << { field: 'amount_in_cents', error: 'Must not be zero' }
       elsif bill.amount_in_cents < 0
         @errors <<
           { field: 'amount_in_cents', error: 'Must be a positive integer' }
