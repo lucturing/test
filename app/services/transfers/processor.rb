@@ -35,7 +35,7 @@ module Transfers
 
     def validate_transfer
       if transfer.processed_at.present?
-        raise Transfers::ProcessingError.new(
+        raise Transfers::AlreadyProcessedError.new(
                 "#{transfer.id} has already been processed"
               )
       end
@@ -126,6 +126,9 @@ module Transfers
       rescue FailedTransferError, InsufficientGoalFundsError => e
         Raven.capture_message(e.message, extra: { transfer_id: transfer.id })
         raise e if raise_errors
+      rescue AlreadyProcessedError => e
+        Raven.capture_message(e.message, extra: { transfer_id: transfer.id })
+        # dont error out
       ensure
         post_process
       end
