@@ -14,7 +14,8 @@ RSpec.describe Accounts::BalancePresenter do
       creator: account.users.first,
       account: account,
       amount_in_cents: 234,
-      due_date: 1.week.from_now
+      due_date: 1.week.from_now,
+      bill_id: 1
     )
   end
   let(:subject) { described_class.new(account: account) }
