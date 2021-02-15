@@ -16,25 +16,35 @@ module ExternalAccounts
       balance_changed = false
       next_due_date_changed = false
 
-      if account_data.keys.present?
-        updated_balance_in_cents = account_data.balances.current * 100
-        balance_changed = obj.balance_in_cents != updated_balance_in_cents
-        obj.balance_in_cents = updated_balance_in_cents
-        obj.limit_in_cents = account_data.balances.limit * 100
-      end
+      return false unless data.to_h.keys.present?
 
-      if data.keys.present?
-        next_due_date_changed =
-          obj.next_payment_due_date != data.next_payment_due_date
-        obj.next_payment_due_date = data.next_payment_due_date
-        obj.is_overdue = data.is_overdue
+      updated_balance_in_cents = account_data.balances.current * 100
+      updated_last_statement_balance_in_cents =
+        data.last_statement_balance * 100
+
+      balance_changed =
+        obj.balance_in_cents != updated_balance_in_cents ||
+          obj.last_statement_balance_in_cents !=
+            updated_last_statement_balance_in_cents
+
+      obj.last_statement_balance_in_cents =
+        updated_last_statement_balance_in_cents
+      obj.balance_in_cents = updated_balance_in_cents
+      obj.limit_in_cents = account_data.balances.limit * 100
+      next_due_date_changed =
+        obj.next_payment_due_date != data.next_payment_due_date
+      obj.next_payment_due_date = data.next_payment_due_date
+      obj.is_overdue = data.is_overdue
+      if data.last_payment_amount
         obj.last_payment_amount_in_cents = data.last_payment_amount * 100
-        obj.last_payment_date = data.last_payment_date
+      end
+      obj.last_payment_date = data.last_payment_date
+      if data.minimum_payment_amount
         obj.minimum_payment_amount_in_cents = data.minimum_payment_amount * 100
       end
 
-      if apr_data.keys.present?
-        obj.apr_percentage = apr_data.apr_percentage * 100
+      if apr_data.to_h.keys.present?
+        obj.apr_percentage_x_100 = apr_data.apr_percentage * 100
         obj.apr_type = apr_data.apr_type
         obj.balance_in_cents_subject_to_apr =
           apr_data.balance_subject_to_apr * 100
@@ -44,7 +54,8 @@ module ExternalAccounts
 
       obj.save
 
-      if next_due_date_changed && obj.bills.not_deleted.present?
+      if (next_due_date_changed || balance_changed) &&
+           obj.bills.not_deleted.present?
         Bills::CreditCardPaymentUpserter.new(bill: obj.bills.not_deleted.last)
           .process
       end

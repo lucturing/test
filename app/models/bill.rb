@@ -61,20 +61,30 @@ class Bill < ApplicationRecord
   def next_credit_card_payment_amount_in_cents
     return nil unless source_type == 'ExternalAccount'
 
-    if amount_basis == 'current'
-      source.balance_in_cents
-    elsif amount_basis == 'minimum'
-      source.minimum_payment_amount_in_cents
-    elsif amount_basis == 'statement'
-      source.last_statement_balance_in_cents
-    elsif amount_basis == 'other'
-      amount_in_cents
-    end
+    amt =
+      if amount_basis == 'current'
+        source.balance_in_cents
+      elsif amount_basis == 'minimum'
+        source.minimum_payment_amount_in_cents
+      elsif amount_basis == 'statement'
+        source.last_statement_balance_in_cents
+      elsif amount_basis == 'other'
+        amount_in_cents
+      end.to_i
+    amt < 0 ? 0 : amt
+  end
+
+  def credit_card?
+    source_type == 'ExternalAccount'
   end
 
   def create_upcoming_payments
     return false unless active?
-    Bills::PaymentCreator.new(bill: self).process
+    if credit_card?
+      Bills::CreditCardPaymentUpserter.new(bill: self).process
+    else
+      Bills::PaymentCreator.new(bill: self).process
+    end
   end
 
   def not_user_canceled_upcoming_payments
@@ -111,7 +121,11 @@ class Bill < ApplicationRecord
   def reissue_upcoming_payments(user:)
     return false unless active?
     cancel_upcoming_payments(user: user)
-    Bills::PaymentCreator.new(bill: self, reissue: true).process
+    if credit_card?
+      Bills::CreditCardPaymentUpserter.new(bill: self).process
+    else
+      Bills::PaymentCreator.new(bill: self, reissue: true).process
+    end
   end
 
   def next_bill_payment

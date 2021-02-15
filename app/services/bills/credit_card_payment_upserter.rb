@@ -17,13 +17,14 @@ module Bills
     def initialize(bill:)
       @bill = bill
       @external_account = bill.source if bill.source_type == 'ExternalAccount'
-      @changes = OpenStruct.new(changes)
     end
 
     def process
       return false unless external_account
       @payment =
-        BillPayment.find_by(bill: bill, due_date: next_payment_due_date)
+        BillPayment.not_canceled.find_by(
+          bill: bill, due_date: next_payment_due_date
+        )
 
       payment ? update : create
 
@@ -47,7 +48,11 @@ module Bills
     end
 
     def update
-      payment.update(amount_in_cents: next_credit_card_payment_amount_in_cents)
+      if next_credit_card_payment_amount_in_cents != payment.amount_in_cents
+        payment.update_external_account_amount_and_reissue(
+          amount_in_cents: next_credit_card_payment_amount_in_cents
+        )
+      end
     end
   end
 end
