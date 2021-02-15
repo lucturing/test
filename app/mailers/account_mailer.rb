@@ -109,4 +109,20 @@ class AccountMailer < ApplicationMailer
       subject: 'Your request to close your account'
     )
   end
+
+  def account_close_warning(user:)
+    @user = user
+    headers['X-MC-Tags'] = 'account-close-warning'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountMailer',
+      mailer: 'account_close_warning'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Zeta Concierge <no-reply@askzeta.com>',
+      subject: 'Are you still interested in the Zeta Joint Card?'
+    )
+  end
 end
