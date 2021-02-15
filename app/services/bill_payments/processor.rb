@@ -10,9 +10,7 @@ module BillPayments
       # Right now we dont do much since its submitted to TP way ahead of time
       # We need to ensure the ledger of payment is updated for the parent bill
 
-      if bill_payment.bill
-        Bills::PaymentCreator.new(bill: bill_payment.bill).process
-      end
+      bill_payment.bill&.create_upcoming_payments
 
       unless bill_payment.bill_counterparty.payment_method.in?(%w[check ach])
         bill_payment.update(tp_status: 'sent')
