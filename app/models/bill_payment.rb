@@ -92,6 +92,10 @@ class BillPayment < ApplicationRecord
     Date.today < send_date
   end
 
+  def autopay?
+    bill_counterparty.payable?
+  end
+
   def eligible_for_remediation?
     tp_status == 'canceled' && tp_id.nil?
   end
@@ -223,7 +227,7 @@ class BillPayment < ApplicationRecord
           id: tp_id, params: { status: 'canceled' }
         )
 
-      if cancelation.data && cancelation.data.status == 'canceled'
+      if cancelation.data&.status == 'canceled'
         update(amount_in_cents: amount_in_cents)
         if amount_in_cents > 0
           BillPayments::Registerer.new(payment: self).process(
@@ -246,7 +250,7 @@ class BillPayment < ApplicationRecord
         Treasury::BillPayment.new.update(
           id: tp_id, params: { status: 'canceled' }
         )
-      if cancelation.data && cancelation.data.status == 'canceled'
+      if cancelation.data&.status == 'canceled'
         update(amount_in_cents: amount_in_cents)
         BillPayments::Registerer.new(payment: self).process(
           retry_date_errors: true

@@ -59,7 +59,7 @@ class Bill < ApplicationRecord
   end
 
   def next_credit_card_payment_amount_in_cents
-    return nil unless source_type == 'ExternalAccount'
+    return nil unless credit_card?
 
     amt =
       if amount_basis == 'current'

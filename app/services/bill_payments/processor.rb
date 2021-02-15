@@ -11,10 +11,7 @@ module BillPayments
       # We need to ensure the ledger of payment is updated for the parent bill
 
       bill_payment.bill&.create_upcoming_payments
-
-      unless bill_payment.bill_counterparty.payment_method.in?(%w[check ach])
-        bill_payment.update(tp_status: 'sent')
-      end
+      bill_payment.update(tp_status: 'sent') unless bill_payment.autopay?
     end
   end
 end
