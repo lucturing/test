@@ -22,7 +22,7 @@ module Resolvers
       xfers = xfers.limit(limit) if limit
 
       ptxs =
-        current_user.main_account.possible_trans.where(
+        current_user.main_account.possible_trans.not_expired.where(
           display_date: Date.today..1.month.from_now.to_date
         )
       ptxs = ptxs.limit(limit) if limit

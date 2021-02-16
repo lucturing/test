@@ -43,6 +43,8 @@ class PossibleTran < ApplicationRecord
   before_create :ensure_category
   before_save :ensure_category
 
+  scope :not_expired, -> { where('expired_at > ?', Date.today) }
+
   def self.expired_predictions
     where(expired_at: nil).where('occurred_at <= ?', Date.today)
   end

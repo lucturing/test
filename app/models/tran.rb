@@ -134,7 +134,7 @@ class Tran < ApplicationRecord
     transfer&.completion_estimate&.iso8601
   end
 
-  def check_deposit_completion_estimatesla
+  def check_deposit_completion_estimate
     return nil unless check_deposit_id
     check_deposit&.completion_estimate&.iso8601
   end
