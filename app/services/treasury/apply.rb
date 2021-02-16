@@ -144,7 +144,7 @@ module Treasury
         end
         account_application
       else
-        raise ::Treasury::Errors::AccountApplicationError.new(response.errors)
+        raise ::Treasury::Errors::AccountApplicationError.new(response)
       end
     end
   end

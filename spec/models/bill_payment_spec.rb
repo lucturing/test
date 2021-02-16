@@ -139,4 +139,56 @@ RSpec.describe BillPayment, type: :model do
       end
     end
   end
+
+  describe '#editable?' do
+    pending
+  end
+
+  describe '#autopay?' do
+    pending
+  end
+
+  describe '#eligible_for_remediation?' do
+    pending
+  end
+
+  describe '#derived_send_date' do
+    pending
+  end
+
+  describe '#set_send_date' do
+    pending
+  end
+
+  describe '#set_bill_idempotency_key' do
+    pending
+  end
+
+  describe '#mark_canceled' do
+    pending
+  end
+
+  describe '#update_from_tp' do
+    pending
+  end
+
+  describe '#canceled?' do
+    pending
+  end
+
+  describe '#tp_params' do
+    pending
+  end
+
+  describe '#update_from_tp_data' do
+    pending
+  end
+
+  describe '#update_external_account_amount_and_reissue' do
+    pending
+  end
+
+  describe '#update_amount_and_reissue' do
+    pending
+  end
 end
