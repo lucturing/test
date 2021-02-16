@@ -110,6 +110,17 @@ class Transfer < ApplicationRecord
     end
   end
 
+  def for_goal?(id:)
+    return true if to_type == 'Goal' && to_id == id.to_i
+    return true if from_type == 'Goal' && from_id == id.to_i
+    return false if disbursements.none?
+    is_for = false
+    disbursements.first.effects.map do |e|
+      is_for = true if e['to_type'] == 'Goal' && e['to_id'].to_i == id.to_i
+    end
+    is_for
+  end
+
   def estimate_completion
     self.completion_estimate =
       Transfers::CompletionEstimator.new(transfer: self).estimate
