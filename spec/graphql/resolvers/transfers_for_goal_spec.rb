@@ -99,9 +99,11 @@ describe Resolvers::TransfersForGoal do
 
     context 'with an authenticated user' do
       it 'returns all returns transfers the user can see for include_all' do
-        expect(subject.resolve(goal_id: goal.id)).to match_array [
+        response = subject.resolve(goal_id: goal.id)
+        expect(response).to match_array [
                       book_xfer,
-                      single_disbursement_xfer
+                      single_disbursement_xfer,
+                      multi_disbursements_xfer
                     ]
       end
     end
@@ -125,7 +127,8 @@ describe Resolvers::TransfersForGoal do
     it 'should return the expected response' do
       expect(response.data['transfersForGoal']).to match_array [
                     { 'id' => book_xfer.id.to_s },
-                    { 'id' => single_disbursement_xfer.id.to_s }
+                    { 'id' => single_disbursement_xfer.id.to_s },
+                    { 'id' => multi_disbursements_xfer.id.to_s }
                   ]
     end
   end
