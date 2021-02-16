@@ -48,8 +48,10 @@ module ExternalAccounts
         obj.apr_type = apr_data.apr_type
         obj.balance_in_cents_subject_to_apr =
           apr_data.balance_subject_to_apr * 100
-        obj.interest_charge_amount_in_cents =
-          apr_data.interest_charge_amount * 100
+        if apr_data.interest_charge_amount
+          obj.interest_charge_amount_in_cents =
+            apr_data.interest_charge_amount * 100
+        end
       end
 
       obj.save
