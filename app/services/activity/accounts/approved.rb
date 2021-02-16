@@ -23,7 +23,7 @@ module Activity
             subject: 'Welcome to Zeta! 👯‍♂️',
             helpdesk: true,
             chat_enabled: true,
-            code: Conversation::GENERAL_CODE
+            code: Conversation::PRODUCT_CODE
           )
         convo.user_conversations.create(user_id: user.id)
 
@@ -49,8 +49,7 @@ module Activity
             body: msg_two,
             creator: Admin.system_account,
             conversation: convo,
-            link_target:
-              'https://calendly.com/emilyatzeta/zjc-onboarding-session'
+            link_target: 'https://calendly.com/zeta-concierge/onboarding'
           )
       end
 

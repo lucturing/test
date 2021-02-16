@@ -70,7 +70,7 @@ module Accounts
     def bill_payments_in_reserve_window
       account.bill_payments.not_canceled.where(
         due_date: Date.today..account.bill_reserve_window_end
-      )
+      ).where.not(bill_id: nil)
     end
   end
 end

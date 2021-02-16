@@ -50,6 +50,7 @@ class Transfer < ApplicationRecord
   belongs_to :creator, optional: true, polymorphic: true
   has_many :trans
   has_many :disbursements, as: :source
+  has_many :pending_disbursements
 
   validates_presence_of :from_id,
                         :from_type,
@@ -110,9 +111,30 @@ class Transfer < ApplicationRecord
     end
   end
 
+  def for_goal?(id:)
+    return true if to_type == 'Goal' && to_id == id.to_i
+    return true if from_type == 'Goal' && from_id == id.to_i
+    return false if disbursements.none?
+    is_for = false
+    disbursements.first.effects.map do |e|
+      is_for = true if e['to_type'] == 'Goal' && e['to_id'].to_i == id.to_i
+    end
+    is_for
+  end
+
   def estimate_completion
     self.completion_estimate =
       Transfers::CompletionEstimator.new(transfer: self).estimate
+  end
+
+  def update_completion_estimate
+    orig_estimate = completion_estimate
+    estimate_completion
+    save
+    if completion_estimate != orig_estimate
+      pending_disbursements.update_all(process_on: completion_estimate)
+    end
+    self
   end
 
   def transfer_type

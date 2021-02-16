@@ -36,6 +36,9 @@ module Transfers
     def estimate
       return nil unless transfer.process_at && account
       return transfer.process_at.beginning_of_day if transfer.book?
+      if transfer.to_type == 'Counterparty'
+        return transfer.process_at.beginning_of_day
+      end
 
       if transfer.effective_date
         days = hold_days

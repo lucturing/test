@@ -35,7 +35,7 @@ module Transfers
 
     def validate_transfer
       if transfer.processed_at.present?
-        raise Transfers::ProcessingError.new(
+        raise Transfers::AlreadyProcessedError.new(
                 "#{transfer.id} has already been processed"
               )
       end
@@ -118,15 +118,29 @@ module Transfers
         end
     end
 
-    def process
+    def process(raise_errors: false)
       validate_transfer
       transfer.update(status: 'submitting')
-      handler.new(transfer: transfer).process
+      begin
+        handler.new(transfer: transfer).process
+      rescue FailedTransferError, InsufficientGoalFundsError => e
+        Raven.capture_message(e.message, extra: { transfer_id: transfer.id })
+        raise e if raise_errors
+      rescue AlreadyProcessedError => e
+        Raven.capture_message(e.message, extra: { transfer_id: transfer.id })
+        # dont error out
+      ensure
+        post_process
+      end
+
+      transfer
+    end
+
+    def post_process
       transfer.update(processed_at: Time.now.utc) unless transfer.processed_at
       if transfer.recurring_transfer&.active?
         transfer.recurring_transfer.create_next_transfer
       end
-      transfer
     end
   end
 end

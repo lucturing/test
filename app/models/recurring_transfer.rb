@@ -99,7 +99,8 @@ class RecurringTransfer < ApplicationRecord
     dates = schedule_calc.list
     idx = 0
     date = dates[idx]
-    while Transfer.where(recurring_transfer_id: id, process_at: date).exists?
+    while idx < dates.length &&
+            Transfer.where(recurring_transfer_id: id, process_at: date).exists?
       idx += 1
       date = dates[idx]
     end
@@ -116,8 +117,15 @@ class RecurringTransfer < ApplicationRecord
 
   def create_next_transfer
     date = schedule_calc.next_date
-    if Transfer.where(recurring_transfer_id: id, process_at: date).exists?
-      return false
+    existing = Transfer.find_by(recurring_transfer_id: id, process_at: date)
+    return false if existing && existing.status != 'canceled'
+
+    if existing
+      date = schedule_calc.date_after_next
+
+      if Transfer.exists?(recurring_transfer_id: id, process_at: date)
+        return false
+      end
     end
 
     xfer =
@@ -125,7 +133,7 @@ class RecurringTransfer < ApplicationRecord
         amount_in_cents: amount_in_cents,
         from: from,
         to: to,
-        process_at: schedule_calc.next_date,
+        process_at: date,
         creator: creator,
         service: Transfer::DEFAULT_SERVICE
       )

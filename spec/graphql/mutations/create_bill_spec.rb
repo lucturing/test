@@ -51,6 +51,13 @@ describe Mutations::CreateBill do
         expect(resp.errors).to be_empty
       end
 
+      it 'allows a zero dollar bill to get created' do
+        resp = subject.resolve(args.merge(amount_in_cents: 0))
+        expect(resp.bill).to_not be_nil
+        expect(resp.bill.bill_payments).to_not be_empty
+        expect(resp.errors).to be_empty
+      end
+
       it 'returns formatted errors if theyre present' do
         args2 = args
         args2[:day_one] = 32

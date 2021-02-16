@@ -8,7 +8,7 @@ module Resolvers
         return(
           OpenStruct.new(
             transfers: [],
-            transactions: [],
+            possible_transactions: [],
             errors: [error_response('user', 'must be signed in')]
           )
         )
@@ -21,14 +21,13 @@ module Resolvers
 
       xfers = xfers.limit(limit) if limit
 
-      trans =
-        ::Transactions::FilteredQuery.new(
-          user: current_user, from: Date.today, to: 1.month.from_now.end_of_day
-        ).transactions
+      ptxs =
+        current_user.main_account.possible_trans.where(
+          display_date: Date.today..1.month.from_now.to_date
+        )
+      ptxs = ptxs.limit(limit) if limit
 
-      trans = trans.limit(limit) if limit
-
-      OpenStruct.new(transfers: xfers, transactions: trans, errors: [])
+      OpenStruct.new(transfers: xfers, possible_transactions: ptxs, errors: [])
     end
   end
 end

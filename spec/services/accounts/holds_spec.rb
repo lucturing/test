@@ -74,7 +74,7 @@ RSpec.describe Accounts::Holds do
       account.reload
       expect(account.trans.pending.count).to eq 3
       holds.map do |hold_data|
-        amt_in_cents = (BigDecimal(hold_data['amount']) * 100).to_i
+        amt_in_cents = (BigDecimal(hold_data['amount']) * 100).to_i * -1
         tran = account.trans.pending.find_by(amount_in_cents: amt_in_cents)
         expect(tran.occurred_at).to eq DateTime.parse(hold_data['created_at'])
         expect(tran.merchant_hold_expires_at).to eq DateTime.parse(
