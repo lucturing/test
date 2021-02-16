@@ -37,29 +37,16 @@ module Resolvers
       base =
         base.select do |xfer|
           return false if xfer.trans.present?
-          if xfer.disbursements.present?
-            xfer.disbursements.first.effects.map { |e| e['to_type'] }.uniq ==
-              %w[Goal]
-          else
-            true
-          end
+          xfer.disbursements.present? ? xfer.for_goal?(id: goal_id) : true
         end
 
-      disbursement_checks =
+      base <<
         ::Transfer.unprocessed.where('process_at >= ?', 1.week.ago).where(
           creator_id: user_ids,
           from_type: 'Counterparty',
           to: current_user.main_account.id
-        )
-
-      base <<
-        disbursement_checks.select do |xfer|
-          if xfer.disbursements.empty?
-            false
-          else
-            xfer.disbursements.first.effects.map { |e| e['to_type'] }.uniq ==
-              %w[Goal]
-          end
+        ).select do |xfer|
+          xfer.disbursements.empty? ? false : xfer.for_goal?(id: goal_id)
         end
 
       base.flatten
