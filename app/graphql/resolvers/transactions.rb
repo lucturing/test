@@ -55,7 +55,7 @@ module Resolvers
           status: (args[:status] || :all),
           ownership: (args[:ownership] || :all),
           search: args[:search]
-        ).transactions.where(prediction_item_id: nil)
+        ).transactions
 
       filter = args[:filter] || 'checking'
       if args[:goal_id] && current_user.goals.where(id: args[:goal_id]).exists?
