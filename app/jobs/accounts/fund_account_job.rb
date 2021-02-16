@@ -12,12 +12,13 @@ module Accounts
         created_at: 5.days.ago.beginning_of_day..5.days.ago.end_of_day,
         initially_funded_at: nil
       ).map do |account|
-        if Transfer.where(to: account).exists? ||
-             CheckDeposit.where(to: account).exists?
-          next
-        end
+        next if Transfer.where(creator_id: account.user_ids).exists?
         account.users.map do |user|
-          ActivityEvent.create(event: 'account_not_yet_funded', user: user)
+          ActivityEvent.create(
+            event: 'account_not_yet_funded',
+            user: user,
+            meta: { id: account.id }
+          )
         end
       end
     end
@@ -27,12 +28,13 @@ module Accounts
         created_at: 15.days.ago.beginning_of_day..15.days.ago.end_of_day,
         initially_funded_at: nil
       ).map do |account|
-        if Transfer.where(to: account).exists? ||
-             CheckDeposit.where(to: account).exists?
-          next
-        end
+        next if Transfer.where(creator_id: account.user_ids).exists?
         account.users.map do |user|
-          ActivityEvent.create(event: 'account_not_yet_funded', user: user)
+          ActivityEvent.create(
+            event: 'account_not_yet_funded',
+            user: user,
+            meta: { id: account.id }
+          )
         end
       end
     end

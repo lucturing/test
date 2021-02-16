@@ -28,6 +28,18 @@ RSpec.describe Activity::Accounts::LowBalanceCloseWarning do
       ).and_return mailer
       subject.process
     end
+
+    it 'does not send if the user has already received the email' do
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: 'AccountMailer',
+        mailer: 'account_close_warning'
+      )
+      mailer = AccountMailer.account_close_warning(user: user)
+      expect(AccountMailer).to_not receive(:account_close_warning)
+      subject.process
+    end
   end
 
   describe '#process_async' do

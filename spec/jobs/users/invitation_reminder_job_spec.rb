@@ -18,17 +18,28 @@ RSpec.describe Users::InvitationReminderJob, type: :job do
     expect(described_class.new.queue_name).to eq('low')
   end
 
-  it 'sends the reminder mailer for each unclaimed invitation over 5 days old' do
-    inv1 = create(:invitation, sender: user, created_at: 6.days.ago)
-    inv2 = create(:invitation, sender: user2)
-    expect(InvitationMailer).to receive_message_chain(:reminder, :deliver)
+  it 'sends the reminder mailer to both users for each unclaimed invitation over 5 days old' do
+    inv =
+      create(:invitation, sender: user, created_at: 5.days.ago.beginning_of_day)
+    mailer_obj = InvitationMailer.reminder(inv, inv.delivery_email)
+    mailer_obj2 = InvitationMailer.reminder(inv, inv.sender)
+    expect(mailer_obj).to receive(:deliver)
+    expect(mailer_obj2).to receive(:deliver)
+    expect(InvitationMailer).to receive(:reminder).with(inv, inv.delivery_email)
+      .and_return(mailer_obj)
+    expect(InvitationMailer).to receive(:reminder).with(inv, inv.sender)
+      .and_return(mailer_obj2)
     perform
   end
 
   it 'sends the reminder mailer for each unclaimed invitation over 2 days old' do
-    inv1 = create(:invitation, sender: user, created_at: 2.days.ago)
-    inv2 = create(:invitation, sender: user2)
-    expect(InvitationMailer).to receive_message_chain(:reminder, :deliver)
+    inv =
+      create(:invitation, sender: user, created_at: 2.days.ago.beginning_of_day)
+    mailer_obj = InvitationMailer.early_reminder(inv)
+    expect(mailer_obj).to receive(:deliver)
+    expect(InvitationMailer).to receive(:early_reminder).with(inv).and_return(
+      mailer_obj
+    )
     perform
   end
 

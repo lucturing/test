@@ -27,8 +27,9 @@ class InvitationMailer < ApplicationMailer
     )
   end
 
-  def reminder(invitation)
+  def reminder(invitation, email)
     @invitation = invitation
+    @email = email
     @sender = invitation.sender
     @claim_url = invitation_claim_url(invitation.claim_token)
     headers['X-MC-Tags'] = 'invitation-reminder'
@@ -40,9 +41,9 @@ class InvitationMailer < ApplicationMailer
     )
 
     mail(
-      to: invitation.delivery_email,
+      to: email,
       from: 'no-reply@askzeta.com',
-      subject: "Don't leave #{@sender.first_name} hanging."
+      subject: "You've got an unclaimed invite for Zeta Joint Cards"
     )
   end
 
@@ -61,7 +62,7 @@ class InvitationMailer < ApplicationMailer
     mail(
       to: invitation.delivery_email,
       from: 'no-reply@askzeta.com',
-      subject: "Don't leave #{@sender.first_name} hanging."
+      subject: "You've got an unclaimed invite from #{@sender.first_name}"
     )
   end
 end

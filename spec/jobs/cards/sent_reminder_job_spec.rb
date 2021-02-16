@@ -33,9 +33,7 @@ RSpec.describe Cards::SentReminderJob, type: :job do
   end
 
   it 'wont send a reminder if there are no 5 day old card issue record' do
-    mail_obj = CardMailer.sent_reminder(user: user)
-    expect(mail_obj).to receive(:deliver).exactly(0).times
-    expect(CardMailer).to receive(:sent_reminder).exactly(0).times
+    expect(CardMailer).to_not receive(:sent_reminder)
     perform
   end
 

@@ -21,7 +21,8 @@ module Accounts
           ActivityEvent.create(
             user: user,
             event: 'low_balance_close_warning',
-            meta: { id: account.id }
+            meta: { id: account.id },
+            async: true
           )
         end
       end

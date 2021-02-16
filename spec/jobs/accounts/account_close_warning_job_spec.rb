@@ -49,6 +49,18 @@ RSpec.describe Accounts::AccountCloseWarningJob, type: :job do
     perform
   end
 
+  it 'doesnt create an activity event for an account that had a balance above $0 once in the last 70 days' do
+    BalanceSnapshot.create(
+      obj: account,
+      recorded_at: 60.days.ago.beginning_of_day,
+      available_balance: 10,
+      current_balance: 10
+    )
+    expect(ActivityEvent).to_not receive(:create)
+    expect { perform }.to_not raise_error
+    perform
+  end
+
   after do
     clear_enqueued_jobs
     clear_performed_jobs
