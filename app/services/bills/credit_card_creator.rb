@@ -30,18 +30,6 @@ module Bills
       self
     end
 
-    def payment_amount
-      if amount_basis == 'current'
-        external_account.balance_in_cents.to_i
-      elsif amount_basis == 'minimum'
-        external_account.minimum_payment_amount_in_cents.to_i
-      elsif amount_basis == 'statement'
-        external_account.last_statement_balance_in_cents.to_i
-      elsif amount_basis == 'other'
-        amount_in_cents.to_i
-      end
-    end
-
     def build
       @bill =
         Bill.new(
@@ -52,7 +40,6 @@ module Bills
           creator: user,
           account: account,
           name: external_account.name,
-          amount_in_cents: payment_amount,
           source: external_account,
           amount_basis: amount_basis,
           bill_counterparty:
@@ -61,6 +48,8 @@ module Bills
             ),
           split_data: split_data.present? ? JSON.parse(split_data) : []
         )
+      @bill.amount_in_cents = @bill.next_credit_card_payment_amount_in_cents
+      @bill
     end
 
     def create
