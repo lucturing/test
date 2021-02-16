@@ -26,7 +26,7 @@ module Bills
           bill: bill, due_date: next_payment_due_date
         )
 
-      payment && payment.editable? ? update : create
+      payment ? update : create
 
       payment
     end
@@ -48,6 +48,7 @@ module Bills
     end
 
     def update
+      return false unless payment.editable?
       if next_credit_card_payment_amount_in_cents != payment.amount_in_cents
         payment.update_external_account_amount_and_reissue(
           amount_in_cents: next_credit_card_payment_amount_in_cents
