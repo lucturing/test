@@ -65,7 +65,6 @@ class Tran < ApplicationRecord
   belongs_to :goal, optional: true
   belongs_to :check_deposit, optional: true
   belongs_to :bill_payment, optional: true
-  belongs_to :prediction_item, optional: true
 
   has_one :conversation, as: :source
   has_many :originated_bills, as: :source, class_name: 'Bill'
