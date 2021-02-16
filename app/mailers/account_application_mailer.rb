@@ -3,7 +3,7 @@ class AccountApplicationMailer < ApplicationMailer
 
   def approved(user)
     @user = user
-    @cta_url = overview_url
+    @cta_url = move_money_url
     headers['X-MC-Tags'] = 'account-approved'
     mail(
       to: user.delivery_email,
