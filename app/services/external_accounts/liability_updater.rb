@@ -30,11 +30,16 @@ module ExternalAccounts
       obj.last_statement_balance_in_cents =
         updated_last_statement_balance_in_cents
       obj.balance_in_cents = updated_balance_in_cents
-      obj.limit_in_cents = account_data.balances.limit * 100
-      next_due_date_changed =
-        obj.next_payment_due_date != data.next_payment_due_date
-      obj.next_payment_due_date = data.next_payment_due_date
-      obj.is_overdue = data.is_overdue
+
+      if account_data.balances&.limit
+        obj.limit_in_cents = account_data.balances.limit * 100
+      end
+      if data.next_payment_due_date
+        next_due_date_changed =
+          obj.next_payment_due_date != data.next_payment_due_date
+        obj.next_payment_due_date = data.next_payment_due_date
+      end
+      obj.is_overdue = data.is_overdue if data.is_overdue != nil
       if data.last_payment_amount
         obj.last_payment_amount_in_cents = data.last_payment_amount * 100
       end
