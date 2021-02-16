@@ -20,7 +20,9 @@ module Bills
     end
 
     def process
-      return false unless external_account
+      unless external_account && next_payment_due_date >= Date.today
+        return false
+      end
       @payment =
         BillPayment.not_canceled.find_by(
           bill: bill, due_date: next_payment_due_date
