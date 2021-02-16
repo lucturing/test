@@ -339,6 +339,16 @@ describe Mutations::CreateComment do
       end
     end
 
+    it 'doesnt auto-reply for 12 hours if a conversation is started by an admin' do
+      response = subject.resolve({ body: 'hi', helpdesk: false })
+
+      cmt = response.comments.last
+      cmt.update(creator_type: 'Admin')
+      cmt.conversation.update(created_at: 1.hour.ago)
+      expect(response.comments.count).to eq 1
+      expect(cmt.body).to eq 'hi'
+    end
+
     describe 'reopening a resolve convo' do
       it 'reopens a resolved convo' do
         convo =
