@@ -43,15 +43,17 @@ module ExternalAccounts
         obj.minimum_payment_amount_in_cents = data.minimum_payment_amount * 100
       end
 
-      if apr_data.to_h.keys.present?
+      if apr_data.apr_percentage
         obj.apr_percentage_x_100 = apr_data.apr_percentage * 100
-        obj.apr_type = apr_data.apr_type
+      end
+      obj.apr_type = apr_data.apr_type if apr_data.apr_type
+      if apr_data.balance_subject_to_apr
         obj.balance_in_cents_subject_to_apr =
           apr_data.balance_subject_to_apr * 100
-        if apr_data.interest_charge_amount
-          obj.interest_charge_amount_in_cents =
-            apr_data.interest_charge_amount * 100
-        end
+      end
+      if apr_data.interest_charge_amount
+        obj.interest_charge_amount_in_cents =
+          apr_data.interest_charge_amount * 100
       end
 
       obj.save
