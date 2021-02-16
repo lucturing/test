@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_02_16_201155) do
+ActiveRecord::Schema.define(version: 2021_02_16_205338) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -820,14 +820,15 @@ ActiveRecord::Schema.define(version: 2021_02_16_201155) do
     t.integer "prediction_item_id", null: false
     t.integer "transfer_id"
     t.integer "amount_in_cents", null: false
-    t.integer "display_date", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "expired_at"
+    t.date "display_date", null: false
     t.index ["account_id"], name: "index_possible_trans_on_account_id"
     t.index ["bill_payment_id"], name: "index_possible_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_possible_trans_on_category_id"
     t.index ["check_deposit_id"], name: "index_possible_trans_on_check_deposit_id"
+    t.index ["display_date"], name: "index_possible_trans_on_display_date"
     t.index ["expired_at"], name: "index_possible_trans_on_expired_at"
     t.index ["goal_id"], name: "index_possible_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_possible_trans_on_occurred_at"

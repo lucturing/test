@@ -2,7 +2,12 @@ module Predictive
   class TransDeriver
     attr_reader :item
 
-    delegate :source, :source_type, :code, :confidence_score, to: :item
+    delegate :source,
+             :source_type,
+             :code,
+             :confidence_score,
+             :amount_in_cents,
+             to: :item
 
     def initialize(item:)
       @item = item
@@ -21,22 +26,25 @@ module Predictive
         name: 'Mobile Check Deposit',
         description: 'Deposited Check',
         check_deposit_id: source.id,
-        prediction_item: item
+        prediction_item: item,
+        amount_in_cents: amount_in_cents
       )
     end
 
     def spawn_transfer_tx
+      return false if item.possible_trans.present?
       tx =
         PossibleTran.new(
           account: item.account,
-          occurred_at: source.completion_estimate,
-          name: '',
-          description: '',
-          transfer_id: source.id
+          occurred_at: source.completion_estimate || 5.days.from_now,
+          transfer_id: source.id,
+          prediction_item: item,
+          amount_in_cents: amount_in_cents
         )
       transfer_processor = Transactions::Processors::Transfer.new(tx: tx)
       tx.name = transfer_processor.name
       tx.description = transfer_processor.description
+      tx.save!
     end
 
     def spawn_paycheck

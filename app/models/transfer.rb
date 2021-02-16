@@ -51,6 +51,7 @@ class Transfer < ApplicationRecord
   has_many :trans
   has_many :disbursements, as: :source
   has_many :pending_disbursements
+  has_many :prediction_items, as: :source
 
   validates_presence_of :from_id,
                         :from_type,
@@ -79,6 +80,7 @@ class Transfer < ApplicationRecord
   after_create :ensure_disbursements
   after_create :notify_creator_partner
   after_create :run_predictions
+  after_save :update_prediction_data, if: :should_update_prediction_data?
 
   class << self
     def enqueue_ready_transfers
@@ -109,6 +111,10 @@ class Transfer < ApplicationRecord
         Transfer.where(from_type: 'Counterparty', to: account.users.first.goals)
       ).where(status: 'sent').where(completion_estimate: Date.today..range_end)
     end
+  end
+
+  def should_update_prediction_data?
+    saved_change_to_amount_in_cents? || saved_change_to_completion_estimate?
   end
 
   def for_goal?(id:)
@@ -289,7 +295,7 @@ class Transfer < ApplicationRecord
 
   def run_predictions
     return true if book?
-    amount_type = from_type == 'Counterpart' ? 'credit' : 'debit'
+    amount_type = from_type == 'Counterparty' ? 'credit' : 'debit'
     PredictionItem.create(
       source: self,
       amount_in_cents: amount_in_cents,
@@ -299,5 +305,15 @@ class Transfer < ApplicationRecord
       confidence_score: 100,
       account: involved_account
     )
+  end
+
+  def update_prediction_data
+    return true unless prediction_items.present?
+    prediction_items.update(amount_in_cents: amount_in_cents)
+    prediction_items.map do |pi|
+      pi.possible_trans.not_expired.update_all(
+        amount_in_cents: amount_in_cents, display_date: completion_estimate
+      )
+    end
   end
 end

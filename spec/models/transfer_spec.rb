@@ -424,4 +424,107 @@ RSpec.describe Transfer, type: :model do
       expect(evt.meta).to eq({ 'id' => subject.id, 'async' => true })
     end
   end
+
+  describe '#run_predictions' do
+    let!(:xfer) do
+      create(
+        :transfer,
+        from: cp,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        process_at: Time.now.utc,
+        processed_at: Time.now.utc,
+        service: Transfer::DEFAULT_SERVICE,
+        completion_estimate: 2.days.from_now,
+        status: 'sent'
+      )
+    end
+
+    it 'is called on create' do
+      xfer =
+        build(
+          :transfer,
+          from: cp,
+          to: account,
+          creator: user,
+          amount_in_cents: 10_000,
+          process_at: Time.now.utc,
+          processed_at: Time.now.utc,
+          service: Transfer::DEFAULT_SERVICE
+        )
+      expect(xfer).to receive(:run_predictions)
+      xfer.save
+    end
+
+    it 'doesnt do anything on book transfers' do
+      expect(PredictionItem).to_not receive(:create)
+      expect(subject.run_predictions).to eq true
+    end
+
+    it 'creates the expected prediction item' do
+      item = xfer.prediction_items.first
+      expect(item.amount_in_cents).to eq subject.amount_in_cents
+      expect(item.amount_type).to eq 'credit'
+      expect(item.code).to eq 'transfer'
+      expect(item.status).to eq 'active'
+      expect(item.confidence_score).to eq 100
+      expect(item.account).to eq account
+    end
+
+    it 'assigns the correct amount type for a debit transfer' do
+      xfer =
+        create(
+          :transfer,
+          from: account,
+          to: cp,
+          creator: user,
+          amount_in_cents: 10_000,
+          process_at: Time.now.utc,
+          processed_at: Time.now.utc,
+          service: Transfer::DEFAULT_SERVICE,
+          completion_estimate: 2.days.from_now,
+          status: 'sent'
+        )
+      item = xfer.prediction_items.first
+      expect(item.amount_type).to eq 'debit'
+    end
+  end
+
+  describe '#update_prediction_data' do
+    let!(:xfer) do
+      create(
+        :transfer,
+        from: cp,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        process_at: Time.now.utc,
+        processed_at: Time.now.utc,
+        service: Transfer::DEFAULT_SERVICE,
+        completion_estimate: 2.days.from_now,
+        status: 'sent'
+      )
+    end
+
+    let(:pt) { xfer.reload.prediction_items.first.possible_trans.first }
+
+    it 'returns true if there are no predictions' do
+      xfer.prediction_items.destroy_all
+      expect(xfer.update_prediction_data).to eq true
+    end
+
+    it 'is called when the amount updates' do
+      expect(xfer).to receive(:update_prediction_data).and_call_original
+      xfer.update(amount_in_cents: 10_001)
+      expect(pt.reload.amount_in_cents).to eq 10_001
+    end
+
+    it 'is called when the completion estimate updates' do
+      expect(pt.display_date).to eq xfer.completion_estimate.to_date
+      expect(xfer).to receive(:update_prediction_data).and_call_original
+      xfer.update(completion_estimate: Date.today.beginning_of_day)
+      expect(pt.reload.display_date).to eq Date.today
+    end
+  end
 end

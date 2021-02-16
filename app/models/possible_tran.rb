@@ -5,7 +5,7 @@
 #  id                 :bigint           not null, primary key
 #  amount_in_cents    :integer          not null
 #  description        :string
-#  display_date       :integer          not null
+#  display_date       :date             not null
 #  expired_at         :datetime
 #  name               :string           not null
 #  occurred_at        :date             not null
@@ -25,6 +25,7 @@
 #  index_possible_trans_on_bill_payment_id     (bill_payment_id)
 #  index_possible_trans_on_category_id         (category_id)
 #  index_possible_trans_on_check_deposit_id    (check_deposit_id)
+#  index_possible_trans_on_display_date        (display_date)
 #  index_possible_trans_on_expired_at          (expired_at)
 #  index_possible_trans_on_goal_id             (goal_id)
 #  index_possible_trans_on_occurred_at         (occurred_at)
@@ -43,7 +44,7 @@ class PossibleTran < ApplicationRecord
   before_create :ensure_category
   before_save :ensure_category
 
-  scope :not_expired, -> { where('expired_at > ?', Date.today) }
+  scope :not_expired, -> { where(expired_at: nil) }
 
   def self.expired_predictions
     where(expired_at: nil).where('occurred_at <= ?', Date.today)
@@ -59,7 +60,8 @@ class PossibleTran < ApplicationRecord
 
   def ensure_category
     return if category_id
-    default_category = primary_user.categories.find_by(name: DEFAULT_CATEGORY)
+    default_category =
+      primary_user.categories.find_by(name: Tran::DEFAULT_CATEGORY)
     self.category_id = default_category&.id
   end
 end

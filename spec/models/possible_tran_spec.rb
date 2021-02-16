@@ -5,7 +5,7 @@
 #  id                 :bigint           not null, primary key
 #  amount_in_cents    :integer          not null
 #  description        :string
-#  display_date       :integer          not null
+#  display_date       :date             not null
 #  expired_at         :datetime
 #  name               :string           not null
 #  occurred_at        :date             not null
@@ -25,6 +25,7 @@
 #  index_possible_trans_on_bill_payment_id     (bill_payment_id)
 #  index_possible_trans_on_category_id         (category_id)
 #  index_possible_trans_on_check_deposit_id    (check_deposit_id)
+#  index_possible_trans_on_display_date        (display_date)
 #  index_possible_trans_on_expired_at          (expired_at)
 #  index_possible_trans_on_goal_id             (goal_id)
 #  index_possible_trans_on_occurred_at         (occurred_at)
