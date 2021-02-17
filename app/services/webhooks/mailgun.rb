@@ -1,6 +1,6 @@
 module Webhooks
   class Mailgun
-    attr_reader :record, :data
+    attr_reader :record, :data, :log
 
     def initialize(record:)
       @record = record
@@ -19,15 +19,15 @@ module Webhooks
     end
 
     def process
-      # return true if is_autoresponder?
       convo ? handle_convo_email : handle_orphan_email
+      @log.update(archived_at: Time.now.utc) if is_autoresponder?
       record.update(processed_at: Time.now.utc)
     end
 
     def convo
       return @convo if @convo
       id_line = data.subject.match(/Zeta ID #\+?\d+/).to_s
-      id_line = content.match(/Zeta ID #\+?\d+/).to_s unless id_line
+      id_line = content.match(/Zeta ID #\+?\d+/).to_s unless id_line.present?
       id = id_line.gsub('Zeta ID #', '').to_s.to_i
       @convo = Conversation.find_by(id: id)
     end
@@ -44,18 +44,18 @@ module Webhooks
     end
 
     def handle_convo_email
-      log =
+      @log =
         CxEmail.create(
           base_create_params.merge(
             conversation_id: convo.id, root_email_id: convo.first_email&.id
           )
         )
-      log.notify_zeta_of_convo_update
+      @log.notify_zeta_of_convo_update
     end
 
     def handle_orphan_email
-      log = CxEmail.create(base_create_params)
-      log.notify_zeta_of_orphan
+      @log = CxEmail.create(base_create_params)
+      @log.notify_zeta_of_orphan
     end
   end
 end

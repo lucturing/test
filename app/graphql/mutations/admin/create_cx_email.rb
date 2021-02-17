@@ -52,15 +52,15 @@ module Mutations
             "\n\nThanks!\n\n - #{current_admin.full_name} @ Zeta"
         end
 
+        sendable_content +=
+          "\n\nThis message was automated from Zeta. | Zeta ID ##{
+            conversation.id
+          }"
+
         if include_chat_history
           sendable_content +=
             "\n\nChat Log:\n\n #{conversation.stringified_chat_log}"
         end
-
-        sendable_content +=
-          "\n\nThis message was automated from Zeta. Please ensure to reply to support@cx.askzeta.com for automated tracking. | Zeta ID ##{
-            conversation.id
-          }"
 
         email =
           CxEmail.create(
