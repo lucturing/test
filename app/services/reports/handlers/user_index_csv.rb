@@ -144,7 +144,7 @@ module Reports
           user.partner&.last_name,
           user.partner&.email,
           user.account_applications[0]&.status,
-          user.created_at&.to_date,
+          user.created_at.to_date,
           account&.status,
           user.relationships.active.last&.id,
           user.invitations.last&.created_at&.to_date,
