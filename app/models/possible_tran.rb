@@ -36,9 +36,10 @@ class PossibleTran < ApplicationRecord
   belongs_to :account
   belongs_to :bill_payment, optional: true
   belongs_to :check_deposit, optional: true
-  belongs_to :goal_id, optional: true
+  belongs_to :goal, optional: true
   belongs_to :prediction_item
   belongs_to :transfer, optional: true
+  belongs_to :category, optional: true
 
   before_create :set_display_date
   before_create :ensure_category
@@ -63,5 +64,55 @@ class PossibleTran < ApplicationRecord
     default_category =
       primary_user.categories.find_by(name: Tran::DEFAULT_CATEGORY)
     self.category_id = default_category&.id
+  end
+
+  ##### MAINTAIN PARITY WITH Types::TransactionType #####
+
+  def category_name
+    category&.name
+  end
+
+  def code
+    'purchase'
+  end
+
+  def merchant_hold_expires_at
+    nil
+  end
+
+  def notes
+    Note.none
+  end
+
+  def originated_bills
+    Bill.none
+  end
+
+  def ownership
+    'shared'
+  end
+
+  def pending
+    true
+  end
+
+  def transfer_completion_estimate
+    display_date
+  end
+
+  def check_deposit_completion_estimate
+    display_date
+  end
+
+  def comments
+    Comment.none
+  end
+
+  def original_category
+    category&.name
+  end
+
+  def original_name
+    name
   end
 end

@@ -7,6 +7,8 @@ module Predictive
              :code,
              :confidence_score,
              :amount_in_cents,
+             :amount_type,
+             :account,
              to: :item
 
     def initialize(item:)
@@ -14,15 +16,18 @@ module Predictive
     end
 
     def process
-      spawn_check_deposit if source_type == 'CheckDeposit'
-      spawn_transfer_tx if source_type == 'Transfer'
-      spawn_paycheck if source_type == 'Tran' && code == 'paycheck'
-      spawn_bill_payment if source_type == 'BillPayment'
+      return unless source
+      return spawn_check_deposit if source_type == 'CheckDeposit'
+      return spawn_transfer_tx if source_type == 'Transfer'
+      return spawn_paycheck if source_type == 'Tran' && code == 'paycheck'
+      return spawn_bill_payment if source_type == 'BillPayment'
+      return nil
     end
 
     def spawn_check_deposit
+      return false if item.possible_trans.present?
       PossibleTran.create(
-        account: item.account,
+        account: account,
         occurred_at: source.completion_estimate || 5.days.from_now,
         name: 'Mobile Check Deposit',
         description: 'Deposited Check',
@@ -34,10 +39,17 @@ module Predictive
 
     def spawn_transfer_tx
       return false if item.possible_trans.present?
+      occurrence_date =
+        if amount_type == 'credit'
+          source.completion_estimate || 5.days.from_now
+        else
+          source.process_at
+        end
+
       tx =
         PossibleTran.new(
-          account: item.account,
-          occurred_at: source.completion_estimate || 5.days.from_now,
+          account: account,
+          occurred_at: occurrence_date,
           transfer_id: source.id,
           prediction_item: item,
           amount_in_cents: amount_in_cents
@@ -49,8 +61,9 @@ module Predictive
     end
 
     def spawn_bill_payment
+      return false if item.possible_trans.present?
       PossibleTran.create(
-        account: item.account,
+        account: account,
         occurred_at: source.due_date,
         name:
           "#{
@@ -64,8 +77,16 @@ module Predictive
     end
 
     def spawn_paycheck
-      # for now assume its monthly
-      # tx = PossibleTran.create
+      if confidence_score > 80
+        PossibleTran.create(
+          account: account,
+          occurred_at: source.occurred_at + 1.month,
+          name: source.name,
+          description: source.description,
+          prediction_item: item,
+          amount_in_cents: source.amount_in_cents
+        )
+      end
     end
   end
 end
