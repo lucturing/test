@@ -20,7 +20,9 @@ module Predictive
       end
 
       def learn_paychecks
-        paychecks = Tran.where(original_category: 'paycheck').credit
+        paychecks =
+          account.trans.real.not_hold.where(original_category: 'paycheck')
+            .credit
         freq = {}
         paychecks.map do |t|
           if freq.has_key?(t.name.downcase)
