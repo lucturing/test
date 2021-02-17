@@ -49,9 +49,7 @@ class Admin::MailController < AdminController
             Statement.new(date: Date.today, url: 'https://www.askzeta.com')
         )
       elsif params[:t] == 'account_close_warning'
-        AccountMailer.account_close_warning(
-          user: User.first, account: User.first.accounts[0]
-        )
+        AccountMailer.account_close_warning(user: User.first)
       elsif params[:t] == 'use_card_reminder'
         CardMailer.use_card_reminder(user: User.first)
       elsif params[:t] == 'card_sent'
