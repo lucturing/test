@@ -55,6 +55,7 @@ module Reports
           'Partner LName',
           'Partner Email',
           'Application Status',
+          'Application Started At',
           'Account Status',
           'Relationship ID',
           'Partner Invited At',
@@ -143,6 +144,7 @@ module Reports
           user.partner&.last_name,
           user.partner&.email,
           user.account_applications[0]&.status,
+          application_started_at(user: user),
           account&.status,
           user.relationships.active.last&.id,
           user.invitations.last&.created_at&.to_date,
@@ -190,6 +192,11 @@ module Reports
           created_at: range.first..range.last,
           name: 'new-user-session'
         ).group('DATE(created_at)').pluck('DATE(created_at)').count
+      end
+
+      def application_started_at(user:)
+        user.account_applications[0]&.users&.first&.relationships&.last
+          &.primary_user&.created_at&.to_date
       end
 
       def file_name
