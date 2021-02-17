@@ -7,7 +7,7 @@ module Users
         created_at: 5.days.ago.beginning_of_day..5.days.ago.end_of_day
       ).map do |invitation|
         InvitationMailer.reminder(invitation, invitation.delivery_email).deliver
-        InvitationMailer.reminder(invitation, invitation.sender).deliver
+        InvitationMailer.reminder(invitation, invitation.sender.email).deliver
       end
 
       Invitation.unclaimed.where(

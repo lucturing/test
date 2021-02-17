@@ -20,7 +20,7 @@ class AccountMailer < ApplicationMailer
 
   def fund_account_reminder(user:)
     @user = user
-    @cta_url = overview_url
+    @cta_url = move_money_url
     headers['X-MC-Tags'] = 'account-fund-reminder'
     EmailLog.create(
       user: user,
