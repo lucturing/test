@@ -2,32 +2,34 @@
 #
 # Table name: check_deposits
 #
-#  id                    :bigint           not null, primary key
-#  amount_in_cents       :integer          not null
-#  back_image_file_name  :string
-#  completion_estimate   :datetime
-#  front_image_file_name :string
-#  memo                  :string
-#  os_name               :string
-#  os_version            :string
-#  submitted_at          :datetime
-#  to_type               :string           not null
-#  tp_error              :string
-#  tp_status             :string
-#  created_at            :datetime         not null
-#  updated_at            :datetime         not null
-#  back_tp_file_id       :string
-#  creator_id            :integer          not null
-#  front_tp_file_id      :string
-#  to_id                 :integer          not null
-#  tp_id                 :string
+#  id                      :bigint           not null, primary key
+#  amount_in_cents         :integer          not null
+#  back_image_file_name    :string
+#  completion_estimate     :datetime
+#  front_image_file_name   :string
+#  memo                    :string
+#  os_name                 :string
+#  os_version              :string
+#  submitted_at            :datetime
+#  to_type                 :string           not null
+#  tp_error                :string
+#  tp_status               :string
+#  transaction_appeared_at :datetime
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  back_tp_file_id         :string
+#  creator_id              :integer          not null
+#  front_tp_file_id        :string
+#  to_id                   :integer          not null
+#  tp_id                   :string
 #
 # Indexes
 #
-#  index_check_deposits_on_creator_id         (creator_id)
-#  index_check_deposits_on_to_id_and_to_type  (to_id,to_type)
-#  index_check_deposits_on_tp_id              (tp_id) UNIQUE
-#  index_check_deposits_on_tp_status          (tp_status)
+#  index_check_deposits_on_creator_id               (creator_id)
+#  index_check_deposits_on_to_id_and_to_type        (to_id,to_type)
+#  index_check_deposits_on_tp_id                    (tp_id) UNIQUE
+#  index_check_deposits_on_tp_status                (tp_status)
+#  index_check_deposits_on_transaction_appeared_at  (transaction_appeared_at)
 #
 require 'rails_helper'
 
@@ -141,6 +143,74 @@ RSpec.describe CheckDeposit, type: :model do
       )
       expect(Treasury::CheckDeposit).to receive(:new).and_return tpdepo
       subject.deposit
+    end
+  end
+
+  describe '#run_predictions' do
+    let(:subject) { CheckDeposit.create!(args) }
+
+    it 'is called on create' do
+      ck = CheckDeposit.new(args)
+      expect(ck).to receive(:run_predictions)
+      ck.save
+    end
+
+    it 'creates the expected prediction item' do
+      item = subject.prediction_items.first
+      expect(item.amount_in_cents).to eq subject.amount_in_cents
+      expect(item.amount_type).to eq 'credit'
+      expect(item.code).to eq 'check_deposit'
+      expect(item.status).to eq 'active'
+      expect(item.confidence_score).to eq 100
+      expect(item.account).to eq account
+    end
+  end
+
+  describe '#update_prediction_data' do
+    let(:subject) do
+      CheckDeposit.create!(args.merge(completion_estimate: 5.days.from_now))
+    end
+
+    let(:pt) { subject.reload.prediction_items.first.possible_trans.first }
+
+    it 'returns true if there are no predictions' do
+      subject.prediction_items.destroy_all
+      expect(subject.update_prediction_data).to eq true
+    end
+
+    it 'is called when the completion estimate updates' do
+      expect(pt.display_date).to eq subject.completion_estimate.to_date
+      expect(subject).to receive(:update_prediction_data).and_call_original
+      subject.update(completion_estimate: Date.today.beginning_of_day)
+      expect(pt.reload.display_date).to eq Date.today
+    end
+
+    it 'expires the possible trans if the status becomes error' do
+      expect(pt.expired_at).to eq nil
+      expect(subject).to receive(:update_prediction_data).and_call_original
+      subject.update(tp_status: 'error')
+      expect(pt.reload.expired_at).to_not eq nil
+    end
+
+    it 'expires the possible trans if the status becomes returned' do
+      expect(pt.expired_at).to eq nil
+      expect(subject).to receive(:update_prediction_data).and_call_original
+      subject.update(tp_status: 'returned')
+      expect(pt.reload.expired_at).to_not eq nil
+    end
+
+    it 'expires the possible trans if the status becomes canceled' do
+      expect(pt.expired_at).to eq nil
+      expect(subject).to receive(:update_prediction_data).and_call_original
+      subject.update(tp_status: 'canceled')
+      expect(pt.reload.expired_at).to_not eq nil
+    end
+
+    it 'expires the possible trans when the real transaction appears' do
+      expect(pt.expired_at).to eq nil
+      expect(subject).to receive(:update_prediction_data).and_call_original
+      subject.update(transaction_appeared_at: Time.now.utc)
+      expect(pt.reload.expired_at).to_not eq nil
     end
   end
 end

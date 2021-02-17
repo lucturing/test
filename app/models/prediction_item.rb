@@ -39,8 +39,8 @@ class PredictionItem < ApplicationRecord
 
   scope :active, -> { where(resolved_at: nil) }
 
-  def run_predict
-    if source_type.in? %w[CheckDeposit Transfer]
+  def run_predict(now: false)
+    if now || source_type.in?(%w[CheckDeposit Transfer BillPayment])
       Predictive::TransDeriver.new(item: self).process
     else
       async_predict
@@ -48,7 +48,7 @@ class PredictionItem < ApplicationRecord
   end
 
   def async_predict
-    Predictive::TransDeriverJob.new(id: id).perform_later
+    Predictive::TransDeriverJob.perform_later(id: id)
   end
 
   def resolve(resolver: nil, resolution: '')

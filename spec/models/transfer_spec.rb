@@ -526,5 +526,33 @@ RSpec.describe Transfer, type: :model do
       xfer.update(completion_estimate: Date.today.beginning_of_day)
       expect(pt.reload.display_date).to eq Date.today
     end
+
+    it 'expires the possible trans if the status becomes error' do
+      expect(pt.expired_at).to eq nil
+      expect(xfer).to receive(:update_prediction_data).and_call_original
+      xfer.update(status: 'error')
+      expect(pt.reload.expired_at).to_not eq nil
+    end
+
+    it 'expires the possible trans if the status becomes returned' do
+      expect(pt.expired_at).to eq nil
+      expect(xfer).to receive(:update_prediction_data).and_call_original
+      xfer.update(status: 'returned')
+      expect(pt.reload.expired_at).to_not eq nil
+    end
+
+    it 'expires the possible trans if the status becomes canceled' do
+      expect(pt.expired_at).to eq nil
+      expect(xfer).to receive(:update_prediction_data).and_call_original
+      xfer.update(status: 'canceled')
+      expect(pt.reload.expired_at).to_not eq nil
+    end
+
+    it 'expires the possible trans if the transaction appeared at timestamp is set' do
+      expect(pt.expired_at).to eq nil
+      expect(xfer).to receive(:update_prediction_data).and_call_original
+      xfer.update(transaction_appeared_at: Time.now.utc)
+      expect(pt.reload.expired_at).to_not eq nil
+    end
   end
 end

@@ -17,12 +17,13 @@ module Predictive
       spawn_check_deposit if source_type == 'CheckDeposit'
       spawn_transfer_tx if source_type == 'Transfer'
       spawn_paycheck if source_type == 'Tran' && code == 'paycheck'
+      spawn_bill_payment if source_type == 'BillPayment'
     end
 
     def spawn_check_deposit
       PossibleTran.create(
         account: item.account,
-        occurred_at: source.completion_estimate,
+        occurred_at: source.completion_estimate || 5.days.from_now,
         name: 'Mobile Check Deposit',
         description: 'Deposited Check',
         check_deposit_id: source.id,
@@ -45,6 +46,21 @@ module Predictive
       tx.name = transfer_processor.name
       tx.description = transfer_processor.description
       tx.save!
+    end
+
+    def spawn_bill_payment
+      PossibleTran.create(
+        account: item.account,
+        occurred_at: source.due_date,
+        name:
+          "#{
+            source.bill ? source.bill.name : source.bill_counterparty.name
+          } Payment",
+        description: "Due #{source.due_date}",
+        bill_payment_id: source.id,
+        prediction_item: item,
+        amount_in_cents: amount_in_cents
+      )
     end
 
     def spawn_paycheck

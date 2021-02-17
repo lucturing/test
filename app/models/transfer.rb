@@ -114,7 +114,8 @@ class Transfer < ApplicationRecord
   end
 
   def should_update_prediction_data?
-    saved_change_to_amount_in_cents? || saved_change_to_completion_estimate?
+    saved_change_to_amount_in_cents? || saved_change_to_completion_estimate? ||
+      saved_change_to_status? || saved_change_to_transaction_appeared_at?
   end
 
   def for_goal?(id:)
@@ -311,9 +312,17 @@ class Transfer < ApplicationRecord
     return true unless prediction_items.present?
     prediction_items.update(amount_in_cents: amount_in_cents)
     prediction_items.map do |pi|
-      pi.possible_trans.not_expired.update_all(
-        amount_in_cents: amount_in_cents, display_date: completion_estimate
-      )
+      to_update =
+        if status.in?(%w[error returned canceled]) || transaction_appeared_at
+          { expired_at: Time.now.utc }
+        else
+          {
+            amount_in_cents: amount_in_cents, display_date: completion_estimate
+          }
+        end
+      if to_update.keys.present?
+        pi.possible_trans.not_expired.update_all(to_update)
+      end
     end
   end
 end
