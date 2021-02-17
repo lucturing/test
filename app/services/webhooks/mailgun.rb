@@ -15,7 +15,7 @@ module Webhooks
     end
 
     def content
-      @content ||= data['stripped-text']
+      @content ||= data['stripped-text'] || data['stripped-html']
     end
 
     def process
