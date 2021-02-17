@@ -168,7 +168,6 @@ describe Resolvers::OverviewComingUp do
     let(:response) { query(query_string, variables: {}, context: context) }
 
     it 'should return the expected response' do
-      puts response.inspect
       expect(response.data['overviewComingUp']['transfers']).to match_array [
                     {
                       'id' => xfer.id.to_s,
@@ -197,20 +196,22 @@ describe Resolvers::OverviewComingUp do
         'code' => 'purchase',
         'comments' => [],
         'description' => xfer_pt.description,
-        'displayDate' => xfer.completion_estimate.to_date&.iso8601,
+        'displayDate' => xfer.completion_estimate.to_date.iso8601,
         'goal' => nil,
         'merchantHoldExpiresAt' => nil,
         'name' => xfer_pt.name,
         'notes' => [],
-        'occurredAt' => xfer_pt.occurred_at,
+        'occurredAt' => xfer_pt.occurred_at.to_date.iso8601,
         'originatedBills' => [],
         'originalCategory' => nil,
         'originalName' => xfer_pt.name,
         'ownership' => 'shared',
         'pending' => true,
         'transfer' => { 'id' => xfer.id.to_s },
-        'transferCompletionEstimate' => xfer.completion_estimate&.iso8601,
-        'checkDepositCompletionEstimate' => nil
+        'transferCompletionEstimate' =>
+          xfer.completion_estimate.to_date.iso8601,
+        'checkDepositCompletionEstimate' =>
+          xfer.completion_estimate.to_date.iso8601
       }
       expected_two = {
         'id' => dd_pt.id.to_s,
@@ -223,25 +224,24 @@ describe Resolvers::OverviewComingUp do
         'category' => nil,
         'checkDeposit' => nil,
         'code' => 'purchase',
-        'comments' => nil,
+        'comments' => [],
         'description' => dd_pt.description,
-        'displayDate' => xfer.completion_estimate.to_date&.iso8601,
+        'displayDate' => dd_pt.occurred_at.to_date.iso8601,
         'goal' => nil,
         'merchantHoldExpiresAt' => nil,
         'name' => dd_pt.name,
-        'notes' => nil,
-        'occurredAt' => dd_pt.occurred_at,
-        'originatedBills' => nil,
+        'notes' => [],
+        'occurredAt' => dd_pt.occurred_at.to_date.iso8601,
+        'originatedBills' => [],
         'originalCategory' => nil,
         'originalName' => dd_pt.name,
         'ownership' => 'shared',
         'pending' => true,
         'transfer' => nil,
-        'transferCompletionEstimate' => nil,
-        'checkDepositCompletionEstimate' => nil
+        'transferCompletionEstimate' => dd_pt.occurred_at.to_date.iso8601,
+        'checkDepositCompletionEstimate' => dd_pt.occurred_at.to_date.iso8601
       }
       possible = response.data['overviewComingUp']['possibleTransactions']
-      binding.pry
       expect(possible).to match_array [expected_one, expected_two]
     end
   end

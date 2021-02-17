@@ -65,7 +65,7 @@ class BillPayment < ApplicationRecord
   scope :not_canceled, -> { where(canceled_at: nil) }
 
   after_create :run_predictions
-  after_save :update_prediction_data, if: :should_update_prediction_data?
+  after_update :update_prediction_data, if: :should_update_prediction_data?
 
   class << self
     def enqueue_eligible_for_update

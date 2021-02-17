@@ -51,7 +51,7 @@ class CheckDeposit < ApplicationRecord
         }
 
   after_create :run_predictions
-  after_save :update_prediction_data, if: :should_update_prediction_data?
+  after_update :update_prediction_data, if: :should_update_prediction_data?
 
   class << self
     def enqueue_status_updates

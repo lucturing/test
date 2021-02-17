@@ -451,7 +451,8 @@ RSpec.describe Transfer, type: :model do
           amount_in_cents: 10_000,
           process_at: Time.now.utc,
           processed_at: Time.now.utc,
-          service: Transfer::DEFAULT_SERVICE
+          service: Transfer::DEFAULT_SERVICE,
+          completion_estimate: 5.days.from_now
         )
       expect(xfer).to receive(:run_predictions)
       xfer.save
@@ -509,9 +510,10 @@ RSpec.describe Transfer, type: :model do
 
     let(:pt) { xfer.reload.prediction_items.first.possible_trans.first }
 
-    it 'returns true if there are no predictions' do
+    it 'creates predictionsif there are none' do
       xfer.prediction_items.destroy_all
-      expect(xfer.update_prediction_data).to eq true
+      expect(xfer).to receive(:run_predictions)
+      xfer.update_prediction_data
     end
 
     it 'is called when the amount updates' do

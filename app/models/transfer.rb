@@ -80,7 +80,7 @@ class Transfer < ApplicationRecord
   after_create :ensure_disbursements
   after_create :notify_creator_partner
   after_create :run_predictions
-  after_save :update_prediction_data, if: :should_update_prediction_data?
+  after_update :update_prediction_data, if: :should_update_prediction_data?
 
   class << self
     def enqueue_ready_transfers
@@ -296,6 +296,7 @@ class Transfer < ApplicationRecord
 
   def run_predictions
     return true if book?
+    return false unless completion_estimate
     amount_type = from_type == 'Counterparty' ? 'credit' : 'debit'
     PredictionItem.create(
       source: self,
@@ -309,19 +310,25 @@ class Transfer < ApplicationRecord
   end
 
   def update_prediction_data
-    return true unless prediction_items.present?
-    prediction_items.update(amount_in_cents: amount_in_cents)
-    prediction_items.map do |pi|
-      to_update =
-        if status.in?(%w[error returned canceled]) || transaction_appeared_at
-          { expired_at: Time.now.utc }
-        else
-          {
-            amount_in_cents: amount_in_cents, display_date: completion_estimate
-          }
+    if prediction_items.empty? && completion_estimate
+      run_predictions
+    else
+      prediction_items.update(amount_in_cents: amount_in_cents)
+      prediction_items.map do |pi|
+        to_update =
+          if status.in?(%w[error returned canceled]) || transaction_appeared_at
+            { expired_at: Time.now.utc }
+          else
+            {
+              amount_in_cents: amount_in_cents,
+              display_date: completion_estimate
+            }
+          end
+        if to_update.keys.present?
+          pi.possible_trans.not_expired.update_all(
+            to_update.reject { |k, v| !v }
+          )
         end
-      if to_update.keys.present?
-        pi.possible_trans.not_expired.update_all(to_update.reject { |k, v| !v })
       end
     end
   end
