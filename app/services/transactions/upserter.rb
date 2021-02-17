@@ -11,8 +11,13 @@ module Transactions
       tx = Tran.find_by(account: account, tp_id: data.id)
       tx = tx ? update_existing(tx) : create
 
-      matched_check&.update_completion_estimate
-      matched_bill_payment&.update(cashed_on: tx.occurred_at)
+      if matched_check
+        matched_check.update_completion_estimate
+        unless matched_check.transaction_appeared_at
+          matched_check.update(transaction_appeared_at: Time.now.utc)
+        end
+      end
+      matched_bill_payment&.update(transaction_appeared_at: tx.occurred_at)
 
       tx
     end
