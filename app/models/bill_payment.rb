@@ -94,7 +94,7 @@ class BillPayment < ApplicationRecord
 
   def should_update_prediction_data?
     saved_change_to_amount_in_cents? || saved_change_to_canceled_at? ||
-      saved_change_to_transaction_appeared_at?
+      saved_change_to_transaction_appeared_at? || saved_change_to_tp_status?
   end
 
   def editable?

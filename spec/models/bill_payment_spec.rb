@@ -243,7 +243,7 @@ RSpec.describe BillPayment, type: :model do
       expect(pt.reload.amount_in_cents).to eq 10_001
     end
 
-    it 'expires the possible trans if the status becomes error', focus: true do
+    it 'expires the possible trans if the status becomes error' do
       expect(pt.expired_at).to eq nil
       expect(bp2).to receive(:update_prediction_data).and_call_original
       bp2.update(tp_status: 'error')
