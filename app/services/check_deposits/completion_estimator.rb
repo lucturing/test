@@ -18,7 +18,6 @@ module CheckDeposits
 
     def update
       check_deposit.update(completion_estimate: estimate)
-      PredictionItem.where(source: check_deposit).resolve if tx
     end
 
     def tx
