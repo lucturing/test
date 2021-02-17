@@ -15,7 +15,7 @@ module Webhooks
     end
 
     def content
-      @content ||= data['stripped-text']
+      @content ||= data['stripped-text'] || data['stripped-html']
     end
 
     def process
@@ -27,7 +27,9 @@ module Webhooks
     def convo
       return @convo if @convo
       id_line = data.subject.match(/Zeta ID #\+?\d+/).to_s
-      id_line = content.match(/Zeta ID #\+?\d+/).to_s unless id_line.present?
+      unless id_line.present?
+        id_line = content.to_s.match(/Zeta ID #\+?\d+/).to_s
+      end
       id = id_line.gsub('Zeta ID #', '').to_s.to_i
       @convo = Conversation.find_by(id: id)
     end
