@@ -337,16 +337,35 @@ describe Mutations::CreateComment do
         cmt = response.comments.last
         expect(cmt.body).to eq 'hi'
       end
-    end
 
-    it 'doesnt auto-reply for 12 hours if a conversation is started by an admin' do
-      response = subject.resolve({ body: 'hi', helpdesk: false })
+      it 'doesnt auto-reply for 24 hours if a conversation is started by an admin' do
+        response = subject.resolve({ body: 'hi', helpdesk: false })
 
-      cmt = response.comments.last
-      cmt.update(creator_type: 'Admin')
-      cmt.conversation.update(created_at: 1.hour.ago)
-      expect(response.comments.count).to eq 1
-      expect(cmt.body).to eq 'hi'
+        cmt = response.comments.last
+        cmt.update(creator_type: 'Admin')
+        cmt.conversation.update(created_at: 1.hour.ago)
+        expect(response.comments.count).to eq 1
+        expect(cmt.body).to eq 'hi'
+      end
+
+      it 'auto replies to the user after 24 hours if a conversation is started by an admin' do
+        response = subject.resolve({ body: 'hi', helpdesk: true })
+        cmt = response.comments.second
+        cmt.conversation.update(created_at: 25.hour.ago)
+        expect(response.comments.count).to eq 3
+        expect(cmt.body).to eq "Thanks for your message #{
+             user.first_name
+           }! I'll get back to you within a business day or less. Meanwhile, you might find a quick answer in our frequently asked questions."
+        expect(cmt.creator).to eq admin
+        expect(cmt.conversation).to eq response.comments.first.conversation
+        expect(cmt.link_target).to eq nil
+        cmt = response.comments.last
+        expect(cmt.body).to eq 'See our FAQs'
+        expect(cmt.creator).to eq admin
+        expect(cmt.conversation).to eq response.comments.first.conversation
+        expect(cmt.link_target).to eq 'https://www.askzeta.com/help'
+        expect(cmt.conversation.received_helpdesk_autoresponse).to_not eq nil
+      end
     end
 
     describe 'reopening a resolve convo' do

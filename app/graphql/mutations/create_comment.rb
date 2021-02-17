@@ -234,7 +234,7 @@ module Mutations
               end
 
             if convo.comments.order(:created_at).first&.creator_type !=
-                 'Admin' && convo.created_at >= 12.hours.ago
+                 'Admin' && convo.created_at >= 24.hours.ago
               send_faq = not_close_account
               helpdesk_auto_comment =
                 Comment.create(
