@@ -36,6 +36,7 @@ module Activity
       holiday_valentines_day: Activity::Holidays::ValentinesDay,
       link_micro_deposits: Activity::Counterparties::VerificationReminder,
       low_balance_update: Activity::Accounts::LowBalanceUpdate,
+      low_balance_close_warning: Activity::Accounts::LowBalanceCloseWarning,
       low_bill_reserve_update: Activity::Accounts::LowBillReserveUpdate,
       negative_balance_triggered: Activity::Accounts::NegativeBalanceTriggered,
       new_comment: Activity::Conversations::NewComment,

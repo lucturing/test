@@ -191,6 +191,12 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Accounts::LowBalanceUpdate
     end
 
+    it 'has the correct processor for low_balance_close_warning' do
+      expect(
+        Activity::Manager::PROCESSORS[:low_balance_close_warning]
+      ).to eq Activity::Accounts::LowBalanceCloseWarning
+    end
+
     it 'has the correct processor for low_bill_reserve_update' do
       expect(
         Activity::Manager::PROCESSORS[:low_bill_reserve_update]

@@ -1,0 +1,47 @@
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/welcome3.png"}
+      spacer{size="16"}
+
+      p
+        | Hey #{@user.first_name} and #{@user.partner&.first_name || 'your partner'}, 
+
+      spacer{size="16"}
+
+      p
+        | It's been about two weeks since you opened your Zeta Joint Cards account and I'd love to hear how it's going so far.
+        br
+        br
+        | In order to get the full experience, you will need to fund your account to get your debit cards.
+        |  Please let me know if you have any questions and trouble with any of the funding options below. 
+        br
+        br
+        | I look foward to hearing from you! 
+        br
+        | Your Zeta Concierge
+        br
+        br
+      p{style="padding-left:2.5rem;"}
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> SETUP DIRECT DEPOSIT
+        br
+        | This is the fastest way to get access to your money. You can set it up through your employer or send our pre-filled form to your HR team. You’ll even have access to your direct deposit two days early*!
+        br
+        br
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> SETUP A RECURRING CONTRIBUTION
+        br
+        | Want to always have money to pay for your shared expenses? You can (individually or together) set up recurring deposits from any of your accounts. We’re all about the set-it-and-forget-it kinda life!
+        br
+        br
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> SEND MONEY VIA YOUR BANK
+        br
+        | If you’d rather deposit money on your own schedule, that’s also an option. Start with a one-time deposit and add money as you go.
+        br
+
+      spacer{size="32"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Fund Our Account"}
+
+      br
+        em{style="font-size:12px;"} <em>* Direct deposit and early availability of funds is subject to payer’s support of the feature and timing of their funding. See terms and conditions for more info.</em>
+      = render partial: "mailer_shared/footer"

@@ -9,6 +9,8 @@
     br
     = link_to "Invite Reminder", "/admin/mail-preview?t=invite_reminder", class: 'btn btn-primary mb-2', target: "_blank"
     br
+    = link_to "First Reminder", "/admin/mail-preview?t=first_reminder", class: 'btn btn-primary mb-2', target: "_blank"
+    br
     = link_to "Partner Claimed", "/admin/mail-preview?t=partner_claimed", class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to "Reset Password", "/admin/mail-preview?t=reset_password", class: 'btn btn-primary mb-2', target: "_blank"
@@ -27,6 +29,7 @@
     br
     = link_to "Welcome pt. 3 (Fund Account)", "/admin/mail-preview?t=fund_account", class: 'btn btn-primary mb-2', target: "_blank"
     br
+    = link_to "Fund Account Reminder", "/admin/mail-preview?t=fund_account_reminder", class: 'btn btn-primary mb-2', target: "_blank"
     br
     h3 Accounts & Approvals
     = link_to "Submit Reminder", "/admin/mail-preview?t=submit_reminder", class: 'btn btn-primary mb-2', target: "_blank"
@@ -39,10 +42,14 @@
     br
     = link_to "General Decline", "/admin/mail-preview?t=general_decline", class: 'btn btn-primary mb-2', target: "_blank"
     br
+    = link_to "Account Close Warning", "/admin/mail-preview?t=account_close_warning", class: 'btn btn-primary mb-2', target: "_blank"
+    br
     h3 Cards
     = link_to "Unused Card Reminder", "/admin/mail-preview?t=use_card_reminder", class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to "Card Sent", "/admin/mail-preview?t=card_sent", class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to "Card Sent Reminder", "/admin/mail-preview?t=sent_reminder", class: 'btn btn-primary mb-2', target: "_blank"
     br
     h3 Features
     = link_to "New Message Digest", "/admin/mail-preview?t=new_message_digest", class: 'btn btn-primary mb-2', target: "_blank"
