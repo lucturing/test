@@ -232,9 +232,10 @@ module Mutations
               else
                 "We're sorry to see you go. I'll get back to you within a business day to get the process started."
               end
-
-            if convo.comments.order(:created_at).first&.creator_type !=
-                 'Admin' && convo.created_at >= 24.hours.ago
+            should_skip_autoresponder =
+              convo.comments.order(:created_at).first&.creator_type ==
+                'Admin' && convo.created_at > 24.hours.ago
+            unless should_skip_autoresponder
               send_faq = not_close_account
               helpdesk_auto_comment =
                 Comment.create(
@@ -253,8 +254,8 @@ module Mutations
                     link_target: 'https://www.askzeta.com/help'
                   )
               end
+              convo.update(received_helpdesk_autoresponse: Time.now.utc)
             end
-            convo.update(received_helpdesk_autoresponse: Time.now.utc)
           end
         end
 
