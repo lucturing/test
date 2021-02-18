@@ -132,28 +132,10 @@ module Types
           null: true,
           description:
             'The associated object type thats the source of why this transaction exists. If nil, its from a card or external transaction we didnt originate'
-    def source_type
-      if @object.transfer_id
-        'Transfer'
-      elsif @object.check_deposit_id
-        'CheckDeposit'
-      elsif @object.bill_payment_id
-        'BillPayment'
-      elsif @object.goal_id
-        'Goal'
-      else
-        nil
-      end
-    end
-
     field :source_id,
           ID,
           null: true,
           description:
             'The associated object ID thats the source of why this transaction exists. If nil, its from a card or external transaction we didnt originate'
-    def source_id
-      @object.transfer_id || @object.check_deposit_id ||
-        @object.bill_payment_id || @object.goal_id || nil
-    end
   end
 end
