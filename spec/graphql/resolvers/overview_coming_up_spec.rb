@@ -159,6 +159,8 @@ describe Resolvers::OverviewComingUp do
               }
               transferCompletionEstimate
               checkDepositCompletionEstimate
+              sourceId
+              sourceType
             }
           }
         }
@@ -211,7 +213,9 @@ describe Resolvers::OverviewComingUp do
         'transferCompletionEstimate' =>
           xfer.completion_estimate.to_date.iso8601,
         'checkDepositCompletionEstimate' =>
-          xfer.completion_estimate.to_date.iso8601
+          xfer.completion_estimate.to_date.iso8601,
+        'sourceId' => xfer.id.to_s,
+        'sourceType' => 'Transfer'
       }
       expected_two = {
         'id' => dd_pt.id.to_s,
@@ -239,7 +243,9 @@ describe Resolvers::OverviewComingUp do
         'pending' => true,
         'transfer' => nil,
         'transferCompletionEstimate' => dd_pt.occurred_at.to_date.iso8601,
-        'checkDepositCompletionEstimate' => dd_pt.occurred_at.to_date.iso8601
+        'checkDepositCompletionEstimate' => dd_pt.occurred_at.to_date.iso8601,
+        'sourceId' => nil,
+        'sourceType' => nil
       }
       possible = response.data['overviewComingUp']['possibleTransactions']
       expect(possible).to match_array [expected_one, expected_two]
