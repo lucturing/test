@@ -127,5 +127,15 @@ module Types
           String,
           null: true,
           description: 'The date the associated check deposit will be completed'
+    field :source_type,
+          String,
+          null: true,
+          description:
+            'The associated object type thats the source of why this transaction exists. If nil, its from a card or external transaction we didnt originate'
+    field :source_id,
+          ID,
+          null: true,
+          description:
+            'The associated object ID thats the source of why this transaction exists. If nil, its from a card or external transaction we didnt originate'
   end
 end

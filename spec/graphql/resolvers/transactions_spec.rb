@@ -64,6 +64,8 @@ describe Resolvers::Transactions do
             }
             transferCompletionEstimate
             checkDepositCompletionEstimate
+            sourceId
+            sourceType
           }
         }
       GRAPHQL
@@ -99,6 +101,8 @@ describe Resolvers::Transactions do
         expect(t.checkDepositCompletionEstimate).to eq nil
         expect(t.billPayment).to eq nil
         expect(t.originatedBills[0]['id']).to eq bill.id.to_s
+        expect(t.sourceType).to eq nil
+        expect(t.sourceId).to eq nil
       end
     end
   end

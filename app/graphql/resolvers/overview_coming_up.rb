@@ -7,19 +7,27 @@ module Resolvers
       unless current_user
         return(
           OpenStruct.new(
-            transfers: [], errors: [error_response('user', 'must be signed in')]
+            transfers: [],
+            possible_transactions: [],
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
 
-      base =
+      xfers =
         ::Transfer.where(
           creator_id: [current_user.id, current_user.partner&.id].compact
         ).not_completed.order(:process_at)
 
-      base = base.limit(limit) if limit
+      xfers = xfers.limit(limit) if limit
 
-      OpenStruct.new(transfers: base, errors: [])
+      ptxs =
+        current_user.main_account.possible_trans.not_expired.where(
+          display_date: Date.today..1.month.from_now.to_date
+        )
+      ptxs = ptxs.limit(limit) if limit
+
+      OpenStruct.new(transfers: xfers, possible_transactions: ptxs, errors: [])
     end
   end
 end
