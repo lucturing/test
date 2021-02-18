@@ -71,6 +71,7 @@ class Tran < ApplicationRecord
   has_many :comments, through: :conversation
   belongs_to :category, optional: true
   has_many :notes, as: :source
+  has_many :predicted_items, class_name: 'PredictionItem', as: :source
 
   validates_presence_of :account_id, :amount_in_cents, :name
 

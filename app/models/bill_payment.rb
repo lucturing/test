@@ -2,31 +2,31 @@
 #
 # Table name: bill_payments
 #
-#  id                     :bigint           not null, primary key
-#  amount_in_cents        :integer          not null
-#  bill_idempotency_key   :string
-#  canceled_at            :datetime
-#  canceler_type          :string
-#  cashed_on              :date
-#  context                :string           default("billpay"), not null
-#  deliver_by_date        :date
-#  due_date               :date             not null
-#  memo                   :string
-#  original_send_date     :date
-#  processed_at           :datetime
-#  remediation_expired_at :datetime
-#  send_date              :date             not null
-#  tp_error               :string
-#  tp_status              :string
-#  will_deliver           :boolean          default(TRUE), not null
-#  created_at             :datetime         not null
-#  updated_at             :datetime         not null
-#  account_id             :integer          not null
-#  bill_counterparty_id   :integer
-#  bill_id                :integer
-#  canceler_id            :integer
-#  creator_id             :integer          not null
-#  tp_id                  :string
+#  id                      :bigint           not null, primary key
+#  amount_in_cents         :integer          not null
+#  bill_idempotency_key    :string
+#  canceled_at             :datetime
+#  canceler_type           :string
+#  context                 :string           default("billpay"), not null
+#  deliver_by_date         :date
+#  due_date                :date             not null
+#  memo                    :string
+#  original_send_date      :date
+#  processed_at            :datetime
+#  remediation_expired_at  :datetime
+#  send_date               :date             not null
+#  tp_error                :string
+#  tp_status               :string
+#  transaction_appeared_at :date
+#  will_deliver            :boolean          default(TRUE), not null
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  account_id              :integer          not null
+#  bill_counterparty_id    :integer
+#  bill_id                 :integer
+#  canceler_id             :integer
+#  creator_id              :integer          not null
+#  tp_id                   :string
 #
 # Indexes
 #
@@ -35,12 +35,12 @@
 #  index_bill_payments_on_bill_id                     (bill_id)
 #  index_bill_payments_on_bill_idempotency_key        (bill_idempotency_key) UNIQUE
 #  index_bill_payments_on_canceled_at                 (canceled_at)
-#  index_bill_payments_on_cashed_on                   (cashed_on)
 #  index_bill_payments_on_context                     (context)
 #  index_bill_payments_on_deliver_by_date             (deliver_by_date)
 #  index_bill_payments_on_send_date_and_processed_at  (send_date,processed_at)
 #  index_bill_payments_on_tp_id                       (tp_id)
 #  index_bill_payments_on_tp_status                   (tp_status)
+#  index_bill_payments_on_transaction_appeared_at     (transaction_appeared_at)
 #  index_bill_payments_on_will_deliver                (will_deliver)
 #
 class BillPayment < ApplicationRecord
@@ -54,6 +54,7 @@ class BillPayment < ApplicationRecord
   belongs_to :bill_counterparty, optional: true
   belongs_to :canceler, polymorphic: true, optional: true
   has_many :trans
+  has_many :prediction_items, as: :source
 
   validates_presence_of :amount_in_cents, :creator_id, :account_id
 
@@ -62,6 +63,9 @@ class BillPayment < ApplicationRecord
   before_save :set_send_date
 
   scope :not_canceled, -> { where(canceled_at: nil) }
+
+  after_create :run_predictions
+  after_update :update_prediction_data, if: :should_update_prediction_data?
 
   class << self
     def enqueue_eligible_for_update
@@ -86,6 +90,11 @@ class BillPayment < ApplicationRecord
         BillPayments::RemediationExpiryJob.perform_later(id: id)
       end
     end
+  end
+
+  def should_update_prediction_data?
+    saved_change_to_amount_in_cents? || saved_change_to_canceled_at? ||
+      saved_change_to_transaction_appeared_at? || saved_change_to_tp_status?
   end
 
   def editable?
@@ -260,6 +269,35 @@ class BillPayment < ApplicationRecord
       end
     else
       update(amount_in_cents: amount_in_cents)
+    end
+  end
+
+  def run_predictions
+    PredictionItem.create(
+      source: self,
+      amount_in_cents: amount_in_cents,
+      amount_type: 'debit',
+      code: 'BillPayment',
+      status: 'active',
+      confidence_score: 100,
+      account: account
+    )
+  end
+
+  def update_prediction_data
+    return true unless prediction_items.present?
+    prediction_items.update(amount_in_cents: amount_in_cents)
+    prediction_items.map do |pi|
+      to_update =
+        if tp_status.in?(%w[error returned canceled]) ||
+             transaction_appeared_at || canceled_at
+          { expired_at: canceled_at || Time.now.utc }
+        else
+          { amount_in_cents: amount_in_cents, display_date: due_date }
+        end
+      if to_update.keys.present?
+        pi.possible_trans.not_expired.update_all(to_update)
+      end
     end
   end
 end

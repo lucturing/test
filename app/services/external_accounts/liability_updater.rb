@@ -30,11 +30,16 @@ module ExternalAccounts
       obj.last_statement_balance_in_cents =
         updated_last_statement_balance_in_cents
       obj.balance_in_cents = updated_balance_in_cents
-      obj.limit_in_cents = account_data.balances.limit * 100
-      next_due_date_changed =
-        obj.next_payment_due_date != data.next_payment_due_date
-      obj.next_payment_due_date = data.next_payment_due_date
-      obj.is_overdue = data.is_overdue
+
+      if account_data.balances&.limit
+        obj.limit_in_cents = account_data.balances.limit * 100
+      end
+      if data.next_payment_due_date
+        next_due_date_changed =
+          obj.next_payment_due_date != data.next_payment_due_date
+        obj.next_payment_due_date = data.next_payment_due_date
+      end
+      obj.is_overdue = data.is_overdue if data.is_overdue != nil
       if data.last_payment_amount
         obj.last_payment_amount_in_cents = data.last_payment_amount * 100
       end
@@ -43,11 +48,15 @@ module ExternalAccounts
         obj.minimum_payment_amount_in_cents = data.minimum_payment_amount * 100
       end
 
-      if apr_data.to_h.keys.present?
+      if apr_data.apr_percentage
         obj.apr_percentage_x_100 = apr_data.apr_percentage * 100
-        obj.apr_type = apr_data.apr_type
+      end
+      obj.apr_type = apr_data.apr_type if apr_data.apr_type
+      if apr_data.balance_subject_to_apr
         obj.balance_in_cents_subject_to_apr =
           apr_data.balance_subject_to_apr * 100
+      end
+      if apr_data.interest_charge_amount
         obj.interest_charge_amount_in_cents =
           apr_data.interest_charge_amount * 100
       end

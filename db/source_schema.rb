@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_02_10_211927) do
+ActiveRecord::Schema.define(version: 2021_02_17_190429) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -275,7 +275,7 @@ ActiveRecord::Schema.define(version: 2021_02_10_211927) do
     t.integer "bill_id"
     t.string "bill_idempotency_key"
     t.date "due_date", null: false
-    t.date "cashed_on"
+    t.date "transaction_appeared_at"
     t.string "canceler_type"
     t.boolean "will_deliver", default: true, null: false
     t.datetime "remediation_expired_at"
@@ -286,12 +286,12 @@ ActiveRecord::Schema.define(version: 2021_02_10_211927) do
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
     t.index ["bill_idempotency_key"], name: "index_bill_payments_on_bill_idempotency_key", unique: true
     t.index ["canceled_at"], name: "index_bill_payments_on_canceled_at"
-    t.index ["cashed_on"], name: "index_bill_payments_on_cashed_on"
     t.index ["context"], name: "index_bill_payments_on_context"
     t.index ["deliver_by_date"], name: "index_bill_payments_on_deliver_by_date"
     t.index ["send_date", "processed_at"], name: "index_bill_payments_on_send_date_and_processed_at"
     t.index ["tp_id"], name: "index_bill_payments_on_tp_id"
     t.index ["tp_status"], name: "index_bill_payments_on_tp_status"
+    t.index ["transaction_appeared_at"], name: "index_bill_payments_on_transaction_appeared_at"
     t.index ["will_deliver"], name: "index_bill_payments_on_will_deliver"
   end
 
@@ -401,10 +401,12 @@ ActiveRecord::Schema.define(version: 2021_02_10_211927) do
     t.string "tp_status"
     t.string "tp_error"
     t.datetime "completion_estimate"
+    t.datetime "transaction_appeared_at"
     t.index ["creator_id"], name: "index_check_deposits_on_creator_id"
     t.index ["to_id", "to_type"], name: "index_check_deposits_on_to_id_and_to_type"
     t.index ["tp_id"], name: "index_check_deposits_on_tp_id", unique: true
     t.index ["tp_status"], name: "index_check_deposits_on_tp_status"
+    t.index ["transaction_appeared_at"], name: "index_check_deposits_on_transaction_appeared_at"
   end
 
   create_table "cohorts", force: :cascade do |t|
@@ -820,14 +822,15 @@ ActiveRecord::Schema.define(version: 2021_02_10_211927) do
     t.integer "prediction_item_id", null: false
     t.integer "transfer_id"
     t.integer "amount_in_cents", null: false
-    t.integer "display_date", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "expired_at"
+    t.date "display_date", null: false
     t.index ["account_id"], name: "index_possible_trans_on_account_id"
     t.index ["bill_payment_id"], name: "index_possible_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_possible_trans_on_category_id"
     t.index ["check_deposit_id"], name: "index_possible_trans_on_check_deposit_id"
+    t.index ["display_date"], name: "index_possible_trans_on_display_date"
     t.index ["expired_at"], name: "index_possible_trans_on_expired_at"
     t.index ["goal_id"], name: "index_possible_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_possible_trans_on_occurred_at"
@@ -1050,7 +1053,6 @@ ActiveRecord::Schema.define(version: 2021_02_10_211927) do
     t.integer "name_editor_id"
     t.string "tp_billpay_payment_id"
     t.integer "bill_payment_id"
-    t.integer "prediction_item_id"
     t.string "original_description"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
@@ -1061,7 +1063,6 @@ ActiveRecord::Schema.define(version: 2021_02_10_211927) do
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["pending"], name: "index_trans_on_pending"
-    t.index ["prediction_item_id"], name: "index_trans_on_prediction_item_id"
     t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"
     t.index ["processed_notifications_at"], name: "index_trans_on_processed_notifications_at"
     t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true
