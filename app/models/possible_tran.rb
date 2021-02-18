@@ -115,4 +115,23 @@ class PossibleTran < ApplicationRecord
   def original_name
     name
   end
+
+  def source_type
+    if transfer_id
+      'Transfer'
+    elsif check_deposit_id
+      'CheckDeposit'
+    elsif bill_payment_id
+      'BillPayment'
+    elsif goal_id
+      'Goal'
+    else
+      prediction_item.code == 'paycheck' ? 'DirectDeposit' : 'Transaction'
+    end
+  end
+
+  def source_id
+    transfer_id || check_deposit_id || bill_payment_id || goal_id ||
+      prediction_item.source_id
+  end
 end

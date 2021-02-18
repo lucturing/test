@@ -158,4 +158,22 @@ class Tran < ApplicationRecord
     tp_id.present? && transfer_id.nil? && check_deposit_id.nil? &&
       goal_id.nil? && tp_wire_id.nil? && category_editor_id.nil?
   end
+
+  def source_type
+    if transfer_id
+      'Transfer'
+    elsif check_deposit_id
+      'CheckDeposit'
+    elsif bill_payment_id
+      'BillPayment'
+    elsif goal_id
+      'Goal'
+    else
+      nil
+    end
+  end
+
+  def source_id
+    transfer_id || check_deposit_id || bill_payment_id || goal_id || nil
+  end
 end

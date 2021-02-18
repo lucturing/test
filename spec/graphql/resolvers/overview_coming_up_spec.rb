@@ -244,8 +244,8 @@ describe Resolvers::OverviewComingUp do
         'transfer' => nil,
         'transferCompletionEstimate' => dd_pt.occurred_at.to_date.iso8601,
         'checkDepositCompletionEstimate' => dd_pt.occurred_at.to_date.iso8601,
-        'sourceId' => nil,
-        'sourceType' => nil
+        'sourceId' => dd_tx.id.to_s,
+        'sourceType' => 'DirectDeposit'
       }
       possible = response.data['overviewComingUp']['possibleTransactions']
       expect(possible).to match_array [expected_one, expected_two]

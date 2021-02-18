@@ -43,7 +43,9 @@ module Transactions
           transfer_completion_estimate: t.transfer_completion_estimate,
           check_deposit_completion_estimate:
             t.check_deposit_completion_estimate,
-          originated_bills: t.originated_bills
+          originated_bills: t.originated_bills,
+          source_type: t.source_type,
+          source_id: t.source_id
         )
       end
     end
