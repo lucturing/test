@@ -53,6 +53,7 @@ RSpec.describe Transfers::Processor do
     end
 
     it 'raises if the involved account has been locked' do
+      create(:system_account_admin)
       account.update(tp_locked: true)
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,

@@ -67,9 +67,46 @@ class Account < ApplicationRecord
   has_many :card_issue_records
   has_many :possible_trans
 
+  has_paper_trail only: %i[tp_locked status]
+
+  after_update :notify_team, if: :should_notify_team?
+  after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
+
   scope :not_demo, -> { where(demo: false) }
   scope :pending_closure,
         -> { where.not(close_requested_at: nil).where(closed_at: nil) }
+
+  def should_notify_team?
+    saved_change_to_status? || saved_change_to_tp_locked?
+  end
+
+  def lock_or_unlock_account
+    if tp_locked
+      Accounts::Locker.new(account: self).lock
+    else
+      Accounts::Locker.new(account: self).unlock unless id == 149
+    end
+  end
+
+  def notify_team
+    msg =
+      if saved_change_to_status?
+        "Account ##{id} changed status to #{
+          status
+        }. https://jarvis.askzeta.com/users/show?id=#{users.first.id}"
+      elsif saved_change_to_tp_locked?
+        "Account ##{id} is now #{
+          tp_locked ? 'LOCKED' : 'UNLOCKED'
+        }. https://jarvis.askzeta.com/users/show?id=#{users.first.id}"
+      end
+
+    return unless msg.present?
+    begin
+      SlackNotifier.send(msg, eng: ENV['SERVER_ENV'] != 'production')
+    rescue Exception
+      # let this always fall through
+    end
+  end
 
   def user_ids
     users.map(&:id)
