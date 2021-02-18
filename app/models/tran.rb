@@ -130,12 +130,12 @@ class Tran < ApplicationRecord
 
   def transfer_completion_estimate
     return nil unless transfer_id
-    transfer&.completion_estimate.to_date&.iso8601
+    transfer&.completion_estimate&.to_date&.iso8601
   end
 
   def check_deposit_completion_estimate
     return nil unless check_deposit_id
-    check_deposit&.completion_estimate.to_date&.iso8601
+    check_deposit&.completion_estimate&.to_date&.iso8601
   end
 
   def ensure_category
