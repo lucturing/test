@@ -10,7 +10,7 @@ container{style="background-color: #F8F8F8;"}
       spacer{size="16"}
 
       p
-        | #{@sender.pending_partner_first_name}, Zeta’s Shared Accounts help you effortlessly manage your money together. #{@sender.first_name} got a head start by setting up the account, but they need you to claim your invite so the whole team is onboard.
+        | #{@sender.pending_partner_first_name}, Zeta’s Shared Accounts help you effortlessly manage your money together. #{@sender.first_name} got a head start by setting up the account, but they need you to claim your invite so the whole team is onboard. They are also receiving this message in case you need help signing up!
         br
         br
         | Here's a sneak peek of what Zeta Shared Accounts can do for you:

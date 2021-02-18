@@ -36,6 +36,7 @@ module Maintenance
     def run_daily
       Alerter::ExpireJob.perform_later
       Cards::UsageReminderJob.perform_later
+      Cards::SentReminderJob.perform_later
       AccountApplications::ReminderJob.perform_later
       Accounts::StatementSyncJob.perform_later
       Counterparties::ManualVerificationReminderJob.perform_later

@@ -1,0 +1,29 @@
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/invite_reminder.png"}
+      spacer{size="16"}
+
+      p
+        | Hi there,
+        br
+        br
+        | You recently started your application to Zeta Joint Cards, but it's not quite finished!
+        |  You can complete your application simply by logging into the app and finishing the onboarding prompts (iPhone or Android).
+        br
+        br
+        | Please let me know if there is anything I can do to help!
+        br
+        br
+        | As a reminder, this banking experience has been carefully built from the ground up to help you
+        | and your partner fund, spend, and save together from one account. Zeta Joint Cards come with two (VIP)
+        |  debit cards and a joint banking account. You and your partner will each receive a card
+        |  and have full access to the deposited funds.
+      p
+        br
+        | Thanks very much and have a great day.
+        br
+        br
+        | Your Zeta Concierge
+      = render partial: "mailer_shared/footer"
