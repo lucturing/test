@@ -79,6 +79,8 @@ class CxEmail < ApplicationRecord
           convo_url
         }"
       )
+    elsif conversation
+      SlackNotifier.send("Email - #{subject} at #{convo_url}")
     else
       SlackNotifier.send("Email - #{subject} (orphaned) at #{inbox_url}")
     end
