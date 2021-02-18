@@ -1,4 +1,4 @@
-container{style="background-color: #F8F8F8;"}
+'container{style="background-color: #F8F8F8;"}
   = render partial: 'mailer_shared/logo_header'
   row
     columns
@@ -23,7 +23,7 @@ container{style="background-color: #F8F8F8;"}
         = link_to ' here.', 'https://card.askzeta.com/messages'
         br
         br
-        | Excited to be a part of your financial journey!
+        | Excited to be a part of your financial journey! Use the link below to fund your account and get your fancy new, green debit cards!
         br
         br
         | <em>Your Zeta Concierge

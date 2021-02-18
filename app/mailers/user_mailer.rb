@@ -56,7 +56,7 @@ class UserMailer < ApplicationMailer
 
   def welcome_part_two(user:)
     @user = user
-    @cta_url = overview_url
+    @cta_url = move_money_url
     if user.persisted?
       EmailLog.create(
         user: user,

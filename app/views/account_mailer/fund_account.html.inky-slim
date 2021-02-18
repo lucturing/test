@@ -34,7 +34,11 @@ container{style="background-color: #F8F8F8;"}
       p
         | Ready to go? We're here to make it easy.
       spacer{size="32"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Fund My Account"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Fund Our Account"}
+      br
+      br
+      p 
+        | PS if you have already set up direct deposit, let us know so we can ship your cards!
       br
       br
       p

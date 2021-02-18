@@ -26,6 +26,8 @@ class Admin::MailController < AdminController
         UserMailer.anniversary(user: user)
       elsif params[:t] == 'submit_reminder'
         AccountApplicationMailer.reminder(User.first)
+      elsif params[:t] == 'first_reminder'
+        AccountApplicationMailer.first_reminder(User.first)
       elsif params[:t] == 'rejected'
         AccountApplicationMailer.rejected(User.first)
       elsif params[:t] == 'equifax_rejected'
@@ -38,16 +40,22 @@ class Admin::MailController < AdminController
         UserMailer.welcome_part_two(user: User.first)
       elsif params[:t] == 'fund_account'
         AccountMailer.fund_account(user: User.first)
+      elsif params[:t] == 'fund_account_reminder'
+        AccountMailer.fund_account_reminder(user: User.first)
       elsif params[:t] == 'monthly_statement'
         AccountMailer.monthly_statement(
           user: User.first,
           statement:
             Statement.new(date: Date.today, url: 'https://www.askzeta.com')
         )
+      elsif params[:t] == 'account_close_warning'
+        AccountMailer.account_close_warning(user: User.first)
       elsif params[:t] == 'use_card_reminder'
         CardMailer.use_card_reminder(user: User.first)
       elsif params[:t] == 'card_sent'
         CardMailer.sent(user: User.first)
+      elsif params[:t] == 'sent_reminder'
+        CardMailer.sent_reminder(user: User.first)
       elsif params[:t] == 'partner_claimed'
         UserMailer.partner_claimed(user: User.first)
       elsif params[:t] == 'reset_password'
