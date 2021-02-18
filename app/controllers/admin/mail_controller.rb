@@ -12,7 +12,8 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'invite_reminder'
         InvitationMailer.reminder(
-          Invitation.new(sender: User.first, email: 'test@test.com')
+          Invitation.new(sender: User.first),
+          email: 'test@test.com'
         )
       elsif params[:t] == 'birthday'
         UserMailer.birthday(user: current_admin)

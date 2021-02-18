@@ -25,7 +25,10 @@ RSpec.describe Accounts::AccountCloseWarningJob, type: :job do
     )
     account.users.map do |user|
       expect(ActivityEvent).to receive(:create).with(
-        event: 'low_balance_close_warning', user: user, meta: { id: account.id }
+        event: 'low_balance_close_warning',
+        user: user,
+        meta: { id: account.id },
+        async: true
       )
     end
     perform
@@ -35,7 +38,6 @@ RSpec.describe Accounts::AccountCloseWarningJob, type: :job do
     account.update(last_current_balance: 10, status: 'open')
     expect(ActivityEvent).to_not receive(:create)
     expect { perform }.to_not raise_error
-    perform
   end
 
   it 'safely fails if the account has $0 dollar balance for less than 70 days' do
@@ -46,7 +48,6 @@ RSpec.describe Accounts::AccountCloseWarningJob, type: :job do
     )
     expect(ActivityEvent).to_not receive(:create)
     expect { perform }.to_not raise_error
-    perform
   end
 
   it 'doesnt create an activity event for an account that had a balance above $0 once in the last 70 days' do
@@ -58,7 +59,6 @@ RSpec.describe Accounts::AccountCloseWarningJob, type: :job do
     )
     expect(ActivityEvent).to_not receive(:create)
     expect { perform }.to_not raise_error
-    perform
   end
 
   after do

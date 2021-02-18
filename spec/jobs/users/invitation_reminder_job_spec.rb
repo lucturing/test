@@ -22,12 +22,12 @@ RSpec.describe Users::InvitationReminderJob, type: :job do
     inv =
       create(:invitation, sender: user, created_at: 5.days.ago.beginning_of_day)
     mailer_obj = InvitationMailer.reminder(inv, inv.delivery_email)
-    mailer_obj2 = InvitationMailer.reminder(inv, inv.sender)
+    mailer_obj2 = InvitationMailer.reminder(inv, inv.sender.email)
     expect(mailer_obj).to receive(:deliver)
     expect(mailer_obj2).to receive(:deliver)
     expect(InvitationMailer).to receive(:reminder).with(inv, inv.delivery_email)
       .and_return(mailer_obj)
-    expect(InvitationMailer).to receive(:reminder).with(inv, inv.sender)
+    expect(InvitationMailer).to receive(:reminder).with(inv, inv.sender.email)
       .and_return(mailer_obj2)
     perform
   end
