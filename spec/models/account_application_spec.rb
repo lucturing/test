@@ -3,6 +3,7 @@
 # Table name: account_applications
 #
 #  id                   :bigint           not null, primary key
+#  archived_at          :datetime
 #  demo                 :boolean          default(FALSE), not null
 #  kyc_status           :string
 #  product              :string           not null
@@ -14,15 +15,17 @@
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
 #  account_id           :integer
+#  archiver_id          :integer
 #  tp_id                :string
 #
 # Indexes
 #
-#  index_account_applications_on_account_id  (account_id)
-#  index_account_applications_on_demo        (demo)
-#  index_account_applications_on_product     (product)
-#  index_account_applications_on_status      (status)
-#  index_account_applications_on_user_ids    (user_ids) USING gin
+#  index_account_applications_on_account_id   (account_id)
+#  index_account_applications_on_archived_at  (archived_at)
+#  index_account_applications_on_demo         (demo)
+#  index_account_applications_on_product      (product)
+#  index_account_applications_on_status       (status)
+#  index_account_applications_on_user_ids     (user_ids) USING gin
 #
 
 require 'rails_helper'
