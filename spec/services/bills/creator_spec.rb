@@ -104,15 +104,6 @@ RSpec.describe Bills::Creator do
          ]
     end
 
-    it 'returns an error if the amount is 0' do
-      data[:amount_in_cents] = 0
-      creator = described_class.new(user: user, data: data)
-      creator.validate_amount
-      expect(creator.errors).to eq [
-           { field: 'amount_in_cents', error: 'Must not be zero' }
-         ]
-    end
-
     it 'returns an error if the amount is negative' do
       data[:amount_in_cents] = -10_000
       creator = described_class.new(user: user, data: data)

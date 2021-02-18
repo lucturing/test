@@ -50,6 +50,10 @@ class BillCounterparty < ApplicationRecord
     end
   end
 
+  def payable?
+    payment_method.in?(%w[check ach]) && tp_id
+  end
+
   def mark_deleted(deleter:)
     update(deleted_at: Time.now.utc, deleter: deleter)
   end

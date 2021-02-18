@@ -2,38 +2,41 @@
 #
 # Table name: check_deposits
 #
-#  id                    :bigint           not null, primary key
-#  amount_in_cents       :integer          not null
-#  back_image_file_name  :string
-#  completion_estimate   :datetime
-#  front_image_file_name :string
-#  memo                  :string
-#  os_name               :string
-#  os_version            :string
-#  submitted_at          :datetime
-#  to_type               :string           not null
-#  tp_error              :string
-#  tp_status             :string
-#  created_at            :datetime         not null
-#  updated_at            :datetime         not null
-#  back_tp_file_id       :string
-#  creator_id            :integer          not null
-#  front_tp_file_id      :string
-#  to_id                 :integer          not null
-#  tp_id                 :string
+#  id                      :bigint           not null, primary key
+#  amount_in_cents         :integer          not null
+#  back_image_file_name    :string
+#  completion_estimate     :datetime
+#  front_image_file_name   :string
+#  memo                    :string
+#  os_name                 :string
+#  os_version              :string
+#  submitted_at            :datetime
+#  to_type                 :string           not null
+#  tp_error                :string
+#  tp_status               :string
+#  transaction_appeared_at :datetime
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  back_tp_file_id         :string
+#  creator_id              :integer          not null
+#  front_tp_file_id        :string
+#  to_id                   :integer          not null
+#  tp_id                   :string
 #
 # Indexes
 #
-#  index_check_deposits_on_creator_id         (creator_id)
-#  index_check_deposits_on_to_id_and_to_type  (to_id,to_type)
-#  index_check_deposits_on_tp_id              (tp_id) UNIQUE
-#  index_check_deposits_on_tp_status          (tp_status)
+#  index_check_deposits_on_creator_id               (creator_id)
+#  index_check_deposits_on_to_id_and_to_type        (to_id,to_type)
+#  index_check_deposits_on_tp_id                    (tp_id) UNIQUE
+#  index_check_deposits_on_tp_status                (tp_status)
+#  index_check_deposits_on_transaction_appeared_at  (transaction_appeared_at)
 #
 class CheckDeposit < ApplicationRecord
   DEPOSIT_LIMIT_IN_CENTS = 25_000_00
   belongs_to :creator, class_name: 'User'
   belongs_to :to, polymorphic: true
   has_many :trans
+  has_many :prediction_items, as: :source
 
   validates :amount_in_cents, :to_type, :to_id, :creator_id, presence: true
 
@@ -46,6 +49,9 @@ class CheckDeposit < ApplicationRecord
             tp_status: %w[pending submitted sent]
           )
         }
+
+  after_create :run_predictions
+  after_update :update_prediction_data, if: :should_update_prediction_data?
 
   class << self
     def enqueue_status_updates
@@ -62,6 +68,11 @@ class CheckDeposit < ApplicationRecord
         )
       )
     end
+  end
+
+  def should_update_prediction_data?
+    saved_change_to_tp_status? || saved_change_to_completion_estimate? ||
+      saved_change_to_transaction_appeared_at?
   end
 
   def update_completion_estimate
@@ -169,6 +180,35 @@ class CheckDeposit < ApplicationRecord
       end
     else
       raise Exception.new("could not reprocess Check ##{id}")
+    end
+  end
+
+  def run_predictions
+    PredictionItem.create(
+      source: self,
+      amount_in_cents: amount_in_cents,
+      amount_type: 'credit',
+      code: 'check_deposit',
+      status: 'active',
+      confidence_score: 100,
+      account: to
+    )
+  end
+
+  def update_prediction_data
+    return true unless prediction_items.present?
+    prediction_items.update(amount_in_cents: amount_in_cents)
+
+    prediction_items.map do |pi|
+      to_update =
+        if tp_status.in?(%w[error returned canceled]) || transaction_appeared_at
+          { expired_at: Time.now.utc }
+        else
+          completion_estimate ? { display_date: completion_estimate } : {}
+        end
+      if to_update.keys.present?
+        pi.possible_trans.not_expired.update_all(to_update)
+      end
     end
   end
 end

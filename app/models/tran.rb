@@ -71,6 +71,7 @@ class Tran < ApplicationRecord
   has_many :comments, through: :conversation
   belongs_to :category, optional: true
   has_many :notes, as: :source
+  has_many :predicted_items, class_name: 'PredictionItem', as: :source
 
   validates_presence_of :account_id, :amount_in_cents, :name
 
@@ -129,12 +130,12 @@ class Tran < ApplicationRecord
 
   def transfer_completion_estimate
     return nil unless transfer_id
-    transfer&.completion_estimate&.iso8601
+    transfer&.completion_estimate&.to_date&.iso8601
   end
 
   def check_deposit_completion_estimate
     return nil unless check_deposit_id
-    check_deposit&.completion_estimate&.iso8601
+    check_deposit&.completion_estimate&.to_date&.iso8601
   end
 
   def ensure_category
@@ -156,5 +157,23 @@ class Tran < ApplicationRecord
   def eligible_for_enrichment
     tp_id.present? && transfer_id.nil? && check_deposit_id.nil? &&
       goal_id.nil? && tp_wire_id.nil? && category_editor_id.nil?
+  end
+
+  def source_type
+    if transfer_id
+      'Transfer'
+    elsif check_deposit_id
+      'CheckDeposit'
+    elsif bill_payment_id
+      'BillPayment'
+    elsif goal_id
+      'Goal'
+    else
+      nil
+    end
+  end
+
+  def source_id
+    transfer_id || check_deposit_id || bill_payment_id || goal_id || nil
   end
 end

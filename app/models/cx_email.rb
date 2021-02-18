@@ -75,20 +75,20 @@ class CxEmail < ApplicationRecord
   def notify_zeta_of_convo_update
     if conversation && conversation.assigned_admin
       SlackNotifier.send(
-        "Inbound email for #{conversation.assigned_admin.first_name} at #{
+        "Email - #{subject} for #{conversation.assigned_admin.first_name} at #{
           convo_url
         }"
       )
+    elsif conversation
+      SlackNotifier.send("Email - #{subject} at #{convo_url}")
     else
-      SlackNotifier.send(
-        "Inbound email for unassigned conversation at #{inbox_url}"
-      )
+      SlackNotifier.send("Email - #{subject} (orphaned) at #{inbox_url}")
     end
   end
 
   def notify_zeta_of_orphan
     SlackNotifier.send(
-      "Unassigned inbound email from #{to} is in our inbox at #{inbox_url}"
+      "Email - #{subject} from #{from} is in our inbox at #{inbox_url}"
     )
   end
 end

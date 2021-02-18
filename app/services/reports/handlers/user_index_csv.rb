@@ -5,6 +5,7 @@ module Reports
     class UserIndexCsv
       include ApplicationHelper
       attr_reader :report
+      delegate :generation_date, to: :report
 
       def initialize(report:)
         @report = report
@@ -54,6 +55,7 @@ module Reports
           'Partner LName',
           'Partner Email',
           'Application Status',
+          'Application Started At',
           'Account Status',
           'Relationship ID',
           'Partner Invited At',
@@ -86,7 +88,7 @@ module Reports
           if account.present?
             account.trans.where.not(name: 'Savings Boost').where(
               occurred_at:
-                Date.today.beginning_of_month..Date.today.end_of_month
+                generation_date.beginning_of_month..generation_date.end_of_month
             ).present?
           else
             false
@@ -104,7 +106,8 @@ module Reports
           if account
             account.trans.where(
               created_at:
-                Time.now.utc.beginning_of_month..Time.now.utc.end_of_month
+                generation_date.utc.beginning_of_month..generation_date.utc
+                  .end_of_month
             )
           else
             Tran.none
@@ -140,7 +143,8 @@ module Reports
           user.partner&.first_name,
           user.partner&.last_name,
           user.partner&.email,
-          user.account_applications[0]&.status,
+          user.account_applications.order(:created_at).last&.status,
+          user.created_at.to_date,
           account&.status,
           user.relationships.active.last&.id,
           user.invitations.last&.created_at&.to_date,
@@ -172,9 +176,15 @@ module Reports
         return 0 unless user
         range =
           if scope == 'month'
-            [Time.now.utc.beginning_of_month, Time.now.utc.end_of_month]
+            [
+              generation_date.utc.beginning_of_month,
+              generation_date.utc.end_of_month
+            ]
           else
-            [Time.now.utc.beginning_of_week, Time.now.utc.end_of_week]
+            [
+              generation_date.utc.beginning_of_week,
+              generation_date.utc.end_of_week
+            ]
           end
 
         AnalyticsEvent.where(
@@ -185,7 +195,8 @@ module Reports
       end
 
       def file_name
-        @file_name ||= "#{report.name}-#{Time.now.utc.to_i}"
+        @file_name ||=
+          "#{report.name}-#{generation_date.to_date}-#{Time.now.utc.to_i}"
       end
 
       def file_path

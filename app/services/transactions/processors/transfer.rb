@@ -35,6 +35,22 @@ module Transactions
         end
       end
 
+      def description
+        str =
+          if transfer.creator.first_name.last == 's'
+            "#{transfer.creator.first_name}'"
+          else
+            "#{transfer.creator.first_name}'s"
+          end
+
+        if transfer.recurring_transfer
+          str += " #{transfer.frequency.humanize.downcase}"
+        end
+
+        str += " transfer from #{from_name} to #{to_name}"
+        str
+      end
+
       def from_name
         if transfer.from_type == 'Counterparty'
           transfer.from.plaid_institution_name
@@ -50,22 +66,6 @@ module Transactions
         else
           transfer.to.nickname
         end
-      end
-
-      def description
-        str =
-          if transfer.creator.first_name.last == 's'
-            "#{transfer.creator.first_name}'"
-          else
-            "#{transfer.creator.first_name}'s"
-          end
-
-        if transfer.recurring_transfer
-          str += " #{transfer.frequency.humanize.downcase}"
-        end
-
-        str += " transfer from #{from_name} to #{to_name}"
-        str
       end
     end
   end

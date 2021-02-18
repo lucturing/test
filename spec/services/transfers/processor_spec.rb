@@ -35,7 +35,7 @@ RSpec.describe Transfers::Processor do
     it 'raises if the transfer has already been processed' do
       xfer.processed_at = Time.now.utc
       expect { subject.validate_transfer }.to raise_error(
-        Transfers::ProcessingError,
+        Transfers::AlreadyProcessedError,
         "#{xfer.id} has already been processed"
       )
       expect(xfer.reload.error_message).to eq nil
@@ -53,6 +53,7 @@ RSpec.describe Transfers::Processor do
     end
 
     it 'raises if the involved account has been locked' do
+      create(:system_account_admin)
       account.update(tp_locked: true)
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
