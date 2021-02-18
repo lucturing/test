@@ -51,6 +51,7 @@ class Transfer < ApplicationRecord
   has_many :trans
   has_many :disbursements, as: :source
   has_many :pending_disbursements
+  has_many :prediction_items, as: :source
 
   validates_presence_of :from_id,
                         :from_type,
@@ -78,6 +79,8 @@ class Transfer < ApplicationRecord
   before_create :estimate_completion
   after_create :ensure_disbursements
   after_create :notify_creator_partner
+  after_create :run_predictions
+  after_update :update_prediction_data, if: :should_update_prediction_data?
 
   class << self
     def enqueue_ready_transfers
@@ -108,6 +111,11 @@ class Transfer < ApplicationRecord
         Transfer.where(from_type: 'Counterparty', to: account.users.first.goals)
       ).where(status: 'sent').where(completion_estimate: Date.today..range_end)
     end
+  end
+
+  def should_update_prediction_data?
+    saved_change_to_amount_in_cents? || saved_change_to_completion_estimate? ||
+      saved_change_to_status? || saved_change_to_transaction_appeared_at?
   end
 
   def for_goal?(id:)
@@ -284,5 +292,44 @@ class Transfer < ApplicationRecord
         meta: { id: id, async: true }
       )
     evt if evt.save
+  end
+
+  def run_predictions
+    return true if book?
+    return false unless completion_estimate
+    amount_type = from_type == 'Counterparty' ? 'credit' : 'debit'
+    PredictionItem.create(
+      source: self,
+      amount_in_cents: amount_in_cents,
+      amount_type: amount_type,
+      code: 'transfer',
+      status: 'active',
+      confidence_score: 100,
+      account: involved_account
+    )
+  end
+
+  def update_prediction_data
+    if prediction_items.empty? && completion_estimate
+      run_predictions
+    else
+      prediction_items.update(amount_in_cents: amount_in_cents)
+      prediction_items.map do |pi|
+        to_update =
+          if status.in?(%w[error returned canceled]) || transaction_appeared_at
+            { expired_at: Time.now.utc }
+          else
+            {
+              amount_in_cents: amount_in_cents,
+              display_date: completion_estimate
+            }
+          end
+        if to_update.keys.present?
+          pi.possible_trans.not_expired.update_all(
+            to_update.reject { |k, v| !v }
+          )
+        end
+      end
+    end
   end
 end

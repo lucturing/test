@@ -24,6 +24,10 @@ module CheckDeposits
       @tx ||= check_deposit.trans.first
     end
 
+    def tx
+      @tx ||= check_deposit.trans.first
+    end
+
     def baseline_at
       @baseline_at ||= tx&.occurred_at
     end

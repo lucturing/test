@@ -65,6 +65,7 @@ class Account < ApplicationRecord
   has_many :transfers_to, class_name: 'Transfer', as: :to
   has_many :statements
   has_many :card_issue_records
+  has_many :possible_trans
 
   scope :not_demo, -> { where(demo: false) }
   scope :pending_closure,
