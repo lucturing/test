@@ -143,7 +143,7 @@ module Reports
           user.partner&.first_name,
           user.partner&.last_name,
           user.partner&.email,
-          user.account_applications[0]&.status,
+          user.account_applications.order(:created_at).last&.status,
           user.created_at.to_date,
           account&.status,
           user.relationships.active.last&.id,

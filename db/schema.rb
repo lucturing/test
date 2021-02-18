@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_02_17_190429) do
+ActiveRecord::Schema.define(version: 2021_02_18_214624) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -39,7 +39,10 @@ ActiveRecord::Schema.define(version: 2021_02_17_190429) do
     t.string "product", null: false
     t.string "kyc_status"
     t.boolean "demo", default: false, null: false
+    t.datetime "archived_at"
+    t.integer "archiver_id"
     t.index ["account_id"], name: "index_account_applications_on_account_id"
+    t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
     t.index ["product"], name: "index_account_applications_on_product"
     t.index ["status"], name: "index_account_applications_on_status"
@@ -1171,6 +1174,7 @@ ActiveRecord::Schema.define(version: 2021_02_17_190429) do
     t.string "ivr_key_1"
     t.string "ivr_key_2"
     t.datetime "rotate_ivr_keys_at"
+    t.jsonb "previously_recorded_tp_ids", default: {}, null: false
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
     t.index ["features"], name: "index_users_on_features", using: :gin
