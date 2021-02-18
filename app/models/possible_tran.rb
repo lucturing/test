@@ -122,7 +122,7 @@ class PossibleTran < ApplicationRecord
     elsif check_deposit_id
       'CheckDeposit'
     elsif bill_payment_id
-      prediction_item.source.bill_id ? 'BillPayment' : 'Checkbook'
+      prediction_item.source&.bill_id ? 'BillPayment' : 'Checkbook'
     elsif goal_id
       'Goal'
     else
