@@ -318,7 +318,7 @@ class User < ApplicationRecord
     return false if !tp_id
     new_archive = previously_recorded_tp_ids || {}
     new_archive[tp_id] = Time.now.utc
-    update(previously_recorded_tp_ids: new_archive)
+    update(previously_recorded_tp_ids: new_archive, tp_id: nil)
   end
 
   def reset_onboarding_path

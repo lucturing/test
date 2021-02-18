@@ -18,7 +18,7 @@ module Mutations
       end
 
       # If theres already an application inflight, just return it
-      if account_app = current_user.account_applications.last
+      if account_app = current_user.account_applications.not_archived.last
         log_event(
           name: 'account-app-submission-processing',
           source: 'Mutations::SubmitAccountApplication',
