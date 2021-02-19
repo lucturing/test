@@ -5,7 +5,7 @@ module Cards
     def perform
       CardIssueRecord.where(
         processed_at: 5.days.ago.beginning_of_day..5.days.ago.end_of_day
-      ).map { |cir| CardMailer.sent_reminder(cir.user).deliver }
+      ).map { |cir| CardMailer.sent_reminder(user: cir.user).deliver }
     end
   end
 end
