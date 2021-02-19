@@ -3,7 +3,7 @@ class AccountMailer < ApplicationMailer
 
   def fund_account(user:)
     @user = user
-    @cta_url = overview_url
+    @cta_url = move_money_url
     headers['X-MC-Tags'] = 'account-fund'
     EmailLog.create(
       user: user,
@@ -15,6 +15,23 @@ class AccountMailer < ApplicationMailer
       to: user.delivery_email,
       from: 'Zeta Concierge <vip@askzeta.com>',
       subject: 'A better financial life is waiting for you'
+    )
+  end
+
+  def fund_account_reminder(user:)
+    @user = user
+    @cta_url = move_money_url
+    headers['X-MC-Tags'] = 'account-fund-reminder'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountMailer',
+      mailer: 'fund_account_reminder'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Zeta Concierge <vip@askzeta.com>',
+      subject: "Don't forget about Zeta Joint Cards"
     )
   end
 
@@ -90,6 +107,22 @@ class AccountMailer < ApplicationMailer
       to: user.delivery_email,
       from: 'Zeta Concierge <no-reply@askzeta.com>',
       subject: 'Your request to close your account'
+    )
+  end
+
+  def account_close_warning(user:)
+    @user = user
+    headers['X-MC-Tags'] = 'account-close-warning'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountMailer',
+      mailer: 'account_close_warning'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Zeta Concierge <no-reply@askzeta.com>',
+      subject: 'Are you still interested in the Zeta Joint Card?'
     )
   end
 end

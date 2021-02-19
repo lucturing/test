@@ -1,0 +1,28 @@
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/invite_reminder.png"}
+      spacer{size="16"}
+
+      h1.bold You're part of #{@sender.first_name}'s team.
+
+      spacer{size="16"}
+
+      p
+        | #{@sender.pending_partner_first_name}, Zeta’s Shared Accounts help you effortlessly manage your money together. #{@sender.first_name} got a head start by setting up the account, but they need you to claim your invite so the whole team is onboard.
+        br
+        br
+        | Here's a sneak peek of what Zeta Shared Accounts can do for you:
+        ul
+          li Manage those pesky bills
+          li Automatically fund your account
+          li Help you save for stuff together
+          li Give you two cards to spend from
+      p
+        br
+        | Ready to rumble? <b>You have 9 days to claim this invite.</b>
+      spacer{size="32"}
+      button{href="#{@claim_url}"}Claim My Invite
+      br
+      = render partial: "mailer_shared/footer"

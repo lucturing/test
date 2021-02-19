@@ -3,7 +3,7 @@ class AccountApplicationMailer < ApplicationMailer
 
   def approved(user)
     @user = user
-    @cta_url = overview_url
+    @cta_url = move_money_url
     headers['X-MC-Tags'] = 'account-approved'
     mail(
       to: user.delivery_email,
@@ -44,6 +44,23 @@ class AccountApplicationMailer < ApplicationMailer
       to: user.delivery_email,
       from: 'Team Zeta <no-reply@askzeta.com>',
       subject: "You're on the verge of something great"
+    )
+  end
+
+  def first_reminder(user)
+    @user = user
+    @cta_url = overview_url
+    headers['X-MC-Tags'] = 'first-account-application-reminder'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountApplicationMailer',
+      mailer: 'first_reminder'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <no-reply@askzeta.com>',
+      subject: "Don't forget about Zeta Joint Cards"
     )
   end
 
