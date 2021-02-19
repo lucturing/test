@@ -3,7 +3,7 @@ module Resolvers
     argument :limit, Integer, required: false
     type Types::OverviewComingUpType, null: true
 
-    def resolve(limit: 4)
+    def resolve(limit: nil)
       unless current_user
         return(
           OpenStruct.new(
