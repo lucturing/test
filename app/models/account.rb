@@ -80,17 +80,23 @@ class Account < ApplicationRecord
     saved_change_to_status? || saved_change_to_tp_locked?
   end
 
+  def beyond_account_open_notification_window?
+    account.created_at < 5.minutes.ago
+  end
+
   def lock_or_unlock_account
     if tp_locked
       Accounts::Locker.new(account: self).lock
     else
-      Accounts::Locker.new(account: self).unlock unless id == 149
+      if beyond_account_open_notification_window? && id != 149
+        Accounts::Locker.new(account: self).unlock
+      end
     end
   end
 
   def notify_team
     msg =
-      if saved_change_to_status?
+      if saved_change_to_status? && beyond_account_open_notification_window?
         "Account ##{id} changed status to #{
           status
         }. https://jarvis.askzeta.com/users/show?id=#{users.first.id}"

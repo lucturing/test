@@ -50,7 +50,7 @@ class AccountApplicationMailer < ApplicationMailer
   def first_reminder(user)
     @user = user
     @cta_url = overview_url
-    headers['X-MC-Tags'] = 'first-account-reminder'
+    headers['X-MC-Tags'] = 'first-account-application-reminder'
     EmailLog.create(
       user: user,
       email: user.email,
