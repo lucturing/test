@@ -22,9 +22,13 @@ module Resolvers
       xfers = xfers.limit(limit) if limit
 
       ptxs =
-        current_user.main_account.possible_trans.not_expired.where(
-          display_date: Date.today..1.month.from_now.to_date
-        )
+        if current_user.main_account
+          current_user.main_account.possible_trans.not_expired.where(
+            display_date: Date.today..1.month.from_now.to_date
+          )
+        else
+          PossibleTran.none
+        end
       ptxs = ptxs.limit(limit) if limit
 
       OpenStruct.new(transfers: xfers, possible_transactions: ptxs, errors: [])
