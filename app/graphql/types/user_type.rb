@@ -3,6 +3,10 @@ module Types
     description 'A user record'
 
     field :account_applications, [Types::AccountApplicationType], null: true
+    def account_applications
+      @object.account_applications.not_archived
+    end
+
     field :accounts, [Types::AccountType], null: true
     field :completed_onboarding_at, String, null: true
     def completed_onboarding_at

@@ -16,6 +16,7 @@
 #  pending_partner_first_name    :string
 #  pending_partner_last_name     :string
 #  pending_relationship_status   :string
+#  previously_recorded_tp_ids    :jsonb            not null
 #  push_balance_updates          :boolean          default(FALSE), not null
 #  push_new_charges              :boolean          default(FALSE), not null
 #  push_partner_alerts           :boolean          default(FALSE), not null
@@ -310,5 +311,18 @@ class User < ApplicationRecord
           zipcode: profile.zipcode
         )
       end
+  end
+
+  def archive_person_application_id
+    return false if tp_person_id
+    return false if !tp_id
+    new_archive = previously_recorded_tp_ids || {}
+    new_archive[tp_id] = Time.now.utc
+    update(previously_recorded_tp_ids: new_archive, tp_id: nil)
+  end
+
+  def reset_onboarding_path
+    return false if tp_person_id
+    update(onboarding_status: nil, completed_onboarding_at: nil)
   end
 end

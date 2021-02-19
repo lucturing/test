@@ -81,7 +81,7 @@ class Account < ApplicationRecord
   end
 
   def beyond_account_open_notification_window?
-    account.created_at < 5.minutes.ago
+    created_at < 5.minutes.ago
   end
 
   def lock_or_unlock_account
