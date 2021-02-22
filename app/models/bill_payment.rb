@@ -293,7 +293,7 @@ class BillPayment < ApplicationRecord
              transaction_appeared_at || canceled_at
           { expired_at: canceled_at || Time.now.utc }
         else
-          { amount_in_cents: amount_in_cents, display_date: due_date }
+          { amount_in_cents: -amount_in_cents, display_date: due_date }
         end
       if to_update.keys.present?
         pi.possible_trans.not_expired.update_all(to_update)
