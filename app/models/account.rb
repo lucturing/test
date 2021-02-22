@@ -94,6 +94,18 @@ class Account < ApplicationRecord
     end
   end
 
+  def transfer_hold_days
+    if over_age_threshold
+      Transfers::CompletionEstimator::NEW_HOLD_DAYS + 1
+    else
+      Transfers::CompletionEstimator::NORMAL_HOLD_DAYS
+    end
+  end
+
+  def over_age_threshold
+    created_at < Transfers::CompletionEstimator::AGE_THRESHOLD.days.ago
+  end
+
   def notify_team
     msg =
       if saved_change_to_status? && beyond_account_open_notification_window?

@@ -40,21 +40,8 @@ module Types
     end
 
     field :over_age_threshold, Boolean, null: true
-    def over_age_threshold
-      @object.created_at >
-        Transfers::CompletionEstimator::AGE_THRESHOLD.days.ago
-    end
 
     field :transfer_hold_days, Int, null: true
-    def transfer_hold_days
-      threshold = Transfers::CompletionEstimator::AGE_THRESHOLD.days.ago
-      if @object.created_at > threshold
-        Transfers::CompletionEstimator::NEW_HOLD_DAYS + 1
-      else
-        Transfers::CompletionEstimator::NORMAL_HOLD_DAYS
-      end
-    end
-
     field :closed_at, String, null: true
     def closed_at
       @object.closed_at&.iso8601
