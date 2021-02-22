@@ -550,11 +550,19 @@ RSpec.describe Transfer, type: :model do
       expect(pt.reload.expired_at).to_not eq nil
     end
 
-    it 'expires the possible trans if the transaction appeared at timestamp is set' do
+    it 'expires the possible trans if the transaction appeared at timestamp is set and the transfer is outgoing' do
       expect(pt.expired_at).to eq nil
+      xfer.update(from: account, to: cp)
       expect(xfer).to receive(:update_prediction_data).and_call_original
       xfer.update(transaction_appeared_at: Time.now.utc)
       expect(pt.reload.expired_at).to_not eq nil
+    end
+
+    it 'doesnt expire the possible trans if the transaction appeared at timestamp is set and the transfer is incoming' do
+      expect(pt.expired_at).to eq nil
+      expect(xfer).to receive(:update_prediction_data).and_call_original
+      xfer.update(transaction_appeared_at: Time.now.utc)
+      expect(pt.reload.expired_at).to eq nil
     end
   end
 end

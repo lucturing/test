@@ -201,7 +201,7 @@ class CheckDeposit < ApplicationRecord
 
     prediction_items.map do |pi|
       to_update =
-        if tp_status.in?(%w[error returned canceled]) || transaction_appeared_at
+        if tp_status.in?(%w[error returned canceled])
           { expired_at: Time.now.utc }
         else
           completion_estimate ? { display_date: completion_estimate } : {}
