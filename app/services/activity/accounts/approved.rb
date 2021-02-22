@@ -37,7 +37,8 @@ module Activity
           } get acquainted with Zeta."
         msg_one += "\n\nFeel free to say hi back. 👋🏾"
 
-        msg_two = 'Book your onboarding session here.'
+        msg_two =
+          'Book your onboarding session [here](https://calendly.com/zeta-concierge/onboarding).'
 
         comment =
           Comment.create(
@@ -46,10 +47,7 @@ module Activity
 
         comment_two =
           Comment.create(
-            body: msg_two,
-            creator: Admin.system_account,
-            conversation: convo,
-            link_target: 'https://calendly.com/zeta-concierge/onboarding'
+            body: msg_two, creator: Admin.system_account, conversation: convo
           )
       end
 
