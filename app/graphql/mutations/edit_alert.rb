@@ -1,6 +1,6 @@
 module Mutations
   class EditAlert < BaseMutation
-    description "Creates an invitation for a user's partner"
+    description 'Edits an alert for the user'
 
     argument :id, ID, required: true
     argument :action, String, required: true
@@ -8,34 +8,34 @@ module Mutations
     field :alert, Types::AlertType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    ALLOWABLE_ACTIONS = %w(
-      dismiss
-      action
-    )
+    ALLOWABLE_ACTIONS = %w[dismiss action]
 
     def resolve(id:, action:)
-      return OpenStruct.new(
-        alert: nil,
-        errors: [error_response('user', 'must be signed in')]
-      ) unless current_user
-
-      alert = Alert.find_by(id: id)
-
-      return OpenStruct.new(
-        alert: nil,
-        errors: [error_response('id', 'could not be found')]
-      ) unless alert
-
-      if action == 'dismiss'
-        alert.dismiss!
-      elsif action == 'action'
-        alert.action!
+      unless current_user
+        return(
+          OpenStruct.new(
+            alert: nil, errors: [error_response('user', 'must be signed in')]
+          )
+        )
       end
 
-      OpenStruct.new(
-        alert: alert,
-        errors: []
-      )
+      alerts = Alert.where(id: id.to_s.split(','))
+
+      unless alerts.present?
+        return(
+          OpenStruct.new(
+            alert: nil, errors: [error_response('id', 'could not be found')]
+          )
+        )
+      end
+
+      if action == 'dismiss'
+        alerts.map(&:dismiss!)
+      elsif action == 'action'
+        alerts.map(&:action!)
+      end
+
+      OpenStruct.new(alert: alerts.first, errors: [])
     end
   end
 end
