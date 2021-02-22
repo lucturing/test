@@ -31,7 +31,7 @@ class PredictionItem < ApplicationRecord
   belongs_to :account
   belongs_to :resolver, polymorphic: true, optional: true
 
-  has_many :possible_trans
+  has_many :possible_trans, dependent: :destroy
 
   validates_presence_of :account_id
 
