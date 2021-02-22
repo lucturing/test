@@ -37,6 +37,18 @@ module Predictive
       )
     end
 
+    PossibleTran.where.not(bill_payment_id: nil).map do |pt|
+      pt.update(amount_in_cents: -pt.amount_in_cents)
+    end
+    nil
+    PossibleTran.where.not(transfer_id: nil).map do |pt|
+      if pt.prediction_item.amount_type == 'credit'
+        pt.update(amount_in_cents: pt.amount_in_cents.abs)
+      else
+        pt.update(amount_in_cents: -pt.amount_in_cents.abs)
+      end
+    end
+
     def spawn_transfer_tx
       return false if item.possible_trans.present?
       occurrence_date =
