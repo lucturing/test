@@ -40,10 +40,6 @@ module Types
     end
 
     field :over_age_threshold, Boolean, null: true
-    def over_age_threshold
-      @object.created_at >
-        Transfers::CompletionEstimator::AGE_THRESHOLD.days.ago
-    end
 
     field :transfer_hold_days, Int, null: true
     field :closed_at, String, null: true

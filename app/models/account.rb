@@ -95,11 +95,15 @@ class Account < ApplicationRecord
   end
 
   def transfer_hold_days
-    if created_at > Transfers::CompletionEstimator::AGE_THRESHOLD.days.ago
+    if over_age_threshold
       Transfers::CompletionEstimator::NEW_HOLD_DAYS + 1
     else
       Transfers::CompletionEstimator::NORMAL_HOLD_DAYS
     end
+  end
+
+  def over_age_threshold
+    created_at < Transfers::CompletionEstimator::AGE_THRESHOLD.days.ago
   end
 
   def notify_team
