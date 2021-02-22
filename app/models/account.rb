@@ -96,9 +96,9 @@ class Account < ApplicationRecord
 
   def transfer_hold_days
     if over_age_threshold
-      Transfers::CompletionEstimator::NEW_HOLD_DAYS + 1
-    else
       Transfers::CompletionEstimator::NORMAL_HOLD_DAYS
+    else
+      Transfers::CompletionEstimator::NEW_HOLD_DAYS + 1
     end
   end
 
