@@ -51,7 +51,7 @@ class Transfer < ApplicationRecord
   has_many :trans
   has_many :disbursements, as: :source
   has_many :pending_disbursements
-  has_many :prediction_items, as: :source
+  has_many :prediction_items, as: :source, dependent: :destroy
 
   validates_presence_of :from_id,
                         :from_type,
@@ -314,6 +314,7 @@ class Transfer < ApplicationRecord
       run_predictions
     else
       prediction_items.update(amount_in_cents: amount_in_cents)
+      amount_type = from_type == 'Counterparty' ? 'credit' : 'debit'
       prediction_items.map do |pi|
         to_update =
           if status.in?(%w[error returned canceled]) ||
@@ -321,7 +322,8 @@ class Transfer < ApplicationRecord
             { expired_at: Time.now.utc }
           else
             {
-              amount_in_cents: amount_in_cents,
+              amount_in_cents:
+                amount_type == 'credit' ? amount_in_cents : -amount_in_cents,
               display_date: completion_estimate
             }
           end
