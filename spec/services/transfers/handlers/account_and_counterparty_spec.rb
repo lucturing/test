@@ -158,8 +158,9 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
       expect(r.id).to eq xfer.id
     end
 
-    it 'makes a call to Hidden Temple to register the ACH' do
+    it 'makes a call to Hidden Temple to register the ACH if HT is online' do
       ht = HiddenTemple::Ach.new(transfer: xfer)
+      expect(ht).to receive(:online?).and_return true
       expect(ht).to receive(:create)
       expect(HiddenTemple::Ach).to receive(:new).with(
         transfer: xfer
