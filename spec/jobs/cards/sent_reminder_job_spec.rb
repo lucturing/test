@@ -27,7 +27,7 @@ RSpec.describe Cards::SentReminderJob, type: :job do
     cir.update(processed_at: 5.days.ago)
     mail_obj = CardMailer.sent_reminder(user: user)
     expect(mail_obj).to receive(:deliver).exactly(1).times
-    expect(CardMailer).to receive(:sent_reminder).exactly(1)
+    expect(CardMailer).to receive(:sent_reminder).with(user: user).exactly(1)
       .times.and_return mail_obj
     perform
   end

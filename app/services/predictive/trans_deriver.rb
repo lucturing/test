@@ -52,7 +52,8 @@ module Predictive
           occurred_at: occurrence_date,
           transfer_id: source.id,
           prediction_item: item,
-          amount_in_cents: amount_in_cents
+          amount_in_cents:
+            amount_type == 'credit' ? amount_in_cents : -amount_in_cents
         )
       transfer_processor = Transactions::Processors::Transfer.new(tx: tx)
       tx.name = transfer_processor.name
@@ -72,7 +73,7 @@ module Predictive
         description: "Due #{source.due_date}",
         bill_payment_id: source.id,
         prediction_item: item,
-        amount_in_cents: amount_in_cents
+        amount_in_cents: -amount_in_cents
       )
     end
 
