@@ -143,12 +143,6 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Counterparties::Unlinked
     end
 
-    it 'has the correct processor for first_account_transaction' do
-      expect(
-        Activity::Manager::PROCESSORS[:first_account_transaction]
-      ).to eq Activity::Transactions::FirstAccountTransaction
-    end
-
     it 'has the correct processor for goal_recurring_transfer_created' do
       expect(
         Activity::Manager::PROCESSORS[:goal_recurring_transfer_created]

@@ -185,13 +185,6 @@ class Account < ApplicationRecord
 
   def mark_first_transaction(transaction:)
     update(first_transaction_at: transaction.display_date)
-    users.map do |user|
-      ActivityEvent.create(
-        event: 'first_account_transaction',
-        user: user,
-        meta: { id: id, transaction_id: transaction.id }
-      )
-    end
   end
 
   def can_transfer_to?(obj)
