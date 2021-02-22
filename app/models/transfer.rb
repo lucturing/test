@@ -316,7 +316,8 @@ class Transfer < ApplicationRecord
       prediction_items.update(amount_in_cents: amount_in_cents)
       prediction_items.map do |pi|
         to_update =
-          if status.in?(%w[error returned canceled]) || transaction_appeared_at
+          if status.in?(%w[error returned canceled]) ||
+               (transaction_appeared_at && account_direction == 'debit')
             { expired_at: Time.now.utc }
           else
             {

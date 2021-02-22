@@ -35,13 +35,13 @@ class AccountMailer < ApplicationMailer
     )
   end
 
-  def direct_deposit(user:, account:, no_attachment: false)
+  def direct_deposit(user:, account:, no_attachment: false, admin: nil)
     @user = user
     @account = account
     headers['X-MC-Tags'] = 'direct-deposit-form'
     EmailLog.create(
       user: user,
-      email: user.email,
+      email: (admin ? admin.email : user.email),
       mailer_class: 'AccountMailer',
       mailer: 'direct_deposit'
     )
@@ -56,7 +56,7 @@ class AccountMailer < ApplicationMailer
     end
 
     mail(
-      to: user.delivery_email,
+      to: (admin ? admin.email : user.delivery_email),
       from: 'Team Zeta <no-reply@askzeta.com>',
       subject: 'Zeta Direct Deposit Form'
     )

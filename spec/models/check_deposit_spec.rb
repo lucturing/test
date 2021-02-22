@@ -205,12 +205,5 @@ RSpec.describe CheckDeposit, type: :model do
       subject.update(tp_status: 'canceled')
       expect(pt.reload.expired_at).to_not eq nil
     end
-
-    it 'expires the possible trans when the real transaction appears' do
-      expect(pt.expired_at).to eq nil
-      expect(subject).to receive(:update_prediction_data).and_call_original
-      subject.update(transaction_appeared_at: Time.now.utc)
-      expect(pt.reload.expired_at).to_not eq nil
-    end
   end
 end
