@@ -65,17 +65,6 @@ RSpec.describe Account, type: :model do
         :first_transaction_at
       ).to(tx.occurred_at)
     end
-
-    it 'creates an activity event in the stream' do
-      account # generate it first
-      expect { account.mark_first_transaction(transaction: tx) }.to change(
-        ActivityEvent,
-        :count
-      ).by(2)
-      evt = ActivityEvent.where(user_id: account.users.first.id).last
-      expect(evt.event).to eq 'first_account_transaction'
-      expect(evt.meta).to eq({ 'id' => account.id, 'transaction_id' => tx.id })
-    end
   end
 
   describe '#issue_cards' do

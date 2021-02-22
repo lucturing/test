@@ -26,8 +26,6 @@ module Activity
         Activity::CheckDeposits::PartnerSubmitted,
       check_deposit_returned_error: Activity::CheckDeposits::ReturnedError,
       counterparty_unlinked: Activity::Counterparties::Unlinked,
-      first_account_transaction:
-        Activity::Transactions::FirstAccountTransaction,
       goal_recurring_transfer_created:
         Activity::Goals::RecurringTransferCreated,
       goal_milestone_reached: Activity::Goals::MilestoneReached,
