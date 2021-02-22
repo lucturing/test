@@ -98,7 +98,7 @@ class BillPayment < ApplicationRecord
   end
 
   def editable?
-    Date.today < send_date
+    autopay? ? Date.today < send_date : true
   end
 
   def autopay?
