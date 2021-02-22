@@ -23,11 +23,24 @@ module RecurringTransfers
         d += 1.day while d.wday != (day_one - 1)
         d
       elsif frequency.in?(%w[monthly semi_monthly]) && !month_one
-        d += 1.day while d.day != day_one
+        if d.month == 2 && day_one > 28
+          d += 1.day while d.day != 28
+        else
+          d += 1.day while d.day != day_one
+        end
         d
       else
         return nil unless month_one && day_one
-        d = Date.parse("#{d.year}-#{month_one}-#{day_one}")
+        d =
+          begin
+            Date.parse("#{d.year}-#{month_one}-#{day_one}")
+          rescue ArgumentError
+            if d.month == 2 && day_one >= 28
+              Date.parse("#{d.year}-#{month_one}-28")
+            else
+              Date.parse("#{d.year}-#{month_one}-#{day_one - 1}")
+            end
+          end
       end
       d = d < Date.today ? d + modifier : d
       Time.parse("#{d.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}") -
@@ -43,13 +56,21 @@ module RecurringTransfers
           begin
             Date.parse("#{d.year}-#{d.month}-#{day_two}")
           rescue ArgumentError
-            Date.parse("#{d.year}-#{d.month}-#{day_two - 1}")
+            if d.month == 2 && day_two >= 28
+              Date.parse("#{d.year}-#{d.month}-28")
+            else
+              Date.parse("#{d.year}-#{d.month}-#{day_two - 1}")
+            end
           end
         else
           begin
             Date.parse("#{d.year}-#{month_two}-#{day_two}")
           rescue ArgumentError
-            Date.parse("#{d.year}-#{month_two}-#{day_two -1}")
+            if d.month == 2 && day_two >= 28
+              Date.parse("#{d.year}-#{d.month}-28")
+            else
+              Date.parse("#{d.year}-#{d.month}-#{day_two - 1}")
+            end
           end
         end
       d = d < Date.today ? d + modifier : d
