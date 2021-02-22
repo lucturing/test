@@ -49,9 +49,9 @@ module Types
     def transfer_hold_days
       threshold = Transfers::CompletionEstimator::AGE_THRESHOLD.days.ago
       if @object.created_at > threshold
-        Transfers::CompletionEstimator::NORMAL_HOLD_DAYS
-      else
         Transfers::CompletionEstimator::NEW_HOLD_DAYS + 1
+      else
+        Transfers::CompletionEstimator::NORMAL_HOLD_DAYS
       end
     end
 
