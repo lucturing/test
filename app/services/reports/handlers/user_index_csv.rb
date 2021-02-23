@@ -172,10 +172,6 @@ module Reports
 
       private
 
-      def category_names
-        ['rent/mortgage', 'utilities', 'credit card payment']
-      end
-
       def new_session_count(user:, scope: 'month')
         return 0 unless user
         range =
