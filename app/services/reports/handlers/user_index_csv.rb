@@ -77,8 +77,7 @@ module Reports
           'Debit Interchange',
           'Has Bill Reserve',
           'Has Goals',
-          'Has Recurring Credit',
-          'Is Paying Bills'
+          'Has Recurring Credit'
         ]
       end
 
@@ -167,39 +166,11 @@ module Reports
           cents_to_dollars_string(debit_interchange),
           user.bills.present?,
           user.goals.present?,
-          has_recurring_trans,
-          is_paying_bills?(user: user)
+          has_recurring_trans
         ]
       end
 
       private
-
-      def is_paying_bills?(user:)
-        account = user.main_account
-        xfers_from_recurring =
-          Transfer.where(
-            id:
-              Tran.joins(:category).where(
-                categories: {
-                  name: ['rent/mortgage', 'credit card payment', 'utilities']
-                }
-              ).where.not(transfer_id: nil).pluck(:transfer_id)
-          ).where.not(recurring_transfer_id: nil).joins(:recurring_transfer)
-            .where(
-            recurring_transfers: {
-              frequency: %w[weekly every_other_week semi_monthly monthly]
-            }
-          )
-
-        auto_pay_bill =
-          Bill.where(creator_id: account.user_ids).not_deleted.where.not(
-            autopay_enabled_at: nil
-          ).exists?
-
-        return true if xfers_from_recurring || autopay_enabled_at
-      else
-        return false
-      end
 
       def category_names
         ['rent/mortgage', 'utilities', 'credit card payment']
