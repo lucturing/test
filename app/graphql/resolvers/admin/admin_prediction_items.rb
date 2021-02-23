@@ -7,11 +7,7 @@ module Resolvers
       argument :page, Integer, required: false
 
       def resolve(account_id:, page: 1)
-        unless current_admin
-          return(
-            OpenStruct.new(predictive_items: PredictionItem.none, page_count: 1)
-          )
-        end
+        return PredictionItem.none unless current_admin
 
         AdminLog.create(
           action: 'Resolvers::Admin::AdminPredictionItems',

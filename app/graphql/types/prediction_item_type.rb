@@ -18,12 +18,14 @@ module Types
     end
     field :resolver_type, String, null: true
     field :source_type, String, null: true
+    field :source, Types::Union::PredictionItemSourceType, null: true
     field :status, String, null: true
     field :updated_at, String, null: true
     def updated_at
       @object.updated_at.iso8601
     end
     field :account_id, Int, null: true
+    field :account, Types::AccountType, null: true
     field :resolver_id, Int, null: true
     field :source_id, Int, null: true
   end
