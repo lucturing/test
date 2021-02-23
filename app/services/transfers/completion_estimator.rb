@@ -2,7 +2,7 @@ require 'us_bank_holidays'
 
 module Transfers
   class CompletionEstimator
-    NEW_HOLD_DAYS = 4 # actually five but it shares the first day with the Processing last day
+    NEW_HOLD_DAYS = 5 # actually five but it shares the first day with the Processing last day
     NORMAL_HOLD_DAYS = 2
     AGE_THRESHOLD = 30
     PROCESSING_DAYS = 2 # three days but the third is quick into the hold time
@@ -40,11 +40,14 @@ module Transfers
         return transfer.process_at.beginning_of_day
       end
 
-      if transfer.effective_date
-        days = hold_days
+      if transfer.book?
+        days = 0
+        base = baseline_at
+      elsif transfer.effective_date
+        days = account.transfer_hold_days
         base = transfer.effective_date
       else
-        days = PROCESSING_DAYS + hold_days
+        days = PROCESSING_DAYS + account.transfer_hold_days
         base = baseline_at
       end
 
@@ -60,15 +63,6 @@ module Transfers
         transfer.from.users.first.main_account
       elsif transfer.to_type == 'Goal'
         transfer.to.users.first.main_account
-      end
-    end
-
-    def hold_days
-      return 0 if transfer.book?
-      if account.created_at < AGE_THRESHOLD.days.ago
-        NORMAL_HOLD_DAYS
-      else
-        NEW_HOLD_DAYS
       end
     end
 

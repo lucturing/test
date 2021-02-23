@@ -40,7 +40,7 @@ RSpec.describe Transfers::CompletionEstimator do
 
       context 'and the account has a long hold' do
         it 'returns the expected date from the transfer effective date' do
-          expect(subject.estimate.to_date).to eq Date.parse('2020-12-11')
+          expect(subject.estimate.to_date).to eq Date.parse('2020-12-14')
         end
       end
 
@@ -56,7 +56,7 @@ RSpec.describe Transfers::CompletionEstimator do
     context 'for an account under the age threshold' do
       it 'returns the expected date for a `realtime` external transfer before cutoff' do
         Timecop.freeze(DateTime.parse('2020-11-12 8:00:00 UTC')) do
-          expected = DateTime.parse('2020-11-20 00:00:00')
+          expected = DateTime.parse('2020-11-23 00:00:00')
 
           expect(subject.estimate.to_date).to eq expected.to_date
         end
@@ -64,7 +64,7 @@ RSpec.describe Transfers::CompletionEstimator do
 
       it 'returns the expected date for a `realtime` external transfer after cutoff' do
         Timecop.freeze(DateTime.parse('2020-11-12 21:00:00 UTC')) do
-          expected = DateTime.parse('2020-11-23 21:00:00') # ends on a weekend
+          expected = DateTime.parse('2020-11-24 21:00:00') # ends on a weekend
 
           expect(subject.estimate.to_date).to eq expected.to_date
         end
@@ -75,7 +75,7 @@ RSpec.describe Transfers::CompletionEstimator do
           new_date = DateTime.parse('2020-11-16 00:00:00 UTC')
           xfer.process_at = new_date
 
-          expected = DateTime.parse('2020-11-24 00:00:00')
+          expected = DateTime.parse('2020-11-25 00:00:00')
           expect(subject.estimate.to_date).to eq expected.to_date
         end
       end
@@ -85,7 +85,7 @@ RSpec.describe Transfers::CompletionEstimator do
           new_date = DateTime.parse('2020-11-13 00:00:00 UTC')
           xfer.process_at = new_date
 
-          expected = DateTime.parse('2020-11-23 00:00:00')
+          expected = DateTime.parse('2020-11-24 00:00:00')
           expect(subject.estimate.to_date).to eq expected.to_date
         end
       end
