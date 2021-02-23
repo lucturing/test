@@ -98,7 +98,7 @@ class Account < ApplicationRecord
     if over_age_threshold
       Transfers::CompletionEstimator::NORMAL_HOLD_DAYS
     else
-      Transfers::CompletionEstimator::NEW_HOLD_DAYS + 1
+      Transfers::CompletionEstimator::NEW_HOLD_DAYS
     end
   end
 
