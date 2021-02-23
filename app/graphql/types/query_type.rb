@@ -75,6 +75,8 @@ class Types::QueryType < Types::BaseObject
   field :admin_notes, resolver: Resolvers::Admin::AdminNotes
   field :admin_person_tp_data, resolver: Resolvers::Admin::PersonTpData
   field :admin_push_rollups, resolver: Resolvers::Admin::AdminPushRollups
+  field :admin_prediction_items,
+        resolver: Resolvers::Admin::AdminPredictionItems
   field :admin_user, resolver: Resolvers::Admin::User
   field :admin_users, resolver: Resolvers::Admin::Users
   field :admin_transactions, resolver: Resolvers::Admin::Transactions
