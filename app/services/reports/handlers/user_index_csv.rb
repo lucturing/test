@@ -104,7 +104,7 @@ module Reports
 
         trans_in_range =
           if account
-            account.trans.where(
+            account.trans.real.where(
               created_at:
                 generation_date.utc.beginning_of_month..generation_date.utc
                   .end_of_month

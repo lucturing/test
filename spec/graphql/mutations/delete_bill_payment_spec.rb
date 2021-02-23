@@ -4,7 +4,12 @@ include GraphQL::TestHelpers
 describe Mutations::DeleteBillPayment do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
-  let!(:bcp) { create(:bill_counterparty, creator: user, account: account) }
+  let!(:bcp) do
+    cp =
+      create(:bill_counterparty, creator: user, account: account, tp_id: '123')
+    cp.update(payment_method: 'check')
+    cp
+  end
   let(:bp) do
     create(
       :bill_payment,
@@ -42,6 +47,7 @@ describe Mutations::DeleteBillPayment do
 
     it 'returns an error if the bill payment is no longer editable' do
       bp.update(send_date: Date.today)
+      allow_any_instance_of(BillPayment).to receive(:editable?).and_return false
       resp = subject.resolve(id: bp.id)
       expect(resp.errors).to eq [
            {
