@@ -27,7 +27,7 @@ module Mutations
              ID,
              required: false,
              description: 'The ID of a goal that this transaction should adjust'
-    argument :clear_goal_id,
+    argument :clear_goal,
              Boolean,
              required: false,
              description:
@@ -43,7 +43,7 @@ module Mutations
       bill_payment_id: nil,
       clear_bill_payment: nil,
       goal_id: nil,
-      clear_goal_id: nil
+      clear_goal: nil
     )
       unless current_user
         return(
@@ -79,10 +79,12 @@ module Mutations
         end
       end
 
-      if bill_payment_id.present?
+      if bill_payment_id.present? && !tx.bill_payment_id
         bp =
-          BillPayment.where(account: current_user.accounts, id: bill_payment_id)
-        unless goal
+          BillPayment.find_by(
+            account: current_user.accounts, id: bill_payment_id
+          )
+        unless bp
           return(
             OpenStruct.new(
               transaction: tx,
@@ -90,26 +92,115 @@ module Mutations
             )
           )
         end
-        tx.bill_payment_id = bill_payment_id
+
+        if bp.trans.present?
+          return(
+            OpenStruct.new(
+              transaction: tx,
+              errors: [
+                error_response(
+                  'bill_payment_id',
+                  'is already associated with a transaction'
+                )
+              ]
+            )
+          )
+        end
+
+        if bp.tp_id
+          return(
+            OpenStruct.new(
+              transaction: tx,
+              errors: [
+                error_response(
+                  'bill_payment_id',
+                  'was directly paid and cannot be associated manually'
+                )
+              ]
+            )
+          )
+        end
+
+        if tx.update(bill_payment_id: bill_payment_id)
+          unless bp.transaction_appeared_at
+            bp.update(transaction_appeared_at: Time.now.utc)
+          end
+        end
       elsif clear_bill_payment
-        tx.bill_payment_id = nil
+        bp = tx.bill_payment
+        if bp.tp_id
+          return(
+            OpenStruct.new(
+              transaction: tx,
+              errors: [
+                error_response(
+                  'bill_payment_id',
+                  'cannot be unassociated from a directly paid bill payment'
+                )
+              ]
+            )
+          )
+        end
+        if tx.update(bill_payment_id: nil)
+          bp.update(transaction_appeared_at: nil)
+        end
       end
 
       tx.save
 
       if goal_id.present? && tx.goal_id.nil?
-        goal = current_user.goals.find_by(goal_id: goal_id)
+        if tx.credit?
+          return(
+            OpenStruct.new(
+              transaction: tx,
+              errors: [
+                error_response(
+                  'id',
+                  "Credit transactions can't be applied to a goal. Please transfer funds instead."
+                )
+              ]
+            )
+          )
+        end
+        goal = current_user.goals.find_by(id: goal_id)
         unless goal
           return(
             OpenStruct.new(
               transaction: tx,
-              errors: [error_response('goal_id', 'could not be found')]
+              errors: [
+                error_response('goal_id', 'That goal could not be found')
+              ]
             )
           )
         end
-        Transactions::GoalAdjuster.new(tx: tx, goal: goal)
-      elsif goal_id.present? && tx.goal_id
-
+        Transactions::GoalAdjuster.new(tx: tx, goal: goal).apply
+      elsif goal_id.present? && tx.goal_id && goal_id.to_s != tx.goal_id
+        return(
+          OpenStruct.new(
+            transaction: tx,
+            errors: [
+              error_response(
+                'goal_id',
+                'Transaction is already associated with a goal'
+              )
+            ]
+          )
+        )
+      elsif clear_goal && tx.goal_id
+        if tx.transfer_id || tx.credit?
+          return(
+            OpenStruct.new(
+              transaction: tx,
+              errors: [
+                error_response(
+                  'goal_id',
+                  "You can't unassociate from that goal. This transaction is from a transfer to that goal."
+                )
+              ]
+            )
+          )
+        end
+        Transactions::GoalAdjuster.new(tx: tx, goal: tx.goal).revert
       end
 
       OpenStruct.new(transaction: tx, errors: [])
