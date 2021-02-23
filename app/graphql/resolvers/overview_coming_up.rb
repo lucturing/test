@@ -24,8 +24,8 @@ module Resolvers
       ptxs =
         if current_user.main_account
           current_user.main_account.possible_trans.not_expired.where(
-            display_date: Date.today..1.month.from_now.to_date
-          )
+            display_date: Date.today..14.days.from_now.to_date
+          ).order(:display_date)
         else
           PossibleTran.none
         end

@@ -40,6 +40,9 @@ module Types
     end
 
     field :over_age_threshold, Boolean, null: true
+    def over_age_threshold
+      @object.over_age_threshold?
+    end
 
     field :transfer_hold_days, Int, null: true
     field :closed_at, String, null: true

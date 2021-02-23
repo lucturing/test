@@ -240,7 +240,7 @@ RSpec.describe BillPayment, type: :model do
     it 'is called when the amount updates' do
       expect(bp2).to receive(:update_prediction_data).and_call_original
       bp2.update(amount_in_cents: 10_001)
-      expect(pt.reload.amount_in_cents).to eq 10_001
+      expect(pt.reload.amount_in_cents).to eq -10_001
     end
 
     it 'expires the possible trans if the status becomes error' do
