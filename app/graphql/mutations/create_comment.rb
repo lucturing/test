@@ -223,6 +223,7 @@ module Mutations
               !convo.subject.downcase.include?(
                 'close our zeta joint card account'
               )
+
             auto_msg =
               if not_close_account
                 "Thanks for your message #{
@@ -231,26 +232,30 @@ module Mutations
               else
                 "We're sorry to see you go. I'll get back to you within a business day to get the process started."
               end
-
-            send_faq = not_close_account
-            helpdesk_auto_comment =
-              Comment.create(
-                body: auto_msg,
-                creator: creator,
-                conversation: convo,
-                skip_notifications: true
-              )
-            if send_faq
-              helpdesk_auto_comment_2 =
+            should_skip_autoresponder =
+              convo.comments.order(:created_at).first&.creator_type ==
+                'Admin' && convo.created_at > 24.hours.ago
+            unless should_skip_autoresponder
+              send_faq = not_close_account
+              helpdesk_auto_comment =
                 Comment.create(
-                  body: 'See our FAQs',
+                  body: auto_msg,
                   creator: creator,
                   conversation: convo,
-                  skip_notifications: true,
-                  link_target: 'https://www.askzeta.com/help'
+                  skip_notifications: true
                 )
+              if send_faq
+                helpdesk_auto_comment_2 =
+                  Comment.create(
+                    body: 'See our FAQs',
+                    creator: creator,
+                    conversation: convo,
+                    skip_notifications: true,
+                    link_target: 'https://www.askzeta.com/help'
+                  )
+              end
+              convo.update(received_helpdesk_autoresponse: Time.now.utc)
             end
-            convo.update(received_helpdesk_autoresponse: Time.now.utc)
           end
         end
 
