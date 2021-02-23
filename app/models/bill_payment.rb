@@ -63,6 +63,8 @@ class BillPayment < ApplicationRecord
   before_save :set_send_date
 
   scope :not_canceled, -> { where(canceled_at: nil) }
+  scope :unpaid, -> { where(transaction_appeared_at: nil) }
+  scope :paid, -> { where.not(transaction_appeared_at: nil) }
 
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?

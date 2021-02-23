@@ -337,6 +337,67 @@ describe Mutations::CreateComment do
         cmt = response.comments.last
         expect(cmt.body).to eq 'hi'
       end
+
+      it 'doesnt auto-reply for 24 hours if a conversation is started by an admin' do
+        admin = create(:admin)
+        convo =
+          create(
+            :conversation,
+            helpdesk: true,
+            code: Conversation::SUPPORT_CODE,
+            subject: 'hi there'
+          )
+        comment =
+          create(
+            :comment,
+            conversation: convo, creator: admin, body: 'hello from dog'
+          )
+        create(:user_conversation, conversation: convo, user: user)
+
+        response =
+          subject.resolve(
+            { body: 'hi', helpdesk: false, conversation_id: convo.id }
+          )
+        expect(response.comments.length).to eq 1
+        expect(response.comments.first.body).to eq 'hi'
+      end
+
+      it 'auto replies to the user after 24 hours if a conversation is started by an admin' do
+        admin = create(:admin)
+        convo =
+          create(
+            :conversation,
+            helpdesk: true,
+            code: Conversation::SUPPORT_CODE,
+            created_at: 25.hours.ago,
+            subject: 'Just saying hi'
+          )
+        comment =
+          create(
+            :comment,
+            conversation: convo, creator: admin, body: 'hello from dog'
+          )
+        create(:user_conversation, conversation: convo, user: user)
+
+        response =
+          subject.resolve(
+            { body: 'hi', helpdesk: false, conversation_id: convo.id }
+          )
+        expect(response.comments.count).to eq 3
+        expect(response.comments.first.body).to eq 'hi'
+        expect(response.comments.second.body).to eq "Thanks for your message #{
+             user.first_name
+           }! I'll get back to you within a business day or less. Meanwhile, you might find a quick answer in our frequently asked questions."
+        expect(response.comments.second.creator).to eq Admin.system_account
+        expect(response.comments.third.body).to eq 'See our FAQs'
+        expect(response.comments.third.creator).to eq Admin.system_account
+        expect(
+          response.comments.third.link_target
+        ).to eq 'https://www.askzeta.com/help'
+        expect(
+          response.comments.first.conversation.received_helpdesk_autoresponse
+        ).to_not eq nil
+      end
     end
 
     describe 'reopening a resolve convo' do

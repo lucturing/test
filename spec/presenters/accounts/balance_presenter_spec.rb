@@ -8,7 +8,7 @@ RSpec.describe Accounts::BalancePresenter do
   let(:goal2) do
     create(:goal, user_ids: account.user_ids, creator: account.users.first)
   end
-  let!(:bp) do
+  let!(:upcoming_bp) do
     create(
       :bill_payment,
       creator: account.users.first,
@@ -23,6 +23,47 @@ RSpec.describe Accounts::BalancePresenter do
         )
     )
   end
+  let!(:paid_in_range_bp) do
+    create(
+      :bill_payment,
+      creator: account.users.first,
+      account: account,
+      amount_in_cents: 234,
+      due_date: 1.week.ago,
+      bill_id: 1,
+      bill_counterparty: upcoming_bp.bill_counterparty,
+      transaction_appeared_at: 3.days.ago
+    )
+  end
+
+  let!(:out_of_range_unpaid_bp) do
+    create(
+      :bill_payment,
+      creator: account.users.first,
+      account: account,
+      amount_in_cents: 10_000,
+      due_date: 1.month.ago - 1.day,
+      bill_id: 1,
+      bill_counterparty: upcoming_bp.bill_counterparty
+    )
+  end
+
+  let!(:checkbook_bp) do
+    create(
+      :bill_payment,
+      creator: account.users.first,
+      account: account,
+      amount_in_cents: 234,
+      due_date: 1.day.from_now,
+      bill_id: nil,
+      bill_counterparty:
+        create(
+          :bill_counterparty,
+          creator: account.users.first, account: account
+        )
+    )
+  end
+
   let(:subject) { described_class.new(account: account) }
 
   before do
@@ -53,8 +94,8 @@ RSpec.describe Accounts::BalancePresenter do
            savings_balance: 85_000,
            checking_balance: 15_000,
            available_checking_balance: 14_766,
-           bill_reserve_target_balance: bp.amount_in_cents,
-           bill_reserve_balance: bp.amount_in_cents,
+           bill_reserve_target_balance: upcoming_bp.amount_in_cents,
+           bill_reserve_balance: upcoming_bp.amount_in_cents,
            last_updated_at: nil
          )
     end
@@ -97,7 +138,7 @@ RSpec.describe Accounts::BalancePresenter do
     end
 
     it 'returns the max target amount if the checking balance is greater than the target' do
-      expect(subject.bill_reserve_balance).to eq bp.amount_in_cents
+      expect(subject.bill_reserve_balance).to eq upcoming_bp.amount_in_cents
     end
 
     it 'returns the max target amount if the checking balance is equal to the target' do

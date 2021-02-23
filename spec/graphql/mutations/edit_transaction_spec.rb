@@ -88,6 +88,170 @@ describe Mutations::EditTransaction do
         expect(tx.reload.category).to eq expected
       end
     end
+
+    describe 'engaging with a bill payment' do
+      let(:bill) do
+        create(
+          :bill,
+          bill_counterparty:
+            create(:bill_counterparty, creator: user, account: account),
+          frequency: 'monthly',
+          day_one: 1,
+          creator: user,
+          account: account,
+          starts_on: 1.month.ago
+        )
+      end
+      let(:bp) { bill.bill_payments.first }
+
+      it 'raises an error if the provided id isnt a bill the account has access to' do
+        expect(
+          subject.resolve(id: tx.id, bill_payment_id: '123')
+        ).to eq OpenStruct.new(
+             transaction: tx,
+             errors: [
+               {
+                 path: %w[attributes billPaymentId],
+                 message: 'could not be found'
+               }
+             ]
+           )
+      end
+
+      it 'associates the tx to the bill payment' do
+        expect(bp.transaction_appeared_at).to eq nil
+        r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
+        expect(r.transaction.id).to eq tx.id
+        expect(r.errors).to eq []
+        expect(r.transaction.bill_payment_id).to eq bp.id
+        expect(bp.reload.transaction_appeared_at).to_not eq nil
+      end
+
+      it 'raises an error if the bill payment is already associated to a transaction' do
+        tx2 = create(:tran, account: account, bill_payment_id: bp.id)
+        bp.update(transaction_appeared_at: 1.day.ago)
+        r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
+        expect(r.transaction.id).to eq tx.id
+        expect(r.errors).to eq [
+             {
+               path: %w[attributes billPaymentId],
+               message: 'is already associated with a transaction'
+             }
+           ]
+        expect(r.transaction.bill_payment_id).to eq nil
+      end
+
+      it 'raises an error if the bill payment is an actually paid bill that isnt associated' do
+        bp.update(tp_id: 'bp_123')
+        r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
+        expect(r.transaction.id).to eq tx.id
+        expect(r.errors).to eq [
+             {
+               path: %w[attributes billPaymentId],
+               message: 'was directly paid and cannot be associated manually'
+             }
+           ]
+        expect(r.transaction.bill_payment_id).to eq nil
+      end
+
+      it 'disassociates the bill payment if specified' do
+        tx.update(bill_payment_id: bp.id)
+        bp.update(transaction_appeared_at: 1.day.ago)
+        r =
+          subject.resolve(
+            id: tx.id, bill_payment_id: nil, clear_bill_payment: true
+          )
+        expect(r.transaction.id).to eq tx.id
+        expect(r.errors).to eq []
+        expect(r.transaction.bill_payment_id).to eq nil
+        expect(bp.reload.transaction_appeared_at).to eq nil
+      end
+
+      it 'doesnt disassociate a bill payment thats an actual payment transaction' do
+        tx.update(bill_payment_id: bp.id)
+        bp.update(transaction_appeared_at: 1.day.ago, tp_id: 'bp_123')
+        r =
+          subject.resolve(
+            id: tx.id, bill_payment_id: nil, clear_bill_payment: true
+          )
+        expect(r.transaction.id).to eq tx.id
+        expect(r.errors).to eq [
+             {
+               path: %w[attributes billPaymentId],
+               message:
+                 'cannot be unassociated from a directly paid bill payment'
+             }
+           ]
+        expect(r.transaction.bill_payment_id).to eq bp.id
+        expect(bp.reload.transaction_appeared_at).to_not eq nil
+      end
+    end
+
+    describe 'engaging with a goal', focus: true do
+      let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
+      before { tx.update(amount_in_cents: -500) }
+
+      it 'runs the goal adjuster apply if associating to a valid goal' do
+        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        expect(ga).to receive(:apply).and_return true
+        expect(Transactions::GoalAdjuster).to receive(:new).with(
+          tx: tx, goal: goal
+        ).and_return ga
+        subject.resolve(id: tx.id, goal_id: goal.id)
+      end
+
+      it 'returns an error if the goal doesnt belong to the users the account is associated with' do
+        goal.update(user_ids: [123, 124])
+        expect(Transactions::GoalAdjuster).to_not receive(:new)
+        r = subject.resolve(id: tx.id, goal_id: goal.id)
+        expect(r.transaction.id).to eq tx.id
+        expect(r.errors).to eq [
+             {
+               path: %w[attributes goalId],
+               message: 'That goal could not be found'
+             }
+           ]
+      end
+
+      it 'returns an error if the transaction is a credit' do
+        tx.update(amount_in_cents: 500)
+        expect(Transactions::GoalAdjuster).to_not receive(:new)
+        r = subject.resolve(id: tx.id, goal_id: goal.id)
+        expect(r.transaction.id).to eq tx.id
+        expect(r.errors).to eq [
+             {
+               path: %w[attributes id],
+               message:
+                 "Credit transactions can't be applied to a goal. Please transfer funds instead."
+             }
+           ]
+      end
+
+      it 'unassociates a transaction with a goal' do
+        tx.update(goal_id: goal.id)
+        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        expect(ga).to receive(:revert).and_return true
+        expect(Transactions::GoalAdjuster).to receive(:new).with(
+          tx: tx, goal: goal
+        ).and_return ga
+        subject.resolve(id: tx.id, clear_goal: true)
+      end
+
+      it 'doesnt unassociate a transaction from a goal thats from a transfer' do
+        tx.update(goal_id: goal.id, transfer_id: 123)
+        expect(Transactions::GoalAdjuster).to_not receive(:new)
+        r = subject.resolve(id: tx.id, clear_goal: true)
+        expect(r.transaction.id).to eq tx.id
+        expect(r.transaction.goal_id).to eq goal.id
+        expect(r.errors).to eq [
+             {
+               path: %w[attributes goalId],
+               message:
+                 "You can't unassociate from that goal. This transaction is from a transfer to that goal."
+             }
+           ]
+      end
+    end
   end
 
   describe 'integration' do

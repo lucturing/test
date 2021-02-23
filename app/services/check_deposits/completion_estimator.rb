@@ -2,7 +2,7 @@ require 'us_bank_holidays'
 
 module CheckDeposits
   class CompletionEstimator
-    NEW_HOLD_DAYS = 4 # days
+    NEW_HOLD_DAYS = 5 # days
     NORMAL_HOLD_DAYS = 2 # days
     LARGE_DEPOSIT_HOLD_DAYS = 5 # days
     AGE_THRESHOLD = 30 # days
@@ -50,7 +50,7 @@ module CheckDeposits
       days =
         if check_deposit.amount_in_cents >= LARGE_DEPOSIT_LIMIT
           LARGE_DEPOSIT_HOLD_DAYS
-        elsif check_deposit.to.created_at <= AGE_THRESHOLD.days.ago
+        elsif check_deposit.to.over_age_threshold
           NORMAL_HOLD_DAYS
         else
           NEW_HOLD_DAYS

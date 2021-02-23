@@ -1,0 +1,80 @@
+module Transactions
+  class GoalAdjuster
+    attr_reader :tx, :goal, :errors
+
+    delegate :amount_in_cents, :account, to: :tx
+
+    def initialize(tx:, goal:)
+      @tx = tx
+      @goal = goal.reload # to make sure we have fresh balance data
+      @errors = []
+    end
+
+    def valid?
+      tx.account_id == goal.primary_account.id
+    end
+
+    def apply
+      unless valid?
+        @errors << { goal: 'Does not have access to that account' }
+        return false
+      end
+
+      if tx.goal_id
+        @errors << { tx: 'already belongs to a goal' }
+        return false
+      end
+
+      if tx.credit?
+        @errors <<
+          {
+            tx:
+              "Credit transactions can't be applied to goals. Please transfer funds instead"
+          }
+        return false
+      end
+
+      if tx.amount_in_cents.abs > goal.balance_in_cents
+        @errors <<
+          {
+            tx: 'Cannot be associated - transaction amount exceeds goal balance'
+          }
+        return false
+      end
+
+      goal.goal_ledger_items.create!(
+        source: tx,
+        credit_amount_in_cents: 0,
+        debit_amount_in_cents: amount_in_cents.abs,
+        ending_balance_in_cents: goal.balance_in_cents - amount_in_cents.abs
+      )
+
+      tx.update(goal_id: goal.id)
+    end
+
+    def revert
+      unless tx.goal_id
+        @errors << { tx: 'doesnt have a goal to unassociate' }
+        return false
+      end
+
+      if tx.credit?
+        @errors <<
+          {
+            tx:
+              "Credit transactions can't be applied to goals. Please transfer funds instead"
+          }
+        return false
+      end
+
+      goal.goal_ledger_items.create!(
+        source: tx,
+        credit_amount_in_cents: amount_in_cents.abs,
+        debit_amount_in_cents: 0,
+        ending_balance_in_cents: goal.balance_in_cents + amount_in_cents.abs
+      )
+
+      tx.update(goal_id: nil)
+    end
+  end
+end
