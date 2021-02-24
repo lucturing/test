@@ -22,7 +22,7 @@ module Transfers
 
       previous_status = transfer.status
 
-      t.update(
+      transfer.update(
         effective_date: data.effective_date,
         status: data.status,
         tp_error: data.error
