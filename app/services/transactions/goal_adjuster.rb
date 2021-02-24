@@ -66,7 +66,6 @@ module Transactions
           }
         return false
       end
-
       goal.goal_ledger_items.create!(
         source: tx,
         credit_amount_in_cents: amount_in_cents.abs,

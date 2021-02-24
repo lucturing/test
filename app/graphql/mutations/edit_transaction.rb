@@ -174,6 +174,7 @@ module Mutations
           )
         end
         Transactions::GoalAdjuster.new(tx: tx, goal: goal).apply
+        tx.reload
       elsif goal_id.present? && tx.goal_id && goal_id.to_s != tx.goal_id
         return(
           OpenStruct.new(
@@ -201,6 +202,7 @@ module Mutations
           )
         end
         Transactions::GoalAdjuster.new(tx: tx, goal: tx.goal).revert
+        tx.reload
       end
 
       OpenStruct.new(transaction: tx, errors: [])
