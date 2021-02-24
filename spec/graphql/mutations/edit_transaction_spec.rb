@@ -188,16 +188,25 @@ describe Mutations::EditTransaction do
     end
 
     describe 'engaging with a goal' do
-      let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
+      let(:goal) do
+        g = create(:goal, user_ids: account.user_ids, creator: user)
+        g.goal_ledger_items.create!(
+          source: account,
+          credit_amount_in_cents: 10_000,
+          ending_balance_in_cents: 10_000
+        )
+        g
+      end
       before { tx.update(amount_in_cents: -500) }
 
       it 'runs the goal adjuster apply if associating to a valid goal' do
         ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
-        expect(ga).to receive(:apply).and_return true
+        expect(ga).to receive(:apply).and_call_original
         expect(Transactions::GoalAdjuster).to receive(:new).with(
           tx: tx, goal: goal
         ).and_return ga
-        subject.resolve(id: tx.id, goal_id: goal.id)
+        r = subject.resolve(id: tx.id, goal_id: goal.id)
+        expect(r.transaction.goal_id).to eq goal.id
       end
 
       it 'returns an error if the goal doesnt belong to the users the account is associated with' do
@@ -230,11 +239,12 @@ describe Mutations::EditTransaction do
       it 'unassociates a transaction with a goal' do
         tx.update(goal_id: goal.id)
         ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
-        expect(ga).to receive(:revert).and_return true
+        expect(ga).to receive(:revert).and_call_original
         expect(Transactions::GoalAdjuster).to receive(:new).with(
           tx: tx, goal: goal
         ).and_return ga
-        subject.resolve(id: tx.id, clear_goal: true)
+        r = subject.resolve(id: tx.id, clear_goal: true)
+        expect(r.transaction.goal_id).to eq nil
       end
 
       it 'doesnt unassociate a transaction from a goal thats from a transfer' do
