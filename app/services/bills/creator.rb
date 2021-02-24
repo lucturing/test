@@ -43,6 +43,14 @@ module Bills
           @errors << { field: attr.to_s, error: value.join(', ') }
         end
       end
+
+      if bill.source
+        first_payment = bill.reload.bill_payments.order(:due_date).first
+        if first_payment && bill.source.bill_payment_id.nil?
+          bill.source.update(bill_payment_id: first_payment.id)
+        end
+      end
+
       bill
     end
 

@@ -36,6 +36,59 @@ RSpec.describe Bills::PaymentCreator do
   describe '#process' do
     before { allow(bill).to receive(:create_upcoming_payments).and_return true }
 
+    context 'with a bill source' do
+      let(:tx) { create(:tran, account: account) }
+
+      it 'associates the first bill payment with the source transaction if provided' do
+        Timecop.freeze(Date.parse('2021-01-04').to_time) do
+          bill =
+            create(
+              :bill,
+              creator: user,
+              account: account,
+              frequency: 'monthly',
+              day_one: 5,
+              amount_in_cents: 12_345,
+              starts_on: Date.today,
+              bill_counterparty: bcp,
+              source: tx
+            )
+          bill.bill_payments.destroy_all
+          tx.update(occurred_at: Date.parse('2021-01-05'), bill_payment_id: nil)
+          expect { described_class.new(bill: bill).process }.to change(
+            BillPayment,
+            :count
+          ).by(1)
+          expect(tx.reload.bill_payment).to_not eq nil
+          expect(tx.bill_payment.due_date).to eq tx.occurred_at
+        end
+      end
+
+      it 'creates a new backdated bill payment for the source transaction date if provided' do
+        tx.update(occurred_at: 1.week.ago)
+        bill =
+          create(
+            :bill,
+            creator: user,
+            account: account,
+            frequency: 'monthly',
+            day_one: 5,
+            amount_in_cents: 12_345,
+            starts_on: Date.today,
+            bill_counterparty: bcp,
+            source: tx
+          )
+        bill.bill_payments.destroy_all
+        tx.update(occurred_at: Date.parse('2021-01-05'), bill_payment_id: nil)
+        expect { described_class.new(bill: bill).process }.to change(
+          BillPayment,
+          :count
+        ).by(2)
+        expect(tx.reload.bill_payment).to_not eq nil
+        expect(tx.bill_payment.due_date).to eq tx.occurred_at
+      end
+    end
+
     context 'onetime payment' do
       before { bill.update(frequency: 'onetime', day_one: 6, month_one: 2) }
 
