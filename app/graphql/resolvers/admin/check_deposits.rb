@@ -4,10 +4,10 @@ module Resolvers
       PER_PAGE = 50
       type Types::AdminCheckDepositPaginationType, null: true
 
-      argument :creator_id, ID, required: true
+      argument :account_id, ID, required: true
       argument :page, Integer, required: false
 
-      def resolve(creator_id:, page: 1)
+      def resolve(account_id:, page: 1)
         unless current_admin
           return(
             OpenStruct.new(check_deposits: ::CheckDeposit.none, page_count: 1)
@@ -15,17 +15,14 @@ module Resolvers
         end
         AdminLog.create(
           action: 'Resolvers::Admin::CheckDeposits',
-          params: { id: creator_id },
+          params: { id: account_id },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser),
           conversation_id: context.dig(:log_params, :conversation_id)
         )
-        creator = ::User.find_by(id: creator_id)
         check_deposits =
-          ::CheckDeposit.where(
-            creator_id: [creator.id, creator.partner&.id].compact
-          )
+          ::CheckDeposit.where(to_type: 'Account', to_id: account_id)
 
         OpenStruct.new(
           check_deposits:
