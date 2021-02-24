@@ -99,10 +99,10 @@ describe Resolvers::Transactions do
         expect(t.transfer).to eq nil
         expect(t.transferCompletionEstimate).to eq nil
         expect(t.checkDepositCompletionEstimate).to eq nil
-        expect(t.billPayment).to eq nil
+        expect(t.billPayment).to_not eq nil
         expect(t.originatedBills[0]['id']).to eq bill.id.to_s
-        expect(t.sourceType).to eq nil
-        expect(t.sourceId).to eq nil
+        expect(t.sourceType).to eq 'BillPayment'
+        expect(t.sourceId).to_not eq nil
       end
     end
   end
