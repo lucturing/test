@@ -65,6 +65,8 @@ class BillPayment < ApplicationRecord
   scope :not_canceled, -> { where(canceled_at: nil) }
   scope :unpaid, -> { where(transaction_appeared_at: nil) }
   scope :paid, -> { where.not(transaction_appeared_at: nil) }
+  scope :eligible_for_transaction_association,
+        -> { unpaid.where(context: 'billpay') }
 
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
