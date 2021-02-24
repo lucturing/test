@@ -187,7 +187,7 @@ describe Mutations::EditTransaction do
       end
     end
 
-    describe 'engaging with a goal', focus: true do
+    describe 'engaging with a goal' do
       let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
       before { tx.update(amount_in_cents: -500) }
 

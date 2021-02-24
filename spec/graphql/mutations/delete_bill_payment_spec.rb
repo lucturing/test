@@ -41,6 +41,9 @@ describe Mutations::DeleteBillPayment do
     end
 
     it 'returns an error if the bill payment is no longer editable' do
+      bcp.update(
+        payment_method: 'check', tp_id: 'bcp_123', merchant_code: '123'
+      )
       bp.update(send_date: Date.today)
       resp = subject.resolve(id: bp.id)
       expect(resp.errors).to eq [
