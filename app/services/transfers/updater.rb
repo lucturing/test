@@ -22,7 +22,11 @@ module Transfers
 
       previous_status = transfer.status
 
-      transfer.update(effective_date: data.effective_date, status: data.status)
+      t.update(
+        effective_date: data.effective_date,
+        status: data.status,
+        tp_error: data.error
+      )
 
       return transfer if transfer.status.in?(%w[pending canceled])
 
