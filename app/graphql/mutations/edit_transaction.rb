@@ -173,7 +173,19 @@ module Mutations
             )
           )
         end
-        Transactions::GoalAdjuster.new(tx: tx, goal: goal).apply
+        adj = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        adj.apply
+        if adj.errors.present?
+          return(
+            OpenStruct.new(
+              transaction: tx,
+              errors:
+                adj.errors.map do |err|
+                  error_response(err.keys[0].to_s, err.values[0])
+                end
+            )
+          )
+        end
         tx.reload
       elsif goal_id.present? && tx.goal_id && goal_id.to_s != tx.goal_id
         return(
@@ -201,7 +213,19 @@ module Mutations
             )
           )
         end
-        Transactions::GoalAdjuster.new(tx: tx, goal: tx.goal).revert
+        adj = Transactions::GoalAdjuster.new(tx: tx, goal: tx.goal)
+        adj.revert
+        if adj.errors.present?
+          return(
+            OpenStruct.new(
+              transaction: tx,
+              errors:
+                adj.errors.map do |err|
+                  error_response(err.keys[0].to_s, err.values[0])
+                end
+            )
+          )
+        end
         tx.reload
       end
 
