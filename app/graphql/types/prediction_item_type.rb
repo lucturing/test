@@ -14,7 +14,7 @@ module Types
     field :resolution, String, null: true
     field :resolved_at, String, null: true
     def resolved_at
-      @object.resolved_at.iso8601
+      @object.resolved_at&.iso8601
     end
     field :resolver_type, String, null: true
     field :source_type, String, null: true
