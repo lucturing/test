@@ -18,6 +18,24 @@ describe Resolvers::Transactions do
   let!(:other_user_account) { create(:account) }
   let!(:other_user) { other_user_account.users.first }
   let!(:other_posted) { create(:posted_tran, account: other_user_account) }
+  let(:goal) do
+    obj = create(:goal, creator: user, user_ids: account.user_ids)
+    obj.goal_ledger_items.create(
+      source: account,
+      credit_amount_in_cents: 10_000,
+      ending_balance_in_cents: 10_000
+    )
+    obj
+  end
+  let!(:goal_assigned_tx) do
+    obj = create(:tran, account: account, amount_in_cents: -500)
+    adj = Transactions::GoalAdjuster.new(tx: obj, goal: goal)
+    adj.apply
+    expect(adj.errors).to eq []
+    obj.reload
+    expect(obj.goal_id).to eq goal.id
+    obj
+  end
 
   let(:context) { { current_user: user } }
   let(:subject) do
@@ -76,7 +94,10 @@ describe Resolvers::Transactions do
       before { pending.destroy }
 
       it 'should return the expected response' do
-        t = OpenStruct.new(response.data['transactions'].first)
+        t =
+          OpenStruct.new(
+            response.data['transactions'].sort_by { |tx| tx['id'].to_i }.first
+          )
         expect(t.id).to eq posted.id.to_s
         expect(t.account).to eq({ 'id' => account.id.to_s })
         expect(t.amountInCents).to eq posted.amount_in_cents
@@ -119,7 +140,11 @@ describe Resolvers::Transactions do
 
     context 'with an authenticated user' do
       it 'returns all transactions a user has' do
-        expect(subject.resolve.map(&:id)).to match_array [posted.id, pending.id]
+        expect(subject.resolve.map(&:id)).to match_array [
+                      posted.id,
+                      pending.id,
+                      goal_assigned_tx.id
+                    ]
       end
 
       it 'returns all pending transactions a user has when specified' do
@@ -127,7 +152,10 @@ describe Resolvers::Transactions do
       end
 
       it 'returns all posted transactions a user has when specified' do
-        expect(subject.resolve(status: 'posted').map(&:id)).to eq [posted.id]
+        expect(subject.resolve(status: 'posted').map(&:id)).to match_array [
+                      posted.id,
+                      goal_assigned_tx.id
+                    ]
       end
 
       context 'with several days of transactions' do
@@ -148,16 +176,19 @@ describe Resolvers::Transactions do
                         pending.id,
                         posted.id,
                         @one_week_ago.id,
-                        @two_weeks_ago.id
+                        @two_weeks_ago.id,
+                        goal_assigned_tx.id
                       ]
         end
 
         it 'returns specific transactions in a date from-based date range' do
-          transactions = subject.resolve(from: 1.week.ago.strftime('%Y-%m-%d'))
+          transactions =
+            subject.resolve(from: (1.week.ago - 1.day).strftime('%Y-%m-%d'))
           expect(transactions.map(&:id)).to match_array [
                         pending.id,
                         posted.id,
-                        @one_week_ago.id
+                        @one_week_ago.id,
+                        goal_assigned_tx.id
                       ]
         end
 
