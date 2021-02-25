@@ -61,6 +61,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_card_issue_records, resolver: Resolvers::Admin::CardIssueRecords
   field :admin_category_trackings,
         resolver: Resolvers::Admin::AdminCategoryTrackings
+  field :admin_check_deposits, resolver: Resolvers::Admin::CheckDeposits
   field :admin_cohorts, resolver: Resolvers::Admin::Cohorts
   field :admin_content_updates, resolver: Resolvers::Admin::ContentUpdates
   field :admin_concierges, resolver: Resolvers::Admin::Concierges
