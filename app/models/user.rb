@@ -16,6 +16,7 @@
 #  pending_partner_first_name    :string
 #  pending_partner_last_name     :string
 #  pending_relationship_status   :string
+#  preferences                   :jsonb            not null
 #  previously_recorded_tp_ids    :jsonb            not null
 #  push_balance_updates          :boolean          default(FALSE), not null
 #  push_new_charges              :boolean          default(FALSE), not null

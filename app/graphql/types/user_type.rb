@@ -32,6 +32,11 @@ module Types
     field :pending_relationship_status, String, null: true
     field :pending_partner_date_of_birth, String, null: true
     field :phone_number, String, null: true
+    field :preferences, String, null: true
+    def preferences
+      @object.preferences.to_json
+    end
+
     field :profile, Types::ProfileType, null: true
     field :relationships, [Types::RelationshipType], null: true
     field :seen_ftes, [String], null: true

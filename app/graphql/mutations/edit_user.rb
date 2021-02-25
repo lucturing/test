@@ -11,6 +11,7 @@ module Mutations
     argument :occupation, String, required: false
     argument :pay_frequency, String, required: false
     argument :phone_number, String, required: false
+    argument :preferences, String, required: false
     argument :relationship_status, String, required: false
     argument :source_of_income, String, required: false
     argument :ssn, String, required: false
@@ -72,6 +73,16 @@ module Mutations
       to_update = {}
       to_update[:first_name] = args[:first_name] if args[:first_name].present?
       to_update[:last_name] = args[:last_name] if args[:last_name].present?
+      if args[:preferences]
+        prefs =
+          begin
+            JSON.parse(args[:preferences])
+          rescue StandardError
+            current_user.preferences
+          end
+        current_user.update(preferences: prefs)
+      end
+
       if args[:email].present? && args[:email] != current_user.email
         if PfmUser.where(email: args[:email]).where.not(
              id: current_user.pfm_user.id
