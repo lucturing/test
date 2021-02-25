@@ -19,17 +19,19 @@ module Resolvers
 
         if user_id
           user = ::User.find_by(id: user_id)
+          convos =
+            user.conversations.where(
+              code: [
+                ::Conversation::SUPPORT_CODE,
+                ::Conversation::LOCKED_CODE,
+                ::Conversation::PRODUCT_CODE
+              ]
+            )
           return(
             OpenStruct.new(
-              conversations:
-                user.conversations.where(
-                  code: [
-                    ::Conversation::SUPPORT_CODE,
-                    ::Conversation::LOCKED_CODE,
-                    ::Conversation::PRODUCT_CODE
-                  ]
-                ),
-              page_count: 1
+              conversations: convos,
+              page_count: 1,
+              unread_conversations: convos.where(status: 'unread').count
             )
           )
         end
