@@ -273,6 +273,19 @@ describe Mutations::EditUser do
           subject.resolve(skip_address_verify: 'true')
         end
       end
+
+      context 'preferences' do
+        it 'updates the user preferences' do
+          expect(user.preferences).to eq({})
+          r = subject.resolve(preferences: { foo: 'bar' }.to_json)
+          expect(r.user.preferences).to eq({ 'foo' => 'bar' })
+          expect(user.reload.preferences).to eq({ 'foo' => 'bar' })
+        end
+
+        it 'safely handles malformed json strings' do
+          expect { subject.resolve(preferences: '{') }.to_not raise_error
+        end
+      end
     end
   end
 
