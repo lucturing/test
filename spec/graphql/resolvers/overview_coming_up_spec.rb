@@ -29,7 +29,7 @@ describe Resolvers::OverviewComingUp do
       :tran,
       account: account,
       amount_in_cents: 125_000,
-      occurred_at: 1.day.ago,
+      occurred_at: 20.days.ago,
       name: 'Direct Deposit'
     )
   end
@@ -72,8 +72,8 @@ describe Resolvers::OverviewComingUp do
           OpenStruct.new(
             transfers: [xfer, book_xfer],
             possible_transactions: [
-              xfer.prediction_items.first.possible_trans.first,
-              dd_pt
+              dd_pt,
+              xfer.prediction_items.first.possible_trans.first
             ],
             errors: []
           )

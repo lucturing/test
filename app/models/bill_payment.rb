@@ -106,7 +106,7 @@ class BillPayment < ApplicationRecord
   end
 
   def autopay?
-    bill_counterparty&.payable? || false
+    bill_counterparty ? bill_counterparty.payable? : false
   end
 
   def eligible_for_remediation?
