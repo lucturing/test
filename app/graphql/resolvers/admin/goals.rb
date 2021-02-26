@@ -1,0 +1,32 @@
+module Resolvers
+  module Admin
+    class Goals < BaseResolver
+      PER_PAGE = 50
+      type Types::AdminGoalsPaginationType, null: true
+      argument :account_id, ID, required: true
+      argument :page, Integer, required: false
+
+      def resolve(account_id:, page: 1)
+        return ::Goal.none unless current_admin
+
+        AdminLog.create(
+          action: 'Resolvers::Admin::Goals',
+          params: { account_id: account_id },
+          admin: current_admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser),
+          conversation_id: context.dig(:log_params, :conversation_id)
+        )
+
+        account = Account.find(account_id)
+        OpenStruct.new(
+          goals:
+            account.goals.order(created_at: :desc).paginate(
+              page: page, per_page: PER_PAGE
+            ),
+          page_count: (account.goals.count.to_f / PER_PAGE).ceil
+        )
+      end
+    end
+  end
+end

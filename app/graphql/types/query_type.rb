@@ -72,6 +72,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_cx_emails, resolver: Resolvers::Admin::CxEmails
   field :admin_email_logs, resolver: Resolvers::Admin::AdminEmailLogs
   field :admin_features, resolver: Resolvers::Admin::Features
+  field :admin_goals, resolver: Resolvers::Admin::Goals
   field :admin_kpi_records, resolver: Resolvers::Admin::KpiRecords
   field :admin_notes, resolver: Resolvers::Admin::AdminNotes
   field :admin_person_tp_data, resolver: Resolvers::Admin::PersonTpData
