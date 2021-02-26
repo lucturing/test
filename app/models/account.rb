@@ -259,4 +259,8 @@ class Account < ApplicationRecord
   def bill_reserve_window_end
     Date.today + bill_reserve_window_days.days
   end
+
+  def eligible_for_user_refresh?
+    last_balance_updates_at < 5.minutes.ago
+  end
 end
