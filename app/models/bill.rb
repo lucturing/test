@@ -35,8 +35,6 @@
 #  index_bills_on_source_type_and_source_id  (source_type,source_id)
 #
 class Bill < ApplicationRecord
-  attr_accessor :initial_create
-
   belongs_to :account
   belongs_to :creator, class_name: 'User'
   belongs_to :deleter, class_name: 'User', optional: true
@@ -119,9 +117,7 @@ class Bill < ApplicationRecord
     if credit_card?
       Bills::CreditCardPaymentUpserter.new(bill: self).process
     else
-      Bills::PaymentCreator.new(
-        bill: self, reissue: true, initial_create: initial_create
-      ).process
+      Bills::PaymentCreator.new(bill: self, reissue: true).process
     end
   end
 
