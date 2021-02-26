@@ -25,7 +25,10 @@ module Transactions
     def update_existing(tx)
       run_transfer_disbursements = false
       update_params = params
-      update_params[:bill_payment_id] = matched_bill_payment&.id
+
+      if matched_bill_payment
+        update_params[:bill_payment_id] = matched_bill_payment&.id
+      end
 
       if !tx.tp_ach_id && update_params[:tp_ach_id]
         update_params[:transfer_id] = matched_ach&.id

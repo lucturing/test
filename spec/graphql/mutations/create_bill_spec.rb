@@ -39,7 +39,8 @@ describe Mutations::CreateBill do
              bill: nil,
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
-             ]
+             ],
+             source_tx: nil
            )
       end
     end
@@ -69,6 +70,17 @@ describe Mutations::CreateBill do
              }
            ]
       end
+
+      it 'also returns the source tx object' do
+        tx = create(:tran, account: account)
+        args2 = args
+        args[:original_trans_id] = tx.id
+        resp = subject.resolve(args2)
+        expect(resp.bill.source).to eq tx
+        expect(resp.errors).to eq []
+        expect(resp.source_tx).to eq tx
+        expect(tx.reload.bill_payment.bill_id).to eq resp.bill.id
+      end
     end
   end
 
@@ -89,6 +101,7 @@ describe Mutations::CreateBill do
             }
             billPayments {
               id
+              dueDate
             }
             splitData {
               userId
@@ -99,6 +112,10 @@ describe Mutations::CreateBill do
                 id
               }
             }
+          }
+          sourceTx {
+            id
+            billPaymentId
           }
         }
       }
@@ -133,12 +150,20 @@ describe Mutations::CreateBill do
       expect(bill['frequency']).to eq 'monthly'
       expect(bill.dig('account', 'id')).to eq account.id.to_s
       expect(bill.dig('billCounterparty', 'id')).to eq bcp.id.to_s
-      expect(bill['billPayments'].length).to eq 1
+      expect(
+        bill['billPayments'].select { |pmt|
+          Date.parse(pmt['dueDate']) > Date.today
+        }.length
+      ).to eq 1
       expect(bill['splitData']).to eq [
            { 'userId' => user.id.to_s, 'percentage' => 73 },
            { 'userId' => partner.id.to_s, 'percentage' => 27 }
          ]
       expect(bill['source']['id']).to eq trans.id.to_s
+      expect(response.data['createBill']['sourceTx']['id']).to eq trans.id.to_s
+      expect(
+        response.data['createBill']['sourceTx']['billPaymentId']
+      ).to_not eq nil
     end
   end
 end

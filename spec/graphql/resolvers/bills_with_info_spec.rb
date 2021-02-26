@@ -11,6 +11,8 @@ describe Resolvers::BillsWithInfo do
     create(
       :bill,
       creator: user,
+      bill_counterparty:
+        create(:bill_counterparty, creator: user, account: account),
       account: account,
       day_one: 1,
       frequency: 'monthly',

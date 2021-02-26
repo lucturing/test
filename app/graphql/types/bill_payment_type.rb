@@ -52,6 +52,7 @@ module Types
       @object.trans.first
     end
 
+    field :tp_id, String, null: true
     field :will_deliver, Boolean, null: true
   end
 end

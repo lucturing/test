@@ -63,12 +63,15 @@ module Mutations
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true
+    field :source_tx, Types::TransactionType, null: true
 
     def resolve(**args)
       unless current_user
         return(
           OpenStruct.new(
-            bill: nil, errors: [error_response('user', 'must be signed in')]
+            bill: nil,
+            errors: [error_response('user', 'must be signed in')],
+            source_tx: nil
           )
         )
       end
@@ -79,18 +82,21 @@ module Mutations
         )
       creator.create
       if creator.bill.persisted?
+        bill = creator.bill.reload
         bi = current_user.relationships.last&.bill_info
         if bi
           bi.update(
             data: bi.data.select { |d| d['name'] != args[:bill_info_name] }
           )
         end
+
+        source_tx = bill.source
         log_event(
           name: 'bill-created',
           source: 'Mutations::CreateBill',
-          data: { id: creator.bill.id }
+          data: { id: bill.id }
         )
-        OpenStruct.new(bill: creator.bill.reload, errors: [])
+        OpenStruct.new(bill: bill.reload, errors: [], source_tx: source_tx)
       else
         log_event(
           name: 'bill-creation-failed',
@@ -102,7 +108,8 @@ module Mutations
           errors:
             creator.errors.flatten.map do |e|
               error_response(e[:field], e[:error])
-            end
+            end,
+          source_tx: nil
         )
       end
     end
