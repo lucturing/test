@@ -7,7 +7,9 @@ module Resolvers
       argument :page, Integer, required: false
 
       def resolve(account_id:, page: 1)
-        return ::Goal.none unless current_admin
+        unless current_admin
+          return OpenStruct.new(goals: ::Goal.none, page_count: 1)
+        end
 
         AdminLog.create(
           action: 'Resolvers::Admin::Goals',

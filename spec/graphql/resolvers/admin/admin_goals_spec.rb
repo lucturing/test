@@ -24,11 +24,12 @@ describe Resolvers::Admin::Goals do
   describe '#resolve' do
     context 'without an authenticated user' do
       it 'returns an empty response' do
-        expect(
+        r =
           described_class.new(object: nil, context: {}, field: nil).resolve(
             account_id: account.id
           )
-        ).to eq Goal.none
+        expect(r.goals).to eq Goal.none
+        expect(r.page_count).to eq 1
       end
     end
 
