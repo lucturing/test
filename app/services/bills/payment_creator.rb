@@ -1,13 +1,14 @@
 module Bills
   class PaymentCreator
-    attr_reader :bill, :payments, :reissue
+    attr_reader :bill, :payments, :reissue, :initial_create
 
     delegate :account, :bill_counterparty, to: :bill
 
-    def initialize(bill:, reissue: false)
+    def initialize(bill:, reissue: false, initial_create: false)
       @bill = bill
       @reissue = reissue
       @payments = []
+      @initial_create = initial_create
     end
 
     def process
@@ -39,7 +40,7 @@ module Bills
         end
       end
 
-      if bill.source && bill.source.is_a?(Tran) &&
+      if initial_create && bill.source && bill.source.is_a?(Tran) &&
            bill.source.bill_payment_id.nil?
         first_pmt = BillPayment.where(bill: bill).order(due_date: :desc).first
         if first_pmt.due_date.to_date == bill.source.occurred_at.to_date
@@ -55,7 +56,8 @@ module Bills
               due_date: bill.source.occurred_at,
               send_date: bill.source.occurred_at,
               will_deliver: false,
-              transaction_appeared_at: tx.occurred_at
+              transaction_appeared_at: bill.source.occurred_at,
+              tp_status: 'sent'
             )
           bill.source.update(bill_payment_id: bp.id)
         end
