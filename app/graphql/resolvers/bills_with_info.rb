@@ -14,7 +14,9 @@ module Resolvers
 
       if filter == 'upcoming'
         bills =
-          bills.joins(:bill_payments).where(
+          ::Bill.where(account_id: current_user.accounts.map(&:id)).joins(
+            :bill_payments
+          ).where(
             bill_payments: {
               canceled_at: nil,
               tp_status: [nil, 'pending', 'processing', 'sent'],

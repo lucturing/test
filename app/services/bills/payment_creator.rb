@@ -54,7 +54,8 @@ module Bills
               amount_in_cents: bill.amount_in_cents,
               due_date: bill.source.occurred_at,
               send_date: bill.source.occurred_at,
-              will_deliver: false
+              will_deliver: false,
+              transaction_appeared_at: tx.occurred_at
             )
           bill.source.update(bill_payment_id: bp.id)
         end
