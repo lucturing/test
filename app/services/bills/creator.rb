@@ -18,7 +18,6 @@ module Bills
       attrs = data.to_h
       attrs[:starts_on] =
         attrs[:starts_on] ? Date.parse(attrs[:starts_on]) : Date.today
-      attrs[:initial_create] = true
       @bill = Bill.new(attrs.except(:split_data, :original_trans_id))
 
       if (attrs[:original_trans_id])
