@@ -37,7 +37,7 @@ module Transfers
             to
           end
         unless cp.tp_id.present?
-          cancel!(msg: 'counterparty not registerd with TP')
+          cancel!(msg: 'counterparty not registered with TP')
           msg =
             "Counterparty #{
               cp&.id
