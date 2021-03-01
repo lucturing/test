@@ -58,6 +58,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_account_balances, resolver: Resolvers::Admin::AccountBalances
   field :admin_analytics_events, resolver: Resolvers::Admin::AnalyticsEvents
   field :admin_beta_emails, resolver: Resolvers::Admin::BetaEmails
+  field :admin_bills, resolver: Resolvers::Admin::Bills
   field :admin_card_issue_records, resolver: Resolvers::Admin::CardIssueRecords
   field :admin_category_trackings,
         resolver: Resolvers::Admin::AdminCategoryTrackings
