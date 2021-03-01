@@ -123,6 +123,18 @@ module Types
           String,
           null: true,
           description: 'The date the associated transfer will be completed'
+
+    field :tp_id,
+          ID,
+          null: true,
+          description:
+            'The TP unique identifier associated with the transaction'
+
+    field :tp_ach_id,
+          ID,
+          null: true,
+          description: 'The unique identifier associated with the ACH'
+
     field :check_deposit_completion_estimate,
           String,
           null: true,
