@@ -91,11 +91,20 @@ class BillCounterparty < ApplicationRecord
     return unless tp_id.present?
     bills.map do |bill|
       bill.update(autopay_enabled_at: Time.now.utc)
+      bill.bill_payments.map do |bp|
+        bp.set_send_date(force_override: true)
+        bp.save
+      end
       bill.bill_payments.where('send_date <= ?', Date.today).update_all(
         will_deliver: false
       )
-      bill.bill_payments.where('send_date > ?', Date.today).map do |bp|
-        bp.set_send_date(force_override: true)
+      upcoming = bill.bill_payments.where('send_date > ?', Date.today)
+      if upcoming.empty?
+        bill.create_upcoming_payments
+        upcoming = bill.bill_payments.where('send_date > ?', Date.today)
+      end
+
+      upcoming.map do |bp|
         if bp.save
           begin
             bp.enroll_in_tp
