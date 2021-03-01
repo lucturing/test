@@ -9,7 +9,8 @@ module Resolvers
       if force_refresh
         # force a reload
         current_user.accounts.map do |a|
-          ::Accounts::Updater.new(account: a).process(force_refresh: true)
+          refresh = a.eligible_for_user_refresh? ? force_refresh : false
+          ::Accounts::Updater.new(account: a).process(force_refresh: refresh)
         end
       end
       current_user.accounts

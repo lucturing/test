@@ -32,15 +32,6 @@ RSpec.describe Transfers::Processor do
       expect { subject.validate_transfer }.to_not raise_error
     end
 
-    it 'raises if the transfer has already been processed' do
-      xfer.processed_at = Time.now.utc
-      expect { subject.validate_transfer }.to raise_error(
-        Transfers::AlreadyProcessedError,
-        "#{xfer.id} has already been processed"
-      )
-      expect(xfer.reload.error_message).to eq nil
-    end
-
     it 'raises if the from is not a valid object' do
       xfer.from = create(:user)
       expect { subject.validate_transfer }.to raise_error(
@@ -138,6 +129,15 @@ RSpec.describe Transfers::Processor do
         ending_balance_in_cents: 500_000,
         source: account
       )
+    end
+
+    it 'raises if the transfer has already been processed' do
+      xfer.processed_at = Time.now.utc
+      expect { subject.process(raise_errors: true) }.to raise_error(
+        Transfers::AlreadyProcessedError,
+        "#{xfer.id} has already been processed"
+      )
+      expect(xfer.reload.error_message).to eq nil
     end
 
     it 'validates the transfer' do

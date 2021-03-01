@@ -34,11 +34,6 @@ module Transfers
     end
 
     def validate_transfer
-      if transfer.processed_at.present?
-        raise Transfers::AlreadyProcessedError.new(
-                "#{transfer.id} has already been processed"
-              )
-      end
       unless from.class.to_s.in?(%w[Goal Counterparty Account])
         transfer.update(
           error_message: 'invalid from_type',
@@ -119,16 +114,24 @@ module Transfers
     end
 
     def process(raise_errors: false)
+      if transfer.processed_at.present?
+        if raise_errors
+          raise Transfers::AlreadyProcessedError.new(
+                  "#{transfer.id} has already been processed"
+                )
+        else
+          return false
+        end
+      end
       validate_transfer
       transfer.update(status: 'submitting')
       begin
         handler.new(transfer: transfer).process
-      rescue FailedTransferError, InsufficientGoalFundsError => e
+      rescue FailedTransferError => e
         Raven.capture_message(e.message, extra: { transfer_id: transfer.id })
         raise e if raise_errors
-      rescue AlreadyProcessedError => e
-        Raven.capture_message(e.message, extra: { transfer_id: transfer.id })
-        # dont error out
+      rescue InsufficientGoalFundsError, AlreadyProcessedError => e
+        raise e if raise_errors
       ensure
         post_process
       end

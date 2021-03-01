@@ -19,10 +19,7 @@ module Mutations
 
       bp =
         BillPayment.find_by(
-          id: id,
-          account_id: current_user.accounts.pluck(:id),
-          tp_status: [nil, 'pending'],
-          canceled_at: nil
+          id: id, account_id: current_user.accounts.pluck(:id), canceled_at: nil
         )
 
       unless bp
