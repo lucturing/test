@@ -140,13 +140,17 @@ module Reports
           ).active.exists?
 
         med_account_balance =
-          median(
-            account.balance_snapshots.where(
-              recorded_at:
-                generation_date.utc.beginning_of_month..generation_date.utc
-                  .end_of_month
-            ).pluck(:current_balance)
-          )
+          if !account
+            0
+          else
+            median(
+              account.balance_snapshots.where(
+                recorded_at:
+                  generation_date.utc.beginning_of_month..generation_date.utc
+                    .end_of_month
+              ).pluck(:current_balance)
+            )
+          end
 
         user_first_product =
           if user.pfm_user.claimed_on &&
