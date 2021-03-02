@@ -66,6 +66,7 @@ class Account < ApplicationRecord
   has_many :statements
   has_many :card_issue_records
   has_many :possible_trans
+  has_many :api_client_trackings, as: :source
 
   has_paper_trail only: %i[tp_locked status]
 
