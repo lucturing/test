@@ -18,8 +18,8 @@
 #
 FactoryBot.define do
   factory :api_client do
-    name { "MyString" }
-    client_id { "MyString" }
-    client_secret { "MyString" }
+    name { Faker::Name.first_name }
+    client_id { SecureRandom.hex }
+    client_secret { SecureRandom.hex }
   end
 end

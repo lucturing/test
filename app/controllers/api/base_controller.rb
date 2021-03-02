@@ -1,27 +1,26 @@
 class Api::BaseController < ApplicationController
   skip_before_action :verify_authenticity_token
-  before_action :require_consumer_app
+  before_action :require_api_client
   before_action :require_current_user
 
-  def require_consumer_app
-    unless consumer_app
+  def require_api_client
+    unless api_client
       return(
-        render status: 403,
-               json: { error: 'Consumer API keys are missing or invalid' }
+        render status: 403, json: { error: 'API keys are missing or invalid' }
       )
     end
   end
 
-  def consumer_app
-    @consumer_app ||=
+  def api_client
+    @api_client ||=
       ApiClient.find_by(
-        client_id: params[:client_id], secret: params[:client_secret]
+        client_id: params[:client_id], client_secret: params[:client_secret]
       )
   end
-  helper_method :consumer_app
+  helper_method :api_client
 
   def require_current_user
-    unless params[:user_token].present? && current_user
+    unless current_user
       return(
         render status: 403,
                json: { error: 'User Auth Token must be present and valid' }
@@ -30,13 +29,7 @@ class Api::BaseController < ApplicationController
   end
 
   def current_user
-    @current_user ||= pfm_user&.user
+    @current_user ||= UserFromAuthToken.new(params[:user_token])&.user
   end
   helper_method :current_user
-
-  def pfm_user
-    return nil unless params[:user_token]
-    @pfm_user ||= UserFromAuthToken.new(params[:user_token])
-  end
-  helper_method :pfm_user
 end

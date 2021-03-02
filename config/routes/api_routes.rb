@@ -19,6 +19,7 @@ module ApiRoutes
       namespace :api do
         resources :accounts, only: %i[index show]
         resources :transactions, only: %i[index]
+        resource :account_webhook_enrollments, only: %i[create destroy]
       end
 
       mount ActionCable.server, at: '/cable'

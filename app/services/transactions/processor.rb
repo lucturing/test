@@ -2,6 +2,15 @@ module Transactions
   class Processor
     attr_reader :transactions, :account, :activity_events
 
+    delegate :first_transaction_at,
+             :cards_issued?,
+             :issue_cards,
+             :users,
+             :first_debited_at,
+             :mark_first_transaction,
+             :api_client_trackings,
+             to: :account
+
     def initialize(transactions:, account:)
       @transactions = ::Tran.where(id: transactions.map(&:id))
       @account = account
@@ -11,6 +20,7 @@ module Transactions
     def process
       Enricher.new(transactions: transactions, account: account).process
       update_account_timestamps
+      trigger_webhooks
       handle_notifications
       transactions.where(processed_data_at: nil).update_all(
         processed_data_at: Time.now.utc
@@ -25,16 +35,16 @@ module Transactions
           transactions.order(occurred_at: :desc).first.occurred_at
       )
 
-      if account.first_transaction_at.nil? && transactions.count > 0
-        account.mark_first_transaction(
+      if first_transaction_at.nil? && transactions.count > 0
+        mark_first_transaction(
           transaction: transactions.order(:occurred_at).first
         )
       end
 
       if account.initially_funded_at.nil? && transactions.credit.count > 0
         account.update(initially_funded_at: Time.now.utc)
-        account.issue_cards unless account.cards_issued?
-        account.users.map do |user|
+        issue_cards unless cards_issued?
+        users.map do |user|
           AnalyticsEvent.create(
             pfm_identity: user.reportable_identity,
             name: 'account-activated',
@@ -48,13 +58,13 @@ module Transactions
         end
       end
 
-      if account.first_debited_at.nil? && transactions.debit.count > 0
+      if first_debited_at.nil? && transactions.debit.count > 0
         account.update(first_debited_at: Time.now.utc)
       end
     end
 
     def handle_notifications
-      account.users.map do |user|
+      users.map do |user|
         if user.push_new_charges
           transactions.where(processed_notifications_at: nil).not_hold
             .map do |t|
@@ -70,6 +80,16 @@ module Transactions
       transactions.where(processed_notifications_at: nil).update_all(
         processed_notifications_at: Time.now.utc
       )
+    end
+
+    def trigger_webhooks
+      api_client_trackings.active.pluck(:api_client_id).map do |api_client_id|
+        WebhookMessage.create(
+          message: WebhookMessage::TRANSACTION_UPDATE_MESSAGE,
+          data: { id: id },
+          api_client_id: api_client_id
+        )
+      end
     end
   end
 end
