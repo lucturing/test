@@ -35,6 +35,7 @@ module Accounts
       else
         account.update(last_balance_updates_at: Time.now.utc)
       end
+      trigger_webhooks
     end
 
     def query_upstream_data
@@ -57,6 +58,17 @@ module Accounts
             available_balance: account.last_available_balance,
             current_balance: account.last_current_balance
           }
+        )
+      end
+    end
+
+    def trigger_webhooks
+      account.api_client_trackings.active.pluck(:api_client_id)
+        .map do |api_client_id|
+        WebhookMessage.create(
+          message: WebhookMessage::BALANCE_UPDATE_MESSAGE,
+          data: { id: id },
+          api_client_id: api_client_id
         )
       end
     end

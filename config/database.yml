@@ -9,6 +9,11 @@ development:
     database: <%= ENV.fetch('DEV_DB_NAME', 'wasabi_dev') %>
     username: <%= ENV.fetch('DEV_DB_USERNAME', 'root') %>
     password: <%= ENV.fetch('DEV_DB_PASSWORD', '') %>
+  primary_replica:
+    <<: *default
+    database: <%= ENV.fetch('DEV_DB_NAME', 'wasabi_dev') %>
+    username: <%= ENV.fetch('DEV_DB_USERNAME', 'root') %>
+    password: <%= ENV.fetch('DEV_DB_PASSWORD', '') %>
   pfm:
     <<: *default
     database: <%= ENV.fetch('PFM_DB_NAME', 'zeta_dev') %>
@@ -24,8 +29,14 @@ development:
     migrations_paths: db/pfm_migrate
   <% end %>
 
+
 test:
   primary:
+    <<: *default
+    database: <%= ENV.fetch('TEST_DB_NAME', 'wasabi_test') %>
+    username: <%= ENV.fetch('TEST_DB_USERNAME', 'root') %>
+    password: <%= ENV.fetch('TEST_DB_PASSWORD', '') %>
+  primary_replica:
     <<: *default
     database: <%= ENV.fetch('TEST_DB_NAME', 'wasabi_test') %>
     username: <%= ENV.fetch('TEST_DB_USERNAME', 'root') %>
@@ -47,6 +58,10 @@ production:
     adapter: postgresql
     pool: <%= ENV.fetch("DB_POOL", 5) %>
     url: <%= ENV.fetch("DATABASE_URL", '') %>
+  primary_replica:
+    adapter: postgresql
+    pool: <%= ENV.fetch("DB_POOL", 5) %>
+    url: <%= ENV.fetch("FOLLOWER_URL", '') %>
   pfm:
     adapter: postgresql
     pool: <%= ENV.fetch("DB_POOL", 5) %>
