@@ -203,7 +203,7 @@ module Reports
           user.bills.present?,
           user.goals.present?,
           has_recurring_trans,
-          med_account_balance,
+          cents_to_dollars_string(med_account_balance),
           user.pfm_user.env_initialized_on.present?,
           user.partner&.pfm_user&.env_initialized_on.present?,
           user_first_product,
