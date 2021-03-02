@@ -4,7 +4,7 @@ class Api::TransactionsController < Api::BaseController
       return(
         render status: 404,
                json: {
-                 transactions: Tran.none,
+                 transactions: TranReplica.none,
                  error: 'account_id must be present and valid'
                }
       )
@@ -15,7 +15,7 @@ class Api::TransactionsController < Api::BaseController
       return(
         render status: 404,
                json: {
-                 transactions: Tran.none,
+                 transactions: TranReplica.none,
                  error: 'account_id must be present and valid'
                }
       )
@@ -29,7 +29,7 @@ class Api::TransactionsController < Api::BaseController
           return(
             render status: 404,
                    json: {
-                     transactions: Tran.none,
+                     transactions: TranReplica.none,
                      error:
                        'from date must be a valid date in format YYYY-MM-DD'
                    }
@@ -47,7 +47,7 @@ class Api::TransactionsController < Api::BaseController
           return(
             render status: 404,
                    json: {
-                     transactions: Tran.none,
+                     transactions: TranReplica.none,
                      error: 'to date must be a valid date in format YYYY-MM-DD'
                    }
           )
@@ -59,9 +59,9 @@ class Api::TransactionsController < Api::BaseController
     render status: 200,
            json: {
              transactions:
-               account.trans.where(occurred_at: from..to).map { |tx|
-                 present_transaction(tx)
-               },
+               TranReplica.where(account_id: account.id).where(
+                 occurred_at: from..to
+               ).map { |tx| present_transaction(tx) },
              error: nil
            }
   end
