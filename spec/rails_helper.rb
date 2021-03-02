@@ -33,8 +33,6 @@ VCR.configure do |config|
   config.cassette_library_dir = "#{Rails.root}/spec/fixtures/cassettes"
   config.hook_into :webmock
   config.configure_rspec_metadata!
-  # config.filter_sensitive_data('username') { ENV['GALILEO_USERNAME'] }
-  # config.filter_sensitive_data('password') { ENV['GALILEO_PASSWORD'] }
 end
 
 begin

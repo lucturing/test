@@ -3,6 +3,7 @@ require 'csv'
 module Reports
   module Handlers
     class UserIndexCsv
+      include MathHelper
       include ApplicationHelper
       attr_reader :report
       delegate :generation_date, to: :report
@@ -77,7 +78,12 @@ module Reports
           'Debit Interchange',
           'Has Bill Reserve',
           'Has Goals',
-          'Has Recurring Credit'
+          'Has Recurring Credit',
+          'Median Daily Balance',
+          'Primary is PFM',
+          'Partner is PFM',
+          'Primary First Product',
+          'Partner First Product'
         ]
       end
 
@@ -133,6 +139,36 @@ module Reports
             creator_id: [user.id, user.partner&.id].compact
           ).active.exists?
 
+        med_account_balance =
+          if !account
+            0
+          else
+            median(
+              account.balance_snapshots.where(
+                recorded_at:
+                  generation_date.utc.beginning_of_month..generation_date.utc
+                    .end_of_month
+              ).pluck(:current_balance)
+            )
+          end
+
+        user_first_product =
+          if user.pfm_user.claimed_on &&
+               user.pfm_user.claimed_on < user.created_at
+            'MM'
+          else
+            'JC'
+          end
+
+        partner_first_product =
+          if !user.partner
+            ''
+          elsif user.partner.pfm_user.claimed_on &&
+                user.partner.pfm_user.claimed_on < user.partner.created_at
+            'MM'
+          else
+            'JC'
+          end
         [
           user.id,
           user.first_name,
@@ -166,7 +202,12 @@ module Reports
           cents_to_dollars_string(debit_interchange),
           user.bills.present?,
           user.goals.present?,
-          has_recurring_trans
+          has_recurring_trans,
+          med_account_balance,
+          user.pfm_user.env_initialized_on.present?,
+          user.partner&.pfm_user&.env_initialized_on.present?,
+          user_first_product,
+          partner_first_product
         ]
       end
 
