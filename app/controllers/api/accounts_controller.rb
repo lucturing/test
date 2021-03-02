@@ -6,9 +6,14 @@ class Api::AccountsController < Api::BaseController
   end
 
   def show
-    return render status: 404, json: { error: 'id must be present and valid' }
+    unless params[:id]
+      return render status: 404, json: { error: 'id must be present and valid' }
+    end
 
     account = current_user.accounts.find_by(id: params[:id])
+    unless account
+      return render status: 404, json: { error: 'id must be present and valid' }
+    end
     render status: 200, json: present_account(account)
   end
 

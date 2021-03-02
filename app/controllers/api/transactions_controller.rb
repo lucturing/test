@@ -1,10 +1,24 @@
 class Api::TransactionsController < Api::BaseController
   def index
-    return render status: 404, json: { error: 'id must be present and valid' }
+    unless params[:account_id]
+      return(
+        render status: 404,
+               json: {
+                 transactions: Tran.none,
+                 error: 'account_id must be present and valid'
+               }
+      )
+    end
 
-    account = current_user.accounts.find_by(id: params[:id])
+    account = current_user.accounts.find_by(id: params[:account_id])
     unless account
-      return render status: 404, json: { error: 'id must be present and valid' }
+      return(
+        render status: 404,
+               json: {
+                 transactions: Tran.none,
+                 error: 'account_id must be present and valid'
+               }
+      )
     end
 
     from =
@@ -15,6 +29,7 @@ class Api::TransactionsController < Api::BaseController
           return(
             render status: 404,
                    json: {
+                     transactions: Tran.none,
                      error:
                        'from date must be a valid date in format YYYY-MM-DD'
                    }
@@ -32,6 +47,7 @@ class Api::TransactionsController < Api::BaseController
           return(
             render status: 404,
                    json: {
+                     transactions: Tran.none,
                      error: 'to date must be a valid date in format YYYY-MM-DD'
                    }
           )
@@ -45,7 +61,8 @@ class Api::TransactionsController < Api::BaseController
              transactions:
                account.trans.where(occurred_at: from..to).map { |tx|
                  present_transaction(tx)
-               }
+               },
+             error: nil
            }
   end
 
@@ -56,7 +73,7 @@ class Api::TransactionsController < Api::BaseController
       name: tx.name,
       description: tx.description,
       occurred_at: tx.occurred_at,
-      category: tx.category.name,
+      category: tx.category&.name,
       pending: tx.pending
     }
   end

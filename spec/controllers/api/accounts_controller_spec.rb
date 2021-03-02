@@ -48,6 +48,25 @@ RSpec.describe Api::AccountsController, type: :controller do
 
   describe 'GET #show' do
     it 'returns the expected data' do
+      get :show,
+          {
+            params: {
+              client_id: api_client.client_id,
+              client_secret: api_client.client_secret,
+              user_token: user.email,
+              id: account.id
+            }
+          }
+      expect(response.status).to eq 200
+      expect(response.body).to eq(
+        {
+          id: account.id,
+          available_balance_in_cents: 0,
+          current_balance_in_cents: 0,
+          mask: account.mask,
+          name: 'Zeta Joint Cards Account'
+        }.to_json
+      )
     end
   end
 end
