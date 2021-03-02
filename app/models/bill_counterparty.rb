@@ -109,10 +109,7 @@ class BillCounterparty < ApplicationRecord
           begin
             bp.enroll_in_tp
           rescue BillPaymentRegistrationError => e
-            Raven.capture_message(
-              e.message,
-              extra: { bill_id: bill.id, date: d }
-            )
+            Raven.capture_message(e.message, extra: { bill_payment_id: bp.id })
           end
         end
       end
