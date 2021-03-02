@@ -16,6 +16,11 @@ module ApiRoutes
         get '/balances/show', to: 'balances#current_balance'
       end
 
+      namespace :api do
+        resources :accounts, only: %i[index show]
+        resources :transactions, only: %i[index]
+      end
+
       mount ActionCable.server, at: '/cable'
     end
   end
