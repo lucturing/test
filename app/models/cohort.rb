@@ -36,8 +36,10 @@ class Cohort < ApplicationRecord
       u = PfmUser.find_by(email: email)&.user
       return false unless u
       return true if u.cohort == self && u.partner.cohort == self
-      u.update(cohort: self)
-      u.partner.update(cohort: self)
+      u.update(cohort: self, features: (u.features + features).uniq)
+      u.partner.update(
+        cohort: self, features: (u.partner.features + features).uniq
+      )
     end
   end
 end
