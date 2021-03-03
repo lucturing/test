@@ -22,12 +22,15 @@ module Transfers
           processed_at: transfer.processed_at || Time.now.utc
         )
         ActivityEvent.create(
-          user: transfer.creator, event: Activity::Transfers::Errored::EVENT
+          user: transfer.creator,
+          event: Activity::Transfers::Errored::EVENT,
+          meta: { id: transfer.id }
         )
         if transfer.creator.partner
           ActivityEvent.create(
             user: transfer.creator.partner,
-            event: Activity::Transfers::Errored::EVENT
+            event: Activity::Transfers::Errored::EVENT,
+            meta: { id: transfer.id }
           )
         end
       end

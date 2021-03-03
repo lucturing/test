@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_11_06_185231) do
+ActiveRecord::Schema.define(version: 2021_03_03_180123) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
@@ -81,6 +81,7 @@ ActiveRecord::Schema.define(version: 2020_11_06_185231) do
     t.string "access_token_at_close"
     t.boolean "offline", default: false
     t.integer "promoted_to_account_id"
+    t.integer "jc_id"
     t.index ["access_token_at_close"], name: "index_accounts_on_access_token_at_close"
     t.index ["category"], name: "index_accounts_on_category"
     t.index ["closed_at"], name: "index_accounts_on_closed_at"
@@ -89,6 +90,7 @@ ActiveRecord::Schema.define(version: 2020_11_06_185231) do
     t.index ["first_processing_completed_at"], name: "index_accounts_on_first_processing_completed_at"
     t.index ["historical_processing_completed_at"], name: "index_accounts_on_historical_processing_completed_at"
     t.index ["institution_id"], name: "index_accounts_on_institution_id"
+    t.index ["jc_id"], name: "index_accounts_on_jc_id"
     t.index ["nickname"], name: "index_accounts_on_nickname"
     t.index ["offline"], name: "index_accounts_on_offline"
     t.index ["offlined_at"], name: "index_accounts_on_offlined_at"
@@ -99,6 +101,7 @@ ActiveRecord::Schema.define(version: 2020_11_06_185231) do
     t.index ["shadow"], name: "index_accounts_on_shadow"
     t.index ["system"], name: "index_accounts_on_system"
     t.index ["unlinked_at"], name: "index_accounts_on_unlinked_at"
+    t.index ["user_id", "jc_id"], name: "index_accounts_on_user_id_and_jc_id", unique: true
     t.index ["user_id"], name: "index_accounts_on_user_id"
     t.index ["visibility"], name: "index_accounts_on_visibility"
   end

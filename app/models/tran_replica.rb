@@ -1,3 +1,60 @@
+# == Schema Information
+#
+# Table name: trans
+#
+#  id                         :bigint           not null, primary key
+#  account_balance_in_cents   :bigint
+#  amount_in_cents            :bigint           not null
+#  check_number               :string
+#  code                       :string           default("other")
+#  description                :string
+#  display_date               :date
+#  fingerprint                :string
+#  merchant_hold_expires_at   :datetime
+#  name                       :string           not null
+#  occurred_at                :datetime
+#  original_category          :string           default("other expense"), not null
+#  original_description       :string
+#  original_name              :string
+#  pending                    :boolean          default(FALSE)
+#  processed_data_at          :datetime
+#  processed_notifications_at :datetime
+#  tp_type                    :string           default("purchase"), not null
+#  wire                       :string
+#  created_at                 :datetime         not null
+#  updated_at                 :datetime         not null
+#  account_id                 :integer          not null
+#  bill_payment_id            :integer
+#  category_editor_id         :integer
+#  category_id                :integer
+#  check_deposit_id           :integer
+#  goal_id                    :integer
+#  name_editor_id             :integer
+#  tp_ach_id                  :string
+#  tp_billpay_payment_id      :string
+#  tp_check_id                :string
+#  tp_id                      :string
+#  tp_wire_id                 :string
+#  transfer_id                :integer
+#  vendor_matcher_id          :integer
+#
+# Indexes
+#
+#  index_trans_on_account_id                  (account_id)
+#  index_trans_on_bill_payment_id             (bill_payment_id)
+#  index_trans_on_category_id                 (category_id)
+#  index_trans_on_check_deposit_id            (check_deposit_id)
+#  index_trans_on_code                        (code)
+#  index_trans_on_display_date                (display_date)
+#  index_trans_on_goal_id                     (goal_id)
+#  index_trans_on_occurred_at                 (occurred_at)
+#  index_trans_on_pending                     (pending)
+#  index_trans_on_processed_data_at           (processed_data_at)
+#  index_trans_on_processed_notifications_at  (processed_notifications_at)
+#  index_trans_on_tp_id                       (tp_id) UNIQUE
+#  index_trans_on_tp_type                     (tp_type)
+#  index_trans_on_vendor_matcher_id           (vendor_matcher_id)
+#
 class TranReplica < Tran
   self.table_name = 'trans'
 
