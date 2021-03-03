@@ -75,7 +75,7 @@ module Reports
           'Total Monthly Credits',
           'Sum of Total Monthly Debits',
           'Sum of Total Monthly Credits No Interest',
-          'Card Tx Count'
+          'Card Tx Count',
           'Card Tx Interchange',
           'Has Bill Reserve',
           'Has Goals',
