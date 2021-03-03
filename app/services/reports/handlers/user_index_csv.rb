@@ -83,7 +83,8 @@ module Reports
           'Primary is PFM',
           'Partner is PFM',
           'Primary First Product',
-          'Partner First Product'
+          'Partner First Product',
+          'Card Tx Count'
         ]
       end
 
@@ -207,7 +208,8 @@ module Reports
           user.pfm_user.env_initialized_on.present?,
           user.partner&.pfm_user&.env_initialized_on.present?,
           user_first_product,
-          partner_first_product
+          partner_first_product,
+          trans_in_range.hold.count
         ]
       end
 
