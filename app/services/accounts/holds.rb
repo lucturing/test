@@ -21,16 +21,26 @@ module Accounts
       end
 
       response.data.holds.map(&:with_indifferent_access).map do |hold|
-        holds <<
-          account.trans.create(
-            pending: true,
-            amount_in_cents:
-              to_debit_amount(float_str_to_cents_int(hold[:amount])),
-            description: hold[:desc],
-            name: hold[:desc],
-            occurred_at: hold[:created_at],
-            merchant_hold_expires_at: hold[:expires_at]
+        compound_key =
+          Base64.encode64(
+            "#{hold[:desc]}-#{hold[:created_at]}-#{hold[:amount]}"
           )
+        begin
+          tx =
+            account.trans.create(
+              pending: true,
+              amount_in_cents:
+                to_debit_amount(float_str_to_cents_int(hold[:amount])),
+              description: hold[:desc],
+              name: hold[:desc],
+              occurred_at: hold[:created_at],
+              merchant_hold_expires_at: hold[:expires_at],
+              tp_id: compound_key
+            )
+          holds << tx
+        rescue ActiveRecord::RecordNotUnique
+          next
+        end
       end
     end
 

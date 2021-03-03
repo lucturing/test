@@ -106,11 +106,12 @@ class BillPayment < ApplicationRecord
   end
 
   def editable?
-    autopay? ? Date.today < send_date : true
+    return true unless autopay?
+    Date.today < send_date
   end
 
   def autopay?
-    bill_counterparty ? bill_counterparty.payable? : false
+    will_deliver && bill_counterparty&.payable?
   end
 
   def eligible_for_remediation?
