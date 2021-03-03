@@ -51,7 +51,7 @@ class BillCounterparty < ApplicationRecord
   end
 
   def payable?
-    payment_method.in?(%w[check ach]) && tp_id
+    payment_method.in?(%w[check ach]) && tp_id.present?
   end
 
   def mark_deleted(deleter:)
