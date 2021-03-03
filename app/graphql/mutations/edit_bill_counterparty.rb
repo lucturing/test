@@ -90,7 +90,7 @@ module Mutations
             source: 'Mutations::EditBillCounterparty',
             data: { id: bcp.id, activated: true, **args }
           )
-          OpenStruct.new(bill_counterparty: bcp, bill: bill, errors: [])
+          OpenStruct.new(bill_counterparty: bcp, bill: bill&.reload, errors: [])
         else
           log_event(
             name: 'bill-counterparty-edited',
