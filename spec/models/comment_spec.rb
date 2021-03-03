@@ -7,6 +7,7 @@
 #  creator_type    :string           not null
 #  deleted_at      :datetime
 #  link_target     :string
+#  stripped_body   :string
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  conversation_id :integer

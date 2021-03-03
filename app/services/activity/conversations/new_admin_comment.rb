@@ -13,7 +13,7 @@ module Activity
         Alert.create(
           user: user,
           title: 'New 💌 from Zeta',
-          subtitle: comment.body.truncate(20),
+          subtitle: comment.stripped_body.truncate(20),
           event: EVENT,
           meta: meta.merge(grouping: 'messages'),
           source: comment.conversation
@@ -22,7 +22,7 @@ module Activity
         PushNotifications::Creator.new(
           user: user,
           title: 'Zeta sent you a message',
-          body: comment.body,
+          body: comment.stripped_body,
           event: EVENT,
           meta:
             meta.merge(

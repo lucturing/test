@@ -40,15 +40,7 @@ module Transfers
           canceled_at: Time.now.utc,
           canceled_by_user: false
         )
-        ActivityEvent.create(
-          user: transfer.creator, event: Activity::Transfers::Errored::EVENT
-        )
-        if transfer.creator.partner
-          ActivityEvent.create(
-            user: transfer.creator.partner,
-            event: Activity::Transfers::Errored::EVENT
-          )
-        end
+        notify_user_of_cancellation
 
         raise Transfers::ProcessingError.new(
                 "'from' must be an Account, Counterparty or a Goal"
@@ -61,15 +53,7 @@ module Transfers
           canceled_at: Time.now.utc,
           canceled_by_user: false
         )
-        ActivityEvent.create(
-          user: transfer.creator, event: Activity::Transfers::Errored::EVENT
-        )
-        if transfer.creator.partner
-          ActivityEvent.create(
-            user: transfer.creator.partner,
-            event: Activity::Transfers::Errored::EVENT
-          )
-        end
+        notify_user_of_cancellation
         raise Transfers::ProcessingError.new(
                 "'to' must be an Account, Counterparty or a Goal"
               )
@@ -78,19 +62,25 @@ module Transfers
       if transfer.involved_account.tp_locked
         transfer.cancel!(by_user: false)
         transfer.update(error_message: 'account is locked')
-        ActivityEvent.create(
-          user: transfer.creator, event: Activity::Transfers::Errored::EVENT
-        )
-
-        if transfer.creator.partner
-          ActivityEvent.create(
-            user: transfer.creator.partner,
-            event: Activity::Transfers::Errored::EVENT
-          )
-        end
+        notify_user_of_cancellation
         raise Transfers::ProcessingError.new(
                 'account locked, transfer will not be proccessed '
               )
+      end
+    end
+
+    def notify_user_of_cancellation
+      ActivityEvent.create(
+        user: transfer.creator,
+        event: Activity::Transfers::Errored::EVENT,
+        meta: { id: transfer.id }
+      )
+      if transfer.creator.partner
+        ActivityEvent.create(
+          user: transfer.creator.partner,
+          event: Activity::Transfers::Errored::EVENT,
+          meta: { id: transfer.id }
+        )
       end
     end
 
