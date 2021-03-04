@@ -16,7 +16,7 @@ class TransferMailer < ApplicationMailer
         mailer: 'returned'
       )
     end
-    headers['X-MC-Tags'] = 'check-deposit-returned'
+    headers['X-MC-Tags'] = 'transfer-returned'
 
     mail(
       to: @user.delivery_email,
@@ -48,7 +48,7 @@ class TransferMailer < ApplicationMailer
         mailer: 'error'
       )
     end
-    headers['X-MC-Tags'] = 'check-deposit-error'
+    headers['X-MC-Tags'] = 'transfer-error'
 
     mail(
       to: @user.delivery_email,
