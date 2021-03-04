@@ -77,7 +77,9 @@ module Reports
           'Sum of Total Monthly Credits No Interest',
           'Card Tx Count',
           'Card Tx Sum',
-          "Card Tx Interchange (#{Kpis::DashboardData::INTERCHANGE_RATE}%",
+          "Card Tx Interchange (#{
+            Kpis::DashboardData::INTERCHANGE_RATE * 100
+          }%",
           'Has Bill Reserve',
           'Has Goals',
           'Has Recurring Credit',
