@@ -24,7 +24,11 @@ module Activity
         ).create
 
         Alert.create(
-          user: user, title: title, subtitle: alert_body, event: EVENT
+          user: user,
+          title: title,
+          subtitle: alert_body,
+          event: EVENT,
+          source: goal
         )
       end
 
