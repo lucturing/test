@@ -47,10 +47,6 @@ RSpec.describe Treasury::Account do
                                                                                                                      }.to_json
                                                                                                                    )
                                                                                                                  )
-      expect(Raven).to receive(:capture_message).with(
-        "Account #{account.tp_id} could not be retrieved from TP",
-        extra: { account_id: account.id }
-      )
       expect(subject.retrieve).to eq OpenStruct.new
     end
   end

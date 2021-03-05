@@ -5,6 +5,7 @@
 #  id                   :bigint           not null, primary key
 #  archived_at          :datetime
 #  demo                 :boolean          default(FALSE), not null
+#  idempotency_key      :string           not null
 #  kyc_status           :string
 #  product              :string           not null
 #  response             :string
@@ -20,12 +21,13 @@
 #
 # Indexes
 #
-#  index_account_applications_on_account_id   (account_id)
-#  index_account_applications_on_archived_at  (archived_at)
-#  index_account_applications_on_demo         (demo)
-#  index_account_applications_on_product      (product)
-#  index_account_applications_on_status       (status)
-#  index_account_applications_on_user_ids     (user_ids) USING gin
+#  index_account_applications_on_account_id       (account_id)
+#  index_account_applications_on_archived_at      (archived_at)
+#  index_account_applications_on_demo             (demo)
+#  index_account_applications_on_idempotency_key  (idempotency_key) UNIQUE
+#  index_account_applications_on_product          (product)
+#  index_account_applications_on_status           (status)
+#  index_account_applications_on_user_ids         (user_ids) USING gin
 #
 
 FactoryBot.define do

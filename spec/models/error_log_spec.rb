@@ -3,6 +3,7 @@
 # Table name: error_logs
 #
 #  id          :bigint           not null, primary key
+#  data        :jsonb            not null
 #  location    :string
 #  message     :text             not null
 #  reviewed_at :datetime
