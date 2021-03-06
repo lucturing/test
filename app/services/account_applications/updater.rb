@@ -21,7 +21,11 @@ module AccountApplications
     def handle_success
       data = response.data
 
-      return false unless data&.status
+      unless data&.status
+        UpdaterJob.set(wait_until: 2.seconds.from_now).perform_later(
+          id: account_application.id
+        )
+      end
 
       account_application.update(
         status: data.status, kyc_status: (data.bankdata || {})['kyc_status']
@@ -33,7 +37,7 @@ module AccountApplications
         handle_manual_review
       elsif data.account_id
         handle_approved
-      elsif data.status.in?(%w[unsubmitted submitted processing])
+      else
         UpdaterJob.set(wait_until: 2.seconds.from_now).perform_later(
           id: account_application.id
         )
