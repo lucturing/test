@@ -87,11 +87,9 @@ module AccountApplications
           account_application: account_application
         ).process
       else
-        if account_application.persisted?
-          AccountApplications::UpdaterJob.perform_later(
-            id: account_application.id
-          )
-        end
+        AccountApplications::UpdaterJob.perform_later(
+          id: account_application.id
+        )
       end
       account_application
     end
