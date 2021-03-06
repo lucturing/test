@@ -95,12 +95,19 @@ module Mutations
           log_event(
             name: 'bill-counterparty-edited',
             source: 'Mutations::EditBillCounterparty',
-            data: { id: bcp.id, activated: false, **args }
+            data: {
+              id: bcp.id, activated: false, **args, tp_data: response.data
+            }
           )
           OpenStruct.new(
             bill_counterparty: bcp,
             bill: bill,
-            errors: [error_response('id', 'could not be activated.')]
+            errors: [
+              error_response(
+                'id',
+                'Sorry, this bill cant be activated at this time.'
+              )
+            ]
           )
         end
       else

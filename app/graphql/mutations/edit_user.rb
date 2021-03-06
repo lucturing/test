@@ -71,8 +71,12 @@ module Mutations
       end
 
       to_update = {}
-      to_update[:first_name] = args[:first_name] if args[:first_name].present?
-      to_update[:last_name] = args[:last_name] if args[:last_name].present?
+      if args[:first_name].present?
+        to_update[:first_name] = args[:first_name].strip
+      end
+      if args[:last_name].present?
+        to_update[:last_name] = args[:last_name].strip
+      end
       if args[:preferences]
         prefs =
           begin

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_03_03_203930) do
+ActiveRecord::Schema.define(version: 2021_03_05_175211) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -41,9 +41,11 @@ ActiveRecord::Schema.define(version: 2021_03_03_203930) do
     t.boolean "demo", default: false, null: false
     t.datetime "archived_at"
     t.integer "archiver_id"
+    t.string "idempotency_key", null: false
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
+    t.index ["idempotency_key"], name: "index_account_applications_on_idempotency_key", unique: true
     t.index ["product"], name: "index_account_applications_on_product"
     t.index ["status"], name: "index_account_applications_on_status"
     t.index ["user_ids"], name: "index_account_applications_on_user_ids", using: :gin
@@ -668,6 +670,7 @@ ActiveRecord::Schema.define(version: 2021_03_03_203930) do
     t.datetime "reviewed_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.jsonb "data", default: {}, null: false
     t.index ["reviewed_at"], name: "index_error_logs_on_reviewed_at"
     t.index ["source_id", "source_type"], name: "index_error_logs_on_source_id_and_source_type"
   end

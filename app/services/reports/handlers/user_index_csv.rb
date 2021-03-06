@@ -75,7 +75,11 @@ module Reports
           'Total Monthly Credits',
           'Sum of Total Monthly Debits',
           'Sum of Total Monthly Credits No Interest',
-          'Debit Interchange',
+          'Card Tx Count',
+          'Card Tx Sum',
+          "Card Tx Interchange (#{
+            Kpis::DashboardData::INTERCHANGE_RATE * 100
+          }%",
           'Has Bill Reserve',
           'Has Goals',
           'Has Recurring Credit',
@@ -83,8 +87,7 @@ module Reports
           'Primary is PFM',
           'Partner is PFM',
           'Primary First Product',
-          'Partner First Product',
-          'Card Tx Count'
+          'Partner First Product'
         ]
       end
 
@@ -131,9 +134,8 @@ module Reports
         total_credits_without_interest = total_credits.sum(:amount_in_cents)
         total_debits = account ? real_trans.debit : Tran.none
         sum_of_total_debits = total_debits.sum(:amount_in_cents).abs
-        debit_interchange =
-          trans_in_range.hold.sum(:amount_in_cents) *
-            Kpis::DashboardData::INTERCHANGE_RATE
+        card_tx_sum = trans_in_range.hold.sum(:amount_in_cents)
+        debit_interchange = card_tx_sum * Kpis::DashboardData::INTERCHANGE_RATE
 
         has_recurring_trans =
           RecurringTransfer.where(
@@ -200,6 +202,8 @@ module Reports
           total_credits.count,
           cents_to_dollars_string(sum_of_total_debits),
           cents_to_dollars_string(total_credits_without_interest),
+          trans_in_range.hold.count,
+          cents_to_dollars_string(card_tx_sum),
           cents_to_dollars_string(debit_interchange),
           user.bills.present?,
           user.goals.present?,
@@ -208,8 +212,7 @@ module Reports
           user.pfm_user.env_initialized_on.present?,
           user.partner&.pfm_user&.env_initialized_on.present?,
           user_first_product,
-          partner_first_product,
-          trans_in_range.hold.count
+          partner_first_product
         ]
       end
 

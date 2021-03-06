@@ -14,30 +14,25 @@ module Treasury
     def retrieve
       return OpenStruct.new if account.demo?
       response = full_response
+      return response.data if response.success?
 
-      if response.success?
-        response.data
-      else
-        # retry one more time
+      ErrorLog.create(
+        data: response.to_h,
+        location: 'Treasury::Account#retrieve',
+        message: 'account_retrieval_failed',
+        source: account
+      )
 
-        if Treasury::UptimeDetector.online? &&
-             ENV['SERVER_ENV'].in?(%w[test production])
-          sleep(2)
-          response = full_response
+      # retry one more time
 
-          if response.success?
-            return response.data
-          else
-            if account.updated_at < 6.hours.ago
-              Raven.capture_message(
-                "Account #{account.tp_id} could not be retrieved from TP",
-                extra: { account_id: account.id }
-              )
-            end
-          end
-        end
-        return OpenStruct.new
+      if Treasury::UptimeDetector.online? &&
+           ENV['SERVER_ENV'].in?(%w[test production])
+        sleep(2)
+        response = full_response
+
+        return response.data if response.success?
       end
+      return OpenStruct.new
     end
 
     def update(id:)

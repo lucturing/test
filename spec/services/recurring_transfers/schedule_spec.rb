@@ -74,6 +74,14 @@ RSpec.describe RecurringTransfers::Schedule do
         expected = d + 6.day #2020-06-24
         Timecop.freeze(d) { expect(subject.date_one).to eq expected }
       end
+
+      it 'returns the expected date on a bye week' do
+        d = Time.parse('2021-02-26 00:00:00 PST')
+        xfer.update(starts_at: d, day_one: 6)
+        Timecop.freeze(Time.parse('2021-02-26 19:00:00 PST')) do
+          expect(subject.date_one).to eq Time.parse('2021-03-12 10:45:00 PST')
+        end
+      end
     end
 
     %w[onetime monthly yearly semi_monthly semi_yearly].map do |freq|

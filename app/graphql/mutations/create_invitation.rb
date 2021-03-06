@@ -76,6 +76,27 @@ module Mutations
         )
       end
 
+      if email.downcase == current_user.email.downcase
+        log_event(
+          name: 'invitation-creation-failed',
+          source: 'Mutations::CreateInvitation',
+          data: {
+            errors: [
+              error_response('email', 'is the same as the logged in user email')
+            ]
+          }
+        )
+        return(
+          OpenStruct.new(
+            invitation: nil,
+            errors: [
+              error_response('email', 'Cannot be your own email address')
+            ],
+            pending_invitation_token: nil
+          )
+        )
+      end
+
       invitation = nil
       if current_user.invitations.unclaimed.empty?
         clean_number = phone_number.gsub(/\D+/, '')
