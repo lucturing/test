@@ -129,6 +129,11 @@ class Transfer < ApplicationRecord
     is_for
   end
 
+  def can_process_now?
+    return false unless process_at
+    process_at.to_date <= Date.today
+  end
+
   def estimate_completion
     self.completion_estimate =
       Transfers::CompletionEstimator.new(transfer: self).estimate

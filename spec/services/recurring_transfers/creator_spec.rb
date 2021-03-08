@@ -172,8 +172,11 @@ RSpec.describe RecurringTransfers::Creator do
       expect(creator.handle_instant_book_processing).to eq nil
     end
 
-    it 'calls the processor for the transfer' do
+    it 'calls the processor for the transfer if the transfer is processable now' do
       processor = Transfers::Processor.new(transfer: build(:transfer))
+      expect_any_instance_of(Transfer).to receive(
+        :can_process_now?
+      ).and_return true
       expect(processor).to receive(:process)
       expect(Transfers::Processor).to receive(:new).with(
         transfer: creator.obj.transfers.first
@@ -186,6 +189,9 @@ RSpec.describe RecurringTransfers::Creator do
       expect(processor).to receive(:process).and_raise FailedTransferError.new(
                                     'hi'
                                   )
+      allow_any_instance_of(Transfer).to receive(
+        :can_process_now?
+      ).and_return true
       expect(Transfers::Processor).to receive(:new).with(
         transfer: creator.obj.transfers.first
       ).and_return processor
@@ -199,6 +205,9 @@ RSpec.describe RecurringTransfers::Creator do
       expect(processor).to receive(
         :process
       ).and_raise InsufficientGoalFundsError.new('hi')
+      allow_any_instance_of(Transfer).to receive(
+        :can_process_now?
+      ).and_return true
       expect(Transfers::Processor).to receive(:new).with(
         transfer: creator.obj.transfers.first
       ).and_return processor
