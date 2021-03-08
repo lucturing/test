@@ -105,16 +105,17 @@ class Bill < ApplicationRecord
 
   def cancel_upcoming_payments(user:)
     if bill_counterparty&.payable?
+      # cancel all to-be-delivered payments in the future
       upcoming_payments.where('send_date > ?', Date.today).map do |bp|
         bp.mark_canceled(canceler: user)
       end
+      # cancel all will-not-deliver payments from prior to setting up autopay
       bill_payments.where(will_deliver: false).unpaid.not_canceled.map do |bp|
         bp.mark_canceled(canceler: user)
       end
     else
-      upcoming_or_uncashed_bill_payments.map do |bp|
-        bp.mark_canceled(canceler: user)
-      end
+      bill_payments.where(tp_status: [nil, 'hold', 'pending', 'sent'])
+        .not_canceled.unpaid.map { |bp| bp.mark_canceled(canceler: user) }
     end
   end
 
