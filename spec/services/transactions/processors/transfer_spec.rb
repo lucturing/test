@@ -174,7 +174,8 @@ RSpec.describe Transactions::Processors::Transfer do
     it 'returns Zeta for multiple disbursements' do
       xfer.disbursements.create(
         effects: [
-          { to_id: account.id, to_type: 'Account', amount_in_cents: 100 }
+          { to_id: account.id, to_type: 'Account', amount_in_cents: 100 },
+          { to_id: account.id, to_type: 'Account', amount_in_cents: 150 }
         ]
       )
       expect(subject.to_name).to eq 'Zeta'
@@ -196,6 +197,25 @@ RSpec.describe Transactions::Processors::Transfer do
       xfer.from = counterparty
       xfer.to = account
       expect(subject.to_name).to eq 'Available to Spend'
+    end
+
+    context 'for a credit transfer to a goal as a single disbursement' do
+      it 'returns the correct name' do
+        xfer.disbursements.destroy_all
+        goal =
+          create(
+            :goal,
+            creator: xfer.creator,
+            user_ids: [xfer.creator_id],
+            nickname: 'My Goal'
+          )
+        disb =
+          xfer.disbursements.create!(
+            effects: [{ to_id: goal.id, to_type: 'Goal' }],
+            creator: xfer.creator
+          )
+        expect(subject.to_name).to eq 'My Goal'
+      end
     end
   end
 end
