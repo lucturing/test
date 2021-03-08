@@ -71,9 +71,12 @@ module Mutations
         user = current_user.partner
         partner = current_user
       end
-      account_app = Treasury::Apply.new(user: user, partner: partner).submit
+      submitter =
+        AccountApplications::Submitter.new(user: user, partner: partner)
+      submitter.process
+      account_app = submitter.account_application
 
-      if account_app.persisted?
+      if account_app.persisted? && account_app.tp_id.present?
         log_event(
           name: 'account-app-submitted',
           source: 'Mutations::SubmitAccountApplication',

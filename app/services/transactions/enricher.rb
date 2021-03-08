@@ -59,12 +59,6 @@ module Transactions
       end
     end
 
-    def update_check_deposit
-      t.update(
-        category: other_income_cat, original_category: other_income_cat.name
-      )
-    end
-
     def enrich_from_bureau
       enrichment =
         Bureau.new.enrich(trans: transactions.select(&:eligible_for_enrichment))

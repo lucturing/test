@@ -39,6 +39,9 @@ module Activity
 
       def push_body
         if transfer.creator_id == user.id
+          if transfer.error_category == 'counterparty'
+            return 'Your transfer was not completed. Tap for more information.'
+          end
           if transfer.recurring_transfer_id
             "There aren't enough funds to complete your #{
               transfer.recurring_transfer.frequency.humanize(capitalize: false)

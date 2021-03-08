@@ -17,7 +17,9 @@ module RecurringTransfers
     end
 
     def date_one
-      d = starts_at < Time.now.utc ? Time.now.utc : starts_at
+      d = starts_at
+      d = d + modifier while d < Time.now.utc unless frequency == 'onetime'
+
       if frequency.in? %w[weekly every_other_week]
         # day one is 1-7. wday is 0-6
         d += 1.day while d.wday != (day_one - 1)
