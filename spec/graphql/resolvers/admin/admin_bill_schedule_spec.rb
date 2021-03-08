@@ -27,6 +27,7 @@ describe Resolvers::Admin::BillSchedule do
 
   let!(:expected_response) do
     %w[
+      2021-03-08
       2021-04-08
       2021-05-08
       2021-06-08
@@ -38,7 +39,6 @@ describe Resolvers::Admin::BillSchedule do
       2021-12-08
       2022-01-08
       2022-02-08
-      2022-03-08
     ]
   end
 
@@ -60,8 +60,10 @@ describe Resolvers::Admin::BillSchedule do
       end
 
       it 'returns the expected dates for a monthly bill schedule' do
-        r = subject.resolve(bill_id: bill.id)
-        expect(r).to eq expected_response
+        Timecop.freeze(bill.starts_on - 1.day) do
+          r = subject.resolve(bill_id: bill.id)
+          expect(r).to eq expected_response
+        end
       end
     end
   end
@@ -82,7 +84,9 @@ describe Resolvers::Admin::BillSchedule do
       end
 
       it 'should return the expected response' do
-        expect(response.data['adminBillSchedule']).to eq(expected_response)
+        Timecop.freeze(bill.starts_on - 1.day) do
+          expect(response.data['adminBillSchedule']).to eq(expected_response)
+        end
       end
     end
   end
