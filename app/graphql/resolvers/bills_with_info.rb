@@ -14,12 +14,16 @@ module Resolvers
 
       if filter == 'upcoming'
         bills =
-          bills.joins(:bill_payments).where(
+          ::Bill.where(account_id: current_user.accounts.map(&:id)).joins(
+            :bill_payments
+          ).where(
             bill_payments: {
               canceled_at: nil,
               tp_status: [nil, 'pending', 'processing', 'sent'],
+              transaction_appeared_at: nil,
               due_date:
-                Date.today..current_user.main_account.bill_reserve_window_end
+                1.month.ago.to_date..current_user.main_account
+                  .bill_reserve_window_end
             }
           ).distinct(:id)
       end

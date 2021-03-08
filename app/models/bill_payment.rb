@@ -66,7 +66,7 @@ class BillPayment < ApplicationRecord
   scope :unpaid, -> { where(transaction_appeared_at: nil) }
   scope :paid, -> { where.not(transaction_appeared_at: nil) }
   scope :eligible_for_transaction_association,
-        -> { unpaid.where(context: 'billpay') }
+        -> { not_canceled.unpaid.where(context: 'billpay') }
 
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
@@ -96,17 +96,22 @@ class BillPayment < ApplicationRecord
     end
   end
 
+  def error
+    tp_error
+  end
+
   def should_update_prediction_data?
     saved_change_to_amount_in_cents? || saved_change_to_canceled_at? ||
       saved_change_to_transaction_appeared_at? || saved_change_to_tp_status?
   end
 
   def editable?
-    autopay? ? Date.today < send_date : true
+    return true unless autopay?
+    Date.today < send_date
   end
 
   def autopay?
-    bill_counterparty ? bill_counterparty.payable? : true
+    will_deliver && bill_counterparty&.payable?
   end
 
   def eligible_for_remediation?

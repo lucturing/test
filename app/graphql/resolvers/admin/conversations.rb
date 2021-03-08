@@ -14,22 +14,28 @@ module Resolvers
 
       def resolve(filter: 'open', sub_filter: nil, page: 1, user_id: nil)
         unless current_admin
-          return OpenStruct.new(conversations: [], page_count: 1)
+          return(
+            OpenStruct.new(
+              conversations: [], page_count: 1, unread_conversations: 0
+            )
+          )
         end
 
         if user_id
           user = ::User.find_by(id: user_id)
+          convos =
+            user.conversations.where(
+              code: [
+                ::Conversation::SUPPORT_CODE,
+                ::Conversation::LOCKED_CODE,
+                ::Conversation::PRODUCT_CODE
+              ]
+            )
           return(
             OpenStruct.new(
-              conversations:
-                user.conversations.where(
-                  code: [
-                    ::Conversation::SUPPORT_CODE,
-                    ::Conversation::LOCKED_CODE,
-                    ::Conversation::PRODUCT_CODE
-                  ]
-                ),
-              page_count: 1
+              conversations: convos,
+              page_count: 1,
+              unread_conversations: convos.where(status: 'unread').count
             )
           )
         end
@@ -38,13 +44,17 @@ module Resolvers
           ::Conversation.includes(:comments).order('comments.created_at DESC')
             .where(helpdesk: true)
 
+        support_convos =
+          convos.where(
+            code: [::Conversation::SUPPORT_CODE, ::Conversation::LOCKED_CODE]
+          )
+        unread_convo_count = support_convos.where(status: 'unread').count
+
         convos =
           if filter == 'non support'
             convos.where(code: ::Conversation::PRODUCT_CODE)
           else
-            convos.where(
-              code: [::Conversation::SUPPORT_CODE, ::Conversation::LOCKED_CODE]
-            )
+            support_convos
           end
 
         convos =
@@ -63,7 +73,8 @@ module Resolvers
         return(
           OpenStruct.new(
             conversations: convos.paginate(page: page, per_page: PER_PAGE),
-            page_count: (convos.count.to_f / PER_PAGE).ceil
+            page_count: (convos.count.to_f / PER_PAGE).ceil,
+            unread_conversations: unread_convo_count
           )
         )
       end

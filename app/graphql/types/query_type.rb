@@ -58,9 +58,12 @@ class Types::QueryType < Types::BaseObject
   field :admin_account_balances, resolver: Resolvers::Admin::AccountBalances
   field :admin_analytics_events, resolver: Resolvers::Admin::AnalyticsEvents
   field :admin_beta_emails, resolver: Resolvers::Admin::BetaEmails
+  field :admin_bills, resolver: Resolvers::Admin::Bills
+  field :admin_bill_schedule, resolver: Resolvers::Admin::BillSchedule
   field :admin_card_issue_records, resolver: Resolvers::Admin::CardIssueRecords
   field :admin_category_trackings,
         resolver: Resolvers::Admin::AdminCategoryTrackings
+  field :admin_check_deposits, resolver: Resolvers::Admin::CheckDeposits
   field :admin_cohorts, resolver: Resolvers::Admin::Cohorts
   field :admin_content_updates, resolver: Resolvers::Admin::ContentUpdates
   field :admin_concierges, resolver: Resolvers::Admin::Concierges
@@ -71,6 +74,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_cx_emails, resolver: Resolvers::Admin::CxEmails
   field :admin_email_logs, resolver: Resolvers::Admin::AdminEmailLogs
   field :admin_features, resolver: Resolvers::Admin::Features
+  field :admin_goals, resolver: Resolvers::Admin::Goals
   field :admin_kpi_records, resolver: Resolvers::Admin::KpiRecords
   field :admin_notes, resolver: Resolvers::Admin::AdminNotes
   field :admin_person_tp_data, resolver: Resolvers::Admin::PersonTpData

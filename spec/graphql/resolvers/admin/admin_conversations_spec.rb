@@ -21,7 +21,9 @@ describe Resolvers::Admin::Conversations do
 
     it 'returns an error response' do
       expect(subject.resolve).to eq OpenStruct.new(
-           conversations: Conversation.none, page_count: 1
+           conversations: Conversation.none,
+           page_count: 1,
+           unread_conversations: 0
          )
     end
   end
@@ -29,14 +31,16 @@ describe Resolvers::Admin::Conversations do
   context 'with an authenticated admin' do
     it 'returns conversations with no filtering' do
       expect(subject.resolve).to eq OpenStruct.new(
-           conversations: [convo, convo2], page_count: 1
+           conversations: [convo, convo2],
+           page_count: 1,
+           unread_conversations: 2
          )
     end
 
     it ' returns conversations with a filter of mine' do
       convo.update(assigned_admin_id: admin.id)
       expect(subject.resolve(filter: 'mine')).to eq OpenStruct.new(
-           conversations: [convo], page_count: 1
+           conversations: [convo], page_count: 1, unread_conversations: 2
          )
     end
   end

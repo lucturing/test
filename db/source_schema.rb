@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_02_25_193646) do
+ActiveRecord::Schema.define(version: 2021_03_03_203930) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -200,6 +200,30 @@ ActiveRecord::Schema.define(version: 2021_02_25_193646) do
     t.string "duuid"
     t.index ["reportable_identity_id"], name: "index_analytics_events_on_reportable_identity_id"
     t.index ["user_id"], name: "index_analytics_events_on_user_id"
+  end
+
+  create_table "api_client_trackings", force: :cascade do |t|
+    t.integer "api_client_id", null: false
+    t.integer "source_id", null: false
+    t.string "source_type", null: false
+    t.datetime "deactivated_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["api_client_id"], name: "index_api_client_trackings_on_api_client_id"
+    t.index ["deactivated_at"], name: "index_api_client_trackings_on_deactivated_at"
+    t.index ["source_id", "source_type"], name: "index_api_client_trackings_on_source_id_and_source_type"
+  end
+
+  create_table "api_clients", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "client_id", null: false
+    t.string "client_secret", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "webhook_url"
+    t.index ["client_id", "client_secret"], name: "index_api_clients_on_client_id_and_client_secret"
+    t.index ["client_id"], name: "index_api_clients_on_client_id", unique: true
+    t.index ["client_secret"], name: "index_api_clients_on_client_secret", unique: true
   end
 
   create_table "balance_snapshots", force: :cascade do |t|
@@ -442,6 +466,7 @@ ActiveRecord::Schema.define(version: 2021_02_25_193646) do
     t.datetime "deleted_by_id"
     t.string "creator_type", null: false
     t.string "link_target"
+    t.string "stripped_body"
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
     t.index ["creator_type", "creator_id"], name: "index_comments_on_creator_type_and_creator_id"
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"
@@ -1217,6 +1242,15 @@ ActiveRecord::Schema.define(version: 2021_02_25_193646) do
     t.index ["account_id"], name: "index_watchdog_events_on_account_id"
     t.index ["event"], name: "index_watchdog_events_on_event"
     t.index ["user_id"], name: "index_watchdog_events_on_user_id"
+  end
+
+  create_table "webhook_messages", force: :cascade do |t|
+    t.integer "api_client_id", null: false
+    t.string "message", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "processed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
   create_table "webhook_records", force: :cascade do |t|

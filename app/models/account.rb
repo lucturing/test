@@ -66,6 +66,7 @@ class Account < ApplicationRecord
   has_many :statements
   has_many :card_issue_records
   has_many :possible_trans
+  has_many :api_client_trackings, as: :source
 
   has_paper_trail only: %i[tp_locked status]
 
@@ -258,5 +259,9 @@ class Account < ApplicationRecord
 
   def bill_reserve_window_end
     Date.today + bill_reserve_window_days.days
+  end
+
+  def eligible_for_user_refresh?
+    last_balance_updates_at < 5.minutes.ago
   end
 end

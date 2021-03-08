@@ -13,7 +13,7 @@ module Activity
       end
 
       def body
-        comment.body.truncate(100)
+        comment.stripped_body.truncate(100)
       end
 
       def process

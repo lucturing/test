@@ -311,6 +311,7 @@ GEM
     rb-fsevent (0.10.4)
     rb-inotify (0.10.1)
       ffi (~> 1.0)
+    redcarpet (3.5.1)
     redis (4.2.1)
     regexp_parser (1.7.1)
     request_store (1.5.0)
@@ -497,6 +498,7 @@ DEPENDENCIES
   rack-cors
   rack-timeout
   rails (~> 6.0.3)
+  redcarpet
   rspec-rails
   rubocop
   rubocop-rspec

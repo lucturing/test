@@ -84,6 +84,36 @@ RSpec.describe Accounts::Holds do
         expect(tran.name).to eq hold_data['desc']
       end
     end
+
+    it 'safely handles duplicates' do
+      holds = [
+        {
+          'amount' => '20.95',
+          'created_at' => '2020-10-21T18:53:00Z',
+          'expires_at' => '2020-10-26T00:00:00Z',
+          'desc' => 'PEETSCOFFEE/MIGHTYLE EMERYVILLE CA US'
+        },
+        {
+          'amount' => '20.95',
+          'created_at' => '2020-10-21T18:53:00Z',
+          'expires_at' => '2020-10-26T00:00:00Z',
+          'desc' => 'PEETSCOFFEE/MIGHTYLE EMERYVILLE CA US'
+        }
+      ]
+      expect_any_instance_of(Treasury::Hold).to receive(
+        :retrieve
+      ).and_return OpenStruct.new(
+                                      data:
+                                        OpenStruct.new(
+                                          id: account.tp_id,
+                                          total_hold_amount: '20.95',
+                                          holds: holds
+                                        )
+                                    )
+      expect { subject.refresh }.to_not raise_error
+      account.reload
+      expect(account.trans.pending.count).to eq 1
+    end
   end
 
   describe '#float_str_to_cents_int' do

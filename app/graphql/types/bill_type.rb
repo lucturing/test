@@ -5,6 +5,10 @@ module Types
     field :id, ID, null: true
     field :amount_basis, String, null: true
     field :amount_in_cents, Integer, null: true
+    field :autopay_enabled_at, String, null: true
+    def autopay_enabled_at
+      @object.autopay_enabled_at&.iso8601
+    end
     field :bill_payments, [Types::BillPaymentType], null: true
     def bill_payments
       if @object.bill_payments.respond_to?(:not_user_canceled_upcoming_payments)

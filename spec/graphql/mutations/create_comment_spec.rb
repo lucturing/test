@@ -420,6 +420,8 @@ describe Mutations::CreateComment do
             comments {
               id
               body
+              createdAt
+              strippedBody
               conversation {
                 id
                 sourceId
@@ -457,6 +459,9 @@ describe Mutations::CreateComment do
         comment = response.data['createComment']['comments'][0]
         expect(comment['id']).to_not eq nil
         expect(comment['body']).to eq 'new name'
+        expect(comment['strippedBody']).to eq 'new name'
+        expect(comment['createdAt']).to be_a String
+        expect(DateTime.parse(comment['createdAt']).to_date).to eq Date.today
         expect(comment['linkTarget']).to eq nil
         expect(comment['conversation']['sourceId']).to eq source.id.to_s
         expect(comment['conversation']['sourceType']).to eq source.class.to_s

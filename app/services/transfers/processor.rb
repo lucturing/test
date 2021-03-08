@@ -34,26 +34,13 @@ module Transfers
     end
 
     def validate_transfer
-      if transfer.processed_at.present?
-        raise Transfers::AlreadyProcessedError.new(
-                "#{transfer.id} has already been processed"
-              )
-      end
       unless from.class.to_s.in?(%w[Goal Counterparty Account])
         transfer.update(
           error_message: 'invalid from_type',
           canceled_at: Time.now.utc,
           canceled_by_user: false
         )
-        ActivityEvent.create(
-          user: transfer.creator, event: Activity::Transfers::Errored::EVENT
-        )
-        if transfer.creator.partner
-          ActivityEvent.create(
-            user: transfer.creator.partner,
-            event: Activity::Transfers::Errored::EVENT
-          )
-        end
+        notify_user_of_cancellation
 
         raise Transfers::ProcessingError.new(
                 "'from' must be an Account, Counterparty or a Goal"
@@ -66,15 +53,7 @@ module Transfers
           canceled_at: Time.now.utc,
           canceled_by_user: false
         )
-        ActivityEvent.create(
-          user: transfer.creator, event: Activity::Transfers::Errored::EVENT
-        )
-        if transfer.creator.partner
-          ActivityEvent.create(
-            user: transfer.creator.partner,
-            event: Activity::Transfers::Errored::EVENT
-          )
-        end
+        notify_user_of_cancellation
         raise Transfers::ProcessingError.new(
                 "'to' must be an Account, Counterparty or a Goal"
               )
@@ -83,19 +62,25 @@ module Transfers
       if transfer.involved_account.tp_locked
         transfer.cancel!(by_user: false)
         transfer.update(error_message: 'account is locked')
-        ActivityEvent.create(
-          user: transfer.creator, event: Activity::Transfers::Errored::EVENT
-        )
-
-        if transfer.creator.partner
-          ActivityEvent.create(
-            user: transfer.creator.partner,
-            event: Activity::Transfers::Errored::EVENT
-          )
-        end
+        notify_user_of_cancellation
         raise Transfers::ProcessingError.new(
                 'account locked, transfer will not be proccessed '
               )
+      end
+    end
+
+    def notify_user_of_cancellation
+      ActivityEvent.create(
+        user: transfer.creator,
+        event: Activity::Transfers::Errored::EVENT,
+        meta: { id: transfer.id }
+      )
+      if transfer.creator.partner
+        ActivityEvent.create(
+          user: transfer.creator.partner,
+          event: Activity::Transfers::Errored::EVENT,
+          meta: { id: transfer.id }
+        )
       end
     end
 
@@ -119,16 +104,24 @@ module Transfers
     end
 
     def process(raise_errors: false)
+      if transfer.processed_at.present?
+        if raise_errors
+          raise Transfers::AlreadyProcessedError.new(
+                  "#{transfer.id} has already been processed"
+                )
+        else
+          return false
+        end
+      end
       validate_transfer
       transfer.update(status: 'submitting')
       begin
         handler.new(transfer: transfer).process
-      rescue FailedTransferError, InsufficientGoalFundsError => e
+      rescue FailedTransferError => e
         Raven.capture_message(e.message, extra: { transfer_id: transfer.id })
         raise e if raise_errors
-      rescue AlreadyProcessedError => e
-        Raven.capture_message(e.message, extra: { transfer_id: transfer.id })
-        # dont error out
+      rescue InsufficientGoalFundsError, AlreadyProcessedError => e
+        raise e if raise_errors
       ensure
         post_process
       end

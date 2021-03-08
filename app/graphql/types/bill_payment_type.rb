@@ -54,5 +54,7 @@ module Types
 
     field :tp_id, String, null: true
     field :will_deliver, Boolean, null: true
+
+    field :error, String, null: true
   end
 end

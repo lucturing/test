@@ -3,6 +3,7 @@ require 'csv'
 module Reports
   module Handlers
     class UserIndexCsv
+      include MathHelper
       include ApplicationHelper
       attr_reader :report
       delegate :generation_date, to: :report
@@ -74,10 +75,19 @@ module Reports
           'Total Monthly Credits',
           'Sum of Total Monthly Debits',
           'Sum of Total Monthly Credits No Interest',
-          'Debit Interchange',
+          'Card Tx Count',
+          'Card Tx Sum',
+          "Card Tx Interchange (#{
+            Kpis::DashboardData::INTERCHANGE_RATE * 100
+          }%",
           'Has Bill Reserve',
           'Has Goals',
-          'Has Recurring Credit'
+          'Has Recurring Credit',
+          'Median Daily Balance',
+          'Primary is PFM',
+          'Partner is PFM',
+          'Primary First Product',
+          'Partner First Product'
         ]
       end
 
@@ -124,15 +134,44 @@ module Reports
         total_credits_without_interest = total_credits.sum(:amount_in_cents)
         total_debits = account ? real_trans.debit : Tran.none
         sum_of_total_debits = total_debits.sum(:amount_in_cents).abs
-        debit_interchange =
-          trans_in_range.hold.sum(:amount_in_cents) *
-            Kpis::DashboardData::INTERCHANGE_RATE
+        card_tx_sum = trans_in_range.hold.sum(:amount_in_cents)
+        debit_interchange = card_tx_sum * Kpis::DashboardData::INTERCHANGE_RATE
 
         has_recurring_trans =
           RecurringTransfer.where(
             creator_id: [user.id, user.partner&.id].compact
           ).active.exists?
 
+        med_account_balance =
+          if !account
+            0
+          else
+            median(
+              account.balance_snapshots.where(
+                recorded_at:
+                  generation_date.utc.beginning_of_month..generation_date.utc
+                    .end_of_month
+              ).pluck(:current_balance)
+            )
+          end
+
+        user_first_product =
+          if user.pfm_user.claimed_on &&
+               user.pfm_user.claimed_on < user.created_at
+            'MM'
+          else
+            'JC'
+          end
+
+        partner_first_product =
+          if !user.partner
+            ''
+          elsif user.partner.pfm_user.claimed_on &&
+                user.partner.pfm_user.claimed_on < user.partner.created_at
+            'MM'
+          else
+            'JC'
+          end
         [
           user.id,
           user.first_name,
@@ -163,10 +202,17 @@ module Reports
           total_credits.count,
           cents_to_dollars_string(sum_of_total_debits),
           cents_to_dollars_string(total_credits_without_interest),
+          trans_in_range.hold.count,
+          cents_to_dollars_string(card_tx_sum),
           cents_to_dollars_string(debit_interchange),
           user.bills.present?,
           user.goals.present?,
-          has_recurring_trans
+          has_recurring_trans,
+          cents_to_dollars_string(med_account_balance),
+          user.pfm_user.env_initialized_on.present?,
+          user.partner&.pfm_user&.env_initialized_on.present?,
+          user_first_product,
+          partner_first_product
         ]
       end
 

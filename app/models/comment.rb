@@ -7,6 +7,7 @@
 #  creator_type    :string           not null
 #  deleted_at      :datetime
 #  link_target     :string
+#  stripped_body   :string
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  conversation_id :integer
@@ -19,6 +20,8 @@
 #  index_comments_on_creator_type_and_creator_id  (creator_type,creator_id)
 #  index_comments_on_deleted_at                   (deleted_at)
 #
+require 'redcarpet'
+require 'redcarpet/render_strip'
 
 class Comment < ApplicationRecord
   attr_accessor :skip_notifications
@@ -29,6 +32,15 @@ class Comment < ApplicationRecord
 
   after_create :notify_subscriber_of_create
   after_create :send_notifications
+  before_save :store_stripped_body
+
+  def store_stripped_body
+    self.stripped_body =
+      Redcarpet::Markdown.new(Redcarpet::Render::StripDown).render(body).gsub(
+        "\n",
+        ''
+      )
+  end
 
   def notify_subscriber_of_create
     conversation.user_ids.map do |user_id|
