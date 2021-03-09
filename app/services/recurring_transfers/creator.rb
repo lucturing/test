@@ -82,7 +82,7 @@ module RecurringTransfers
     def handle_instant_book_processing
       return unless obj.book?
       first_xfer = obj.reload.transfers.first
-      return unless first_xfer
+      return unless first_xfer && first_xfer.can_process_now?
       Transfers::Processor.new(transfer: first_xfer).process
     rescue FailedTransferError => e
       @errors << { field: 'from', error: e.message }

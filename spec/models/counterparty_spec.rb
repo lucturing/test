@@ -11,7 +11,7 @@
 #  last_balance_updates_at       :datetime
 #  last_current_balance          :integer          default(0), not null
 #  linked                        :boolean          default(TRUE), not null
-#  mask                          :string           not null
+#  mask                          :string
 #  name                          :string
 #  name_on_account               :string           not null
 #  plaid_access_token            :string

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_03_05_175211) do
+ActiveRecord::Schema.define(version: 2021_03_08_160736) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -521,7 +521,7 @@ ActiveRecord::Schema.define(version: 2021_03_05_175211) do
   create_table "counterparties", force: :cascade do |t|
     t.string "name_on_account", null: false
     t.string "account_type", null: false
-    t.string "mask", null: false
+    t.string "mask"
     t.string "street_line_1"
     t.string "street_line_2"
     t.string "city"

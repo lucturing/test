@@ -16,12 +16,14 @@ module Treasury
       response = full_response
       return response.data if response.success?
 
-      ErrorLog.create(
-        data: response.to_h,
-        location: 'Treasury::Account#retrieve',
-        message: 'account_retrieval_failed',
-        source: account
-      )
+      if account.is_a? Account
+        ErrorLog.create(
+          data: response.to_h,
+          location: 'Treasury::Account#retrieve',
+          message: 'account_retrieval_failed',
+          source: account
+        )
+      end
 
       # retry one more time
 

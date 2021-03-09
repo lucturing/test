@@ -58,6 +58,8 @@
 class TranReplica < Tran
   self.table_name = 'trans'
 
+  scope :not_hold, -> { where.not(tp_type: 'hold') }
+
   unless Rails.env.test?
     connects_to database: { writing: :primary, reading: :primary_replica }
   end

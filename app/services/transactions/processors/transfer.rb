@@ -60,10 +60,22 @@ module Transactions
       end
 
       def to_name
-        return 'Zeta' if transfer.disbursements.length > 0
         if transfer.to_type == 'Counterparty'
           transfer.to.plaid_institution_name
         else
+          return 'Zeta' if transfer.disbursements.count > 1
+          unless transfer.disbursements.present? && transfer.disbursements.one?
+            return transfer.to.nickname
+          end
+
+          disb = transfer.disbursements.first
+
+          if disb.effects.one? && disb.effects.first['to_type'] == 'Goal'
+            goal = Goal.find_by(id: disb.effects.first['to_id'])
+            return goal ? goal.nickname : transfer.to.nickname
+          else
+            return 'Zeta'
+          end
           transfer.to.nickname
         end
       end
