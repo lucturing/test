@@ -59,7 +59,7 @@ class Api::TransactionsController < Api::BaseController
     render status: 200,
            json: {
              transactions:
-               TranReplica.where(account_id: account.id).where(
+               TranReplica.not_hold.where(account_id: account.id).where(
                  occurred_at: from..to
                ).map { |tx| present_transaction(tx) },
              error: nil
