@@ -36,7 +36,7 @@ module Transactions
       matchers =
         Predictive::Classifiers::DirectDeposit.extract_from_set(transactions)
       matchers.map do |dirdep|
-        transactions.select { |tx| tx.id == diredep.id }.map do |matcher|
+        transactions.select { |tx| tx.id == dirdep.id }.map do |matcher|
           matcher.update(direct_deposit: true)
         end
       end
