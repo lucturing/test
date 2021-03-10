@@ -10,7 +10,7 @@
 # Setup
 
 1. Set up & clone the `preprod` database for the [Zeta PFM (aka Money Manager)](https://github.com/AskZeta/Zeta) application
-   1. Follow the instructions in that README to ensure you have ImageMagick installed.
+   - Follow the instructions in that README to ensure you have ImageMagick installed.
 2. Install bundler - `gem install bundler`
   - On newer Macs, you may need to [install `puma` < 5.0 separately with additional flags](https://github.com/puma/puma/issues/2304#issuecomment-664448309).
 3. Run `bin/setup`
