@@ -1,6 +1,7 @@
 # README
 
 - [Dependencies](#dependencies)
+- [Setup](#setup)
   - [PFM User Data](#pfm-user-data)
 - [Deployment Environments](#deployment-environments)
 - [Handling Encryption Keys](#handling-encryption-keys)
@@ -15,6 +16,9 @@
 - We strongly suggest using RVM or RbEnv to manage your local isolated environments
 - PostgreSQL 12
 - Having the database of the [Zeta PFM app](https://github.com/AskZeta/Zeta) on your local machine (sanitized) - this is a multi-db application
+
+
+# Setup
 
 1. Set up & clone the `preprod` database for the [Zeta PFM (aka Money Manager)](https://github.com/AskZeta/Zeta) application
    - Follow the instructions in that README to ensure you have ImageMagick installed.
