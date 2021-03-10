@@ -1,6 +1,6 @@
 module Predictive
   module Analyzers
-    class DirectDeposit
+    class AccountDirectDeposit
       RANGE_DAYS_AGO = 90
 
       attr_reader :account
