@@ -8,6 +8,7 @@
 #  check_number               :string
 #  code                       :string           default("other")
 #  description                :string
+#  direct_deposit             :boolean          default(FALSE), not null
 #  display_date               :date
 #  fingerprint                :string
 #  merchant_hold_expires_at   :datetime
@@ -45,6 +46,7 @@
 #  index_trans_on_category_id                 (category_id)
 #  index_trans_on_check_deposit_id            (check_deposit_id)
 #  index_trans_on_code                        (code)
+#  index_trans_on_direct_deposit              (direct_deposit)
 #  index_trans_on_display_date                (display_date)
 #  index_trans_on_goal_id                     (goal_id)
 #  index_trans_on_occurred_at                 (occurred_at)
@@ -84,6 +86,7 @@ class Tran < ApplicationRecord
   scope :not_hold, -> { where.not(tp_type: 'hold') }
   scope :hold, -> { where(tp_type: 'hold') }
   scope :real, -> { where.not(tp_id: nil) }
+  scope :direct_deposit, -> { where(direct_deposit: true) }
 
   before_create :set_display_date
   before_create :ensure_category
