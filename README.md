@@ -5,15 +5,18 @@
 - Ruby 2.6.5 (check .ruby-version for the current version)
 - We strongly suggest using RVM or RbEnv to manage your local isolated environments
 - PostgreSQL 12
-- Having the database of the Zeta PFM app on your local machine (sanitized) - this is a multi-db application
+- Having the database of the [Zeta PFM app](https://github.com/AskZeta/Zeta) on your local machine (sanitized) - this is a multi-db application
 
 # Setup
 
-1. Install bundler - `gem install bundler`
-2. Run `bin/setup`
-3. Open `.env` and change your database usernames and passwords
-4. Finish running `bin/setup`
-5. Now you can run the app with `bin/start` (uses Foreman and the Procfile.dev to load)
+1. Set up & clone the `preprod` database for the [Zeta PFM (aka Money Manager)](https://github.com/AskZeta/Zeta) application
+   1. Follow the instructions in that README to ensure you have ImageMagick installed.
+2. Install bundler - `gem install bundler`
+  - On newer Macs, you may need to [install `puma` < 5.0 separately with additional flags](https://github.com/puma/puma/issues/2304#issuecomment-664448309).
+3. Run `bin/setup`
+4. Open `.env` and change your database usernames and passwords
+5. Finish running `bin/setup`
+6. Now you can run the app with `bin/start` (uses Foreman and the Procfile.dev to load)
 
 ### To use Rails ERD
 
