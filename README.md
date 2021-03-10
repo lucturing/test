@@ -1,13 +1,20 @@
 # README
 
+- [Dependencies](#dependencies)
+  - [PFM User Data](#pfm-user-data)
+- [Deployment Environments](#deployment-environments)
+- [Handling Encryption Keys](#handling-encryption-keys)
+  - [To generate a new key:](#to-generate-a-new-key)
+  - [To add a new encryptable column:](#to-add-a-new-encryptable-column)
+  - [To rotate encryption keys](#to-rotate-encryption-keys)
+- [Faking Transaction Data](#faking-transaction-data)
+
 # Dependencies
 
 - Ruby 2.6.5 (check .ruby-version for the current version)
 - We strongly suggest using RVM or RbEnv to manage your local isolated environments
 - PostgreSQL 12
 - Having the database of the [Zeta PFM app](https://github.com/AskZeta/Zeta) on your local machine (sanitized) - this is a multi-db application
-
-# Setup
 
 1. Set up & clone the `preprod` database for the [Zeta PFM (aka Money Manager)](https://github.com/AskZeta/Zeta) application
    - Follow the instructions in that README to ensure you have ImageMagick installed.
@@ -17,6 +24,13 @@
 4. Open `.env` and change your database usernames and passwords
 5. Finish running `bin/setup`
 6. Now you can run the app with `bin/start` (uses Foreman and the Procfile.dev to load)
+
+## PFM User Data
+
+As noted above, this is a multi-db application. Wasabi relies on PFM for user data, and if the two databases get out of sync, you'll see mismatched user records and have difficulty developing locally. This is reflected in the 1:1 relationshi between the [PfmUser](app/models/pfm_user.rb) and [User](app/models/user.rb) models. To set yourself up for success:
+
+* If cloning pre-production data, ensure that your PFM DB is set up prior to developing in Wasabi.
+* Note that Wasabi's `schema:load`, `db:drop`, and other DB tasks will also wipe out your PFM data! If this happens, you will need to repopulate the PFM database as well as Wasabi's own.
 
 ### To use Rails ERD
 
