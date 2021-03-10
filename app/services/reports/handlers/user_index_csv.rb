@@ -83,12 +83,12 @@ module Reports
           'Has Bill Reserve',
           'Has Goals',
           'Has Recurring Credit',
+          'Account Has DirDep',
           'Median Daily Balance',
           'Primary is PFM',
           'Partner is PFM',
           'Primary First Product',
-          'Partner First Product',
-          'Account Has DirDep'
+          'Partner First Product'
         ]
       end
 
@@ -126,6 +126,8 @@ module Reports
 
         real_trans = trans_in_range.not_hold
         has_dir_dep = real_trans.direct_deposit.exists?
+        last_dir_dep = real_trans.direct_deposit.order(:occurred_at).last
+
         total_credits =
           if account
             real_trans.credit.where.not(name: 'Savings Boost')
@@ -209,12 +211,13 @@ module Reports
           user.bills.present?,
           user.goals.present?,
           has_recurring_trans,
+          has_dir_dep,
+          last_dir_dep&.occurred_at&.iso8601,
           cents_to_dollars_string(med_account_balance),
           user.pfm_user.env_initialized_on.present?,
           user.partner&.pfm_user&.env_initialized_on.present?,
           user_first_product,
-          partner_first_product,
-          has_dir_dep
+          partner_first_product
         ]
       end
 
