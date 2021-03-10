@@ -87,7 +87,8 @@ module Reports
           'Primary is PFM',
           'Partner is PFM',
           'Primary First Product',
-          'Partner First Product'
+          'Partner First Product',
+          'Account Has DirDep'
         ]
       end
 
@@ -124,7 +125,7 @@ module Reports
           end
 
         real_trans = trans_in_range.not_hold
-
+        has_dir_dep = real_trans.direct_deposit.exists?
         total_credits =
           if account
             real_trans.credit.where.not(name: 'Savings Boost')
@@ -177,7 +178,7 @@ module Reports
           user.first_name,
           user.last_name,
           user.email,
-          user.cohort.name,
+          user.cohort&.name,
           user.partner&.id,
           user.partner&.first_name,
           user.partner&.last_name,
@@ -212,7 +213,8 @@ module Reports
           user.pfm_user.env_initialized_on.present?,
           user.partner&.pfm_user&.env_initialized_on.present?,
           user_first_product,
-          partner_first_product
+          partner_first_product,
+          has_dir_dep
         ]
       end
 
