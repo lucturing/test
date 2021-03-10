@@ -61,6 +61,7 @@ class TranReplica < Tran
   self.table_name = 'trans'
 
   scope :not_hold, -> { where.not(tp_type: 'hold') }
+  scope :hold, -> { where(tp_type: 'hold').where.not('name ilike ?', 'ck lo') }
 
   unless Rails.env.test?
     connects_to database: { writing: :primary, reading: :primary_replica }

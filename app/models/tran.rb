@@ -84,7 +84,7 @@ class Tran < ApplicationRecord
   scope :debit, -> { where('amount_in_cents < ?', 0) }
 
   scope :not_hold, -> { where.not(tp_type: 'hold') }
-  scope :hold, -> { where(tp_type: 'hold') }
+  scope :hold, -> { where(tp_type: 'hold').where.not('name ilike ?', 'ck lo') }
   scope :real, -> { where.not(tp_id: nil) }
   scope :direct_deposit, -> { where(direct_deposit: true) }
 
