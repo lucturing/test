@@ -30,7 +30,7 @@
 
 ## PFM User Data
 
-As noted above, this is a multi-db application. Wasabi relies on PFM for user data, and if the two databases get out of sync, you'll see mismatched user records and have difficulty developing locally. This is reflected in the 1:1 relationshi between the [PfmUser](app/models/pfm_user.rb) and [User](app/models/user.rb) models. To set yourself up for success:
+As noted above, this is a multi-db application. Wasabi relies on PFM for user data, and if the two databases get out of sync, you'll see mismatched user records and have difficulty developing locally. This is reflected in the 1:1 relationship between the [PfmUser](app/models/pfm_user.rb) and [User](app/models/user.rb) models. To set yourself up for success:
 
 * If cloning pre-production data, ensure that your PFM DB is set up prior to developing in Wasabi.
 * Note that Wasabi's `schema:load`, `db:drop`, and other DB tasks **will affect the PFM database!** If this happens, you will need to repopulate the PFM database as well as Wasabi's own.
