@@ -160,7 +160,7 @@ module Mutations
 
         # escalates it to the messaging center & makes sure both users can see it
         convo.update(chat_enabled: true) if body.include?('@') || chat_enabled
-        if convo.helpdesk && convo.code != Conversation::SUPPORT_CODE
+        if convo.helpdesk && convo.code == Conversation::GENERAL_CODE
           convo.update(code: Conversation::SUPPORT_CODE)
         end
       else

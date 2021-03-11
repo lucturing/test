@@ -43,8 +43,11 @@ class Conversation < ApplicationRecord
 
   GENERAL_CODE = 'general'
   SUPPORT_CODE = 'support'
-  LOCKED_CODE = 'locked'
   PRODUCT_CODE = 'product'
+
+  LOCKED_CODE = 'locked'
+  LOCKED_SUBJECT = 'LOCKED ACCOUNT'
+
   belongs_to :source, polymorphic: true, optional: true
   has_many :comments
   has_many :user_conversations
@@ -55,6 +58,12 @@ class Conversation < ApplicationRecord
 
   scope :for_helpdesk, -> { where(helpdesk: true) }
   scope :for_chat, -> { where(chat_enabled: true) }
+
+  before_commit :ensure_code_is_set
+
+  def ensure_code_is_set
+    self.code = LOCKED_CODE if subject == LOCKED_SUBJECT
+  end
 
   def user_ids
     user_conversations.map(&:user_id)
