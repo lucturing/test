@@ -19,8 +19,8 @@ module ExternalAccounts
       return false unless data.to_h.keys.present?
 
       updated_balance_in_cents = account_data.balances.current * 100
-      updated_last_statement_balance_in_cents.to_i =
-        data.last_statement_balance * 100
+      updated_last_statement_balance_in_cents =
+        data.last_statement_balance.to_i * 100
 
       balance_changed =
         obj.balance_in_cents != updated_balance_in_cents ||
