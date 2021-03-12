@@ -37,4 +37,4 @@ jobs:
       - run: bundle exec rake db:setup
       - run:
           name: Rspec
-          command: rspec
+          command: bundle exec rspec
