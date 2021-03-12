@@ -84,20 +84,21 @@ module Activity
 
       def process
         return unless transfer
-        Alert.create(
-          user: user,
-          title: title,
-          subtitle: alert_body,
-          event: event,
-          source: transfer,
-          meta: meta.merge(grouping: 'transfers')
-        )
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle: alert_body,
+            event: event,
+            source: transfer,
+            meta: meta.merge(grouping: 'transfers')
+          )
         PushNotifications::Creator.new(
           user: user,
           title: title,
           body: push_body,
           event: EVENT,
-          meta: meta.merge(grouping: 'transfers')
+          meta: meta.merge(grouping: 'transfers', alert_id: alert.id)
         ).create
 
         if transfer.creator.id == user.id

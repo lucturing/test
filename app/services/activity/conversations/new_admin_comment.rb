@@ -10,14 +10,15 @@ module Activity
 
       def process
         return unless comment
-        Alert.create(
-          user: user,
-          title: 'New 💌 from Zeta',
-          subtitle: comment.stripped_body.truncate(20),
-          event: EVENT,
-          meta: meta.merge(grouping: 'messages'),
-          source: comment.conversation
-        )
+        alert =
+          Alert.create(
+            user: user,
+            title: 'New 💌 from Zeta',
+            subtitle: comment.stripped_body.truncate(20),
+            event: EVENT,
+            meta: meta.merge(grouping: 'messages'),
+            source: comment.conversation
+          )
 
         PushNotifications::Creator.new(
           user: user,
@@ -27,7 +28,8 @@ module Activity
           meta:
             meta.merge(
               grouping: 'messages',
-              badge_count: user.unread_conversations.for_chat.count
+              badge_count: user.unread_conversations.for_chat.count,
+              alert_id: alert.id
             )
         ).create
 

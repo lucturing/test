@@ -16,17 +16,18 @@ module Activity
         return if rt.creator_id == user.id
         return unless rt.from_type == 'Goal' || rt.to_type == 'Goal'
 
-        Alert.create(
-          user: user,
-          title:
-            "#{rt.creator.first_name} setup an auto-save for #{
-              goal.nickname
-            } goal.",
-          subtitle: 'See goal.',
-          event: EVENT,
-          meta: meta.merge(grouping: 'goals'),
-          source: goal
-        )
+        alert =
+          Alert.create(
+            user: user,
+            title:
+              "#{rt.creator.first_name} setup an auto-save for #{
+                goal.nickname
+              } goal.",
+            subtitle: 'See goal.',
+            event: EVENT,
+            meta: meta.merge(grouping: 'goals'),
+            source: goal
+          )
         if user.push_partner_alerts
           title = "#{rt.creator.first_name} setup an auto-save."
           body =
@@ -39,7 +40,7 @@ module Activity
             title: title,
             body: body,
             event: EVENT,
-            meta: meta.merge(grouping: 'goals')
+            meta: meta.merge(grouping: 'goals', alert_id: alert.id)
           ).create
         end
       end
