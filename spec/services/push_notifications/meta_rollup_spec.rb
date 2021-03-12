@@ -20,7 +20,9 @@ RSpec.describe PushNotifications::MetaRollup do
       before { expect(rollup).to receive(:push_events).and_return [event] }
 
       it 'returns the hash of the single event' do
-        expect(subject.to_h).to eq({ 'dog' => 'cat', 'ids' => [] })
+        expect(subject.to_h).to eq(
+          { 'dog' => 'cat', 'ids' => [], 'push_rollup_id' => rollup.id }
+        )
       end
     end
 
@@ -36,7 +38,12 @@ RSpec.describe PushNotifications::MetaRollup do
 
       it 'returns the hash of the single event' do
         expect(subject.to_h).to eq(
-          { 'dog' => 'cat', 'bird' => 'ostrich', 'ids' => [] }
+          {
+            'dog' => 'cat',
+            'bird' => 'ostrich',
+            'ids' => [],
+            'push_rollup_id' => rollup.id
+          }
         )
       end
     end
