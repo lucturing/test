@@ -1,7 +1,8 @@
 module Mutations
   class DismissNotification < BaseMutation
-    description 'Dismisses all alerts related to a given PushEvent'
+    description 'Dismisses all alerts related to a given PushRollup\'s events'
 
+    field :ok, Boolean, null: true
     field :errors, [Types::ErrorType], null: true
 
     argument :id, ID, required: true
@@ -10,21 +11,20 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            conversation: nil,
-            errors: [error_response('user', 'must be signed in')]
+            ok: false, errors: [error_response('user', 'must be signed in')]
           )
         )
+      end
 
-        dismisser =
-          PushNotifications::RollupDismisser.new(
-            user: current_user, rollup_id: id
-          )
+      dismisser = PushNotifications::RollupDismisser.new(rollup_id: id)
 
-        if dismisser.dismiss
-          OpenStruct.new(ok: true, errors: [])
-        else
-          OpenStruct.new(ok: false, errors: [error_response(dismisser.errors)])
-        end
+      if dismisser.dismiss
+        OpenStruct.new(ok: true, errors: [])
+      else
+        OpenStruct.new(
+          ok: false,
+          errors: [error_response('push_rollup', dismisser.errors.join(', '))]
+        )
       end
     end
   end

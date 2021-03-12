@@ -22,7 +22,7 @@ RSpec.describe PushNotifications::RollupDismisser do
 
       it 'populates errors' do
         subject.dismiss
-        expect(subject.errors).to eq(['Push event rollup could not be found.'])
+        expect(subject.errors).to eq(['could not be found'])
       end
     end
 

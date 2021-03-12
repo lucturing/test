@@ -9,7 +9,7 @@ module PushNotifications
 
     def dismiss
       if rollup.blank?
-        @errors << 'Push event rollup could not be found.'
+        @errors << 'could not be found'
         return false
       end
 
