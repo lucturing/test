@@ -24,7 +24,7 @@ RSpec.describe Activity::Users::Birthday do
         body: "And you thought we forgot. Here's to more cake! 🍰",
         event: Activity::Users::Birthday::EVENT,
         no_rollup: true,
-        meta: { grouping: 'overview' }
+        meta: { grouping: 'overview', alert_id: a_kind_of(Integer) }
       ).and_return creator
       subject.process
     end
