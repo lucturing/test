@@ -10,7 +10,10 @@ module Resolvers
         # force a reload
         current_user.accounts.map do |a|
           refresh = a.eligible_for_user_refresh? ? force_refresh : false
-          ::Accounts::Updater.new(account: a).process(force_refresh: refresh)
+          ::Accounts::Updater.new(account: a).process(
+            force_refresh: refresh, balance_only: true
+          )
+          ::Accounts::UpdaterJob.perform_later(account_id: a.id)
         end
       end
       current_user.accounts

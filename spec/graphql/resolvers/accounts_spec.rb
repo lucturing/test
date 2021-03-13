@@ -23,6 +23,16 @@ describe Resolvers::Accounts do
       it 'returns accounts a user has' do
         expect(subject.resolve.to_a).to eq [account]
       end
+
+      it 'updates the balance on force refresh' do
+        expect_any_instance_of(Accounts::Updater).to receive(:process).with(
+          force_refresh: true, balance_only: true
+        )
+        expect(Accounts::UpdaterJob).to receive(:perform_later).with(
+          account_id: account.id
+        )
+        subject.resolve(force_refresh: true)
+      end
     end
   end
 
