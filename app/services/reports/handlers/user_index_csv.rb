@@ -125,14 +125,9 @@ module Reports
           end
 
         real_trans = trans_in_range.not_hold
-        has_dir_dep =
-          account ? account.trans.real.direct_deposit.exists? : false
+        has_dir_dep = account.trans.real.direct_deposit.exists?
         last_dir_dep =
-          if account
-            account.trans.real.direct_deposit.order(:occurred_at).last
-          else
-            nil
-          end
+          account.trans.real.direct_deposit.order(:occurred_at).last
 
         total_credits =
           if account
@@ -148,7 +143,8 @@ module Reports
 
         has_recurring_trans =
           RecurringTransfer.where(
-            creator_id: account.user_ids, from_type: 'Counterparty'
+            creator_id: [user.id, user.partner&.id].compact,
+            from_type: 'Counterparty'
           ).active.exists?
 
         med_account_balance =
@@ -218,7 +214,7 @@ module Reports
           user.goals.present?,
           has_recurring_trans,
           has_dir_dep,
-          last_dir_dep&.occurred_at&.to_date,
+          last_dir_dep&.occurred_at&.iso8601,
           cents_to_dollars_string(med_account_balance),
           user.pfm_user.env_initialized_on.present?,
           user.partner&.pfm_user&.env_initialized_on.present?,
@@ -261,7 +257,7 @@ module Reports
       end
 
       def users
-        @users ||= User.where(user_type: 'primary', demo: false)
+        @users ||= User.where(user_type: 'primary')
       end
     end
   end
