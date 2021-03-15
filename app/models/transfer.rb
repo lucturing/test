@@ -86,7 +86,10 @@ class Transfer < ApplicationRecord
     def enqueue_ready_transfers
       # Transfers are enqueued for 18:45 hour mark. Job runs at 18:00
       ids_to_enqueue =
-        unprocessed.where('process_at <= ?', Time.now.utc.end_of_day).pluck(:id)
+        unprocessed.not_canceled.where(
+          'process_at <= ?',
+          Time.now.utc.end_of_day
+        ).pluck(:id)
       ids_to_enqueue.map do |id|
         Transfers::SubmittalJob.perform_later(transfer_id: id)
       end
