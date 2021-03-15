@@ -261,7 +261,7 @@ module Reports
       end
 
       def users
-        @users ||= User.where(user_type: 'primary')
+        @users ||= User.where(user_type: 'primary', demo: false)
       end
     end
   end
