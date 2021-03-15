@@ -187,7 +187,10 @@ module Mutations
         convo.user_conversations.update_all(deleted_at: nil)
         helpdesk_auto_comment = nil
 
-        if convo.helpdesk && convo.code == Conversation::SUPPORT_CODE
+        if convo.helpdesk &&
+             convo.code.in?(
+               [Conversation::SUPPORT_CODE, Conversation::LOCKED_CODE]
+             )
           if convo.subject.include?('Close our')
             begin
               SlackNotifier.send(
