@@ -8,7 +8,7 @@ module PushNotifications
     end
 
     def to_h
-      h = {}
+      h = { 'push_rollup_id' => push_rollup.id }
       ids = []
       push_events.map(&:meta).map do |m|
         h.merge!(m)

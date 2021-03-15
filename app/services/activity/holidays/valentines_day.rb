@@ -11,15 +11,20 @@ module Activity
           "Send #{
             user.partner&.first_name || 'your partner'
           } some love. Tap to send a love note."
-        Alert.create(
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle: body,
+            event: EVENT,
+            expires_at: 2.days.from_now
+          )
+        PushNotifications::Creator.new(
           user: user,
           title: title,
-          subtitle: body,
+          body: body,
           event: EVENT,
-          expires_at: 2.days.from_now
-        )
-        PushNotifications::Creator.new(
-          user: user, title: title, body: body, event: EVENT
+          meta: meta.merge(alert_id: alert.id)
         ).create
       end
 

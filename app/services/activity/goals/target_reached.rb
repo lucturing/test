@@ -12,6 +12,16 @@ module Activity
         return unless goal
         return if Alert.where(user: user, event: EVENT, meta: meta).exists?
 
+        alert =
+          Alert.create(
+            user: user,
+            title: 'Congrats, you made it! 🥳',
+            subtitle: alert_body,
+            event: EVENT,
+            meta: meta,
+            source: goal
+          )
+
         PushNotifications::Creator.new(
           user: user,
           title: 'Congrats, you made it! 🥳',
@@ -22,17 +32,8 @@ module Activity
               user.partner&.first_name || 'your partner'
             }.",
           event: EVENT,
-          meta: meta.merge('grouping' => 'goal_complete')
+          meta: meta.merge('grouping' => 'goal_complete', alert_id: alert.id)
         ).create
-
-        Alert.create(
-          user: user,
-          title: 'Congrats, you made it! 🥳',
-          subtitle: alert_body,
-          event: EVENT,
-          meta: meta,
-          source: goal
-        )
       end
 
       def alert_body

@@ -19,6 +19,16 @@ module Activity
       def process
         return unless comment
         if user.push_partner_alerts
+          alert =
+            Alert.create(
+              user: user,
+              title: title,
+              subtitle: body,
+              event: EVENT,
+              meta: meta.except('async'),
+              source: comment.conversation
+            )
+
           PushNotifications::Creator.new(
             user: user,
             title: title,
@@ -27,7 +37,8 @@ module Activity
             meta:
               meta.merge(
                 grouping: 'messages',
-                badge_count: user.unread_conversations.for_chat.count
+                badge_count: user.unread_conversations.for_chat.count,
+                alert_id: alert.id
               )
           ).create
         else
@@ -48,15 +59,6 @@ module Activity
               )
           end
         end
-
-        Alert.create(
-          user: user,
-          title: title,
-          subtitle: body,
-          event: EVENT,
-          meta: meta.except('async'),
-          source: comment.conversation
-        )
       end
 
       def process_async

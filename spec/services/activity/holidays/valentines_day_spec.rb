@@ -29,7 +29,8 @@ RSpec.describe Activity::Holidays::ValentinesDay do
         user: user,
         title: "Happy Valentine's Day",
         body: 'Send your partner some love. Tap to send a love note.',
-        event: Activity::Holidays::ValentinesDay::EVENT
+        event: Activity::Holidays::ValentinesDay::EVENT,
+        meta: { alert_id: a_kind_of(Integer) }
       ).and_return creator
       subject.process
     end
