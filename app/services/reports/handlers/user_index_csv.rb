@@ -218,7 +218,7 @@ module Reports
           user.goals.present?,
           has_recurring_trans,
           has_dir_dep,
-          last_dir_dep&.occurred_at&.iso8601,
+          last_dir_dep&.occurred_at&.to_date,
           cents_to_dollars_string(med_account_balance),
           user.pfm_user.env_initialized_on.present?,
           user.partner&.pfm_user&.env_initialized_on.present?,
