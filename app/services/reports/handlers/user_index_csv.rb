@@ -143,7 +143,7 @@ module Reports
 
         has_recurring_trans =
           RecurringTransfer.where(
-            creator_id: [user.id, user.partner&.id].compact
+            creator_id: account.user_ids, from_type: 'Counterparty'
           ).active.exists?
 
         med_account_balance =
