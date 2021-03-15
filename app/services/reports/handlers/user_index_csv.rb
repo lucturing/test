@@ -125,9 +125,14 @@ module Reports
           end
 
         real_trans = trans_in_range.not_hold
-        has_dir_dep = account.trans.real.direct_deposit.exists?
+        has_dir_dep =
+          account ? account.trans.real.direct_deposit.exists? : false
         last_dir_dep =
-          account.trans.real.direct_deposit.order(:occurred_at).last
+          if account
+            account.trans.real.direct_deposit.order(:occurred_at).last
+          else
+            nil
+          end
 
         total_credits =
           if account
