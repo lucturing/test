@@ -32,6 +32,7 @@ class Types::MutationType < Types::BaseObject
   field :delete_external_account, mutation: Mutations::DeleteExternalAccount
   field :delete_goal, mutation: Mutations::DeleteGoal
   field :delete_recurring_transfer, mutation: Mutations::DeleteRecurringTransfer
+  field :dismiss_notification, mutation: Mutations::DismissNotification
   field :edit_account, mutation: Mutations::EditAccount
   field :edit_alert, mutation: Mutations::EditAlert
   field :edit_bill, mutation: Mutations::EditBill

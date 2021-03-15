@@ -14,22 +14,22 @@ module Activity
           "You and #{
             user.partner&.first_name || 'your partner'
           } are super savers!"
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle: alert_body,
+            event: EVENT,
+            source: goal
+          )
         PushNotifications::Creator.new(
           user: user,
           title: title,
           body:
             "You saved #{goal.funded_perc}% of your #{goal.nickname} goal 🎉.",
           event: EVENT,
-          meta: meta.merge('grouping' => 'goals')
+          meta: meta.merge(grouping: 'goals', alert_id: alert.id)
         ).create
-
-        Alert.create(
-          user: user,
-          title: title,
-          subtitle: alert_body,
-          event: EVENT,
-          source: goal
-        )
       end
 
       def alert_body

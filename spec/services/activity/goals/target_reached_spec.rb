@@ -84,7 +84,11 @@ RSpec.describe Activity::Goals::TargetReached do
             user.partner.first_name
           }.",
         event: Activity::Goals::TargetReached::EVENT,
-        meta: { 'id' => goal.id, 'grouping' => 'goal_complete' }
+        meta: {
+          'id' => goal.id,
+          'grouping' => 'goal_complete',
+          alert_id: a_kind_of(Integer)
+        }
       ).and_return creator
       subject.process
     end

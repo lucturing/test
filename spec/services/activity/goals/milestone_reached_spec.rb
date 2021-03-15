@@ -57,7 +57,9 @@ RSpec.describe Activity::Goals::MilestoneReached do
         title: "You and #{partner.first_name} are super savers!",
         body: 'You saved 25% of your Save Cash goal 🎉.',
         event: Activity::Goals::MilestoneReached::EVENT,
-        meta: { 'id' => goal.id, 'grouping' => 'goals' }
+        meta: {
+          'id' => goal.id, grouping: 'goals', alert_id: a_kind_of(Integer)
+        }
       ).and_return creator
       subject.process
     end

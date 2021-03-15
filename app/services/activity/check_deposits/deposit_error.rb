@@ -23,14 +23,15 @@ module Activity
           grouping = 'messages'
         end
 
-        Alert.create(
-          user: user,
-          title: title,
-          subtitle: subtitle,
-          event: event,
-          source: deposit,
-          meta: meta.merge(grouping: grouping)
-        )
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle: subtitle,
+            event: event,
+            source: deposit,
+            meta: meta.merge(grouping: grouping)
+          )
 
         if user == deposit.creator
           title = 'Your check had an error'
@@ -56,7 +57,7 @@ module Activity
           title: title,
           body: body,
           event: event,
-          meta: meta.merge(grouping: grouping),
+          meta: meta.merge(grouping: grouping, alert_id: alert.id),
           no_rollup: true
         ).create
         CheckDepositMailer.error(check_deposit: deposit, user: user).deliver

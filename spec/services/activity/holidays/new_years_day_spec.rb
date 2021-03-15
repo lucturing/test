@@ -27,7 +27,8 @@ RSpec.describe Activity::Holidays::NewYearsDay do
         user: user,
         title: "Happy #{Time.now.utc.year}",
         body: "Here's to a little extra 💵 in your pockets.",
-        event: Activity::Holidays::NewYearsDay::EVENT
+        event: Activity::Holidays::NewYearsDay::EVENT,
+        meta: { alert_id: a_kind_of(Integer) }
       ).and_return creator
       subject.process
     end
