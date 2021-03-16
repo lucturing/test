@@ -2,9 +2,10 @@ namespace :reports do
   desc 'Pulls info on user age, location, relationship, and homeowner status'
   task demo_data_20210316: :environment do
     ages =
-      Profile.select(
-        "SUBSTRING(AGE(date_of_birth)::text, '[(0-9)]{1,3}')::INTEGER AS user_age"
-      ).map(&:user_age).compact
+      Profile.select(<<~SQL)
+          EXTRACT(YEAR FROM AGE(date_of_birth))::INTEGER AS user_age
+        SQL
+        .map(&:user_age).compact
 
     avg_user_age = ages.sum / ages.length
 
