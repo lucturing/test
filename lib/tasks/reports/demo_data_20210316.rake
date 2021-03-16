@@ -1,15 +1,16 @@
 namespace :reports do
   desc 'Pulls info on user age, location, relationship, and homeowner status'
   task demo_data_20210316: :environment do
-    pfm_users = PfmUser.all
-    # ignore negative & extremely low ages
-    avg_user_age =
-      pfm_users.where.not(age: nil).where('age > 17').average(:age).round
+    ages =
+      Profile.select(
+        "SUBSTRING(AGE(date_of_birth)::text, '[(0-9)]{1,3}')::INTEGER AS user_age"
+      ).map(&:user_age).compact
 
-    primary_pfm_user_ids =
-      Relationship.joins(:primary_user).pluck('users.pfm_user_id')
+    avg_user_age = ages.sum / ages.length
+
+    primary_user_ids = Relationship.pluck(:primary_user_id)
     count_by_state =
-      pfm_users.select(:id).where(id: primary_pfm_user_ids).group(:state).count
+      Profile.select(:id).where(user_id: primary_user_ids).group(:state).count
 
     count_by_status = Relationship.select(:id).group(:status).count
 
