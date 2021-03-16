@@ -8,9 +8,9 @@ namespace :reports do
 
     avg_user_age = ages.sum / ages.length
 
-    primary_user_ids = Relationship.pluck(:primary_user_id)
     count_by_state =
-      Profile.select(:id).where(user_id: primary_user_ids).group(:state).count
+      Profile.select(:id).joins(:user).where(users: { user_type: 'primary' })
+        .group(:state).count
 
     count_by_status = Relationship.select(:id).group(:status).count
 
