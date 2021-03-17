@@ -112,7 +112,8 @@ class User < ApplicationRecord
     aditi2: 'aditishekar@gmail.com',
     jess: 'jessica@askzeta.com',
     jess2: 'jtskeete@gmail.com',
-    simon: 'simon@askzeta.com'
+    simon: 'simon@askzeta.com',
+    anna: 'anna@askzeta.com'
   }
 
   PFM_ROLE_FLAG = 'joint_cards'
