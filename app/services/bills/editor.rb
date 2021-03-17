@@ -41,7 +41,7 @@ module Bills
       bill.amount_basis = data.amount_basis if data.amount_basis != nil
       bill.name = data.name if data.name.present?
 
-      if data.split_data && data.split_data.length > 0
+      if data.split_data != nil && data.split_data != ''
         @bill.split_data = JSON.parse(data.split_data)
       end
 
