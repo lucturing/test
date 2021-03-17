@@ -125,9 +125,14 @@ module Reports
           end
 
         real_trans = trans_in_range.not_hold
-        has_dir_dep = account.trans.real.direct_deposit.exists?
+        has_dir_dep =
+          account ? account.trans.real.direct_deposit.exists? : false
         last_dir_dep =
-          account.trans.real.direct_deposit.order(:occurred_at).last
+          if account
+            account.trans.real.direct_deposit.order(:occurred_at).last
+          else
+            nil
+          end
 
         total_credits =
           if account
@@ -142,10 +147,13 @@ module Reports
         debit_interchange = card_tx_sum * Kpis::DashboardData::INTERCHANGE_RATE
 
         has_recurring_trans =
-          RecurringTransfer.where(
-            creator_id: [user.id, user.partner&.id].compact,
-            from_type: 'Counterparty'
-          ).active.exists?
+          if account
+            RecurringTransfer.where(
+              creator_id: account.user_ids, from_type: 'Counterparty'
+            ).active.exists?
+          else
+            false
+          end
 
         med_account_balance =
           if !account
