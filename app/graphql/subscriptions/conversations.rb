@@ -9,7 +9,7 @@ module Subscriptions
       if include_deleted
         current_user.conversations
       else
-        current_user.joins(:user_conversations).conversations.where(
+        current_user.conversations.joins(:user_conversations).where(
           user_conversations: { deleted_at: nil }
         )
       end
