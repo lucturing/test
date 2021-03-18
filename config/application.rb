@@ -31,7 +31,8 @@ module Wasabi
           origins '*'
         end
         resource '*',
-                 headers: :any, methods: %i[get patch put delete post options]
+                 headers: :any,
+                 methods: %i[get patch put delete post options head]
       end
     end
   end
