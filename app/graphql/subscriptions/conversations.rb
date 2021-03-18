@@ -4,15 +4,15 @@ module Subscriptions
     type [Types::ConversationType]
 
     def subscribe(include_deleted: false)
-      return Conversation.none unless current_user
+      Resolvers::Conversations.new(
+        object: nil, field: nil, context: { current_user: current_user }
+      )
+    end
 
-      if include_deleted
-        current_user.conversations
-      else
-        current_user.conversations.joins(:user_conversations).where(
-          user_conversations: { deleted_at: nil }
-        )
-      end
+    def update(include_deleted: false)
+      Resolvers::Conversations.new(
+        object: nil, field: nil, context: { current_user: current_user }
+      ).resolve(include_deleted: include_deleted)
     end
   end
 end

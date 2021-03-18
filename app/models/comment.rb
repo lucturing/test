@@ -48,8 +48,7 @@ class Comment < ApplicationRecord
       WasabiSchema.subscriptions.trigger(
         'conversations',
         {},
-        # Because the subscriber returns a list of all convos, we need to include the same data here
-        User.find(user_id).conversations.to_a,
+        nil,
         scope: user_id
       )
     end
