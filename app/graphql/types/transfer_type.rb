@@ -39,7 +39,7 @@ module Types
 
     field :completion_estimate, String, null: true
     def completion_estimate
-      @object.completion_estimate.to_date&.iso8601
+      @object.completion_estimate&.to_date&.iso8601
     end
 
     field :error_location, String, null: true
