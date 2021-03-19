@@ -35,6 +35,36 @@ RSpec.describe Comment, type: :model do
   end
   let(:comment) { build(:comment, conversation: conversation, creator: user) }
 
+  describe '#instrument_create' do
+    it 'is called on create' do
+      expect(comment).to receive(:instrument_create)
+      comment.save!
+    end
+
+    it 'is not called on non-creation saving' do
+      expect(comment).to receive(:instrument_create)
+      comment.save!
+      expect(comment).to_not receive(:instrument_create)
+      comment.save!
+    end
+
+    it 'instruments an event for each user in the conversation' do
+      message_recipient = double(:message_recipient, do_stuff_with: nil)
+      subscriber =
+        Notifications::Event.subscribe(
+          Notifications::Event::COMMENT_CREATED
+        ) { |payload| message_recipient.do_stuff_with(payload) }
+      comment.save!
+      expect(message_recipient).to have_received(:do_stuff_with).with(
+        id: comment.id, user_id: user.id
+      ).once
+      expect(message_recipient).to have_received(:do_stuff_with).with(
+        id: comment.id, user_id: partner.id
+      ).once
+      Notifications::Event.unsubscribe(subscriber)
+    end
+  end
+
   describe '#send_notifications' do
     it 'is called on create' do
       expect(comment).to receive(:send_notifications)

@@ -30,7 +30,7 @@ class Comment < ApplicationRecord
   belongs_to :conversation
   has_many :comment_read_receipts
 
-  after_commit :notify_subscriber_of_create, on: :create
+  after_commit :instrument_create, on: :create
   after_create :send_notifications
   before_save :store_stripped_body
 
@@ -42,14 +42,11 @@ class Comment < ApplicationRecord
       )
   end
 
-  def notify_subscriber_of_create
-    # Note: this does not push out an update to a single conversation, but to all user conversations.
+  def instrument_create
     conversation.user_ids.map do |user_id|
-      WasabiSchema.subscriptions.trigger(
-        'conversations',
-        {},
-        nil,
-        scope: user_id
+      Notifications::Event.instrument(
+        Notifications::Event::COMMENT_CREATED,
+        id: id, user_id: user_id
       )
     end
   end
