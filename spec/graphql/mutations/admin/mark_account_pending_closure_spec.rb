@@ -54,6 +54,20 @@ describe Mutations::Admin::MarkAccountPendingClosure do
          )
       expect(account.pending_close?).to eq true
     end
+
+    it 'errors if the account doesnt match the convo participants' do
+      conversation.user_conversations.destroy_all
+      expect(subject.resolve(args)).to eq OpenStruct.new(
+           account: nil,
+           errors: [
+             {
+               path: %w[attributes id],
+               message: 'could not be closed by this conversation'
+             }
+           ]
+         )
+      expect(account.pending_close?).to eq false
+    end
   end
 
   describe 'integration' do

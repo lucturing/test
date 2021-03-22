@@ -72,7 +72,7 @@ module Mutations
                 errors: [
                   error_response(
                     'id',
-                    'is not related to anyone in that conversation'
+                    'could not be closed by this conversation'
                   )
                 ]
               )
