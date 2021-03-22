@@ -5,7 +5,12 @@ describe Mutations::Admin::MarkAccountPendingClosure do
   let!(:admin) { create(:system_account_admin) }
   let(:admin) { create(:admin) }
   let(:account) { create(:account) }
-  let(:conversation) { create(:conversation) }
+  let(:conversation) do
+    c = create(:conversation)
+    c.user_conversations.create(user_id: account.users.first.id)
+    c.user_conversations.create(user_id: account.users.last.id)
+    c
+  end
   let!(:comment) do
     create(:comment, conversation: conversation, creator: account.users.first)
   end
@@ -48,6 +53,20 @@ describe Mutations::Admin::MarkAccountPendingClosure do
            account: account.reload, errors: []
          )
       expect(account.pending_close?).to eq true
+    end
+
+    it 'errors if the account doesnt match the convo participants' do
+      conversation.user_conversations.destroy_all
+      expect(subject.resolve(args)).to eq OpenStruct.new(
+           account: nil,
+           errors: [
+             {
+               path: %w[attributes id],
+               message: 'could not be closed by this conversation'
+             }
+           ]
+         )
+      expect(account.pending_close?).to eq false
     end
   end
 
