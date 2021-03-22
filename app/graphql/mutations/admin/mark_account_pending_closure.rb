@@ -35,6 +35,18 @@ module Mutations
           )
         end
 
+        AdminLog.create(
+          action: 'Mutations::Admin::MarkAccountPendingClosure',
+          params: {
+            id: id,
+            possible_close_date: possible_close_date,
+            closure_reason: closure_reason
+          },
+          admin: current_admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser)
+        )
+
         account = Account.find_by(id: id)
 
         unless account
@@ -49,6 +61,25 @@ module Mutations
           return OpenStruct.new(account: account, errors: [])
         end
 
+        if conversation_id
+          convo = Conversation.find(conversation_id)
+          eligible_account_ids =
+            convo.users.map(&:accounts).flatten.map(&:id).uniq
+          unless id.to_i.in?(eligible_account_ids)
+            return(
+              OpenStruct.new(
+                account: nil,
+                errors: [
+                  error_response(
+                    'id',
+                    'is not related to anyone in that conversation'
+                  )
+                ]
+              )
+            )
+          end
+        end
+
         Accounts::Closer.new(
           account: account,
           by:
@@ -61,18 +92,6 @@ module Mutations
         ).mark_pending_closure(
           possible_close_date: possible_close_date,
           closure_reason: closure_reason
-        )
-
-        AdminLog.create(
-          action: 'Mutations::Admin::MarkAccountPendingClosure',
-          params: {
-            id: id,
-            possible_close_date: possible_close_date,
-            closure_reason: closure_reason
-          },
-          admin: current_admin,
-          ip_address: context.dig(:log_params, :ip_address),
-          browser: context.dig(:log_params, :browser)
         )
 
         OpenStruct.new(account: account.reload, errors: [])

@@ -5,7 +5,12 @@ describe Mutations::Admin::MarkAccountPendingClosure do
   let!(:admin) { create(:system_account_admin) }
   let(:admin) { create(:admin) }
   let(:account) { create(:account) }
-  let(:conversation) { create(:conversation) }
+  let(:conversation) do
+    c = create(:conversation)
+    c.user_conversations.create(user_id: account.users.first.id)
+    c.user_conversations.create(user_id: account.users.last.id)
+    c
+  end
   let!(:comment) do
     create(:comment, conversation: conversation, creator: account.users.first)
   end
