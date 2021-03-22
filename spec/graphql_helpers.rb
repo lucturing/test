@@ -1,5 +1,6 @@
-module GraphQL::TestHelpers
+require 'support/mock_actioncable'
 
+module GraphQL::TestHelpers
   attr_accessor :gql_response
 
   # The returned results of a GraphQL query
@@ -12,14 +13,24 @@ module GraphQL::TestHelpers
       @data = args['data'] || nil
       @errors = args['errors'] || nil
     end
+
+    # let(:subscription_update) { true } in specs to test subscription updates
+    def subscription_update?
+      return subscription_update if defined?(subscription_update)
+      false
+    end
   end
 
   # basic query to interact with the GraphQL API.
-  # @param [query] required The query string that would be passed to the schema.
-  def query(query, variables: {}, context: {})
-
-    converted = variables.deep_transform_keys! {|key| key.to_s.camelize(:lower)} || {}
-    res = WasabiSchema.execute(query, variables: converted, context: context, operation_name: nil)
+  # @param [query] required The query string that would be passed to the schema. Not provided for subscriptions
+  def query(query = nil, variables: {}, context: {})
+    converted =
+      variables.deep_transform_keys! { |key| key.to_s.camelize(:lower) } || {}
+    res =
+      WasabiSchema.execute(
+        query,
+        variables: converted, context: context, operation_name: nil
+      )
     @gql_response = GQLResponse.new(res.to_h)
   end
 

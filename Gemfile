@@ -3,7 +3,7 @@ git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
 ruby '2.6.6'
 
-gem 'dotenv-rails', groups: [:development, :test]
+gem 'dotenv-rails', groups: %i[development test]
 gem 'rails', '~> 6.0.3'
 gem 'apollo_upload_server'
 gem 'aws-sdk-s3'
@@ -86,4 +86,3 @@ group :production do
   gem 'rack-timeout'
   gem 'wkhtmltopdf-heroku'
 end
-
