@@ -108,10 +108,13 @@ class Transfer < ApplicationRecord
       end
     end
 
-    def external_for_account_on_hold(account:, range_end: 1.month.from_now)
+    def external_for_account_on_hold(account:)
       Transfer.where(from_type: 'Counterparty', to: account).or(
         Transfer.where(from_type: 'Counterparty', to: account.users.first.goals)
-      ).where(status: 'sent').where(completion_estimate: Date.today..range_end)
+      ).where(status: %w[pending sent]).where(
+        'completion_estimate > ?',
+        Date.today
+      )
     end
   end
 

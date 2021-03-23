@@ -89,7 +89,7 @@ RSpec.describe Accounts::BalanceNotifier do
 
     it 'triggers a normal balance update if the user has a transfer in bank hold' do
       expect(Transfer).to receive(:external_for_account_on_hold).with(
-        account: account, range_end: 2.days.from_now.end_of_day
+        account: account
       ).and_return [build(:transfer)]
       expect_any_instance_of(Accounts::BalancePresenter).to receive(
         :present
