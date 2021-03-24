@@ -84,7 +84,7 @@ module Reports
           'Has Goals',
           'Has Recurring Credit',
           'Account Has DirDep',
-          'Median Daily Balance',
+          'Avg Daily Balance',
           'Primary is PFM',
           'Partner is PFM',
           'Primary First Product',
