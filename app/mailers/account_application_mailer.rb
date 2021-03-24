@@ -18,18 +18,6 @@ class AccountApplicationMailer < ApplicationMailer
     )
   end
 
-  def general_decline(user)
-    @user = user
-    headers['X-MC-Tags'] = 'account-general-decline'
-    mail(to: user.delivery_email, subject: 'Your Zeta Joint Card Application')
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'AccountApplicationMailer',
-      mailer: 'general_decline'
-    )
-  end
-
   def reminder(user)
     @user = user
     @cta_url = overview_url
