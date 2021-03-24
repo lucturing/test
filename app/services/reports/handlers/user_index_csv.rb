@@ -155,11 +155,11 @@ module Reports
             false
           end
 
-        med_account_balance =
+        avg_account_balance =
           if !account
             0
           else
-            median(
+            avg(
               account.balance_snapshots.where(
                 recorded_at:
                   generation_date.utc.beginning_of_month..generation_date.utc
@@ -223,7 +223,7 @@ module Reports
           has_recurring_trans,
           has_dir_dep,
           last_dir_dep&.occurred_at&.iso8601,
-          cents_to_dollars_string(med_account_balance),
+          cents_to_dollars_string(avg_account_balance),
           user.pfm_user.env_initialized_on.present?,
           user.partner&.pfm_user&.env_initialized_on.present?,
           user_first_product,
