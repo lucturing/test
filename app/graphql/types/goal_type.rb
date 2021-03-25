@@ -14,6 +14,7 @@ module Types
       @object.completed_at.present?
     end
     field :nickname, String, null: true
+    field :emoji, String, null: true
     field :target_amount_in_cents, Integer, null: true
     field :target_date, String, null: true
     def target_date
