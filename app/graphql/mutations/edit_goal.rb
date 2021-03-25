@@ -8,6 +8,7 @@ module Mutations
     argument :nickname,
              String,
              required: false, description: "The goal's nickname"
+    argument :emoji, String, required: false, description: "The goal's emoji"
     argument :goal_type,
              Types::Enum::GoalType,
              required: false, description: "The goal's type"
@@ -36,9 +37,13 @@ module Mutations
       end
 
       goal = current_user.goals.find_by(id: id)
-      %i[nickname goal_type target_amount_in_cents target_date].map do |attr|
-        goal.send("#{attr}=", args[attr]) if args[attr].present?
-      end
+      %i[
+        nickname
+        emoji
+        goal_type
+        target_amount_in_cents
+        target_date
+      ].map { |attr| goal.send("#{attr}=", args[attr]) if args[attr].present? }
 
       if args[:completed] == true
         goal.mark_complete

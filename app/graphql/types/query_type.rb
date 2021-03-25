@@ -42,6 +42,7 @@ class Types::QueryType < Types::BaseObject
   field :transfers_index_view,
         resolver: Resolvers::TransfersIndexView, null: true
   field :pending_invitation, resolver: Resolvers::PendingInvitation
+  field :product_triggers, resolver: Resolvers::ProductTriggers
   field :push_settings, resolver: Resolvers::PushSettings
   field :ping, resolver: Resolvers::Ping
   field :quotes, resolver: Resolvers::Quotes
