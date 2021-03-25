@@ -17,9 +17,9 @@
 #
 FactoryBot.define do
   factory :content_update do
-    title { "MyString" }
-    body { "MyString" }
-    creator_id { 1 }
-    app_version { "MyString" }
+    title { 'MyString' }
+    body { 'MyString' }
+    association(:creator, factory: :admin)
+    app_version { 'MyString' }
   end
 end
