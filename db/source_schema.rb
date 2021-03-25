@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_03_10_200329) do
+ActiveRecord::Schema.define(version: 2021_03_24_184642) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1040,6 +1040,16 @@ ActiveRecord::Schema.define(version: 2021_03_10_200329) do
     t.string "access_token"
     t.index ["access_token"], name: "index_statements_on_access_token"
     t.index ["account_id", "date", "scope"], name: "index_statements_on_account_id_and_date_and_scope", unique: true
+  end
+
+  create_table "survey_responses", force: :cascade do |t|
+    t.bigint "user_id"
+    t.boolean "dismissed", default: false
+    t.string "survey_version", null: false
+    t.jsonb "results"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id"], name: "index_survey_responses_on_user_id"
   end
 
   create_table "system_features", force: :cascade do |t|
