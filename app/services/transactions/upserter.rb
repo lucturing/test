@@ -61,7 +61,8 @@ module Transactions
         )
       end
 
-      if tx.name_editor_id || tx.vendor_matcher_id
+      if tx.name_editor_id || tx.vendor_matcher_id ||
+           update_params[:name] == tx.original_name
         update_params = update_params.except(:name)
       end
 
