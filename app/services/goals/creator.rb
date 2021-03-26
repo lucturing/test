@@ -20,6 +20,7 @@ module Goals
       @goal =
         Goal.new(
           nickname: data_obj.nickname,
+          emoji: data_obj.emoji,
           goal_type: data_obj.goal_type,
           target_amount_in_cents: data_obj.target_amount_in_cents,
           target_date: data_obj.target_date,

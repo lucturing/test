@@ -4,6 +4,7 @@ module Types
       argument :nickname,
                String,
                required: true, description: "The goal's nickname"
+      argument :emoji, String, required: false, description: "The goal's emoji"
       argument :goal_type,
                Types::Enum::GoalType,
                required: false, description: "The goal's type"
