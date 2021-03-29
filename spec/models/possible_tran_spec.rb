@@ -35,5 +35,36 @@
 require 'rails_helper'
 
 RSpec.describe PossibleTran, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  subject { build(:possible_tran) }
+  let(:account) { subject.account }
+
+  describe '#instrument_upsert' do
+    it 'is called on create' do
+      expect(subject).to receive(:instrument_upsert)
+      subject.save!
+    end
+
+    it 'is called on non-creation saves' do
+      expect(subject).to receive(:instrument_upsert)
+      subject.save!
+      expect(subject).to receive(:instrument_upsert)
+      subject.update!(expired_at: Time.now.utc)
+    end
+
+    it 'instruments an event for each user in the conversation' do
+      message_recipient = double(:message_recipient, do_stuff_with: nil)
+      subscriber =
+        Notifications::Event.subscribe(
+          Notifications::Event::POSSIBLE_TRAN_MODIFIED
+        ) { |payload| message_recipient.do_stuff_with(payload) }
+      subject.save!
+      expect(message_recipient).to have_received(:do_stuff_with).with(
+        id: subject.id, user_id: account.users.first.id
+      ).once
+      expect(message_recipient).to have_received(:do_stuff_with).with(
+        id: subject.id, user_id: account.users.last.id
+      ).once
+      Notifications::Event.unsubscribe(subscriber)
+    end
+  end
 end
