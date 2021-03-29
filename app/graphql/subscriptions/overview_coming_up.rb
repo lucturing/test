@@ -2,7 +2,7 @@ module Subscriptions
   class OverviewComingUp < BaseSubscription
     argument :limit, Integer, required: false
 
-    type Types::OverviewComingUpType, null: true
+    type Types::OverviewComingUpType
 
     def subscribe(limit: 4)
       Resolvers::OverviewComingUp.new(
