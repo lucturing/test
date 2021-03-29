@@ -5,6 +5,7 @@
 #  id                       :bigint           not null, primary key
 #  archived_at              :datetime
 #  completed_at             :datetime
+#  emoji                    :string
 #  funded_full_at           :datetime
 #  funded_half_at           :datetime
 #  funded_quarter_at        :datetime

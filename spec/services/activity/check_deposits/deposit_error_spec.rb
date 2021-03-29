@@ -50,7 +50,11 @@ RSpec.describe Activity::CheckDeposits::DepositError do
           body:
             'There was an error with your $12.34 check image. Tap here to take another photo and resend.',
           event: 'check_deposit_error',
-          meta: { 'id' => check_deposit.id, grouping: 'check_deposit' },
+          meta: {
+            alert_id: a_kind_of(Integer),
+            'id' => check_deposit.id,
+            grouping: 'check_deposit'
+          },
           no_rollup: true
         ).and_return pn
         subject.process
@@ -107,7 +111,11 @@ RSpec.describe Activity::CheckDeposits::DepositError do
               name
             } $12.34 check image. Tap here to message #{user.first_name}.",
           event: 'check_deposit_error',
-          meta: { 'id' => check_deposit.id, grouping: 'messages' },
+          meta: {
+            'id' => check_deposit.id,
+            grouping: 'messages',
+            alert_id: a_kind_of(Integer)
+          },
           no_rollup: true
         ).and_return pn
         subject.process

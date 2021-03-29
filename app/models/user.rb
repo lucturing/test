@@ -49,7 +49,7 @@
 #  index_users_on_locked_at     (locked_at)
 #  index_users_on_pfm_user_id   (pfm_user_id)
 #  index_users_on_tp_id         (tp_id)
-#  index_users_on_tp_person_id  (tp_person_id) UNIQUE
+#  index_users_on_tp_person_id  (tp_person_id)
 #  index_users_on_verified_at   (verified_at)
 #
 
@@ -88,6 +88,7 @@ class User < ApplicationRecord
   has_many :card_issue_records
   has_many :external_accounts, as: :creator
   has_many :device_registrations
+  has_many :survey_responses
 
   %i[
     first_name
@@ -112,7 +113,8 @@ class User < ApplicationRecord
     aditi2: 'aditishekar@gmail.com',
     jess: 'jessica@askzeta.com',
     jess2: 'jtskeete@gmail.com',
-    simon: 'simon@askzeta.com'
+    simon: 'simon@askzeta.com',
+    anna: 'anna@askzeta.com'
   }
 
   PFM_ROLE_FLAG = 'joint_cards'

@@ -37,6 +37,7 @@ describe Resolvers::CurrentUser do
             completedOnboardingAt
             email
             firstName
+            legalFirstName
             globalId
             lastName
             partner {
@@ -80,6 +81,7 @@ describe Resolvers::CurrentUser do
             'completedOnboardingAt' => user.completed_onboarding_at&.iso8601,
             'email' => user.email,
             'firstName' => user.first_name,
+            'legalFirstName' => user.profile.legal_first_name,
             'globalId' => user.global_id,
             'id' => user.id.to_s,
             'lastName' => user.last_name,

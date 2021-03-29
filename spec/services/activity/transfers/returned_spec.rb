@@ -44,7 +44,11 @@ RSpec.describe Activity::Transfers::Returned do
           title: user_subject.title,
           body: user_subject.push_body,
           event: 'transfer_returned',
-          meta: { 'id' => transfer.id, grouping: 'transfers' }
+          meta: {
+            'id' => transfer.id,
+            grouping: 'transfers',
+            alert_id: a_kind_of(Integer)
+          }
         ).and_return pn
         user_subject.process
       end

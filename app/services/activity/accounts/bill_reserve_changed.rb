@@ -15,6 +15,16 @@ module Activity
 
       def process
         if user.push_balance_updates
+          alert =
+            Alert.create(
+              user: user,
+              title: 'Your bill reserve was set.',
+              subtitle:
+                "#{user.partner&.first_name} set a bill reserve target.",
+              event: EVENT,
+              expires_at: 5.days.from_now
+            )
+
           PushNotifications::Creator.new(
             user: user,
             title: 'Your bill reserve was set.',
@@ -25,17 +35,9 @@ module Activity
                 cents_to_dollars available_to_spend
               }. 🧾",
             event: EVENT,
-            meta: meta.merge(grouping: 'bill_reserve')
+            meta: meta.merge(grouping: 'bill_reserve', alert_id: alert.id)
           ).create
         end
-
-        Alert.create(
-          user: user,
-          title: 'Your bill reserve was set.',
-          subtitle: "#{user.partner&.first_name} set a bill reserve target.",
-          event: EVENT,
-          expires_at: 5.days.from_now
-        )
       end
 
       def process_async

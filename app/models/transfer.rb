@@ -86,8 +86,10 @@ class Transfer < ApplicationRecord
     def enqueue_ready_transfers
       # Transfers are enqueued for 18:45 hour mark. Job runs at 18:00
       ids_to_enqueue =
-        unprocessed.where('process_at <= ?', Treasury::Ach.next_standard_time)
-          .pluck(:id)
+        unprocessed.not_canceled.where(
+          'process_at <= ?',
+          Time.now.utc.end_of_day
+        ).pluck(:id)
       ids_to_enqueue.map do |id|
         Transfers::SubmittalJob.perform_later(transfer_id: id)
       end
@@ -106,10 +108,13 @@ class Transfer < ApplicationRecord
       end
     end
 
-    def external_for_account_on_hold(account:, range_end: 1.month.from_now)
+    def external_for_account_on_hold(account:)
       Transfer.where(from_type: 'Counterparty', to: account).or(
         Transfer.where(from_type: 'Counterparty', to: account.users.first.goals)
-      ).where(status: 'sent').where(completion_estimate: Date.today..range_end)
+      ).where(status: %w[pending sent]).where(
+        'completion_estimate > ?',
+        Date.today
+      )
     end
   end
 

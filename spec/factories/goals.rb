@@ -5,6 +5,7 @@
 #  id                       :bigint           not null, primary key
 #  archived_at              :datetime
 #  completed_at             :datetime
+#  emoji                    :string
 #  funded_full_at           :datetime
 #  funded_half_at           :datetime
 #  funded_quarter_at        :datetime
@@ -29,6 +30,7 @@
 FactoryBot.define do
   factory :goal do
     goal_type { 'custom' }
+    emoji { ['😳', '👠', '🤯', '🌝', '🐝', '🧑‍🌾', '🧖', nil].sample }
     nickname { 'New Goal' }
     target_amount_in_cents { 10_000 }
     target_date { 1.year.from_now.to_date }

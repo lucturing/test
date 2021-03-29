@@ -74,7 +74,8 @@ RSpec.describe Activity::CategoryTrackings::ThresholdWarning do
           'perc' => 82,
           'amount_in_cents' => transaction.amount_in_cents,
           search: category.hashtag,
-          grouping: 'transaction'
+          grouping: 'transaction',
+          alert_id: a_kind_of(Integer)
         }
       ).and_return creator
       subject.process

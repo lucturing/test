@@ -1,17 +1,18 @@
 module Subscriptions
   class Conversations < BaseSubscription
     argument :include_deleted, Boolean, required: false
-
     type [Types::ConversationType]
 
-    def resolve(include_deleted: false)
-      return Conversation.none unless current_user
+    def subscribe(include_deleted: false)
+      Resolvers::Conversations.new(
+        object: nil, field: nil, context: { current_user: current_user }
+      ).resolve(include_deleted: include_deleted)
+    end
 
-      if include_deleted
-        current_user.conversations
-      else
-        Conversation.where(id: current_user.user_conversations.not_deleted.pluck(:conversation_id))
-      end
+    def update(include_deleted: false)
+      Resolvers::Conversations.new(
+        object: nil, field: nil, context: { current_user: current_user }
+      ).resolve(include_deleted: include_deleted)
     end
   end
 end

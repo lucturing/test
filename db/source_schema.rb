@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_03_08_160736) do
+ActiveRecord::Schema.define(version: 2021_03_29_135729) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -757,6 +757,7 @@ ActiveRecord::Schema.define(version: 2021_03_08_160736) do
     t.datetime "funded_half_at"
     t.datetime "funded_three_quarters_at"
     t.datetime "funded_full_at"
+    t.string "emoji"
     t.index ["completed_at"], name: "index_goals_on_completed_at"
     t.index ["target_date"], name: "index_goals_on_target_date"
     t.index ["user_ids"], name: "index_goals_on_user_ids", using: :gin
@@ -916,6 +917,7 @@ ActiveRecord::Schema.define(version: 2021_03_08_160736) do
     t.string "mailing_city"
     t.string "mailing_state"
     t.string "mailing_zipcode"
+    t.string "legal_first_name"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
@@ -1042,6 +1044,16 @@ ActiveRecord::Schema.define(version: 2021_03_08_160736) do
     t.index ["account_id", "date", "scope"], name: "index_statements_on_account_id_and_date_and_scope", unique: true
   end
 
+  create_table "survey_responses", force: :cascade do |t|
+    t.bigint "user_id"
+    t.boolean "dismissed", default: false
+    t.string "survey_version", null: false
+    t.jsonb "results"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id"], name: "index_survey_responses_on_user_id"
+  end
+
   create_table "system_features", force: :cascade do |t|
     t.string "feature"
     t.string "value"
@@ -1085,11 +1097,13 @@ ActiveRecord::Schema.define(version: 2021_03_08_160736) do
     t.string "tp_billpay_payment_id"
     t.integer "bill_payment_id"
     t.string "original_description"
+    t.boolean "direct_deposit", default: false, null: false
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
     t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
     t.index ["code"], name: "index_trans_on_code"
+    t.index ["direct_deposit"], name: "index_trans_on_direct_deposit"
     t.index ["display_date"], name: "index_trans_on_display_date"
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
@@ -1212,7 +1226,7 @@ ActiveRecord::Schema.define(version: 2021_03_08_160736) do
     t.index ["locked_at"], name: "index_users_on_locked_at"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
     t.index ["tp_id"], name: "index_users_on_tp_id"
-    t.index ["tp_person_id"], name: "index_users_on_tp_person_id", unique: true
+    t.index ["tp_person_id"], name: "index_users_on_tp_person_id"
     t.index ["verified_at"], name: "index_users_on_verified_at"
   end
 

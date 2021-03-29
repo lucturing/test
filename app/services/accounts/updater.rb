@@ -31,21 +31,25 @@ module Accounts
       @account = account
     end
 
-    def process(force_refresh:)
+    def process(force_refresh:, balance_only: false)
       Accounts::Balance.new(account: account).fetch(
         force_refresh: force_refresh
       )
 
-      trans_from_time =
-        if account.last_transaction_posted_at
-          account.last_transaction_posted_at -
-            ::Transactions::Sync::BUFFER_DAYS.days
-        else
-          account.created_at.beginning_of_day
-        end
+      unless balance_only
+        trans_from_time =
+          if account.last_transaction_posted_at
+            account.last_transaction_posted_at -
+              ::Transactions::Sync::BUFFER_DAYS.days
+          else
+            account.created_at.beginning_of_day
+          end
 
-      ::Transactions::Sync.new(account: account).process(from: trans_from_time)
-      ::Accounts::Holds.new(account: account).refresh
+        ::Transactions::Sync.new(account: account).process(
+          from: trans_from_time
+        )
+        ::Accounts::Holds.new(account: account).refresh
+      end
 
       if account.reload.pending_close? && account.last_available_balance <= 0 &&
            account.last_current_balance <= 0

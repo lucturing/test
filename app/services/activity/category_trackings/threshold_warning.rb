@@ -11,14 +11,15 @@ module Activity
 
       def process
         return false unless tracking
-        Alert.create(
-          user: user,
-          title: title,
-          subtitle: body,
-          event: EVENT,
-          expires_at: 10.days.from_now,
-          meta: meta.merge(grouping: 'overview')
-        )
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle: body,
+            event: EVENT,
+            expires_at: 10.days.from_now,
+            meta: meta.merge(grouping: 'overview')
+          )
         if user.push_new_charges
           PushNotifications::Creator.new(
             user: user,
@@ -27,7 +28,9 @@ module Activity
             event: EVENT,
             meta:
               meta.except('id').merge(
-                grouping: 'transaction', search: tracking.category.hashtag
+                grouping: 'transaction',
+                search: tracking.category.hashtag,
+                alert_id: alert.id
               ),
             no_rollup: true
           ).create

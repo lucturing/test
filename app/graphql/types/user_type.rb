@@ -15,6 +15,10 @@ module Types
     field :email, String, null: true
     field :features, [String], null: true
     field :first_name, String, null: true
+    field :legal_first_name, String, null: true
+    def legal_first_name
+      @object.profile&.legal_first_name
+    end
     field :global_id, String, null: true
 
     field :locked_at, String, null: true

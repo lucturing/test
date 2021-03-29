@@ -47,8 +47,7 @@ module AuthenticateUser
   private
 
   def auth_header
-    @auth_header ||=
-      request_auth_header || websocket_auth_header || request_auth_param
+    @auth_header ||= request_auth_header || request_auth_param
   end
 
   def auth_token
@@ -64,10 +63,5 @@ module AuthenticateUser
 
   def request_auth_param
     "Bearer #{request.params['t']}"
-  end
-
-  def websocket_auth_header
-    header_array = request.headers[:HTTP_SEC_WEBSOCKET_PROTOCOL].split(',')
-    header_array[header_array.length - 1]
   end
 end

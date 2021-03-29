@@ -7,6 +7,8 @@ module ApplicationCable
     def connect
       authenticate!
       self.current_user = @current_user
+    rescue AuthenticateUser::InvalidHeader
+      reject_unauthorized_connection
     end
 
     def disconnect

@@ -65,7 +65,10 @@ RSpec.describe Activity::Goals::RecurringTransferCreated do
           } setup an auto-save for My Goal goal. Tap to view.",
         event: 'goal_recurring_transfer_created',
         meta: {
-          'id' => goal.id, grouping: 'goals', 'recurring_transfer_id' => rt.id
+          alert_id: a_kind_of(Integer),
+          'id' => goal.id,
+          grouping: 'goals',
+          'recurring_transfer_id' => rt.id
         }
       ).and_return pn
       subject.process

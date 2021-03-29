@@ -39,7 +39,11 @@ RSpec.describe Activity::Accounts::BillReserveChanged do
             user.partner.first_name
           } set a bill reserve target. Your new available to spend is $123.45. 🧾",
         event: Activity::Accounts::BillReserveChanged::EVENT,
-        meta: { 'id' => account.id, grouping: 'bill_reserve' }
+        meta: {
+          'id' => account.id,
+          grouping: 'bill_reserve',
+          alert_id: a_kind_of(Integer)
+        }
       ).and_return creator
       subject.process
     end
@@ -52,7 +56,7 @@ RSpec.describe Activity::Accounts::BillReserveChanged do
           subtitle: "#{partner.first_name} set a bill reserve target.",
           event: Activity::Accounts::BillReserveChanged::EVENT,
           expires_at: 5.days.from_now
-        )
+        ).and_call_original
         subject.process
       end
     end

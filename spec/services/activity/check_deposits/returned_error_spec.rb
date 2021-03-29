@@ -54,7 +54,11 @@ RSpec.describe Activity::CheckDeposits::ReturnedError do
           body:
             'Your $12.34 check was returned by the issuing bank. Tap for more details.',
           event: 'check_deposit_returned',
-          meta: { 'id' => check_deposit.id, grouping: 'check_deposit' },
+          meta: {
+            'id' => check_deposit.id,
+            grouping: 'check_deposit',
+            alert_id: a_kind_of(Integer)
+          },
           no_rollup: true
         ).and_return pn
         subject.process
@@ -113,7 +117,11 @@ RSpec.describe Activity::CheckDeposits::ReturnedError do
               user.first_name
             }.",
           event: 'check_deposit_returned',
-          meta: { 'id' => check_deposit.id, grouping: 'messages' },
+          meta: {
+            'id' => check_deposit.id,
+            grouping: 'messages',
+            alert_id: a_kind_of(Integer)
+          },
           no_rollup: true
         ).and_return pn
         subject.process

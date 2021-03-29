@@ -7,6 +7,7 @@ RSpec.describe Goals::Creator do
   let(:data) do
     {
       nickname: 'My goal',
+      emoji: '🥦',
       goal_type: 'custom',
       target_amount_in_cents: 120_000,
       target_date: 1.year.from_now.to_date,
@@ -40,6 +41,7 @@ RSpec.describe Goals::Creator do
       creator = described_class.new(user: user, data: data)
       g = creator.goal
       expect(g.nickname).to eq data[:nickname]
+      expect(g.emoji).to eq data[:emoji]
       expect(g.goal_type).to eq data[:goal_type]
       expect(g.target_amount_in_cents).to eq data[:target_amount_in_cents]
       expect(g.target_date).to eq data[:target_date]

@@ -51,7 +51,8 @@ RSpec.describe Activity::Conversations::NewAdminComment do
             grouping: 'messages',
             'async' => true,
             'id' => comment.id,
-            badge_count: 0
+            badge_count: 0,
+            alert_id: a_kind_of(Integer)
           }
         ).and_return creator
         subject.process

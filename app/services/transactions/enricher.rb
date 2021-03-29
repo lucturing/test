@@ -29,6 +29,17 @@ module Transactions
     def process
       handle_local_modifications
       enrich_from_bureau
+      flag_direct_deposits
+    end
+
+    def flag_direct_deposits
+      matchers =
+        Predictive::Classifiers::DirectDeposit.extract_from_set(transactions)
+      matchers.map do |dirdep|
+        transactions.select { |tx| tx.id == dirdep.id }.map do |matcher|
+          matcher.update(direct_deposit: true)
+        end
+      end
     end
 
     def transfer_detected?(tx)

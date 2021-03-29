@@ -83,7 +83,8 @@ module Reports
           'Has Bill Reserve',
           'Has Goals',
           'Has Recurring Credit',
-          'Median Daily Balance',
+          'Account Has DirDep',
+          'Avg Daily Balance',
           'Primary is PFM',
           'Partner is PFM',
           'Primary First Product',
@@ -124,6 +125,14 @@ module Reports
           end
 
         real_trans = trans_in_range.not_hold
+        has_dir_dep =
+          account ? account.trans.real.direct_deposit.exists? : false
+        last_dir_dep =
+          if account
+            account.trans.real.direct_deposit.order(:occurred_at).last
+          else
+            nil
+          end
 
         total_credits =
           if account
@@ -138,15 +147,19 @@ module Reports
         debit_interchange = card_tx_sum * Kpis::DashboardData::INTERCHANGE_RATE
 
         has_recurring_trans =
-          RecurringTransfer.where(
-            creator_id: [user.id, user.partner&.id].compact
-          ).active.exists?
+          if account
+            RecurringTransfer.where(
+              creator_id: account.user_ids, from_type: 'Counterparty'
+            ).active.exists?
+          else
+            false
+          end
 
-        med_account_balance =
+        avg_account_balance =
           if !account
             0
           else
-            median(
+            avg(
               account.balance_snapshots.where(
                 recorded_at:
                   generation_date.utc.beginning_of_month..generation_date.utc
@@ -177,7 +190,7 @@ module Reports
           user.first_name,
           user.last_name,
           user.email,
-          user.cohort.name,
+          user.cohort&.name,
           user.partner&.id,
           user.partner&.first_name,
           user.partner&.last_name,
@@ -208,7 +221,9 @@ module Reports
           user.bills.present?,
           user.goals.present?,
           has_recurring_trans,
-          cents_to_dollars_string(med_account_balance),
+          has_dir_dep,
+          last_dir_dep&.occurred_at&.iso8601,
+          cents_to_dollars_string(avg_account_balance),
           user.pfm_user.env_initialized_on.present?,
           user.partner&.pfm_user&.env_initialized_on.present?,
           user_first_product,

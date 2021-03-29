@@ -12,6 +12,7 @@ describe Mutations::CreateGoals do
       goals: [
         {
           nickname: 'My goal',
+          emoji: '🍀',
           goal_type: 'custom',
           target_amount_in_cents: 120_000,
           target_date: 1.year.from_now.to_date,
@@ -68,6 +69,7 @@ describe Mutations::CreateGoals do
           goals {
             id
             nickname
+            emoji
             goalType
             targetAmountInCents
           }
@@ -78,6 +80,7 @@ describe Mutations::CreateGoals do
     let(:goal_data) do
       {
         nickname: 'General',
+        emoji: '🍄',
         goal_type: 'general',
         target_amount_in_cents: 10_000
       }
@@ -95,6 +98,7 @@ describe Mutations::CreateGoals do
       goal = goals.first
       expect(goal).to be_present
       expect(goal['id']).to_not eq nil
+      expect(goal['emoji']).to eq '🍄'
       expect(goal['nickname']).to eq 'General'
       expect(goal['goalType']).to eq 'general'
       expect(goal['targetAmountInCents']).to eq 10_000

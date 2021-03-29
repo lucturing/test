@@ -25,9 +25,7 @@ module Accounts
 
       balance = total_balance
       transfers_on_hold =
-        Transfer.external_for_account_on_hold(
-          account: account, range_end: 2.days.from_now.end_of_day
-        ).present?
+        Transfer.external_for_account_on_hold(account: account).present?
       check_deposits_on_hold =
         CheckDeposit.for_account_on_hold(account: account).present?
       event =

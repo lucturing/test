@@ -61,12 +61,8 @@ class CheckDeposit < ApplicationRecord
     end
 
     def for_account_on_hold(account:)
-      where(to: account, completion_estimate: Date.today..1.month.from_now).or(
-        CheckDeposit.where(
-          to: account.users.first.goals,
-          completion_estimate: Date.today..1.month.from_now
-        )
-      )
+      where(to: account).or(CheckDeposit.where(to: account.users.first.goals))
+        .where('completion_estimate > ?', Date.today)
     end
   end
 

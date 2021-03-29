@@ -20,7 +20,7 @@ module ExternalAccounts
 
       updated_balance_in_cents = account_data.balances.current * 100
       updated_last_statement_balance_in_cents =
-        data.last_statement_balance * 100
+        data.last_statement_balance.to_i * 100
 
       balance_changed =
         obj.balance_in_cents != updated_balance_in_cents ||

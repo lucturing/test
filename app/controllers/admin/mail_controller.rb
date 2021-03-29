@@ -35,8 +35,6 @@ class Admin::MailController < AdminController
         AccountApplicationMailer.equifax_rejected(User.first)
       elsif params[:t] == 'approved'
         AccountApplicationMailer.approved(User.first)
-      elsif params[:t] == 'general_decline'
-        AccountApplicationMailer.general_decline(User.first)
       elsif params[:t] == 'welcome_part_two'
         UserMailer.welcome_part_two(user: User.first)
       elsif params[:t] == 'fund_account'

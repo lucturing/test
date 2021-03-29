@@ -4,7 +4,9 @@ include GraphQL::TestHelpers
 describe Resolvers::Goals do
   let!(:user) { create(:user) }
   let(:partner) { create(:user) }
-  let!(:goal) { create(:goal, user_ids: [user.id, partner.id], creator: user) }
+  let!(:goal) do
+    create(:goal, emoji: '🌺', user_ids: [user.id, partner.id], creator: user)
+  end
   let(:context) { { current_user: user } }
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
@@ -38,6 +40,7 @@ describe Resolvers::Goals do
               id
             }
             goalType
+            emoji
             nickname
             targetAmountInCents
             targetDate
@@ -68,6 +71,7 @@ describe Resolvers::Goals do
         expect(g.archivedAt.to_time.to_i).to eq t.to_i
         expect(g.archiver['id']).to eq user.id.to_s
         expect(g.goalType).to eq 'savings'
+        expect(g.emoji).to eq '🌺'
         expect(g.nickname).to eq 'my goal'
         expect(g.targetAmountInCents).to eq 123
         expect(g.targetDate.to_date).to eq t.to_date

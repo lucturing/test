@@ -118,9 +118,10 @@ module Transfers
       begin
         handler.new(transfer: transfer).process
       rescue FailedTransferError => e
-        Raven.capture_message(e.message, extra: { transfer_id: transfer.id })
         raise e if raise_errors
       rescue InsufficientGoalFundsError, AlreadyProcessedError => e
+        raise e if raise_errors
+      rescue ProcessingError => e
         raise e if raise_errors
       ensure
         post_process
