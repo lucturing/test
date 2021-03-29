@@ -28,11 +28,10 @@
 #
 FactoryBot.define do
   factory :prediction_item do
-    source_id { 1 }
-    source_type { "MyString" }
-    account_id { 1 }
-    meta { "" }
-    status { "MyString" }
-    confidence_score { 1 }
+    account_id { create(:account) }
+    meta { {} }
+    code { 'paycheck' }
+    amount_type { 'credit' }
+    amount_in_cents { 120_000 }
   end
 end

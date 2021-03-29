@@ -2,6 +2,7 @@ module Notifications
   class Event
     # event names
     COMMENT_CREATED = 'comment.created'
+    POSSIBLE_TRAN_MODIFIED = 'possible_tran.updated'
 
     class << self
       def instrument(event_name, **payload)
