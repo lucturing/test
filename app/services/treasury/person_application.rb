@@ -34,7 +34,7 @@ module Treasury
         citizenship: user.profile.citizenship,
         date_of_birth: user.profile.date_of_birth,
         email_address: user.email,
-        first_name: user.first_name,
+        first_name: user.profile.legal_first_name || user.first_name,
         last_name: user.last_name,
         middle_name: nil,
         occupation: user.profile.occupation,

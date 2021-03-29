@@ -16,6 +16,7 @@ module Types
     end
 
     field :individual_annual_income, String, null: true
+    field :legal_first_name, String, null: true
     field :occupation, String, null: true
     field :pay_frequency, String, null: true
     field :source_of_income, String, null: true
@@ -23,6 +24,7 @@ module Types
     field :street_address_1, String, null: true
     field :street_address_2, String, null: true
     field :zipcode, String, null: true
+
     field :mailing_state, String, null: true
     field :mailing_street_address_1, String, null: true
     field :mailing_street_address_2, String, null: true
