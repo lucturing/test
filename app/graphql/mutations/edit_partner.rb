@@ -175,7 +175,13 @@ module Mutations
       if args[:street_address1].present?
         to_update[:street_address_1] = args[:street_address1]
       end
+
       to_update[:street_address_2] = args[:street_address2]
+
+      if partner.profile.legal_first_name.blank?
+        to_update[:legal_first_name] =
+          args[:first_name]&.strip || partner.pfm_user&.first_name
+      end
 
       if args[:ssn].present?
         to_update[:ssn] = args[:ssn]

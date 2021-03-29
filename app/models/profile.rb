@@ -8,6 +8,7 @@
 #  city                     :string
 #  date_of_birth            :date
 #  individual_annual_income :string
+#  legal_first_name         :string
 #  mailing_city             :string
 #  mailing_state            :string
 #  mailing_street_address_1 :string

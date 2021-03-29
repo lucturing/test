@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_03_26_204938) do
+ActiveRecord::Schema.define(version: 2021_03_29_135729) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -917,6 +917,7 @@ ActiveRecord::Schema.define(version: 2021_03_26_204938) do
     t.string "mailing_city"
     t.string "mailing_state"
     t.string "mailing_zipcode"
+    t.string "legal_first_name"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
