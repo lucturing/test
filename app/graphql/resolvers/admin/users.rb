@@ -41,7 +41,15 @@ module Resolvers
               search_param,
               search_param
             ).pluck(:id)
-          users = ::User.where(pfm_user_id: pfm_user_ids)
+
+          user_ids =
+            Profile.where('legal_first_name ILIKE ?', search_param).pluck(
+              :user_id
+            )
+          users =
+            ::User.where(pfm_user_id: pfm_user_ids).or(
+              ::User.where(id: user_ids)
+            )
         else
           users = ::User.all
         end
