@@ -61,5 +61,14 @@ FactoryBot.define do
     push_balance_updates { true }
     push_partner_alerts { true }
     do_not_email_create { true }
+
+    trait :with_partner do
+      user_type { 'primary' }
+
+      after(:create) do |u|
+        partner = create(:user, user_type: 'partner')
+        Relationship.create!(primary_user: u, user_ids: [u.id, partner.id])
+      end
+    end
   end
 end

@@ -127,6 +127,7 @@ describe Mutations::EditUser do
 
       it 'updates expected attribute on the user profile' do
         args = {
+          first_name: 'Aimee',
           street_address_1: '123 My Rd',
           street_address_2: 'Apt 2',
           city: 'San Francisco',
@@ -143,34 +144,67 @@ describe Mutations::EditUser do
           mailing_state: 'CA',
           mailing_zipcode: '94351'
         }
-        args.map do |k, v|
-          if k.to_s.include?('pending_partner')
-            expect(user.send(k)).to_not eq v
-          else
-            expect(user.profile.send(k)).to_not eq v
-          end
-        end
+
+        expect(user.profile).to_not have_attributes(
+                                      args.except(
+                                        :first_name,
+                                        :pending_partner_date_of_birth,
+                                        :pending_partner_first_name,
+                                        :pending_partner_last_name
+                                      )
+                                    )
+
+        expect(user).to_not have_attributes(
+                              pending_partner_date_of_birth:
+                                args[:pending_partner_date_of_birth],
+                              pending_partner_first_name:
+                                args[:pending_partner_first_name],
+                              pending_partner_last_name:
+                                args[:pending_partner_last_name]
+                            )
 
         expect(
           subject.resolve(args.merge(skip_address_verify: true))
         ).to eq OpenStruct.new(user: user, errors: [])
 
         user.profile.reload
-        args.map do |k, v|
-          if k == :date_of_birth
-            expect(user.profile.send(k).to_s).to eq v
-          elsif k == :ssn
-            expect(user.profile.decrypted_ssn(decrypter: user)).to eq v
-            expect(user.profile.ssn_last_4).to eq '1111'
-          elsif k.to_s.include?('pending_partner')
-            if k == :pending_partner_date_of_birth
-              expect(user.send(k).to_s).to eq v
-            else
-              expect(user.send(k)).to eq v
-            end
-          else
-            expect(user.profile.send(k)).to eq v
-          end
+
+        expect(user.profile.legal_first_name).to eq args[:first_name]
+        expect(user.profile.date_of_birth.to_s).to eq args[:date_of_birth]
+        expect(user.profile.decrypted_ssn(decrypter: user)).to eq args[:ssn]
+        expect(user.profile.ssn_last_4).to eq '1111'
+        expect(user.profile).to have_attributes(
+          args.except(
+            :first_name,
+            :date_of_birth,
+            :ssn,
+            :pending_partner_date_of_birth,
+            :pending_partner_first_name,
+            :pending_partner_last_name
+          )
+        )
+
+        expect(user.pending_partner_date_of_birth.to_s).to eq(
+          args[:pending_partner_date_of_birth]
+        )
+
+        expect(user).to have_attributes(
+          pending_partner_first_name: args[:pending_partner_first_name],
+          pending_partner_last_name: args[:pending_partner_last_name]
+        )
+      end
+
+      context 'legal_first_name is already set' do
+        let(:legal_first_name) { 'Charles' }
+        before do
+          user.pfm_user.update!(first_name: legal_first_name)
+          user.profile.update!(legal_first_name: legal_first_name)
+        end
+
+        it 'wont propagate name changes' do
+          subject.resolve(first_name: 'Chuck')
+          expect(user.reload.first_name).to eq 'Chuck'
+          expect(user.profile.reload.legal_first_name).to eq legal_first_name
         end
       end
 

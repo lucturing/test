@@ -362,6 +362,11 @@ module Mutations
         to_update[:ssn_last_4] = args[:ssn].last(4)
       end
 
+      if args[:first_name].present? &&
+           current_user.profile.legal_first_name.blank?
+        to_update[:legal_first_name] = args[:first_name].strip
+      end
+
       current_user.profile.update(to_update) if to_update.keys.size > 0
     end
 
