@@ -8,6 +8,7 @@ module Maintenance
     # standard ACH cutoff is 12:45p PST
     TRANSFER_HOUR = 11
     TRANSFER_STATUS_HOURS = [0, 4, 8, 12, 16, 20]
+    TRANSFER_DIGEST_HOUR = TRANSFER_HOUR + 1
 
     def p_time
       Time.now.utc.in_time_zone('Pacific Time (US & Canada)')
@@ -15,6 +16,9 @@ module Maintenance
 
     def run_hourly
       Transfers::SubmittalJob.perform_later if p_time.hour == TRANSFER_HOUR
+      if p_time.hour == TRANSFER_DIGEST_HOUR
+        Mailers::TransferDigestMailerJob.perform_later
+      end
       Mailers::DigestMailerJob.perform_later
       Accounts::BalanceSnapshotJob.perform_later if p_time.hour == SNAPSHOT_HOUR
       if p_time.hour == SNAPSHOT_HOUR

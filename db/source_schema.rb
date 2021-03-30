@@ -2,15 +2,15 @@
 # of editing this file, please use the migrations feature of Active Record to
 # incrementally modify your database, and then regenerate this schema definition.
 #
-# This file is the source Rails uses to define your schema when running `rails
-# db:schema:load`. When creating a new database, `rails db:schema:load` tends to
+# This file is the source Rails uses to define your schema when running `bin/rails
+# db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to
 # be faster and is potentially less error prone than running all of your
 # migrations from scratch. Old migrations may fail to apply correctly if those
 # migrations use external dependencies or application code.
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_03_29_135729) do
+ActiveRecord::Schema.define(version: 2021_03_29_185311) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1113,6 +1113,17 @@ ActiveRecord::Schema.define(version: 2021_03_29_135729) do
     t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true
     t.index ["tp_type"], name: "index_trans_on_tp_type"
     t.index ["vendor_matcher_id"], name: "index_trans_on_vendor_matcher_id"
+  end
+
+  create_table "transfer_digests", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.date "process_date", null: false
+    t.datetime "delivered_at"
+    t.text "obj_ids", default: [], null: false, array: true
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id", "process_date"], name: "index_transfer_digests_on_user_id_and_process_date", unique: true
+    t.index ["user_id"], name: "index_transfer_digests_on_user_id"
   end
 
   create_table "transfers", force: :cascade do |t|

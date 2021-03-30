@@ -189,5 +189,14 @@ RSpec.describe Transfers::Processor do
       expect(rt).to_not receive(:create_next_transfer)
       subject.process
     end
+
+    it 'calls the digest assigner' do
+      ass = Transfers::DigestAssigner.new(transfer: xfer)
+      expect(ass).to receive(:process)
+      expect(Transfers::DigestAssigner).to receive(:new).with(
+        transfer: xfer
+      ).and_return ass
+      subject.process
+    end
   end
 end

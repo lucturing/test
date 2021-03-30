@@ -1,0 +1,40 @@
+require 'rails_helper'
+
+RSpec.describe Transfers::DigestAssigner do
+  let(:user) { create(:user, :with_account) }
+  let(:transfer) do
+    create(
+      :transfer,
+      from: create(:counterparty, creator: user),
+      to: user.main_account,
+      amount_in_cents: 10,
+      process_at: Time.now.utc,
+      creator: user
+    )
+  end
+
+  subject { described_class.new(transfer: transfer) }
+
+  it 'it expects an argument' do
+    expect { described_class.new }.to raise_error ArgumentError
+    expect { subject }.to_not raise_error
+  end
+
+  describe '#process' do
+    it 'creates a digest and assigns the transfer to it' do
+      expect { subject.process }.to change(TransferDigest, :count).by(1)
+      expect(subject.digest.obj_ids).to eq [transfer.id.to_s]
+      expect(subject.digest.user).to eq user
+      expect(subject.digest.process_date).to eq transfer.process_at.to_date
+    end
+
+    it 'appends the transfer id to an existing digest' do
+      digest =
+        TransferDigest.create(
+          process_date: Date.today, user: user, obj_ids: [1000]
+        )
+      expect { subject.process }.to_not change(TransferDigest, :count)
+      expect(digest.reload.obj_ids).to eq ['1000', transfer.id.to_s]
+    end
+  end
+end

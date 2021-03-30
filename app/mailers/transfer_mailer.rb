@@ -1,6 +1,4 @@
 class TransferMailer < ApplicationMailer
-  include RouteHelper
-
   def returned(transfer:, user:)
     @user = user
     @transfer = transfer
@@ -54,6 +52,43 @@ class TransferMailer < ApplicationMailer
       to: @user.delivery_email,
       from: 'Zeta Concierge <no-reply@askzeta.com>',
       subject: 'Your transfer was canceled'
+    )
+  end
+
+  def digest(digest:)
+    @digest = digest
+    @user = digest.user
+    @cta_url = transfers_url
+
+    if @user.persisted?
+      EmailLog.create(
+        user: @user,
+        email: @user.email,
+        mailer_class: 'TransferMailer',
+        mailer: 'digest'
+      )
+    end
+    headers['X-MC-Tags'] = 'transfer-digest'
+
+    subject =
+      if digest.transfers.pluck(:from_type).uniq == %w[Counterparty]
+        if digest.transfers.length > 1
+          'Your deposits are on their way'
+        else
+          "Your deposit is on it's way"
+        end
+      else
+        if digest.transfers.length > 1
+          'Your transfers are on their way'
+        else
+          "Your transfer is on it's way"
+        end
+      end
+
+    mail(
+      to: @user.delivery_email,
+      from: 'Zeta Concierge <no-reply@askzeta.com>',
+      subject: subject
     )
   end
 end

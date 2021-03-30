@@ -39,6 +39,10 @@ module RouteHelper
     to_url "transfers?id=#{obj.id}"
   end
 
+  def transfers_url
+    to_url 'transfers'
+  end
+
   def to_url(path)
     ENV.fetch('EMAIL_HOST_URL', 'http://localhost:3000') + '/' + path
   end
