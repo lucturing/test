@@ -28,7 +28,7 @@
 #
 FactoryBot.define do
   factory :prediction_item do
-    account_id { create(:account) }
+    association(:account)
     meta { {} }
     code { 'paycheck' }
     amount_type { 'credit' }

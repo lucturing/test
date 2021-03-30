@@ -54,7 +54,6 @@ class PossibleTran < ApplicationRecord
   end
 
   def instrument_upsert
-    return false unless persisted?
     account.user_ids.map do |user_id|
       Notifications::Event.instrument(
         Notifications::Event::POSSIBLE_TRAN_MODIFIED,
