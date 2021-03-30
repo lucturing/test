@@ -125,6 +125,16 @@ class Admin::MailController < AdminController
                 PfmUser.new(first_name: 'Admin', email: current_admin.email)
             )
         )
+      elsif params[:t] == 'transfer_digest'
+        user =
+          User.new(
+            pfm_user: PfmUser.new(first_name: 'Person', email: 'test@test.com')
+          )
+        account = Account.new
+        TransferMailer.digest(
+          digest:
+            OpenStruct.new(user: user, transfers: Transfer.processed.sample(4))
+        )
       else
         OpenStruct.new(body: '')
       end
