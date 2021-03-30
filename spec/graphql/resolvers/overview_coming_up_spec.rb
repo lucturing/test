@@ -77,7 +77,10 @@ describe Resolvers::OverviewComingUp do
             ],
             errors: []
           )
-        expect(response).to eq expected
+        expect(response.transfers).to match_array expected.transfers
+        expect(response.possible_transactions).to match_array expected
+                      .possible_transactions
+        expect(response.errors).to eq []
       end
     end
   end
