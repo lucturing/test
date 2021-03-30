@@ -7,6 +7,7 @@ class Types::MutationType < Types::BaseObject
   field :create_bill_from_external_account,
         mutation: Mutations::CreateBillFromExternalAccount
   field :create_bill_payment, mutation: Mutations::CreateBillPayment
+  field :create_survey_response, mutation: Mutations::CreateSurveyResponse
   field :create_category, mutation: Mutations::CreateCategory
   field :create_check_deposit, mutation: Mutations::CreateCheckDeposit
   field :create_comment, mutation: Mutations::CreateComment

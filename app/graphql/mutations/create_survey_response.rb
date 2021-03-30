@@ -1,0 +1,35 @@
+module Mutations
+  class CreateSurveyResponse < BaseMutation
+    description 'Create a survey response record'
+
+    argument :survey_version, Types::Enum::SurveyVersion, required: true
+    argument :dismissed, Boolean, required: false
+    argument :results, GraphQL::Types::JSON, required: false
+
+    field :ok, Boolean, null: false
+    field :errors, [Types::ErrorType], null: true
+
+    def resolve(survey_version:, dismissed: false, results: {})
+      if current_user.blank?
+        return(
+          OpenStruct.new(
+            ok: false, errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
+
+      survey_response =
+        SurveyResponse.new(
+          user: current_user,
+          survey_version: survey_version,
+          dismissed: dismissed,
+          results: results
+        )
+      if survey_response.save
+        OpenStruct.new(ok: true, errors: [])
+      else
+        OpenStruct.new(ok: false, errors: model_errors(survey_response))
+      end
+    end
+  end
+end

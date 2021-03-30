@@ -15,5 +15,6 @@
 #  index_survey_responses_on_user_id  (user_id)
 #
 class SurveyResponse < ApplicationRecord
+  enum survey_version: { pmf_1: 'pmf_1' }
   belongs_to :user
 end
