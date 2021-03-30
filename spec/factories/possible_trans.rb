@@ -34,18 +34,15 @@
 #
 FactoryBot.define do
   factory :possible_tran do
-    account_id { 1 }
-    name { "MyString" }
-    description { "MyString" }
-    string { "MyString" }
-    occurred_at { "2021-02-08" }
-    bill_payment_id { 1 }
-    category_id { 1 }
-    check_deposit_id { 1 }
-    goal_id { 1 }
-    prediction_item_id { 1 }
-    transfer_id { 1 }
-    amount_in_cents { 1 }
-    display_date { 1 }
+    association(:account)
+    name { 'Possible Transaction' }
+    description { 'Happens sometime' }
+    occurred_at { 10.days.from_now }
+    amount_in_cents { 12_345 }
+    display_date { 10.days.from_now }
+
+    after(:build) do |pt|
+      pt.prediction_item = create(:prediction_item, account: pt.account)
+    end
   end
 end

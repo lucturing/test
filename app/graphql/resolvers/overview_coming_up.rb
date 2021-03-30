@@ -1,9 +1,12 @@
 module Resolvers
   class OverviewComingUp < BaseResolver
+    # Keep this in sync with the default limit in Mobile Overview or it wont get updates
+    OVERVIEW_UI_DEFAULT_LIMIT = 4
+
     argument :limit, Integer, required: false
     type Types::OverviewComingUpType, null: true
 
-    def resolve(limit: 4)
+    def resolve(limit: nil)
       unless current_user
         return(
           OpenStruct.new(
@@ -31,7 +34,9 @@ module Resolvers
         end
       ptxs = ptxs.limit(limit) if limit
 
-      OpenStruct.new(transfers: xfers, possible_transactions: ptxs, errors: [])
+      OpenStruct.new(
+        transfers: xfers.to_a, possible_transactions: ptxs, errors: []
+      )
     end
   end
 end

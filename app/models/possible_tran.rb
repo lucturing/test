@@ -45,10 +45,21 @@ class PossibleTran < ApplicationRecord
   before_create :ensure_category
   before_save :ensure_category
 
+  after_commit :instrument_upsert
+
   scope :not_expired, -> { where(expired_at: nil) }
 
   def self.expired_predictions
     where(expired_at: nil).where('occurred_at <= ?', Date.today)
+  end
+
+  def instrument_upsert
+    account.user_ids.map do |user_id|
+      Notifications::Event.instrument(
+        Notifications::Event::POSSIBLE_TRAN_MODIFIED,
+        id: id, user_id: user_id
+      )
+    end
   end
 
   def set_display_date

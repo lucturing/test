@@ -11,3 +11,14 @@ Notifications::Event.subscribe(
     scope: payload[:user_id]
   )
 end
+
+Notifications::Event.subscribe(
+  Notifications::Event::POSSIBLE_TRAN_MODIFIED
+) do |payload|
+  WasabiSchema.subscriptions.trigger(
+    'overviewComingUp',
+    { limit: Resolvers::OverviewComingUp::OVERVIEW_UI_DEFAULT_LIMIT },
+    nil,
+    scope: payload[:user_id]
+  )
+end
