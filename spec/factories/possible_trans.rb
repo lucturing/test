@@ -34,7 +34,7 @@
 #
 FactoryBot.define do
   factory :possible_tran do
-    association(:account)
+    account { create(:account) }
     name { 'Possible Transaction' }
     description { 'Happens sometime' }
     occurred_at { 10.days.from_now }
