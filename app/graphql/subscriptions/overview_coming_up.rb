@@ -4,13 +4,13 @@ module Subscriptions
 
     type Types::OverviewComingUpType
 
-    def subscribe(limit: Resolvers::OverviewComingUp::DEFAULT_LIMIT)
+    def subscribe(limit: nil)
       Resolvers::OverviewComingUp.new(
         object: nil, field: nil, context: { current_user: current_user }
       ).resolve(limit: limit)
     end
 
-    def update(limit: Resolvers::OverviewComingUp::DEFAULT_LIMIT)
+    def update(limit: nil)
       Resolvers::OverviewComingUp.new(
         object: nil, field: nil, context: { current_user: current_user }
       ).resolve(limit: limit)

@@ -17,7 +17,7 @@ Notifications::Event.subscribe(
 ) do |payload|
   WasabiSchema.subscriptions.trigger(
     'overviewComingUp',
-    { limit: Resolvers::OverviewComingUp::DEFAULT_LIMIT },
+    { limit: Resolvers::OverviewComingUp::OVERVIEW_UI_DEFAULT_LIMIT },
     nil,
     scope: payload[:user_id]
   )
