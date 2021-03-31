@@ -25,6 +25,14 @@ module Mutations
           dismissed: dismissed,
           results: results
         )
+
+      # If user has already taken the survey, do not prompt them again
+      unless dismissed
+        Alert.where(user: current_user, event: 'pmf_survey_triggered').map(
+          &:dismiss!
+        )
+      end
+
       if survey_response.save
         OpenStruct.new(ok: true, errors: [])
       else
