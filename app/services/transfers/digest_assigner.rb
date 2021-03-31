@@ -7,7 +7,7 @@ module Transfers
     end
 
     def process
-      return false unless digest
+      return false unless digest && !transfer.process_now
       digest.update(obj_ids: (digest.obj_ids + [transfer.id]).uniq)
     end
 
