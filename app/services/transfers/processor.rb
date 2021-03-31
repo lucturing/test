@@ -135,6 +135,7 @@ module Transfers
       if transfer.recurring_transfer&.active?
         transfer.recurring_transfer.create_next_transfer
       end
+      DigestAssigner.new(transfer: transfer).process
     end
   end
 end

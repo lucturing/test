@@ -73,6 +73,7 @@ class Transfer < ApplicationRecord
             status: SUBMITTED_STATUSES
           )
         }
+  scope :processed, -> { where.not(processed_at: nil) }
   scope :not_completed, -> { where.not(status: COMPLETED_STATUSES) }
   scope :not_canceled, -> { where.not(status: CANCELED_STATUS) }
 

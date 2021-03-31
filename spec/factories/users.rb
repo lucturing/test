@@ -70,5 +70,13 @@ FactoryBot.define do
         Relationship.create!(primary_user: u, user_ids: [u.id, partner.id])
       end
     end
+
+    trait :with_account do
+      after(:create) do |u|
+        account = create(:account)
+        account.account_ownerships.destroy_all
+        account.account_ownerships.create(user: u)
+      end
+    end
   end
 end
