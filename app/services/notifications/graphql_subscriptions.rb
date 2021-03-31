@@ -32,12 +32,7 @@ module Notifications
     end
 
     def self.trigger_accounts_update(user_id)
-      WasabiSchema.subscriptions.trigger(
-        'accounts',
-        { force_refresh: false },
-        nil,
-        scope: user_id
-      )
+      WasabiSchema.subscriptions.trigger('accounts', {}, nil, scope: user_id)
     end
   end
 end
