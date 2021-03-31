@@ -16,9 +16,9 @@ module Maintenance
 
     def run_hourly
       Transfers::SubmittalJob.perform_later if p_time.hour == TRANSFER_HOUR
-      if p_time.hour == TRANSFER_DIGEST_HOUR
-        Mailers::TransferDigestMailerJob.perform_later
-      end
+      # if p_time.hour == TRANSFER_DIGEST_HOUR
+      #   Mailers::TransferDigestMailerJob.perform_later
+      # end
       Mailers::DigestMailerJob.perform_later
       Accounts::BalanceSnapshotJob.perform_later if p_time.hour == SNAPSHOT_HOUR
       if p_time.hour == SNAPSHOT_HOUR
