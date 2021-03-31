@@ -117,7 +117,7 @@ class Account < ApplicationRecord
         balance_changed?:
           saved_change_to_last_available_balance? ||
             saved_change_to_last_current_balance? ||
-            saved_changed_to_bill_reserve_window_days?
+            saved_change_to_bill_reserve_window_days?
       )
     end
   end
