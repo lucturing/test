@@ -34,5 +34,11 @@ FactoryBot.define do
     nickname { 'New Goal' }
     target_amount_in_cents { 10_000 }
     target_date { 1.year.from_now.to_date }
+    association :creator, factory: :user
+
+    after(:build) do |g|
+      owners = [g.creator, create(:user, pfm_user: create(:pfm_user))]
+      g.user_ids = owners.map(&:id)
+    end
   end
 end

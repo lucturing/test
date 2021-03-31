@@ -67,6 +67,51 @@ RSpec.describe Account, type: :model do
     end
   end
 
+  describe '#instrument_update' do
+    it 'is called on update' do
+      expect(account).to receive(:instrument_update)
+      account.update!(name: 'lolcats')
+    end
+
+    describe 'balance information' do
+      let(:user) { account.users.first }
+      let(:partner) { account.users.last }
+      let(:message_handler) { double(:message_handler, do_stuff_with: nil) }
+      let!(:subscriber) do
+        Notifications::Event.subscribe(
+          Notifications::Event::ACCOUNT_UPDATED
+        ) { |payload| message_handler.do_stuff_with(payload.to_h) }
+      end
+      after { Notifications::Event.unsubscribe(subscriber) }
+
+      context 'when balance has not changed' do
+        it 'instruments an event for each account owner' do
+          account.update!(name: 'New Kitten Fund')
+
+          expect(message_handler).to have_received(:do_stuff_with).with(
+            id: account.id, user_id: user.id, balance_changed?: false
+          ).once
+          expect(message_handler).to have_received(:do_stuff_with).with(
+            id: account.id, user_id: partner.id, balance_changed?: false
+          ).once
+        end
+      end
+
+      context 'when balance has changed' do
+        it 'instruments an event for each account owner' do
+          account.update!(last_available_balance: 1_000_000)
+
+          expect(message_handler).to have_received(:do_stuff_with).with(
+            id: account.id, user_id: user.id, balance_changed?: true
+          ).once
+          expect(message_handler).to have_received(:do_stuff_with).with(
+            id: account.id, user_id: partner.id, balance_changed?: true
+          ).once
+        end
+      end
+    end
+  end
+
   describe '#issue_cards' do
     let(:user) { account.users.first }
     let(:partner) { account.users.last }

@@ -32,7 +32,7 @@
 #
 #  index_bill_payments_on_account_id                  (account_id)
 #  index_bill_payments_on_bill_counterparty_id        (bill_counterparty_id)
-#  index_bill_payments_on_bill_id                     (bill_id)
+#  index_bill_payments_on_bill_id                      (bill_id)
 #  index_bill_payments_on_bill_idempotency_key        (bill_idempotency_key) UNIQUE
 #  index_bill_payments_on_canceled_at                 (canceled_at)
 #  index_bill_payments_on_context                     (context)
@@ -70,6 +70,7 @@ class BillPayment < ApplicationRecord
 
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
+  after_commit :instrument_save
 
   class << self
     def enqueue_eligible_for_update
@@ -307,6 +308,20 @@ class BillPayment < ApplicationRecord
       if to_update.keys.present?
         pi.possible_trans.not_expired.update_all(to_update)
       end
+    end
+  end
+
+  def instrument_save
+    account.users.each do |user|
+      Notifications::Event.instrument(
+        Notifications::Event::BILL_PAYMENT_SAVED,
+        id: id,
+        user_id: user.id,
+        affects_bill_reserve?:
+          saved_change_to_amount_in_cents? || saved_change_to_canceled_at? ||
+            saved_change_to_transaction_appeared_at? ||
+            saved_change_to_tp_status?
+      )
     end
   end
 end
