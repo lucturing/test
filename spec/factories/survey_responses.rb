@@ -16,7 +16,7 @@
 #
 FactoryBot.define do
   factory :survey_response do
-    survey_version { 'PMF.1' }
+    survey_version { 'pmf_1' }
     association(:user)
 
     trait :with_results do

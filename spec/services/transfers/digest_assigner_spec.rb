@@ -9,6 +9,7 @@ RSpec.describe Transfers::DigestAssigner do
       to: user.main_account,
       amount_in_cents: 10,
       process_at: Time.now.utc,
+      status: 'sent',
       creator: user
     )
   end

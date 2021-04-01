@@ -83,10 +83,13 @@ RSpec.describe RecurringTransfer, type: :model do
   describe '#next_transfer' do
     it 'returns the correctly ordered next transfer thats enqueued' do
       expect(subject.transfers.count).to eq 1
-      correct = subject.transfers.first
       Timecop.freeze(1.month.ago) { subject.create_next_transfer }
       Timecop.freeze(1.month.from_now) { subject.create_next_transfer }
       expect(subject.transfers.count).to eq 3
+      correct =
+        subject.transfers.where('process_at >= ?', Time.now.utc).order(
+          process_at: :asc
+        ).first
       expect(subject.next_transfer).to eq correct
     end
   end
@@ -110,25 +113,21 @@ RSpec.describe RecurringTransfer, type: :model do
           creator: user,
           amount_in_cents: 10_000,
           frequency: 'monthly',
-          day_one: 1
+          day_one: Date.today.day
         )
       expect(xfer).to receive(:create_next_transfer)
       xfer.save
     end
 
-    it 'returns false and doesnt create a duplicate transfer if the current date already exists' do
+    it 'doesnt create a duplicate transfer if the current date already exists but makes the next' do
       next_date = subject.schedule_calc.next_date
       expect(subject.transfers.where(process_at: next_date).count).to eq 1
-      expect(subject.create_next_transfer).to eq false
-      expect(subject.transfers.count).to eq 1
-    end
-
-    it 'successfully creates the next transfer for a new date' do
-      Timecop.freeze(1.month.from_now) do
-        expect { subject.create_next_transfer }.to change(Transfer, :count).by(
-          1
-        )
-      end
+      expect { subject.create_next_transfer }.to change(Transfer, :count).by(1)
+      expect(subject.transfers.count).to eq 2
+      expect(subject.transfers.pluck(:process_at)).to match_array [
+                    next_date,
+                    subject.schedule_calc.date_after_next
+                  ]
     end
 
     it 'creates a transfer with expected arguments' do

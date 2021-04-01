@@ -293,10 +293,10 @@ RSpec.describe BillPayment, type: :model do
           bp.update!(amount_in_cents: 8_675_309)
 
           expect(message_handler).to have_received(:do_stuff_with).with(
-            id: bp.id, user_id: user.id, status_or_amount_changed?: true
+            id: bp.id, user_id: user.id, affects_bill_reserve?: true
           ).once
           expect(message_handler).to have_received(:do_stuff_with).with(
-            id: bp.id, user_id: partner.id, status_or_amount_changed?: true
+            id: bp.id, user_id: partner.id, affects_bill_reserve?: true
           ).once
         end
       end
@@ -315,10 +315,10 @@ RSpec.describe BillPayment, type: :model do
           bp.save!
 
           expect(message_handler).to have_received(:do_stuff_with).with(
-            id: bp.id, user_id: user.id, status_or_amount_changed?: true
+            id: bp.id, user_id: user.id, affects_bill_reserve?: true
           ).once
           expect(message_handler).to have_received(:do_stuff_with).with(
-            id: bp.id, user_id: partner.id, status_or_amount_changed?: true
+            id: bp.id, user_id: partner.id, affects_bill_reserve?: true
           ).once
         end
       end

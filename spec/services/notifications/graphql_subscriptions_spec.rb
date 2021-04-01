@@ -30,7 +30,7 @@ RSpec.describe Notifications::GraphqlSubscriptions do
     it 'triggers a subscription update when balance has changed' do
       expect(subscriptions).to receive(:trigger).with(
         'accounts',
-        { force_refresh: false },
+        {},
         nil,
         scope: user_id
       )
@@ -57,14 +57,14 @@ RSpec.describe Notifications::GraphqlSubscriptions do
     it 'triggers a subscription update when status or amount has changed' do
       expect(subscriptions).to receive(:trigger).with(
         'accounts',
-        { force_refresh: false },
+        {},
         nil,
         scope: user_id
       )
 
       Notifications::Event.instrument(
         Notifications::Event::BILL_PAYMENT_SAVED,
-        status_or_amount_changed?: true, user_id: user_id
+        affects_bill_reserve?: true, user_id: user_id
       )
     end
 
@@ -73,7 +73,7 @@ RSpec.describe Notifications::GraphqlSubscriptions do
 
       Notifications::Event.instrument(
         Notifications::Event::BILL_PAYMENT_SAVED,
-        status_or_amount_changed?: false, user_id: user_id
+        affects_bill_reserve?: false, user_id: user_id
       )
     end
   end
@@ -84,7 +84,7 @@ RSpec.describe Notifications::GraphqlSubscriptions do
     it 'triggers a subscription update when amount has changed' do
       expect(subscriptions).to receive(:trigger).with(
         'accounts',
-        { force_refresh: false },
+        {},
         nil,
         scope: user_id
       )
@@ -119,6 +119,10 @@ RSpec.describe Notifications::GraphqlSubscriptions do
         )
         expect(Notifications::Event).to receive(:subscribe).with(
           Notifications::Event::GOAL_LEDGER_ITEM_SAVED
+        )
+
+        expect(Notifications::Event).to receive(:subscribe).with(
+          Notifications::Event::POSSIBLE_TRAN_MODIFIED
         )
 
         described_class.init
