@@ -142,7 +142,7 @@ describe Mutations::CreateTransfer do
     end
     let(:process_at) do
       (
-        Time.parse(
+        DateTime.parse(
           "#{Time.now.utc.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}"
         ) - Transfers::Processor::HOURS_BEFORE_TP_BATCH.hours
       ).in_time_zone('UTC').iso8601
