@@ -20,7 +20,7 @@ module Hive
         partner_last_name: user.partner&.last_name,
         source: 'jc',
         jc_up_sub: true
-      }.reject { |k, v| v.nil? || v.empty? }
+      }.reject { |k, v| v.nil? }
     end
   end
 end
