@@ -96,6 +96,19 @@ RSpec.describe Counterparty, type: :model do
     end
   end
 
+  describe '#normalize_email' do
+    it 'is called on create' do
+      cp = build(:counterparty, creator: user, email: 'EMAIL@email.com')
+      cp.save
+      expect(cp.email).to eq 'email@email.com'
+    end
+
+    it 'is called on normal updates' do
+      cp.update(email: 'EMAIL@email.com')
+      expect(cp.email).to eq 'email@email.com'
+    end
+  end
+
   describe '#balances' do
     it 'returns the presented output of the balance presenter' do
       r =

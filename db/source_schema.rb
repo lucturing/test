@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_04_02_155733) do
+ActiveRecord::Schema.define(version: 2021_04_02_184310) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1153,7 +1153,9 @@ ActiveRecord::Schema.define(version: 2021_04_02_155733) do
     t.datetime "completion_estimate"
     t.string "error_message"
     t.datetime "transaction_appeared_at"
+    t.string "context", default: "transfer", null: false
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
+    t.index ["context"], name: "index_transfers_on_context"
     t.index ["creator_id", "creator_type"], name: "index_transfers_on_creator_id_and_creator_type"
     t.index ["from_id", "from_type"], name: "index_transfers_on_from_id_and_from_type"
     t.index ["process_at"], name: "index_transfers_on_process_at"

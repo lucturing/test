@@ -97,6 +97,10 @@ class BillPayment < ApplicationRecord
     end
   end
 
+  def zeta_context
+    context
+  end
+
   def error
     tp_error
   end

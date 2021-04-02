@@ -40,6 +40,11 @@ class BillCounterparty < ApplicationRecord
   validates_presence_of :creator_id, :account_id
 
   before_save :ensure_payment_method
+  before_save :normalize_email
+
+  def normalize_email
+    self.email = email.downcase if email
+  end
 
   def ensure_payment_method
     if merchant_code

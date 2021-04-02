@@ -7,6 +7,7 @@
 #  canceled_at             :datetime
 #  canceled_by_user        :boolean          default(FALSE)
 #  completion_estimate     :datetime
+#  context                 :string           default("transfer"), not null
 #  creator_type            :string           not null
 #  effective_date          :date
 #  error_message           :string
@@ -30,6 +31,7 @@
 # Indexes
 #
 #  index_transfers_on_canceled_at                  (canceled_at)
+#  index_transfers_on_context                      (context)
 #  index_transfers_on_creator_id_and_creator_type  (creator_id,creator_type)
 #  index_transfers_on_from_id_and_from_type        (from_id,from_type)
 #  index_transfers_on_process_at                   (process_at)
@@ -117,6 +119,10 @@ class Transfer < ApplicationRecord
         Date.today
       )
     end
+  end
+
+  def zeta_context
+    context
   end
 
   def should_update_prediction_data?

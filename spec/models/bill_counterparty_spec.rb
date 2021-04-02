@@ -38,6 +38,23 @@ RSpec.describe BillCounterparty, type: :model do
   let(:user) { account.users.first }
   let(:bcp) { create(:bill_counterparty, creator: user, account: account) }
 
+  describe '#normalize_email' do
+    it 'is called on create' do
+      bcp =
+        build(
+          :bill_counterparty,
+          creator: user, email: 'EMAIL@email.com', account: account
+        )
+      bcp.save
+      expect(bcp.email).to eq 'email@email.com'
+    end
+
+    it 'is called on normal updates' do
+      bcp.update(email: 'EMAIL@email.com')
+      expect(bcp.email).to eq 'email@email.com'
+    end
+  end
+
   describe '#update_bills_from_activation' do
     let(:bill) do
       create(

@@ -4,6 +4,7 @@ module Types
 
     field :id, ID, null: true
     field :amount_in_cents, Integer, null: true
+    field :zeta_context, String, null: true
     field :memo, String, null: true
     field :processed_at, String, null: true
     def processed_at

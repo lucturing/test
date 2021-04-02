@@ -63,6 +63,11 @@ class Counterparty < ApplicationRecord
             .where.not(plaid_access_token: nil)
         }
   after_save :process_holds, if: :saved_change_to_tp_id?
+  before_save :normalize_email
+
+  def normalize_email
+    self.email = email.downcase if email
+  end
 
   def balances
     Counterparties::BalancePresenter.new(counterparty: self).present
