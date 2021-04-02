@@ -17,20 +17,11 @@ module Types
     field :creator_id, ID, null: true
     field :creator, Types::UserType, null: true
     field :recurring_transfer, Types::RecurringTransferType, null: true
-    field :direction, String, null: true
-    def direction
-      @object.account_direction
-    end
+    field :direction, String, null: true, method: :account_direction?
 
-    field :transactions, [Types::TransactionType], null: true
-    def transactions
-      @object.trans
-    end
+    field :transactions, [Types::TransactionType], null: true, method: :trans
     field :status, String, null: true
-    field :editable, Boolean, null: true
-    def editable
-      @object.editable?
-    end
+    field :editable, Boolean, null: true, method: :editable?
 
     field :completion_estimate, GraphQL::Types::ISO8601Date, null: true
 

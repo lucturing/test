@@ -88,7 +88,7 @@ describe Mutations::CreateTransfer do
           transfer {
             id
             amountInCents
-            context
+            zetaContext
             service
             processAt
             status

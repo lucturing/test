@@ -121,6 +121,7 @@ describe Mutations::CreateBillPayment do
           billPayment {
             id
             amountInCents
+            editable
             memo
             processedAt
             sendDate
