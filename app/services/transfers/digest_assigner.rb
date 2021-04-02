@@ -8,7 +8,7 @@ module Transfers
 
     def process
       return false if transfer.transfer_type == :book
-      unless transfer.status.in?(%w[pending sent]) && transfer.process_at
+      unless transfer.status.in?(%w[pending sent]) && transfer.processed_at
         return false
       end
       return false unless digest && !transfer.process_now
@@ -17,7 +17,7 @@ module Transfers
 
     def digest_params
       @digest_params ||=
-        { process_date: transfer.process_at.to_date, user: transfer.creator }
+        { process_date: transfer.processed_at.to_date, user: transfer.creator }
     end
 
     def digest
