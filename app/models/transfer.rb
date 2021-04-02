@@ -121,10 +121,6 @@ class Transfer < ApplicationRecord
     end
   end
 
-  def zeta_context
-    context
-  end
-
   def should_update_prediction_data?
     saved_change_to_amount_in_cents? || saved_change_to_completion_estimate? ||
       saved_change_to_status? || saved_change_to_transaction_appeared_at?

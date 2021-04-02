@@ -3,7 +3,7 @@ module Types
     field :id, ID, null: true
     field :amount_in_cents, Integer, null: true
     field :canceled_at, String, null: true
-    field :zeta_context, String, null: true
+    field :zeta_context, String, null: true, method: :context
     field :from_type, String, null: true
     field :from, Types::Union::TransferrableSource, null: true
     field :to, Types::Union::TransferrableSource, null: true
