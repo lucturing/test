@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_04_02_145448) do
+ActiveRecord::Schema.define(version: 2021_04_02_155733) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -269,6 +269,7 @@ ActiveRecord::Schema.define(version: 2021_04_02_145448) do
     t.string "payment_method", default: "tracked", null: false
     t.string "merchant_code"
     t.string "requested_payment_method"
+    t.string "email"
     t.index ["account_id"], name: "index_bill_counterparties_on_account_id"
     t.index ["deleted_at"], name: "index_bill_counterparties_on_deleted_at"
     t.index ["payment_method"], name: "index_bill_counterparties_on_payment_method"
@@ -550,6 +551,7 @@ ActiveRecord::Schema.define(version: 2021_04_02_145448) do
     t.string "plaid_identity_names"
     t.boolean "identity_passed", default: false, null: false
     t.string "scope", default: "personal"
+    t.string "email"
     t.index ["creator_id"], name: "index_counterparties_on_creator_id"
     t.index ["deleted_at"], name: "index_counterparties_on_deleted_at"
     t.index ["identity_passed"], name: "index_counterparties_on_identity_passed"

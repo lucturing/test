@@ -6,6 +6,7 @@
 #  account_type                  :string           not null
 #  city                          :string
 #  deleted_at                    :datetime
+#  email                         :string
 #  identity_passed               :boolean          default(FALSE), not null
 #  last_available_balance        :integer          default(0), not null
 #  last_balance_updates_at       :datetime

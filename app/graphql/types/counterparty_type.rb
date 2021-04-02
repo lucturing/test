@@ -2,6 +2,7 @@ class Types::CounterpartyType < Types::BaseObject
   field :account_type, String, null: true
   field :creator, Types::UserType, null: true
   field :id, ID, null: true
+  field :email, String, null: true
   field :mask, String, null: true
   field :name, String, null: true
   def name

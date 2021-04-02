@@ -3,10 +3,9 @@ module Types
     description 'A Counterparty for BillPay'
 
     field :id, ID, null: true
-    field :deleted_at, String, null: true
-    def deleted_at
-      @object.deleted_at&.iso8601
-    end
+    field :deleted_at, GraphQL::Types::ISO8601DateTime, null: true
+
+    field :email, String, null: true
 
     field :external_account_id,
           String,
