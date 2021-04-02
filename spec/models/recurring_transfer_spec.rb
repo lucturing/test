@@ -119,15 +119,43 @@ RSpec.describe RecurringTransfer, type: :model do
       xfer.save
     end
 
-    it 'doesnt create a duplicate transfer if the current date already exists but makes the next' do
-      next_date = subject.schedule_calc.next_date
-      expect(subject.transfers.where(process_at: next_date).count).to eq 1
-      expect { subject.create_next_transfer }.to change(Transfer, :count).by(1)
-      expect(subject.transfers.count).to eq 2
-      expect(subject.transfers.pluck(:process_at)).to match_array [
+    it 'doesnt create a duplicate transfer if the current date already exists but makes the next if the next date is today' do
+      rt =
+        create(
+          :recurring_transfer,
+          from: goal,
+          to: account,
+          creator: user,
+          amount_in_cents: 10_000,
+          frequency: 'monthly',
+          day_one: Date.today.day
+        )
+      next_date = rt.schedule_calc.next_date
+      expect(rt.transfers.where(process_at: next_date).count).to eq 1
+      expect { rt.create_next_transfer }.to change(Transfer, :count).by(1)
+      expect(rt.transfers.count).to eq 2
+      expect(rt.transfers.pluck(:process_at)).to match_array [
                     next_date,
-                    subject.schedule_calc.date_after_next
+                    rt.schedule_calc.date_after_next
                   ]
+    end
+
+    it 'doesnt create a duplicate transfer if the current date already exists' do
+      rt =
+        create(
+          :recurring_transfer,
+          from: goal,
+          to: account,
+          creator: user,
+          amount_in_cents: 10_000,
+          frequency: 'monthly',
+          day_one: 1.day.ago.day
+        )
+      next_date = rt.schedule_calc.next_date
+      expect(rt.transfers.where(process_at: next_date).count).to eq 1
+      expect { rt.create_next_transfer }.to_not change(Transfer, :count)
+      expect(rt.transfers.count).to eq 1
+      expect(rt.transfers.pluck(:process_at)).to match_array [next_date]
     end
 
     it 'creates a transfer with expected arguments' do
