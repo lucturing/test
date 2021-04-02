@@ -28,7 +28,7 @@ module Mutations
 
       # If user has already taken the survey, do not prompt them again
       unless dismissed
-        Alert.where(user: current_user, event: 'pmf_survey_triggered').map(
+        Alert.where(user: current_user, event: 'pmf_survey_triggered').each(
           &:dismiss!
         )
       end

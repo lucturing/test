@@ -37,14 +37,15 @@ module Resolvers
     def show_pmf_survey?
       return false if !meets_funding_threshold?
 
-      alert_already_exists = existing_alert.exists?
-      unless alert_already_exists
+      alert_does_not_exist = !existing_alerts.exists?
+
+      if alert_does_not_exist
         ActivityEvent.create(user: current_user, event: 'pmf_survey_triggered')
       end
 
       return false if content_updates.present?
 
-      !has_taken_survey_recently? && !alert_already_exists
+      has_not_taken_survey_recently? && alert_does_not_exist
     end
 
     def meets_funding_threshold?
@@ -53,16 +54,21 @@ module Resolvers
         .exists?
     end
 
-    def has_taken_survey_recently?
-      retake_threshold = DateTime.current - 65.days
-      current_user.survey_responses.where('updated_at >= ?', retake_threshold)
+    def has_not_taken_survey_recently?
+      !current_user.survey_responses.where('updated_at >= ?', retake_threshold)
         .exists?
     end
 
-    def existing_alert
-      @existing_alert ||=
+    def retake_threshold
+      @retake_threshold ||= DateTime.current - 65.days
+    end
+
+    def existing_alerts
+      @existing_alerts ||=
         Alert.where(
-          user: current_user, actioned_at: nil, event: 'pmf_survey_triggered'
+          user: current_user, event: 'pmf_survey_triggered', expired_at: nil
+        ).where('updated_at >= ?', retake_threshold).and(
+          Alert.where(actioned_at: nil).or(Alert.where(dismissed_at: nil))
         )
     end
   end
