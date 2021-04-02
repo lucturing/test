@@ -28,7 +28,7 @@ module AccountApplications
         kyc_status: (data.bankdata || {})['kyc_person_status']
       )
 
-      if data.status == Treasury::Apply::REJECTED_STATUS || data.reason == nil
+      if data.status == Treasury::Apply::REJECTED_STATUS
         handle_rejection
       elsif data.status == Treasury::Apply::MANUAL_REVIEW
         handle_manual_review
