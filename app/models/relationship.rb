@@ -26,6 +26,7 @@ class Relationship < ApplicationRecord
 
   after_create :generate_bill_info_initial_state
   after_create :generate_categories
+  after_commit :hive_subscribe, if: :should_update_hive?
 
   class << self
     def create_couple(user:, partner:, status: 'dating')
@@ -49,5 +50,15 @@ class Relationship < ApplicationRecord
 
   def generate_categories
     Category.generate_for_relationship(self)
+  end
+
+  def should_update_hive?
+    saved_change_to_status? || saved_change_to_ended_at?
+  end
+
+  def hive_subscribe
+    user_ids.map do |user_id|
+      Users::HiveSubscribeJob.perform_later(id: user_id)
+    end
   end
 end

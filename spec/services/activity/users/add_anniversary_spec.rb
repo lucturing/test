@@ -13,10 +13,12 @@ RSpec.describe Activity::Users::AddAnniversary do
 
   describe '#process' do
     it 'creates an alert for the user' do
-      expect{ subject.process }.to change(Alert, :count).by(1)
+      expect { subject.process }.to change(Alert, :count).by(1)
       a = user.reload.alerts.last
       expect(a.title).to eq "When's your anniversary?"
-      expect(a.subtitle).to eq "Tell us your love story and we'll share the love."
+      expect(
+        a.subtitle
+      ).to eq "Tell us your love story and we'll share the love."
       expect(a.event).to eq Activity::Users::AddAnniversary::EVENT
       expect(a.expires_at.to_i).to eq 15.days.from_now.to_i
     end

@@ -37,8 +37,10 @@ FactoryBot.define do
     association :creator, factory: :user
 
     after(:build) do |g|
-      owners = [g.creator, create(:user, pfm_user: create(:pfm_user))]
-      g.user_ids = owners.map(&:id)
+      unless g.user_ids.present?
+        owners = [g.creator, create(:user, pfm_user: create(:pfm_user))]
+        g.user_ids = owners.map(&:id)
+      end
     end
   end
 end

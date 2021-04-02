@@ -29,6 +29,23 @@ describe Resolvers::ProductTriggers do
           errors: [], content_updates: [content_update], show_pmf_survey: false
         )
       end
+
+      describe 'alert behavior' do
+        context 'a user has not taken the PMF survey or had an alert generated for them' do
+          it 'creates an alert for the user when account meets theshold' do
+            account.update!(initially_funded_at: Time.current - 6.months)
+            expect { subject.resolve(app_version: '10.0.0') }.to change {
+              Alert.where(user_id: user.id, event: 'pmf_survey_triggered').count
+            }.from(0).to(1)
+          end
+
+          it 'does not create an alert for the user when account does not meet threshold' do
+            expect { subject.resolve(app_version: '10.0.0') }.to_not change {
+                            Alert.count
+                          }
+          end
+        end
+      end
     end
 
     context 'when content updates are unavailable' do
@@ -102,6 +119,128 @@ describe Resolvers::ProductTriggers do
             expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
               errors: [], content_updates: [], show_pmf_survey: true
             )
+          end
+        end
+
+        describe 'alert behavior' do
+          context 'a user has not taken the PMF survey or had an alert generated for them' do
+            it 'returns `true` for show_pmf_survey' do
+              expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
+                errors: [], content_updates: [], show_pmf_survey: true
+              )
+            end
+
+            it 'creates an alert for the user' do
+              expect { subject.resolve(app_version: '10.0.0') }.to change {
+                Alert.where(user_id: user.id, event: 'pmf_survey_triggered')
+                  .count
+              }.from(0).to(1)
+            end
+          end
+
+          context 'a user has not taken the PMF survey but has an expired alert' do
+            let!(:expired_alert) do
+              create :alert, :expired, user: user, event: 'pmf_survey_triggered'
+            end
+
+            it 'returns `true` for show_pmf_survey' do
+              expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
+                errors: [], content_updates: [], show_pmf_survey: true
+              )
+            end
+
+            it 'creates an alert for the user' do
+              expect { subject.resolve(app_version: '10.0.0') }.to change {
+                Alert.where(user_id: user.id, event: 'pmf_survey_triggered')
+                  .count
+              }.from(1).to(2)
+            end
+          end
+
+          context 'a user has not taken the PMF survey but has a recent dismissed alert' do
+            let!(:dismissed_alert) do
+              create :alert,
+                     :dismissed,
+                     user: user, event: 'pmf_survey_triggered'
+            end
+
+            it 'returns `false` for show_pmf_survey' do
+              expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
+                errors: [], content_updates: [], show_pmf_survey: false
+              )
+            end
+
+            it 'does not create an alert for the user' do
+              expect { subject.resolve(app_version: '10.0.0') }.to_not change {
+                              Alert.count
+                            }
+            end
+          end
+
+          context 'a user has not taken the PMF survey but has a recent actioned alert' do
+            let!(:actioned_alert) do
+              create :alert,
+                     :actioned,
+                     user: user, event: 'pmf_survey_triggered'
+            end
+
+            it 'returns `false` for show_pmf_survey' do
+              expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
+                errors: [], content_updates: [], show_pmf_survey: false
+              )
+            end
+
+            it 'does not create an alert for the user' do
+              expect { subject.resolve(app_version: '10.0.0') }.to_not change {
+                              Alert.count
+                            }
+            end
+          end
+
+          context 'a user has not taken the PMF survey but has an old actioned alert' do
+            let!(:actioned_alert) do
+              create :alert,
+                     :actioned,
+                     updated_at: Time.current - 4.months,
+                     user: user,
+                     event: 'pmf_survey_triggered'
+            end
+
+            it 'returns `true` for show_pmf_survey' do
+              expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
+                errors: [], content_updates: [], show_pmf_survey: true
+              )
+            end
+
+            it 'creates an alert for the user' do
+              expect { subject.resolve(app_version: '10.0.0') }.to change {
+                Alert.where(user_id: user.id, event: 'pmf_survey_triggered')
+                  .count
+              }.from(1).to(2)
+            end
+          end
+
+          context 'a user has not taken the PMF survey but has an old dismissed alert' do
+            let!(:dismissed_alert) do
+              create :alert,
+                     :dismissed,
+                     updated_at: Time.current - 66.days,
+                     user: user,
+                     event: 'pmf_survey_triggered'
+            end
+
+            it 'returns `true` for show_pmf_survey' do
+              expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
+                errors: [], content_updates: [], show_pmf_survey: true
+              )
+            end
+
+            it 'creates an alert for the user' do
+              expect { subject.resolve(app_version: '10.0.0') }.to change {
+                Alert.where(user_id: user.id, event: 'pmf_survey_triggered')
+                  .count
+              }.from(1).to(2)
+            end
           end
         end
       end

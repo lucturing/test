@@ -73,9 +73,8 @@ describe Mutations::CreateInvitation do
       end
 
       it 'returns the activerecord errors if the invitation cant be saved' do
-        expect_any_instance_of(Invitation).to receive(
-          :persisted?
-        ).and_return false
+        expect_any_instance_of(Invitation).to receive(:persisted?).at_least(1)
+          .times.and_return false
         expect(resolve).to eq OpenStruct.new(
              invitation: nil, errors: [], pending_invitation_token: nil
            )

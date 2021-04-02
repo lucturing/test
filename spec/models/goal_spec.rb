@@ -30,8 +30,8 @@
 require 'rails_helper'
 
 RSpec.describe Goal, type: :model do
-  let(:user) { create(:user) }
-  let(:partner) { create(:user) }
+  let(:user) { create(:user, :with_partner) }
+  let(:partner) { user.partner }
   let(:goal) { create(:goal, creator: user, user_ids: [user.id, partner.id]) }
 
   describe '#balance_in_cents' do
@@ -119,17 +119,13 @@ RSpec.describe Goal, type: :model do
       before { allow(goal).to receive(:funded_perc).and_return 100 }
 
       it 'creates activity events with the expected arguments for the owners' do
-        expect(ActivityEvent).to receive(:create).with(
-          user_id: user.id,
-          event: Activity::Goals::TargetReached::EVENT,
-          meta: { id: goal.id }
-        )
-        expect(ActivityEvent).to receive(:create).with(
-          user_id: partner.id,
-          event: Activity::Goals::TargetReached::EVENT,
-          meta: { id: goal.id }
-        )
-        goal.notify_owners_of_target_reached
+        expect { goal.notify_owners_of_target_reached }.to change(
+          ActivityEvent,
+          :count
+        ).by(2)
+        evts = ActivityEvent.where(event: Activity::Goals::TargetReached::EVENT)
+        expect(evts.pluck(:user_id)).to match_array [user.id, partner.id]
+        expect(evts.pluck(:meta).uniq).to eq([{ 'id' => goal.id }])
       end
     end
   end

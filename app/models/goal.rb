@@ -46,6 +46,10 @@ class Goal < ApplicationRecord
     creator.accounts.last
   end
 
+  def name
+    nickname
+  end
+
   def active?
     archived_at.nil?
   end

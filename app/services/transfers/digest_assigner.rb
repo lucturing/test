@@ -7,6 +7,10 @@ module Transfers
     end
 
     def process
+      return false if transfer.transfer_type == :book
+      unless transfer.status.in?(%w[pending sent]) && transfer.process_at
+        return false
+      end
       return false unless digest && !transfer.process_now
       digest.update(obj_ids: (digest.obj_ids + [transfer.id]).uniq)
     end
