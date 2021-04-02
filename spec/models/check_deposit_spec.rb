@@ -8,6 +8,7 @@
 #  completion_estimate     :datetime
 #  front_image_file_name   :string
 #  memo                    :string
+#  no_error_notify         :boolean          default(FALSE), not null
 #  os_name                 :string
 #  os_version              :string
 #  submitted_at            :datetime

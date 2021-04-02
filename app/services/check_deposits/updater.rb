@@ -27,6 +27,8 @@ module CheckDeposits
         tp_error: tp_data['error']
       )
 
+      return true if obj.no_error_notify
+
       if previous_status != 'error' && obj.tp_status == 'error'
         ActivityEvent.create(
           user: obj.creator,
