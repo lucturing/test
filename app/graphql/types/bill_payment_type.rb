@@ -4,7 +4,7 @@ module Types
 
     field :id, ID, null: true
     field :amount_in_cents, Integer, null: true
-    field :zeta_context, String, null: true
+    field :zeta_context, String, null: true, method: :context
     field :memo, String, null: true
     field :processed_at, GraphQL::Types::ISO8601DateTime, null: true
     field :send_date, GraphQL::Types::ISO8601Date, null: true
