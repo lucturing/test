@@ -24,10 +24,11 @@ module AccountApplications
       UpdaterJob.perform_later(id: account_application.id) unless data&.status
 
       account_application.update(
-        status: data.status, kyc_status: (data.bankdata || {})['kyc_status']
+        status: data.status,
+        kyc_status: (data.bankdata || {})['kyc_person_status']
       )
 
-      if data.status == Treasury::Apply::REJECTED_STATUS
+      if data.status == Treasury::Apply::REJECTED_STATUS || data.reason == nil
         handle_rejection
       elsif data.status == Treasury::Apply::MANUAL_REVIEW
         handle_manual_review

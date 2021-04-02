@@ -32,7 +32,7 @@
 #
 #  index_bill_payments_on_account_id                  (account_id)
 #  index_bill_payments_on_bill_counterparty_id        (bill_counterparty_id)
-#  index_bill_payments_on_bill_id                      (bill_id)
+#  index_bill_payments_on_bill_id                     (bill_id)
 #  index_bill_payments_on_bill_idempotency_key        (bill_idempotency_key) UNIQUE
 #  index_bill_payments_on_canceled_at                 (canceled_at)
 #  index_bill_payments_on_context                     (context)

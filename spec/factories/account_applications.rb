@@ -6,7 +6,7 @@
 #  archived_at          :datetime
 #  demo                 :boolean          default(FALSE), not null
 #  idempotency_key      :string           not null
-#  kyc_status           :string
+#  kyc_status           :jsonb            not null
 #  product              :string           not null
 #  response             :string
 #  response_status_code :string

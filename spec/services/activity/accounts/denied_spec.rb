@@ -25,21 +25,39 @@ RSpec.describe Activity::Accounts::Denied do
       described_class.new(activity_event: event_missing_app).process
     end
 
-    it 'sends the normal rejected mailer if the account app reason is not equifax' do
-      account_app.update(kyc_status: Treasury::Apply::OTHER_DECLINE)
-      mailer = AccountApplicationMailer.rejected(user)
+    it 'sends the equifax rejected mailer if the account app reason is equifax' do
+      account_app.update(
+        kyc_status: {
+          'kyc_person_status' => {
+            "#{user.tp_id}" => {
+              'reason': "#{Treasury::Apply::EQUIFAX_DECLINE}",
+              'status': 'rejected'
+            }
+          }
+        }
+      )
+      mailer = AccountApplicationMailer.equifax_rejected(user)
       expect(mailer).to receive(:deliver)
-      expect(AccountApplicationMailer).to receive(:rejected).with(
+      expect(AccountApplicationMailer).to receive(:equifax_rejected).with(
         user
       ).and_return mailer
       subject.process
     end
 
-    it 'sends the equifax rejected mailer if the account app reason is equifax' do
-      account_app.update(kyc_status: Treasury::Apply::EQUIFAX_DECLINE)
-      mailer = AccountApplicationMailer.equifax_rejected(user)
+    it 'sends the normal invalid id rejected mailer if the account app reason is other decline' do
+      account_app.update(
+        kyc_status: {
+          'kyc_person_status' => {
+            "#{user.tp_id}" => {
+              'reason': "#{Treasury::Apply::OTHER_DECLINE}",
+              'status': 'rejected'
+            }
+          }
+        }
+      )
+      mailer = AccountApplicationMailer.invalid_id_rejected(user)
       expect(mailer).to receive(:deliver)
-      expect(AccountApplicationMailer).to receive(:equifax_rejected).with(
+      expect(AccountApplicationMailer).to receive(:invalid_id_rejected).with(
         user
       ).and_return mailer
       subject.process
