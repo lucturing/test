@@ -5,6 +5,7 @@
 #  id                            :bigint           not null, primary key
 #  account_type                  :string           not null
 #  city                          :string
+#  context                       :string           default("transfer"), not null
 #  deleted_at                    :datetime
 #  email                         :string
 #  identity_passed               :boolean          default(FALSE), not null
@@ -37,6 +38,7 @@
 #
 # Indexes
 #
+#  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
 #  index_counterparties_on_deleted_at                     (deleted_at)
 #  index_counterparties_on_identity_passed                (identity_passed)

@@ -6,11 +6,11 @@ module Resolvers
 
     def resolve(context: nil)
       return Counterparty.none unless current_user
-
+      base = current_user.counterparties.active
       if context == 'paysomeone'
-        current_user.counterparties.active
+        base.where(context: 'paysomeone')
       else
-        current_user.counterparties.active
+        base.where.not(context: 'paysomeone')
       end
     end
   end
