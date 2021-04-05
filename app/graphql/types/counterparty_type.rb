@@ -1,7 +1,7 @@
 class Types::CounterpartyType < Types::BaseObject
   field :account_type, String, null: true
   field :creator, Types::UserType, null: true
-  field :context, String, null: true
+  field :zeta_context, String, null: true, method: :context
   field :id, ID, null: true
   field :email, String, null: true
   field :mask, String, null: true

@@ -17,6 +17,11 @@ describe Mutations::CreateManualCounterparty do
       :create
     ).and_return OpenStruct.new(id: 'cp_123')
   end
+  let(:treasury_failure) do
+    allow_any_instance_of(Treasury::Counterparty).to receive(
+      :create
+    ).and_return OpenStruct.new(id: '')
+  end
 
   describe '#resolve' do
     it 'requires arguments' do
@@ -36,6 +41,36 @@ describe Mutations::CreateManualCounterparty do
          ]
     end
 
+    it 'returns the expected error for a bad email' do
+      r = subject.resolve(params.merge(email: 'badbad.com'))
+      expect(r.counterparty).to eq nil
+      expect(r.errors).to eq [
+           { path: %w[attributes email], message: 'Email must be valid' }
+         ]
+    end
+
+    it 'returns the expected error for a bad account number' do
+      r = subject.resolve(params.merge(account_number: ''))
+      expect(r.counterparty).to eq nil
+      expect(r.errors).to eq [
+           {
+             path: %w[attributes accountNumber],
+             message: 'Account number must be valid'
+           }
+         ]
+    end
+
+    it 'returns the expected error for a bad routing number' do
+      r = subject.resolve(params.merge(routing_number: ''))
+      expect(r.counterparty).to eq nil
+      expect(r.errors).to eq [
+           {
+             path: %w[attributes routingNumber],
+             message: 'Routing number must be valid'
+           }
+         ]
+    end
+
     context 'with a valid response from Treasury' do
       before { treasury_success }
 
@@ -51,6 +86,21 @@ describe Mutations::CreateManualCounterparty do
         expect(c.account_type).to eq 'checking'
       end
     end
+
+    context 'with an invalid response from Treasury' do
+      before { treasury_failure }
+
+      it 'returns the eror' do
+        response = subject.resolve(params)
+        expect(response.counterparty).to eq nil
+        expect(response.errors).to eq [
+             {
+               path: %w[attributes name],
+               message: 'Could not be registered. Please try again later.'
+             }
+           ]
+      end
+    end
   end
 
   describe 'integration' do
@@ -61,7 +111,7 @@ describe Mutations::CreateManualCounterparty do
           counterparty {
             id
             accountType
-            context
+            zetaContext
             creator {
               id
             }
@@ -89,6 +139,7 @@ describe Mutations::CreateManualCounterparty do
       expect(cp['mask']).to eq an.last(4)
       expect(cp['creator']['id']).to eq user.id.to_s
       expect(cp['usable']).to eq true
+      expect(cp['zetaContext']).to eq 'paysomeone'
     end
   end
 end

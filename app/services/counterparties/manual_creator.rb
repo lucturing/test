@@ -23,16 +23,16 @@ module Counterparties
 
     def validate
       unless params.account_number.to_s.present?
-        @errors << { 'account_number' => 'Account number is not valid' }
+        @errors << { 'account_number' => 'Account number must be valid' }
       end
 
       unless params.routing_number.to_s.present?
-        @errors << { 'routing_number' => 'Routing number is not valid' }
+        @errors << { 'routing_number' => 'Routing number must be valid' }
       end
 
       if params.email &&
            params.email.match(URI::MailTo::EMAIL_REGEXP).to_s != params.email
-        @errors << { 'email' => 'Email is not valid' }
+        @errors << { 'email' => 'Email must be valid' }
       end
     end
 
@@ -58,7 +58,10 @@ module Counterparties
       if response.id.present?
         counterparty.update(tp_id: response.id)
       else
-        return { 'name' => 'Could not be registered. Please try again later.' }
+        @errors <<
+          { 'name' => 'Could not be registered. Please try again later.' }
+        counterparty.destroy
+        false
       end
     end
 
