@@ -8,9 +8,9 @@ module Transfers
         unless from_has_funds
           cancel!(msg: 'insufficient funds')
           raise InsufficientGoalFundsError.new(
-                  "Balance must be greater than or equal to #{
-                    cents_to_dollars_string(amount_in_cents)
-                  }"
+                  "#{from.nickname} balance is #{
+                    cents_to_dollars_string(from_balance_in_cents)
+                  }, and not enough for this transfer."
                 )
         end
         unless from.can_transfer_to?(to)
@@ -46,14 +46,19 @@ module Transfers
       end
 
       def from_has_funds
-        if from.is_a?(Account)
-          Accounts::BalancePresenter.new(account: from)
-            .available_checking_balance >= amount_in_cents
-        elsif from.is_a?(Goal)
-          from.balance_in_cents >= amount_in_cents
-        else
-          false
-        end
+        from_balance_in_cents >= amount_in_cents
+      end
+
+      def from_balance_in_cents
+        @from_balance_in_cents ||=
+          if from.is_a?(Account)
+            Accounts::BalancePresenter.new(account: from)
+              .available_checking_balance
+          elsif from.is_a?(Goal)
+            from.balance_in_cents
+          else
+            0
+          end
       end
 
       def cleanup_objects
