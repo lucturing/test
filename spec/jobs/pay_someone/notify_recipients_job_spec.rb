@@ -63,6 +63,7 @@ RSpec.describe PaySomeone::NotifyRecipientsJob, type: :job do
     ).and_return mailer
 
     xfer_perform
+    expect(xfer.reload.counterparty_notified_at).to_not eq nil
   end
 
   it 'mails the right mailer for a bill payment' do
@@ -73,6 +74,7 @@ RSpec.describe PaySomeone::NotifyRecipientsJob, type: :job do
     ).and_return mailer
 
     bp_perform
+    expect(bp.reload.counterparty_notified_at).to_not eq nil
   end
 
   after do

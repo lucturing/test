@@ -4,6 +4,8 @@ class BillPaymentMailer < ApplicationMailer
     @counterparty = bill_payment.bill_counterparty
     @user = bill_payment.creator
 
+    return false unless @counterparty.email.present?
+
     headers['X-MC-Tags'] = 'bill-payment-sent-recipient'
     EmailLog.create(
       user: @user,

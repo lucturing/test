@@ -96,6 +96,8 @@ class TransferMailer < ApplicationMailer
     @transfer = transfer
     @user = transfer.creator
     @counterparty = transfer.to
+    return false unless @counterparty.email.present?
+
     if @user.persisted?
       EmailLog.create(
         user: @user,
