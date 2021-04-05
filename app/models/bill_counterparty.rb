@@ -43,7 +43,7 @@ class BillCounterparty < ApplicationRecord
   before_save :normalize_email
 
   def normalize_email
-    self.email = email.downcase if email
+    self.email = email&.downcase
   end
 
   def ensure_payment_method

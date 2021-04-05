@@ -99,7 +99,7 @@ class BillPayment < ApplicationRecord
     end
 
     def enqueue_pay_someone_notifications
-      all.not_canceled.where(
+      not_canceled.where(
         send_date: Date.today,
         tp_status: 'sent',
         context: PaySomeone::Query::CONTEXT,
