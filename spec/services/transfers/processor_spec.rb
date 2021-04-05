@@ -200,13 +200,13 @@ RSpec.describe Transfers::Processor do
     end
 
     it 'doesnt notify the recipient if its not paysomeone' do
-      expect(xfer.context).to_not eq 'paysomeone'
+      expect(xfer.context).to_not eq PaySomeone::Query::CONTEXT
       expect(PaySomeone::NotifyRecipientsJob).to_not receive(:perform_later)
       subject.process
     end
 
     it 'notifies the recipient if needed' do
-      xfer.update(context: 'paysomeone')
+      xfer.update(context: PaySomeone::Query::CONTEXT)
       expect(PaySomeone::NotifyRecipientsJob).to receive(:perform_later).with(
         obj_type: 'Transfer', obj_id: xfer.id
       )

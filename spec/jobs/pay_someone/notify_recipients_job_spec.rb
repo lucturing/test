@@ -12,7 +12,7 @@ RSpec.describe PaySomeone::NotifyRecipientsJob, type: :job do
   let(:xfer) do
     create(
       :transfer,
-      context: 'paysomeone',
+      context: PaySomeone::Query::CONTEXT,
       from: account,
       to: cp,
       creator: account.users.first,
@@ -29,7 +29,7 @@ RSpec.describe PaySomeone::NotifyRecipientsJob, type: :job do
     create(
       :bill_payment,
       creator: account.users.first,
-      context: 'paysomeone',
+      context: PaySomeone::Query::CONTEXT,
       bill_counterparty: bcp,
       amount_in_cents: 12_345,
       account: account,

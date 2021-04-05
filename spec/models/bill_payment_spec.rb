@@ -102,7 +102,7 @@ RSpec.describe BillPayment, type: :model do
         creator: user,
         due_date: 10.days.from_now,
         bill_counterparty: bcp,
-        context: 'paysomeone',
+        context: PaySomeone::Query::CONTEXT,
         tp_status: 'sent',
         tp_id: 'bp_123'
       )

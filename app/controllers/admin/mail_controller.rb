@@ -143,7 +143,7 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'ach_recipient'
         TransferMailer.counterparty_notification(
           transfer:
-            Transfer.where(context: 'paysomeone').sample(1).first ||
+            Transfer.where(context: PaySomeone::Query::CONTEXT).sample(1).first ||
               OpenStruct.new(
                 to: Counterparty.new(name: 'Bob the Builder'),
                 creator: User.new(pfm_user: PfmUser.new(first_name: 'Alice')),
