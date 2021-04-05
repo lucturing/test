@@ -1,5 +1,6 @@
 module PaySomeone
   class Query
+    CONTEXT = 'paysomeone'
     attr_reader :user, :filter
 
     def initialize(user:, filter: 'upcoming')
@@ -14,8 +15,7 @@ module PaySomeone
     def transfers
       user_ids = [user.id, user.partner&.id].compact
 
-      base =
-        Transfer.where(creator_id: user_ids, context: 'paysomeone').not_canceled
+      base = Transfer.where(creator_id: user_ids, context: CONTEXT).not_canceled
 
       if filter == 'upcoming'
         base.where(transaction_appeared_at: nil)
@@ -25,7 +25,7 @@ module PaySomeone
     end
 
     def bill_payments
-      base = BillPayment.where(account: user.accounts, context: 'paysomeone')
+      base = BillPayment.where(account: user.accounts, context: CONTEXT)
 
       if filter == 'upcoming'
         base.where(transaction_appeared_at: nil)

@@ -5,7 +5,7 @@ module Types
       description 'The context of the transfer for segmentation'
 
       value 'transfer'
-      value 'paysomeone'
+      value PaySomeone::Query::CONTEXT
     end
   end
 end

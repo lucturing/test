@@ -18,7 +18,7 @@ module Mutations
       routing_number:,
       account_number:,
       email: nil,
-      context: 'paysomeone'
+      context: PaySomeone::Query::CONTEXT
     )
       unless current_user
         return(

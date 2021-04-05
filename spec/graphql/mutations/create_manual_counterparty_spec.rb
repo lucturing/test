@@ -82,7 +82,7 @@ describe Mutations::CreateManualCounterparty do
         expect(c.mask).to eq an.last(4)
         expect(c.tp_id).to eq 'cp_123'
         expect(c.name).to eq params[:name]
-        expect(c.context).to eq 'paysomeone'
+        expect(c.context).to eq PaySomeone::Query::CONTEXT
         expect(c.account_type).to eq 'checking'
       end
     end
@@ -139,7 +139,7 @@ describe Mutations::CreateManualCounterparty do
       expect(cp['mask']).to eq an.last(4)
       expect(cp['creator']['id']).to eq user.id.to_s
       expect(cp['usable']).to eq true
-      expect(cp['zetaContext']).to eq 'paysomeone'
+      expect(cp['zetaContext']).to eq PaySomeone::Query::CONTEXT
     end
   end
 end

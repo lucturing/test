@@ -13,7 +13,7 @@ describe Resolvers::PaySomeone do
       creator: user,
       amount_in_cents: 10_000,
       completion_estimate: 5.days.from_now,
-      context: 'paysomeone'
+      context: PaySomeone::Query::CONTEXT
     ).reload
   end
 

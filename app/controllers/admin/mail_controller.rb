@@ -135,6 +135,21 @@ class Admin::MailController < AdminController
           digest:
             OpenStruct.new(user: user, transfers: Transfer.processed.sample(4))
         )
+      elsif params[:t] == 'bill_payment_recipient'
+        BillPaymentMailer.counterparty_notification(
+          bill_payment:
+            BillPayment.where.not(deliver_by_date: nil).sample(1).first
+        )
+      elsif params[:t] == 'ach_recipient'
+        TransferMailer.counterparty_notification(
+          transfer:
+            Transfer.where(context: 'paysomeone').sample(1).first ||
+              OpenStruct.new(
+                to: Counterparty.new(name: 'Bob the Builder'),
+                creator: User.new(pfm_user: PfmUser.new(first_name: 'Alice')),
+                amount_in_cents: 12_345
+              )
+        )
       else
         OpenStruct.new(body: '')
       end

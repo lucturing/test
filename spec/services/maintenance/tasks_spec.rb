@@ -16,7 +16,7 @@ RSpec.describe Maintenance::Tasks do
       end
 
       ((0..23).to_a - [Maintenance::Tasks::TRANSFER_HOUR]).map do |i|
-        it "doenst enqueue the transfer processor job on the #{i} hour" do
+        it "doesnt enqueue the transfer processor job on the #{i} hour" do
           expect(Transfers::SubmittalJob).to_not receive(:perform_later)
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
         end
@@ -32,7 +32,7 @@ RSpec.describe Maintenance::Tasks do
       end
 
       ((0..23).to_a - [Maintenance::Tasks::TRANSFER_DIGEST_HOUR]).map do |i|
-        it "doenst enqueue the transfer digest mailer job on the #{i} hour" do
+        it "doesnt enqueue the transfer digest mailer job on the #{i} hour" do
           expect(Mailers::TransferDigestMailerJob).to_not receive(
                                                             :perform_later
                                                           )
@@ -53,7 +53,7 @@ RSpec.describe Maintenance::Tasks do
       end
 
       ((0..23).to_a - [Maintenance::Tasks::SNAPSHOT_HOUR]).map do |i|
-        it "doenst enqueue the snapshot job on the #{i} hour" do
+        it "doesnt enqueue the snapshot job on the #{i} hour" do
           expect(Accounts::BalanceSnapshotJob).to_not receive(:perform_later)
           expect(ExternalAccounts::BalanceSnapshotJob).to_not receive(
                                                                 :perform_later
@@ -72,11 +72,29 @@ RSpec.describe Maintenance::Tasks do
       end
 
       ((0..23).to_a - [Maintenance::Tasks::BALANCE_UPDATE_HOUR]).map do |i|
-        it "doenst enqueue the notification job on the #{i} hour" do
+        it "doesnt enqueue the notification job on the #{i} hour" do
           expect(Accounts::BalanceNotificationJob).to_not receive(
                                                             :perform_later
                                                           )
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+        end
+      end
+    end
+
+    context 'Pay Someone Notification' do
+      ((0..24).to_a).map do |i|
+        if i == Maintenance::Tasks::PAY_SOMEONE_NOTIF_HOUR
+          it "enqueues the notification job on the #{i} hour" do
+            expect(BillPayments::NotifyPaySomeoneJob).to receive(:perform_later)
+            Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+          end
+        else
+          it "doesnt enqueue the notification job on the #{i} hour" do
+            expect(BillPayments::NotifyPaySomeoneJob).to_not receive(
+                                                               :perform_later
+                                                             )
+            Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+          end
         end
       end
     end

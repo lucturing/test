@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_04_02_203735) do
+ActiveRecord::Schema.define(version: 2021_04_05_200756) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -311,12 +311,14 @@ ActiveRecord::Schema.define(version: 2021_04_02_203735) do
     t.datetime "remediation_expired_at"
     t.date "original_send_date"
     t.string "context", default: "billpay", null: false
+    t.datetime "counterparty_notified_at"
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
     t.index ["bill_idempotency_key"], name: "index_bill_payments_on_bill_idempotency_key", unique: true
     t.index ["canceled_at"], name: "index_bill_payments_on_canceled_at"
     t.index ["context"], name: "index_bill_payments_on_context"
+    t.index ["counterparty_notified_at"], name: "index_bill_payments_on_counterparty_notified_at"
     t.index ["deliver_by_date"], name: "index_bill_payments_on_deliver_by_date"
     t.index ["send_date", "processed_at"], name: "index_bill_payments_on_send_date_and_processed_at"
     t.index ["tp_id"], name: "index_bill_payments_on_tp_id"
@@ -1156,8 +1158,10 @@ ActiveRecord::Schema.define(version: 2021_04_02_203735) do
     t.string "error_message"
     t.datetime "transaction_appeared_at"
     t.string "context", default: "transfer", null: false
+    t.datetime "counterparty_notified_at"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
+    t.index ["counterparty_notified_at"], name: "index_transfers_on_counterparty_notified_at"
     t.index ["creator_id", "creator_type"], name: "index_transfers_on_creator_id_and_creator_type"
     t.index ["from_id", "from_type"], name: "index_transfers_on_from_id_and_from_type"
     t.index ["process_at"], name: "index_transfers_on_process_at"

@@ -119,4 +119,12 @@ class Counterparty < ApplicationRecord
   def update_from_tp
     return true
   end # nothing to update
+
+  def delivery_email
+    if ENV['SERVER_ENV'] == 'production'
+      email
+    else
+      "test+#{ENV['SERVER_ENV'].downcase}-recipient@askzeta.com"
+    end
+  end
 end

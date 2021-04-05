@@ -121,4 +121,12 @@ class BillCounterparty < ApplicationRecord
       end
     end
   end
+
+  def delivery_email
+    if ENV['SERVER_ENV'] == 'production'
+      email
+    else
+      "test+#{ENV['SERVER_ENV'].downcase}-recipient@askzeta.com"
+    end
+  end
 end

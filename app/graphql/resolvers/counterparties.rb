@@ -6,11 +6,14 @@ module Resolvers
 
     def resolve(context: nil)
       return Counterparty.none unless current_user
-      base = current_user.counterparties.active
-      if context == 'paysomeone'
-        base.where(context: 'paysomeone')
+      if context == PaySomeone::Query::CONTEXT
+        Counterparty.where(
+          creator: [current_user, current_user.partner].compact
+        ).where(context: PaySomeone::Query::CONTEXT)
       else
-        base.where.not(context: 'paysomeone')
+        current_user.counterparties.active.where.not(
+          context: PaySomeone::Query::CONTEXT
+        )
       end
     end
   end
