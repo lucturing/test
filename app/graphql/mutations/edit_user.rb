@@ -254,6 +254,8 @@ module Mutations
         end
       end
 
+      current_user.update(timezone: args[:timezone]) if args[:timezone].present?
+
       # Partner Details
       if args[:pending_partner_first_name] &&
            args[:pending_partner_first_name].gsub(/[^0-9A-Za-z\s-]/, '') ==
@@ -344,8 +346,6 @@ module Mutations
           current_user.partner.profile.update(anniversary: args[:anniversary])
         end
       end
-
-      to_update[:timezone] = args[:timezone] if args[:timezone].present?
 
       if args[:date_of_birth].present?
         # return(

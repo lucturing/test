@@ -51,6 +51,7 @@ module Types
     end
 
     field :team_name, String, null: true
+    field :timezone, String, null: true
     field :user_type, String, null: true
     field :waitlists, [String], null: true
     def waitlists
