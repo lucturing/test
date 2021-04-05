@@ -1,6 +1,7 @@
 class Types::CounterpartyType < Types::BaseObject
   field :account_type, String, null: true
   field :creator, Types::UserType, null: true
+  field :context, String, null: true
   field :id, ID, null: true
   field :email, String, null: true
   field :mask, String, null: true
@@ -20,7 +21,6 @@ class Types::CounterpartyType < Types::BaseObject
   def plaid_institution_name
     @object.plaid_institution_name || 'My Account'
   end
-
   field :logo_base64, String, null: true
   field :brand_color, String, null: true
 
