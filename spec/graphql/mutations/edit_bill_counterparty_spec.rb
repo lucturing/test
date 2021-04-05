@@ -30,7 +30,8 @@ describe Mutations::EditBillCounterparty do
       city: 'Washington',
       state: 'DC',
       zipcode: '20500',
-      bill_id: bill.id
+      bill_id: bill.id,
+      email: 'george@washington.com'
     }
   end
 
@@ -109,6 +110,7 @@ describe Mutations::EditBillCounterparty do
           billCounterparty {
             id
             name
+            email
             externalAccountId
             streetAddress1
             streetAddress2

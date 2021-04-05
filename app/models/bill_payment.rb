@@ -2,31 +2,32 @@
 #
 # Table name: bill_payments
 #
-#  id                      :bigint           not null, primary key
-#  amount_in_cents         :integer          not null
-#  bill_idempotency_key    :string
-#  canceled_at             :datetime
-#  canceler_type           :string
-#  context                 :string           default("billpay"), not null
-#  deliver_by_date         :date
-#  due_date                :date             not null
-#  memo                    :string
-#  original_send_date      :date
-#  processed_at            :datetime
-#  remediation_expired_at  :datetime
-#  send_date               :date             not null
-#  tp_error                :string
-#  tp_status               :string
-#  transaction_appeared_at :date
-#  will_deliver            :boolean          default(TRUE), not null
-#  created_at              :datetime         not null
-#  updated_at              :datetime         not null
-#  account_id              :integer          not null
-#  bill_counterparty_id    :integer
-#  bill_id                 :integer
-#  canceler_id             :integer
-#  creator_id              :integer          not null
-#  tp_id                   :string
+#  id                       :bigint           not null, primary key
+#  amount_in_cents          :integer          not null
+#  bill_idempotency_key     :string
+#  canceled_at              :datetime
+#  canceler_type            :string
+#  context                  :string           default("billpay"), not null
+#  counterparty_notified_at :datetime
+#  deliver_by_date          :date
+#  due_date                 :date             not null
+#  memo                     :string
+#  original_send_date       :date
+#  processed_at             :datetime
+#  remediation_expired_at   :datetime
+#  send_date                :date             not null
+#  tp_error                 :string
+#  tp_status                :string
+#  transaction_appeared_at  :date
+#  will_deliver             :boolean          default(TRUE), not null
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  account_id               :integer          not null
+#  bill_counterparty_id     :integer
+#  bill_id                  :integer
+#  canceler_id              :integer
+#  creator_id               :integer          not null
+#  tp_id                    :string
 #
 # Indexes
 #
@@ -36,6 +37,7 @@
 #  index_bill_payments_on_bill_idempotency_key        (bill_idempotency_key) UNIQUE
 #  index_bill_payments_on_canceled_at                 (canceled_at)
 #  index_bill_payments_on_context                     (context)
+#  index_bill_payments_on_counterparty_notified_at    (counterparty_notified_at)
 #  index_bill_payments_on_deliver_by_date             (deliver_by_date)
 #  index_bill_payments_on_send_date_and_processed_at  (send_date,processed_at)
 #  index_bill_payments_on_tp_id                       (tp_id)
@@ -93,6 +95,19 @@ class BillPayment < ApplicationRecord
         tp_status: 'canceled', canceler_id: nil, remediation_expired_at: nil
       ).pluck(:id).map do |id|
         BillPayments::RemediationExpiryJob.perform_later(id: id)
+      end
+    end
+
+    def enqueue_pay_someone_notifications
+      all.not_canceled.where(
+        send_date: Date.today,
+        tp_status: 'sent',
+        context: 'paysomeone',
+        counterparty_notified_at: nil
+      ).where.not(tp_id: nil).pluck(:id).map do |id|
+        PaySomeone::NotifyRecipientsJob.perform_later(
+          obj_id: id, obj_type: 'BillPayment'
+        )
       end
     end
   end

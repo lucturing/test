@@ -5,7 +5,9 @@
 #  id                            :bigint           not null, primary key
 #  account_type                  :string           not null
 #  city                          :string
+#  context                       :string           default("transfer"), not null
 #  deleted_at                    :datetime
+#  email                         :string
 #  identity_passed               :boolean          default(FALSE), not null
 #  last_available_balance        :integer          default(0), not null
 #  last_balance_updates_at       :datetime
@@ -36,6 +38,7 @@
 #
 # Indexes
 #
+#  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
 #  index_counterparties_on_deleted_at                     (deleted_at)
 #  index_counterparties_on_identity_passed                (identity_passed)
@@ -62,6 +65,11 @@ class Counterparty < ApplicationRecord
             .where.not(plaid_access_token: nil)
         }
   after_save :process_holds, if: :saved_change_to_tp_id?
+  before_save :normalize_email
+
+  def normalize_email
+    self.email = email.downcase if email
+  end
 
   def balances
     Counterparties::BalancePresenter.new(counterparty: self).present
@@ -111,4 +119,12 @@ class Counterparty < ApplicationRecord
   def update_from_tp
     return true
   end # nothing to update
+
+  def delivery_email
+    if ENV['SERVER_ENV'] == 'production'
+      email
+    else
+      "test+#{ENV['SERVER_ENV'].downcase}-recipient@askzeta.com"
+    end
+  end
 end

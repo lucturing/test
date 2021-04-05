@@ -3,6 +3,7 @@ module Mutations
     description 'Edits a bill counterparty'
 
     argument :id, ID, required: true
+    argument :email, String, required: false
     argument :name, String, required: false
     argument :street_address_1, String, required: false
     argument :street_address_2, String, required: false
@@ -71,7 +72,8 @@ module Mutations
         zipcode: args[:zipcode] || bcp.zipcode,
         merchant_code: args[:merchant_code] || bcp.merchant_code,
         external_account_id:
-          args[:external_account_id] || bcp.external_account_id
+          args[:external_account_id] || bcp.external_account_id,
+        email: args[:email] || bcp.email
       )
 
       bill = bill.reload if bill

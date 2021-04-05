@@ -6,6 +6,7 @@
 #  city                     :string
 #  deleted_at               :datetime
 #  deleter_type             :string
+#  email                    :string
 #  merchant_code            :string
 #  name                     :string
 #  payment_method           :string           default("tracked"), not null
@@ -39,6 +40,11 @@ class BillCounterparty < ApplicationRecord
   validates_presence_of :creator_id, :account_id
 
   before_save :ensure_payment_method
+  before_save :normalize_email
+
+  def normalize_email
+    self.email = email.downcase if email
+  end
 
   def ensure_payment_method
     if merchant_code
@@ -113,6 +119,14 @@ class BillCounterparty < ApplicationRecord
           end
         end
       end
+    end
+  end
+
+  def delivery_email
+    if ENV['SERVER_ENV'] == 'production'
+      email
+    else
+      "test+#{ENV['SERVER_ENV'].downcase}-recipient@askzeta.com"
     end
   end
 end

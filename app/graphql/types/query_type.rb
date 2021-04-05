@@ -34,6 +34,7 @@ class Types::QueryType < Types::BaseObject
   field :goals, resolver: Resolvers::Goals, null: true
   field :link_token, resolver: Resolvers::LinkToken, null: true
   field :overview_coming_up, resolver: Resolvers::OverviewComingUp, null: true
+  field :pay_someone, resolver: Resolvers::PaySomeone, null: true
   field :transaction, resolver: Resolvers::Transaction, null: true
   field :transactions, resolver: Resolvers::Transactions, null: true
   field :transfer, resolver: Resolvers::Transfer, null: true

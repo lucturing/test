@@ -5,7 +5,9 @@
 #  id                            :bigint           not null, primary key
 #  account_type                  :string           not null
 #  city                          :string
+#  context                       :string           default("transfer"), not null
 #  deleted_at                    :datetime
+#  email                         :string
 #  identity_passed               :boolean          default(FALSE), not null
 #  last_available_balance        :integer          default(0), not null
 #  last_balance_updates_at       :datetime
@@ -36,6 +38,7 @@
 #
 # Indexes
 #
+#  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
 #  index_counterparties_on_deleted_at                     (deleted_at)
 #  index_counterparties_on_identity_passed                (identity_passed)
@@ -92,6 +95,19 @@ RSpec.describe Counterparty, type: :model do
     it 'doesnt return counterparties that have a tp_id' do
       cp.update(linked: true, plaid_access_token: 'abc123', tp_id: '123')
       expect(Counterparty.eligible_for_ach_update).to be_empty
+    end
+  end
+
+  describe '#normalize_email' do
+    it 'is called on create' do
+      cp = build(:counterparty, creator: user, email: 'EMAIL@email.com')
+      cp.save
+      expect(cp.email).to eq 'email@email.com'
+    end
+
+    it 'is called on normal updates' do
+      cp.update(email: 'EMAIL@email.com')
+      expect(cp.email).to eq 'email@email.com'
     end
   end
 

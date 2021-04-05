@@ -10,6 +10,7 @@ module Mutations
     argument :context, String, required: false
 
     field :bill_payment, Types::BillPaymentType, null: true
+    field :send_status, String, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(
@@ -24,6 +25,7 @@ module Mutations
         return(
           OpenStruct.new(
             bill_payment: nil,
+            send_status: nil,
             errors: [error_response('user', 'must be signed in')]
           )
         )
@@ -33,6 +35,7 @@ module Mutations
         return(
           OpenStruct.new(
             bill_payment: nil,
+            send_status: nil,
             errors: [error_response('account_id', 'could not be found')]
           )
         )
@@ -45,6 +48,7 @@ module Mutations
         return(
           OpenStruct.new(
             bill_payment: nil,
+            send_status: nil,
             errors: [
               error_response('bill_counterparty_id', 'could not be found')
             ]
@@ -72,7 +76,15 @@ module Mutations
           source: 'Mutations::CreateBillPayment',
           data: { id: bill_payment.id }
         )
-        OpenStruct.new(bill_payment: bill_payment, errors: [])
+        send_status =
+          if bill_payment.tp_id.present? && bill_payment.send_date == Date.today
+            'sent'
+          else
+            'scheduled'
+          end
+        OpenStruct.new(
+          bill_payment: bill_payment, send_status: send_status, errors: []
+        )
       else
         log_event(
           name: 'bill-payment-creation-failed',
@@ -81,6 +93,7 @@ module Mutations
         )
         OpenStruct.new(
           bill_payment: nil,
+          send_status: nil,
           errors:
             creator.errors.flatten.map do |e|
               error_response(e[:field], e[:error])

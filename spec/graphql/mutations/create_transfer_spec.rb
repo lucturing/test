@@ -18,7 +18,8 @@ describe Mutations::CreateTransfer do
       process_at: 10.minutes.from_now.iso8601,
       service: 'standard',
       process_now: false,
-      disbursements: []
+      disbursements: [],
+      context: 'transfer'
     }
   end
 
@@ -87,6 +88,7 @@ describe Mutations::CreateTransfer do
           transfer {
             id
             amountInCents
+            zetaContext
             service
             processAt
             status

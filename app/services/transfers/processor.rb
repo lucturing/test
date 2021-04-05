@@ -136,6 +136,13 @@ module Transfers
         transfer.recurring_transfer.create_next_transfer
       end
       DigestAssigner.new(transfer: transfer).process
+
+      if transfer.context == 'paysomeone' &&
+           transfer.status.in?(%w[pending sent])
+        PaySomeone::NotifyRecipientsJob.perform_later(
+          obj_type: 'Transfer', obj_id: transfer.id
+        )
+      end
     end
   end
 end

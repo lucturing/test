@@ -3,6 +3,7 @@ module Mutations
     description 'Creates a bill counterparty'
 
     argument :account_id, ID, required: true
+    argument :email, String, required: false
     argument :name, String, required: false
     argument :street_address_1, String, required: false
     argument :street_address_2, String, required: false
@@ -30,7 +31,8 @@ module Mutations
       zipcode: nil,
       external_account_id: nil,
       merchant_code: nil,
-      requested_payment_method: nil
+      requested_payment_method: nil,
+      email: nil
     )
       unless current_user
         return(
@@ -60,7 +62,8 @@ module Mutations
           name: name,
           merchant_code: merchant_code,
           external_account_id: external_account_id,
-          payment_method: 'ach'
+          payment_method: 'ach',
+          email: email
         }
       else
         creator = BillCounterparties::ManualCreator.new
@@ -72,7 +75,8 @@ module Mutations
           state: state,
           zipcode: zipcode,
           external_account_id: external_account_id,
-          payment_method: 'check'
+          payment_method: 'check',
+          email: email
         }
       end
 

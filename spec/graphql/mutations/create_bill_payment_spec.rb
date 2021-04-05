@@ -28,6 +28,7 @@ describe Mutations::CreateBillPayment do
       it 'returns an error response' do
         expect(subject.resolve(bp_args)).to eq OpenStruct.new(
              bill_payment: nil,
+             send_status: nil,
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
              ]
@@ -47,6 +48,7 @@ describe Mutations::CreateBillPayment do
           subject.resolve(bp_args.merge(account_id: account2.id))
         ).to eq OpenStruct.new(
              bill_payment: nil,
+             send_status: nil,
              errors: [
                { path: %w[attributes accountId], message: 'could not be found' }
              ]
@@ -57,6 +59,7 @@ describe Mutations::CreateBillPayment do
         bcp.update(account: create(:account))
         expect(subject.resolve(bp_args)).to eq OpenStruct.new(
              bill_payment: nil,
+             send_status: nil,
              errors: [
                {
                  path: %w[attributes billCounterpartyId],
@@ -79,6 +82,7 @@ describe Mutations::CreateBillPayment do
         user.update(tp_person_id: 'abc123')
         expect(subject.resolve(bp_args)).to eq OpenStruct.new(
              bill_payment: nil,
+             send_status: nil,
              errors: [
                {
                  path: %w[attributes amountInCents],
@@ -103,6 +107,7 @@ describe Mutations::CreateBillPayment do
       it 'returns errors if the creator cannot create it' do
         response = subject.resolve(bp_args)
         expect(response.bill_payment).to eq nil
+        expect(response.send_status).to eq nil
         expect(response.errors).to eq [
              {
                path: %w[attributes user],
@@ -121,6 +126,7 @@ describe Mutations::CreateBillPayment do
           billPayment {
             id
             amountInCents
+            editable
             memo
             processedAt
             sendDate
@@ -148,6 +154,8 @@ describe Mutations::CreateBillPayment do
             path
             message
           }
+
+          sendStatus
         }
       }
       GRAPHQL
@@ -171,7 +179,7 @@ describe Mutations::CreateBillPayment do
                                   )
     end
 
-    it 'should return the expected response' do
+    it 'should return the expected response for a scheduled payment' do
       bp = response.data.dig('createBillPayment', 'billPayment')
       expect(bp['id']).to_not eq nil
       expect(bp['amountInCents']).to eq bp_args[:amount_in_cents]
@@ -186,6 +194,22 @@ describe Mutations::CreateBillPayment do
       expect(bp['canceledAt']).to eq nil
       expect(bp['deliverByDate']).to eq '2020-10-10'
       expect(bp['transaction']).to eq nil
+      expect(
+        response.data.dig('createBillPayment', 'sendStatus')
+      ).to eq 'scheduled'
+    end
+
+    it 'returns sendStatus as sent if mail date is today' do
+      r =
+        mutation(
+          mutation_string,
+          variables: {
+            input: bp_args.dup.merge(send_date: Date.today.strftime('%Y-%m-%d'))
+          },
+          context: ctx
+        )
+      expect(r.data.dig('createBillPayment', 'billPayment')).to_not eq nil
+      expect(r.data.dig('createBillPayment', 'sendStatus')).to eq 'sent'
     end
   end
 end

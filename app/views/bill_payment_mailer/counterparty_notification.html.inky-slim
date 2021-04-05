@@ -1,0 +1,18 @@
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      p
+        | Hi #{@counterparty.name},
+      p
+        | We wanted to let you know that #{@user.name} sent you a check payment for #{cents_to_dollars_string @bill_payment.amount_in_cents}. It is estimated to arrive on #{@bill_payment.deliver_by_date.strftime("%b %d, %Y")}.
+        br
+        br
+        | Cheers,
+        br
+        | The Zeta Team
+        br
+        a{href="https://www.askzeta.com"} askzeta.com
+        |  offers shared banking for modern couples.
+        br
+      = render partial: "mailer_shared/footer"
