@@ -45,8 +45,11 @@ module RecurringTransfers
           end
       end
       d = d < Date.today ? d + modifier : d
-      Time.parse("#{d.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}") -
-        Transfers::Processor::HOURS_BEFORE_TP_BATCH.hours
+      (
+        DateTime.parse(
+          "#{d.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}"
+        ) - Transfers::Processor::HOURS_BEFORE_TP_BATCH.hours
+      ).to_time
     end
 
     def date_two
@@ -76,8 +79,11 @@ module RecurringTransfers
           end
         end
       d = d < Date.today ? d + modifier : d
-      Time.parse("#{d.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}") -
-        Transfers::Processor::HOURS_BEFORE_TP_BATCH.hours
+      (
+        DateTime.parse(
+          "#{d.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}"
+        ) - Transfers::Processor::HOURS_BEFORE_TP_BATCH.hours
+      ).to_time
     end
 
     def modifier

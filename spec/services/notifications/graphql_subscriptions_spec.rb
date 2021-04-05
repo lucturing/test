@@ -1,0 +1,149 @@
+require 'rails_helper'
+
+RSpec.describe Notifications::GraphqlSubscriptions do
+  let(:subscriptions) { double('WasabiSchema.subscriptions', trigger: nil) }
+  before do
+    allow(WasabiSchema).to receive(:subscriptions).and_return(subscriptions)
+    described_class.init
+  end
+
+  describe 'subscription to Notifications::Event::COMMENT_CREATED' do
+    let(:user_id) { 1 }
+
+    it 'triggers a subscription update on conversations' do
+      expect(subscriptions).to receive(:trigger).with(
+        'conversations',
+        {},
+        nil,
+        scope: user_id
+      )
+
+      Notifications::Event.instrument(
+        Notifications::Event::COMMENT_CREATED,
+        user_id: user_id
+      )
+    end
+  end
+
+  describe 'subscription to Notifications::Event::ACCOUNT_UPDATED' do
+    let(:user_id) { 1 }
+
+    it 'triggers a subscription update when balance has changed' do
+      expect(subscriptions).to receive(:trigger).with(
+        'accounts',
+        {},
+        nil,
+        scope: user_id
+      )
+
+      Notifications::Event.instrument(
+        Notifications::Event::ACCOUNT_UPDATED,
+        balance_changed?: true, user_id: user_id
+      )
+    end
+
+    it 'does not trigger a subscription update when balance is unchanged' do
+      expect(WasabiSchema).to_not receive(:subscriptions)
+
+      Notifications::Event.instrument(
+        Notifications::Event::ACCOUNT_UPDATED,
+        balance_changed?: false, user_id: user_id
+      )
+    end
+  end
+
+  describe 'subscription to Notifications::Event::BILL_PAYMENT_SAVED' do
+    let(:user_id) { 1 }
+
+    it 'triggers a subscription update when status or amount has changed' do
+      expect(subscriptions).to receive(:trigger).with(
+        'accounts',
+        {},
+        nil,
+        scope: user_id
+      )
+
+      Notifications::Event.instrument(
+        Notifications::Event::BILL_PAYMENT_SAVED,
+        affects_bill_reserve?: true, user_id: user_id
+      )
+    end
+
+    it 'does not trigger a subscription update when status or amount is unchanged' do
+      expect(WasabiSchema).to_not receive(:subscriptions)
+
+      Notifications::Event.instrument(
+        Notifications::Event::BILL_PAYMENT_SAVED,
+        affects_bill_reserve?: false, user_id: user_id
+      )
+    end
+  end
+
+  describe 'subscription to Notifications::Event::GOAL_LEDGER_ITEM_SAVED' do
+    let(:user_id) { 1 }
+
+    it 'triggers a subscription update when amount has changed' do
+      expect(subscriptions).to receive(:trigger).with(
+        'accounts',
+        {},
+        nil,
+        scope: user_id
+      )
+
+      Notifications::Event.instrument(
+        Notifications::Event::GOAL_LEDGER_ITEM_SAVED,
+        amount_changed?: true, user_id: user_id
+      )
+    end
+
+    it 'does not trigger a subscription update when amount is unchanged' do
+      expect(WasabiSchema).to_not receive(:subscriptions)
+
+      Notifications::Event.instrument(
+        Notifications::Event::GOAL_LEDGER_ITEM_SAVED,
+        amount_changed?: false, user_id: user_id
+      )
+    end
+  end
+
+  describe '.init' do
+    context 'subscription' do
+      it 'subscribes to the correct events' do
+        expect(Notifications::Event).to receive(:subscribe).with(
+          Notifications::Event::COMMENT_CREATED
+        )
+        expect(Notifications::Event).to receive(:subscribe).with(
+          Notifications::Event::ACCOUNT_UPDATED
+        )
+        expect(Notifications::Event).to receive(:subscribe).with(
+          Notifications::Event::BILL_PAYMENT_SAVED
+        )
+        expect(Notifications::Event).to receive(:subscribe).with(
+          Notifications::Event::GOAL_LEDGER_ITEM_SAVED
+        )
+
+        expect(Notifications::Event).to receive(:subscribe).with(
+          Notifications::Event::POSSIBLE_TRAN_MODIFIED
+        )
+
+        described_class.init
+      end
+    end
+
+    context 'reloading' do
+      let(:message_handler) { double(:message_handler) }
+      before { described_class.subscriptions[:test] = message_handler }
+      after { described_class.subscriptions.delete(:test) }
+
+      it 'does not result in duplicate subscribers on reload' do
+        described_class.init
+        described_class.init
+        described_class.init
+
+        expect(message_handler).to receive(:call).exactly(1).time
+
+        Notifications::Event.instrument(:test, some: :data)
+      end
+    end
+  end
+end

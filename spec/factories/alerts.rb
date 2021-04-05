@@ -31,7 +31,19 @@
 FactoryBot.define do
   factory :alert do
     user { build(:user) }
-    title { "MyString" }
-    event { "MyString" }
+    title { 'MyString' }
+    event { 'MyString' }
+
+    trait :expired do
+      expired_at { Time.current - 1.week }
+    end
+
+    trait :dismissed do
+      dismissed_at { Time.current - 1.week }
+    end
+
+    trait :actioned do
+      actioned_at { Time.current - 1.week }
+    end
   end
 end

@@ -109,6 +109,7 @@ class PfmUser < PfmBase
   has_many :device_pins
 
   before_save :normalize_phone_number
+  after_commit :hive_subscribe, if: :should_update_hive?
 
   alias identity reportable_identity
 
@@ -158,5 +159,16 @@ class PfmUser < PfmBase
     else
       "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
     end
+  end
+
+  def should_update_hive?
+    saved_change_to_email? || saved_change_to_first_name? ||
+      saved_change_to_last_name?
+  end
+
+  def hive_subscribe
+    return false unless user
+    Users::HiveSubscribeJob.perform_later(id: user.id)
+    Users::HiveSubscribeJob.perform_later(id: user.partner.id) if user.partner
   end
 end

@@ -31,6 +31,7 @@ module GraphQL::TestHelpers
         query,
         variables: converted, context: context, operation_name: nil
       )
+
     @gql_response = GQLResponse.new(res.to_h)
   end
 

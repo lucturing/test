@@ -1,0 +1,118 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Subscriptions::Accounts do
+  let!(:account) { create(:account) }
+  let!(:user) { account.users.first }
+  let(:context) { { current_user: user } }
+  let(:subject) do
+    described_class.new(object: nil, context: context, field: nil)
+  end
+
+  describe '.subscribe' do
+    let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+
+    context 'with an authenticated user' do
+      let(:ctx) { { current_user: user } }
+
+      it 'returns accounts a user has' do
+        expect(subject.subscribe).to contain_exactly account
+      end
+
+      it 'updates the balance on force refresh' do
+        expect_any_instance_of(Accounts::Updater).to receive(:process).with(
+          force_refresh: true, balance_only: true
+        )
+        expect(Accounts::UpdaterJob).to receive(:perform_later).with(
+          account_id: account.id
+        )
+        subject.subscribe(force_refresh: true)
+      end
+    end
+
+    context 'without an authenticated user' do
+      let(:ctx) { { current_user: nil } }
+
+      it 'returns an empty array' do
+        expect(subject.subscribe).to be_empty
+      end
+    end
+  end
+
+  describe '.update' do
+    let(:subscription_update) { true }
+    let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+
+    context 'with an authenticated user' do
+      let(:ctx) { { current_user: user } }
+
+      it 'returns accounts a user has' do
+        expect(subject.subscribe).to contain_exactly account
+      end
+
+      it 'updates the balance on force refresh' do
+        expect_any_instance_of(Accounts::Updater).to receive(:process).with(
+          force_refresh: true, balance_only: true
+        )
+        expect(Accounts::UpdaterJob).to receive(:perform_later).with(
+          account_id: account.id
+        )
+        subject.subscribe(force_refresh: true)
+      end
+    end
+
+    context 'without an authenticated user' do
+      let(:ctx) { { current_user: nil } }
+
+      it 'returns an empty array' do
+        expect(subject.update).to be_empty
+      end
+    end
+  end
+
+  describe 'integration' do
+    let(:query_string) do
+      <<-GRAPHQL
+      subscription accounts {
+        accounts {
+          id
+          mask
+          balances {
+            totalBalance
+            savingsBalance
+            checkingBalance
+            availableCheckingBalance
+            billReserveTargetBalance
+            billReserveBalance
+          }
+          cards {
+            id
+          }
+          initiallyFundedAt
+          productName
+        }
+      }
+      GRAPHQL
+    end
+
+    let(:ctx) do
+      { current_user: user, channel: MockActionCable::MockChannel.new }
+    end
+
+    before do
+      allow_any_instance_of(Accounts::Balance).to receive(:fetch).and_return(
+        OpenStruct.new(available_balance: 0)
+      )
+    end
+
+    let(:response) { query(query_string, variables: {}, context: ctx) }
+
+    before { MockActionCable.clear_mocks }
+
+    it 'should return the expected response' do
+      expect(response.data).to eq (
+           { 'accounts' => [TypeMutators::Account.present(account)] }
+         )
+    end
+  end
+end

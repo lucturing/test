@@ -271,4 +271,57 @@ RSpec.describe BillPayment, type: :model do
       expect(pt.reload.expired_at).to_not eq nil
     end
   end
+
+  describe '#instrument_save' do
+    it 'is called on update' do
+      expect(bp).to receive(:instrument_save)
+      bp.update!(memo: 'hi honeybee this is a bill payment')
+    end
+
+    describe 'balance information' do
+      let(:partner) { account.users.last }
+      let(:message_handler) { double(:message_handler, do_stuff_with: nil) }
+      let!(:subscriber) do
+        Notifications::Event.subscribe(
+          Notifications::Event::BILL_PAYMENT_SAVED
+        ) { |payload| message_handler.do_stuff_with(payload.to_h) }
+      end
+      after { Notifications::Event.unsubscribe(subscriber) }
+
+      context 'on update' do
+        it 'instruments an event for each account owner' do
+          bp.update!(amount_in_cents: 8_675_309)
+
+          expect(message_handler).to have_received(:do_stuff_with).with(
+            id: bp.id, user_id: user.id, affects_bill_reserve?: true
+          ).once
+          expect(message_handler).to have_received(:do_stuff_with).with(
+            id: bp.id, user_id: partner.id, affects_bill_reserve?: true
+          ).once
+        end
+      end
+
+      context 'on create' do
+        let(:bp) do
+          build :bill_payment,
+                send_date: 2.days.from_now,
+                account: account,
+                creator: user,
+                due_date: 10.days.from_now,
+                bill_counterparty: bcp
+        end
+
+        it 'instruments an event for each account owner' do
+          bp.save!
+
+          expect(message_handler).to have_received(:do_stuff_with).with(
+            id: bp.id, user_id: user.id, affects_bill_reserve?: true
+          ).once
+          expect(message_handler).to have_received(:do_stuff_with).with(
+            id: bp.id, user_id: partner.id, affects_bill_reserve?: true
+          ).once
+        end
+      end
+    end
+  end
 end

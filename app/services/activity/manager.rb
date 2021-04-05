@@ -42,6 +42,7 @@ module Activity
       new_scheduled_transfer: Activity::Transfers::Scheduled,
       new_transaction: Activity::Transactions::NewTransaction,
       partner_claimed: Activity::Users::PartnerClaimed,
+      pmf_survey_triggered: Activity::Users::PmfSurveyTriggered,
       transfer_errored: Activity::Transfers::Errored,
       transfer_returned: Activity::Transfers::Returned,
       use_card_reminder: Activity::Cards::UseCardReminder,

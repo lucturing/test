@@ -84,6 +84,7 @@ module Reports
           'Has Goals',
           'Has Recurring Credit',
           'Account Has DirDep',
+          'Last DirDep Date',
           'Avg Daily Balance',
           'Primary is PFM',
           'Partner is PFM',

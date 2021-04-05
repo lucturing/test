@@ -40,23 +40,17 @@ module Mutations
         )
       end
 
-      conn =
-        Faraday.new(url: ENV['HIVE_URL']) do |conn|
-          conn.adapter Faraday.default_adapter
-        end
-      conn.post do |req|
-        req.url '/subscribers/upsert'
-        req.headers['Content-Type'] = 'application/json'
-        req.body = {
-          email: email,
+      ::Hive::Client.new.upsert(
+        email: email,
+        data: {
           gender: gender,
           relationship_type: relationship_type,
           jc_interests: features.join(','),
           source: 'card-platform',
           jc_wt_sub: list == 'joint_account',
           jc_up_sub: list == 'joint_account'
-        }.to_json
-      end
+        }
+      )
 
       OpenStruct.new(ok: true, errors: [])
     end

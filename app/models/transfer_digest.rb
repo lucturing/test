@@ -32,7 +32,7 @@ class TransferDigest < ApplicationRecord
 
   def deliver
     return false if delivered_at
-    TransferMailer.digest(digest: self).deliver
+    TransferMailer.digest(digest: self).deliver if transfers.present?
     update(delivered_at: Time.now.utc)
   end
 end

@@ -87,6 +87,20 @@ RSpec.describe CheckDeposits::Updater do
       ).to match_array [user.id, user.partner.id]
     end
 
+    it 'doesnt create an activity event if the status moved to error but should not notify' do
+      deposit.update(no_error_notify: true)
+      allow_any_instance_of(Treasury::CheckDeposit).to receive(
+        :retrieve
+      ).and_return OpenStruct.new(
+                                      data: {
+                                        'status' => 'error',
+                                        'amount' => '100.10',
+                                        'error' => ''
+                                      }
+                                    )
+      expect { subject.process }.to_not change(ActivityEvent, :count)
+    end
+
     it 'doesnt create an activity event if the status already was error' do
       deposit.update(tp_status: 'error')
       allow_any_instance_of(Treasury::CheckDeposit).to receive(

@@ -8,7 +8,7 @@ module Treasury
     # standard ACH cutoff is 12:45p PST / 7:45p UTC
     def self.next_standard_time
       pst_time = Time.now.utc.in_time_zone('Pacific Time (US & Canada)')
-      base = Time.parse("#{pst_time.strftime('%Y-%m-%d')} #{TIME_WINDOW}")
+      base = DateTime.parse("#{pst_time.strftime('%Y-%m-%d')} #{TIME_WINDOW}")
       t = pst_time >= base ? base + 1.day : base
       while !t.wday.in?(ALLOWED_DAYS) ||
               ::Holidays.on(t, %i[us observed]).present?

@@ -7,5 +7,9 @@ module Types
     field :overview_coming_up,
           subscription: Subscriptions::OverviewComingUp,
           subscription_scope: :current_user_id
+
+    field :accounts,
+          subscription: Subscriptions::Accounts,
+          subscription_scope: :current_user_id
   end
 end

@@ -3,6 +3,9 @@ module Notifications
     # event names
     COMMENT_CREATED = 'comment.created'
     POSSIBLE_TRAN_MODIFIED = 'possible_tran.upserted'
+    ACCOUNT_UPDATED = 'account.updated'
+    BILL_PAYMENT_SAVED = 'bill_payment.saved'
+    GOAL_LEDGER_ITEM_SAVED = 'goal_ledger_item.saved'
 
     class << self
       def instrument(event_name, **payload)
@@ -10,11 +13,9 @@ module Notifications
       end
 
       def subscribe(event_name, &block)
-        ActiveSupport::Notifications.subscribe(
-          event_name
-        ) do |name, start, finish, id, payload|
+        ActiveSupport::Notifications.subscribe(event_name) do |event|
           # can perform logging or any alerting/instrumentation here
-          block.call(payload)
+          block.call(OpenStruct.new(**event.payload))
         end
       end
 

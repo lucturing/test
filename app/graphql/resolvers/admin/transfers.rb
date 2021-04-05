@@ -23,7 +23,7 @@ module Resolvers
         transfers =
           ::Transfer.where(
             creator_id: [creator.id, creator.partner&.id].compact
-          )
+          ).order(process_at: :desc)
 
         OpenStruct.new(
           transfers: transfers.paginate(page: page, per_page: PER_PAGE),

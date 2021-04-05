@@ -70,6 +70,7 @@ class Account < ApplicationRecord
 
   has_paper_trail only: %i[tp_locked status]
 
+  after_update :instrument_update
   after_update :notify_team, if: :should_notify_team?
   after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
 
@@ -105,6 +106,20 @@ class Account < ApplicationRecord
 
   def over_age_threshold?
     created_at < Transfers::CompletionEstimator::AGE_THRESHOLD.days.ago
+  end
+
+  def instrument_update
+    users.each do |user|
+      Notifications::Event.instrument(
+        Notifications::Event::ACCOUNT_UPDATED,
+        id: id,
+        user_id: user.id,
+        balance_changed?:
+          saved_change_to_last_available_balance? ||
+            saved_change_to_last_current_balance? ||
+            saved_change_to_bill_reserve_window_days?
+      )
+    end
   end
 
   def notify_team
