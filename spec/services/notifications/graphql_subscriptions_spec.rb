@@ -4,6 +4,7 @@ RSpec.describe Notifications::GraphqlSubscriptions do
   let(:subscriptions) { double('WasabiSchema.subscriptions', trigger: nil) }
   before do
     allow(WasabiSchema).to receive(:subscriptions).and_return(subscriptions)
+    described_class.init
   end
 
   describe 'subscription to Notifications::Event::COMMENT_CREATED' do
@@ -132,10 +133,7 @@ RSpec.describe Notifications::GraphqlSubscriptions do
     context 'reloading' do
       let(:message_handler) { double(:message_handler) }
       before { described_class.subscriptions[:test] = message_handler }
-      after do
-        described_class.subscriptions.delete(:test)
-        described_class.init
-      end
+      after { described_class.subscriptions.delete(:test) }
 
       it 'does not result in duplicate subscribers on reload' do
         described_class.init
