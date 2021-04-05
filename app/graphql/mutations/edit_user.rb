@@ -16,6 +16,7 @@ module Mutations
     argument :source_of_income, String, required: false
     argument :ssn, String, required: false
     argument :team_name, String, required: false
+    argument :timezone, String, required: false
     argument :seen_ftes, [String], required: false
 
     # Address & Verification
@@ -343,6 +344,8 @@ module Mutations
           current_user.partner.profile.update(anniversary: args[:anniversary])
         end
       end
+
+      to_update[:timezone] = args[:timezone] if args[:timezone].present?
 
       if args[:date_of_birth].present?
         # return(
