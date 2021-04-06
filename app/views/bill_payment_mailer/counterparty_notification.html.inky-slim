@@ -5,7 +5,7 @@ container{style="background-color: #F8F8F8;"}
       p
         | Hi #{@counterparty.name},
       p
-        | We wanted to let you know that #{@user.name} sent you a check payment for #{cents_to_dollars_string @bill_payment.amount_in_cents}. It is estimated to arrive on #{@bill_payment.deliver_by_date.strftime("%b %d, %Y")}.
+        | We wanted to let you know that #{@user.name} sent you a check payment for #{cents_to_dollars_string @bill_payment.amount_in_cents}. It is estimated to arrive by #{@bill_payment.deliver_by_date.strftime("%b %d, %Y")}.
         br
         br
         | Cheers,
