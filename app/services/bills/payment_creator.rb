@@ -66,7 +66,8 @@ module Bills
             send_date: bill.source.occurred_at,
             will_deliver: false,
             transaction_appeared_at: bill.source.occurred_at,
-            tp_status: 'sent'
+            tp_status: 'sent',
+            from: bill.account
           )
         bill.source.update(bill_payment_id: bp.id)
       end

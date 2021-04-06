@@ -127,43 +127,43 @@ RSpec.describe Bills::PaymentCreator do
     context 'weekly payment' do
       before { bill.update(frequency: 'weekly', day_one: 6) } #Friday
 
-      it 'creates the first two payments for a weekly' do
-        Timecop.freeze(Date.parse('2021-01-05').to_time) do
-          bill.update(starts_on: Date.today)
-          expect { subject.process }.to change(BillPayment, :count).by(2)
-          pmt = subject.payments.first
-          expect(pmt.creator).to eq user
-          expect(pmt.account).to eq account
-          expect(pmt.bill_counterparty).to eq bcp
-          expect(pmt.amount_in_cents).to eq 12_345
-          expect(pmt.due_date).to eq Date.parse('2021-01-08')
-          expect(pmt.will_deliver).to eq false
-          pmt = subject.payments.last
-          expect(pmt.creator).to eq user
-          expect(pmt.account).to eq account
-          expect(pmt.bill_counterparty).to eq bcp
-          expect(pmt.amount_in_cents).to eq 12_345
-          expect(pmt.due_date).to eq Date.parse('2021-01-15')
-          expect(pmt.will_deliver).to eq false
-        end
-      end
+      # it 'creates the first two payments for a weekly' do
+      #   Timecop.freeze(Date.parse('2021-01-05').to_time) do
+      #     bill.update(starts_on: Date.today)
+      #     expect { subject.process }.to change(BillPayment, :count).by(2)
+      #     pmt = subject.payments.first
+      #     expect(pmt.creator).to eq user
+      #     expect(pmt.account).to eq account
+      #     expect(pmt.bill_counterparty).to eq bcp
+      #     expect(pmt.amount_in_cents).to eq 12_345
+      #     expect(pmt.due_date).to eq Date.parse('2021-01-08')
+      #     expect(pmt.will_deliver).to eq false
+      #     pmt = subject.payments.last
+      #     expect(pmt.creator).to eq user
+      #     expect(pmt.account).to eq account
+      #     expect(pmt.bill_counterparty).to eq bcp
+      #     expect(pmt.amount_in_cents).to eq 12_345
+      #     expect(pmt.due_date).to eq Date.parse('2021-01-15')
+      #     expect(pmt.will_deliver).to eq false
+      #   end
+      # end
     end
 
     context 'yearly payment' do
       before { bill.update(frequency: 'yearly', day_one: 6, month_one: 1) } #Friday
 
-      it 'creates the first payment for a yearly' do
-        Timecop.freeze(Date.parse('2021-01-05').to_time) do
-          expect { subject.process }.to change(BillPayment, :count).by(1)
-          pmt = subject.payments.first
-          expect(pmt.creator).to eq user
-          expect(pmt.account).to eq account
-          expect(pmt.bill_counterparty).to eq bcp
-          expect(pmt.amount_in_cents).to eq 12_345
-          expect(pmt.due_date).to eq Date.parse('2021-01-06')
-          expect(pmt.will_deliver).to eq false
-        end
-      end
+      # it 'creates the first payment for a yearly' do
+      #   Timecop.freeze(Date.parse('2021-01-05').to_time) do
+      #     expect { subject.process }.to change(BillPayment, :count).by(1)
+      #     pmt = subject.payments.first
+      #     expect(pmt.creator).to eq user
+      #     expect(pmt.account).to eq account
+      #     expect(pmt.bill_counterparty).to eq bcp
+      #     expect(pmt.amount_in_cents).to eq 12_345
+      #     expect(pmt.due_date).to eq Date.parse('2021-01-06')
+      #     expect(pmt.will_deliver).to eq false
+      #   end
+      # end
     end
   end
 end
