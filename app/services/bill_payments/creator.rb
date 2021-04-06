@@ -10,7 +10,7 @@ module BillPayments
       @errors << { field: field, error: value }
     end
 
-    def create(params:, user:, account:)
+    def create(params:, user:, account:, from:)
       d = OpenStruct.new(params)
       bcp = d.bill_counterparty
 
@@ -43,7 +43,8 @@ module BillPayments
           memo: d.memo,
           send_date: d.send_date,
           due_date: d.due_date || d.send_date,
-          context: d.context
+          context: d.context,
+          from: from
         )
 
       bp.save

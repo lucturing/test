@@ -11,6 +11,7 @@
 #  counterparty_notified_at :datetime
 #  deliver_by_date          :date
 #  due_date                 :date             not null
+#  from_type                :string           not null
 #  memo                     :string
 #  original_send_date       :date
 #  processed_at             :datetime
@@ -27,6 +28,7 @@
 #  bill_id                  :integer
 #  canceler_id              :integer
 #  creator_id               :integer          not null
+#  from_id                  :integer          not null
 #  tp_id                    :string
 #
 # Indexes
@@ -39,6 +41,7 @@
 #  index_bill_payments_on_context                     (context)
 #  index_bill_payments_on_counterparty_notified_at    (counterparty_notified_at)
 #  index_bill_payments_on_deliver_by_date             (deliver_by_date)
+#  index_bill_payments_on_from_id_and_from_type       (from_id,from_type)
 #  index_bill_payments_on_send_date_and_processed_at  (send_date,processed_at)
 #  index_bill_payments_on_tp_id                       (tp_id)
 #  index_bill_payments_on_tp_status                   (tp_status)
@@ -55,6 +58,7 @@ class BillPayment < ApplicationRecord
   belongs_to :creator, class_name: 'User'
   belongs_to :bill_counterparty, optional: true
   belongs_to :canceler, polymorphic: true, optional: true
+  belongs_to :from, polymorphic: true
   has_many :trans
   has_many :prediction_items, as: :source, dependent: :destroy
 

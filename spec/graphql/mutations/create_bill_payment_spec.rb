@@ -102,6 +102,7 @@ describe Mutations::CreateBillPayment do
         expect(bp.account).to eq account
         expect(bp.amount_in_cents).to eq bp_args[:amount_in_cents]
         expect(bp.bill_counterparty).to eq bcp
+        expect(bp.from).to eq account
       end
 
       it 'returns errors if the creator cannot create it' do

@@ -24,10 +24,31 @@ module Transactions
 
     def update_existing(tx)
       run_transfer_disbursements = false
+      run_bill_payment_adjustments = false
       update_params = params
 
       if matched_bill_payment
         update_params[:bill_payment_id] = matched_bill_payment&.id
+      end
+
+      if !tx.tp_billpay_payment_id && update_params[:tp_billpay_payment_id]
+        update_params[:bill_payment_id] = matched_bill_payment&.id
+        update_params[:goal_id] = goal&.id
+        run_bill_payment_adjustments = true if goal
+      elsif tx.tp_billpay_payment_id && !update_params[:tp_billpay_payment_id]
+        log(
+          "Tran ##{tx.id} attempt clear tp_billpay_payment_id from #{
+            tx.tp_billpay_payment_id
+          }",
+          tx
+        )
+      elsif tx.tp_billpay_payment_id != update_params[:tp_billpay_payment_id]
+        log(
+          "Tran ##{tx.id} attempt to change tp_billpay_payment_id from #{
+            tx.tp_billpay_payment_id
+          } to #{update_params[:tp_billpay_payment_id]}",
+          tx
+        )
       end
 
       if !tx.tp_ach_id && update_params[:tp_ach_id]
@@ -69,6 +90,9 @@ module Transactions
       tx.update(update_params)
 
       Transfers::Disburser.new(tx: tx).process if run_transfer_disbursements
+      if run_bill_payment_adjustments
+        GoalAdjuster.new(tx: tx, goal: tx.goal).apply
+      end
       tx
     end
 
@@ -80,8 +104,11 @@ module Transactions
       create_params[:bill_payment_id] = matched_bill_payment&.id
       tx = Tran.create(create_params)
 
-      if tx.persisted? && tx.transfer_id
+      return tx unless tx.persisted?
+      if tx.transfer_id
         Transfers::Disburser.new(tx: tx).process
+      elsif tx.bill_payment_id && tx.goal_id
+        GoalAdjuster.new(tx: tx, goal: tx.goal).apply
       end
 
       tx
@@ -143,6 +170,8 @@ module Transactions
         matched_ach.from
       elsif matched_ach.to.is_a?(Goal)
         matched_ach.to
+      elsif matched_bill_payment&.from.is_a?(Goal)
+        matched_bill_payment.from
       else
         nil
       end

@@ -27,6 +27,11 @@ module Types
 
     field :editable, Boolean, null: true, method: :editable?
 
+    field :object_type, String, null: true
+    def object_type
+      'BillPayment'
+    end
+
     field :transaction, Types::TransactionType, null: true
     def transaction
       @object.trans.first

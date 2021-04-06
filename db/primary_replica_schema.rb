@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_04_05_200756) do
+ActiveRecord::Schema.define(version: 2021_04_06_194630) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -312,6 +312,8 @@ ActiveRecord::Schema.define(version: 2021_04_05_200756) do
     t.date "original_send_date"
     t.string "context", default: "billpay", null: false
     t.datetime "counterparty_notified_at"
+    t.integer "from_id", null: false
+    t.string "from_type", null: false
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
@@ -320,6 +322,7 @@ ActiveRecord::Schema.define(version: 2021_04_05_200756) do
     t.index ["context"], name: "index_bill_payments_on_context"
     t.index ["counterparty_notified_at"], name: "index_bill_payments_on_counterparty_notified_at"
     t.index ["deliver_by_date"], name: "index_bill_payments_on_deliver_by_date"
+    t.index ["from_id", "from_type"], name: "index_bill_payments_on_from_id_and_from_type"
     t.index ["send_date", "processed_at"], name: "index_bill_payments_on_send_date_and_processed_at"
     t.index ["tp_id"], name: "index_bill_payments_on_tp_id"
     t.index ["tp_status"], name: "index_bill_payments_on_tp_status"

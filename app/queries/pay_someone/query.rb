@@ -1,6 +1,8 @@
 module PaySomeone
   class Query
     CONTEXT = 'paysomeone'
+    BILL_CONTEXT = 'checkbook'
+
     attr_reader :user, :filter
 
     def initialize(user:, filter: 'upcoming')
@@ -25,7 +27,7 @@ module PaySomeone
     end
 
     def bill_payments
-      base = BillPayment.where(account: user.accounts, context: CONTEXT)
+      base = BillPayment.where(account: user.accounts, context: BILL_CONTEXT)
 
       if filter == 'upcoming'
         base.where(transaction_appeared_at: nil)
