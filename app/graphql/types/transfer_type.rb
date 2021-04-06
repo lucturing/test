@@ -3,31 +3,16 @@ module Types
     field :id, ID, null: true
     field :amount_in_cents, Integer, null: true
     field :canceled_at, String, null: true
-    field :zeta_context, String, null: true, method: :context
-    field :from_type, String, null: true
-    field :from, Types::Union::TransferrableSource, null: true
-    field :to, Types::Union::TransferrableSource, null: true
-    field :to_type, String, null: true
-    field :process_at, GraphQL::Types::ISO8601DateTime, null: true
-    field :processed_at, GraphQL::Types::ISO8601DateTime, null: true
-
-    field :frequency, String, null: true
-
-    field :service, String, null: true
+    field :completion_estimate, GraphQL::Types::ISO8601Date, null: true
     field :creator_id, ID, null: true
     field :creator, Types::UserType, null: true
-    field :recurring_transfer, Types::RecurringTransferType, null: true
     field :direction, String, null: true, method: :account_direction
-
-    field :transactions, [Types::TransactionType], null: true, method: :trans
-    field :status, String, null: true
+    field :disbursements, [Types::DisbursementType], null: true
     field :editable, Boolean, null: true, method: :editable?
-
-    field :completion_estimate, GraphQL::Types::ISO8601Date, null: true
-
-    field :error_location, String, null: true
-    def error_location
-      @object.returned_error_object&.location
+    field :error, String, null: true
+    def error
+      @object.returned_error_object&.message || @object.tp_error ||
+        @object.error_message
     end
 
     field :error_cta, String, null: true
@@ -35,12 +20,27 @@ module Types
       @object.returned_error_object&.cta
     end
 
-    field :error, String, null: true
-    def error
-      @object.returned_error_object&.message || @object.tp_error ||
-        @object.error_message
+    field :error_location, String, null: true
+    def error_location
+      @object.returned_error_object&.location
     end
 
-    field :disbursements, [Types::DisbursementType], null: true
+    field :frequency, String, null: true
+    field :from_type, String, null: true
+    field :from, Types::Union::TransferrableSource, null: true
+    field :object_type, String, null: true
+    def object_type
+      'Transfer'
+    end
+
+    field :process_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :processed_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :recurring_transfer, Types::RecurringTransferType, null: true
+    field :service, String, null: true
+    field :status, String, null: true
+    field :to, Types::Union::TransferrableSource, null: true
+    field :to_type, String, null: true
+    field :transactions, [Types::TransactionType], null: true, method: :trans
+    field :zeta_context, String, null: true, method: :context
   end
 end

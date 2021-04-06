@@ -83,9 +83,11 @@ describe Resolvers::PaySomeone do
                 }
               }
               amountInCents
+              objectType
             }
             ... on BillPayment {
               id
+              objectType
             }
           }
         }
@@ -102,7 +104,8 @@ describe Resolvers::PaySomeone do
                       'id' => xfer.id.to_s,
                       'from' => { 'id' => xfer.from.id.to_s },
                       'to' => { 'id' => xfer.to.id.to_s },
-                      'amountInCents' => xfer.amount_in_cents
+                      'amountInCents' => xfer.amount_in_cents,
+                      'objectType' => 'Transfer'
                     }
                   ]
     end
