@@ -79,9 +79,22 @@ module BillPayments
               'Amount exceeds the limit for mailing a check.'
             )
           else
+            ErrorLog.create(
+              source: bcp,
+              message:
+                "Bill payment registration error - #{err} - #{
+                  response.data.to_s
+                }",
+              location: 'BillPayments::Creator#create'
+            )
             set_error('amount_in_cents', 'Could not be scheduled')
           end
         else
+          ErrorLog.create(
+            source: bcp,
+            message: "Bill payment registration error - #{response.data.to_s}",
+            location: 'BillPayments::Creator#create'
+          )
           set_error('amount_in_cents', 'Could not be scheduled')
         end
         bp.destroy
