@@ -49,6 +49,10 @@ module Mutations
              required: false,
              description:
                'The context of the transfer, e.g. paysomeone or transfer'
+    argument :notes,
+             String,
+             required: false,
+             description: 'A note that a user may associate with a transfer'
 
     field :transfer, Types::TransferType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -63,7 +67,8 @@ module Mutations
       process_now: false,
       service: 'standard',
       disbursements: [],
-      context: 'transfer'
+      context: 'transfer',
+      notes: nil
     )
       unless current_user
         return(
@@ -84,7 +89,8 @@ module Mutations
             process_now: process_now,
             service: service,
             disbursements: disbursements,
-            context: context
+            context: context,
+            notes: notes
           },
           user: current_user
         )
