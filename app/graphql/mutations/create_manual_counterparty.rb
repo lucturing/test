@@ -2,23 +2,23 @@ module Mutations
   class CreateManualCounterparty < BaseMutation
     description 'Creates a counterparty from provided ACH data for transfers'
 
-    argument :name, String, required: true
     argument :account_number, String, required: true
     argument :account_type, String, required: false
     argument :context, String, required: false
     argument :email, String, required: false
+    argument :name, String, required: true
     argument :routing_number, String, required: true
 
     field :counterparty, Types::CounterpartyType, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(
-      name:,
-      account_type: 'checking',
-      routing_number:,
       account_number:,
+      account_type: 'checking',
+      context: PaySomeone::Query::CONTEXT,
       email: nil,
-      context: PaySomeone::Query::CONTEXT
+      name:,
+      routing_number:
     )
       unless current_user
         return(
@@ -33,12 +33,12 @@ module Mutations
           user: current_user,
           params:
             OpenStruct.new(
-              name: name,
-              account_type: account_type,
-              routing_number: routing_number,
               account_number: account_number,
+              account_type: account_type,
+              context: context,
               email: email,
-              context: context
+              name: name,
+              routing_number: routing_number
             )
         )
       creator.process

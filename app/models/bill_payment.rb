@@ -99,10 +99,10 @@ class BillPayment < ApplicationRecord
     end
 
     def enqueue_pay_someone_notifications
-      all.not_canceled.where(
+      not_canceled.where(
         send_date: Date.today,
         tp_status: 'sent',
-        context: 'paysomeone',
+        context: PaySomeone::Query::CONTEXT,
         counterparty_notified_at: nil
       ).where.not(tp_id: nil).pluck(:id).map do |id|
         PaySomeone::NotifyRecipientsJob.perform_later(

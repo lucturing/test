@@ -3,25 +3,24 @@ module Mutations
     description 'Edits a bill counterparty'
 
     argument :id, ID, required: true
-    argument :email, String, required: false
-    argument :name, String, required: false
-    argument :street_address_1, String, required: false
-    argument :street_address_2, String, required: false
+    argument :bill_id,
+             ID,
+             required: false,
+             description:
+               'The ID of a bill associated with the BillCounterparty being edited that the client wants reloaded and returned'
     argument :city, String, required: false
-    argument :state, String, required: false
-    argument :zipcode, String, required: false
+    argument :email, String, required: false
     argument :external_account_id, String, required: false
     argument :merchant_code,
              String,
              required: false,
              description:
                '(ACH only) The merchant code coming from external billpay systems (FIS)'
-
-    argument :bill_id,
-             ID,
-             required: false,
-             description:
-               'The ID of a bill associated with the BillCounterparty being edited that the client wants reloaded and returned'
+    argument :name, String, required: false
+    argument :state, String, required: false
+    argument :street_address_1, String, required: false
+    argument :street_address_2, String, required: false
+    argument :zipcode, String, required: false
 
     field :bill_counterparty, Types::BillCounterpartyType, null: true
     field :bill, Types::BillType, null: true
@@ -63,18 +62,8 @@ module Mutations
         )
       end
 
-      bcp.update(
-        name: args[:name] || bcp.name,
-        street_address_1: args[:street_address_1] || bcp.street_address_1,
-        street_address_2: args[:street_address_2] || bcp.street_address_2,
-        city: args[:city] || bcp.city,
-        state: args[:state] || bcp.state,
-        zipcode: args[:zipcode] || bcp.zipcode,
-        merchant_code: args[:merchant_code] || bcp.merchant_code,
-        external_account_id:
-          args[:external_account_id] || bcp.external_account_id,
-        email: args[:email] || bcp.email
-      )
+      to_update = args.except(:bill_id).compact
+      bcp.update(to_update)
 
       bill = bill.reload if bill
 

@@ -137,7 +137,7 @@ module Transfers
       end
       DigestAssigner.new(transfer: transfer).process
 
-      if transfer.context == 'paysomeone' &&
+      if transfer.context == PaySomeone::Query::CONTEXT &&
            transfer.status.in?(%w[pending sent])
         PaySomeone::NotifyRecipientsJob.perform_later(
           obj_type: 'Transfer', obj_id: transfer.id

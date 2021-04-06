@@ -8,8 +8,9 @@ module Resolvers
       return Counterparty.none unless current_user
       if context == PaySomeone::Query::CONTEXT
         Counterparty.where(
-          creator: [current_user, current_user.partner].compact
-        ).where(context: PaySomeone::Query::CONTEXT)
+          creator: [current_user, current_user.partner].compact,
+          context: PaySomeone::Query::CONTEXT
+        )
       else
         current_user.counterparties.active.where.not(
           context: PaySomeone::Query::CONTEXT
