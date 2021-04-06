@@ -19,6 +19,7 @@ describe Mutations::RemediateBillPayment do
       :bill_payment,
       bill_counterparty: bcp,
       account: account,
+      from: account,
       creator: user,
       canceled_at: 1.day.ago,
       tp_status: 'canceled',

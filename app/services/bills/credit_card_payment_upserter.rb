@@ -39,6 +39,7 @@ module Bills
           bill.bill_payments.create(
             creator: creator,
             account: account,
+            from: account,
             bill_counterparty: bill_counterparty,
             amount_in_cents: next_credit_card_payment_amount_in_cents,
             due_date: next_payment_due_date,

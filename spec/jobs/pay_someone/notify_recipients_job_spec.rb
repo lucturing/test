@@ -33,6 +33,7 @@ RSpec.describe PaySomeone::NotifyRecipientsJob, type: :job do
       bill_counterparty: bcp,
       amount_in_cents: 12_345,
       account: account,
+      from: account,
       due_date: 10.days.from_now,
       deliver_by_date: 10.days.from_now
     )

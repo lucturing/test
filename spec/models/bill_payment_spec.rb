@@ -82,6 +82,7 @@ RSpec.describe BillPayment, type: :model do
         :bill_payment,
         send_date: 2.days.from_now,
         account: account,
+        from: account,
         creator: user,
         due_date: 10.days.from_now,
         bill_counterparty: bcp
@@ -102,6 +103,7 @@ RSpec.describe BillPayment, type: :model do
         :bill_payment,
         send_date: Date.today,
         account: account,
+        from: account,
         creator: user,
         due_date: 10.days.from_now,
         bill_counterparty: bcp,
@@ -115,6 +117,7 @@ RSpec.describe BillPayment, type: :model do
         :bill_payment,
         send_date: 2.days.from_now,
         account: account,
+        from: account,
         creator: user,
         due_date: 10.days.from_now,
         bill_counterparty: bcp,
@@ -239,6 +242,7 @@ RSpec.describe BillPayment, type: :model do
           :bill_payment,
           send_date: 2.days.from_now,
           account: account,
+          from: account,
           creator: user,
           due_date: 10.days.from_now,
           bill_counterparty: bcp
@@ -264,6 +268,7 @@ RSpec.describe BillPayment, type: :model do
         :bill_payment,
         send_date: 2.days.from_now,
         account: account,
+        from: account,
         creator: user,
         due_date: 10.days.from_now,
         bill_counterparty: bcp
@@ -345,6 +350,7 @@ RSpec.describe BillPayment, type: :model do
           build :bill_payment,
                 send_date: 2.days.from_now,
                 account: account,
+                from: account,
                 creator: user,
                 due_date: 10.days.from_now,
                 bill_counterparty: bcp
