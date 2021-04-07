@@ -26,7 +26,6 @@
 #  seen_ftes                     :text             default([]), is an Array
 #  sent_love_note_at             :datetime
 #  team_name                     :string
-#  timezone                      :string
 #  user_type                     :string           default("primary"), not null
 #  verification_code             :integer
 #  verified_at                   :datetime
