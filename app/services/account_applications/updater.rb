@@ -25,7 +25,7 @@ module AccountApplications
 
       account_application.update(
         status: data.status,
-        kyc_status: data.bankdata&.fetch('kyc_person_status', {})
+        kyc_status: data.bankdata&.fetch('kyc_person_status', {}) || {}
       )
 
       if data.status == Treasury::Apply::REJECTED_STATUS
