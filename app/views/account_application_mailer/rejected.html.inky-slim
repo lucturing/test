@@ -4,7 +4,7 @@ container{style="background-color: #F8F8F8;"}
     columns
       img{style="width: 138px;" src="https://zeta-email-assets.s3.us-east-2.amazonaws.com/mailers/zeta-card-v1/application_reminder.png"}
       spacer{size="16"}
-      
+
       p
         | Hi #{@user.first_name},
         br
@@ -15,8 +15,8 @@ container{style="background-color: #F8F8F8;"}
         | Unfortunately, we could not open your Zeta Joint Card.
         br
         br
-        | If you think we might have made a mistake, feel free to send us an 
-        = link_to 'email.', 'mailto:vip@askzeta.com'
+        | If you think we might have made a mistake, feel free to send us an
+        = link_to ' email.', 'mailto:vip@askzeta.com'
         |  Otherwise, we hope our paths cross again in the future.
         br
         br

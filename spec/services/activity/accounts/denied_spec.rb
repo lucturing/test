@@ -49,8 +49,7 @@ RSpec.describe Activity::Accounts::Denied do
         kyc_status: {
           'kyc_person_status' => {
             "#{user.tp_id}" => {
-              'reason': "#{Treasury::Apply::OTHER_DECLINE}",
-              'status': 'rejected'
+              'reason': "#{Treasury::Apply::ID_DECLINE}", 'status': 'rejected'
             }
           }
         }

@@ -26,7 +26,7 @@ module Activity
 
           if reason == Treasury::Apply::EQUIFAX_DECLINE
             AccountApplicationMailer.equifax_rejected(user).deliver
-          elsif reason == Treasury::Apply::OTHER_DECLINE
+          elsif reason == Treasury::Apply::ID_DECLINE
             AccountApplicationMailer.invalid_id_rejected(user).deliver
           else
             AccountApplicationMailer.rejected(user).deliver
