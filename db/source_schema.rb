@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_04_06_194630) do
+ActiveRecord::Schema.define(version: 2021_04_07_142207) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -37,11 +37,11 @@ ActiveRecord::Schema.define(version: 2021_04_06_194630) do
     t.string "tp_id"
     t.integer "account_id"
     t.string "product", null: false
-    t.string "kyc_status"
     t.boolean "demo", default: false, null: false
     t.datetime "archived_at"
     t.integer "archiver_id"
     t.string "idempotency_key", null: false
+    t.jsonb "kyc_status", default: {}, null: false
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
@@ -1162,6 +1162,7 @@ ActiveRecord::Schema.define(version: 2021_04_06_194630) do
     t.datetime "transaction_appeared_at"
     t.string "context", default: "transfer", null: false
     t.datetime "counterparty_notified_at"
+    t.text "notes"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
     t.index ["counterparty_notified_at"], name: "index_transfers_on_counterparty_notified_at"
