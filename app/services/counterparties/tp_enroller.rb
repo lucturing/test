@@ -19,7 +19,7 @@ module Counterparties
       if response && response['id'].present?
         counterparty.tp_id = response['id']
         unless counterparty.auth_passed?
-          counterparty.verification_status = 'verified'
+          counterparty.plaid_verification_status = 'verified'
         end
         counterparty.save
         counterparty.process_holds
