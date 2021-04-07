@@ -28,6 +28,7 @@ module Types
     field :frequency, String, null: true
     field :from_type, String, null: true
     field :from, Types::Union::TransferrableSource, null: true
+    field :notes, String, null: true
     field :object_type, String, null: true
     def object_type
       'Transfer'

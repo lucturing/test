@@ -56,6 +56,7 @@ module Maintenance
       if Time.now.utc.month == 2 && Time.now.utc.day == 14
         Holidays::ValentinesDayJob.perform_later
       end
+      Users::BirthdayJob.perform_later
       Categories::FrequentlyUsedUpdaterJob.perform_later
       System::MetricsNotifierJob.perform_later
       DataSync::PreprodSyncJob.perform_later if ENV['SERVER_ENV'] == 'preprod'

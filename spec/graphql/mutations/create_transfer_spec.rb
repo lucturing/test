@@ -19,7 +19,8 @@ describe Mutations::CreateTransfer do
       service: 'standard',
       process_now: false,
       disbursements: [],
-      context: 'transfer'
+      context: 'transfer',
+      notes: 'Hello darkness my old friend'
     }
   end
 
@@ -92,6 +93,7 @@ describe Mutations::CreateTransfer do
             service
             processAt
             status
+            notes
             from {
               ... on Account {
                 id
@@ -157,7 +159,8 @@ describe Mutations::CreateTransfer do
         to_id: to.id.to_s,
         to_type: to.class.to_s,
         service: 'standard',
-        process_at: process_at
+        process_at: process_at,
+        notes: 'for pricey cat'
       }
     end
 
@@ -180,6 +183,7 @@ describe Mutations::CreateTransfer do
         expect(xfer['amountInCents']).to eq 10_000
         expect(xfer['service']).to eq 'standard'
         expect(xfer['processAt']).to eq process_at
+        expect(xfer['notes']).to eq 'for pricey cat'
         expect(xfer.dig('from', 'id')).to eq from.id.to_s
         expect(xfer.dig('to', 'id')).to eq to.id.to_s
       end
