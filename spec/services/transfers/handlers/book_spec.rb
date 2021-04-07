@@ -59,7 +59,7 @@ RSpec.describe Transfers::Handlers::Book do
         goal.goal_ledger_items.last.destroy
         expect { subject.validate_transfer }.to raise_error(
           InsufficientGoalFundsError,
-          'Balance must be greater than or equal to $100.00'
+          'Cave balance is $0.00, and not enough for this transfer.'
         )
         expect(g_to_a.reload.error_message).to eq 'insufficient funds'
         expect(g_to_a.canceled_at).to_not eq nil
@@ -98,7 +98,7 @@ RSpec.describe Transfers::Handlers::Book do
         goal.goal_ledger_items.last.destroy
         expect { subject.validate_transfer }.to raise_error(
           InsufficientGoalFundsError,
-          'Balance must be greater than or equal to $100.00'
+          'Cave balance is $0.00, and not enough for this transfer.'
         )
       end
 
@@ -118,7 +118,7 @@ RSpec.describe Transfers::Handlers::Book do
         expect(account).to receive(:available_balance).and_return 0
         expect { subject.validate_transfer }.to raise_error(
           InsufficientGoalFundsError,
-          'Balance must be greater than or equal to $100.00'
+          'Mattress balance is $0.00, and not enough for this transfer.'
         )
       end
 

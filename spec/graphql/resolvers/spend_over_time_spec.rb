@@ -124,7 +124,6 @@ describe Resolvers::SpendOverTime do
         }
       ]
 
-      # binding.pry
       d = response.data['spendOverTime']
       expect(d['errors']).to eq []
       expect(d['segments']).to eq expected_segments

@@ -17,7 +17,11 @@ module Counterparties
           name_on_account: counterparty.name_on_account
         ).create
       if response && response['id'].present?
-        counterparty.update(tp_id: response['id'])
+        counterparty.tp_id = response['id']
+        unless counterparty.auth_passed?
+          counterparty.plaid_verification_status = 'verified'
+        end
+        counterparty.save
         counterparty.process_holds
         return true
       else
