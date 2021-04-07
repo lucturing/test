@@ -3,7 +3,11 @@ require 'rails_helper'
 RSpec.describe Accounts::BalanceNotificationJob, type: :job do
   include ActiveJob::TestHelper
   let!(:account) { create(:account, initially_funded_at: Time.now.utc) }
-  let(:perform) { described_class.new.perform(account_id: account.id) }
+  let!(:user) { account.users.first }
+  let(:perform) do
+    described_class.new.perform(account_id: account.id, user_id: user.id)
+  end
+  let(:job_double) { double(:job_double, perform_later: nil) }
 
   it 'enqueues the job' do
     expect { described_class.perform_later }.to change(
@@ -18,21 +22,34 @@ RSpec.describe Accounts::BalanceNotificationJob, type: :job do
 
   it 'safely fails if the account doesnt exist' do
     expect(Accounts::BalanceNotifier).to_not receive(:new)
-    expect { described_class.new.perform(account_id: 1234) }.to_not raise_error
+    expect {
+      described_class.new.perform(account_id: 1234, user_id: user.id)
+    }.to_not raise_error
   end
 
   it 'triggers the notifier' do
-    bn = Accounts::BalanceNotifier.new(account: account)
+    bn = Accounts::BalanceNotifier.new(account: account, user: user)
     expect(bn).to receive(:process)
     expect(Accounts::BalanceNotifier).to receive(:new).with(
-      account: account
+      account: account, user: user
     ).and_return bn
     perform
   end
 
   it 'enqueues a job for each account' do
-    expect(Accounts::BalanceNotificationJob).to receive(:perform_later).with(
-      account_id: account.id
+    allow_any_instance_of(Account).to receive(:current_balance).with(
+      realtime: true
+    ).and_return 0
+    allow_any_instance_of(Account).to receive(:available_balance).with(
+      realtime: true
+    ).and_return 0
+    expect(Accounts::BalanceNotificationJob).to receive(:set)
+      .twice.and_return job_double
+    expect(job_double).to receive(:perform_later).with(
+      account_id: account.id, user_id: user.id
+    )
+    expect(job_double).to receive(:perform_later).with(
+      account_id: account.id, user_id: account.users.last.id
     )
     described_class.new.perform
   end

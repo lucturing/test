@@ -2,13 +2,25 @@ module Accounts
   class BalanceNotificationJob < ActiveJob::Base
     queue_as :low
 
-    def perform(account_id: nil)
-      if account_id
-        account = Account.find_by(id: account_id)
-        BalanceNotifier.new(account: account).process if account
+    def perform(account_id: nil, user_id: nil)
+      if account_id && user_id
+        user = User.find(user_id)
+        account = user.accounts.find_by(id: account_id)
+        if account && user
+          BalanceNotifier.new(account: account, user: user).process
+        end
       else
         Account.find_each do |a|
-          BalanceNotificationJob.perform_later(account_id: a.id)
+          a.users.where(push_balance_updates: true).map do |user|
+            BalanceNotificationJob.set(
+              wait_until:
+                DateTime.parse(
+                  "#{Date.today} 8:00:00 #{
+                    user.timezone || 'Pacific Time (US & Canada)'
+                  }"
+                )
+            ).perform_later(account_id: a.id, user_id: user.id)
+          end
         end
       end
     end

@@ -254,7 +254,14 @@ module Mutations
         end
       end
 
-      current_user.update(timezone: args[:timezone]) if args[:timezone].present?
+      if args[:timezone].present?
+        current_user.update(
+          timezone:
+            ActiveSupport::TimeZone::MAPPING.select do |k, v|
+              v == args[:timezone]
+            end.keys.first
+        )
+      end
 
       # Partner Details
       if args[:pending_partner_first_name] &&
