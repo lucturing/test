@@ -80,7 +80,7 @@ RSpec.describe Bills::Schedule do
       end
     end
 
-    %w[onetime monthly yearly semi_monthly semi_yearly].map do |freq|
+    %w[onetime monthly quarterly yearly semi_monthly semi_yearly].map do |freq|
       context "with a #{freq} frequency" do
         it 'returns nil if month_one isnt set' do
           bill.month_one = nil
@@ -177,6 +177,11 @@ RSpec.describe Bills::Schedule do
     it 'returns the correct modifier for semi_monthly' do
       bill.frequency = 'semi_monthly'
       expect(subject.modifier).to eq 1.month
+    end
+
+    it 'returns the correct modifier for quarterly' do
+      bill.frequency = 'quarterly'
+      expect(subject.modifier).to eq 3.months
     end
 
     it 'returns the correct modifier for yearly' do
@@ -405,6 +410,32 @@ RSpec.describe Bills::Schedule do
                Date.parse('2021-04-18'),
                Date.parse('2021-05-01'),
                Date.parse('2021-05-18'),
+               Date.parse('2021-06-01')
+             ]
+        end
+      end
+    end
+
+    context 'quarterly' do
+      let(:bill) do
+        create(
+          :bill,
+          account: account,
+          creator: user,
+          frequency: 'quarterly',
+          day_one: 1,
+          month_one: 3,
+          starts_on: start_date
+        )
+      end
+
+      it 'returns the expected dates' do
+        Timecop.freeze(start_date) do
+          expect(subject.list).to eq [
+               Date.parse('2020-06-01'),
+               Date.parse('2020-09-01'),
+               Date.parse('2020-12-01'),
+               Date.parse('2021-03-01'),
                Date.parse('2021-06-01')
              ]
         end
