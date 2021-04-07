@@ -13,6 +13,7 @@
 #  effective_date           :date
 #  error_message            :string
 #  from_type                :string           not null
+#  notes                    :text
 #  process_at               :datetime
 #  process_now              :boolean          default(FALSE), not null
 #  processed_at             :datetime
