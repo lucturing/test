@@ -13,7 +13,8 @@ RSpec.describe Transfers::Creator do
       to_type: to.class.to_s,
       service: 'standard',
       amount_in_cents: 10_000,
-      process_at: Transfers::Processor.next_standard_time.iso8601
+      process_at: Transfers::Processor.next_standard_time.iso8601,
+      notes: 'This is for my conscience'
     }
   end
   let(:subject) { described_class.new(user: user, data: data) }
@@ -45,6 +46,7 @@ RSpec.describe Transfers::Creator do
       expect(t.service).to eq 'standard'
       expect(t.creator).to eq user
       expect(t.status).to eq 'hold'
+      expect(t.notes).to eq 'This is for my conscience'
     end
 
     it 'records an error if the process_at datetime isnt valid' do
