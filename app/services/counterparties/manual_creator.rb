@@ -23,11 +23,19 @@ module Counterparties
 
     def validate
       unless params.account_number.to_s.present?
-        @errors << { 'account_number' => 'Account number must be valid' }
+        @errors << { 'account_number' => 'Please enter an account number.' }
       end
 
       unless params.routing_number.to_s.present?
-        @errors << { 'routing_number' => 'Routing number must be valid' }
+        @errors << { 'routing_number' => 'Please enter a routing number.' }
+      end
+
+      if params.routing_number.to_s.length != 9
+        @errors <<
+          {
+            'routing_number' =>
+              'The routing number must be a 9 digit number provided by your bank.'
+          }
       end
 
       if params.email &&
@@ -47,10 +55,11 @@ module Counterparties
 
       handler =
         Treasury::Counterparty.new(
+          name_on_account: counterparty.name,
           ach: {
             account_type: counterparty.account_type,
-            account_number: params.account_number,
-            routing_nmber: params.routing_number
+            account_number: params.account_number.to_s,
+            routing_number: params.routing_number.to_s
           }
         )
 
@@ -58,6 +67,12 @@ module Counterparties
       if response.id.present?
         counterparty.update(tp_id: response.id)
       else
+        ErrorLog.create(
+          source: user,
+          data: { user_id: user.id, response: response },
+          location: 'AccountApplications::Submitter#process',
+          message: 'application_creation_failed'
+        )
         @errors <<
           { 'name' => 'Could not be registered. Please try again later.' }
         counterparty.destroy
