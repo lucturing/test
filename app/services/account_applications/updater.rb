@@ -24,7 +24,8 @@ module AccountApplications
       UpdaterJob.perform_later(id: account_application.id) unless data&.status
 
       account_application.update(
-        status: data.status, kyc_status: (data.bankdata || {})['kyc_status']
+        status: data.status,
+        kyc_status: (data.bankdata || {})['kyc_status'] || {}
       )
 
       if data.status == Treasury::Apply::REJECTED_STATUS
