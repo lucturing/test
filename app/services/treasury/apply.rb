@@ -5,7 +5,7 @@ module Treasury
     REJECTED_STATUS = 'rejected'
     APPROVED_STATUS = 'approved'
     EQUIFAX_DECLINE = 'Equifax Related Decline'
-    OTHER_DECLINE = 'ID Not Validated Decline'
+    ID_DECLINE = 'ID Not Validated Decline'
     MANUAL_REVIEW = 'manual_review'
     DELAYED_STATUS = 'delayed'
 
