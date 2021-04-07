@@ -52,6 +52,7 @@ class RecurringTransfer < ApplicationRecord
     every_other_week
     semi_monthly
     monthly
+    quarterly
     semi_yearly
     yearly
   ]

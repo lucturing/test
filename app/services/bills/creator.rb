@@ -34,7 +34,7 @@ module Bills
     def create
       validate_schedule
       validate_amount
-      return bill unless errors.empty?
+      return bill if errors.present?
 
       bill.save if bill.valid?
 

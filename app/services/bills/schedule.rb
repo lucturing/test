@@ -87,6 +87,8 @@ module Bills
           1.month
         when 'monthly'
           1.month
+        when 'quarterly'
+          3.months
         when 'semi_yearly'
           1.year
         when 'yearly'
@@ -111,7 +113,7 @@ module Bills
 
       if frequency == 'onetime'
         dates << date_one
-      elsif frequency.in? %w[weekly every_other_week monthly yearly]
+      elsif frequency.in? %w[weekly every_other_week monthly quarterly yearly]
         d = date_one
         while d <= adjusted_limit
           dates << d

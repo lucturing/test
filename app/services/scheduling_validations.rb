@@ -20,7 +20,7 @@ module SchedulingValidations
       validate_range(field: :day_two, range_start: 1, range_end: 31)
       validate_range(field: :month_one, range_start: 1, range_end: 12)
       validate_range(field: :month_two, range_start: 1, range_end: 12)
-    elsif freq == 'yearly'
+    elsif freq.in? %w[yearly quarterly]
       validate_range(field: :month_one, range_start: 1, range_end: 12)
     end
     self
