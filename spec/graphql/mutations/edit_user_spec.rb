@@ -240,6 +240,19 @@ describe Mutations::EditUser do
         end
       end
 
+      it 'returns an error for a restricted SSN' do
+        allow(Trackers::AnalyticsEventJob).to receive(
+          :perform_later
+        ).and_return true
+        expect(ENV).to receive(:[]).with('RESTRICTED_SSNS').at_least(1)
+          .times.and_return '123-12-1234,123-12-1235'
+        r = subject.resolve({ ssn: '123-12-1234' })
+        expect(r.user).to_not eq nil
+        expect(r.errors).to eq [
+             { path: %w[attributes ssn], message: 'Is not a valid SSN' }
+           ]
+      end
+
       it 'wont update the profile with null values' do
         user.profile.update(
           street_address_1: '123 My Rd',
