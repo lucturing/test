@@ -22,6 +22,7 @@ module Accounts
 
     def process
       return false unless account && account.funded?
+      return false unless user.push_balance_updates
 
       balance = total_balance
       transfers_on_hold =
