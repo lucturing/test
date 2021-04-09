@@ -26,6 +26,7 @@
 #  seen_ftes                     :text             default([]), is an Array
 #  sent_love_note_at             :datetime
 #  team_name                     :string
+#  timezone                      :string
 #  user_type                     :string           default("primary"), not null
 #  verification_code             :integer
 #  verified_at                   :datetime
@@ -184,6 +185,18 @@ RSpec.describe User, type: :model do
     it 'returns active if the user has an active account' do
       a = create(:account)
       expect(a.users.first.internal_status).to eq 'active'
+    end
+  end
+
+  describe '#formatted_timezone' do
+    it 'returns nil if timezone is not set' do
+      user.update(timezone: nil)
+      expect(user.formatted_timezone).to eq nil
+    end
+
+    it 'returns a utc offset and name if timezone is set and valid' do
+      user.update(timezone: 'Saskatchewan')
+      expect(user.formatted_timezone).to eq '(GMT-06:00) Saskatchewan'
     end
   end
 end
