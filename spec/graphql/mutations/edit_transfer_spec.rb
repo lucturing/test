@@ -14,7 +14,8 @@ describe Mutations::EditTransfer do
       to_type: to.class.to_s,
       process_at: 10.minutes.from_now.iso8601,
       service: 'standard',
-      process_now: false
+      process_now: false,
+      notes: 'Hello i am note'
     }
   end
   let(:creator) { Transfers::Creator.new(data: args, user: user) }
@@ -148,6 +149,7 @@ describe Mutations::EditTransfer do
           transfer {
             id
             amountInCents
+            notes
           }
           errors {
             path
@@ -157,7 +159,9 @@ describe Mutations::EditTransfer do
       }
       GRAPHQL
     end
-    let(:edit_args) { { id: xfer.id, amount_in_cents: 10_000 } }
+    let(:edit_args) do
+      { id: xfer.id, amount_in_cents: 10_000, notes: 'hello there' }
+    end
 
     let(:response) do
       mutation(mutation_string, variables: { input: edit_args }, context: ctx)
@@ -169,6 +173,7 @@ describe Mutations::EditTransfer do
         expect(xfer).to be_present
         expect(xfer['id']).to_not eq nil
         expect(xfer['amountInCents']).to eq 10_000
+        expect(xfer['notes']).to eq 'hello there'
         expect(response.data.dig('editTransfer', 'errors')).to eq []
       end
     end

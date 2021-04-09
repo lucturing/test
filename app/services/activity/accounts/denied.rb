@@ -17,12 +17,7 @@ module Activity
             target: 'mixpanel'
           )
 
-          reason =
-            account_app.kyc_status.dig(
-              'kyc_person_status',
-              "#{user.tp_id}",
-              'reason'
-            )
+          reason = account_app.kyc_status.dig("#{user.tp_id}", 'reason')
 
           if reason == Treasury::Apply::EQUIFAX_DECLINE
             AccountApplicationMailer.equifax_rejected(user).deliver
