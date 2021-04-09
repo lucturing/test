@@ -66,7 +66,7 @@ module AccountApplications
           handle_success
         else
           ErrorLog.create(
-            source: account_application
+            source: account_application,
             data: response.to_h,
             location: 'AccountApplications::Submitter#process',
             message: 'application_submission_failed'

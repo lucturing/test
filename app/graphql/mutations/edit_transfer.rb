@@ -6,11 +6,15 @@ module Mutations
 
     argument :id, ID, required: true
     argument :amount_in_cents, Int, required: false
+    argument :notes,
+             String,
+             required: false,
+             description: 'A note that a user may associate with a transfer'
 
     field :transfer, Types::TransferType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(id:, amount_in_cents: nil, skip: false)
+    def resolve(id:, amount_in_cents: nil, skip: false, notes: nil)
       unless current_user
         return(
           OpenStruct.new(
@@ -95,7 +99,7 @@ module Mutations
         end
 
         # if you get this far, amount validations should have passed.
-        if xfer.update(amount_in_cents: amount_in_cents)
+        if xfer.update(amount_in_cents: amount_in_cents, notes: notes)
           if xfer.recurring_transfer
             xfer.recurring_transfer.update(amount_in_cents: amount_in_cents)
           end

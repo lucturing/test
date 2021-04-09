@@ -33,6 +33,8 @@ class Admin::MailController < AdminController
         AccountApplicationMailer.rejected(User.first)
       elsif params[:t] == 'equifax_rejected'
         AccountApplicationMailer.equifax_rejected(User.first)
+      elsif params[:t] == 'invalid_id_rejected'
+        AccountApplicationMailer.invalid_id_rejected(User.first)
       elsif params[:t] == 'approved'
         AccountApplicationMailer.approved(User.first)
       elsif params[:t] == 'welcome_part_two'

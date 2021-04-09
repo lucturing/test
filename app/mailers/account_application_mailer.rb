@@ -83,4 +83,20 @@ class AccountApplicationMailer < ApplicationMailer
       subject: 'Your Zeta Joint Card Application'
     )
   end
+
+  def invalid_id_rejected(user)
+    @user = user
+    headers['X-MC-Tags'] = 'invalid-id-denied'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountApplicationMailer',
+      mailer: 'invalid_id_rejected'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <no-reply@askzeta.com>',
+      subject: 'Your Zeta Joint Card Application'
+    )
+  end
 end
