@@ -34,7 +34,7 @@ module Counterparties
         @errors <<
           {
             'routing_number' =>
-              'The routing number must be a 9 digit number provided by your bank.'
+              'Your routing number must be a 9 digit number provided by your bank.'
           }
       end
 
