@@ -71,14 +71,9 @@ RSpec.describe Maintenance::Tasks do
         end
       end
 
-<<<<<<< HEAD
-      ((0..23).to_a - [Maintenance::Tasks::BALANCE_UPDATE_HOUR]).map do |i|
-        it "doesnt enqueue the notification job on the #{i} hour" do
-=======
       ((0..23).to_a - [Maintenance::Tasks::ENQUEUE_BALANCE_UPDATES_HOUR])
         .map do |i|
         it "doenst enqueue the notification job on the #{i} hour" do
->>>>>>> 91b259e0297cea2c61d8fa0ee35b659265466223
           expect(Accounts::BalanceNotificationJob).to_not receive(
                                                             :perform_later
                                                           )
