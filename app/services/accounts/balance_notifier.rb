@@ -22,8 +22,6 @@ module Accounts
 
     def process
       return false unless account && account.funded?
-      to_notify = account.users.where(push_balance_updates: true)
-      return false if to_notify.empty?
 
       balance = total_balance
       transfers_on_hold =

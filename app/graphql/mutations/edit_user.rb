@@ -255,8 +255,9 @@ module Mutations
       end
 
       if args[:timezone].present?
-        tz_object = ActiveSupport::TimeZone[args[:timezone]]
-        current_user.update(timezone: tz_object.name) if tz_object.present?
+        if ActiveSupport::TimeZone[args[:timezone]]
+          current_user.update(timezone: args[:timezone])
+        end
       end
 
       # Partner Details
