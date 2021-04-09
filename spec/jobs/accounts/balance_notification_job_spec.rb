@@ -4,6 +4,7 @@ RSpec.describe Accounts::BalanceNotificationJob, type: :job do
   include ActiveJob::TestHelper
   let!(:account) { create(:account, initially_funded_at: Time.now.utc) }
   let!(:user) { account.users.first }
+  let!(:partner) { account.users.last }
   let(:perform) do
     described_class.new.perform(account_id: account.id, user_id: user.id)
   end
@@ -51,6 +52,42 @@ RSpec.describe Accounts::BalanceNotificationJob, type: :job do
     expect(job_double).to receive(:perform_later).with(
       account_id: account.id, user_id: account.users.last.id
     )
+    described_class.new.perform
+  end
+
+  it 'enqueues the job at the correct time for the users timezone' do
+    user.update(timezone: 'Saskatchewan')
+    partner.update(timezone: 'Atlantic Standard Time')
+    allow_any_instance_of(Account).to receive(:current_balance).with(
+      realtime: true
+    ).and_return 0
+    allow_any_instance_of(Account).to receive(:available_balance).with(
+      realtime: true
+    ).and_return 0
+    expect(Accounts::BalanceNotificationJob).to receive(:set).with(
+      wait_until:
+        DateTime.parse("#{Date.today} 8:00:00 (GMT-06:00) Saskatchewan")
+    ).and_return job_double
+    expect(Accounts::BalanceNotificationJob).to receive(:set).with(
+      wait_until:
+        DateTime.parse(
+          "#{Date.today} 8:00:00 (GMT-04:00) Atlantic Standard Time"
+        )
+    ).and_return job_double
+    described_class.new.perform
+  end
+
+  it 'fallsback to pacific time if formatted_timezone returns nil' do
+    allow_any_instance_of(Account).to receive(:current_balance).with(
+      realtime: true
+    ).and_return 0
+    allow_any_instance_of(Account).to receive(:available_balance).with(
+      realtime: true
+    ).and_return 0
+    expect(Accounts::BalanceNotificationJob).to receive(:set).with(
+      wait_until:
+        DateTime.parse("#{Date.today} 8:00:00 Pacific Time (US & Canada)")
+    ).twice.and_return job_double
     described_class.new.perform
   end
 

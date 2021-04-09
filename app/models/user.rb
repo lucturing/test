@@ -329,4 +329,8 @@ class User < ApplicationRecord
     return false if tp_person_id
     update(onboarding_status: nil, completed_onboarding_at: nil)
   end
+
+  def formatted_timezone
+    ActiveSupport::TimeZone[timezone]&.to_s if timezone.present?
+  end
 end

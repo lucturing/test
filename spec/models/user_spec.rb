@@ -187,4 +187,16 @@ RSpec.describe User, type: :model do
       expect(a.users.first.internal_status).to eq 'active'
     end
   end
+
+  describe '#formatted_timezone' do
+    it 'returns nil if timezone is not set' do
+      user.update(timezone: nil)
+      expect(user.formatted_timezone).to eq nil
+    end
+
+    it 'returns a utc offset and name if timezone is set and valid' do
+      user.update(timezone: 'Saskatchewan')
+      expect(user.formatted_timezone).to eq '(GMT-06:00) Saskatchewan'
+    end
+  end
 end

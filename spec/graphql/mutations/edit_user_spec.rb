@@ -320,6 +320,21 @@ describe Mutations::EditUser do
           expect { subject.resolve(preferences: '{') }.to_not raise_error
         end
       end
+      describe 'timezone setting' do
+        let(:args) { { timezone: 'America/Halifax' } }
+
+        it 'updates the timzone when valid' do
+          subject.resolve(args)
+          expect(user.timezone).to eq('America/Halifax')
+        end
+
+        it 'does not update the timezone when invalid' do
+          user.update(timezone: 'America/New_York')
+          expect { subject.resolve(timezone: 'cats') }.to_not change {
+                          user.reload.timezone
+                        }
+        end
+      end
     end
   end
 

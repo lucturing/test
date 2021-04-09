@@ -16,7 +16,7 @@ module Accounts
               wait_until:
                 DateTime.parse(
                   "#{Date.today} 8:00:00 #{
-                    user.timezone || 'Pacific Time (US & Canada)'
+                    user.formatted_timezone || 'Pacific Time (US & Canada)'
                   }"
                 )
             ).perform_later(account_id: a.id, user_id: user.id)
