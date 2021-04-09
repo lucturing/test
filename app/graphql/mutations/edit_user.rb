@@ -70,6 +70,18 @@ module Mutations
         end
       end
 
+      if args[:ssn] && ENV['RESTRICTED_SSNS'].to_s.present?
+        list = ENV['RESTRICTED_SSNS'].to_s.split(',')
+        if list.include?(args[:ssn].to_s)
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [error_response('ssn', 'Is not a valid SSN')]
+            )
+          )
+        end
+      end
+
       to_update = {}
       if args[:first_name].present?
         to_update[:first_name] = args[:first_name].strip
@@ -357,6 +369,7 @@ module Mutations
       end
 
       # Encrypted data - Strongbox auto-encrypts on setting
+
       if args[:ssn].present?
         to_update[:ssn] = args[:ssn]
         to_update[:ssn_last_4] = args[:ssn].last(4)
