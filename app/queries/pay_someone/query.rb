@@ -15,15 +15,9 @@ module PaySomeone
     end
 
     def transfers
-      user_ids = [user.id, user.partner&.id].compact
-
-      base = Transfer.where(creator_id: user_ids, context: CONTEXT).not_canceled
-
-      if filter == 'upcoming'
-        base.where(transaction_appeared_at: nil)
-      else
-        base.where.not(transaction_appeared_at: nil)
-      end
+      Transfers::Filtered.new(
+        user: user, filter: filter == 'upcoming' ? 'current_and_future' : filter
+      ).transfers.where(context: CONTEXT)
     end
 
     def bill_payments
