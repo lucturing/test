@@ -15,11 +15,28 @@ module BillPayments
       bcp = d.bill_counterparty
 
       set_error('user', 'Must be present') unless user.present?
+      set_error('account', 'Must be present') unless account.present?
+      set_error('bill_counterparty', 'Must be present') unless bcp.present?
+
+      if d.amount_in_cents < 500
+        set_error(
+          'amount_in_cents',
+          'Amount must be at least $5 for us to send this check on your behalf.'
+        )
+      end
+
+      if d.amount_in_cents > 1_000_000
+        set_error(
+          'amount_in_cents',
+          'Amount exceeds the $10,000 limit for mailing a check.'
+        )
+      end
+
+      return nil if @errors.present?
+
       unless user.tp_person_id.present?
         set_error('user', 'Is not ready to make bill payments')
       end
-      set_error('account', 'Must be present') unless account.present?
-      set_error('bill_counterparty', 'Must be present') unless bcp.present?
 
       unless bcp.tp_id.present?
         set_error(
