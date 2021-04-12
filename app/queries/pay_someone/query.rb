@@ -24,9 +24,13 @@ module PaySomeone
       base = BillPayment.where(account: user.accounts, context: BILL_CONTEXT)
 
       if filter == 'upcoming'
-        base.where(transaction_appeared_at: nil)
+        base.where(transaction_appeared_at: nil).where(
+          tp_status: [nil, 'pending', 'hold', 'processing', 'sent']
+        )
       else
-        base.where.not(transaction_appeared_at: nil)
+        ids = [base.where.not(transaction_appeared_at: nil).pluck(:id)]
+        ids << base.where(tp_status: %w[canceled error]).pluck(:id)
+        BillPayment.where(id: ids.flatten)
       end
     end
   end
