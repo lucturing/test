@@ -1,7 +1,7 @@
 module Maintenance
   class Tasks
     SNAPSHOT_HOUR = 4
-    BALANCE_UPDATE_HOUR = 8
+    ENQUEUE_BALANCE_UPDATES_HOUR = 3
     KPI_HOUR = 0
 
     # sameday ACH cutoff is 8:30a PST
@@ -26,7 +26,7 @@ module Maintenance
       if p_time.hour == SNAPSHOT_HOUR
         ExternalAccounts::BalanceSnapshotJob.perform_later
       end
-      if p_time.hour == BALANCE_UPDATE_HOUR
+      if p_time.hour == ENQUEUE_BALANCE_UPDATES_HOUR
         Accounts::BalanceNotificationJob.perform_later
       end
       Counterparties::AchUpdaterJob.perform_later if p_time.hour % 2 == 0

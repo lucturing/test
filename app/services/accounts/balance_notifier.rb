@@ -1,6 +1,7 @@
 module Accounts
   class BalanceNotifier
     attr_reader :account
+    attr_reader :user
 
     delegate :total_balance,
              :bill_reserve_balance,
@@ -8,8 +9,9 @@ module Accounts
              :available_checking_balance,
              to: :balances
 
-    def initialize(account:)
+    def initialize(account:, user:)
       @account = account
+      @user = user
     end
 
     def balances
@@ -20,8 +22,7 @@ module Accounts
 
     def process
       return false unless account && account.funded?
-      to_notify = account.users.where(push_balance_updates: true)
-      return false if to_notify.empty?
+      return false unless user.push_balance_updates
 
       balance = total_balance
       transfers_on_hold =
@@ -45,18 +46,16 @@ module Accounts
           end
         end
 
-      to_notify.map do |user|
-        ActivityEvent.create(
-          event: event,
-          user: user,
-          meta: {
-            id: account.id,
-            balance: balance,
-            transfers_on_hold: transfers_on_hold,
-            check_deposits_on_hold: check_deposits_on_hold
-          }
-        )
-      end
+      ActivityEvent.create(
+        event: event,
+        user: user,
+        meta: {
+          id: account.id,
+          balance: balance,
+          transfers_on_hold: transfers_on_hold,
+          check_deposits_on_hold: check_deposits_on_hold
+        }
+      )
     end
   end
 end
