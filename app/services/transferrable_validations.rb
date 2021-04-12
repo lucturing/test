@@ -46,9 +46,9 @@ module TransferrableValidations
           {
             field: 'amount_in_cents',
             error:
-              "This exceeds your daily transfer limit of $#{
+              "This ACH will exceed your $#{
                 cents_to_dollars obj.daily_transfer_limit
-              }."
+              } daily limit. Change the send date or lower the amount."
           }
       end
     end

@@ -74,7 +74,8 @@ RSpec.describe RecurringTransfers::Creator do
         expect(creator.errors).to eq [
              {
                field: 'amount_in_cents',
-               error: 'This exceeds your daily transfer limit of $10,000.00.'
+               error:
+                 'This ACH will exceed your $10,000.00 daily limit. Change the send date or lower the amount.'
              }
            ]
       end
