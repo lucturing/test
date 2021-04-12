@@ -28,7 +28,10 @@ describe Mutations::EditUser do
         ).to eq OpenStruct.new(
              user: nil,
              errors: [
-               { path: %w[attributes firstName], message: 'Is not valid' }
+               {
+                 path: %w[attributes firstName],
+                 message: 'Please enter your first name'
+               }
              ]
            )
       end
@@ -39,7 +42,10 @@ describe Mutations::EditUser do
         ).to eq OpenStruct.new(
              user: nil,
              errors: [
-               { path: %w[attributes lastName], message: 'Is not valid' }
+               {
+                 path: %w[attributes lastName],
+                 message: 'Please enter your last name'
+               }
              ]
            )
       end
@@ -76,7 +82,10 @@ describe Mutations::EditUser do
         expect(subject.resolve(first_name: 'Zeta 1')).to eq OpenStruct.new(
              user: nil,
              errors: [
-               { path: %w[attributes firstName], message: 'Is not valid' }
+               {
+                 path: %w[attributes firstName],
+                 message: 'Please enter your first name'
+               }
              ]
            )
         pfm_user.reload
@@ -88,7 +97,10 @@ describe Mutations::EditUser do
         expect(subject.resolve(last_name: 'Zeta 1')).to eq OpenStruct.new(
              user: nil,
              errors: [
-               { path: %w[attributes lastName], message: 'Is not valid' }
+               {
+                 path: %w[attributes lastName],
+                 message: 'Please enter your last name'
+               }
              ]
            )
         pfm_user.reload
