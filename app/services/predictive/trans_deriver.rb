@@ -18,7 +18,15 @@ module Predictive
     def process
       return unless source
       return spawn_check_deposit if source_type == 'CheckDeposit'
-      return spawn_transfer_tx if source_type == 'Transfer'
+
+      if source_type == 'Transfer'
+        if source.transfer_type == :book
+          return spawn_book_transfer_tx
+        else
+          return spawn_external_transfer_tx
+        end
+      end
+
       return spawn_paycheck if source_type == 'Tran' && code == 'paycheck'
       return spawn_bill_payment if source_type == 'BillPayment'
       return nil
@@ -37,7 +45,28 @@ module Predictive
       )
     end
 
-    def spawn_transfer_tx
+    def spawn_book_transfer_tx
+      return false if item.possible_trans.present?
+      return false unless source.to_type == 'Goal' || source.from_type == 'Goal'
+      goal = source.to_type == 'Goal' ? source.to : source.from
+      tx =
+        PossibleTran.new(
+          account: account,
+          occurred_at: source.process_at,
+          transfer_id: source.id,
+          goal_id: goal.id,
+          prediction_item: item,
+          amount_in_cents: amount_in_cents
+        )
+      transfer_processor = Transactions::Processors::Transfer.new(tx: tx)
+      tx.name =
+        "Transfer to #{
+          source.to.respond_to?(:nickname) ? source.to.nickname : source.to.name
+        }"
+      tx.save!
+    end
+
+    def spawn_external_transfer_tx
       return false if item.possible_trans.present?
       occurrence_date =
         if amount_type == 'credit'
