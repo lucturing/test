@@ -3,40 +3,67 @@ module Mutations
     description 'Creates a bill payment from the checkbook'
 
     argument :bill_counterparty_id, ID, required: true
-    argument :account_id, ID, required: true
     argument :amount_in_cents, Int, required: true
     argument :send_date, String, required: true
     argument :memo, String, required: false
     argument :context, String, required: false
 
+    # use account_id OR from_id + from_type
+    # @todo: Check in June for Deprecation of #account_id
+    argument :account_id, ID, required: false
+    argument :from_id, ID, required: false
+    argument :from_type, String, required: false
+
     field :bill_payment, Types::BillPaymentType, null: true
+    field :send_status, String, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(
-      bill_counterparty_id:,
-      account_id:,
+      account_id: nil,
       amount_in_cents:,
-      send_date:,
+      bill_counterparty_id:,
+      context: 'checkbook',
+      from_id: nil,
+      from_type: nil,
       memo: nil,
-      context: 'checkbook'
+      send_date:
     )
       unless current_user
         return(
           OpenStruct.new(
             bill_payment: nil,
+            send_status: nil,
             errors: [error_response('user', 'must be signed in')]
           )
         )
       end
 
-      unless account = current_user.accounts.find_by(id: account_id)
+      from =
+        if account_id
+          current_user.accounts.find_by(id: account_id)
+        elsif from_type && from_id
+          if from_type == 'Goal'
+            Goal.find_by(
+              creator: [current_user, current_user&.partner].compact,
+              id: from_id
+            )
+          elsif from_type == 'Account'
+            current_user.accounts.find_by(id: from_id)
+          end
+        end
+
+      unless from
+        field = account_id ? 'account_id' : 'from_id'
         return(
           OpenStruct.new(
             bill_payment: nil,
-            errors: [error_response('account_id', 'could not be found')]
+            send_status: nil,
+            errors: [error_response(field, 'could not be found')]
           )
         )
       end
+
+      account = from.is_a?(Account) ? from : from&.main_account
 
       unless bcp =
                BillCounterparty.find_by(
@@ -45,6 +72,7 @@ module Mutations
         return(
           OpenStruct.new(
             bill_payment: nil,
+            send_status: nil,
             errors: [
               error_response('bill_counterparty_id', 'could not be found')
             ]
@@ -57,6 +85,7 @@ module Mutations
         creator.create(
           user: current_user,
           account: account,
+          from: from,
           params: {
             amount_in_cents: amount_in_cents,
             memo: memo,
@@ -72,7 +101,15 @@ module Mutations
           source: 'Mutations::CreateBillPayment',
           data: { id: bill_payment.id }
         )
-        OpenStruct.new(bill_payment: bill_payment, errors: [])
+        send_status =
+          if bill_payment.tp_id.present? && bill_payment.send_date == Date.today
+            'sent'
+          else
+            'scheduled'
+          end
+        OpenStruct.new(
+          bill_payment: bill_payment, send_status: send_status, errors: []
+        )
       else
         log_event(
           name: 'bill-payment-creation-failed',
@@ -81,6 +118,7 @@ module Mutations
         )
         OpenStruct.new(
           bill_payment: nil,
+          send_status: nil,
           errors:
             creator.errors.flatten.map do |e|
               error_response(e[:field], e[:error])

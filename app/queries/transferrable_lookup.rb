@@ -2,7 +2,11 @@ module TransferrableLookup
   def obj_for_type(type:, id:)
     query =
       if type == 'Counterparty'
-        user.counterparties
+        if @obj.try(:context) == PaySomeone::Query::CONTEXT
+          Counterparty.where(creator: [user, user.partner].compact)
+        else
+          user.counterparties
+        end
       elsif type == 'Account'
         user.accounts
       elsif type == 'Goal'

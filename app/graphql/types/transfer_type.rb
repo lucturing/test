@@ -3,48 +3,16 @@ module Types
     field :id, ID, null: true
     field :amount_in_cents, Integer, null: true
     field :canceled_at, String, null: true
-    field :from_type, String, null: true
-    field :from, Types::Union::TransferrableSource, null: true
-    field :to, Types::Union::TransferrableSource, null: true
-    field :to_type, String, null: true
-    field :process_at, String, null: true
-    def process_at
-      @object.process_at&.iso8601
-    end
-    field :processed_at, String, null: true
-    def processed_at
-      @object.processed_at&.iso8601
-    end
-
-    field :frequency, String, null: true
-
-    field :service, String, null: true
+    field :completion_estimate, GraphQL::Types::ISO8601Date, null: true
     field :creator_id, ID, null: true
     field :creator, Types::UserType, null: true
-    field :recurring_transfer, Types::RecurringTransferType, null: true
-    field :direction, String, null: true
-    def direction
-      @object.account_direction
-    end
-
-    field :transactions, [Types::TransactionType], null: true
-    def transactions
-      @object.trans
-    end
-    field :status, String, null: true
-    field :editable, Boolean, null: true
-    def editable
-      @object.editable?
-    end
-
-    field :completion_estimate, String, null: true
-    def completion_estimate
-      @object.completion_estimate&.to_date&.iso8601
-    end
-
-    field :error_location, String, null: true
-    def error_location
-      @object.returned_error_object&.location
+    field :direction, String, null: true, method: :account_direction
+    field :disbursements, [Types::DisbursementType], null: true
+    field :editable, Boolean, null: true, method: :editable?
+    field :error, String, null: true
+    def error
+      @object.returned_error_object&.message || @object.tp_error ||
+        @object.error_message
     end
 
     field :error_cta, String, null: true
@@ -52,12 +20,28 @@ module Types
       @object.returned_error_object&.cta
     end
 
-    field :error, String, null: true
-    def error
-      @object.returned_error_object&.message || @object.tp_error ||
-        @object.error_message
+    field :error_location, String, null: true
+    def error_location
+      @object.returned_error_object&.location
     end
 
-    field :disbursements, [Types::DisbursementType], null: true
+    field :frequency, String, null: true
+    field :from_type, String, null: true
+    field :from, Types::Union::TransferrableSource, null: true
+    field :notes, String, null: true
+    field :object_type, String, null: true
+    def object_type
+      'Transfer'
+    end
+
+    field :process_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :processed_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :recurring_transfer, Types::RecurringTransferType, null: true
+    field :service, String, null: true
+    field :status, String, null: true
+    field :to, Types::Union::TransferrableSource, null: true
+    field :to_type, String, null: true
+    field :transactions, [Types::TransactionType], null: true, method: :trans
+    field :zeta_context, String, null: true, method: :context
   end
 end

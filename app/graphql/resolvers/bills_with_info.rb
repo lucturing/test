@@ -63,7 +63,7 @@ module Resolvers
                 bill_counterparty: nil,
                 creator: nil,
                 canceler: nil,
-                editable: false,
+                editable?: false,
                 trans: []
               )
             )

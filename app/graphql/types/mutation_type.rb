@@ -11,6 +11,8 @@ class Types::MutationType < Types::BaseObject
   field :create_category, mutation: Mutations::CreateCategory
   field :create_check_deposit, mutation: Mutations::CreateCheckDeposit
   field :create_comment, mutation: Mutations::CreateComment
+  field :create_manual_counterparty,
+        mutation: Mutations::CreateManualCounterparty
   field :create_counterparties, mutation: Mutations::CreateCounterparties
   field :create_device_token, mutation: Mutations::CreateDeviceToken
   field :create_external_account, mutation: Mutations::CreateExternalAccount

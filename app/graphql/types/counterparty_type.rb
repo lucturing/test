@@ -1,7 +1,9 @@
 class Types::CounterpartyType < Types::BaseObject
   field :account_type, String, null: true
   field :creator, Types::UserType, null: true
+  field :zeta_context, String, null: true, method: :context
   field :id, ID, null: true
+  field :email, String, null: true
   field :mask, String, null: true
   field :name, String, null: true
   def name
@@ -19,7 +21,6 @@ class Types::CounterpartyType < Types::BaseObject
   def plaid_institution_name
     @object.plaid_institution_name || 'My Account'
   end
-
   field :logo_base64, String, null: true
   field :brand_color, String, null: true
 

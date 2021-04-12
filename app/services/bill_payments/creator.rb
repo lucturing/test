@@ -10,16 +10,33 @@ module BillPayments
       @errors << { field: field, error: value }
     end
 
-    def create(params:, user:, account:)
+    def create(params:, user:, account:, from:)
       d = OpenStruct.new(params)
       bcp = d.bill_counterparty
 
       set_error('user', 'Must be present') unless user.present?
+      set_error('account', 'Must be present') unless account.present?
+      set_error('bill_counterparty', 'Must be present') unless bcp.present?
+
+      if d.amount_in_cents < 500
+        set_error(
+          'amount_in_cents',
+          'Amount must be at least $5 for us to send this check on your behalf.'
+        )
+      end
+
+      if d.amount_in_cents > 1_000_000
+        set_error(
+          'amount_in_cents',
+          'Amount exceeds the $10,000 limit for mailing a check.'
+        )
+      end
+
+      return nil if @errors.present?
+
       unless user.tp_person_id.present?
         set_error('user', 'Is not ready to make bill payments')
       end
-      set_error('account', 'Must be present') unless account.present?
-      set_error('bill_counterparty', 'Must be present') unless bcp.present?
 
       unless bcp.tp_id.present?
         set_error(
@@ -43,7 +60,8 @@ module BillPayments
           memo: d.memo,
           send_date: d.send_date,
           due_date: d.due_date || d.send_date,
-          context: d.context
+          context: d.context,
+          from: from
         )
 
       bp.save
@@ -70,7 +88,7 @@ module BillPayments
             else
               set_error(
                 'start_date',
-                "This can't be scheduled for a Saturday, Sunday, or a holiday."
+                'This payment cannot be scheduled for a weekend or a bank holiday. Please change the payment date and try again.'
               )
             end
           elsif err.downcase.include?(Registerer::LIMIT_ERROR)
@@ -87,7 +105,7 @@ module BillPayments
                 }",
               location: 'BillPayments::Creator#create'
             )
-            set_error('amount_in_cents', 'Could not be scheduled')
+            set_error('amount_in_cents', 'Payment could not be scheduled.')
           end
         else
           ErrorLog.create(
@@ -95,7 +113,7 @@ module BillPayments
             message: "Bill payment registration error - #{response.data.to_s}",
             location: 'BillPayments::Creator#create'
           )
-          set_error('amount_in_cents', 'Could not be scheduled')
+          set_error('amount_in_cents', 'Payment could not be scheduled.')
         end
         bp.destroy
       end

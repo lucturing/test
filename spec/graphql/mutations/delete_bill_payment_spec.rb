@@ -15,6 +15,7 @@ describe Mutations::DeleteBillPayment do
       :bill_payment,
       bill_counterparty: bcp,
       account: account,
+      from: account,
       creator: user,
       tp_status: 'pending',
       send_date: 1.week.from_now,

@@ -198,5 +198,19 @@ RSpec.describe Transfers::Processor do
       ).and_return ass
       subject.process
     end
+
+    it 'doesnt notify the recipient if its not paysomeone' do
+      expect(xfer.context).to_not eq PaySomeone::Query::CONTEXT
+      expect(PaySomeone::NotifyRecipientsJob).to_not receive(:perform_later)
+      subject.process
+    end
+
+    it 'notifies the recipient if needed' do
+      xfer.update(context: PaySomeone::Query::CONTEXT)
+      expect(PaySomeone::NotifyRecipientsJob).to receive(:perform_later).with(
+        obj_type: 'Transfer', obj_id: xfer.id
+      )
+      subject.process
+    end
   end
 end

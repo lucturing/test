@@ -91,4 +91,27 @@ class TransferMailer < ApplicationMailer
       subject: subject
     )
   end
+
+  def counterparty_notification(transfer:)
+    @transfer = transfer
+    @user = transfer.creator
+    @counterparty = transfer.to
+    return false unless @counterparty.email.present?
+
+    if @user.persisted?
+      EmailLog.create(
+        user: @user,
+        email: @counterparty.email,
+        mailer_class: 'TransferMailer',
+        mailer: 'counterparty_notification'
+      )
+    end
+    headers['X-MC-Tags'] = 'transfer-counterparty-notification'
+
+    mail(
+      to: @counterparty.delivery_email,
+      from: "#{@user.name} via askzeta.com <no-reply@askzeta.com>",
+      subject: 'Your payment is on the way.'
+    )
+  end
 end

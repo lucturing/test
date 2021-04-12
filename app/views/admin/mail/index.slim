@@ -69,7 +69,12 @@
     h3 PDFs
     = link_to "Direct Deposit Form", "/admin/pdf-preview", class: 'btn btn-primary mb-2', target: "_blank"
     br
-
     = link_to "Direct Deposit Form", "/admin/pdf-preview?raw=true", class: 'btn btn-primary mb-2', target: "_blank"
     = " as raw html"
+    br
+    br
+    h3 Pay Someone
+    = link_to "Check Counterparty Email", '/admin/mail-preview?t=bill_payment_recipient', class: 'btn btn-primary mb-2', target: '_blank'
+    br
+    = link_to "ACH Counterparty Email", '/admin/mail-preview?t=ach_recipient', class: 'btn btn-primary mb-2', target: '_blank'
     br

@@ -18,7 +18,7 @@ module Resolvers
       if version == 2
         return(
           ::Transfers::Filtered.new(user: current_user, filter: filter)
-            .transfers
+            .transfers.where(context: 'transfer')
         )
       end
 
@@ -37,7 +37,8 @@ module Resolvers
         ::Transfer.where(
           creator_id: user_ids, status: %w[canceled], canceled_by_user: false
         ).where('processed_at >= ?', 10.days.ago).pluck(:id)
-      ::Transfer.where(id: ids.flatten)
+
+      ::Transfer.where(id: ids.flatten, context: 'transfer')
     end
   end
 end

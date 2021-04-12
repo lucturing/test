@@ -44,6 +44,15 @@ module Mutations
              required: false,
              description:
                'A collection of any disbursements for the transfer aside from the `to` object'
+    argument :context,
+             Types::Enum::TransferContext,
+             required: false,
+             description:
+               'The context of the transfer, e.g. paysomeone or transfer'
+    argument :notes,
+             String,
+             required: false,
+             description: 'A note that a user may associate with a transfer'
 
     field :transfer, Types::TransferType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -57,7 +66,9 @@ module Mutations
       process_at: Time.now.utc.iso8601,
       process_now: false,
       service: 'standard',
-      disbursements: []
+      disbursements: [],
+      context: 'transfer',
+      notes: nil
     )
       unless current_user
         return(
@@ -77,7 +88,9 @@ module Mutations
             process_at: process_at,
             process_now: process_now,
             service: service,
-            disbursements: disbursements
+            disbursements: disbursements,
+            context: context,
+            notes: notes
           },
           user: current_user
         )

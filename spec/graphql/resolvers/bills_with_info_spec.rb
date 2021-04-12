@@ -56,7 +56,7 @@ describe Resolvers::BillsWithInfo do
               bill_counterparty: nil,
               creator: nil,
               canceler: nil,
-              editable: false,
+              editable?: false,
               trans: []
             )
           )
@@ -135,6 +135,7 @@ describe Resolvers::BillsWithInfo do
               billCounterparty {
                 id
               }
+              zetaContext
               creator {
                 id
               }

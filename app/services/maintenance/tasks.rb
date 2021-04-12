@@ -10,6 +10,8 @@ module Maintenance
     TRANSFER_STATUS_HOURS = [0, 4, 8, 12, 16, 20]
     TRANSFER_DIGEST_HOUR = TRANSFER_HOUR + 1
 
+    PAY_SOMEONE_NOTIF_HOUR = 5
+
     def p_time
       Time.now.utc.in_time_zone('Pacific Time (US & Canada)')
     end
@@ -34,6 +36,10 @@ module Maintenance
       end
       Users::IvrKeyExpiryJob.perform_later
       CheckDeposits::StatusCheckerJob.perform_later
+
+      if p_time.hour == PAY_SOMEONE_NOTIF_HOUR
+        BillPayments::NotifyPaySomeoneJob.perform_later
+      end
       true
     end
 

@@ -6,6 +6,7 @@
 #  city                     :string
 #  deleted_at               :datetime
 #  deleter_type             :string
+#  email                    :string
 #  merchant_code            :string
 #  name                     :string
 #  payment_method           :string           default("tracked"), not null

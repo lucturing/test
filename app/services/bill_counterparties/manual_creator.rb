@@ -32,7 +32,8 @@ module BillCounterparties
           state: d.state,
           zipcode: d.zipcode,
           external_account_id: d.external_account_id,
-          payment_method: d.payment_method || 'check'
+          payment_method: d.payment_method || 'check',
+          email: d.email
         )
 
       bcp.save

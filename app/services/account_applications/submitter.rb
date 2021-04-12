@@ -48,6 +48,7 @@ module AccountApplications
 
       unless account_application.persisted?
         ErrorLog.create(
+          source: account_application,
           data: { user_id: user.id, partner_id: partner.id },
           location: 'AccountApplications::Submitter#process',
           message: 'application_creation_failed'
@@ -65,6 +66,7 @@ module AccountApplications
           handle_success
         else
           ErrorLog.create(
+            source: account_application,
             data: response.to_h,
             location: 'AccountApplications::Submitter#process',
             message: 'application_submission_failed'

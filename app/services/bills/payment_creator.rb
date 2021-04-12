@@ -57,16 +57,12 @@ module Bills
       else
         bp =
           BillPayment.create(
-            bill: bill,
-            creator: bill.creator,
-            account: bill.account,
-            bill_counterparty: bill_counterparty,
-            amount_in_cents: bill.amount_in_cents,
-            due_date: bill.source.occurred_at,
-            send_date: bill.source.occurred_at,
-            will_deliver: false,
-            transaction_appeared_at: bill.source.occurred_at,
-            tp_status: 'sent'
+            base_bill_params.merge(
+              due_date: bill.source.occurred_at,
+              send_date: bill.source.occurred_at,
+              transaction_appeared_at: bill.source.occurred_at,
+              tp_status: 'sent'
+            )
           )
         bill.source.update(bill_payment_id: bp.id)
       end
@@ -87,15 +83,8 @@ module Bills
 
       bp =
         begin
-          BillPayment.create(
-            creator: bill.creator,
-            account: bill.account,
-            bill_counterparty: bill_counterparty,
-            amount_in_cents: bill.amount_in_cents,
-            due_date: d,
-            bill: bill,
-            will_deliver: false
-          ) #send_date is set by the payment on create
+          #send_date is set by the payment on create
+          BillPayment.create(base_bill_params.merge(due_date: d))
         rescue ActiveRecord::RecordNotUnique
           return nil
         end
@@ -110,6 +99,18 @@ module Bills
       end
 
       bp
+    end
+
+    def base_bill_params
+      {
+        bill: bill,
+        creator: bill.creator,
+        account: bill.account,
+        bill_counterparty: bill_counterparty,
+        amount_in_cents: bill.amount_in_cents,
+        will_deliver: false,
+        from: bill.account
+      }
     end
   end
 end

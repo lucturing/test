@@ -18,7 +18,9 @@ describe Mutations::CreateTransfer do
       process_at: 10.minutes.from_now.iso8601,
       service: 'standard',
       process_now: false,
-      disbursements: []
+      disbursements: [],
+      context: 'transfer',
+      notes: 'Hello darkness my old friend'
     }
   end
 
@@ -76,6 +78,42 @@ describe Mutations::CreateTransfer do
         expect(resp.transfer).to be_a Transfer
         expect(resp.errors).to be_empty
       end
+
+      context 'with a counterparty created by your partner' do
+        let(:partner) { to.users.last }
+        let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
+        let(:partner_from) { create(:counterparty, creator: partner) }
+
+        before do
+          AccessibleCounterparty.create!(
+            counterparty: partner_from, user: partner, added_by_id: partner.id
+          )
+          allow_any_instance_of(Account).to receive(
+            :issue_cards
+          ).and_return true
+        end
+        it 'creates the paysomeone transfer for a counterparty thats my partners' do
+          args2 = {
+            amount_in_cents: 10_000,
+            from_id: partner_from.id,
+            from_type: partner_from.class.to_s,
+            to_id: to.id,
+            to_type: to.class.to_s,
+            process_at: 10.minutes.from_now.iso8601,
+            service: 'standard',
+            process_now: false,
+            disbursements: [],
+            context: 'paysomeone',
+            notes: 'Hello darkness my old friend'
+          }
+          resp = subject.resolve(args2)
+          expect(resp.transfer).to be_a Transfer
+          expect(resp.transfer.from).to eq partner_from
+          expect(resp.transfer.from.creator).to eq partner
+          expect(resp.transfer.creator).to eq user
+          expect(resp.errors).to be_empty
+        end
+      end
     end
   end
 
@@ -87,9 +125,11 @@ describe Mutations::CreateTransfer do
           transfer {
             id
             amountInCents
+            zetaContext
             service
             processAt
             status
+            notes
             from {
               ... on Account {
                 id
@@ -155,7 +195,8 @@ describe Mutations::CreateTransfer do
         to_id: to.id.to_s,
         to_type: to.class.to_s,
         service: 'standard',
-        process_at: process_at
+        process_at: process_at,
+        notes: 'for pricey cat'
       }
     end
 
@@ -178,6 +219,7 @@ describe Mutations::CreateTransfer do
         expect(xfer['amountInCents']).to eq 10_000
         expect(xfer['service']).to eq 'standard'
         expect(xfer['processAt']).to eq process_at
+        expect(xfer['notes']).to eq 'for pricey cat'
         expect(xfer.dig('from', 'id')).to eq from.id.to_s
         expect(xfer.dig('to', 'id')).to eq to.id.to_s
       end
@@ -245,7 +287,10 @@ describe Mutations::CreateTransfer do
         expect(errors).to eq [
              {
                'path' => %w[attributes amountInCents],
-               'message' => 'Balance must be greater than or equal to $100.00'
+               'message' =>
+                 "#{
+                   from.nickname
+                 } balance is $80.00, and not enough for this transfer."
              }
            ]
       end
