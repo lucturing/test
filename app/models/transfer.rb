@@ -138,7 +138,7 @@ class Transfer < ApplicationRecord
       end
 
       SlackNotifier.send(
-        "Sameday transfers processed:\n#{
+        "Sameday Transfers processed:\n#{
           external_count
         } SAMEDAY transfers submitted to Treasury",
         eng: ENV['SERVER_ENV'] != 'production'
