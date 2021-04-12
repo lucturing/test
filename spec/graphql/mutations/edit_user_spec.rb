@@ -30,7 +30,8 @@ describe Mutations::EditUser do
              errors: [
                {
                  path: %w[attributes firstName],
-                 message: 'Please enter your first name'
+                 message:
+                   'Sorry, we only allow letters or a - in your first name.'
                }
              ]
            )
@@ -44,7 +45,8 @@ describe Mutations::EditUser do
              errors: [
                {
                  path: %w[attributes lastName],
-                 message: 'Please enter your last name'
+                 message:
+                   'Sorry, we only allow letters or a - in your last name.'
                }
              ]
            )
@@ -84,7 +86,8 @@ describe Mutations::EditUser do
              errors: [
                {
                  path: %w[attributes firstName],
-                 message: 'Please enter your first name'
+                 message:
+                   'Sorry, we only allow letters or a - in your first name.'
                }
              ]
            )
@@ -99,7 +102,8 @@ describe Mutations::EditUser do
              errors: [
                {
                  path: %w[attributes lastName],
-                 message: 'Please enter your last name'
+                 message:
+                   'Sorry, we only allow letters or a - in your last name.'
                }
              ]
            )

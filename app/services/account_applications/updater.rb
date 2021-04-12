@@ -21,7 +21,10 @@ module AccountApplications
     def handle_success
       data = response.data
 
-      UpdaterJob.perform_later(id: account_application.id) unless data&.status
+      unless data&.status
+        UpdaterJob.perform_later(id: account_application.id)
+        return
+      end
 
       account_application.update(
         status: data.status,

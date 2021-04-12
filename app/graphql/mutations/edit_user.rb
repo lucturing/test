@@ -58,7 +58,10 @@ module Mutations
             OpenStruct.new(
               user: nil,
               errors: [
-                error_response('first_name', 'Please enter your first name')
+                error_response(
+                  'first_name',
+                  'Sorry, we only allow letters or a - in your first name.'
+                )
               ]
             )
           )
@@ -71,7 +74,10 @@ module Mutations
             OpenStruct.new(
               user: nil,
               errors: [
-                error_response('last_name', 'Please enter your last name')
+                error_response(
+                  'last_name',
+                  'Sorry, we only allow letters or a - in your last name.'
+                )
               ]
             )
           )
