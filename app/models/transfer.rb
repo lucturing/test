@@ -311,9 +311,14 @@ class Transfer < ApplicationRecord
   end
 
   def run_predictions
-    return true if book?
     return false unless completion_estimate
-    amount_type = from_type == 'Counterparty' ? 'credit' : 'debit'
+    amount_type =
+      if transfer_type == :book
+        'credit'
+      else
+        from_type == 'Counterparty' ? 'credit' : 'debit'
+      end
+
     PredictionItem.create(
       source: self,
       amount_in_cents: amount_in_cents,
