@@ -111,7 +111,11 @@ class Transfer < ApplicationRecord
       end
 
       SlackNotifier.send(
-        "#{external_count} STANDARD transfers submitted to Treasury",
+        "Standard Transfers processed:\n#{
+          external_count
+        } STANDARD transfers submitted to Treasury\n#{
+          book_count
+        } book transfers processed by Zeta",
         eng: ENV['SERVER_ENV'] != 'production'
       )
     end
@@ -134,9 +138,10 @@ class Transfer < ApplicationRecord
       end
 
       SlackNotifier.send(
-        "#{external_count} STANDARD transfers submitted to Treasury",
+        "Sameday transfers processed:\n#{
+          external_count
+        } SAMEDAY transfers submitted to Treasury",
         eng: ENV['SERVER_ENV'] != 'production'
-      )
     end
 
     def enqueue_status_checks
