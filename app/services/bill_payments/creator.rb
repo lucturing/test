@@ -71,7 +71,7 @@ module BillPayments
             else
               set_error(
                 'start_date',
-                "This can't be scheduled for a Saturday, Sunday, or a holiday."
+                'This payment cannot be scheduled for a weekend or a bank holiday. Please change the payment date and try again.'
               )
             end
           elsif err.downcase.include?(Registerer::LIMIT_ERROR)
@@ -88,7 +88,7 @@ module BillPayments
                 }",
               location: 'BillPayments::Creator#create'
             )
-            set_error('amount_in_cents', 'Could not be scheduled')
+            set_error('amount_in_cents', 'Payment could not be scheduled.')
           end
         else
           ErrorLog.create(
@@ -96,7 +96,7 @@ module BillPayments
             message: "Bill payment registration error - #{response.data.to_s}",
             location: 'BillPayments::Creator#create'
           )
-          set_error('amount_in_cents', 'Could not be scheduled')
+          set_error('amount_in_cents', 'Payment could not be scheduled.')
         end
         bp.destroy
       end

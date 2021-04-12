@@ -26,11 +26,9 @@ module Counterparties
         @errors << { 'account_number' => 'Please enter an account number.' }
       end
 
-      unless params.routing_number.to_s.present?
+      if params.routing_number.to_s.empty?
         @errors << { 'routing_number' => 'Please enter a routing number.' }
-      end
-
-      if params.routing_number.to_s.length != 9
+      elsif params.routing_number.to_s.length != 9
         @errors <<
           {
             'routing_number' =>
@@ -55,7 +53,7 @@ module Counterparties
 
       handler =
         Treasury::Counterparty.new(
-          name_on_account: counterparty.name,
+          name_on_account: counterparty.name.gsub("'", ''),
           ach: {
             account_type: counterparty.account_type,
             account_number: params.account_number.to_s,
@@ -70,7 +68,7 @@ module Counterparties
         ErrorLog.create(
           source: user,
           data: { user_id: user.id, response: response },
-          location: 'AccountApplications::Submitter#process',
+          location: 'Counterparties::ManualCreator#process',
           message: 'application_creation_failed'
         )
         @errors <<
