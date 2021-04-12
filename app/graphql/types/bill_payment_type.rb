@@ -4,6 +4,10 @@ module Types
 
     field :id, ID, null: true
     field :amount_in_cents, Integer, null: true
+    field :error, String, null: true
+    field :from_id, ID, null: true
+    field :from_type, String, null: true
+    field :from, Types::Union::TransferrableSource, null: true
     field :zeta_context, String, null: true, method: :context
     field :memo, String, null: true
     field :processed_at, GraphQL::Types::ISO8601DateTime, null: true
@@ -39,7 +43,5 @@ module Types
 
     field :tp_id, String, null: true
     field :will_deliver, Boolean, null: true
-
-    field :error, String, null: true
   end
 end

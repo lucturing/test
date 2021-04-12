@@ -80,7 +80,7 @@ class BillCounterparty < ApplicationRecord
       { name: name, account_id: account.tp_id, merchant_code: merchant_code }
     else
       {
-        name: name.gsub(/'/, ''),
+        name: name.to_s.gsub(/'/, ''),
         account_id: account.tp_id,
         address: {
           street_line_1: street_address_1,

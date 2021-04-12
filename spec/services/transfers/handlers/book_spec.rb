@@ -118,7 +118,7 @@ RSpec.describe Transfers::Handlers::Book do
         expect(account).to receive(:available_balance).and_return 0
         expect { subject.validate_transfer }.to raise_error(
           InsufficientGoalFundsError,
-          'Mattress balance is $0.00, and not enough for this transfer.'
+          'Available to Spend balance is $0.00, and not enough for this transfer.'
         )
       end
 
