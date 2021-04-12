@@ -128,6 +128,17 @@ describe Mutations::CreateBillPayment do
             id
             amountInCents
             editable
+            error
+            fromId
+            fromType
+            from {
+              ... on Account {
+                id
+              }
+              ... on Goal {
+                id
+              }
+            }
             memo
             processedAt
             sendDate
