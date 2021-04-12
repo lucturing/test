@@ -8,7 +8,7 @@ describe Mutations::CreateManualCounterparty do
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
   let(:an) { '5756847' }
-  let(:rn) { '10010001' }
+  let(:rn) { '100100011' }
 
   let(:params) { { name: 'Bojangles', routing_number: rn, account_number: an } }
 
@@ -55,18 +55,30 @@ describe Mutations::CreateManualCounterparty do
       expect(r.errors).to eq [
            {
              path: %w[attributes accountNumber],
-             message: 'Account number must be valid'
+             message: 'Please enter an account number.'
            }
          ]
     end
 
-    it 'returns the expected error for a bad routing number' do
+    it 'returns the expected error for a missing routing number' do
       r = subject.resolve(params.merge(routing_number: ''))
       expect(r.counterparty).to eq nil
       expect(r.errors).to eq [
            {
              path: %w[attributes routingNumber],
-             message: 'Routing number must be valid'
+             message: 'Please enter a routing number.'
+           }
+         ]
+    end
+
+    it 'returns the expected error for a bad routing number' do
+      r = subject.resolve(params.merge(routing_number: '123123'))
+      expect(r.counterparty).to eq nil
+      expect(r.errors).to eq [
+           {
+             path: %w[attributes routingNumber],
+             message:
+               'Your routing number must be a 9 digit number provided by your bank.'
            }
          ]
     end
