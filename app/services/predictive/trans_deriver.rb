@@ -58,7 +58,6 @@ module Predictive
           prediction_item: item,
           amount_in_cents: amount_in_cents
         )
-      transfer_processor = Transactions::Processors::Transfer.new(tx: tx)
       tx.name =
         "Transfer to #{
           source.to.respond_to?(:nickname) ? source.to.nickname : source.to.name
