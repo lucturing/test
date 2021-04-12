@@ -51,20 +51,27 @@ module Mutations
         )
       end
       if args[:first_name]
-        unless args[:first_name].gsub(/[^A-Za-z\s-]/, '') == args[:first_name]
+        unless args[:first_name].gsub(/[^A-Za-z\s\&,-]/, '') ==
+                 args[:first_name]
           return(
             OpenStruct.new(
-              user: nil, errors: [error_response('first_name', 'Is not valid')]
+              user: nil,
+              errors: [
+                error_response('first_name', 'Please enter your first name')
+              ]
             )
           )
         end
       end
 
       if args[:last_name]
-        unless args[:last_name].gsub(/[^A-Za-z\s-]/, '') == args[:last_name]
+        unless args[:last_name].gsub(/[^A-Za-z\s\&,-]/, '') == args[:last_name]
           return(
             OpenStruct.new(
-              user: nil, errors: [error_response('last_name', 'Is not valid')]
+              user: nil,
+              errors: [
+                error_response('last_name', 'Please enter your last name')
+              ]
             )
           )
         end
@@ -267,13 +274,13 @@ module Mutations
 
       # Partner Details
       if args[:pending_partner_first_name] &&
-           args[:pending_partner_first_name].gsub(/[^0-9A-Za-z\s-]/, '') ==
+           args[:pending_partner_first_name].gsub(/[^^A-Za-z\s\&,-]/, '') ==
              args[:pending_partner_first_name]
         current_user.pending_partner_first_name =
           args[:pending_partner_first_name]
       end
       if args[:pending_partner_last_name] &&
-           args[:pending_partner_last_name].gsub(/[^0-9A-Za-z\s-]/, '') ==
+           args[:pending_partner_last_name].gsub(/[^^A-Za-z\s\&,-]/, '') ==
              args[:pending_partner_last_name]
         current_user.pending_partner_last_name =
           args[:pending_partner_last_name]
@@ -314,7 +321,7 @@ module Mutations
         to_update[:street_address_2] = args[:street_address2]
       end
       if args[:city].present? &&
-           args[:city].gsub(/[^0-9A-Za-z\s-]/, '') == args[:city]
+           args[:city].gsub(/[^^A-Za-z\s\&,-]/, '') == args[:city]
         to_update[:city] = args[:city]
       end
       to_update[:state] = args[:state] if args[:state].present?
@@ -334,20 +341,18 @@ module Mutations
         to_update[:mailing_street_address_2] = args[:mailing_street_address2]
       end
       if args[:mailing_city].present? &&
-           args[:mailing_city].gsub(/[^0-9A-Za-z\s-]/, '') ==
+           args[:mailing_city].gsub(/[^^A-Za-z\s\&,-]/, '') ==
              args[:mailing_city]
         to_update[:mailing_city] = args[:mailing_city]
       end
       if args[:mailing_state].present? &&
-           args[:mailing_state].gsub(/[^0-9A-Za-z\s-]/, '') ==
+           args[:mailing_state].gsub(/[^^A-Za-z\s\&,-]/, '') ==
              args[:mailing_state]
         to_update[:mailing_state] = args[:mailing_state]
       end
       if args[:mailing_zipcode].present?
         to_update[:mailing_zipcode] = args[:mailing_zipcode]
       end
-
-      # Demographic Details
 
       if args[:anniversary].present?
         to_update[:anniversary] = args[:anniversary]
@@ -357,14 +362,6 @@ module Mutations
       end
 
       if args[:date_of_birth].present?
-        # return(
-        #   OpenStruct.new(
-        #     user: current_user,
-        #     errors: [
-        #       error_response('date_of_birth', 'must be atleast 18 years of age')
-        #     ]
-        #   )
-        # )
         to_update[:date_of_birth] = args[:date_of_birth]
       end
 
