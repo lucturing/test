@@ -101,7 +101,7 @@ class Transfer < ApplicationRecord
         'process_at <= ?',
         Time.now.utc.end_of_day
       ).find_each do |xfer|
-        if transfer_type == :book
+        if xfer.transfer_type == :book
           book_count += 1
         else
           external_count += 1
@@ -128,7 +128,7 @@ class Transfer < ApplicationRecord
         'process_at <= ?',
         Time.now.utc.end_of_day
       ).find_each do |xfer|
-        if transfer_type == :book
+        if xfer.transfer_type == :book
           book_count += 1
         else
           external_count += 1
