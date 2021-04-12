@@ -57,14 +57,7 @@ module Predictive
           goal_id: goal.id,
           prediction_item: item,
           amount_in_cents: amount_in_cents,
-          name:
-            "Transfer to #{
-              if source.to.respond_to?(:nickname)
-                source.to.nickname
-              else
-                source.to.name
-              end
-            }"
+          name: "Transfer to #{source.to.try(:nickname) || source.to.name}"
         )
     end
 
