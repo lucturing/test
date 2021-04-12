@@ -26,6 +26,7 @@
 #  seen_ftes                     :text             default([]), is an Array
 #  sent_love_note_at             :datetime
 #  team_name                     :string
+#  timezone                      :string
 #  user_type                     :string           default("primary"), not null
 #  verification_code             :integer
 #  verified_at                   :datetime
@@ -327,5 +328,9 @@ class User < ApplicationRecord
   def reset_onboarding_path
     return false if tp_person_id
     update(onboarding_status: nil, completed_onboarding_at: nil)
+  end
+
+  def formatted_timezone
+    ActiveSupport::TimeZone[timezone]&.to_s if timezone.present?
   end
 end

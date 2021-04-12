@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Accounts::BalanceNotifier do
   let!(:account) { create(:account, initially_funded_at: Time.now.utc) }
   let(:user) { account.users.first }
-  let(:subject) { described_class.new(account: account) }
+  let(:subject) { described_class.new(account: account, user: user) }
 
   before do
     account.users.last.destroy

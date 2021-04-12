@@ -16,6 +16,7 @@ module Mutations
     argument :source_of_income, String, required: false
     argument :ssn, String, required: false
     argument :team_name, String, required: false
+    argument :timezone, String, required: false
     argument :seen_ftes, [String], required: false
 
     # Address & Verification
@@ -269,6 +270,12 @@ module Mutations
         current_user.update(team_name: args[:team_name])
         if current_user.partner
           current_user.partner.update(team_name: args[:team_name])
+        end
+      end
+
+      if args[:timezone].present?
+        if ActiveSupport::TimeZone[args[:timezone]]
+          current_user.update(timezone: args[:timezone])
         end
       end
 
