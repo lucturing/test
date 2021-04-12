@@ -12,7 +12,9 @@ module Counterparties
     end
 
     def fetch
-      return default_response if skip? || !counterparty.linked
+      if skip? || !counterparty.linked || !counterparty.plaid_access_token
+        return default_response
+      end
       update_snapshot
 
       if data && data.available_balance
