@@ -69,6 +69,8 @@ class Transfer < ApplicationRecord
   CANCELED_STATUS = 'canceled'
   SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
   DEFAULT_SERVICE = 'standard'
+  SAMEDAY_SERVICE = 'sameday'
+
   DEFAULT_SEC_CODE = 'web'
   COMPLETED_STATUSES = %w[canceled sent returned error]
 
@@ -81,8 +83,8 @@ class Transfer < ApplicationRecord
   scope :processed, -> { where.not(processed_at: nil) }
   scope :not_completed, -> { where.not(status: COMPLETED_STATUSES) }
   scope :not_canceled, -> { where.not(status: CANCELED_STATUS) }
-  scope :standard, -> { where(service: 'standard') }
-  scope :sameday, -> { where(service: 'sameday') }
+  scope :standard, -> { where(service: DEFAULT_SERVICE) }
+  scope :sameday, -> { where(service: SAMEDAY_SERVICE) }
 
   before_create :estimate_completion
   after_create :ensure_disbursements

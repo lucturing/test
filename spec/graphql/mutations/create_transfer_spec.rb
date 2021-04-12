@@ -68,6 +68,18 @@ describe Mutations::CreateTransfer do
         creator = Transfers::Creator.new(data: {}, user: user)
         expect(creator).to receive(:create)
         expect(Transfers::Creator).to receive(:new).with(
+          user: user, data: args.merge(service: 'sameday')
+        ).and_return creator
+        subject.resolve(args)
+      end
+
+      it 'calls to the creator with the correct arguments for a transfer thats not the first' do
+        # create the first transfer
+        subject.resolve(args)
+
+        creator = Transfers::Creator.new(data: {}, user: user)
+        expect(creator).to receive(:create)
+        expect(Transfers::Creator).to receive(:new).with(
           user: user, data: args
         ).and_return creator
         subject.resolve(args)
@@ -217,7 +229,7 @@ describe Mutations::CreateTransfer do
         expect(xfer).to be_present
         expect(xfer['id']).to_not eq nil
         expect(xfer['amountInCents']).to eq 10_000
-        expect(xfer['service']).to eq 'standard'
+        expect(xfer['service']).to eq 'sameday'
         expect(xfer['processAt']).to eq process_at
         expect(xfer['notes']).to eq 'for pricey cat'
         expect(xfer.dig('from', 'id')).to eq from.id.to_s

@@ -96,6 +96,20 @@ class RecurringTransfer < ApplicationRecord
     RecurringTransfers::Schedule.new(recurring_transfer: self)
   end
 
+  def involved_account
+    if to_type == 'Account'
+      to
+    elsif from_type == 'Account'
+      from
+    elsif to_type == 'Goal'
+      to.primary_account
+    elsif from_type == 'Goal'
+      from.primary_account
+    else
+      nil
+    end
+  end
+
   def create_next_transfer_from_skip
     dates = schedule_calc.list
     idx = 0
@@ -137,6 +151,8 @@ class RecurringTransfer < ApplicationRecord
       end
     end
 
+    use_sameday = Transfer.where(creator_id: involved_account.user_ids).empty?
+
     xfer =
       transfers.create(
         amount_in_cents: amount_in_cents,
@@ -144,7 +160,8 @@ class RecurringTransfer < ApplicationRecord
         to: to,
         process_at: date,
         creator: creator,
-        service: Transfer::DEFAULT_SERVICE
+        service:
+          use_sameday ? Transfer::SAMEDAY_SERVICE : Transfer::DEFAULT_SERVICE
       )
   end
 
