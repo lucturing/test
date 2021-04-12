@@ -67,6 +67,14 @@ module Transfers
                 'account locked, transfer will not be proccessed '
               )
       end
+
+      if transfer.involved_account.closed?
+        transfer.cancel!(by_user: false)
+        transfer.update(error_message: 'account is closed')
+        raise Transfers::ProcessingError.new(
+                'account closed, transfer will not be proccessed '
+              )
+      end
     end
 
     def notify_user_of_cancellation

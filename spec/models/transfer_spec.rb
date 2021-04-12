@@ -86,7 +86,7 @@ RSpec.describe Transfer, type: :model do
   describe '.unprocessed' do
   end
 
-  describe '.enqueue_ready_transfers' do
+  describe '.enqueue_ready_standard_transfers' do
   end
 
   describe '.external_for_account_on_hold' do

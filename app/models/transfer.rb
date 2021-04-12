@@ -81,6 +81,8 @@ class Transfer < ApplicationRecord
   scope :processed, -> { where.not(processed_at: nil) }
   scope :not_completed, -> { where.not(status: COMPLETED_STATUSES) }
   scope :not_canceled, -> { where.not(status: CANCELED_STATUS) }
+  scope :standard, -> { where(service: 'standard') }
+  scope :sameday, -> { where(service: 'sameday') }
 
   before_create :estimate_completion
   after_create :ensure_disbursements
@@ -89,17 +91,50 @@ class Transfer < ApplicationRecord
   after_update :update_prediction_data, if: :should_update_prediction_data?
 
   class << self
-    def enqueue_ready_transfers
-      # Transfers are enqueued for 18:45 hour mark. Job runs at 18:00
-      ids_to_enqueue =
-        unprocessed.not_canceled.where(
-          'process_at <= ?',
-          Time.now.utc.end_of_day
-        ).pluck(:id)
-      ids_to_enqueue.map do |id|
+    def enqueue_ready_standard_transfers
+      book_count = 0
+      external_count = 0
+
+      unprocessed.not_canceled.standard.where(
+        'process_at <= ?',
+        Time.now.utc.end_of_day
+      ).find_each do |xfer|
+        if transfer_type == :book
+          book_count += 1
+        else
+          external_count += 1
+        end
+
         Transfers::SubmittalJob.perform_later(transfer_id: id)
       end
-      ids_to_enqueue
+
+      SlackNotifier.send(
+        "#{external_count} STANDARD transfers submitted to Treasury",
+        eng: ENV['SERVER_ENV'] != 'production'
+      )
+    end
+
+    def enqueue_ready_sameday_transfers
+      book_count = 0
+      external_count = 0
+
+      unprocessed.not_canceled.sameday.where(
+        'process_at <= ?',
+        Time.now.utc.end_of_day
+      ).find_each do |xfer|
+        if transfer_type == :book
+          book_count += 1
+        else
+          external_count += 1
+        end
+
+        Transfers::SubmittalJob.perform_later(transfer_id: id)
+      end
+
+      SlackNotifier.send(
+        "#{external_count} STANDARD transfers submitted to Treasury",
+        eng: ENV['SERVER_ENV'] != 'production'
+      )
     end
 
     def enqueue_status_checks
@@ -252,7 +287,7 @@ class Transfer < ApplicationRecord
   end
 
   def enqueue
-    Transfers::SubmittalJob.perform_later(transfer_id: id)
+    Transfers::StandardSubmittalJob.perform_later(transfer_id: id)
   end
 
   def cancel!(by_user: true)

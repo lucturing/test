@@ -6,9 +6,10 @@ module Maintenance
 
     # sameday ACH cutoff is 8:30a PST
     # standard ACH cutoff is 12:45p PST
-    TRANSFER_HOUR = 11
+    TRANSFER_STANDARD_HOUR = 11
+    TRANSFER_SAMEDAY_HOUR = 7
     TRANSFER_STATUS_HOURS = [0, 4, 8, 12, 16, 20]
-    TRANSFER_DIGEST_HOUR = TRANSFER_HOUR + 1
+    TRANSFER_DIGEST_HOUR = TRANSFER_STANDARD_HOUR + 1
 
     PAY_SOMEONE_NOTIF_HOUR = 5
 
@@ -17,7 +18,12 @@ module Maintenance
     end
 
     def run_hourly
-      Transfers::SubmittalJob.perform_later if p_time.hour == TRANSFER_HOUR
+      if p_time.hour == TRANSFER_STANDARD_HOUR
+        Transfers::StandardBatchJob.perform_later
+      end
+      if p_time.hour == TRANSFER_SAMEDAY_HOUR
+        Transfers::SamedayBatchJob.perform_later
+      end
       if p_time.hour == TRANSFER_DIGEST_HOUR
         Mailers::TransferDigestMailerJob.perform_later
       end

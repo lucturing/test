@@ -45,15 +45,9 @@ RSpec.describe Transfers::SubmittalJob, type: :job do
 
   it 'raises an error if the transfer doesnt exist' do
     expect_any_instance_of(Transfers::Processor).to_not receive(:process)
-    expect { described_class.new.perform(transfer_id: 1234) }.to raise_error(
-      Transfers::ProcessingError,
-      'id 1234 could not be found'
-    )
-  end
-
-  it 'enqueues processors if no transfer id is specified' do
-    expect(Transfer).to receive(:enqueue_ready_transfers).and_call_original
-    described_class.new.perform
+    expect {
+      described_class.new.perform(transfer_id: 1234)
+    }.to raise_error SafeJobRetryError
   end
 
   after do

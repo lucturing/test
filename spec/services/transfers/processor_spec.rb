@@ -60,6 +60,23 @@ RSpec.describe Transfers::Processor do
       ).to eq 1
     end
 
+    it 'raises if the involved account has been closed' do
+      create(:system_account_admin)
+      account.update(closed_at: Time.now.utc)
+      expect { subject.validate_transfer }.to raise_error(
+        Transfers::ProcessingError,
+        'account closed, transfer will not be proccessed '
+      )
+      expect(xfer.status).to eq 'canceled'
+      expect(xfer.canceled_at).to_not eq nil
+      expect(xfer.canceled_by_user).to eq false
+      expect(
+        xfer.creator.activity_events.where(
+          event: Activity::Transfers::Errored::EVENT
+        ).count
+      ).to eq 0
+    end
+
     it 'raises if the to is not a valid object' do
       xfer.to = create(:user)
       expect { subject.validate_transfer }.to raise_error(

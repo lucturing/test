@@ -8,17 +8,31 @@ RSpec.describe Maintenance::Tasks do
 
   describe '#run_hourly' do
     context 'Transfer Processing' do
-      [Maintenance::Tasks::TRANSFER_HOUR].map do |i|
-        it "enqueues the transfer processor job on the #{i} hour" do
-          expect(Transfers::SubmittalJob).to receive(:perform_later)
+      [Maintenance::Tasks::TRANSFER_STANDARD_HOUR].map do |i|
+        it "enqueues the standard batch job on the #{i} hour" do
+          expect(Transfers::StandardBatchJob).to receive(:perform_later)
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
         end
       end
 
-      ((0..23).to_a - [Maintenance::Tasks::TRANSFER_HOUR]).map do |i|
-        it "doesnt enqueue the transfer processor job on the #{i} hour" do
-          expect(Transfers::SubmittalJob).to_not receive(:perform_later)
+      ((0..23).to_a - [Maintenance::Tasks::TRANSFER_STANDARD_HOUR]).map do |i|
+        it "doesnt enqueue the standard batch job on the #{i} hour" do
+          expect(Transfers::StandardBatchJob).to_not receive(:perform_later)
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+        end
+      end
+
+      ((0..24).to_a).map do |i|
+        if i == Maintenance::Tasks::TRANSFER_SAMEDAY_HOUR
+          it "enqueues the sameday batch job on the #{i} hour" do
+            expect(Transfers::SamedayBatchJob).to receive(:perform_later)
+            Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+          end
+        else
+          it "doesnt enqueue the sameday batch job on the #{i} hour" do
+            expect(Transfers::SamedayBatchJob).to_not receive(:perform_later)
+            Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+          end
         end
       end
     end
