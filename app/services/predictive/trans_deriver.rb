@@ -50,19 +50,22 @@ module Predictive
       return false unless source.to_type == 'Goal' || source.from_type == 'Goal'
       goal = source.to_type == 'Goal' ? source.to : source.from
       tx =
-        PossibleTran.new(
+        PossibleTran.create(
           account: account,
           occurred_at: source.process_at,
           transfer_id: source.id,
           goal_id: goal.id,
           prediction_item: item,
-          amount_in_cents: amount_in_cents
+          amount_in_cents: amount_in_cents,
+          name:
+            "Transfer to #{
+              if source.to.respond_to?(:nickname)
+                source.to.nickname
+              else
+                source.to.name
+              end
+            }"
         )
-      tx.name =
-        "Transfer to #{
-          source.to.respond_to?(:nickname) ? source.to.nickname : source.to.name
-        }"
-      tx.save!
     end
 
     def spawn_external_transfer_tx
@@ -86,7 +89,7 @@ module Predictive
       transfer_processor = Transactions::Processors::Transfer.new(tx: tx)
       tx.name = transfer_processor.name
       tx.description = transfer_processor.description
-      tx.save!
+      tx.save
     end
 
     def spawn_bill_payment
