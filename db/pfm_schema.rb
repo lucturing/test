@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_03_09_234206) do
+ActiveRecord::Schema.define(version: 2021_03_09_143640) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
@@ -1147,7 +1147,6 @@ ActiveRecord::Schema.define(version: 2021_03_09_234206) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "derived_category"
-    t.integer "jc_id"
     t.index ["plaid_pending_transaction_id"], name: "index_transaction_archives_on_plaid_pending_transaction_id", unique: true
   end
 
