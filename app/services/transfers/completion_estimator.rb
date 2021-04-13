@@ -16,10 +16,10 @@ module Transfers
     end
 
     def baseline_at
-      if transfer.process_at <= Treasury::Ach.next_standard_time
+      if transfer.process_on <= Treasury::Ach.next_standard_time
         Treasury::Ach.next_standard_time
       else
-        transfer.process_at
+        transfer.process_on
       end
     end
 
@@ -34,12 +34,11 @@ module Transfers
     end
 
     def estimate
-      return nil unless transfer.process_at && account
-      return transfer.process_at.beginning_of_day if transfer.book?
-      if transfer.to_type == 'Counterparty'
-        return transfer.process_at.beginning_of_day
-      end
+      return nil unless transfer.process_on && account
+      return transfer.process_on if transfer.book?
+      return transfer.process_on if transfer.to_type == 'Counterparty'
 
+      # We never get here 👀
       if transfer.book?
         days = 0
         base = baseline_at

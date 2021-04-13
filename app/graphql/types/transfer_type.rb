@@ -34,7 +34,7 @@ module Types
       'Transfer'
     end
 
-    field :process_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :process_on, GraphQL::Types::ISO8601Date, null: true
     field :processed_at, GraphQL::Types::ISO8601DateTime, null: true
     field :recurring_transfer, Types::RecurringTransferType, null: true
     field :service, String, null: true

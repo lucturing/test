@@ -25,7 +25,7 @@ module Mutations
              required: true,
              description:
                'The id of the object that will be the source of the transfer'
-    argument :process_at,
+    argument :process_on,
              String,
              required: false,
              description:
@@ -63,7 +63,7 @@ module Mutations
       from_id:,
       to_type:,
       to_id:,
-      process_at: Time.now.utc.iso8601,
+      process_on: Time.now.utc.iso8601,
       process_now: false,
       service: 'standard',
       disbursements: [],
@@ -85,7 +85,7 @@ module Mutations
             from_id: from_id,
             to_type: to_type,
             to_id: to_id,
-            process_at: process_at,
+            process_on: process_on,
             process_now: process_now,
             service: service,
             disbursements: disbursements,

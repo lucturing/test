@@ -36,14 +36,14 @@ module Resolvers
           base
         else
           base.unprocessed.where(
-            'process_at >= ?',
+            'process_on >= ?',
             (::Transfers::Processor.next_zeta_time - 2.hours)
           )
         end
 
       base =
         if exclude_completed
-          base.where('process_at >= ?', 1.week.ago).includes(:trans)
+          base.where('process_on >= ?', 1.week.ago).includes(:trans)
             .select { |transfer| transfer.trans.empty? }
         else
           base

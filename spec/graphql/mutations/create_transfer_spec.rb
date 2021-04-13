@@ -15,7 +15,7 @@ describe Mutations::CreateTransfer do
       from_type: from.class.to_s,
       to_id: to.id,
       to_type: to.class.to_s,
-      process_at: 10.minutes.from_now.iso8601,
+      process_on: Date.today.to_s.to_s,
       service: 'standard',
       process_now: false,
       disbursements: [],
@@ -99,7 +99,7 @@ describe Mutations::CreateTransfer do
             from_type: partner_from.class.to_s,
             to_id: to.id,
             to_type: to.class.to_s,
-            process_at: 10.minutes.from_now.iso8601,
+            process_on: Date.today.to_s,
             service: 'standard',
             process_now: false,
             disbursements: [],
@@ -127,7 +127,7 @@ describe Mutations::CreateTransfer do
             amountInCents
             zetaContext
             service
-            processAt
+            processOn
             status
             notes
             from {
@@ -180,13 +180,6 @@ describe Mutations::CreateTransfer do
       }
       GRAPHQL
     end
-    let(:process_at) do
-      (
-        DateTime.parse(
-          "#{Time.now.utc.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}"
-        ) - Transfers::Processor::HOURS_BEFORE_TP_BATCH.hours
-      ).in_time_zone('UTC').iso8601
-    end
     let(:args) do
       {
         amount_in_cents: 10_000,
@@ -195,7 +188,7 @@ describe Mutations::CreateTransfer do
         to_id: to.id.to_s,
         to_type: to.class.to_s,
         service: 'standard',
-        process_at: process_at,
+        process_on: Date.today.to_s,
         notes: 'for pricey cat'
       }
     end
@@ -218,7 +211,7 @@ describe Mutations::CreateTransfer do
         expect(xfer['id']).to_not eq nil
         expect(xfer['amountInCents']).to eq 10_000
         expect(xfer['service']).to eq 'standard'
-        expect(xfer['processAt']).to eq process_at
+        expect(xfer['processOn']).to eq Date.today.to_s
         expect(xfer['notes']).to eq 'for pricey cat'
         expect(xfer.dig('from', 'id')).to eq from.id.to_s
         expect(xfer.dig('to', 'id')).to eq to.id.to_s

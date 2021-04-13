@@ -22,7 +22,7 @@ module Accounts
 
     def range_end
       @range_end ||=
-        schedule.map(&:keys).flatten.map { |d| Time.parse(d) }.sort.last
+        schedule.map(&:keys).flatten.map { |d| Date.parse(d) }.sort.last
     end
 
     def existing_schedule
@@ -52,12 +52,8 @@ module Accounts
         date = segment.keys[0]
         amount = segment[date]
 
-        # we use 00:00:00 UTC on the date of processing for comparisons
-        date_to_s = Time.parse(date).in_time_zone('UTC').beginning_of_day.to_s
-        if existing_schedule.has_key? date_to_s
-          if existing_schedule[date_to_s] + amount > limit
-            @conflicts << date_to_s
-          end
+        if existing_schedule.has_key? date
+          @conflicts << date if existing_schedule[date] + amount > limit
         end
       end
       @conflicts

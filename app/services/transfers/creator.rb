@@ -13,7 +13,7 @@ module Transfers
              :to_type,
              :amount_in_cents,
              :service,
-             :process_at,
+             :process_on,
              :process_now,
              to: :data
 
@@ -26,26 +26,23 @@ module Transfers
       @obj =
         Transfer.new(
           data.to_h.except(:disbursements).merge(
-            process_at: format_date(data[:process_at]), creator: user
+            process_on: format_date(data[:process_on]), creator: user
           )
         )
       self
     end
 
     def format_date(date)
-      d = DateTime.parse(date)
-      DateTime.parse(
-        "#{d.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}"
-      ) - Transfers::Processor::HOURS_BEFORE_TP_BATCH.hours
+      Date.parse(date)
     rescue StandardError
-      @errors <<
-        { field: 'process_at', error: 'must be a valid ISO8601 format' }
+      @errors << { field: 'process_on', error: 'must be a valid date' }
+      date
     end
 
     def create
       validate_from
       validate_to
-      validate_process_at
+      validate_process_on
       validate_amount
       validate_conflicts unless obj.book?
 
@@ -74,7 +71,7 @@ module Transfers
     end
 
     def handle_processing
-      obj.update(process_at: Time.now.utc)
+      obj.update(process_on: Time.now.utc)
       Processor.new(transfer: obj).process(raise_errors: true)
     rescue FailedTransferError => e
       @errors << { field: 'from', error: e.message }

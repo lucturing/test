@@ -13,7 +13,7 @@ describe Resolvers::TransfersIndexView do
       to: account,
       creator: user,
       amount_in_cents: 10_000,
-      process_at: 1.week.from_now
+      process_on: 1.week.from_now
     )
   end
   let!(:pending_book_xfer) do
@@ -23,7 +23,7 @@ describe Resolvers::TransfersIndexView do
       to: goal,
       creator: user,
       amount_in_cents: 5_000,
-      process_at: 4.days.from_now
+      process_on: 4.days.from_now
     )
   end
 
@@ -36,7 +36,7 @@ describe Resolvers::TransfersIndexView do
         creator: user,
         amount_in_cents: 10_000,
         status: 'sent',
-        process_at: 1.days.ago,
+        process_on: 1.days.ago,
         processed_at: 1.day.ago
       )
     xfer.update(completion_estimate: 7.days.from_now)
@@ -53,7 +53,7 @@ describe Resolvers::TransfersIndexView do
         amount_in_cents: 10_000,
         status: 'sent',
         transaction_appeared_at: Time.now.utc,
-        process_at: 4.days.ago,
+        process_on: 4.days.ago,
         processed_at: 4.days.ago
       )
     xfer.update(completion_estimate: 2.days.from_now)
@@ -68,7 +68,7 @@ describe Resolvers::TransfersIndexView do
       creator: user,
       amount_in_cents: 10_000,
       status: 'canceled',
-      process_at: 1.day.ago,
+      process_on: 1.day.ago,
       processed_at: 1.day.ago
     )
   end
@@ -83,7 +83,7 @@ describe Resolvers::TransfersIndexView do
       status: 'returned',
       completion_estimate: 1.day.ago,
       transaction_appeared_at: 1.day.ago,
-      process_at: 1.day.ago,
+      process_on: 1.day.ago,
       processed_at: 1.day.ago
     )
   end
@@ -98,7 +98,7 @@ describe Resolvers::TransfersIndexView do
         amount_in_cents: 10_000,
         status: 'sent',
         transaction_appeared_at: Time.now.utc,
-        process_at: 8.days.ago,
+        process_on: 8.days.ago,
         processed_at: 8.days.ago
       )
     xfer.update(completion_estimate: 1.day.ago)

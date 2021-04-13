@@ -20,7 +20,7 @@ module Resolvers
       xfers =
         ::Transfer.where(
           creator_id: [current_user.id, current_user.partner&.id].compact
-        ).not_completed.order(:process_at)
+        ).not_completed.order(:process_on)
 
       xfers = xfers.limit(limit) if limit
 

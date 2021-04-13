@@ -58,7 +58,7 @@ module Accounts
 
     def comparable_schedule
       @comparable_schedule ||=
-        schedule.map { |d| { Time.parse(d.to_s).to_s => amount_in_cents } }
+        schedule.map { |d| { d.to_s => amount_in_cents } }
     end
 
     private
@@ -76,7 +76,7 @@ module Accounts
         if obj.is_a?(RecurringTransfer)
           RecurringTransfers::Schedule.new(recurring_transfer: obj).list
         else
-          [obj.process_at]
+          [obj.process_on]
         end
     end
   end

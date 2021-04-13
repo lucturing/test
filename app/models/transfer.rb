@@ -6,7 +6,7 @@
 #  amount_in_cents          :integer          not null
 #  canceled_at              :datetime
 #  canceled_by_user         :boolean          default(FALSE)
-#  completion_estimate      :datetime
+#  completion_estimate      :date
 #  context                  :string           default("transfer"), not null
 #  counterparty_notified_at :datetime
 #  creator_type             :string           not null
@@ -14,8 +14,8 @@
 #  error_message            :string
 #  from_type                :string           not null
 #  notes                    :text
-#  process_at               :datetime
 #  process_now              :boolean          default(FALSE), not null
+#  process_on               :date
 #  processed_at             :datetime
 #  service                  :string           not null
 #  status                   :string           default("hold"), not null
@@ -37,7 +37,7 @@
 #  index_transfers_on_counterparty_notified_at     (counterparty_notified_at)
 #  index_transfers_on_creator_id_and_creator_type  (creator_id,creator_type)
 #  index_transfers_on_from_id_and_from_type        (from_id,from_type)
-#  index_transfers_on_process_at                   (process_at)
+#  index_transfers_on_process_on                   (process_on)
 #  index_transfers_on_processed_at                 (processed_at)
 #  index_transfers_on_recurring_transfer_id        (recurring_transfer_id)
 #  index_transfers_on_status                       (status)
@@ -93,16 +93,13 @@ class Transfer < ApplicationRecord
     def enqueue_ready_transfers
       # Transfers are enqueued for 18:45 hour mark. Job runs at 18:00
       ids_to_enqueue =
-        unprocessed.not_canceled.where(
-          'process_at <= ?',
-          Time.now.utc.end_of_day
-        ).pluck(:id)
+        unprocessed.not_canceled.where('process_on <= ?', Date.today).pluck(:id)
       ids_to_enqueue.map do |id|
         Transfers::SubmittalJob.perform_later(transfer_id: id)
       end
       unprocessed.canceled.where.not(recurring_transfer_id: nil).where(
-        'process_at <= ?',
-        Time.now.utc.end_of_day
+        'process_on <= ?',
+        Date.today
       ).pluck(:recurring_transfer_id).map do |id|
         RecurringTransfers::EnsureNextTransferExistsJob.perform_later(id: id)
       end
@@ -148,8 +145,8 @@ class Transfer < ApplicationRecord
   end
 
   def can_process_now?
-    return false unless process_at
-    process_at.to_date <= Date.today
+    return false unless process_on.present?
+    process_on <= Date.today
   end
 
   def estimate_completion
