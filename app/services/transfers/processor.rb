@@ -134,6 +134,9 @@ module Transfers
       transfer.update(processed_at: Time.now.utc) unless transfer.processed_at
       if transfer.recurring_transfer&.active?
         transfer.recurring_transfer.create_next_transfer
+        RecurringTransfers::EnsureNextTransferExistsJob.perform_later(
+          id: transfer.recurring_transfer_id
+        )
       end
       DigestAssigner.new(transfer: transfer).process
 

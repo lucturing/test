@@ -117,6 +117,7 @@ class RecurringTransfer < ApplicationRecord
   end
 
   def create_next_transfer
+    return false unless active?
     date = schedule_calc.next_date
     if !date ||
          (

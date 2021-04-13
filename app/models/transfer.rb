@@ -99,6 +99,12 @@ class Transfer < ApplicationRecord
       ids_to_enqueue.map do |id|
         Transfers::SubmittalJob.perform_later(transfer_id: id)
       end
+      unprocessed.canceled.where.not(recurring_transfer_id: nil).where(
+        'process_at <= ?',
+        Time.now.utc.end_of_day
+      ).pluck(:recurring_transfer_id).map do |id|
+        RecurringTransfers::EnsureNextTransferExistsJob.perform_later(id: id)
+      end
       ids_to_enqueue
     end
 
@@ -276,6 +282,11 @@ class Transfer < ApplicationRecord
       update(
         status: 'canceled', canceled_at: Time.now.utc, canceled_by_user: by_user
       )
+    end
+    if recurring_transfer_id
+      RecurringTransfers::EnsureNextTransferExistsJob.set(
+        wait_until: 5.minutes.from_now
+      ).perform_later(id: recurring_transfer_id)
     end
   end
 
