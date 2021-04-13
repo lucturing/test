@@ -104,6 +104,18 @@ RSpec.describe RecurringTransfer, type: :model do
   end
 
   describe '#create_next_transfer' do
+    let(:rt) do
+      create(
+        :recurring_transfer,
+        from: goal,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        frequency: 'monthly',
+        day_one: Date.today.day
+      )
+    end
+
     it 'is called on create' do
       xfer =
         build(
@@ -119,17 +131,12 @@ RSpec.describe RecurringTransfer, type: :model do
       xfer.save
     end
 
+    it 'does nothing if the recurring isnt active' do
+      rt.update(deleted_at: Time.now.utc)
+      expect { rt.create_next_transfer }.to_not change(Transfer, :count)
+    end
+
     it 'doesnt create a duplicate transfer if the current date already exists but makes the next if the next date is today' do
-      rt =
-        create(
-          :recurring_transfer,
-          from: goal,
-          to: account,
-          creator: user,
-          amount_in_cents: 10_000,
-          frequency: 'monthly',
-          day_one: Date.today.day
-        )
       next_date = rt.schedule_calc.next_date
       expect(rt.transfers.where(process_at: next_date).count).to eq 1
       expect { rt.create_next_transfer }.to change(Transfer, :count).by(1)

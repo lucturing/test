@@ -174,6 +174,23 @@ RSpec.describe Transfers::Processor do
       subject.process
     end
 
+    it 'enqueues the ensure fact checker for the recurring' do
+      rt =
+        create(
+          :recurring_transfer,
+          from: goal,
+          to: account,
+          amount_in_cents: 10_000,
+          frequency: 'monthly',
+          day_one: Date.today.day
+        )
+      xfer.update(recurring_transfer: rt)
+      expect(RecurringTransfers::EnsureNextTransferExistsJob).to receive(
+        :perform_later
+      ).with(id: rt.id)
+      subject.process
+    end
+
     it 'doesnt generate the next transfer if the recurring transfer is deleted' do
       rt =
         create(

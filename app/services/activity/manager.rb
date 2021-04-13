@@ -33,6 +33,8 @@ module Activity
       holiday_new_years_day: Activity::Holidays::NewYearsDay,
       holiday_valentines_day: Activity::Holidays::ValentinesDay,
       link_micro_deposits: Activity::Counterparties::VerificationReminder,
+      user_login_failed: Activity::Users::LoginFailed,
+      user_login_succeeded: Activity::Users::LoginSucceeded,
       low_balance_update: Activity::Accounts::LowBalanceUpdate,
       low_balance_close_warning: Activity::Accounts::LowBalanceCloseWarning,
       low_bill_reserve_update: Activity::Accounts::LowBillReserveUpdate,

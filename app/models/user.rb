@@ -5,12 +5,15 @@
 #  id                            :bigint           not null, primary key
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
+#  failed_login_count            :integer          default(0)
 #  features                      :text             default([]), is an Array
+#  first_recent_failed_login_at  :datetime
 #  ivr_key_1                     :string
 #  ivr_key_2                     :string
 #  last_app_version              :integer
 #  locked_at                     :datetime
 #  locked_by_type                :string
+#  login_locked_at               :datetime
 #  onboarding_status             :string
 #  pending_partner_date_of_birth :date
 #  pending_partner_first_name    :string
@@ -27,6 +30,8 @@
 #  sent_love_note_at             :datetime
 #  team_name                     :string
 #  timezone                      :string
+#  two_factor_code               :string
+#  two_factor_code_issued_at     :datetime
 #  user_type                     :string           default("primary"), not null
 #  verification_code             :integer
 #  verified_at                   :datetime
@@ -55,6 +60,8 @@
 #
 
 class User < ApplicationRecord
+  LOGIN_RETRY_LIMIT = 5
+  TWO_FACTOR_EXPIRATION = 5
   ONBOARDING_STATUSES = {
     completed: 'completed', pending_partner: 'pending_partner', error: 'error'
   }
@@ -128,6 +135,61 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def login_locked?
+    login_locked_at.present? && (Time.now.utc - login_locked_at < 30.minutes)
+  end
+
+  def record_failed_login
+    should_reset =
+      first_recent_failed_login_at.blank? ||
+        Time.now.utc - first_recent_failed_login_at > 30.minutes
+    should_lock =
+      !should_reset && failed_login_count + 1 >= User::LOGIN_RETRY_LIMIT
+
+    updates = {
+      failed_login_count: should_reset ? 1 : failed_login_count + 1,
+      first_recent_failed_login_at: should_reset ? Time.now.utc : nil,
+      login_locked_at: should_lock ? Time.now.utc : nil
+    }.compact
+
+    update(updates) if updates.present?
+  end
+
+  def reset_login_failures
+    update(
+      failed_login_count: 0,
+      first_recent_failed_login_at: nil,
+      login_locked_at: nil,
+      two_factor_code: nil,
+      two_factor_code_issued_at: nil
+    )
+  end
+
+  def remaining_login_attempts
+    LOGIN_RETRY_LIMIT - failed_login_count
+  end
+
+  def regenerate_two_factor_code
+    update(
+      two_factor_code: (0..9).to_a.shuffle[0, 6].join,
+      two_factor_code_issued_at: DateTime.now.utc
+    )
+  end
+
+  def two_factor_code_expired?
+    return true if two_factor_code.blank?
+    return true if two_factor_code_issued_at.blank?
+
+    time_since_issue = Time.now.utc - two_factor_code_issued_at
+    time_since_issue > TWO_FACTOR_EXPIRATION.minutes
+  end
+
+  def valid_two_factor_code?(code)
+    return false if two_factor_code.blank?
+    return false if two_factor_code_expired?
+    code == two_factor_code
   end
 
   def bills
