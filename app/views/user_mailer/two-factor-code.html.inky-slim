@@ -1,0 +1,18 @@
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      h1.bold You asked us to send you a two-factor authentication code.
+
+      spacer{size="16"}
+
+      p
+        | Here is your secret two-factor code to log into your account:
+        br
+        br
+        span{style="font-weight: 500; font-size: 22px;letter-spacing: 4px;"}#{@user.two_factor_code}
+        br
+        br
+        | If you didn't make this request, get in touch with us to get this sorted out ASAP.
+        button{href="mailto:support@askzeta.com"}Contact Zeta
+      = render partial: "mailer_shared/footer"

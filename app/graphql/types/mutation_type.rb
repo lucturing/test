@@ -72,6 +72,7 @@ class Types::MutationType < Types::BaseObject
   field :send_partner_bill_info_event,
         mutation: Mutations::SendPartnerBillInfoEvent
   field :send_sms, mutation: Mutations::SendSms
+  field :send_two_factor_code, mutation: Mutations::SendTwoFactorCode
   field :skip_transfer, mutation: Mutations::SkipTransfer
   field :submit_account_application,
         mutation: Mutations::SubmitAccountApplication
@@ -80,6 +81,7 @@ class Types::MutationType < Types::BaseObject
   field :undelete_conversation, mutation: Mutations::UndeleteConversation
   field :verify_user, mutation: Mutations::VerifyUser
   field :verify_password_reset, mutation: Mutations::VerifyPasswordReset
+  field :verify_two_factor_code, mutation: Mutations::VerifyTwoFactorCode
 
   # Admin
   field :admin_assign_concierge, mutation: Mutations::Admin::AssignConcierge

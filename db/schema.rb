@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_04_07_142207) do
+ActiveRecord::Schema.define(version: 2021_04_08_214755) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1245,6 +1245,11 @@ ActiveRecord::Schema.define(version: 2021_04_07_142207) do
     t.jsonb "previously_recorded_tp_ids", default: {}, null: false
     t.jsonb "preferences", default: {}, null: false
     t.string "timezone"
+    t.integer "failed_login_count", default: 0
+    t.datetime "first_recent_failed_login_at"
+    t.datetime "login_locked_at"
+    t.string "two_factor_code"
+    t.datetime "two_factor_code_issued_at"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
     t.index ["features"], name: "index_users_on_features", using: :gin
