@@ -58,15 +58,6 @@ module Transfers
                 "'to' must be an Account, Counterparty or a Goal"
               )
       end
-
-      if transfer.involved_account.tp_locked
-        transfer.cancel!(by_user: false)
-        transfer.update(error_message: 'account is locked')
-        notify_user_of_cancellation
-        raise Transfers::ProcessingError.new(
-                'account locked, transfer will not be proccessed '
-              )
-      end
     end
 
     def notify_user_of_cancellation
@@ -113,6 +104,14 @@ module Transfers
           return false
         end
       end
+
+      if transfer.involved_account.tp_locked
+        transfer.cancel!(by_user: false)
+        transfer.update(error_message: 'account is locked')
+        notify_user_of_cancellation
+        return false
+      end
+
       validate_transfer
       transfer.update(status: 'submitting')
       begin

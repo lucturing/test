@@ -43,23 +43,6 @@ RSpec.describe Transfers::Processor do
       expect(xfer.canceled_by_user).to eq false
     end
 
-    it 'raises if the involved account has been locked' do
-      create(:system_account_admin)
-      account.update(tp_locked: true)
-      expect { subject.validate_transfer }.to raise_error(
-        Transfers::ProcessingError,
-        'account locked, transfer will not be proccessed '
-      )
-      expect(xfer.status).to eq 'canceled'
-      expect(xfer.canceled_at).to_not eq nil
-      expect(xfer.canceled_by_user).to eq false
-      expect(
-        xfer.creator.activity_events.where(
-          event: Activity::Transfers::Errored::EVENT
-        ).count
-      ).to eq 1
-    end
-
     it 'raises if the to is not a valid object' do
       xfer.to = create(:user)
       expect { subject.validate_transfer }.to raise_error(
@@ -138,6 +121,21 @@ RSpec.describe Transfers::Processor do
         "#{xfer.id} has already been processed"
       )
       expect(xfer.reload.error_message).to eq nil
+    end
+
+    it 'raises if the involved account has been locked' do
+      create(:system_account_admin)
+      account.update(tp_locked: true)
+      expect(subject.handler).to_not receive(:new)
+      expect { subject.process }.to_not raise_error
+      expect(xfer.status).to eq 'canceled'
+      expect(xfer.canceled_at).to_not eq nil
+      expect(xfer.canceled_by_user).to eq false
+      expect(
+        xfer.creator.activity_events.where(
+          event: Activity::Transfers::Errored::EVENT
+        ).count
+      ).to eq 1
     end
 
     it 'validates the transfer' do
