@@ -25,7 +25,7 @@ describe Mutations::SkipTransfer do
     ).create
   end
 
-  let(:xfer) { rt.transfers.order(:process_at).first }
+  let(:xfer) { rt.transfers.order(:process_on).first }
 
   before do
     AccessibleCounterparty.create!(
@@ -67,8 +67,8 @@ describe Mutations::SkipTransfer do
         response =
           subject.resolve(recurring_transfer_id: rt.id, transfer_id: xfer.id)
         expect(rt.reload.transfers.length).to eq 2
-        expect(rt.transfers.order(:process_at).last.process_at).to eq xfer
-             .process_at + 1.year
+        expect(rt.transfers.order(:process_on).last.process_on).to eq xfer
+             .process_on + 1.year
       end
     end
   end

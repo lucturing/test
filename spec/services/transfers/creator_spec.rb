@@ -13,7 +13,7 @@ RSpec.describe Transfers::Creator do
       to_type: to.class.to_s,
       service: 'standard',
       amount_in_cents: 10_000,
-      process_on: Transfers::Processor.next_standard_time.iso8601,
+      process_on: Transfers::Processor.next_standard_time.to_date.iso8601,
       notes: 'This is for my conscience'
     }
   end
@@ -53,7 +53,7 @@ RSpec.describe Transfers::Creator do
       data[:process_on] = nil
       expect { subject }.to_not raise_error
       expect(subject.errors).to eq [
-           { field: 'process_on', error: 'must be a valid ISO8601 format' }
+           { field: 'process_on', error: 'must be a valid date' }
          ]
     end
   end
@@ -61,8 +61,8 @@ RSpec.describe Transfers::Creator do
   describe '#format_date' do
     it 'returns a datetime object from the provided string at the right hour for processing' do
       Timecop.freeze(Time.parse('2020-07-08')) do
-        expect(subject.format_date(Time.now.utc.iso8601)).to eq Time.parse(
-             '2020-07-08 10:45:00 PST'
+        expect(subject.format_date(Time.now.utc.iso8601)).to eq Date.parse(
+             '2020-07-08'
            )
       end
     end
@@ -70,7 +70,7 @@ RSpec.describe Transfers::Creator do
     it 'rescues the error but records it if its an invalid date' do
       subject.format_date(nil)
       expect(subject.errors).to eq [
-           { field: 'process_on', error: 'must be a valid ISO8601 format' }
+           { field: 'process_on', error: 'must be a valid date' }
          ]
     end
   end
@@ -85,7 +85,7 @@ RSpec.describe Transfers::Creator do
           to_id: counterparty.id,
           service: 'standard',
           amount_in_cents: 1_000_001,
-          process_on: Transfers::Processor.next_standard_time.iso8601
+          process_on: Transfers::Processor.next_standard_time.to_date
         }
       end
 

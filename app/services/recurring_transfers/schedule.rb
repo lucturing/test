@@ -17,8 +17,10 @@ module RecurringTransfers
     end
 
     def date_one
-      d = starts_at
-      d = d + modifier while d < Time.now.utc unless frequency == 'onetime'
+      d = starts_at.to_date
+      unless frequency == 'onetime'
+        d = d + modifier while d < Time.now.utc.beginning_of_day
+      end
 
       if frequency.in? %w[weekly every_other_week]
         # day one is 1-7. wday is 0-6
@@ -44,18 +46,13 @@ module RecurringTransfers
             end
           end
       end
-      d = d < Date.today ? d + modifier : d
-      (
-        DateTime.parse(
-          "#{d.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}"
-        ) - Transfers::Processor::HOURS_BEFORE_TP_BATCH.hours
-      ).to_time
+      d < Date.today ? d + modifier : d
     end
 
     def date_two
       return nil unless frequency.in? %w[semi_monthly semi_yearly]
       return nil unless day_two
-      d = starts_at < Time.now.utc ? Time.now.utc : starts_at
+      d = (starts_at < Time.now.utc ? Time.now.utc : starts_at).to_date
       d =
         if frequency.in?(%w[semi_monthly])
           begin
@@ -78,12 +75,7 @@ module RecurringTransfers
             end
           end
         end
-      d = d < Date.today ? d + modifier : d
-      (
-        DateTime.parse(
-          "#{d.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}"
-        ) - Transfers::Processor::HOURS_BEFORE_TP_BATCH.hours
-      ).to_time
+      d < Date.today ? d + modifier : d
     end
 
     def modifier
@@ -108,29 +100,17 @@ module RecurringTransfers
 
     def next_date
       if frequency == 'onetime'
-        date_one < Time.now.utc ? nil : date_one
+        date_one < Time.now.utc.to_date ? nil : date_one
       else
-        if recurring_transfer.transfer_type == :book
-          # allow books to return "today" because we need the date to be accurate for instant processing
-          list.reject { |d| d.to_date < Date.today }[0]
-        else
-          list.reject { |d| d < Time.now.utc }[0]
-        end
+        list.reject { |d| d.to_date < Date.today }[0]&.to_date
       end
     end
 
     def date_after_next
       if frequency == 'onetime'
-        date_one < Time.now.utc ? nil : date_one
+        date_one < Time.now.utc.to_date ? nil : date_one
       else
-        if recurring_transfer.transfer_type == :book
-          # allow books to return "today" because we need the date to be accurate for instant processing
-          list.reject { |d| d.to_date < Date.today }
-        else
-          list.reject { |d| d < Time.now.utc }
-        end[
-          1
-        ]
+        list.reject { |d| d.to_date < Date.today }[1]&.to_date
       end
     end
 
@@ -143,7 +123,7 @@ module RecurringTransfers
         dates << date_one
       elsif frequency.in? %w[weekly every_other_week monthly yearly]
         d = date_one
-        while d <= adjusted_limit
+        while d < adjusted_limit
           dates << d
           d += modifier
         end
@@ -151,7 +131,7 @@ module RecurringTransfers
         d = date_one
         d2 = date_two
 
-        while d <= adjusted_limit
+        while d < adjusted_limit
           dates << d
           d += modifier
           dates << d2 if d2 <= adjusted_limit

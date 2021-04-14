@@ -50,6 +50,6 @@ FactoryBot.define do
   factory :transfer do
     service { Transfer::DEFAULT_SEC_CODE }
     status { 'hold' }
-    process_on { Date.tomorrow }
+    process_on { 1.day.from_now }
   end
 end

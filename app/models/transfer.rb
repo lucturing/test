@@ -81,7 +81,7 @@ class Transfer < ApplicationRecord
   scope :processed, -> { where.not(processed_at: nil) }
   scope :not_completed, -> { where.not(status: COMPLETED_STATUSES) }
   scope :not_canceled, -> { where.not(status: CANCELED_STATUS) }
-  scope :canceled, -> { where(status: 'canceled') }
+  scope :canceled, -> { where(status: CANCELED_STATUS) }
 
   before_create :estimate_completion
   after_create :ensure_disbursements

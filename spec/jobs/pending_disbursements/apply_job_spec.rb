@@ -11,7 +11,7 @@ RSpec.describe PendingDisbursements::ApplyJob, type: :job do
       to: goal,
       from: create(:counterparty, creator: user),
       amount_in_cents: 1000,
-      process_at: 1.day.ago
+      process_on: 1.day.ago
     )
   end
   let(:tx) { create(:tran, account: account, transfer_id: transfer.id) }

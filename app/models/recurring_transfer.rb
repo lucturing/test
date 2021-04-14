@@ -87,7 +87,7 @@ class RecurringTransfer < ApplicationRecord
   end
 
   def next_transfer
-    transfers.where('process_on >= ?', Time.now.utc).where.not(
+    transfers.where('process_on >= ?', Time.now.utc.to_date).where.not(
       status: Transfer::SUBMITTED_STATUSES
     ).order(process_on: :asc).first
   end
@@ -121,7 +121,7 @@ class RecurringTransfer < ApplicationRecord
     date = schedule_calc.next_date
     if !date ||
          (
-           date.to_date == Date.today &&
+           date == Date.today &&
              Transfer.exists?(recurring_transfer_id: id, process_on: date)
          )
       date = schedule_calc.date_after_next

@@ -33,7 +33,7 @@ module Transfers
     end
 
     def format_date(date)
-      Date.parse(date)
+      Date.parse(date.to_s)
     rescue StandardError
       @errors << { field: 'process_on', error: 'must be a valid date' }
       date
