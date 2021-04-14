@@ -70,4 +70,8 @@ class AccountApplication < ApplicationRecord
         Base64.encode64("#{user_ids.join(',')}-#{product}-1")
     end
   end
+
+  def decline_reason
+    kyc_status.dig("#{tp_id}", 'reason')
+  end
 end
