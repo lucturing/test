@@ -13,7 +13,8 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       service: 'standard',
       amount_in_cents: 10_000,
       process_at: 2.hours.from_now.iso8601,
-      creator: user
+      creator: user,
+      idempotency_key: '123'
     )
   end
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_04_07_142207) do
+ActiveRecord::Schema.define(version: 2021_04_14_184434) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1163,11 +1163,13 @@ ActiveRecord::Schema.define(version: 2021_04_07_142207) do
     t.string "context", default: "transfer", null: false
     t.datetime "counterparty_notified_at"
     t.text "notes"
+    t.string "idempotency_key", null: false
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
     t.index ["counterparty_notified_at"], name: "index_transfers_on_counterparty_notified_at"
     t.index ["creator_id", "creator_type"], name: "index_transfers_on_creator_id_and_creator_type"
     t.index ["from_id", "from_type"], name: "index_transfers_on_from_id_and_from_type"
+    t.index ["idempotency_key"], name: "index_transfers_on_idempotency_key", unique: true
     t.index ["process_at"], name: "index_transfers_on_process_at"
     t.index ["processed_at"], name: "index_transfers_on_processed_at"
     t.index ["recurring_transfer_id"], name: "index_transfers_on_recurring_transfer_id"
@@ -1245,6 +1247,11 @@ ActiveRecord::Schema.define(version: 2021_04_07_142207) do
     t.jsonb "previously_recorded_tp_ids", default: {}, null: false
     t.jsonb "preferences", default: {}, null: false
     t.string "timezone"
+    t.integer "failed_login_count", default: 0
+    t.datetime "first_recent_failed_login_at"
+    t.datetime "login_locked_at"
+    t.string "two_factor_code"
+    t.datetime "two_factor_code_issued_at"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
     t.index ["features"], name: "index_users_on_features", using: :gin
