@@ -18,13 +18,13 @@ p
     - elsif effects.one?
       - obj = effects.first['to_type'].constantize.find_by(id: effects.first['to_id'])
       span
-        |  #{obj.name}
+        |  #{obj.nickname}
     - else
       ul{style="margin-top:0;"}
         - effects.map do |effect|
           - obj = effect['to_type'].constantize.find_by(id: effect['to_id'])
-          - if obj && obj.name
-            li= obj.name
+          - if obj && obj.nickname
+            li= obj.nickname
 
   - else
     span
