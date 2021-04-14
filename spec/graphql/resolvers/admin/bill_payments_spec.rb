@@ -28,6 +28,7 @@ describe Resolvers::Admin::BillPayments do
       bill_id: nil,
       send_date: 2.days.from_now,
       account: account,
+      from: account,
       creator: user,
       due_date: 6.days.from_now,
       bill_counterparty: bcp
