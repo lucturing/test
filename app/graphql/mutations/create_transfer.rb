@@ -63,7 +63,7 @@ module Mutations
       from_id:,
       to_type:,
       to_id:,
-      process_on: Time.now.utc.iso8601,
+      process_on: Time.now.utc.to_date.iso8601,
       process_now: false,
       service: 'standard',
       disbursements: [],

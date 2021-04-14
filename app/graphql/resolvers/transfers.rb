@@ -35,10 +35,7 @@ module Resolvers
         if include_all
           base
         else
-          base.unprocessed.where(
-            'process_on >= ?',
-            (::Transfers::Processor.next_zeta_time - 2.hours)
-          )
+          base.unprocessed.where('process_on >= ?', Date.today)
         end
 
       base =

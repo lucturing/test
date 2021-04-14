@@ -9,14 +9,6 @@ module Transfers
       @transfer = transfer
     end
 
-    def self.next_zeta_time
-      d =
-        Time.parse(
-          "#{Time.now.utc.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}"
-        ) - HOURS_BEFORE_TP_BATCH.hours
-      d <= Time.now.utc ? d + 1.day : d
-    end
-
     def self.next_standard_time
       (Treasury::Ach.next_standard_time - HOURS_BEFORE_TP_BATCH.hours)
         .in_time_zone('UTC')
