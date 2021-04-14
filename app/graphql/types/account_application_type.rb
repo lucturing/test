@@ -29,6 +29,11 @@ module Types
       @object.created_at&.iso8601
     end
 
+    field :decline_reason, String, null: true
+    def decline_reason
+      @object.decline_reason
+    end
+
     field :account_id, ID, null: true
   end
 end
