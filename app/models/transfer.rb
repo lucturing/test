@@ -142,6 +142,7 @@ class Transfer < ApplicationRecord
           external_count
         } SAMEDAY transfers submitted to Treasury",
         eng: ENV['SERVER_ENV'] != 'production'
+      )
     end
 
     def enqueue_status_checks
