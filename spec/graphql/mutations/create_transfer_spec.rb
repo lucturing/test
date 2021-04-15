@@ -145,6 +145,7 @@ describe Mutations::CreateTransfer do
             amountInCents
             zetaContext
             service
+            processAt
             processOn
             status
             notes
@@ -230,6 +231,7 @@ describe Mutations::CreateTransfer do
         expect(xfer['amountInCents']).to eq 10_000
         expect(xfer['service']).to eq 'standard'
         expect(xfer['processOn']).to eq Date.today.to_s
+        expect(xfer['processAt']).to eq Date.today.to_time.iso8601
         expect(xfer['notes']).to eq 'for pricey cat'
         expect(xfer.dig('from', 'id')).to eq from.id.to_s
         expect(xfer.dig('to', 'id')).to eq to.id.to_s

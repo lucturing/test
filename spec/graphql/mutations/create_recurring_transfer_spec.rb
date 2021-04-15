@@ -83,6 +83,7 @@ describe Mutations::CreateRecurringTransfer do
             nextTransfer {
               id
               processOn
+              processAt
             }
           }
         }
@@ -114,6 +115,7 @@ describe Mutations::CreateRecurringTransfer do
       expect(xfer['frequency']).to eq 'monthly'
       expect(xfer.dig('nextTransfer', 'id')).to_not eq nil
       expect(xfer.dig('nextTransfer', 'processOn')).to_not eq nil
+      expect(xfer.dig('nextTransfer', 'processAt')).to_not eq nil
     end
   end
 end
