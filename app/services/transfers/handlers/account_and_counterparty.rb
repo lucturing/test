@@ -56,7 +56,11 @@ module Transfers
         validate_transfer
         validate_counterparty
         transfer.update(status: 'submitting')
-        handle_response(Treasury::Ach.new.create(create_params))
+        handle_response(
+          Treasury::Ach.new.create(
+            params: create_params, idempotency_key: transfer.idempotency_key
+          )
+        )
         ht = HiddenTemple::Ach.new(transfer: transfer)
         if ht.online?
           ht.create
@@ -66,7 +70,7 @@ module Transfers
       end
 
       def handle_response(response)
-        if response.success?
+        if response.success? && response.data.id
           transfer.update(
             status: response.data.status,
             tp_id: response.data.id,

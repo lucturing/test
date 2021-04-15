@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_04_12_201447) do
+ActiveRecord::Schema.define(version: 2021_04_15_162202) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1141,6 +1141,7 @@ ActiveRecord::Schema.define(version: 2021_04_12_201447) do
     t.string "to_type", null: false
     t.integer "amount_in_cents", null: false
     t.string "service", null: false
+    t.datetime "process_at"
     t.datetime "processed_at"
     t.string "status", default: "hold", null: false
     t.datetime "created_at", precision: 6, null: false
@@ -1160,13 +1161,15 @@ ActiveRecord::Schema.define(version: 2021_04_12_201447) do
     t.string "context", default: "transfer", null: false
     t.datetime "counterparty_notified_at"
     t.text "notes"
-    t.datetime "process_at"
+    t.string "idempotency_key", null: false
     t.date "process_on"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
     t.index ["counterparty_notified_at"], name: "index_transfers_on_counterparty_notified_at"
     t.index ["creator_id", "creator_type"], name: "index_transfers_on_creator_id_and_creator_type"
     t.index ["from_id", "from_type"], name: "index_transfers_on_from_id_and_from_type"
+    t.index ["idempotency_key"], name: "index_transfers_on_idempotency_key", unique: true
+    t.index ["process_at"], name: "index_transfers_on_process_at"
     t.index ["process_on"], name: "index_transfers_on_process_on"
     t.index ["processed_at"], name: "index_transfers_on_processed_at"
     t.index ["recurring_transfer_id"], name: "index_transfers_on_recurring_transfer_id"

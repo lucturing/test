@@ -12,8 +12,9 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       to: cp,
       service: 'standard',
       amount_in_cents: 10_000,
-      process_on: Date.today,
-      creator: user
+      process_at: Date.today,
+      creator: user,
+      idempotency_key: '123'
     )
   end
 
