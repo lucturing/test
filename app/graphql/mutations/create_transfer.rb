@@ -25,11 +25,16 @@ module Mutations
              required: true,
              description:
                'The id of the object that will be the source of the transfer'
-    argument :process_on,
+    argument :process_at,
              String,
              required: false,
              description:
-               'The date and time in ISO 8601 format that the transfer should be processed'
+               'DEPRECATED: The date & time in ISO 8601 format that the transfer should be processed'
+    argument :process_on,
+             GraphQL::Types::ISO8601Date,
+             required: false,
+             description:
+               'The date in ISO 8601 format that the transfer should be processed'
     argument :process_now,
              Boolean,
              required: false,
@@ -63,7 +68,8 @@ module Mutations
       from_id:,
       to_type:,
       to_id:,
-      process_on: Time.now.utc.to_date.iso8601,
+      process_at: Time.now.utc.iso8601,
+      process_on: nil,
       process_now: false,
       service: 'standard',
       disbursements: [],
@@ -77,6 +83,7 @@ module Mutations
           )
         )
       end
+
       creator =
         Transfers::Creator.new(
           data: {
@@ -85,7 +92,7 @@ module Mutations
             from_id: from_id,
             to_type: to_type,
             to_id: to_id,
-            process_on: process_on,
+            process_on: process_on.presence || process_at,
             process_now: process_now,
             service: service,
             disbursements: disbursements,

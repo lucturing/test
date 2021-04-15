@@ -15,7 +15,7 @@ describe Mutations::CreateTransfer do
       from_type: from.class.to_s,
       to_id: to.id,
       to_type: to.class.to_s,
-      process_on: Date.today.to_s.to_s,
+      process_on: Date.today.to_s,
       service: 'standard',
       process_now: false,
       disbursements: [],
@@ -53,6 +53,24 @@ describe Mutations::CreateTransfer do
       it 'returns the expected recurring transfer if valid and persisted' do
         resp = subject.resolve(args)
         expect(resp.transfer).to_not be_nil
+        expect(resp.errors).to be_empty
+      end
+
+      it 'accepts process_at when process_on is blank' do
+        resp =
+          subject.resolve(
+            args.merge(process_on: nil, process_at: 2.days.from_now)
+          )
+        expect(resp.transfer.process_on).to eq 2.days.from_now.to_date
+        expect(resp.errors).to be_empty
+      end
+
+      it 'ignores process_at when process_on is present' do
+        resp =
+          subject.resolve(
+            args.merge(process_on: 1.day.from_now, process_at: 2.days.from_now)
+          )
+        expect(resp.transfer.process_on).to eq 1.day.from_now.to_date
         expect(resp.errors).to be_empty
       end
 
