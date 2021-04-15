@@ -86,7 +86,7 @@ class Transfer < ApplicationRecord
   scope :canceled, -> { where(status: 'canceled') }
 
   before_create :estimate_completion
-  before_create :set_idempotency_key
+  before_save :set_idempotency_key
   after_create :ensure_disbursements
   after_create :notify_creator_partner
   after_create :run_predictions
