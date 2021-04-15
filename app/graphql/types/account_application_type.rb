@@ -29,9 +29,9 @@ module Types
       @object.created_at&.iso8601
     end
 
-    field :decline_reason, String, null: true
-    def decline_reason
-      @object.decline_reason
+    field :kyc_status, String, null: true
+    def kyc_status
+      @object.kyc_status&.to_json
     end
 
     field :account_id, ID, null: true

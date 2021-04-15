@@ -9,12 +9,7 @@ module Goals
 
     def initialize(data:, user:, skip_autosave_validation_check: false)
       @skip_autosave_validation_check = skip_autosave_validation_check
-      @data_obj =
-        OpenStruct.new(
-          data.merge(
-            user_ids: [user.id, user&.partner&.id].compact, creator_id: user.id
-          )
-        )
+      @data_obj = OpenStruct.new(data.merge(creator_id: user.id))
       @user = user
       @errors = []
       @goal =
@@ -25,7 +20,7 @@ module Goals
           target_amount_in_cents: data_obj.target_amount_in_cents,
           target_date: data_obj.target_date,
           creator: user,
-          user_ids: data_obj.user_ids
+          users: [user, user&.partner].compact
         )
       self
     end

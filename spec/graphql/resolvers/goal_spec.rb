@@ -4,7 +4,7 @@ include GraphQL::TestHelpers
 describe Resolvers::Goal do
   let!(:user) { create(:user) }
   let(:partner) { create(:user) }
-  let!(:goal) { create(:goal, user_ids: [user.id, partner.id], creator: user) }
+  let!(:goal) { create(:goal, users: [user, partner], creator: user) }
   let(:context) { { current_user: user } }
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)

@@ -13,7 +13,7 @@ describe Resolvers::Admin::Goals do
   let!(:goal) do
     create(
       :goal,
-      user_ids: [user.id, partner.id],
+      users: [user, partner],
       creator: user,
       goal_type: 'savings',
       nickname: 'my goal',
