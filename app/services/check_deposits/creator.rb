@@ -132,7 +132,8 @@ module CheckDeposits
         @obj.front_image_file_name = secure_front_uploader.file_name
       end
 
-      if !treasury_front_upload.data['id'].present?
+      if !treasury_front_upload.data ||
+           !treasury_front_upload.data['id'].present?
         @errors <<
           { front_image: 'encountered an error while uploading for submission' }
       else
@@ -153,7 +154,7 @@ module CheckDeposits
         @obj.back_image_file_name = secure_back_uploader.file_name
       end
 
-      if !treasury_back_upload.data['id'].present?
+      if !treasury_back_upload.data || !treasury_back_upload.data['id'].present?
         @errors <<
           { back_image: 'encountered an error while uploading for submission' }
       else
