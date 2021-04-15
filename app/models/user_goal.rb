@@ -10,8 +10,9 @@
 #
 # Indexes
 #
-#  index_user_goals_on_goal_id  (goal_id)
-#  index_user_goals_on_user_id  (user_id)
+#  index_user_goals_on_goal_id              (goal_id)
+#  index_user_goals_on_user_id              (user_id)
+#  index_user_goals_on_user_id_and_goal_id  (user_id,goal_id)
 #
 class UserGoal < ApplicationRecord
   belongs_to :user

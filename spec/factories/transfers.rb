@@ -13,6 +13,7 @@
 #  effective_date           :date
 #  error_message            :string
 #  from_type                :string           not null
+#  idempotency_key          :string           not null
 #  notes                    :text
 #  process_at               :datetime
 #  process_now              :boolean          default(FALSE), not null
@@ -37,6 +38,7 @@
 #  index_transfers_on_counterparty_notified_at     (counterparty_notified_at)
 #  index_transfers_on_creator_id_and_creator_type  (creator_id,creator_type)
 #  index_transfers_on_from_id_and_from_type        (from_id,from_type)
+#  index_transfers_on_idempotency_key              (idempotency_key) UNIQUE
 #  index_transfers_on_process_at                   (process_at)
 #  index_transfers_on_processed_at                 (processed_at)
 #  index_transfers_on_recurring_transfer_id        (recurring_transfer_id)
