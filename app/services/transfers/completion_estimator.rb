@@ -16,18 +16,18 @@ module Transfers
     end
 
     def baseline_at
-      if transfer.process_on <= Treasury::Ach.next_standard_time
-        Treasury::Ach.next_standard_time
+      if transfer.process_on <= Treasury::Ach.next_standard_time.to_date
+        Treasury::Ach.next_standard_time.to_date
       else
         transfer.process_on
       end
     end
 
     def banking_days_from(base:, days_to_add:)
-      d = next_valid_time(base)
+      d = next_valid_day(base)
       d2 = days_to_add
       while d2 > 0
-        d = next_valid_time(d + 1.day)
+        d = next_valid_day(d + 1.day)
         d2 -= 1
       end
       d
@@ -38,11 +38,7 @@ module Transfers
       return transfer.process_on if transfer.book?
       return transfer.process_on if transfer.to_type == 'Counterparty'
 
-      # We never get here 👀
-      if transfer.book?
-        days = 0
-        base = baseline_at
-      elsif transfer.effective_date
+      if transfer.effective_date
         days = account.transfer_hold_days
         base = transfer.effective_date
       else
@@ -65,7 +61,7 @@ module Transfers
       end
     end
 
-    def next_valid_time(t)
+    def next_valid_day(t)
       t += 1.day while t.wday.in?(BLOCKED_DAYS) || t.to_date.bank_holiday?
       t
     end
