@@ -38,8 +38,7 @@ FactoryBot.define do
 
     after(:build) do |g|
       unless g.user_ids.present?
-        owners = [g.creator, create(:user, pfm_user: create(:pfm_user))]
-        g.user_ids = owners.map(&:id)
+        g.update(users: [g.creator, create(:user, pfm_user: create(:pfm_user))])
       end
     end
   end

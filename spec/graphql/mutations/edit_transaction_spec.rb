@@ -189,13 +189,13 @@ describe Mutations::EditTransaction do
 
     describe 'engaging with a goal' do
       let(:goal) do
-        g = create(:goal, user_ids: account.user_ids, creator: user)
-        g.goal_ledger_items.create!(
-          source: account,
-          credit_amount_in_cents: 10_000,
-          ending_balance_in_cents: 10_000
-        )
-        g
+        create(:goal, users: account.users, creator: user).tap do |g|
+          g.goal_ledger_items.create!(
+            source: account,
+            credit_amount_in_cents: 10_000,
+            ending_balance_in_cents: 10_000
+          )
+        end
       end
       before { tx.update(amount_in_cents: -500) }
 
@@ -210,7 +210,7 @@ describe Mutations::EditTransaction do
       end
 
       it 'returns an error if the goal doesnt belong to the users the account is associated with' do
-        goal.update(user_ids: [123, 124])
+        goal.update(users: create_list(:user, 2))
         expect(Transactions::GoalAdjuster).to_not receive(:new)
         r = subject.resolve(id: tx.id, goal_id: goal.id)
         expect(r.transaction.id).to eq tx.id

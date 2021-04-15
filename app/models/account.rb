@@ -59,6 +59,7 @@ class Account < ApplicationRecord
   has_many :trans
   has_many :account_ownerships
   has_many :users, through: :account_ownerships
+  has_many :goals, -> { distinct }, through: :users
   has_many :recurring_transfers_from, class_name: 'RecurringTransfer', as: :from
   has_many :recurring_transfers_to, class_name: 'RecurringTransfer', as: :to
   has_many :transfers_from, class_name: 'Transfer', as: :from
@@ -156,12 +157,6 @@ class Account < ApplicationRecord
 
   def nickname
     'Available to Spend'
-  end
-
-  def goals
-    Goal.where(user_ids: user_ids.map(&:to_s)).or(
-      Goal.where(user_ids: user_ids.map(&:to_s).reverse)
-    )
   end
 
   def routing_number

@@ -97,6 +97,8 @@ class User < ApplicationRecord
   has_many :external_accounts, as: :creator
   has_many :device_registrations
   has_many :survey_responses
+  has_many :user_goals
+  has_many :goals, through: :user_goals
 
   %i[
     first_name
@@ -228,10 +230,6 @@ class User < ApplicationRecord
 
   def account_applications
     AccountApplication.where('user_ids @> ?', "{#{id}}")
-  end
-
-  def goals
-    Goal.where('user_ids @> ?', "{#{id}}")
   end
 
   def delivery_email
