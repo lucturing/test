@@ -72,6 +72,6 @@ class AccountApplication < ApplicationRecord
   end
 
   def decline_reason
-    kyc_status.dig("#{tp_id}", 'reason')
+    kyc_status.dig("#{users.first.tp_id}", 'reason')
   end
 end
