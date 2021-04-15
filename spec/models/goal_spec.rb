@@ -14,7 +14,6 @@
 #  nickname                 :string           not null
 #  target_amount_in_cents   :integer
 #  target_date              :date
-#  user_ids                 :text             default([]), not null, is an Array
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
 #  archiver_id              :integer
@@ -24,7 +23,6 @@
 #
 #  index_goals_on_completed_at  (completed_at)
 #  index_goals_on_target_date   (target_date)
-#  index_goals_on_user_ids      (user_ids) USING gin
 #
 
 require 'rails_helper'
@@ -32,7 +30,7 @@ require 'rails_helper'
 RSpec.describe Goal, type: :model do
   let(:user) { create(:user, :with_partner) }
   let(:partner) { user.partner }
-  let(:goal) { create(:goal, creator: user, user_ids: [user.id, partner.id]) }
+  let(:goal) { create(:goal, creator: user, users: [user, partner]) }
 
   describe '#balance_in_cents' do
     context 'with no ledger items' do
@@ -60,17 +58,17 @@ RSpec.describe Goal, type: :model do
 
   describe '#can_transfer_to?' do
     it 'returns true if the goal belongs to the same users' do
-      goal2 = create(:goal, creator: user, user_ids: [user.id, partner.id])
+      goal2 = create(:goal, creator: user, users: [user, partner])
       expect(goal.can_transfer_to?(goal2)).to eq true
     end
 
     it 'returns true if the goal belongs to the same users in a different order' do
-      goal2 = create(:goal, creator: user, user_ids: [partner.id, user.id])
+      goal2 = create(:goal, creator: partner, users: [partner, user])
       expect(goal.can_transfer_to?(goal2)).to eq true
     end
 
     it 'returns false if the goal doesnt belong to the same users' do
-      goal2 = create(:goal, creator: user, user_ids: [partner.id])
+      goal2 = create(:goal, creator: user, users: [partner])
       expect(goal.can_transfer_to?(goal2)).to eq false
     end
   end

@@ -5,7 +5,8 @@ describe Mutations::DeleteGoal do
   let!(:user) { create(:user) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-  let(:goal) { create(:goal, user_ids: [user.id], creator: user) }
+  let(:goal) { create(:goal, users: [user], creator: user) }
+  let(:unrelated_user) { create :user }
 
   describe 'resolve' do
     it 'expects an id' do
@@ -24,7 +25,7 @@ describe Mutations::DeleteGoal do
     end
 
     it 'returns an error if the goal isnt for the signed in user' do
-      goal.update(user_ids: [100])
+      goal.update(users: [unrelated_user])
       expect(subject.resolve(id: goal.id)).to eq OpenStruct.new(
            ok: false,
            errors: [{ path: %w[attributes id], message: 'could not be found' }]

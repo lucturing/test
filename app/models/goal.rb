@@ -14,7 +14,6 @@
 #  nickname                 :string           not null
 #  target_amount_in_cents   :integer
 #  target_date              :date
-#  user_ids                 :text             default([]), not null, is an Array
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
 #  archiver_id              :integer
@@ -24,12 +23,13 @@
 #
 #  index_goals_on_completed_at  (completed_at)
 #  index_goals_on_target_date   (target_date)
-#  index_goals_on_user_ids      (user_ids) USING gin
 #
 
 class Goal < ApplicationRecord
   belongs_to :creator, class_name: 'User'
   belongs_to :archiver, class_name: 'User', optional: true
+  has_many :user_goals
+  has_many :users, through: :user_goals
   belongs_to :auto_source, class_name: 'Account', optional: true
   has_many :goal_ledger_items
   has_one :conversation, as: :source
@@ -54,21 +54,15 @@ class Goal < ApplicationRecord
     archived_at.nil?
   end
 
-  def users
-    User.where(id: user_ids.map(&:to_i))
-  end
-
   def balance_in_cents
     goal_ledger_items.order(created_at: :desc).first&.ending_balance_in_cents ||
       0
   end
 
   def can_transfer_to?(obj)
-    ids_freq = Hash.new(0)
-    user_ids.map(&:to_s).map { |v| ids_freq[v] += 1 }
-    obj_ids_freq = Hash.new(0)
-    obj.user_ids.map(&:to_s).map { |v| obj_ids_freq[v] += 1 }
-    ids_freq == obj_ids_freq
+    goal_user_ids = user_ids.map(&:to_s)
+    obj_user_ids = obj.user_ids.map(&:to_s)
+    goal_user_ids.to_set == obj_user_ids.to_set
   end
 
   def can_be_commented_on_by?(user)

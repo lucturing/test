@@ -138,7 +138,7 @@ module DataSync
           Goal.create!(
             sg.attributes.symbolize_keys.except(:id).merge(
               creator_id: local_primary.id,
-              user_ids: [local_primary.id, local_partner.id]
+              users: [local_primary, local_partner]
             )
           )
         goal_map["source-#{sg.id}"] = g.id
