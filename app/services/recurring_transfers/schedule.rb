@@ -18,9 +18,7 @@ module RecurringTransfers
 
     def date_one
       d = starts_at.to_date
-      unless frequency == 'onetime'
-        d = d + modifier while d < Time.now.utc.beginning_of_day
-      end
+      d = d + modifier while d < Date.current unless frequency == 'onetime'
 
       if frequency.in? %w[weekly every_other_week]
         # day one is 1-7. wday is 0-6
@@ -46,13 +44,14 @@ module RecurringTransfers
             end
           end
       end
-      d < Date.today ? d + modifier : d
+      d < Date.current ? d + modifier : d
     end
 
     def date_two
       return nil unless frequency.in? %w[semi_monthly semi_yearly]
       return nil unless day_two
-      d = (starts_at < Time.now.utc ? Time.now.utc : starts_at).to_date
+      d = starts_at.to_date
+      d = d < Date.current ? Date.current : d
       d =
         if frequency.in?(%w[semi_monthly])
           begin
@@ -75,7 +74,7 @@ module RecurringTransfers
             end
           end
         end
-      d < Date.today ? d + modifier : d
+      d < Date.current ? d + modifier : d
     end
 
     def modifier
@@ -100,17 +99,17 @@ module RecurringTransfers
 
     def next_date
       if frequency == 'onetime'
-        date_one < Time.now.utc.to_date ? nil : date_one
+        date_one < Date.current ? nil : date_one
       else
-        list.reject { |d| d.to_date < Date.today }[0]&.to_date
+        list.reject { |d| d.to_date < Date.current }[0]&.to_date
       end
     end
 
     def date_after_next
       if frequency == 'onetime'
-        date_one < Time.now.utc.to_date ? nil : date_one
+        date_one < Date.current ? nil : date_one
       else
-        list.reject { |d| d.to_date < Date.today }[1]&.to_date
+        list.reject { |d| d.to_date < Date.current }[1]&.to_date
       end
     end
 

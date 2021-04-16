@@ -71,7 +71,7 @@ module Transfers
     end
 
     def handle_processing
-      obj.update(process_on: Time.now.utc.to_date)
+      obj.update(process_on: Date.current)
       Processor.new(transfer: obj).process(raise_errors: true)
     rescue FailedTransferError => e
       @errors << { field: 'from', error: e.message }

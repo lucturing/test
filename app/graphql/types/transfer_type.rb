@@ -35,11 +35,10 @@ module Types
     end
 
     field :process_at,
-          GraphQL::Types::ISO8601DateTime,
-          null: true, deprecation_reason: 'Use process_on instead'
-    def process_at
-      @object.process_on
-    end
+          GraphQL::Types::ISO8601Date,
+          null: true,
+          deprecation_reason: 'Use process_on instead',
+          method: :process_on
     field :process_on, GraphQL::Types::ISO8601Date, null: true
     field :processed_at, GraphQL::Types::ISO8601DateTime, null: true
     field :recurring_transfer, Types::RecurringTransferType, null: true

@@ -15,7 +15,7 @@ describe Mutations::CreateTransfer do
       from_type: from.class.to_s,
       to_id: to.id,
       to_type: to.class.to_s,
-      process_on: Date.today.to_s,
+      process_on: Date.current.to_s,
       service: 'standard',
       process_now: false,
       disbursements: [],
@@ -117,7 +117,7 @@ describe Mutations::CreateTransfer do
             from_type: partner_from.class.to_s,
             to_id: to.id,
             to_type: to.class.to_s,
-            process_on: Date.today.to_s,
+            process_on: Date.current.to_s,
             service: 'standard',
             process_now: false,
             disbursements: [],
@@ -207,7 +207,7 @@ describe Mutations::CreateTransfer do
         to_id: to.id.to_s,
         to_type: to.class.to_s,
         service: 'standard',
-        process_on: Date.today.to_s,
+        process_on: Date.current.to_s,
         notes: 'for pricey cat'
       }
     end
@@ -230,8 +230,8 @@ describe Mutations::CreateTransfer do
         expect(xfer['id']).to_not eq nil
         expect(xfer['amountInCents']).to eq 10_000
         expect(xfer['service']).to eq 'standard'
-        expect(xfer['processOn']).to eq Date.today.to_s
-        expect(xfer['processAt']).to eq Date.today.to_time.iso8601
+        expect(xfer['processOn']).to eq Date.current.to_s
+        expect(xfer['processAt']).to eq Date.current.to_s
         expect(xfer['notes']).to eq 'for pricey cat'
         expect(xfer.dig('from', 'id')).to eq from.id.to_s
         expect(xfer.dig('to', 'id')).to eq to.id.to_s

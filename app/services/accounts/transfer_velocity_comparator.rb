@@ -52,7 +52,7 @@ module Accounts
         date = segment.keys[0]
         amount = segment[date]
 
-        if existing_schedule.has_key? date
+        if existing_schedule.has_key? date && existing_schedule[date].present?
           @conflicts << date if existing_schedule[date] + amount > limit
         end
       end

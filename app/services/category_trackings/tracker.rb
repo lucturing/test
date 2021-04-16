@@ -14,7 +14,7 @@ module CategoryTrackings
     def initialize(user:, category:)
       @user = user
       @category = category
-      @origin = Time.now.utc.to_date
+      @origin = Date.current
       @weekly_tracking = category.category_trackings.weekly.first
       @monthly_tracking = category.category_trackings.monthly.first
     end
@@ -59,10 +59,8 @@ module CategoryTrackings
             event: Activity::CategoryTrackings::ThresholdWarning::EVENT,
             meta: {
               id: weekly_tracking.id,
-              perc: perc,
-              amount_in_cents:
-                # sign flip again as clients expect debits to be negative
-                amount * -1,
+              perc: perc, # sign flip again as clients expect debits to be negative
+              amount_in_cents: amount * -1,
               scope: weekly_tracking.scope
             }
           )
@@ -93,10 +91,8 @@ module CategoryTrackings
             event: Activity::CategoryTrackings::ThresholdWarning::EVENT,
             meta: {
               id: monthly_tracking.id,
-              perc: perc,
-              amount_in_cents:
-                # sign flip again as clients expect debits to be negative
-                amount * -1,
+              perc: perc, # sign flip again as clients expect debits to be negative
+              amount_in_cents: amount * -1,
               scope: monthly_tracking.scope
             }
           )
