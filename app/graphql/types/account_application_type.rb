@@ -34,6 +34,8 @@ module Types
       @object.kyc_status&.to_json
     end
 
+    field :users, [Types::UserType], null: true
+
     field :account_id, ID, null: true
   end
 end

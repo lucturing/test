@@ -41,6 +41,8 @@ module Types
     field :team_name, String, null: true
     field :user_type, String, null: true
 
+    field :tp_id, String, null: true
+
     field :created_at, String, null: true
     def created_at
       @object.profile&.created_at&.iso8601
