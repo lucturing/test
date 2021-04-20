@@ -16,6 +16,9 @@ module Types
       @object.created_at&.iso8601
     end
 
+    field :disbursements, [Types::DisbursementType], null: true
+    field :next_transfer, Types::TransferType, null: true
+
     field :deleted_at, String, null: true
     def deleted_at
       @object.deleted_at&.iso8601
@@ -29,6 +32,9 @@ module Types
     def starts_at
       @object.starts_at.iso8601
     end
+
+    field :transfers, [Types::TransferType], null: true
+
     field :deleted_by_id, ID, null: true
   end
 end
