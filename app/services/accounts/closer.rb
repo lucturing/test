@@ -22,6 +22,7 @@ module Accounts
     end
 
     def mark_closed
+      return true if account.closed?
       RecurringTransfer.active.where(creator_id: account.user_ids).map do |rt|
         RecurringTransfers::Destroyer.new(
           recurring_transfer: rt, user: rt.creator
