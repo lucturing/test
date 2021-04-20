@@ -148,7 +148,7 @@ class Account < ApplicationRecord
   end
 
   def pending_close?
-    close_requested_at.present?
+    close_requested_at.present? && closed_at.nil?
   end
 
   def closed?
