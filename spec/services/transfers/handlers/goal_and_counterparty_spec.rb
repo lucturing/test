@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Transfers::Handlers::GoalAndCounterparty do
   let(:account) { create(:account, tp_id: '321cba') }
   let(:user) { account.users.first }
-  let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
+  let(:goal) { create(:goal, users: account.users, creator: user) }
   let(:cp) { create(:counterparty, creator: user, tp_id: 'abc123') }
 
   let!(:xfer) do
@@ -12,8 +12,9 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       to: cp,
       service: 'standard',
       amount_in_cents: 10_000,
-      process_at: 2.hours.from_now.iso8601,
-      creator: user
+      process_on: Date.today,
+      creator: user,
+      idempotency_key: '123'
     )
   end
 

@@ -75,13 +75,13 @@ class TransferMailer < ApplicationMailer
         if digest.transfers.length > 1
           'Your deposits are on their way'
         else
-          "Your deposit is on it's way"
+          'Your deposit is on its way'
         end
       else
         if digest.transfers.length > 1
           'Your transfers are on their way'
         else
-          "Your transfer is on it's way"
+          'Your transfer is on its way'
         end
       end
 

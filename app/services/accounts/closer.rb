@@ -22,6 +22,21 @@ module Accounts
     end
 
     def mark_closed
+      RecurringTransfer.active.where(creator_id: account.user_ids).map do |rt|
+        RecurringTransfers::Destroyer.new(
+          recurring_transfer: rt, user: rt.creator
+        )
+      end
+      Transfer.unprocessed.where(creator_id: account.user_ids).map do |xfer|
+        xfer.cancel!(by_user: true)
+      end
+      Bill.not_deleted.map do |bill|
+        Bills::Destroyer.new(bill: bill, user: bill.creator).process
+      end
+      BillPayment.where('send_date >= ?', Date.today).where(
+        creator_id: account.user_ids
+      ).map { |bp| bp.mark_canceled(canceler: bp.user) }
+
       account.update(closed_at: Time.now.utc, closer: by)
     end
 

@@ -10,7 +10,7 @@ module PlaidApi
     def retrieve(access_token:)
       auth_api.get(access_token)
     rescue Plaid::ItemError => e
-      return {}
+      return OpenStruct.new
     end
 
     def data_for(access_token:, account_id:)

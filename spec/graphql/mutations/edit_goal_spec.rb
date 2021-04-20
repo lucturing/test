@@ -5,7 +5,7 @@ describe Mutations::EditGoal do
   let!(:user) { create(:user) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-  let(:goal) { create(:goal, user_ids: [user.id], creator: user) }
+  let(:goal) { create(:goal, users: [user], creator: user) }
 
   context 'user is not signed in' do
     let(:ctx) { { current_user: nil } }
@@ -126,7 +126,7 @@ describe Mutations::EditGoal do
     let!(:goal) do
       create(
         :goal,
-        user_ids: [user.id],
+        users: [user],
         creator: user,
         goal_type: 'general',
         nickname: 'play money'

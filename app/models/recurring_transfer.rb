@@ -87,9 +87,9 @@ class RecurringTransfer < ApplicationRecord
   end
 
   def next_transfer
-    transfers.where('process_at >= ?', Time.now.utc).where.not(
+    transfers.where('process_on >= ?', Date.current).where.not(
       status: Transfer::SUBMITTED_STATUSES
-    ).order(process_at: :asc).first
+    ).order(process_on: :asc).first
   end
 
   def schedule_calc
@@ -115,7 +115,7 @@ class RecurringTransfer < ApplicationRecord
     idx = 0
     date = dates[idx]
     while idx < dates.length &&
-            Transfer.where(recurring_transfer_id: id, process_at: date).exists?
+            Transfer.where(recurring_transfer_id: id, process_on: date).exists?
       idx += 1
       date = dates[idx]
     end
@@ -124,29 +124,30 @@ class RecurringTransfer < ApplicationRecord
       amount_in_cents: amount_in_cents,
       from: from,
       to: to,
-      process_at: date,
+      process_on: date,
       creator: creator,
       service: Transfer::DEFAULT_SERVICE
     )
   end
 
   def create_next_transfer
+    return false unless active?
     date = schedule_calc.next_date
     if !date ||
          (
-           date.to_date == Date.today &&
-             Transfer.exists?(recurring_transfer_id: id, process_at: date)
+           date == Date.current &&
+             Transfer.exists?(recurring_transfer_id: id, process_on: date)
          )
       date = schedule_calc.date_after_next
     end
 
-    existing = Transfer.find_by(recurring_transfer_id: id, process_at: date)
+    existing = Transfer.find_by(recurring_transfer_id: id, process_on: date)
     return false if existing && existing.status != 'canceled'
 
     if existing
       date = schedule_calc.date_after_next
 
-      if Transfer.exists?(recurring_transfer_id: id, process_at: date)
+      if Transfer.exists?(recurring_transfer_id: id, process_on: date)
         return false
       end
     end
@@ -158,7 +159,7 @@ class RecurringTransfer < ApplicationRecord
         amount_in_cents: amount_in_cents,
         from: from,
         to: to,
-        process_at: date,
+        process_on: date,
         creator: creator,
         service:
           use_sameday ? Transfer::SAMEDAY_SERVICE : Transfer::DEFAULT_SERVICE

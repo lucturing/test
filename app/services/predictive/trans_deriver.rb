@@ -52,7 +52,7 @@ module Predictive
       tx =
         PossibleTran.new(
           account: account,
-          occurred_at: source.process_at,
+          occurred_at: source.process_on,
           transfer_id: source.id,
           goal_id: goal.id,
           prediction_item: item,
@@ -72,7 +72,7 @@ module Predictive
         if amount_type == 'credit'
           source.completion_estimate || 5.days.from_now
         else
-          source.process_at
+          source.process_on
         end
 
       tx =

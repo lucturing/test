@@ -25,5 +25,5 @@
               td #{xfer.to_type} ##{xfer.to_id}
               td= cents_to_dollars(xfer.amount_in_cents)
               td= xfer.frequency.humanize
-              td= xfer.next_transfer.process_at.to_date
+              td= xfer.next_transfer.process_on
               td= link_to 'View', admin_recurring_transfer_path(xfer)

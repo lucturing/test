@@ -14,7 +14,6 @@
 #  nickname                 :string           not null
 #  target_amount_in_cents   :integer
 #  target_date              :date
-#  user_ids                 :text             default([]), not null, is an Array
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
 #  archiver_id              :integer
@@ -24,7 +23,6 @@
 #
 #  index_goals_on_completed_at  (completed_at)
 #  index_goals_on_target_date   (target_date)
-#  index_goals_on_user_ids      (user_ids) USING gin
 #
 
 FactoryBot.define do
@@ -38,8 +36,7 @@ FactoryBot.define do
 
     after(:build) do |g|
       unless g.user_ids.present?
-        owners = [g.creator, create(:user, pfm_user: create(:pfm_user))]
-        g.user_ids = owners.map(&:id)
+        g.update(users: [g.creator, create(:user, pfm_user: create(:pfm_user))])
       end
     end
   end

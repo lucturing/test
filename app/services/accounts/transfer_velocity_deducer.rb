@@ -45,9 +45,9 @@ module Accounts
     def schedule(range_end: 1.year.from_now)
       %i[credit debit].map do |segment|
         transfers(type: segment).map do |xfer|
-          next unless xfer.process_at
+          next unless xfer.process_on
           record(
-            date: xfer.process_at.beginning_of_day,
+            date: xfer.process_on,
             amount_in_cents: xfer.amount_in_cents,
             segment: segment
           )

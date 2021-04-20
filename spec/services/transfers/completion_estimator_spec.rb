@@ -6,9 +6,9 @@ RSpec.describe Transfers::CompletionEstimator do
   let(:account) { create(:account) }
 
   let(:xfer) do
-    build(:transfer, process_at: process_at, to: account, from: counterparty)
+    build(:transfer, process_on: process_on, to: account, from: counterparty)
   end
-  let(:process_at) { Time.now.utc }
+  let(:process_on) { Date.today }
   let(:subject) { described_class.new(transfer: xfer) }
 
   let(:new_hold) { Transfers::CompletionEstimator::NEW_HOLD_DAYS }
@@ -17,21 +17,21 @@ RSpec.describe Transfers::CompletionEstimator do
 
   describe '#estimate' do
     it 'returns nil if process at isnt set' do
-      xfer.process_at = nil
+      xfer.process_on = nil
       expect(subject.estimate).to eq nil
     end
 
-    it 'returns the begining of the day of the process_at if the xfer is a book ' do
+    it 'returns the begining of the day of the process_on if the xfer is a book ' do
       xfer.from = account
       xfer.to = goal
-      expect(subject.estimate).to eq process_at.beginning_of_day
+      expect(subject.estimate).to eq process_on.beginning_of_day
     end
 
     context 'when the transfer has an effective_date' do
       let(:xfer) do
         build(
           :transfer,
-          process_at: process_at,
+          process_on: process_on,
           to: account,
           from: counterparty,
           effective_date: '2020-12-07'
@@ -73,17 +73,17 @@ RSpec.describe Transfers::CompletionEstimator do
       it 'returns the expected date for a scheduled transfer' do
         Timecop.freeze(DateTime.parse('2020-11-12 8:00:00 UTC')) do
           new_date = DateTime.parse('2020-11-16 00:00:00 UTC')
-          xfer.process_at = new_date
+          xfer.process_on = new_date
 
-          expected = DateTime.parse('2020-11-25 00:00:00')
-          expect(subject.estimate.to_date).to eq expected.to_date
+          expected = Date.parse('2020-11-25')
+          expect(subject.estimate.to_date).to eq expected
         end
       end
 
       it 'returns the expected date for a transfer scheduled for tomorrow' do
         Timecop.freeze(DateTime.parse('2020-11-12 8:00:00 UTC')) do
           new_date = DateTime.parse('2020-11-13 00:00:00 UTC')
-          xfer.process_at = new_date
+          xfer.process_on = new_date
 
           expected = DateTime.parse('2020-11-24 00:00:00')
           expect(subject.estimate.to_date).to eq expected.to_date

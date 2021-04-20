@@ -17,7 +17,7 @@ RSpec.describe Activity::Transfers::Errored do
       to: account,
       amount_in_cents: 12_345,
       creator: user,
-      process_at: Time.now.utc
+      process_on: Date.today
     )
   end
 
