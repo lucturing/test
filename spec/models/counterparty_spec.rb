@@ -199,7 +199,7 @@ RSpec.describe Counterparty, type: :model do
         from: cp,
         to: goal,
         amount_in_cents: 100,
-        process_at: Time.now.utc,
+        process_on: Date.today,
         service: 'standard',
         creator: cp.creator,
         status: 'hold'
@@ -211,7 +211,7 @@ RSpec.describe Counterparty, type: :model do
         from: goal,
         to: cp,
         amount_in_cents: 100,
-        process_at: Time.now.utc,
+        process_on: Date.today,
         service: 'standard',
         creator: cp.creator,
         status: 'hold'
@@ -231,7 +231,7 @@ RSpec.describe Counterparty, type: :model do
         from: cp,
         to: goal,
         amount_in_cents: 100,
-        process_at: Time.now.utc,
+        process_on: Date.today,
         service: 'standard',
         creator: cp.creator,
         status: 'hold'

@@ -1155,13 +1155,14 @@ ActiveRecord::Schema.define(version: 2021_04_15_162202) do
     t.string "tp_error"
     t.boolean "process_now", default: false, null: false
     t.date "effective_date"
-    t.datetime "completion_estimate"
+    t.date "completion_estimate"
     t.string "error_message"
     t.datetime "transaction_appeared_at"
     t.string "context", default: "transfer", null: false
     t.datetime "counterparty_notified_at"
     t.text "notes"
     t.string "idempotency_key", null: false
+    t.date "process_on"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
     t.index ["counterparty_notified_at"], name: "index_transfers_on_counterparty_notified_at"
@@ -1169,6 +1170,7 @@ ActiveRecord::Schema.define(version: 2021_04_15_162202) do
     t.index ["from_id", "from_type"], name: "index_transfers_on_from_id_and_from_type"
     t.index ["idempotency_key"], name: "index_transfers_on_idempotency_key", unique: true
     t.index ["process_at"], name: "index_transfers_on_process_at"
+    t.index ["process_on"], name: "index_transfers_on_process_on"
     t.index ["processed_at"], name: "index_transfers_on_processed_at"
     t.index ["recurring_transfer_id"], name: "index_transfers_on_recurring_transfer_id"
     t.index ["status"], name: "index_transfers_on_status"

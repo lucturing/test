@@ -6,7 +6,7 @@
 #  amount_in_cents          :integer          not null
 #  canceled_at              :datetime
 #  canceled_by_user         :boolean          default(FALSE)
-#  completion_estimate      :datetime
+#  completion_estimate      :date
 #  context                  :string           default("transfer"), not null
 #  counterparty_notified_at :datetime
 #  creator_type             :string           not null
@@ -17,6 +17,7 @@
 #  notes                    :text
 #  process_at               :datetime
 #  process_now              :boolean          default(FALSE), not null
+#  process_on               :date
 #  processed_at             :datetime
 #  service                  :string           not null
 #  status                   :string           default("hold"), not null
@@ -40,6 +41,7 @@
 #  index_transfers_on_from_id_and_from_type        (from_id,from_type)
 #  index_transfers_on_idempotency_key              (idempotency_key) UNIQUE
 #  index_transfers_on_process_at                   (process_at)
+#  index_transfers_on_process_on                   (process_on)
 #  index_transfers_on_processed_at                 (processed_at)
 #  index_transfers_on_recurring_transfer_id        (recurring_transfer_id)
 #  index_transfers_on_status                       (status)
@@ -74,7 +76,7 @@ RSpec.describe Transfer, type: :model do
       to: account,
       creator: user,
       amount_in_cents: 10_000,
-      process_at: Time.now.utc,
+      process_on: Date.today,
       service: Transfer::DEFAULT_SERVICE
     )
   end
@@ -99,7 +101,7 @@ RSpec.describe Transfer, type: :model do
         to: account,
         creator: user,
         amount_in_cents: 10_000,
-        process_at: Time.now.utc,
+        process_on: Date.today,
         processed_at: Time.now.utc,
         service: Transfer::DEFAULT_SERVICE,
         completion_estimate: 2.days.from_now,
@@ -115,7 +117,7 @@ RSpec.describe Transfer, type: :model do
         to: goal,
         creator: user,
         amount_in_cents: 10_000,
-        process_at: Time.now.utc,
+        process_on: Date.today,
         processed_at: Time.now.utc,
         service: Transfer::DEFAULT_SERVICE,
         completion_estimate: 2.days.from_now,
@@ -130,7 +132,7 @@ RSpec.describe Transfer, type: :model do
         to: goal,
         creator: user,
         amount_in_cents: 10_000,
-        process_at: Time.now.utc,
+        process_on: Date.today,
         processed_at: Time.now.utc,
         service: Transfer::DEFAULT_SERVICE,
         completion_estimate: Date.today,
@@ -343,7 +345,7 @@ RSpec.describe Transfer, type: :model do
         to: account,
         creator: user,
         amount_in_cents: 10_000,
-        process_at: Time.now.utc,
+        process_on: Date.today,
         service: Transfer::DEFAULT_SERVICE,
         recurring_transfer_id: recurring.id
       )
@@ -400,7 +402,7 @@ RSpec.describe Transfer, type: :model do
         to: account,
         creator: user,
         amount_in_cents: 10_000,
-        process_at: Time.now.utc,
+        process_on: Date.today,
         processed_at: Time.now.utc,
         service: Transfer::DEFAULT_SERVICE
       )
@@ -440,7 +442,7 @@ RSpec.describe Transfer, type: :model do
         to: account,
         creator: user,
         amount_in_cents: 10_000,
-        process_at: Time.now.utc,
+        process_on: Date.today,
         processed_at: Time.now.utc,
         service: Transfer::DEFAULT_SERVICE,
         completion_estimate: 2.days.from_now,
@@ -456,7 +458,7 @@ RSpec.describe Transfer, type: :model do
           to: account,
           creator: user,
           amount_in_cents: 10_000,
-          process_at: Time.now.utc,
+          process_on: Date.today,
           processed_at: Time.now.utc,
           service: Transfer::DEFAULT_SERVICE,
           completion_estimate: 5.days.from_now
@@ -488,7 +490,7 @@ RSpec.describe Transfer, type: :model do
           to: cp,
           creator: user,
           amount_in_cents: 10_000,
-          process_at: Time.now.utc,
+          process_on: Date.today,
           processed_at: Time.now.utc,
           service: Transfer::DEFAULT_SERVICE,
           completion_estimate: 2.days.from_now,
@@ -507,7 +509,7 @@ RSpec.describe Transfer, type: :model do
         to: account,
         creator: user,
         amount_in_cents: 10_000,
-        process_at: Time.now.utc,
+        process_on: Date.today,
         processed_at: Time.now.utc,
         service: Transfer::DEFAULT_SERVICE,
         completion_estimate: 2.days.from_now,

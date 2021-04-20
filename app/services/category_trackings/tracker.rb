@@ -14,7 +14,7 @@ module CategoryTrackings
     def initialize(user:, category:)
       @user = user
       @category = category
-      @origin = Time.now.utc
+      @origin = Date.current
       @weekly_tracking = category.category_trackings.weekly.first
       @monthly_tracking = category.category_trackings.monthly.first
     end

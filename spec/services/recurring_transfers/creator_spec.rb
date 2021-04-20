@@ -152,13 +152,14 @@ RSpec.describe RecurringTransfers::Creator do
     end
 
     before do
-      allow(Time).to receive_message_chain(:now, :utc).and_return 1.month
-                                                    .from_now # to keep it from triggering in create
+      Timecop.freeze(1.month.from_now)
       allow_any_instance_of(Account).to receive(
         :available_balance
       ).and_return 10_000
       creator.create
     end
+
+    after { Timecop.return }
 
     it 'returns without procesing if the recurring transfer isnt a book' do
       expect(creator.obj).to receive(:book?).and_return false

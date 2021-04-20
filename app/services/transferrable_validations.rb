@@ -54,8 +54,8 @@ module TransferrableValidations
     end
   end
 
-  def validate_process_at
-    @obj.process_at > Time.now.utc
+  def validate_process_on
+    @obj.process_on.present? && @obj.process_on >= Date.today
   end
 
   def validate_conflicts

@@ -43,7 +43,7 @@ module Predictive
         if amount_type == 'credit'
           source.completion_estimate || 5.days.from_now
         else
-          source.process_at
+          source.process_on
         end
 
       tx =

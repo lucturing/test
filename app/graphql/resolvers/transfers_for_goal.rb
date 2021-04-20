@@ -29,7 +29,7 @@ module Resolvers
       base = base.where.not(recurring_transfer_id: nil)
 
       base =
-        base.unprocessed.where('process_at >= ?', 1.week.ago).includes(
+        base.unprocessed.where('process_on >= ?', 1.week.ago).includes(
           :disbursements,
           :trans
         ).to_a
@@ -41,7 +41,7 @@ module Resolvers
         end
 
       base <<
-        ::Transfer.unprocessed.where('process_at >= ?', 1.week.ago).where(
+        ::Transfer.unprocessed.where('process_on >= ?', 1.week.ago).where(
           creator_id: user_ids,
           from_type: 'Counterparty',
           to: current_user.main_account.id

@@ -4,7 +4,7 @@ module KpiRecords
   class UpdateJob < ActiveJob::Base
     queue_as :low
 
-    def perform(date: Time.now.utc.to_date.to_s, range_type: 'all', scope: nil)
+    def perform(date: Date.current.to_s, range_type: 'all', scope: nil)
       cohorts = Cohort.pluck(:name)
       if range_type == 'all'
         KpiRecord::RANGE_TYPES.each do |rt|

@@ -86,7 +86,7 @@ module Mutations
         OpenStruct.new(
           recurring_transfer: creator.recurring_transfer,
           first_transfer:
-            creator.recurring_transfer.transfers.order(:process_at).first,
+            creator.recurring_transfer.transfers.order(:process_on).first,
           errors: []
         )
       else
