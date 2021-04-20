@@ -78,6 +78,7 @@ class Account < ApplicationRecord
   scope :not_demo, -> { where(demo: false) }
   scope :pending_closure,
         -> { where.not(close_requested_at: nil).where(closed_at: nil) }
+  scope :not_closed, -> { where(closed_at: nil) }
 
   def should_notify_team?
     saved_change_to_status? || saved_change_to_tp_locked?

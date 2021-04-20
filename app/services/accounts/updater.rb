@@ -4,18 +4,21 @@ module Accounts
       # I want every account to update every 4 hours
       # This job runs every 20 mins
       if Account.count < 50
-        Account.not_demo.where.not(last_updated_at: nil).select(:id).pluck(:id)
+        Account.not_demo.not_closed.where.not(last_updated_at: nil).select(:id)
+          .pluck(:id)
       else
-        Account.not_demo.where('last_updated_at <= ?', 4.hours.ago).order(
-          :last_updated_at
-        ).limit((Account.count.to_f / 4 * 60 / 20).ceil).select(:id).pluck(:id)
+        Account.not_demo.not_closed.where('last_updated_at <= ?', 4.hours.ago)
+          .order(:last_updated_at).limit(
+          (Account.count.to_f / 4 * 60 / 20).ceil
+        ).select(:id).pluck(:id)
       end
     end
 
     def self.enqueue
       enqueued = []
-      Account.not_demo.where(last_updated_at: nil).select(:id).pluck(:id)
-        .map do |id|
+      Account.not_demo.not_closed.where(last_updated_at: nil).select(:id).pluck(
+        :id
+      ).map do |id|
         UpdaterJob.perform_later(account_id: id)
         enqueued << id
       end
