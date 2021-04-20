@@ -30,7 +30,7 @@ module Accounts
       Transfer.unprocessed.where(creator_id: account.user_ids).map do |xfer|
         xfer.cancel!(by_user: true)
       end
-      Bill.not_deleted.map do |bill|
+      Bill.where(account: account).not_deleted.map do |bill|
         Bills::Destroyer.new(bill: bill, user: bill.creator).process
       end
       BillPayment.where('send_date >= ?', Date.today).where(
