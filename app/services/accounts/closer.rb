@@ -36,7 +36,7 @@ module Accounts
       end
       BillPayment.where('send_date >= ?', Date.today).where(
         creator_id: account.user_ids
-      ).map { |bp| bp.mark_canceled(canceler: bp.user) }
+      ).map { |bp| bp.mark_canceled(canceler: bp.creator) }
 
       account.update(closed_at: Time.now.utc, closer: by)
     end
