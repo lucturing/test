@@ -36,18 +36,25 @@ class Alert < ApplicationRecord
   belongs_to :user
   belongs_to :source, polymorphic: true, optional: true
 
-  scope :active, -> { all.undismissed.unactioned.unexpired }
+  enum context: { informative: 'informative', actionable: 'actionable' }
+
+  scope :active, -> { all.undismissed.unactioned.unexpired.undeleted }
+  scope :undeleted, -> { where(deleted_at: nil) }
+  scope :unread, -> { where(read_at: nil) }
   scope :undismissed, -> { where(dismissed_at: nil) }
   scope :unactioned, -> { where(actioned_at: nil) }
   scope :unexpired, -> { where(expired_at: nil) }
 
+  scope :deleted, -> { where.not(deleted_at: nil) }
+  scope :read, -> { where.not(read_at: nil) }
   scope :dismissed, -> { where.not(dismissed_at: nil) }
   scope :actioned, -> { where.not(actioned_at: nil) }
   scope :expired, -> { where.not(expired_at: nil) }
 
   scope :to_expire, -> { active.where('expires_at < ?', Time.now.utc) }
 
-  enum context: { informative: 'informative', actionable: 'actionable' }
+  scope :todo, -> { active.actionable }
+  scope :fyi, -> { unexpired.undeleted.where.not(id: todo.select(:id)) }
 
   validates :cta, presence: true, if: :actionable?
 

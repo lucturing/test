@@ -38,6 +38,14 @@ FactoryBot.define do
     title { 'MyString' }
     event { 'MyString' }
 
+    trait :deleted do
+      deleted_at { Time.current - 1.week }
+    end
+
+    trait :read do
+      read_at { Time.current - 1.week }
+    end
+
     trait :expired do
       expired_at { Time.current - 1.week }
     end
