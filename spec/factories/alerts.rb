@@ -4,11 +4,15 @@
 #
 #  id           :bigint           not null, primary key
 #  actioned_at  :datetime
+#  context      :string           default("informative")
+#  cta          :string
+#  deleted_at   :datetime
 #  dismissed_at :datetime
 #  event        :string           not null
 #  expired_at   :datetime
 #  expires_at   :datetime
 #  meta         :jsonb            not null
+#  read_at      :datetime
 #  source_type  :string
 #  subtitle     :string
 #  title        :string           not null
@@ -44,6 +48,15 @@ FactoryBot.define do
 
     trait :actioned do
       actioned_at { Time.current - 1.week }
+    end
+
+    trait :actionable do
+      cta { 'Do a thing' }
+      context { Alert.contexts[:actionable] }
+    end
+
+    trait :informative do
+      context { Alert.contexts[:informative] }
     end
   end
 end

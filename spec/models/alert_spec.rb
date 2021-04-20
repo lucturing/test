@@ -4,11 +4,15 @@
 #
 #  id           :bigint           not null, primary key
 #  actioned_at  :datetime
+#  context      :string           default("informative")
+#  cta          :string
+#  deleted_at   :datetime
 #  dismissed_at :datetime
 #  event        :string           not null
 #  expired_at   :datetime
 #  expires_at   :datetime
 #  meta         :jsonb            not null
+#  read_at      :datetime
 #  source_type  :string
 #  subtitle     :string
 #  title        :string           not null
@@ -32,6 +36,26 @@ require 'rails_helper'
 
 RSpec.describe Alert, type: :model do
   let(:alert) { create(:alert) }
+
+  describe 'validations' do
+    context 'alert is actionable' do
+      before { alert.update(context: :actionable, cta: nil) }
+
+      it 'requires a CTA' do
+        expect(alert.valid?).to be false
+        alert.cta = 'Click me'
+        expect(alert.valid?).to be true
+      end
+    end
+
+    context 'alert is informative' do
+      before { alert.update(context: :informative, cta: nil) }
+
+      it 'does not require a CTA' do
+        expect(alert.valid?).to be true
+      end
+    end
+  end
 
   describe '#status' do
     it 'returns the correct derived status based on the timestamps' do
