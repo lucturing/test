@@ -46,7 +46,7 @@ RSpec.describe TransferDigest, type: :model do
           from: create(:counterparty, creator: user),
           to: user.main_account,
           amount_in_cents: 10,
-          process_at: Time.now.utc,
+          process_on: Date.today,
           creator: user
         )
       digest.update(obj_ids: [transfer.id])

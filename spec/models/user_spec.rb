@@ -5,12 +5,15 @@
 #  id                            :bigint           not null, primary key
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
+#  failed_login_count            :integer          default(0)
 #  features                      :text             default([]), is an Array
+#  first_recent_failed_login_at  :datetime
 #  ivr_key_1                     :string
 #  ivr_key_2                     :string
 #  last_app_version              :integer
 #  locked_at                     :datetime
 #  locked_by_type                :string
+#  login_locked_at               :datetime
 #  onboarding_status             :string
 #  pending_partner_date_of_birth :date
 #  pending_partner_first_name    :string
@@ -27,6 +30,8 @@
 #  sent_love_note_at             :datetime
 #  team_name                     :string
 #  timezone                      :string
+#  two_factor_code               :string
+#  two_factor_code_issued_at     :datetime
 #  user_type                     :string           default("primary"), not null
 #  verification_code             :integer
 #  verified_at                   :datetime
@@ -58,6 +63,145 @@ require 'rails_helper'
 
 RSpec.describe User, type: :model do
   let(:user) { build(:user) }
+
+  describe '#login_locked?' do
+    context 'login_locked_at is nil' do
+      it 'is false' do
+        expect(user.login_locked?).to be false
+      end
+    end
+
+    context 'login_locked_at is > 30 mins ago' do
+      before { user.login_locked_at = Time.now - 31.minutes }
+      it 'is false' do
+        expect(user.login_locked?).to be false
+      end
+    end
+
+    context 'login_locked_at < 30 mins ago' do
+      before { user.login_locked_at = Time.now - 1.minute }
+
+      it 'is true' do
+        expect(user.login_locked?).to be true
+      end
+    end
+  end
+
+  describe '#regenerate_two_factor_code' do
+    let(:user) do
+      create :user,
+             two_factor_code: 'old_code', two_factor_code_issued_at: 2.days.ago
+    end
+
+    it 'populates User#two_factor_code' do
+      Timecop.freeze(Time.current.beginning_of_minute) do
+        user.regenerate_two_factor_code
+        expect(user.two_factor_code.length).to eq 6
+        expect(user.two_factor_code_issued_at).to eq Time.current
+      end
+    end
+  end
+
+  describe '#two_factor_code_expired?' do
+    let!(:user) do
+      create :user,
+             two_factor_code: 'VALID_CODE',
+             two_factor_code_issued_at: Time.current - 1.minute
+    end
+    it 'returns false if the code was issued recently' do
+      expect(user.two_factor_code_expired?).to be false
+    end
+
+    it 'returns true if too much time has passed since issue' do
+      Timecop.freeze(Time.current + 1.hour) do
+        expect(user.two_factor_code_expired?).to be true
+      end
+    end
+  end
+
+  describe '#valid_two_factor_code?' do
+    let!(:user) do
+      create :user,
+             two_factor_code: 'VALID_CODE',
+             two_factor_code_issued_at: Time.current - 1.minute
+    end
+
+    it 'returns true if the code is a match and issued recently' do
+      expect(user.valid_two_factor_code?('VALID_CODE')).to be true
+    end
+
+    it 'returns false if the code is not a match' do
+      expect(user.valid_two_factor_code?('H4X0R')).to be false
+    end
+
+    it 'returns false if issued too long ago' do
+      Timecop.freeze(Time.current + 1.hour) do
+        expect(user.valid_two_factor_code?('VALID_CODE')).to be false
+      end
+    end
+  end
+
+  describe '#record_failed_login' do
+    context 'first attempt' do
+      let(:user) { create :user }
+
+      it 'sets the correct attributes' do
+        Timecop.freeze(Time.now.beginning_of_minute) do
+          expect { user.record_failed_login }.to change {
+            [
+              user.failed_login_count,
+              user.first_recent_failed_login_at,
+              user.login_locked_at
+            ]
+          }.from([0, nil, nil]).to([1, Time.now, nil])
+        end
+      end
+    end
+
+    context 'getting locked out' do
+      let(:user) do
+        create :user,
+               failed_login_count: User::LOGIN_RETRY_LIMIT - 1,
+               first_recent_failed_login_at: 20.minutes.ago,
+               login_locked_at: nil
+      end
+
+      it 'resets the count & timestamp' do
+        Timecop.freeze(Time.now.beginning_of_minute) do
+          expect { user.record_failed_login }.to change {
+            [
+              user.failed_login_count,
+              user.first_recent_failed_login_at,
+              user.login_locked_at
+            ]
+          }.from([4, 20.minutes.ago, nil]).to([5, 20.minutes.ago, Time.now])
+        end
+      end
+    end
+
+    context 'trying again later' do
+      let(:user) do
+        create :user,
+               failed_login_count: User::LOGIN_RETRY_LIMIT,
+               first_recent_failed_login_at: 40.minutes.ago,
+               login_locked_at: 35.minutes.ago
+      end
+
+      it 'resets the count & timestamp' do
+        Timecop.freeze(Time.now.beginning_of_minute) do
+          expect { user.record_failed_login }.to change {
+            [
+              user.failed_login_count,
+              user.first_recent_failed_login_at,
+              user.login_locked_at
+            ]
+          }.from([5, 40.minutes.ago, 35.minutes.ago]).to(
+            [1, Time.now, 35.minutes.ago]
+          )
+        end
+      end
+    end
+  end
 
   describe '#set_pfm_flag' do
     it 'is called on create' do

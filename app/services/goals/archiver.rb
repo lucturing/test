@@ -8,7 +8,7 @@ module Goals
     end
 
     def process
-      unless goal.user_ids.include?(user.id.to_s)
+      unless goal.user_ids.include?(user.id)
         raise UnauthorizedError.new(
                 "#{user.id} doesnt have permission to archive Goal ##{goal.id}"
               )

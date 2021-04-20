@@ -9,14 +9,6 @@ module Transfers
       @transfer = transfer
     end
 
-    def self.next_zeta_time
-      d =
-        Time.parse(
-          "#{Time.now.utc.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}"
-        ) - HOURS_BEFORE_TP_BATCH.hours
-      d <= Time.now.utc ? d + 1.day : d
-    end
-
     def self.next_standard_time
       (Treasury::Ach.next_standard_time - HOURS_BEFORE_TP_BATCH.hours)
         .in_time_zone('UTC')
@@ -56,15 +48,6 @@ module Transfers
         notify_user_of_cancellation
         raise Transfers::ProcessingError.new(
                 "'to' must be an Account, Counterparty or a Goal"
-              )
-      end
-
-      if transfer.involved_account.tp_locked
-        transfer.cancel!(by_user: false)
-        transfer.update(error_message: 'account is locked')
-        notify_user_of_cancellation
-        raise Transfers::ProcessingError.new(
-                'account locked, transfer will not be proccessed '
               )
       end
     end
@@ -113,6 +96,14 @@ module Transfers
           return false
         end
       end
+
+      if transfer.involved_account.tp_locked
+        transfer.cancel!(by_user: false)
+        transfer.update(error_message: 'account is locked')
+        notify_user_of_cancellation
+        return false
+      end
+
       validate_transfer
       transfer.update(status: 'submitting')
       begin
@@ -134,6 +125,9 @@ module Transfers
       transfer.update(processed_at: Time.now.utc) unless transfer.processed_at
       if transfer.recurring_transfer&.active?
         transfer.recurring_transfer.create_next_transfer
+        RecurringTransfers::EnsureNextTransferExistsJob.perform_later(
+          id: transfer.recurring_transfer_id
+        )
       end
       DigestAssigner.new(transfer: transfer).process
 

@@ -14,7 +14,7 @@ module CategoryTrackings
     def initialize(user:, category:)
       @user = user
       @category = category
-      @origin = Time.now.utc
+      @origin = Date.current
       @weekly_tracking = category.category_trackings.weekly.first
       @monthly_tracking = category.category_trackings.monthly.first
     end
@@ -106,7 +106,7 @@ module CategoryTrackings
       ActivityEvent.where(
         user: user,
         event: Activity::CategoryTrackings::ThresholdWarning::EVENT,
-        created_at: day1..day2
+        created_at: day1.beginning_of_day..day2.end_of_day
       ).where('meta @> ?', { scope: scope }.to_json)
     end
 
@@ -122,9 +122,11 @@ module CategoryTrackings
       @this_week_range ||=
         week_groupings.select do |group|
           after_first =
-            origin >= Date.parse("#{origin.year}-#{origin.month}-#{group[0]}")
+            origin.to_date >=
+              Date.parse("#{origin.year}-#{origin.month}-#{group[0]}")
           before_second =
-            origin <= Date.parse("#{origin.year}-#{origin.month}-#{group[1]}")
+            origin.to_date <=
+              Date.parse("#{origin.year}-#{origin.month}-#{group[1]}")
           after_first && before_second
         end.map do |r|
           [

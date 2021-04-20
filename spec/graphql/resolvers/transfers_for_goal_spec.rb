@@ -27,7 +27,7 @@ describe Resolvers::TransfersForGoal do
       to: account,
       creator: user,
       amount_in_cents: 10_000,
-      process_at: 1.day.from_now,
+      process_on: 1.day.from_now,
       recurring_transfer_id: recurring_xfer.id
     )
   end
@@ -38,7 +38,7 @@ describe Resolvers::TransfersForGoal do
       to: goal,
       creator: user,
       amount_in_cents: 5_000,
-      process_at: 1.day.from_now,
+      process_on: 1.day.from_now,
       recurring_transfer_id: recurring_xfer.id
     )
   end
@@ -50,7 +50,7 @@ describe Resolvers::TransfersForGoal do
         to: account,
         creator: user,
         amount_in_cents: 10_000,
-        process_at: 1.day.from_now,
+        process_on: 1.day.from_now,
         recurring_transfer_id: recurring_xfer.id
       )
     xfer.disbursements.create(
@@ -71,7 +71,7 @@ describe Resolvers::TransfersForGoal do
         to: account,
         creator: user,
         amount_in_cents: 10_000,
-        process_at: 1.day.from_now,
+        process_on: 1.day.from_now,
         recurring_transfer_id: recurring_xfer.id
       )
     xfer.disbursements.create(

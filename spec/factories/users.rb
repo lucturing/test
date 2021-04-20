@@ -5,12 +5,15 @@
 #  id                            :bigint           not null, primary key
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
+#  failed_login_count            :integer          default(0)
 #  features                      :text             default([]), is an Array
+#  first_recent_failed_login_at  :datetime
 #  ivr_key_1                     :string
 #  ivr_key_2                     :string
 #  last_app_version              :integer
 #  locked_at                     :datetime
 #  locked_by_type                :string
+#  login_locked_at               :datetime
 #  onboarding_status             :string
 #  pending_partner_date_of_birth :date
 #  pending_partner_first_name    :string
@@ -27,6 +30,8 @@
 #  sent_love_note_at             :datetime
 #  team_name                     :string
 #  timezone                      :string
+#  two_factor_code               :string
+#  two_factor_code_issued_at     :datetime
 #  user_type                     :string           default("primary"), not null
 #  verification_code             :integer
 #  verified_at                   :datetime

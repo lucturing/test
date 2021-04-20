@@ -46,16 +46,16 @@ module TransferrableValidations
           {
             field: 'amount_in_cents',
             error:
-              "This exceeds your daily transfer limit of $#{
+              "This ACH will exceed your $#{
                 cents_to_dollars obj.daily_transfer_limit
-              }."
+              } daily limit. Change the send date or lower the amount."
           }
       end
     end
   end
 
-  def validate_process_at
-    @obj.process_at > Time.now.utc
+  def validate_process_on
+    @obj.process_on.present? && @obj.process_on >= Date.today
   end
 
   def validate_conflicts

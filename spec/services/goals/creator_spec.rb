@@ -46,7 +46,7 @@ RSpec.describe Goals::Creator do
       expect(g.target_amount_in_cents).to eq data[:target_amount_in_cents]
       expect(g.target_date).to eq data[:target_date]
       expect(g.creator_id).to eq user.id
-      expect(g.user_ids).to eq [user.id.to_s]
+      expect(g.user_ids).to eq [user.id]
     end
 
     it 'safely handles string dates' do

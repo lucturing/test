@@ -17,8 +17,10 @@ module Treasury
       t
     end
 
-    def create(params)
-      client.post(resource: RESOURCE, data: params)
+    def create(params:, idempotency_key:)
+      client.post(
+        resource: RESOURCE, data: params, idempotency_key: idempotency_key
+      )
     end
 
     def retrieve(id:)

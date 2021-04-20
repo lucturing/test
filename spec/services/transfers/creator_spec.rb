@@ -13,7 +13,7 @@ RSpec.describe Transfers::Creator do
       to_type: to.class.to_s,
       service: 'standard',
       amount_in_cents: 10_000,
-      process_at: Transfers::Processor.next_standard_time.iso8601,
+      process_on: Transfers::Processor.next_standard_time.to_date.iso8601,
       notes: 'This is for my conscience'
     }
   end
@@ -39,7 +39,7 @@ RSpec.describe Transfers::Creator do
     it 'instantiates a new transfer object with expected attributes' do
       t = subject.transfer
       expect(t).to be_a Transfer
-      expect(t.process_at).to eq DateTime.parse(data[:process_at])
+      expect(t.process_on).to eq Date.parse(data[:process_on])
       expect(t.from).to eq account
       expect(t.to).to eq to
       expect(t.amount_in_cents).to eq 10_000
@@ -49,11 +49,11 @@ RSpec.describe Transfers::Creator do
       expect(t.notes).to eq 'This is for my conscience'
     end
 
-    it 'records an error if the process_at datetime isnt valid' do
-      data[:process_at] = nil
+    it 'records an error if the process_on datetime isnt valid' do
+      data[:process_on] = nil
       expect { subject }.to_not raise_error
       expect(subject.errors).to eq [
-           { field: 'process_at', error: 'must be a valid ISO8601 format' }
+           { field: 'process_on', error: 'must be a valid date' }
          ]
     end
   end
@@ -61,8 +61,8 @@ RSpec.describe Transfers::Creator do
   describe '#format_date' do
     it 'returns a datetime object from the provided string at the right hour for processing' do
       Timecop.freeze(Time.parse('2020-07-08')) do
-        expect(subject.format_date(Time.now.utc.iso8601)).to eq Time.parse(
-             '2020-07-08 10:45:00 PST'
+        expect(subject.format_date(Time.now.utc.iso8601)).to eq Date.parse(
+             '2020-07-08'
            )
       end
     end
@@ -70,7 +70,7 @@ RSpec.describe Transfers::Creator do
     it 'rescues the error but records it if its an invalid date' do
       subject.format_date(nil)
       expect(subject.errors).to eq [
-           { field: 'process_at', error: 'must be a valid ISO8601 format' }
+           { field: 'process_on', error: 'must be a valid date' }
          ]
     end
   end
@@ -85,7 +85,7 @@ RSpec.describe Transfers::Creator do
           to_id: counterparty.id,
           service: 'standard',
           amount_in_cents: 1_000_001,
-          process_at: Transfers::Processor.next_standard_time.iso8601
+          process_on: Transfers::Processor.next_standard_time.to_date
         }
       end
 
@@ -94,7 +94,8 @@ RSpec.describe Transfers::Creator do
         expect(subject.errors).to eq [
              {
                field: 'amount_in_cents',
-               error: 'This exceeds your daily transfer limit of $10,000.00.'
+               error:
+                 'This ACH will exceed your $10,000.00 daily limit. Change the send date or lower the amount.'
              }
            ]
       end
@@ -109,7 +110,7 @@ RSpec.describe Transfers::Creator do
           to_type: to.class.to_s,
           service: 'standard',
           amount_in_cents: 1_000_001,
-          process_at: Transfers::Processor.next_standard_time.iso8601
+          process_on: Transfers::Processor.next_standard_time.iso8601
         }
       end
 
@@ -129,7 +130,7 @@ RSpec.describe Transfers::Creator do
         to_id: counterparty.id,
         service: 'standard',
         amount_in_cents: 10_000,
-        process_at: Transfers::Processor.next_standard_time.iso8601
+        process_on: Transfers::Processor.next_standard_time.iso8601
       }
     end
     it 'appends errors to the errors collection if there are conflicts' do
@@ -164,7 +165,7 @@ RSpec.describe Transfers::Creator do
       it 'validates the necessary things' do
         expect(subject).to receive(:validate_from)
         expect(subject).to receive(:validate_to)
-        expect(subject).to receive(:validate_process_at)
+        expect(subject).to receive(:validate_process_on)
         expect(subject).to receive(:validate_amount)
         subject.create
       end
@@ -192,7 +193,7 @@ RSpec.describe Transfers::Creator do
             to_type: account.class.to_s,
             service: 'standard',
             amount_in_cents: 10_000,
-            process_at: Transfers::Processor.next_standard_time.iso8601,
+            process_on: Transfers::Processor.next_standard_time.iso8601,
             disbursements: [
               { amount_in_cents: 5000, to_id: to.id, to_type: to.class.to_s }
             ]
@@ -227,7 +228,7 @@ RSpec.describe Transfers::Creator do
             to_type: to.class.to_s,
             service: 'standard',
             amount_in_cents: 10_000,
-            process_at: Transfers::Processor.next_standard_time.iso8601,
+            process_on: Transfers::Processor.next_standard_time.iso8601,
             process_now: true
           }
         end
@@ -249,7 +250,7 @@ RSpec.describe Transfers::Creator do
             to_type: to.class.to_s,
             service: 'standard',
             amount_in_cents: 10_000,
-            process_at: Transfers::Processor.next_standard_time.iso8601,
+            process_on: Transfers::Processor.next_standard_time.iso8601,
             process_now: false
           }
         end
@@ -270,14 +271,14 @@ RSpec.describe Transfers::Creator do
           to_id: counterparty.id,
           service: 'standard',
           amount_in_cents: 10_000,
-          process_at: Transfers::Processor.next_standard_time.iso8601
+          process_on: Transfers::Processor.next_standard_time.iso8601
         }
       end
 
       it 'validates the necessary things' do
         expect(subject).to receive(:validate_from)
         expect(subject).to receive(:validate_to)
-        expect(subject).to receive(:validate_process_at)
+        expect(subject).to receive(:validate_process_on)
         expect(subject).to receive(:validate_amount)
         expect(subject).to receive(:validate_conflicts)
         subject.create
@@ -312,7 +313,7 @@ RSpec.describe Transfers::Creator do
             to_id: counterparty.id,
             service: 'standard',
             amount_in_cents: 10_000,
-            process_at: Transfers::Processor.next_standard_time.iso8601,
+            process_on: Transfers::Processor.next_standard_time.iso8601,
             process_now: true
           }
         end
@@ -332,7 +333,7 @@ RSpec.describe Transfers::Creator do
             to_id: account.id,
             service: 'standard',
             amount_in_cents: 10_000,
-            process_at: Transfers::Processor.next_standard_time.iso8601
+            process_on: Transfers::Processor.next_standard_time.iso8601
           }
         end
 
@@ -359,7 +360,7 @@ RSpec.describe Transfers::Creator do
             to_id: to.id,
             service: 'standard',
             amount_in_cents: 10_000,
-            process_at: Transfers::Processor.next_standard_time.iso8601
+            process_on: Transfers::Processor.next_standard_time.iso8601
           }
         end
 

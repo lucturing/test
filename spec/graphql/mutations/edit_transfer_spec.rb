@@ -12,7 +12,7 @@ describe Mutations::EditTransfer do
       from_type: from.class.to_s,
       to_id: to.id,
       to_type: to.class.to_s,
-      process_at: 10.minutes.from_now.iso8601,
+      process_on: Date.today.iso8601,
       service: 'standard',
       process_now: false,
       notes: 'Hello i am note'
@@ -76,7 +76,7 @@ describe Mutations::EditTransfer do
                {
                  path: %w[attributes amountInCents],
                  message:
-                   'This exceeds your daily transfer limit of $10,000.00.'
+                   'This ACH will exceed your $10,000.00 daily limit. Change the send date or lower the amount.'
                }
              ]
            )

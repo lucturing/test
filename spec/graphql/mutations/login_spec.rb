@@ -14,12 +14,225 @@ describe Mutations::Login do
         verify = AuthToken.verify(resp[:token])
         expect(verify.payload[:pfm_user_id]).to eq pfm_user.id
       end
+
+      context 'when device is not recognized as belonging to this user' do
+        context '2fa feature flag enabled' do
+          before do
+            allow_any_instance_of(described_class).to receive(
+              :app_version_supports_2fa?
+            ).and_return true
+
+            allow_any_instance_of(described_class).to receive(
+              :feature_flag_2fa_enabled?
+            ).and_return true
+          end
+
+          it 'requires 2fa login before proceeding' do
+            resp =
+              subject.resolve(
+                email: user.email, password: 'P@ssw0rd', duuid: 'new_duuid'
+              )
+            expect(resp[:token]).to eq nil
+            expect(resp[:errors]).to eq [
+                 {
+                   message: 'Requires two-factor authentication.',
+                   path: %w[attributes login]
+                 }
+               ]
+            expect(resp[:requires_2fa]).to be true
+          end
+        end
+
+        context '2fa feature flag disabled' do
+          before do
+            allow_any_instance_of(described_class).to receive(
+              :app_version_supports_2fa?
+            ).and_return true
+
+            allow_any_instance_of(described_class).to receive(
+              :feature_flag_2fa_enabled?
+            ).and_return false
+          end
+          it 'allows sign-in' do
+            resp =
+              subject.resolve(
+                email: user.email, password: 'P@ssw0rd', duuid: 'new_duuid'
+              )
+            expect(resp[:token]).to_not eq nil
+            verify = AuthToken.verify(resp[:token])
+            expect(verify.payload[:pfm_user_id]).to eq pfm_user.id
+          end
+        end
+
+        context 'user app version does not support 2fa' do
+          before do
+            allow_any_instance_of(described_class).to receive(
+              :app_version_supports_2fa?
+            ).and_return false
+
+            allow_any_instance_of(described_class).to receive(
+              :feature_flag_2fa_enabled?
+            ).and_return true
+          end
+          it 'allows sign-in' do
+            resp =
+              subject.resolve(
+                email: user.email, password: 'P@ssw0rd', duuid: 'new_duuid'
+              )
+            expect(resp[:token]).to_not eq nil
+            verify = AuthToken.verify(resp[:token])
+            expect(verify.payload[:pfm_user_id]).to eq pfm_user.id
+          end
+        end
+      end
+
+      context 'when failed login info exists' do
+        context 'login_locked_at is < 30 minutes ago' do
+          let!(:user) do
+            create(
+              :user,
+              pfm_user: pfm_user,
+              failed_login_count: 5,
+              login_locked_at: Time.current - 20.minutes,
+              first_recent_failed_login_at: Time.current - 40.minutes
+            )
+          end
+
+          it 'should not return an auth token' do
+            allow_any_instance_of(described_class).to receive(
+              :app_version_supports_2fa?
+            ).and_return true
+
+            allow_any_instance_of(described_class).to receive(
+              :feature_flag_2fa_enabled?
+            ).and_return true
+
+            resp = subject.resolve(email: pfm_user.email, password: 'P@ssw0rd')
+            expect(resp[:token]).to eq nil
+            expect(resp[:login_locked]).to eq true
+            expect(resp[:requires_2fa]).to eq false
+            expect(resp[:remaining_login_attempts]).to eq 0
+            expect(resp[:errors]).to eq [
+                 {
+                   path: %w[attributes login],
+                   message: 'Has been temporarily disabled'
+                 }
+               ]
+          end
+
+          context 'feature flag is disabled' do
+            it 'should return an auth token with the encoded pfm user id' do
+              allow_any_instance_of(described_class).to receive(
+                :app_version_supports_2fa?
+              ).and_return true
+
+              allow_any_instance_of(described_class).to receive(
+                :feature_flag_2fa_enabled?
+              ).and_return false
+
+              resp = subject.resolve(email: user.email, password: 'P@ssw0rd')
+              expect(resp[:token]).to_not eq nil
+              verify = AuthToken.verify(resp[:token])
+              expect(verify.payload[:pfm_user_id]).to eq pfm_user.id
+            end
+          end
+
+          context 'user app version does not support 2FA' do
+            let(:user_app_version) { '2.7.0' }
+
+            it 'should return an auth token with the encoded pfm user id' do
+              resp = subject.resolve(email: user.email, password: 'P@ssw0rd')
+              expect(resp[:token]).to_not eq nil
+              verify = AuthToken.verify(resp[:token])
+              expect(verify.payload[:pfm_user_id]).to eq pfm_user.id
+            end
+          end
+        end
+
+        context 'login_locked_at is > 30 minutes ago' do
+          let!(:user) do
+            create(
+              :user,
+              pfm_user: pfm_user,
+              failed_login_count: 5,
+              login_locked_at: Time.current - 31.minutes,
+              first_recent_failed_login_at: Time.current - 40.minutes
+            )
+          end
+
+          it 'should clear any failed login attributes from User model' do
+            expect do
+              subject.resolve(email: pfm_user.email, password: 'P@ssw0rd')
+            end.to change {
+              user.reload.slice(
+                :failed_login_count,
+                :login_locked_at,
+                :first_recent_failed_login_at
+              )
+            }.to(
+              'failed_login_count' => 0,
+              'login_locked_at' => nil,
+              'first_recent_failed_login_at' => nil
+            )
+          end
+
+          it 'should return an auth token with the encoded pfm user ID' do
+            resp = subject.resolve(email: pfm_user.email, password: 'P@ssw0rd')
+            expect(resp[:token]).to_not eq nil
+            verify = AuthToken.verify(resp[:token])
+            expect(verify.payload[:pfm_user_id]).to eq pfm_user.id
+          end
+        end
+      end
     end
 
     context 'invalid password' do
       it 'should not return an auth token' do
         resp = subject.resolve(email: user.email, password: 'bogus')
         expect(resp[:token]).to eq nil
+        expect(resp[:remaining_login_attempts]).to eq(
+          User::LOGIN_RETRY_LIMIT - 1
+        )
+        expect(resp[:login_locked]).to eq false
+        expect(resp[:requires_2fa]).to eq false
+      end
+
+      it 'should set first_recent_failed_login_at and failed_login_count' do
+        Timecop.freeze(Time.now.beginning_of_minute) do
+          subject.resolve(email: user.email, password: 'bogus')
+          user.reload
+          expect(user.first_recent_failed_login_at).to eq Time.now
+          expect(user.failed_login_count).to eq 1
+        end
+      end
+
+      context 'user exceeds login attempt limit' do
+        let(:user) do
+          create :user,
+                 first_recent_failed_login_at: 1.minute.ago,
+                 failed_login_count: User::LOGIN_RETRY_LIMIT - 1
+        end
+
+        it 'should not return an auth token' do
+          resp = subject.resolve(email: user.email, password: 'bogus')
+          expect(resp[:token]).to eq nil
+          expect(resp[:errors]).to eq [
+               {
+                 path: %w[attributes password],
+                 message: 'Incorrect email or password'
+               }
+             ]
+          expect(resp[:remaining_login_attempts]).to eq(0)
+        end
+
+        it 'should lock the user out of login' do
+          Timecop.freeze(Time.now.beginning_of_minute) do
+            subject.resolve(email: user.email, password: 'bogus')
+            user.reload
+            expect(user.login_locked_at).to eq Time.now
+            expect(user.failed_login_count).to eq 5
+          end
+        end
       end
     end
   end
@@ -33,6 +246,9 @@ describe Mutations::Login do
       it 'should not return an auth token' do
         resp = subject.resolve(email: pfm_user.email, password: 'bogus')
         expect(resp[:token]).to eq nil
+        expect(resp[:login_locked]).to eq false
+        expect(resp[:requires_2fa]).to eq false
+        expect(resp[:remaining_login_attempts]).to eq nil
       end
     end
 

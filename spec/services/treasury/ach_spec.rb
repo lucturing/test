@@ -61,9 +61,11 @@ RSpec.describe Treasury::Ach do
     it 'calls the TP client and returns the expected response' do
       params = { foo: 'bar' }
       expect(subject.client).to receive(:post).with(
-        resource: Treasury::Ach::RESOURCE, data: params
+        resource: Treasury::Ach::RESOURCE, data: params, idempotency_key: '123'
       ).and_return Treasury::Response.new(OpenStruct.new(body: {}.to_json))
-      expect(subject.create(params)).to be_a Treasury::Response
+      expect(
+        subject.create(params: params, idempotency_key: '123')
+      ).to be_a Treasury::Response
     end
   end
 

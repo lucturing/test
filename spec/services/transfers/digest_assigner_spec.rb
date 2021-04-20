@@ -8,7 +8,7 @@ RSpec.describe Transfers::DigestAssigner do
       from: create(:counterparty, creator: user),
       to: user.main_account,
       amount_in_cents: 10,
-      process_at: Time.now.utc,
+      process_on: Time.now.utc,
       processed_at: Time.now.utc,
       status: 'sent',
       creator: user
@@ -27,7 +27,7 @@ RSpec.describe Transfers::DigestAssigner do
       expect { subject.process }.to change(TransferDigest, :count).by(1)
       expect(subject.digest.obj_ids).to eq [transfer.id.to_s]
       expect(subject.digest.user).to eq user
-      expect(subject.digest.process_date).to eq transfer.process_at.to_date
+      expect(subject.digest.process_date).to eq transfer.process_on
     end
 
     it 'appends the transfer id to an existing digest' do

@@ -46,14 +46,10 @@ RSpec.describe GoalLedgerItem, type: :model do
           goal_ledger_item.update!(debit_amount_in_cents: 8_675_309)
 
           expect(message_handler).to have_received(:do_stuff_with).with(
-            id: goal_ledger_item.id,
-            user_id: user.id.to_s,
-            amount_changed?: true
+            id: goal_ledger_item.id, user_id: user.id, amount_changed?: true
           ).once
           expect(message_handler).to have_received(:do_stuff_with).with(
-            id: goal_ledger_item.id,
-            user_id: partner.id.to_s,
-            amount_changed?: true
+            id: goal_ledger_item.id, user_id: partner.id, amount_changed?: true
           ).once
         end
       end
@@ -65,14 +61,10 @@ RSpec.describe GoalLedgerItem, type: :model do
           goal_ledger_item.save!
 
           expect(message_handler).to have_received(:do_stuff_with).with(
-            id: goal_ledger_item.id,
-            user_id: user.id.to_s,
-            amount_changed?: true
+            id: goal_ledger_item.id, user_id: user.id, amount_changed?: true
           ).once
           expect(message_handler).to have_received(:do_stuff_with).with(
-            id: goal_ledger_item.id,
-            user_id: partner.id.to_s,
-            amount_changed?: true
+            id: goal_ledger_item.id, user_id: partner.id, amount_changed?: true
           ).once
         end
       end

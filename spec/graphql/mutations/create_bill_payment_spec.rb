@@ -56,6 +56,7 @@ describe Mutations::CreateBillPayment do
       end
 
       it 'returns an error if the bill counterparty doesnt belong to the account' do
+        user.update(tp_person_id: 'abc123')
         bcp.update(account: create(:account))
         expect(subject.resolve(bp_args)).to eq OpenStruct.new(
              bill_payment: nil,
@@ -69,24 +70,35 @@ describe Mutations::CreateBillPayment do
            )
       end
 
-      it 'returns an error if the amount is over the limit' do
-        expect_any_instance_of(Treasury::BillPayment).to receive(
-          :create
-        ).and_return OpenStruct.new(
-                                      data:
-                                        OpenStruct.new(
-                                          error:
-                                            'Payment amount exceeds the transaction limit.'
-                                        )
-                                    )
+      it 'returns an error if the amount is under the limit' do
         user.update(tp_person_id: 'abc123')
-        expect(subject.resolve(bp_args)).to eq OpenStruct.new(
+        expect(
+          subject.resolve(bp_args.merge(amount_in_cents: 499))
+        ).to eq OpenStruct.new(
              bill_payment: nil,
              send_status: nil,
              errors: [
                {
                  path: %w[attributes amountInCents],
-                 message: 'Amount exceeds the limit for mailing a check.'
+                 message:
+                   'Amount must be at least $5 for us to send this check on your behalf.'
+               }
+             ]
+           )
+      end
+
+      it 'returns an error if the amount is over the limit' do
+        user.update(tp_person_id: 'abc123')
+        expect(
+          subject.resolve(bp_args.merge(amount_in_cents: 1_000_001))
+        ).to eq OpenStruct.new(
+             bill_payment: nil,
+             send_status: nil,
+             errors: [
+               {
+                 path: %w[attributes amountInCents],
+                 message:
+                   'Amount exceeds the $10,000 limit for mailing a check.'
                }
              ]
            )

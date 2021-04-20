@@ -6,16 +6,18 @@
 #  amount_in_cents          :integer          not null
 #  canceled_at              :datetime
 #  canceled_by_user         :boolean          default(FALSE)
-#  completion_estimate      :datetime
+#  completion_estimate      :date
 #  context                  :string           default("transfer"), not null
 #  counterparty_notified_at :datetime
 #  creator_type             :string           not null
 #  effective_date           :date
 #  error_message            :string
 #  from_type                :string           not null
+#  idempotency_key          :string           not null
 #  notes                    :text
 #  process_at               :datetime
 #  process_now              :boolean          default(FALSE), not null
+#  process_on               :date
 #  processed_at             :datetime
 #  service                  :string           not null
 #  status                   :string           default("hold"), not null
@@ -37,7 +39,9 @@
 #  index_transfers_on_counterparty_notified_at     (counterparty_notified_at)
 #  index_transfers_on_creator_id_and_creator_type  (creator_id,creator_type)
 #  index_transfers_on_from_id_and_from_type        (from_id,from_type)
+#  index_transfers_on_idempotency_key              (idempotency_key) UNIQUE
 #  index_transfers_on_process_at                   (process_at)
+#  index_transfers_on_process_on                   (process_on)
 #  index_transfers_on_processed_at                 (processed_at)
 #  index_transfers_on_recurring_transfer_id        (recurring_transfer_id)
 #  index_transfers_on_status                       (status)
@@ -81,8 +85,10 @@ class Transfer < ApplicationRecord
   scope :processed, -> { where.not(processed_at: nil) }
   scope :not_completed, -> { where.not(status: COMPLETED_STATUSES) }
   scope :not_canceled, -> { where.not(status: CANCELED_STATUS) }
+  scope :canceled, -> { where(status: CANCELED_STATUS) }
 
   before_create :estimate_completion
+  before_save :set_idempotency_key
   after_create :ensure_disbursements
   after_create :notify_creator_partner
   after_create :run_predictions
@@ -92,12 +98,15 @@ class Transfer < ApplicationRecord
     def enqueue_ready_transfers
       # Transfers are enqueued for 18:45 hour mark. Job runs at 18:00
       ids_to_enqueue =
-        unprocessed.not_canceled.where(
-          'process_at <= ?',
-          Time.now.utc.end_of_day
-        ).pluck(:id)
+        unprocessed.not_canceled.where('process_on <= ?', Date.today).pluck(:id)
       ids_to_enqueue.map do |id|
         Transfers::SubmittalJob.perform_later(transfer_id: id)
+      end
+      unprocessed.canceled.where.not(recurring_transfer_id: nil).where(
+        'process_on <= ?',
+        Date.today
+      ).pluck(:recurring_transfer_id).map do |id|
+        RecurringTransfers::EnsureNextTransferExistsJob.perform_later(id: id)
       end
       ids_to_enqueue
     end
@@ -124,6 +133,10 @@ class Transfer < ApplicationRecord
     end
   end
 
+  def set_idempotency_key
+    self.idempotency_key = SecureRandom.hex unless idempotency_key.present?
+  end
+
   def should_update_prediction_data?
     saved_change_to_amount_in_cents? || saved_change_to_completion_estimate? ||
       saved_change_to_status? || saved_change_to_transaction_appeared_at?
@@ -141,8 +154,8 @@ class Transfer < ApplicationRecord
   end
 
   def can_process_now?
-    return false unless process_at
-    process_at.to_date <= Date.today
+    return false unless process_on.present?
+    process_on <= Date.today
   end
 
   def estimate_completion
@@ -276,6 +289,11 @@ class Transfer < ApplicationRecord
       update(
         status: 'canceled', canceled_at: Time.now.utc, canceled_by_user: by_user
       )
+    end
+    if recurring_transfer_id
+      RecurringTransfers::EnsureNextTransferExistsJob.set(
+        wait_until: 5.minutes.from_now
+      ).perform_later(id: recurring_transfer_id)
     end
   end
 

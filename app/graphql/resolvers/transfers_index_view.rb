@@ -26,7 +26,7 @@ module Resolvers
       ids =
         ::Transfer.where(
           creator_id: user_ids, status: %w[hold pending processing sent]
-        ).where('process_at >= ?', 1.week.ago).includes(:trans)
+        ).where('process_on >= ?', 1.week.ago).includes(:trans)
           .map { |transfer| transfer.trans.empty? ? transfer.id : nil }.compact
 
       ids <<

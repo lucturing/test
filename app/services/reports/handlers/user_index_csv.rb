@@ -89,7 +89,8 @@ module Reports
           'Primary is PFM',
           'Partner is PFM',
           'Primary First Product',
-          'Partner First Product'
+          'Partner First Product',
+          'Application Submitted Att'
         ]
       end
 
@@ -228,7 +229,8 @@ module Reports
           user.pfm_user.env_initialized_on.present?,
           user.partner&.pfm_user&.env_initialized_on.present?,
           user_first_product,
-          partner_first_product
+          partner_first_product,
+          user.account_applications.order(:created_at).last&.created_at&.iso8601
         ]
       end
 

@@ -35,7 +35,7 @@ RSpec.describe PendingDisbursement, type: :model do
       to: goal,
       amount_in_cents: 10_000,
       creator: user,
-      process_at: 3.days.ago,
+      process_on: 3.days.ago,
       completion_estimate: Date.today
     )
   end
