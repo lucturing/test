@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_04_19_215403) do
+ActiveRecord::Schema.define(version: 2021_04_21_153232) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -356,6 +356,7 @@ ActiveRecord::Schema.define(version: 2021_04_19_215403) do
     t.text "notes"
     t.string "amount_basis"
     t.datetime "autopay_enabled_at"
+    t.integer "original_bill_id"
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
     t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"

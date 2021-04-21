@@ -60,6 +60,10 @@ module Mutations
     argument :notes,
              String,
              required: false, description: 'Any notes about the bill'
+    argument :original_bill_id,
+             ID,
+             required: false,
+             description: 'The original bill that this bill replaces'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true

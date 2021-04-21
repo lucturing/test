@@ -69,4 +69,9 @@ class ExternalAccount < ApplicationRecord
   def update_from_source
     ExternalAccounts::LiabilityUpdater.new(external_account: self).update
   end
+
+  def can_be_relinked
+    return false unless plaid_access_token.present?
+    !linked # cant be relinked if already linked
+  end
 end
