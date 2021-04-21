@@ -18,7 +18,7 @@ module Mutations
           )
         end
 
-        xfer = RecurringTransfer.find_by(creator_id: id)
+        xfer = RecurringTransfer.find_by(id: id)
         AdminLog.create(
           action: 'Mutations::Admin::AdminDeleteRecurringTransfer',
           params: { id: id },
