@@ -20,7 +20,7 @@ module Resolvers
           conversation_id: context.dig(:log_params, :conversation_id)
         )
         rt =
-          RecurringTransfer.where(
+          ::RecurringTransfer.where(
             creator_id: [user.id, user.partner&.id].compact
           )
         OpenStruct.new(

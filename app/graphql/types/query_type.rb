@@ -90,6 +90,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_transfers, resolver: Resolvers::Admin::Transfers
   field :admin_recurring_transfers,
         resolver: Resolvers::Admin::RecurringTransfers
+  field :admin_recurring_transfer, resolver: Resolvers::Admin::RecurringTransfer
   field :admin_recurring_transfer_schedule,
         resolver: Resolvers::Admin::RecurringTransferSchedule
 end
