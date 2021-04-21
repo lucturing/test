@@ -3,12 +3,12 @@ module Resolvers
     class RecurringTransfer < BaseResolver
       type Types::AdminRecurringTransferType, null: true
 
-      argument :rec_xfer_id, ID, required: true
+      argument :id, ID, required: true
 
-      def resolve(rec_xfer_id:)
+      def resolve(id:)
         return ::RecurringTransfer.none unless current_admin
 
-        ::RecurringTransfer.find_by(id: rec_xfer_id)
+        ::RecurringTransfer.find_by(id: id)
       end
     end
   end
