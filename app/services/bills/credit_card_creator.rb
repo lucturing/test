@@ -52,7 +52,11 @@ module Bills
             ),
           split_data: split_data.present? ? JSON.parse(split_data) : []
         )
-      @bill.amount_in_cents = @bill.next_credit_card_payment_amount_in_cents
+      if amount_basis == 'other'
+        @bill.amount_in_cents = amount_in_cents
+      else
+        @bill.amount_in_cents = @bill.next_credit_card_payment_amount_in_cents
+      end
       @bill
     end
 
