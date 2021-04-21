@@ -30,6 +30,10 @@ module Mutations
              String,
              required: false,
              description: 'The name of the object being promoted from bill info'
+    argument :original_bill_id,
+             ID,
+             required: false,
+             description: 'The original bill that this bill replaces'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -40,7 +44,8 @@ module Mutations
       amount_basis:,
       amount_in_cents: nil,
       split_data: '',
-      bill_info_name: nil
+      bill_info_name: nil,
+      original_bill_id: nil
     )
       unless current_user
         return(
@@ -114,7 +119,8 @@ module Mutations
           amount_basis: amount_basis,
           account: account,
           amount_in_cents: amount_in_cents,
-          split_data: split_data
+          split_data: split_data,
+          original_bill_id: original_bill_id
         )
       creator.create
       if creator.bill.persisted?
