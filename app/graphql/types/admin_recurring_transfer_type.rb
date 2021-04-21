@@ -30,7 +30,7 @@ module Types
     field :month_two, Integer, null: true
     field :starts_at, String, null: true
     def starts_at
-      @object.starts_at.iso8601
+      @object.starts_at&.iso8601
     end
 
     field :transfers, [Types::TransferType], null: true
