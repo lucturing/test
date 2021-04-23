@@ -42,6 +42,18 @@ module Transactions
         return false
       end
 
+      # reload the goal just to make super sure about the balance
+      ending_amount = goal.reload.balance_in_cents - amount_in_cents.abs
+
+      if ending_amount < 0
+        @errors <<
+          {
+            tx:
+              'Cannot be associated - goal balance would be in the negative after applying'
+          }
+        return false
+      end
+
       goal.goal_ledger_items.create!(
         source: tx,
         credit_amount_in_cents: 0,
