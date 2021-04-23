@@ -7,7 +7,7 @@ module Resolvers
 
       def resolve(id:)
         return ::Transfer.none unless current_admin
-        ::Transfer.find(id)
+        ::Transfer.find_by(id: id)
       end
     end
   end
