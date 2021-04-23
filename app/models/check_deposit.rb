@@ -134,7 +134,7 @@ class CheckDeposit < ApplicationRecord
 
     front_response =
       Treasury::Response.new(
-        Treasury::File.new.client.connection.post do |req|
+        Treasury::File.new.client.write_connection.post do |req|
           req.url '/file'
           req.headers['Content-Type'] = 'image/jpeg'
           req.body = File.read(front_path)
@@ -149,7 +149,7 @@ class CheckDeposit < ApplicationRecord
 
     back_response =
       Treasury::Response.new(
-        Treasury::File.new.client.connection.post do |req|
+        Treasury::File.new.client.write_connection.post do |req|
           req.url '/file'
           req.headers['Content-Type'] = 'image/jpeg'
           req.body = File.read(back_path)
