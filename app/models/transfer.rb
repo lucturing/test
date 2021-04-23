@@ -70,6 +70,9 @@ class Transfer < ApplicationRecord
                         :service,
                         :creator_id,
                         :creator_type
+
+  validates :amount_in_cents, numericality: { greater_than_or_equal_to: 0 }
+
   CANCELED_STATUS = 'canceled'
   SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
   DEFAULT_SERVICE = 'standard'

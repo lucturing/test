@@ -14,7 +14,7 @@ module Transactions
       tx.account_id == goal.primary_account.id
     end
 
-    def apply
+    def apply(allow_credit: false)
       unless valid?
         @errors << { goal: 'Does not have access to that account' }
         return false
@@ -25,7 +25,7 @@ module Transactions
         return false
       end
 
-      if tx.credit?
+      if !allow_credit && tx.credit?
         @errors <<
           {
             tx:
