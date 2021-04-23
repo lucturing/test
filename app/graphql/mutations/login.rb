@@ -84,7 +84,7 @@ module Mutations
       user = pfm_user.user
 
       if !user
-        pending_invitation = Invitation.find_by(email: email)
+        pending_invitation = Invitation.unclaimed.find_by(email: email)
         if pending_invitation
           return(
             {
