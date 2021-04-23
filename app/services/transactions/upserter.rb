@@ -89,8 +89,9 @@ module Transactions
 
       tx.update(update_params)
 
-      Transfers::Disburser.new(tx: tx).process if run_transfer_disbursements
-      if run_bill_payment_adjustments
+      if run_transfer_disbursements
+        Transfers::Disburser.new(tx: tx).process
+      elsif run_bill_payment_adjustments
         GoalAdjuster.new(tx: tx, goal: tx.goal).apply
       end
       tx
