@@ -54,6 +54,10 @@ class Goal < ApplicationRecord
     archived_at.nil?
   end
 
+  def archived?
+    !active?
+  end
+
   def balance_in_cents
     goal_ledger_items.order(created_at: :desc).first&.ending_balance_in_cents ||
       0
