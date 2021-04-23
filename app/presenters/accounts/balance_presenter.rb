@@ -31,7 +31,7 @@ module Accounts
     end
 
     def goals
-      @goals ||= account.goals.includes(:goal_ledger_items)
+      @goals ||= account.goals.active.includes(:goal_ledger_items)
     end
 
     def savings_balance
