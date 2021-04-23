@@ -97,6 +97,8 @@ class Types::MutationType < Types::BaseObject
   field :admin_create_conversation,
         mutation: Mutations::Admin::AdminCreateConversation
   field :admin_create_report, mutation: Mutations::Admin::AdminCreateReport
+  field :admin_edit_closure_reason,
+        mutation: Mutations::Admin::EditClosureReason
   field :admin_edit_cohort, mutation: Mutations::Admin::EditCohort
   field :admin_edit_content_update,
         mutation: Mutations::Admin::EditContentUpdate
