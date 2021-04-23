@@ -61,6 +61,24 @@ module Mutations
         )
       end
 
+      ## check that the email on the invitation doesnt already exist as a user and already have a partner
+      existing = PfmUser.find_by(email: invitation.email)&.user
+      if existing && existing.partner.present?
+        return(
+          OpenStruct.new(
+            errors: [
+              error_response(
+                'claim_token',
+                "#{invitation.email} already has a partner"
+              )
+            ],
+            user: nil,
+            auth_token: nil,
+            temp_pass: nil
+          )
+        )
+      end
+
       if current_user
         user = current_user
         user.update(user_type: 'partner')

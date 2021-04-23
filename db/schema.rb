@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_04_21_153232) do
+ActiveRecord::Schema.define(version: 2021_04_23_175801) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1273,7 +1273,7 @@ ActiveRecord::Schema.define(version: 2021_04_21_153232) do
     t.index ["ivr_key_1"], name: "index_users_on_ivr_key_1"
     t.index ["ivr_key_2"], name: "index_users_on_ivr_key_2"
     t.index ["locked_at"], name: "index_users_on_locked_at"
-    t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
+    t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id", unique: true
     t.index ["tp_id"], name: "index_users_on_tp_id"
     t.index ["tp_person_id"], name: "index_users_on_tp_person_id"
     t.index ["verified_at"], name: "index_users_on_verified_at"
