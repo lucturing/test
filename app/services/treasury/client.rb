@@ -47,7 +47,7 @@ module Treasury
       content_type: 'application/json'
     )
       Response.new(
-        connection.get do |req|
+        read_connection.get do |req|
           req.url format_url(resource)
           req.headers['Content-Type'] = content_type
           req.headers['X-Idempotency-Key'] = idempotency_key if idempotency_key
