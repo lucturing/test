@@ -32,7 +32,8 @@ module Activity
         if transaction.credit? &&
              transaction.transfer&.completion_estimate.present?
           Activity::AsyncProcessJob.set(
-            wait_until: transaction.transfer.completion_estimate
+            wait_until:
+              transaction.transfer.completion_estimate.beginning_of_day
           ).perform_later(activity_event_id: id)
         else
           process

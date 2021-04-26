@@ -1,14 +1,15 @@
 class AlertsPresenter
-  attr_accessor :user
+  attr_accessor :user, :context
 
-  def initialize(user:)
+  def initialize(user:, context: nil)
     @user = user
+    @context = context
   end
 
   def present
     obj = []
     alert_types.map do |type|
-      alerts = user.alerts.active.where(event: type).order(created_at: :desc)
+      alerts = scoped_alerts.where(event: type).order(created_at: :desc)
 
       if alerts.one?
         p = present_single(alerts.first)
@@ -29,7 +30,7 @@ class AlertsPresenter
   end
 
   def alert_types
-    user.alerts.active.pluck(:event).uniq
+    scoped_alerts.pluck(:event).uniq
   end
 
   def present_single(alert)
@@ -90,5 +91,14 @@ class AlertsPresenter
 
   def partner_name
     user.partner&.first_name || 'Your partner'
+  end
+
+  def scoped_alerts
+    @scoped_alerts ||=
+      if context.blank?
+        user.alerts.active
+      elsif context.in? %w[todo fyi]
+        user.alerts.send(context.to_sym)
+      end
   end
 end

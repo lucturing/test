@@ -7,6 +7,7 @@ module Bills
                 :amount_basis,
                 :account,
                 :amount_in_cents,
+                :original_bill_id,
                 :split_data
 
     delegate :next_payment_due_date, to: :external_account
@@ -17,7 +18,8 @@ module Bills
       amount_basis:,
       account:,
       amount_in_cents: nil,
-      split_data: nil
+      split_data: nil,
+      original_bill_id: nil
     )
       @amount_basis = amount_basis
       @user = user
@@ -25,6 +27,7 @@ module Bills
       @external_account = external_account
       @amount_in_cents = amount_in_cents
       @split_data = split_data
+      @original_bill_id = original_bill_id
       @errors = []
       build
       self
@@ -42,13 +45,18 @@ module Bills
           name: external_account.name,
           source: external_account,
           amount_basis: amount_basis,
+          original_bill_id: original_bill_id,
           bill_counterparty:
             BillCounterparty.new(
               account: account, name: external_account.name, creator: user
             ),
           split_data: split_data.present? ? JSON.parse(split_data) : []
         )
-      @bill.amount_in_cents = @bill.next_credit_card_payment_amount_in_cents
+      if amount_basis == 'other'
+        @bill.amount_in_cents = amount_in_cents
+      else
+        @bill.amount_in_cents = @bill.next_credit_card_payment_amount_in_cents
+      end
       @bill
     end
 

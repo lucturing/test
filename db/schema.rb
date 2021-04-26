@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_04_15_162202) do
+ActiveRecord::Schema.define(version: 2021_04_23_175801) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -179,6 +179,10 @@ ActiveRecord::Schema.define(version: 2021_04_15_162202) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "subtitle"
+    t.string "cta"
+    t.string "context", default: "informative"
+    t.datetime "deleted_at"
+    t.datetime "read_at"
     t.index ["actioned_at"], name: "index_alerts_on_actioned_at"
     t.index ["dismissed_at"], name: "index_alerts_on_dismissed_at"
     t.index ["event"], name: "index_alerts_on_event"
@@ -352,6 +356,7 @@ ActiveRecord::Schema.define(version: 2021_04_15_162202) do
     t.text "notes"
     t.string "amount_basis"
     t.datetime "autopay_enabled_at"
+    t.integer "original_bill_id"
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
     t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"
@@ -1268,7 +1273,7 @@ ActiveRecord::Schema.define(version: 2021_04_15_162202) do
     t.index ["ivr_key_1"], name: "index_users_on_ivr_key_1"
     t.index ["ivr_key_2"], name: "index_users_on_ivr_key_2"
     t.index ["locked_at"], name: "index_users_on_locked_at"
-    t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id"
+    t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id", unique: true
     t.index ["tp_id"], name: "index_users_on_tp_id"
     t.index ["tp_person_id"], name: "index_users_on_tp_person_id"
     t.index ["verified_at"], name: "index_users_on_verified_at"

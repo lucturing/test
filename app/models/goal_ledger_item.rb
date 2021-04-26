@@ -31,6 +31,9 @@ class GoalLedgerItem < ApplicationRecord
                         :source_id,
                         :goal_id
 
+  validates :ending_balance_in_cents,
+            numericality: { greater_than_or_equal_to: 0 }
+
   after_create :trigger_funding_level_check
   after_commit :instrument_save
 

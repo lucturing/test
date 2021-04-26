@@ -11,14 +11,17 @@ module PlaidApi
       raise Exception.new('User must be present') unless user.present?
       unless counterparty.present?
         raise Exception.new(
-                "Counterparty with id #{@params.objId} could not be found"
+                "Counterparty with id #{findable_id} could not be found"
               )
       end
     end
 
+    def findable_id
+      params.obj_id || params.counterparty_id || params.objId
+    end
+
     def find_counterparty
-      id = params.obj_id || params.counterparty_id || params.objId
-      user.counterparties.find_by(id: id)
+      user.counterparties.find_by(id: findable_id)
     end
 
     def process

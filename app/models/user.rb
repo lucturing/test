@@ -53,7 +53,7 @@
 #  index_users_on_ivr_key_1     (ivr_key_1)
 #  index_users_on_ivr_key_2     (ivr_key_2)
 #  index_users_on_locked_at     (locked_at)
-#  index_users_on_pfm_user_id   (pfm_user_id)
+#  index_users_on_pfm_user_id   (pfm_user_id) UNIQUE
 #  index_users_on_tp_id         (tp_id)
 #  index_users_on_tp_person_id  (tp_person_id)
 #  index_users_on_verified_at   (verified_at)

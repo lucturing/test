@@ -14,7 +14,7 @@ module Transactions
       tx.account_id == goal.primary_account.id
     end
 
-    def apply
+    def apply(allow_credit: false)
       unless valid?
         @errors << { goal: 'Does not have access to that account' }
         return false
@@ -25,7 +25,7 @@ module Transactions
         return false
       end
 
-      if tx.credit?
+      if !allow_credit && tx.credit?
         @errors <<
           {
             tx:
@@ -38,6 +38,18 @@ module Transactions
         @errors <<
           {
             tx: 'Cannot be associated - transaction amount exceeds goal balance'
+          }
+        return false
+      end
+
+      # reload the goal just to make super sure about the balance
+      ending_amount = goal.reload.balance_in_cents - amount_in_cents.abs
+
+      if ending_amount < 0
+        @errors <<
+          {
+            tx:
+              'Cannot be associated - goal balance would be in the negative after applying'
           }
         return false
       end

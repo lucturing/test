@@ -11,7 +11,7 @@ module Types
       @object.completed_onboarding_at&.iso8601
     end
     field :concierge, Types::AdminType, null: true
-    field :counterparties, [Types::CounterpartyType], null: true
+    field :counterparties, [Types::AdminCounterpartyType], null: true
     field :device_tokens, [Types::DeviceTokenType], null: true
     field :email, String, null: true
     field :features, [String], null: true

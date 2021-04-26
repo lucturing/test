@@ -11,7 +11,7 @@ module Treasury
       content_type: 'application/json'
     )
       Response.new(
-        connection.post do |req|
+        write_connection.post do |req|
           req.url format_url(resource)
           req.headers['Content-Type'] = content_type
           req.headers['X-Idempotency-Key'] = idempotency_key if idempotency_key
@@ -29,7 +29,7 @@ module Treasury
       content_type: 'application/json'
     )
       Response.new(
-        connection.patch do |req|
+        write_connection.patch do |req|
           req.url format_url(resource)
           req.headers['Content-Type'] = content_type
           req.headers['X-Idempotency-Key'] = idempotency_key if idempotency_key
@@ -47,7 +47,7 @@ module Treasury
       content_type: 'application/json'
     )
       Response.new(
-        connection.get do |req|
+        read_connection.get do |req|
           req.url format_url(resource)
           req.headers['Content-Type'] = content_type
           req.headers['X-Idempotency-Key'] = idempotency_key if idempotency_key
@@ -62,7 +62,7 @@ module Treasury
       "#{path[0] == '/' ? path : "/#{path}"}"
     end
 
-    def connection
+    def read_connection
       @connection ||=
         Faraday.new(url: api_url) do |connection|
           connection.adapter Faraday.default_adapter
@@ -73,6 +73,20 @@ module Treasury
           connection.options[:open_timeout] = 4
           connection.options[:read_timeout] = 12
           connection.options[:timeout] = 12
+        end
+    end
+
+    def write_connection
+      @connection ||=
+        Faraday.new(url: api_url) do |connection|
+          connection.adapter Faraday.default_adapter
+          connection.basic_auth(
+            ENV.fetch('TP_API_KEY'),
+            ENV.fetch('TP_API_SECRET')
+          )
+          connection.options[:open_timeout] = 4
+          connection.options[:read_timeout] = 15
+          connection.options[:timeout] = 25
         end
     end
   end

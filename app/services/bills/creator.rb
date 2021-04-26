@@ -28,6 +28,7 @@ module Bills
       if attrs[:split_data] && attrs[:split_data].length > 0
         @bill.split_data = JSON.parse(attrs[:split_data])
       end
+      @bill.split_data = {} unless @bill.split_data
       @bill.frequency = bill.frequency&.downcase
     end
 

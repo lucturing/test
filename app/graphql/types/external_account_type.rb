@@ -25,6 +25,7 @@ module Types
       @object.last_statement_issue_date&.iso8601
     end
     field :linked, Boolean, null: true
+    field :can_be_relinked, Boolean, null: true
     field :mask, String, null: true
     field :minimum_payment_amount_in_cents, Integer, null: true
     field :name, String, null: true
@@ -40,7 +41,5 @@ module Types
 
     field :logo_base64, String, null: true
     field :brand_color, String, null: true
-
-    field :linked, Boolean, null: true
   end
 end

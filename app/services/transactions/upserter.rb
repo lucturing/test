@@ -89,8 +89,9 @@ module Transactions
 
       tx.update(update_params)
 
-      Transfers::Disburser.new(tx: tx).process if run_transfer_disbursements
-      if run_bill_payment_adjustments
+      if run_transfer_disbursements
+        Transfers::Disburser.new(tx: tx).process
+      elsif run_bill_payment_adjustments
         GoalAdjuster.new(tx: tx, goal: tx.goal).apply
       end
       tx
@@ -102,7 +103,12 @@ module Transactions
       create_params[:goal_id] = goal&.id
       create_params[:check_deposit_id] = matched_check&.id
       create_params[:bill_payment_id] = matched_bill_payment&.id
-      tx = Tran.create(create_params)
+      begin
+        tx = Tran.create(create_params)
+      rescue ActiveRecord::RecordNotUnique
+        tx = Tran.find_by(account: account, tp_id: data.id)
+        tx = update_existing(tx)
+      end
 
       return tx unless tx.persisted?
       if tx.transfer_id

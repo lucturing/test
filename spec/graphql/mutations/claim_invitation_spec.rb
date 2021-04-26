@@ -61,6 +61,30 @@ describe Mutations::ClaimInvitation do
          )
     end
 
+    it 'returns an error response if the invitation is for an email that is already an account and has a partner' do
+      pfm = create(:pfm_user, email: invitation.email)
+      user = create(:user, pfm_user: pfm)
+      partner = create(:user)
+      Relationship.create_couple(user: user, partner: partner)
+
+      expect(
+        subject.resolve(
+          claim_token: invitation.claim_token,
+          verification_code: invitation.verification_code
+        )
+      ).to eq OpenStruct.new(
+           user: nil,
+           auth_token: nil,
+           errors: [
+             {
+               path: %w[attributes claimToken],
+               message: "#{invitation.email} already has a partner"
+             }
+           ],
+           temp_pass: nil
+         )
+    end
+
     it 'returns an error if for some reason the sender is nil' do
       invitation.sender.destroy
       expect(resolve).to eq OpenStruct.new(

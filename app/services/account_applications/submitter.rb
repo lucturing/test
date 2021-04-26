@@ -71,7 +71,7 @@ module AccountApplications
             location: 'AccountApplications::Submitter#process',
             message: 'application_submission_failed'
           )
-          retry_count += 1
+          @retry_count += 1
         end
       end
     end

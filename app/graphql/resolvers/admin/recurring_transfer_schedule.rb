@@ -8,7 +8,7 @@ module Resolvers
       def resolve(rec_tran_id:)
         return nil unless current_admin
 
-        xfer = RecurringTransfer.find_by(id: rec_tran_id)
+        xfer = ::RecurringTransfer.find_by(id: rec_tran_id)
         return nil unless xfer
 
         AdminLog.create(

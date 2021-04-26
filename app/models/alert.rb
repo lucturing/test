@@ -4,11 +4,15 @@
 #
 #  id           :bigint           not null, primary key
 #  actioned_at  :datetime
+#  context      :string           default("informative")
+#  cta          :string
+#  deleted_at   :datetime
 #  dismissed_at :datetime
 #  event        :string           not null
 #  expired_at   :datetime
 #  expires_at   :datetime
 #  meta         :jsonb            not null
+#  read_at      :datetime
 #  source_type  :string
 #  subtitle     :string
 #  title        :string           not null
@@ -32,16 +36,27 @@ class Alert < ApplicationRecord
   belongs_to :user
   belongs_to :source, polymorphic: true, optional: true
 
-  scope :active, -> { all.undismissed.unactioned.unexpired }
+  enum context: { informative: 'informative', actionable: 'actionable' }
+
+  scope :active, -> { all.undismissed.unactioned.unexpired.undeleted }
+  scope :undeleted, -> { where(deleted_at: nil) }
+  scope :unread, -> { where(read_at: nil) }
   scope :undismissed, -> { where(dismissed_at: nil) }
   scope :unactioned, -> { where(actioned_at: nil) }
   scope :unexpired, -> { where(expired_at: nil) }
 
+  scope :deleted, -> { where.not(deleted_at: nil) }
+  scope :read, -> { where.not(read_at: nil) }
   scope :dismissed, -> { where.not(dismissed_at: nil) }
   scope :actioned, -> { where.not(actioned_at: nil) }
   scope :expired, -> { where.not(expired_at: nil) }
 
   scope :to_expire, -> { active.where('expires_at < ?', Time.now.utc) }
+
+  scope :todo, -> { active.actionable }
+  scope :fyi, -> { unexpired.undeleted.where.not(id: todo.select(:id)) }
+
+  validates :cta, presence: true, if: :actionable?
 
   before_create :set_long_range_expiration
 

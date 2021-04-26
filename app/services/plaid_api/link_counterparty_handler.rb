@@ -78,6 +78,10 @@ module PlaidApi
 
       attempt_treasury_sync(existing) unless existing.tp_id.present?
 
+      if existing.reload.tp_id && !existing.auth_passed?
+        existing.update(plaid_verification_status: 'verified')
+      end
+
       existing
     end
 
