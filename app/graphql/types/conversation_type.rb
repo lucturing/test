@@ -1,5 +1,5 @@
 class Types::ConversationType < Types::BaseObject
-  field :id, ID, null: true
+  implements Types::Interface::Model
   field :chat_enabled, Boolean, null: true
   field :source_type, String, null: true
   field :source_id, ID, null: true

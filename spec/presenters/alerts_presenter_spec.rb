@@ -37,12 +37,48 @@ RSpec.describe AlertsPresenter do
            user: user, title: 'deleted_informative'
   end
 
-  let!(:other_user) { create :user }
+  let!(:other_user) { create :user, :with_partner }
   let!(:other_user_alert) do
     create :alert, :actionable, user: other_user, title: 'other_alert'
   end
-  let!(:other_user_info) do
-    create :alert, :informative, user: other_user, title: 'other_info'
+
+  describe 'cta attribute' do
+    let(:presenter) { described_class.new(user: other_user) }
+    context 'no CTA defined for this event' do
+      it 'is null' do
+        expect(presenter.present.first[:cta]).to be nil
+      end
+    end
+
+    context 'a CTA is defined for this event' do
+      let!(:other_user_alert) do
+        create :alert,
+               :actionable,
+               user: other_user,
+               title: 'other_alert',
+               event: 'pmf_survey_triggered'
+      end
+
+      it 'returns the CTA' do
+        expect(presenter.present.first[:cta]).to eq 'Share feedback'
+      end
+    end
+
+    context 'a CTA referencing a partner name is defined for this event' do
+      let!(:other_user_alert) do
+        create :alert,
+               :actionable,
+               user: other_user,
+               title: 'other_alert',
+               event: 'goal_target_reached'
+      end
+
+      it 'returns the CTA with partner name interpolated' do
+        expect(presenter.present.first[:cta]).to eq "Celebrate with #{
+             other_user.partner.first_name
+           }. 🥂"
+      end
+    end
   end
 
   describe 'context argument' do

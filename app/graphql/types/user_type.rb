@@ -1,6 +1,7 @@
 module Types
   class UserType < BaseObject
     description 'A user record'
+    implements Types::Interface::Model
 
     field :account_applications, [Types::AccountApplicationType], null: true
     def account_applications
@@ -26,7 +27,6 @@ module Types
       @object.locked_at&.iso8601
     end
 
-    field :id, ID, null: true
     field :invitations, [Types::InvitationType], null: true
     field :last_name, String, null: true
     field :onboarding_status, String, null: true

@@ -1,6 +1,6 @@
 module Types
   class TransferType < BaseObject
-    field :id, ID, null: true
+    implements Types::Interface::Model
     field :amount_in_cents, Integer, null: true
     field :canceled_at, String, null: true
     field :completion_estimate, GraphQL::Types::ISO8601Date, null: true

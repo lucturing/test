@@ -1,8 +1,8 @@
 module Types
   class GoalType < BaseObject
     description 'A goal record'
+    implements Types::Interface::Model
 
-    field :id, ID, null: true
     field :archived_at, String, null: true
     def archived_at
       @object.archived_at&.iso8601

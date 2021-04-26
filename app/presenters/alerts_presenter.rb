@@ -7,6 +7,14 @@ class AlertsPresenter
   end
 
   def present
+    if rollup_feature_flag_enabled?
+      return(
+        scoped_alerts.order(updated_at: :desc).map do |alert|
+          present_single(alert)
+        end
+      )
+    end
+
     obj = []
     alert_types.map do |type|
       alerts = scoped_alerts.where(event: type).order(created_at: :desc)
@@ -40,7 +48,8 @@ class AlertsPresenter
       id: obj[:id].to_s,
       status: alert.status,
       ids: [alert.id],
-      source: alert.source
+      source: alert.source,
+      cta: ::Alerts::Cta.for(alert)
     )
   end
 
@@ -55,7 +64,8 @@ class AlertsPresenter
       status: last.status,
       title: rollup_title(alerts),
       subtitle: rollup_subtitle(alerts),
-      source: alerts.sort_by(&:created_at).last.source
+      source: alerts.sort_by(&:created_at).last.source,
+      cta: ::Alerts::Cta.for(last)
     )
   end
 
@@ -100,5 +110,10 @@ class AlertsPresenter
       elsif context.in? %w[todo fyi]
         user.alerts.send(context.to_sym)
       end
+  end
+
+  def rollup_feature_flag_enabled?
+    @rollup_feature_flag_enabled ||=
+      ENV.fetch('FEATURE_ROLLUPS_V2', false) == 'true'
   end
 end
