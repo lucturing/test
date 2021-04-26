@@ -2,13 +2,14 @@ module Mutations
   class EditAlert < BaseMutation
     description 'Edits an alert for the user'
 
-    argument :id, ID, required: true
-    argument :action, String, required: true
+    argument :id,
+             ID,
+             required: true,
+             description: 'The comma-separated ID(s) of the Alert(s) to edit'
+    argument :action, Types::Enum::AlertActionsType, required: true
 
     field :alert, Types::AlertType, null: true
     field :errors, [Types::ErrorType], null: true
-
-    ALLOWABLE_ACTIONS = %w[dismiss action]
 
     def resolve(id:, action:)
       unless current_user
@@ -29,10 +30,13 @@ module Mutations
         )
       end
 
-      if action == 'dismiss'
+      case action
+      when 'dismiss'
         alerts.map(&:dismiss!)
-      elsif action == 'action'
+      when 'action'
         alerts.map(&:action!)
+      when 'delete'
+        alerts.map(&:delete!)
       end
 
       OpenStruct.new(alert: alerts.first, errors: [])

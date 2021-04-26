@@ -70,14 +70,26 @@ RSpec.describe Alert, type: :model do
   describe '#status' do
     it 'returns the correct derived status based on the timestamps' do
       expect(alert.status).to eq 'active'
-      alert.actioned_at = Time.now.utc
+
+      alert.actioned_at = Time.current
       expect(alert.status).to eq 'actioned'
       alert.actioned_at = nil
-      alert.dismissed_at = Time.now.utc
+
+      alert.dismissed_at = Time.current
       expect(alert.status).to eq 'dismissed'
       alert.dismissed_at = nil
-      alert.expired_at = Time.now.utc
+
+      alert.read_at = Time.current
+      expect(alert.status).to eq 'read'
+      alert.read_at = nil
+
+      alert.deleted_at = Time.current
+      expect(alert.status).to eq 'deleted'
+      alert.deleted_at = nil
+
+      alert.expired_at = Time.current
       expect(alert.status).to eq 'expired'
+      alert.expired_at = nil
     end
   end
 
@@ -94,6 +106,28 @@ RSpec.describe Alert, type: :model do
       expect(alert.actioned_at).to eq nil
       expect(alert.action!)
       expect(alert.actioned_at).to_not eq nil
+    end
+  end
+
+  describe '#read!' do
+    it 'marks the alert read' do
+      expect(alert.read_at).to eq nil
+      expect(alert.read!)
+      expect(alert.read_at).to_not eq nil
+    end
+
+    it 'does not overwrite existing timestamps' do
+      alert.update(read_at: 2.days.ago)
+
+      expect { alert.read! }.to_not(change { alert.reload.read_at })
+    end
+  end
+
+  describe '#delete!' do
+    it 'deletes the alert' do
+      expect(alert.deleted_at).to eq nil
+      expect(alert.delete!)
+      expect(alert.deleted_at).to_not eq nil
     end
   end
 
