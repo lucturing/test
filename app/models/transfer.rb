@@ -76,6 +76,8 @@ class Transfer < ApplicationRecord
   CANCELED_STATUS = 'canceled'
   SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
   DEFAULT_SERVICE = 'standard'
+  SAMEDAY_SERVICE = 'sameday'
+
   DEFAULT_SEC_CODE = 'web'
   COMPLETED_STATUSES = %w[canceled sent returned error]
 
@@ -88,6 +90,8 @@ class Transfer < ApplicationRecord
   scope :processed, -> { where.not(processed_at: nil) }
   scope :not_completed, -> { where.not(status: COMPLETED_STATUSES) }
   scope :not_canceled, -> { where.not(status: CANCELED_STATUS) }
+  scope :standard, -> { where(service: DEFAULT_SERVICE) }
+  scope :sameday, -> { where(service: SAMEDAY_SERVICE) }
   scope :canceled, -> { where(status: CANCELED_STATUS) }
 
   before_create :estimate_completion
@@ -98,20 +102,50 @@ class Transfer < ApplicationRecord
   after_update :update_prediction_data, if: :should_update_prediction_data?
 
   class << self
-    def enqueue_ready_transfers
-      # Transfers are enqueued for 18:45 hour mark. Job runs at 18:00
-      ids_to_enqueue =
-        unprocessed.not_canceled.where('process_on <= ?', Date.today).pluck(:id)
-      ids_to_enqueue.map do |id|
+    def enqueue_ready_standard_transfers
+      book_count = 0
+      external_count = 0
+
+      unprocessed.not_canceled.standard.where('process_on <= ?', Date.today)
+        .find_each do |xfer|
+        if xfer.transfer_type == :book
+          book_count += 1
+        else
+          external_count += 1
+        end
+
         Transfers::SubmittalJob.perform_later(transfer_id: id)
       end
-      unprocessed.canceled.where.not(recurring_transfer_id: nil).where(
-        'process_on <= ?',
-        Date.today
+
+      canceled.where.not(recurring_transfer_id: nil).where(
+        process_on: [1.day.ago.to_date, Date.today]
       ).pluck(:recurring_transfer_id).map do |id|
         RecurringTransfers::EnsureNextTransferExistsJob.perform_later(id: id)
       end
-      ids_to_enqueue
+
+      SlackNotifier.send(
+        "Standard Transfers processed:\n#{
+          external_count
+        } Standard transfers submitted to Treasury\n#{
+          book_count
+        } book transfers processed by Zeta",
+        eng: ENV['SERVER_ENV'] != 'production'
+      )
+    end
+
+    def enqueue_ready_sameday_transfers
+      xfers =
+        unprocessed.not_canceled.sameday.where('process_on <= ?', Date.today)
+      xfers.find_each do |xfer|
+        Transfers::SubmittalJob.perform_later(transfer_id: id)
+      end
+
+      SlackNotifier.send(
+        "Sameday Transfers processed:\n#{
+          xfers.count
+        } SAMEDAY transfers submitted to Treasury",
+        eng: ENV['SERVER_ENV'] != 'production'
+      )
     end
 
     def enqueue_status_checks
@@ -268,7 +302,7 @@ class Transfer < ApplicationRecord
   end
 
   def enqueue
-    Transfers::SubmittalJob.perform_later(transfer_id: id)
+    Transfers::StandardSubmittalJob.perform_later(transfer_id: id)
   end
 
   def cancel!(by_user: true)
@@ -332,9 +366,15 @@ class Transfer < ApplicationRecord
   end
 
   def run_predictions
-    return true if book?
+    return if book? # turn off books for now
     return false unless completion_estimate
-    amount_type = from_type == 'Counterparty' ? 'credit' : 'debit'
+    amount_type =
+      if transfer_type == :book
+        'credit'
+      else
+        from_type == 'Counterparty' ? 'credit' : 'debit'
+      end
+
     PredictionItem.create(
       source: self,
       amount_in_cents: amount_in_cents,

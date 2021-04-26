@@ -104,6 +104,12 @@ module Transfers
         return false
       end
 
+      if transfer.involved_account.closed?
+        transfer.cancel!(by_user: false)
+        transfer.update(error_message: 'account is closed')
+        return false
+      end
+
       validate_transfer
       transfer.update(status: 'submitting')
       begin

@@ -71,7 +71,7 @@ module Mutations
       process_at: Time.now.utc.iso8601,
       process_on: nil,
       process_now: false,
-      service: 'standard',
+      service: Transfer::DEFAULT_SERVICE,
       disbursements: [],
       context: 'transfer',
       notes: nil
@@ -84,6 +84,12 @@ module Mutations
         )
       end
 
+      use_sameday =
+        Transfer.where(
+          creator_id: [current_user.id, current_user.partner&.id].compact,
+          from_type: 'Counterparty'
+        ).empty?
+
       creator =
         Transfers::Creator.new(
           data: {
@@ -94,7 +100,7 @@ module Mutations
             to_id: to_id,
             process_on: process_on.presence || process_at,
             process_now: process_now,
-            service: service,
+            service: use_sameday ? Transfer::SAMEDAY_SERVICE : service,
             disbursements: disbursements,
             context: context,
             notes: notes

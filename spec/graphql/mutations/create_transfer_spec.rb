@@ -86,6 +86,18 @@ describe Mutations::CreateTransfer do
         creator = Transfers::Creator.new(data: {}, user: user)
         expect(creator).to receive(:create)
         expect(Transfers::Creator).to receive(:new).with(
+          user: user, data: args.merge(service: 'sameday')
+        ).and_return creator
+        subject.resolve(args)
+      end
+
+      it 'calls to the creator with the correct arguments for a transfer thats not the first' do
+        # create the first transfer
+        subject.resolve(args)
+
+        creator = Transfers::Creator.new(data: {}, user: user)
+        expect(creator).to receive(:create)
+        expect(Transfers::Creator).to receive(:new).with(
           user: user, data: args
         ).and_return creator
         subject.resolve(args)
@@ -224,14 +236,36 @@ describe Mutations::CreateTransfer do
         allow_any_instance_of(Account).to receive(:issue_cards).and_return true
       end
 
+      it 'maintains legacy processAt' do
+        legacy =
+          mutation(
+            mutation_string,
+            variables: {
+              input:
+                args.except(:process_on).merge(process_at: Date.current.to_s)
+            },
+            context: ctx
+          )
+        xfer = legacy.data.dig('createTransfer', 'transfer')
+        expect(xfer).to be_present
+        expect(xfer['id']).to_not eq nil
+        expect(xfer['amountInCents']).to eq 10_000
+        expect(xfer['service']).to eq 'sameday'
+        expect(xfer['processAt']).to eq Date.current&.iso8601
+        expect(xfer['processOn']).to eq Date.current&.iso8601
+        expect(xfer['notes']).to eq 'for pricey cat'
+        expect(xfer.dig('from', 'id')).to eq from.id.to_s
+        expect(xfer.dig('to', 'id')).to eq to.id.to_s
+      end
+
       it 'should return the expected response' do
         xfer = response.data.dig('createTransfer', 'transfer')
         expect(xfer).to be_present
         expect(xfer['id']).to_not eq nil
         expect(xfer['amountInCents']).to eq 10_000
-        expect(xfer['service']).to eq 'standard'
-        expect(xfer['processOn']).to eq Date.current.to_s
-        expect(xfer['processAt']).to eq Date.current.to_s
+        expect(xfer['service']).to eq 'sameday'
+        expect(xfer['processAt']).to eq Date.current&.iso8601
+        expect(xfer['processOn']).to eq Date.current&.iso8601
         expect(xfer['notes']).to eq 'for pricey cat'
         expect(xfer.dig('from', 'id')).to eq from.id.to_s
         expect(xfer.dig('to', 'id')).to eq to.id.to_s

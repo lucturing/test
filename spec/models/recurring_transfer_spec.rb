@@ -165,14 +165,14 @@ RSpec.describe RecurringTransfer, type: :model do
       expect(rt.transfers.pluck(:process_on)).to match_array [next_date]
     end
 
-    it 'creates a transfer with expected arguments' do
+    it 'creates a transfer with expected arguments (sameday since its first)' do
       t = subject.transfers.first
       expect(t.amount_in_cents).to eq subject.amount_in_cents
       expect(t.process_on).to eq subject.schedule_calc.next_date
       expect(t.from).to eq subject.from
       expect(t.to).to eq subject.to
       expect(t.creator).to eq subject.creator
-      expect(t.service).to eq Transfer::DEFAULT_SERVICE
+      expect(t.service).to eq Transfer::SAMEDAY_SERVICE
     end
   end
 end

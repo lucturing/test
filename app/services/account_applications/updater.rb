@@ -38,7 +38,9 @@ module AccountApplications
       elsif data.account_id
         handle_approved
       else
-        UpdaterJob.perform_later(id: account_application.id)
+        UpdaterJob.set(wait_until: 30.seconds.from_now).perform_later(
+          id: account_application.id
+        )
       end
     end
 

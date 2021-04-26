@@ -123,7 +123,7 @@ RSpec.describe Transfers::Processor do
       expect(xfer.reload.error_message).to eq nil
     end
 
-    it 'raises if the involved account has been locked' do
+    it 'stops if the involved account has been locked' do
       create(:system_account_admin)
       account.update(tp_locked: true)
       expect(subject.handler).to_not receive(:new)
@@ -131,11 +131,23 @@ RSpec.describe Transfers::Processor do
       expect(xfer.status).to eq 'canceled'
       expect(xfer.canceled_at).to_not eq nil
       expect(xfer.canceled_by_user).to eq false
+      expect(xfer.error_message).to eq 'account is locked'
       expect(
         xfer.creator.activity_events.where(
           event: Activity::Transfers::Errored::EVENT
         ).count
       ).to eq 1
+    end
+
+    it 'stops if the involved account has been closed' do
+      create(:system_account_admin)
+      account.update(closed_at: Time.now.utc)
+      expect(subject.handler).to_not receive(:new)
+      expect { subject.process }.to_not raise_error
+      expect(xfer.status).to eq 'canceled'
+      expect(xfer.canceled_at).to_not eq nil
+      expect(xfer.canceled_by_user).to eq false
+      expect(xfer.error_message).to eq 'account is closed'
     end
 
     it 'validates the transfer' do
