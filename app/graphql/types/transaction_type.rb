@@ -1,6 +1,7 @@
 module Types
   class TransactionType < BaseObject
     description 'A transaction record'
+    implements Types::Interface::Model
 
     field :id,
           ID,

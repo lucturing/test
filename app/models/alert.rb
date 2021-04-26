@@ -5,7 +5,6 @@
 #  id           :bigint           not null, primary key
 #  actioned_at  :datetime
 #  context      :string           default("informative")
-#  cta          :string
 #  deleted_at   :datetime
 #  dismissed_at :datetime
 #  event        :string           not null
@@ -55,8 +54,6 @@ class Alert < ApplicationRecord
 
   scope :todo, -> { active.actionable }
   scope :fyi, -> { unexpired.undeleted.where.not(id: todo.select(:id)) }
-
-  validates :cta, presence: true, if: :actionable?
 
   before_create :set_long_range_expiration
 

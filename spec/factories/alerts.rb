@@ -5,7 +5,6 @@
 #  id           :bigint           not null, primary key
 #  actioned_at  :datetime
 #  context      :string           default("informative")
-#  cta          :string
 #  deleted_at   :datetime
 #  dismissed_at :datetime
 #  event        :string           not null
@@ -59,7 +58,6 @@ FactoryBot.define do
     end
 
     trait :actionable do
-      cta { 'Do a thing' }
       context { Alert.contexts[:actionable] }
     end
 
