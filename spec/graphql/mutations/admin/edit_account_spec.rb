@@ -3,7 +3,6 @@ require 'rails_helper'
 describe Mutations::Admin::AdminEditAccount do
   let(:admin) { create(:admin) }
   let(:account) { create(:account) }
-  let(:user) { account.users.first }
   let(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -21,7 +20,7 @@ describe Mutations::Admin::AdminEditAccount do
       end
     end
 
-    context 'with an authenticated admin arguments' do
+    context 'with an authenticated admin' do
       closure_reason = 'Old Android'
       it 'returns an error response if the account cannot be found' do
         expect(subject.resolve(id: nil)).to eq OpenStruct.new(
