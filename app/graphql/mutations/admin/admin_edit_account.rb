@@ -13,14 +13,14 @@ module Mutations
         unless current_admin.present?
           return(
             OpenStruct.new(
-              account: Account.none,
+              account: nil,
               errors: [error_response('admin', 'must be logged in')]
             )
           )
         end
 
         AdminLog.create(
-          action: 'Mutations::Admin::EditAccount',
+          action: self.class.name,
           params: { id: id },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
@@ -33,8 +33,7 @@ module Mutations
         unless account.present?
           return(
             OpenStruct.new(
-              account: Account.none,
-              errors: [error_response('id', 'could not be found')]
+              account: nil, errors: [error_response('id', 'could not be found')]
             )
           )
         end

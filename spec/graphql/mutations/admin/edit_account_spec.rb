@@ -12,7 +12,7 @@ describe Mutations::Admin::AdminEditAccount do
 
       it 'returns an error response' do
         expect(subject.resolve(id: account.id)).to eq OpenStruct.new(
-             account: Account.none,
+             account: nil,
              errors: [
                { path: %w[attributes admin], message: 'must be logged in' }
              ]
@@ -24,7 +24,7 @@ describe Mutations::Admin::AdminEditAccount do
       closure_reason = 'Old Android'
       it 'returns an error response if the account cannot be found' do
         expect(subject.resolve(id: nil)).to eq OpenStruct.new(
-             account: Account.none,
+             account: nil,
              errors: [
                { path: %w[attributes id], message: 'could not be found' }
              ]
