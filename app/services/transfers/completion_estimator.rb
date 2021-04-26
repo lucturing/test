@@ -6,6 +6,7 @@ module Transfers
     NORMAL_HOLD_DAYS = 2
     AGE_THRESHOLD = 30
     PROCESSING_DAYS = 2 # three days but the third is quick into the hold time
+    SAMEDAY_PROCESSING_DAYS = 1
 
     BLOCKED_DAYS = [0, 6] # Sunday and Saturday - is wday
 
@@ -42,7 +43,14 @@ module Transfers
         days = account.transfer_hold_days
         base = transfer.effective_date
       else
-        days = PROCESSING_DAYS + account.transfer_hold_days
+        days =
+          (
+            if transfer.service == 'sameday'
+              SAMEDAY_PROCESSING_DAYS
+            else
+              PROCESSING_DAYS
+            end
+          ) + account.transfer_hold_days
         base = baseline_at
       end
 
