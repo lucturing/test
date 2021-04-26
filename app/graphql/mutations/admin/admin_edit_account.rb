@@ -1,15 +1,15 @@
 module Mutations
   module Admin
-    class EditClosureReason < BaseMutation
-      description 'Edit an accounts closure reason'
+    class AdminEditAccount < BaseMutation
+      description 'Edit an account'
 
       argument :id, ID, required: true
-      argument :reason, String, required: true
+      argument :closure_reason, String, required: false
 
       field :account, Types::AdminAccountType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, reason:)
+      def resolve(id:, closure_reason: nil)
         unless current_admin.present?
           return(
             OpenStruct.new(
@@ -20,7 +20,7 @@ module Mutations
         end
 
         AdminLog.create(
-          action: 'Mutations::Admin::AdminEditClosureReason',
+          action: 'Mutations::Admin::EditAccount',
           params: { id: id },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
@@ -39,16 +39,9 @@ module Mutations
           )
         end
 
-        unless reason.present?
-          return(
-            OpenStruct.new(
-              account: Account.none,
-              errors: [error_response('reason', 'was not provided')]
-            )
-          )
+        if closure_reason.present?
+          account.update(closure_reason: closure_reason)
         end
-
-        a.update(closure_reason: reason)
 
         OpenStruct.new(account: account.reload, errors: [])
       end
