@@ -117,9 +117,8 @@ class Transfer < ApplicationRecord
         Transfers::SubmittalJob.perform_later(transfer_id: id)
       end
 
-      unprocessed.canceled.where.not(recurring_transfer_id: nil).where(
-        'process_on <= ?',
-        Date.today
+      canceled.where.not(recurring_transfer_id: nil).where(
+        process_on: [1.day.ago.to_date, Date.today]
       ).pluck(:recurring_transfer_id).map do |id|
         RecurringTransfers::EnsureNextTransferExistsJob.perform_later(id: id)
       end
@@ -127,7 +126,7 @@ class Transfer < ApplicationRecord
       SlackNotifier.send(
         "Standard Transfers processed:\n#{
           external_count
-        } STANDARD transfers submitted to Treasury\n#{
+        } Standard transfers submitted to Treasury\n#{
           book_count
         } book transfers processed by Zeta",
         eng: ENV['SERVER_ENV'] != 'production'
@@ -135,23 +134,15 @@ class Transfer < ApplicationRecord
     end
 
     def enqueue_ready_sameday_transfers
-      book_count = 0
-      external_count = 0
-
-      unprocessed.not_canceled.sameday.where('process_on <= ?', Date.today)
-        .find_each do |xfer|
-        if xfer.transfer_type == :book
-          book_count += 1
-        else
-          external_count += 1
-        end
-
+      xfers =
+        unprocessed.not_canceled.sameday.where('process_on <= ?', Date.today)
+      xfers.find_each do |xfer|
         Transfers::SubmittalJob.perform_later(transfer_id: id)
       end
 
       SlackNotifier.send(
         "Sameday Transfers processed:\n#{
-          external_count
+          xfers.count
         } SAMEDAY transfers submitted to Treasury",
         eng: ENV['SERVER_ENV'] != 'production'
       )

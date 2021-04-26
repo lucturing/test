@@ -152,7 +152,10 @@ class RecurringTransfer < ApplicationRecord
       end
     end
 
-    use_sameday = Transfer.where(creator_id: involved_account.user_ids).empty?
+    use_sameday =
+      Transfer.where(
+        creator_id: involved_account.user_ids, from_type: 'Counterparty'
+      ).empty?
 
     xfer =
       transfers.create(

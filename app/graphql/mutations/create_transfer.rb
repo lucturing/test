@@ -86,7 +86,8 @@ module Mutations
 
       use_sameday =
         Transfer.where(
-          creator_id: [current_user.id, current_user.partner&.id].compact
+          creator_id: [current_user.id, current_user.partner&.id].compact,
+          from_type: 'Counterparty'
         ).empty?
 
       creator =
