@@ -62,7 +62,7 @@ module Counterparties
         )
 
       response = handler.create
-      if response.id.present?
+      if response&.id.present?
         counterparty.update(tp_id: response.id)
       else
         ErrorLog.create(
