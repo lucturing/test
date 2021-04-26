@@ -103,7 +103,12 @@ module Transactions
       create_params[:goal_id] = goal&.id
       create_params[:check_deposit_id] = matched_check&.id
       create_params[:bill_payment_id] = matched_bill_payment&.id
-      tx = Tran.create(create_params)
+      begin
+        tx = Tran.create(create_params)
+      rescue ActiveRecord::RecordNotUnique
+        tx = Tran.find_by(account: account, tp_id: data.id)
+        tx = update_existing(tx)
+      end
 
       return tx unless tx.persisted?
       if tx.transfer_id
