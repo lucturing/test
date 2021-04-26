@@ -114,7 +114,7 @@ class Transfer < ApplicationRecord
           external_count += 1
         end
 
-        Transfers::SubmittalJob.perform_later(transfer_id: id)
+        Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
       end
 
       canceled.where.not(recurring_transfer_id: nil).where(
@@ -137,7 +137,7 @@ class Transfer < ApplicationRecord
       xfers =
         unprocessed.not_canceled.sameday.where('process_on <= ?', Date.today)
       xfers.find_each do |xfer|
-        Transfers::SubmittalJob.perform_later(transfer_id: id)
+        Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
       end
 
       SlackNotifier.send(
