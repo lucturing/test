@@ -50,7 +50,7 @@ class Alert < ApplicationRecord
   scope :actioned, -> { where.not(actioned_at: nil) }
   scope :expired, -> { where.not(expired_at: nil) }
 
-  scope :to_expire, -> { active.where('expires_at < ?', Time.now.utc) }
+  scope :to_expire, -> { active.where('expires_at < ?', Time.current) }
 
   scope :todo, -> { active.actionable }
   scope :fyi, -> { unexpired.undeleted.where.not(id: todo.select(:id)) }
@@ -58,18 +58,28 @@ class Alert < ApplicationRecord
   before_create :set_long_range_expiration
 
   def status
+    return 'deleted' if deleted_at.present?
     return 'actioned' if actioned_at.present?
     return 'dismissed' if dismissed_at.present?
+    return 'read' if read_at.present?
     return 'expired' if expired_at.present?
     return 'active'
   end
 
   def dismiss!
-    update(dismissed_at: Time.now.utc)
+    update(dismissed_at: Time.current)
   end
 
   def action!
-    update(actioned_at: Time.now.utc)
+    update(actioned_at: Time.current)
+  end
+
+  def read!
+    update(read_at: read_at || Time.current)
+  end
+
+  def delete!
+    update(deleted_at: Time.current)
   end
 
   def set_long_range_expiration
