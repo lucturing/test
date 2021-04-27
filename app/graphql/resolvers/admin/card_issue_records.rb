@@ -16,7 +16,7 @@ module Resolvers
           browser: context.dig(:log_params, :browser)
         )
 
-        records = CardIssueRecord.where(user_id: user_id)
+        records = ::CardIssueRecord.where(user_id: user_id)
       end
     end
   end
