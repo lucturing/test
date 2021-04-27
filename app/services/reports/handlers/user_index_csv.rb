@@ -34,7 +34,10 @@ module Reports
       end
 
       def header
-        UserIndexRow.new(user: User.new, generation_date: generation_date).keys
+        UserIndexRow.new(
+          user: User.new(pfm_user: PfmUser.new),
+          generation_date: generation_date
+        ).to_h.keys
       end
 
       def process

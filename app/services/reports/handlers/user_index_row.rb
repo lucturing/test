@@ -99,7 +99,7 @@ module Reports
         account_app = user.account_applications.order(:created_at).last
         {
           'Application Status' => account_app&.status,
-          'Application Started At' => user.created_at.to_date,
+          'Application Started At' => user.created_at&.to_date,
           'Application Submitted At' => account_app&.created_at&.to_date
         }
       end
