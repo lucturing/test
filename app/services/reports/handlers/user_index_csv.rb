@@ -18,6 +18,7 @@ module Reports
         users.find_each do |user|
           @data <<
             UserIndexRow.new(user: user, generation_date: generation_date).to_h
+              .values
         end
         @data
       end
@@ -28,7 +29,7 @@ module Reports
           users.find_each do |user|
             f <<
               UserIndexRow.new(user: user, generation_date: generation_date)
-                .to_h.to_csv
+                .to_h.values.to_csv
           end
         end
       end
