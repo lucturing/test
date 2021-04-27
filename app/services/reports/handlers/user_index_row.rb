@@ -140,7 +140,7 @@ module Reports
         total_debits = trans_in_range.debit
         sum_of_total_debits = total_debits.sum(:amount_in_cents).abs
         card_trans = trans_in_range.from_card.not_hold
-        card_tx_sum = card_trans.sum(:amount_in_cents)
+        card_tx_sum = card_trans.sum(:amount_in_cents).abs
         first_card_tx =
           if account
             account.trans.real.from_card.not_hold.order(:occurred_at).first
@@ -173,7 +173,7 @@ module Reports
           'First Credited At' => account&.first_transaction_at&.to_date,
           'First Card Tx At' => first_card_tx&.occurred_at&.to_date,
           'Account Has DirDep' => has_dir_dep,
-          'Last DirDep Date' => last_dir_dep&.occurred_at&.iso8601,
+          'Last DirDep Date' => last_dir_dep&.occurred_at&.to_date,
           'Debits Count (30 days)' => total_debits.count,
           'Credits Count (30 days)' => total_credits.count,
           'Total Debits (30 days)' =>
