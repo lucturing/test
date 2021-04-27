@@ -40,14 +40,13 @@ module Resolvers
           )
         end
 
-        convos =
-          ::Conversation.includes(:comments).order('comments.created_at DESC')
-            .where(helpdesk: true)
+        convos = ::Conversation.where(helpdesk: true)
 
         support_convos =
           convos.where(
             code: [::Conversation::SUPPORT_CODE, ::Conversation::LOCKED_CODE]
           )
+
         unread_convo_count = support_convos.where(status: 'unread').count
 
         convos =
@@ -70,9 +69,13 @@ module Resolvers
           convos = convos.where(status: sub_filter)
         end
 
+        convos_to_render =
+          ::Conversation.where(id: convos.pluck(:id)).order(updated_at: :desc)
+            .paginate(page: page, per_page: PER_PAGE)
+
         return(
           OpenStruct.new(
-            conversations: convos.paginate(page: page, per_page: PER_PAGE),
+            conversations: convos_to_render,
             page_count: (convos.count.to_f / PER_PAGE).ceil,
             unread_conversations: unread_convo_count
           )
