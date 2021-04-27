@@ -30,6 +30,7 @@ describe Resolvers::Admin::Conversations do
 
   context 'with an authenticated admin' do
     it 'returns conversations with no filtering' do
+      convo.update(assigned_admin_id: admin.id)
       expect(subject.resolve).to eq OpenStruct.new(
            conversations: [convo, convo2],
            page_count: 1,
