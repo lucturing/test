@@ -14,6 +14,14 @@ module Reports
         @account ||= user.main_account
       end
 
+      def range_start
+        (generation_date - 30.days).beginning_of_day
+      end
+
+      def range_end
+        generation_date.end_of_day
+      end
+
       def to_h
         h = {}
         [
@@ -81,9 +89,9 @@ module Reports
           end
 
         {
-          'Primary Sessions This Month (# days)' =>
+          'Primary Sessions Last 30 days (# days)' =>
             new_session_count(user: user, scope: 'month'),
-          'Partner Sessions This Month (# days)' =>
+          'Partner Sessions Last 30 days (# days)' =>
             new_session_count(user: user.partner, scope: 'month'),
           'Primary Sessions Last 7 Days (# days)' =>
             new_session_count(user: user, scope: 'week'),
@@ -108,9 +116,7 @@ module Reports
         trans_in_range =
           if account
             account.trans.not_hold.where(
-              created_at:
-                generation_date.utc.beginning_of_month..generation_date.utc
-                  .end_of_month
+              created_at: range_start..generation_date.end_of_day
             )
           else
             Tran.none
@@ -150,8 +156,7 @@ module Reports
             avg(
               account.balance_snapshots.where(
                 recorded_at:
-                  generation_date.utc.beginning_of_month..generation_date.utc
-                    .end_of_month
+                  range_start..generation_date.end_of_day.end_of_month
               ).pluck(:current_balance)
             )
           end
@@ -160,7 +165,8 @@ module Reports
           'Account Status' => account&.status,
           'Account Created At' => account&.created_at&.to_date,
           'Account Funded At' => account&.initially_funded_at&.to_date,
-          'Avg Daily Balance' => cents_to_dollars_string(avg_account_balance),
+          'Avg (30 day) Daily Balance' =>
+            cents_to_dollars_string(avg_account_balance),
           'First Funded Amount' => cents_to_dollars_string(first_funded_amount),
           'Current Balance' =>
             cents_to_dollars_string(account&.last_current_balance),
@@ -168,17 +174,17 @@ module Reports
           'First Card Tx At' => first_card_tx&.occurred_at&.to_date,
           'Account Has DirDep' => has_dir_dep,
           'Last DirDep Date' => last_dir_dep&.occurred_at&.iso8601,
-          'Monthly Debits Count' => total_debits.count,
-          'Monthly Credits Count' => total_credits.count,
-          '$ Total Monthly Debits' =>
+          'Debits Count (30 days)' => total_debits.count,
+          'Credits Count (30 days)' => total_credits.count,
+          'Total Debits (30 days)' =>
             cents_to_dollars_string(sum_of_total_debits),
-          '$ Total Monthly Credits (No Int)' =>
+          'Total Credits (No Int, 30 days)' =>
             cents_to_dollars_string(total_credits_without_interest),
-          'Card Tx Count' => trans_in_range.hold.count,
-          'Card Tx Sum' => cents_to_dollars_string(card_tx_sum),
+          'Card Tx Count (30 days)' => trans_in_range.hold.count,
+          'Card Tx Sum (30 days)' => cents_to_dollars_string(card_tx_sum),
           "Card Tx Interchange (#{
             Kpis::DashboardData::INTERCHANGE_RATE * 100
-          }%)" =>
+          }%, 30 days)" =>
             cents_to_dollars_string(debit_interchange)
         }
       end
@@ -187,15 +193,9 @@ module Reports
         return 0 unless user
         range =
           if scope == 'month'
-            [
-              generation_date.utc.beginning_of_month,
-              generation_date.utc.end_of_month
-            ]
+            [range_start, range_end]
           else
-            [
-              generation_date.utc.beginning_of_week,
-              generation_date.utc.end_of_week
-            ]
+            [(generation_date - 7.days).beginning_of_day, range_end]
           end
 
         AnalyticsEvent.where(

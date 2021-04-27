@@ -35,7 +35,8 @@ module Accounts
               name: hold[:desc],
               occurred_at: hold[:created_at],
               merchant_hold_expires_at: hold[:expires_at],
-              tp_id: compound_key
+              tp_id: compound_key,
+              type_source: 'card'
             )
           holds << tx
         rescue ActiveRecord::RecordNotUnique

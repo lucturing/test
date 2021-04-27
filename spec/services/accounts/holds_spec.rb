@@ -82,6 +82,7 @@ RSpec.describe Accounts::Holds do
            )
         expect(tran.description).to eq hold_data['desc']
         expect(tran.name).to eq hold_data['desc']
+        expect(tran.type_source).to eq 'card'
       end
     end
 
