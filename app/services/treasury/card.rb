@@ -25,6 +25,38 @@ module Treasury
       @idempotency_key ||= Base64.encode64("#{person_id}-first-issue")
     end
 
+    def sync_cards(person_id:)
+      r = client.get(resource: "/person/#{u.tp_person_id}/card")
+      card_data = r.to_h.dig(:data, :data) || []
+      card_data.map do |card_info|
+        create_card_from_data(OpenStruct.new(card_info))
+      end
+    end
+
+    def create_card_from_data(data:)
+      unless data.id
+        raise ::Treasury::Errors::CardIssueError.new(
+                "Card could not be created #{data.to_h.to_json}"
+              )
+      end
+      existing = Card.find_by(tp_id: data.id)
+      return existing if existing
+      user = User.find_by(tp_person_id: data.person_id)
+      account = Account.find_by(tp_id: data.account_id)
+      unless account
+        raise ::Treasury::Errors::CardIssueError.new(
+                "Card could not be created #{data.to_h.to_json}"
+              )
+      end
+      card =
+        ::Card.create(
+          user: user, account: account, last_four: data.last4, tp_id: data.id
+        )
+      ActivityEvent.create(
+        user: user, event: 'account_card_on_its_way', meta: { id: account.id }
+      )
+    end
+
     def issue_for_person_to_account(person_id:, account_id:, idempotency_key:)
       unless person_id.present?
         raise MissingRequiredFieldError.new(
@@ -46,18 +78,11 @@ module Treasury
           data: { account_id: account_id, type: 'debit' },
           idempotency_key: idempotency_key
         )
+
       if r.data&.id.present?
-        user = User.find_by(tp_person_id: r.data.person_id)
-        card =
-          ::Card.create(
-            user: user,
-            account: account,
-            last_four: r.data.last4,
-            tp_id: r.data.id
-          )
-        ActivityEvent.create(
-          user: user, event: 'account_card_on_its_way', meta: { id: account.id }
-        )
+        create_card_from_data(r.data)
+      elsif r.status == 202 # issued, but idempotent
+        sync_cards(person_id: person_id)
       else
         raise ::Treasury::Errors::CardIssueError.new(
                 "Card could not be issued for tp_person_id #{person_id}"
