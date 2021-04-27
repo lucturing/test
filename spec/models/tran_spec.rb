@@ -21,6 +21,7 @@
 #  processed_data_at          :datetime
 #  processed_notifications_at :datetime
 #  tp_type                    :string           default("purchase"), not null
+#  type_source                :string
 #  wire                       :string
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null
@@ -55,6 +56,7 @@
 #  index_trans_on_processed_notifications_at  (processed_notifications_at)
 #  index_trans_on_tp_id                       (tp_id) UNIQUE
 #  index_trans_on_tp_type                     (tp_type)
+#  index_trans_on_type_source                 (type_source)
 #  index_trans_on_vendor_matcher_id           (vendor_matcher_id)
 #
 
