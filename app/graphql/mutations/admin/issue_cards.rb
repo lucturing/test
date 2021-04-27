@@ -1,51 +1,53 @@
 module Mutations
   module Admin
     class IssueCards < BaseMutation
-      argument :user_id, ID, required: true
+      argument :account_id, ID, required: true
 
-      field :ok, Boolean, null: true
+      field :card_records, [Types::AdminCardIssueRecordType], null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(user_id:)
+      def resolve(account_id:)
         unless current_admin.present?
           return(
             OpenStruct.new(
-              ok: false, errors: [error_response('admin', 'must be logged in ')]
+              card_records: nil,
+              errors: [error_response('admin', 'must be logged in ')]
             )
           )
         end
 
         AdminLog.create(
           action: self.class.name,
-          params: { id: user_id },
+          params: { id: account_id },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser)
         )
 
-        records = ::CardIssueRecord.where(user_id: user_id)
+        account = Account.find_by(id: account_id)
+
+        unless account.present?
+          return(
+            OpenStruct.new(
+              card_records: nil,
+              errors: [error_response('id', 'could not be found')]
+            )
+          )
+        end
+
+        records = ::CardIssueRecord.where(account_id: account_id)
 
         if records.present?
           return(
             OpenStruct.new(
-              ok: false,
+              card_records: nil,
               errors: [error_response('card', 'records already exist')]
             )
           )
         end
 
-        user = User.find_by(id: user_id)
-
-        unless user.present?
-          return(
-            OpenStruct.new(
-              ok: false, errors: [error_response('id', 'could not be found')]
-            )
-          )
-        end
-
-        user.main_account.issue_cards
-        OpenStruct.new(ok: true, errors: [])
+        account.issue_cards
+        OpenStruct.new(card_records: true, errors: [])
       end
     end
   end
