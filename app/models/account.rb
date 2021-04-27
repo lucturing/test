@@ -276,4 +276,8 @@ class Account < ApplicationRecord
     return true if !last_balance_updates_at
     last_balance_updates_at < 5.minutes.ago
   end
+
+  def initial_funding_transaction
+    trans.not_hold.credit.order(:occurred_at).first
+  end
 end

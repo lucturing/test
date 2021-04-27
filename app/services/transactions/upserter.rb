@@ -140,7 +140,8 @@ module Transactions
           tp_type: data.type || 'purchase',
           tp_wire_id: data.wire_id,
           tp_id: data.id,
-          wire: data.wire
+          wire: data.wire,
+          type_source: data.type_source
         }
     end
 

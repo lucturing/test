@@ -17,7 +17,8 @@ RSpec.describe Transactions::Upserter do
       type: 'charge',
       wire: 'standard',
       wire_id: 'wr-123',
-      billpay_payment_id: 'bp-123'
+      billpay_payment_id: 'bp-123',
+      type_source: 'ach'
     }
   end
 
@@ -60,7 +61,8 @@ RSpec.describe Transactions::Upserter do
           tp_check_id: 'ck-123',
           tp_wire_id: 'wr-123',
           tp_id: 'mtx_113333abcd',
-          tp_billpay_payment_id: 'bp-123'
+          tp_billpay_payment_id: 'bp-123',
+          type_source: 'ach'
         }
       )
     end
@@ -125,7 +127,8 @@ RSpec.describe Transactions::Upserter do
           fingerprint: '2k7vxetham4i1v3ceb5vs6',
           id: 'mtx_113333abcd',
           summary: 'ACME CORP VENDOR PMT',
-          type: 'charge'
+          type: 'charge',
+          type_source: 'ach'
         }
       end
       it 'runs the check deposit completion estimator' do
