@@ -56,6 +56,7 @@ class Alert < ApplicationRecord
   scope :fyi, -> { unexpired.undeleted.where.not(id: todo.select(:id)) }
 
   before_create :set_long_range_expiration
+  before_create :set_context
 
   def status
     return 'deleted' if deleted_at.present?
@@ -84,5 +85,9 @@ class Alert < ApplicationRecord
 
   def set_long_range_expiration
     self.expires_at = 1.year.from_now.end_of_day unless expires_at
+  end
+
+  def set_context
+    self.context = :actionable if Alerts::Todo.is_todo?(self)
   end
 end

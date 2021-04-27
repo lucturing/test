@@ -1,5 +1,5 @@
 module Alerts
-  class Cta
+  class Todo
     # Commented-out lines represent not-yet-implemented events
     TODO_CTAS = {
       partner_claimed: 'Send John some ❤️',
@@ -26,7 +26,11 @@ module Alerts
       holiday_valentines_day: 'Send love note'
     }.with_indifferent_access.freeze
 
-    def self.for(alert)
+    def self.is_todo?(alert)
+      TODO_CTAS[alert&.event].present?
+    end
+
+    def self.cta_for(alert)
       event = alert.event
       cta = TODO_CTAS[event]
       return if cta.blank?

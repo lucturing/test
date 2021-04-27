@@ -49,7 +49,7 @@ class AlertsPresenter
       status: alert.status,
       ids: [alert.id],
       source: alert.source,
-      cta: ::Alerts::Cta.for(alert)
+      cta: ::Alerts::Todo.cta_for(alert)
     )
   end
 
@@ -65,7 +65,7 @@ class AlertsPresenter
       title: rollup_title(alerts),
       subtitle: rollup_subtitle(alerts),
       source: alerts.sort_by(&:created_at).last.source,
-      cta: ::Alerts::Cta.for(last)
+      cta: ::Alerts::Todo.cta_for(last)
     )
   end
 

@@ -139,4 +139,26 @@ RSpec.describe Alert, type: :model do
       expect(a.expires_at).to eq 1.year.from_now.end_of_day
     end
   end
+
+  describe '#set_context' do
+    context 'event is a todo' do
+      let(:alert) { build(:alert, event: :new_comment) }
+
+      it 'sets the context to "actionable"' do
+        expect(alert.context).to eq 'informative'
+        alert.save!
+        expect(alert.context).to eq 'actionable'
+      end
+    end
+
+    context 'event is not a todo' do
+      let(:alert) { build(:alert, event: :not_a_todo) }
+
+      it 'leaves the context as "informative"' do
+        expect(alert.context).to eq 'informative'
+        alert.save!
+        expect(alert.context).to eq 'informative'
+      end
+    end
+  end
 end
