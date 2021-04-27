@@ -31,6 +31,7 @@ class Comment < ApplicationRecord
   has_many :comment_read_receipts
 
   after_commit :instrument_create, on: :create
+  after_commit :touch_conversation
   after_create :send_notifications
   before_save :store_stripped_body
 
@@ -79,7 +80,12 @@ class Comment < ApplicationRecord
   def source_id
     conversation&.source_id
   end
+
   def source_type
     conversation&.source_type
+  end
+
+  def touch_conversation
+    conversation&.touch
   end
 end
