@@ -18,8 +18,8 @@ module Reports
         h = {}
         [
           contact_data,
-          engagement_data,
           application_data,
+          engagement_data,
           account_data
         ].map { |d| h.merge!(d) }
         h
