@@ -7,10 +7,10 @@ module Accounts
         'created_at <= ?',
         70.days.ago.beginning_of_day
       ).includes(:balance_snapshots).map do |account|
-        if account.balance_snapshots.where(
+        if account.balance_snapshots.where('current_balance > 0').where(
              'recorded_at >= ?',
              70.days.ago.beginning_of_day
-           ).distinct(:current_balance).sum(:current_balance) != 0
+           ).exists?
           next
         end
         account.users.map do |user|

@@ -6,16 +6,16 @@ container{style="background-color: #F8F8F8;"}
 
       p
         | Hey #{@user.first_name},
-      
+
         spacer{size="16"}
-      p  
+      p
         | Let me reintroduce myself. I'm your Zeta Concierge. You opened a joint account on #{@user.main_account.created_at.strftime('%b %d, %Y')}, and I haven't seen you in a while. Since you haven't made a deposit, I flagged your account as inactive.
         br
         br
-        | For your security, we close inactive accounts after 90 days, which means yours will close on #{20.days.from_now.strftime('%b %d, %Y')}, if it remains at $0. If you would like to keep your joint account, please login and make a deposit.
+        | For your security, we close inactive accounts after 90 days, which means yours will close on #{@account.inactive_close_date&.strftime('%b %d, %Y') || 'soon'} if it remains at $0. If you would like to keep your joint account, please login and make a deposit.
         br
         br
-        | If you need help getting set up or have questions 
+        | If you need help getting set up or have questions
         = link_to 'please message me in the app.', 'https://card.askzeta.com/messages'
 
       p

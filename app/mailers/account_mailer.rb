@@ -110,8 +110,9 @@ class AccountMailer < ApplicationMailer
     )
   end
 
-  def account_close_warning(user:)
+  def account_close_warning(user:, account:)
     @user = user
+    @account = account
     headers['X-MC-Tags'] = 'account-close-warning'
     EmailLog.create(
       user: user,

@@ -22,10 +22,19 @@ RSpec.describe Activity::Accounts::LowBalanceCloseWarning do
 
   describe '#process' do
     it 'sends the account close warning' do
-      mailer = AccountMailer.account_close_warning(user: user)
+      expect(subject).to receive(:account).at_least(1).times.and_return account
+      expect(account).to receive(:inactive_close_date).at_least(1)
+        .times.and_return 20.days.from_now
+      mailer = AccountMailer.account_close_warning(user: user, account: account)
       expect(AccountMailer).to receive(:account_close_warning).with(
-        user: user
+        user: user, account: account
       ).and_return mailer
+      subject.process
+    end
+
+    it 'does not send if the account doesnt have a close date' do
+      mailer = AccountMailer.account_close_warning(user: user, account: account)
+      expect(AccountMailer).to_not receive(:account_close_warning)
       subject.process
     end
 
@@ -36,7 +45,7 @@ RSpec.describe Activity::Accounts::LowBalanceCloseWarning do
         mailer_class: 'AccountMailer',
         mailer: 'account_close_warning'
       )
-      mailer = AccountMailer.account_close_warning(user: user)
+      mailer = AccountMailer.account_close_warning(user: user, account: account)
       expect(AccountMailer).to_not receive(:account_close_warning)
       subject.process
     end

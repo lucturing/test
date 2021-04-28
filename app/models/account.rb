@@ -280,4 +280,21 @@ class Account < ApplicationRecord
   def initial_funding_transaction
     trans.not_hold.credit.order(:occurred_at).first
   end
+
+  def inactive_close_date
+    last_active_balance_date =
+      balance_snapshots.where.not(current_balance: 0).order(:recorded_at).last
+        &.recorded_at
+    return nil unless last_active_balance_date
+    snaps =
+      first.balance_snapshots.where(
+        'recorded_at >= ?',
+        last_active_balance_date + 1.day
+      )
+    if snaps.where('current_balance > 0').exists? || snaps.length < 70
+      return nil
+    end
+
+    last_active_balance_date + 90.days
+  end
 end
