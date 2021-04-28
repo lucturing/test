@@ -39,10 +39,10 @@ module Treasury
                 "Card could not be created #{data.to_h.to_json}"
               )
       end
-      existing = Card.find_by(tp_id: data.id)
+      existing = ::Card.find_by(tp_id: data.id)
       return existing if existing
       user = User.find_by(tp_person_id: data.person_id)
-      account = Account.find_by(tp_id: data.account_id)
+      account = ::Account.find_by(tp_id: data.account_id)
       unless account
         raise ::Treasury::Errors::CardIssueError.new(
                 "Card could not be created #{data.to_h.to_json}"
