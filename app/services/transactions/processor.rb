@@ -65,8 +65,10 @@ module Transactions
 
     def handle_notifications
       trans_to_notify =
-        transactions.where(processed_notifications_at: nil).not_hold
-      trans_to_notify.update_all(processed_notifications_at: Time.now.utc)
+        transactions.where(processed_notifications_at: nil).not_hold.to_a
+      trans_to_notify.map do |t|
+        t.update(processed_notifications_at: Time.now.utc)
+      end
       users.map do |user|
         if user.push_new_charges
           trans_to_notify.map do |t|
