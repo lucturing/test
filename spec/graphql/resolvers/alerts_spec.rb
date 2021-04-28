@@ -216,6 +216,79 @@ describe Resolvers::Alerts do
              ]
         end
       end
+
+      describe 'providing a context' do
+        let(:query_string) do
+          <<-GRAPHQL
+            query alerts($alertContext: AlertContextType!) {
+              alerts(alertContext: $alertContext) {
+                id
+                title
+                subtitle
+                event
+                sourceId
+                sourceType
+                source {
+                  ... on Model {
+                    id
+                  }
+                  ... on Goal {
+                    nickname
+                  }
+                  ... on Account {
+                    mask
+                  }
+                }
+              }
+            }
+          GRAPHQL
+        end
+        let(:response) do
+          query(
+            query_string,
+            variables: { alert_context: 'fyi' }, context: context
+          )
+        end
+
+        it 'should return the expected response' do
+          user.alerts.destroy_all
+          goal =
+            create(
+              :goal,
+              user_ids: [user.id], nickname: 'hoorah', creator: user
+            )
+          a =
+            Alert.create(
+              event: 'goal_completed',
+              title: 'Hi there',
+              subtitle: 'its complete',
+              user_id: user.id,
+              source: goal
+            )
+
+          excluded =
+            Alert.create(
+              event: 'generic',
+              title: 'Hi there',
+              subtitle: "I'm generic",
+              user_id: user.id,
+              context: 'actionable'
+            )
+          expect(response.data['alerts']).to eq [
+               {
+                 'id' => a.id.to_s,
+                 'event' => a.event,
+                 'title' => a.title,
+                 'subtitle' => a.subtitle,
+                 'sourceId' => goal.id.to_s,
+                 'sourceType' => goal.class.to_s,
+                 'source' => {
+                   'id' => goal.id.to_s, 'nickname' => goal.nickname
+                 }
+               }
+             ]
+        end
+      end
     end
   end
 end

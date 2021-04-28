@@ -20,14 +20,20 @@ module Activity
         return unless comment
         if user.push_partner_alerts
           alert =
-            Alert.create(
-              user: user,
-              title: title,
-              subtitle: body,
-              event: EVENT,
-              meta: meta.except('async'),
-              source: comment.conversation
-            )
+            if user.features.include?('alert_rollups_v2')
+              Alerts::Comment.new(
+                user: user, comment: comment, meta: meta.except('async')
+              ).create_or_update
+            else
+              Alert.create(
+                user: user,
+                title: title,
+                subtitle: body,
+                event: EVENT,
+                meta: meta.except('async'),
+                source: comment.conversation
+              )
+            end
 
           PushNotifications::Creator.new(
             user: user,

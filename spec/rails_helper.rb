@@ -1,18 +1,18 @@
-require 'simplecov'
-SimpleCov.start do
-  add_filter 'spec/'
-  add_filter 'config/'
+# require 'simplecov'
+# SimpleCov.start do
+#   add_filter 'spec/'
+#   add_filter 'config/'
 
-  add_group 'Models', 'app/models'
-  add_group 'Controllers', 'app/controllers'
-  add_group 'Services', 'app/services'
-  add_group 'Jobs', 'app/jobs'
-  add_group 'Mutations', 'app/graphql/mutations'
-  add_group 'Resolvers', 'app/graphql/resolvers'
-  add_group 'Presenters', 'app/presenters'
+#   add_group 'Models', 'app/models'
+#   add_group 'Controllers', 'app/controllers'
+#   add_group 'Services', 'app/services'
+#   add_group 'Jobs', 'app/jobs'
+#   add_group 'Mutations', 'app/graphql/mutations'
+#   add_group 'Resolvers', 'app/graphql/resolvers'
+#   add_group 'Presenters', 'app/presenters'
 
-  enable_coverage :branch
-end
+#   enable_coverage :branch
+# end
 
 require 'spec_helper'
 ENV['RAILS_ENV'] ||= 'test'

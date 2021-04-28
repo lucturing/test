@@ -1,7 +1,7 @@
 module Resolvers
   module Admin
     class Conversations < BaseResolver
-      PER_PAGE = 50
+      PER_PAGE = 15
 
       argument :filter, String, required: false
       argument :sub_filter, String, required: false

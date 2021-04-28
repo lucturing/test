@@ -7,7 +7,7 @@ class AlertsPresenter
   end
 
   def present
-    if rollup_feature_flag_enabled?
+    if user.features.include?('alert_rollups_v2')
       return(
         scoped_alerts.order(updated_at: :desc).map do |alert|
           present_single(alert)
@@ -110,10 +110,5 @@ class AlertsPresenter
       elsif context.in? %w[todo fyi]
         user.alerts.send(context.to_sym)
       end
-  end
-
-  def rollup_feature_flag_enabled?
-    @rollup_feature_flag_enabled ||=
-      ENV.fetch('FEATURE_ROLLUPS_V2', false) == 'true'
   end
 end

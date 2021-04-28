@@ -89,7 +89,6 @@ describe Mutations::EditAlert do
 
       it 'should return the expected response' do
         Timecop.freeze(Time.current.beginning_of_minute) do
-          puts response.inspect
           expect(response.data['editAlert']).to eq(
             {
               'alert' => {

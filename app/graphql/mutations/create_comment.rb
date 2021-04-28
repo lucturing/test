@@ -9,12 +9,12 @@ module Mutations
              ID,
              required: false,
              description:
-               'Should be present with sourceId when leaving a comment outside of an existing conversation'
+               'Should be present with sourceType when leaving a comment outside of an existing conversation'
     argument :source_type,
              String,
              required: false,
              description:
-               'Should be present with sourceType when leaving a comment outside of an existing conversation'
+               'Should be present with sourceId when leaving a comment outside of an existing conversation'
     argument :body,
              String,
              required: true, description: 'The comment that should be saved.'

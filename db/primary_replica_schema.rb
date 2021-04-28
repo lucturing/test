@@ -355,7 +355,6 @@ ActiveRecord::Schema.define(version: 2021_04_27_151616) do
     t.text "notes"
     t.string "amount_basis"
     t.datetime "autopay_enabled_at"
-    t.integer "original_bill_id"
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
     t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"
@@ -1167,8 +1166,8 @@ ActiveRecord::Schema.define(version: 2021_04_27_151616) do
     t.string "context", default: "transfer", null: false
     t.datetime "counterparty_notified_at"
     t.text "notes"
-    t.string "idempotency_key", null: false
     t.date "process_on"
+    t.string "idempotency_key", null: false
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
     t.index ["counterparty_notified_at"], name: "index_transfers_on_counterparty_notified_at"
