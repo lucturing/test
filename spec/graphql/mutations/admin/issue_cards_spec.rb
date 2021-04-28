@@ -51,6 +51,7 @@ describe Mutations::Admin::IssueCards do
       end
 
       it 'with valid args creates a card issue record and returns it' do
+        account.update(cards_issued_at: Date.today)
         response = subject.resolve(account_id: account.id)
         expect(response).to eq(
           OpenStruct.new(card_records: account.card_issue_records, errors: [])
@@ -90,6 +91,7 @@ describe Mutations::Admin::IssueCards do
       end
 
       it 'should return the expected response' do
+        account.update(cards_issued_at: Date.today)
         expect(response.data['adminIssueCards']['errors']).to eq []
         expect(response.data['adminIssueCards']['cardRecords']).to eq account
              .card_issue_records

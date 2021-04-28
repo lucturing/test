@@ -47,7 +47,19 @@ module Mutations
         end
 
         account.issue_cards
-        OpenStruct.new(card_records: account.card_issue_records, errors: [])
+
+        if account.cards_issued_at.present?
+          return(
+            OpenStruct.new(card_records: account.card_issue_records, errors: [])
+          )
+        else
+          return(
+            OpenStruct.new(
+              card_records: nil,
+              errors: [error_response('card', 'issue failed')]
+            )
+          )
+        end
       end
     end
   end
