@@ -1,4 +1,5 @@
 require 'rails_helper'
+include GraphQL::TestHelpers
 
 describe Mutations::Admin::IssueCards do
   let(:admin) { create(:admin) }
@@ -54,6 +55,44 @@ describe Mutations::Admin::IssueCards do
         expect(response).to eq(
           OpenStruct.new(card_records: account.card_issue_records, errors: [])
         )
+      end
+    end
+  end
+
+  describe 'integration' do
+    let(:query_string) do
+      <<-GRAPHQL
+        mutation adminIssueCards($input: IssueCardsInput!) {
+          adminIssueCards(input: $input) {
+            cardRecords {
+              id
+              accountId
+              createdAt
+              processedAt
+              userId
+            }
+            errors {
+              path
+              message
+            }
+          }
+        }
+      GRAPHQL
+    end
+
+    context 'success' do
+      let(:response) do
+        mutation(
+          query_string,
+          variables: { input: { account_id: account.id } },
+          context: { current_admin: admin }
+        )
+      end
+
+      it 'should return the expected response' do
+        expect(response.data['adminIssueCards']['errors']).to eq []
+        expect(response.data['adminIssueCards']['cardRecords']).to eq account
+             .card_issue_records
       end
     end
   end
