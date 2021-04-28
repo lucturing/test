@@ -59,10 +59,6 @@ module Reports
         ).process
       end
 
-      def row_data_for(user)
-        account_app = user.account_applications.order(:created_at).last
-      end
-
       private
 
       def file_name
