@@ -114,6 +114,7 @@ class Types::MutationType < Types::BaseObject
   field :admin_create_note, mutation: Mutations::Admin::CreateAdminNote
   field :admin_create_cx_email, mutation: Mutations::Admin::CreateCxEmail
   field :admin_edit_cx_email, mutation: Mutations::Admin::EditCxEmail
+  field :admin_issue_cards, mutation: Mutations::Admin::IssueCards
 
   field :admin_reverse_account_closure,
         mutation: Mutations::Admin::ReverseAccountClosure

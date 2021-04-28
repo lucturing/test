@@ -4,14 +4,8 @@ module Types
 
     field :id, ID, null: true
     field :account_id, ID, null: true
-    field :created_at, String, null: true
-    def created_at
-      @object.created_at&.iso8601
-    end
-    field :processed_at, String, null: true
-    def processed_at
-      @object.processed_at&.iso8601
-    end
+    field :created_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :processed_at, GraphQL::Types::ISO8601DateTime, null: true
 
     field :user_id, ID, null: true
   end
