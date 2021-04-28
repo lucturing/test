@@ -11,7 +11,7 @@ module Mutations
           return(
             OpenStruct.new(
               card_records: nil,
-              errors: [error_response('admin', 'must be logged in ')]
+              errors: [error_response('admin', 'must be logged in')]
             )
           )
         end
@@ -47,7 +47,7 @@ module Mutations
         end
 
         account.issue_cards
-        OpenStruct.new(card_records: true, errors: [])
+        OpenStruct.new(card_records: account.card_issue_records, errors: [])
       end
     end
   end
