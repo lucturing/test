@@ -10,15 +10,24 @@ module Activity
 
       def process
         return unless comment
+
         alert =
-          Alert.create(
-            user: user,
-            title: 'New 💌 from Zeta',
-            subtitle: comment.stripped_body.truncate(20),
-            event: EVENT,
-            meta: meta.merge(grouping: 'messages'),
-            source: comment.conversation
-          )
+          if user.features.include?('alert_rollups_v2')
+            Alerts::Comment.new(
+              user: user,
+              comment: comment,
+              meta: meta.merge(grouping: 'messages')
+            ).create_or_update
+          else
+            Alert.create(
+              user: user,
+              title: 'New 💌 from Zeta',
+              subtitle: comment.stripped_body.truncate(20),
+              event: EVENT,
+              meta: meta.merge(grouping: 'messages'),
+              source: comment.conversation
+            )
+          end
 
         PushNotifications::Creator.new(
           user: user,

@@ -3,14 +3,31 @@ include GraphQL::TestHelpers
 
 describe Resolvers::Admin::Users do
   let(:admin) { create(:admin) }
-  let!(:bob) { create :user, pfm_user: create(:pfm_user, first_name: 'Bob') }
+  let!(:bob) do
+    create :user,
+           pfm_user:
+             create(
+               :pfm_user,
+               first_name: 'Bob',
+               last_name: 'Bobberson',
+               email: 'bobs@email.com'
+             )
+  end
   let!(:carl) do
     create :user,
            pfm_user:
-             create(:pfm_user, first_name: 'Carl', last_name: 'Carlovski')
+             create(
+               :pfm_user,
+               first_name: 'Carl', last_name: 'Carlovski', email: 'carl@aol.com'
+             )
   end
   let!(:dave) do
-    create :user, pfm_user: create(:pfm_user, email: 'dave@davids.on')
+    create :user,
+           pfm_user:
+             create(
+               :pfm_user,
+               first_name: 'Dave', last_name: 'Davison', email: 'dave@davids.on'
+             )
   end
 
   let(:context) { { current_admin: admin } }

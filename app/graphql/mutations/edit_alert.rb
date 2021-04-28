@@ -32,11 +32,35 @@ module Mutations
 
       case action
       when 'dismiss'
-        alerts.map(&:dismiss!)
+        alerts.each do |a|
+          if a.source.is_a? Conversation
+            ::Alerts::Comment.new(
+              user: current_user, comment: a.source.comments.first
+            ).dismiss
+          else
+            a.dismiss!
+          end
+        end
       when 'action'
-        alerts.map(&:action!)
+        alerts.each do |a|
+          if a.source.is_a? Conversation
+            ::Alerts::Comment.new(
+              user: current_user, comment: a.source.comments.first
+            ).action
+          else
+            a.action!
+          end
+        end
       when 'delete'
-        alerts.map(&:delete!)
+        alerts.each do |a|
+          if a.source.is_a? Conversation
+            ::Alerts::Comment.new(
+              user: current_user, comment: a.source.comments.first
+            ).delete
+          else
+            a.delete!
+          end
+        end
       end
 
       OpenStruct.new(alert: alerts.first, errors: [])

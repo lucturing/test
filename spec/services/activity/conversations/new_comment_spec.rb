@@ -96,7 +96,24 @@ RSpec.describe Activity::Conversations::NewComment do
         meta: { 'id' => comment.id },
         source: conversation
       ).and_call_original
+
       subject.process
+    end
+
+    context 'alerts v2 flag enabled' do
+      before { partner.update!(features: %w[alert_rollups_v2]) }
+
+      it 'creates an alert for the user' do
+        expect { subject.process }.to change { Alert.count }
+        expect(Alert.last).to have_attributes(
+          user: partner,
+          title: "New 💌 from #{user.first_name}",
+          subtitle: "#{conversation.subject}\nI made dis",
+          event: Activity::Conversations::NewComment::EVENT,
+          meta: { 'id' => comment.id },
+          source: conversation
+        )
+      end
     end
 
     it 'doesnt create a push notif if there is no comment' do
