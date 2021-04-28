@@ -285,6 +285,10 @@ class Account < ApplicationRecord
     last_active_balance_date =
       balance_snapshots.where.not(current_balance: 0).order(:recorded_at).last
         &.recorded_at
+    if !last_active_balance_date
+      last_active_balance_date =
+        balance_snapshots.where(current_balance: 0).order(:recorded_at).first
+    end
     return nil unless last_active_balance_date
     snaps =
       balance_snapshots.where(
