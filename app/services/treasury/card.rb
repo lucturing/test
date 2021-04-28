@@ -29,7 +29,7 @@ module Treasury
       r = client.get(resource: "/person/#{person_id}/card")
       card_data = r.to_h.dig(:data, :data) || []
       card_data.map do |card_info|
-        create_card_from_data(OpenStruct.new(card_info))
+        create_card_from_data(data: OpenStruct.new(card_info))
       end
     end
 
@@ -80,7 +80,7 @@ module Treasury
         )
 
       if r.data&.id.present?
-        create_card_from_data(r.data)
+        create_card_from_data(data: r.data)
       elsif r.status == 202 # issued, but idempotent
         sync_cards(person_id: person_id)
       else
