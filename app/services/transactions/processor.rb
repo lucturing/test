@@ -64,10 +64,12 @@ module Transactions
     end
 
     def handle_notifications
+      trans_to_notify =
+        transactions.where(processed_notifications_at: nil).not_hold
+      trans_to_notify.update_all(processed_notifications_at: Time.now.utc)
       users.map do |user|
         if user.push_new_charges
-          transactions.where(processed_notifications_at: nil).not_hold
-            .map do |t|
+          trans_to_notify.map do |t|
             @activity_events <<
               ActivityEvent.create(
                 event: Activity::Transactions::NewTransaction::EVENT,
@@ -77,9 +79,6 @@ module Transactions
           end
         end
       end
-      transactions.where(processed_notifications_at: nil).update_all(
-        processed_notifications_at: Time.now.utc
-      )
     end
 
     def trigger_webhooks
