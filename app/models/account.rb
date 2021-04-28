@@ -287,7 +287,7 @@ class Account < ApplicationRecord
         &.recorded_at
     return nil unless last_active_balance_date
     snaps =
-      first.balance_snapshots.where(
+      balance_snapshots.where(
         'recorded_at >= ?',
         last_active_balance_date + 1.day
       )
