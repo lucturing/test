@@ -4,6 +4,7 @@
 #
 #  id              :bigint           not null, primary key
 #  amount_in_cents :integer          not null
+#  error_message   :string
 #  process_on      :date             not null
 #  processed_at    :datetime
 #  target_type     :string           not null

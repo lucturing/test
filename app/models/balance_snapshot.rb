@@ -19,4 +19,6 @@
 
 class BalanceSnapshot < ApplicationRecord
   belongs_to :obj, polymorphic: true
+
+  scope :for_accounts, -> { where(obj_type: 'Account') }
 end

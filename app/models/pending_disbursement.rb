@@ -4,6 +4,7 @@
 #
 #  id              :bigint           not null, primary key
 #  amount_in_cents :integer          not null
+#  error_message   :string
 #  process_on      :date             not null
 #  processed_at    :datetime
 #  target_type     :string           not null
@@ -45,24 +46,47 @@ class PendingDisbursement < ApplicationRecord
     end
   end
 
-  def for_goal?
+  def affects_goal?
     target_type == 'Goal'
   end
 
   def process
     return false if processed_at
-    if !for_goal? || target.archived?
-      update(processed_at: Time.now.utc)
-      return false
-    end
-    # sometimes users beat us to it with "Spend From" in UI
-    already_adjusted = target.goal_ledger_items.where(source: tran).present?
+    apply_to_goal if affects_goal? && !target.archived?
 
-    processor.apply(allow_credit: true) unless already_adjusted
     update(processed_at: Time.now.utc)
   end
 
-  def processor
-    @processor ||= Transactions::GoalAdjuster.new(tx: tran, goal: target)
+  def apply_to_goal
+    # sometimes users beat us to it with "Spend From" in UI
+    already_adjusted = target.goal_ledger_items.where(source: tran).present?
+    if already_adjusted
+      update(error_message: 'Trans previously applied to goal')
+      return false
+    end
+
+    if amount_in_cents < 0
+      if amount_in_cents.abs > target.balance_in_cents
+        update(
+          error_message:
+            'Debit failure - Amount of disbursement exceeds goal balance'
+        )
+        return false
+      end
+      target.goal_ledger_items.create(
+        source: tran,
+        credit_amount_in_cents: 0,
+        debit_amount_in_cents: amount_in_cents,
+        ending_balance_in_cents: target.balance_in_cents - amount_in_cents.abs
+      )
+    else
+      target.goal_ledger_items.create(
+        source: tran,
+        credit_amount_in_cents: amount_in_cents,
+        debit_amount_in_cents: 0,
+        ending_balance_in_cents:
+          target.reload.balance_in_cents + amount_in_cents.abs
+      )
+    end
   end
 end

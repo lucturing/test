@@ -180,7 +180,7 @@ module Reports
             cents_to_dollars_string(sum_of_total_debits),
           'Total Credits (No Int, 30 days)' =>
             cents_to_dollars_string(total_credits_without_interest),
-          'Card Tx Count (30 days)' => trans_in_range.hold.count,
+          'Card Tx Count (30 days)' => card_trans.count,
           'Card Tx Sum (30 days)' => cents_to_dollars_string(card_tx_sum),
           "Card Tx Interchange (#{
             Kpis::DashboardData::INTERCHANGE_RATE * 100
