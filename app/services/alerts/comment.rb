@@ -2,12 +2,12 @@ module Alerts
   class Comment
     attr_reader :alert
 
-    def initialize(user:, comment:, meta: {})
+    def initialize(user:, comment:, meta: {}, alert: nil)
       @user = user
       @comment = comment
       @convo = comment.conversation
       @meta = meta
-      @alert = find_alert
+      @alert = alert || find_alert
     end
 
     def read
@@ -51,14 +51,13 @@ module Alerts
 
     def update_status(action)
       return if comment.blank?
-
+      
       prior_alerts.map(&action)
+      return unless alert.persisted? # Do not attempt to update missing alerts
+      
       alert.tap do |a|
-        if a.persisted?
-          a.update(title: a.title || title, subtitle: dismissed_body)
-
-          a.send(action)
-        end
+        a.update(title: a.title || title, subtitle: dismissed_body)
+        a.send(action)
       end
     end
 
@@ -69,7 +68,10 @@ module Alerts
     end
 
     def prior_alerts
-      Alert.where(user: user, source: convo).where.not(id: alert.id)
+      alerts_for_convo = Alert.where(user: user, source: convo)
+      return alerts_for_convo unless alert.persisted?
+
+      alerts_for_convo.where.not(id: alert.id)
     end
 
     def unread_count
