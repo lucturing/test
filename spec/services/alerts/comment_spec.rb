@@ -31,10 +31,6 @@ RSpec.describe Alerts::Comment do
 
   let(:meta) { event.meta }
 
-  let(:subject) do
-    described_class.new(user: partner, comment: comment, meta: meta)
-  end
-
   it_behaves_like 'an alert state modifier', :dismiss do
     let(:timestamp_field) { :dismissed_at }
   end
@@ -52,6 +48,10 @@ RSpec.describe Alerts::Comment do
   end
 
   describe '#create_or_update' do
+    let(:subject) do
+      described_class.new(user: partner, comment: comment, meta: meta)
+    end
+    
     context 'this is an admin alert' do
       let!(:conversation) { create(:conversation, subject: 'Your faces') }
 
