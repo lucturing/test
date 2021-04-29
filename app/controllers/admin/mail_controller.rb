@@ -50,7 +50,9 @@ class Admin::MailController < AdminController
             Statement.new(date: Date.today, url: 'https://www.askzeta.com')
         )
       elsif params[:t] == 'account_close_warning'
-        AccountMailer.account_close_warning(user: User.first)
+        AccountMailer.account_close_warning(
+          user: User.first, account: Account.first
+        )
       elsif params[:t] == 'use_card_reminder'
         CardMailer.use_card_reminder(user: User.first)
       elsif params[:t] == 'card_sent'
@@ -145,7 +147,8 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'ach_recipient'
         TransferMailer.counterparty_notification(
           transfer:
-            Transfer.where(context: PaySomeone::Query::CONTEXT).sample(1).first ||
+            Transfer.where(context: PaySomeone::Query::CONTEXT).sample(1)
+              .first ||
               OpenStruct.new(
                 to: Counterparty.new(name: 'Bob the Builder'),
                 creator: User.new(pfm_user: PfmUser.new(first_name: 'Alice')),
