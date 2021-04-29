@@ -16,7 +16,7 @@ container{style="background-color: #F8F8F8;"}
         br
         br
         | If you need help getting set up or have questions
-        = link_to 'please message me in the app.', 'https://card.askzeta.com/messages'
+        = link_to ' please message me in the app.', 'https://card.askzeta.com/messages'
 
       p
         br
