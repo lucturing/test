@@ -1167,8 +1167,8 @@ ActiveRecord::Schema.define(version: 2021_04_27_151616) do
     t.string "context", default: "transfer", null: false
     t.datetime "counterparty_notified_at"
     t.text "notes"
-    t.date "process_on"
     t.string "idempotency_key", null: false
+    t.date "process_on"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
     t.index ["counterparty_notified_at"], name: "index_transfers_on_counterparty_notified_at"
