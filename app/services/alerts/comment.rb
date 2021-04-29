@@ -54,9 +54,11 @@ module Alerts
 
       prior_alerts.map(&action)
       alert.tap do |a|
-        a.update(title: a.title || title, subtitle: dismissed_body)
+        if a.persisted?
+          a.update(title: a.title || title, subtitle: dismissed_body)
 
-        a.send(action)
+          a.send(action)
+        end
       end
     end
 
