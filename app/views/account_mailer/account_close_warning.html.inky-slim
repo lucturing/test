@@ -12,7 +12,7 @@ container{style="background-color: #F8F8F8;"}
         | Let me reintroduce myself. I'm your Zeta Concierge. You opened a joint account on #{@user.main_account.created_at.strftime('%b %d, %Y')}, and I haven't seen you in a while. Since you haven't recently made a deposit, I flagged your account as inactive.
         br
         br
-        | For your security, we close inactive accounts after 90 days, which means yours will close #{"on #{@account.inactive_close_date&.strftime('%b %d, %Y')}" || 'soon'} if it remains at $0. If you would like to keep your joint account, please login and make a deposit.
+        | For your security, we close inactive accounts after 90 days, which means yours will close #{@account.inactive_close_date ? "on #{@account.inactive_close_date&.strftime('%b %d, %Y')}" : 'soon'} if it remains at $0. If you would like to keep your joint account, please login and make a deposit.
         br
         br
         | If you need help getting set up or have questions
