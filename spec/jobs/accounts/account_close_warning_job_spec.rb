@@ -27,8 +27,7 @@ RSpec.describe Accounts::AccountCloseWarningJob, type: :job do
       expect(ActivityEvent).to receive(:create).with(
         event: 'low_balance_close_warning',
         user: user,
-        meta: { id: account.id },
-        async: true
+        meta: { id: account.id, async: true }
       )
     end
     perform
