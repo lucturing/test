@@ -35,7 +35,9 @@ module Resolvers
             OpenStruct.new(
               conversations: convos,
               page_count: 1,
-              unread_conversations: convos.where(status: 'unread').count
+              unread_conversations: convos.where(status: 'unread').count,
+              in_progress_conversations:
+                convos.where(status: 'in progress unread')
             )
           )
         end
@@ -48,6 +50,8 @@ module Resolvers
           )
 
         unread_convo_count = support_convos.where(status: 'unread').count
+        in_progress_convo_count =
+          support_convos.where(status: 'in progress unread').count
 
         convos =
           if filter == 'non support'
@@ -77,7 +81,8 @@ module Resolvers
           OpenStruct.new(
             conversations: convos_to_render,
             page_count: (convos.count.to_f / PER_PAGE).ceil,
-            unread_conversations: unread_convo_count
+            unread_conversations: unread_convo_count,
+            in_progress_conversations: in_progress_convo_count
           )
         )
       end

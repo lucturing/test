@@ -34,14 +34,18 @@ describe Resolvers::Admin::Conversations do
       expect(subject.resolve).to eq OpenStruct.new(
            conversations: [convo, convo2],
            page_count: 1,
-           unread_conversations: 2
+           unread_conversations: 2,
+           in_progress_conversations: 0
          )
     end
 
     it ' returns conversations with a filter of mine' do
       convo.update(assigned_admin_id: admin.id)
       expect(subject.resolve(filter: 'mine')).to eq OpenStruct.new(
-           conversations: [convo], page_count: 1, unread_conversations: 2
+           conversations: [convo],
+           page_count: 1,
+           unread_conversations: 2,
+           in_progress_conversations: 0
          )
     end
   end

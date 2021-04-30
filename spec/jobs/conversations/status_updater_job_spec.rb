@@ -4,7 +4,13 @@ RSpec.describe Conversations::StatusUpdaterJob, type: :job do
   include ActiveJob::TestHelper
   let(:user) { create(:user) }
   let(:convo) do
-    create(:conversation, resolved_at: nil, code: Conversation::SUPPORT_CODE)
+    create(
+      :conversation,
+      status: 'read',
+      created_at: 2.days.ago.to_date,
+      resolved_at: nil,
+      code: Conversation::SUPPORT_CODE
+    )
   end
   let(:comment) do
     create(:comment, conversation: convo, creator: user, body: 'hi')
@@ -14,10 +20,7 @@ RSpec.describe Conversations::StatusUpdaterJob, type: :job do
 
   it 'enqueues the job' do
     comment.update(created_at: 2.days.ago.to_date)
-    expect { described_class.perform_later }.to change(
-      ActiveJob::Base.queue_adapter.enqueued_jobs,
-      :size
-    ).by(1)
+    assert_enqueued_jobs(1) { described_class.perform_later }
   end
 
   it 'is in low queue' do
@@ -33,11 +36,10 @@ RSpec.describe Conversations::StatusUpdaterJob, type: :job do
 
   context '2 days or older' do
     it 'updates the conversation status to unread' do
-      convo.update(status: 'read')
-      expect(convo.status).to_not eq 'unread'
+      expect(convo.status).to_not eq 'in progress unread'
       comment.update(created_at: 2.days.ago.to_date)
       perform
-      expect(convo.reload.status).to eq 'unread'
+      expect(convo.reload.status).to eq 'in progress unread'
     end
   end
 

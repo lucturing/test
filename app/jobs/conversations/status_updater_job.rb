@@ -19,7 +19,7 @@ module Conversations
       ).map do |convo|
         last = convo.comments.order(created_at: :desc).first
         if last.created_at.to_date >= 2.days.ago.to_date
-          convo.update(status: 'unread')
+          convo.update(status: 'in progress unread')
         end
       end
     end
