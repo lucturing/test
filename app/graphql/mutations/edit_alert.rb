@@ -33,9 +33,9 @@ module Mutations
       case action
       when 'dismiss'
         alerts.each do |a|
-          if a.source.is_a? Conversation
+          if is_for_conversation?(a)
             ::Alerts::Comment.new(
-              user: current_user, comment: a.source.comments.first
+              user: current_user, comment: a.source.comments.first, alert: a
             ).dismiss
           else
             a.dismiss!
@@ -43,9 +43,9 @@ module Mutations
         end
       when 'action'
         alerts.each do |a|
-          if a.source.is_a? Conversation
+          if is_for_conversation?(a)
             ::Alerts::Comment.new(
-              user: current_user, comment: a.source.comments.first
+              user: current_user, comment: a.source.comments.first, alert: a
             ).action
           else
             a.action!
@@ -53,9 +53,9 @@ module Mutations
         end
       when 'delete'
         alerts.each do |a|
-          if a.source.is_a? Conversation
+          if is_for_conversation?(a)
             ::Alerts::Comment.new(
-              user: current_user, comment: a.source.comments.first
+              user: current_user, comment: a.source.comments.first, alert: a
             ).delete
           else
             a.delete!
@@ -64,6 +64,13 @@ module Mutations
       end
 
       OpenStruct.new(alert: alerts.first, errors: [])
+    end
+
+    private
+
+    def is_for_conversation?(alert)
+      alert.source.is_a?(Conversation) &&
+        current_user.features.include?('alert_rollups_v2')
     end
   end
 end

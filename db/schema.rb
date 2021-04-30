@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_04_27_151616) do
+ActiveRecord::Schema.define(version: 2021_04_29_191636) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -846,6 +846,7 @@ ActiveRecord::Schema.define(version: 2021_04_27_151616) do
     t.integer "amount_in_cents", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "error_message"
     t.index ["process_on"], name: "index_pending_disbursements_on_process_on"
     t.index ["processed_at"], name: "index_pending_disbursements_on_processed_at"
     t.index ["target_type", "target_id"], name: "index_pending_disbursements_on_target_type_and_target_id"

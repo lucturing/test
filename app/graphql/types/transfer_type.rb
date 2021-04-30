@@ -34,6 +34,7 @@ module Types
       'Transfer'
     end
 
+    field :tp_id, String, null: true
     field :process_at,
           GraphQL::Types::ISO8601Date,
           null: true,

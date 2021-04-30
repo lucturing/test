@@ -4,6 +4,7 @@
 #
 #  id              :bigint           not null, primary key
 #  amount_in_cents :integer          not null
+#  error_message   :string
 #  process_on      :date             not null
 #  processed_at    :datetime
 #  target_type     :string           not null
@@ -62,39 +63,6 @@ RSpec.describe PendingDisbursement, type: :model do
   end
 
   describe '#process' do
-    it 'rejects a credit to the goal' do
-      expect(goal.balance_in_cents).to eq 0
-      expect { pd.process }.to change(goal.goal_ledger_items, :count).by(0)
-      expect(goal.reload.balance_in_cents).to eq 0
-      expect(pd.processed_at).to_not eq nil
-    end
-
-    it 'applies a debit to the goal with enough funds' do
-      goal.goal_ledger_items.create!(
-        ending_balance_in_cents: 12_000,
-        source: create(:tran, account: account, amount_in_cents: 12_000),
-        credit_amount_in_cents: 12_000,
-        debit_amount_in_cents: 0
-      )
-      expect(goal.balance_in_cents).to eq 12_000
-      expect { pd.process }.to change(goal.goal_ledger_items, :count).by(1)
-      expect(goal.reload.balance_in_cents).to eq 2000
-      expect(pd.processed_at).to_not eq nil
-    end
-
-    it 'rejects a debit to the goal without enough funds' do
-      goal.goal_ledger_items.create!(
-        ending_balance_in_cents: 6_000,
-        source: create(:tran, account: account, amount_in_cents: 6_000),
-        credit_amount_in_cents: 6_000,
-        debit_amount_in_cents: 0
-      )
-      expect(goal.balance_in_cents).to eq 6_000
-      expect { pd.process }.to change(goal.goal_ledger_items, :count).by(0)
-      expect(goal.reload.balance_in_cents).to eq 6000
-      expect(pd.processed_at).to_not eq nil
-    end
-
     it 'does nothing if the target isnt for a goal' do
       pd.update(target: account)
       expect { pd.process }.to_not change(goal.goal_ledger_items, :count)
@@ -105,6 +73,47 @@ RSpec.describe PendingDisbursement, type: :model do
       goal.update(archived_at: Time.now.utc)
       expect { pd.process }.to_not change(goal.goal_ledger_items, :count)
       expect(pd.processed_at).to_not eq nil
+    end
+
+    context 'credit' do
+      it 'applies a credit to the goal' do
+        expect(goal.balance_in_cents).to eq 0
+        expect { pd.process }.to change(goal.goal_ledger_items, :count).by(1)
+        expect(goal.reload.balance_in_cents).to eq 10_000
+        expect(pd.processed_at).to_not eq nil
+        expect(pd.error_message).to eq nil
+      end
+    end
+
+    context 'debit' do
+      before { pd.update(amount_in_cents: -10_000) }
+
+      it 'applies a debit to the goal with enough funds' do
+        goal.goal_ledger_items.create!(
+          ending_balance_in_cents: 12_000,
+          source: create(:tran, account: account, amount_in_cents: 12_000),
+          credit_amount_in_cents: 12_000,
+          debit_amount_in_cents: 0
+        )
+
+        expect(goal.balance_in_cents).to eq 12_000
+        expect { pd.process }.to change(goal.goal_ledger_items, :count).by(1)
+        expect(goal.reload.balance_in_cents).to eq 2000
+        expect(pd.processed_at).to_not eq nil
+      end
+
+      it 'rejects a debit to the goal without enough funds' do
+        goal.goal_ledger_items.create!(
+          ending_balance_in_cents: 6_000,
+          source: create(:tran, account: account, amount_in_cents: 6_000),
+          credit_amount_in_cents: 6_000,
+          debit_amount_in_cents: 0
+        )
+        expect(goal.balance_in_cents).to eq 6_000
+        expect { pd.process }.to change(goal.goal_ledger_items, :count).by(0)
+        expect(goal.reload.balance_in_cents).to eq 6000
+        expect(pd.processed_at).to_not eq nil
+      end
     end
   end
 end
