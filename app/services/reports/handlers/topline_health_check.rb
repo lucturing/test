@@ -520,7 +520,7 @@ module Reports
         yesterday_dd_account_ids =
           Tran.where(
             direct_deposit: true,
-            occurred_at: 1.day.ago.beginning_of_day..1.day.ago.end_of_day
+            occurred_at: 31.day.ago.beginning_of_day..1.day.ago.end_of_day
           ).distinct(:account_id).pluck(:account_id).count
         yesterday_funded_account_ct =
           BalanceSnapshot.for_accounts.where(
@@ -530,7 +530,8 @@ module Reports
 
         last_week_dd_account_ids =
           Tran.where(
-            direct_deposit: true, occurred_at: week_range[0]..week_range[1]
+            direct_deposit: true,
+            occurred_at: (week_range[0] - 30.days)..week_range[1]
           ).distinct(:account_id).pluck(:account_id).count
         last_week_funded_account_ct =
           BalanceSnapshot.for_accounts.where(
@@ -541,7 +542,7 @@ module Reports
         prior_week_dd_account_ids =
           Tran.where(
             direct_deposit: true,
-            occurred_at: prior_week_range[0]..prior_week_range[1]
+            occurred_at: (prior_week_range[0] - 30.days)..prior_week_range[1]
           ).distinct(:account_id).pluck(:account_id).count
         prior_week_funded_account_ct =
           BalanceSnapshot.for_accounts.where(
@@ -552,7 +553,8 @@ module Reports
 
         last_month_dd_account_ids =
           Tran.where(
-            direct_deposit: true, occurred_at: month_range[0]..month_range[1]
+            direct_deposit: true,
+            occurred_at: (month_range[0] - 30.days)..month_range[1]
           ).distinct(:account_id).pluck(:account_id).count
         last_month_funded_account_ct =
           BalanceSnapshot.for_accounts.where(
@@ -564,7 +566,7 @@ module Reports
         prior_month_dd_account_ids =
           Tran.where(
             direct_deposit: true,
-            occurred_at: prior_month_range[0]..prior_month_range[1]
+            occurred_at: (prior_month_range[0] - 30.days)..prior_month_range[1]
           ).distinct(:account_id).pluck(:account_id).count
         prior_month_funded_account_ct =
           BalanceSnapshot.for_accounts.where(
