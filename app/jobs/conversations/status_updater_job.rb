@@ -4,11 +4,7 @@ module Conversations
 
     def perform
       Conversation.where(
-        code: [
-          Conversation::SUPPORT_CODE,
-          Conversation::PRODUCT_CODE,
-          Conversation::LOCKED_CODE
-        ]
+        code: [Conversation::SUPPORT_CODE, Conversation::LOCKED_CODE]
       ).where(resolved_at: nil).where(
         status: [
           'read',
@@ -19,7 +15,7 @@ module Conversations
       ).map do |convo|
         last = convo.comments.order(created_at: :desc).first
         if last.created_at.to_date >= 2.days.ago.to_date
-          convo.update(status: 'in progress unread')
+          convo.in_progress_unread!
         end
       end
     end

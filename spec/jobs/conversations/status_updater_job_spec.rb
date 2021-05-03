@@ -37,12 +37,14 @@ RSpec.describe Conversations::StatusUpdaterJob, type: :job do
   context '2 days or older' do
     it 'updates the conversation status to unread' do
       expect(convo.status).to_not eq(
-                                    ::Conversation.statuses[:in_progress_unread]
+                                    ::Conversation.statuses[
+                                      'in progress unread'
+                                    ]
                                   )
       comment.update(created_at: 2.days.ago.to_date)
       perform
       expect(convo.reload.status).to eq(
-        ::Conversation.statuses[:in_progress_unread]
+        ::Conversation.statuses['in progress unread']
       )
     end
   end

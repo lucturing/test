@@ -48,15 +48,15 @@ class Conversation < ApplicationRecord
   LOCKED_CODE = 'locked'
   LOCKED_SUBJECT = 'LOCKED ACCOUNT'
 
-  enum statuses: {
+  enum status: {
          read: 'read',
          unread: 'unread',
-         in_progress_unread: 'in progress unread',
-         waiting_on_cx: 'waiting on cx',
-         waiting_on_plaid: 'waiting on plaid',
-         waiting_on_prod: 'waiting on prop',
-         waiting_on_user: 'waiting on user',
-         waiting_on_lendingclub: 'waiting on lc',
+         'in progress unread' => 'in progress unread',
+         'waiting on cx' => 'waiting on cx',
+         'waiting on plaid' => 'waiting on plaid',
+         'waiting on prod' => 'waiting on prop',
+         'waiting on user' => 'waiting on user',
+         'waiting on lendingclub' => 'waiting on lc',
          closed: 'closed'
        }
 
