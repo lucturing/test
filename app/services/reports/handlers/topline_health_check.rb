@@ -504,17 +504,82 @@ module Reports
       end
 
       def recurring_funding_rate
+        ct =
+          Transfer.where(
+            id:
+              Tran.credit.where.not(transfer_id: nil).where(
+                occurred_at: 31.days.ago.beginning_of_day..1.day.ago.end_of_day
+              ).distinct(:account_id).pluck(:account_id)
+          ).where.not(recurring_transfer_id: nil).count
+        funded_ct =
+          BalanceSnapshot.for_accounts.where(
+            recorded_at: 31.days.ago.beginning_of_day..1.day.ago.end_of_day
+          ).where('current_balance > 0').distinct(:obj_id).count
+        yesterday = ct.to_f / funded_ct
+
+        ct =
+          Transfer.where(
+            id:
+              Tran.credit.where.not(transfer_id: nil).where(
+                occurred_at: (week_range[0] - 30.days)..week_range[1]
+              ).distinct(:account_id).pluck(:account_id)
+          ).where.not(recurring_transfer_id: nil).count
+        funded_ct =
+          BalanceSnapshot.for_accounts.where(
+            recorded_at: week_range[0]..week_range[1]
+          ).where('current_balance > 0').distinct(:obj_id).count
+        last_week = ct.to_f / funded_ct
+        ct =
+          Transfer.where(
+            id:
+              Tran.credit.where.not(transfer_id: nil).where(
+                occurred_at:
+                  (prior_week_range[0] - 30.days)..prior_week_range[1]
+              ).distinct(:account_id).pluck(:account_id)
+          ).where.not(recurring_transfer_id: nil).count
+        funded_ct =
+          BalanceSnapshot.for_accounts.where(
+            recorded_at: prior_week_range[0]..prior_week_range[1]
+          ).where('current_balance > 0').distinct(:obj_id).count
+        prior_week = ct.to_f / funded_ct
+        ct =
+          Transfer.where(
+            id:
+              Tran.credit.where.not(transfer_id: nil).where(
+                occurred_at: (month_range[0] - 30.days)..month_range[1]
+              ).distinct(:account_id).pluck(:account_id)
+          ).where.not(recurring_transfer_id: nil).count
+        funded_ct =
+          BalanceSnapshot.for_accounts.where(
+            recorded_at: month_range[0]..month_range[1]
+          ).where('current_balance > 0').distinct(:obj_id).count
+        last_month = ct.to_f / funded_ct
+        ct =
+          Transfer.where(
+            id:
+              Tran.credit.where.not(transfer_id: nil).where(
+                occurred_at:
+                  (prior_month_range[0] - 30.days)..prior_month_range[1]
+              ).distinct(:account_id).pluck(:account_id)
+          ).where.not(recurring_transfer_id: nil).count
+        funded_ct =
+          BalanceSnapshot.for_accounts.where(
+            recorded_at: prior_month_range[0]..prior_month_range[1]
+          ).where('current_balance > 0').distinct(:obj_id).count
+        prior_month = ct.to_f / funded_ct
         [
           'Recurring Funding %',
           '(Accounts with either (1) DD in past 30d, (2) Auto Transfer in past 30d OR (3) 3 or > manual transfers in past 90 days) / Currently Funded Accounts',
-          '',
-          '',
-          '',
-          '',
-          '',
-          ''
+          to_perc(yesterday),
+          to_perc(last_week),
+          to_perc(prior_week),
+          to_delta_perc(last_week, prior_week),
+          last_month,
+          to_delta_perc(last_month, prior_month)
         ]
       end
+
+      def manual_funding_rate; end
 
       def dd_funding_rate
         yesterday_dd_account_ids =
@@ -1183,36 +1248,76 @@ module Reports
       end
 
       def account_retention_90_day_rate
-        accounts_still_open =
-          Account.where('created_at <= ?', 1.day.ago.end_of_day).where(
-            closed_at: nil
-          ).count +
-            Account.where.not(closed_at: nil).select do |a|
-              days_open = (a.closed_at.to_i - a.created_at.to_i) / 60 / 60 / 24
-              days_open
-            end.count
+        accounts_opened = Account.where('created_at <= ?', 90.days.ago)
+        still_open_ct = accounts_opened.where(closed_at: nil).count
+        yesterday = still_open_ct.to_f / accounts_opened.count
+
+        accounts_opened =
+          Account.where('created_at <= ?', week_range[0] - 90.days)
+        still_open_ct = accounts_opened.where(closed_at: nil).count
+        last_week = still_open_ct.to_f / accounts_opened.count
+
+        accounts_opened =
+          Account.where('created_at <= ?', prior_week_range[0] - 90.days)
+        still_open_ct = accounts_opened.where(closed_at: nil).count
+        prior_week = still_open_ct.to_f / accounts_opened.count
+
+        accounts_opened =
+          Account.where('created_at <= ?', month_range[0] - 90.days)
+        still_open_ct = accounts_opened.where(closed_at: nil).count
+        last_month = still_open_ct.to_f / accounts_opened.count
+
+        accounts_opened =
+          Account.where('created_at <= ?', prior_month_range[0] - 90.days)
+        still_open_ct = accounts_opened.where(closed_at: nil).count
+        prior_month = still_open_ct.to_f / accounts_opened.count
+
         [
           'Account Retention (90d)',
           '% of accounts still open after 90days',
-          '',
-          '',
-          '',
-          '',
-          '',
-          ''
+          to_perc(yesterday),
+          to_perc(last_week),
+          to_perc(prior_week),
+          to_delta_perc(last_week, prior_week),
+          to_perc(last_month),
+          to_delta_perc(last_month, prior_month)
         ]
       end
 
       def account_retention_180_day_rate
+        accounts_opened = Account.where('created_at <= ?', 180.days.ago)
+        still_open_ct = accounts_opened.where(closed_at: nil).count
+        yesterday = still_open_ct.to_f / accounts_opened.count
+
+        accounts_opened =
+          Account.where('created_at <= ?', week_range[0] - 180.days)
+        still_open_ct = accounts_opened.where(closed_at: nil).count
+        last_week = still_open_ct.to_f / accounts_opened.count
+
+        accounts_opened =
+          Account.where('created_at <= ?', prior_week_range[0] - 180.days)
+        still_open_ct = accounts_opened.where(closed_at: nil).count
+        prior_week = still_open_ct.to_f / accounts_opened.count
+
+        accounts_opened =
+          Account.where('created_at <= ?', month_range[0] - 180.days)
+        still_open_ct = accounts_opened.where(closed_at: nil).count
+        last_month = still_open_ct.to_f / accounts_opened.count
+
+        accounts_opened =
+          Account.where('created_at <= ?', prior_month_range[0] - 180.days)
+        still_open_ct = accounts_opened.where(closed_at: nil).count
+        prior_month = still_open_ct.to_f / accounts_opened.count
+
         [
           'Account Retention (180d)',
           '% of accounts still open after 180days',
-          '',
-          '',
-          '',
-          '',
-          '',
-          ''
+          to_perc(yesterday),
+          to_perc(last_week),
+          to_perc(prior_week),
+          to_delta_perc(last_week, prior_week),
+          to_perc(last_month),
+          to_delta_perc(last_month, prior_month)
         ]
       end
     end
