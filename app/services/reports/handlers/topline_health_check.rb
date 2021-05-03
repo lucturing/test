@@ -1096,7 +1096,9 @@ module Reports
                   Conversation.where(
                     updated_at:
                       31.days.ago.beginning_of_day..1.day.ago.end_of_day
-                  ).where(helpdesk: false, source: 'Tran').pluck(:id)
+                  ).where(helpdesk: false).where.not(source_type: nil).pluck(
+                    :id
+                  )
               ).pluck(:user_id)
           ).distinct(:account_id).count
         accounts_open =
@@ -1110,7 +1112,9 @@ module Reports
                 conversation_id:
                   Conversation.where(
                     updated_at: (week_range[0] - 30.days)..week_range[1]
-                  ).where(helpdesk: false, source: 'Tran').pluck(:id)
+                  ).where(helpdesk: false).where.not(source_type: nil).pluck(
+                    :id
+                  )
               ).pluck(:user_id)
           ).distinct(:account_id).count
         accounts_open = Account.where('created_at <= ?', week_range[1]).count
@@ -1124,7 +1128,9 @@ module Reports
                   Conversation.where(
                     updated_at:
                       (prior_week_range[0] - 30.days)..prior_week_range[1]
-                  ).where(helpdesk: false, source: 'Tran').pluck(:id)
+                  ).where(helpdesk: false).where.not(source_type: nil).pluck(
+                    :id
+                  )
               ).pluck(:user_id)
           ).distinct(:account_id).count
         accounts_open =
@@ -1138,7 +1144,9 @@ module Reports
                 conversation_id:
                   Conversation.where(
                     updated_at: (month_range[0] - 30.days)..month_range[1]
-                  ).where(helpdesk: false, source: 'Tran').pluck(:id)
+                  ).where(helpdesk: false).where.not(source_type: nil).pluck(
+                    :id
+                  )
               ).pluck(:user_id)
           ).distinct(:account_id).count
         accounts_open = Account.where('created_at <= ?', month_range[1]).count
@@ -1152,7 +1160,9 @@ module Reports
                   Conversation.where(
                     updated_at:
                       (prior_month_range[0] - 30.days)..prior_month_range[1]
-                  ).where(helpdesk: false, source: 'Tran').pluck(:id)
+                  ).where(helpdesk: false).where.not(source_type: nil).pluck(
+                    :id
+                  )
               ).pluck(:user_id)
           ).distinct(:account_id).count
         accounts_open =

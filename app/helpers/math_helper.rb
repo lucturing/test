@@ -17,10 +17,10 @@ module MathHelper
     return 'N/A' if val2 == 0
     return 'N/A' if val1 == 'N/A' || val2 == 'N/A'
     delta = (val1 - val2).to_f / val2
-    ('%.1f' % (delta * 100)).to_f
+    ('%.2f' % (delta * 100)).to_f
   end
 
   def to_perc(val)
-    ('%.1f' % (val * 100)).to_f
+    ('%.2f' % (val * 100)).to_f
   end
 end
