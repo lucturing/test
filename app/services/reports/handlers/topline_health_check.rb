@@ -575,7 +575,7 @@ module Reports
           to_perc(last_week),
           to_perc(prior_week),
           to_delta_perc(last_week, prior_week),
-          last_month,
+          to_perc(last_month),
           to_delta_perc(last_month, prior_month)
         ]
       end
@@ -658,7 +658,7 @@ module Reports
           to_perc(last_week),
           to_perc(prior_week),
           to_delta_perc(last_week, prior_week),
-          last_month,
+          to_perc(last_month),
           to_delta_perc(last_month, prior_month)
         ]
       end
