@@ -17,6 +17,8 @@ module Reports
       case report.name
       when 'user_index_csv'
         Reports::Handlers::UserIndexCsv.new(report: report)
+      when 'topline_health_check_csv'
+        Reports::Handlers::ToplineHealthCheckCsv.new(report: report)
       end
     end
   end
