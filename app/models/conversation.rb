@@ -54,7 +54,7 @@ class Conversation < ApplicationRecord
          'in progress unread' => 'in progress unread',
          'waiting on cx' => 'waiting on cx',
          'waiting on plaid' => 'waiting on plaid',
-         'waiting on prod' => 'waiting on prop',
+         'waiting on prod' => 'waiting on prod',
          'waiting on user' => 'waiting on user',
          'waiting on lendingclub' => 'waiting on lc',
          closed: 'closed'
