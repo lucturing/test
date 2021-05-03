@@ -16,13 +16,28 @@ module Resolvers
         unless current_admin
           return(
             OpenStruct.new(
-              conversations: [], page_count: 1, unread_conversations: 0
+              conversations: [],
+              page_count: 1,
+              unread_conversations: 0,
+              in_progress_conversations: 0
             )
           )
         end
 
-        if user_id
+        if user_id.present?
           user = ::User.find_by(id: user_id)
+
+          unless user.present?
+            return(
+              OpenStruct.new(
+                conversations: [],
+                page_count: 1,
+                unread_conversations: 0,
+                in_progress_conversations: 0
+              )
+            )
+          end
+
           convos =
             user.conversations.where(
               code: [
@@ -31,13 +46,17 @@ module Resolvers
                 ::Conversation::PRODUCT_CODE
               ]
             )
+
           return(
             OpenStruct.new(
               conversations: convos,
               page_count: 1,
-              unread_conversations: convos.where(status: 'unread').count,
+              unread_conversations:
+                convos.where(status: ::Conversation.statuses[:unread]).count,
               in_progress_conversations:
-                convos.where(status: 'in progress unread')
+                convos.where(
+                  status: ::Conversation.statuses[:in_progress_unread]
+                ).count
             )
           )
         end
@@ -49,9 +68,12 @@ module Resolvers
             code: [::Conversation::SUPPORT_CODE, ::Conversation::LOCKED_CODE]
           )
 
-        unread_convo_count = support_convos.where(status: 'unread').count
+        unread_convo_count =
+          support_convos.where(status: ::Conversation.statuses[:unread]).count
         in_progress_convo_count =
-          support_convos.where(status: 'in progress unread').count
+          support_convos.where(
+            status: ::Conversation.statuses[:in_progress_unread]
+          ).count
 
         convos =
           if filter == 'non support'
