@@ -94,6 +94,18 @@ module Transfers
             processed_at: Time.now.utc
           )
         else
+          if response.status == 202
+            SlackNotifier.send(
+              "[ZJC] Transfer ##{
+                transfer.id
+              } processing returned idempotency check. Please notify Kevin to reconcile.",
+              eng: ENV['SERVER_ENV'] != 'production'
+            )
+          else
+            # re-enqueue b/c of a potential timeout
+            Transfers::SubmittalJob.set(wait_until: 2.minutes.from_now)
+              .perform_later(transfer_id: transfer.id)
+          end
           raise Transfers::ProcessingError.new(
                   "ACH could not be submitted - #{response.to_h}"
                 )
