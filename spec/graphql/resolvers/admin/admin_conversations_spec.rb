@@ -4,7 +4,6 @@ include GraphQL::TestHelpers
 describe Resolvers::Admin::Conversations do
   let!(:user) { create(:user) }
   let!(:user2) { create(:user) }
-  let(:user3) { create(:user) }
   let!(:admin) { create(:admin) }
   let(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
