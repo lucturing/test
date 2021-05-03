@@ -1019,11 +1019,11 @@ module Reports
         [
           'Median Card Spend (30d)',
           'Median spend per active over past 30d',
-          yesterday,
-          last_week,
-          prior_week,
+          yesterday * -1,
+          last_week * -1,
+          prior_week * -1,
           to_delta_perc(last_week, prior_week),
-          last_month,
+          last_month * -1,
           to_delta_perc(last_month, prior_month)
         ]
       end
