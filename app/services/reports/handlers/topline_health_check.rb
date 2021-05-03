@@ -256,49 +256,20 @@ module Reports
             created_at: prior_month_range[0]..prior_month_range[1]
           ).count
 
-        yday =
-          if started_yesterday == 0
-            'N/A'
-          else
-            ('%.1f' % (open_yesterday.to_f / started_yesterday)).to_f
-          end
-        last_week =
-          if started_last_week == 0
-            'N/A'
-          else
-            ('%.1f' % (open_last_week.to_f / started_last_week)).to_f
-          end
-        prior_week =
-          if started_prior_week == 0
-            'N/A'
-          else
-            ('%.1f' % (open_prior_week.to_f / started_prior_week)).to_f
-          end
-        last_month =
-          if started_last_month == 0
-            'N/A'
-          else
-            ('%.1f' % (open_last_month.to_f / started_last_month)).to_f
-          end
-
-        prior_month =
-          if started_yesterday == 0
-            'N/A'
-          else
-            ('%.1f' % (open_yesterday.to_f / started_yesterday)).to_f
-          end
-        wow = prior_week == 'N/A' ? 'N/A' : to_delta_perc(last_week, prior_week)
-        mom =
-          prior_month == 'N/A' ? 'N/A' : to_delta_perc(last_month, prior_month)
+        yday = open_yesterday.to_f / started_yesterday
+        last_week = open_last_week.to_f / started_last_week
+        prior_week = open_prior_week.to_f / started_prior_week
+        last_month = open_last_month.to_f / started_last_month
+        prior_month = open_yesterday.to_f / started_yesterday
         [
           'End to End Account Open Rate',
           'New Accounts Approved/New Registrations Started',
-          yday,
-          last_week,
-          prior_week,
-          wow,
-          last_month,
-          mom
+          to_perc(yday),
+          to_perc(last_week),
+          to_perc(prior_week),
+          to_delta_perc(last_week, prior_week),
+          to_perc(last_month),
+          to_delta_perc(last_month, prior_month)
         ]
       end
 
@@ -346,96 +317,50 @@ module Reports
             created_at: 30.days.ago.beginning_of_day..1.day.ago.end_of_day
           )
         yesterday =
-          if yesterday_accounts.count == 0
-            0
-          else
-            (
-              '%.1f' %
-                (
-                  yesterday_accounts.where(
-                    'initially_funded_at <= ?',
-                    1.day.ago.end_of_day
-                  ).count.to_f / yesterday_accounts.count
-                )
-            ).to_f
-          end
+          yesterday_accounts.where(
+            'initially_funded_at <= ?',
+            1.day.ago.end_of_day
+          ).count.to_f / yesterday_accounts.count
 
         last_week_accounts =
           Account.where(created_at: week_range[0]..week_range[1])
         last_week =
-          if last_week_accounts.count == 0
-            0
-          else
-            (
-              '%.1f' %
-                (
-                  last_week_accounts.where(
-                    'initially_funded_at <= ?',
-                    1.day.ago.end_of_day
-                  ).count.to_f / last_week_accounts.count
-                )
-            ).to_f
-          end
+          last_week_accounts.where(
+            'initially_funded_at <= ?',
+            1.day.ago.end_of_day
+          ).count.to_f / last_week_accounts.count
 
         prior_week_accounts =
           Account.where(created_at: prior_week_range[0]..prior_week_range[1])
         prior_week =
-          if prior_week_accounts.count == 0
-            0
-          else
-            (
-              '%.1f' %
-                (
-                  prior_week_accounts.where(
-                    'initially_funded_at <= ?',
-                    1.day.ago.end_of_day
-                  ).count.to_f / prior_week_accounts.count
-                )
-            ).to_f
-          end
-
+          prior_week_accounts.where(
+            'initially_funded_at <= ?',
+            1.day.ago.end_of_day
+          ).count.to_f / prior_week_accounts.count
         last_month_accounts =
           Account.where(created_at: month_range[0]..month_range[1])
         last_month =
-          if last_month_accounts.count == 0
-            0
-          else
-            (
-              '%.1f' %
-                (
-                  last_month_accounts.where(
-                    'initially_funded_at <= ?',
-                    1.day.ago.end_of_day
-                  ).count.to_f / last_month_accounts.count
-                )
-            ).to_f
-          end
+          last_month_accounts.where(
+            'initially_funded_at <= ?',
+            1.day.ago.end_of_day
+          ).count.to_f / last_month_accounts.count
 
         prior_month_accounts =
           Account.where(created_at: prior_month_range[0]..prior_month_range[1])
         prior_month =
-          if prior_month_accounts.count == 0
-            0
-          else
-            (
-              '%.1f' %
-                (
-                  prior_month_accounts.where(
-                    'initially_funded_at <= ?',
-                    1.day.ago.end_of_day
-                  ).count.to_f / prior_month_accounts.count
-                )
-            ).to_f
-          end
+          prior_month_accounts.where(
+            'initially_funded_at <= ?',
+            1.day.ago.end_of_day
+          ).count.to_f / prior_month_accounts.count
 
         [
           'First Month Funded Rate',
           'initially funded within 30d of Acct open / current open accounts',
-          yesterday,
-          last_week,
-          prior_week,
+          to_perc(yesterday),
+          to_perc(last_week),
+          to_perc(prior_week),
           to_delta_perc(last_week, prior_week),
-          last_month,
+          to_perc(last_month),
           to_delta_perc(last_month, prior_month)
         ]
       end
