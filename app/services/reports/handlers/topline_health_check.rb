@@ -182,23 +182,23 @@ module Reports
         yesterday =
           Tran.real.not_hold.debit.where(
             occurred_at: 1.day.ago.beginning_of_day..1.day.ago.end_of_day
-          ).sum(:amount_in_cents)
+          ).sum(:amount_in_cents).abs
         last_week =
           Tran.real.not_hold.debit.where(
             occurred_at: week_range[0]..week_range[1]
-          ).sum(:amount_in_cents)
+          ).sum(:amount_in_cents).abs
         prior_week =
           Tran.real.not_hold.debit.where(
             occurred_at: prior_week_range[0]..prior_week_range[1]
-          ).sum(:amount_in_cents)
+          ).sum(:amount_in_cents).abs
         last_month =
           Tran.real.not_hold.debit.where(
             occurred_at: month_range[0]..month_range[1]
-          ).sum(:amount_in_cents)
+          ).sum(:amount_in_cents).abs
         prior_month =
           Tran.real.not_hold.debit.where(
             occurred_at: prior_month_range[0]..prior_month_range[1]
-          ).sum(:amount_in_cents)
+          ).sum(:amount_in_cents).abs
         [
           'Total Spend $',
           'gross amount',
@@ -756,7 +756,7 @@ module Reports
           BalanceSnapshot.where(recorded_at: 1.day.ago.beginning_of_day).where(
             'current_balance > 10000'
           ).distinct(:obj_id).count
-        yesterday = funded_accounts.to_f / over_100
+        yesterday = over_100.to_f / funded_accounts.to_f
 
         funded_accounts =
           BalanceSnapshot.where(recorded_at: week_range[0]..week_range[1])
@@ -764,7 +764,7 @@ module Reports
         over_100 =
           BalanceSnapshot.where(recorded_at: week_range[0]..week_range[1])
             .where('current_balance > 10000').distinct(:obj_id).count
-        last_week = funded_accounts.to_f / over_100
+        last_week = over_100.to_f / funded_accounts.to_f
 
         funded_accounts =
           BalanceSnapshot.where(
@@ -774,7 +774,7 @@ module Reports
           BalanceSnapshot.where(
             recorded_at: prior_week_range[0]..prior_week_range[1]
           ).where('current_balance > 10000').distinct(:obj_id).count
-        prior_week = funded_accounts.to_f / over_100
+        prior_week = over_100.to_f / funded_accounts.to_f
 
         funded_accounts =
           BalanceSnapshot.where(recorded_at: month_range[0]..month_range[1])
@@ -782,7 +782,7 @@ module Reports
         over_100 =
           BalanceSnapshot.where(recorded_at: month_range[0]..month_range[1])
             .where('current_balance > 10000').distinct(:obj_id).count
-        last_month = funded_accounts.to_f / over_100
+        last_month = over_100.to_f / funded_accounts.to_f
 
         funded_accounts =
           BalanceSnapshot.where(
@@ -792,7 +792,7 @@ module Reports
           BalanceSnapshot.where(
             recorded_at: prior_month_range[0]..prior_month_range[1]
           ).where('current_balance > 10000').distinct(:obj_id).count
-        prior_month = funded_accounts.to_f / over_100
+        prior_month = over_100.to_f / funded_accounts.to_f
 
         [
           '$100 balances (as % of funded)',
