@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_04_29_191636) do
+ActiveRecord::Schema.define(version: 2021_04_30_150819) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -90,10 +90,12 @@ ActiveRecord::Schema.define(version: 2021_04_29_191636) do
     t.string "closure_reason"
     t.date "possible_close_date"
     t.integer "bill_reserve_window_days", default: 14, null: false
+    t.boolean "closed_for_fraud", default: false, null: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
     t.index ["close_requested_at"], name: "index_accounts_on_close_requested_at"
     t.index ["closed_at"], name: "index_accounts_on_closed_at"
+    t.index ["closed_for_fraud"], name: "index_accounts_on_closed_for_fraud"
     t.index ["demo"], name: "index_accounts_on_demo"
     t.index ["first_debited_at"], name: "index_accounts_on_first_debited_at"
     t.index ["first_transaction_at"], name: "index_accounts_on_first_transaction_at"

@@ -9,6 +9,7 @@
 #  close_requested_at           :datetime
 #  close_requester_type         :string
 #  closed_at                    :datetime
+#  closed_for_fraud             :boolean          default(FALSE), not null
 #  closer_type                  :string
 #  closure_reason               :string
 #  demo                         :boolean          default(FALSE), not null
@@ -40,6 +41,7 @@
 #  index_accounts_on_cards_issued_at         (cards_issued_at)
 #  index_accounts_on_close_requested_at      (close_requested_at)
 #  index_accounts_on_closed_at               (closed_at)
+#  index_accounts_on_closed_for_fraud        (closed_for_fraud)
 #  index_accounts_on_demo                    (demo)
 #  index_accounts_on_first_debited_at        (first_debited_at)
 #  index_accounts_on_first_transaction_at    (first_transaction_at)
