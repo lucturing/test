@@ -106,8 +106,8 @@ module Transfers
 
       def create_trans
         name =
-          "Transfer from #{
-            from.respond_to?(:nickname) ? from.nickname : from.name
+          "From #{from.respond_to?(:nickname) ? from.nickname : from.name} > #{
+            to.respond_to?(:nickname) ? to.nickname : to.name
           }"
         from_args = {
           occurred_at: Time.now.utc,

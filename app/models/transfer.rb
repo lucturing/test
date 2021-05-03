@@ -366,7 +366,6 @@ class Transfer < ApplicationRecord
   end
 
   def run_predictions
-    return if book? # turn off books for now
     return false unless completion_estimate
     amount_type =
       if transfer_type == :book
