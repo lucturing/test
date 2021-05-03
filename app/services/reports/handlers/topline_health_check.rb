@@ -43,6 +43,7 @@ module Reports
         @row_data << first_month_funded_rate
         @row_data << current_funding_rate
         @row_data << recurring_funding_rate
+        @row_data << manual_funding_rate
         @row_data << dd_funding_rate
         @row_data <<
           [
@@ -507,9 +508,9 @@ module Reports
         ct =
           Transfer.where(
             id:
-              Tran.credit.where.not(transfer_id: nil).where(
+              Tran.real.credit.where.not(transfer_id: nil).where(
                 occurred_at: 31.days.ago.beginning_of_day..1.day.ago.end_of_day
-              ).distinct(:account_id).pluck(:account_id)
+              ).distinct(:account_id).pluck(:transfer_id)
           ).where.not(recurring_transfer_id: nil).count
         funded_ct =
           BalanceSnapshot.for_accounts.where(
@@ -520,9 +521,9 @@ module Reports
         ct =
           Transfer.where(
             id:
-              Tran.credit.where.not(transfer_id: nil).where(
+              Tran.real.credit.where.not(transfer_id: nil).where(
                 occurred_at: (week_range[0] - 30.days)..week_range[1]
-              ).distinct(:account_id).pluck(:account_id)
+              ).distinct(:account_id).pluck(:transfer_id)
           ).where.not(recurring_transfer_id: nil).count
         funded_ct =
           BalanceSnapshot.for_accounts.where(
@@ -532,10 +533,10 @@ module Reports
         ct =
           Transfer.where(
             id:
-              Tran.credit.where.not(transfer_id: nil).where(
+              Tran.real.credit.where.not(transfer_id: nil).where(
                 occurred_at:
                   (prior_week_range[0] - 30.days)..prior_week_range[1]
-              ).distinct(:account_id).pluck(:account_id)
+              ).distinct(:account_id).pluck(:transfer_id)
           ).where.not(recurring_transfer_id: nil).count
         funded_ct =
           BalanceSnapshot.for_accounts.where(
@@ -545,9 +546,9 @@ module Reports
         ct =
           Transfer.where(
             id:
-              Tran.credit.where.not(transfer_id: nil).where(
+              Tran.real.credit.where.not(transfer_id: nil).where(
                 occurred_at: (month_range[0] - 30.days)..month_range[1]
-              ).distinct(:account_id).pluck(:account_id)
+              ).distinct(:account_id).pluck(:transfer_id)
           ).where.not(recurring_transfer_id: nil).count
         funded_ct =
           BalanceSnapshot.for_accounts.where(
@@ -557,10 +558,10 @@ module Reports
         ct =
           Transfer.where(
             id:
-              Tran.credit.where.not(transfer_id: nil).where(
+              Tran.real.credit.where.not(transfer_id: nil).where(
                 occurred_at:
                   (prior_month_range[0] - 30.days)..prior_month_range[1]
-              ).distinct(:account_id).pluck(:account_id)
+              ).distinct(:account_id).pluck(:transfer_id)
           ).where.not(recurring_transfer_id: nil).count
         funded_ct =
           BalanceSnapshot.for_accounts.where(
@@ -569,7 +570,7 @@ module Reports
         prior_month = ct.to_f / funded_ct
         [
           'Recurring Funding %',
-          '(Accounts with either (1) DD in past 30d, (2) Auto Transfer in past 30d OR (3) 3 or > manual transfers in past 90 days) / Currently Funded Accounts',
+          '% of current funded users w/auto recurring funding transfer within past 30d (non DD)',
           to_perc(yesterday),
           to_perc(last_week),
           to_perc(prior_week),
@@ -579,7 +580,88 @@ module Reports
         ]
       end
 
-      def manual_funding_rate; end
+      def manual_funding_rate
+        ct =
+          Tran.real.where('trans.amount_in_cents > 0').where.not(
+            transfer_id: nil
+          ).where(
+            occurred_at: 91.days.ago.beginning_of_day..1.day.ago.end_of_day
+          ).includes(:transfer).where(transfer: { recurring_transfer_id: nil })
+            .pluck(:account_id).group_by(&:itself).select do |_, coll|
+            coll.length > 2
+          end.keys.count
+
+        funded_ct =
+          BalanceSnapshot.for_accounts.where(
+            recorded_at: 31.days.ago.beginning_of_day..1.day.ago.end_of_day
+          ).where('current_balance > 0').distinct(:obj_id).count
+        yesterday = ct.to_f / funded_ct
+
+        ct =
+          Tran.real.where('trans.amount_in_cents > 0').where.not(
+            transfer_id: nil
+          ).where(occurred_at: (week_range[0] - 90.days)..week_range[1])
+            .includes(:transfer).where(transfer: { recurring_transfer_id: nil })
+            .pluck(:account_id).group_by(&:itself).select do |_, coll|
+            coll.length > 2
+          end.keys.count
+        funded_ct =
+          BalanceSnapshot.for_accounts.where(
+            recorded_at: week_range[0]..week_range[1]
+          ).where('current_balance > 0').distinct(:obj_id).count
+        last_week = ct.to_f / funded_ct
+        ct =
+          Tran.real.where('trans.amount_in_cents > 0').where.not(
+            transfer_id: nil
+          ).where(
+            occurred_at: (prior_week_range[0] - 90.days)..prior_week_range[1]
+          ).includes(:transfer).where(transfer: { recurring_transfer_id: nil })
+            .pluck(:account_id).group_by(&:itself).select do |_, coll|
+            coll.length > 2
+          end.keys.count
+        funded_ct =
+          BalanceSnapshot.for_accounts.where(
+            recorded_at: prior_week_range[0]..prior_week_range[1]
+          ).where('current_balance > 0').distinct(:obj_id).count
+        prior_week = ct.to_f / funded_ct
+        ct =
+          Tran.real.where('trans.amount_in_cents > 0').where.not(
+            transfer_id: nil
+          ).where(occurred_at: (month_range[0] - 90.days)..month_range[1])
+            .includes(:transfer).where(transfer: { recurring_transfer_id: nil })
+            .pluck(:account_id).group_by(&:itself).select do |_, coll|
+            coll.length > 2
+          end.keys.count
+        funded_ct =
+          BalanceSnapshot.for_accounts.where(
+            recorded_at: month_range[0]..month_range[1]
+          ).where('current_balance > 0').distinct(:obj_id).count
+        last_month = ct.to_f / funded_ct
+        ct =
+          Tran.real.where('trans.amount_in_cents > 0').where.not(
+            transfer_id: nil
+          ).where(
+            occurred_at: (prior_month_range[0] - 90.days)..prior_month_range[1]
+          ).includes(:transfer).where(transfer: { recurring_transfer_id: nil })
+            .pluck(:account_id).group_by(&:itself).select do |_, coll|
+            coll.length > 2
+          end.keys.count
+        funded_ct =
+          BalanceSnapshot.for_accounts.where(
+            recorded_at: prior_month_range[0]..prior_month_range[1]
+          ).where('current_balance > 0').distinct(:obj_id).count
+        prior_month = ct.to_f / funded_ct
+        [
+          'Manual Funding %',
+          '% of current funded accounts w/3 or > manual funding transfers in past 90 days',
+          to_perc(yesterday),
+          to_perc(last_week),
+          to_perc(prior_week),
+          to_delta_perc(last_week, prior_week),
+          last_month,
+          to_delta_perc(last_month, prior_month)
+        ]
+      end
 
       def dd_funding_rate
         yesterday_dd_account_ids =
