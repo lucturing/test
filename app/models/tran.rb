@@ -76,6 +76,7 @@ class Tran < ApplicationRecord
   belongs_to :category, optional: true
   has_many :notes, as: :source
   has_many :predicted_items, class_name: 'PredictionItem', as: :source
+  has_many :generated_rules, class_name: 'Rule', as: :source
 
   validates_presence_of :account_id, :amount_in_cents, :name
 
