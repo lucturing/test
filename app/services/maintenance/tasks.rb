@@ -72,6 +72,7 @@ module Maintenance
       BillPayments::ProcessorJob.perform_later
       PendingDisbursements::ApplyJob.perform_later
       Counterparties::PlaidBalanceUpdaterJob.perform_later
+      Reports::DailyToplineJob.perform_later
       true
     end
 
