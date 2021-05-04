@@ -22,6 +22,9 @@ describe Mutations::VerifyPasswordReset do
            user: nil,
            email: nil,
            temp_pass: nil,
+           login_locked: nil,
+           login_unlocks_at: nil,
+           remaining_login_attempts: nil,
            errors: [{ path: %w[attributes code], message: 'is not valid' }],
            auth_token: nil
          )
@@ -34,6 +37,9 @@ describe Mutations::VerifyPasswordReset do
            user: user,
            email: user.email,
            temp_pass: '123',
+           login_unlocks_at: user.login_unlocks_at,
+           login_locked: user.login_locked?,
+           remaining_login_attempts: user.remaining_login_attempts,
            errors: [],
            auth_token: user.pfm_user.auth_token
          )

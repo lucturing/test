@@ -140,20 +140,30 @@ class User < ApplicationRecord
   end
 
   def login_locked?
-    login_locked_at.present? && (Time.now.utc - login_locked_at < 30.minutes)
+    login_locked_at.present? && (Time.current - login_locked_at < 30.minutes)
+  end
+
+  def login_unlocks_at
+    return nil if login_locked_at.blank?
+    login_locked_at + 30.minutes
   end
 
   def record_failed_login
     should_reset =
       first_recent_failed_login_at.blank? ||
-        Time.now.utc - first_recent_failed_login_at > 30.minutes
+        Time.current - first_recent_failed_login_at > 30.minutes
     should_lock =
       !should_reset && failed_login_count + 1 >= User::LOGIN_RETRY_LIMIT
 
     updates = {
-      failed_login_count: should_reset ? 1 : failed_login_count + 1,
-      first_recent_failed_login_at: should_reset ? Time.now.utc : nil,
-      login_locked_at: should_lock ? Time.now.utc : nil
+      failed_login_count:
+        if should_reset
+          1
+        else
+          [failed_login_count + 1, User::LOGIN_RETRY_LIMIT].min
+        end,
+      first_recent_failed_login_at: should_reset ? Time.current : nil,
+      login_locked_at: should_lock ? login_locked_at || Time.current : nil
     }.compact
 
     update(updates) if updates.present?
@@ -176,7 +186,7 @@ class User < ApplicationRecord
   def regenerate_two_factor_code
     update(
       two_factor_code: (0..9).to_a.shuffle[0, 6].join,
-      two_factor_code_issued_at: DateTime.now.utc
+      two_factor_code_issued_at: DateTime.current
     )
   end
 
@@ -184,7 +194,7 @@ class User < ApplicationRecord
     return true if two_factor_code.blank?
     return true if two_factor_code_issued_at.blank?
 
-    time_since_issue = Time.now.utc - two_factor_code_issued_at
+    time_since_issue = Time.current - two_factor_code_issued_at
     time_since_issue > TWO_FACTOR_EXPIRATION.minutes
   end
 
@@ -279,7 +289,7 @@ class User < ApplicationRecord
     @reportable_identity
   end
 
-  def track_event(event:, event_at: Time.now.utc, meta: {})
+  def track_event(event:, event_at: Time.current, meta: {})
     reportable_identity&.events&.create(
       event: event, event_at: event_at, meta: meta
     )
@@ -381,7 +391,7 @@ class User < ApplicationRecord
     return false if tp_person_id
     return false if !tp_id
     new_archive = previously_recorded_tp_ids || {}
-    new_archive[tp_id] = Time.now.utc
+    new_archive[tp_id] = Time.current
     update(previously_recorded_tp_ids: new_archive, tp_id: nil)
   end
 

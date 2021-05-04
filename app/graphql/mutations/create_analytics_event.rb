@@ -22,11 +22,6 @@ module Mutations
     )
       if current_user
         identity = current_user.reportable_identity
-        if duuid
-          unless current_user.device_registrations.exists?(duuid: duuid)
-            current_user.device_registrations.create(duuid: duuid)
-          end
-        end
       elsif global_id.present? || global_id_cookie.present?
         identity =
           PfmIdentity.find_by(global_id: (global_id || global_id_cookie))

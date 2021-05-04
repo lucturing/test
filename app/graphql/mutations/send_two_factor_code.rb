@@ -3,27 +3,30 @@ module Mutations
     description 'Sends a two-factor auth code to a user to verify their identity before sign-in'
 
     argument :delivery_method, Types::Enum::DeliveryMethodType, required: true
+    argument :user_id, String, required: true
 
     field :errors, [Types::ErrorType], null: true
     field :ok, Boolean, null: false
 
-    def resolve(delivery_method:)
-      if current_user.blank?
+    def resolve(user_id:, delivery_method:)
+      user = User.find_by(id: user_id)
+
+      if user.blank?
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('user', 'must be logged in')]
+            ok: false, errors: [error_response('user', 'could not be found')]
           )
         )
       end
 
-      current_user.regenerate_two_factor_code
+      user.regenerate_two_factor_code
 
       case delivery_method
       when 'email'
-        UserMailer.two_factor_code(user: current_user).deliver
+        UserMailer.two_factor_code(user: user).deliver
         return OpenStruct.new(ok: true, errors: [])
       when 'sms'
-        if Sms::TwoFactorCode.new(user: current_user).deliver
+        if Sms::TwoFactorCode.new(user: user).deliver
           return OpenStruct.new(ok: true, errors: [])
         else
           OpenStruct.new(
