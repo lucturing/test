@@ -56,7 +56,7 @@ class Conversation < ApplicationRecord
          'waiting on plaid' => 'waiting on plaid',
          'waiting on prod' => 'waiting on prod',
          'waiting on user' => 'waiting on user',
-         'waiting on lendingclub' => 'waiting on lc',
+         'waiting on lendingclub' => 'waiting on lendingclub',
          closed: 'closed'
        }
 
