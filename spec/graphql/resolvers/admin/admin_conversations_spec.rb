@@ -23,25 +23,57 @@ describe Resolvers::Admin::Conversations do
       expect(subject.resolve).to eq OpenStruct.new(
            conversations: Conversation.none,
            page_count: 1,
-           unread_conversations: 0
+           unread_conversations: 0,
+           in_progress_conversations: 0
          )
     end
   end
 
   context 'with an authenticated admin' do
+    context 'with valid user id' do
+      it 'returns all conversations associated with the user' do
+        expect(subject.resolve(user_id: user.id)).to eq OpenStruct.new(
+             conversations:
+               user.conversations.where(
+                 code: [
+                   ::Conversation::SUPPORT_CODE,
+                   ::Conversation::LOCKED_CODE,
+                   ::Conversation::PRODUCT_CODE
+                 ]
+               ),
+             page_count: 1,
+             unread_conversations: 1,
+             in_progress_conversations: 0
+           )
+      end
+
+      it 'returns the expected response if no user is found' do
+        expect(subject.resolve(user_id: '1111')).to eq OpenStruct.new(
+             conversations: [],
+             page_count: 1,
+             unread_conversations: 0,
+             in_progress_conversations: 0
+           )
+      end
+    end
+
     it 'returns conversations with no filtering' do
       convo.update(assigned_admin_id: admin.id)
       expect(subject.resolve).to eq OpenStruct.new(
            conversations: [convo, convo2],
            page_count: 1,
-           unread_conversations: 2
+           unread_conversations: 2,
+           in_progress_conversations: 0
          )
     end
 
-    it ' returns conversations with a filter of mine' do
+    it 'returns conversations with a filter of mine' do
       convo.update(assigned_admin_id: admin.id)
       expect(subject.resolve(filter: 'mine')).to eq OpenStruct.new(
-           conversations: [convo], page_count: 1, unread_conversations: 2
+           conversations: [convo],
+           page_count: 1,
+           unread_conversations: 2,
+           in_progress_conversations: 0
          )
     end
   end
