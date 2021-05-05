@@ -24,7 +24,7 @@
 #  index_rules_on_source_type_and_source_id  (source_type,source_id)
 #
 class Rule < ApplicationRecord
-  RULE_TYPES = %w[category spend_from_bill spend_from_goal]
+  RULE_TYPES = %w[category spend_from]
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :creator, class_name: 'User'
 
@@ -33,8 +33,10 @@ class Rule < ApplicationRecord
             :name_match_type,
             :creator_id,
             presence: true
-  validates :valid_effect
   validates :rule_type, presence: true, inclusion: RULE_TYPES
+  validate :valid_effect
+
+  scope :active, -> { where(deactivated_at: nil) }
 
   def self.for_account(account)
     where('account_ids @> ?', "{#{account.id}}")
