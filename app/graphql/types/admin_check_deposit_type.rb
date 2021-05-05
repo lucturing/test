@@ -25,15 +25,9 @@ module Types
     field :os_name, String, null: true
     field :os_version, String, null: true
 
-    field :submitted_at, String, null: true
-    def submitted_at
-      @object.submitted_at&.iso8601
-    end
-
-    field :created_at, String, null: true
-    def created_at
-      @object.created_at&.iso8601
-    end
+    field :submitted_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :created_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :updated_at, GraphQL::Types::ISO8601DateTime, null: true
 
     field :creator_id, ID, null: true
     field :creator, Types::UserType, null: true
@@ -47,14 +41,7 @@ module Types
       @object.tp_status
     end
 
-    field :completion_estimate, String, null: true
-    def completion_estimate
-      @object.completion_estimate&.iso8601
-    end
-
-    field :transaction_appeared_at, String, null: true
-    def transaction_appeared_at
-      @object.transaction_appeared_at&.iso8601
-    end
+    field :completion_estimate, GraphQL::Types::ISO8601DateTime, null: true
+    field :transaction_appeared_at, GraphQL::Types::ISO8601DateTime, null: true
   end
 end
