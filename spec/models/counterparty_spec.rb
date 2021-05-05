@@ -244,9 +244,7 @@ RSpec.describe Counterparty, type: :model do
 
     it 'tells each held transfer to enqueue itself' do
       expect(cp).to receive(:usable?).and_return true
-      expect(cp).to receive(:all_transfers).and_return Transfer.where(
-                                           id: transfer.id
-                                         )
+      expect(cp).to receive(:all_transfers).and_return [transfer]
       expect(transfer).to receive(:enqueue)
       cp.process_holds
     end
