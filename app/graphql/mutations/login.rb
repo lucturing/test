@@ -161,12 +161,10 @@ module Mutations
           return(
             OpenStruct.new(
               {
-                user: { id: user.id },
+                user: ::Users::NullUser.new(user.id),
                 token: nil,
                 needs_beta_listed: false,
-                errors: [
-                  error_response('login', 'Requires two-factor authentication.')
-                ],
+                errors: [],
                 new_user: false,
                 pending_invitation_token: nil,
                 login_unlocks_at: user.login_unlocks_at,

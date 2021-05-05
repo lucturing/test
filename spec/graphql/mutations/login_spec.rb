@@ -33,14 +33,9 @@ describe Mutations::Login do
               subject.resolve(
                 email: user.email, password: 'P@ssw0rd', duuid: 'new_duuid'
               )
-            expect(resp[:user]).to eq({ id: user.id })
+            expect(resp[:user].id).to eq(user.id)
             expect(resp[:token]).to eq nil
-            expect(resp[:errors]).to eq [
-                 {
-                   message: 'Requires two-factor authentication.',
-                   path: %w[attributes login]
-                 }
-               ]
+            expect(resp[:errors]).to eq []
             expect(resp[:requires_2fa]).to be true
           end
         end
@@ -295,6 +290,7 @@ describe Mutations::Login do
           loginLocked
           user {
             id
+            email
             accounts {
               id
             }
@@ -328,9 +324,52 @@ describe Mutations::Login do
           'remainingLoginAttempts' => nil,
           'requires2fa' => false,
           'token' => pfm_user.auth_token,
-          'user' => { 'accounts' => [], 'id' => user.id.to_s }
+          'user' => {
+            'accounts' => [], 'id' => user.id.to_s, 'email' => user.email
+          }
         }
       )
+    end
+
+    context '2FA required' do
+      let!(:initial_2fa_flag) { ENV['2FA_FEATURE_ENABLED'] }
+      let!(:initial_2fa_version) { ENV['2FA_MINIMUM_APP_VERSION'] }
+
+      before do
+        ENV['2FA_FEATURE_ENABLED'] = 'true'
+        ENV['2FA_MINIMUM_APP_VERSION'] = '2.7.2'
+      end
+
+      let(:response) do
+        mutation(
+          mutation_string,
+          variables: {
+            input: {
+              email: user.email,
+              password: 'P@ssw0rd',
+              app_version: '2.7.2',
+              duuid: 'a-new-device-appears'
+            }
+          },
+          context: {}
+        )
+      end
+      it 'should return the expected response' do
+        result = response.data['login']
+        expect(result).to eq(
+          {
+            'errors' => [],
+            'loginLocked' => false,
+            'loginUnlocksAt' => nil,
+            'newUser' => false,
+            'pendingInvitationToken' => nil,
+            'remainingLoginAttempts' => nil,
+            'requires2fa' => true,
+            'token' => nil,
+            'user' => { 'accounts' => [], 'id' => user.id.to_s, 'email' => nil }
+          }
+        )
+      end
     end
   end
 end

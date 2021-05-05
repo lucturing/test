@@ -239,6 +239,7 @@ class User < ApplicationRecord
   end
 
   def account_applications
+    return AccountApplication.none unless id.present?
     AccountApplication.where('user_ids @> ?', "{#{id}}")
   end
 
@@ -259,6 +260,7 @@ class User < ApplicationRecord
   end
 
   def relationships
+    return Relationship.none unless id.present?
     Relationship.where('user_ids @> ?', "{#{id}}")
   end
 
