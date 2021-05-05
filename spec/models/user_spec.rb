@@ -307,6 +307,7 @@ RSpec.describe User, type: :model do
   end
 
   describe '#internal_status' do
+    let!(:user) { create :user }
     it 'returns incomplete for a user with no account applications' do
       expect(user.internal_status).to eq 'incomplete'
     end
