@@ -48,6 +48,18 @@ class Conversation < ApplicationRecord
   LOCKED_CODE = 'locked'
   LOCKED_SUBJECT = 'LOCKED ACCOUNT'
 
+  enum status: {
+         read: 'read',
+         unread: 'unread',
+         'in progress unread' => 'in progress unread',
+         'waiting on cx' => 'waiting on cx',
+         'waiting on plaid' => 'waiting on plaid',
+         'waiting on prod' => 'waiting on prod',
+         'waiting on user' => 'waiting on user',
+         'waiting on lendingclub' => 'waiting on lendingclub',
+         closed: 'closed'
+       }
+
   belongs_to :source, polymorphic: true, optional: true
   has_many :comments
   has_many :user_conversations
