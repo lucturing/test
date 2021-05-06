@@ -28,7 +28,9 @@ module Transactions
       end
 
       def name
-        if transfer.from_type == 'Counterparty'
+        if transfer.context == 'paysomeone'
+          "#{to_name}"
+        elsif transfer.from_type == 'Counterparty'
           "Deposit to #{to_name}"
         else
           "Withdrawal from #{from_name}"
@@ -61,7 +63,8 @@ module Transactions
 
       def to_name
         if transfer.to_type == 'Counterparty'
-          transfer.to.plaid_institution_name
+          cp = transfer.to
+          cp.plaid_institution_name || cp.name
         else
           return 'Zeta' if transfer.disbursements.count > 1
           unless transfer.disbursements.present? && transfer.disbursements.one?
