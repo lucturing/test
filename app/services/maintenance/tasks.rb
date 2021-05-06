@@ -57,6 +57,7 @@ module Maintenance
       Accounts::StatementSyncJob.perform_later
       # Accounts::AccountCloseWarningJob.perform_later
       Counterparties::ManualVerificationReminderJob.perform_later
+      Conversations::StatusUpdaterJob.perform_later
       if Time.now.utc.month == 1 && Time.now.utc.day == 1
         Holidays::NewYearsJob.perform_later
       end
@@ -72,6 +73,7 @@ module Maintenance
       BillPayments::ProcessorJob.perform_later
       PendingDisbursements::ApplyJob.perform_later
       Counterparties::PlaidBalanceUpdaterJob.perform_later
+      Reports::DailyToplineJob.perform_later
       true
     end
 

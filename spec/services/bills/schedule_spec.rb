@@ -488,7 +488,15 @@ RSpec.describe Bills::Schedule do
           expect(subject.list).to eq [
                Date.parse('2020-03-01'),
                Date.parse('2021-03-01'),
-               Date.parse('2022-03-01')
+               Date.parse('2022-03-01'),
+               Date.parse('2023-03-01'),
+               Date.parse('2024-03-01'),
+               Date.parse('2025-03-01'),
+               Date.parse('2026-03-01'),
+               Date.parse('2027-03-01'),
+               Date.parse('2028-03-01'),
+               Date.parse('2029-03-01'),
+               Date.parse('2030-03-01')
              ]
         end
       end

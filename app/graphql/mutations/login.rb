@@ -10,14 +10,16 @@ module Mutations
     argument :platform, String, required: false
 
     field :global_tracking_id, String, null: true
-    field :login_locked, Boolean, null: true
     field :needs_beta_listed, Boolean, null: true
     field :new_user, Boolean, null: true
     field :pending_invitation_token, String, null: true
-    field :remaining_login_attempts, Integer, null: true
-    field :requires_2fa, Boolean, null: true
     field :token, String, null: true
     field :user, Types::UserType, null: true
+
+    field :login_unlocks_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :login_locked, Boolean, null: true
+    field :remaining_login_attempts, Integer, null: true
+    field :requires_2fa, Boolean, null: true
 
     field :errors, [Types::ErrorType], null: false
 
@@ -40,20 +42,30 @@ module Mutations
             event: Activity::Users::LoginFailed::EVENT, user: user
           )
           user.reload
-          login_locked = user.login_locked?
           remaining_login_attempts = user.remaining_login_attempts
+          error =
+            if remaining_login_attempts.zero?
+              error_response('login', 'Has been temporarily disabled')
+            else
+              error_response(
+                'password',
+                "Incorrect email or password. You have #{
+                  remaining_login_attempts
+                } more attempts remaining before your account is temporarily locked for your safety."
+              )
+            end
+
           return(
             OpenStruct.new(
               {
                 user: nil,
                 token: nil,
                 needs_beta_listed: false,
-                errors: [
-                  error_response('password', 'Incorrect email or password')
-                ],
+                errors: [error],
                 new_user: false,
                 pending_invitation_token: nil,
-                login_locked: login_locked,
+                login_unlocks_at: user.login_unlocks_at,
+                login_locked: user.login_locked?,
                 requires_2fa: false,
                 remaining_login_attempts: remaining_login_attempts
               }
@@ -71,6 +83,7 @@ module Mutations
                 ],
                 new_user: false,
                 pending_invitation_token: nil,
+                login_unlocks_at: nil,
                 login_locked: false,
                 requires_2fa: false,
                 remaining_login_attempts: nil
@@ -94,7 +107,8 @@ module Mutations
               errors: [],
               pending_invitation_token: pending_invitation.claim_token,
               new_user: false,
-              login_locked: false,
+              login_unlocks_at: user.login_unlocks_at,
+              login_locked: user.login_locked?,
               requires_2fa: false,
               remaining_login_attempts: nil
             }
@@ -117,7 +131,8 @@ module Mutations
               ],
               new_user: false,
               pending_invitation_token: nil,
-              login_locked: true,
+              login_unlocks_at: user.login_unlocks_at,
+              login_locked: user.login_locked?,
               requires_2fa: false,
               remaining_login_attempts: 0
             }
@@ -138,34 +153,27 @@ module Mutations
         end
       end
 
-      new_device = false
-      if duuid
-        unless user.device_registrations.exists?(duuid: duuid)
-          new_device = true
+      recognized_device =
+        duuid.present? && user.device_registrations.exists?(duuid: duuid)
 
-          if feature_flag_2fa_enabled? && app_version_supports_2fa?
-            return(
-              OpenStruct.new(
-                {
-                  # talk about what info we need to return, avoid exposing unecessary user info
-                  user: user,
-                  token: nil,
-                  needs_beta_listed: false,
-                  errors: [
-                    error_response(
-                      'login',
-                      'Requires two-factor authentication.'
-                    )
-                  ],
-                  new_user: false,
-                  pending_invitation_token: nil,
-                  login_locked: false,
-                  requires_2fa: true,
-                  remaining_login_attempts: nil
-                }
-              )
+      unless recognized_device
+        if feature_flag_2fa_enabled? && app_version_supports_2fa?
+          return(
+            OpenStruct.new(
+              {
+                user: ::Users::NullUser.new(user.id),
+                token: nil,
+                needs_beta_listed: false,
+                errors: [],
+                new_user: false,
+                pending_invitation_token: nil,
+                login_unlocks_at: user.login_unlocks_at,
+                login_locked: user.login_locked?,
+                requires_2fa: true,
+                remaining_login_attempts: nil
+              }
             )
-          end
+          )
         end
       end
 
@@ -183,9 +191,10 @@ module Mutations
         global_tracking_id: user.global_tracking_id,
         new_user: new_user,
         pending_invitation_token: nil,
-        new_device: new_device,
+        new_device: !recognized_device,
         new_location: new_location,
-        login_locked: false,
+        login_unlocks_at: user.login_unlocks_at,
+        login_locked: user.login_locked?,
         requires_2fa: false,
         remaining_login_attempts: nil
       }
@@ -196,7 +205,8 @@ module Mutations
     attr_reader :app_version
 
     def app_version_supports_2fa?
-      required_app_version = nil # update this once we know what version of the application will support 2FA
+      # update this once we know what version of the application will support 2FA
+      required_app_version = ENV.fetch('2FA_MINIMUM_APP_VERSION', nil)
       @app_version_supports_2fa ||=
         Users::AppVersionGate.new(
           required_version: required_app_version, user_version: app_version

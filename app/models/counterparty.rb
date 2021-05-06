@@ -110,7 +110,7 @@ class Counterparty < ApplicationRecord
 
   def process_holds
     return false unless usable? && active?
-    all_transfers.map(&:enqueue)
+    all_transfers.select { |t| !t.processed_at }.map(&:enqueue)
   end
 
   def flag_unlinked

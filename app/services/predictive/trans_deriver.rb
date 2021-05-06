@@ -58,7 +58,6 @@ module Predictive
           prediction_item: item,
           amount_in_cents: amount_in_cents
         )
-      transfer_processor = Transactions::Processors::Transfer.new(tx: tx)
       tx.name =
         "From #{
           if source.from.respond_to?(:nickname)
@@ -93,7 +92,7 @@ module Predictive
       transfer_processor = Transactions::Processors::Transfer.new(tx: tx)
       tx.name = transfer_processor.name
       tx.description = transfer_processor.description
-      tx.save!
+      tx.save
     end
 
     def spawn_bill_payment

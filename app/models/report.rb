@@ -23,4 +23,8 @@ class Report < ApplicationRecord
   def enqueue_report
     Reports::RunnerJob.perform_later(id: id)
   end
+
+  def notify_eng?
+    name == 'topline_health_check_csv'
+  end
 end

@@ -13,16 +13,18 @@ describe Mutations::SendTwoFactorCode do
     let(:ctx) { {} }
 
     it 'returns ok: false and error' do
-      response = subject.resolve(delivery_method: 'sms')
+      response = subject.resolve(user_id: '9654321', delivery_method: 'sms')
       expect(response.ok).to be false
       expect(response.errors).to eq [
-           { path: %w[attributes user], message: 'must be logged in' }
+           { path: %w[attributes user], message: 'could not be found' }
          ]
     end
   end
 
   context 'sms delivery method' do
-    let(:response) { subject.resolve(delivery_method: 'sms') }
+    let(:response) do
+      subject.resolve(user_id: user.id.to_s, delivery_method: 'sms')
+    end
     let(:sms_double) do
       instance_double('Sms::TwoFactorCode', deliver: double(:twilio_resp))
     end
@@ -72,7 +74,9 @@ describe Mutations::SendTwoFactorCode do
   end
 
   context 'email delivery method' do
-    let(:response) { subject.resolve(delivery_method: 'email') }
+    let(:response) do
+      subject.resolve(user_id: user.id.to_s, delivery_method: 'email')
+    end
     let(:mailer_double) { double('2fa mailer') }
 
     it 'sends the email' do
@@ -101,7 +105,7 @@ describe Mutations::SendTwoFactorCode do
     let(:response) do
       mutation(
         query_string,
-        variables: { input: { delivery_method: 'sms' } },
+        variables: { input: { user_id: user.id.to_s, delivery_method: 'sms' } },
         context: { current_user: user }
       )
     end

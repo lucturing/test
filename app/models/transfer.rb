@@ -302,7 +302,7 @@ class Transfer < ApplicationRecord
   end
 
   def enqueue
-    Transfers::StandardSubmittalJob.perform_later(transfer_id: id)
+    Transfers::SubmittalJob.perform_later(transfer_id: id)
   end
 
   def cancel!(by_user: true)

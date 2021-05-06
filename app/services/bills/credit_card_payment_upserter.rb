@@ -22,9 +22,7 @@ module Bills
     def process
       return false unless external_account
       @payment =
-        BillPayment.not_canceled.find_by(
-          bill: bill, due_date: next_payment_due_date
-        )
+        BillPayment.find_by(bill: bill, due_date: next_payment_due_date)
 
       payment ? update : create
 

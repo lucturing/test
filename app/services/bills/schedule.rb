@@ -109,7 +109,13 @@ module Bills
     def list(limit: 1.year.from_now)
       dates = []
       adjusted_limit =
-        frequency.in?(%w[yearly semi_yearly]) ? 2.year.from_now : limit
+        if frequency == 'semi_yearly'
+          2.years.from_now
+        elsif frequency == 'yearly'
+          10.years.from_now
+        else
+          limit
+        end
 
       if frequency == 'onetime'
         dates << date_one
