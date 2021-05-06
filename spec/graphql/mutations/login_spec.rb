@@ -198,7 +198,7 @@ describe Mutations::Login do
              {
                path: %w[attributes password],
                message:
-                 'Incorrect email or password. You have 4 more attempts remaining before your account is temporarily locked for your safety.'
+                 'Incorrect email or password. You have 4 more attempts before your account will be put on a 30 minute sign-in hold.'
              }
            ]
       end

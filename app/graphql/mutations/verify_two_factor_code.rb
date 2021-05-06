@@ -34,6 +34,21 @@ module Mutations
         )
       end
 
+      if user.login_locked?
+        return(
+          OpenStruct.new(
+            user: nil,
+            token: nil,
+            expired: true,
+            valid: false,
+            login_unlocks_at: user.login_unlocks_at,
+            login_locked: user.login_locked?,
+            remaining_login_attempts: 0,
+            errors: [error_response('login', 'Has been temporarily disabled')]
+          )
+        )
+      end
+
       if user.two_factor_code_expired?
         return(
           OpenStruct.new(
@@ -44,13 +59,19 @@ module Mutations
             login_unlocks_at: user.login_unlocks_at,
             login_locked: user.login_locked?,
             remaining_login_attempts: user.remaining_login_attempts,
-            errors: [error_response('two_factor_code', 'Is expired.')]
+            errors: [
+              error_response(
+                'two_factor_code',
+                'Whoops, that code is expired. Try again.'
+              )
+            ]
           )
         )
       end
 
       if user.valid_two_factor_code?(code)
-        if user.device_registrations.create(duuid: duuid)
+        user.reset_login_failures
+        if user.device_registrations.find_or_create_by(duuid: duuid)
           return(
             OpenStruct.new(
               user: user,
@@ -78,6 +99,26 @@ module Mutations
           )
         end
       else
+        error =
+          if user.login_locked?
+            error_response('login', 'Has been temporarily disabled')
+          else
+            if user.failed_two_factor_code_count > 1
+              count = user.remaining_two_factor_verification_attempts
+              error_response(
+                'two_factor_code',
+                "You have #{count} more #{
+                  'attempt'.pluralize(count)
+                } before the account will be put on a 30 minute pause."
+              )
+            else
+              error_response(
+                'two_factor_code',
+                "Whoops, that code isn't right. Try again."
+              )
+            end
+          end
+
         return(
           OpenStruct.new(
             user: nil,
@@ -87,7 +128,7 @@ module Mutations
             login_unlocks_at: user.login_unlocks_at,
             login_locked: user.login_locked?,
             remaining_login_attempts: user.remaining_login_attempts,
-            errors: [error_response('two_factor_code', 'Is not valid.')]
+            errors: [error]
           )
         )
       end

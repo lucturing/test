@@ -3,6 +3,7 @@ module Mutations
     description 'Logs in a user'
 
     argument :app_version, String, required: false
+    # TODO: Make duuid required once we stop supporting old app versions
     argument :duuid, String, required: false
     argument :email, String, required: true
     argument :global_tracking_id, String, required: false
@@ -41,17 +42,17 @@ module Mutations
           ::ActivityEvent.create(
             event: Activity::Users::LoginFailed::EVENT, user: user
           )
-          user.reload
-          remaining_login_attempts = user.remaining_login_attempts
+
           error =
-            if remaining_login_attempts.zero?
+            if user.reload.login_locked?
               error_response('login', 'Has been temporarily disabled')
             else
+              count = user.remaining_login_attempts
               error_response(
                 'password',
-                "Incorrect email or password. You have #{
-                  remaining_login_attempts
-                } more attempts remaining before your account is temporarily locked for your safety."
+                "Incorrect email or password. You have #{count} more #{
+                  'attempts'.pluralize(count)
+                } before your account will be put on a 30 minute sign-in hold."
               )
             end
 
@@ -67,7 +68,7 @@ module Mutations
                 login_unlocks_at: user.login_unlocks_at,
                 login_locked: user.login_locked?,
                 requires_2fa: false,
-                remaining_login_attempts: remaining_login_attempts
+                remaining_login_attempts: user.remaining_login_attempts
               }
             )
           )

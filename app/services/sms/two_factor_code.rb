@@ -20,7 +20,9 @@ module Sms
     end
 
     def body
-      "Here is your two-factor code: #{user.two_factor_code}"
+      "Hey friend! Your top-secret Zeta two-factor code is #{
+        user.two_factor_code
+      }."
     end
   end
 end

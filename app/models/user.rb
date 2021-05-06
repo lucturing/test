@@ -6,6 +6,7 @@
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
 #  failed_login_count            :integer          default(0)
+#  failed_two_factor_code_count  :integer          default(0)
 #  features                      :text             default([]), is an Array
 #  first_recent_failed_login_at  :datetime
 #  ivr_key_1                     :string
@@ -62,6 +63,7 @@
 class User < ApplicationRecord
   LOGIN_RETRY_LIMIT = 5
   TWO_FACTOR_EXPIRATION = 5
+  TWO_FACTOR_RETRY_LIMIT = 3
   ONBOARDING_STATUSES = {
     completed: 'completed', pending_partner: 'pending_partner', error: 'error'
   }
@@ -144,7 +146,7 @@ class User < ApplicationRecord
   end
 
   def login_unlocks_at
-    return nil if login_locked_at.blank?
+    return nil unless login_locked?
     login_locked_at + 30.minutes
   end
 
@@ -152,21 +154,31 @@ class User < ApplicationRecord
     should_reset =
       first_recent_failed_login_at.blank? ||
         Time.current - first_recent_failed_login_at > 30.minutes
-    should_lock =
-      !should_reset && failed_login_count + 1 >= User::LOGIN_RETRY_LIMIT
+    failure_count = failed_login_count + 1
+    should_lock = !should_reset && failure_count >= User::LOGIN_RETRY_LIMIT
 
-    updates = {
-      failed_login_count:
-        if should_reset
-          1
-        else
-          [failed_login_count + 1, User::LOGIN_RETRY_LIMIT].min
-        end,
-      first_recent_failed_login_at: should_reset ? Time.current : nil,
-      login_locked_at: should_lock ? login_locked_at || Time.current : nil
-    }.compact
+    if should_lock
+      lock_login
+    elsif should_reset
+      update(
+        failed_login_count: 1,
+        first_recent_failed_login_at: Time.current,
+        login_locked_at: nil
+      )
+    else
+      update(
+        first_recent_failed_login_at:
+          first_recent_failed_login_at.presence || Time.current,
+        failed_login_count: failure_count
+      )
+    end
+  end
 
-    update(updates) if updates.present?
+  def lock_login
+    update(
+      failed_login_count: [failed_login_count + 1, User::LOGIN_RETRY_LIMIT].min,
+      login_locked_at: Time.current
+    )
   end
 
   def reset_login_failures
@@ -174,6 +186,7 @@ class User < ApplicationRecord
       failed_login_count: 0,
       first_recent_failed_login_at: nil,
       login_locked_at: nil,
+      failed_two_factor_code_count: 0,
       two_factor_code: nil,
       two_factor_code_issued_at: nil
     )
@@ -181,6 +194,10 @@ class User < ApplicationRecord
 
   def remaining_login_attempts
     LOGIN_RETRY_LIMIT - failed_login_count
+  end
+
+  def remaining_two_factor_verification_attempts
+    TWO_FACTOR_RETRY_LIMIT - failed_two_factor_code_count
   end
 
   def regenerate_two_factor_code
@@ -201,6 +218,22 @@ class User < ApplicationRecord
   def valid_two_factor_code?(code)
     return false if two_factor_code.blank?
     return false if two_factor_code_expired?
+
+    fail_count = [
+      failed_two_factor_code_count + 1,
+      User::TWO_FACTOR_RETRY_LIMIT
+    ].min
+    updates =
+      { failed_two_factor_code_count: fail_count }.tap do |u|
+        if fail_count >= User::TWO_FACTOR_RETRY_LIMIT
+          u[:login_locked_at] = Time.current
+        end
+      end
+
+    update(updates)
+
+    return false if login_unlocks_at.present? && login_unlocks_at < Time.current
+
     code == two_factor_code
   end
 

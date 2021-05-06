@@ -6,6 +6,7 @@
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
 #  failed_login_count            :integer          default(0)
+#  failed_two_factor_code_count  :integer          default(0)
 #  features                      :text             default([]), is an Array
 #  first_recent_failed_login_at  :datetime
 #  ivr_key_1                     :string
@@ -139,6 +140,13 @@ RSpec.describe User, type: :model do
         expect(user.valid_two_factor_code?('VALID_CODE')).to be false
       end
     end
+
+    it 'returns false if user login is locked' do
+      user.update(login_locked_at: Time.current)
+      Timecop.freeze(Time.current + 1.hour) do
+        expect(user.valid_two_factor_code?('VALID_CODE')).to be false
+      end
+    end
   end
 
   describe '#record_failed_login' do
@@ -195,9 +203,7 @@ RSpec.describe User, type: :model do
               user.first_recent_failed_login_at,
               user.login_locked_at
             ]
-          }.from([5, 40.minutes.ago, 35.minutes.ago]).to(
-            [1, Time.now, 35.minutes.ago]
-          )
+          }.from([5, 40.minutes.ago, 35.minutes.ago]).to([1, Time.now, nil])
         end
       end
     end

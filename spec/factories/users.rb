@@ -6,6 +6,7 @@
 #  completed_onboarding_at       :datetime
 #  demo                          :boolean          default(FALSE), not null
 #  failed_login_count            :integer          default(0)
+#  failed_two_factor_code_count  :integer          default(0)
 #  features                      :text             default([]), is an Array
 #  first_recent_failed_login_at  :datetime
 #  ivr_key_1                     :string
