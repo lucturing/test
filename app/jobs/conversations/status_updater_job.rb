@@ -10,7 +10,7 @@ module Conversations
           'read',
           'waiting on prod',
           'waiting on user',
-          'waiting on radius'
+          'waiting on lendingclub'
         ]
       ).map do |convo|
         last = convo.comments.order(created_at: :desc).first
