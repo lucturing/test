@@ -76,18 +76,27 @@ module Reports
       def engagement_data
         has_recurring_trans =
           if account
-            Transfer.where(
-              creator_id: account.user_ids,
-              from_type: 'Counterparty',
-              status: 'sent'
-            ).count >= 3 ||
-              RecurringTransfer.where(
-                creator_id: account.user_ids, from_type: 'Counterparty'
-              ).active.exists?
+            RecurringTransfer.where(
+              creator_id: account.user_ids, from_type: 'Counterparty'
+            ).active.exists?
           else
             false
           end
 
+        has_manual_trans =
+          if account
+            Transfer.where(
+              creator_id: account.user_ids,
+              from_type: 'Counterparty',
+              status: 'sent',
+              recurring_transfer_id: nil,
+              processed_at:
+                (generation_date - 90.days).beginning_of_day..generation_date
+                  .end_of_day
+            ).count >= 3
+          else
+            false
+          end
         {
           'Primary Sessions Last 30 days (# days)' =>
             new_session_count(user: user, scope: 'month'),
@@ -99,7 +108,8 @@ module Reports
             new_session_count(user: user.partner, scope: 'week'),
           'Has Bill Reserve' => user.bills.active.present?,
           'Has Goals' => user.goals.active.present?,
-          'Has Recurring Credit Xfer' => has_recurring_trans
+          'Has Recurring Credit Xfer' => has_recurring_trans,
+          'Has 3+ Credit Onetime Xfer (90 days)' => has_manual_trans
         }
       end
 
