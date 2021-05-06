@@ -55,7 +55,7 @@ module Transactions
 
       def from_name
         if transfer.from_type == 'Counterparty'
-          transfer.from.plaid_institution_name
+          transfer.from.plaid_institution_name || transfer.from.name
         else
           transfer.from.nickname
         end
