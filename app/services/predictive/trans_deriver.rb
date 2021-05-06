@@ -59,8 +59,14 @@ module Predictive
           amount_in_cents: amount_in_cents
         )
       tx.name =
-        "Transfer to #{
-          source.to.respond_to?(:nickname) ? source.to.nickname : source.to.name
+        "From #{
+          if source.from.respond_to?(:nickname)
+            source.from.nickname
+          else
+            source.from.name
+          end
+        } > #{
+          source.to.respond_to?(:nickanme) ? source.to.nickname : source.to.name
         }"
       tx.save!
     end
