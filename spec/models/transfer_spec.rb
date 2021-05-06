@@ -467,16 +467,14 @@ RSpec.describe Transfer, type: :model do
       xfer.save
     end
 
-    # turn off for now
     it 'creates the expected prediction item for book' do
-      expect(subject.prediction_items.count).to eq 0
-      # item = subject.prediction_items.first
-      # expect(item.amount_in_cents).to eq subject.amount_in_cents
-      # expect(item.amount_type).to eq 'credit'
-      # expect(item.code).to eq 'transfer'
-      # expect(item.status).to eq 'active'
-      # expect(item.confidence_score).to eq 100
-      # expect(item.account).to eq account
+      item = subject.prediction_items.first
+      expect(item.amount_in_cents).to eq subject.amount_in_cents
+      expect(item.amount_type).to eq 'credit'
+      expect(item.code).to eq 'transfer'
+      expect(item.status).to eq 'active'
+      expect(item.confidence_score).to eq 100
+      expect(item.account).to eq account
     end
 
     it 'creates the expected prediction item for external' do
