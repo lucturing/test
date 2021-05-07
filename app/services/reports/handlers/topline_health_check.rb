@@ -216,23 +216,23 @@ module Reports
 
       def total_card_spend
         yesterday =
-          Tran.real.not_hold.card.where(
+          Tran.real.not_hold.from_card.where(
             occurred_at: 1.day.ago.beginning_of_day..1.day.ago.end_of_day
           ).sum(:amount_in_cents).abs
         last_week =
-          Tran.real.not_hold.card.where(
+          Tran.real.not_hold.from_card.where(
             occurred_at: week_range[0]..week_range[1]
           ).sum(:amount_in_cents).abs
         prior_week =
-          Tran.real.not_hold.card.where(
+          Tran.real.not_hold.from_card.where(
             occurred_at: prior_week_range[0]..prior_week_range[1]
           ).sum(:amount_in_cents).abs
         last_month =
-          Tran.real.not_hold.card.where(
+          Tran.real.not_hold.from_card.where(
             occurred_at: month_range[0]..month_range[1]
           ).sum(:amount_in_cents).abs
         prior_month =
-          Tran.real.not_hold.card.where(
+          Tran.real.not_hold.from_card.where(
             occurred_at: prior_month_range[0]..prior_month_range[1]
           ).sum(:amount_in_cents).abs
         [
