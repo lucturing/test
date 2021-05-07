@@ -42,6 +42,7 @@ module Reports
         @row_data << ['FUNDING', '', '', '', '', '', '', '']
         @row_data << first_month_funded_rate
         @row_data << current_funding_rate
+        @row_data << auto_funding_perc
         @row_data << recurring_funding_rate
         @row_data << manual_funding_rate
         @row_data << dd_funding_rate
@@ -173,6 +174,7 @@ module Reports
           cents_to_dollars_string(yesterday),
           cents_to_dollars_string(last_week),
           cents_to_dollars_string(prior_week),
+          to_delta_perc(last_week, prior_week),
           cents_to_dollars_string(last_month),
           to_delta_perc(last_month, prior_month)
         ]
@@ -212,9 +214,20 @@ module Reports
       end
 
       def current_open_accounts
+        yesterday = Account.where('created_at <= ?', 1.day.ago.end_of_day).count
+        last_week = Account.where('created_at <= ?', week_range[1]).count
+        prior_week = Account.where('created_at <= ?', prior_week_range[1]).count
+        last_month = Account.where('created_at <= ?', last_month[1]).count
+        prior_month = Account.where('created_at <= ?', prior_month[1]).count
         [
           'Current Open Accounts',
-          'Currently Open Approved Accounts (as of last day of range)'
+          'Currently Open Approved Accounts (as of last day of range)',
+          yesterday,
+          last_week,
+          prior_week,
+          to_delta_perc(last_week, prior_week),
+          last_month,
+          to_delta_perc(last_month, prior_month)
         ]
       end
 
@@ -434,67 +447,157 @@ module Reports
         ]
       end
 
-      def auto_recurring_perc
-        recurring_xfer =
-          Tran.where(
+      def auto_funding_perc
+        # yesterday
+        account_ids =
+          Tran.where('trans.amount_in_cents > 0').real.where.not(
+            transfer_id: nil
+          ).where(
             occurred_at: 31.days.ago.beginning_of_day..1.day.ago.end_of_day
-          ).where.not(transfer_id: nil).where.not(tp_id: nil).distinct(
-            :account_id
-          ).count
+          ).joins(:transfer).where(
+            'transfers.recurring_transfer_id IS NOT NULL'
+          ).pluck(:account_id).uniq
+        account_ids +=
+          Tran.real.where('trans.amount_in_cents > 0').where.not(
+            transfer_id: nil
+          ).where(
+            occurred_at: 91.days.ago.beginning_of_day..1.day.ago.end_of_day
+          ).includes(:transfer).where(transfer: { recurring_transfer_id: nil })
+            .pluck(:account_id).group_by(&:itself).select do |_, coll|
+            coll.length > 2
+          end.keys
+        account_ids +=
+          Tran.where(
+            direct_deposit: true,
+            occurred_at: 31.day.ago.beginning_of_day..1.day.ago.end_of_day
+          ).distinct(:account_id).pluck(:account_id).count
+        total_account_ct = Account.where(id: account_ids.flatten).count
         funded_ct =
           BalanceSnapshot.for_accounts.where(
             recorded_at: 31.days.ago.beginning_of_day..1.day.ago.end_of_day
           ).where('current_balance > 0').distinct(:obj_id).count
-        yesterday = recurring_xfer.to_f / funded_ct
+        yesterday = total_account_ct.to_f / funded_ct
 
-        recurring_xfer =
-          Tran.where(occurred_at: (week_range[0] - 30.days)..week_range[1])
-            .where.not(transfer_id: nil).where.not(tp_id: nil).distinct(
+        # last_week
+        account_ids =
+          Tran.where('trans.amount_in_cents > 0').real.where.not(
+            transfer_id: nil
+          ).where(occurred_at: (week_range[0] - 30.days)..week_range[1]).joins(
+            :transfer
+          ).where('transfers.recurring_transfer_id IS NOT NULL').pluck(
             :account_id
-          ).count
+          ).uniq
+        account_ids +=
+          Tran.real.where('trans.amount_in_cents > 0').where.not(
+            transfer_id: nil
+          ).where(occurred_at: (week_range[0] - 90.days)..week_range[1])
+            .includes(:transfer).where(transfer: { recurring_transfer_id: nil })
+            .pluck(:account_id).group_by(&:itself).select do |_, coll|
+            coll.length > 2
+          end.keys
+        account_ids +=
+          Tran.where(
+            direct_deposit: true,
+            occurred_at: (week_range[0] - 30.days)..week_range[1]
+          ).distinct(:account_id).pluck(:account_id).count
+        total_account_ct = Account.where(id: account_ids.flatten).count
         funded_ct =
           BalanceSnapshot.for_accounts.where(
             recorded_at: (week_range[0] - 30.days)..week_range[1]
           ).where('current_balance > 0').distinct(:obj_id).count
-        last_week = recurring_xfer.to_f / funded_ct
+        last_week = total_account_ct.to_f / funded_ct
 
-        recurring_xfer =
-          Tran.where(
+        # prior_week
+        account_ids =
+          Tran.where('trans.amount_in_cents > 0').real.where.not(
+            transfer_id: nil
+          ).where(
             occurred_at: (prior_week_range[0] - 30.days)..prior_week_range[1]
-          ).where.not(transfer_id: nil).where.not(tp_id: nil).distinct(
-            :account_id
-          ).count
+          ).joins(:transfer).where(
+            'transfers.recurring_transfer_id IS NOT NULL'
+          ).pluck(:account_id).uniq
+        account_ids +=
+          Tran.real.where('trans.amount_in_cents > 0').where.not(
+            transfer_id: nil
+          ).where(
+            occurred_at: (prior_week_range[0] - 90.days)..prior_week_range[1]
+          ).includes(:transfer).where(transfer: { recurring_transfer_id: nil })
+            .pluck(:account_id).group_by(&:itself).select do |_, coll|
+            coll.length > 2
+          end.keys
+        account_ids +=
+          Tran.where(
+            direct_deposit: true,
+            occurred_at: (prior_week_range[0] - 30.days)..prior_week_range[1]
+          ).distinct(:account_id).pluck(:account_id).count
+        total_account_ct = Account.where(id: account_ids.flatten).count
         funded_ct =
           BalanceSnapshot.for_accounts.where(
             recorded_at: (prior_week_range[0] - 30.days)..prior_week_range[1]
           ).where('current_balance > 0').distinct(:obj_id).count
-        prior_week = recurring_xfer.to_f / funded_ct
+        prior_week = total_account_ct.to_f / funded_ct
 
-        recurring_xfer =
-          Tran.where(occurred_at: (month_range[0] - 30.days)..month_range[1])
-            .where.not(transfer_id: nil).where.not(tp_id: nil).distinct(
-            :account_id
-          ).count
+        # last_month
+        account_ids =
+          Tran.where('trans.amount_in_cents > 0').real.where.not(
+            transfer_id: nil
+          ).where(occurred_at: (month_range[0] - 30.days)..month_range[1])
+            .joins(:transfer).where(
+            'transfers.recurring_transfer_id IS NOT NULL'
+          ).pluck(:account_id).uniq
+        account_ids +=
+          Tran.real.where('trans.amount_in_cents > 0').where.not(
+            transfer_id: nil
+          ).where(occurred_at: (month_range[0] - 90.days)..month_range[1])
+            .includes(:transfer).where(transfer: { recurring_transfer_id: nil })
+            .pluck(:account_id).group_by(&:itself).select do |_, coll|
+            coll.length > 2
+          end.keys
+        account_ids +=
+          Tran.where(
+            direct_deposit: true,
+            occurred_at: (month_range[0] - 30.days)..month_range[1]
+          ).distinct(:account_id).pluck(:account_id).count
+        total_account_ct = Account.where(id: account_ids.flatten).count
         funded_ct =
           BalanceSnapshot.for_accounts.where(
             recorded_at: (month_range[0] - 30.days)..month_range[1]
           ).where('current_balance > 0').distinct(:obj_id).count
-        last_month = recurring_xfer.to_f / funded_ct
+        last_month = total_account_ct.to_f / funded_ct
 
-        recurring_xfer =
+        # prior_month
+        account_ids =
+          Tran.where('trans.amount_in_cents > 0').real.where.not(
+            transfer_id: nil
+          ).where(
+            occurred_at: (prior_month_range[0] - 30.days)..prior_month_range[1]
+          ).joins(:transfer).where(
+            'transfers.recurring_transfer_id IS NOT NULL'
+          ).pluck(:account_id).uniq
+        account_ids +=
+          Tran.real.where('trans.amount_in_cents > 0').where.not(
+            transfer_id: nil
+          ).where(
+            occurred_at: (prior_month_range[0] - 90.days)..prior_month_range[1]
+          ).includes(:transfer).where(transfer: { recurring_transfer_id: nil })
+            .pluck(:account_id).group_by(&:itself).select do |_, coll|
+            coll.length > 2
+          end.keys
+        account_ids +=
           Tran.where(
-            occurred_at: (prior_week_range[0] - 30.days)..prior_week_range[1]
-          ).where.not(transfer_id: nil).where.not(tp_id: nil).distinct(
-            :account_id
-          ).count
+            direct_deposit: true,
+            occurred_at: (prior_month_range[0] - 30.days)..prior_month_range[1]
+          ).distinct(:account_id).pluck(:account_id).count
+        total_account_ct = Account.where(id: account_ids.flatten).count
         funded_ct =
           BalanceSnapshot.for_accounts.where(
-            recorded_at: (prior_week_range[0] - 30.days)..prior_week_range[1]
+            recorded_at: (prior_month_range[0] - 30.days)..prior_month_range[1]
           ).where('current_balance > 0').distinct(:obj_id).count
-        prior_week = recurring_xfer.to_f / funded_ct
+        prior_month = total_account_ct.to_f / funded_ct
+
         [
-          '% of auto recurring',
-          '% of current funded users w/ auto recurring funding transfer within last 30d (non dd)',
+          'Auto Funding Rate',
+          '% of accounts users w/ recurring transfer or 3+ manual transfers or dirdep within last 30d',
           to_perc(yesterday),
           to_perc(last_week),
           to_perc(prior_week),
@@ -738,12 +841,12 @@ module Reports
         [
           'Card Activation Rate',
           'Accounts w/1 or more Cards Activated / Accounts funded',
-          '',
-          '',
-          '',
-          '',
-          '',
-          ''
+          '-',
+          '-',
+          '-',
+          '-',
+          '-',
+          '-'
         ]
       end
 
