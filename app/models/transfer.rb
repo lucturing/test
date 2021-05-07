@@ -367,6 +367,7 @@ class Transfer < ApplicationRecord
 
   def run_predictions
     return false unless completion_estimate
+    return false if transfer.transfer_type == :book && transfer.process_now
     amount_type =
       if transfer_type == :book
         'credit'
