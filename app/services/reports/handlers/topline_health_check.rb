@@ -1137,7 +1137,8 @@ module Reports
           AnalyticsEvent.where(
             name: 'new-user-session',
             created_at: 31.days.ago.beginning_of_day..1.day.ago.end_of_day
-          ).joins(user: :accounts).distinct('accounts.id').count
+          ).joins(user: :accounts).distinct('accounts.id').pluck('accounts.id')
+            .count
         accounts_open =
           Account.where('created_at <= ?', 1.day.ago.end_of_day).count
         yesterday = account_sessions.to_f / accounts_open
@@ -1146,7 +1147,8 @@ module Reports
           AnalyticsEvent.where(
             name: 'new-user-session',
             created_at: (week_range[0] - 30.days)..week_range[1]
-          ).joins(user: :accounts).distinct('accounts.id').count
+          ).joins(user: :accounts).distinct('accounts.id').pluck('accounts.id')
+            .count
         accounts_open = Account.where('created_at <= ?', week_range[1]).count
         last_week = account_sessions.to_f / accounts_open
 
@@ -1154,7 +1156,8 @@ module Reports
           AnalyticsEvent.where(
             name: 'new-user-session',
             created_at: (prior_week_range[0] - 30.days)..prior_week_range[1]
-          ).joins(user: :accounts).distinct('accounts.id').count
+          ).joins(user: :accounts).distinct('accounts.id').pluck('accounts.id')
+            .count
         accounts_open =
           Account.where('created_at <= ?', prior_week_range[1]).count
         prior_week = account_sessions.to_f / accounts_open
@@ -1163,7 +1166,8 @@ module Reports
           AnalyticsEvent.where(
             name: 'new-user-session',
             created_at: (month_range[0] - 30.days)..month_range[1]
-          ).joins(user: :accounts).distinct('accounts.id').count
+          ).joins(user: :accounts).distinct('accounts.id').pluck('accounts.id')
+            .count
         accounts_open = Account.where('created_at <= ?', month_range[1]).count
         last_month = account_sessions.to_f / accounts_open
 
@@ -1171,7 +1175,8 @@ module Reports
           AnalyticsEvent.where(
             name: 'new-user-session',
             created_at: (prior_month_range[0] - 30.days)..prior_month_range[1]
-          ).joins(user: :accounts).distinct('accounts.id').count
+          ).joins(user: :accounts).distinct('accounts.id').pluck('accounts.id')
+            .count
         accounts_open =
           Account.where('created_at <= ?', prior_month_range[1]).count
         prior_month = account_sessions.to_f / accounts_open
@@ -1193,7 +1198,8 @@ module Reports
           AnalyticsEvent.where(
             name: 'new-user-session',
             created_at: 8.days.ago.beginning_of_day..1.day.ago.end_of_day
-          ).joins(user: :accounts).distinct('accounts.id').count
+          ).joins(user: :accounts).distinct('accounts.id').pluck('accounts.id')
+            .count
         accounts_open =
           Account.where('created_at <= ?', 1.day.ago.end_of_day).count
         yesterday = account_sessions.to_f / accounts_open
@@ -1202,7 +1208,8 @@ module Reports
           AnalyticsEvent.where(
             name: 'new-user-session',
             created_at: (week_range[0] - 7.days)..week_range[1]
-          ).joins(user: :accounts).distinct('accounts.id').count
+          ).joins(user: :accounts).distinct('accounts.id').pluck('accounts.id')
+            .count
         accounts_open = Account.where('created_at <= ?', week_range[1]).count
         last_week = account_sessions.to_f / accounts_open
 
@@ -1210,7 +1217,8 @@ module Reports
           AnalyticsEvent.where(
             name: 'new-user-session',
             created_at: (prior_week_range[0] - 7.days)..prior_week_range[1]
-          ).joins(user: :accounts).distinct('accounts.id').count
+          ).joins(user: :accounts).distinct('accounts.id').pluck('accounts.id')
+            .count
         accounts_open =
           Account.where('created_at <= ?', prior_week_range[1]).count
         prior_week = account_sessions.to_f / accounts_open
@@ -1219,7 +1227,8 @@ module Reports
           AnalyticsEvent.where(
             name: 'new-user-session',
             created_at: (month_range[0] - 7.days)..month_range[1]
-          ).joins(user: :accounts).distinct('accounts.id').count
+          ).joins(user: :accounts).distinct('accounts.id').pluck('accounts.id')
+            .count
         accounts_open = Account.where('created_at <= ?', month_range[1]).count
         last_month = account_sessions.to_f / accounts_open
 
@@ -1227,7 +1236,8 @@ module Reports
           AnalyticsEvent.where(
             name: 'new-user-session',
             created_at: (prior_month_range[0] - 7.days)..prior_month_range[1]
-          ).joins(user: :accounts).distinct('accounts.id').count
+          ).joins(user: :accounts).distinct('accounts.id').pluck('accounts.id')
+            .count
         accounts_open =
           Account.where('created_at <= ?', prior_month_range[1]).count
         prior_month = account_sessions.to_f / accounts_open
@@ -1248,35 +1258,40 @@ module Reports
         trans_account_ids =
           Tran.where(
             occurred_at: 91.days.ago.beginning_of_day..1.day.ago.end_of_day
-          ).where.not(goal_id: nil).distinct(:account_id).count
+          ).where.not(goal_id: nil).distinct(:account_id).pluck(:account_id)
+            .count
         accounts_open =
           Account.where('created_at <= ?', 1.day.ago.end_of_day).count
         yesterday = trans_account_ids.to_f / accounts_open
 
         trans_account_ids =
           Tran.where(occurred_at: (week_range[0] - 90.days)..week_range[1])
-            .where.not(goal_id: nil).distinct(:account_id).count
+            .where.not(goal_id: nil).distinct(:account_id).pluck(:account_id)
+            .count
         accounts_open = Account.where('created_at <= ?', week_range[1]).count
         last_week = trans_account_ids.to_f / accounts_open
 
         trans_account_ids =
           Tran.where(
             occurred_at: (prior_week_range[0] - 90.days)..prior_week_range[1]
-          ).where.not(goal_id: nil).distinct(:account_id).count
+          ).where.not(goal_id: nil).distinct(:account_id).pluck(:account_id)
+            .count
         accounts_open =
           Account.where('created_at <= ?', prior_week_range[1]).count
         prior_week = trans_account_ids.to_f / accounts_open
 
         trans_account_ids =
           Tran.where(occurred_at: (month_range[0] - 90.days)..month_range[1])
-            .where.not(goal_id: nil).distinct(:account_id).count
+            .where.not(goal_id: nil).distinct(:account_id).pluck(:account_id)
+            .count
         accounts_open = Account.where('created_at <= ?', month_range[1]).count
         last_month = trans_account_ids.to_f / accounts_open
 
         trans_account_ids =
           Tran.where(
             occurred_at: (prior_month_range[0] - 90.days)..prior_month_range[1]
-          ).where.not(goal_id: nil).distinct(:account_id).count
+          ).where.not(goal_id: nil).distinct(:account_id).pluck(:account_id)
+            .count
         accounts_open =
           Account.where('created_at <= ?', prior_month_range[1]).count
         prior_month = trans_account_ids.to_f / accounts_open
@@ -1296,35 +1311,45 @@ module Reports
         trans_account_ids =
           Tran.where(
             occurred_at: 91.days.ago.beginning_of_day..1.day.ago.end_of_day
-          ).where.not(bill_payment_id: nil).distinct(:account_id).count
+          ).where.not(bill_payment_id: nil).distinct(:account_id).pluck(
+            :account_id
+          ).count
         accounts_open =
           Account.where('created_at <= ?', 1.day.ago.end_of_day).count
         yesterday = trans_account_ids.to_f / accounts_open
 
         trans_account_ids =
           Tran.where(occurred_at: (week_range[0] - 90.days)..week_range[1])
-            .where.not(bill_payment_id: nil).distinct(:account_id).count
+            .where.not(bill_payment_id: nil).distinct(:account_id).pluck(
+            :account_id
+          ).count
         accounts_open = Account.where('created_at <= ?', week_range[1]).count
         last_week = trans_account_ids.to_f / accounts_open
 
         trans_account_ids =
           Tran.where(
             occurred_at: (prior_week_range[0] - 90.days)..prior_week_range[1]
-          ).where.not(bill_payment_id: nil).distinct(:account_id).count
+          ).where.not(bill_payment_id: nil).distinct(:account_id).pluck(
+            :account_id
+          ).count
         accounts_open =
           Account.where('created_at <= ?', prior_week_range[1]).count
         prior_week = trans_account_ids.to_f / accounts_open
 
         trans_account_ids =
           Tran.where(occurred_at: (month_range[0] - 90.days)..month_range[1])
-            .where.not(bill_payment_id: nil).distinct(:account_id).count
+            .where.not(bill_payment_id: nil).distinct(:account_id).pluck(
+            :account_id
+          ).count
         accounts_open = Account.where('created_at <= ?', month_range[1]).count
         last_month = trans_account_ids.to_f / accounts_open
 
         trans_account_ids =
           Tran.where(
             occurred_at: (prior_month_range[0] - 90.days)..prior_month_range[1]
-          ).where.not(bill_payment_id: nil).distinct(:account_id).count
+          ).where.not(bill_payment_id: nil).distinct(:account_id).pluck(
+            :account_id
+          ).count
         accounts_open =
           Account.where('created_at <= ?', prior_month_range[1]).count
         prior_month = trans_account_ids.to_f / accounts_open
