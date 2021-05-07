@@ -104,6 +104,18 @@ describe Mutations::CreateUser do
             expect(identity.reload.source).to eq user
           end
         end
+
+        it 'stores the users device UUID if provided' do
+          expect do
+            subject.resolve(
+              email: email, password: password, duuid: 'new_duuid'
+            )
+          end.to(
+            change do
+              PfmUser.find_by(email: email)&.user&.device_registrations&.last
+            end.to(an_object_having_attributes(duuid: 'new_duuid'))
+          )
+        end
       end
     end
   end
