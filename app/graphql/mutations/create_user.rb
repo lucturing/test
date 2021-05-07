@@ -40,7 +40,9 @@ module Mutations
       if pfm_user.save
         user = User.create(pfm_user_id: pfm_user.id)
         identity = PfmIdentity.find_by(global_id: global_id)
-        user.device_registrations.create(duuid: duuid) if duuid.present?
+        if duuid.present?
+          user.device_registrations.find_or_create_by(duuid: duuid)
+        end
 
         if identity && !identity.source_id.present?
           identity.update(source: pfm_user)
