@@ -217,7 +217,7 @@ module Reports
         yesterday = Account.where('created_at <= ?', 1.day.ago.end_of_day).count
         last_week = Account.where('created_at <= ?', week_range[1]).count
         prior_week = Account.where('created_at <= ?', prior_week_range[1]).count
-        last_month = Account.where('created_at <= ?', last_month[1]).count
+        last_month = Account.where('created_at <= ?', month_range[1]).count
         prior_month = Account.where('created_at <= ?', prior_month[1]).count
         [
           'Current Open Accounts',
