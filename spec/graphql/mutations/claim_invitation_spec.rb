@@ -201,6 +201,23 @@ describe Mutations::ClaimInvitation do
         expect(evt.source).to eq 'ruby'
         expect(evt.target).to eq 'mixpanel'
       end
+
+      context 'device UUID is provided' do
+        let(:resolve) do
+          subject.resolve(
+            claim_token: invitation.claim_token,
+            verification_code: invitation.verification_code,
+            duuid: 'new_duuid'
+          )
+        end
+        it 'stores the users device UUID' do
+          expect { resolve }.to(
+            change { user.reload.partner&.device_registrations&.last }.to(
+              an_object_having_attributes(duuid: 'new_duuid')
+            )
+          )
+        end
+      end
     end
 
     context 'pfm_user already exists for claimant' do
@@ -251,6 +268,23 @@ describe Mutations::ClaimInvitation do
         expect(response[:errors]).to eq []
         expect(response[:auth_token]).to_not eq nil
         expect(response[:temp_pass]).to eq nil
+      end
+
+      context 'device UUID is provided' do
+        let(:resolve) do
+          subject.resolve(
+            claim_token: invitation.claim_token,
+            verification_code: invitation.verification_code,
+            duuid: 'new_duuid'
+          )
+        end
+        it 'stores the users device UUID' do
+          expect { resolve }.to(
+            change { user.reload.partner&.device_registrations&.last }.to(
+              an_object_having_attributes(duuid: 'new_duuid')
+            )
+          )
+        end
       end
     end
   end

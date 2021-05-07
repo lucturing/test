@@ -176,7 +176,9 @@ module Mutations
             )
           )
         else
-          user.device_registrations.create(duuid: duuid) if duuid.present?
+          if duuid.present?
+            user.device_registrations.find_or_create_by(duuid: duuid)
+          end
         end
       end
 
