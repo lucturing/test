@@ -1024,55 +1024,55 @@ module Reports
           Tran.where(
             occurred_at: 8.days.ago.beginning_of_day..1.day.ago.end_of_day,
             type_source: 'card'
-          ).distinct(:account_id).count
+          ).distinct(:account_id).pluck(:account_id).count
         accounts_with_cards =
           Tran.where('occurred_at < ?', 1.day.ago.end_of_day).where(
             type_source: 'card'
-          ).distinct(:account_id).count
+          ).distinct(:account_id).pluck(:account_id).count
         yesterday = accounts_with_swipe.to_f / accounts_with_cards
 
         accounts_with_swipe =
           Tran.where(
             occurred_at: (week_range[0] - 7.days)..week_range[0],
             type_source: 'card'
-          ).distinct(:account_id).count
+          ).distinct(:account_id).pluck(:account_id).count
         accounts_with_cards =
           Tran.where('occurred_at < ?', week_range[0]).where(
             type_source: 'card'
-          ).distinct(:account_id).count
+          ).distinct(:account_id).pluck(:account_id).count
         last_week = accounts_with_swipe.to_f / accounts_with_cards
 
         accounts_with_swipe =
           Tran.where(
             occurred_at: (prior_week_range[0] - 7.days)..prior_week_range[0],
             type_source: 'card'
-          ).distinct(:account_id).count
+          ).distinct(:account_id).pluck(:account_id).count
         accounts_with_cards =
           Tran.where('occurred_at < ?', prior_week_range[0]).where(
             type_source: 'card'
-          ).distinct(:account_id).count
+          ).distinct(:account_id).pluck(:account_id).count
         prior_week = accounts_with_swipe.to_f / accounts_with_cards
 
         accounts_with_swipe =
           Tran.where(
             occurred_at: (month_range[0] - 7.days)..month_range[0],
             type_source: 'card'
-          ).distinct(:account_id).count
+          ).distinct(:account_id).pluck(:account_id).count
         accounts_with_cards =
           Tran.where('occurred_at < ?', month_range[0]).where(
             type_source: 'card'
-          ).distinct(:account_id).count
+          ).distinct(:account_id).pluck(:account_id).count
         last_month = accounts_with_swipe.to_f / accounts_with_cards
 
         accounts_with_swipe =
           Tran.where(
             occurred_at: (prior_month_range[0] - 7.days)..prior_month_range[0],
             type_source: 'card'
-          ).distinct(:account_id).count
+          ).distinct(:account_id).pluck(:account_id).count
         accounts_with_cards =
           Tran.where('occurred_at < ?', prior_month_range[0]).where(
             type_source: 'card'
-          ).distinct(:account_id).count
+          ).distinct(:account_id).pluck(:account_id).count
         prior_month = accounts_with_swipe.to_f / accounts_with_cards
 
         [
