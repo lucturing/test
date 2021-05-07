@@ -50,6 +50,7 @@ describe Mutations::Login do
               :feature_flag_2fa_enabled?
             ).and_return false
           end
+
           it 'allows sign-in' do
             resp =
               subject.resolve(
@@ -58,6 +59,18 @@ describe Mutations::Login do
             expect(resp[:token]).to_not eq nil
             verify = AuthToken.verify(resp[:token])
             expect(verify.payload[:pfm_user_id]).to eq pfm_user.id
+          end
+
+          it 'stores the users device UUID' do
+            expect do
+              subject.resolve(
+                email: user.email, password: 'P@ssw0rd', duuid: 'new_duuid'
+              )
+            end.to(
+              change { user.device_registrations.last }.to(
+                an_object_having_attributes(duuid: 'new_duuid')
+              )
+            )
           end
         end
 

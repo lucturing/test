@@ -175,6 +175,8 @@ module Mutations
               }
             )
           )
+        else
+          user.device_registrations.create(duuid: duuid) if duuid.present?
         end
       end
 

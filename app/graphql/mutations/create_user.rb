@@ -5,12 +5,13 @@ module Mutations
     argument :email, String, required: true
     argument :password, String, required: true
     argument :global_id, String, required: false
+    argument :duuid, String, required: false
 
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
     field :auth_token, String, null: true
 
-    def resolve(email:, password:, global_id: nil)
+    def resolve(email:, password:, global_id: nil, duuid: nil)
       errors = []
       # errors << error_response('user', 'cannot be currently signed in') if current_user
       errors << error_response('email', 'must be present') unless email.present?
@@ -39,6 +40,8 @@ module Mutations
       if pfm_user.save
         user = User.create(pfm_user_id: pfm_user.id)
         identity = PfmIdentity.find_by(global_id: global_id)
+        user.device_registrations.create(duuid: duuid) if duuid.present?
+
         if identity && !identity.source_id.present?
           identity.update(source: pfm_user)
         end
