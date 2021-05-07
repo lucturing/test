@@ -64,6 +64,7 @@ module Reports
         @row_data << highly_active_accounts
         @row_data << swiped_rate
         @row_data << median_card_spend
+        @row_data << total_card_spend
         @row_data << ['ENGAGEMENT & RETENTION', '', '', '', '', '', '', '']
         @row_data << app_engaged
         @row_data << app_highly_engaged
@@ -75,21 +76,21 @@ module Reports
       end
 
       def week_range
-        @week_range ||= [7.days.ago.beginning_of_day, Time.current.end_of_day]
+        @week_range ||= [6.days.ago.beginning_of_day, Time.current.end_of_day]
       end
 
       def prior_week_range
         @prior_week_range ||=
-          [14.days.ago.beginning_of_day, 7.days.ago.end_of_day]
+          [13.days.ago.beginning_of_day, 7.days.ago.end_of_day]
       end
 
       def month_range
-        @month_range ||= [30.days.ago.beginning_of_day, Time.current.end_of_day]
+        @month_range ||= [29.days.ago.beginning_of_day, Time.current.end_of_day]
       end
 
       def prior_month_range
         @prior_month_range ||=
-          [60.days.ago.beginning_of_day, 30.days.ago.end_of_day]
+          [59.days.ago.beginning_of_day, 30.days.ago.end_of_day]
       end
 
       def new_approved_accounts
@@ -203,6 +204,39 @@ module Reports
           ).sum(:amount_in_cents).abs
         [
           'Total Spend $',
+          'gross amount',
+          cents_to_dollars_string(yesterday),
+          cents_to_dollars_string(last_week),
+          cents_to_dollars_string(prior_week),
+          to_delta_perc(last_week, prior_week),
+          cents_to_dollars_string(last_month),
+          to_delta_perc(last_month, prior_month)
+        ]
+      end
+
+      def total_card_spend
+        yesterday =
+          Tran.real.not_hold.card.where(
+            occurred_at: 1.day.ago.beginning_of_day..1.day.ago.end_of_day
+          ).sum(:amount_in_cents).abs
+        last_week =
+          Tran.real.not_hold.card.where(
+            occurred_at: week_range[0]..week_range[1]
+          ).sum(:amount_in_cents).abs
+        prior_week =
+          Tran.real.not_hold.card.where(
+            occurred_at: prior_week_range[0]..prior_week_range[1]
+          ).sum(:amount_in_cents).abs
+        last_month =
+          Tran.real.not_hold.card.where(
+            occurred_at: month_range[0]..month_range[1]
+          ).sum(:amount_in_cents).abs
+        prior_month =
+          Tran.real.not_hold.card.where(
+            occurred_at: prior_month_range[0]..prior_month_range[1]
+          ).sum(:amount_in_cents).abs
+        [
+          'Total Card Spend $',
           'gross amount',
           cents_to_dollars_string(yesterday),
           cents_to_dollars_string(last_week),
