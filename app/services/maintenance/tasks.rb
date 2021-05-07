@@ -46,6 +46,8 @@ module Maintenance
       if p_time.hour == PAY_SOMEONE_NOTIF_HOUR
         BillPayments::NotifyPaySomeoneJob.perform_later
       end
+
+      Predictive::CullJob.perform_later
       true
     end
 
