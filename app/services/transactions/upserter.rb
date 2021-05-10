@@ -173,7 +173,6 @@ module Transactions
     end
 
     def goal
-      return nil unless matched_ach
       if matched_ach.from.is_a?(Goal)
         matched_ach.from
       elsif matched_ach.to.is_a?(Goal)
