@@ -24,10 +24,6 @@ module CheckDeposits
       @tx ||= check_deposit.trans.first
     end
 
-    def tx
-      @tx ||= check_deposit.trans.first
-    end
-
     def baseline_at
       @baseline_at ||= tx&.occurred_at
     end
@@ -50,7 +46,7 @@ module CheckDeposits
       days =
         if check_deposit.amount_in_cents >= LARGE_DEPOSIT_LIMIT
           LARGE_DEPOSIT_HOLD_DAYS
-        elsif check_deposit.to.over_age_threshold?
+        elsif check_deposit.deposit_account.over_age_threshold?
           NORMAL_HOLD_DAYS
         else
           NEW_HOLD_DAYS

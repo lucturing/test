@@ -38,6 +38,7 @@ class CheckDeposit < ApplicationRecord
   belongs_to :to, polymorphic: true
   has_many :trans
   has_many :prediction_items, as: :source, dependent: :destroy
+  has_many :pending_disbursements, as: :source, dependent: :destroy
 
   validates :amount_in_cents, :to_type, :to_id, :creator_id, presence: true
 
@@ -190,7 +191,7 @@ class CheckDeposit < ApplicationRecord
       code: 'check_deposit',
       status: 'active',
       confidence_score: 100,
-      account: to
+      account: deposit_account
     )
   end
 

@@ -7,17 +7,20 @@
 #  error_message   :string
 #  process_on      :date             not null
 #  processed_at    :datetime
+#  source_type     :string           not null
 #  target_type     :string           not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
+#  source_id       :integer          not null
 #  target_id       :integer          not null
 #  tran_id         :integer          not null
-#  transfer_id     :integer          not null
+#  transfer_id     :integer
 #
 # Indexes
 #
 #  index_pending_disbursements_on_process_on                 (process_on)
 #  index_pending_disbursements_on_processed_at               (processed_at)
+#  index_pending_disbursements_on_source_id_and_source_type  (source_id,source_type)
 #  index_pending_disbursements_on_target_type_and_target_id  (target_type,target_id)
 #  index_pending_disbursements_on_tran_id                    (tran_id)
 #  index_pending_disbursements_on_transfer_id                (transfer_id)
@@ -44,7 +47,7 @@ RSpec.describe PendingDisbursement, type: :model do
   let!(:pd) do
     create(
       :pending_disbursement,
-      transfer: transfer,
+      source: transfer,
       target: goal,
       amount_in_cents: 10_000,
       tran: tx,
@@ -82,6 +85,38 @@ RSpec.describe PendingDisbursement, type: :model do
         expect(goal.reload.balance_in_cents).to eq 10_000
         expect(pd.processed_at).to_not eq nil
         expect(pd.error_message).to eq nil
+      end
+
+      context 'from a check deposit' do
+        let!(:check_deposit) do
+          create(
+            :check_deposit,
+            to: goal,
+            creator: user,
+            amount_in_cents: 1234,
+            memo: 'hi',
+            submitted_at: Time.current
+          )
+        end
+
+        let!(:pd) do
+          create(
+            :pending_disbursement,
+            source: check_deposit,
+            target: goal,
+            amount_in_cents: 10_000,
+            tran: tx,
+            process_on: Date.today
+          )
+        end
+
+        it 'applies a credit to the goal' do
+          expect(goal.balance_in_cents).to eq 0
+          expect { pd.process }.to change(goal.goal_ledger_items, :count).by(1)
+          expect(goal.reload.balance_in_cents).to eq 10_000
+          expect(pd.processed_at).to_not eq nil
+          expect(pd.error_message).to eq nil
+        end
       end
     end
 

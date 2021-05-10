@@ -19,7 +19,7 @@ RSpec.describe PendingDisbursements::ApplyJob, type: :job do
     create(
       :pending_disbursement,
       target: goal,
-      transfer: transfer,
+      source: transfer,
       amount_in_cents: transfer.amount_in_cents,
       process_on: Date.today,
       tran: tx

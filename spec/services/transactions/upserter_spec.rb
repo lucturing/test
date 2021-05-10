@@ -131,7 +131,7 @@ RSpec.describe Transactions::Upserter do
           type_source: 'ach'
         }
       end
-      it 'runs the check deposit completion estimator' do
+      it 'runs the check deposit disburser' do
         check_deposit =
           create(
             :check_deposit,
@@ -140,12 +140,8 @@ RSpec.describe Transactions::Upserter do
             creator: account.users.first,
             amount_in_cents: 1234
           )
-        comp =
-          CheckDeposits::CompletionEstimator.new(check_deposit: check_deposit)
-        expect(comp).to receive(:update)
-        expect(CheckDeposits::CompletionEstimator).to receive(:new).with(
-          check_deposit: check_deposit
-        ).and_return comp
+        expect(CheckDeposits::Disburser).to receive(:new).and_call_original
+        expect_any_instance_of(CheckDeposits::Disburser).to receive(:process)
         subject.process
       end
     end
