@@ -11,12 +11,6 @@ module Transactions
       tx = Tran.find_by(account: account, tp_id: data.id)
       tx = tx ? update_existing(tx) : create
 
-      if matched_check
-        matched_check.update_completion_estimate
-        unless matched_check.transaction_appeared_at
-          matched_check.update(transaction_appeared_at: Time.now.utc)
-        end
-      end
       matched_bill_payment&.update(transaction_appeared_at: tx.occurred_at)
 
       tx
@@ -25,6 +19,7 @@ module Transactions
     def update_existing(tx)
       run_transfer_disbursements = false
       run_bill_payment_adjustments = false
+      run_check_deposit_disbursements = false
       update_params = params
 
       if matched_bill_payment
@@ -68,6 +63,7 @@ module Transactions
 
       if !tx.tp_check_id && update_params[:tp_check_id]
         update_params[:check_deposit_id] = matched_check&.id
+        run_check_deposit_disbursements = true
       elsif tx.tp_check_id && !update_params[:tp_check_id]
         log(
           "Tran ##{tx.id} attempt clear tp_check_id from #{tx.tp_check_id}",
@@ -93,6 +89,8 @@ module Transactions
         Transfers::Disburser.new(tx: tx).process
       elsif run_bill_payment_adjustments
         GoalAdjuster.new(tx: tx, goal: tx.goal).apply
+      elsif run_check_deposit_disbursements
+        CheckDeposits::Disburser.new(tx: tx).process
       end
       tx
     end
@@ -115,6 +113,8 @@ module Transactions
         Transfers::Disburser.new(tx: tx).process
       elsif tx.bill_payment_id && tx.goal_id
         GoalAdjuster.new(tx: tx, goal: tx.goal).apply
+      elsif tx.check_deposit_id
+        CheckDeposits::Disburser.new(tx: tx).process
       end
 
       tx

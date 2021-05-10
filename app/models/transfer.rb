@@ -59,7 +59,7 @@ class Transfer < ApplicationRecord
   belongs_to :creator, optional: true, polymorphic: true
   has_many :trans
   has_many :disbursements, as: :source
-  has_many :pending_disbursements
+  has_many :pending_disbursements, as: :source
   has_many :prediction_items, as: :source, dependent: :destroy
 
   validates_presence_of :from_id,

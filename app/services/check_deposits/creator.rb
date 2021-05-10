@@ -93,7 +93,7 @@ module CheckDeposits
         if to_type == 'Account'
           user.accounts.last
         elsif to_type == 'Goal'
-          user.goals.find_by(id: to_id)&.primary_account
+          user.goals.find_by(id: to_id)
         else
           nil
         end

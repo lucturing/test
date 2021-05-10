@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_05_05_203200) do
+ActiveRecord::Schema.define(version: 2021_05_10_151422) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -840,7 +840,7 @@ ActiveRecord::Schema.define(version: 2021_05_05_203200) do
 
   create_table "pending_disbursements", force: :cascade do |t|
     t.integer "tran_id", null: false
-    t.integer "transfer_id", null: false
+    t.integer "transfer_id"
     t.string "target_type", null: false
     t.integer "target_id", null: false
     t.date "process_on", null: false
@@ -849,8 +849,11 @@ ActiveRecord::Schema.define(version: 2021_05_05_203200) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "error_message"
+    t.integer "source_id", null: false
+    t.string "source_type", null: false
     t.index ["process_on"], name: "index_pending_disbursements_on_process_on"
     t.index ["processed_at"], name: "index_pending_disbursements_on_processed_at"
+    t.index ["source_id", "source_type"], name: "index_pending_disbursements_on_source_id_and_source_type"
     t.index ["target_type", "target_id"], name: "index_pending_disbursements_on_target_type_and_target_id"
     t.index ["tran_id", "target_type", "target_id"], name: "pending_disb_tran_target_uniq", unique: true
     t.index ["tran_id"], name: "index_pending_disbursements_on_tran_id"
@@ -1029,6 +1032,25 @@ ActiveRecord::Schema.define(version: 2021_05_05_203200) do
     t.index ["generation_date"], name: "index_reports_on_generation_date"
   end
 
+  create_table "rules", force: :cascade do |t|
+    t.text "account_ids", default: [], array: true
+    t.integer "creator_id", null: false
+    t.integer "source_id"
+    t.string "source_type"
+    t.datetime "deactivated_at"
+    t.string "name_criteria", null: false
+    t.string "name_match_type", default: "regexp", null: false
+    t.string "rule_type", null: false
+    t.jsonb "effect", default: {}, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["account_ids"], name: "index_rules_on_account_ids", using: :gin
+    t.index ["creator_id"], name: "index_rules_on_creator_id"
+    t.index ["deactivated_at"], name: "index_rules_on_deactivated_at"
+    t.index ["rule_type"], name: "index_rules_on_rule_type"
+    t.index ["source_type", "source_id"], name: "index_rules_on_source_type_and_source_id"
+  end
+
   create_table "sensor_runs", force: :cascade do |t|
     t.string "processor", null: false
     t.jsonb "data", default: {}, null: false
@@ -1170,8 +1192,8 @@ ActiveRecord::Schema.define(version: 2021_05_05_203200) do
     t.string "context", default: "transfer", null: false
     t.datetime "counterparty_notified_at"
     t.text "notes"
-    t.date "process_on"
     t.string "idempotency_key", null: false
+    t.date "process_on"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
     t.index ["counterparty_notified_at"], name: "index_transfers_on_counterparty_notified_at"
