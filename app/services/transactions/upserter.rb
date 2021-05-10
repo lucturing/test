@@ -146,8 +146,6 @@ module Transactions
         }
     end
 
-    private
-
     def log(msg, tx)
       ErrorLog.create(
         source: tx, message: msg, location: 'Transactions::Upserter#process'
@@ -173,10 +171,12 @@ module Transactions
     end
 
     def goal
-      if matched_ach && matched_ach.from.is_a?(Goal)
-        matched_ach.from
-      elsif matched_ach && matched_ach.to.is_a?(Goal)
-        matched_ach.to
+      if matched_ach
+        if matched_ach.from.is_a?(Goal)
+          matched_ach.from
+        elsif matched_ach.to.is_a?(Goal)
+          matched_ach.to
+        end
       elsif matched_bill_payment && matched_bill_payment&.from.is_a?(Goal)
         matched_bill_payment.from
       elsif matched_check && matched_check.to.is_a?(Goal)
