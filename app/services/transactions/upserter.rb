@@ -173,13 +173,13 @@ module Transactions
     end
 
     def goal
-      if matched_ach.from.is_a?(Goal)
+      if matched_ach && matched_ach.from.is_a?(Goal)
         matched_ach.from
-      elsif matched_ach.to.is_a?(Goal)
+      elsif matched_ach && matched_ach.to.is_a?(Goal)
         matched_ach.to
-      elsif matched_bill_payment&.from.is_a?(Goal)
+      elsif matched_bill_payment && matched_bill_payment&.from.is_a?(Goal)
         matched_bill_payment.from
-      elsif matched_check.to.is_a?(Goal)
+      elsif matched_check && matched_check.to.is_a?(Goal)
         matched_check.to
       else
         nil
