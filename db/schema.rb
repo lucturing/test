@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_05_03_214900) do
+ActiveRecord::Schema.define(version: 2021_05_10_151422) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -840,7 +840,7 @@ ActiveRecord::Schema.define(version: 2021_05_03_214900) do
 
   create_table "pending_disbursements", force: :cascade do |t|
     t.integer "tran_id", null: false
-    t.integer "transfer_id", null: false
+    t.integer "transfer_id"
     t.string "target_type", null: false
     t.integer "target_id", null: false
     t.date "process_on", null: false
@@ -849,8 +849,11 @@ ActiveRecord::Schema.define(version: 2021_05_03_214900) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "error_message"
+    t.integer "source_id", null: false
+    t.string "source_type", null: false
     t.index ["process_on"], name: "index_pending_disbursements_on_process_on"
     t.index ["processed_at"], name: "index_pending_disbursements_on_processed_at"
+    t.index ["source_id", "source_type"], name: "index_pending_disbursements_on_source_id_and_source_type"
     t.index ["target_type", "target_id"], name: "index_pending_disbursements_on_target_type_and_target_id"
     t.index ["tran_id", "target_type", "target_id"], name: "pending_disb_tran_target_uniq", unique: true
     t.index ["tran_id"], name: "index_pending_disbursements_on_tran_id"
@@ -1189,8 +1192,8 @@ ActiveRecord::Schema.define(version: 2021_05_03_214900) do
     t.string "context", default: "transfer", null: false
     t.datetime "counterparty_notified_at"
     t.text "notes"
-    t.date "process_on"
     t.string "idempotency_key", null: false
+    t.date "process_on"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
     t.index ["counterparty_notified_at"], name: "index_transfers_on_counterparty_notified_at"
@@ -1290,6 +1293,7 @@ ActiveRecord::Schema.define(version: 2021_05_03_214900) do
     t.datetime "login_locked_at"
     t.string "two_factor_code"
     t.datetime "two_factor_code_issued_at"
+    t.integer "failed_two_factor_code_count", default: 0
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
     t.index ["features"], name: "index_users_on_features", using: :gin

@@ -46,6 +46,8 @@ module Maintenance
       if p_time.hour == PAY_SOMEONE_NOTIF_HOUR
         BillPayments::NotifyPaySomeoneJob.perform_later
       end
+
+      Predictive::CullJob.perform_later
       true
     end
 
@@ -55,7 +57,7 @@ module Maintenance
       Cards::SentReminderJob.perform_later
       AccountApplications::ReminderJob.perform_later
       Accounts::StatementSyncJob.perform_later
-      # Accounts::AccountCloseWarningJob.perform_later
+      Accounts::AccountCloseWarningJob.perform_later
       Counterparties::ManualVerificationReminderJob.perform_later
       Conversations::StatusUpdaterJob.perform_later
       if Time.now.utc.month == 1 && Time.now.utc.day == 1

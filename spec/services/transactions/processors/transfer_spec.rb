@@ -116,16 +116,30 @@ RSpec.describe Transactions::Processors::Transfer do
   end
 
   describe '#name' do
-    context 'for a credit transfer' do
+    context 'paysomeone' do
       it 'returns the correct name' do
-        expect(subject.name).to eq 'Deposit to Available to Spend'
+        counterparty.update(
+          context: 'paysomeone',
+          plaid_institution_name: nil,
+          name: 'Larry Landlord'
+        )
+        xfer.update(context: 'paysomeone', from: account, to: counterparty)
+        expect(subject.name).to eq 'Larry Landlord'
       end
     end
 
-    context 'for a debit transfer' do
-      it 'returns the correct name' do
-        xfer.update(from: account, to: counterparty)
-        expect(subject.name).to eq 'Withdrawal from Available to Spend'
+    context 'ach' do
+      context 'for a credit transfer' do
+        it 'returns the correct name' do
+          expect(subject.name).to eq 'Deposit to Available to Spend'
+        end
+      end
+
+      context 'for a debit transfer' do
+        it 'returns the correct name' do
+          xfer.update(from: account, to: counterparty)
+          expect(subject.name).to eq 'Withdrawal from Available to Spend'
+        end
       end
     end
   end

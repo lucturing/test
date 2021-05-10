@@ -4,13 +4,14 @@ module Mutations
 
     argument :claim_token, String, required: true
     argument :verification_code, String, required: true
+    argument :duuid, String, required: false
 
     field :auth_token, String, null: true
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
     field :temp_pass, String, null: true
 
-    def resolve(claim_token:, verification_code:)
+    def resolve(claim_token:, verification_code:, duuid: nil)
       invitation = Invitation.find_by(claim_token: claim_token)
 
       unless invitation
@@ -152,6 +153,9 @@ module Mutations
           zipcode: partner_profile.zipcode,
           date_of_birth: sender.pending_partner_date_of_birth
         )
+        if duuid.present?
+          user.device_registrations.find_or_create_by(duuid: duuid)
+        end
 
         sender.update(
           pending_partner_first_name: nil,

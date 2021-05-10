@@ -184,6 +184,10 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
       Treasury::Response.new(OpenStruct.new(status: 500, body: {}.to_json))
     end
 
+    let(:timeout_response) do
+      Treasury::Response.new(OpenStruct.new(status: nil, body: {}.to_json))
+    end
+
     it 'expects the response as an argument' do
       expect { subject.handle_response }.to raise_error ArgumentError
     end
@@ -192,6 +196,13 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
       expect { subject.handle_response(bad_mock_response) }.to raise_error(
         Transfers::ProcessingError,
         'ACH could not be submitted - {:status=>500, :data=>#<OpenStruct>}'
+      )
+    end
+
+    it 'raises a retry error if the response times out' do
+      expect { subject.handle_response(timeout_response) }.to raise_error(
+        Transfers::WillRetryProcessingError,
+        'enqueue for retry'
       )
     end
 

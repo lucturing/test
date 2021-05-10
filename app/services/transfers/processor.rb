@@ -1,12 +1,13 @@
 module Transfers
   class Processor
-    attr_reader :transfer
+    attr_reader :transfer, :will_retry
     HOURS_BEFORE_TP_BATCH = 2
 
     delegate :from, :to, :amount_in_cents, :service, to: :transfer
 
     def initialize(transfer:)
       @transfer = transfer
+      @will_retry = false
     end
 
     def self.next_standard_time
@@ -120,6 +121,8 @@ module Transfers
         raise e if raise_errors
       rescue ProcessingError => e
         raise e if raise_errors
+      rescue WillRetryProcessingError
+        @will_retry = true
       ensure
         post_process
       end
@@ -128,6 +131,13 @@ module Transfers
     end
 
     def post_process
+      if will_retry
+        transfer.update(status: 'hold')
+        Transfers::SubmittalJob.set(wait_until: 2.minutes.from_now)
+          .perform_later(transfer_id: transfer.id)
+        return true
+      end
+
       transfer.update(processed_at: Time.now.utc) unless transfer.processed_at
       if transfer.recurring_transfer&.active?
         transfer.recurring_transfer.create_next_transfer

@@ -40,7 +40,7 @@ module Transfers
         direction == 'to' ? transfer.amount_in_cents : -transfer.amount_in_cents
       target = direction == 'to' ? transfer.to : transfer.from
 
-      if PendingDisbursement.where(target: target, tran: tx, transfer: transfer)
+      if PendingDisbursement.where(target: target, tran: tx, source: transfer)
            .exists?
         return
       end
@@ -50,7 +50,7 @@ module Transfers
           amount_in_cents: amount_in_cents,
           target: target,
           tran: tx,
-          transfer: transfer,
+          source: transfer,
           process_on: transfer.completion_estimate
         )
 
@@ -71,16 +71,15 @@ module Transfers
               creator_id: [user.id, user.partner&.id].compact
             )
           next unless goal
-          if PendingDisbursement.where(
-               target: goal, tran: tx, transfer: transfer
-             ).exists?
+          if PendingDisbursement.where(target: goal, tran: tx, source: transfer)
+               .exists?
             next
           end
           PendingDisbursement.create!(
             amount_in_cents: effect['amount_in_cents'],
             target: goal,
             tran: tx,
-            transfer: transfer,
+            source: transfer,
             process_on: transfer.completion_estimate
           )
         end

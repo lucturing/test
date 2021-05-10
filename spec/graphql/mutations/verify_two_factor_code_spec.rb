@@ -68,8 +68,48 @@ describe Mutations::VerifyTwoFactorCode do
            .remaining_login_attempts
       expect(response.valid).to be false
       expect(response.errors).to eq [
-           { message: 'Is not valid.', path: %w[attributes twoFactorCode] }
+           {
+             message: "Whoops, that code isn't right. Try again.",
+             path: %w[attributes twoFactorCode]
+           }
          ]
+    end
+
+    context 'user keeps attempting' do
+      it 'locks the users login' do
+        req1 =
+          subject.resolve(user_id: user.id.to_s, duuid: duuid, code: 'invalid')
+        req2 =
+          subject.resolve(user_id: user.id.to_s, duuid: duuid, code: 'invalid')
+        req3 =
+          subject.resolve(user_id: user.id.to_s, duuid: duuid, code: 'invalid')
+
+        expect(req1.login_locked).to be false
+        expect(req2.login_locked).to be false
+        expect(req3.login_locked).to be true
+
+        expect(req1.errors).to eq [
+             {
+               message: "Whoops, that code isn't right. Try again.",
+               path: %w[attributes twoFactorCode]
+             }
+           ]
+
+        expect(req2.errors).to eq [
+             {
+               message:
+                 'You have 1 more attempt before the account will be put on a 30 minute pause.',
+               path: %w[attributes twoFactorCode]
+             }
+           ]
+
+        expect(req3.errors).to eq [
+             {
+               path: %w[attributes login],
+               message: 'Has been temporarily disabled'
+             }
+           ]
+      end
     end
   end
 
@@ -89,7 +129,10 @@ describe Mutations::VerifyTwoFactorCode do
            .remaining_login_attempts
       expect(response.valid).to be false
       expect(response.errors).to eq [
-           { message: 'Is expired.', path: %w[attributes twoFactorCode] }
+           {
+             message: 'Whoops, that code is expired. Try again.',
+             path: %w[attributes twoFactorCode]
+           }
          ]
     end
   end

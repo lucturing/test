@@ -239,5 +239,20 @@ RSpec.describe Transfers::Processor do
       )
       subject.process
     end
+
+    it 'doesnt post process and enqueues retry if will retry is raised' do
+      expect(subject.will_retry).to eq false
+      expect_any_instance_of(subject.handler).to receive(
+        :process
+      ).and_raise Transfers::WillRetryProcessingError
+      expect(Transfers::SubmittalJob).to receive_message_chain(
+        :set,
+        :perform_later
+      ).with(transfer_id: xfer.id)
+      subject.process
+      expect(subject.will_retry).to eq true
+      expect(xfer.reload.processed_at).to eq nil
+      expect(xfer.status).to eq 'hold'
+    end
   end
 end

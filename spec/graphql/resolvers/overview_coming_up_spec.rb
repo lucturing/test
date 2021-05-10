@@ -73,7 +73,8 @@ describe Resolvers::OverviewComingUp do
             transfers: [xfer, book_xfer],
             possible_transactions: [
               dd_pt,
-              xfer.prediction_items.first.possible_trans.first
+              xfer.prediction_items.first.possible_trans.first,
+              book_xfer.prediction_items.first.possible_trans.first
             ],
             errors: []
           )
@@ -250,8 +251,45 @@ describe Resolvers::OverviewComingUp do
         'sourceId' => dd_tx.id.to_s,
         'sourceType' => 'DirectDeposit'
       }
+      book_xfer_pt = book_xfer.prediction_items.first.possible_trans.first
+      expected_three = {
+        'id' => book_xfer_pt.id.to_s,
+        'account' => { 'id' => account.id.to_s },
+        'accountId' => account.id.to_s,
+        'amountInCents' => book_xfer_pt.amount_in_cents,
+        'billPaymentId' => nil,
+        'billPayment' => nil,
+        'categoryName' => nil,
+        'category' => nil,
+        'checkDeposit' => nil,
+        'code' => 'purchase',
+        'comments' => [],
+        'description' => book_xfer_pt.description,
+        'displayDate' => book_xfer.completion_estimate.to_date.iso8601,
+        'goal' => { 'id' => book_xfer_pt.goal.id.to_s },
+        'merchantHoldExpiresAt' => nil,
+        'name' => book_xfer_pt.name,
+        'notes' => [],
+        'occurredAt' => book_xfer_pt.occurred_at.to_date.iso8601,
+        'originatedBills' => [],
+        'originalCategory' => nil,
+        'originalName' => book_xfer_pt.name,
+        'ownership' => 'shared',
+        'pending' => true,
+        'transfer' => { 'id' => book_xfer.id.to_s },
+        'transferCompletionEstimate' =>
+          book_xfer.completion_estimate.to_date.iso8601,
+        'checkDepositCompletionEstimate' =>
+          book_xfer.completion_estimate.to_date.iso8601,
+        'sourceId' => book_xfer.id.to_s,
+        'sourceType' => 'Transfer'
+      }
       possible = response.data['overviewComingUp']['possibleTransactions']
-      expect(possible).to match_array [expected_one, expected_two]
+      expect(possible).to match_array [
+                    expected_one,
+                    expected_two,
+                    expected_three
+                  ]
     end
   end
 end
