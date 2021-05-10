@@ -181,7 +181,7 @@ module Transactions
       elsif matched_bill_payment&.from.is_a?(Goal)
         matched_bill_payment.from
       elsif matched_check.to.is_a?(Goal)
-        matched_check.from
+        matched_check.to
       else
         nil
       end
