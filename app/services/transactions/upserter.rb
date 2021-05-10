@@ -63,6 +63,7 @@ module Transactions
 
       if !tx.tp_check_id && update_params[:tp_check_id]
         update_params[:check_deposit_id] = matched_check&.id
+        update_params[:goal_id] = goal&.id
         run_check_deposit_disbursements = true
       elsif tx.tp_check_id && !update_params[:tp_check_id]
         log(
@@ -179,6 +180,8 @@ module Transactions
         matched_ach.to
       elsif matched_bill_payment&.from.is_a?(Goal)
         matched_bill_payment.from
+      elsif matched_check.to.is_a?(Goal)
+        matched_check.from
       else
         nil
       end
