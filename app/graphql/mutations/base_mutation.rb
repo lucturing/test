@@ -17,9 +17,7 @@ module Mutations
     end
 
     def model_errors(instance)
-      instance.errors.map do |attribute, message|
-        error_response(attribute, message)
-      end
+      instance.errors.map { |err| error_response(err.attribute, err.message) }
     end
 
     def error_response(attribute, message)

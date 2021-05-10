@@ -78,7 +78,7 @@ module Transfers
             } must be registered in TP to process Transfer #{transfer.id}"
           ErrorLog.create(
             location:
-              'Transfers::Handlers::AccountAndCounterparty#validate_counterparty',
+              'Transfers::Handlers::GoalAndCounterparty#validate_counterparty',
             message: msg,
             source: transfer
           )
@@ -101,14 +101,28 @@ module Transfers
               } processing returned idempotency check. Please notify Kevin to reconcile.",
               eng: ENV['SERVER_ENV'] != 'production'
             )
+          elsif response.status == 500
+            ErrorLog.create(
+              location:
+                'Transfers::Handlers::GoalAndCounterparty#handle_response',
+              message: 'ACH could not be submitted',
+              data: response,
+              source: transfer
+            )
+            raise Transfers::ProcessingError.new(
+                    "ACH could not be submitted - #{response.to_h}"
+                  )
           else
+            ErrorLog.create(
+              location:
+                'Transfers::Handlers::GoalAndCounterparty#handle_response',
+              message: 'ACH could not be submitted, will retry',
+              data: response,
+              source: transfer
+            )
             # re-enqueue b/c of a potential timeout
-            Transfers::SubmittalJob.set(wait_until: 2.minutes.from_now)
-              .perform_later(transfer_id: transfer.id)
+            raise Transfers::WillRetryProcessingError.new('enqueue for retry')
           end
-          raise Transfers::ProcessingError.new(
-                  "ACH could not be submitted - #{response.to_h}"
-                )
         end
       end
 
