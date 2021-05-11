@@ -54,6 +54,9 @@ class Types::MutationType < Types::BaseObject
   field :edit_partner, mutation: Mutations::EditPartner
   field :edit_password, mutation: Mutations::EditPassword
   field :edit_push_settings, mutation: Mutations::EditPushSettings
+  field :edit_rule, mutation: Mutations::EditRule
+  field :edit_rule_from_transaction,
+        mutation: Mutations::EditRuleFromTransaction
   field :edit_transaction, mutation: Mutations::EditTransaction
   field :edit_transfer, mutation: Mutations::EditTransfer
   field :edit_user, mutation: Mutations::EditUser
