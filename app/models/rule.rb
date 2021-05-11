@@ -47,11 +47,11 @@ class Rule < ApplicationRecord
       errors.add(:effect, 'must be in the format of key-value pairs')
     else
       effect.map do |e, val|
-        if e.in?(%w[bill_id goal_id]) && !val.is_a?(Integer)
+        if e.to_s.in?(%w[bill_id goal_id]) && !val.is_a?(Integer)
           errors.add(:effect, "#{e} must be an Integer")
-        elsif e == 'category_id' && !val.is_a?(Integer)
+        elsif e.to_s == 'category_id' && !val.is_a?(Integer)
           errors.add(:effect, "#{e} must be an Integer")
-        else
+        elsif !e.to_s.in?(%w[bill_id goal_id category_id])
           errors.add(:effect, "#{e} is not a valid effect type")
         end
       end

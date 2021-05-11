@@ -21,6 +21,7 @@ class Types::MutationType < Types::BaseObject
   field :create_link_log, mutation: Mutations::CreateLinkLog
   field :create_pin, mutation: Mutations::CreatePin
   field :create_recurring_transfer, mutation: Mutations::CreateRecurringTransfer
+  field :create_rule, mutation: Mutations::CreateRule
   field :create_transaction_note, mutation: Mutations::CreateTransactionNote
   field :create_transfer, mutation: Mutations::CreateTransfer
   field :create_user, mutation: Mutations::CreateUser
@@ -35,6 +36,7 @@ class Types::MutationType < Types::BaseObject
   field :delete_external_account, mutation: Mutations::DeleteExternalAccount
   field :delete_goal, mutation: Mutations::DeleteGoal
   field :delete_recurring_transfer, mutation: Mutations::DeleteRecurringTransfer
+  field :delete_rule, mutation: Mutations::DeleteRule
   field :dismiss_notification, mutation: Mutations::DismissNotification
   field :edit_account, mutation: Mutations::EditAccount
   field :edit_alert, mutation: Mutations::EditAlert

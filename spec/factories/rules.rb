@@ -25,14 +25,10 @@
 #
 FactoryBot.define do
   factory :rule do
-    account_ids { "MyText" }
-    creator_id { 1 }
-    source_id { 1 }
-    source_type { "MyString" }
-    deactivated_at { "2021-05-03 17:49:00" }
-    name_criteria { "MyString" }
-    name_match_type { "MyString" }
-    rule_type { "MyString" }
-    effect { "" }
+    account_ids { [create(:account).id] }
+    creator { create(:user) }
+    source { create(:tx, name: 'Test Tx') }
+    name_criteria { 'test tx' }
+    rule_type { 'category' }
   end
 end

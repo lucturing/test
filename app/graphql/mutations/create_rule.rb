@@ -18,7 +18,7 @@ module Mutations
       end
 
       tx =
-        Tran.where(
+        Tran.find_by(
           account_id: current_user.accounts.map(&:id), id: transaction_id
         )
 
@@ -39,7 +39,6 @@ module Mutations
       creator =
         Rules::Creator.new(tx: tx, user: current_user, rule_type: rule_type)
       rule = creator.create
-
       if rule && rule.persisted?
         log_event(
           name: 'rule-created',

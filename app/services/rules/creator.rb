@@ -11,16 +11,18 @@ module Rules
     end
 
     def build
-      @rule ||=
+      return @rule if @rule
+      @rule =
         Rule.new(
           account_ids: [tx.account_id],
           name_criteria: tx.name.downcase,
-          name_match_type: regexp,
+          name_match_type: 'regexp',
           rule_type: rule_type,
           source: tx,
-          creator: user,
-          effect: build_effect
+          creator: user
         )
+      build_effect
+      @rule
     end
 
     def create
@@ -50,7 +52,7 @@ module Rules
 
     def build_category_effect
       if tx.category_id
-        @rule.effect = [{ category_id: tx.category_id }]
+        @rule.effect = { category_id: tx.category_id }
       else
         @errors << { category_id: 'Must be a valid category' }
       end
@@ -58,7 +60,7 @@ module Rules
 
     def build_bill_effect
       if tx.bill_payment && tx.bill_payment.bill_id
-        @rule.effect = [{ bill_id: tx.bill_payment.bill_id }]
+        @rule.effect = { bill_id: tx.bill_payment.bill_id }
       else
         @errors <<
           { bill_payment_id: 'Must belong to a bill payment from a bill' }
@@ -66,9 +68,11 @@ module Rules
     end
 
     def build_goal_effect
-      if tx.goal&.active?
-        @rule.effect = [{ goal_id: tx.goal_id }]
-      elsif tx.goal && !user.goals.find_by(id: tx.goal_id).present?
+      goal = user.goals.find_by(id: tx.goal_id)
+
+      if goal&.active?
+        @rule.effect = { goal_id: tx.goal_id }
+      elsif tx.goal && !goal
         @errors << { goal_id: 'Must be one of your goals' }
       else
         @errors << { goal_id: 'Must be an active goal' }
