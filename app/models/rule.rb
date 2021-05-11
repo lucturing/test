@@ -24,7 +24,7 @@
 #  index_rules_on_source_type_and_source_id  (source_type,source_id)
 #
 class Rule < ApplicationRecord
-  RULE_TYPES = %w[category spend_from]
+  RULE_TYPES = %w[category spend_from_bill spend_from_goal]
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :creator, class_name: 'User'
 

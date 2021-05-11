@@ -19,10 +19,6 @@ module Rules
         false
       end
     end
-    if matcher_type == 'regexp'
-
-    elsif matcher_type == 'pipe_delimited'
-
 
     def regexp_match?
       tx.name.downcase =~ /#{formatted_matcher.downcase}/ != nil

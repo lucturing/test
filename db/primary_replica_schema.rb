@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_05_10_151422) do
+ActiveRecord::Schema.define(version: 2021_05_10_220845) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1136,7 +1136,9 @@ ActiveRecord::Schema.define(version: 2021_05_10_151422) do
     t.string "original_description"
     t.boolean "direct_deposit", default: false, null: false
     t.string "type_source"
+    t.text "applied_rule_ids", default: [], null: false, array: true
     t.index ["account_id"], name: "index_trans_on_account_id"
+    t.index ["applied_rule_ids"], name: "index_trans_on_applied_rule_ids", using: :gin
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
     t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
