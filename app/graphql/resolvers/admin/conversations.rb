@@ -69,6 +69,7 @@ module Resolvers
 
         unread_convo_count = support_convos.unread.count
         in_progress_convo_count = support_convos.in_progress_unread.count
+        waiting_on_cx_count = convos.waiting_on_cx.count
 
         convos =
           if filter == 'non support'
@@ -100,7 +101,7 @@ module Resolvers
             page_count: (convos.count.to_f / PER_PAGE).ceil,
             unread_conversations: unread_convo_count,
             in_progress_conversations: in_progress_convo_count,
-            waiting_on_cx: convos.waiting_on_cx.count
+            waiting_on_cx: waiting_on_cx_count
           )
         )
       end
