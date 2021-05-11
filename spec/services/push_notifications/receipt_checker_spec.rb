@@ -75,6 +75,7 @@ RSpec.describe PushNotifications::ReceiptChecker do
 
       it 'calls to mixpanel to track an event' do
         expect(AnalyticsEvent).to receive(:create).with(
+          user_id: push_rollup.user.id,
           reportable_identity_id: push_rollup.user.reportable_identity.id,
           name: 'push-notification-received',
           data: { type: push_rollup.event },
