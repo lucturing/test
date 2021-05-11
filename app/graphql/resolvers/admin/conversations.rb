@@ -19,7 +19,8 @@ module Resolvers
               conversations: [],
               page_count: 1,
               unread_conversations: 0,
-              in_progress_conversations: 0
+              in_progress_conversations: 0,
+              waiting_on_cx: 0
             )
           )
         end
@@ -33,7 +34,8 @@ module Resolvers
                 conversations: [],
                 page_count: 1,
                 unread_conversations: 0,
-                in_progress_conversations: 0
+                in_progress_conversations: 0,
+                waiting_on_cx: 0
               )
             )
           end
@@ -52,7 +54,8 @@ module Resolvers
               conversations: convos,
               page_count: 1,
               unread_conversations: convos.unread.count,
-              in_progress_conversations: convos.in_progress_unread.count
+              in_progress_conversations: convos.in_progress_unread.count,
+              waiting_on_cx: convos.waiting_on_cx.count
             )
           )
         end
@@ -96,7 +99,8 @@ module Resolvers
             conversations: convos_to_render,
             page_count: (convos.count.to_f / PER_PAGE).ceil,
             unread_conversations: unread_convo_count,
-            in_progress_conversations: in_progress_convo_count
+            in_progress_conversations: in_progress_convo_count,
+            waiting_on_cx: convos.waiting_on_cx.count
           )
         )
       end
