@@ -79,9 +79,7 @@ module Reports
             Transfer.where(
               id:
                 Tran.real.credit.where.not(transfer_id: nil).where(
-                  account_id: account.id,
-                  occurred_at:
-                    31.days.ago.beginning_of_day..1.day.ago.end_of_day
+                  account_id: account.id, occurred_at: range_start..range_end
                 ).pluck(:transfer_id)
             ).where.not(recurring_transfer_id: nil).exists?
           else
