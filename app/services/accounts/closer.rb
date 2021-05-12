@@ -26,7 +26,7 @@ module Accounts
       RecurringTransfer.active.where(creator_id: account.user_ids).map do |rt|
         RecurringTransfers::Destroyer.new(
           recurring_transfer: rt, user: rt.creator
-        )
+        ).process
       end
       Transfer.unprocessed.where(creator_id: account.user_ids).map do |xfer|
         xfer.cancel!(by_user: true)
