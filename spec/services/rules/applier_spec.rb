@@ -1,0 +1,114 @@
+require 'rails_helper'
+
+RSpec.describe Rules::Applier do
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+  let!(:rel) do
+    Relationship.create_couple(user: user, partner: account.users.last)
+  end
+  let(:category) do
+    create(:category, name: 'test', grouping: 'spend', relationship: rel)
+  end
+  let(:tx) { create(:tran, account: account, amount_in_cents: 1234) }
+  let(:rule) do
+    create(
+      :rule,
+      account_ids: [account.id],
+      creator: user,
+      source: tx,
+      effect: { 'category_id' => category.id },
+      rule_type: 'category'
+    )
+  end
+
+  let(:subject) { described_class.new(tx: tx, rule: rule) }
+
+  describe '#new' do
+    it 'requires arguments' do
+      expect { described_class.new }.to raise_error ArgumentError
+      expect { subject }.to_not raise_error
+    end
+  end
+
+  describe '#process' do
+    context 'for a category rule' do
+      it 'applies the rule' do
+        expect(tx.category_id).to_not eq category.id
+        subject.process
+        expect(tx.reload.category_id).to eq category.id
+        expect(tx.applied_rule_ids).to eq [rule.id.to_s]
+      end
+
+      it 'doesnt apply the rule if the category no longer exists' do
+        expect(rule.deactivated_at).to eq nil
+        expect(tx.category_id).to_not eq category.id
+        category.destroy
+        expect { subject.process }.to change(ErrorLog, :count).by(1)
+        expect(tx.reload.category_id).to_not eq category.id
+        expect(tx.applied_rule_ids).to eq [rule.id.to_s]
+        expect(rule.reload.deactivated_at).to_not eq nil
+      end
+    end
+
+    context 'for a goal rule' do
+      let(:goal) { create(:goal, creator: user, users: [user]) }
+      before do
+        rule.update(
+          effect: { 'goal_id' => goal.id }, rule_type: 'spend_from_goal'
+        )
+      end
+      context 'credit tx' do
+        it 'applies a credit transaction to the goal and adjusts balance' do
+          expect(tx.goal_id).to eq nil
+          expect(goal.balance_in_cents).to eq 0
+          subject.process
+          expect(tx.reload.goal_id).to eq goal.id
+          expect(goal.balance_in_cents).to eq 1234
+        end
+      end
+
+      context 'debit tx' do
+        before { tx.update(amount_in_cents: -1234) }
+
+        it 'applies a debit transaction to the goal (if enough balance) and adjusts balance' do
+          goal.goal_ledger_items.create(
+            credit_amount_in_cents: 10_000,
+            debit_amount_in_cents: 0,
+            ending_balance_in_cents: 10_000,
+            source: account
+          )
+          expect(goal.balance_in_cents).to eq 10_000
+          expect(tx.goal_id).to eq nil
+          subject.process
+          expect(tx.reload.goal_id).to eq goal.id
+          expect(goal.balance_in_cents).to eq (10_000 - 1234)
+        end
+
+        it 'doesnt apply a debit to the goal w/o enough balance' do
+          expect(goal.balance_in_cents).to eq 0
+          expect(tx.goal_id).to eq nil
+          subject.process
+          expect(tx.reload.goal_id).to eq nil
+          expect(goal.reload.balance_in_cents).to eq 0
+        end
+      end
+    end
+
+    context 'for a bill rule' do
+      let!(:bcp) do
+        create(:bill_counterparty, creator: user, account: account, tp_id: nil)
+      end
+      let(:bill) do
+        create(
+          :bill,
+          bill_counterparty: bcp,
+          account: account,
+          creator: user,
+          starts_on: Date.today,
+          amount_in_cents: 10_000,
+          frequency: 'monthly'
+        )
+      end
+    end
+  end
+end

@@ -28,19 +28,25 @@ module Rules
     end
 
     def apply_category
-      effect.map do |e|
-        attribute = e.keys[0]
-        value = e.values[0]
-
-        tx.update(category_id: value) if attribute == 'category_id'
+      effect.map do |attribute, value|
+        if attribute == 'category_id'
+          if Category.where(id: value).exists?
+            tx.update(category_id: value)
+          else
+            ErrorLog.create(
+              location: 'Rules::Applier#apply_category',
+              data: effect,
+              message: 'Category no longer exists',
+              source: rule
+            )
+            rule.update(deactivated_at: Time.current)
+          end
+        end
       end
     end
 
     def apply_spend_from
-      effect.map do |e|
-        attribute = e.keys[0]
-        value = e.values[0]
-
+      effect.map do |attribute, value|
         if attribute == 'bill_id'
           apply_to_bill(bill_id: value)
         elsif attribute == 'goal_id'
@@ -69,8 +75,28 @@ module Rules
       return false if tx.goal_id
       goal = Goal.where(creator_id: tx.account.user_ids).find_by(id: goal_id)
       return unless goal && goal.active?
-      adj = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
-      adj.apply
+      li = nil
+      if tx.amount_in_cents < 0
+        return false if tx.amount_in_cents.abs > goal.balance_in_cents
+        li =
+          goal.goal_ledger_items.create(
+            source: tx,
+            credit_amount_in_cents: 0,
+            debit_amount_in_cents: tx.amount_in_cents,
+            ending_balance_in_cents:
+              goal.reload.balance_in_cents - tx.amount_in_cents.abs
+          )
+      else
+        li =
+          goal.goal_ledger_items.create(
+            source: tx,
+            credit_amount_in_cents: tx.amount_in_cents,
+            debit_amount_in_cents: 0,
+            ending_balance_in_cents:
+              goal.reload.balance_in_cents + tx.amount_in_cents.abs
+          )
+      end
+      li.persisted? ? tx.update(goal_id: goal.id) : false
     end
   end
 end
