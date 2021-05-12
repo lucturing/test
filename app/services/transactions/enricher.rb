@@ -38,7 +38,7 @@ module Transactions
       transactions.map do |tx|
         rules.map do |rule|
           if Rules::Matcher.new(tx: tx, rule: rule).matches?
-            Applier.new(tx: tx, rule: rule).process
+            Rules::Applier.new(tx: tx, rule: rule).process
           end
         end
       end

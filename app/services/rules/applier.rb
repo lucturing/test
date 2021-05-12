@@ -18,8 +18,13 @@ module Rules
       when 'spend_from_goal'
         apply_spend_from
       else
-        false
+        nil
       end
+      tx.update(
+        applied_rule_ids:
+          (tx.applied_rule_ids.map(&:to_i) + [rule.id]).uniq.compact
+      )
+      tx
     end
 
     def apply_category
