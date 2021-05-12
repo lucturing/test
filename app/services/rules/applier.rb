@@ -56,10 +56,10 @@ module Rules
     end
 
     def apply_to_bill(bill_id:)
-      return false if tx.bill_payment_id
+      return false if tx.bill_payment_id || tx.credit?
 
       bill = Bill.where(creator_id: tx.account.user_ids).find_by(id: bill_id)
-      return unless bill & bill.active?
+      return unless bill && bill.active?
       return if bill.bill_counterparty.payable?
 
       bp = bill.upcoming_or_uncashed_bill_payments.order(:due_date).first
@@ -76,6 +76,7 @@ module Rules
       goal = Goal.where(creator_id: tx.account.user_ids).find_by(id: goal_id)
       return unless goal && goal.active?
       li = nil
+
       if tx.amount_in_cents < 0
         return false if tx.amount_in_cents.abs > goal.balance_in_cents
         li =

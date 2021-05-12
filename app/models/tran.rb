@@ -114,6 +114,10 @@ class Tran < ApplicationRecord
       occurred_at.to_date > Date.today ? Date.today : occurred_at.to_date
   end
 
+  def applied_rules
+    @applied_rules ||= Rule.where(id: applied_rule_ids)
+  end
+
   def category_name
     category&.name
   end

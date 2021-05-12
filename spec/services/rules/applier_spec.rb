@@ -106,8 +106,60 @@ RSpec.describe Rules::Applier do
           creator: user,
           starts_on: Date.today,
           amount_in_cents: 10_000,
-          frequency: 'monthly'
+          frequency: 'monthly',
+          day_one: 1.day.from_now.day
         )
+      end
+      let!(:bp) do
+        bill.upcoming_or_uncashed_bill_payments.order(:due_date).first
+      end
+
+      before do
+        rule.update(
+          effect: { 'bill_id' => bill.id }, rule_type: 'spend_from_bill'
+        )
+      end
+
+      context 'for a credit tx' do
+        it 'doesnt apply a credit to a bill payment' do
+          expect(tx.bill_payment_id).to eq nil
+          subject.process
+          expect(tx.reload.bill_payment_id).to eq nil
+        end
+      end
+
+      context 'for a debit tx' do
+        before { tx.update(amount_in_cents: -1234) }
+
+        it 'applies a clean tx to the next upcoming uncashed bill payment' do
+          expect(tx.bill_payment_id).to eq nil
+          expect(bp.transaction_appeared_at).to eq nil
+          subject.process
+          expect(tx.reload.bill_payment_id).to eq bp.id
+          expect(bp.reload.transaction_appeared_at).to eq tx.created_at.to_date
+        end
+
+        it 'doesnt overwrite a transactions existing bill payment' do
+          tx.update(bill_payment_id: 1234)
+          subject.process
+          expect(tx.reload.bill_payment_id).to eq 1234
+        end
+
+        it 'doesnt try to apply if the bill is deleted' do
+          Bills::Destroyer.new(bill: bill, user: user).process
+          subject.process
+          expect(tx.reload.bill_payment_id).to eq nil
+        end
+
+        it 'doesnt try to apply if the bill counterparty is payable' do
+          bcp.update(
+            payment_method: 'check',
+            street_address_1: '10 something st',
+            tp_id: '1234'
+          )
+          subject.process
+          expect(tx.reload.bill_payment_id).to eq nil
+        end
       end
     end
   end

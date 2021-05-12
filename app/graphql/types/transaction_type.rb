@@ -20,6 +20,11 @@ module Types
           Integer,
           null: true, description: 'The amount of the transaction in cents'
 
+    field :applied_rules,
+          [Types::RuleType],
+          null: true,
+          description: 'Any rules that have applied to this transaction'
+
     field :bill_payment_id,
           ID,
           null: true,
