@@ -14,7 +14,7 @@ describe Resolvers::Rules do
     create(:category, name: 'test2', grouping: 'spend', relationship: rel)
   end
   let(:tx) { create(:tran, account: account, category_id: category.id) }
-  let(:rule) do
+  let!(:rule) do
     create(
       :rule,
       account_ids: [account.id],
@@ -41,8 +41,13 @@ describe Resolvers::Rules do
     end
 
     context 'with an authenticated user' do
-      it 'returns accounts a user has' do
-        expect(subject.resolve.to_a).to eq [quote]
+      it 'returns active rules a user has' do
+        expect(subject.resolve.to_a).to eq [rule]
+      end
+
+      it 'excludes inactive rules' do
+        rule.update(deactivated_at: Time.current)
+        expect(subject.resolve.to_a).to eq []
       end
     end
   end
@@ -50,24 +55,20 @@ describe Resolvers::Rules do
   describe 'integration' do
     let(:query_string) do
       <<-GRAPHQL
-        query quotes {
-          quotes {
+        query rules {
+          rules {
             id
-            title
-            author
           }
         }
       GRAPHQL
     end
 
-    context 'quote type' do
+    context 'rule type' do
       let(:response) { query(query_string, variables: {}, context: context) }
 
       it 'should return the expected response' do
-        expect(response.data['quotes'][0]).to eq(
-          {
-            id: quote.id.to_s, title: quote.title, author: quote.author
-          }.stringify_keys
+        expect(response.data['rules'][0]).to eq(
+          { id: rule.id.to_s }.stringify_keys
         )
       end
     end

@@ -5,7 +5,7 @@ module Resolvers
     def resolve
       return Rule.none unless current_user
 
-      Rule.where(
+      Rule.active.where(
         creator_id: [current_user.id, current_user.partner&.id].compact
       )
     end
