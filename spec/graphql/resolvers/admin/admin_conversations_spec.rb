@@ -24,7 +24,8 @@ describe Resolvers::Admin::Conversations do
            conversations: Conversation.none,
            page_count: 1,
            unread_conversations: 0,
-           in_progress_conversations: 0
+           in_progress_conversations: 0,
+           waiting_on_cx: 0
          )
     end
   end
@@ -43,7 +44,8 @@ describe Resolvers::Admin::Conversations do
                ),
              page_count: 1,
              unread_conversations: 1,
-             in_progress_conversations: 0
+             in_progress_conversations: 0,
+             waiting_on_cx: 0
            )
       end
 
@@ -52,7 +54,8 @@ describe Resolvers::Admin::Conversations do
              conversations: [],
              page_count: 1,
              unread_conversations: 0,
-             in_progress_conversations: 0
+             in_progress_conversations: 0,
+             waiting_on_cx: 0
            )
       end
     end
@@ -63,7 +66,8 @@ describe Resolvers::Admin::Conversations do
            conversations: [convo, convo2],
            page_count: 1,
            unread_conversations: 2,
-           in_progress_conversations: 0
+           in_progress_conversations: 0,
+           waiting_on_cx: 0
          )
     end
 
@@ -73,7 +77,8 @@ describe Resolvers::Admin::Conversations do
            conversations: [convo],
            page_count: 1,
            unread_conversations: 2,
-           in_progress_conversations: 0
+           in_progress_conversations: 0,
+           waiting_on_cx: 0
          )
     end
   end
