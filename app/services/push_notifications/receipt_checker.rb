@@ -60,7 +60,8 @@ module PushNotifications
     def handle_analytics(status)
       return unless status == GOOD_STATUS
       AnalyticsEvent.create(
-        reportable_identity_id: log.push_rollup.user.reportable_identity.id,
+        user_id: log.push_rollup.user.id,
+        reportable_identity_id: log.push_rollup.user.reportable_identity&.id,
         name: 'push-notification-received',
         data: { type: log.push_rollup.event },
         target: 'mixpanel',

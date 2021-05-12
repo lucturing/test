@@ -9,5 +9,6 @@ module Types
     field :page_count, Integer, null: true
     field :unread_conversations, Integer, null: true
     field :in_progress_conversations, Integer, null: true
+    field :waiting_on_cx, Integer, null: true
   end
 end
