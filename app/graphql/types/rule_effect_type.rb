@@ -5,17 +5,27 @@ module Types
       SecureRandom.hex
     end
 
-    field :affected_field, String, null: true
+    field :affected_field,
+          String,
+          null: true,
+          description: 'The data field on the transaction that will be affected'
     def affected_field
       @object.keys.first.to_s
     end
 
-    field :result, String, null: true
+    field :result,
+          String,
+          null: true,
+          description:
+            'The value the data field on the transaction will be set to'
     def result
       @object.values.first.to_s
     end
 
-    field :result_object, Types::Union::RuleEffectObjectType, null: true
+    field :result_object,
+          Types::Union::RuleEffectObjectType,
+          null: true,
+          description: 'The object the result refers to - union type.'
     def result_object
       field = @object.keys[0]
       id = @object.values[0]
