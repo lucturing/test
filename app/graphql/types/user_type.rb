@@ -51,7 +51,6 @@ module Types
     end
 
     field :team_name, String, null: true
-    field :temporary_auth_token, String, null: true
     field :timezone, String, null: true
 
     field :user_type, String, null: true
