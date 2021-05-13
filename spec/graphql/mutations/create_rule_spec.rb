@@ -146,6 +146,18 @@ describe Mutations::CreateRule do
             effect {
               affectedField
               result
+              resultObject {
+                ... on Bill {
+                  id
+                }
+                ... on Category {
+                  id
+                  name
+                }
+                ... on Goal {
+                  id
+                }
+              }
             }
             nameCriteria
             nameMatchType
@@ -184,7 +196,13 @@ describe Mutations::CreateRule do
       expect(rule['creator']['id']).to eq user.id.to_s
       expect(rule['deactivatedAt']).to eq nil
       expect(rule['effect']).to eq(
-        { 'affectedField' => 'category_id', 'result' => category.id.to_s }
+        {
+          'affectedField' => 'category_id',
+          'result' => category.id.to_s,
+          'resultObject' => {
+            'id' => category.id.to_s, 'name' => category.name
+          }
+        }
       )
       expect(rule['nameCriteria']).to eq tx.name.downcase
       expect(rule['nameMatchType']).to eq 'regexp'

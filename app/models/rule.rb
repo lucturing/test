@@ -61,4 +61,19 @@ class Rule < ApplicationRecord
   def accounts
     @accounts ||= Account.where(id: account_ids)
   end
+
+  def result_object
+    field = effect.keys[0]
+    id = effect[field]
+
+    if field == 'bill_id'
+      Bill.find_by(id: id)
+    elsif field == 'category_id'
+      Category.find_by(id: id)
+    elsif field == 'goal_id'
+      Goal.find_by(id: id)
+    else
+      nil
+    end
+  end
 end
