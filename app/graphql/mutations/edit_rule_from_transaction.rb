@@ -7,17 +7,20 @@ module Mutations
              required: true,
              description:
                'The ID of the transaction to update from transaction data'
-    argument :rule_type,
+    argument :current_rule_type,
              Types::Enum::RuleType,
              required: true,
              description:
-               'The rule type to update from the provided transaction'
+               'The rule type to use for looking up the rule from the provided transaction'
+    argument :new_rule_type,
+             Types::Enum::RuleType,
+             required: true, description: 'The rule type to update the rule to'
 
     field :archived_rule, Types::RuleType, null: true
     field :rule, Types::RuleType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(transaction_id:, rule_type:)
+    def resolve(transaction_id:, current_rule_type:, new_rule_type:)
       unless current_user
         return(
           OpenStruct.new(
@@ -43,7 +46,7 @@ module Mutations
 
       rule =
         tx.applied_rules.find_by(
-          rule_type: rule_type,
+          rule_type: current_rule_type,
           creator: [current_user.id, current_user.partner&.id].compact
         )
 
@@ -63,7 +66,7 @@ module Mutations
       end
 
       creator =
-        Rules::Creator.new(tx: tx, user: current_user, rule_type: rule_type)
+        Rules::Creator.new(tx: tx, user: current_user, rule_type: new_rule_type)
       new_rule = creator.create
 
       if new_rule && new_rule.persisted?

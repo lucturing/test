@@ -30,7 +30,11 @@ describe Mutations::EditRuleFromTransaction do
     described_class.new(object: nil, field: nil, context: context)
   end
   let(:resolve) do
-    subject.resolve(transaction_id: tx.id, rule_type: 'category')
+    subject.resolve(
+      transaction_id: tx.id,
+      current_rule_type: 'category',
+      new_rule_type: 'category'
+    )
   end
 
   before { tx.update(applied_rule_ids: [rule.id]) }
@@ -58,7 +62,11 @@ describe Mutations::EditRuleFromTransaction do
     context 'with a logged in user' do
       it 'returns an error if the transaction cant be found' do
         expect(
-          subject.resolve(transaction_id: 1234, rule_type: 'category')
+          subject.resolve(
+            transaction_id: 1234,
+            current_rule_type: 'category',
+            new_rule_type: 'category'
+          )
         ).to eq OpenStruct.new(
              archived_rule: nil,
              rule: nil,
@@ -74,7 +82,11 @@ describe Mutations::EditRuleFromTransaction do
       it 'returns an error if the rule cant be found' do
         tx.update(applied_rule_ids: [])
         expect(
-          subject.resolve(transaction_id: tx.id, rule_type: 'category')
+          subject.resolve(
+            transaction_id: tx.id,
+            current_rule_type: 'category',
+            new_rule_type: 'category'
+          )
         ).to eq OpenStruct.new(
              archived_rule: nil,
              rule: nil,
@@ -107,6 +119,19 @@ describe Mutations::EditRuleFromTransaction do
         expect(result.rule.id).to_not eq rule.id
         expect(result.errors).to eq []
       end
+
+      it 'allows changing the rule type to a new type' do
+        goal = create(:goal, creator: user, users: [user])
+        tx.update(goal_id: goal.id)
+        result =
+          subject.resolve(
+            transaction_id: tx.id,
+            current_rule_type: 'category',
+            new_rule_type: 'spend_from_goal'
+          )
+        expect(result.rule.id).to_not eq rule.id
+        expect(result.rule.rule_type).to eq 'spend_from_goal'
+      end
     end
   end
 
@@ -137,7 +162,13 @@ describe Mutations::EditRuleFromTransaction do
     let(:response) do
       mutation(
         mutation_string,
-        variables: { input: { transaction_id: tx.id, rule_type: 'category' } },
+        variables: {
+          input: {
+            transaction_id: tx.id,
+            current_rule_type: 'category',
+            new_rule_type: 'category'
+          }
+        },
         context: context
       )
     end
