@@ -64,6 +64,8 @@ describe Resolvers::CurrentUser do
               zipcode
             }
             seenFtes
+            teamName
+            temporaryAuthToken
             userType
           }
         }
@@ -75,6 +77,9 @@ describe Resolvers::CurrentUser do
 
       it 'should return the expected response' do
         user.update(preferences: { foo: 'bar' })
+        expect_any_instance_of(PfmUser).to receive(
+          :temporary_auth_token
+        ).and_return 'abc123'
         expect(response.data['currentUser']).to eq(
           {
             'accountApplications' => [],
@@ -94,7 +99,9 @@ describe Resolvers::CurrentUser do
             'preferences' => "{\"foo\":\"bar\"}",
             'profile' => TypeMutators::Profile.present(user.profile),
             'userType' => user.user_type,
-            'seenFtes' => user.seen_ftes
+            'seenFtes' => user.seen_ftes,
+            'teamName' => nil,
+            'temporaryAuthToken' => 'abc123'
           }
         )
       end
