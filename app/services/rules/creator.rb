@@ -25,7 +25,37 @@ module Rules
       @rule
     end
 
+    def check_uniqueness
+      if rule_type == 'category'
+        if Rule.for_account(tx.account).where(
+             name_criteria: tx.name.downcase, rule_type: rule_type
+           ).active.exists?
+          @errors <<
+            {
+              rule_type:
+                "A #{rule_type.humanize} rule already exists for the name #{
+                  tx.name
+                } for this account."
+            }
+        end
+      elsif rule_type.in?(%w[spend_from_bill spend_from_goal])
+        if Rule.for_account(tx.account).where(
+             name_criteria: tx.name.downcase,
+             rule_type: %w[spend_from_bill spend_from_goal]
+           ).active.exists?
+          @errors <<
+            {
+              rule_type:
+                "A 'spend from' rule already exists for the name #{
+                  tx.name
+                } for this account."
+            }
+        end
+      end
+    end
+
     def create
+      check_uniqueness
       return nil if errors.present?
 
       rule.save

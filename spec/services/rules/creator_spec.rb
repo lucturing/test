@@ -16,6 +16,26 @@ RSpec.describe Rules::Creator do
     described_class.new(tx: tx, rule_type: rule_type, user: user)
   end
 
+  let(:bcp) do
+    create(
+      :bill_counterparty,
+      name: 'test vendor', creator: user, account: account
+    )
+  end
+  let(:bill) do
+    create(
+      :bill,
+      creator: user,
+      day_one: Date.today.day,
+      frequency: 'monthly',
+      bill_counterparty: bcp,
+      starts_on: Date.today,
+      account: account
+    )
+  end
+  let(:bp) { bill.bill_payments.first }
+  let(:goal) { create(:goal, creator: user, users: [user]) }
+
   describe '#new' do
     it 'requires arguments' do
       expect { described_class.new }.to raise_error ArgumentError
@@ -35,24 +55,6 @@ RSpec.describe Rules::Creator do
 
   describe '#create' do
     context 'for spend_from_bill rule' do
-      let(:bcp) do
-        create(
-          :bill_counterparty,
-          name: 'test vendor', creator: user, account: account
-        )
-      end
-      let(:bill) do
-        create(
-          :bill,
-          creator: user,
-          day_one: Date.today.day,
-          frequency: 'monthly',
-          bill_counterparty: bcp,
-          starts_on: Date.today,
-          account: account
-        )
-      end
-      let(:bp) { bill.bill_payments.first }
       let(:rule_type) { 'spend_from_bill' }
 
       before { tx.update(bill_payment_id: bp.id) }
@@ -69,10 +71,47 @@ RSpec.describe Rules::Creator do
              { bill_payment_id: 'Must belong to a bill payment from a bill' }
            ]
       end
+
+      it 'records an error if another active spend_from_bill rule exists for the account' do
+        existing =
+          described_class.new(tx: tx, rule_type: rule_type, user: user).create
+        expect { subject.create }.to change(Rule, :count).by(0)
+        expect(subject.errors).to eq [
+             {
+               rule_type:
+                 "A 'spend from' rule already exists for the name #{
+                   tx.name
+                 } for this account."
+             }
+           ]
+      end
+
+      it 'doesnt record an error if another spend_from_bill rule exists thats inactive for the account' do
+        existing =
+          described_class.new(tx: tx, rule_type: rule_type, user: user).create
+        existing.update(deactivated_at: Time.current)
+        expect { subject.create }.to change(Rule, :count).by(1)
+        expect(subject.errors).to eq []
+      end
+
+      it 'records an error if a spend_from_goal rule exists for the account' do
+        tx.update(goal_id: goal.id)
+        existing =
+          described_class.new(tx: tx, rule_type: 'spend_from_goal', user: user)
+            .create
+        expect { subject.create }.to change(Rule, :count).by(0)
+        expect(subject.errors).to eq [
+             {
+               rule_type:
+                 "A 'spend from' rule already exists for the name #{
+                   tx.name
+                 } for this account."
+             }
+           ]
+      end
     end
 
     context 'for spend_from_goal rule' do
-      let(:goal) { create(:goal, creator: user, users: [user]) }
       let(:rule_type) { 'spend_from_goal' }
 
       before { tx.update(goal_id: goal.id) }

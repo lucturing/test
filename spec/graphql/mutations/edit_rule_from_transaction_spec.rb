@@ -132,6 +132,30 @@ describe Mutations::EditRuleFromTransaction do
         expect(result.rule.id).to_not eq rule.id
         expect(result.rule.rule_type).to eq 'spend_from_goal'
       end
+
+      it 'returns an error if the new type conflicts with another rule' do
+        existing =
+          Rules::Creator.new(tx: tx, rule_type: 'category', user: user).create
+        goal = create(:goal, creator: user, users: [user])
+        tx.update(goal_id: goal.id)
+        result =
+          subject.resolve(
+            transaction_id: tx.id,
+            current_rule_type: 'spend_from_goal',
+            new_rule_type: 'category'
+          )
+        expect(result.rule).to eq nil
+        expect(result.archived_rule).to eq nil
+        expect(result.errors).to eq [
+             {
+               path: %w[attributes newRuleType],
+               message:
+                 "A category rule already exists for the name #{
+                   tx.name
+                 } for this account."
+             }
+           ]
+      end
     end
   end
 

@@ -44,6 +44,53 @@ module Mutations
         )
       end
 
+      if new_rule_type != current_rule_type
+        if new_rule_type == 'category'
+          conflicting_rule =
+            Rule.for_account(tx.account).where(
+              name_criteria: tx.name.downcase, rule_type: new_rule_type
+            ).exists?
+          if conflicting_rule
+            return(
+              OpenStruct.new(
+                archived_rule: nil,
+                rule: nil,
+                errors: [
+                  error_response(
+                    'new_rule_type',
+                    "A category rule already exists for the name #{
+                      tx.name
+                    } for this account."
+                  )
+                ]
+              )
+            )
+          end
+        elsif new_rule_type.in?(%w[spend_from_bill spend_from_goal])
+          conflicting_rule =
+            Rule.for_account(tx.account).where(
+              name_criteria: tx.name.downcase,
+              rule_type: %w[spend_from_bill spend_from_goal]
+            ).exists?
+          if conflicting_rule
+            return(
+              OpenStruct.new(
+                archived_rule: nil,
+                rule: nil,
+                errors: [
+                  error_response(
+                    'new_rule_type',
+                    "A category rule already exists for the name #{
+                      tx.name
+                    } for this account."
+                  )
+                ]
+              )
+            )
+          end
+        end
+      end
+
       rule =
         tx.applied_rules.find_by(
           rule_type: current_rule_type,
