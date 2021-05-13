@@ -4,7 +4,7 @@ module Mutations
 
     argument :id,
              ID,
-             required: true, description: 'The ID of the rule being archived'
+             required: true, description: 'The ID of the rule being edited'
 
     argument :new_result,
              ID,

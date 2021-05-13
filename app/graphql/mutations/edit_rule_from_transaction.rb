@@ -42,8 +42,7 @@ module Mutations
       end
 
       rule =
-        Rule.find_by(
-          source: tx,
+        tx.applied_rules.find_by(
           rule_type: rule_type,
           creator: [current_user.id, current_user.partner&.id].compact
         )

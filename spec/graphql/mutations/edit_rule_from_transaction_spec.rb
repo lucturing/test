@@ -33,6 +33,8 @@ describe Mutations::EditRuleFromTransaction do
     subject.resolve(transaction_id: tx.id, rule_type: 'category')
   end
 
+  before { tx.update(applied_rule_ids: [rule.id]) }
+
   describe '#resolve' do
     it 'requires arguments' do
       expect { subject.resolve }.to raise_error ArgumentError
@@ -70,7 +72,7 @@ describe Mutations::EditRuleFromTransaction do
       end
 
       it 'returns an error if the rule cant be found' do
-        rule.update(source: create(:tran, account: account))
+        tx.update(applied_rule_ids: [])
         expect(
           subject.resolve(transaction_id: tx.id, rule_type: 'category')
         ).to eq OpenStruct.new(
