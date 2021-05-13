@@ -13,9 +13,23 @@ describe Mutations::EditTransaction do
   end
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-  let(:tx) { create(:tran, account: account) }
+  let(:tx) { create(:tran, account: account, amount_in_cents: -1234) }
   let(:partner_tx) { create(:tran, account: account) }
   let(:disallowed_tx) { create(:tran) }
+
+  let(:bill) do
+    create(
+      :bill,
+      bill_counterparty:
+        create(:bill_counterparty, creator: user, account: account),
+      frequency: 'monthly',
+      day_one: 1,
+      creator: user,
+      account: account,
+      starts_on: 1.month.ago
+    )
+  end
+  let(:bp) { bill.bill_payments.first }
 
   context 'user is not signed in' do
     let(:ctx) { { current_user: nil } }
@@ -47,6 +61,15 @@ describe Mutations::EditTransaction do
       expect(subject.resolve(id: partner_tx.id)).to eq OpenStruct.new(
            transaction: partner_tx, errors: []
          )
+    end
+
+    it 'doesnt do additional operations if an idempotent operation already occurred' do
+      expect(tx.name).to_not eq 'new name'
+      ikey = 'abc123'
+      subject.resolve(id: tx.id, name: 'new name', ikey: ikey)
+      expect(tx.reload.name).to eq 'new name'
+      subject.resolve(id: tx.id, name: 'new name2', ikey: ikey)
+      expect(tx.reload.name).to eq 'new name' # dont make changes after
     end
 
     describe 'editing the transaction name' do
@@ -90,19 +113,7 @@ describe Mutations::EditTransaction do
     end
 
     describe 'engaging with a bill payment' do
-      let(:bill) do
-        create(
-          :bill,
-          bill_counterparty:
-            create(:bill_counterparty, creator: user, account: account),
-          frequency: 'monthly',
-          day_one: 1,
-          creator: user,
-          account: account,
-          starts_on: 1.month.ago
-        )
-      end
-      let(:bp) { bill.bill_payments.first }
+      before { tx.update(amount_in_cents: -1234) }
 
       it 'raises an error if the provided id isnt a bill the account has access to' do
         expect(
@@ -112,7 +123,7 @@ describe Mutations::EditTransaction do
              errors: [
                {
                  path: %w[attributes billPaymentId],
-                 message: 'could not be found'
+                 message: 'That payment could not be found'
                }
              ]
            )
@@ -135,7 +146,7 @@ describe Mutations::EditTransaction do
         expect(r.errors).to eq [
              {
                path: %w[attributes billPaymentId],
-               message: 'is already associated with a transaction'
+               message: 'That payment is already associated with a transaction'
              }
            ]
         expect(r.transaction.bill_payment_id).to eq nil
@@ -148,10 +159,23 @@ describe Mutations::EditTransaction do
         expect(r.errors).to eq [
              {
                path: %w[attributes billPaymentId],
-               message: 'was directly paid and cannot be associated manually'
+               message:
+                 'That payment was directly paid and cannot be associated manually'
              }
            ]
         expect(r.transaction.bill_payment_id).to eq nil
+      end
+
+      it 'allows changing from one bill payment to another' do
+        bp.update(due_date: 1.month.ago, send_date: 1.month.ago)
+        bill.create_upcoming_payments
+        bp2 = bill.bill_payments.order(:due_date).last
+        expect(bp2.id).to_not eq bp.id
+        tx.update(bill_payment_id: bp.id)
+        expect(bp.reload.trans.count).to eq 1
+        r = subject.resolve(id: tx.id, bill_payment_id: bp2.id)
+        expect(tx.reload.bill_payment_id).to eq bp2.id
+        expect(bp.reload.trans.count).to eq 0
       end
 
       it 'disassociates the bill payment if specified' do
@@ -179,7 +203,7 @@ describe Mutations::EditTransaction do
              {
                path: %w[attributes billPaymentId],
                message:
-                 'cannot be unassociated from a directly paid bill payment'
+                 'This transaction cannot be unassociated from a directly paid bill payment.'
              }
            ]
         expect(r.transaction.bill_payment_id).to eq bp.id
@@ -245,6 +269,34 @@ describe Mutations::EditTransaction do
         ).and_return ga
         r = subject.resolve(id: tx.id, clear_goal: true)
         expect(r.transaction.goal_id).to eq nil
+      end
+
+      it 'will swap from a goal to a payment' do
+        tx.update(goal_id: goal.id)
+        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        expect(ga).to receive(:revert).and_call_original
+        expect(Transactions::GoalAdjuster).to receive(:new).with(
+          tx: tx, goal: goal
+        ).and_return ga
+        r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
+        expect(r.errors).to eq []
+        expect(r.transaction.goal_id).to eq nil
+        expect(r.transaction.bill_payment_id).to eq bp.id
+      end
+
+      it 'will swap from a payment to a goal' do
+        tx.update(bill_payment_id: bp.id)
+        bp.update(transaction_appeared_at: Time.current)
+        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        expect(ga).to receive(:apply).and_call_original
+        expect(Transactions::GoalAdjuster).to receive(:new).with(
+          tx: tx, goal: goal
+        ).and_return ga
+        r = subject.resolve(id: tx.id, goal_id: goal.id)
+        expect(r.errors).to eq []
+        expect(r.transaction.goal_id).to eq goal.id
+        expect(r.transaction.bill_payment_id).to eq nil
+        expect(bp.reload.transaction_appeared_at).to eq nil
       end
 
       it 'doesnt unassociate a transaction from a goal thats from a transfer' do

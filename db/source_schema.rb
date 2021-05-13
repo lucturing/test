@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_05_10_220845) do
+ActiveRecord::Schema.define(version: 2021_05_13_181156) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -777,6 +777,16 @@ ActiveRecord::Schema.define(version: 2021_05_10_220845) do
     t.index ["target_date"], name: "index_goals_on_target_date"
   end
 
+  create_table "idempotency_keys", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "location"
+    t.integer "user_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["key"], name: "index_idempotency_keys_on_key", unique: true
+    t.index ["user_id"], name: "index_idempotency_keys_on_user_id"
+  end
+
   create_table "invitations", force: :cascade do |t|
     t.integer "sender_id", null: false
     t.string "email", null: false
@@ -948,6 +958,7 @@ ActiveRecord::Schema.define(version: 2021_05_10_220845) do
     t.jsonb "meta", default: {}, null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "priority", default: "default"
     t.index ["event"], name: "index_push_events_on_event"
     t.index ["push_rollup_id"], name: "index_push_events_on_push_rollup_id"
     t.index ["user_id"], name: "index_push_events_on_user_id"
