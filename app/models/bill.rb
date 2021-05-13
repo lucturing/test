@@ -99,6 +99,10 @@ class Bill < ApplicationRecord
     bill_payments.where(tp_status: [nil, 'hold', 'pending']).not_canceled
   end
 
+  def associatable_bill_payments
+    bill_payments.eligible_for_transaction_association
+  end
+
   def upcoming_or_uncashed_bill_payments
     bill_payments.where(tp_status: [nil, 'hold', 'pending', 'sent']).where(
       due_date: 1.month.ago.to_date..account.bill_reserve_window_end
