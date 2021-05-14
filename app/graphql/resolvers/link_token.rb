@@ -5,8 +5,15 @@ module Resolvers
     argument :counterparty_id, ID, required: false
     argument :obj_id, ID, required: false
     argument :obj_type, String, required: false
+    argument :oauth_redirect_uri, String, required: false
 
-    def resolve(counterparty_id: nil, obj_id: nil, obj_type: 'Counterparty')
+    def resolve(
+      counterparty_id: nil,
+      obj_id: nil,
+      obj_type: 'Counterparty',
+      isMobile: false,
+      oauth_redirect_uri: nil
+    )
       return nil unless current_user
 
       client =
@@ -24,6 +31,8 @@ module Resolvers
         language: 'en',
         webhook: ENV.fetch('PLAID_CALLBACK_URL')
       }
+
+      args[:redirect_uri] = oauth_redirect_uri if oauth_redirect_uri
 
       if obj_type
         # new flow
