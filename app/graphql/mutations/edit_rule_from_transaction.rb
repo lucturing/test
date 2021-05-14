@@ -80,7 +80,7 @@ module Mutations
                 errors: [
                   error_response(
                     'new_rule_type',
-                    "A category rule already exists for the name #{
+                    "A 'spend from' rule already exists for the name #{
                       tx.name
                     } for this account."
                   )
