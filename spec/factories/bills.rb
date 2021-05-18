@@ -37,6 +37,9 @@
 #
 FactoryBot.define do
   factory :bill do
+    association(:creator, factory: :user)
+    association(:account)
+    starts_on { Date.current }
     name { 'Bill' }
     amount_in_cents { 100 }
     day_one { 1 }

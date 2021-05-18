@@ -50,9 +50,11 @@
 #
 FactoryBot.define do
   factory :bill_payment do
+    association(:bill)
     amount_in_cents { 100 }
     memo { 'MyString' }
     creator_id { 1 }
     send_date { Date.today + 1.day }
+    due_date { Date.today + 1.week }
   end
 end
