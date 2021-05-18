@@ -13,7 +13,7 @@ module Types
       tx = Tran.find_by(id: transaction_id)
       return @object.associatable_bill_payments unless tx && tx.bill_payment_id
 
-      [@object.associatable_bill_payments + tx.bill_payment].compact
+      (@object.associatable_bill_payments + [tx.bill_payment]).compact
     end
 
     field :autopay_enabled_at, String, null: true
