@@ -76,9 +76,12 @@ module Reports
       def engagement_data
         has_recurring_trans =
           if account
-            RecurringTransfer.where(
-              creator_id: account.user_ids, from_type: 'Counterparty'
-            ).active.exists?
+            Transfer.where(
+              id:
+                Tran.real.credit.where.not(transfer_id: nil).where(
+                  account_id: account.id, occurred_at: range_start..range_end
+                ).pluck(:transfer_id)
+            ).where.not(recurring_transfer_id: nil).exists?
           else
             false
           end

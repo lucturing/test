@@ -5,6 +5,11 @@ class MailgunClient
     mb = Mailgun::MessageBuilder.new
     mb.from(from)
     mb.add_recipient(:to, to)
+    if ENV['RAILS_ENV'] == 'production'
+      mb.add_recipient(:cc, 'secure-support@cx.askzeta.com')
+      mb.add_recipient(:cc, 'cshortall@lendingclub.com')
+      mb.add_recipient(:cc, 'ltejada@lendingclub.com')
+    end
     mb.subject(subject)
     mb.body_text(content)
     mb.body_html("<html><body>#{content.gsub("\n", '<br />')}</body></html>")

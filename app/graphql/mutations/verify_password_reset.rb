@@ -26,9 +26,9 @@ module Mutations
           user: user,
           email: pfm_user.email,
           temp_pass: temp_pass,
-          login_unlocks_at: user.login_unlocks_at,
-          login_locked: user.login_locked?,
-          remaining_login_attempts: user.remaining_login_attempts,
+          login_unlocks_at: user&.login_unlocks_at,
+          login_locked: user&.login_locked?,
+          remaining_login_attempts: user&.remaining_login_attempts,
           errors: [],
           auth_token: pfm_user.auth_token
         )

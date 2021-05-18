@@ -131,7 +131,12 @@ module Mutations
           data: { id: rule.id, errors: creator.errors }
         )
         OpenStruct.new(
-          archived_rule: nil, rule: nil, errors: model_errors(new_rule)
+          archived_rule: nil,
+          rule: nil,
+          errors:
+            creator.errors.map do |err|
+              error_response(err.keys[0].to_s, err.values[0])
+            end
         )
       end
     end
