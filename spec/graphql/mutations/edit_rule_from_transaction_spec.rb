@@ -157,6 +157,20 @@ describe Mutations::EditRuleFromTransaction do
            ]
       end
     end
+
+    it 'doesnt return an error when updating the existing rule' do
+      goal = create(:goal, creator: user, users: [user])
+      tx.update(goal_id: goal.id)
+      result =
+        subject.resolve(
+          transaction_id: tx.id,
+          current_rule_type: 'category',
+          new_rule_type: 'category'
+        )
+      expect(result.rule).to_not eq nil
+      expect(result.archived_rule).to eq rule
+      expect(result.errors).to eq []
+    end
   end
 
   describe 'integration' do
