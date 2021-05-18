@@ -110,6 +110,7 @@ module Transactions
       end
 
       return tx unless tx.persisted?
+
       if tx.transfer_id
         Transfers::Disburser.new(tx: tx).process
       elsif tx.bill_payment_id && tx.goal_id

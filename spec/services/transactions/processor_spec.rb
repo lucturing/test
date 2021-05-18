@@ -10,9 +10,10 @@ RSpec.describe Transactions::Processor do
   let!(:card) { create(:card, account: account, status: 'active') }
   let(:t1) { create(:tran, account: account, amount_in_cents: 10_000) }
   let(:t2) { create(:tran, account: account, amount_in_cents: -10_000) }
+  let(:transactions) { [t1, t2] }
 
   let(:subject) do
-    described_class.new(account: account, transactions: [t1, t2])
+    described_class.new(account: account, transactions: transactions)
   end
 
   before do
@@ -55,6 +56,60 @@ RSpec.describe Transactions::Processor do
         transactions: [t1, t2], account: account
       ).and_return er
       subject.process
+    end
+
+    context 'for bill payments & check deposits with a memo' do
+      let(:transactions) { [t3, t4] }
+
+      let!(:t3) do
+        create(
+          :tran,
+          account: account, amount_in_cents: 15_000, bill_payment: bill_payment
+        )
+      end
+
+      let!(:t4) do
+        create(
+          :tran,
+          account: account,
+          amount_in_cents: 15_000,
+          check_deposit: check_deposit
+        )
+      end
+
+      let(:bill_payment) do
+        create(
+          :bill_payment,
+          tp_id: 'bp-123',
+          creator: user,
+          memo: 'wow cooool a bill payment',
+          account: account,
+          from: create(:counterparty, creator: user)
+        )
+      end
+
+      let(:check_deposit) do
+        create(
+          :check_deposit,
+          tp_id: 'cd-123', creator: user, memo: 'wow cooool a check'
+        )
+      end
+
+      it 'stores the bill payment memo as a note attached to the tx' do
+        expect { subject.process }.to(change { t3.reload.notes.count })
+
+        expect(t3.notes.first).to have_attributes(
+          creator: user, body: 'wow cooool a bill payment'
+        )
+      end
+
+      it 'stores the check deposit memo as a note attached to the tx' do
+        expect { subject.process }.to(change { t4.reload.notes.count })
+
+        expect(t4.notes.first).to have_attributes(
+          creator: user, body: 'wow cooool a check'
+        )
+      end
     end
   end
 

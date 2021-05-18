@@ -72,6 +72,8 @@ module Transactions
 
     def handle_local_modifications
       transactions.map do |tx|
+        create_note_from_memo(tx)
+
         if returned_transfer_detected?(tx)
           Processors::ReturnedTransferClawback.new(tx: tx).process
         elsif transfer_detected?(tx)
@@ -79,6 +81,18 @@ module Transactions
         elsif check_deposit_detected?(tx)
           Processors::CheckDeposit.new(tx: tx, category: other_income_category)
         end
+      end
+    end
+
+    def create_note_from_memo(tx)
+      if tx&.check_deposit&.memo.present?
+        tx.notes.find_or_create_by(
+          body: tx.check_deposit.memo, creator: tx.check_deposit.creator
+        )
+      elsif tx&.bill_payment&.memo.present?
+        tx.notes.find_or_create_by(
+          body: tx.bill_payment.memo, creator: tx.bill_payment.creator
+        )
       end
     end
 
