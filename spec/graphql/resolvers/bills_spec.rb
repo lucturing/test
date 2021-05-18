@@ -41,7 +41,7 @@ describe Resolvers::Bills do
         query bills($transactionId: ID) {
           bills {
             id
-            billPaymentForTransactionId(transactionId: $transactionId) {
+            associatableBillPayments(transactionId: $transactionId) {
               id
             }
           }
@@ -50,13 +50,7 @@ describe Resolvers::Bills do
     end
 
     context 'bills type' do
-      let(:response) do
-        query(
-          query_string,
-          variables: { transaction_id: create(:tran, account: account).id },
-          context: context
-        )
-      end
+      let(:response) { query(query_string, variables: {}, context: context) }
 
       it 'should return the expected response' do
         expect(response.data['bills'][0]['id']).to eq bill.id.to_s
