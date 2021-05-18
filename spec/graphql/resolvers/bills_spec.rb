@@ -38,16 +38,25 @@ describe Resolvers::Bills do
   describe 'integration' do
     let(:query_string) do
       <<-GRAPHQL
-        query bills {
+        query bills($transactionId: ID) {
           bills {
             id
+            billPaymentForTransactionId(transactionId: $transactionId) {
+              id
+            }
           }
         }
       GRAPHQL
     end
 
     context 'bills type' do
-      let(:response) { query(query_string, variables: {}, context: context) }
+      let(:response) do
+        query(
+          query_string,
+          variables: { transaction_id: create(:tran, account: account).id },
+          context: context
+        )
+      end
 
       it 'should return the expected response' do
         expect(response.data['bills'][0]['id']).to eq bill.id.to_s

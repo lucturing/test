@@ -51,5 +51,15 @@ module Types
 
     field :next_bill_payment, Types::BillPaymentType, null: true
     field :next_autopay_bill_payment, Types::BillPaymentType, null: true
+    field :bill_payment_for_transaction_id,
+          Types::BillPaymentType,
+          null: true do
+      argument :transaction_id, ID, required: false
+    end
+    def bill_payment_for_transaction_id(transaction_id: nil)
+      tx = ::Tran.find_by(id: transaction_id)
+      return nil unless tx && tx.bill_payment_id
+      @object.bill_payments.find_by(id: tx.bill_payment_id)
+    end
   end
 end
