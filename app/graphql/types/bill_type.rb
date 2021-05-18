@@ -11,9 +11,11 @@ module Types
     def associatable_bill_payments(transaction_id: nil)
       return @object.associatable_bill_payments unless transaction_id
       tx = Tran.find_by(id: transaction_id)
-      return @object.associatable_bill_payments unless tx && tx.bill_payment_id
-
-      (@object.associatable_bill_payments + [tx.bill_payment]).compact
+      if tx && tx.bill_payment_id && tx.bill_payment&.bill_id == @object.id
+        (@object.associatable_bill_payments + [tx.bill_payment]).compact
+      else
+        return @object.associatable_bill_payments
+      end
     end
 
     field :autopay_enabled_at, String, null: true
