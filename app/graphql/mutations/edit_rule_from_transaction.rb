@@ -44,12 +44,20 @@ module Mutations
         )
       end
 
+      rule =
+        tx.applied_rules.find_by(
+          rule_type: current_rule_type,
+          creator: [current_user.id, current_user.partner&.id].compact
+        )
+
       if new_rule_type != current_rule_type
         if new_rule_type == 'category'
-          conflicting_rule =
+          query =
             Rule.for_account(tx.account).where(
               name_criteria: tx.name.downcase, rule_type: new_rule_type
-            ).exists?
+            )
+          query = query.where.not(id: rule.id) if rule
+          conflicting_rule = query.exists?
           if conflicting_rule
             return(
               OpenStruct.new(
@@ -67,11 +75,13 @@ module Mutations
             )
           end
         elsif new_rule_type.in?(%w[spend_from_bill spend_from_goal])
-          conflicting_rule =
+          query =
             Rule.for_account(tx.account).where(
               name_criteria: tx.name.downcase,
               rule_type: %w[spend_from_bill spend_from_goal]
-            ).exists?
+            )
+          query = query.where.not(id: rule.id) if rule
+          conflicting_rule = query.exists?
           if conflicting_rule
             return(
               OpenStruct.new(
@@ -90,12 +100,6 @@ module Mutations
           end
         end
       end
-
-      rule =
-        tx.applied_rules.find_by(
-          rule_type: current_rule_type,
-          creator: [current_user.id, current_user.partner&.id].compact
-        )
 
       unless rule
         return(
