@@ -6,6 +6,10 @@ class ApplicationController < ActionController::Base
     redirect_to admin_path if current_admin && current_admin.is_a?(Admin)
   end
 
+  def ping
+    render status: :ok, json: { ok: true }
+  end
+
   private
 
   def set_raven_context
