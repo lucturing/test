@@ -16,6 +16,13 @@ module Resolvers
             send_date: :desc
           )
 
+        account = Account.find_by(id: account_id)
+
+        transfers =
+          Transfer.where(creator_id: [account.user_ids].compact).where(
+            context: 'paysomeone'
+          )
+
         OpenStruct.new(
           payments: payments.paginate(page: page, per_page: PER_PAGE),
           page_count: (payments.count.to_f / PER_PAGE).ceil
