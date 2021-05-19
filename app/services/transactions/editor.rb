@@ -10,7 +10,7 @@ module Transactions
     end
 
     def process
-      update_name if params.name && params.name.present?
+      update_name if params.name&.present?
       update_category if params.category_id
       clear_bill_payment if params.clear_bill_payment
       revert_from_goal(goal: tx.goal) if params.clear_goal
@@ -57,7 +57,8 @@ module Transactions
         @errors <<
           {
             field: 'bill_payment_id',
-            error: 'A transaction cant belong to a goal and a bill payment'
+            error:
+              "A transaction can't belong to both a goal and a bill payment"
           }
       elsif goal_swap
         handle_goal_swap
@@ -80,7 +81,7 @@ module Transactions
           {
             field: 'id',
             error:
-              "Credit transactions can't be applied to a goal. Please transfer funds instead."
+              "Credit transactions can't be applied directly to a goal. Please transfer funds instead."
           }
       end
       unless new_goal

@@ -116,7 +116,7 @@ module Mutations
         )
       end
 
-      rule.update(deactivated_at: Time.current)
+      rule.update(deleted_at: Time.current)
       creator =
         Rules::Creator.new(tx: tx, user: current_user, rule_type: new_rule_type)
       new_rule = creator.create
@@ -129,7 +129,7 @@ module Mutations
         )
         OpenStruct.new(archived_rule: rule, rule: new_rule, errors: [])
       else
-        rule.update(deactivated_at: nil)
+        rule.update(deleted_at: nil)
         log_event(
           name: 'rule-edit-failed',
           source: 'Mutations::EditRuleFromTransaction',

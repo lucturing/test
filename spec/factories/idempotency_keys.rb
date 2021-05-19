@@ -16,8 +16,8 @@
 #
 FactoryBot.define do
   factory :idempotency_key do
-    key { "MyString" }
-    location { "MyString" }
+    key { SecureRandom.hex }
+    location { 'Rspec' }
     user_id { 1 }
   end
 end

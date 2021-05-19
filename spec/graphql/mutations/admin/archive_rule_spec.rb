@@ -62,7 +62,7 @@ describe Mutations::Admin::ArchiveRule do
       it 'archives the rule if valid' do
         result = resolve
         expect(result.ok).to eq true
-        expect(result.rule.deactivated_at).to_not eq nil
+        expect(result.rule.deleted_at).to_not eq nil
         expect(result.errors).to eq []
       end
     end

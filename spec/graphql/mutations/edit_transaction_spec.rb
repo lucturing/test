@@ -255,7 +255,7 @@ describe Mutations::EditTransaction do
              {
                path: %w[attributes id],
                message:
-                 "Credit transactions can't be applied to a goal. Please transfer funds instead."
+                 "Credit transactions can't be applied directly to a goal. Please transfer funds instead."
              }
            ]
       end

@@ -16,6 +16,10 @@ module Types
     field :deactivated_at,
           GraphQL::Types::ISO8601Date,
           null: true, description: 'When the rule was deactivated'
+    def deactivated_at
+      @object.deleted_at
+    end
+
     field :effect,
           Types::RuleEffectType,
           null: true, description: 'The effects this rule has'

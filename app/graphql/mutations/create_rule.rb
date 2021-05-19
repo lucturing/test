@@ -17,10 +17,7 @@ module Mutations
         )
       end
 
-      tx =
-        Tran.find_by(
-          account_id: current_user.accounts.map(&:id), id: transaction_id
-        )
+      tx = Tran.find_by(account: current_user.accounts, id: transaction_id)
 
       unless tx
         return(
@@ -39,7 +36,7 @@ module Mutations
       creator =
         Rules::Creator.new(tx: tx, user: current_user, rule_type: rule_type)
       rule = creator.create
-      if rule && rule.persisted?
+      if rule&.persisted?
         tx.update(
           applied_rule_ids: (tx.applied_rule_ids + [rule.id]).uniq.compact
         )

@@ -77,7 +77,7 @@ describe Mutations::EditRule do
         expect(result.rule.account_ids).to eq rule.account_ids
         expect(result.rule.creator).to eq user
         expect(result.rule.source).to eq rule.source
-        expect(result.rule.deactivated_at).to eq nil
+        expect(result.rule.deleted_at).to eq nil
         expect(result.rule.name_criteria).to eq rule.name_criteria
         expect(result.rule.name_match_type).to eq rule.name_match_type
         expect(result.rule.rule_type).to eq rule.rule_type

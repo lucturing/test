@@ -89,7 +89,7 @@ RSpec.describe Rules::Creator do
       it 'doesnt record an error if another spend_from_bill rule exists thats inactive for the account' do
         existing =
           described_class.new(tx: tx, rule_type: rule_type, user: user).create
-        existing.update(deactivated_at: Time.current)
+        existing.update(deleted_at: Time.current)
         expect { subject.create }.to change(Rule, :count).by(1)
         expect(subject.errors).to eq []
       end

@@ -78,7 +78,7 @@ module Mutations
           rescue ActiveRecord::RecordNotUnique
             nil
           end
-        unless ikey && ikey.persisted?
+        unless ikey&.persisted?
           return OpenStruct.new(transaction: tx, errors: [])
         end
       end

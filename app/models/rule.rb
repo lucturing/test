@@ -4,7 +4,7 @@
 #
 #  id              :bigint           not null, primary key
 #  account_ids     :text             default([]), is an Array
-#  deactivated_at  :datetime
+#  deleted_at      :datetime
 #  effect          :jsonb            not null
 #  name_criteria   :string           not null
 #  name_match_type :string           default("regexp"), not null
@@ -19,7 +19,7 @@
 #
 #  index_rules_on_account_ids                (account_ids) USING gin
 #  index_rules_on_creator_id                 (creator_id)
-#  index_rules_on_deactivated_at             (deactivated_at)
+#  index_rules_on_deleted_at                 (deleted_at)
 #  index_rules_on_rule_type                  (rule_type)
 #  index_rules_on_source_type_and_source_id  (source_type,source_id)
 #
@@ -34,18 +34,16 @@ class Rule < ApplicationRecord
             :creator_id,
             presence: true
   validates :rule_type, presence: true, inclusion: RULE_TYPES
-  validate :valid_effect
+  validate :effect_is_valid
 
-  scope :active, -> { where(deactivated_at: nil) }
+  scope :active, -> { where(deleted_at: nil) }
 
   def self.for_account(account)
     where('account_ids @> ?', "{#{account.id}}")
   end
 
-  def valid_effect
-    if !errors.respond_to?(:keys)
-      errors.add(:effect, 'must be in the format of key-value pairs')
-    else
+  def effect_is_valid
+    if errors.respond_to?(:keys)
       effect.map do |e, val|
         if e.to_s.in?(%w[bill_id goal_id]) && !val.is_a?(Integer)
           errors.add(:effect, "#{e} must be an Integer")
@@ -55,6 +53,8 @@ class Rule < ApplicationRecord
           errors.add(:effect, "#{e} is not a valid effect type")
         end
       end
+    else
+      errors.add(:effect, 'must be in the format of key-value pairs')
     end
   end
 
@@ -63,8 +63,7 @@ class Rule < ApplicationRecord
   end
 
   def result_object
-    field = effect.keys[0]
-    id = effect[field]
+    field, id = effect.first
 
     if field == 'bill_id'
       Bill.find_by(id: id)

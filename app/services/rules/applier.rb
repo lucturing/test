@@ -13,9 +13,7 @@ module Rules
       case rule.rule_type
       when 'category'
         apply_category
-      when 'spend_from_bill'
-        apply_spend_from
-      when 'spend_from_goal'
+      when 'spend_from_bill', 'spend_from_goal'
         apply_spend_from
       else
         nil
@@ -39,7 +37,7 @@ module Rules
               message: 'Category no longer exists',
               source: rule
             )
-            rule.update(deactivated_at: Time.current)
+            rule.update(deleted_at: Time.current)
           end
         end
       end

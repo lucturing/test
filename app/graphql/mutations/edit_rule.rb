@@ -44,7 +44,7 @@ module Mutations
       new_rule.effect = { effect_key => new_result.to_i }
 
       if new_rule.save
-        rule.update(deactivated_at: Time.current)
+        rule.update(deleted_at: Time.current)
         OpenStruct.new(rule: new_rule, errors: [])
       else
         OpenStruct.new(rule: nil, errors: model_errors(new_rule))

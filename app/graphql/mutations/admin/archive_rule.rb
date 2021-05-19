@@ -34,7 +34,7 @@ module Mutations
           )
         end
 
-        rule.update(deactivated_at: Time.current)
+        rule.update(deleted_at: Time.current)
         OpenStruct.new(ok: true, rule: rule, errors: [])
       end
     end

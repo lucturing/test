@@ -18,7 +18,7 @@ describe Mutations::UndeleteRule do
       creator: user,
       source: tx,
       effect: { 'category_id' => category.id },
-      deactivated_at: Time.current
+      deleted_at: Time.current
     )
   end
 
@@ -71,12 +71,12 @@ describe Mutations::UndeleteRule do
       end
 
       it 'unarchives the rule if valid' do
-        expect(rule.deactivated_at).to_not eq nil
+        expect(rule.deleted_at).to_not eq nil
         result = resolve
         expect(result.ok).to eq true
-        expect(result.rule.deactivated_at).to eq nil
+        expect(result.rule.deleted_at).to eq nil
         expect(result.errors).to eq []
-        expect(rule.reload.deactivated_at).to eq nil
+        expect(rule.reload.deleted_at).to eq nil
       end
     end
   end

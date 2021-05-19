@@ -43,7 +43,7 @@ describe Resolvers::Admin::AdminRules do
       end
 
       it 'includes inactive rules' do
-        rule.update(deactivated_at: Time.current)
+        rule.update(deleted_at: Time.current)
         expect(resolve.to_a).to eq [rule]
       end
     end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_05_13_181156) do
+ActiveRecord::Schema.define(version: 2021_05_19_144553) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1048,7 +1048,7 @@ ActiveRecord::Schema.define(version: 2021_05_13_181156) do
     t.integer "creator_id", null: false
     t.integer "source_id"
     t.string "source_type"
-    t.datetime "deactivated_at"
+    t.datetime "deleted_at"
     t.string "name_criteria", null: false
     t.string "name_match_type", default: "regexp", null: false
     t.string "rule_type", null: false
@@ -1057,7 +1057,7 @@ ActiveRecord::Schema.define(version: 2021_05_13_181156) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["account_ids"], name: "index_rules_on_account_ids", using: :gin
     t.index ["creator_id"], name: "index_rules_on_creator_id"
-    t.index ["deactivated_at"], name: "index_rules_on_deactivated_at"
+    t.index ["deleted_at"], name: "index_rules_on_deleted_at"
     t.index ["rule_type"], name: "index_rules_on_rule_type"
     t.index ["source_type", "source_id"], name: "index_rules_on_source_type_and_source_id"
   end

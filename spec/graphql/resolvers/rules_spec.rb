@@ -46,7 +46,7 @@ describe Resolvers::Rules do
       end
 
       it 'excludes inactive rules' do
-        rule.update(deactivated_at: Time.current)
+        rule.update(deleted_at: Time.current)
         expect(subject.resolve.to_a).to eq []
       end
     end

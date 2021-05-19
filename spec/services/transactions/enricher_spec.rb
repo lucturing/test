@@ -42,7 +42,7 @@ RSpec.describe Transactions::Enricher do
 
   describe '#process' do
     it 'applies rules' do
-      expect(subject).to receive(:apply_rules)
+      expect(subject).to receive(:apply_rules).and_call_original
       subject.process
     end
 

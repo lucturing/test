@@ -58,8 +58,7 @@ module Rules
       check_uniqueness
       return nil if errors.present?
 
-      rule.save
-      if rule.persisted?
+      if rule.save
         rule
       else
         rule.errors.map do |error|
@@ -102,7 +101,7 @@ module Rules
 
       if goal&.active?
         @rule.effect = { goal_id: tx.goal_id }
-      elsif tx.goal && !goal
+      elsif tx.goal && goal.blank?
         @errors << { goal_id: 'Must be one of your goals' }
       else
         @errors << { goal_id: 'Must be an active goal' }
