@@ -40,6 +40,9 @@ module Mutations
         Rules::Creator.new(tx: tx, user: current_user, rule_type: rule_type)
       rule = creator.create
       if rule && rule.persisted?
+        tx.update(
+          applied_rule_ids: (tx.applied_rule_ids + [rule.id]).uniq.compact
+        )
         log_event(
           name: 'rule-created',
           source: 'Mutations::CreateRule',
