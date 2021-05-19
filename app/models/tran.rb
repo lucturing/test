@@ -115,7 +115,7 @@ class Tran < ApplicationRecord
   end
 
   def applied_rules
-    @applied_rules ||= Rule.where(id: applied_rule_ids)
+    @applied_rules ||= Rule.where(id: applied_rule_ids).active
   end
 
   def category_name
@@ -189,5 +189,12 @@ class Tran < ApplicationRecord
 
   def source_id
     transfer_id || check_deposit_id || bill_payment_id || goal_id || nil
+  end
+
+  def remove_rule_id(rule_id)
+    update(
+      applied_rule_ids:
+        (applied_rule_ids.map(&:to_i) - [rule_id.to_i]).uniq.compact
+    )
   end
 end

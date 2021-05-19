@@ -99,6 +99,17 @@ describe Mutations::EditTransaction do
         expect(tx.reload.category).to eq new_cat
       end
 
+      it 'successfully updates the category applied by a rule and clears the rule' do
+        rule =
+          Rules::Creator.new(tx: tx, rule_type: 'category', user: user).create
+        tx.update(applied_rule_ids: [rule.id])
+        expect(tx.category_name).to_not eq new_cat.name
+        expect(tx.reload.applied_rule_ids).to eq [rule.id.to_s]
+        subject.resolve(id: tx.id, category_id: new_cat.id)
+        expect(tx.reload.category).to eq new_cat
+        expect(tx.applied_rule_ids).to eq []
+      end
+
       it 'doesnt modify the category when nil is provided' do
         expected = tx.category
         subject.resolve(id: tx.id, category_id: nil)
@@ -178,6 +189,50 @@ describe Mutations::EditTransaction do
         expect(bp.reload.trans.count).to eq 0
       end
 
+      it 'allows changing from one bill payment (assigned by rule) to another and removes the rule effect' do
+        bill2 =
+          create(
+            :bill,
+            bill_counterparty:
+              create(:bill_counterparty, creator: user, account: account),
+            frequency: 'monthly',
+            day_one: 1,
+            creator: user,
+            account: account,
+            starts_on: 1.month.ago
+          )
+        bp.update(due_date: 1.month.ago, send_date: 1.month.ago)
+        bp2 = bill2.bill_payments.order(:due_date).last
+        expect(bp2.id).to_not eq bp.id
+        tx.update(bill_payment_id: bp.id)
+        rule =
+          Rules::Creator.new(tx: tx, rule_type: 'spend_from_bill', user: user)
+            .create
+        tx.update(applied_rule_ids: [rule.id])
+        expect(bp.reload.trans.count).to eq 1
+        r = subject.resolve(id: tx.id, bill_payment_id: bp2.id)
+        expect(tx.reload.bill_payment_id).to eq bp2.id
+        expect(bp.reload.trans.count).to eq 0
+        expect(tx.applied_rule_ids).to eq []
+      end
+
+      it 'allows changing from one bill payment (assigned by rule) to another and not remove the rule effect if same bill' do
+        bp.update(due_date: 1.month.ago, send_date: 1.month.ago)
+        bill.create_upcoming_payments
+        bp2 = bill.bill_payments.order(:due_date).last
+        expect(bp2.id).to_not eq bp.id
+        tx.update(bill_payment_id: bp.id)
+        rule =
+          Rules::Creator.new(tx: tx, rule_type: 'spend_from_bill', user: user)
+            .create
+        tx.update(applied_rule_ids: [rule.id])
+        expect(bp.reload.trans.count).to eq 1
+        r = subject.resolve(id: tx.id, bill_payment_id: bp2.id)
+        expect(tx.reload.bill_payment_id).to eq bp2.id
+        expect(bp.reload.trans.count).to eq 0
+        expect(tx.applied_rule_ids).to eq [rule.id.to_s]
+      end
+
       it 'disassociates the bill payment if specified' do
         tx.update(bill_payment_id: bp.id)
         bp.update(transaction_appeared_at: 1.day.ago)
@@ -189,6 +244,24 @@ describe Mutations::EditTransaction do
         expect(r.errors).to eq []
         expect(r.transaction.bill_payment_id).to eq nil
         expect(bp.reload.transaction_appeared_at).to eq nil
+      end
+
+      it 'disassociates the bill payment if specified (by a rule) and clears the rule' do
+        tx.update(bill_payment_id: bp.id)
+        bp.update(transaction_appeared_at: 1.day.ago)
+        rule =
+          Rules::Creator.new(tx: tx, rule_type: 'spend_from_bill', user: user)
+            .create
+        tx.update(applied_rule_ids: [rule.id])
+        r =
+          subject.resolve(
+            id: tx.id, bill_payment_id: nil, clear_bill_payment: true
+          )
+        expect(r.transaction.id).to eq tx.id
+        expect(r.errors).to eq []
+        expect(r.transaction.bill_payment_id).to eq nil
+        expect(bp.reload.transaction_appeared_at).to eq nil
+        expect(tx.reload.applied_rule_ids).to eq []
       end
 
       it 'doesnt disassociate a bill payment thats an actual payment transaction' do
@@ -271,6 +344,23 @@ describe Mutations::EditTransaction do
         expect(r.transaction.goal_id).to eq nil
       end
 
+      it 'disassociates the goal if specified (by a rule) and clears the rule' do
+        tx.update(goal_id: goal.id)
+        rule =
+          Rules::Creator.new(tx: tx, rule_type: 'spend_from_goal', user: user)
+            .create
+        tx.update(applied_rule_ids: [rule.id])
+        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        expect(ga).to receive(:revert).and_call_original
+        expect(Transactions::GoalAdjuster).to receive(:new).with(
+          tx: tx, goal: goal
+        ).and_return ga
+        expect(tx.reload.applied_rule_ids).to eq [rule.id.to_s]
+        r = subject.resolve(id: tx.id, clear_goal: true)
+        expect(r.transaction.goal_id).to eq nil
+        expect(tx.reload.applied_rule_ids).to eq []
+      end
+
       it 'will swap from a goal to a payment' do
         tx.update(goal_id: goal.id)
         ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
@@ -282,6 +372,25 @@ describe Mutations::EditTransaction do
         expect(r.errors).to eq []
         expect(r.transaction.goal_id).to eq nil
         expect(r.transaction.bill_payment_id).to eq bp.id
+      end
+
+      it 'will swap from a goal a rule applied to a payment and clear the rule' do
+        tx.update(goal_id: goal.id)
+        rule =
+          Rules::Creator.new(tx: tx, rule_type: 'spend_from_goal', user: user)
+            .create
+        tx.update(applied_rule_ids: [rule.id])
+        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        expect(ga).to receive(:revert).and_call_original
+        expect(Transactions::GoalAdjuster).to receive(:new).with(
+          tx: tx, goal: goal
+        ).and_return ga
+        expect(tx.reload.applied_rule_ids).to eq [rule.id.to_s]
+        r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
+        expect(r.errors).to eq []
+        expect(r.transaction.goal_id).to eq nil
+        expect(r.transaction.bill_payment_id).to eq bp.id
+        expect(tx.reload.applied_rule_ids).to eq []
       end
 
       it 'will swap from a payment to a goal' do
@@ -297,6 +406,27 @@ describe Mutations::EditTransaction do
         expect(r.transaction.goal_id).to eq goal.id
         expect(r.transaction.bill_payment_id).to eq nil
         expect(bp.reload.transaction_appeared_at).to eq nil
+      end
+
+      it 'will swap from a payment a rule applied to a goal' do
+        tx.update(bill_payment_id: bp.id)
+        bp.update(transaction_appeared_at: Time.current)
+        rule =
+          Rules::Creator.new(tx: tx, rule_type: 'spend_from_bill', user: user)
+            .create
+        tx.update(applied_rule_ids: [rule.id])
+        ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
+        expect(ga).to receive(:apply).and_call_original
+        expect(Transactions::GoalAdjuster).to receive(:new).with(
+          tx: tx, goal: goal
+        ).and_return ga
+        expect(tx.reload.applied_rule_ids).to eq [rule.id.to_s]
+        r = subject.resolve(id: tx.id, goal_id: goal.id)
+        expect(r.errors).to eq []
+        expect(r.transaction.goal_id).to eq goal.id
+        expect(r.transaction.bill_payment_id).to eq nil
+        expect(bp.reload.transaction_appeared_at).to eq nil
+        expect(tx.reload.applied_rule_ids).to eq []
       end
 
       it 'doesnt unassociate a transaction from a goal thats from a transfer' do

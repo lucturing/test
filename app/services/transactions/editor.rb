@@ -13,7 +13,7 @@ module Transactions
       update_name if params.name&.present?
       update_category if params.category_id
       clear_bill_payment if params.clear_bill_payment
-      revert_from_goal(goal: tx.goal) if params.clear_goal
+      clear_goal if params.clear_goal
       handle_spent_from if params.bill_payment_id || params.goal_id
     end
 
@@ -25,6 +25,17 @@ module Transactions
       new_category = editor.categories.find_by(id: params.category_id)
       return false unless new_category
       tx.update(category: new_category, category_editor_id: editor.id)
+      applied_rule = tx.applied_rules.find_by(rule_type: 'category')
+      if applied_rule && applied_rule.result_object&.id != new_category.id
+        tx.remove_rule_id(applied_rule.id)
+      end
+    end
+
+    def clear_goal
+      if revert_from_goal(goal: tx.goal)
+        applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_goal')
+        tx.remove_rule_id(applied_rule.id) if applied_rule
+      end
     end
 
     def clear_bill_payment
@@ -40,6 +51,8 @@ module Transactions
           tx.bill_payment.update(transaction_appeared_at: nil)
           tx.update(bill_payment_id: nil)
         end
+        applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_bill')
+        tx.remove_rule_id(applied_rule.id) if applied_rule
       end
     end
 
@@ -109,6 +122,10 @@ module Transactions
         end
       else
         apply_to_goal(goal: new_goal)
+      end
+      applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_goal')
+      if applied_rule && applied_rule.result_object&.id != new_goal.id
+        tx.remove_rule_id(applied_rule.id)
       end
     end
 
@@ -182,6 +199,11 @@ module Transactions
 
       tx.bill_payment.update(transaction_appeared_at: nil)
       handle_new_payment_assignment
+
+      applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_bill')
+      if applied_rule && applied_rule.result_object&.id != new_payment.bill.id
+        tx.remove_rule_id(applied_rule.id)
+      end
     end
 
     def validate_new_payment
@@ -222,6 +244,8 @@ module Transactions
       ActiveRecord::Base.transaction do
         handle_new_payment_assignment if revert_from_goal(goal: tx.goal)
       end
+      applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_goal')
+      tx.remove_rule_id(applied_rule.id) if applied_rule
     end
 
     def handle_payment_to_goal_swap
@@ -233,6 +257,8 @@ module Transactions
           apply_to_goal(goal: new_goal) if tx.update(bill_payment_id: nil)
         end
       end
+      applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_bill')
+      tx.remove_rule_id(applied_rule.id) if applied_rule
     end
   end
 end
