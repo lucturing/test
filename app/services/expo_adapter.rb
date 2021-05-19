@@ -7,7 +7,7 @@ class ExpoAdapter
       body: body,
       data: data.merge(type: type, title: deliverable_title(title), body: body)
     }
-    if data.with_indifferent_access['badge_count']
+    if data && data.with_indifferent_access['badge_count']
       args[:badge] = data.with_indifferent_access['badge_count']
     end
 
