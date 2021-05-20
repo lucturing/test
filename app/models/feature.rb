@@ -6,7 +6,8 @@ class Feature
     'mail_a_check' => false,
     'category_threshold_notif' => false,
     'bill_autopay' => false,
-    'transaction_bill_matching' => false
+    'transaction_bill_matching' => false,
+    'alert_rollups_v2' => true
   }
 
   def self.all
