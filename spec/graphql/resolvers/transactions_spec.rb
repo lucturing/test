@@ -53,6 +53,9 @@ describe Resolvers::Transactions do
               id
             }
             amountInCents
+            appliedRules {
+              id
+            }
             billPayment {
               id
             }
@@ -101,6 +104,7 @@ describe Resolvers::Transactions do
         expect(t.id).to eq posted.id.to_s
         expect(t.account).to eq({ 'id' => account.id.to_s })
         expect(t.amountInCents).to eq posted.amount_in_cents
+        expect(t.appliedRules).to eq []
         expect(t.categoryName).to eq 'other expense'
         expect(t.category).to eq(
           {

@@ -22,6 +22,7 @@ module Transactions
           account: t.account,
           account_id: t.account_id,
           amount_in_cents: t.amount_in_cents,
+          applied_rules: t.applied_rules,
           bill_payment: t.bill_payment,
           category_name: t.category&.name,
           category: t.category,

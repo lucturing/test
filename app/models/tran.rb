@@ -5,6 +5,7 @@
 #  id                         :bigint           not null, primary key
 #  account_balance_in_cents   :bigint
 #  amount_in_cents            :bigint           not null
+#  applied_rule_ids           :text             default([]), not null, is an Array
 #  check_number               :string
 #  code                       :string           default("other")
 #  description                :string
@@ -43,6 +44,7 @@
 # Indexes
 #
 #  index_trans_on_account_id                  (account_id)
+#  index_trans_on_applied_rule_ids            (applied_rule_ids) USING gin
 #  index_trans_on_bill_payment_id             (bill_payment_id)
 #  index_trans_on_category_id                 (category_id)
 #  index_trans_on_check_deposit_id            (check_deposit_id)
@@ -76,6 +78,7 @@ class Tran < ApplicationRecord
   belongs_to :category, optional: true
   has_many :notes, as: :source
   has_many :predicted_items, class_name: 'PredictionItem', as: :source
+  has_many :generated_rules, class_name: 'Rule', as: :source
 
   validates_presence_of :account_id, :amount_in_cents, :name
 
@@ -109,6 +112,10 @@ class Tran < ApplicationRecord
     return if display_date
     self.display_date =
       occurred_at.to_date > Date.today ? Date.today : occurred_at.to_date
+  end
+
+  def applied_rules
+    @applied_rules ||= Rule.where(id: applied_rule_ids).active
   end
 
   def category_name
@@ -182,5 +189,12 @@ class Tran < ApplicationRecord
 
   def source_id
     transfer_id || check_deposit_id || bill_payment_id || goal_id || nil
+  end
+
+  def remove_rule_id(rule_id)
+    update(
+      applied_rule_ids:
+        (applied_rule_ids.map(&:to_i) - [rule_id.to_i]).uniq.compact
+    )
   end
 end

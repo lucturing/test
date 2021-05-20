@@ -5,6 +5,7 @@
 #  id                         :bigint           not null, primary key
 #  account_balance_in_cents   :bigint
 #  amount_in_cents            :bigint           not null
+#  applied_rule_ids           :text             default([]), not null, is an Array
 #  check_number               :string
 #  code                       :string           default("other")
 #  description                :string
@@ -43,6 +44,7 @@
 # Indexes
 #
 #  index_trans_on_account_id                  (account_id)
+#  index_trans_on_applied_rule_ids            (applied_rule_ids) USING gin
 #  index_trans_on_bill_payment_id             (bill_payment_id)
 #  index_trans_on_category_id                 (category_id)
 #  index_trans_on_check_deposit_id            (check_deposit_id)

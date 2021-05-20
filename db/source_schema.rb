@@ -10,7 +10,11 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
+<<<<<<< HEAD
+ActiveRecord::Schema.define(version: 2021_05_19_144553) do
+=======
 ActiveRecord::Schema.define(version: 2021_05_11_210045) do
+>>>>>>> 39bd4f83d03b7216daecb431eafec5750dba7881
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -777,6 +781,16 @@ ActiveRecord::Schema.define(version: 2021_05_11_210045) do
     t.index ["target_date"], name: "index_goals_on_target_date"
   end
 
+  create_table "idempotency_keys", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "location"
+    t.integer "user_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["key"], name: "index_idempotency_keys_on_key", unique: true
+    t.index ["user_id"], name: "index_idempotency_keys_on_user_id"
+  end
+
   create_table "invitations", force: :cascade do |t|
     t.integer "sender_id", null: false
     t.string "email", null: false
@@ -1038,7 +1052,7 @@ ActiveRecord::Schema.define(version: 2021_05_11_210045) do
     t.integer "creator_id", null: false
     t.integer "source_id"
     t.string "source_type"
-    t.datetime "deactivated_at"
+    t.datetime "deleted_at"
     t.string "name_criteria", null: false
     t.string "name_match_type", default: "regexp", null: false
     t.string "rule_type", null: false
@@ -1047,7 +1061,7 @@ ActiveRecord::Schema.define(version: 2021_05_11_210045) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["account_ids"], name: "index_rules_on_account_ids", using: :gin
     t.index ["creator_id"], name: "index_rules_on_creator_id"
-    t.index ["deactivated_at"], name: "index_rules_on_deactivated_at"
+    t.index ["deleted_at"], name: "index_rules_on_deleted_at"
     t.index ["rule_type"], name: "index_rules_on_rule_type"
     t.index ["source_type", "source_id"], name: "index_rules_on_source_type_and_source_id"
   end
@@ -1137,7 +1151,9 @@ ActiveRecord::Schema.define(version: 2021_05_11_210045) do
     t.string "original_description"
     t.boolean "direct_deposit", default: false, null: false
     t.string "type_source"
+    t.text "applied_rule_ids", default: [], null: false, array: true
     t.index ["account_id"], name: "index_trans_on_account_id"
+    t.index ["applied_rule_ids"], name: "index_trans_on_applied_rule_ids", using: :gin
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
     t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"

@@ -304,4 +304,8 @@ class Account < ApplicationRecord
 
     last_active_balance_date + 90.days
   end
+
+  def rules
+    @rules ||= Rule.for_account(self)
+  end
 end

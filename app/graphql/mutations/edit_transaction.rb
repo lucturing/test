@@ -32,6 +32,7 @@ module Mutations
              required: false,
              description:
                'Should we un-associate the transaction from the attached goal and reverse the ledger?'
+    argument :ikey, ID, required: false, description: 'Idempotency key'
 
     field :transaction, Types::TransactionType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -43,7 +44,8 @@ module Mutations
       bill_payment_id: nil,
       clear_bill_payment: nil,
       goal_id: nil,
-      clear_goal: nil
+      clear_goal: nil,
+      ikey: nil
     )
       unless current_user
         return(
@@ -65,171 +67,51 @@ module Mutations
           )
         )
       end
-
-      if name.present?
-        tx.name = name
-        tx.name_editor_id = current_user.id
-      end
-
-      if category_id.present?
-        new_cat = current_user.categories.find_by(id: category_id)
-        if new_cat
-          tx.category = new_cat
-          tx.category_editor_id = current_user.id
-        end
-      end
-
-      if bill_payment_id.present? && !tx.bill_payment_id
-        bp =
-          BillPayment.find_by(
-            account: current_user.accounts, id: bill_payment_id
-          )
-        unless bp
-          return(
-            OpenStruct.new(
-              transaction: tx,
-              errors: [error_response('bill_payment_id', 'could not be found')]
+      if ikey
+        ikey =
+          begin
+            IdempotencyKey.create(
+              key: ikey,
+              location: 'Mutations::EditTransaction',
+              user_id: current_user.id
             )
-          )
-        end
-
-        if bp.trans.present?
-          return(
-            OpenStruct.new(
-              transaction: tx,
-              errors: [
-                error_response(
-                  'bill_payment_id',
-                  'is already associated with a transaction'
-                )
-              ]
-            )
-          )
-        end
-
-        if bp.tp_id
-          return(
-            OpenStruct.new(
-              transaction: tx,
-              errors: [
-                error_response(
-                  'bill_payment_id',
-                  'was directly paid and cannot be associated manually'
-                )
-              ]
-            )
-          )
-        end
-
-        if tx.update(bill_payment_id: bill_payment_id)
-          unless bp.transaction_appeared_at
-            bp.update(transaction_appeared_at: Time.now.utc)
+          rescue ActiveRecord::RecordNotUnique
+            nil
           end
-        end
-      elsif clear_bill_payment
-        bp = tx.bill_payment
-        if bp.tp_id
-          return(
-            OpenStruct.new(
-              transaction: tx,
-              errors: [
-                error_response(
-                  'bill_payment_id',
-                  'cannot be unassociated from a directly paid bill payment'
-                )
-              ]
-            )
-          )
-        end
-        if tx.update(bill_payment_id: nil)
-          bp.update(transaction_appeared_at: nil)
+        unless ikey&.persisted?
+          return OpenStruct.new(transaction: tx, errors: [])
         end
       end
 
-      tx.save
-
-      if goal_id.present? && tx.goal_id.nil?
-        if tx.credit?
-          return(
-            OpenStruct.new(
-              transaction: tx,
-              errors: [
-                error_response(
-                  'id',
-                  "Credit transactions can't be applied to a goal. Please transfer funds instead."
-                )
-              ]
-            )
-          )
-        end
-        goal = current_user.goals.find_by(id: goal_id)
-        unless goal
-          return(
-            OpenStruct.new(
-              transaction: tx,
-              errors: [
-                error_response('goal_id', 'That goal could not be found')
-              ]
-            )
-          )
-        end
-        adj = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
-        adj.apply
-        if adj.errors.present?
-          return(
-            OpenStruct.new(
-              transaction: tx,
-              errors:
-                adj.errors.map do |err|
-                  error_response(err.keys[0].to_s, err.values[0])
-                end
-            )
-          )
-        end
-        tx.reload
-      elsif goal_id.present? && tx.goal_id && goal_id.to_s != tx.goal_id
-        return(
-          OpenStruct.new(
-            transaction: tx,
-            errors: [
-              error_response(
-                'goal_id',
-                'Transaction is already associated with a goal'
-              )
-            ]
-          )
+      editor =
+        Transactions::Editor.new(
+          tx: tx,
+          params: {
+            name: name,
+            category_id: category_id,
+            bill_payment_id: bill_payment_id,
+            clear_bill_payment: clear_bill_payment,
+            goal_id: goal_id,
+            clear_goal: clear_goal
+          },
+          editor: current_user
         )
-      elsif clear_goal && tx.goal_id
-        if tx.transfer_id || tx.credit?
-          return(
-            OpenStruct.new(
-              transaction: tx,
-              errors: [
-                error_response(
-                  'goal_id',
-                  "You can't unassociate from that goal. This transaction is from a transfer to that goal."
-                )
-              ]
-            )
-          )
-        end
-        adj = Transactions::GoalAdjuster.new(tx: tx, goal: tx.goal)
-        adj.revert
-        if adj.errors.present?
-          return(
-            OpenStruct.new(
-              transaction: tx,
-              errors:
-                adj.errors.map do |err|
-                  error_response(err.keys[0].to_s, err.values[0])
-                end
-            )
-          )
-        end
-        tx.reload
-      end
 
-      OpenStruct.new(transaction: tx, errors: [])
+      editor.process
+      # need to totally re-instantiate to make sure the memoized rule data is reloaded
+      # normal tx.reload doesnt reload it
+      tx = Tran.find_by(id: tx.id)
+      if editor.errors.empty?
+        OpenStruct.new(transaction: tx, errors: [])
+      else
+        OpenStruct.new(
+          transaction: tx,
+          errors:
+            editor.errors.flatten.map do |e|
+              error_response(e[:field], e[:error])
+            end
+        )
+      end
     end
   end
 end

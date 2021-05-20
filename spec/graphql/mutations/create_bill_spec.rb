@@ -99,6 +99,9 @@ describe Mutations::CreateBill do
             account {
               id
             }
+            associatableBillPayments {
+              id
+            }
             billPayments {
               id
               dueDate
@@ -164,6 +167,8 @@ describe Mutations::CreateBill do
       expect(
         response.data['createBill']['sourceTx']['billPaymentId']
       ).to_not eq nil
+      bp = bill['billPayments'].first
+      expect(bill['associatableBillPayments']).to eq [{ 'id' => bp['id'] }]
     end
   end
 end

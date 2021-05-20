@@ -38,9 +38,12 @@ describe Resolvers::Bills do
   describe 'integration' do
     let(:query_string) do
       <<-GRAPHQL
-        query bills {
+        query bills($transactionId: ID) {
           bills {
             id
+            associatableBillPayments(transactionId: $transactionId) {
+              id
+            }
           }
         }
       GRAPHQL

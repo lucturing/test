@@ -5,6 +5,19 @@ module Types
     field :id, ID, null: true
     field :amount_basis, String, null: true
     field :amount_in_cents, Integer, null: true
+    field :associatable_bill_payments, [Types::BillPaymentType], null: true do
+      argument :transaction_id, ID, required: false
+    end
+    def associatable_bill_payments(transaction_id: nil)
+      return @object.associatable_bill_payments unless transaction_id
+      tx = Tran.find_by(id: transaction_id)
+      if tx && tx.bill_payment_id && tx.bill_payment&.bill_id == @object.id
+        (@object.associatable_bill_payments + [tx.bill_payment]).compact
+      else
+        return @object.associatable_bill_payments
+      end
+    end
+
     field :autopay_enabled_at, String, null: true
     def autopay_enabled_at
       @object.autopay_enabled_at&.iso8601
@@ -50,5 +63,8 @@ module Types
 
     field :next_bill_payment, Types::BillPaymentType, null: true
     field :next_autopay_bill_payment, Types::BillPaymentType, null: true
+    field :bill_payment_for_transaction, Types::BillPaymentType, null: true do
+      argument :transaction_id, ID, required: false
+    end
   end
 end
