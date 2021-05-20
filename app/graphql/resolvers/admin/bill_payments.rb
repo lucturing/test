@@ -26,7 +26,7 @@ module Resolvers
         transfers =
           ::Transfer.where(creator_id: [account.user_ids].compact).where(
             context: 'paysomeone'
-          )
+          ).order(process_at: :desc)
 
         OpenStruct.new(
           payments: payments.paginate(page: page, per_page: PER_PAGE),
