@@ -1,13 +1,13 @@
 class AlertsPresenter
-  attr_accessor :user, :context
+  attr_accessor :user, :app_version
 
-  def initialize(user:, context: nil)
+  def initialize(user:, app_version: nil)
     @user = user
-    @context = context
+    @app_version = app_version
   end
 
   def present
-    if user.features.include?('alert_rollups_v2')
+    if alerts_v2_supported?
       return(
         scoped_alerts.order(updated_at: :desc).map do |alert|
           present_single(alert)
@@ -43,13 +43,20 @@ class AlertsPresenter
 
   def present_single(alert)
     return {} unless alert
-    obj = alert.attributes.symbolize_keys.except(:user_id, :updated_at)
+    obj =
+      alert.attributes.symbolize_keys.except(
+        :user_id,
+        :updated_at,
+        :deleted_at,
+        :context
+      )
     obj.merge!(
       id: obj[:id].to_s,
       status: alert.status,
       ids: [alert.id],
       source: alert.source,
-      cta: ::Alerts::Todo.cta_for(alert)
+      cta: alert.cta,
+      alert_context: alert.alert_context
     )
   end
 
@@ -99,16 +106,27 @@ class AlertsPresenter
 
   private
 
+  def alerts_v2_supported?
+    @alerts_v2_supported ||=
+      Users::AppVersionGate.new(
+        required_version: ENV['ALERTS_V2_MIN_APP_VERSION'],
+        user_version: app_version
+      ).access_permitted?
+  end
+
   def partner_name
     user.partner&.first_name || 'Your partner'
   end
 
   def scoped_alerts
     @scoped_alerts ||=
-      if context.blank?
-        user.alerts.active
-      elsif context.in? %w[todo fyi]
-        user.alerts.send(context.to_sym)
+      if alerts_v2_supported?
+        user.alerts.preload(:source).todo.or(user.alerts.fyi).where(
+          'updated_at > ?',
+          90.days.ago
+        )
+      else
+        user.alerts.preload(:source).active
       end
   end
 end

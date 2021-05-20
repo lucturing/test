@@ -28,21 +28,15 @@ module Activity
       end
 
       def title
-        adj = transfer.to_type == 'Goal' ? 'deposited to' : 'withdrew from'
-        # nice
-        "#{transfer.creator.first_name} #{adj} #{goal.nickname}."
+        to_name = transfer.to.try(:nickname) || transfer.to.name
+        "New transfer to #{to_name}"
       end
 
       def body
-        amt = cents_to_dollars_string transfer.amount_in_cents
-        adj =
-          if transfer.to_type == 'Goal'
-            "deposited #{amt} to"
-          else
-            "withdrew #{amt} from"
-          end
-
-        "#{transfer.creator.first_name} #{adj} #{goal.nickname}. Tap to view"
+        from_name = transfer.from.try(:nickname) || transfer.from.name
+        "From #{transfer.from.nickname} \n#{
+          cents_to_dollars_string transfer.amount_in_cents
+        }"
       end
 
       def process_async

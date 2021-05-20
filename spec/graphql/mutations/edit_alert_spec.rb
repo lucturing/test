@@ -94,7 +94,7 @@ describe Mutations::EditAlert do
               'alert' => {
                 'id' => alert.id.to_s,
                 'status' => 'dismissed',
-                'readAt' => nil,
+                'readAt' => Time.current.iso8601,
                 'actionedAt' => nil,
                 'dismissedAt' => Time.current.iso8601
               },

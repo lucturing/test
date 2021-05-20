@@ -1,0 +1,72 @@
+require 'rails_helper'
+require 'support/shared_examples/an_activity'
+
+RSpec.describe Activity::Goals::CreateFirstGoal do
+  include ActiveJob::TestHelper
+
+  let(:user) { create :user, team_name: 'Aardvark' }
+
+  let(:event) do
+    build :activity_event, user: user, event: described_class::EVENT
+  end
+
+  let(:subject) { described_class.new(activity_event: event) }
+
+  describe '.send_push_to?' do
+    let!(:user_push_updates) { create :user, push_balance_updates: true }
+    let!(:user_with_goal) do
+      create :user, push_balance_updates: true, goals: [create(:goal)]
+    end
+    let!(:user_no_updates) { create :user, push_balance_updates: false }
+
+    it 'returns true if user has no goals and wants balance updates' do
+      expect(described_class.send_push_to?(user: user_push_updates)).to be true
+    end
+
+    it 'returns false if user already has a goal' do
+      expect(described_class.send_push_to?(user: user_with_goal)).to be false
+    end
+
+    it 'returns false if user does not want balance updates' do
+      expect(described_class.send_push_to?(user: user_no_updates)).to be false
+    end
+  end
+
+  describe '#process' do
+    let(:title) { 'Better Together ❤️' }
+    let(:body) { 'You can set up your first Team Aardvark shared Goal now.' }
+
+    context 'if the user doesnt have a matching alert for this goal already' do
+      it_behaves_like 'an activity that creates an alert' do
+        let(:meta) { { grouping: 'transaction' } }
+      end
+
+      it_behaves_like 'an activity that schedules a push notification' do
+        let(:schedule_date) { 1.day.from_now }
+        let(:meta) { { alert_id: alert.id } }
+        let(:title) { 'Better Together ❤️' }
+        let(:body) do
+          'You can set up your first Team Aardvark shared Goal now.'
+        end
+      end
+    end
+
+    context 'if user already has a goal' do
+      let!(:goal) { create :goal, creator: user }
+      it 'does not send an alert' do
+        expect { subject.process }.to_not(change { Alert.count })
+      end
+
+      it 'does not schedule a push' do
+        expect { subject.process }.to_not have_enqueued_job
+      end
+    end
+  end
+
+  describe '#process_async' do
+    it 'calls process' do
+      expect(subject).to receive(:process)
+      subject.process_async
+    end
+  end
+end

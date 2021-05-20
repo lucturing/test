@@ -86,34 +86,11 @@ module AccountApplications
 
       return false unless account&.persisted?
       account_application.update(account_id: account.id)
-      notify_of_approval
-    end
 
-    def notify_of_approval
-      primary_user = account.users.find_by(user_type: 'primary')
-
-      user_has_been_notified =
-        ActivityEvent.exists?(
-          user: primary_user, event: Activity::Users::PartnerClaimed::EVENT
-        )
-      unless user_has_been_notified
-        ActivityEvent.create(
-          user: primary_user,
-          event: Activity::Users::PartnerClaimed::EVENT,
-          meta: { async: true }
-        )
-      end
-
-      account_application.users.map do |u|
-        approval_was_notified =
-          ActivityEvent.exists?(
-            user: u, event: Activity::Accounts::Approved::EVENT
-          )
-        next if approval_was_notified
-        ActivityEvent.create(
-          event: Activity::Accounts::Approved::EVENT,
-          user: u,
-          meta: { async: true }
+      account_application.users.each do |u|
+        Notifications::Event.instrument(
+          Notifications::Event::ACCOUNT_APPROVED,
+          account_id: account.id, user_id: u.id
         )
       end
     end

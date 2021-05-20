@@ -58,9 +58,8 @@ RSpec.describe Activity::Transfers::BookProcessed do
           expect(pn).to receive(:create)
           expect(PushNotifications::Creator).to receive(:new).with(
             user: partner,
-            title: "#{user.first_name} deposited to My Goal.",
-            body:
-              "#{user.first_name} deposited $123.45 to My Goal. Tap to view",
+            title: 'New transfer to My Goal',
+            body: "From Available to Spend \n$123.45",
             event: 'book_transfer_processed',
             meta: { id: goal.id, grouping: 'goals' }
           ).and_return pn
@@ -83,9 +82,8 @@ RSpec.describe Activity::Transfers::BookProcessed do
           expect(pn).to receive(:create)
           expect(PushNotifications::Creator).to receive(:new).with(
             user: partner,
-            title: "#{user.first_name} withdrew from My Goal.",
-            body:
-              "#{user.first_name} withdrew $123.45 from My Goal. Tap to view",
+            title: 'New transfer to Available to Spend',
+            body: "From My Goal \n$123.45",
             event: 'book_transfer_processed',
             meta: { id: goal.id, grouping: 'goals' }
           ).and_return pn

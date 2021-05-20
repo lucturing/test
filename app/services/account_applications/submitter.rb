@@ -84,15 +84,7 @@ module AccountApplications
       )
       account_application.users.map(&:profile).map(&:scrub_sensitive_data)
 
-      if response.data.account_id.present?
-        AccountApplications::Updater.new(
-          account_application: account_application
-        ).process
-      else
-        AccountApplications::UpdaterJob.perform_later(
-          id: account_application.id
-        )
-      end
+      AccountApplications::UpdaterJob.perform_later(id: account_application.id)
       account_application
     end
 

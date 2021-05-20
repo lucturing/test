@@ -91,7 +91,37 @@ describe Mutations::MarkAlertsRead do
           ok
           alerts {
             id
+            alertContext
+            createdAt
+            cta
+            event
+            subtitle
+            title
+            status
             readAt
+            source {
+              ... on Goal {
+               id
+               archivedAt
+               balanceInCents
+               completed
+               goalType
+               emoji
+               nickname
+               targetAmountInCents
+               targetDate
+               transferrableType
+              }
+              ... on Conversation {
+                id
+              } 
+              ... on CheckDeposit {
+                id
+             }
+             ... on Transfer {
+                id
+             }
+           }
           }
           errors {
             message
@@ -102,7 +132,7 @@ describe Mutations::MarkAlertsRead do
       GRAPHQL
     end
 
-    let(:alert) { create(:alert, user: user) }
+    let!(:alert) { create(:alert, user: user) }
 
     let(:response) do
       mutation(
@@ -116,7 +146,18 @@ describe Mutations::MarkAlertsRead do
         {
           'ok' => true,
           'alerts' => [
-            { 'id' => alert.id.to_s, 'readAt' => alert.reload.read_at.iso8601 }
+            {
+              'alertContext' => 'fyi',
+              'createdAt' => alert.created_at.iso8601,
+              'cta' => nil,
+              'event' => alert.event,
+              'id' => alert.id.to_s,
+              'readAt' => alert.reload.read_at.iso8601,
+              'source' => nil,
+              'status' => 'active',
+              'subtitle' => nil,
+              'title' => alert.title
+            }
           ],
           'errors' => []
         }

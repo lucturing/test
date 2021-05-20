@@ -10,7 +10,11 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
+<<<<<<< HEAD
 ActiveRecord::Schema.define(version: 2021_05_19_144553) do
+=======
+ActiveRecord::Schema.define(version: 2021_05_11_210045) do
+>>>>>>> 39bd4f83d03b7216daecb431eafec5750dba7881
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"

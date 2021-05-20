@@ -35,14 +35,15 @@ require 'rails_helper'
 
 RSpec.describe Alert, type: :model do
   let(:alert) { create(:alert) }
+  let(:nowish) { Time.current.beginning_of_minute }
 
   describe 'scopes' do
     let!(:alert) { create :alert, :actionable }
     let!(:deleted_alert) { create :alert, :actionable, :deleted }
     let!(:dismissed_alert) { create :alert, :actionable, :dismissed }
     let!(:actioned_alert) { create :alert, :actionable, :actioned }
-    let!(:expired_alert) { create :alert, :actionable, :expired }
     let!(:read_alert) { create :alert, :actionable, :read }
+    let!(:expired_alert) { create :alert, :actionable, :expired }
 
     let!(:informative_alert) { create :alert, :informative }
     let!(:read_informative_alert) { create :alert, :informative, :read }
@@ -79,8 +80,9 @@ RSpec.describe Alert, type: :model do
       expect(alert.status).to eq 'dismissed'
       alert.dismissed_at = nil
 
+      # read_at can exist but should not affect status
       alert.read_at = Time.current
-      expect(alert.status).to eq 'read'
+      expect(alert.status).to eq 'active'
       alert.read_at = nil
 
       alert.deleted_at = Time.current
@@ -99,6 +101,19 @@ RSpec.describe Alert, type: :model do
       expect(alert.dismiss!)
       expect(alert.dismissed_at).to_not eq nil
     end
+
+    it 'sets the "read_at" timestamp if unset' do
+      Timecop.freeze(nowish) do
+        read_alert = create :alert, :actionable, read_at: 1.day.ago
+        expect do
+          alert.dismiss!
+          read_alert.dismiss!
+        end.to(
+          change { [alert.read_at, read_alert.read_at] }.from([nil, 1.day.ago])
+            .to([nowish, 1.day.ago])
+        )
+      end
+    end
   end
 
   describe '#action!' do
@@ -106,6 +121,19 @@ RSpec.describe Alert, type: :model do
       expect(alert.actioned_at).to eq nil
       expect(alert.action!)
       expect(alert.actioned_at).to_not eq nil
+    end
+
+    it 'sets the "read_at" timestamp if unset' do
+      Timecop.freeze(nowish) do
+        read_alert = create :alert, :actionable, read_at: 1.day.ago
+        expect do
+          alert.action!
+          read_alert.action!
+        end.to(
+          change { [alert.read_at, read_alert.read_at] }.from([nil, 1.day.ago])
+            .to([nowish, 1.day.ago])
+        )
+      end
     end
   end
 
@@ -128,6 +156,19 @@ RSpec.describe Alert, type: :model do
       expect(alert.deleted_at).to eq nil
       expect(alert.delete!)
       expect(alert.deleted_at).to_not eq nil
+    end
+
+    it 'sets the "read_at" timestamp if unset' do
+      Timecop.freeze(nowish) do
+        read_alert = create :alert, :actionable, read_at: 1.day.ago
+        expect do
+          alert.delete!
+          read_alert.delete!
+        end.to(
+          change { [alert.read_at, read_alert.read_at] }.from([nil, 1.day.ago])
+            .to([nowish, 1.day.ago])
+        )
+      end
     end
   end
 

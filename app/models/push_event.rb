@@ -21,6 +21,7 @@
 #
 
 class PushEvent < ApplicationRecord
+  enum priority: { default: 'default', high: 'high' }
   belongs_to :push_rollup
   belongs_to :user
 end

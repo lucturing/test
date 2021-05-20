@@ -52,6 +52,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
         body: subject.body,
         event: Activity::Transactions::NewTransaction::EVENT,
         no_rollup: true,
+        priority: 'high',
         meta: {
           'id' => transaction.id, 'owner' => 'me', grouping: 'transaction'
         }

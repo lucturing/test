@@ -3,19 +3,27 @@ require 'rails_helper'
 RSpec.describe PushNotifications::Creator do
   describe '#new' do
     it 'expects a user argument' do
-      expect { described_class.new(title: '', body: '', event: '') }.to raise_error(ArgumentError)
+      expect {
+        described_class.new(title: '', body: '', event: '')
+      }.to raise_error(ArgumentError)
     end
 
     it 'expects a title argument' do
-      expect { described_class.new(user: nil, body: '', event: '') }.to raise_error(ArgumentError)
+      expect {
+        described_class.new(user: nil, body: '', event: '')
+      }.to raise_error(ArgumentError)
     end
 
     it 'expects a body argument' do
-      expect { described_class.new(title: '', user: nil, event: '') }.to raise_error(ArgumentError)
+      expect {
+        described_class.new(title: '', user: nil, event: '')
+      }.to raise_error(ArgumentError)
     end
 
     it 'expects an event argument' do
-      expect { described_class.new(title: '', user: nil, body: '') }.to raise_error(ArgumentError)
+      expect {
+        described_class.new(title: '', user: nil, body: '')
+      }.to raise_error(ArgumentError)
     end
   end
 
@@ -23,12 +31,12 @@ RSpec.describe PushNotifications::Creator do
     let(:user) { create(:user) }
     let!(:device_token) { create(:device_token, user: user) }
 
-    subject { described_class.new(user: user, title: 'hi', body: 'body', event: 'evt') }
+    subject do
+      described_class.new(user: user, title: 'hi', body: 'body', event: 'evt')
+    end
 
     context 'no device tokens' do
-      before do
-        device_token.destroy
-      end
+      before { device_token.destroy }
 
       it 'returns nil' do
         expect { subject.create }.to change(PushEvent, :count).by(0)
@@ -37,9 +45,28 @@ RSpec.describe PushNotifications::Creator do
       end
     end
 
+    context 'with alerts in todo' do
+      let!(:alerts) { create_list :alert, 3, :actionable, user: user }
+
+      it 'sets the badge count on the new push event record' do
+        expect { subject.create }.to change { PushEvent.last }.to(
+          an_object_having_attributes(meta: { 'badge_count' => 3 })
+        )
+      end
+    end
+
     context 'no existing rollup' do
       it 'creates the push event record' do
-        expect { subject.create }.to change(PushEvent, :count).by(1)
+        expect { subject.create }.to change { PushEvent.last }.to(
+          an_object_having_attributes(
+            user: user,
+            title: 'hi',
+            body: 'body',
+            event: 'evt',
+            priority: 'default',
+            meta: {}
+          )
+        )
       end
 
       it 'creates a new rollup record' do
@@ -58,7 +85,8 @@ RSpec.describe PushNotifications::Creator do
 
       it 'enqueus the new push rollup for delivery at the specified time if provided' do
         t = 10.minutes.from_now
-        expect_any_instance_of(PushRollup).to receive(:enqueue_for_delivery).with(deliver_at: t)
+        expect_any_instance_of(PushRollup).to receive(:enqueue_for_delivery)
+          .with(deliver_at: t)
         subject.deliver_at = t
         subject.create
       end
@@ -81,7 +109,8 @@ RSpec.describe PushNotifications::Creator do
       end
 
       it 'enqueues the existing push rollup for delivery' do
-        expect_any_instance_of(PushRollup).to receive(:enqueue_for_delivery).and_call_original
+        expect_any_instance_of(PushRollup).to receive(:enqueue_for_delivery)
+          .and_call_original
         subject.create
         expect(subject.push_rollup.enqueued_at).to_not eq nil
       end

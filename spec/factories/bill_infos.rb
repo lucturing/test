@@ -16,8 +16,8 @@
 #
 FactoryBot.define do
   factory :bill_info do
-    data { "" }
-    relationship_id { 1 }
-    last_editor_id { 1 }
+    data { '' }
+    association(:relationship)
+    last_editor { relationship.users.sample || create(:user) }
   end
 end

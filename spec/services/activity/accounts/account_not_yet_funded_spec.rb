@@ -3,8 +3,125 @@ require 'rails_helper'
 RSpec.describe Activity::Accounts::AccountNotYetFunded do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
-  let(:event) { ActivityEvent.new(user: user, event: 'account_not_yet_funded') }
+  let(:event) do
+    ActivityEvent.new(user: user, event: 'account_not_yet_funded', meta: meta)
+  end
+  let!(:device_token) { create(:device_token, user: user) }
+
+  let(:meta) { {} }
   let(:subject) { described_class.new(activity_event: event) }
 
-  pending
+  describe 'constants' do
+    it 'has the correct value for EVENT' do
+      expect(described_class::EVENT).to eq 'account_not_yet_funded'
+    end
+  end
+
+  describe '#process' do
+    let(:alert) { create :alert }
+    let(:push_creator) do
+      instance_double('PushNotifications::Creator', create: nil)
+    end
+
+    context 'no "days_since_open" present in metadata' do
+      it 'has the correct copy for alert & push notification' do
+        expect(Alert).to receive(:create).with(
+          user: user,
+          title: 'Fund your account',
+          subtitle: 'Tap here to get started funding your Zeta account',
+          event: 'account_not_yet_funded'
+        ).and_return alert
+
+        expect(PushNotifications::Creator).to receive(:new).with(
+          user: user,
+          title: 'Fund your account',
+          body: 'Tap here to get started funding your Zeta account',
+          event: 'account_not_yet_funded',
+          meta: { grouping: 'overview', alert_id: alert.id }
+        ).and_return(push_creator)
+
+        expect(push_creator).to receive(:create)
+        subject.process
+      end
+    end
+
+    context '"days_since_open" == 2 in metadata' do
+      let(:meta) { { days_since_open: 2 } }
+
+      it 'has the correct copy for alert & push notification' do
+        expect(Alert).to receive(:create).with(
+          user: user,
+          title: 'Ready To Take the Plunge Together? 💚',
+          subtitle: 'Fund your Zeta account to get your Joint Cards.',
+          event: 'account_not_yet_funded'
+        ).and_return alert
+
+        expect(PushNotifications::Creator).to receive(:new).with(
+          user: user,
+          title: 'Ready To Take the Plunge Together? 💚',
+          body: 'Fund your Zeta account to get your Joint Cards.',
+          event: 'account_not_yet_funded',
+          meta: { grouping: 'overview', alert_id: alert.id }
+        ).and_return(push_creator)
+
+        expect(push_creator).to receive(:create)
+        subject.process
+      end
+    end
+
+    context '"days_since_open" == 5 in metadata' do
+      let(:meta) { { days_since_open: 5 } }
+
+      it 'has the correct copy for alert & push notification' do
+        expect(Alert).to receive(:create).with(
+          user: user,
+          title: 'You’re almost there...',
+          subtitle: 'Tap to fund your Zeta Joint account',
+          event: 'account_not_yet_funded'
+        ).and_return alert
+
+        expect(PushNotifications::Creator).to receive(:new).with(
+          user: user,
+          title: 'You’re almost there...',
+          body: 'Tap to fund your Zeta Joint account',
+          event: 'account_not_yet_funded',
+          meta: { grouping: 'overview', alert_id: alert.id }
+        ).and_return(push_creator)
+
+        expect(push_creator).to receive(:create)
+        subject.process
+      end
+    end
+
+    context '"days_since_open" == 12 in metadata' do
+      let(:meta) { { days_since_open: 12 } }
+
+      it 'has the correct copy for alert & push notification' do
+        expect(Alert).to receive(:create).with(
+          user: user,
+          title: 'Don’t miss out on the full experience:',
+          subtitle: 'Fund your account and get your Zeta Joint Cards',
+          event: 'account_not_yet_funded'
+        ).and_return alert
+
+        expect(PushNotifications::Creator).to receive(:new).with(
+          user: user,
+          title: 'Don’t miss out on the full experience:',
+          body: 'Fund your account and get your Zeta Joint Cards',
+          event: 'account_not_yet_funded',
+          meta: { grouping: 'overview', alert_id: alert.id }
+        ).and_return(push_creator)
+
+        expect(push_creator).to receive(:create)
+        subject.process
+      end
+    end
+  end
+
+  describe '#process_async' do
+    it 'calls process' do
+      expect(subject).to receive(:process)
+      subject.process_async
+    end
+  end
 end

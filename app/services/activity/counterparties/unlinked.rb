@@ -11,12 +11,29 @@ module Activity
 
       def process
         return false if counterparty.nil? || counterparty.linked
+
+        title = '⚠️ Alert: Your credit card is unlinked.'
+
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle:
+              "We lost connection to your #{
+                counterparty.name
+              } bill. Relink it to keep updating your bill reserve.",
+            event: EVENT,
+            meta: meta.merge(grouping: 'counterparties')
+          )
+
         PushNotifications::Creator.new(
           user: user,
-          title: "Your #{counterparty.name} account is unlinked",
-          body: 'Tap to relink',
+          title: title,
+          body: 'Tap for more details',
           event: EVENT,
-          meta: meta.merge(grouping: 'counterparties')
+          meta: meta.merge(grouping: 'counterparties', alert_id: alert.id),
+          no_rollup: true,
+          priority: 'high'
         ).create
       end
 

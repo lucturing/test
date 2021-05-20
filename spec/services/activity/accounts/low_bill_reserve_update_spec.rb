@@ -16,28 +16,49 @@ RSpec.describe Activity::Accounts::LowBillReserveUpdate do
 
   describe 'contants' do
     it 'has the correct value for EVENT' do
-      expect(
-        Activity::Accounts::LowBillReserveUpdate::EVENT
-      ).to eq 'low_bill_reserve_update'
+      expect(described_class::EVENT).to eq 'low_bill_reserve_update'
     end
   end
 
   describe '#process' do
+    let(:alert) { create :alert }
+    let(:creator) do
+      PushNotifications::Creator.new(user: user, title: '', body: '', event: '')
+    end
+
+    let(:expected_title) { 'Action Recommended: Low bill reserve 🚨' }
+    let(:expected_body) { 'Is now a good time to add more funds?' }
+
+    before { expect(creator).to receive(:create) }
+
     it 'creates a push notification to the user' do
-      creator =
-        PushNotifications::Creator.new(
-          user: user, title: '', body: '', event: ''
-        )
-      expect(creator).to receive(:create)
+      expect(Alert).to receive(:create).and_return alert
+
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
-        title: '☀️ Morning Dave',
-        body:
-          'Your Zeta Joint Account balance is $1.20 and your bill reserve is low. Tap to add funds.',
-        event: Activity::Accounts::LowBillReserveUpdate::EVENT,
-        meta: { 'id' => account.id, 'balance' => 120, grouping: 'move_money' },
-        no_rollup: true
+        title: expected_title,
+        body: expected_body,
+        event: described_class::EVENT,
+        meta: {
+          'id' => account.id,
+          'balance' => 120,
+          grouping: 'move_money',
+          alert_id: alert.id
+        },
+        no_rollup: true,
+        priority: 'high'
       ).and_return creator
+      subject.process
+    end
+
+    it 'creates an alert for the user' do
+      expect(Alert).to receive(:create).with(
+        user: user,
+        title: expected_title,
+        subtitle: expected_body,
+        event: described_class::EVENT
+      ).and_return alert
+      expect(PushNotifications::Creator).to receive(:new).and_return creator
       subject.process
     end
   end

@@ -4,11 +4,24 @@ module Activity
       EVENT = 'use_card_reminder'
 
       def process
+        title = 'Give your Zeta card some love 💚'
+        body =
+          'Using your Zeta 💳 is an easy way to simplify your joint expenses'
+
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle: body,
+            event: EVENT,
+            meta: meta.merge(grouping: 'overview')
+          )
+
         PushNotifications::Creator.new(
           user: user,
-          title: "Ready to rumble?",
-          body: 'Use your Zeta 💳 for your shared money & let us handle the grunt work.',
-          meta: meta.merge(grouping: 'overview'),
+          title: title,
+          body: body,
+          meta: meta.merge(grouping: 'overview', alert_id: alert.id),
           event: EVENT
         ).create
         # add the email to use their card

@@ -14,26 +14,26 @@ module Activity
       end
 
       def process
+        return if previously_alerted?
+
         if user.push_balance_updates
+          body =
+            "#{
+              user.partner&.first_name || 'Your partner'
+            } turned on bill reserve."
           alert =
             Alert.create(
               user: user,
-              title: 'Your bill reserve was set.',
-              subtitle:
-                "#{user.partner&.first_name} set a bill reserve target.",
+              title: 'Your money just got smarter 💡',
+              subtitle: body,
               event: EVENT,
               expires_at: 5.days.from_now
             )
 
           PushNotifications::Creator.new(
             user: user,
-            title: 'Your bill reserve was set.',
-            body:
-              "#{
-                user.partner&.first_name
-              } set a bill reserve target. Your new available to spend is $#{
-                cents_to_dollars available_to_spend
-              }. 🧾",
+            title: 'Your money just got smarter 💡',
+            body: body,
             event: EVENT,
             meta: meta.merge(grouping: 'bill_reserve', alert_id: alert.id)
           ).create
@@ -42,6 +42,12 @@ module Activity
 
       def process_async
         Activity::AsyncProcessJob.perform_later(activity_event_id: id)
+      end
+
+      private
+
+      def previously_alerted?
+        Alert.where(user: user, event: EVENT).exists?
       end
     end
   end

@@ -8,13 +8,26 @@ module Activity
       end
 
       def process
-        Alert.create(
-          user: user,
-          title: 'New mobile check submitted.',
-          subtitle: 'Your check is pending.',
-          event: EVENT,
-          expires_at: 5.days.from_now
-        )
+        title = "#{deposit.creator.first_name} deposited a check 🏦"
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle:
+              "We'll let both of you know when it arrives (usually around 3 business days)",
+            event: EVENT,
+            expires_at: 5.days.from_now
+          )
+
+        if user.push_partner_alerts
+          PushNotifications::Creator.new(
+            user: user,
+            title: title,
+            body: "We'll let you both know when it arrives.",
+            event: EVENT,
+            meta: meta.merge(grouping: 'goals', alert_id: alert.id)
+          ).create
+        end
       end
 
       def process_async

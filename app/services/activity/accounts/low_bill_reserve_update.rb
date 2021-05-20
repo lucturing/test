@@ -6,23 +6,34 @@ module Activity
       EVENT = 'low_bill_reserve_update'
 
       def process
+        alert =
+          Alert.create(user: user, title: title, subtitle: body, event: EVENT)
+
         if user.push_balance_updates
           PushNotifications::Creator.new(
             user: user,
-            title: "☀️ Morning #{user.first_name}",
-            body:
-              "Your Zeta Joint Account balance is $#{
-                cents_to_dollars(meta['balance'])
-              } and your bill reserve is low. Tap to add funds.",
+            title: title,
+            body: body,
             event: EVENT,
-            meta: meta.merge(grouping: 'move_money'),
-            no_rollup: true
+            meta: meta.merge(grouping: 'move_money', alert_id: alert.id),
+            no_rollup: true,
+            priority: 'high'
           ).create
         end
       end
 
       def process_async
         process
+      end
+
+      private
+
+      def title
+        'Action Recommended: Low bill reserve 🚨'
+      end
+
+      def body
+        'Is now a good time to add more funds?'
       end
     end
   end

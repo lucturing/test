@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   extend ApiRoutes
   extend DebuggingRoutes
 
+  get '/ping' => 'application#ping'
   get '/messages' => redirect('https://card.askzeta.com/messages')
   get '/files/statement' => 'files#statement'
 
