@@ -14,7 +14,7 @@ module Activity
         end
         split_segment =
           bill_info.shared_split_data.select do |seg|
-            seg['userId'] == user.id.to_s
+            seg['userId'].to_s == user.id.to_s
           end[
             0
           ] || {}
@@ -25,39 +25,32 @@ module Activity
         total = bill_info.data.map { |seg| seg['amountInCents'] }.sum
         portion = total * (100 - contrib_perc) / 100
 
-        convo =
-          Conversation.create(
-            subject: 'FUND ACCOUNT',
-            helpdesk: true,
-            chat_enabled: true,
-            code: Conversation::GENERAL_CODE
+        title = 'Account funded 💰.'
+
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle:
+              "Hey, #{
+                sender.first_name
+              } used Zeta to help you both figure out how much to deposit each month. Your monthly contribution is #{
+                cents_to_dollars_string(portion)
+              }.",
+            event: EVENT,
+            meta: meta.merge(grouping: 'bill_reserve'),
+            expires_at: 10.days.from_now
           )
-        convo.user_conversations.create(user_id: sender.id)
-        convo.user_conversations.create(user_id: user.id)
-        msg =
-          "Hey #{user.first_name}, #{
-            sender.first_name
-          } used Zeta to help you both figure out how much to deposit each month. Your monthly contribution is #{
-            cents_to_dollars_string(portion)
-          }. They've already setup their contribution. Let me know if you need help doing the same."
-        Comment.create(
-          body: msg, creator: Admin.system_account, conversation: convo
-        )
 
-        Comment.create(
-          body: 'Tap to set up transfer',
-          creator: Admin.system_account,
-          conversation: convo,
-          link_target: 'zeta:fund_account_partner'
-        )
-
-        Alert.create(
-          user: user,
-          title: "#{sender.first_name} funded the account.",
-          subtitle: "Now it's your turn. Tap to set up your contribution",
-          event: EVENT,
-          expires_at: 10.days.from_now
-        )
+        if user.push_partner_alerts?
+          PushNotifications::Creator.new(
+            user: user,
+            title: title,
+            body: "Now it's your turn. Tap to set up your contribution.",
+            event: EVENT,
+            meta: meta.merge(grouping: 'bill_reserve', alert_id: alert.id)
+          ).create
+        end
       end
 
       def process_async

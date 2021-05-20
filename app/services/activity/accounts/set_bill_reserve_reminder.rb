@@ -1,0 +1,44 @@
+module Activity
+  module Accounts
+    class SetBillReserveReminder < Activity::Base
+      include ApplicationHelper
+
+      EVENT = 'set_bill_reserve_reminder'
+
+      def process
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle: body,
+            event: EVENT,
+            meta: { grouping: 'bill_reserve' }
+          )
+
+        if user.push_balance_updates
+          PushNotifications::Creator.new(
+            user: user,
+            title: title,
+            body: body,
+            event: EVENT,
+            meta: meta.merge(grouping: 'bill_reserve', alert_id: alert.id)
+          ).create
+        end
+      end
+
+      def process_async
+        process
+      end
+
+      private
+
+      def title
+        '💡 Zeta Insider Tip: Let’s Prep'
+      end
+
+      def body
+        'Get ahead of the game and set up your Bill Reserve now'
+      end
+    end
+  end
+end

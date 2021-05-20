@@ -39,6 +39,7 @@ class GraphqlController < ApplicationController
       {
         current_user: current_user,
         current_admin: current_admin,
+        app_version: request.headers['HTTP_APPVERSION'],
         cookies: cookies,
         request_ip: request&.ip,
         log_params: {

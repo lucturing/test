@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Accounts::CardOnItsWay do
   let!(:user) { create(:user) }
@@ -7,24 +8,27 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
   end
   let(:subject) { described_class.new(activity_event: event) }
 
-  describe '#process' do
-    it 'creates an alert for the user' do
-      expect { subject.process }.to change(Alert, :count).by(1)
-      alert = user.reload.alerts.last
-      expect(alert.title).to eq 'Your cards are on their way'
-      expect(alert.event).to eq Activity::Accounts::CardOnItsWay::EVENT
-      expect(
-        alert.subtitle
-      ).to eq 'Look out for a green envelope over the next 7 days.'
-      expect(alert.expires_at).to_not eq nil
-    end
+  let(:title) { '💳  Made with Love 💳' }
 
-    it 'sends them an email their card is on the way' do
-      mail_obj = CardMailer.sent(user: user)
-      expect(mail_obj).to receive(:deliver)
-      expect(CardMailer).to receive(:sent).with(user: user).and_return mail_obj
-      subject.process
+  it 'sends them an email their card is on the way' do
+    mail_obj = CardMailer.sent(user: user)
+    expect(mail_obj).to receive(:deliver)
+    expect(CardMailer).to receive(:sent).with(user: user).and_return mail_obj
+    subject.process
+  end
+
+  it_behaves_like 'an activity that creates an alert' do
+    let(:body) do
+      "Get excited! We’re preparing your Zeta cards now.\nLook out for a green envelope over the next 7 days."
     end
+    let(:expires_at) { 5.days.from_now }
+  end
+
+  it_behaves_like 'an activity that creates a push notification' do
+    let(:body) { 'Get excited! We’re preparing your Zeta cards now.' }
+    let(:meta) { { alert_id: alert.id, grouping: 'overview' } }
+    let(:no_rollup) { true }
+    let(:priority) { nil }
   end
 
   describe '#process_async' do

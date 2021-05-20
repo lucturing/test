@@ -6,11 +6,8 @@ module Activity
       EVENT = 'holiday_valentines_day'
 
       def process
-        title = "Happy Valentine's Day"
-        body =
-          "Send #{
-            user.partner&.first_name || 'your partner'
-          } some love. Tap to send a love note."
+        title = 'Happy Valentines Day ❤️'
+        body = "Send #{user.partner&.first_name || 'your partner'} some love."
         alert =
           Alert.create(
             user: user,
@@ -24,7 +21,8 @@ module Activity
           title: title,
           body: body,
           event: EVENT,
-          meta: meta.merge(alert_id: alert.id)
+          meta: meta.merge(alert_id: alert.id),
+          priority: 'high'
         ).create
       end
 

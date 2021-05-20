@@ -58,11 +58,9 @@ RSpec.describe Activity::Goals::RecurringTransferCreated do
       expect(pn).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
         user: partner,
-        title: "#{user.first_name} setup an auto-save.",
+        title: "#{user.first_name} set up an auto-save 🏦",
         body:
-          "#{
-            user.first_name
-          } setup an auto-save for My Goal goal. Tap to view.",
+          "#{user.first_name} set up an auto-save for #{goal.nickname} goal.",
         event: 'goal_recurring_transfer_created',
         meta: {
           alert_id: a_kind_of(Integer),

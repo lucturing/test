@@ -39,7 +39,9 @@ RSpec.describe Activity::Users::PartnerClaimed do
       expect { subject.process }.to change(Alert, :count).by(2)
       alert = user.reload.alerts.last
       expect(alert.title).to eq 'Dave is on board!'
-      expect(alert.subtitle).to eq 'Tap here to send Dave some ❤'
+      expect(
+        alert.subtitle
+      ).to eq 'Team work makes the dream work. Zeta makes it easy to send Dave a note.'
       expect(alert.event).to eq Activity::Users::PartnerClaimed::EVENT
     end
 

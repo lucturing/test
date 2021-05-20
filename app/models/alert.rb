@@ -38,6 +38,7 @@ class Alert < ApplicationRecord
   enum context: { informative: 'informative', actionable: 'actionable' }
 
   scope :active, -> { all.undismissed.unactioned.unexpired.undeleted }
+
   scope :undeleted, -> { where(deleted_at: nil) }
   scope :unread, -> { where(read_at: nil) }
   scope :undismissed, -> { where(dismissed_at: nil) }
@@ -62,16 +63,29 @@ class Alert < ApplicationRecord
     return 'deleted' if deleted_at.present?
     return 'actioned' if actioned_at.present?
     return 'dismissed' if dismissed_at.present?
-    return 'read' if read_at.present?
     return 'expired' if expired_at.present?
     return 'active'
   end
 
+  def cta
+    ::Alerts::Todo.cta_for(self)
+  end
+
+  def alert_context
+    todo? ? 'todo' : 'fyi'
+  end
+
+  def todo?
+    status == 'active' && actionable?
+  end
+
   def dismiss!
+    read!
     update(dismissed_at: Time.current)
   end
 
   def action!
+    read!
     update(actioned_at: Time.current)
   end
 
@@ -80,6 +94,7 @@ class Alert < ApplicationRecord
   end
 
   def delete!
+    read!
     update(deleted_at: Time.current)
   end
 

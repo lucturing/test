@@ -15,7 +15,7 @@ module Activity
         alert =
           Alert.create(
             user: user,
-            title: 'Congrats, you made it! 🥳',
+            title: 'Congrats, you made it! 🥳!',
             subtitle: alert_body,
             event: EVENT,
             meta: meta,
@@ -24,59 +24,40 @@ module Activity
 
         PushNotifications::Creator.new(
           user: user,
-          title: 'Congrats, you made it! 🥳',
-          body:
-            "#{goal.nickname} goal is at #{
-              goal.funded_perc
-            }%. Tap to celebrate with #{
-              user.partner&.first_name || 'your partner'
-            }.",
+          title: 'Congrats, you made it! 🥳!',
+          body: "You and #{partner_name} reached your goal!",
           event: EVENT,
-          meta: meta.merge('grouping' => 'goal_complete', alert_id: alert.id)
+          meta: meta.merge('grouping' => 'goal_complete', alert_id: alert.id),
+          priority: 'high'
         ).create
       end
 
       def alert_body
         source = goal.goal_ledger_items.order(created_at: :desc).first&.source
 
-        body =
-          "#{goal.nickname} goal is at #{
-            goal.funded_perc
-          }%. Tap to celebrate with #{
-            user.partner&.first_name || 'your partner'
-          }. 🥂"
-
         if source && source.is_a?(Tran) && source.credit? && source.transfer
           if source.transfer.creator_id == user.id
             "You deposited #{
               cents_to_dollars_string source.amount_in_cents
-            } to #{
-              goal.nickname
-            } which means you've reached your goal! Tap to celebrate with #{
-              user.partner&.first_name || 'your partner'
-            }. 🥂"
+            } to #{goal.nickname} which means you've reached your goal!"
           elsif source.transfer.creator_id == user.partner&.id
-            "#{user.partner&.first_name || 'Your partner'} deposited #{
+            "#{partner_name} deposited #{
               cents_to_dollars_string source.amount_in_cents
-            } to #{
-              goal.nickname
-            } which means you've reached your goal! Tap to celebrate with #{
-              user.partner&.first_name || 'your partner'
-            }. 🥂"
+            } to #{goal.nickname} which means you've reached your goal!"
           else
             ''
           end
         else
-          "#{goal.nickname} goal is at #{
-            goal.funded_perc
-          }%. Tap to celebrate with #{
-            user.partner&.first_name || 'your partner'
-          }. 🥂"
+          "You and #{partner_name} have reached your #{goal.nickname} goal!"
         end
       end
 
       def process_async
         process
+      end
+
+      def partner_name
+        @partner_name ||= user.partner&.first_name || 'Your partner'
       end
     end
   end

@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Counterparties::VerificationReminder do
   let!(:user) { create(:user) }
@@ -35,21 +36,24 @@ RSpec.describe Activity::Counterparties::VerificationReminder do
   end
 
   describe '#process' do
-    it 'creates a push notification to the user' do
-      creator =
-        PushNotifications::Creator.new(
-          user: user, title: '', body: '', event: ''
-        )
-      expect(creator).to receive(:create)
-      expect(PushNotifications::Creator).to receive(:new).with(
-        user: user,
-        title: 'Finish linking your account',
-        body:
-          'Check your Chase for two small deposits and enter the amounts in Zeta.',
-        event: Activity::Counterparties::VerificationReminder::EVENT,
-        meta: { 'id' => counterparty.id, grouping: 'counterparties' }
-      ).and_return creator
-      subject.process
+    it_behaves_like 'an activity that creates an alert' do
+      let(:title) { '⚠️ Alert: Verification needed' }
+      let(:body) do
+        "Micro deposits have posted so it's time to verify your linked account."
+      end
+      let(:meta) { event.meta.merge(grouping: 'counterparties') }
+    end
+
+    it_behaves_like 'an activity that creates a push notification' do
+      let(:title) { '⚠️ Alert: Verification needed' }
+      let(:body) do
+        "Micro deposits have posted so it's time to verify your linked account."
+      end
+      let(:meta) do
+        event.meta.merge(alert_id: alert.id, grouping: 'counterparties')
+      end
+      let(:no_rollup) { true }
+      let(:priority) { 'high' }
     end
 
     it 'returns false if the counterparty cant be located or doesnt belong to the user' do

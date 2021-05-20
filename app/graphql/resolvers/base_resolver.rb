@@ -1,5 +1,9 @@
 module Resolvers
   class BaseResolver < GraphQL::Schema::Resolver
+    def current_app_version
+      @context[:app_version]
+    end
+
     def current_user
       @context[:current_user]
     end

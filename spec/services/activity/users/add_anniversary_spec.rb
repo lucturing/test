@@ -1,7 +1,8 @@
 require 'rails_helper'
+require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Users::AddAnniversary do
-  let!(:user) { create(:user) }
+  let!(:user) { create(:user, :with_partner) }
   let(:event) { ActivityEvent.new(user: user, event: 'add_anniversary') }
   let(:subject) { described_class.new(activity_event: event) }
 
@@ -12,15 +13,24 @@ RSpec.describe Activity::Users::AddAnniversary do
   end
 
   describe '#process' do
-    it 'creates an alert for the user' do
-      expect { subject.process }.to change(Alert, :count).by(1)
-      a = user.reload.alerts.last
-      expect(a.title).to eq "When's your anniversary?"
-      expect(
-        a.subtitle
-      ).to eq "Tell us your love story and we'll share the love."
-      expect(a.event).to eq Activity::Users::AddAnniversary::EVENT
-      expect(a.expires_at.to_i).to eq 15.days.from_now.to_i
+    it_behaves_like 'an activity that creates an alert' do
+      let(:title) do
+        "When's your & #{user.partner.first_name.possessive} special day? 🗓️"
+      end
+      let(:body) do
+        'Tell us your anniversary date so we can mark our calendar!'
+      end
+      let(:expires_at) { 15.days.from_now }
+    end
+
+    it_behaves_like 'an activity that creates a push notification' do
+      let(:title) do
+        "When's your & #{user.partner.first_name.possessive} special day? 🗓️"
+      end
+      let(:body) do
+        'Tell us your anniversary date so we can mark our calendar!'
+      end
+      let(:meta) { event.meta.merge(alert_id: alert.id, grouping: 'overview') }
     end
   end
 

@@ -46,7 +46,6 @@ RSpec.describe Activity::Conversations::NewComment do
             grouping: 'messages',
             'async' => true,
             'id' => comment.id,
-            badge_count: 0,
             alert_id: a_kind_of(Integer)
           }
         ).and_return creator

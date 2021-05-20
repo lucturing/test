@@ -45,7 +45,14 @@ module Mutations
         account.update_bill_reserve_window(days: bill_reserve_window_days)
       end
 
-      account.save
+      if account.save && account.saved_change_to_bill_reserve_window_days
+        ::ActivityEvent.create(
+          event: Activity::Accounts::BillReserveChanged::EVENT,
+          user: current_user.partner,
+          meta: { id: account.id, async: true }
+        )
+      end
+
       OpenStruct.new(account: account, errors: [])
     end
   end

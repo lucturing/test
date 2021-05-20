@@ -2,59 +2,68 @@ require 'rails_helper'
 
 RSpec.describe Accounts::FundAccountJob, type: :job do
   include ActiveJob::TestHelper
+
+  let(:two_days_ago) { 2.days.ago.beginning_of_day }
+  let(:five_days_ago) { 5.days.ago.beginning_of_day }
+  let(:twelve_days_ago) { 12.days.ago.beginning_of_day }
+
+  let!(:unfunded_two_day) do
+    create(:account, created_at: two_days_ago, initially_funded_at: nil)
+  end
+
   let!(:unfunded_five_day) do
+    create(:account, created_at: five_days_ago, initially_funded_at: nil)
+  end
+
+  let!(:unfunded_twelve_day) do
+    create(:account, created_at: twelve_days_ago, initially_funded_at: nil)
+  end
+
+  let!(:funded_two_day) do
     create(
       :account,
-      created_at: 5.days.ago.beginning_of_day, initially_funded_at: nil
+      created_at: two_days_ago, initially_funded_at: Time.current
     )
   end
-  let!(:unfunded_fifteen_day) do
-    create(
-      :account,
-      created_at: 15.days.ago.beginning_of_day, initially_funded_at: nil
-    )
-  end
-  let!(:funded_fifteen_day) do
-    create(
-      :account,
-      created_at: 15.days.ago.beginning_of_day,
-      initially_funded_at: Time.now.utc
-    )
-  end
+
   let!(:funded_five_day) do
     create(
       :account,
-      created_at: 5.days.ago.beginning_of_day, initially_funded_at: Time.now.utc
-    )
-  end
-  let!(:unfunded_fifteen_day_with_xfer) do
-    create(
-      :account,
-      created_at: 15.days.ago.beginning_of_day, initially_funded_at: nil
-    )
-  end
-  let!(:unfunded_five_day_with_xfer) do
-    create(
-      :account,
-      created_at: 5.days.ago.beginning_of_day, initially_funded_at: nil
+      created_at: five_days_ago, initially_funded_at: Time.current
     )
   end
 
-  let!(:Transfer) do
+  let!(:funded_twelve_day) do
+    create(
+      :account,
+      created_at: twelve_days_ago, initially_funded_at: Time.current
+    )
+  end
+
+  let!(:unfunded_two_day_with_xfer) do
+    create(:account, created_at: two_days_ago, initially_funded_at: nil)
+  end
+
+  let!(:unfunded_five_day_with_xfer) do
+    create(:account, created_at: five_days_ago, initially_funded_at: nil)
+  end
+
+  let!(:unfunded_twelve_day_with_xfer) do
+    create(:account, created_at: twelve_days_ago, initially_funded_at: nil)
+  end
+
+  let!(:two_day_transfer) do
     create(
       :transfer,
-      creator: unfunded_fifteen_day_with_xfer.users.first,
-      to: unfunded_fifteen_day_with_xfer,
+      creator: unfunded_two_day_with_xfer.users.first,
+      to: unfunded_two_day_with_xfer,
       amount_in_cents: 100,
       from:
-        create(
-          :counterparty,
-          creator: unfunded_fifteen_day_with_xfer.users.first
-        )
+        create(:counterparty, creator: unfunded_two_day_with_xfer.users.first)
     )
   end
 
-  let!(:Transfer2) do
+  let!(:five_day_transfer) do
     create(
       :transfer,
       creator: unfunded_five_day_with_xfer.users.first,
@@ -62,6 +71,20 @@ RSpec.describe Accounts::FundAccountJob, type: :job do
       amount_in_cents: 100,
       from:
         create(:counterparty, creator: unfunded_five_day_with_xfer.users.first)
+    )
+  end
+
+  let!(:twelve_day_transfer) do
+    create(
+      :transfer,
+      creator: unfunded_twelve_day_with_xfer.users.first,
+      to: unfunded_twelve_day_with_xfer,
+      amount_in_cents: 100,
+      from:
+        create(
+          :counterparty,
+          creator: unfunded_twelve_day_with_xfer.users.first
+        )
     )
   end
 
@@ -81,36 +104,54 @@ RSpec.describe Accounts::FundAccountJob, type: :job do
   describe '#perform' do
     it 'calls to deliver the mailers' do
       obj = described_class.new
-      expect(obj).to receive(:send_five_day)
-      expect(obj).to receive(:send_fifteen_day)
+      expect(obj).to receive(:send_alerts).with(days_since_open: 2)
+      expect(obj).to receive(:send_alerts).with(days_since_open: 5)
+      expect(obj).to receive(:send_alerts).with(days_since_open: 12)
       obj.perform
     end
   end
 
-  describe '#send_five_day' do
+  describe '#send_alerts (2 days since account open)' do
+    it 'creates an activity event for eligible accounts that are 2 days old' do
+      expect { described_class.new.send_alerts(days_since_open: 2) }.to change(
+        ActivityEvent,
+        :count
+      ).by(2)
+      events = ActivityEvent.last(2)
+      expect(events.map(&:event).uniq).to eq %w[account_not_yet_funded]
+      expect(events.map(&:user)).to match_array unfunded_two_day.users.to_a
+      expect(events.map(&:meta).uniq).to eq [
+           { 'id' => unfunded_two_day.id, 'days_since_open' => 2 }
+         ]
+    end
+  end
+
+  describe '#send_alerts (5 days since account open)' do
     it 'creates an activity event for eligible accounts that are 5 days old' do
-      expect { described_class.new.send_five_day }.to change(
+      expect { described_class.new.send_alerts(days_since_open: 5) }.to change(
         ActivityEvent,
         :count
       ).by(2)
       events = ActivityEvent.last(2)
       expect(events.map(&:event).uniq).to eq %w[account_not_yet_funded]
       expect(events.map(&:user)).to match_array unfunded_five_day.users.to_a
-      expect(events.map(&:meta).uniq).to eq [{ 'id' => unfunded_five_day.id }]
+      expect(events.map(&:meta).uniq).to eq [
+           { 'id' => unfunded_five_day.id, 'days_since_open' => 5 }
+         ]
     end
   end
 
-  describe '#send_fifteen_day' do
-    it 'creates an activity event for eligible accounts that are 15 days old' do
-      expect { described_class.new.send_fifteen_day }.to change(
+  describe '#send_alerts (12 days since account open)' do
+    it 'creates an activity event for eligible accounts that are 12 days old' do
+      expect { described_class.new.send_alerts(days_since_open: 12) }.to change(
         ActivityEvent,
         :count
       ).by(2)
       events = ActivityEvent.last(2)
       expect(events.map(&:event).uniq).to eq %w[account_not_yet_funded]
-      expect(events.map(&:user)).to match_array unfunded_fifteen_day.users.to_a
+      expect(events.map(&:user)).to match_array unfunded_twelve_day.users.to_a
       expect(events.map(&:meta).uniq).to eq [
-           { 'id' => unfunded_fifteen_day.id }
+           { 'id' => unfunded_twelve_day.id, 'days_since_open' => 12 }
          ]
     end
   end

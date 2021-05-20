@@ -4,13 +4,22 @@ RSpec.describe AlertsPresenter do
   let!(:user) { create :user }
   let!(:alert) { create :alert, :actionable, user: user, title: 'alert' }
   let!(:deleted_alert) do
-    create :alert, :actionable, :deleted, user: user, title: 'deleted'
+    create :alert,
+           :actionable,
+           :deleted,
+           user: user, title: 'deleted', source: user.accounts.last
   end
   let!(:dismissed_alert) do
-    create :alert, :actionable, :dismissed, user: user, title: 'dismissed'
+    create :alert,
+           :actionable,
+           :dismissed,
+           user: user, title: 'dismissed', source: create(:goal)
   end
   let!(:actioned_alert) do
-    create :alert, :actionable, :actioned, user: user, title: 'actioned'
+    create :alert,
+           :actionable,
+           :actioned,
+           user: user, title: 'actioned', source: create(:tran)
   end
   let!(:expired_alert) do
     create :alert, :actionable, :expired, user: user, title: 'expired'
@@ -81,46 +90,67 @@ RSpec.describe AlertsPresenter do
     end
   end
 
-  describe 'context argument' do
-    context 'when nil' do
-      let(:presenter) { described_class.new(user: user) }
-      it 'returns all undeleted, unexpired, undismissed alerts for the user' do
+  describe 'access to alerts v2' do
+    let(:presenter) do
+      described_class.new(user: user, app_version: app_version)
+    end
+    let(:expected_presentation) do
+      lambda do |alert|
+        alert.reload
+        {
+          id: alert.id.to_s,
+          title: alert.title,
+          event: alert.event,
+          source_id: alert.source_id,
+          source_type: alert.source_type,
+          dismissed_at: alert.dismissed_at,
+          actioned_at: alert.actioned_at,
+          expires_at: alert.expires_at,
+          expired_at: alert.expired_at,
+          read_at: alert.read_at,
+          meta: alert.meta,
+          created_at: alert.created_at,
+          subtitle: alert.subtitle,
+          status: alert.status,
+          ids: [alert.id],
+          source: alert.source,
+          cta: ::Alerts::Todo.cta_for(alert),
+          alert_context: alert.todo? ? 'todo' : 'fyi'
+        }
+      end
+    end
+
+    context 'when alerts v2 is unsupported' do
+      let(:app_version) { nil }
+
+      it 'returns all undeleted, unexpired, undismissed, unactioned alerts for the user' do
         expected =
           [
             alert,
             read_alert,
             informative_alert,
             read_informative_alert
-          ].map { |a| presenter.present_single(a.reload) }
+          ].sort_by(&:updated_at).reverse.map { |a| expected_presentation[a] }
 
-        expect(presenter.present).to contain_exactly(*expected)
+        expect(presenter.present).to eq(expected)
       end
     end
 
-    context 'when "todo"' do
-      let(:presenter) { described_class.new(user: user, context: 'todo') }
+    context 'when alerts v2 is supported' do
+      let(:app_version) { '2.7.5' }
 
-      it 'returns all undeleted, unactioned, undismissed, unexpired "actionable" alerts for the user' do
-        expected =
-          [alert, read_alert].map { |a| presenter.present_single(a.reload) }
-
-        expect(presenter.present).to contain_exactly(*expected)
-      end
-    end
-
-    context 'when "fyi"' do
-      let(:presenter) { described_class.new(user: user, context: 'fyi') }
-
-      it 'returns all undeleted "informative" alerts, along with "actionable" alerts that are unactioned, undismissed, and unexpired for the user' do
+      it 'returns all undeleted, unexpired alerts for the user' do
         expected =
           [
-            dismissed_alert,
-            actioned_alert,
+            alert,
+            read_alert,
             informative_alert,
-            read_informative_alert
-          ].map { |a| presenter.present_single(a.reload) }
+            read_informative_alert,
+            dismissed_alert,
+            actioned_alert
+          ].sort_by(&:updated_at).reverse.map { |a| expected_presentation[a] }
 
-        expect(presenter.present).to contain_exactly(*expected)
+        expect(presenter.present).to eq(expected)
       end
     end
   end

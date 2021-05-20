@@ -9,101 +9,46 @@ module Activity
         @transfer ||= Transfer.find_by(id: meta['id'])
       end
 
-      def alert_body
-        if transfer.creator_id == user.id
-          if transfer.recurring_transfer_id
-            "Your #{
-              transfer.recurring_transfer.frequency.humanize(capitalize: false)
-            } transfer for #{
-              cents_to_dollars_string transfer.amount_in_cents
-            } was not completed. Tap for more information."
-          else
-            "Your transfer for #{
-              cents_to_dollars_string transfer.amount_in_cents
-            } was not completed. Tap for more information."
-          end
-        else
-          if transfer.recurring_transfer_id
-            "#{name_as_ownership transfer.creator.first_name} #{
-              transfer.recurring_transfer.frequency.humanize(capitalize: false)
-            } transfer for #{
-              cents_to_dollars_string transfer.amount_in_cents
-            } was not completed. Tap for more information."
-          else
-            "#{name_as_ownership transfer.creator.first_name} transfer for #{
-              cents_to_dollars_string transfer.amount_in_cents
-            } was not completed. Tap for more information."
-          end
-        end
-      end
-
-      def push_body
-        if transfer.creator_id == user.id
-          if transfer.recurring_transfer_id
-            "There aren't enough funds to complete your #{
-              transfer.recurring_transfer.frequency.humanize(capitalize: false)
-            } #{
-              cents_to_dollars_string transfer.amount_in_cents
-            } transfer. Tap here to add funds."
-          else
-            "There aren't enough funds to complete your #{
-              cents_to_dollars_string transfer.amount_in_cents
-            } transfer. Tap here to add funds."
-          end
-        else
-          if transfer.recurring_transfer_id
-            "There aren't enough funds to complete #{
-              name_as_ownership transfer.creator.first_name
-            } #{
-              transfer.recurring_transfer.frequency.humanize(capitalize: false)
-            } #{
-              cents_to_dollars_string transfer.amount_in_cents
-            } transfer. Tap here to add funds."
-          else
-            "There aren't enough funds to complete #{
-              name_as_ownership transfer.creator.first_name
-            } #{
-              cents_to_dollars_string transfer.amount_in_cents
-            } transfer. Tap here to add funds."
-          end
-        end
-      end
-
-      def title
-        if transfer.creator_id == user.id
-          'Your transfer was canceled'
-        else
-          "#{
-            name_as_ownership transfer.creator.first_name
-          } transfer was canceled"
-        end
-      end
-
       def process
         return unless transfer
+        # TODO: Separate informative alert to be added for partner
+        return unless transfer.creator_id == user.id
+
         alert =
           Alert.create(
             user: user,
-            title: title,
-            subtitle: alert_body,
+            title: '⚠️ Alert: Transfer returned',
+            subtitle: 'Your transfer was returned. Tap here for more info.',
             event: event,
+            source: transfer,
             meta: meta.merge(grouping: 'transfers')
           )
         PushNotifications::Creator.new(
           user: user,
-          title: title,
-          body: push_body,
+          title: '⚠️ Alert: Transfer returned',
+          body: 'Tap for more details',
           event: EVENT,
-          meta: meta.merge(grouping: 'transfers', alert_id: alert.id)
+          meta: meta.merge(grouping: 'transfers', alert_id: alert.id),
+          no_rollup: true,
+          priority: 'high'
         ).create
 
-        if transfer.creator.id == user.id
-          TransferMailer.returned(transfer: transfer, user: user).deliver
-        end
+        TransferMailer.error(transfer: transfer, user: user).deliver
       end
 
       def process_async
         process
+      end
+
+      private
+
+      def transfer_frequency
+        if transfer.recurring_transfer_id
+          transfer.recurring_transfer.frequency.humanize(capitalize: false) +
+            ' '
+        else
+          nil
+        end
       end
     end
   end

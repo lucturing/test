@@ -14,30 +14,50 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
 
   describe 'contants' do
     it 'has the correct value for EVENT' do
-      expect(
-        Activity::Accounts::LowBalanceUpdate::EVENT
-      ).to eq 'low_balance_update'
+      expect(described_class::EVENT).to eq 'low_balance_update'
     end
   end
 
   describe '#process' do
+    let(:alert) { create :alert }
+    let(:creator) do
+      PushNotifications::Creator.new(user: user, title: '', body: '', event: '')
+    end
+
+    let(:expected_title) { '⚠️ Low Balance Alert' }
+    let(:expected_body) do
+      'Your Zeta Joint Cards balance is under $40. Top up your account.'
+    end
+
+    before { expect(creator).to receive(:create) }
+
     it 'creates a push notification to the user' do
-      creator =
-        PushNotifications::Creator.new(
-          user: user, title: '', body: '', event: ''
-        )
-      expect(creator).to receive(:create)
+      expect(Alert).to receive(:create).and_return alert
+
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
-        title: 'Low balance',
-        body:
-          'Your balance is -$1.20. Tap to send money to your Zeta account 🧾',
-        event: Activity::Accounts::LowBalanceUpdate::EVENT,
+        title: expected_title,
+        body: expected_body,
+        event: described_class::EVENT,
         meta: {
-          'account_id' => account.id, 'balance' => -120, grouping: 'move_money'
+          'account_id' => account.id,
+          'balance' => -120,
+          grouping: 'move_money',
+          alert_id: alert.id
         },
         no_rollup: true
       ).and_return creator
+      subject.process
+    end
+
+    it 'creates an alert for the user' do
+      expect(Alert).to receive(:create).with(
+        user: user,
+        title: expected_title,
+        subtitle: expected_body,
+        event: described_class::EVENT
+      ).and_return alert
+      expect(PushNotifications::Creator).to receive(:new).and_return creator
       subject.process
     end
   end

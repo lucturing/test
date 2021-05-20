@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Accounts::BillReserveChanged do
   let(:account) { create(:account) }
@@ -21,43 +22,24 @@ RSpec.describe Activity::Accounts::BillReserveChanged do
   end
 
   describe '#process' do
-    before do
-      allow_any_instance_of(Account).to receive(:balances).and_return OpenStruct
-                                      .new(available_checking_balance: 12_345)
-    end
-    it 'creates a push notification to the user' do
-      creator =
-        PushNotifications::Creator.new(
-          user: user, title: '', body: '', event: ''
-        )
-      expect(creator).to receive(:create)
-      expect(PushNotifications::Creator).to receive(:new).with(
-        user: user,
-        title: 'Your bill reserve was set.',
-        body:
-          "#{
-            user.partner.first_name
-          } set a bill reserve target. Your new available to spend is $123.45. 🧾",
-        event: Activity::Accounts::BillReserveChanged::EVENT,
-        meta: {
-          'id' => account.id,
-          grouping: 'bill_reserve',
-          alert_id: a_kind_of(Integer)
-        }
-      ).and_return creator
+    it 'will only alert the user once' do
+      expect(Alert).to receive(:create).exactly(1).times.and_call_original
+      subject.process
+      subject.process
       subject.process
     end
 
-    it 'creates an alert for the user' do
-      Timecop.freeze do
-        expect(Alert).to receive(:create).with(
-          user: user,
-          title: 'Your bill reserve was set.',
-          subtitle: "#{partner.first_name} set a bill reserve target.",
-          event: Activity::Accounts::BillReserveChanged::EVENT,
-          expires_at: 5.days.from_now
-        ).and_call_original
-        subject.process
+    it_behaves_like 'an activity that creates an alert' do
+      let(:title) { 'Your money just got smarter 💡' }
+      let(:body) { "#{partner.first_name} turned on bill reserve." }
+      let(:expires_at) { 5.days.from_now }
+    end
+
+    it_behaves_like 'an activity that creates a push notification' do
+      let(:title) { 'Your money just got smarter 💡' }
+      let(:body) { "#{partner.first_name} turned on bill reserve." }
+      let(:meta) do
+        event.meta.merge(alert_id: alert.id, grouping: 'bill_reserve')
       end
     end
   end

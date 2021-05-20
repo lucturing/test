@@ -19,21 +19,21 @@ module Activity
         alert =
           Alert.create(
             user: user,
-            title:
-              "#{rt.creator.first_name} setup an auto-save for #{
+            title: "#{rt.creator.first_name} set up an auto-save 🏦",
+            subtitle:
+              "#{rt.creator.first_name} set up an auto-save for #{
                 goal.nickname
               } goal.",
-            subtitle: 'See goal.',
             event: EVENT,
             meta: meta.merge(grouping: 'goals'),
             source: goal
           )
         if user.push_partner_alerts
-          title = "#{rt.creator.first_name} setup an auto-save."
+          title = "#{rt.creator.first_name} set up an auto-save 🏦"
           body =
-            "#{rt.creator.first_name} setup an auto-save for #{
+            "#{rt.creator.first_name} set up an auto-save for #{
               goal.nickname
-            } goal. Tap to view."
+            } goal."
 
           PushNotifications::Creator.new(
             user: user,

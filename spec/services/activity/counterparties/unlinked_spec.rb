@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Counterparties::Unlinked do
   let!(:user) { create(:user) }
@@ -29,20 +30,22 @@ RSpec.describe Activity::Counterparties::Unlinked do
   end
 
   describe '#process' do
-    it 'creates a push notification to the user' do
-      creator =
-        PushNotifications::Creator.new(
-          user: user, title: '', body: '', event: ''
-        )
-      expect(creator).to receive(:create)
-      expect(PushNotifications::Creator).to receive(:new).with(
-        user: user,
-        title: 'Your Awesome account is unlinked',
-        body: 'Tap to relink',
-        event: Activity::Counterparties::Unlinked::EVENT,
-        meta: { 'id' => counterparty.id, grouping: 'counterparties' }
-      ).and_return creator
-      subject.process
+    it_behaves_like 'an activity that creates an alert' do
+      let(:title) { '⚠️ Alert: Your credit card is unlinked.' }
+      let(:body) do
+        'We lost connection to your Awesome bill. Relink it to keep updating your bill reserve.'
+      end
+      let(:meta) { event.meta.merge(grouping: 'counterparties') }
+    end
+
+    it_behaves_like 'an activity that creates a push notification' do
+      let(:title) { '⚠️ Alert: Your credit card is unlinked.' }
+      let(:body) { 'Tap for more details' }
+      let(:meta) do
+        event.meta.merge(alert_id: alert.id, grouping: 'counterparties')
+      end
+      let(:priority) { 'high' }
+      let(:no_rollup) { true }
     end
 
     it 'returns false if the counterparty cant be located or doesnt belong to the user' do

@@ -34,12 +34,7 @@ module Activity
           title: 'Zeta sent you a message',
           body: comment.stripped_body,
           event: EVENT,
-          meta:
-            meta.merge(
-              grouping: 'messages',
-              badge_count: user.unread_conversations.for_chat.count,
-              alert_id: alert.id
-            )
+          meta: meta.merge(grouping: 'messages', alert_id: alert.id)
         ).create
 
         @digest =
