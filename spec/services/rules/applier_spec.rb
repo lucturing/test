@@ -39,13 +39,21 @@ RSpec.describe Rules::Applier do
         expect(tx.applied_rule_ids).to eq [rule.id.to_s]
       end
 
+      it 'doesnt apply the rule if the user edited the category on the tx' do
+        tx.update(category_editor_id: user.id)
+        expect(tx.category_id).to_not eq category.id
+        subject.process
+        expect(tx.reload.category_id).to_not eq category.id
+        expect(tx.applied_rule_ids).to eq []
+      end
+
       it 'doesnt apply the rule if the category no longer exists' do
         expect(rule.deleted_at).to eq nil
         expect(tx.category_id).to_not eq category.id
         category.destroy
         expect { subject.process }.to change(ErrorLog, :count).by(1)
         expect(tx.reload.category_id).to_not eq category.id
-        expect(tx.applied_rule_ids).to eq [rule.id.to_s]
+        expect(tx.applied_rule_ids).to eq []
         expect(rule.reload.deleted_at).to_not eq nil
       end
     end

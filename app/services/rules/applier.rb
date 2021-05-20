@@ -18,18 +18,19 @@ module Rules
       else
         nil
       end
-      tx.update(
-        applied_rule_ids:
-          (tx.applied_rule_ids.map(&:to_i) + [rule.id]).uniq.compact
-      )
       tx
     end
 
     def apply_category
+      return false if tx.category_editor_id # dont override user settings
       effect.map do |attribute, value|
         if attribute == 'category_id'
           if Category.where(id: value).exists?
-            tx.update(category_id: value)
+            tx.update(
+              category_id: value,
+              applied_rule_ids:
+                (tx.applied_rule_ids.map(&:to_i) + [rule.id]).uniq.compact
+            )
           else
             ErrorLog.create(
               location: 'Rules::Applier#apply_category',
@@ -54,7 +55,7 @@ module Rules
     end
 
     def apply_to_bill(bill_id:)
-      return false if tx.bill_payment_id || tx.credit?
+      return false if tx.bill_payment_id || tx.goal_id || tx.credit?
 
       bill = Bill.where(creator_id: tx.account.user_ids).find_by(id: bill_id)
       return unless bill && bill.active?
@@ -64,13 +65,18 @@ module Rules
       return unless bp && bp.trans.empty?
 
       ActiveRecord::Base.transaction do
-        tx.update(bill_payment_id: bp.id)
+        tx.update(
+          bill_payment_id: bp.id,
+          applied_rule_ids:
+            (tx.applied_rule_ids.map(&:to_i) + [rule.id]).uniq.compact
+        )
+
         bp.update(transaction_appeared_at: tx.created_at)
       end
     end
 
     def apply_to_goal(goal_id:)
-      return false if tx.goal_id
+      return false if tx.goal_id || tx.bill_payment_id
       goal = Goal.where(creator_id: tx.account.user_ids).find_by(id: goal_id)
       return unless goal && goal.active?
       li = nil
@@ -95,7 +101,15 @@ module Rules
               goal.reload.balance_in_cents + tx.amount_in_cents.abs
           )
       end
-      li.persisted? ? tx.update(goal_id: goal.id) : false
+      if li.persisted?
+        tx.update(
+          goal_id: goal.id,
+          applied_rule_ids:
+            (tx.applied_rule_ids.map(&:to_i) + [rule.id]).uniq.compact
+        )
+      else
+        false
+      end
     end
   end
 end
