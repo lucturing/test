@@ -6,6 +6,7 @@ module Types
       SecureRandom.hex
     end
     field :payments, [Types::BillPaymentType], null: true
+    field :transfers, [Types::TransferType], null: true
     field :page_count, Integer, null: true
   end
 end
