@@ -22,6 +22,7 @@ module Activity
           body: message,
           event: EVENT,
           no_rollup: true,
+          priority: 'high',
           meta: meta.merge(grouping: 'overview', alert_id: alert.id)
         ).create
         UserMailer.anniversary(user: user).deliver

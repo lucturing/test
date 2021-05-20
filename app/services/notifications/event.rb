@@ -6,6 +6,7 @@ module Notifications
     ACCOUNT_UPDATED = 'account.updated'
     BILL_PAYMENT_SAVED = 'bill_payment.saved'
     GOAL_LEDGER_ITEM_SAVED = 'goal_ledger_item.saved'
+    ACCOUNT_APPROVED = 'account.approved'
 
     class << self
       def instrument(event_name, **payload)

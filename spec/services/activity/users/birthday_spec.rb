@@ -20,7 +20,7 @@ RSpec.describe Activity::Users::Birthday do
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
-        title: 'Happy Birthday',
+        title: "Happy Birthday #{user.first_name}",
         body: "And you thought we forgot. Here's to more cake! 🍰",
         event: Activity::Users::Birthday::EVENT,
         no_rollup: true,
@@ -33,7 +33,7 @@ RSpec.describe Activity::Users::Birthday do
       Timecop.freeze do
         expect { subject.process }.to change(Alert, :count).by(1)
         a = user.reload.alerts.last
-        expect(a.title).to eq 'Happy Birthday'
+        expect(a.title).to eq "Happy Birthday #{user.first_name}"
         expect(
           a.subtitle
         ).to eq "And you thought we forgot. Here's to more cake! 🍰"

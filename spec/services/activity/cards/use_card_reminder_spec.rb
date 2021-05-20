@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Cards::UseCardReminder do
   let(:account) { create(:account) }
@@ -18,21 +19,20 @@ RSpec.describe Activity::Cards::UseCardReminder do
   end
 
   describe '#process' do
-    it 'creates a push notification to the user' do
-      creator =
-        PushNotifications::Creator.new(
-          user: user, title: '', body: '', event: ''
-        )
-      expect(creator).to receive(:create)
-      expect(PushNotifications::Creator).to receive(:new).with(
-        user: user,
-        title: 'Ready to rumble?',
-        body:
-          'Use your Zeta 💳 for your shared money & let us handle the grunt work.',
-        event: Activity::Cards::UseCardReminder::EVENT,
-        meta: { 'card_id' => card.id, grouping: 'overview' }
-      ).and_return creator
-      subject.process
+    it_behaves_like 'an activity that creates an alert' do
+      let(:title) { 'Give your Zeta card some love 💚' }
+      let(:body) do
+        'Using your Zeta 💳 is an easy way to simplify your joint expenses'
+      end
+      let(:meta) { event.meta.merge(grouping: 'overview') }
+    end
+
+    it_behaves_like 'an activity that creates a push notification' do
+      let(:title) { 'Give your Zeta card some love 💚' }
+      let(:body) do
+        'Using your Zeta 💳 is an easy way to simplify your joint expenses'
+      end
+      let(:meta) { event.meta.merge(alert_id: alert.id, grouping: 'overview') }
     end
 
     it 'sends them the reminder to use card email' do

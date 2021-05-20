@@ -27,10 +27,11 @@ RSpec.describe Activity::Holidays::ValentinesDay do
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
-        title: "Happy Valentine's Day",
-        body: 'Send your partner some love. Tap to send a love note.',
+        title: 'Happy Valentines Day ❤️',
+        body: 'Send your partner some love.',
         event: Activity::Holidays::ValentinesDay::EVENT,
-        meta: { alert_id: a_kind_of(Integer) }
+        meta: { alert_id: a_kind_of(Integer) },
+        priority: 'high'
       ).and_return creator
       subject.process
     end
@@ -40,10 +41,8 @@ RSpec.describe Activity::Holidays::ValentinesDay do
       expect(user.alerts.count).to eq 0
       expect { subject.process }.to change(Alert, :count).by(1)
       alert = user.reload.alerts.last
-      expect(alert.title).to eq "Happy Valentine's Day"
-      expect(
-        alert.subtitle
-      ).to eq 'Send your partner some love. Tap to send a love note.'
+      expect(alert.title).to eq 'Happy Valentines Day ❤️'
+      expect(alert.subtitle).to eq 'Send your partner some love.'
       expect(alert.expires_at).to_not eq nil
     end
   end

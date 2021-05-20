@@ -30,6 +30,18 @@ module Transactions
       handle_local_modifications
       enrich_from_bureau
       flag_direct_deposits
+      apply_rules
+    end
+
+    def apply_rules
+      rules = account.rules.active.order(:updated_at)
+      transactions.map do |tx|
+        rules.map do |rule|
+          if Rules::Matcher.new(tx: tx, rule: rule).matches?
+            Rules::Applier.new(tx: tx, rule: rule).process
+          end
+        end
+      end
     end
 
     def flag_direct_deposits

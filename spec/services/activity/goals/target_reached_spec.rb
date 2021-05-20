@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Goals::TargetReached do
   let(:account) { create(:account) }
@@ -48,49 +49,34 @@ RSpec.describe Activity::Goals::TargetReached do
   before { user.alerts.destroy_all }
 
   describe '#process' do
-    it 'creates an alert for the user if they dont have a matching one for that goal' do
-      expect { subject.process }.to change(Alert, :count).by(1)
-      alert = user.reload.alerts.last
-      expect(alert.title).to eq 'Congrats, you made it! 🥳'
-      expect(alert.subtitle).to eq subject.alert_body
-      expect(alert.event).to eq Activity::Goals::TargetReached::EVENT
-      expect(alert.meta).to eq({ 'id' => goal.id })
-      expect(alert.source).to eq goal
+    let(:title) { 'Congrats, you made it! 🥳!' }
+    let(:body) { subject.alert_body }
+
+    context 'if the user doesnt have a matching alert for this goal already' do
+      it_behaves_like 'an activity that creates an alert' do
+        let(:meta) { event.meta }
+        let(:source) { goal }
+      end
     end
 
-    it 'properly uses the partner name if there is one' do
-      partner = create(:user)
-      Relationship.create_couple(user: user, partner: partner)
-      subject.process
-      alert = user.reload.alerts.last
-      expect(
-        alert.subtitle
-      ).to eq "You deposited $240.00 to Save Cash which means you've reached your goal! Tap to celebrate with #{
-           partner.first_name
-         }. 🥂"
+    context 'when partner name exists' do
+      before { partner.pfm_user.update(first_name: 'Kevin') }
+
+      it_behaves_like 'an activity that creates an alert' do
+        let(:meta) { event.meta }
+        let(:source) { goal }
+        let(:body) do
+          "You deposited $240.00 to Save Cash which means you've reached your goal!"
+        end
+      end
     end
 
-    it 'generates a push notification' do
-      creator =
-        PushNotifications::Creator.new(
-          user: user, title: '', body: '', event: '', meta: {}
-        )
-      expect(creator).to receive(:create)
-      expect(PushNotifications::Creator).to receive(:new).with(
-        user: user,
-        title: 'Congrats, you made it! 🥳',
-        body:
-          "Save Cash goal is at #{goal.funded_perc}%. Tap to celebrate with #{
-            user.partner.first_name
-          }.",
-        event: Activity::Goals::TargetReached::EVENT,
-        meta: {
-          'id' => goal.id,
-          'grouping' => 'goal_complete',
-          alert_id: a_kind_of(Integer)
-        }
-      ).and_return creator
-      subject.process
+    it_behaves_like 'an activity that creates a push notification' do
+      let(:body) { "You and #{user.partner&.first_name} reached your goal!" }
+      let(:meta) do
+        event.meta.merge('grouping' => 'goal_complete', alert_id: alert.id)
+      end
+      let(:priority) { 'high' }
     end
 
     it 'doesnt create a funding alert if the user already has been alerted' do
@@ -100,27 +86,39 @@ RSpec.describe Activity::Goals::TargetReached do
   end
 
   describe '#alert_body' do
+    let(:title) { 'Congrats, you made it! 🥳!' }
     before { partner.pfm_user.update(first_name: 'Kevin') }
 
-    it 'returns the correct string if the last ledger item wasnt from a transfer' do
-      tx.update(transfer_id: nil)
-      expect(
-        subject.alert_body
-      ).to eq 'Save Cash goal is at 120%. Tap to celebrate with Kevin. 🥂'
+    context 'when the last ledger item wasnt from a transfer' do
+      before { tx.update(transfer_id: nil) }
+
+      it_behaves_like 'an activity that creates an alert' do
+        let(:meta) { event.meta }
+        let(:source) { goal }
+        let(:body) { 'You and Kevin have reached your Save Cash goal!' }
+      end
     end
 
-    it 'returns the correct string if the last ledger item was from a transfer the user made' do
-      expect(
-        subject.alert_body
-      ).to eq "You deposited $240.00 to Save Cash which means you've reached your goal! Tap to celebrate with Kevin. 🥂"
+    context 'the last ledger item was from a transfer the user made' do
+      it_behaves_like 'an activity that creates an alert' do
+        let(:meta) { event.meta }
+        let(:source) { goal }
+        let(:body) do
+          "You deposited $240.00 to Save Cash which means you've reached your goal!"
+        end
+      end
     end
 
-    it 'returns the correct string if the last ledger item was from a transfer the partner made' do
-      partner.pfm_user.update(first_name: 'Kevin')
-      transfer.update(creator: partner)
-      expect(
-        subject.alert_body
-      ).to eq "Kevin deposited $240.00 to Save Cash which means you've reached your goal! Tap to celebrate with Kevin. 🥂"
+    context 'the last ledger item was from a transfer the partner made' do
+      before { transfer.update(creator: partner) }
+
+      it_behaves_like 'an activity that creates an alert' do
+        let(:meta) { event.meta }
+        let(:source) { goal }
+        let(:body) do
+          "Kevin deposited $240.00 to Save Cash which means you've reached your goal!"
+        end
+      end
     end
   end
 

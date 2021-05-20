@@ -8,8 +8,10 @@ module Types
     field :subtitle, String, null: true
     field :event, String, null: true
     field :status, String, null: true
+    field :alert_context, String, null: true
 
     field :actioned_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :created_at, GraphQL::Types::ISO8601DateTime, null: true
     field :dismissed_at, GraphQL::Types::ISO8601DateTime, null: true
     field :expires_at, GraphQL::Types::ISO8601DateTime, null: true
     field :expired_at, GraphQL::Types::ISO8601DateTime, null: true

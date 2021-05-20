@@ -26,6 +26,7 @@ module Activity
         Activity::CheckDeposits::PartnerSubmitted,
       check_deposit_returned_error: Activity::CheckDeposits::ReturnedError,
       counterparty_unlinked: Activity::Counterparties::Unlinked,
+      create_first_goal_reminder: Activity::Goals::CreateFirstGoal,
       goal_recurring_transfer_created:
         Activity::Goals::RecurringTransferCreated,
       goal_milestone_reached: Activity::Goals::MilestoneReached,
@@ -45,6 +46,7 @@ module Activity
       new_transaction: Activity::Transactions::NewTransaction,
       partner_claimed: Activity::Users::PartnerClaimed,
       pmf_survey_triggered: Activity::Users::PmfSurveyTriggered,
+      set_bill_reserve_reminder: Activity::Accounts::SetBillReserveReminder,
       transfer_errored: Activity::Transfers::Errored,
       transfer_returned: Activity::Transfers::Returned,
       use_card_reminder: Activity::Cards::UseCardReminder,

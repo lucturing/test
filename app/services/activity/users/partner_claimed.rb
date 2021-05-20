@@ -10,7 +10,10 @@ module Activity
           Alert.create(
             user: user,
             title: title,
-            subtitle: "Tap here to send #{user.partner.first_name} some ❤",
+            subtitle:
+              "Team work makes the dream work. Zeta makes it easy to send #{
+                user.partner.first_name
+              } a note.",
             event: EVENT,
             expires_at: 5.days.from_now
           )
@@ -25,7 +28,10 @@ module Activity
         Alert.create(
           user: user.partner,
           title: "Tell #{user.first_name} you're here",
-          subtitle: 'Tap here to say 👋.',
+          subtitle:
+            "Team work makes the dream work. Zeta makes it easy to send #{
+              user.first_name
+            } a note.",
           event: PARTNER_EVENT,
           meta: meta.merge(grouping: 'messages')
         )

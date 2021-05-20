@@ -15,15 +15,28 @@ module Activity
                Counterparty::MANUAL_VERIFICATION_KEY
           return false
         end
+
+        title = '⚠️ Alert: Verification needed'
+        body =
+          "Micro deposits have posted so it's time to verify your linked account."
+
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle: body,
+            event: EVENT,
+            meta: meta.merge(grouping: 'counterparties')
+          )
+
         PushNotifications::Creator.new(
           user: user,
-          title: 'Finish linking your account',
-          body:
-            "Check your #{
-              counterparty.plaid_institution_name
-            } for two small deposits and enter the amounts in Zeta.",
+          title: title,
+          body: body,
           event: EVENT,
-          meta: meta.merge(grouping: 'counterparties')
+          meta: meta.merge(grouping: 'counterparties', alert_id: alert.id),
+          no_rollup: true,
+          priority: 'high'
         ).create
       end
 

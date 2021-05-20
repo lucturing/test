@@ -3,13 +3,16 @@ module Accounts
     queue_as :low
 
     def perform
-      send_five_day
-      send_fifteen_day
+      send_alerts(days_since_open: 2)
+      send_alerts(days_since_open: 5)
+      send_alerts(days_since_open: 12)
     end
 
-    def send_five_day
+    def send_alerts(days_since_open:)
       Account.not_demo.where(
-        created_at: 5.days.ago.beginning_of_day..5.days.ago.end_of_day,
+        created_at:
+          days_since_open.days.ago.beginning_of_day..days_since_open.days.ago
+            .end_of_day,
         initially_funded_at: nil
       ).map do |account|
         next if Transfer.where(creator_id: account.user_ids).exists?
@@ -17,23 +20,7 @@ module Accounts
           ActivityEvent.create(
             event: 'account_not_yet_funded',
             user: user,
-            meta: { id: account.id }
-          )
-        end
-      end
-    end
-
-    def send_fifteen_day
-      Account.not_demo.where(
-        created_at: 15.days.ago.beginning_of_day..15.days.ago.end_of_day,
-        initially_funded_at: nil
-      ).map do |account|
-        next if Transfer.where(creator_id: account.user_ids).exists?
-        account.users.map do |user|
-          ActivityEvent.create(
-            event: 'account_not_yet_funded',
-            user: user,
-            meta: { id: account.id }
+            meta: { id: account.id, days_since_open: days_since_open }
           )
         end
       end

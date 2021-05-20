@@ -23,10 +23,10 @@ RSpec.describe Accounts::BalanceNotifier do
       expect(subject.process).to eq false
     end
 
-    it 'triggers a low balance update when the total account balance is zero' do
+    it 'triggers a low balance update when the total account balance is less than $40' do
       expect_any_instance_of(Accounts::BalancePresenter).to receive(
         :present
-      ).and_return OpenStruct.new(total_balance: 0)
+      ).and_return OpenStruct.new(total_balance: 3999)
       expect { subject.process }.to change(ActivityEvent, :count).by(1)
       evt = ActivityEvent.last
       expect(evt.event).to eq 'low_balance_update'
@@ -34,7 +34,7 @@ RSpec.describe Accounts::BalanceNotifier do
       expect(evt.meta).to eq(
         {
           'id' => account.id,
-          'balance' => 0,
+          'balance' => 3999,
           'transfers_on_hold' => false,
           'check_deposits_on_hold' => false
         }

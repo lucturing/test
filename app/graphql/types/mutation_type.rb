@@ -21,6 +21,7 @@ class Types::MutationType < Types::BaseObject
   field :create_link_log, mutation: Mutations::CreateLinkLog
   field :create_pin, mutation: Mutations::CreatePin
   field :create_recurring_transfer, mutation: Mutations::CreateRecurringTransfer
+  field :create_rule, mutation: Mutations::CreateRule
   field :create_transaction_note, mutation: Mutations::CreateTransactionNote
   field :create_transfer, mutation: Mutations::CreateTransfer
   field :create_user, mutation: Mutations::CreateUser
@@ -35,6 +36,7 @@ class Types::MutationType < Types::BaseObject
   field :delete_external_account, mutation: Mutations::DeleteExternalAccount
   field :delete_goal, mutation: Mutations::DeleteGoal
   field :delete_recurring_transfer, mutation: Mutations::DeleteRecurringTransfer
+  field :delete_rule, mutation: Mutations::DeleteRule
   field :dismiss_notification, mutation: Mutations::DismissNotification
   field :edit_account, mutation: Mutations::EditAccount
   field :edit_alert, mutation: Mutations::EditAlert
@@ -52,6 +54,9 @@ class Types::MutationType < Types::BaseObject
   field :edit_partner, mutation: Mutations::EditPartner
   field :edit_password, mutation: Mutations::EditPassword
   field :edit_push_settings, mutation: Mutations::EditPushSettings
+  field :edit_rule, mutation: Mutations::EditRule
+  field :edit_rule_from_transaction,
+        mutation: Mutations::EditRuleFromTransaction
   field :edit_transaction, mutation: Mutations::EditTransaction
   field :edit_transfer, mutation: Mutations::EditTransfer
   field :edit_user, mutation: Mutations::EditUser
@@ -80,12 +85,14 @@ class Types::MutationType < Types::BaseObject
   field :submit_person_application, mutation: Mutations::SubmitPersonApplication
   field :subscribe_to_list, mutation: Mutations::SubscribeToList
   field :undelete_conversation, mutation: Mutations::UndeleteConversation
+  field :undelete_rule, mutation: Mutations::UndeleteRule
   field :verify_user, mutation: Mutations::VerifyUser
   field :verify_password_reset, mutation: Mutations::VerifyPasswordReset
   field :verify_two_factor_code, mutation: Mutations::VerifyTwoFactorCode
 
   # Admin
   field :admin_assign_concierge, mutation: Mutations::Admin::AssignConcierge
+  field :admin_archive_rule, mutation: Mutations::Admin::ArchiveRule
   field :admin_create_beta_email, mutation: Mutations::Admin::CreateBetaEmail
   field :admin_delete_beta_email, mutation: Mutations::Admin::DeleteBetaEmail
   field :admin_delete_content_update,

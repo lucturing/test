@@ -5,16 +5,16 @@ module Activity
       EVENT = 'low_balance_update'
 
       def process
+        alert =
+          Alert.create(user: user, title: title, subtitle: body, event: EVENT)
+
         if user&.push_balance_updates
           PushNotifications::Creator.new(
             user: user,
-            title: 'Low balance',
-            body:
-              "Your balance is #{
-                cents_to_dollars(meta['balance']).to_s.gsub('-', '-$')
-              }. Tap to send money to your Zeta account 🧾",
+            title: title,
+            body: body,
             event: EVENT,
-            meta: meta.merge(grouping: 'move_money'),
+            meta: meta.merge(grouping: 'move_money', alert_id: alert.id),
             no_rollup: true
           ).create
         end
@@ -22,6 +22,14 @@ module Activity
 
       def process_async
         process
+      end
+
+      def title
+        '⚠️ Low Balance Alert'
+      end
+
+      def body
+        'Your Zeta Joint Cards balance is under $40. Top up your account.'
       end
     end
   end

@@ -26,7 +26,8 @@ RSpec.describe Activity::Users::Anniversary do
         body: "We're all celebrating you and #{partner.first_name} today! 🍾",
         event: Activity::Users::Anniversary::EVENT,
         meta: { alert_id: a_kind_of(Integer), grouping: 'overview' },
-        no_rollup: true
+        no_rollup: true,
+        priority: 'high'
       ).and_return creator
       subject.process
     end

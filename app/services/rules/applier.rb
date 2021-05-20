@@ -1,0 +1,115 @@
+module Rules
+  class Applier
+    attr_reader :tx, :rule
+
+    delegate :effect, to: :rule
+
+    def initialize(tx:, rule:)
+      @tx = tx
+      @rule = rule
+    end
+
+    def process
+      case rule.rule_type
+      when 'category'
+        apply_category
+      when 'spend_from_bill', 'spend_from_goal'
+        apply_spend_from
+      else
+        nil
+      end
+      tx
+    end
+
+    def apply_category
+      return false if tx.category_editor_id # dont override user settings
+      effect.map do |attribute, value|
+        if attribute == 'category_id'
+          if Category.where(id: value).exists?
+            tx.update(
+              category_id: value,
+              applied_rule_ids:
+                (tx.applied_rule_ids.map(&:to_i) + [rule.id]).uniq.compact
+            )
+          else
+            ErrorLog.create(
+              location: 'Rules::Applier#apply_category',
+              data: effect,
+              message: 'Category no longer exists',
+              source: rule
+            )
+            rule.update(deleted_at: Time.current)
+          end
+        end
+      end
+    end
+
+    def apply_spend_from
+      effect.map do |attribute, value|
+        if attribute == 'bill_id'
+          apply_to_bill(bill_id: value)
+        elsif attribute == 'goal_id'
+          apply_to_goal(goal_id: value)
+        end
+      end
+    end
+
+    def apply_to_bill(bill_id:)
+      return false if tx.bill_payment_id || tx.goal_id || tx.credit?
+
+      bill = Bill.where(creator_id: tx.account.user_ids).find_by(id: bill_id)
+      return unless bill && bill.active?
+      return if bill.bill_counterparty.payable?
+
+      bp = bill.upcoming_or_uncashed_bill_payments.order(:due_date).first
+      return unless bp && bp.trans.empty?
+
+      ActiveRecord::Base.transaction do
+        tx.update(
+          bill_payment_id: bp.id,
+          applied_rule_ids:
+            (tx.applied_rule_ids.map(&:to_i) + [rule.id]).uniq.compact
+        )
+
+        bp.update(transaction_appeared_at: tx.created_at)
+      end
+    end
+
+    def apply_to_goal(goal_id:)
+      return false if tx.goal_id || tx.bill_payment_id
+      goal = Goal.where(creator_id: tx.account.user_ids).find_by(id: goal_id)
+      return unless goal && goal.active?
+      li = nil
+
+      if tx.amount_in_cents < 0
+        return false if tx.amount_in_cents.abs > goal.balance_in_cents
+        li =
+          goal.goal_ledger_items.create(
+            source: tx,
+            credit_amount_in_cents: 0,
+            debit_amount_in_cents: tx.amount_in_cents,
+            ending_balance_in_cents:
+              goal.reload.balance_in_cents - tx.amount_in_cents.abs
+          )
+      else
+        li =
+          goal.goal_ledger_items.create(
+            source: tx,
+            credit_amount_in_cents: tx.amount_in_cents,
+            debit_amount_in_cents: 0,
+            ending_balance_in_cents:
+              goal.reload.balance_in_cents + tx.amount_in_cents.abs
+          )
+      end
+      if li.persisted?
+        tx.update(
+          goal_id: goal.id,
+          applied_rule_ids:
+            (tx.applied_rule_ids.map(&:to_i) + [rule.id]).uniq.compact
+        )
+      else
+        false
+      end
+    end
+  end
+end

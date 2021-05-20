@@ -1,0 +1,48 @@
+module Rules
+  class Matcher
+    attr_reader :tx, :rule
+
+    delegate :name_criteria, :name_match_type, to: :rule
+    delegate :name, to: :tx
+
+    def initialize(tx:, rule:)
+      @tx = tx
+      @rule = rule
+    end
+
+    def matches?
+      case name_match_type
+      when 'regexp'
+        regexp_match?
+      when 'pipe_delimited'
+        pipe_match?
+      when 'exact'
+        exact_match?
+      else
+        false
+      end
+    end
+
+    def matchable_name
+      @matchable_name ||= name.downcase
+    end
+
+    def matcher_criteria
+      @matcher_criteria ||= name_criteria.downcase
+    end
+
+    def regexp_match?
+      (matchable_name =~ /#{matcher_criteria}/) != nil
+    end
+
+    def pipe_match?
+      matcher_criteria.split('|').collect do |submatcher|
+        matchable_name.include?(submatcher)
+      end.uniq == [true]
+    end
+
+    def exact_match?
+      matcher_criteria == matchable_name
+    end
+  end
+end

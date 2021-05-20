@@ -70,6 +70,12 @@ class PushRollup < ApplicationRecord
     PushNotifications::MetaRollup.new(push_rollup: self).to_h
   end
 
+  def priority
+    contains_high_priority =
+      push_events.any? { |event| event.priority == 'high' }
+    contains_high_priority ? 'high' : 'default'
+  end
+
   private
 
   def deliver_to_push_tokens
@@ -82,7 +88,8 @@ class PushRollup < ApplicationRecord
           body: delivered_body,
           type: event,
           data: delivered_meta,
-          rollup: self
+          rollup: self,
+          priority: priority
         )
     end
     if deliveries.empty?

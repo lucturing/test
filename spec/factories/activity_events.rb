@@ -19,8 +19,8 @@
 
 FactoryBot.define do
   factory :activity_event do
-    event { "MyString" }
+    event { 'MyString' }
     user_id { 1 }
-    meta { "" }
+    meta { {} }
   end
 end

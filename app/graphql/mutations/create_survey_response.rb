@@ -31,6 +31,10 @@ module Mutations
         Alert.where(user: current_user, event: 'pmf_survey_triggered').each(
           &:dismiss!
         )
+      else
+        Alert.where(user: current_user, event: 'pmf_survey_triggered').each(
+          &:action!
+        )
       end
 
       if survey_response.save

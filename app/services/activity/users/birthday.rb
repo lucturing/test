@@ -4,11 +4,12 @@ module Activity
       EVENT = 'birthday'
 
       def process
+        title = "Happy Birthday #{user.first_name}"
         message = "And you thought we forgot. Here's to more cake! 🍰"
         alert =
           Alert.create(
             user: user,
-            title: 'Happy Birthday',
+            title: title,
             subtitle: message,
             event: EVENT,
             meta: meta,
@@ -17,7 +18,7 @@ module Activity
 
         PushNotifications::Creator.new(
           user: user,
-          title: 'Happy Birthday',
+          title: title,
           body: message,
           event: EVENT,
           no_rollup: true,

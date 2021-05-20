@@ -6,6 +6,7 @@
 #  body           :string
 #  event          :string
 #  meta           :jsonb            not null
+#  priority       :string           default("default")
 #  title          :string
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
@@ -20,6 +21,7 @@
 #
 
 class PushEvent < ApplicationRecord
+  enum priority: { default: 'default', high: 'high' }
   belongs_to :push_rollup
   belongs_to :user
 end

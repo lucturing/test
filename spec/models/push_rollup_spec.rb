@@ -81,7 +81,8 @@ RSpec.describe PushRollup, type: :model do
             body: rollup.body,
             type: rollup.event,
             rollup: rollup,
-            data: { 'dog' => 'cat' }
+            data: { 'dog' => 'cat' },
+            priority: rollup.priority
           ).and_return false
           rollup.deliver
         end

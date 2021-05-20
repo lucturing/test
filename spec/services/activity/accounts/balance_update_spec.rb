@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Accounts::BalanceUpdate do
   let(:account) { create(:account) }
@@ -21,21 +22,44 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
   end
 
   describe '#process' do
-    it 'creates a push notification to the user' do
-      creator =
-        PushNotifications::Creator.new(
-          user: user, title: '', body: '', event: ''
-        )
-      expect(creator).to receive(:create)
-      expect(PushNotifications::Creator).to receive(:new).with(
-        user: user,
-        title: '☀️ Morning Dave',
-        body: 'Your available to spend balance is $1.20.',
-        event: Activity::Accounts::BalanceUpdate::EVENT,
-        meta: { 'id' => account.id, 'balance' => 120, grouping: 'overview' },
-        no_rollup: true
-      ).and_return creator
-      subject.process
+    before { Timecop.freeze(Date.parse('2021-01-01').beginning_of_day) }
+    after { Timecop.return }
+
+    it_behaves_like 'an activity that creates a push notification' do
+      let(:title) { '☀️ Morning Dave' }
+      let(:body) { 'Your available to spend balance is $1.20.' }
+      let(:meta) do
+        { 'id' => account.id, 'balance' => 120, grouping: 'overview' }
+      end
+      let(:no_rollup) { true }
+      let(:priority) { 'high' }
+    end
+
+    context 'presents a different greeting depending on the day' do
+      before { Timecop.freeze(notification_date) }
+      after { Timecop.return }
+
+      it_behaves_like 'an activity that creates a push notification' do
+        let(:notification_date) { Date.parse('2021-01-19').beginning_of_day }
+        let(:title) { '👯 Cheers Dave' }
+        let(:body) { 'Your available to spend balance is $1.20.' }
+        let(:meta) do
+          { 'id' => account.id, 'balance' => 120, grouping: 'overview' }
+        end
+        let(:no_rollup) { true }
+        let(:priority) { 'high' }
+      end
+
+      it_behaves_like 'an activity that creates a push notification' do
+        let(:notification_date) { Date.parse('2021-01-02').beginning_of_day }
+        let(:title) { '🐴 Howdy Dave' }
+        let(:body) { 'Your available to spend balance is $1.20.' }
+        let(:meta) do
+          { 'id' => account.id, 'balance' => 120, grouping: 'overview' }
+        end
+        let(:no_rollup) { true }
+        let(:priority) { 'high' }
+      end
     end
   end
 

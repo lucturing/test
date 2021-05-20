@@ -1,13 +1,16 @@
 class ExpoAdapter
-  def deliver(token:, title:, body:, type:, data: {}, rollup: nil)
+  def deliver(
+    token:, title:, body:, type:, data: {}, priority: 'default', rollup: nil
+  )
     return false if should_gate_check? && !whitelisted?(token)
     args = {
       to: token,
       title: deliverable_title(title),
       body: body,
+      priority: priority,
       data: data.merge(type: type, title: deliverable_title(title), body: body)
     }
-    if data.with_indifferent_access['badge_count']
+    if data && data.with_indifferent_access['badge_count']
       args[:badge] = data.with_indifferent_access['badge_count']
     end
 
@@ -20,7 +23,7 @@ class ExpoAdapter
 
   def deliverable_title(title)
     if ENV['SERVER_ENV'].in?(%w[staging preprod development])
-      "[#{ENV['SERVER_ENV'].upcase}] #{title}"
+      "[#{ENV['SERVER_ENV'].upcase.first(3)}] #{title}"
     else
       title
     end
