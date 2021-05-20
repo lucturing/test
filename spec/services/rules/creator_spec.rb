@@ -72,42 +72,32 @@ RSpec.describe Rules::Creator do
            ]
       end
 
-      it 'records an error if another active spend_from_bill rule exists for the account' do
+      it 'archives the existing rule if another active spend_from_bill rule exists for the account' do
         existing =
           described_class.new(tx: tx, rule_type: rule_type, user: user).create
-        expect { subject.create }.to change(Rule, :count).by(0)
-        expect(subject.errors).to eq [
-             {
-               rule_type:
-                 "A 'spend from' rule already exists for the name #{
-                   tx.name
-                 } for this account."
-             }
-           ]
+        expect { subject.create }.to change(Rule, :count).by(1)
+        expect(subject.errors).to eq []
+        expect(existing.reload.deleted_at).to_not eq nil
       end
 
       it 'doesnt record an error if another spend_from_bill rule exists thats inactive for the account' do
         existing =
           described_class.new(tx: tx, rule_type: rule_type, user: user).create
-        existing.update(deleted_at: Time.current)
+        t = Time.current
+        existing.update(deleted_at: t)
         expect { subject.create }.to change(Rule, :count).by(1)
         expect(subject.errors).to eq []
+        expect(existing.reload.deleted_at).to eq t
       end
 
-      it 'records an error if a spend_from_goal rule exists for the account' do
+      it 'archives the existing rule if a spend_from_goal rule exists for the account' do
         tx.update(goal_id: goal.id)
         existing =
           described_class.new(tx: tx, rule_type: 'spend_from_goal', user: user)
             .create
-        expect { subject.create }.to change(Rule, :count).by(0)
-        expect(subject.errors).to eq [
-             {
-               rule_type:
-                 "A 'spend from' rule already exists for the name #{
-                   tx.name
-                 } for this account."
-             }
-           ]
+        expect { subject.create }.to change(Rule, :count).by(1)
+        expect(subject.errors).to eq []
+        expect(existing.reload.deleted_at).to_not eq nil
       end
     end
 

@@ -25,40 +25,29 @@ module Rules
       @rule
     end
 
-    def check_uniqueness
-      if rule_type == 'category'
-        if Rule.for_account(tx.account).where(
-             name_criteria: tx.name.downcase, rule_type: rule_type
-           ).active.exists?
-          @errors <<
-            {
-              rule_type:
-                "A #{rule_type.humanize} rule already exists for the name #{
-                  tx.name
-                } for this account."
-            }
+    def existing_rule_to_archive
+      @existing_rule_to_archive ||=
+        if rule_type == 'category'
+          Rule.active.for_account(tx.account).find_by(
+            name_criteria: tx.name.downcase, rule_type: rule_type
+          )
+        elsif rule_type.in?(%w[spend_from_bill spend_from_goal])
+          Rule.active.for_account(tx.account).find_by(
+            name_criteria: tx.name.downcase,
+            rule_type: %w[spend_from_bill spend_from_goal]
+          )
         end
-      elsif rule_type.in?(%w[spend_from_bill spend_from_goal])
-        if Rule.for_account(tx.account).where(
-             name_criteria: tx.name.downcase,
-             rule_type: %w[spend_from_bill spend_from_goal]
-           ).active.exists?
-          @errors <<
-            {
-              rule_type:
-                "A 'spend from' rule already exists for the name #{
-                  tx.name
-                } for this account."
-            }
-        end
-      end
     end
 
     def create
-      check_uniqueness
       return nil if errors.present?
-
-      if rule.save
+      ActiveRecord::Base.transaction do
+        if existing_rule_to_archive
+          existing_rule_to_archive.update(deleted_at: Time.current)
+        end
+        rule.save
+      end
+      if rule.persisted?
         rule
       else
         rule.errors.map do |error|
