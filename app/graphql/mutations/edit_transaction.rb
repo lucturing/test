@@ -98,11 +98,14 @@ module Mutations
         )
 
       editor.process
+      # need to totally re-instantiate to make sure the memoized rule data is reloaded
+      # normal tx.reload doesnt reload it
+      tx = Tran.find_by(id: tx.id)
       if editor.errors.empty?
-        OpenStruct.new(transaction: tx.reload, errors: [])
+        OpenStruct.new(transaction: tx, errors: [])
       else
         OpenStruct.new(
-          transaction: tx.reload,
+          transaction: tx,
           errors:
             editor.errors.flatten.map do |e|
               error_response(e[:field], e[:error])
