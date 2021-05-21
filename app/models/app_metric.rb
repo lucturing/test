@@ -45,6 +45,10 @@ class AppMetric < ApplicationRecord
 
   before_create :record_metrics
 
+  def capture
+    update(metrics: metric_params)
+  end
+
   def record_metrics
     self.metrics = metric_params
   end
