@@ -12,7 +12,7 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
   end
   let(:subject) { described_class.new(activity_event: event) }
 
-  describe 'contants' do
+  describe 'constants' do
     it 'has the correct value for EVENT' do
       expect(described_class::EVENT).to eq 'low_balance_update'
     end
@@ -29,7 +29,7 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
       'Your Zeta Joint Cards balance is under $40. Top up your account.'
     end
 
-    before { expect(creator).to receive(:create) }
+    before { allow(creator).to receive(:create) }
 
     it 'creates a push notification to the user' do
       expect(Alert).to receive(:create).and_return alert
@@ -59,6 +59,34 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
       ).and_return alert
       expect(PushNotifications::Creator).to receive(:new).and_return creator
       subject.process
+    end
+
+    context 'user has already been alerted this week' do
+      let!(:existing_alert) do
+        create :alert, user: user, event: described_class::EVENT
+      end
+
+      it 'does not send an alert or push' do
+        expect { subject.process }.to_not change {
+                        [Alert.count, PushEvent.count]
+                      }
+      end
+    end
+
+    context 'user has been alerted 3 times already' do
+      let!(:existing_alerts) do
+        create_list :alert,
+                    3,
+                    user: user,
+                    event: described_class::EVENT,
+                    created_at: 1.month.ago
+      end
+
+      it 'does not send an alert or push' do
+        expect { subject.process }.to_not change {
+                        [Alert.count, PushEvent.count]
+                      }
+      end
     end
   end
 
