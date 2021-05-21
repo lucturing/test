@@ -32,10 +32,7 @@ module Surveys
     end
 
     def recent_alerts
-      prior_alerts.where(expired_at: nil).where(
-        'updated_at >= ?',
-        retake_threshold
-      ).and(Alert.where(actioned_at: nil).or(Alert.where(dismissed_at: nil)))
+      prior_alerts.where('updated_at >= ?', retake_threshold)
     end
 
     def prior_alerts
