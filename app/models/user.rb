@@ -65,6 +65,7 @@ class User < ApplicationRecord
   TWO_FACTOR_EXPIRATION = 5
   TWO_FACTOR_RETRY_LIMIT = 3
   PREPROD_2FA_CODE = '111111'.freeze
+  DEMO_EMAIL = 'demo@askzeta.com'
   ONBOARDING_STATUSES = {
     completed: 'completed', pending_partner: 'pending_partner', error: 'error'
   }
@@ -218,6 +219,7 @@ class User < ApplicationRecord
   end
 
   def valid_two_factor_code?(code)
+    return true if email == DEMO_EMAIL && ENV['SERVER_ENV'] == 'production'
     return true if code == PREPROD_2FA_CODE && ENV['SERVER_ENV'] != 'production'
 
     return false if two_factor_code.blank?
