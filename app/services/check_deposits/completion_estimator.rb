@@ -25,7 +25,7 @@ module CheckDeposits
     end
 
     def baseline_at
-      @baseline_at ||= tx&.occurred_at
+      @baseline_at ||= tx&.occurred_at || check_deposit.submitted_at&.to_date
     end
 
     def estimate

@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe CheckDeposits::CompletionEstimator do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
-  let(:t) { Time.now.utc }
+  let(:t) { Time.current }
   let(:check_deposit) do
     create(
       :check_deposit,
@@ -36,9 +36,12 @@ RSpec.describe CheckDeposits::CompletionEstimator do
   end
 
   describe '#estimate' do
-    it 'returns nil if transaction doesnt exist' do
-      tx.destroy
-      expect(subject.estimate).to eq nil
+    it 'uses the submitted date if there is no transaction' do
+      Timecop.freeze(DateTime.parse('2020-12-07 8:00:00 UTC')) do
+        check_deposit.update(submitted_at: Time.current)
+        tx.destroy
+        expect(subject.estimate).to eq Date.parse('2020-12-14')
+      end
     end
 
     context 'for an account over the age threshold' do
