@@ -7,6 +7,7 @@ module Mutations
              required: true,
              description:
                'The claim token of the invitation sent by the current user.'
+    argument :platform, String, required: false
 
     field :partner,
           Types::UserType,
@@ -23,7 +24,7 @@ module Mutations
           null: true,
           description: 'Whether the new partner was an existing pfm user or not'
 
-    def resolve(claim_token:)
+    def resolve(claim_token:, platform: 'mobile')
       unless current_user
         return(
           OpenStruct.new(
@@ -149,6 +150,19 @@ module Mutations
           pending_relationship_status: nil,
           pending_partner_date_of_birth: nil
         )
+
+        notif_msg =
+          "[Joint Cards - #{ENV['SERVER_ENV']} - #{
+            platform
+          } Pass Device - Partner]\n"
+        notif_msg +=
+          "#{partner.first_name} (#{partner.email}) joined #{
+            current_user.first_name
+          } (#{current_user.email})\n"
+        notif_msg += "Source: pass device\n"
+        notif_msg += 'Notes: none'
+
+        SlackNotifier.send(notif_msg, user_activity: true)
 
         SlackNotifier.send(
           "[ZJC] Partner Claimed: #{partner.email} has joined (pass device) #{

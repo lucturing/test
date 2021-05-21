@@ -6,12 +6,15 @@ module Mutations
     argument :password, String, required: true
     argument :global_id, String, required: false
     argument :duuid, String, required: false
+    argument :platform, String, required: false
 
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
     field :auth_token, String, null: true
 
-    def resolve(email:, password:, global_id: nil, duuid: nil)
+    def resolve(
+      email:, password:, global_id: nil, duuid: nil, platform: 'mobile'
+    )
       errors = []
       # errors << error_response('user', 'cannot be currently signed in') if current_user
       errors << error_response('email', 'must be present') unless email.present?
@@ -56,10 +59,13 @@ module Mutations
           source: 'ruby',
           target: 'mixpanel'
         )
-        SlackNotifier.send(
-          "[ZJC] #{user.email} has signed-up",
-          user_activity: true
-        )
+        notif_msg =
+          "[Joint Cards - #{ENV['SERVER_ENV']} - #{platform} - Primary]\n"
+        notif_msg += "#{user.first_name} (#{user.email})\n"
+        notif_msg += "Source: none\n"
+        notif_msg += 'Notes: none'
+
+        SlackNotifier.send(notif_msg, user_activity: true)
         OpenStruct.new(user: user, errors: [], auth_token: pfm_user.auth_token)
       else
         OpenStruct.new(
