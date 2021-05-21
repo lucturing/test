@@ -38,6 +38,7 @@ module Accounts
       Accounts::Balance.new(account: account).fetch(
         force_refresh: force_refresh
       )
+      ::Accounts::Holds.new(account: account).refresh
 
       unless balance_only
         trans_from_time =
@@ -51,7 +52,6 @@ module Accounts
         ::Transactions::Sync.new(account: account).process(
           from: trans_from_time
         )
-        ::Accounts::Holds.new(account: account).refresh
       end
 
       if account.reload.pending_close? && account.last_available_balance <= 0 &&
