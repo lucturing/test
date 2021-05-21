@@ -5,13 +5,16 @@ module Mutations
     argument :claim_token, String, required: true
     argument :verification_code, String, required: true
     argument :duuid, String, required: false
+    argument :platform, String, required: false
 
     field :auth_token, String, null: true
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
     field :temp_pass, String, null: true
 
-    def resolve(claim_token:, verification_code:, duuid: nil)
+    def resolve(
+      claim_token:, verification_code:, duuid: nil, platform: 'mobile'
+    )
       invitation = Invitation.find_by(claim_token: claim_token)
 
       unless invitation
@@ -164,10 +167,19 @@ module Mutations
           pending_partner_date_of_birth: nil
         )
 
-        SlackNotifier.send(
-          "[ZJC] Partner Claimed: #{user.email} has joined #{sender.email}",
-          user_activity: true
-        )
+        notif_msg =
+          "[Joint Cards - #{ENV['SERVER_ENV']} - #{platform} - Partner]\n"
+        notif_msg +=
+          "#{user.first_name} (#{user.email}) joined #{sender.first_name} (#{
+            sender.email
+          })\n"
+        notif_msg += "Source: Partner Invite\n"
+        notif_msg += 'Notes: none'
+
+        SlackNotifier.send(notif_msg, user_activity: true)
+
+        AppMetric.today.increment(metric: :new_user_count, amount: 1)
+        AppMetric.today.increment(metric: :new_relationship_count, amount: 1)
 
         OpenStruct.new(
           errors: [],

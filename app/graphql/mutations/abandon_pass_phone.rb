@@ -42,10 +42,20 @@ module Mutations
         pending_relationship_status: current_user.relationships.last.status
       )
       pfm_user = partner.pfm_user
-      SlackNotifier.send(
-        "[ZJC] Pass Device Abandoned: #{partner.email}",
-        user_activity: true
-      )
+
+      notif_msg =
+        "[Joint Cards - #{ENV['SERVER_ENV']} - #{
+          platform
+        } Pass Device - Partner]\n"
+      notif_msg +=
+        "#{partner.first_name} (#{partner.email}) abandoned pass phone from #{
+          current_user.first_name
+        } (#{current_user.email})\n"
+      notif_msg += "Source: none\n"
+      notif_msg += 'Notes: none'
+
+      SlackNotifier.send(notif_msg, user_activity: true)
+
       partner.profile.destroy
       partner.destroy
 
@@ -54,6 +64,9 @@ module Mutations
 
       current_user.relationships.last.destroy
       current_user.invitations.last.unclaim!
+
+      AppMetric.today.reset_metric(:new_user_count)
+      AppMetric.today.reset_metric(:new_relationship_count)
 
       return OpenStruct.new(ok: true, errors: [])
     end
