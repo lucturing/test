@@ -122,7 +122,7 @@ module Transfers
       rescue ProcessingError => e
         raise e if raise_errors
       rescue WillRetryProcessingError
-        @will_retry = true
+        @will_retry = ENV['SERVER_ENV'] == 'preprod' ? false : true
       ensure
         post_process
       end
