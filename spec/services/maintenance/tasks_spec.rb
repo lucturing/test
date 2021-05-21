@@ -179,6 +179,11 @@ RSpec.describe Maintenance::Tasks do
       expect(CheckDeposits::StatusCheckerJob).to receive(:perform_later)
       subject.run_hourly
     end
+
+    it 'runs the metrics job every call' do
+      expect(Metrics::CaptureJob).to receive(:perform_later)
+      subject.run_hourly
+    end
   end
 
   describe '#run_daily' do

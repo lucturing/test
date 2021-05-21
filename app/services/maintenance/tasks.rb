@@ -48,6 +48,7 @@ module Maintenance
       end
 
       Predictive::CullJob.perform_later
+      Metrics::CaptureJob.perform_later
       true
     end
 
