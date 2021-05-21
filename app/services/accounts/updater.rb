@@ -38,9 +38,10 @@ module Accounts
       Accounts::Balance.new(account: account).fetch(
         force_refresh: force_refresh
       )
-      ::Accounts::Holds.new(account: account).refresh
 
       unless balance_only
+        ::Accounts::Holds.new(account: account).refresh
+
         trans_from_time =
           if account.last_transaction_posted_at
             account.last_transaction_posted_at -
