@@ -138,9 +138,12 @@ describe Resolvers::ProductTriggers do
             end
           end
 
-          context 'a user has not taken the PMF survey but has an expired alert' do
+          context 'a user has not taken the PMF survey but has an old alert' do
             let!(:expired_alert) do
-              create :alert, :expired, user: user, event: 'pmf_survey_triggered'
+              create :alert,
+                     user: user,
+                     event: 'pmf_survey_triggered',
+                     updated_at: Date.current - 70.days
             end
 
             it 'returns `true` for show_pmf_survey' do
