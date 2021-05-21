@@ -35,19 +35,6 @@ describe Resolvers::Admin::BillPayments do
     )
   end
 
-  let(:cp) { create(:counterparty, creator_id: user.id) }
-
-  let!(:xfer) do
-    create(
-      :transfer,
-      from: cp,
-      to: account,
-      creator: user,
-      amount_in_cents: 10_000,
-      context: 'paysomeone'
-    )
-  end
-
   describe '#resolve' do
     context 'without an authenticated admin' do
       it 'returns an empty response' do
@@ -56,7 +43,6 @@ describe Resolvers::Admin::BillPayments do
             account_id: account.id
           )
         expect(r.payments).to eq nil
-        expect(r.transfers).to eq nil
         expect(r.page_count).to eq 1
       end
     end
@@ -66,16 +52,9 @@ describe Resolvers::Admin::BillPayments do
         expect { subject.resolve }.to raise_error ArgumentError
       end
 
-      it 'raises an error if it cannot find an account' do
-        expect { subject.resolve(account_id: 1234) }.to raise_exception(
-          ActiveRecord::RecordNotFound
-        )
-      end
-
       it 'returns the payments for the account with valid arguments' do
         r = subject.resolve(account_id: account.id)
         expect(r.payments.to_a).to eq [payment]
-        expect(r.transfers.to_a).to eq [xfer]
         expect(r.page_count).to eq 1
       end
     end
@@ -86,10 +65,6 @@ describe Resolvers::Admin::BillPayments do
       <<-GRAPHQL
       query adminBillPayments($accountId: ID!) {
         adminBillPayments(accountId: $accountId) {
-          transfers {
-            id
-            amountInCents
-          }
           payments {
             id
             amountInCents
@@ -131,9 +106,6 @@ describe Resolvers::Admin::BillPayments do
               }
             }
           ]
-        )
-        expect(response.data['adminBillPayments']['transfers']).to eq(
-          [{ 'id' => xfer.id.to_s, 'amountInCents' => xfer.amount_in_cents }]
         )
       end
     end

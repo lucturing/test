@@ -1,0 +1,31 @@
+module Resolvers
+  module Admin
+    class AchPayments < BaseResolver
+      PER_PAGE = 30
+      argument :account_id, ID, required: true
+      argument :page, Integer, required: false
+
+      type Types::AdminTransfersPaginationType, null: true
+
+      def resolve(account_id:, page: 1)
+        unless current_admin
+          return OpenStruct.new(transfers: nil, page_count: 1)
+        end
+
+        account = ::Account.find(account_id)
+
+        return OpenStruct.new(transfers: nil, page_count: 1) unless account
+
+        payments =
+          ::Transfer.where(creator_id: [account.user_ids].compact).where(
+            context: 'paysomeone'
+          ).order(process_at: :desc)
+
+        OpenStruct.new(
+          transfers: payments.paginate(page: page, per_page: PER_PAGE),
+          page_count: (payments.count.to_f / PER_PAGE).ceil
+        )
+      end
+    end
+  end
+end
