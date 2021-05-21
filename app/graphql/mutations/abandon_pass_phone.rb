@@ -2,6 +2,8 @@ module Mutations
   class AbandonPassPhone < BaseMutation
     description "Warning - Destructive. This destroys the current user's partner, invitation, and relationship to reset state from pass the phone"
 
+    argument :platform, String, required: false
+
     field :ok,
           Boolean,
           null: true, description: 'Whether it completed successfully'
@@ -9,7 +11,7 @@ module Mutations
           [Types::ErrorType],
           null: true, description: 'Any errors from reverting'
 
-    def resolve
+    def resolve(platform: 'mobile')
       unless current_user
         return(
           OpenStruct.new(
