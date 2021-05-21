@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_05_19_144553) do
+ActiveRecord::Schema.define(version: 2021_05_21_145841) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -231,6 +231,16 @@ ActiveRecord::Schema.define(version: 2021_05_19_144553) do
     t.index ["client_id", "client_secret"], name: "index_api_clients_on_client_id_and_client_secret"
     t.index ["client_id"], name: "index_api_clients_on_client_id", unique: true
     t.index ["client_secret"], name: "index_api_clients_on_client_secret", unique: true
+  end
+
+  create_table "app_metrics", force: :cascade do |t|
+    t.string "range", default: "day", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.jsonb "metrics", default: {}, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["range", "starts_at", "ends_at"], name: "index_app_metrics_on_range_and_starts_at_and_ends_at"
   end
 
   create_table "balance_snapshots", force: :cascade do |t|

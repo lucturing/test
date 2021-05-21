@@ -65,6 +65,9 @@ module Mutations
       current_user.relationships.last.destroy
       current_user.invitations.last.unclaim!
 
+      AppMetric.today.reset_metric(:new_user_count)
+      AppMetric.today.reset_metric(:new_relationship_count)
+
       return OpenStruct.new(ok: true, errors: [])
     end
   end

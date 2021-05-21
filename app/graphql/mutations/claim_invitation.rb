@@ -178,6 +178,9 @@ module Mutations
 
         SlackNotifier.send(notif_msg, user_activity: true)
 
+        AppMetric.today.increment(metric: :new_user_count, amount: 1)
+        AppMetric.today.increment(metric: :new_relationship_count, amount: 1)
+
         OpenStruct.new(
           errors: [],
           user: user,
