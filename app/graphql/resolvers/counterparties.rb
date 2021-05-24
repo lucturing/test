@@ -5,9 +5,9 @@ module Resolvers
     type [Types::CounterpartyType], null: true
 
     def resolve(context: nil)
-      return Counterparty.none unless current_user
+      return ::Counterparty.none unless current_user
       if context == ::PaySomeone::Query::CONTEXT
-        Counterparty.where(
+        ::Counterparty.where(
           creator: [current_user, current_user.partner].compact,
           context: ::PaySomeone::Query::CONTEXT
         )
