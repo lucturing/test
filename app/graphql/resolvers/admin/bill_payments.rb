@@ -3,6 +3,7 @@ module Resolvers
     class BillPayments < BaseResolver
       PER_PAGE = 30
       argument :account_id, ID, required: true
+      argument :page, Integer, required: false
 
       type Types::AdminBillPaymentsPaginationType, null: true
 
