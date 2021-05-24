@@ -33,6 +33,7 @@
 #  check_deposit_id           :integer
 #  goal_id                    :integer
 #  name_editor_id             :integer
+#  spend_from_editor_id       :integer
 #  tp_ach_id                  :string
 #  tp_billpay_payment_id      :string
 #  tp_check_id                :string
@@ -71,6 +72,7 @@ class Tran < ApplicationRecord
   belongs_to :goal, optional: true
   belongs_to :check_deposit, optional: true
   belongs_to :bill_payment, optional: true
+  belongs_to :spend_from_editor, optional: true, class_name: 'User'
 
   has_one :conversation, as: :source
   has_many :originated_bills, as: :source, class_name: 'Bill'

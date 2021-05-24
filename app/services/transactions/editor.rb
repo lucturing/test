@@ -33,6 +33,7 @@ module Transactions
 
     def clear_goal
       if revert_from_goal(goal: tx.goal)
+        tx.update(spend_from_editor: editor)
         applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_goal')
         tx.remove_rule_id(applied_rule.id) if applied_rule
       end
@@ -49,7 +50,7 @@ module Transactions
       else
         ActiveRecord::Base.transaction do
           tx.bill_payment.update(transaction_appeared_at: nil)
-          tx.update(bill_payment_id: nil)
+          tx.update(bill_payment_id: nil, spend_from_editor: editor)
         end
         applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_bill')
         tx.remove_rule_id(applied_rule.id) if applied_rule
@@ -86,6 +87,7 @@ module Transactions
       elsif !tx.bill_payment_id && params.bill_payment_id
         handle_new_payment_assignment
       end
+      tx.update(spend_from_editor: editor)
     end
 
     def validate_new_goal

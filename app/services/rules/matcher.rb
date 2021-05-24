@@ -11,6 +11,11 @@ module Rules
     end
 
     def matches?
+      # only apply rules to transactions that exist after the rule's createion
+      if (tx.created_at || tx.occurred_at.end_of_day) < rule.created_at
+        return false
+      end
+
       case name_match_type
       when 'regexp'
         regexp_match?

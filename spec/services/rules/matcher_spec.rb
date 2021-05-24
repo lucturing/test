@@ -19,7 +19,8 @@ RSpec.describe Rules::Matcher do
       creator: user,
       source: tx,
       effect: { 'category_id' => category.id },
-      rule_type: 'category'
+      rule_type: 'category',
+      created_at: 1.day.ago
     )
   end
 

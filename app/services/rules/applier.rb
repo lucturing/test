@@ -55,7 +55,10 @@ module Rules
     end
 
     def apply_to_bill(bill_id:)
-      return false if tx.bill_payment_id || tx.goal_id || tx.credit?
+      if tx.bill_payment_id || tx.goal_id || tx.credit? ||
+           tx.spend_from_editor_id
+        return false
+      end
 
       bill = Bill.where(creator_id: tx.account.user_ids).find_by(id: bill_id)
       return unless bill && bill.active?
@@ -76,7 +79,9 @@ module Rules
     end
 
     def apply_to_goal(goal_id:)
-      return false if tx.goal_id || tx.bill_payment_id
+      if tx.goal_id || tx.bill_payment_id || tx.spend_from_editor_id
+        return false
+      end
       goal = Goal.where(creator_id: tx.account.user_ids).find_by(id: goal_id)
       return unless goal && goal.active?
       li = nil

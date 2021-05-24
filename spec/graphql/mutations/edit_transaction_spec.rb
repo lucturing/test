@@ -146,6 +146,7 @@ describe Mutations::EditTransaction do
         expect(r.transaction.id).to eq tx.id
         expect(r.errors).to eq []
         expect(r.transaction.bill_payment_id).to eq bp.id
+        expect(r.transaction.spend_from_editor_id).to eq user.id
         expect(bp.reload.transaction_appeared_at).to_not eq nil
       end
 
@@ -186,6 +187,7 @@ describe Mutations::EditTransaction do
         expect(bp.reload.trans.count).to eq 1
         r = subject.resolve(id: tx.id, bill_payment_id: bp2.id)
         expect(tx.reload.bill_payment_id).to eq bp2.id
+        expect(tx.spend_from_editor_id).to eq user.id
         expect(bp.reload.trans.count).to eq 0
       end
 
@@ -214,6 +216,7 @@ describe Mutations::EditTransaction do
         expect(tx.reload.bill_payment_id).to eq bp2.id
         expect(bp.reload.trans.count).to eq 0
         expect(tx.applied_rule_ids).to eq []
+        expect(tx.spend_from_editor_id).to eq user.id
       end
 
       it 'allows changing from one bill payment (assigned by rule) to another and not remove the rule effect if same bill' do
@@ -244,6 +247,7 @@ describe Mutations::EditTransaction do
         expect(r.errors).to eq []
         expect(r.transaction.bill_payment_id).to eq nil
         expect(bp.reload.transaction_appeared_at).to eq nil
+        expect(tx.reload.spend_from_editor_id).to eq user.id
       end
 
       it 'disassociates the bill payment if specified (by a rule) and clears the rule' do
@@ -262,6 +266,7 @@ describe Mutations::EditTransaction do
         expect(r.transaction.bill_payment_id).to eq nil
         expect(bp.reload.transaction_appeared_at).to eq nil
         expect(tx.reload.applied_rule_ids).to eq []
+        expect(tx.spend_from_editor_id).to eq user.id
       end
 
       it 'doesnt disassociate a bill payment thats an actual payment transaction' do
@@ -304,6 +309,7 @@ describe Mutations::EditTransaction do
         ).and_return ga
         r = subject.resolve(id: tx.id, goal_id: goal.id)
         expect(r.transaction.goal_id).to eq goal.id
+        expect(tx.reload.spend_from_editor_id).to eq user.id
       end
 
       it 'returns an error if the goal doesnt belong to the users the account is associated with' do
@@ -342,6 +348,7 @@ describe Mutations::EditTransaction do
         ).and_return ga
         r = subject.resolve(id: tx.id, clear_goal: true)
         expect(r.transaction.goal_id).to eq nil
+        expect(tx.reload.spend_from_editor_id).to eq user.id
       end
 
       it 'disassociates the goal if specified (by a rule) and clears the rule' do
@@ -359,6 +366,7 @@ describe Mutations::EditTransaction do
         r = subject.resolve(id: tx.id, clear_goal: true)
         expect(r.transaction.goal_id).to eq nil
         expect(tx.reload.applied_rule_ids).to eq []
+        expect(tx.reload.spend_from_editor_id).to eq user.id
       end
 
       it 'will swap from a goal to a payment' do
@@ -372,6 +380,7 @@ describe Mutations::EditTransaction do
         expect(r.errors).to eq []
         expect(r.transaction.goal_id).to eq nil
         expect(r.transaction.bill_payment_id).to eq bp.id
+        expect(tx.reload.spend_from_editor_id).to eq user.id
       end
 
       it 'will swap from a goal a rule applied to a payment and clear the rule' do
@@ -391,6 +400,7 @@ describe Mutations::EditTransaction do
         expect(r.transaction.goal_id).to eq nil
         expect(r.transaction.bill_payment_id).to eq bp.id
         expect(tx.reload.applied_rule_ids).to eq []
+        expect(tx.reload.spend_from_editor_id).to eq user.id
       end
 
       it 'will swap from a payment to a goal' do
@@ -406,6 +416,7 @@ describe Mutations::EditTransaction do
         expect(r.transaction.goal_id).to eq goal.id
         expect(r.transaction.bill_payment_id).to eq nil
         expect(bp.reload.transaction_appeared_at).to eq nil
+        expect(tx.reload.spend_from_editor_id).to eq user.id
       end
 
       it 'will swap from a payment a rule applied to a goal' do
@@ -427,6 +438,7 @@ describe Mutations::EditTransaction do
         expect(r.transaction.bill_payment_id).to eq nil
         expect(bp.reload.transaction_appeared_at).to eq nil
         expect(tx.reload.applied_rule_ids).to eq []
+        expect(tx.spend_from_editor_id).to eq user.id
       end
 
       it 'doesnt unassociate a transaction from a goal thats from a transfer' do
