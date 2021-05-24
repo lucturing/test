@@ -8,7 +8,9 @@ module Resolvers
       type Types::AdminBillPaymentsPaginationType, null: true
 
       def resolve(account_id:, page: 1)
-        return OpenStruct.new(payments: nil, page_count: 1) unless current_admin
+        unless current_admin
+          return OpenStruct.new(payments: ::BillPayment.none, page_count: 1)
+        end
 
         payments =
           ::BillPayment.where(account_id: account_id).where(bill_id: nil).order(

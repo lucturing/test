@@ -42,7 +42,7 @@ describe Resolvers::Admin::BillPayments do
           described_class.new(object: nil, context: {}, field: nil).resolve(
             account_id: account.id
           )
-        expect(r.payments).to eq nil
+        expect(r.payments).to eq ::BillPayment.none
         expect(r.page_count).to eq 1
       end
     end

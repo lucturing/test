@@ -30,7 +30,7 @@ describe Resolvers::Admin::AchPayments do
           described_class.new(object: nil, context: {}, field: nil).resolve(
             account_id: account.id
           )
-        expect(r.transfers).to eq nil
+        expect(r.transfers).to eq ::Transfer.none
         expect(r.page_count).to eq 1
       end
     end
@@ -38,12 +38,6 @@ describe Resolvers::Admin::AchPayments do
     context 'with an authenticated admin' do
       it 'raises an error with no args' do
         expect { subject.resolve }.to raise_error ArgumentError
-      end
-
-      it 'raises an error if account cannot be found' do
-        expect { subject.resolve(account_id: 1234) }.to raise_exception(
-          ActiveRecord::RecordNotFound
-        )
       end
 
       it 'returns the payments for the account with valid arguments' do

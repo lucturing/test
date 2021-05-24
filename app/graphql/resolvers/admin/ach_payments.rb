@@ -9,12 +9,14 @@ module Resolvers
 
       def resolve(account_id:, page: 1)
         unless current_admin
-          return OpenStruct.new(transfers: nil, page_count: 1)
+          return OpenStruct.new(transfers: ::Transfer.none, page_count: 1)
         end
 
-        account = ::Account.find(account_id)
+        account = ::Account.find_by(id: account_id)
 
-        return OpenStruct.new(transfers: nil, page_count: 1) unless account
+        unless account
+          return OpenStruct.new(transfers: ::Transfer.none, page_count: 1)
+        end
 
         payments =
           ::Transfer.where(creator_id: [account.user_ids].compact).where(
