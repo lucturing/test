@@ -9,19 +9,18 @@ class SlackNotifier
       begin
         connection(eng: eng, user_activity: user_activity).post(
           '',
-          payload(message: message)
+          {
+            text:
+              prepared_message(message: message, prepend_env: !user_activity)
+          }.to_json
         )
       rescue Exception => e # never let this block things
         true
       end
     end
 
-    def payload(message:)
-      { text: prepared_message(message: message) }.to_json
-    end
-
-    def prepared_message(message:)
-      "#{message} - *#{ENV['SERVER_ENV'].capitalize}*"
+    def prepared_message(message:, prepend_env: true)
+      prepend_env ? "#{message} - *#{ENV['SERVER_ENV'].capitalize}*" : message
     end
 
     def connection(eng: false, user_activity: false)
