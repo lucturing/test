@@ -72,7 +72,8 @@ RSpec.describe Transactions::Enricher do
           source: t1,
           effect: { 'category_id' => category.id },
           rule_type: 'category',
-          name_criteria: t1.name.downcase
+          name_criteria: t1.name.downcase,
+          created_at: 5.minutes.ago
         )
       end
 
