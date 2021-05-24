@@ -116,6 +116,12 @@ RSpec.describe CategoryTrackings::Tracker do
       subject.process
     end
 
+    it 'returns if theres no weekly tracking budget set' do
+      category_tracking.update!(amount_in_cents: 0)
+      expect(Budgets::Tracking).to_not receive(:new)
+      subject.process
+    end
+
     it 'generates an activity event if the user is over the threshold' do
       subject.process
       expect(subject.week_event.user).to eq user
@@ -158,6 +164,12 @@ RSpec.describe CategoryTrackings::Tracker do
 
     it 'returns if theres no monthly tracking' do
       category_tracking.destroy
+      expect(Budgets::Tracking).to_not receive(:new)
+      subject.process
+    end
+
+    it 'returns if theres no monthly tracking budget set' do
+      category_tracking.update!(amount_in_cents: 0)
       expect(Budgets::Tracking).to_not receive(:new)
       subject.process
     end

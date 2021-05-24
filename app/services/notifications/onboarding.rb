@@ -31,7 +31,8 @@ module Notifications
       end
 
       Activity::ScheduleJob.set(wait: 1.day).perform_later(
-        event: Activity::Accounts::SetBillReserveReminder::EVENT, user: user
+        event_name: Activity::Accounts::SetBillReserveReminder::EVENT,
+        user_id: user.id
       )
     end
 

@@ -6,6 +6,8 @@ module Activity
       EVENT = 'set_bill_reserve_reminder'
 
       def process
+        return if user.accounts.flat_map(&:bill_ids).present?
+
         alert =
           Alert.create(
             user: user,

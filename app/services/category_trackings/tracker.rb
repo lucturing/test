@@ -37,6 +37,7 @@ module CategoryTrackings
 
     def handle_weekly
       return unless weekly_tracking
+      return if weekly_tracking.amount_in_cents.zero?
 
       trans_query =
         Budgets::Tracking.new(
@@ -69,6 +70,7 @@ module CategoryTrackings
 
     def handle_monthly
       return unless monthly_tracking
+      return if monthly_tracking.amount_in_cents.zero?
 
       trans_query =
         Budgets::Tracking.new(

@@ -26,8 +26,10 @@ class Types::QueryType < Types::BaseObject
   field :conversations, resolver: Resolvers::Conversations
   field :conversation, resolver: Resolvers::Conversation
   field :counterparties, resolver: Resolvers::Counterparties
+  field :counterparty, resolver: Resolvers::Counterparty
   field :counterparty_public_token, resolver: Resolvers::CounterpartyPublicToken
   field :current_user, resolver: Resolvers::CurrentUser, null: true
+  field :external_account, resolver: Resolvers::ExternalAccount, null: true
   field :external_accounts, resolver: Resolvers::ExternalAccounts, null: true
   field :funding_options, resolver: Resolvers::FundingOptions, null: true
   field :goal, resolver: Resolvers::Goal, null: true
