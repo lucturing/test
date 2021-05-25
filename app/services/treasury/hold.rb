@@ -11,11 +11,7 @@ module Treasury
     end
 
     def retrieve
-      if HiddenTemple::Client.online?
-        HiddenTemple::ActiveHolds.new(id: account.tp_id).retrieve
-      else
-        client.get(resource: "#{resource}")
-      end
+      client.get(resource: "#{resource}")
     end
   end
 end
