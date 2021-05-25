@@ -11,7 +11,12 @@ module Accounts
       # delete all previous holds
       account.trans.pending.destroy_all
 
-      response = Treasury::Hold.new(account: account).retrieve
+      response =
+        if HiddenTemple::Client.online?
+          HiddenTemple::ActiveHolds.new(id: account.tp_id).retrieve
+        else
+          Treasury::Hold.new(account: account).retrieve
+        end
 
       # generate new holds
       return unless response&.data
