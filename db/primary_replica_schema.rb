@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_05_24_180232) do
+ActiveRecord::Schema.define(version: 2021_05_25_202206) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -823,6 +823,31 @@ ActiveRecord::Schema.define(version: 2021_05_24_180232) do
     t.string "scope"
     t.index ["range_start", "scope", "range_type"], name: "index_kpi_records_on_range_start_and_scope_and_range_type", unique: true
     t.index ["scope"], name: "index_kpi_records_on_scope"
+  end
+
+  create_table "limit_restrictions", force: :cascade do |t|
+    t.string "limited_object_type", null: false
+    t.integer "limited_object_id", null: false
+    t.string "limit_type", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "period", null: false
+    t.datetime "activate_at", null: false
+    t.datetime "activated_at", null: false
+    t.datetime "decactivate_at", null: false
+    t.datetime "decactivated_at", null: false
+    t.string "creator_type", null: false
+    t.integer "creator_id", null: false
+    t.string "creator_notes", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["activate_at"], name: "index_limit_restrictions_on_activate_at"
+    t.index ["activated_at"], name: "index_limit_restrictions_on_activated_at"
+    t.index ["decactivate_at"], name: "index_limit_restrictions_on_decactivate_at"
+    t.index ["decactivated_at"], name: "index_limit_restrictions_on_decactivated_at"
+    t.index ["limit_type"], name: "index_limit_restrictions_on_limit_type"
+    t.index ["limited_object_id"], name: "index_limit_restrictions_on_limited_object_id"
+    t.index ["limited_object_type"], name: "index_limit_restrictions_on_limited_object_type"
+    t.index ["period"], name: "index_limit_restrictions_on_period"
   end
 
   create_table "link_logs", force: :cascade do |t|
