@@ -196,15 +196,15 @@ class Transfer < ApplicationRecord
   end
 
   def estimate_completion
-    self.completion_estimate =
-      Transfers::CompletionEstimator.new(transfer: self).estimate
+    est = Transfers::CompletionEstimator.new(transfer: self).estimate
+    self.completion_estimate = est if est
   end
 
   def update_completion_estimate
     orig_estimate = completion_estimate
     estimate_completion
     save
-    if completion_estimate != orig_estimate
+    if completion_estimate && completion_estimate != orig_estimate
       pending_disbursements.update_all(process_on: completion_estimate)
     end
     self
@@ -262,7 +262,7 @@ class Transfer < ApplicationRecord
   def returned_error_object
     return nil unless status == 'returned' || status == 'error'
     return nil unless tp_error.present?
-    
+
     @returned_error_object ||=
       OpenStruct.new(Transfers::TransfersErrors::TRANSFERS_ERRORS[tp_error])
   end
