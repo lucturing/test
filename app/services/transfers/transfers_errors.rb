@@ -1,5 +1,6 @@
 module Transfers
   class TransfersErrors
+    CANCELED_MESSAGE = 'Your transfer was canceled.'
     DEFAULT_MESSAGE =
       'Your transfer was returned because there was an error. Message your Concierge for next steps.'
 

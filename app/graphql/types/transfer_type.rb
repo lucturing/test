@@ -11,8 +11,12 @@ module Types
     field :editable, Boolean, null: true, method: :editable?
     field :error, String, null: true
     def error
-      @object.returned_error_object&.message || @object.tp_error ||
-        @object.error_message
+      if @object.status == 'canceled'
+        @object.error_message || Transfers::TransfersErrors::CANCELED_MESSAGE
+      else
+        @object.returned_error_object&.message || @object.tp_error ||
+          @object.error_message
+      end
     end
 
     field :error_cta, String, null: true
