@@ -9,11 +9,20 @@ module Resolvers
              Integer,
              required: false,
              description: 'What version of results to display (1 or 2)'
+    argument :account_id, ID, required: false
 
     type [Types::TransferType], null: true
 
-    def resolve(filter: 'current_and_future', version: 1)
+    def resolve(filter: 'current_and_future', version: 1, account_id: nil)
       return ::Transfer.none unless current_user
+
+      # @todo - update this to filter by account when capable
+      account =
+        if account_id
+          current_user.accounts.find_by(id: account_id)
+        else
+          current_user.main_account
+        end
 
       if version == 2
         return(
