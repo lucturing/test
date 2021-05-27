@@ -37,6 +37,7 @@ class ExpoAdapter
     AnalyticsEvent.create(
       reportable_identity_id: rollup.user.reportable_identity.id,
       name: 'push-notification-sent',
+      user: rollup.user,
       data: { type: rollup.event },
       target: 'mixpanel',
       source: 'ignore'

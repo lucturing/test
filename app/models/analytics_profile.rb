@@ -28,6 +28,6 @@ class AnalyticsProfile < ApplicationRecord
   end
 
   def sync_async
-    Trackers::ProfileSyncJob.perform_later(profile_id: id)
+    Trackers::ProfileSyncJob.perform_later(id: id)
   end
 end
