@@ -26,13 +26,17 @@ module Analytics
       }
     end
 
+    def ip_address
+      user.analytics_events.where.not(ip_address: nil).last&.ip_address
+    end
+
     def sync
       return false unless online?
 
       client.people.set(
         profile.external_id,
         profile_params,
-        0,
+        ip_address || 0,
         {
           # ip address goes here
           '$ignore_time' => 'true'
@@ -41,7 +45,10 @@ module Analytics
     end
 
     def pmf_response
-      response = user.survey_responses.pmf_1.last
+      response =
+        user.survey_responses.pmf_1.where(dismissed: false).where.not(
+          results: nil
+        ).order(created_at: :desc).last
       return '' unless response && response.results.present?
       response.results.select { |r| r['order'] == '1' }.first['answer']
     end
