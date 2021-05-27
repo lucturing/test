@@ -49,6 +49,7 @@ module Maintenance
 
       Predictive::CullJob.perform_later
       Metrics::CaptureJob.perform_later
+      Trackers::ProfileSyncJob.perform_later
       true
     end
 

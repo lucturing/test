@@ -308,4 +308,12 @@ class Account < ApplicationRecord
   def rules
     @rules ||= Rule.for_account(self)
   end
+
+  def has_card_transactions?
+    trans.from_card.exists?
+  end
+
+  def has_direct_deposit?
+    trans.direct_deposit.exists?
+  end
 end

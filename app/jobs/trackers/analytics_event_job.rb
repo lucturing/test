@@ -6,7 +6,7 @@ module Trackers
       evt = AnalyticsEvent.find_by(id: id)
 
       if evt
-        ::Trackers::Mixpanel.new(evt).process if evt.target == 'mixpanel'
+        evt.syndicate
       else
         Trackers::AnalyticsEventJob.set(wait_until: 5.seconds.from_now)
           .perform_later(id)

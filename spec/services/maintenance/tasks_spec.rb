@@ -180,6 +180,11 @@ RSpec.describe Maintenance::Tasks do
       subject.run_hourly
     end
 
+    it 'runs the check status job every call' do
+      expect(Trackers::ProfileSyncJob).to receive(:perform_later)
+      subject.run_hourly
+    end
+
     it 'runs the metrics job every call' do
       expect(Metrics::CaptureJob).to receive(:perform_later)
       subject.run_hourly
