@@ -17,4 +17,10 @@
 class SurveyResponse < ApplicationRecord
   enum survey_version: { pmf_1: 'pmf_1' }
   belongs_to :user
+
+  after_create :touch_user
+
+  def touch_user
+    user.touch_analytics
+  end
 end

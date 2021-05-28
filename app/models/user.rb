@@ -122,6 +122,7 @@ class User < ApplicationRecord
   before_create :set_verification_code
   before_create :set_cohort
   after_create :set_pfm_flag
+  after_save :touch_analytics
 
   ADMINS = {
     kevin: 'kevin@askzeta.com',
@@ -144,6 +145,10 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def touch_analytics
+    analytics_profile.touch if analytics_profile
   end
 
   def login_locked?

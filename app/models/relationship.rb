@@ -27,6 +27,7 @@ class Relationship < ApplicationRecord
   after_create :generate_bill_info_initial_state
   after_create :generate_categories
   after_commit :hive_subscribe, if: :should_update_hive?
+  after_commit :touch_users
 
   class << self
     def create_couple(user:, partner:, status: 'dating')
@@ -37,6 +38,10 @@ class Relationship < ApplicationRecord
         status: status
       )
     end
+  end
+
+  def touch_users
+    users.map(&:touch_analytics)
   end
 
   def users
