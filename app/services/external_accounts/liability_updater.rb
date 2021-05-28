@@ -73,8 +73,17 @@ module ExternalAccounts
     end
 
     def details
-      @details ||=
-        PlaidApi::Liabilities.new.retrieve(access_token: obj.plaid_access_token)
+      return @details if @details
+      begin
+        @details ||=
+          PlaidApi::Liabilities.new.retrieve(
+            access_token: obj.plaid_access_token
+          )
+      rescue Plaid::ItemError
+        obj.update(linked: false)
+      ensure
+        return {}
+      end
     end
 
     def account_data
