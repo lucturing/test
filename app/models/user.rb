@@ -77,9 +77,9 @@ class User < ApplicationRecord
   belongs_to :locked_by, optional: true, polymorphic: true
   belongs_to :cohort, optional: true
 
-  has_one :profile
-  has_one :analytics_profile
-  has_many :alerts
+  has_one :profile, dependent: :destroy
+  has_one :analytics_profile, dependent: :destroy
+  has_many :alerts, dependent: :destroy
   has_many :invitations, foreign_key: :sender_id
   has_many :authored_comments, foreign_key: :creator_id, class_name: 'Comment'
   has_many :user_conversations
