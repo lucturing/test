@@ -34,24 +34,6 @@ module Reports
       end
 
       def contact_data
-        user_first_product =
-          if user.pfm_user.claimed_on &&
-               user.pfm_user.claimed_on < user.created_at
-            'MM'
-          else
-            'JC'
-          end
-
-        partner_first_product =
-          if !user.partner
-            ''
-          elsif user.partner.pfm_user.claimed_on &&
-                user.partner.pfm_user.claimed_on < user.partner.created_at
-            'MM'
-          else
-            'JC'
-          end
-
         {
           'ID' => user.id,
           'FName' => user.first_name,
@@ -68,8 +50,8 @@ module Reports
           'Primary is PFM' => user.pfm_user.env_initialized_on.present?,
           'Partner is PFM' =>
             user.partner&.pfm_user&.env_initialized_on.present?,
-          'Primary First Product' => user_first_product,
-          'Partner First Product' => partner_first_product
+          'Primary First Product' => user.first_product,
+          'Partner First Product' => partner.first_product
         }
       end
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_05_24_180232) do
+ActiveRecord::Schema.define(version: 2021_05_27_184555) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -207,6 +207,18 @@ ActiveRecord::Schema.define(version: 2021_05_24_180232) do
     t.string "duuid"
     t.index ["reportable_identity_id"], name: "index_analytics_events_on_reportable_identity_id"
     t.index ["user_id"], name: "index_analytics_events_on_user_id"
+  end
+
+  create_table "analytics_profiles", force: :cascade do |t|
+    t.string "external_id", null: false
+    t.integer "user_id", null: false
+    t.datetime "last_synced_at"
+    t.string "sync_target", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["external_id"], name: "index_analytics_profiles_on_external_id", unique: true
+    t.index ["user_id", "sync_target"], name: "index_analytics_profiles_on_user_id_and_sync_target", unique: true
+    t.index ["user_id"], name: "index_analytics_profiles_on_user_id"
   end
 
   create_table "api_client_trackings", force: :cascade do |t|

@@ -43,4 +43,11 @@ class AnalyticsEvent < ApplicationRecord
     return unless name == 'new-user-session' && user
     Tasks::OverviewPrefetcherJob.perform_later(id: user.id)
   end
+
+  def syndicate
+    return false unless user
+    Analytics::Mixpanel.new(profile: user.analytics_profile).record_event(
+      event: self
+    )
+  end
 end
