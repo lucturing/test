@@ -51,7 +51,7 @@ module Reports
           'Partner is PFM' =>
             user.partner&.pfm_user&.env_initialized_on.present?,
           'Primary First Product' => user.first_product,
-          'Partner First Product' => partner.first_product
+          'Partner First Product' => user.partner&.first_product
         }
       end
 
