@@ -17,6 +17,16 @@ module Resolvers
     argument :goal_id,
              ID,
              required: false, description: 'Goal ID to filter transactions by'
+    argument :starting_after_id,
+             ID,
+             required: false,
+             description:
+               'For pagination; ID of a transaction to start returning results after in date-descending order'
+    argument :per_page,
+             Integer,
+             required: false,
+             description:
+               'Number of results to return per request. Leave blank to obtain all results'
     argument :filter,
              String,
              required: false, description: 'Filter for checking, goal, or all'
@@ -73,6 +83,28 @@ module Resolvers
         trans
       end
 
+      if args.key? :per_page
+        id = args.fetch(:starting_after_id, nil)
+        last_tx = Tran.select(:display_date, :created_at).find_by(id: id)
+
+        if id.present? && last_tx.present?
+          query = <<~SQL
+            display_date = ? AND created_at < ? 
+            OR display_date < ? 
+          SQL
+
+          trans =
+            trans.where(
+              query,
+              last_tx.display_date,
+              last_tx.created_at,
+              last_tx.display_date
+            ).limit(args[:per_page])
+        else
+          trans = trans.limit(args[:per_page])
+        end
+      end
+
       trans =
         if args[:amount_type] == 'credit'
           trans.credit
@@ -80,7 +112,7 @@ module Resolvers
           trans.debit
         else
           trans
-        end.order(display_date: :desc)
+        end.order(display_date: :desc, created_at: :desc)
 
       ::Transactions::Index.new(user: current_user).present(base_query: trans)
     end

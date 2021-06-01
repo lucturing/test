@@ -42,6 +42,94 @@ describe Resolvers::Transactions do
     described_class.new(object: nil, context: context, field: nil)
   end
 
+  describe 'pagination' do
+    let!(:todays_txs) do
+      4.times.map do |n|
+        create :posted_tran,
+               account: account,
+               display_date: Date.current,
+               created_at: n.days.ago
+      end
+    end
+    let!(:yesterdays_txs) do
+      10.times.map do |n|
+        create :posted_tran,
+               account: account,
+               display_date: 1.day.ago,
+               created_at: 10.days.ago - (n + 1).minutes
+      end
+    end
+    let!(:older_txs) do
+      2.times.map do |n|
+        create :posted_tran,
+               account: account,
+               display_date: 2.days.ago,
+               created_at: 2.days.ago - (n + 1).minutes
+      end
+    end
+
+    before { [pending, posted, goal_assigned_tx].map(&:destroy!) }
+
+    context 'without per_page' do
+      it 'returns all results' do
+        expect(subject.resolve.map(&:id)).to contain_exactly(
+          *todays_txs.map(&:id),
+          *yesterdays_txs.map(&:id),
+          *older_txs.map(&:id)
+        )
+      end
+    end
+
+    context 'with per_page' do
+      it 'starts at the most recent transaction' do
+        expect(subject.resolve(per_page: 5).map(&:id)).to eq(
+          [
+            todays_txs.first.id,
+            todays_txs.second.id,
+            todays_txs.third.id,
+            todays_txs.fourth.id,
+            yesterdays_txs.first.id
+          ]
+        )
+      end
+
+      it 'starts after the specified transaction if ID provided' do
+        expect(
+          subject.resolve(
+            per_page: 5, starting_after_id: yesterdays_txs.first.id
+          ).map(&:id)
+        ).to eq(
+          [
+            yesterdays_txs[1].id,
+            yesterdays_txs[2].id,
+            yesterdays_txs[3].id,
+            yesterdays_txs[4].id,
+            yesterdays_txs[5].id
+          ]
+        )
+
+        expect(
+          subject.resolve(per_page: 5, starting_after_id: yesterdays_txs[5].id)
+            .map(&:id)
+        ).to eq(
+          [
+            yesterdays_txs[6].id,
+            yesterdays_txs[7].id,
+            yesterdays_txs[8].id,
+            yesterdays_txs[9].id,
+            older_txs[0].id
+          ]
+        )
+
+        expect(
+          subject.resolve(per_page: 5, starting_after_id: older_txs[0].id).map(
+            &:id
+          )
+        ).to eq([older_txs[1].id])
+      end
+    end
+  end
+
   describe 'integration' do
     let(:query_type) { 'transactions' }
     let(:query_string) do

@@ -1178,6 +1178,7 @@ ActiveRecord::Schema.define(version: 2021_05_27_184555) do
     t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
     t.index ["code"], name: "index_trans_on_code"
     t.index ["direct_deposit"], name: "index_trans_on_direct_deposit"
+    t.index ["display_date", "created_at"], name: "index_trans_on_display_date_and_created_at"
     t.index ["display_date"], name: "index_trans_on_display_date"
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
