@@ -4,6 +4,7 @@
 #
 #  id                   :bigint           not null, primary key
 #  archived_at          :datetime
+#  bank_client          :string           default("miser"), not null
 #  demo                 :boolean          default(FALSE), not null
 #  idempotency_key      :string           not null
 #  kyc_status           :jsonb            not null
@@ -40,6 +41,9 @@ class AccountApplication < ApplicationRecord
   scope :not_demo, -> { where(demo: false) }
   scope :not_archived, -> { where(archived_at: nil) }
 
+  scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
+  scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
+
   before_create :set_idempotency_key
 
   def archive(by:)
@@ -52,15 +56,19 @@ class AccountApplication < ApplicationRecord
     )
   end
 
+  def vault_client
+    @vault_client ||= Vault::Client.new(context: bank_client)
+  end
+
   def users
     User.where(id: user_ids)
   end
 
-  def tp_client
-    Treasury::Apply.new(account_application: self)
+  def vault_client
+    @vault_client ||= Vault::Client.new(context: bank_client)
   end
 
-  def update_from_tp
+  def update_from_source
     AccountApplications::Updater.new(account_application: self).process
   end
 

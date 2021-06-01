@@ -51,17 +51,14 @@ module Counterparties
 
       HiddenTemple::Counterparty.new(counterparty: counterparty).upsert
 
-      handler =
-        Treasury::Counterparty.new(
-          name_on_account: counterparty.name.gsub("'", ''),
-          ach: {
-            account_type: counterparty.account_type,
-            account_number: params.account_number.to_s,
-            routing_number: params.routing_number.to_s
-          }
-        )
+      response =
+        counterparty.vault_client.counterparty_api.create(
+          account_number: params.account_number.to_s,
+          routing_number: params.routing_number.to_s,
+          account_type: counterparty.account_type,
+          name_on_account: counterparty.name.gsub("'", '')
+        )&.data
 
-      response = handler.create
       if response&.id.present?
         counterparty.update(tp_id: response.id)
       else
@@ -75,22 +72,6 @@ module Counterparties
           { 'name' => 'Could not be registered. Please try again later.' }
         counterparty.destroy
         false
-      end
-    end
-
-    def treasury_response
-      handler =
-        Treasury::Counterparty.new(
-          ach: {
-            account_type: counterparty.account_type,
-            account_number: params.account_number,
-            routing_nmber: params.routing_number
-          }
-        )
-      if handler.valid_for_create?
-        handler.create
-      else
-        return {}
       end
     end
   end

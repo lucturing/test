@@ -47,10 +47,12 @@ describe Mutations::SubmitAccountApplication do
       user.update(tp_id: '12345')
       partner.update(tp_id: '54321')
 
-      allow_any_instance_of(Treasury::Apply).to receive_message_chain(
+      allow_any_instance_of(
+        Vault::Interfaces::Treasury::Apply
+      ).to receive_message_chain(
         :client,
         :post
-      ).and_return Treasury::Response.new(
+      ).and_return Vault::Responses::TreasuryPrime.new(
                                                         OpenStruct.new(
                                                           {
                                                             status: 200,

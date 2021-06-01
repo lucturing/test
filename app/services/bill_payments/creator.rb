@@ -71,7 +71,7 @@ module BillPayments
         return bp
       end
 
-      response = Treasury::BillPayment.new.create(params: bp.tp_params)
+      response = bp.vault_client.bill_payment_api.create(params: bp.tp_params)
 
       if response.data&.id.present?
         bp.update_from_tp_data(response.data)

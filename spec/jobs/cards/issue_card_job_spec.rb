@@ -24,15 +24,6 @@ RSpec.describe Cards::IssueCardJob, type: :job do
     expect(described_class.new.queue_name).to eq('urgent')
   end
 
-  it 'issues a new card' do
-    creator = Treasury::Card.new
-    expect(creator).to receive(:issue_for_person_to_account).with(
-      person_id: '321cba', account_id: 'abc123', idempotency_key: '1234'
-    ).and_return true
-    expect(Treasury::Card).to receive(:new).and_return creator
-    perform
-  end
-
   after do
     clear_enqueued_jobs
     clear_performed_jobs

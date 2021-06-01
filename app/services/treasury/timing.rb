@@ -1,6 +1,5 @@
 module Treasury
-  class Ach < Base
-    RESOURCE = '/ach'
+  class Timing
     TIME_WINDOW = '12:45:00 Pacific Time (US & Canada)'
     ALLOWED_DAYS = [1, 2, 3, 4, 5]
 
@@ -15,23 +14,6 @@ module Treasury
         t += 1.day
       end
       t
-    end
-
-    def create(params:, idempotency_key:)
-      client.post(
-        resource: RESOURCE, data: params, idempotency_key: idempotency_key
-      )
-    end
-
-    def retrieve(id:)
-      client.get(resource: "#{RESOURCE}/#{id}").data
-    end
-
-    def cancel(id:)
-      client.patch(
-        resource: "#{RESOURCE}/#{id}",
-        data: { status: Transfer::CANCELED_STATUS }
-      )
     end
   end
 end

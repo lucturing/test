@@ -58,7 +58,7 @@ module AccountApplications
 
       while account_application.tp_id.nil? && retry_count <= 5
         @response =
-          Treasury::Apply.new.create(
+          account_application.vault_client.apply_api.create(
             idempotency_key: account_application.idempotency_key,
             params: submission_params
           )

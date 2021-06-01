@@ -9,7 +9,8 @@ module Users
 
     def account_owner_ids
       @account_owner_ids ||=
-        Treasury::Account.new(account: account).retrieve&.person_ids || []
+        account.vault_client.account_api.get(id: account.tp_id)&.data
+          &.person_ids || []
     end
 
     def reenqueue
@@ -25,7 +26,7 @@ module Users
         return false
       end
 
-      person_app = Treasury::PersonApplication.new.retrieve(id: user.tp_id)
+      person_app = account.vault_client.person_application_api.get(id: user.tp_id)&.data
 
       if person_app && person_app.person_id.present?
         user.update(tp_person_id: person_app.person_id)
@@ -34,8 +35,8 @@ module Users
 
       persons = []
       account_owner_ids.map do |owner_id|
-        person = Treasury::Person.new.retrieve(id: owner_id)
-        persons << person if person&.id
+        person = account.vault_client.person_api.get(id: owner_id)
+        persons << person if person&data&..id
       end
 
       unless persons.present?

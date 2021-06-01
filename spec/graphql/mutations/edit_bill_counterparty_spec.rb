@@ -36,7 +36,7 @@ describe Mutations::EditBillCounterparty do
   end
 
   before do
-    allow_any_instance_of(Treasury::BillPayment).to receive(
+    allow_any_instance_of(Vault::Interfaces::Treasury::BillPayment).to receive(
       :create
     ).and_return OpenStruct.new(data: OpenStruct.new(id: 'bp_1234'))
   end
@@ -70,9 +70,11 @@ describe Mutations::EditBillCounterparty do
       end
 
       it 'edits and registers a check bill counterparty when valid and ready' do
-        allow_any_instance_of(Treasury::BillCounterparty).to receive(
-          :create
-        ).and_return OpenStruct.new(data: OpenStruct.new(id: 'bp123'))
+        allow_any_instance_of(
+          Vault::Interfaces::Treasury::BillCounterparty
+        ).to receive(:create).and_return OpenStruct.new(
+                                      data: OpenStruct.new(id: 'bp123')
+                                    )
 
         user.update(tp_person_id: 'abc123')
         response = subject.resolve(id: bcp.id, **bcp_args)
@@ -156,9 +158,9 @@ describe Mutations::EditBillCounterparty do
 
     before do
       user.update(tp_person_id: 'p123')
-      allow_any_instance_of(Treasury::BillCounterparty).to receive(
-        :create
-      ).and_return OpenStruct.new(
+      allow_any_instance_of(
+        Vault::Interfaces::Treasury::BillCounterparty
+      ).to receive(:create).and_return OpenStruct.new(
                                     data:
                                       OpenStruct.new(
                                         id: 'bp123', status: 'submitted'

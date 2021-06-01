@@ -4,6 +4,7 @@
 #
 #  id                   :bigint           not null, primary key
 #  archived_at          :datetime
+#  bank_client          :string           default("miser"), not null
 #  demo                 :boolean          default(FALSE), not null
 #  idempotency_key      :string           not null
 #  kyc_status           :jsonb            not null

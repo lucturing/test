@@ -131,7 +131,7 @@ RSpec.describe CheckDeposit, type: :model do
     end
 
     it 'triggers the check deposit creator' do
-      tpdepo = Treasury::CheckDeposit.new
+      tpdepo = subject.vault_client.check_deposit_api
       expect(tpdepo).to receive(:create).with(
         params: {
           account_id: 'cba321',
@@ -142,7 +142,9 @@ RSpec.describe CheckDeposit, type: :model do
           person_id: user.tp_person_id
         }
       )
-      expect(Treasury::CheckDeposit).to receive(:new).and_return tpdepo
+      expect(subject.vault_client).to receive(
+        :check_deposit_api
+      ).and_return tpdepo
       subject.deposit
     end
   end

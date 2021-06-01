@@ -38,9 +38,11 @@ describe Mutations::CreateBillPayment do
 
     context 'with an authenticated user' do
       before do
-        allow_any_instance_of(Treasury::BillPayment).to receive(
-          :create
-        ).and_return OpenStruct.new(data: OpenStruct.new(id: 'bp123'))
+        allow_any_instance_of(
+          Vault::Interfaces::Treasury::BillPayment
+        ).to receive(:create).and_return OpenStruct.new(
+                                      data: OpenStruct.new(id: 'bp123')
+                                    )
       end
       it 'returns an error if the account doesnt belong to the user' do
         account2 = create(:account)
@@ -191,9 +193,9 @@ describe Mutations::CreateBillPayment do
 
     before do
       user.update(tp_person_id: 'p123')
-      allow_any_instance_of(Treasury::BillPayment).to receive(
-        :create
-      ).and_return OpenStruct.new(
+      allow_any_instance_of(
+        Vault::Interfaces::Treasury::BillPayment
+      ).to receive(:create).and_return OpenStruct.new(
                                     data:
                                       OpenStruct.new(
                                         id: 'bp123',

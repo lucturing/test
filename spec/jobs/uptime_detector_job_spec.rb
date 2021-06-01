@@ -15,7 +15,9 @@ RSpec.describe UptimeDetectorJob, type: :job do
   end
 
   it 'triggers the uptime checker' do
-    expect(Treasury::UptimeDetector).to receive(:check).and_return true
+    expect(Vault::Interfaces::Treasury::HealthCheck).to receive(
+      :get
+    ).and_return true
     described_class.new.perform
   end
 

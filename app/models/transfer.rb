@@ -26,6 +26,7 @@
 #  transaction_appeared_at  :datetime
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
+#  account_id               :integer
 #  creator_id               :integer          not null
 #  from_id                  :integer          not null
 #  recurring_transfer_id    :integer
@@ -34,6 +35,7 @@
 #
 # Indexes
 #
+#  index_transfers_on_account_id                   (account_id)
 #  index_transfers_on_canceled_at                  (canceled_at)
 #  index_transfers_on_context                      (context)
 #  index_transfers_on_counterparty_notified_at     (counterparty_notified_at)
@@ -57,6 +59,7 @@ class Transfer < ApplicationRecord
   belongs_to :to, polymorphic: true
   belongs_to :recurring_transfer, optional: true
   belongs_to :creator, optional: true, polymorphic: true
+  belongs_to :account, optional: true
   has_many :trans
   has_many :disbursements, as: :source
   has_many :pending_disbursements, as: :source
@@ -306,10 +309,15 @@ class Transfer < ApplicationRecord
     Transfers::SubmittalJob.perform_later(transfer_id: id)
   end
 
+  def vault_client
+    return nil if book?
+    @vault_client ||= Vault::Client.new(context: account.bank_client)
+  end
+
   def cancel!(by_user: true)
     return false if status == 'canceled'
     if tp_id && status != 'sent'
-      response = Treasury::Ach.new.cancel(id: tp_id)
+      response = vault_client.ach_api.cancel(id: tp_id)
       if response.success?
         update(
           status: 'canceled',

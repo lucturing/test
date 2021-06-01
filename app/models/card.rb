@@ -4,6 +4,7 @@
 #
 #  id                  :bigint           not null, primary key
 #  activated_at        :datetime
+#  bank_client         :string           default("miser"), not null
 #  demo                :boolean          default(FALSE), not null
 #  last_four           :integer          not null
 #  last_transaction_at :datetime
@@ -30,6 +31,9 @@ class Card < ApplicationRecord
   scope :unactivated, -> { where(status: 'pending') }
   scope :active, -> { where(status: 'active') }
   scope :not_demo, -> { where(demo: false) }
+
+  scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
+  scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
   def activate!
     update(status: 'active')

@@ -101,13 +101,15 @@ module PlaidApi
       ach_data = PlaidApi::Auth.new.ach_data_for_counterparty(counterparty: cp)
 
       if ach_data
-        handler =
-          Treasury::Counterparty.new(
-            ach: ach_data.merge(account_type: cp.account_type),
-            name_on_account: user.full_name
-          )
-        response = handler.valid_for_create? ? handler.create : nil
-        if response
+        response =
+          cp.vault_client.counterparty_api.create(
+            name_on_account: user.full_name,
+            account_number: ach_data['account'],
+            routing_number: ach_data['routing'],
+            account_type: cp.account_type
+          )&.data
+
+        if response && response.id
           cp.update(tp_id: response.id, plaid_verification_status: 'verified')
         end
       end

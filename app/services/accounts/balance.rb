@@ -43,7 +43,7 @@ module Accounts
         if HiddenTemple::Client.online?
           HiddenTemple::Account.new(account: account).fetch_balances
         else
-          client.retrieve
+          account.vault_client.account_api.get(id: account.tp_id)&.data
         end
     end
 
@@ -71,10 +71,6 @@ module Accounts
           api_client_id: api_client_id
         )
       end
-    end
-
-    def client
-      @client ||= Treasury::Account.new(account: account)
     end
   end
 end

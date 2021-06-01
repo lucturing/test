@@ -101,9 +101,16 @@ class CheckDeposit < ApplicationRecord
     end
   end
 
-  def deposit_params
-    @deposit_params ||=
-      {
+  def vault_client
+    @vault_client ||= Vault::Client.new(context: deposit_account.bank_client)
+  end
+
+  def deposit
+    if tp_id.present?
+      raise Exception.new("#{self.class} ##{id} has already been submitted")
+    end
+    vault_client.create(
+      params: {
         account_id: deposit_account.tp_id,
         amount: '%.2f' % (amount_in_cents.to_f / 100),
         back_image_file_id: back_tp_file_id,
@@ -111,76 +118,7 @@ class CheckDeposit < ApplicationRecord
         device: { os_name: os_name, os_version: os_version },
         person_id: creator.tp_person_id
       }
-  end
-
-  def deposit
-    if tp_id.present?
-      raise Exception.new("#{self.class} ##{id} has already been submitted")
-    end
-    Treasury::CheckDeposit.new.create(params: deposit_params)
-  end
-
-  # DO NOT USE PROGAMMATICALLY. ONLY USE IF YOU KNOW WHAT YOURE DOING
-  def reprocess
-    front_path = "#{Rails.root}/front-#{id}.jpg"
-    back_path = "#{Rails.root}/back-#{id}.jpg"
-    front_file =
-      SecureFiles::CheckImageUploader.get_object_for(front_image_file_name).get(
-        response_target: front_path
-      )
-    back_file =
-      SecureFiles::CheckImageUploader.get_object_for(back_image_file_name).get(
-        response_target: back_path
-      )
-
-    front_response =
-      Treasury::Response.new(
-        Treasury::File.new.client.write_connection.post do |req|
-          req.url '/file'
-          req.headers['Content-Type'] = 'image/jpeg'
-          req.body = File.read(front_path)
-        end
-      )
-
-    front_done = false
-    if front_response.data['id']
-      self.front_tp_file_id = front_response.data['id']
-      front_done = true
-    end
-
-    back_response =
-      Treasury::Response.new(
-        Treasury::File.new.client.write_connection.post do |req|
-          req.url '/file'
-          req.headers['Content-Type'] = 'image/jpeg'
-          req.body = File.read(back_path)
-        end
-      )
-
-    back_done = false
-    if back_response.data['id']
-      self.back_tp_file_id = back_response.data['id']
-      back_done = true
-    end
-
-    if front_done && back_done
-      self.tp_id = nil
-      self.tp_error = nil
-      self.no_error_notify = true
-      save
-      deposit_response = deposit
-      if deposit_response.data['id']
-        update(
-          tp_id: deposit_response.data['id'],
-          tp_status: deposit_response.data['status'],
-          submitted_at: Time.now.utc
-        )
-        File.delete(front_path)
-        File.delete(back_path)
-      end
-    else
-      raise Exception.new("could not reprocess Check ##{id}")
-    end
+    )
   end
 
   def run_predictions

@@ -2,38 +2,43 @@
 #
 # Table name: accounts
 #
-#  id                           :bigint           not null, primary key
-#  bill_reserve_target_in_cents :integer          default(0), not null
-#  bill_reserve_window_days     :integer          default(14), not null
-#  cards_issued_at              :datetime
-#  close_requested_at           :datetime
-#  close_requester_type         :string
-#  closed_at                    :datetime
-#  closed_for_fraud             :boolean          default(FALSE), not null
-#  closer_type                  :string
-#  closure_reason               :string
-#  demo                         :boolean          default(FALSE), not null
-#  first_debited_at             :datetime
-#  first_transaction_at         :datetime
-#  initially_funded_at          :datetime
-#  last_available_balance       :integer          default(0), not null
-#  last_balance_updates_at      :datetime
-#  last_current_balance         :integer          default(0), not null
-#  last_transaction_posted_at   :datetime
-#  last_updated_at              :datetime
-#  mask                         :integer
-#  name                         :string
-#  possible_close_date          :date
-#  status                       :string           not null
-#  tp_funded                    :boolean
-#  tp_locked                    :boolean
-#  tp_type                      :string
-#  created_at                   :datetime
-#  updated_at                   :datetime
-#  account_application_id       :integer          not null
-#  close_requester_id           :integer
-#  closer_id                    :integer
-#  tp_id                        :string           not null
+#  id                             :bigint           not null, primary key
+#  bank_client                    :string           default("miser"), not null
+#  bill_reserve_target_in_cents   :integer          default(0), not null
+#  bill_reserve_window_days       :integer          default(14), not null
+#  cards_issued_at                :datetime
+#  close_requested_at             :datetime
+#  close_requester_type           :string
+#  closed_at                      :datetime
+#  closed_for_fraud               :boolean          default(FALSE), not null
+#  closer_type                    :string
+#  closure_reason                 :string
+#  demo                           :boolean          default(FALSE), not null
+#  first_ach_deposit_available_at :datetime
+#  first_ach_deposit_posted_at    :datetime
+#  first_ach_deposit_processed_at :datetime
+#  first_debited_at               :datetime
+#  first_transaction_at           :datetime
+#  initially_funded_at            :datetime
+#  last_available_balance         :integer          default(0), not null
+#  last_balance_updates_at        :datetime
+#  last_current_balance           :integer          default(0), not null
+#  last_transaction_posted_at     :datetime
+#  last_updated_at                :datetime
+#  mask                           :integer
+#  name                           :string
+#  possible_close_date            :date
+#  product_code                   :string           default("personal_checking"), not null
+#  status                         :string           not null
+#  tp_funded                      :boolean
+#  tp_locked                      :boolean
+#  tp_type                        :string
+#  created_at                     :datetime
+#  updated_at                     :datetime
+#  account_application_id         :integer          not null
+#  close_requester_id             :integer
+#  closer_id                      :integer
+#  tp_id                          :string           not null
 #
 # Indexes
 #
@@ -81,6 +86,13 @@ class Account < ApplicationRecord
   scope :pending_closure,
         -> { where.not(close_requested_at: nil).where(closed_at: nil) }
   scope :not_closed, -> { where(closed_at: nil) }
+
+  scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
+  scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
+
+  def vault_client
+    @vault_client ||= Vault::Client.new(context: bank_client)
+  end
 
   def should_notify_team?
     saved_change_to_status? || saved_change_to_tp_locked?
@@ -179,7 +191,7 @@ class Account < ApplicationRecord
   end
 
   def tp_data
-    @tp_data ||= Treasury::Account.new(account: self).retrieve
+    @tp_data ||= vault_client.account_api.get(id: tp_id)&.data
   end
 
   def balances
@@ -236,36 +248,7 @@ class Account < ApplicationRecord
     return if cards_issued?
 
     users.map do |user|
-      issued =
-        user.cards.exists?(account: self) ||
-          CardIssueRecord.exists?(account: self, user: user)
-      if issued
-        Raven.capture_message(
-          "User #{user.id} already has a card for Account #{id}"
-        )
-        next
-      end
-      if user.tp_person_id.nil?
-        Users::OwnerSync.new(account: self, user: user).process
-        user.reload
-      end
-
-      if user.tp_person_id.present?
-        i_key =
-          Treasury::Card.new.first_issue_idempotency_key(
-            person_id: user.tp_person_id
-          )
-        CardIssueRecord.create(
-          account: self, user: user, idempotency_key: i_key
-        )
-      else
-        SlackNotifier.send(
-          "Account ##{id} could not issue cards to User ##{
-            user.id
-          } - tp_person_id is nil",
-          eng: ENV['SERVER_ENV'] != 'production'
-        )
-      end
+      Cards::IssuanceRecorder.new(user: user, account: self).issue_first_card
     end
     update(cards_issued_at: Time.now.utc)
   end

@@ -29,6 +29,7 @@
 #  street_line_2                 :string
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
+#  account_id                    :integer
 #  creator_id                    :integer          not null
 #  deleted_by_id                 :integer
 #  plaid_account_id              :string
@@ -38,6 +39,7 @@
 #
 # Indexes
 #
+#  index_counterparties_on_account_id                     (account_id)
 #  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
 #  index_counterparties_on_deleted_at                     (deleted_at)
@@ -53,6 +55,7 @@
 class Counterparty < ApplicationRecord
   MANUAL_VERIFICATION_KEY = 'pending_manual_verification'
   belongs_to :creator, class_name: 'User'
+  belongs_to :account
   has_many :accessible_counterparties
   has_many :users, through: :accessible_counterparties
   has_one :pfm_institution,
@@ -70,6 +73,10 @@ class Counterparty < ApplicationRecord
 
   def normalize_email
     self.email = email&.downcase
+  end
+
+  def vault_client
+    @vault_client ||= Vault::Client.new(context: account.bank_client)
   end
 
   def balances

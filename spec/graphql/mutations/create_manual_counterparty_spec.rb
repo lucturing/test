@@ -13,12 +13,12 @@ describe Mutations::CreateManualCounterparty do
   let(:params) { { name: 'Bojangles', routing_number: rn, account_number: an } }
 
   let(:treasury_success) do
-    allow_any_instance_of(Treasury::Counterparty).to receive(
+    allow_any_instance_of(Vault::Interfaces::Treasury::Counterparty).to receive(
       :create
     ).and_return OpenStruct.new(id: 'cp_123')
   end
   let(:treasury_failure) do
-    allow_any_instance_of(Treasury::Counterparty).to receive(
+    allow_any_instance_of(Vault::Interfaces::Treasury::Counterparty).to receive(
       :create
     ).and_return OpenStruct.new(id: '')
   end

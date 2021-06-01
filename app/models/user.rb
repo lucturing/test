@@ -105,6 +105,7 @@ class User < ApplicationRecord
   has_many :survey_responses
   has_many :user_goals
   has_many :goals, through: :user_goals
+  has_many :person_applications
 
   %i[
     first_name
@@ -145,6 +146,11 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def owner_id_for_account(account)
+    account_ownerships.where(account: account).where.not(tp_owner_id: nil)
+      .order(:created_at).last&.tp_owner_id
   end
 
   def touch_analytics
@@ -386,9 +392,8 @@ class User < ApplicationRecord
   end
 
   def update_from_tp
-    return true
     # later will do something with this.
-    tp_data = Treasury::PersonApplication.new.retrieve(id: tp_id)
+    return true
   end
 
   def unread_conversations

@@ -9,6 +9,10 @@ module Vault
       @context = context
     end
 
+    def online?
+      health_check_api.online?
+    end
+
     def adapter
       @adapter ||=
         (context == TP_FBO_KEY ? Adapters::Fbo.new : Adapters::Miser.new)
@@ -53,6 +57,15 @@ module Vault
 
     def file_api
       @file_api ||= Interfaces::Treasury::File.new(client: adapter)
+    end
+
+    def health_check_api
+      @uptime_api ||=
+        Vault::Interfaces::Treasury::HealthCheck.new(client: adapter)
+    end
+
+    def merchant_api
+      @merchant_api ||= Interfaces::Treasury::Merchant.new(client: adapter)
     end
 
     def merchant_hold_api
