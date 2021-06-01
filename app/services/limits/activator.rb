@@ -1,6 +1,6 @@
 module Limits
   class Activator
-    attr_reader :params, :limit_restriction, :errors
+    attr_reader :params, :limit_restriction, :limited_object, :errors
 
     def initialize(params:, limit_restriction:, limited_object:)
       @params = OpenStruct.new(params)
@@ -69,24 +69,6 @@ module Limits
         LimitRestriction.where(
           limited_object: limited_object, limit_type: params.limit_type
         ).active
-    end
-
-    def activate!
-      return false if activate_on > Date.today
-      return false if deactivated_at
-      return false if deactivate_on <= Date.today
-      limit_restriction.update(activated_at: activated_at || Time.current)
-    end
-
-    def deactivate!
-      return false if !activated_at
-      limit_restriction.update(deactivated_at: deactivated_at || Time.current)
-    end
-
-    def reactivate!
-      return false if !deactivated_at
-      # to do log this interaction
-      limit_restriction.update(deactivated_at: nil)
     end
   end
 end

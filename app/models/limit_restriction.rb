@@ -51,4 +51,22 @@ class LimitRestriction < ApplicationRecord
   scope :not_deactivated, -> { where(deactivated_at: nil) }
   scope :active,
         -> { not_deactivated.where('activated_at >= ?', Time.current.utc) }
+
+  def activate!
+    return false if activate_on > Date.today
+    return false if deactivated_at
+    return false if deactivate_on <= Date.today
+    update(activated_at: activated_at || Time.current)
+  end
+
+  def deactivate!
+    return false if !activated_at
+    update(deactivated_at: deactivated_at || Time.current)
+  end
+
+  def reactivate!
+    return false if !deactivated_at
+    # to do log this interaction
+    update(deactivated_at: nil)
+  end
 end
