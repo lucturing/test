@@ -6,23 +6,26 @@ class CreateLimitRestrictions < ActiveRecord::Migration[6.1]
       t.string :limit_type, null: false
       t.integer :amount_in_cents, null: false
       t.string :period, null: false
-      t.datetime :activate_at, null: false
-      t.datetime :activated_at, null: false
-      t.datetime :decactivate_at, null: false
-      t.datetime :decactivated_at, null: false
+      t.date :activate_on, null: false
+      t.datetime :activated_at
+      t.date :deactivate_on
+      t.datetime :deactivated_at
       t.string :creator_type, null: false
       t.integer :creator_id, null: false
       t.string :creator_notes, null: false
 
       t.timestamps
     end
-    add_index :limit_restrictions, :limited_object_type
-    add_index :limit_restrictions, :limited_object_id
+    add_index :limit_restrictions,
+              %i[limited_object_type limited_object_id limit_type],
+              name: 'limit_restrictions_type_lookup'
+    add_index :limit_restrictions, %i[activated_at deactivated_at]
+
     add_index :limit_restrictions, :limit_type
     add_index :limit_restrictions, :period
-    add_index :limit_restrictions, :activate_at
+    add_index :limit_restrictions, :activate_on
     add_index :limit_restrictions, :activated_at
-    add_index :limit_restrictions, :decactivate_at
-    add_index :limit_restrictions, :decactivated_at
+    add_index :limit_restrictions, :deactivate_on
+    add_index :limit_restrictions, :deactivated_at
   end
 end

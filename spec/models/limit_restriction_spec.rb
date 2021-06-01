@@ -3,13 +3,13 @@
 # Table name: limit_restrictions
 #
 #  id                  :bigint           not null, primary key
-#  activate_at         :datetime         not null
-#  activated_at        :datetime         not null
+#  activate_on         :date             not null
+#  activated_at        :datetime
 #  amount_in_cents     :integer          not null
 #  creator_notes       :string           not null
 #  creator_type        :string           not null
-#  decactivate_at      :datetime         not null
-#  decactivated_at     :datetime         not null
+#  deactivate_on       :date
+#  deactivated_at      :datetime
 #  limit_type          :string           not null
 #  limited_object_type :string           not null
 #  period              :string           not null
@@ -20,14 +20,14 @@
 #
 # Indexes
 #
-#  index_limit_restrictions_on_activate_at          (activate_at)
-#  index_limit_restrictions_on_activated_at         (activated_at)
-#  index_limit_restrictions_on_decactivate_at       (decactivate_at)
-#  index_limit_restrictions_on_decactivated_at      (decactivated_at)
-#  index_limit_restrictions_on_limit_type           (limit_type)
-#  index_limit_restrictions_on_limited_object_id    (limited_object_id)
-#  index_limit_restrictions_on_limited_object_type  (limited_object_type)
-#  index_limit_restrictions_on_period               (period)
+#  index_limit_restrictions_on_activate_on                      (activate_on)
+#  index_limit_restrictions_on_activated_at                     (activated_at)
+#  index_limit_restrictions_on_activated_at_and_deactivated_at  (activated_at,deactivated_at)
+#  index_limit_restrictions_on_deactivate_on                    (deactivate_on)
+#  index_limit_restrictions_on_deactivated_at                   (deactivated_at)
+#  index_limit_restrictions_on_limit_type                       (limit_type)
+#  index_limit_restrictions_on_period                           (period)
+#  limit_restrictions_type_lookup                               (limited_object_type,limited_object_id,limit_type)
 #
 require 'rails_helper'
 

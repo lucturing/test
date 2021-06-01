@@ -831,22 +831,22 @@ ActiveRecord::Schema.define(version: 2021_05_25_202206) do
     t.string "limit_type", null: false
     t.integer "amount_in_cents", null: false
     t.string "period", null: false
-    t.datetime "activate_at", null: false
-    t.datetime "activated_at", null: false
-    t.datetime "decactivate_at", null: false
-    t.datetime "decactivated_at", null: false
+    t.date "activate_on", null: false
+    t.datetime "activated_at"
+    t.date "deactivate_on"
+    t.datetime "deactivated_at"
     t.string "creator_type", null: false
     t.integer "creator_id", null: false
     t.string "creator_notes", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["activate_at"], name: "index_limit_restrictions_on_activate_at"
+    t.index ["activate_on"], name: "index_limit_restrictions_on_activate_on"
+    t.index ["activated_at", "deactivated_at"], name: "index_limit_restrictions_on_activated_at_and_deactivated_at"
     t.index ["activated_at"], name: "index_limit_restrictions_on_activated_at"
-    t.index ["decactivate_at"], name: "index_limit_restrictions_on_decactivate_at"
-    t.index ["decactivated_at"], name: "index_limit_restrictions_on_decactivated_at"
+    t.index ["deactivate_on"], name: "index_limit_restrictions_on_deactivate_on"
+    t.index ["deactivated_at"], name: "index_limit_restrictions_on_deactivated_at"
     t.index ["limit_type"], name: "index_limit_restrictions_on_limit_type"
-    t.index ["limited_object_id"], name: "index_limit_restrictions_on_limited_object_id"
-    t.index ["limited_object_type"], name: "index_limit_restrictions_on_limited_object_type"
+    t.index ["limited_object_type", "limited_object_id", "limit_type"], name: "limit_restrictions_type_lookup"
     t.index ["period"], name: "index_limit_restrictions_on_period"
   end
 
