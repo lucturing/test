@@ -42,6 +42,8 @@ RSpec.describe Activity::Transfers::Errored do
     end
 
     context 'for a non recurring transfer' do
+      before { allow(ActivityEvent).to receive(:create) }
+
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { '⚠️ Alert: Transfer canceled' }
         let(:body) do
@@ -75,6 +77,7 @@ RSpec.describe Activity::Transfers::Errored do
       end
 
       before do
+        allow(ActivityEvent).to receive(:create)
         expect(recurring).to receive(:create_next_transfer).and_return true
         recurring.save
         transfer.update(recurring_transfer_id: recurring.id)
@@ -97,6 +100,16 @@ RSpec.describe Activity::Transfers::Errored do
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }
+      end
+    end
+
+    context 'for the partner' do
+      it 'creates an ActivityEvent for the partner' do
+        expect { subject.process }.to change {
+          Alert.where(
+            user: partner, event: Activity::Transfers::PartnerErrored::EVENT
+          ).count
+        }
       end
     end
   end

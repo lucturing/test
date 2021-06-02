@@ -50,7 +50,6 @@
 #
 FactoryBot.define do
   factory :bill_payment do
-    association(:bill)
     amount_in_cents { 100 }
     memo { 'MyString' }
     creator_id { 1 }

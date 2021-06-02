@@ -50,8 +50,10 @@ describe Resolvers::Alerts do
           title
           status
           source {
-            ... on Goal {
+            ... on Model {
               id
+            }
+            ... on Goal {
               archivedAt
               balanceInCents
               completed
@@ -62,15 +64,7 @@ describe Resolvers::Alerts do
               targetDate
               transferrableType
             }
-            ... on Conversation {
-              id
-            }
-            ... on CheckDeposit {
-              id
-            }
-            ... on Transfer {
-              id
-            }
+
           }
         }
       }

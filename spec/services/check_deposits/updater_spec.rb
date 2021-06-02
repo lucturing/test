@@ -84,7 +84,12 @@ RSpec.describe CheckDeposits::Updater do
       expect(
         ActivityEvent.where(event: Activity::CheckDeposits::DepositError::EVENT)
           .pluck(:user_id)
-      ).to match_array [user.id, user.partner.id]
+      ).to contain_exactly(user.id)
+      expect(
+        ActivityEvent.where(
+          event: Activity::CheckDeposits::PartnerDepositError::EVENT
+        ).pluck(:user_id)
+      ).to contain_exactly(user.partner.id)
     end
 
     it 'doesnt create an activity event if the status moved to error but should not notify' do
@@ -131,7 +136,13 @@ RSpec.describe CheckDeposits::Updater do
         ActivityEvent.where(
           event: Activity::CheckDeposits::ReturnedError::EVENT
         ).pluck(:user_id)
-      ).to match_array [user.id, user.partner.id]
+      ).to contain_exactly(user.id)
+
+      expect(
+        ActivityEvent.where(
+          event: Activity::CheckDeposits::PartnerDepositReturned::EVENT
+        ).pluck(:user_id)
+      ).to contain_exactly(user.partner.id)
     end
 
     it 'doesnt create an activity event if the status already was returned' do

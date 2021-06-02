@@ -91,6 +91,9 @@ ActiveRecord::Schema.define(version: 2021_05_27_184555) do
     t.date "possible_close_date"
     t.integer "bill_reserve_window_days", default: 14, null: false
     t.boolean "closed_for_fraud", default: false, null: false
+    t.datetime "first_ach_deposit_processed_at"
+    t.datetime "first_ach_deposit_posted_at"
+    t.datetime "first_ach_deposit_available_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
     t.index ["close_requested_at"], name: "index_accounts_on_close_requested_at"

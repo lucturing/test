@@ -357,6 +357,7 @@ class Transfer < ApplicationRecord
     return if skip_notifications
     return unless persisted?
     return unless creator.partner && !book?
+
     evt =
       ActivityEvent.new(
         event: Activity::Transfers::Scheduled::EVENT,
@@ -412,5 +413,17 @@ class Transfer < ApplicationRecord
         end
       end
     end
+  end
+
+  def external?
+    from_type == 'Counterparty' || to_type == 'Counterparty'
+  end
+
+  def external_deposit?
+    external? && transfer_type == :credit
+  end
+
+  def external_withdrawal?
+    external? && transfer_type == :debit
   end
 end

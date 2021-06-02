@@ -9,8 +9,16 @@ module Activity
       end
 
       def process
-        # TODO: Separate informative alert to be added for partner
         return unless user == deposit.creator
+
+        deposit.deposit_account.users.where.not(id: user.id).each do |partner|
+          ActivityEvent.create(
+            user: partner,
+            event: Activity::CheckDeposits::PartnerDepositReturned::EVENT,
+            meta: meta
+          )
+        end
+
         alert =
           Alert.create(
             user: user,

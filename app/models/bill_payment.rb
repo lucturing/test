@@ -330,6 +330,25 @@ class BillPayment < ApplicationRecord
     end
   end
 
+  def notify_user_of_status_change
+    if saved_change_to_tp_status? && context == PaySomeone::Query::CONTEXT
+      case tp_status
+      when 'error'
+        ActivityEvent.create(
+          user: creator,
+          event: Activity::PaySomeone::Error::EVENT,
+          meta: { id: id, source_type: 'bill_payment' }
+        )
+      when 'returned'
+        ActivityEvent.create(
+          user: creator,
+          event: Activity::PaySomeone::Returned::EVENT,
+          meta: { id: id, source_type: 'bill_payment' }
+        )
+      end
+    end
+  end
+
   def instrument_save
     account.users.each do |user|
       Notifications::Event.instrument(
