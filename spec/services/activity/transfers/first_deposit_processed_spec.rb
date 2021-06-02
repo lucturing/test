@@ -1,0 +1,39 @@
+require 'rails_helper'
+require 'support/shared_examples/an_activity'
+
+RSpec.describe Activity::Transfers::FirstDepositProcessed do
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
+
+  let(:event) { ActivityEvent.new(user: user, event: described_class::EVENT) }
+  let(:subject) { described_class.new(activity_event: event) }
+
+  describe 'constants' do
+    it 'has the correct value for EVENT' do
+      expect(described_class::EVENT).to eq 'first_ach_deposit_processed'
+    end
+  end
+
+  describe '#process' do
+    it_behaves_like 'an activity that creates an alert' do
+      let(:title) { "#{user.first_name} - You’re Making Money Moves" }
+      let(:body) { 'Your first Zeta transfer is in progress 🙌' }
+      let(:meta) { event.meta.merge(grouping: 'transfers') }
+    end
+
+    it_behaves_like 'an activity that creates a push notification' do
+      let(:title) { "#{user.first_name} - You’re Making Money Moves" }
+      let(:body) { 'Your first Zeta transfer is in progress 🙌' }
+      let(:meta) { event.meta.merge(alert_id: alert.id, grouping: 'transfers') }
+      let(:priority) { 'high' }
+      let(:no_rollup) { true }
+    end
+  end
+
+  describe '#process_async' do
+    it 'calls process' do
+      expect(subject).to receive(:process)
+      subject.process_async
+    end
+  end
+end

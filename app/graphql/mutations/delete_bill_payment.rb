@@ -51,6 +51,14 @@ module Mutations
           source: 'Mutations::DeleteBillPayment',
           data: { id: bp.id }
         )
+        bp.account.users.where.not(id: current_user.id).each do |partner|
+          ActivityEvent.create!(
+            event: Activity::Bills::Skipped::EVENT,
+            user: partner,
+            meta: { id: bp.id }
+          )
+        end
+
         OpenStruct.new(bill_payment: bp, errors: [])
       else
         log_event(

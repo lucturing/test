@@ -48,6 +48,7 @@ gem 'us_bank_holidays'
 gem 'webpacker', '~> 4.0'
 gem 'wicked_pdf'
 gem 'will_paginate'
+gem 'redis-mutex'
 
 group :development, :test do
   gem 'annotate'

@@ -10,6 +10,8 @@ module Activity
       balance_update: Activity::Accounts::BalanceUpdate,
       bill_info_transfer_created: Activity::Transfers::BillInfoTransferCreated,
       bill_reserve_changed: Activity::Accounts::BillReserveChanged,
+      bill_skipped: Activity::Bills::Skipped,
+      bill_stopped: Activity::Bills::Stopped,
       birthday: Activity::Users::Birthday,
       book_transfer_processed: Activity::Transfers::BookProcessed,
       card_activated: Activity::Cards::Activated,
@@ -27,10 +29,17 @@ module Activity
       check_deposit_returned_error: Activity::CheckDeposits::ReturnedError,
       counterparty_unlinked: Activity::Counterparties::Unlinked,
       create_first_goal_reminder: Activity::Goals::CreateFirstGoal,
+      direct_deposit_reminder: Activity::Accounts::DirectDepositReminder,
+      deposit_posted: Activity::Transfers::DepositPosted,
+      first_ach_deposit_funds_available:
+        Activity::Transfers::FirstDepositFundsAvailable,
+      first_ach_deposit_posted: Activity::Transfers::FirstDepositPosted,
+      first_ach_deposit_processed: Activity::Transfers::FirstDepositProcessed,
       goal_recurring_transfer_created:
         Activity::Goals::RecurringTransferCreated,
       goal_milestone_reached: Activity::Goals::MilestoneReached,
       goal_target_reached: Activity::Goals::TargetReached,
+      hold_period_changed: Activity::Accounts::HoldPeriodChanged,
       holiday_new_years_day: Activity::Holidays::NewYearsDay,
       holiday_valentines_day: Activity::Holidays::ValentinesDay,
       link_micro_deposits: Activity::Counterparties::VerificationReminder,
@@ -44,7 +53,15 @@ module Activity
       new_admin_comment: Activity::Conversations::NewAdminComment,
       new_scheduled_transfer: Activity::Transfers::Scheduled,
       new_transaction: Activity::Transactions::NewTransaction,
+      partner_deposit_error: Activity::CheckDeposits::PartnerDepositError,
+      partner_deposit_returned: Activity::CheckDeposits::PartnerDepositReturned,
       partner_claimed: Activity::Users::PartnerClaimed,
+      partner_payment_sent: Activity::PaySomeone::PartnerSent,
+      partner_transfer_errored: Activity::Transfers::PartnerErrored,
+      partner_transfer_returned: Activity::Transfers::PartnerReturned,
+      payment_errored: Activity::PaySomeone::Error,
+      payment_sent: Activity::PaySomeone::Sent,
+      payment_returned: Activity::PaySomeone::Returned,
       pmf_survey_triggered: Activity::Users::PmfSurveyTriggered,
       set_bill_reserve_reminder: Activity::Accounts::SetBillReserveReminder,
       transfer_errored: Activity::Transfers::Errored,
@@ -52,7 +69,8 @@ module Activity
       use_card_reminder: Activity::Cards::UseCardReminder,
       user_account_locked: Activity::Users::AccountLocked,
       user_account_unlocked: Activity::Users::AccountUnlocked,
-      user_created: Activity::Users::Created
+      user_created: Activity::Users::Created,
+      withdrawal_posted: Activity::Transfers::WithdrawalPosted
     }
 
     def handle_async?

@@ -44,23 +44,24 @@
 #
 # Indexes
 #
-#  index_trans_on_account_id                  (account_id)
-#  index_trans_on_applied_rule_ids            (applied_rule_ids) USING gin
-#  index_trans_on_bill_payment_id             (bill_payment_id)
-#  index_trans_on_category_id                 (category_id)
-#  index_trans_on_check_deposit_id            (check_deposit_id)
-#  index_trans_on_code                        (code)
-#  index_trans_on_direct_deposit              (direct_deposit)
-#  index_trans_on_display_date                (display_date)
-#  index_trans_on_goal_id                     (goal_id)
-#  index_trans_on_occurred_at                 (occurred_at)
-#  index_trans_on_pending                     (pending)
-#  index_trans_on_processed_data_at           (processed_data_at)
-#  index_trans_on_processed_notifications_at  (processed_notifications_at)
-#  index_trans_on_tp_id                       (tp_id) UNIQUE
-#  index_trans_on_tp_type                     (tp_type)
-#  index_trans_on_type_source                 (type_source)
-#  index_trans_on_vendor_matcher_id           (vendor_matcher_id)
+#  index_trans_on_account_id                   (account_id)
+#  index_trans_on_applied_rule_ids             (applied_rule_ids) USING gin
+#  index_trans_on_bill_payment_id              (bill_payment_id)
+#  index_trans_on_category_id                  (category_id)
+#  index_trans_on_check_deposit_id             (check_deposit_id)
+#  index_trans_on_code                         (code)
+#  index_trans_on_direct_deposit               (direct_deposit)
+#  index_trans_on_display_date                 (display_date)
+#  index_trans_on_display_date_and_created_at  (display_date,created_at)
+#  index_trans_on_goal_id                      (goal_id)
+#  index_trans_on_occurred_at                  (occurred_at)
+#  index_trans_on_pending                      (pending)
+#  index_trans_on_processed_data_at            (processed_data_at)
+#  index_trans_on_processed_notifications_at   (processed_notifications_at)
+#  index_trans_on_tp_id                        (tp_id) UNIQUE
+#  index_trans_on_tp_type                      (tp_type)
+#  index_trans_on_type_source                  (type_source)
+#  index_trans_on_vendor_matcher_id            (vendor_matcher_id)
 #
 
 FactoryBot.define do
@@ -75,6 +76,7 @@ FactoryBot.define do
     tp_type { 'charge' }
     amount_in_cents { rand(150..100_000) }
     name { Faker::Company.name }
+    original_name { name }
     description { 'money moves!' }
 
     factory :pending_tran do

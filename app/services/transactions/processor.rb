@@ -64,23 +64,50 @@ module Transactions
     end
 
     def handle_notifications
-      trans_to_notify =
-        transactions.where(processed_notifications_at: nil).not_hold.to_a
-      trans_to_notify.map do |t|
-        t.update(processed_notifications_at: Time.now.utc)
-      end
-      users.map do |user|
-        if user.push_new_charges
-          trans_to_notify.map do |t|
-            @activity_events <<
+      RedisMutex.with_lock(account) do
+        unprocessed_txs = transactions.unprocessed.not_hold
+        new_deposit_txs = unprocessed_txs.for_deposit_transfers
+        new_withdrawal_txs = unprocessed_txs.for_withdrawal_transfers
+        other_new_txs =
+          unprocessed_txs.where.not(id: new_deposit_txs.pluck(:id)).where.not(
+            id: new_withdrawal_txs.pluck(:id)
+          ).where('original_name NOT ILIKE ?', Tran::DEPOSIT_HEURISTIC)
+
+        users.map do |user|
+          if user.push_new_charges
+            @activity_events +=
               ActivityEvent.create(
-                event: Activity::Transactions::NewTransaction::EVENT,
-                user: user,
-                meta: { id: t.id, async: true }
+                other_new_txs.map do |t|
+                  {
+                    event: Activity::Transactions::NewTransaction::EVENT,
+                    user: user,
+                    meta: { id: t.id, async: true }
+                  }
+                end
               )
+
+            @activity_events +=
+              Transactions::TransferNotifier.new(
+                transactions: new_deposit_txs, user: user
+              ).send_notifications
+
+            @activity_events +=
+              Transactions::TransferNotifier.new(
+                transactions: new_withdrawal_txs, user: user
+              ).send_notifications
           end
         end
+
+        new_deposit_txs.update_all(processed_notifications_at: Time.current)
+        new_withdrawal_txs.update_all(processed_notifications_at: Time.current)
+        other_new_txs.update_all(processed_notifications_at: Time.current)
       end
+    rescue RedisMutex::LockError => e
+      Rails.logger.error(
+        "Attempted to handle notifications for Account (#{
+          account.id
+        }), but could not obtain a lock within 1 second"
+      )
     end
 
     def trigger_webhooks

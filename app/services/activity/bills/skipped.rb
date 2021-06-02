@@ -1,0 +1,40 @@
+module Activity
+  module Bills
+    class Skipped < Activity::Base
+      include ApplicationHelper
+      EVENT = 'bill_skipped'
+
+      def bill_payment
+        @bill_payment ||= BillPayment.find_by(id: meta['id'])
+      end
+
+      def payee
+        bill_payment&.bill || bill_payment&.bill_counterparty
+      end
+
+      def process
+        return unless bill_payment&.canceled? && payee&.name.present?
+
+        title = "#{payee.name} bill skipped"
+        alert_body =
+          "#{bill_payment.canceler.first_name} skipped your #{
+            payee.name
+          } bill due on #{bill_payment.due_date.to_s(:month_and_day)}."
+
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle: alert_body,
+            event: EVENT,
+            source: bill_payment&.bill,
+            meta: meta.merge(grouping: 'bills')
+          )
+      end
+
+      def process_async
+        process
+      end
+    end
+  end
+end

@@ -104,3 +104,36 @@ RSpec.shared_examples 'an activity that schedules a push notification' do
     expect(described_class.send_push_to?(user: user)).to be_in([true, false])
   end
 end
+
+RSpec.shared_examples 'it creates a todo alert' do
+  let(:creator) do
+    PushNotifications::Creator.new(user: user, title: '', body: '', event: '')
+  end
+  before do
+    allow(PushNotifications::Creator).to receive(:new).and_return creator
+  end
+
+  it 'responds to #todo? correctly' do
+    subject.process
+    expect(Alert.last.todo?).to be true
+  end
+
+  it 'uses the correct CTA' do
+    subject.process
+    expect(Alert.last.cta).to eq cta
+  end
+end
+
+RSpec.shared_examples 'it creates an fyi alert' do
+  let(:creator) do
+    PushNotifications::Creator.new(user: user, title: '', body: '', event: '')
+  end
+  before do
+    allow(PushNotifications::Creator).to receive(:new).and_return creator
+  end
+
+  it 'responds to #todo? correctly' do
+    subject.process
+    expect(Alert.last.todo?).to be false
+  end
+end
