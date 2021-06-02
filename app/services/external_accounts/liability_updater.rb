@@ -104,16 +104,14 @@ module ExternalAccounts
     end
 
     def data
+      return {} unless details.dig('liabilities', 'credit').present?
+
       @data ||=
-        if details.dig('liabilities', 'credit')
-          OpenStruct.new(
-            details.dig('liabilities', 'credit').select do |a|
-              a['account_id'] == obj.plaid_id
-            end.first
-          )
-        else
-          {}
-        end
+        OpenStruct.new(
+          details.dig('liabilities', 'credit').select do |a|
+            a['account_id'] == obj.plaid_id
+          end.first
+        )
     end
   end
 end
