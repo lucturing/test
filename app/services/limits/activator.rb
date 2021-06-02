@@ -2,10 +2,10 @@ module Limits
   class Activator
     attr_reader :params, :limit_restriction, :limited_object, :errors
 
-    def initialize(params:, limit_restriction:, limited_object:)
+    def initialize(params:, limit_restriction:)
       @params = OpenStruct.new(params)
       @limit_restriction = limit_restriction
-      @limited_object = limited_object
+      @limited_object = limit_restriction.limited_object
       @errors = []
     end
 

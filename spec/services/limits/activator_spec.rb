@@ -4,29 +4,24 @@ RSpec.describe Limits::Activator do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
 
-  let!(:params) do
+  let(:limited_object) { create(:card, account: account) }
+
+  let(:params) do
     OpenStruct.new(
       limit_type: 'spend',
-      limited_object_type: 'Card',
-      limited_object_id: 1234,
+      limited_object: limited_object,
       period: 'day',
       amount_in_cents: 120_000,
-      activate_on: '2021-06-01',
+      activate_on: Time.now,
       deactivate_on: '2021-08-01'
     )
   end
 
-  let!(:limited_object) do
-    params.limited_object_type.constantize.find_by(id: params.limited_object_id)
-  end
-
-  let!(:limit_restriction) do
+  let(:limit_restriction) do
     LimitRestriction.new(
       creator: user,
       creator_notes: 'hi',
       limited_object: limited_object,
-      limited_object_type: params.limited_object_type,
-      limited_object_id: params.limited_object_id,
       limit_type: params.limit_type,
       amount_in_cents: params.amount_in_cents,
       period: params.period,
@@ -35,12 +30,8 @@ RSpec.describe Limits::Activator do
     )
   end
 
-  let!(:subject) do
-    described_class.new(
-      params: params,
-      limit_restriction: limit_restriction,
-      limited_object: limited_object
-    )
+  let(:subject) do
+    described_class.new(params: params, limit_restriction: limit_restriction)
   end
 
   describe '#new' do
@@ -51,16 +42,13 @@ RSpec.describe Limits::Activator do
   end
 
   describe '#process' do
-    it 'activates the limit' do
+    it 'activates the limit with valid params' do
       activator =
         Limits::Activator.new(
-          params: params,
-          limit_restriction: limit_restriction,
-          limited_object: limited_object
+          params: params, limit_restriction: limit_restriction
         )
       expect(limit_restriction.activated_at).to eq nil
       activator.process
-      # binding.pry
       expect(activator.errors).to eq []
       expect(limit_restriction.activated_at).to_not eq nil
     end

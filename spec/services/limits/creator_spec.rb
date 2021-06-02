@@ -16,6 +16,20 @@ RSpec.describe Limits::Creator do
     )
   end
 
+  let(:limit_restriction) do
+    LimitRestriction.new(
+      creator: user,
+      creator_notes: 'hi',
+      limited_object_type: 'Card',
+      limited_object_id: 1234,
+      limit_type: params.limit_type,
+      amount_in_cents: params.amount_in_cents,
+      period: params.period,
+      activate_on: params.activate_on,
+      deactivate_on: params.deactivate_on
+    )
+  end
+
   let(:subject) { described_class.new(creator: user, params: params) }
 
   describe '#new' do
@@ -28,22 +42,23 @@ RSpec.describe Limits::Creator do
       expect(subject.limit_restriction).to be_a LimitRestriction
       expect(subject.errors).to eq []
       expect(subject.limit_restriction.creator_id).to eq user.id
-      expect(subject.limit_restriction.limit_type).to eq params.limit_type
+      expect(subject.limit_restriction.limit_type).to eq limit_restriction
+           .limit_type
       expect(subject.limit_restriction.limited_object_id).to eq(
-        params.limited_object_id
+        limit_restriction.limited_object_id
       )
       expect(subject.limit_restriction.limited_object_type).to eq(
-        params.limited_object_type
+        limit_restriction.limited_object_type
       )
-      expect(subject.limit_restriction.period).to eq(params.period)
+      expect(subject.limit_restriction.period).to eq(limit_restriction.period)
       expect(subject.limit_restriction.amount_in_cents).to eq(
-        params.amount_in_cents
+        limit_restriction.amount_in_cents
       )
       expect(subject.limit_restriction.activate_on).to eq(
-        params.activate_on.to_date
+        limit_restriction.activate_on.to_date
       )
       expect(subject.limit_restriction.deactivate_on).to eq(
-        params.deactivate_on.to_date
+        limit_restriction.deactivate_on.to_date
       )
     end
   end
@@ -52,11 +67,9 @@ RSpec.describe Limits::Creator do
     it 'calls process on limit activator service object and activates the limit' do
       activator =
         Limits::Activator.new(
-          params: params,
-          limit_restriction: subject.limit_restriction,
-          limited_object: subject.limit_restriction.limited_object
+          params: params, limit_restriction: subject.limit_restriction
         )
-      allow(activator).to receive(:process).at_least(1).times.and_return(true)
+      allow(activator).to receive(:process).exactly(1).times
     end
   end
 end

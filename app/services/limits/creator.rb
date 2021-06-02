@@ -14,8 +14,8 @@ module Limits
         LimitRestriction.new(
           creator: creator,
           limited_object: limited_object,
-          limited_object_type: params.limited_object_type,
           limited_object_id: params.limited_object_id,
+          limited_object_type: params.limited_object_type,
           limit_type: params.limit_type,
           amount_in_cents: params.amount_in_cents,
           period: params.period,
@@ -26,9 +26,7 @@ module Limits
 
     def create
       Limits::Activator.new(
-        params: params,
-        limit_restriction: limit_restriction,
-        limited_object: limited_object
+        params: params, limit_restriction: limit_restriction
       ).process
     end
 
