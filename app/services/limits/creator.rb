@@ -37,13 +37,3 @@ module Limits
     end
   end
 end
-
-# {
-# limit_type: 'spend',
-# limited_object_type: 'Card',
-# limited_object_id: 1234,
-# period: 'day',
-# amount_in_cents: 120000,
-# activate_on: '2021-06-01'
-# deactivate_on: '2021-08-01'
-# }
