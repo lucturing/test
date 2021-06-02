@@ -21,7 +21,8 @@ RSpec.describe CheckDeposits::Updater do
       back_tp_file_id: 'file1',
       front_tp_file_id: 'file2',
       tp_status: 'submitted',
-      tp_id: 'abc123'
+      tp_id: 'abc123',
+      account: account
     }
   end
   let(:deposit) { CheckDeposit.create(args) }
@@ -36,17 +37,19 @@ RSpec.describe CheckDeposits::Updater do
 
   describe '#tp_data' do
     it 'queries TP for its response' do
-      query = Treasury::CheckDeposit.new
-      expect(query).to receive(:retrieve).with(
-        id: 'abc123'
-      ).and_return OpenStruct.new(
-                                                        data: {
-                                                          'status' => 'sent',
-                                                          'amount' => '100.10',
-                                                          'error' => 'no error'
-                                                        }
-                                                      )
-      expect(Treasury::CheckDeposit).to receive(:new).and_return query
+      expect(deposit.vault_client).to receive_message_chain(
+        :check_deposit_api,
+        :get
+      ).with(id: 'abc123').and_return OpenStruct.new(
+                                                                                    data: {
+                                                                                      'status' =>
+                                                                                        'sent',
+                                                                                      'amount' =>
+                                                                                        '100.10',
+                                                                                      'error' =>
+                                                                                        'no error'
+                                                                                    }
+                                                                                  )
       expect(subject.tp_data).to eq(
         { 'status' => 'sent', 'amount' => '100.10', 'error' => 'no error' }
       )
@@ -55,15 +58,19 @@ RSpec.describe CheckDeposits::Updater do
 
   describe '#process' do
     it 'updates the deposit with the updated data' do
-      allow_any_instance_of(Treasury::CheckDeposit).to receive(
-        :retrieve
+      expect(deposit.vault_client).to receive_message_chain(
+        :check_deposit_api,
+        :get
       ).and_return OpenStruct.new(
-                                      data: {
-                                        'status' => 'sent',
-                                        'amount' => '100.10',
-                                        'error' => 'no error'
-                                      }
-                                    )
+                                                                  data: {
+                                                                    'status' =>
+                                                                      'sent',
+                                                                    'amount' =>
+                                                                      '100.10',
+                                                                    'error' =>
+                                                                      'no error'
+                                                                  }
+                                                                )
       subject.process
       expect(deposit.reload.tp_status).to eq 'sent'
       expect(deposit.amount_in_cents).to eq 10_010
@@ -71,15 +78,19 @@ RSpec.describe CheckDeposits::Updater do
     end
 
     it 'creates an activity event if the status moved to error' do
-      allow_any_instance_of(Treasury::CheckDeposit).to receive(
-        :retrieve
+      expect(deposit.vault_client).to receive_message_chain(
+        :check_deposit_api,
+        :get
       ).and_return OpenStruct.new(
-                                      data: {
-                                        'status' => 'error',
-                                        'amount' => '100.10',
-                                        'error' => ''
-                                      }
-                                    )
+                                                                  data: {
+                                                                    'status' =>
+                                                                      'error',
+                                                                    'amount' =>
+                                                                      '100.10',
+                                                                    'error' =>
+                                                                      ''
+                                                                  }
+                                                                )
       expect { subject.process }.to change(ActivityEvent, :count).by(2)
       expect(
         ActivityEvent.where(event: Activity::CheckDeposits::DepositError::EVENT)
@@ -89,43 +100,55 @@ RSpec.describe CheckDeposits::Updater do
 
     it 'doesnt create an activity event if the status moved to error but should not notify' do
       deposit.update(no_error_notify: true)
-      allow_any_instance_of(Treasury::CheckDeposit).to receive(
-        :retrieve
+      expect(deposit.vault_client).to receive_message_chain(
+        :check_deposit_api,
+        :get
       ).and_return OpenStruct.new(
-                                      data: {
-                                        'status' => 'error',
-                                        'amount' => '100.10',
-                                        'error' => ''
-                                      }
-                                    )
+                                                                  data: {
+                                                                    'status' =>
+                                                                      'error',
+                                                                    'amount' =>
+                                                                      '100.10',
+                                                                    'error' =>
+                                                                      ''
+                                                                  }
+                                                                )
       expect { subject.process }.to_not change(ActivityEvent, :count)
     end
 
     it 'doesnt create an activity event if the status already was error' do
       deposit.update(tp_status: 'error')
-      allow_any_instance_of(Treasury::CheckDeposit).to receive(
-        :retrieve
+      expect(deposit.vault_client).to receive_message_chain(
+        :check_deposit_api,
+        :get
       ).and_return OpenStruct.new(
-                                      data: {
-                                        'status' => 'error',
-                                        'amount' => '100.10',
-                                        'error' => ''
-                                      }
-                                    )
+                                                                  data: {
+                                                                    'status' =>
+                                                                      'error',
+                                                                    'amount' =>
+                                                                      '100.10',
+                                                                    'error' =>
+                                                                      ''
+                                                                  }
+                                                                )
       expect(ActivityEvent).to_not receive(:create)
       subject.process
     end
 
     it 'creates an activity event if the status moved to returned' do
-      allow_any_instance_of(Treasury::CheckDeposit).to receive(
-        :retrieve
+      expect(deposit.vault_client).to receive_message_chain(
+        :check_deposit_api,
+        :get
       ).and_return OpenStruct.new(
-                                      data: {
-                                        'status' => 'returned',
-                                        'amount' => '100.10',
-                                        'error' => ''
-                                      }
-                                    )
+                                                                  data: {
+                                                                    'status' =>
+                                                                      'returned',
+                                                                    'amount' =>
+                                                                      '100.10',
+                                                                    'error' =>
+                                                                      ''
+                                                                  }
+                                                                )
       expect { subject.process }.to change(ActivityEvent, :count).by(2)
       expect(
         ActivityEvent.where(
@@ -136,15 +159,19 @@ RSpec.describe CheckDeposits::Updater do
 
     it 'doesnt create an activity event if the status already was returned' do
       deposit.update(tp_status: 'returned')
-      allow_any_instance_of(Treasury::CheckDeposit).to receive(
-        :retrieve
+      expect(deposit.vault_client).to receive_message_chain(
+        :check_deposit_api,
+        :get
       ).and_return OpenStruct.new(
-                                      data: {
-                                        'status' => 'returned',
-                                        'amount' => '100.10',
-                                        'error' => ''
-                                      }
-                                    )
+                                                                  data: {
+                                                                    'status' =>
+                                                                      'returned',
+                                                                    'amount' =>
+                                                                      '100.10',
+                                                                    'error' =>
+                                                                      ''
+                                                                  }
+                                                                )
       expect(ActivityEvent).to_not receive(:create)
       subject.process
     end

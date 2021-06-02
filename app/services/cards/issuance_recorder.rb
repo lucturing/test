@@ -17,7 +17,7 @@ module Cards
     end
 
     def get_owner_id
-      user.personal_applications.where(account: account).where.not(
+      user.account_ownerships.where(account: account).where.not(
         tp_owner_id: nil
       ).order(:created_at).last&.tp_owner_id
     end
@@ -38,7 +38,7 @@ module Cards
 
       if owner_id.present?
         CardIssueRecord.create(
-          account: self,
+          account: account,
           user: user,
           idempotency_key: first_issue_idempotency_key(owner_id: owner_id)
         )

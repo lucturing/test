@@ -38,21 +38,15 @@ module Kpis
     end
 
     def apps_approved
-      apps_submitted.where(
-        status: Vault::Interfaces::Treasury::Apply::APPROVED_STATUS
-      )
+      apps_submitted.where(status: Treasury::Utils::APPROVED_STATUS)
     end
 
     def apps_rejected
-      apps_submitted.where(
-        status: Vault::Interfaces::Treasury::Apply::REJECTED_STATUS
-      )
+      apps_submitted.where(status: Treasury::Utils::REJECTED_STATUS)
     end
 
     def apps_manually_reviewed
-      apps_submitted.where(
-        status: Vault::Interfaces::Treasury::Apply::MANUAL_REVIEW
-      )
+      apps_submitted.where(status: Treasury::Utils::MANUAL_REVIEW)
     end
 
     # Cards Metrics

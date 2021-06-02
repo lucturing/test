@@ -85,26 +85,32 @@ RSpec.describe CheckDeposits::Creator do
 
   describe '#treasury_front_upload' do
     it 'returns the result of creating from the treasury file class' do
-      f = Treasury::File.new
-      expect(f).to receive(:create).with(
+      expect(creator.depository_account.vault_client.file_api).to receive(
+        :create
+      ).with(
         file: front_image, content_type: 'image/jpeg'
-      ).and_return OpenStruct.new(data: { 'id' => '123' })
-      expect(Treasury::File).to receive(:new).and_return(f)
+      ).and_return OpenStruct.new(data: OpenStruct.new('id' => '123'))
       expect(creator.treasury_front_upload).to eq OpenStruct.new(
-           data: { 'id' => '123' }
+           data: OpenStruct.new('id' => '123')
          )
     end
   end
 
   describe '#treasury_back_upload' do
     it 'returns the result of creating from the treasury file class' do
-      f = Treasury::File.new
-      expect(f).to receive(:create).with(
-        file: back_image, content_type: 'image/jpeg'
-      ).and_return OpenStruct.new(data: { 'id' => '123' })
-      expect(Treasury::File).to receive(:new).and_return(f)
+      expect(creator.depository_account.vault_client.file_api).to receive(
+        :create
+      ).with(file: back_image, content_type: 'image/jpeg').and_return OpenStruct
+                                                                                    .new(
+                                                                                    data:
+                                                                                      OpenStruct
+                                                                                        .new(
+                                                                                        'id' =>
+                                                                                          '123'
+                                                                                      )
+                                                                                  )
       expect(creator.treasury_back_upload).to eq OpenStruct.new(
-           data: { 'id' => '123' }
+           data: OpenStruct.new('id' => '123')
          )
     end
   end

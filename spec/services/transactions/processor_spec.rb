@@ -91,7 +91,10 @@ RSpec.describe Transactions::Processor do
       let(:check_deposit) do
         create(
           :check_deposit,
-          tp_id: 'cd-123', creator: user, memo: 'wow cooool a check'
+          tp_id: 'cd-123',
+          creator: user,
+          memo: 'wow cooool a check',
+          account: account
         )
       end
 

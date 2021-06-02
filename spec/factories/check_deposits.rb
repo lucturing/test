@@ -18,6 +18,7 @@
 #  transaction_appeared_at :datetime
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
+#  account_id              :integer          not null
 #  back_tp_file_id         :string
 #  creator_id              :integer          not null
 #  front_tp_file_id        :string
@@ -26,6 +27,7 @@
 #
 # Indexes
 #
+#  index_check_deposits_on_account_id               (account_id)
 #  index_check_deposits_on_creator_id               (creator_id)
 #  index_check_deposits_on_to_id_and_to_type        (to_id,to_type)
 #  index_check_deposits_on_tp_id                    (tp_id) UNIQUE

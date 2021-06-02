@@ -15,7 +15,7 @@ RSpec.describe Transfers::Processor do
 
   describe '.next_standard_time' do
     it 'returns a time object 2 hours behind the Treasury window' do
-      expect(described_class.next_standard_time).to eq Treasury::Ach
+      expect(described_class.next_standard_time).to eq Treasury::Utils
            .next_standard_time - 2.hours
     end
   end

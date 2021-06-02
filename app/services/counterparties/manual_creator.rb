@@ -1,10 +1,11 @@
 module Counterparties
   class ManualCreator
-    attr_reader :params, :user, :counterparty, :errors
+    attr_reader :params, :user, :account, :counterparty, :errors
 
-    def initialize(params:, user:)
+    def initialize(params:, user:, account:)
       @params = OpenStruct.new(params)
       @user = user
+      @account = account
       @errors = []
       build
     end
@@ -17,7 +18,8 @@ module Counterparties
           name_on_account: params.name,
           context: params.context,
           mask: params.account_number.to_s.last(4),
-          account_type: params.account_type
+          account_type: params.account_type,
+          account: account
         )
     end
 

@@ -1,10 +1,16 @@
 module PlaidApi
   class LinkCounterpartyHandler < Base
-    attr_reader :params, :user, :counterparties
+    attr_reader :params, :user, :account, :counterparties
 
-    def initialize(params:, user:)
+    def initialize(params:, user:, account: nil)
       @params = OpenStruct.new(params)
       @user = user
+      @account =
+        if account
+          user.accounts.find_by(id: account.id) || user.main_account
+        else
+          user.main_account
+        end
       @counterparties = []
       raise Exception.new('User must be present') unless user.present?
     end
@@ -30,6 +36,7 @@ module PlaidApi
       institution = OpenStruct.new(params.institution)
       cp =
         Counterparty.create(
+          account: account,
           name: d.name,
           account_type: d.subtype,
           mask: d.mask,

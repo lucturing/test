@@ -18,6 +18,7 @@
 #  transaction_appeared_at :datetime
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
+#  account_id              :integer          not null
 #  back_tp_file_id         :string
 #  creator_id              :integer          not null
 #  front_tp_file_id        :string
@@ -26,6 +27,7 @@
 #
 # Indexes
 #
+#  index_check_deposits_on_account_id               (account_id)
 #  index_check_deposits_on_creator_id               (creator_id)
 #  index_check_deposits_on_to_id_and_to_type        (to_id,to_type)
 #  index_check_deposits_on_tp_id                    (tp_id) UNIQUE
@@ -36,6 +38,7 @@ class CheckDeposit < ApplicationRecord
   DEPOSIT_LIMIT_IN_CENTS = 25_000_00
   belongs_to :creator, class_name: 'User'
   belongs_to :to, polymorphic: true
+  belongs_to :account
   has_many :trans
   has_many :prediction_items, as: :source, dependent: :destroy
   has_many :pending_disbursements, as: :source, dependent: :destroy
@@ -63,8 +66,7 @@ class CheckDeposit < ApplicationRecord
     end
 
     def for_account_on_hold(account:)
-      where(to: account).or(CheckDeposit.where(to: account.users.first.goals))
-        .where('completion_estimate > ?', Date.today)
+      where(account: account).where('completion_estimate > ?', Date.today)
     end
   end
 
@@ -79,7 +81,7 @@ class CheckDeposit < ApplicationRecord
 
   def update_from_tp
     CheckDeposits::Updater.new(check_deposit: self).process
-    Accounts::Updater.new(account: deposit_account).process(force_refresh: true)
+    Accounts::Updater.new(account: account).process(force_refresh: true)
     self.reload
   end
 
@@ -102,16 +104,16 @@ class CheckDeposit < ApplicationRecord
   end
 
   def vault_client
-    @vault_client ||= Vault::Client.new(context: deposit_account.bank_client)
+    @vault_client ||= Vault::Client.new(context: account.bank_client)
   end
 
   def deposit
     if tp_id.present?
       raise Exception.new("#{self.class} ##{id} has already been submitted")
     end
-    vault_client.create(
+    vault_client.check_deposit_api.create(
       params: {
-        account_id: deposit_account.tp_id,
+        account_id: account.tp_id,
         amount: '%.2f' % (amount_in_cents.to_f / 100),
         back_image_file_id: back_tp_file_id,
         front_image_file_id: front_tp_file_id,
@@ -129,7 +131,7 @@ class CheckDeposit < ApplicationRecord
       code: 'check_deposit',
       status: 'active',
       confidence_score: 100,
-      account: deposit_account
+      account: account
     )
   end
 

@@ -14,9 +14,9 @@ module Types
     def status
       if @object.status.in?(
            [
-             Vault::Interfaces::Treasury::Apply::REJECTED_STATUS,
-             Vault::Interfaces::Treasury::Apply::APPROVED_STATUS,
-             Vault::Interfaces::Treasury::Apply::MANUAL_REVIEW
+             Treasury::Utils::REJECTED_STATUS,
+             Treasury::Utils::APPROVED_STATUS,
+             Treasury::Utils::MANUAL_REVIEW
            ]
          )
         @object.status
@@ -25,7 +25,7 @@ module Types
              .online?
           @object.status
         else
-          Vault::Interfaces::Treasury::Apply::DELAYED_STATUS
+          Treasury::Utils::DELAYED_STATUS
         end
       end
     end

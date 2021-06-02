@@ -138,7 +138,8 @@ RSpec.describe Transactions::Upserter do
             tp_id: 'ck-123',
             to: account,
             creator: account.users.first,
-            amount_in_cents: 1234
+            amount_in_cents: 1234,
+            account: account
           )
         expect(CheckDeposits::Disburser).to receive(:new).and_call_original
         expect_any_instance_of(CheckDeposits::Disburser).to receive(:process)

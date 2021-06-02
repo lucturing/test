@@ -17,8 +17,8 @@ module Transfers
     end
 
     def baseline_at
-      if transfer.process_on <= Treasury::Timing.next_standard_time.to_date
-        Treasury::Timing.next_standard_time.to_date
+      if transfer.process_on <= Treasury::Utils.next_standard_time.to_date
+        Treasury::Utils.next_standard_time.to_date
       else
         transfer.process_on
       end

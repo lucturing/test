@@ -94,7 +94,7 @@ RSpec.describe Webhooks::TreasuryPrime do
         let(:obj_id) { obj.tp_id }
 
         it 'updates it' do
-          expect(obj).to receive(:update_from_tp)
+          expect(obj).to receive(:update_from_source)
           expect(AccountApplication).to receive(:find_by).with(
             tp_id: 'abc123'
           ).and_return obj

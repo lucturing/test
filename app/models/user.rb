@@ -153,6 +153,12 @@ class User < ApplicationRecord
       .order(:created_at).last&.tp_owner_id
   end
 
+  def set_owner_id_for_account(account, owner_id)
+    account_ownerships.where(account: account).where(tp_owner_id: nil).order(
+      :created_at
+    ).last&.update(tp_owner_id: owner_id)
+  end
+
   def touch_analytics
     analytics_profile.touch if analytics_profile
   end

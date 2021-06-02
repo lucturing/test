@@ -126,44 +126,21 @@ RSpec.describe Account, type: :model do
     before { partner.destroy }
 
     it 'issues the cards' do
-      user.update(tp_person_id: '1234')
+      user.account_ownerships.find_by(account: account).update(
+        tp_owner_id: '1234'
+      )
       expect(account.cards_issued_at).to eq nil
       expect(user.cards).to_not be_present
-
-      expect_any_instance_of(Treasury::Card).to receive(
-        :first_issue_idempotency_key
-      ).with(person_id: '1234').and_return 'idempo'
-
+      issuer = Cards::IssuanceRecorder.new(user: user, account: account)
+      expect(issuer).to receive(:issue_first_card).and_call_original
+      expect(Cards::IssuanceRecorder).to receive(:new).with(
+        user: user, account: account
+      ).and_return issuer
       expect { account.issue_cards }.to change(CardIssueRecord, :count).by(1)
 
       cir = user.reload.card_issue_records.last
       expect(cir.account).to eq account
-      expect(cir.idempotency_key).to eq 'idempo'
       expect(account.cards_issued_at).to_not eq nil
-    end
-
-    it 'gets a tp id and then issues cards if the user doesnt have a tp id' do
-      partner.destroy
-      expect(user.tp_person_id).to eq nil
-      expect_any_instance_of(Treasury::Account).to receive(
-        :retrieve
-      ).and_return OpenStruct.new(person_ids: %w[abc123])
-      expect_any_instance_of(Treasury::PersonApplication).to receive(
-        :retrieve
-      ).and_return OpenStruct.new(person_id: 'abc123')
-      expect_any_instance_of(Treasury::Card).to receive(
-        :first_issue_idempotency_key
-      ).with(person_id: 'abc123').and_return 'idempo'
-      expect { account.issue_cards }.to change(CardIssueRecord, :count).by(1)
-    end
-
-    it 'raises a sentry error if the user already has cards for the account' do
-      user.cards << create(:card, account: account)
-      user.save
-      expect(Raven).to receive(:capture_message).with(
-        "User #{user.id} already has a card for Account #{account.id}"
-      )
-      account.issue_cards
     end
   end
 end

@@ -76,8 +76,8 @@ module Fake
       account_app =
         AccountApplication.create!(
           user_ids: [user.id, partner.id],
-          status: Vault::Interfaces::Treasury::Apply::APPROVED_STATUS,
-          product: Vault::Interfaces::Treasury::Apply::PRODUCT,
+          status: Treasury::Utils::APPROVED_STATUS,
+          product: Treasury::Utils::PRODUCT,
           demo: true
         )
 

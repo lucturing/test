@@ -29,7 +29,7 @@ RSpec.describe Activity::Accounts::Denied do
       account_app.update(
         kyc_status: {
           "#{user.tp_id}" => {
-            'reason': "#{Treasury::Apply::EQUIFAX_DECLINE}",
+            'reason': "#{Treasury::Utils::EQUIFAX_DECLINE}",
             'status': 'rejected'
           }
         }
@@ -47,7 +47,7 @@ RSpec.describe Activity::Accounts::Denied do
       account_app.update(
         kyc_status: {
           "#{user.tp_id}" => {
-            'reason': "#{Treasury::Apply::ID_DECLINE}", 'status': 'rejected'
+            'reason': "#{Treasury::Utils::ID_DECLINE}", 'status': 'rejected'
           }
         }
       )

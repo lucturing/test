@@ -95,7 +95,8 @@ RSpec.describe PendingDisbursement, type: :model do
             creator: user,
             amount_in_cents: 1234,
             memo: 'hi',
-            submitted_at: Time.current
+            submitted_at: Time.current,
+            account: account
           )
         end
 

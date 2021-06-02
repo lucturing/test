@@ -11,7 +11,7 @@ module Vault
 
         def create(file:, content_type: 'image/jpeg')
           @response ||=
-            Response.new(
+            Vault::Responses::TreasuryPrime.new(
               client.write_connection.post do |req|
                 req.url client.format_url(RESOURCE)
                 req.headers['Content-Type'] = content_type

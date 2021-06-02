@@ -33,9 +33,9 @@ module AccountApplications
         kyc_status: data.bankdata&.fetch('kyc_person_status', {}) || {}
       )
 
-      if data.status == Vault::Interfaces::Treasury::Apply::REJECTED_STATUS
+      if data.status == Treasury::Utils::REJECTED_STATUS
         handle_rejection
-      elsif data.status == Vault::Interfaces::Treasury::Apply::MANUAL_REVIEW
+      elsif data.status == Treasury::Utils::MANUAL_REVIEW
         handle_manual_review
       elsif data.account_id
         handle_approved
@@ -80,12 +80,30 @@ module AccountApplications
 
     def handle_approved
       return if Account.not_demo.where(tp_id: response.data.account_id).exists?
-      response = vault_client.account_api.get(id: response.data.account_id)
-      account_data = response.data
-      return false unless account_data.id
+      account = create_account_from_approval
+
+      return false unless account&.persisted?
+      account_application.update(account_id: account.id)
+      account_application.users.map do |user|
+        account.account_ownerships.create(user: user)
+        Users::OwnerSyncJob.perform_later(
+          account_id: account.id, user_id: user.id
+        )
+        Notifications::Event.instrument(
+          Notifications::Event::ACCOUNT_APPROVED,
+          account_id: account.id, user_id: user.id
+        )
+      end
+      account
+    end
+
+    def create_account_from_approval
+      account_data =
+        vault_client.account_api.get(id: response.data.account_id)&.data
+      return nil unless account_data&.id
 
       # bomb out if the account already exists
-      return false if Account.find_by(tp_id: account_data.id)
+      return nil if Account.find_by(tp_id: account_data.id)
 
       begin
         @account =
@@ -101,22 +119,8 @@ module AccountApplications
             initially_funded_at: account_data.funded ? Time.current : nil
           )
       rescue ActiveRecord::RecordNotUnique # its already in flight
-        return false
+        return nil
       end
-
-      return false unless account&.persisted?
-      account_application.update(account_id: account.id)
-      account_application.users.map do |user|
-        account.account_ownerships.create(user: user)
-        Users::OwnerSyncJob.perform_later(
-          account_id: account.id, user_id: user.id
-        )
-        Notifications::Event.instrument(
-          Notifications::Event::ACCOUNT_APPROVED,
-          account_id: account.id, user_id: u.id
-        )
-      end
-      account
     end
   end
 end

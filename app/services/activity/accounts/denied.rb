@@ -19,9 +19,9 @@ module Activity
 
           reason = account_app.kyc_status.dig("#{user.tp_id}", 'reason')
 
-          if reason == Vault::Interfaces::Treasury::Apply::EQUIFAX_DECLINE
+          if reason == Treasury::Utils::EQUIFAX_DECLINE
             AccountApplicationMailer.equifax_rejected(user).deliver
-          elsif reason == Vault::Interfaces::Treasury::Apply::ID_DECLINE
+          elsif reason == Treasury::Utils::ID_DECLINE
             AccountApplicationMailer.invalid_id_rejected(user).deliver
           else
             AccountApplicationMailer.rejected(user).deliver

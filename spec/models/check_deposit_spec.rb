@@ -18,6 +18,7 @@
 #  transaction_appeared_at :datetime
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
+#  account_id              :integer          not null
 #  back_tp_file_id         :string
 #  creator_id              :integer          not null
 #  front_tp_file_id        :string
@@ -26,6 +27,7 @@
 #
 # Indexes
 #
+#  index_check_deposits_on_account_id               (account_id)
 #  index_check_deposits_on_creator_id               (creator_id)
 #  index_check_deposits_on_to_id_and_to_type        (to_id,to_type)
 #  index_check_deposits_on_tp_id                    (tp_id) UNIQUE
@@ -51,7 +53,8 @@ RSpec.describe CheckDeposit, type: :model do
       os_version: '14',
       submitted_at: Time.now.utc,
       back_tp_file_id: 'file1',
-      front_tp_file_id: 'file2'
+      front_tp_file_id: 'file2',
+      account: account
     }
   end
   let(:subject) { CheckDeposit.new(args) }
@@ -131,8 +134,7 @@ RSpec.describe CheckDeposit, type: :model do
     end
 
     it 'triggers the check deposit creator' do
-      tpdepo = subject.vault_client.check_deposit_api
-      expect(tpdepo).to receive(:create).with(
+      expect(subject.vault_client.check_deposit_api).to receive(:create).with(
         params: {
           account_id: 'cba321',
           amount: '100.00',
@@ -142,9 +144,6 @@ RSpec.describe CheckDeposit, type: :model do
           person_id: user.tp_person_id
         }
       )
-      expect(subject.vault_client).to receive(
-        :check_deposit_api
-      ).and_return tpdepo
       subject.deposit
     end
   end

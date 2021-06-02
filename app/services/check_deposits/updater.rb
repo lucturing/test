@@ -11,7 +11,7 @@ module CheckDeposits
         if HiddenTemple::Client.online?
           OpenStruct.new(HiddenTemple::Check.new(check_deposit: obj).retrieve)
         else
-          check_deposit.vault_client.check_deposit_api.get(id: obj.tp_id).data
+          obj.vault_client.check_deposit_api.get(id: obj.tp_id).data
         end
     end
 

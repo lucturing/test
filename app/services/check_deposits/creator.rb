@@ -44,7 +44,8 @@ module CheckDeposits
           to: to_obj,
           creator: user,
           os_name: os_name,
-          os_version: os_version
+          os_version: os_version,
+          account: depository_account
         )
     end
 
@@ -88,6 +89,15 @@ module CheckDeposits
       end
     end
 
+    def depository_account
+      @depository_account ||=
+        if to_obj.is_a?(Goal)
+          to_obj.primary_account
+        elsif to_obj.is_a?(Account)
+          to_obj
+        end
+    end
+
     def to_obj
       @to_obj ||=
         if to_type == 'Account'
@@ -111,14 +121,14 @@ module CheckDeposits
 
     def treasury_front_upload
       @treasury_front_upload ||=
-        obj.vault_client.file_api.create(
+        depository_account.vault_client.file_api.create(
           file: front_image, content_type: 'image/jpeg'
         )
     end
 
     def treasury_back_upload
       @treasury_back_upload ||=
-        obj.vault_client.file_api.create(
+        depository_account.vault_client.file_api.create(
           file: back_image, content_type: 'image/jpeg'
         )
     end

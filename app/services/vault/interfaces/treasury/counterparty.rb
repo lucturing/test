@@ -11,7 +11,6 @@ module Vault
         def create(
           account_number:, routing_number:, account_type:, name_on_account:
         )
-          ach = OpenStruct.new(ach_data)
           client.post(
             resource: RESOURCE,
             data: {

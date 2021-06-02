@@ -2,8 +2,9 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::CreateCounterparties do
-  let!(:user) { create(:user) }
-  let!(:partner) { create(:user) }
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
+  let!(:partner) { account.users.last }
   let!(:relationship) do
     Relationship.create_couple(user: user, partner: partner)
   end
@@ -60,7 +61,7 @@ describe Mutations::CreateCounterparties do
   end
 
   describe '#resolve' do
-    it 'request a metadata argument' do
+    it 'requires a metadata argument' do
       expect { subject.resolve }.to raise_error ArgumentError
       expect { subject.resolve(metadata_json: json_string) }.to_not raise_error
     end
@@ -76,11 +77,19 @@ describe Mutations::CreateCounterparties do
          ]
     end
 
-    it 'returns the expected response of errors and counterparties' do
-      response = subject.resolve(metadata_json: json_string)
+    it 'returns the expected response of errors and counterparties for a provided account' do
+      response =
+        subject.resolve(metadata_json: json_string, account_id: account.id)
       expect(response.errors).to be_empty
       expect(response.counterparties).to_not be_empty
       expect(response.counterparties.first).to be_a Counterparty
+    end
+
+    it 'assumes the account if not provided' do
+      response = subject.resolve(metadata_json: json_string)
+      expect(response.errors).to be_empty
+      expect(response.counterparties).to_not be_empty
+      expect(response.counterparties.first.account).to eq account
     end
 
     it 'returns the counterparties with expected attributes' do

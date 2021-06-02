@@ -54,6 +54,7 @@
 
 FactoryBot.define do
   factory :counterparty do
+    association(:account)
     name_on_account { 'Fake Name' }
     account_type { 'checking' }
     mask { '1234' }
