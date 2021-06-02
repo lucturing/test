@@ -81,7 +81,6 @@ module ExternalAccounts
           )
       rescue Plaid::ItemError
         obj.update(linked: false)
-      ensure
         return {}
       end
     end
@@ -104,6 +103,7 @@ module ExternalAccounts
     end
 
     def data
+      sleep(1) if details.to_keys.empty? # yes, literally wait a second b/c Plaid's a pain in the ass
       return {} unless details.dig('liabilities', 'credit').present?
 
       @data ||=
