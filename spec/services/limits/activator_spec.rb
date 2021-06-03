@@ -100,38 +100,55 @@ RSpec.describe Limits::Activator do
       expect(r.limit_restriction.activated_at).to eq nil
     end
 
-    it 'rollsback to previous limit if new limit cannot be activated' do
-      r =
-        described_class.new(
-          params: params, limit_restriction: limit_restriction3
+    context 'when previous limit restrictions do exist' do
+      let!(:last_lr) do
+        LimitRestriction.create!(
+          creator: user,
+          creator_notes: 'hiiiiii',
+          limited_object: limited_object,
+          limit_type: params.limit_type,
+          amount_in_cents: params.amount_in_cents,
+          period: params.period,
+          activated_at: nil,
+          activate_on: 2.days.ago,
+          deactivate_on: 1.days.ago,
+          deactivated_at: 1.days.ago
         )
-      r.process
-      expect(r.errors).to eq [
-           {
-             field: 'limited_object_id',
-             error:
-               'limit creation failed and rollback to last limit was successful'
-           }
-         ]
-      expect(r.limit_restriction.activated_at).to eq limit_restriction3
-           .activated_at
-      expect(limit_restriction4.activated_at).to eq '2021-06-02'
+      end
+      it 'rollsback to previous limit if new limit cannot be activated' do
+        r =
+          described_class.new(
+            params: params, limit_restriction: limit_restriction3
+          )
+        r.process
+        expect(r.errors).to eq [
+             {
+               field: 'limited_object_id',
+               error:
+                 'limit creation failed and rollback to last limit was successful'
+             }
+           ]
+        expect(r.limit_restriction.activated_at).to eq limit_restriction3
+             .activated_at
+        expect(limit_restriction4.activated_at).to eq '2021-06-02'
+      end
     end
 
-    it 'returns an error if the last lr cannot be reactivated' do
-      r =
-        described_class.new(
-          params: params, limit_restriction: limit_restriction3
-        )
-      r.process
-      binding.pry
-      expect(r.errors).to eq [
-           {
-             field: 'limited_object_id',
-             error:
-               'limit creation failed and rollback could not occur, admin has been notified'
-           }
-         ]
+    context 'when previous limit restrictions do exist' do
+      it 'returns an error if the last lr cannot be reactivated' do
+        r =
+          described_class.new(
+            params: params, limit_restriction: limit_restriction3
+          )
+        r.process
+        expect(r.errors).to eq [
+             {
+               field: 'limited_object_id',
+               error:
+                 'limit creation failed and rollback could not occur, admin has been notified'
+             }
+           ]
+      end
     end
   end
 end

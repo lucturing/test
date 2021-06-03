@@ -72,8 +72,8 @@ module Mutations
             }
           )
 
-        limit_restriction = limit_creator.create
-        unless limit_restriction
+        limit_creator.create
+        unless limit_creator.limit_restriction.persisted?
           return(
             OpenStruct.new(
               limit_restriction: nil,
@@ -82,7 +82,9 @@ module Mutations
           )
         end
 
-        OpenStruct.new(limit_restriction: limit_restriction, errors: [])
+        OpenStruct.new(
+          limit_restriction: limit_creator.limit_restriction, errors: []
+        )
       end
     end
   end

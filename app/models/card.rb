@@ -31,6 +31,8 @@ class Card < ApplicationRecord
   scope :active, -> { where(status: 'active') }
   scope :not_demo, -> { where(demo: false) }
 
+  has_many :limit_restrictions, as: :limited_object
+
   def activate!
     update(status: 'active')
     ActivityEvent.create(

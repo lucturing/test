@@ -29,11 +29,12 @@ module Limits
           return true
         else
           last_lr =
-            LimitRestriction.where(limit_type: params.limit_type).order(
-              activated_at: :desc
-            ).last
+            limited_object.limit_restrictions.where(
+              limit_type: params.limit_type
+            ).where.not(id: limit_restriction.id).order(activated_at: :desc)
+              .last
 
-          if last_lr.reactivate!
+          if last_lr&.reactivate!
             limit_restriction.destroy
             errors <<
               {
@@ -46,7 +47,7 @@ module Limits
               location: 'Limits::Creator',
               message:
                 'limit restriction activate failed and last limit could not be reactivated',
-              source: last_lr,
+              source: last_lr || limit_restriction,
               data: params.to_h
             )
             errors <<
