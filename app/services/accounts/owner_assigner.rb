@@ -15,10 +15,11 @@ module Accounts
 
     def update_bill_info
       account.reload unless account.users.include?(user)
-      bi = account.bill_info
-      bi = account.generate_bill_info_initial_state unless bi
-      bi.ensure_shared_split_is_valid
-      bi.save
+      unless BillInfo.exists?(account: account)
+        account.bill_info = BillInfo.create(account: account)
+      end
+      account.bill_info.ensure_shared_split_is_valid
+      account.bill_info.save
     end
   end
 end

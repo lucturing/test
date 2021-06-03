@@ -94,8 +94,7 @@ class Account < ApplicationRecord
 
   def generate_bill_info_initial_state
     return true if bill_info.present?
-    self.create_bill_info
-    bill_info
+    self.bill_info = BillInfo.create(account: self)
   end
 
   def vault_client

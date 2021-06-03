@@ -34,7 +34,6 @@ describe Mutations::EditBillInfo do
 
       context 'updating shared split data' do
         it 'updates the contribution amounts' do
-          binding.pry
           expect(
             bill_info.shared_split_data.map { |segment| segment['percentage'] }
           ).to eq [50, 50]

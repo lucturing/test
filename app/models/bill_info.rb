@@ -36,7 +36,6 @@ class BillInfo < ApplicationRecord
 
   def ensure_shared_split_is_valid
     user_ids = AccountOwnership.where(account: account).pluck(:user_id) # get fresh data
-    puts "USER IDS: #{user_ids}"
     included_user_ids = []
     included_percents = []
     (shared_split_data || []).map do |segment|
@@ -59,12 +58,16 @@ class BillInfo < ApplicationRecord
     elsif includes_all_users && !valid_amounts
       first_user_id = shared_split_data[0]['userId'].to_i
       first_perc = shared_split_data[0]['percentage'].to_i
-      second_user_id = shared_split_data[1]['userId'].to_i
-      second_perc = first_perc == 100 ? 100 : 100 - first_perc
-      corrected_data = [
-        { userId: first_user_id, percentage: first_perc },
-        { userId: second_user_id, percentage: second_perc }
-      ]
+      if shared_split_data[1]
+        second_user_id = shared_split_data[1]['userId'].to_i
+        second_perc = first_perc == 100 ? 100 : 100 - first_perc
+        corrected_data = [
+          { userId: first_user_id, percentage: first_perc },
+          { userId: second_user_id, percentage: second_perc }
+        ]
+      else
+        corrected_data = [{ userId: first_user_id, percentage: 100 }]
+      end
     elsif !includes_all_users
       user_ids.map do |user_id|
         corrected_data << { userId: user_id, percentage: 50 }
