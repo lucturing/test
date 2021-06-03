@@ -20,7 +20,33 @@ FactoryBot.define do
     association(:user)
 
     trait :with_results do
-      results { [{ prompt: 'do you like sushi', answer: 5 }].to_json }
+      results do
+        [
+          {
+            "order": '1',
+            "prompt":
+              'How would you feel if you could no longer use Zeta Joint Cards?',
+            "answer": 'Very disappointed'
+          },
+          {
+            "order": '2',
+            "prompt":
+              'What type of people do you think would most benefit from Zeta Joint Cards?',
+            "answer": 'Couples who wanna manage their money easy'
+          },
+          {
+            "order": '3',
+            "prompt":
+              'What is the main benefit you receive from your app and/or card?',
+            "answer": 'Easy management and visibility of funds'
+          },
+          {
+            "order": '4',
+            "prompt": 'How can we improve your shared banking experience?',
+            "answer": 'Keep building cool features and improving android'
+          }
+        ]
+      end
     end
   end
 end

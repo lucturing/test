@@ -15,6 +15,8 @@ module Reports
 
     def handler
       case report.name
+      when 'pmf_survey_csv'
+        Reports::Handlers::PmfSurveyCsv.new(report: report)
       when 'user_index_csv'
         Reports::Handlers::UserIndexCsv.new(report: report)
       when 'topline_health_check_csv'
