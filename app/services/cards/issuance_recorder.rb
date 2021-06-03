@@ -28,7 +28,7 @@ module Cards
         @user = user.reload
       end
 
-      owner_id = owner_id_for_account(account)
+      owner_id = user.owner_id_for_account(account)
 
       if owner_id.present?
         CardIssueRecord.create(
