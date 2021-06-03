@@ -11,6 +11,7 @@ describe Mutations::Admin::CreateLimitRestriction do
   let(:params) do
     OpenStruct.new(
       limit_type: 'spend',
+      creator_notes: 'hi',
       limited_object_type: 'Card',
       limited_object_id: limited_object.id,
       period: 'day',
@@ -43,6 +44,7 @@ describe Mutations::Admin::CreateLimitRestriction do
   let(:resolve) do
     subject.resolve(
       user_id: user.id,
+      creator_notes: 'hi',
       limit_type: params.limit_type,
       limited_object_id: params.limited_object_id,
       limited_object_type: params.limited_object_type,
@@ -110,30 +112,60 @@ describe Mutations::Admin::CreateLimitRestriction do
              )
         end
       end
+    end
+  end
 
-      it 'returns the limit restriction with valid params' do
-        r = resolve
-        expect(r.errors).to eq []
-        expect(r.limit_restriction).to be_a LimitRestriction
-        expect(r.limit_restriction.creator_id).to eq user.id
-        expect(r.limit_restriction.limit_type).to eq limit_restriction
-             .limit_type
-        expect(r.limit_restriction.limited_object_id).to eq(
-          limit_restriction.limited_object_id
+  describe 'integration' do
+    let(:query_string) do
+      <<-GRAPHQL
+        mutation adminCreateLimitRestriction($input: CreateLimitRestrictionInput!) {
+          adminCreateLimitRestriction(input: $input) {
+            limitRestriction {
+              id
+              amountInCents
+              activate_at
+              creatorNotes
+              limitType
+              limitedObjectType
+              limitedObjectId
+              period
+            }
+            errors {
+              path
+              message
+            }
+          }
+        }
+      GRAPHQL
+    end
+
+    context 'adminCreateLimitRestriction type' do
+      let(:response) do
+        mutation(
+          query_string,
+          variables: {
+            input: {
+              user_id: user.id,
+              limited_object_id: limited_object.id.to_s,
+              limited_object_type: params.limited_object_type,
+              limit_type: params.limit_type,
+              amount_in_cents: params.amount_in_cents,
+              period: params.period,
+              activate_on: params.activate_on,
+              deactivate_on: params.deactivate_on,
+              creator_notes: params.creator_notes
+            }
+          },
+          context: { current_admin: admin }
         )
-        expect(r.limit_restriction.limited_object_type).to eq(
-          limit_restriction.limited_object_type
-        )
-        expect(r.limit_restriction.period).to eq(limit_restriction.period)
-        expect(r.limit_restriction.amount_in_cents).to eq(
-          limit_restriction.amount_in_cents
-        )
-        expect(r.limit_restriction.activate_on).to eq(
-          limit_restriction.activate_on.to_date
-        )
-        expect(r.limit_restriction.deactivate_on).to eq(
-          limit_restriction.deactivate_on.to_date
-        )
+      end
+
+      it 'should return the expected response' do
+        expect(response.data['adminCreateLimitRestriction']['errors']).to eq []
+
+        # expect(
+        #   response.data['adminCreateLimitRestriction']['amountInCents']
+        # ).to eq
       end
     end
   end
