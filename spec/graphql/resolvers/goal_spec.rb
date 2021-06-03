@@ -2,9 +2,12 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::Goal do
-  let!(:user) { create(:user) }
-  let(:partner) { create(:user) }
-  let!(:goal) { create(:goal, users: [user, partner], creator: user) }
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
+  let(:partner) { account.users.last }
+  let!(:goal) do
+    create(:goal, account: account, users: [user, partner], creator: user)
+  end
   let(:context) { { current_user: user } }
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)

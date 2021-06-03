@@ -4,7 +4,9 @@ RSpec.describe Transactions::GoalAdjuster do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:tx) { create(:tran, account: account) }
-  let(:goal) { create(:goal, users: account.users, creator: user) }
+  let(:goal) do
+    create(:goal, account: account, users: account.users, creator: user)
+  end
 
   let(:subject) { described_class.new(tx: tx, goal: goal) }
 

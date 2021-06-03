@@ -3,10 +3,16 @@ require 'rails_helper'
 RSpec.describe Accounts::BalancePresenter do
   let(:account) { create(:account) }
   let(:goal) do
-    create(:goal, user_ids: account.user_ids, creator: account.users.first)
+    create(
+      :goal,
+      account: account, user_ids: account.user_ids, creator: account.users.first
+    )
   end
   let(:goal2) do
-    create(:goal, user_ids: account.user_ids, creator: account.users.first)
+    create(
+      :goal,
+      account: account, user_ids: account.user_ids, creator: account.users.first
+    )
   end
   let!(:upcoming_bp) do
     create(

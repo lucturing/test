@@ -1,7 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe AlertsPresenter do
-  let!(:user) { create :user }
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
   let!(:alert) { create :alert, :actionable, user: user, title: 'alert' }
   let!(:deleted_alert) do
     create :alert,
@@ -13,13 +14,17 @@ RSpec.describe AlertsPresenter do
     create :alert,
            :actionable,
            :dismissed,
-           user: user, title: 'dismissed', source: create(:goal)
+           user: user,
+           title: 'dismissed',
+           source: create(:goal, account: account)
   end
   let!(:actioned_alert) do
     create :alert,
            :actionable,
            :actioned,
-           user: user, title: 'actioned', source: create(:tran)
+           user: user,
+           title: 'actioned',
+           source: create(:tran, account: account)
   end
   let!(:expired_alert) do
     create :alert, :actionable, :expired, user: user, title: 'expired'

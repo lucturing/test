@@ -16,11 +16,13 @@
 #  target_date              :date
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
+#  account_id               :integer          not null
 #  archiver_id              :integer
 #  creator_id               :integer          not null
 #
 # Indexes
 #
+#  index_goals_on_account_id    (account_id)
 #  index_goals_on_completed_at  (completed_at)
 #  index_goals_on_target_date   (target_date)
 #
@@ -28,6 +30,7 @@
 class Goal < ApplicationRecord
   belongs_to :creator, class_name: 'User'
   belongs_to :archiver, class_name: 'User', optional: true
+  belongs_to :account
   has_many :user_goals
   has_many :users, through: :user_goals
   belongs_to :auto_source, class_name: 'Account', optional: true

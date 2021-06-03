@@ -58,7 +58,7 @@ RSpec.describe Users::OwnerSync do
     context 'with present owner ids' do
       before do
         allow(subject).to receive(:account_owner_ids).and_return %w[abc123]
-        expect(user.tp_person_id).to eq nil
+        expect(user.owner_id_for_account(account)).to eq nil
       end
 
       it 'stores the id of the person from the person app if available' do

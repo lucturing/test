@@ -57,7 +57,9 @@ require 'rails_helper'
 RSpec.describe Transfer, type: :model do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
-  let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
+  let(:goal) do
+    create(:goal, account: account, user_ids: account.user_ids, creator: user)
+  end
   let(:cp) { create(:counterparty, creator: user) }
   let(:recurring) do
     create(
@@ -110,7 +112,9 @@ RSpec.describe Transfer, type: :model do
         status: 'sent'
       )
     end
-    let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
+    let(:goal) do
+      create(:goal, account: account, user_ids: account.user_ids, creator: user)
+    end
 
     let!(:xfer_for_account_goal) do
       create(

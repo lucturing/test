@@ -5,7 +5,9 @@ RSpec.describe Transactions::Processors::Transfer do
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
-  let(:goal) { create(:goal, creator: user, user_ids: account.user_ids) }
+  let(:goal) do
+    create(:goal, account: account, creator: user, user_ids: account.user_ids)
+  end
   let(:counterparty) do
     create(:counterparty, creator: user, plaid_institution_name: 'Bank')
   end

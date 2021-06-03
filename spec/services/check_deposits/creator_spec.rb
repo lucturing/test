@@ -3,7 +3,9 @@ require 'rails_helper'
 RSpec.describe CheckDeposits::Creator do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
-  let(:goal) { create(:goal, user_ids: [user.id], creator: user) }
+  let(:goal) do
+    create(:goal, account: account, user_ids: [user.id], creator: user)
+  end
   let(:front_image) do
     Rack::Test::UploadedFile.new(
       "#{Rails.root}/spec/fixtures/images/check_front.jpg",

@@ -39,7 +39,9 @@ require 'rails_helper'
 RSpec.describe CheckDeposit, type: :model do
   let(:account) { create(:account, tp_id: 'cba321') }
   let(:user) { account.users.first }
-  let(:goal) { create(:goal, user_ids: [user.id], creator: user) }
+  let(:goal) do
+    create(:goal, account: account, user_ids: [user.id], creator: user)
+  end
   let(:args) do
     {
       id: 1234,
@@ -141,7 +143,7 @@ RSpec.describe CheckDeposit, type: :model do
           back_image_file_id: 'file1',
           front_image_file_id: 'file2',
           device: { os_name: 'ios', os_version: '14' },
-          person_id: user.tp_person_id
+          person_id: user.owner_id_for_account(account)
         }
       )
       subject.deposit

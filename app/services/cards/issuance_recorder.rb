@@ -16,25 +16,19 @@ module Cards
       @idempotency_key ||= Base64.encode64("#{owner_id}-first-issue")
     end
 
-    def get_owner_id
-      user.account_ownerships.where(account: account).where.not(
-        tp_owner_id: nil
-      ).order(:created_at).last&.tp_owner_id
-    end
-
     def issue_first_card
       if user.cards.exists?(account: account) ||
            CardIssueRecord.exists?(account: self, user: user)
         return false
       end
 
-      owner_id = get_owner_id
+      owner_id = user.owner_id_for_account(account)
       if owner_id.nil?
         Users::OwnerSync.new(account: self, user: user).process
         @user = user.reload
       end
 
-      owner_id = get_owner_id
+      owner_id = owner_id_for_account(account)
 
       if owner_id.present?
         CardIssueRecord.create(

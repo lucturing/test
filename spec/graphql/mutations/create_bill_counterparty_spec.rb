@@ -56,7 +56,7 @@ describe Mutations::CreateBillCounterparty do
                                         data: OpenStruct.new(id: 'bp123')
                                       )
 
-          user.update(tp_person_id: 'abc123')
+          user.set_owner_id_for_account(account, 'abc123')
           response = subject.resolve(bcp_args)
           expect(response.errors).to eq []
           bcp = response.bill_counterparty
@@ -79,7 +79,7 @@ describe Mutations::CreateBillCounterparty do
                                         data: OpenStruct.new(id: 'bp123')
                                       )
 
-          user.update(tp_person_id: 'abc123')
+          user.set_owner_id_for_account(account, 'abc123')
           response = subject.resolve(bcp_args.except(:name))
           expect(response.errors).to eq []
           bcp = response.bill_counterparty
@@ -131,7 +131,7 @@ describe Mutations::CreateBillCounterparty do
                                       data: OpenStruct.new(id: 'bp123')
                                     )
 
-        user.update(tp_person_id: 'abc123')
+        user.set_owner_id_for_account(account, 'abc123')
         response = subject.resolve(bcp_args)
         expect(response.errors).to eq []
         bcp = response.bill_counterparty
@@ -186,7 +186,7 @@ describe Mutations::CreateBillCounterparty do
     end
 
     before do
-      user.update(tp_person_id: 'p123')
+      user.set_owner_id_for_account(account, 'p123')
       allow_any_instance_of(
         Vault::Interfaces::Treasury::BillCounterparty
       ).to receive(:create).and_return OpenStruct.new(

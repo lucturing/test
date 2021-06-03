@@ -55,6 +55,7 @@
 require 'rails_helper'
 
 RSpec.describe Counterparty, type: :model do
+  let(:account) { create(:account) }
   let(:user) { create(:user) }
   let!(:cp) { create(:counterparty, creator: user) }
 
@@ -194,7 +195,12 @@ RSpec.describe Counterparty, type: :model do
   end
 
   describe '#all_transfers' do
-    let(:goal) { create(:goal, creator: cp.creator, user_ids: [cp.creator_id]) }
+    let(:goal) do
+      create(
+        :goal,
+        account: cp.account, creator: cp.creator, user_ids: [cp.creator_id]
+      )
+    end
     let!(:from_transfer) do
       create(
         :transfer,
@@ -226,7 +232,12 @@ RSpec.describe Counterparty, type: :model do
   end
 
   describe '#process_holds' do
-    let(:goal) { create(:goal, creator: cp.creator, user_ids: [cp.creator_id]) }
+    let(:goal) do
+      create(
+        :goal,
+        account: account, creator: cp.creator, user_ids: [cp.creator_id]
+      )
+    end
     let(:transfer) do
       create(
         :transfer,

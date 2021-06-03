@@ -237,7 +237,7 @@ class BillPayment < ApplicationRecord
       amount: '%.2f' % (amount_in_cents.to_f / 100),
       billpay_counterparty_id: bill_counterparty.tp_id,
       memo: memo,
-      person_id: creator.tp_person_id,
+      person_id: creator.owner_id_for_account(account),
       start_date: send_date
     }
   end

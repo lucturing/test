@@ -37,8 +37,7 @@ module Fake
           completed_onboarding_at: Time.now.utc,
           team_name: 'Demo',
           user_type: 'primary',
-          tp_id: SecureRandom.hex,
-          tp_person_id: SecureRandom.hex
+          tp_id: SecureRandom.hex
         )
       partner =
         User.create!(
@@ -48,8 +47,7 @@ module Fake
           completed_onboarding_at: Time.now.utc,
           team_name: 'Demo',
           user_type: 'partner',
-          tp_id: SecureRandom.hex,
-          tp_person_id: SecureRandom.hex
+          tp_id: SecureRandom.hex
         )
 
       # Profile info
@@ -93,8 +91,8 @@ module Fake
           tp_id: SecureRandom.hex,
           demo: true
         )
-      account.account_ownerships.create(user: user, account: account)
-      account.account_ownerships.create(user: partner, account: account)
+      account.account_ownerships.create(user: user, account: account, tp_person_id: SecureRandom.hex)
+      account.account_ownerships.create(user: partner, account: account, SecureRandom.hex)
       Card.create!(
         activated_at: Time.now.utc,
         last_four: '1111',

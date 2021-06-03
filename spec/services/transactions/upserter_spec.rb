@@ -88,7 +88,12 @@ RSpec.describe Transactions::Upserter do
     context 'from an original transfer' do
       let(:cp) { create(:counterparty, creator: account.users.first) }
       let(:goal) do
-        create(:goal, user_ids: account.user_ids, creator: account.users.first)
+        create(
+          :goal,
+          account: account,
+          user_ids: account.user_ids,
+          creator: account.users.first
+        )
       end
       let!(:xfer) do
         create(

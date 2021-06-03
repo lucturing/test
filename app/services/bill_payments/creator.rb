@@ -34,7 +34,7 @@ module BillPayments
 
       return nil if @errors.present?
 
-      unless user.tp_person_id.present?
+      unless user.owner_id_for_account(account).present?
         set_error('user', 'Is not ready to make bill payments')
       end
 

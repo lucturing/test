@@ -60,7 +60,11 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
     end
 
     it 'raises an error if the "from" is a goal' do
-      xfer.from = create(:goal, user_ids: account.user_ids, creator: user)
+      xfer.from =
+        create(
+          :goal,
+          account: account, user_ids: account.user_ids, creator: user
+        )
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
         "'from' must be an Account or a Counterparty"
@@ -79,7 +83,11 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
     end
 
     it 'raises an error if the "to" is a goal' do
-      xfer.to = create(:goal, user_ids: account.user_ids, creator: user)
+      xfer.to =
+        create(
+          :goal,
+          account: account, user_ids: account.user_ids, creator: user
+        )
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
         "'to' must be an Account or a Counterparty"

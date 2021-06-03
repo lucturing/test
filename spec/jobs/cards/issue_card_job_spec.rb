@@ -11,7 +11,7 @@ RSpec.describe Cards::IssueCardJob, type: :job do
   end
   let(:perform) { described_class.new.perform(id: cir.id) }
 
-  before { user.update(tp_person_id: '321cba') }
+  before { user.set_owner_id_for_account(account, '321cba') }
 
   it 'enqueues the job' do
     expect { described_class.perform_later }.to change(

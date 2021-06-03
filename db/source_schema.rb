@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_06_02_183118) do
+ActiveRecord::Schema.define(version: 2021_06_03_135720) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -808,6 +808,8 @@ ActiveRecord::Schema.define(version: 2021_06_02_183118) do
     t.datetime "funded_three_quarters_at"
     t.datetime "funded_full_at"
     t.string "emoji"
+    t.integer "account_id", null: false
+    t.index ["account_id"], name: "index_goals_on_account_id"
     t.index ["completed_at"], name: "index_goals_on_completed_at"
     t.index ["target_date"], name: "index_goals_on_target_date"
   end
@@ -1334,7 +1336,7 @@ ActiveRecord::Schema.define(version: 2021_06_02_183118) do
     t.string "tp_id"
     t.string "onboarding_status"
     t.datetime "sent_love_note_at"
-    t.string "tp_person_id"
+    t.string "archived_tp_person_id"
     t.boolean "demo", default: false, null: false
     t.date "pending_partner_date_of_birth"
     t.integer "concierge_id"
@@ -1357,6 +1359,7 @@ ActiveRecord::Schema.define(version: 2021_06_02_183118) do
     t.string "two_factor_code"
     t.datetime "two_factor_code_issued_at"
     t.integer "failed_two_factor_code_count", default: 0
+    t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
     t.index ["features"], name: "index_users_on_features", using: :gin
@@ -1365,7 +1368,6 @@ ActiveRecord::Schema.define(version: 2021_06_02_183118) do
     t.index ["locked_at"], name: "index_users_on_locked_at"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id", unique: true
     t.index ["tp_id"], name: "index_users_on_tp_id"
-    t.index ["tp_person_id"], name: "index_users_on_tp_person_id"
     t.index ["verified_at"], name: "index_users_on_verified_at"
   end
 
