@@ -2,7 +2,8 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::CreateGoals do
-  let!(:user) { create(:user) }
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
   let(:counterparty) { create(:counterparty, creator: user) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
