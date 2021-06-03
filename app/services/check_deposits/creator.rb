@@ -92,7 +92,7 @@ module CheckDeposits
     def depository_account
       @depository_account ||=
         if to_obj.is_a?(Goal)
-          to_obj.primary_account
+          to_obj.account
         elsif to_obj.is_a?(Account)
           to_obj
         end

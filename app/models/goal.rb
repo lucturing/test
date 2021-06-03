@@ -45,10 +45,6 @@ class Goal < ApplicationRecord
   scope :active, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
 
-  def primary_account
-    creator.accounts.last
-  end
-
   def name
     nickname
   end

@@ -227,7 +227,7 @@ class Account < ApplicationRecord
 
   def can_transfer_to?(obj)
     if obj.is_a?(Goal)
-      obj.primary_account.id == id
+      obj.account_id == id
     elsif obj.is_a?(Counterparty)
       obj.creator_id.in? user_ids
     else

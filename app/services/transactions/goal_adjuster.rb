@@ -11,7 +11,7 @@ module Transactions
     end
 
     def valid?
-      tx.account_id == goal.primary_account.id
+      tx.account_id == goal.account_id
     end
 
     def apply(allow_credit: false)

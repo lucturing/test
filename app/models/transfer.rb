@@ -297,9 +297,9 @@ class Transfer < ApplicationRecord
     elsif from_type == 'Account'
       from
     elsif to_type == 'Goal'
-      to.primary_account
+      to.account
     elsif from_type == 'Goal'
-      from.primary_account
+      from.account
     else
       nil
     end

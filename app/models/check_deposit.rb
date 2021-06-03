@@ -97,7 +97,7 @@ class CheckDeposit < ApplicationRecord
     if to_type == 'Account'
       to
     elsif to_type == 'Goal'
-      to.primary_account
+      to.account
     else
       nil
     end
