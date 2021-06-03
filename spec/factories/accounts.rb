@@ -72,9 +72,9 @@ FactoryBot.define do
 
     after(:create) do |a|
       a.account_application.users.map do |owner|
-        a.account_ownerships <<
-          create(:account_ownership, user: owner, account: a)
+        Accounts::OwnerAssigner.new(account: a, user: owner).process
       end
+      a.reload
     end
   end
 end

@@ -59,6 +59,21 @@ require 'rails_helper'
 RSpec.describe Account, type: :model do
   let(:account) { create(:account) }
 
+  describe '#generate_bill_info_initial_state' do
+    let(:account) { build(:account) }
+    it 'is called on create' do
+      expect(account.persisted?).to eq false
+      expect(account).to receive(:generate_bill_info_initial_state)
+      account.save
+    end
+
+    it 'creates the correct bill info object with expected attributes' do
+      account.save
+      expect(account.bill_info).to_not eq nil
+      expect(account.bill_info.data).to eq BillInfo::INITIAL_STATE
+    end
+  end
+
   describe '#mark_first_tranasction' do
     let(:tx) { create(:tran, account: account) }
 

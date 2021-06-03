@@ -75,9 +75,11 @@ class Account < ApplicationRecord
   has_many :card_issue_records
   has_many :possible_trans
   has_many :api_client_trackings, as: :source
+  has_one :bill_info
 
   has_paper_trail only: %i[tp_locked status]
 
+  after_create :generate_bill_info_initial_state
   after_update :instrument_update
   after_update :notify_team, if: :should_notify_team?
   after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
@@ -89,6 +91,12 @@ class Account < ApplicationRecord
 
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
+
+  def generate_bill_info_initial_state
+    return true if bill_info.present?
+    self.create_bill_info
+    bill_info
+  end
 
   def vault_client
     @vault_client ||= Vault::Client.new(context: bank_client)

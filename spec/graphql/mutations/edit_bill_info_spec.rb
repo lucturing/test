@@ -5,10 +5,7 @@ describe Mutations::EditBillInfo do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
-  let!(:relationship) do
-    Relationship.create_couple(user: user, partner: partner)
-  end
-  let(:bill_info) { relationship.bill_info }
+  let(:bill_info) { account.bill_info }
 
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
@@ -37,6 +34,7 @@ describe Mutations::EditBillInfo do
 
       context 'updating shared split data' do
         it 'updates the contribution amounts' do
+          binding.pry
           expect(
             bill_info.shared_split_data.map { |segment| segment['percentage'] }
           ).to eq [50, 50]

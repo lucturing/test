@@ -46,22 +46,4 @@ RSpec.describe Relationship, type: :model do
       expect(relationship.users).to match_array([user, partner])
     end
   end
-
-  describe '#generate_bill_info_initial_state' do
-    let(:relationship) do
-      Relationship.new(user_ids: [user.id, partner.id], primary_user: user)
-    end
-
-    it 'is called on create' do
-      expect(relationship.persisted?).to eq false
-      expect(relationship).to receive(:generate_bill_info_initial_state)
-      relationship.save
-    end
-
-    it 'creates the correct bill info object with expected attributes' do
-      relationship.save
-      expect(relationship.bill_info).to_not eq nil
-      expect(relationship.bill_info.data).to eq BillInfo::INITIAL_STATE
-    end
-  end
 end
