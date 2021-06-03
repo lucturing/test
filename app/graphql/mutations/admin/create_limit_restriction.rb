@@ -9,6 +9,7 @@ module Mutations
       argument :period, String, required: true
       argument :activate_on, GraphQL::Types::ISO8601Date, required: true
       argument :deactivate_on, GraphQL::Types::ISO8601Date, required: true
+      argument :creator_notes, String, required: false
 
       field :limit_restriction, Types::LimitRestrictionType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -21,7 +22,8 @@ module Mutations
         amount_in_cents:,
         period:,
         activate_on:,
-        deactivate_on:
+        deactivate_on:,
+        creator_notes: 'hi'
       )
         unless current_admin
           return(
@@ -36,9 +38,21 @@ module Mutations
 
         unless creator
           return(
-            openStruct.new(
+            OpenStruct.new(
               limit_restriction: nil,
               errors: [error_response('id', 'not found')]
+            )
+          )
+        end
+
+        limited_object =
+          limited_object_type.constantize.find_by(id: limited_object_id)
+
+        unless limited_object
+          return(
+            OpenStruct.new(
+              limit_restriction: nil,
+              errors: [error_response('limited_object', 'not found')]
             )
           )
         end
@@ -49,9 +63,8 @@ module Mutations
             params: {
               limited_object_id: limited_object_id,
               limited_object_type: limited_object_type,
-              limited_object:
-                limited_object_type.constantize.find_by(id: limited_object_id),
               limit_type: limit_type,
+              creator_notes: creator_notes,
               amount_in_cents: amount_in_cents,
               period: period,
               activate_on: activate_on,
@@ -67,8 +80,9 @@ module Mutations
               errors: [error_response('limit', 'could not be created')]
             )
           )
-          OpenStruct.new(limit_restriction: limit_restriction, errors: [])
         end
+
+        OpenStruct.new(limit_restriction: limit_restriction, errors: [])
       end
     end
   end

@@ -13,6 +13,7 @@ module Limits
       @limit_restriction ||=
         LimitRestriction.new(
           creator: creator,
+          creator_notes: params.creator_notes,
           limited_object: limited_object,
           limited_object_id: params.limited_object_id,
           limited_object_type: params.limited_object_type,
