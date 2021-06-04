@@ -26,7 +26,7 @@
 require 'rails_helper'
 
 RSpec.describe Card, type: :model do
-  let(:card) { create(:card) }
+  let!(:card) { create(:card) }
 
   describe '#activate!' do
     it 'updates the card status to active' do
@@ -120,6 +120,13 @@ RSpec.describe Card, type: :model do
         meta: { id: card.id }
       )
       card.replace!(reason: 'damaged')
+    end
+  end
+
+  describe '#generate_limit_restriction' do
+    it 'is called on create' do
+      expect(card).to receive(:generate_limit_restriction)
+      card.save!
     end
   end
 end

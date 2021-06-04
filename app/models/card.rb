@@ -33,6 +33,8 @@ class Card < ApplicationRecord
 
   has_many :limit_restrictions, as: :limited_object
 
+  after_create :generate_limit_restriction
+
   def activate!
     update(status: 'active')
     ActivityEvent.create(
@@ -59,5 +61,25 @@ class Card < ApplicationRecord
     ActivityEvent.create(
       user: account.users.first, event: "card_#{reason}", meta: { id: id }
     )
+  end
+
+  def generate_limit_restriction
+    return false unless activated_at
+    return false if status === 'frozen'
+
+    creator =
+      Limits::Creator.new(
+        creator: account.users.first,
+        params: {
+          creator_notes: 'automated card limit',
+          limited_object_type: self.class.name,
+          limited_object_id: id,
+          limit_type: 'spend',
+          period: 'day',
+          amount_in_cents: 50_000,
+          activate_on: Time.now
+        }
+      )
+    creator.create
   end
 end
