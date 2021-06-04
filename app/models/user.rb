@@ -38,16 +38,17 @@
 #  verified_at                   :datetime
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
+#  archived_tp_id                :string
 #  archived_tp_person_id         :string
 #  cohort_id                     :integer
 #  concierge_id                  :integer
 #  last_seen_content_update_id   :integer
 #  locked_by_id                  :integer
 #  pfm_user_id                   :integer          not null
-#  tp_id                         :string
 #
 # Indexes
 #
+#  index_users_on_archived_tp_id         (archived_tp_id)
 #  index_users_on_archived_tp_person_id  (archived_tp_person_id)
 #  index_users_on_cohort_id              (cohort_id)
 #  index_users_on_concierge_id           (concierge_id)
@@ -56,7 +57,6 @@
 #  index_users_on_ivr_key_2              (ivr_key_2)
 #  index_users_on_locked_at              (locked_at)
 #  index_users_on_pfm_user_id            (pfm_user_id) UNIQUE
-#  index_users_on_tp_id                  (tp_id)
 #  index_users_on_verified_at            (verified_at)
 #
 
@@ -146,6 +146,10 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def last_person_application_id
+    person_applications.order(:submitted_at).last&.external_id
   end
 
   def owner_id_for_account(account)
