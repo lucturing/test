@@ -54,7 +54,24 @@
 #  index_accounts_on_tp_id                   (tp_id) UNIQUE
 #
 
+#
+# Indexes
+#
+#  index_accounts_on_account_application_id  (account_application_id)
+#  index_accounts_on_cards_issued_at         (cards_issued_at)
+#  index_accounts_on_close_requested_at      (close_requested_at)
+#  index_accounts_on_closed_at               (closed_at)
+#  index_accounts_on_closed_for_fraud        (closed_for_fraud)
+#  index_accounts_on_demo                    (demo)
+#  index_accounts_on_first_debited_at        (first_debited_at)
+#  index_accounts_on_first_transaction_at    (first_transaction_at)
+#  index_accounts_on_last_updated_at         (last_updated_at)
+#  index_accounts_on_tp_id                   (tp_id) UNIQUE
+#
+
 class Account < ApplicationRecord
+  MICRODEPOSIT_THRESHOLD = 100
+
   belongs_to :account_application
   belongs_to :close_requester, polymorphic: true, optional: true
   belongs_to :closer, polymorphic: true, optional: true
@@ -297,6 +314,27 @@ class Account < ApplicationRecord
 
   def rules
     @rules ||= Rule.for_account(self)
+  end
+
+  def mark_first_ach_deposit_processed
+    return unless first_ach_deposit_processed_at.blank?
+    update(first_ach_deposit_processed_at: Time.current)
+    users.each do |u|
+      Notifications::Event.instrument(
+        Notifications::Event::FIRST_DEPOSIT_PROCESSED,
+        user: u
+      )
+    end
+  end
+
+  def mark_first_ach_deposit_posted
+    return unless first_ach_deposit_posted_at.blank?
+    update(first_ach_deposit_posted_at: Time.current)
+  end
+
+  def mark_first_ach_deposit_funds_available
+    return unless first_ach_deposit_available_at.blank?
+    update(first_ach_deposit_available_at: Time.current)
   end
 
   def has_card_transactions?

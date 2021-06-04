@@ -66,6 +66,7 @@
 
 class Tran < ApplicationRecord
   DEFAULT_CATEGORY = 'other expense'
+  DEPOSIT_HEURISTIC = '%zeta ext%'
   attr_accessor :editor
 
   belongs_to :account
@@ -88,8 +89,8 @@ class Tran < ApplicationRecord
   scope :pending, -> { where(pending: true) }
   scope :posted, -> { where(pending: false) }
 
-  scope :credit, -> { where('amount_in_cents > ?', 0) }
-  scope :debit, -> { where('amount_in_cents < ?', 0) }
+  scope :credit, -> { where('trans.amount_in_cents > ?', 0) }
+  scope :debit, -> { where('trans.amount_in_cents < ?', 0) }
 
   scope :not_hold, -> { where.not(tp_type: 'hold') }
   scope :hold,
@@ -97,6 +98,16 @@ class Tran < ApplicationRecord
   scope :real, -> { where.not(tp_id: nil) }
   scope :direct_deposit, -> { where(direct_deposit: true) }
   scope :from_card, -> { where(type_source: 'card') }
+  scope :unprocessed, -> { where(processed_notifications_at: nil) }
+
+  scope :for_withdrawal_transfers,
+        lambda {
+          debit.joins(:transfer).where(transfer: { to_type: 'Counterparty' })
+        }
+  scope :for_deposit_transfers,
+        lambda {
+          credit.joins(:transfer).where(transfer: { from_type: 'Counterparty' })
+        }
 
   before_create :set_display_date
   before_create :ensure_category

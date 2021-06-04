@@ -31,25 +31,31 @@ module Transfers
       return transfer if transfer.status.in?(%w[pending canceled])
 
       if transfer.status == 'error' && previous_status != 'error'
-        ActivityEvent.create(
-          user: transfer.creator,
-          event: Activity::Transfers::Errored::EVENT,
-          meta: { id: transfer.id }
-        )
-        if transfer.creator.partner
+        case transfer.context
+        when PaySomeone::Query::CONTEXT
           ActivityEvent.create(
-            user: transfer.creator.partner,
+            user: transfer.creator,
+            event: Activity::PaySomeone::Error::EVENT,
+            meta: { id: transfer.id, source_type: 'transfer' }
+          )
+        else
+          ActivityEvent.create(
+            user: transfer.creator,
             event: Activity::Transfers::Errored::EVENT,
             meta: { id: transfer.id }
           )
         end
       elsif transfer.status == 'returned' && previous_status != 'returned'
-        ActivityEvent.create(
-          user: transfer.creator, event: Activity::Transfers::Returned::EVENT
-        )
-        if transfer.creator.partner
+        case transfer.context
+        when PaySomeone::Query::CONTEXT
           ActivityEvent.create(
-            user: transfer.creator.partner,
+            user: transfer.creator,
+            event: Activity::PaySomeone::Returned::EVENT,
+            meta: { id: transfer.id, source_type: 'transfer' }
+          )
+        else
+          ActivityEvent.create(
+            user: transfer.creator,
             event: Activity::Transfers::Returned::EVENT,
             meta: { id: transfer.id }
           )

@@ -16,9 +16,19 @@ module Activity
       end
 
       def process
-        return unless transfer
-        # TODO: Separate informative alert to be added for partner
-        return unless transfer.creator_id == user.id
+        unless transfer&.creator_id == user.id &&
+                 transfer&.involved_account.present?
+          return
+        end
+
+        transfer.involved_account.users.where.not(id: user.id)
+          .each do |partner|
+          ActivityEvent.create(
+            user: partner,
+            event: Activity::Transfers::PartnerErrored::EVENT,
+            meta: meta
+          )
+        end
 
         alert =
           Alert.create(

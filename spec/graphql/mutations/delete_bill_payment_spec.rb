@@ -38,12 +38,21 @@ describe Mutations::DeleteBillPayment do
   end
 
   context 'with valid arguments' do
+    let!(:partner) { account.users.last }
+
     it 'marks the bill payment as canceled' do
       expect(bp.canceled?).to eq false
 
       resp = subject.resolve(id: bp.id)
       expect(resp.errors).to eq []
       expect(resp.bill_payment.canceled?).to eq true
+    end
+
+    it 'sends an alert to accounts other users' do
+      expect { subject.resolve(id: bp.id) }.to change {
+        partner.activity_events.where(event: Activity::Bills::Skipped::EVENT)
+          .count
+      }
     end
 
     it 'returns an error if the bill payment is no longer editable' do

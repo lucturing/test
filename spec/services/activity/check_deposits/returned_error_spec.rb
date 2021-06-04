@@ -30,6 +30,8 @@ RSpec.describe Activity::CheckDeposits::ReturnedError do
 
   describe '#process' do
     context 'for the deposit owner' do
+      before { allow(ActivityEvent).to receive(:create) }
+
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { '⚠️ Alert: Check deposit issue' }
         let(:body) do
@@ -62,21 +64,13 @@ RSpec.describe Activity::CheckDeposits::ReturnedError do
     end
 
     context 'for the partner' do
-      let(:event) do
-        ActivityEvent.new(
-          user: partner,
-          event: 'check_deposit_error',
-          meta: { id: check_deposit.id }
-        )
-      end
-
-      it 'does not creates an alert for the partner' do
-        expect { subject.process }.to_not change(Alert, :count)
-      end
-
-      it 'does not send a push notification to the partner' do
-        expect(PushNotifications::Creator).to_not receive(:new)
-        subject.process
+      it 'creates an ActivityEvent for the partner' do
+        expect { subject.process }.to change {
+          Alert.where(
+            user: partner,
+            event: Activity::CheckDeposits::PartnerDepositReturned::EVENT
+          ).count
+        }
       end
     end
   end

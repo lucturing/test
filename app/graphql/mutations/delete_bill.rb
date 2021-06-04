@@ -34,6 +34,13 @@ module Mutations
           source: 'Mutations::DeleteBill',
           data: { id: bill.id }
         )
+        bill.account.users.where.not(id: current_user.id).each do |partner|
+          ActivityEvent.create!(
+            event: Activity::Bills::Stopped::EVENT,
+            user: partner,
+            meta: { id: bill.id }
+          )
+        end
         OpenStruct.new(bill: bill.reload, errors: [])
       else
         log_event(

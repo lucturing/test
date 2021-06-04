@@ -3,6 +3,7 @@ require 'rails_helper'
 RSpec.describe Transfers::Processor do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
+  let(:partner) { account.users.last }
   let(:goal) do
     create(:goal, account: account, creator: user, user_ids: account.user_ids)
   end
@@ -255,6 +256,99 @@ RSpec.describe Transfers::Processor do
       expect(subject.will_retry).to eq true
       expect(xfer.reload.processed_at).to eq nil
       expect(xfer.status).to eq 'hold'
+    end
+  end
+
+  context 'first deposit' do
+    let(:nowish) { Time.current.beginning_of_minute }
+    let(:counterparty) { create :counterparty, tp_id: 'cp-123', creator: user }
+    let(:xfer) do
+      create(
+        :transfer,
+        from: counterparty, to: account, creator: user, amount_in_cents: 10_000
+      )
+    end
+    let(:tp_response) do
+      double(
+        'ACH response',
+        success?: true, data: double('data', status: 'pending', id: 'xfer-1234')
+      )
+    end
+
+    before do
+      Timecop.freeze(nowish)
+      allow(Treasury::Ach).to receive_message_chain(:new, :create).and_return(
+        tp_response
+      )
+    end
+    after { Timecop.return }
+
+    it 'updates the accounts first_ach_deposit_processed_at timestamp if needed' do
+      expect { subject.process }.to(
+        change { account.reload.first_ach_deposit_processed_at }.from(nil).to(
+          Time.current
+        )
+      )
+    end
+
+    it 'instruments an event' do
+      expect { subject.process }.to(
+        change do
+          [
+            user.activity_events.where(
+              event: Activity::Transfers::FirstDepositProcessed::EVENT
+            ).count,
+            partner.activity_events.where(
+              event: Activity::Transfers::FirstDepositProcessed::EVENT
+            ).count
+          ]
+        end.from([0, 0]).to([1, 1])
+      )
+    end
+
+    context 'timestamp already set' do
+      before { account.update(first_ach_deposit_processed_at: 1.day.ago) }
+
+      it 'does not reset the timestamp' do
+        expect { subject.process }.to_not(
+          change { account.reload.first_ach_deposit_processed_at }
+        )
+      end
+
+      it 'sends no alerts' do
+        expect { subject.process }.to_not(
+          change do
+            [
+              user.activity_events.where(
+                event: Activity::Transfers::FirstDepositProcessed::EVENT
+              ).count,
+              partner.activity_events.where(
+                event: Activity::Transfers::FirstDepositProcessed::EVENT
+              ).count
+            ]
+          end
+        )
+      end
+    end
+
+    context 'deposit amount too small' do
+      before { xfer.update(amount_in_cents: 99) }
+
+      it 'does not set the timestamp' do
+        expect { subject.process }.to_not(
+          change { account.reload.first_ach_deposit_processed_at }
+        )
+      end
+    end
+
+    context 'book transfer' do
+      before { xfer.update(from: goal) }
+
+      it 'does not set the timestamp' do
+        expect { subject.process }.to_not(
+          change { account.reload.first_ach_deposit_processed_at }
+        )
+      end
     end
   end
 end

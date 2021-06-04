@@ -84,7 +84,9 @@ RSpec.describe Transactions::Processor do
           creator: user,
           memo: 'wow cooool a bill payment',
           account: account,
-          from: create(:counterparty, creator: user)
+          from: create(:counterparty, creator: user),
+          bill_counterparty:
+            create(:bill_counterparty, account: account, creator: user)
         )
       end
 
@@ -117,8 +119,25 @@ RSpec.describe Transactions::Processor do
   end
 
   describe '#handle_notifications' do
+    let(:mutex) { RedisMutex.new(account) }
+
+    it 'does nothing if there is currently a lock on modifying the account' do
+      mutex.lock
+      expect(Rails.logger).to receive(:error).with(
+        "Attempted to handle notifications for Account (#{
+          account.id
+        }), but could not obtain a lock within 1 second"
+      )
+      expect { subject.handle_notifications }.to_not change(
+                      ActivityEvent,
+                      :count
+                    )
+      mutex.unlock
+    end
+
     it 'creates an activity event for each transaction if the user is enrolled in pushes' do
       partner.update(push_new_charges: false)
+
       expect { subject.handle_notifications }.to change(ActivityEvent, :count)
         .by(2)
       expect(subject.activity_events.map(&:event).uniq).to eq %w[
@@ -141,6 +160,136 @@ RSpec.describe Transactions::Processor do
       expect(subject.activity_events.map(&:meta).uniq).to match_array(
         [{ 'id' => t1.id, 'async' => true }, { 'id' => t2.id, 'async' => true }]
       )
+    end
+
+    context 'deposit transactions' do
+      let(:transactions) do
+        [t1, t2, t3, merchant_hold, purchase, potential_transfer_tx]
+      end
+      let(:counterparty) { create :counterparty, creator: user }
+      let(:transfer1) do
+        create :transfer,
+               skip_notifications: true,
+               creator: user,
+               from: counterparty,
+               to: account,
+               amount_in_cents: 10_000,
+               tp_id: 'xfer-1'
+      end
+
+      let(:transfer2) do
+        create :transfer,
+               skip_notifications: true,
+               creator: user,
+               from: counterparty,
+               to: account,
+               amount_in_cents: 20_000,
+               tp_id: 'xfer-2'
+      end
+
+      let(:transfer3) do
+        create :transfer,
+               skip_notifications: true,
+               creator: user,
+               from: account,
+               to: counterparty,
+               amount_in_cents: 2000,
+               tp_id: 'xfer-2'
+      end
+
+      let(:t1) do
+        create(
+          :tran,
+          account: account,
+          amount_in_cents: 10_000,
+          original_name: 'Zeta Ext-transfer',
+          transfer: transfer1
+        )
+      end
+      let(:t2) do
+        create(
+          :tran,
+          account: account,
+          amount_in_cents: 20_000,
+          original_name: 'It is a Zeta external deposit',
+          transfer: transfer2
+        )
+      end
+
+      let(:t3) do
+        create(
+          :tran,
+          account: account,
+          amount_in_cents: -2000,
+          original_name: 'Transfer to my Secret Bank',
+          transfer: transfer3
+        )
+      end
+
+      let(:merchant_hold) do
+        create(
+          :tran,
+          tp_type: 'hold',
+          account: account,
+          amount_in_cents: 200,
+          original_name: 'Gas station authorization hold release'
+        )
+      end
+
+      let(:purchase) do
+        create(
+          :tran,
+          account: account, amount_in_cents: 4500, original_name: 'Sephora'
+        )
+      end
+
+      let(:potential_transfer_tx) do
+        create(
+          :tran,
+          account: account,
+          amount_in_cents: 4500,
+          original_name: 'Zeta External ACH Thing'
+        )
+      end
+
+      it 'sets the transactions account first_ach_deposit_posted_at timestamp if unset' do
+        Timecop.freeze(Time.current.beginning_of_minute) do
+          expect { subject.handle_notifications }.to change {
+            account.reload.first_ach_deposit_posted_at
+          }.from(nil).to(Time.current)
+        end
+      end
+
+      it 'creates an event for the first deposit-related transaction if not notified before',
+         :aggregate_failures do
+        partner.update(push_new_charges: false)
+
+        expect { subject.handle_notifications }.to change(ActivityEvent, :count)
+          .by(4)
+
+        expect(subject.activity_events.map(&:event)).to eq %w[
+             new_transaction
+             first_ach_deposit_posted
+             deposit_posted
+             withdrawal_posted
+           ]
+      end
+
+      it 'only creates an event for the first deposit-related transaction if not notified before',
+         :aggregate_failures do
+        partner.update(push_new_charges: false)
+        account.update(first_ach_deposit_posted_at: Time.current)
+
+        expect { subject.handle_notifications }.to change(ActivityEvent, :count)
+          .by(4)
+
+        expect(subject.activity_events.map(&:event)).to eq %w[
+             new_transaction
+             deposit_posted
+             deposit_posted
+             withdrawal_posted
+           ]
+      end
     end
   end
 

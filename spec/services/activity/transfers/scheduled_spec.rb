@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Transfers::Scheduled do
   let(:account) { create(:account) }
@@ -11,39 +12,42 @@ RSpec.describe Activity::Transfers::Scheduled do
   let(:goal) do
     create(
       :goal,
-      creator: user, user_ids: account.user_ids, nickname: 'My Goal'
+      creator: partner, user_ids: account.user_ids, nickname: 'My Goal'
     )
   end
   let(:cp) do
-    create(:counterparty, creator: user, plaid_institution_name: 'Yeah Boi')
+    create(:counterparty, creator: partner, plaid_institution_name: 'Yeah Boi')
   end
 
-  let(:transfer) do
+  let!(:transfer) do
     create(
       :transfer,
-      from: account, to: cp, amount_in_cents: 12_345, creator: user
+      skip_notifications: true,
+      from: account,
+      to: cp,
+      amount_in_cents: 12_345,
+      creator: partner
     )
   end
 
   let(:event) do
-    ActivityEvent.new(
-      user: partner, event: 'new_scheduled_transfer', meta: { id: transfer.id }
-    )
+    build :activity_event,
+          user: user, event: 'new_scheduled_transfer', meta: { id: transfer.id }
   end
 
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
-    before { partner.update(push_partner_alerts: true) }
+    before { user.update(push_partner_alerts: true) }
 
     it 'doesnt notify if the user doesnt receive partner alerts' do
-      partner.update(push_partner_alerts: false)
+      user.update(push_partner_alerts: false)
       expect(PushNotifications::Creator).to_not receive(:new)
       subject.process
     end
 
     it 'doesnt notify if the user is also the creator' do
-      event.user = user
+      event.user = partner
       expect(PushNotifications::Creator).to_not receive(:new)
       subject.process
     end
@@ -54,43 +58,54 @@ RSpec.describe Activity::Transfers::Scheduled do
       subject.process
     end
 
-    it 'sends a push notification with expected args for a withdrawal' do
-      pn =
-        PushNotifications::Creator.new(
-          user: user, title: '', body: '', event: '', meta: {}
-        )
-      expect(pn).to receive(:create)
-      expect(PushNotifications::Creator).to receive(:new).with(
-        user: partner,
-        title: "#{user.first_name} setup a withdrawal",
-        body:
+    context 'for a withdrawal' do
+      it_behaves_like 'an activity that creates an alert' do
+        let(:title) { "#{partner.first_name} set up a withdrawal" }
+        let(:body) do
           "#{
-            user.first_name
-          } setup a onetime $123.45 withdrawal to Yeah Boi. Tap to view.",
-        event: 'new_scheduled_transfer',
-        meta: { 'id' => transfer.id, grouping: 'transfers' }
-      ).and_return pn
-      subject.process
+            partner.first_name
+          } setup a onetime $123.45 withdrawal to Yeah Boi."
+        end
+        let(:meta) do
+          event.meta.merge('id' => transfer.id, grouping: 'transfers')
+        end
+        let(:source) { transfer }
+      end
+
+      it_behaves_like 'an activity that creates a push notification' do
+        let(:title) { "#{partner.first_name} set up a withdrawal" }
+        let(:body) { 'Tap for more details.' }
+        let(:meta) do
+          event.meta.merge(
+            'id' => transfer.id, grouping: 'transfers', alert_id: alert.id
+          )
+        end
+      end
     end
 
-    it 'sends a push notification with expected args for a deposit' do
-      transfer.update(from: cp, to: account)
-      pn =
-        PushNotifications::Creator.new(
-          user: user, title: '', body: '', event: '', meta: {}
-        )
-      expect(pn).to receive(:create)
-      expect(PushNotifications::Creator).to receive(:new).with(
-        user: partner,
-        title: "#{user.first_name} setup a deposit",
-        body:
-          "#{
-            user.first_name
-          } setup a onetime $123.45 deposit from Yeah Boi. Tap to view.",
-        event: 'new_scheduled_transfer',
-        meta: { 'id' => transfer.id, grouping: 'transfers' }
-      ).and_return pn
-      subject.process
+    context 'for a deposit' do
+      before { transfer.update(from: cp, to: account) }
+
+      it_behaves_like 'an activity that creates an alert' do
+        let(:title) { "#{partner.first_name} set up a deposit" }
+        let(:body) do
+          "#{partner.first_name} setup a onetime $123.45 deposit from Yeah Boi."
+        end
+        let(:meta) do
+          event.meta.merge('id' => transfer.id, grouping: 'transfers')
+        end
+        let(:source) { transfer }
+      end
+
+      it_behaves_like 'an activity that creates a push notification' do
+        let(:title) { "#{partner.first_name} set up a deposit" }
+        let(:body) { 'Tap for more details.' }
+        let(:meta) do
+          event.meta.merge(
+            'id' => transfer.id, grouping: 'transfers', alert_id: alert.id
+          )
+        end
+      end
     end
 
     context 'for a recurring transfer' do
@@ -103,46 +118,64 @@ RSpec.describe Activity::Transfers::Scheduled do
 
       before { transfer.update(recurring_transfer_id: rt.id) }
 
-      it 'sends a push notification with expected args for a monthly' do
-        rt.update(frequency: 'monthly')
-        transfer.update(from: cp, to: account)
-        pn =
-          PushNotifications::Creator.new(
-            user: user, title: '', body: '', event: '', meta: {}
-          )
-        expect(pn).to receive(:create)
-        expect(PushNotifications::Creator).to receive(:new).with(
-          user: partner,
-          title: "#{user.first_name} setup a deposit",
-          body:
+      context 'monthly deposit' do
+        before do
+          rt.update(frequency: 'monthly')
+          transfer.update(from: cp, to: account)
+        end
+
+        it_behaves_like 'an activity that creates an alert' do
+          let(:title) { "#{partner.first_name} set up a deposit" }
+          let(:body) do
             "#{
-              user.first_name
-            } setup a monthly $123.45 deposit from Yeah Boi. Tap to view.",
-          event: 'new_scheduled_transfer',
-          meta: { 'id' => transfer.id, grouping: 'transfers' }
-        ).and_return pn
-        subject.process
+              partner.first_name
+            } setup a monthly $123.45 deposit from Yeah Boi."
+          end
+          let(:meta) do
+            event.meta.merge('id' => transfer.id, grouping: 'transfers')
+          end
+          let(:source) { transfer }
+        end
+
+        it_behaves_like 'an activity that creates a push notification' do
+          let(:title) { "#{partner.first_name} set up a deposit" }
+          let(:body) { 'Tap for more details.' }
+          let(:meta) do
+            event.meta.merge(
+              'id' => transfer.id, grouping: 'transfers', alert_id: alert.id
+            )
+          end
+        end
       end
 
-      it 'sends a push notification with expected args for a semi_yearly' do
-        rt.update(frequency: 'semi_yearly')
-        transfer.update(from: cp, to: account)
-        pn =
-          PushNotifications::Creator.new(
-            user: user, title: '', body: '', event: '', meta: {}
-          )
-        expect(pn).to receive(:create)
-        expect(PushNotifications::Creator).to receive(:new).with(
-          user: partner,
-          title: "#{user.first_name} setup a deposit",
-          body:
+      context 'weekly deposit' do
+        before do
+          rt.update(frequency: 'weekly')
+          transfer.update(from: cp, to: account)
+        end
+
+        it_behaves_like 'an activity that creates an alert' do
+          let(:title) { "#{partner.first_name} set up a deposit" }
+          let(:body) do
             "#{
-              user.first_name
-            } setup a semi yearly $123.45 deposit from Yeah Boi. Tap to view.",
-          event: 'new_scheduled_transfer',
-          meta: { 'id' => transfer.id, grouping: 'transfers' }
-        ).and_return pn
-        subject.process
+              partner.first_name
+            } setup a weekly $123.45 deposit from Yeah Boi."
+          end
+          let(:meta) do
+            event.meta.merge('id' => transfer.id, grouping: 'transfers')
+          end
+          let(:source) { transfer }
+        end
+
+        it_behaves_like 'an activity that creates a push notification' do
+          let(:title) { "#{partner.first_name} set up a deposit" }
+          let(:body) { 'Tap for more details.' }
+          let(:meta) do
+            event.meta.merge(
+              'id' => transfer.id, grouping: 'transfers', alert_id: alert.id
+            )
+          end
+        end
       end
     end
   end

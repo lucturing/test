@@ -1,0 +1,48 @@
+require 'rails_helper'
+require 'support/shared_examples/an_activity'
+
+RSpec.describe Activity::CheckDeposits::PartnerDepositReturned do
+  let!(:sansa) do
+    create :user,
+           :with_partner,
+           pfm_user: create(:pfm_user, first_name: 'Sansa')
+  end
+  let(:user) { sansa.partner }
+  let(:event) do
+    ActivityEvent.new(
+      user: user,
+      event: 'partner_deposit_returned',
+      meta: { id: check_deposit.id }
+    )
+  end
+  let(:check_deposit) do
+    create :check_deposit, creator: sansa, amount_in_cents: 3000
+  end
+  let(:subject) { described_class.new(activity_event: event) }
+
+  describe '#process' do
+    it_behaves_like 'an activity that creates an alert' do
+      let(:title) { 'Alert: Check deposit issue' }
+      let(:body) { "Sansa's $30.00 check was returned." }
+      let(:source) { check_deposit }
+      let(:meta) { event.meta.merge(grouping: 'check_deposit') }
+    end
+
+    it_behaves_like 'an activity that creates a push notification' do
+      let(:title) { 'Alert: Check deposit issue' }
+      let(:body) { 'Tap for more details.' }
+      let(:meta) do
+        event.meta.merge(alert_id: alert.id, grouping: 'check_deposit')
+      end
+    end
+
+    it_behaves_like 'it creates an fyi alert'
+  end
+
+  describe '#process_async' do
+    it 'calls process' do
+      expect(subject).to receive(:process)
+      subject.process_async
+    end
+  end
+end

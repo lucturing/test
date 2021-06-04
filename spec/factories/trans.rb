@@ -76,6 +76,7 @@ FactoryBot.define do
     tp_type { 'charge' }
     amount_in_cents { rand(150..100_000) }
     name { Faker::Company.name }
+    original_name { name }
     description { 'money moves!' }
 
     factory :pending_tran do

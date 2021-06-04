@@ -35,26 +35,12 @@ module CheckDeposits
           event: Activity::CheckDeposits::DepositError::EVENT,
           meta: { id: obj.id }
         )
-        if obj.creator.partner
-          ActivityEvent.create(
-            user: obj.creator.partner,
-            event: Activity::CheckDeposits::DepositError::EVENT,
-            meta: { id: obj.id }
-          )
-        end
       elsif previous_status != 'returned' && obj.tp_status == 'returned'
         ActivityEvent.create(
           user: obj.creator,
           event: Activity::CheckDeposits::ReturnedError::EVENT,
           meta: { id: obj.id }
         )
-        if obj.creator.partner
-          ActivityEvent.create(
-            user: obj.creator.partner,
-            event: Activity::CheckDeposits::ReturnedError::EVENT,
-            meta: { id: obj.id }
-          )
-        end
       end
     end
   end

@@ -58,7 +58,7 @@ module Resolvers
       else
         # old flow - assume a counterparty
         if counterparty_id
-          cp = Counterparty.find_by(id: counterparty_id)
+          cp = ::Counterparty.find_by(id: counterparty_id)
           if cp
             args[:access_token] = cp.plaid_access_token
             args[:products] = []

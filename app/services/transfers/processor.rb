@@ -141,6 +141,13 @@ module Transfers
       end
 
       transfer.update(processed_at: Time.now.utc) unless transfer.processed_at
+
+      if transfer.external_deposit? && transfer.status.in?(%w[pending sent]) &&
+           transfer.tp_id.present? &&
+           transfer.amount_in_cents > Account::MICRODEPOSIT_THRESHOLD
+        transfer.involved_account.mark_first_ach_deposit_processed
+      end
+
       if transfer.recurring_transfer&.active?
         transfer.recurring_transfer.create_next_transfer
         RecurringTransfers::EnsureNextTransferExistsJob.perform_later(
@@ -151,6 +158,15 @@ module Transfers
 
       if transfer.context == PaySomeone::Query::CONTEXT &&
            transfer.status.in?(%w[pending sent])
+        transfer.involved_account.users.where.not(id: transfer.creator_id)
+          .each do |partner|
+          ActivityEvent.create(
+            event: Activity::PaySomeone::Sent::EVENT,
+            user: partner,
+            meta: { id: transfer.id, source_type: 'transfer' }
+          )
+        end
+
         PaySomeone::NotifyRecipientsJob.perform_later(
           obj_type: 'Transfer', obj_id: transfer.id
         )

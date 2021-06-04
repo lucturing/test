@@ -81,7 +81,6 @@ module ExternalAccounts
           )
       rescue Plaid::ItemError
         obj.update(linked: false)
-      ensure
         return {}
       end
     end
@@ -104,16 +103,15 @@ module ExternalAccounts
     end
 
     def data
+      sleep(1) if details['accounts'].empty? # yes, literally wait a second b/c Plaid's a pain in the ass
+      return {} unless details.dig('liabilities', 'credit').present?
+
       @data ||=
-        if details.dig('liabilities', 'credit')
-          OpenStruct.new(
-            details.dig('liabilities', 'credit').select do |a|
-              a['account_id'] == obj.plaid_id
-            end.first
-          )
-        else
-          {}
-        end
+        OpenStruct.new(
+          details.dig('liabilities', 'credit').select do |a|
+            a['account_id'] == obj.plaid_id
+          end.first
+        )
     end
   end
 end

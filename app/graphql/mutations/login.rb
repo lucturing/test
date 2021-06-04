@@ -108,8 +108,8 @@ module Mutations
               errors: [],
               pending_invitation_token: pending_invitation.claim_token,
               new_user: false,
-              login_unlocks_at: user.login_unlocks_at,
-              login_locked: user.login_locked?,
+              login_unlocks_at: nil,
+              login_locked: nil,
               requires_2fa: false,
               remaining_login_attempts: nil
             }

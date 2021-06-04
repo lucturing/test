@@ -57,8 +57,8 @@ RSpec.describe PushNotifications::Creator do
 
     context 'no existing rollup' do
       it 'creates the push event record' do
-        expect { subject.create }.to change { PushEvent.last }.to(
-          an_object_having_attributes(
+        expect(subject.create).to(
+          have_attributes(
             user: user,
             title: 'hi',
             body: 'body',
