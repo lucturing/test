@@ -82,7 +82,7 @@ FactoryBot.define do
       after(:create) do |u|
         account = create(:account)
         account.account_ownerships.destroy_all
-        account.account_ownerships.create(user: u)
+        Accounts::OwnerAssigner.new(account: account, user: u).process
       end
     end
   end

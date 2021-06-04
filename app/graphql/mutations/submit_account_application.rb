@@ -39,7 +39,8 @@ module Mutations
       end
 
       # if the user doesnt have a TP id, fail out
-      unless current_user.tp_id && current_user.partner.tp_id
+      unless current_user.last_person_application_id &&
+               current_user.partner.last_person_application_id
         log_event(
           name: 'account-app-submission-failed',
           source: 'Mutations::SubmitAccountApplication',

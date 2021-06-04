@@ -18,19 +18,11 @@ module AccountApplications
 
     def validate
       if user
-        unless user.tp_id
+        unless user.last_person_application_id
           @errors << { user: 'does not have a valid person application id' }
         end
       else
         @errors << { user: 'must be present' }
-      end
-
-      if user
-        unless user.tp_id
-          @errors << { partner: 'does not have a valid person application id' }
-        end
-      else
-        @errors << { partner: 'must be present' }
       end
     end
 
@@ -90,11 +82,11 @@ module AccountApplications
 
     def submission_params
       {
-        primary_person_application_id: user.tp_id,
+        primary_person_application_id: user.last_person_application_id,
         product: account_application.product,
         person_applications: [
-          { id: user.tp_id, roles: %w[owner signer] },
-          { id: partner.tp_id, roles: %w[owner signer] }
+          { id: user.last_person_application_id, roles: %w[owner signer] },
+          { id: partner.last_person_application_id, roles: %w[owner signer] }
         ]
       }
     end

@@ -98,6 +98,7 @@ class Transfer < ApplicationRecord
   scope :canceled, -> { where(status: CANCELED_STATUS) }
 
   before_create :estimate_completion
+  before_create :ensure_account_id_is_set
   before_save :set_idempotency_key
   after_create :ensure_disbursements
   after_create :notify_creator_partner
@@ -171,6 +172,11 @@ class Transfer < ApplicationRecord
         Date.today
       )
     end
+  end
+
+  def ensure_account_id_is_set
+    return if account_id
+    self.account_id = involved_account.id
   end
 
   def set_idempotency_key
@@ -291,6 +297,7 @@ class Transfer < ApplicationRecord
     end
   end
 
+  # DEPRECATED: Use #account instead
   def involved_account
     if to_type == 'Account'
       to
@@ -311,7 +318,7 @@ class Transfer < ApplicationRecord
 
   def vault_client
     return nil if book?
-    @vault_client ||= Vault::Client.new(context: account.bank_client)
+    account.vault_client
   end
 
   def cancel!(by_user: true)

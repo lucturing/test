@@ -24,7 +24,7 @@ module Cards
 
       owner_id = user.owner_id_for_account(account)
       if owner_id.nil?
-        Users::OwnerSync.new(account: self, user: user).process
+        Users::OwnerSync.new(account: account, user: user).process
         @user = user.reload
       end
 
@@ -38,7 +38,7 @@ module Cards
         )
       else
         SlackNotifier.send(
-          "Account ##{id} could not issue cards to User ##{
+          "Account ##{account.id} could not issue cards to User ##{
             user.id
           } - tp_person_id is nil",
           eng: ENV['SERVER_ENV'] != 'production'

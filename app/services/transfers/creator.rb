@@ -23,13 +23,19 @@ module Transfers
       @data = OpenStruct.new(data.merge(creator: user))
       @user = user
       @errors = []
+      build_transfer
+      self
+    end
+
+    def build_transfer
+      return @obj if @obj
       @obj =
         Transfer.new(
           data.to_h.except(:disbursements).merge(
             process_on: format_date(data[:process_on]), creator: user
           )
         )
-      self
+      @obj.account = @obj.involved_account
     end
 
     def format_date(date)

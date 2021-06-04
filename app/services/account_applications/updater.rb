@@ -83,12 +83,12 @@ module AccountApplications
       account = create_account_from_approval
 
       return false unless account&.persisted?
-      account_application.update(account_id: account.id)
+      account_application.update(
+        account_id: account.id, status: Treasury::Utils::APPROVED_STATUS
+      )
       account_application.users.map do |user|
-        account.account_ownerships.create(user: user)
-        Users::OwnerSyncJob.perform_later(
-          account_id: account.id, user_id: user.id
-        )
+        Accounts::OwnerAssigner.new(account: account, user: user).process
+
         Notifications::Event.instrument(
           Notifications::Event::ACCOUNT_APPROVED,
           account_id: account.id, user_id: user.id

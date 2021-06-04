@@ -9,8 +9,12 @@ module Accounts
 
     def process
       return false if AccountOwnership.exists?(account: account, user: user)
-      account.account_ownerships.create(user: user)
-      update_bill_info
+      if account.account_ownerships.create(user: user).persisted?
+        update_bill_info
+        Users::OwnerSyncJob.perform_later(
+          account_id: account.id, user_id: user.id
+        )
+      end
     end
 
     def update_bill_info
