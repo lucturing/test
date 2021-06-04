@@ -4,9 +4,10 @@ module Resolvers
     OVERVIEW_UI_DEFAULT_LIMIT = 4
 
     argument :limit, Integer, required: false
+    argument :account_id, ID, required: false
     type Types::OverviewComingUpType, null: true
 
-    def resolve(limit: nil)
+    def resolve(limit: nil, account_id: nil)
       unless current_user
         return(
           OpenStruct.new(
@@ -17,6 +18,13 @@ module Resolvers
         )
       end
 
+      account =
+        if account_id
+          current_user.accounts.find_by(id: account_id)
+        else
+          current_user.main_account
+        end
+
       xfers =
         ::Transfer.where(
           creator_id: [current_user.id, current_user.partner&.id].compact
@@ -25,8 +33,8 @@ module Resolvers
       xfers = xfers.limit(limit) if limit
 
       ptxs =
-        if current_user.main_account
-          current_user.main_account.possible_trans.not_expired.where(
+        if account
+          account.possible_trans.not_expired.where(
             display_date: Date.today..14.days.from_now.to_date
           ).order(:display_date)
         else

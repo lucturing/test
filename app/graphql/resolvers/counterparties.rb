@@ -1,10 +1,11 @@
 module Resolvers
   class Counterparties < BaseResolver
+    argument :account_ids, [ID], required: false
     argument :context, String, required: false
 
     type [Types::CounterpartyType], null: true
 
-    def resolve(context: nil)
+    def resolve(context: nil, account_ids: [])
       return ::Counterparty.none unless current_user
       if context == ::PaySomeone::Query::CONTEXT
         ::Counterparty.where(

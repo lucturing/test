@@ -4,15 +4,32 @@ module Resolvers
 
     argument :from, String, required: false
     argument :to, String, required: false
+    argument :account_id, ID, required: false
 
     def resolve(
       from: 6.days.ago.beginning_of_day.strftime('%Y-%m-%d'),
-      to: Time.now.utc.strftime('%Y-%m-%d')
+      to: Time.now.utc.strftime('%Y-%m-%d'),
+      account_id: nil
     )
       unless current_user
         return(
           OpenStruct.new(
             segments: [], errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
+
+      account =
+        if account_id
+          current_user.accounts.find_by(id: account_id)
+        else
+          current_user.main_account
+        end
+      unless account
+        return(
+          OpenStruct.new(
+            segments: [],
+            errors: [error_response('account_id', 'must be a valid account')]
           )
         )
       end
@@ -36,7 +53,7 @@ module Resolvers
         trans =
           ::Transactions::FilteredQuery.new(
             user: current_user, from: d, to: d.end_of_day
-          ).transactions.debit
+          ).transactions.where(account_id: account.id).debit
         # exclude non-TP transactions as those would be books which are just money allocation
         trans = trans.where.not(tp_id: nil)
         amount_in_cents = trans.sum(:amount_in_cents).to_i
