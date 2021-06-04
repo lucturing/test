@@ -123,7 +123,7 @@ describe Mutations::Admin::CreateLimitRestriction do
             limitRestriction {
               id
               amountInCents
-              activate_at
+              activateOn
               creatorNotes
               limitType
               limitedObjectType
@@ -162,10 +162,41 @@ describe Mutations::Admin::CreateLimitRestriction do
 
       it 'should return the expected response' do
         expect(response.data['adminCreateLimitRestriction']['errors']).to eq []
-
-        # expect(
-        #   response.data['adminCreateLimitRestriction']['amountInCents']
-        # ).to eq
+        expect(
+          response.data['adminCreateLimitRestriction']['limitRestriction'][
+            'amountInCents'
+          ]
+        ).to eq limit_restriction.amount_in_cents
+        expect(
+          response.data['adminCreateLimitRestriction']['limitRestriction'][
+            'activateOn'
+          ].to_date
+        ).to eq limit_restriction.activate_on
+        expect(
+          response.data['adminCreateLimitRestriction']['limitRestriction'][
+            'creatorNotes'
+          ]
+        ).to eq limit_restriction.creator_notes
+        expect(
+          response.data['adminCreateLimitRestriction']['limitRestriction'][
+            'limitType'
+          ]
+        ).to eq limit_restriction.limit_type
+        expect(
+          response.data['adminCreateLimitRestriction']['limitRestriction'][
+            'limitedObjectType'
+          ]
+        ).to eq limit_restriction.limited_object_type
+        expect(
+          response.data['adminCreateLimitRestriction']['limitRestriction'][
+            'limitedObjectId'
+          ]
+        ).to eq limit_restriction.limited_object_id.to_s
+        expect(
+          response.data['adminCreateLimitRestriction']['limitRestriction'][
+            'period'
+          ]
+        ).to eq limit_restriction.period
       end
     end
   end
