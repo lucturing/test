@@ -64,10 +64,6 @@ class AccountApplication < ApplicationRecord
     User.where(id: user_ids)
   end
 
-  def vault_client
-    @vault_client ||= Vault::Client.new(context: bank_client)
-  end
-
   def update_from_source
     AccountApplications::Updater.new(account_application: self).process
   end
