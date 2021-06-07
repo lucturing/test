@@ -30,7 +30,7 @@ module Mutations
         )
       end
 
-      if partner.last_person_application_id
+      if partner.last_person_application_external_id
         return(
           OpenStruct.new(
             ok: false, errors: [error_response('user', 'cannot do this')]
