@@ -17,6 +17,7 @@
 #
 class PersonApplication < ApplicationRecord
   DEFAULT_BANK_CLIENT = 'miser'
+  FBO_BANK_CLIENT = 'fbo'
   belongs_to :user
 
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }

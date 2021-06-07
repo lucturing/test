@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_06_04_155126) do
+ActiveRecord::Schema.define(version: 2021_06_07_162204) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -43,10 +43,12 @@ ActiveRecord::Schema.define(version: 2021_06_04_155126) do
     t.string "idempotency_key", null: false
     t.jsonb "kyc_status", default: {}, null: false
     t.string "bank_client", default: "miser", null: false
+    t.text "person_application_ids", array: true
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
     t.index ["idempotency_key"], name: "index_account_applications_on_idempotency_key", unique: true
+    t.index ["person_application_ids"], name: "index_account_applications_on_person_application_ids", using: :gin
     t.index ["product"], name: "index_account_applications_on_product"
     t.index ["status"], name: "index_account_applications_on_status"
     t.index ["user_ids"], name: "index_account_applications_on_user_ids", using: :gin

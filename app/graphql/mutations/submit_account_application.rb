@@ -39,8 +39,8 @@ module Mutations
       end
 
       # if the user doesnt have a TP id, fail out
-      unless current_user.last_person_application_id &&
-               current_user.partner.last_person_application_id
+      unless current_user.last_person_application&.external_id &&
+               current_user.partner.last_person_application&.external_id
         log_event(
           name: 'account-app-submission-failed',
           source: 'Mutations::SubmitAccountApplication',
@@ -73,7 +73,10 @@ module Mutations
         partner = current_user
       end
       submitter =
-        AccountApplications::Submitter.new(user: user, partner: partner)
+        AccountApplications::Submitter.new(
+          user_application: user.last_person_application,
+          partner_application: partner.last_person_application
+        )
       submitter.process
       account_app = submitter.account_application
 

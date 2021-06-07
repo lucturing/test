@@ -148,8 +148,8 @@ class User < ApplicationRecord
     end
   end
 
-  def last_person_application_id
-    person_applications.order(:submitted_at).last&.external_id
+  def last_person_application
+    person_applications.order(:submitted_at).last
   end
 
   def owner_id_for_account(account)
