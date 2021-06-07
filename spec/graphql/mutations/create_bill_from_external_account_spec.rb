@@ -105,6 +105,32 @@ describe Mutations::CreateBillFromExternalAccount do
              ]
            )
       end
+
+      context 'when next due date is blank' do
+        let(:external_account) do
+          create(
+            :external_account,
+            account: account,
+            creator: user,
+            name: 'My CC',
+            balance_in_cents: 10_000,
+            next_payment_due_date: nil
+          )
+        end
+
+        it 'returns an error if a custom date is not specified' do
+          expect(subject.resolve(args)).to eq OpenStruct.new(
+               bill: nil,
+               errors: [
+                 {
+                   path: %w[attributes amountBasis],
+                   message:
+                     'It looks like weʼre missing some information from your bank. Please try to link this card again later.'
+                 }
+               ]
+             )
+        end
+      end
     end
   end
 
