@@ -10,14 +10,13 @@ module Vault
         end
 
         def create(file:, content_type: 'image/jpeg')
-          @response ||=
-            Vault::Responses::TreasuryPrime.new(
-              client.write_connection.post do |req|
-                req.url client.format_url(RESOURCE)
-                req.headers['Content-Type'] = content_type
-                req.body = ::File.read(file.tempfile)
-              end
-            )
+          Vault::Responses::TreasuryPrime.new(
+            client.write_connection.post do |req|
+              req.url client.format_url(RESOURCE)
+              req.headers['Content-Type'] = content_type
+              req.body = ::File.read(file.tempfile)
+            end
+          )
         end
       end
     end
