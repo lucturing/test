@@ -102,9 +102,6 @@ class ExpoAdapter
       token: args[:to],
       push_rollup_id: rollup&.id
     )
-    if ENV['SERVER_ENV'] != 'development'
-      Raven.capture_message(err, level: :debug)
-    end
     nil
   end
 
