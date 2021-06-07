@@ -59,6 +59,8 @@ module Types
     def waitlists
       @object.waitlists.map(&:name)
     end
-    field :tp_id, String, null: true, method: :last_person_application_id
+    field :tp_id,
+          String,
+          null: true, method: :last_person_application_external_id
   end
 end

@@ -152,6 +152,10 @@ class User < ApplicationRecord
     person_applications.order(:submitted_at).last
   end
 
+  def last_person_application_external_id
+    last_person_application&.external_id
+  end
+
   def owner_id_for_account(account)
     account_ownerships.where(account: account).where.not(tp_owner_id: nil)
       .order(:created_at).last&.tp_owner_id
