@@ -91,8 +91,12 @@ module Fake
           tp_id: SecureRandom.hex,
           demo: true
         )
-      account.account_ownerships.create(user: user, account: account, tp_person_id: SecureRandom.hex)
-      account.account_ownerships.create(user: partner, account: account, SecureRandom.hex)
+      account.account_ownerships.create(
+        user: user, account: account, tp_person_id: SecureRandom.hex
+      )
+      account.account_ownerships.create(
+        user: partner, account: account, tp_person_id: SecureRandom.hex
+      )
       Card.create!(
         activated_at: Time.now.utc,
         last_four: '1111',
