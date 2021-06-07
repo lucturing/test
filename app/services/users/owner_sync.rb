@@ -25,9 +25,11 @@ module Users
         reenqueue
         return false
       end
-
+      person_app_id =
+        account.person_applications.find_by(user: user).external_id
       person_app =
-        account.vault_client.person_application_api.get(id: user.tp_id)&.data
+        account.vault_client.person_application_api.get(id: user.person_app_id)
+          &.data
 
       if person_app && person_app.person_id.present?
         user.set_owner_id_for_account(account, person_app.person_id)

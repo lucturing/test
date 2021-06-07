@@ -116,7 +116,8 @@ module AccountApplications
             tp_locked: account_data.locked,
             tp_type: account_data.account_type,
             status: account_data.status,
-            initially_funded_at: account_data.funded ? Time.current : nil
+            initially_funded_at: account_data.funded ? Time.current : nil,
+            bank_client: account_application.bank_client
           )
       rescue ActiveRecord::RecordNotUnique # its already in flight
         return nil
