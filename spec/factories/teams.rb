@@ -1,0 +1,22 @@
+# == Schema Information
+#
+# Table name: teams
+#
+#  id         :bigint           not null, primary key
+#  group_type :string
+#  name       :string           not null
+#  creator_id :bigint
+#
+# Indexes
+#
+#  index_teams_on_creator_id  (creator_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (creator_id => users.id)
+#
+FactoryBot.define do
+  factory :team do
+    group_type { 'couple' }
+  end
+end
