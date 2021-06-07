@@ -8,7 +8,7 @@
 #  demo                   :boolean          default(FALSE), not null
 #  idempotency_key        :string           not null
 #  kyc_status             :jsonb            not null
-#  person_application_ids :text             is an Array
+#  person_application_ids :text             default([]), not null, is an Array
 #  product                :string           not null
 #  response               :string
 #  response_status_code   :string
