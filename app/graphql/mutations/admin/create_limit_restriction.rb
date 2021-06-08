@@ -8,7 +8,7 @@ module Mutations
       argument :amount_in_cents, Integer, required: true
       argument :period, String, required: true
       argument :activate_on, GraphQL::Types::ISO8601Date, required: true
-      argument :deactivate_on, GraphQL::Types::ISO8601Date, required: true
+      argument :deactivate_on, GraphQL::Types::ISO8601Date, required: false
       argument :creator_notes, String, required: false
 
       field :limit_restriction, Types::LimitRestrictionType, null: true
@@ -22,7 +22,7 @@ module Mutations
         amount_in_cents:,
         period:,
         activate_on:,
-        deactivate_on:,
+        deactivate_on: nil,
         creator_notes: 'hi'
       )
         unless current_admin

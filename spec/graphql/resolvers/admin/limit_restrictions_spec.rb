@@ -22,18 +22,8 @@ describe Resolvers::Admin::LimitRestrictions do
     )
   end
 
-  let!(:limit_restriction) do
-    LimitRestriction.create(
-      creator: user,
-      creator_notes: 'hi',
-      limited_object_type: 'Card',
-      limited_object_id: limited_object.id,
-      limit_type: params.limit_type,
-      amount_in_cents: params.amount_in_cents,
-      period: params.period,
-      activate_on: params.activate_on,
-      deactivate_on: params.deactivate_on
-    )
+  let(:limit_restriction) do
+    create(:limit_restriction, creator: user, limited_object: limited_object)
   end
 
   let(:subject) do
