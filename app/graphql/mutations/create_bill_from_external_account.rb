@@ -98,6 +98,20 @@ module Mutations
         )
       end
 
+      if external_account.next_payment_due_date.blank?
+        return(
+          OpenStruct.new(
+            bill: nil,
+            errors: [
+              error_response(
+                'amount_basis',
+                'It looks like weʼre missing some information from your bank. Please try to link this card again later.'
+              )
+            ]
+          )
+        )
+      end
+
       if amount_basis == 'other' && amount_in_cents.to_i <= 0
         return(
           OpenStruct.new(

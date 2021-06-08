@@ -82,6 +82,9 @@ module ExternalAccounts
       rescue Plaid::ItemError
         obj.update(linked: false)
         return {}
+      rescue Plaid::InvalidInputError
+        obj.update(linked: false)
+        return {}
       end
     end
 
