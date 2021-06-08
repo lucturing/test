@@ -21,7 +21,7 @@ module Goals
         Goal.new(
           nickname: data_obj.nickname,
           emoji: data_obj.emoji,
-          goal_type: data_obj.goal_type,
+          purpose: data_obj.purpose,
           target_amount_in_cents: data_obj.target_amount_in_cents,
           target_date: data_obj.target_date,
           creator: user,
@@ -58,6 +58,7 @@ module Goals
       if !goal.persisted? || goal.incoming_recurring_transfers.present?
         return false
       end
+
       @xfer_creator =
         RecurringTransfers::Creator.new(
           data: {

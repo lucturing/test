@@ -28,8 +28,8 @@
 #
 
 FactoryBot.define do
-  factory :goal do
-    goal_type { 'custom' }
+  factory :subaccount do
+    purpose { 'custom' }
     emoji { ['😳', '👠', '🤯', '🌝', '🐝', '🧑‍🌾', '🧖', nil].sample }
     nickname { 'New Goal' }
     target_amount_in_cents { 10_000 }
@@ -37,9 +37,16 @@ FactoryBot.define do
     association :creator, factory: :user
     association :account
     after(:build) do |g|
-      unless g.user_ids.present?
-        g.update(users: [g.creator, create(:user, pfm_user: create(:pfm_user))])
+      g.update(account: g.creator.main_account) if g.account.blank?
+      unless g.account.user_ids.present?
+        g.account.update(
+          users: [g.creator, create(:user, pfm_user: create(:pfm_user))]
+        )
       end
+    end
+
+    factory :goal do
+      subaccount_type { 'goal' }
     end
   end
 end

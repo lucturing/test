@@ -10,14 +10,14 @@ RSpec.describe Transfers::Disburser do
       creator: user, from: counterparty, to: account, amount_in_cents: 50_000
     )
   end
-  let(:goal) do
-    create(:goal, account: account, creator: user, user_ids: account.user_ids)
-  end
+  let(:goal) { create(:goal, creator: user, account: account) }
   let(:disbursement) do
     Disbursement.create(
       source: transfer,
       creator: user,
-      effects: [{ to_id: goal.id, to_type: 'Goal', amount_in_cents: 2500 }]
+      effects: [
+        { to_id: goal.id, to_type: 'Subaccount', amount_in_cents: 2500 }
+      ]
     )
   end
   let(:tx) { create(:tran, amount_in_cents: 50_000, transfer_id: transfer.id) }
@@ -66,6 +66,7 @@ RSpec.describe Transfers::Disburser do
 
       it 'runs the expected effects of the disbursement' do
         expect { subject.process }.to change(PendingDisbursement, :count).by(1)
+
         pd = transfer.pending_disbursements.last
         expect(pd.target).to eq goal
         expect(pd.amount_in_cents).to eq 2500

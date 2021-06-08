@@ -27,14 +27,17 @@ module Transfers
     end
 
     def process_single_target
-      return unless transfer.to_type == 'Goal' || transfer.from_type == 'Goal'
-      direction = transfer.from_type == 'Goal' ? 'from' : 'to'
-      goal_id = direction == 'from' ? transfer.from_id : transfer.to_id
-      goal =
-        Goal.active.find_by(
-          id: goal_id, creator_id: [user.id, user.partner&.id].compact
+      unless transfer.to_type == 'Subaccount' ||
+               transfer.from_type == 'Subaccount'
+        return
+      end
+      direction = transfer.from_type == 'Subaccount' ? 'from' : 'to'
+      subaccount_id = direction == 'from' ? transfer.from_id : transfer.to_id
+      subaccount =
+        Subaccount.active.find_by(
+          id: subaccount_id, creator_id: [user.id, user.partner&.id].compact
         )
-      return unless goal
+      return unless subaccount
 
       amount_in_cents =
         direction == 'to' ? transfer.amount_in_cents : -transfer.amount_in_cents
@@ -55,7 +58,7 @@ module Transfers
         )
 
       # outgoing transfers should not be deferred to remove funds
-      pd.process if transfer.from_type == 'Goal'
+      pd.process if transfer.from_type == 'Subaccount'
     end
 
     def process_disbursements
@@ -64,20 +67,21 @@ module Transfers
         next if disbursement.processed_at
         user = disbursement.creator
         disbursement.effects.map do |effect|
-          next unless effect['to_type'] == 'Goal'
-          goal =
-            Goal.active.find_by(
+          next unless effect['to_type'] == 'Subaccount'
+          subaccount =
+            Subaccount.active.find_by(
               id: effect['to_id'],
               creator_id: [user.id, user.partner&.id].compact
             )
-          next unless goal
-          if PendingDisbursement.where(target: goal, tran: tx, source: transfer)
-               .exists?
+          next unless subaccount
+          if PendingDisbursement.where(
+               target: subaccount, tran: tx, source: transfer
+             ).exists?
             next
           end
           PendingDisbursement.create!(
             amount_in_cents: effect['amount_in_cents'],
-            target: goal,
+            target: subaccount,
             tran: tx,
             source: transfer,
             process_on: transfer.completion_estimate

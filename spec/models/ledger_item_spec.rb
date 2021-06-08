@@ -1,6 +1,6 @@
 # == Schema Information
 #
-# Table name: goal_ledger_items
+# Table name: ledger_items
 #
 #  id                      :bigint           not null, primary key
 #  credit_amount_in_cents  :integer          default(0), not null
@@ -14,22 +14,22 @@
 #
 # Indexes
 #
-#  index_goal_ledger_items_on_goal_id                    (goal_id)
-#  index_goal_ledger_items_on_source_id_and_source_type  (source_id,source_type)
+#  index_ledger_items_on_goal_id                    (goal_id)
+#  index_ledger_items_on_source_id_and_source_type  (source_id,source_type)
 #
 
 require 'rails_helper'
 
-RSpec.describe GoalLedgerItem, type: :model do
-  let!(:goal) { create :goal }
-  let(:user) { goal.users.first }
-  let(:partner) { goal.users.last }
-  let!(:goal_ledger_item) { create :goal_ledger_item, goal: goal }
+RSpec.describe LedgerItem, type: :model do
+  let!(:subaccount) { create :subaccount }
+  let(:user) { subaccount.users.first }
+  let(:partner) { subaccount.users.last }
+  let!(:ledger_item) { create :ledger_item, subaccount: subaccount }
 
   describe '#instrument_save' do
     it 'is called on save' do
-      expect(goal_ledger_item).to receive(:instrument_save)
-      goal_ledger_item.update!(credit_amount_in_cents: 1000)
+      expect(ledger_item).to receive(:instrument_save)
+      ledger_item.update!(credit_amount_in_cents: 1000)
     end
 
     describe 'balance information changes' do
@@ -42,29 +42,29 @@ RSpec.describe GoalLedgerItem, type: :model do
       after { Notifications::Event.unsubscribe(subscriber) }
 
       context 'on update' do
-        it 'instruments an event for each goal owner' do
-          goal_ledger_item.update!(debit_amount_in_cents: 8_675_309)
+        it 'instruments an event for each subaccount owner' do
+          ledger_item.update!(debit_amount_in_cents: 8_675_309)
 
           expect(message_handler).to have_received(:do_stuff_with).with(
-            id: goal_ledger_item.id, user_id: user.id, amount_changed?: true
+            id: ledger_item.id, user_id: user.id, amount_changed?: true
           ).once
           expect(message_handler).to have_received(:do_stuff_with).with(
-            id: goal_ledger_item.id, user_id: partner.id, amount_changed?: true
+            id: ledger_item.id, user_id: partner.id, amount_changed?: true
           ).once
         end
       end
 
       context 'on create' do
-        let(:goal_ledger_item) { build :goal_ledger_item, goal: goal }
+        let(:ledger_item) { build :ledger_item, subaccount: subaccount }
 
-        it 'instruments an event for each goal owner' do
-          goal_ledger_item.save!
+        it 'instruments an event for each subaccount owner' do
+          ledger_item.save!
 
           expect(message_handler).to have_received(:do_stuff_with).with(
-            id: goal_ledger_item.id, user_id: user.id, amount_changed?: true
+            id: ledger_item.id, user_id: user.id, amount_changed?: true
           ).once
           expect(message_handler).to have_received(:do_stuff_with).with(
-            id: goal_ledger_item.id, user_id: partner.id, amount_changed?: true
+            id: ledger_item.id, user_id: partner.id, amount_changed?: true
           ).once
         end
       end

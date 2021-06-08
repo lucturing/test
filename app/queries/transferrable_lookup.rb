@@ -9,8 +9,8 @@ module TransferrableLookup
         end
       elsif type == 'Account'
         user.accounts
-      elsif type == 'Goal'
-        user.goals
+      elsif type == 'Goal' || type == 'Subaccount'
+        user.subaccounts
       else
         nil
       end

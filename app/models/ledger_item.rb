@@ -18,10 +18,10 @@
 #  index_goal_ledger_items_on_source_id_and_source_type  (source_id,source_type)
 #
 
-class GoalLedgerItem < ApplicationRecord
+class LedgerItem < ApplicationRecord
   attr_accessor :skip_funding_trigger
 
-  belongs_to :goal
+  belongs_to :subaccount
   belongs_to :source, polymorphic: true
 
   validates_presence_of :credit_amount_in_cents,
@@ -29,7 +29,7 @@ class GoalLedgerItem < ApplicationRecord
                         :ending_balance_in_cents,
                         :source_type,
                         :source_id,
-                        :goal_id
+                        :subaccount_id
 
   validates :ending_balance_in_cents,
             numericality: { greater_than_or_equal_to: 0 }
@@ -40,11 +40,11 @@ class GoalLedgerItem < ApplicationRecord
   def trigger_funding_level_check
     return if skip_funding_trigger
 
-    goal.trigger_funding_level_check
+    subaccount.trigger_funding_level_check
   end
 
   def instrument_save
-    goal.user_ids.each do |user_id|
+    subaccount.user_ids.each do |user_id|
       Notifications::Event.instrument(
         Notifications::Event::GOAL_LEDGER_ITEM_SAVED,
         id: id,

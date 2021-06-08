@@ -66,7 +66,7 @@ class Account < ApplicationRecord
   has_many :trans
   has_many :account_ownerships
   has_many :users, through: :account_ownerships
-  has_many :goals, -> { distinct }, through: :users
+  has_many :subaccounts
   has_many :recurring_transfers_from, class_name: 'RecurringTransfer', as: :from
   has_many :recurring_transfers_to, class_name: 'RecurringTransfer', as: :to
   has_many :transfers_from, class_name: 'Transfer', as: :from

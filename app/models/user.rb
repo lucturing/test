@@ -103,9 +103,9 @@ class User < ApplicationRecord
   has_many :external_accounts, foreign_key: :creator_id
   has_many :device_registrations
   has_many :survey_responses
-  has_many :user_goals
-  has_many :goals, through: :user_goals
   has_many :person_applications
+  has_many :subaccounts, through: :accounts
+  has_many :goals, -> { goal }, through: :accounts, source: :subaccounts
 
   %i[
     first_name

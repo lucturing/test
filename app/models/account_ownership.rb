@@ -3,6 +3,7 @@
 # Table name: account_ownerships
 #
 #  id          :bigint           not null, primary key
+#  role        :string           not null
 #  created_at  :datetime         not null
 #  updated_at  :datetime         not null
 #  account_id  :integer          not null
@@ -18,6 +19,5 @@
 class AccountOwnership < ApplicationRecord
   belongs_to :account
   belongs_to :user
-
-  validates_presence_of :account_id, :user_id
+  validates_presence_of :account_id, :user_id, :role
 end

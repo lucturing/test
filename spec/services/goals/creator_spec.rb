@@ -1,14 +1,14 @@
 require 'rails_helper'
 
 RSpec.describe Goals::Creator do
-  let(:account) { create(:account) }
-  let!(:user) { account.users.first }
+  let!(:user) { create :user, :with_account }
+  let(:account) { user.accounts.first }
   let!(:counterparty) { create(:counterparty, creator: user) }
   let(:data) do
     {
       nickname: 'My goal',
       emoji: '🥦',
-      goal_type: 'custom',
+      purpose: 'custom',
       target_amount_in_cents: 120_000,
       target_date: 1.year.from_now.to_date,
       autosave: true,
@@ -42,7 +42,7 @@ RSpec.describe Goals::Creator do
       g = creator.goal
       expect(g.nickname).to eq data[:nickname]
       expect(g.emoji).to eq data[:emoji]
-      expect(g.goal_type).to eq data[:goal_type]
+      expect(g.purpose).to eq data[:purpose]
       expect(g.target_amount_in_cents).to eq data[:target_amount_in_cents]
       expect(g.target_date).to eq data[:target_date]
       expect(g.creator_id).to eq user.id
@@ -61,11 +61,11 @@ RSpec.describe Goals::Creator do
     let(:creator) { described_class.new(user: user, data: data) }
 
     it 'appends model errors to the errors attr if present' do
-      data[:goal_type] = nil
+      data[:purpose] = nil
       creator.create
       expect(creator.goal.persisted?).to eq false
       expect(creator.errors).to match_array [
-                    { field: 'goal_type', error: "can't be blank" }
+                    { field: 'purpose', error: "can't be blank" }
                   ]
     end
 
@@ -94,7 +94,7 @@ RSpec.describe Goals::Creator do
       expect(RecurringTransfers::Creator).to receive(:new).with(
         data: {
           to_id: creator.goal.id,
-          to_type: 'Goal',
+          to_type: 'Subaccount',
           from_id: counterparty.id,
           from_type: 'Counterparty',
           amount_in_cents: data[:auto_amount_in_cents],

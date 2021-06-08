@@ -4,7 +4,7 @@ RSpec.describe RecurringTransfers::Creator do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:counterparty) { create(:counterparty, creator: user) }
-  let(:goal) { create(:goal, account: account, user_ids: [user.id], creator: user) }
+  let(:subaccount) { create(:subaccount, creator: user) }
   let(:data) do
     {
       amount_in_cents: 10_000,
@@ -90,8 +90,8 @@ RSpec.describe RecurringTransfers::Creator do
           month_one: 1,
           day_two: 1,
           month_two: 6,
-          from_id: goal.id,
-          from_type: goal.class.to_s,
+          from_id: subaccount.id,
+          from_type: subaccount.class.to_s,
           to_id: account.id,
           to_type: account.class.to_s,
           starts_at: 1.month.from_now.iso8601
@@ -145,8 +145,8 @@ RSpec.describe RecurringTransfers::Creator do
         month_two: 6,
         from_id: account.id,
         from_type: account.class.to_s,
-        to_id: goal.id,
-        to_type: goal.class.to_s,
+        to_id: subaccount.id,
+        to_type: subaccount.class.to_s,
         starts_at: Time.now.utc.iso8601
       }
     end
@@ -246,8 +246,8 @@ RSpec.describe RecurringTransfers::Creator do
           month_two: 6,
           from_id: account.id,
           from_type: account.class.to_s,
-          to_id: goal.id,
-          to_type: goal.class.to_s,
+          to_id: subaccount.id,
+          to_type: subaccount.class.to_s,
           starts_at: Time.now.utc.iso8601
         }
       end
@@ -332,7 +332,11 @@ RSpec.describe RecurringTransfers::Creator do
           to_type: account.class.to_s,
           starts_at: 1.month.from_now.iso8601,
           disbursements: [
-            { amount_in_cents: 5000, to_id: goal.id, to_type: goal.class.to_s }
+            {
+              amount_in_cents: 5000,
+              to_id: subaccount.id,
+              to_type: subaccount.class.to_s
+            }
           ]
         }
       end
@@ -349,15 +353,16 @@ RSpec.describe RecurringTransfers::Creator do
         expect(transfer.disbursements.count).to eq 1
         disb = transfer.disbursements.last
         expect(disb.effects.first['amount_in_cents']).to eq 5000
-        expect(disb.effects.first['to_id']).to eq goal.id
-        expect(disb.effects.first['to_type']).to eq goal.class.to_s
+        expect(disb.effects.first['to_id']).to eq subaccount.id
+        expect(disb.effects.first['to_type']).to eq subaccount.class.to_s
 
         expect(
           obj.disbursements.last.effects.first['amount_in_cents']
         ).to eq 5000
-        expect(obj.disbursements.last.effects.first['to_id']).to eq goal.id
-        expect(obj.disbursements.last.effects.first['to_type']).to eq goal.class
-             .to_s
+        expect(obj.disbursements.last.effects.first['to_id']).to eq subaccount
+             .id
+        expect(obj.disbursements.last.effects.first['to_type']).to eq subaccount
+             .class.to_s
       end
     end
   end
@@ -506,17 +511,17 @@ RSpec.describe RecurringTransfers::Creator do
       end
     end
 
-    context 'goals' do
-      it 'returns a users goal' do
+    context 'subaccounts' do
+      it 'returns a users subaccount' do
         expect(
-          creator.obj_for_type(type: goal.class.to_s, id: goal.id)
-        ).to eq goal
+          creator.obj_for_type(type: subaccount.class.to_s, id: subaccount.id)
+        ).to eq subaccount
       end
 
-      it 'returns nil if the user doesnt have access to the goal' do
-        expect(user).to receive(:goals).and_return Goal.none
+      it 'returns nil if the user doesnt have access to the subaccount' do
+        expect(user).to receive(:subaccounts).and_return Subaccount.none
         expect(
-          creator.obj_for_type(type: goal.class.to_s, id: goal.id)
+          creator.obj_for_type(type: subaccount.class.to_s, id: subaccount.id)
         ).to eq nil
       end
     end

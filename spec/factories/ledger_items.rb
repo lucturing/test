@@ -19,8 +19,8 @@
 #
 
 FactoryBot.define do
-  factory :goal_ledger_item do
-    goal { create(:goal, account: create(:account)) }
+  factory :ledger_item do
+    subaccount { create(:subaccount) }
     source { create(:tran) }
     debit_amount_in_cents { 1 }
     credit_amount_in_cents { 1 }
