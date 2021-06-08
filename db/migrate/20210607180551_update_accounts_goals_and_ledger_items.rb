@@ -3,7 +3,7 @@ class UpdateAccountsGoalsAndLedgerItems < ActiveRecord::Migration[6.1]
     rename_table :goals, :subaccounts
     rename_table :ledger_items, :ledger_items
 
-    rename_column :subaccounts, :goal_type, :purpose
+    rename_column :subaccounts, :purpose, :purpose
     rename_column :ledger_items, :goal_id, :subaccount_id
 
     add_column :subaccounts, :account_id, :bigint

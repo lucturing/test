@@ -166,7 +166,7 @@ class Transfer < ApplicationRecord
 
     def external_for_account_on_hold(account:)
       Transfer.where(from_type: 'Counterparty', to: account).or(
-        Transfer.where(from_type: 'Counterparty', to: account.users.first.goals)
+        Transfer.where(from_type: 'Counterparty', to: account.goals)
       ).where(status: %w[pending sent]).where(
         'completion_estimate > ?',
         Date.today
@@ -189,14 +189,12 @@ class Transfer < ApplicationRecord
   end
 
   def for_goal?(id:)
-    return true if to_type == 'Subaccount' && to_id == id.to_i
-    return true if from_type == 'Subaccount' && from_id == id.to_i
+    return true if to_type == 'Goal' && to_id == id.to_i
+    return true if from_type == 'Goal' && from_id == id.to_i
     return false if disbursements.none?
     is_for = false
     disbursements.first.effects.map do |e|
-      if e['to_type'] == 'Subaccount' && e['to_id'].to_i == id.to_i
-        is_for = true
-      end
+      is_for = true if e['to_type'] == 'Goal' && e['to_id'].to_i == id.to_i
     end
     is_for
   end
@@ -290,9 +288,9 @@ class Transfer < ApplicationRecord
     return 'credit' if to_type == 'Counterparty'
     return 'debit' if from_type == 'Counterparty'
 
-    if from_type == 'Account' && to_type == 'Subaccount'
+    if from_type == 'Account' && to.is_a?(Subaccount)
       'credit'
-    elsif from_type == 'Subaccount' && to_type == 'Account'
+    elsif from.is_a?(Subaccount) && to_type == 'Account'
       'debit'
     else
       'credit'
@@ -305,9 +303,9 @@ class Transfer < ApplicationRecord
       to
     elsif from_type == 'Account'
       from
-    elsif to_type == 'Goal'
+    elsif to.is_a? Subaccount
       to.account
-    elsif from_type == 'Goal'
+    elsif from.is_a? Subaccount
       from.account
     else
       nil
@@ -353,7 +351,7 @@ class Transfer < ApplicationRecord
   end
 
   def book?
-    valid_transferrables = %w[Account Subaccount]
+    valid_transferrables = %w[Account Subaccount Goal]
     ![from_type, to_type].include?('Counterparty') &&
       from_type.in?(valid_transferrables) && to_type.in?(valid_transferrables)
   end

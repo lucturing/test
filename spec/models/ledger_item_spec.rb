@@ -21,10 +21,11 @@
 require 'rails_helper'
 
 RSpec.describe LedgerItem, type: :model do
-  let!(:subaccount) { create :subaccount }
-  let(:user) { subaccount.users.first }
-  let(:partner) { subaccount.users.last }
-  let!(:ledger_item) { create :ledger_item, subaccount: subaccount }
+  let(:account) { create :account }
+  let!(:goal) { create :goal, account: account }
+  let(:user) { account.users.first }
+  let(:partner) { account.users.last }
+  let!(:ledger_item) { create :ledger_item, goal: goal }
 
   describe '#instrument_save' do
     it 'is called on save' do
@@ -55,7 +56,7 @@ RSpec.describe LedgerItem, type: :model do
       end
 
       context 'on create' do
-        let(:ledger_item) { build :ledger_item, subaccount: subaccount }
+        let(:ledger_item) { build :ledger_item, goal: goal }
 
         it 'instruments an event for each subaccount owner' do
           ledger_item.save!

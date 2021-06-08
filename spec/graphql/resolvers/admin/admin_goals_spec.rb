@@ -13,9 +13,9 @@ describe Resolvers::Admin::Goals do
   let!(:goal) do
     create(
       :goal,
-      users: [user, partner],
+      account: account,
       creator: user,
-      goal_type: 'savings',
+      purpose: 'savings',
       nickname: 'my goal',
       target_amount_in_cents: 123
     )
@@ -72,7 +72,7 @@ describe Resolvers::Admin::Goals do
         expect(response.data['adminGoals']['goals']).to eq(
           [
             {
-              'goalType' => goal.goal_type,
+              'goalType' => goal.purpose,
               'nickname' => goal.nickname,
               'targetAmountInCents' => goal.target_amount_in_cents
             }

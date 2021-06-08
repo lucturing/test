@@ -60,7 +60,7 @@ describe Resolvers::Admin::AchPayments do
                 ... on Account {
                   id
                 }
-                ... on Subaccount {
+                ... on Goal {
                   id
                 }
                 ... on Counterparty {
@@ -71,7 +71,7 @@ describe Resolvers::Admin::AchPayments do
                 ... on Account {
                   id
                 }
-                ... on Subaccount {
+                ... on Goal {
                   id
                 }
                 ... on Counterparty {

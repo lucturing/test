@@ -19,4 +19,15 @@
 require 'rails_helper'
 
 RSpec.describe AccountOwnership, type: :model do
+  it { should belong_to(:user) }
+  it { should belong_to(:account) }
+
+  describe 'role' do
+    let(:ao) do
+      build :account_ownership, user: create(:user), account: create(:account)
+    end
+    it 'defaults to "owner"' do
+      expect(ao.role).to eq 'owner'
+    end
+  end
 end

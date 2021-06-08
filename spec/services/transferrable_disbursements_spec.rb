@@ -4,9 +4,7 @@ RSpec.describe TransferrableDisbursements do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:counterparty) { create(:counterparty, creator: user) }
-  let(:goal) do
-    create(:goal, account: account, creator: user, user_ids: account.user_ids)
-  end
+  let(:goal) { create(:goal, creator: user, account: account) }
   let(:transfer) do
     create(
       :transfer,
@@ -89,7 +87,7 @@ RSpec.describe TransferrableDisbursements do
         subject.create_disbursements
         expect(
           subject.obj.disbursements.first.effects.map { |e| e['to_type'] }
-        ).to match_array %w[Account Subaccount]
+        ).to match_array %w[Account Goal]
       end
     end
 

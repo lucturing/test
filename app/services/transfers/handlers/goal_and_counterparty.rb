@@ -4,9 +4,9 @@ module Transfers
       def account
         @account ||=
           if from.is_a? Subaccount
-            from.users.first.accounts.first
+            from.account
           elsif to.is_a? Subaccount
-            to.users.first.accounts.first
+            to.account
           end
       end
 
@@ -17,14 +17,14 @@ module Transfers
                 )
         end
 
-        unless from.class.to_s.in?(%w[Counterparty Subaccount])
+        unless from.class.to_s.in?(%w[Counterparty Subaccount Goal])
           cancel!(msg: 'invalid from_type')
           raise Transfers::ProcessingError.new(
                   "'from' must be an Subaccount or a Counterparty"
                 )
         end
 
-        unless to.class.to_s.in?(%w[Counterparty Subaccount])
+        unless to.class.to_s.in?(%w[Counterparty Subaccount Goal])
           cancel!(msg: 'invalid to_type')
           raise Transfers::ProcessingError.new(
                   "'to' must be an Subaccount or a Counterparty"

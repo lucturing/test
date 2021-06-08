@@ -37,13 +37,13 @@ module Accounts
 
     def account
       @account ||=
-        if from_type == 'Subaccount'
+        if from.is_a?(Subaccount)
           from.account
-        elsif to_type == 'Subaccount'
+        elsif to.is_a?(Subaccount)
           to.account
-        elsif from_type.in?(%w[Account Subaccount]) && to_type == 'Counterparty'
+        elsif from_type == 'Account' && to_type == 'Counterparty'
           from
-        elsif to_type.in?(%w[Account Subaccount]) && from_type == 'Counterparty'
+        elsif to_type == 'Account' && from_type == 'Counterparty'
           to
         else
           nil
@@ -51,9 +51,9 @@ module Accounts
     end
 
     def transfer_type
-      if from_type.in?(%w[Account Subaccount Subaccount])
+      if from_type.in?(%w[Account Subaccount Goal])
         :debit
-      elsif to_type.in?(%w[Account Subaccount Subaccount])
+      elsif to_type.in?(%w[Account Goal Subaccount])
         :credit
       else
         nil

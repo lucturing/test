@@ -171,7 +171,7 @@ class RecurringTransfer < ApplicationRecord
   end
 
   def book?
-    valid_transferrables = %w[Account Subaccount Subaccount]
+    valid_transferrables = %w[Account Subaccount Goal]
     ![from_type, to_type].include?('Counterparty') &&
       from_type.in?(valid_transferrables) && to_type.in?(valid_transferrables)
   end

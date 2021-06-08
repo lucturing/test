@@ -16,13 +16,13 @@ module Resolvers
         ::Transfer.where(
           creator_id: user_ids,
           from_type: %w[Counterparty Account],
-          to_type: 'Subaccount',
+          to_type: 'Goal',
           to_id: goal_id
         ).or(
           ::Transfer.where(
             creator_id: user_ids,
             to_type: %w[Counterparty Account],
-            from_type: 'Subaccount',
+            from_type: 'Goal',
             from_id: goal_id
           )
         )

@@ -409,6 +409,8 @@ GEM
       actionpack (>= 4.0)
       activesupport (>= 4.0)
       sprockets (>= 3.0.0)
+    store_base_sti_class (2.0.3)
+      activerecord (>= 4.0)
     strongbox (0.7.3)
       activerecord
     temple (0.8.2)
@@ -516,6 +518,7 @@ DEPENDENCIES
   sidekiq
   simplecov
   slim-rails
+  store_base_sti_class
   strongbox
   terminal-notifier
   terminal-notifier-guard

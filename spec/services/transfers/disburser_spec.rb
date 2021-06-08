@@ -15,9 +15,7 @@ RSpec.describe Transfers::Disburser do
     Disbursement.create(
       source: transfer,
       creator: user,
-      effects: [
-        { to_id: goal.id, to_type: 'Subaccount', amount_in_cents: 2500 }
-      ]
+      effects: [{ to_id: goal.id, to_type: 'Goal', amount_in_cents: 2500 }]
     )
   end
   let(:tx) { create(:tran, amount_in_cents: 50_000, transfer_id: transfer.id) }

@@ -42,7 +42,7 @@ RSpec.describe Goals::Creator do
       g = creator.goal
       expect(g.nickname).to eq data[:nickname]
       expect(g.emoji).to eq data[:emoji]
-      expect(g.purpose).to eq data[:purpose]
+      expect(g.goal_type).to eq data[:purpose]
       expect(g.target_amount_in_cents).to eq data[:target_amount_in_cents]
       expect(g.target_date).to eq data[:target_date]
       expect(g.creator_id).to eq user.id
@@ -94,7 +94,7 @@ RSpec.describe Goals::Creator do
       expect(RecurringTransfers::Creator).to receive(:new).with(
         data: {
           to_id: creator.goal.id,
-          to_type: 'Subaccount',
+          to_type: 'Goal',
           from_id: counterparty.id,
           from_type: 'Counterparty',
           amount_in_cents: data[:auto_amount_in_cents],

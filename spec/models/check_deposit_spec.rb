@@ -124,7 +124,7 @@ RSpec.describe CheckDeposit, type: :model do
 
     it 'returns the account when the to is a goal' do
       args[:to] = goal
-      expect(subject.to_type).to eq 'Subaccount'
+      expect(subject.to_type).to eq 'Goal'
       expect(subject.deposit_account).to eq account
     end
   end

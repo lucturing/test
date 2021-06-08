@@ -313,7 +313,7 @@ describe Mutations::EditTransaction do
       end
 
       it 'returns an error if the goal doesnt belong to the users the account is associated with' do
-        goal.update(users: create_list(:user, 2))
+        goal.update(account: create(:account))
         expect(Transactions::GoalAdjuster).to_not receive(:new)
         r = subject.resolve(id: tx.id, goal_id: goal.id)
         expect(r.transaction.id).to eq tx.id

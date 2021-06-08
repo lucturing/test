@@ -4,9 +4,7 @@ RSpec.describe Goals::Archiver do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:counterparty) { create(:counterparty, creator: user) }
-  let(:goal) do
-    create(:goal, account: account, user_ids: account.user_ids, creator: user)
-  end
+  let(:goal) { create(:goal, account: account, creator: user) }
 
   let(:subject) { described_class.new(goal: goal, user: user) }
 
@@ -103,7 +101,7 @@ RSpec.describe Goals::Archiver do
 
       it 'transfers the balance to the main account' do
         expect(goal.balance_in_cents).to eq 10_000
-        expect(user.goals.find_by(goal_type: 'general')).to be_nil
+        expect(user.goals.find_by(purpose: 'general')).to be_nil
         subject.process
 
         expect(subject.xfer).to be_present

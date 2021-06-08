@@ -72,7 +72,8 @@ RSpec.describe Subaccount, type: :model do
 
     it 'returns false if the subaccount doesnt belong to the same users' do
       partner.account_ownerships.destroy_all
-      subaccount2 = create(:subaccount, creator: user)
+      subaccount2 =
+        create(:subaccount, creator: user, account: create(:account))
       expect(subaccount.can_transfer_to?(subaccount2)).to eq false
     end
   end

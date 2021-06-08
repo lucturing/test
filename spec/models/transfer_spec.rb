@@ -112,9 +112,7 @@ RSpec.describe Transfer, type: :model do
         status: 'sent'
       )
     end
-    let(:goal) do
-      create(:goal, account: account, user_ids: account.user_ids, creator: user)
-    end
+    let(:goal) { create(:goal, account: account, creator: user) }
 
     let!(:xfer_for_account_goal) do
       create(

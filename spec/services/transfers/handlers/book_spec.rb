@@ -6,22 +6,10 @@ RSpec.describe Transfers::Handlers::Book do
   let(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let(:goal) do
-    create(
-      :goal,
-      account: account,
-      creator: user,
-      user_ids: account.user_ids,
-      nickname: 'Cave'
-    )
+    create(:goal, creator: user, account: account, nickname: 'Cave')
   end
   let(:goal2) do
-    create(
-      :goal,
-      account: account,
-      creator: user,
-      user_ids: account.user_ids,
-      nickname: 'House'
-    )
+    create(:goal, creator: user, account: account, nickname: 'House')
   end
 
   let(:g_to_a) do
@@ -84,7 +72,7 @@ RSpec.describe Transfers::Handlers::Book do
         ).and_return false
         expect { subject.validate_transfer }.to raise_error(
           FailedTransferError,
-          "Subaccount #{goal.id} and Account #{account.id} cannot transfer"
+          "Goal #{goal.id} and Account #{account.id} cannot transfer"
         )
         expect(g_to_a.reload.error_message).to eq 'invalid transfer targets'
         expect(g_to_a.canceled_at).to_not eq nil
@@ -118,7 +106,7 @@ RSpec.describe Transfers::Handlers::Book do
         expect(goal).to receive(:can_transfer_to?).with(goal2).and_return false
         expect { subject.validate_transfer }.to raise_error(
           FailedTransferError,
-          "Subaccount #{goal.id} and Subaccount #{goal2.id} cannot transfer"
+          "Goal #{goal.id} and Goal #{goal2.id} cannot transfer"
         )
       end
     end
@@ -156,7 +144,7 @@ RSpec.describe Transfers::Handlers::Book do
         ).and_return false
         expect { subject.validate_transfer }.to raise_error(
           FailedTransferError,
-          "Account #{account.id} and Subaccount #{goal.id} cannot transfer"
+          "Account #{account.id} and Goal #{goal.id} cannot transfer"
         )
       end
     end
@@ -325,11 +313,11 @@ RSpec.describe Transfers::Handlers::Book do
       expect(goal.ledger_items).to receive(:create).and_return LedgerItem.new
       expect { subject.debit_from_goal }.to raise_error(
         FailedTransferError,
-        "Subaccount #{goal.id} was unable to be transferred from"
+        "Goal #{goal.id} was unable to be transferred from"
       )
     end
 
-    it 'returns nil without adjusting the ledger if the from is not a Subaccount' do
+    it 'returns nil without adjusting the ledger if the from is not a Goal' do
       handler = described_class.new(transfer: a_to_g)
       expect { handler.debit_from_goal }.to_not change(LedgerItem, :count)
       expect(handler.debit_from_goal).to eq nil
@@ -364,11 +352,11 @@ RSpec.describe Transfers::Handlers::Book do
       expect(goal.ledger_items).to receive(:create).and_return LedgerItem.new
       expect { subject.credit_to_goal }.to raise_error(
         FailedTransferError,
-        "Subaccount #{goal.id} was unable to be transferred to"
+        "Goal #{goal.id} was unable to be transferred to"
       )
     end
 
-    it 'returns nil without adjusting the ledger if the to is not a Subaccount' do
+    it 'returns nil without adjusting the ledger if the to is not a Goal' do
       handler = described_class.new(transfer: g_to_a)
       expect { handler.credit_to_goal }.to_not change(LedgerItem, :count)
       expect(handler.credit_to_goal).to eq nil

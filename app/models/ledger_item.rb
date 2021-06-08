@@ -21,6 +21,7 @@
 class LedgerItem < ApplicationRecord
   attr_accessor :skip_funding_trigger
   belongs_to :subaccount
+  alias_attribute :goal, :subaccount
   belongs_to :source, polymorphic: true
 
   validates_presence_of :credit_amount_in_cents,
@@ -35,8 +36,6 @@ class LedgerItem < ApplicationRecord
 
   after_create :trigger_funding_level_check
   after_commit :instrument_save
-
-  alias_attribute :goal, :subaccount
 
   def trigger_funding_level_check
     return if skip_funding_trigger

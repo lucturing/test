@@ -154,7 +154,7 @@ describe Mutations::CreateRule do
                   id
                   name
                 }
-                ... on Subaccount {
+                ... on Goal {
                   id
                 }
               }

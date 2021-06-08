@@ -52,7 +52,7 @@ class PendingDisbursement < ApplicationRecord
   end
 
   def affects_goal?
-    target_type == 'Subaccount'
+    target_type == 'Goal'
   end
 
   def process

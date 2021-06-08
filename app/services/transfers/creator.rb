@@ -62,8 +62,8 @@ module Transfers
           if from_type == 'Counterparty'
             if to_type == 'Account'
               obj.to.issue_cards unless obj.to.cards_issued?
-            elsif to_type == 'Subaccount'
-              account = obj.creator.accounts.last
+            elsif obj.to.is_a? Subaccount
+              account = obj.to.account
               account.issue_cards unless account.cards_issued?
             end
           end

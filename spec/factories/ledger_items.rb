@@ -20,7 +20,6 @@
 
 FactoryBot.define do
   factory :ledger_item do
-    subaccount { create(:subaccount) }
     source { create(:tran) }
     debit_amount_in_cents { 1 }
     credit_amount_in_cents { 1 }

@@ -60,7 +60,7 @@ RSpec.describe CheckDeposits::Creator do
     end
 
     it 'returns nil if the to_type is a goal that the user doesnt have access to' do
-      goal.update(user_ids: [create(:user).id])
+      goal.update(account: create(:account))
       args[:to_id] = goal.id
       args[:to_type] = 'Subaccount'
       expect(creator.to_obj).to eq nil

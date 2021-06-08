@@ -17,6 +17,7 @@
 #
 
 class AccountOwnership < ApplicationRecord
+  attribute :role, :string, default: 'owner'
   belongs_to :account
   belongs_to :user
   validates_presence_of :account_id, :user_id, :role

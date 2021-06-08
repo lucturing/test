@@ -168,7 +168,7 @@ describe Resolvers::TransfersIndexView do
               ... on Account {
                 id
               }
-              ... on Subaccount {
+              ... on Goal {
                 id
               }
               ... on Counterparty {
@@ -179,7 +179,7 @@ describe Resolvers::TransfersIndexView do
               ... on Account {
                 id
               }
-              ... on Subaccount {
+              ... on Goal {
                 id
               }
               ... on Counterparty {

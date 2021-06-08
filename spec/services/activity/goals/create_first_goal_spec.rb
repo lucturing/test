@@ -4,7 +4,7 @@ require 'support/shared_examples/an_activity'
 RSpec.describe Activity::Goals::CreateFirstGoal do
   include ActiveJob::TestHelper
 
-  let(:user) { create :user, team_name: 'Aardvark' }
+  let(:user) { create :user, :with_account, team_name: 'Aardvark' }
 
   let(:event) do
     build :activity_event, user: user, event: described_class::EVENT
@@ -15,8 +15,9 @@ RSpec.describe Activity::Goals::CreateFirstGoal do
   describe '.send_push_to?' do
     let!(:user_push_updates) { create :user, push_balance_updates: true }
     let!(:user_with_goal) do
-      create :user, push_balance_updates: true, goals: [create(:goal)]
+      create :user, :with_account, push_balance_updates: true
     end
+    let!(:goal) { create(:goal, account: user_with_goal.main_account) }
     let!(:user_no_updates) { create :user, push_balance_updates: false }
 
     it 'returns true if user has no goals and wants balance updates' do
@@ -34,9 +35,7 @@ RSpec.describe Activity::Goals::CreateFirstGoal do
 
   describe '#process' do
     let(:title) { 'Better Together ❤️' }
-    let(:body) do
-      'You can set up your first Team Aardvark shared Subaccount now.'
-    end
+    let(:body) { 'You can set up your first Team Aardvark shared goal now.' }
 
     context 'if the user doesnt have a matching alert for this goal already' do
       it_behaves_like 'an activity that creates an alert' do
@@ -48,13 +47,13 @@ RSpec.describe Activity::Goals::CreateFirstGoal do
         let(:meta) { { alert_id: alert.id } }
         let(:title) { 'Better Together ❤️' }
         let(:body) do
-          'You can set up your first Team Aardvark shared Subaccount now.'
+          'You can set up your first Team Aardvark shared goal now.'
         end
       end
     end
 
     context 'if user already has a goal' do
-      let!(:goal) { create :goal, creator: user }
+      let!(:goal) { create :goal, creator: user, account: user.main_account }
       it 'does not send an alert' do
         expect { subject.process }.to_not(change { Alert.count })
       end

@@ -168,7 +168,7 @@ describe Mutations::CreateTransfer do
               ... on Counterparty {
                 id
               }
-              ... on Subaccount {
+              ... on Goal {
                 id
               }
             }
@@ -179,7 +179,7 @@ describe Mutations::CreateTransfer do
               ... on Counterparty {
                 id
               }
-              ... on Subaccount {
+              ... on Goal {
                 id
               }
             }
@@ -196,7 +196,7 @@ describe Mutations::CreateTransfer do
                   ... on Account {
                     id
                   }
-                  ... on Subaccount {
+                  ... on Goal {
                     id
                   }
                 }

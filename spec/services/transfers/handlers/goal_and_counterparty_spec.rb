@@ -47,17 +47,6 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       )
     end
 
-    it 'raises an error if the associated account cant be found' do
-      account.destroy
-      expect { subject.validate_transfer }.to raise_error(
-        Transfers::ProcessingError,
-        "Transfer #{xfer.id} could not locate the account to use"
-      )
-      expect(xfer.reload.error_message).to eq 'could not locate account'
-      expect(xfer.canceled_at).to_not eq nil
-      expect(xfer.canceled_by_user).to eq false
-    end
-
     it 'raises an error if the "from" is nil' do
       xfer.from = nil
       expect { subject.validate_transfer }.to raise_error(

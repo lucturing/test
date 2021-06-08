@@ -53,7 +53,7 @@ describe Resolvers::Alerts do
             ... on Model {
               id
             }
-            ... on Subaccount {
+            ... on Goal {
               archivedAt
               balanceInCents
               completed
@@ -155,7 +155,7 @@ describe Resolvers::Alerts do
                   ... on Model {
                     id
                   }
-                  ... on Subaccount {
+                  ... on Goal {
                     nickname
                   }
                   ... on Account {
@@ -175,6 +175,7 @@ describe Resolvers::Alerts do
               :goal,
               user_ids: [user.id], nickname: 'hoorah', creator: user
             )
+
           a =
             create(
               :alert,

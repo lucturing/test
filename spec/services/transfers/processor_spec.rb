@@ -4,9 +4,7 @@ RSpec.describe Transfers::Processor do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
-  let(:goal) do
-    create(:goal, account: account, creator: user, user_ids: account.user_ids)
-  end
+  let(:goal) { create(:goal, creator: user, account: account) }
   let(:xfer) do
     create(
       :transfer,
