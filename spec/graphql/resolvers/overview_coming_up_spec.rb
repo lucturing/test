@@ -103,7 +103,7 @@ describe Resolvers::OverviewComingUp do
                 ... on Counterparty {
                   id
                 }
-                ... on Goal {
+                ... on Subaccount {
                   id
                 }
               }
@@ -114,7 +114,7 @@ describe Resolvers::OverviewComingUp do
                 ... on Counterparty {
                   id
                 }
-                ... on Goal {
+                ... on Subaccount {
                   id
                 }
               }

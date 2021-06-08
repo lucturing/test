@@ -8,7 +8,7 @@ class CreateUserGoals < ActiveRecord::Migration[6.1]
 
     add_index :user_goals, %i[user_id goal_id]
 
-    Goal.find_each do |goal|
+    Subaccount.find_each do |goal|
       params = goal.attributes['user_ids'].map { |id| { user_id: id } }
       goal.user_goals.create(params)
     end

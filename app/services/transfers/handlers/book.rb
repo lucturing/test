@@ -23,13 +23,13 @@ module Transfers
         end
       end
 
-      # For Goal -> Checking: adjust goal ledger for the debit, the credit is auto-available from reducing savings goals
-      # For Checking -> Goal: adjust goal ledger for the credit, the debit is auto-tracked from increasing savings goals
+      # For Subaccount -> Checking: adjust goal ledger for the debit, the credit is auto-available from reducing savings goals
+      # For Checking -> Subaccount: adjust goal ledger for the credit, the debit is auto-tracked from increasing savings goals
       def process
         validate_transfer
         create_trans
-        debit_from_goal if from.is_a?(Goal)
-        credit_to_goal if to.is_a?(Goal)
+        debit_from_goal if from.is_a?(Subaccount)
+        credit_to_goal if to.is_a?(Subaccount)
         transfer.update(
           status: 'sent',
           processed_at: Time.now.utc,
@@ -54,7 +54,7 @@ module Transfers
           if from.is_a?(Account)
             Accounts::BalancePresenter.new(account: from)
               .available_checking_balance
-          elsif from.is_a?(Goal)
+          elsif from.is_a?(Subaccount)
             from.balance_in_cents
           else
             0
@@ -69,7 +69,7 @@ module Transfers
       end
 
       def debit_from_goal
-        return nil unless from.is_a? Goal
+        return nil unless from.is_a? Subaccount
         return @debit_from_goal if @debit_from_goal
         @debit_from_goal =
           from.goal_ledger_items.create(
@@ -87,7 +87,7 @@ module Transfers
       end
 
       def credit_to_goal
-        return nil unless to.is_a? Goal
+        return nil unless to.is_a? Subaccount
         return @credit_to_goal if @credit_to_goal
         @credit_to_goal =
           to.goal_ledger_items.create(
@@ -123,7 +123,7 @@ module Transfers
         }
         to_args = from_args.merge(amount_in_cents: amount_in_cents)
 
-        if from.is_a?(Goal) && to.is_a?(Goal)
+        if from.is_a?(Subaccount) && to.is_a?(Subaccount)
           @from_tx =
             Tran.create(
               from_args.merge(account: from.creator.accounts.first, goal: from)
@@ -132,10 +132,10 @@ module Transfers
             Tran.create(
               to_args.merge(goal: to, account: from.creator.accounts.first)
             )
-        elsif from.is_a?(Account) && to.is_a?(Goal)
+        elsif from.is_a?(Account) && to.is_a?(Subaccount)
           @from_tx = Tran.create(from_args) # account doesnt link to goal
           @to_tx = Tran.create(to_args.merge(goal: to))
-        elsif from.is_a?(Goal) && to.is_a?(Account)
+        elsif from.is_a?(Subaccount) && to.is_a?(Account)
           @from_tx = Tran.create(from_args.merge(goal: from))
           @to_tx = Tran.create(to_args) # account doesnt link to goal
         end

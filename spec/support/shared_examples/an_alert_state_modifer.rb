@@ -4,7 +4,7 @@ RSpec.shared_examples 'an alert state modifier' do |modifier_method|
       create :alert,
              :actionable,
              title: 'New 💌 from Freddo',
-             subtitle: "Family Goal\nI made dis",
+             subtitle: "Family Subaccount\nI made dis",
              user: partner,
              event: event.event,
              meta: meta,
@@ -21,7 +21,9 @@ RSpec.shared_examples 'an alert state modifier' do |modifier_method|
     context 'any existing alert is passed in' do
       let(:other_alert) { create :alert, :informative, source: create(:tran) }
       let(:subject) do
-        described_class.new(user: partner, comment: comment, meta: meta, alert: other_alert)
+        described_class.new(
+          user: partner, comment: comment, meta: meta, alert: other_alert
+        )
       end
 
       it 'operates on that alert' do
@@ -40,7 +42,7 @@ RSpec.shared_examples 'an alert state modifier' do |modifier_method|
         create :alert,
                :actionable,
                title: 'New 💌 from Freddo',
-               subtitle: "Family Goal\nI made dis",
+               subtitle: "Family Subaccount\nI made dis",
                user: partner,
                event: event.event,
                meta: meta,
@@ -49,9 +51,7 @@ RSpec.shared_examples 'an alert state modifier' do |modifier_method|
       end
 
       it 'does not create a new Alert' do
-        expect { subject.send(modifier_method) }.to_not(
-          change { Alert.count }
-        )
+        expect { subject.send(modifier_method) }.to_not(change { Alert.count })
       end
 
       it 'does operate on prior alerts' do
@@ -64,8 +64,8 @@ RSpec.shared_examples 'an alert state modifier' do |modifier_method|
 
       it 'does not operate on unrelated alerts' do
         expect { subject.send(modifier_method) }.to_not (
-          change { other_alert.reload.attributes }
-        )
+                        change { other_alert.reload.attributes }
+                      )
       end
     end
 
@@ -107,7 +107,7 @@ RSpec.shared_examples 'an alert state modifier' do |modifier_method|
       it 'replaces the related alerts copy' do
         expect { subject.send(modifier_method) }.to(
           change { alert.reload.slice(:subtitle) }.to(
-            { 'subtitle' => '2 messages about Family Goal' }
+            { 'subtitle' => '2 messages about Family Subaccount' }
           )
         )
       end
@@ -132,7 +132,7 @@ RSpec.shared_examples 'an alert state modifier' do |modifier_method|
         create :alert,
                :actionable,
                title: 'New 💌 from Freddo',
-               subtitle: "Family Goal\nbeep",
+               subtitle: "Family Subaccount\nbeep",
                user: partner,
                event: event.event,
                meta: meta,
@@ -185,8 +185,8 @@ RSpec.shared_examples 'an alert state modifier' do |modifier_method|
         it 'replaces the related alerts copy' do
           expect { subject.send(modifier_method) }.to(
             change { alert.reload.slice(:subtitle) }.from(
-              { 'subtitle' => "Family Goal\nI made dis" }
-            ).to({ 'subtitle' => '2 messages about Family Goal' })
+              { 'subtitle' => "Family Subaccount\nI made dis" }
+            ).to({ 'subtitle' => '2 messages about Family Subaccount' })
           )
         end
       end

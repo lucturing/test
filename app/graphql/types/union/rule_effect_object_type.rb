@@ -3,7 +3,7 @@ class Types::Union::RuleEffectObjectType < Types::Union::Base
   possible_types Types::GoalType, Types::CategoryType, Types::BillType
 
   def self.resolve_type(object, context)
-    if object.is_a? Goal
+    if object.is_a? Subaccount
       Types::GoalType
     elsif object.is_a? Bill
       Types::BillType

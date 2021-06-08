@@ -10,7 +10,9 @@ module Goals
     def process
       unless goal.user_ids.include?(user.id)
         raise UnauthorizedError.new(
-                "#{user.id} doesnt have permission to archive Goal ##{goal.id}"
+                "#{user.id} doesnt have permission to archive Subaccount ##{
+                  goal.id
+                }"
               )
       end
       cancel_pending_transfers

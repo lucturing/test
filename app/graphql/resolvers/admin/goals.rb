@@ -8,7 +8,7 @@ module Resolvers
 
       def resolve(account_id:, page: 1)
         unless current_admin
-          return OpenStruct.new(goals: ::Goal.none, page_count: 1)
+          return OpenStruct.new(goals: ::Subaccount.none, page_count: 1)
         end
 
         AdminLog.create(

@@ -14,7 +14,7 @@ class Types::Union::AlertSource < Types::Union::Base
   def self.resolve_type(object, context)
     if object.is_a? Account
       Types::AccountType
-    elsif object.is_a? Goal
+    elsif object.is_a? Subaccount
       Types::GoalType
     elsif object.is_a? User
       Types::UserType

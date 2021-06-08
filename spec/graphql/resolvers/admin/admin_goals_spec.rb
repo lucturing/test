@@ -28,7 +28,7 @@ describe Resolvers::Admin::Goals do
           described_class.new(object: nil, context: {}, field: nil).resolve(
             account_id: account.id
           )
-        expect(r.goals).to eq Goal.none
+        expect(r.goals).to eq Subaccount.none
         expect(r.page_count).to eq 1
       end
     end

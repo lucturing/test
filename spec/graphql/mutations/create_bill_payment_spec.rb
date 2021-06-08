@@ -149,7 +149,7 @@ describe Mutations::CreateBillPayment do
               ... on Account {
                 id
               }
-              ... on Goal {
+              ... on Subaccount {
                 id
               }
             }

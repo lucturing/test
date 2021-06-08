@@ -14,7 +14,7 @@ module Activity
       def process
         return unless goal
         return if rt.creator_id == user.id
-        return unless rt.from_type == 'Goal' || rt.to_type == 'Goal'
+        return unless rt.from_type == 'Subaccount' || rt.to_type == 'Subaccount'
 
         alert =
           Alert.create(

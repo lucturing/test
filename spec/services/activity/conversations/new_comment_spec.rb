@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Activity::Conversations::NewComment do
   let!(:user) { create(:user, pfm_user: create(:pfm_user, first_name: 'Dave')) }
   let!(:partner) { create(:user) }
-  let!(:conversation) { create(:conversation, subject: 'Family Goal') }
+  let!(:conversation) { create(:conversation, subject: 'Family Subaccount') }
   let!(:user_convo) do
     create(:user_conversation, conversation: conversation, user: user)
   end

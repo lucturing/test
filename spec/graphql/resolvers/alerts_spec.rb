@@ -53,7 +53,7 @@ describe Resolvers::Alerts do
             ... on Model {
               id
             }
-            ... on Goal {
+            ... on Subaccount {
               archivedAt
               balanceInCents
               completed
@@ -130,7 +130,7 @@ describe Resolvers::Alerts do
                    'goalType' => 'custom',
                    'targetAmountInCents' => goal.target_amount_in_cents,
                    'targetDate' => goal.target_date.to_s,
-                   'transferrableType' => 'Goal'
+                   'transferrableType' => 'Subaccount'
                  },
                  'status' => 'active'
                }
@@ -155,7 +155,7 @@ describe Resolvers::Alerts do
                   ... on Model {
                     id
                   }
-                  ... on Goal {
+                  ... on Subaccount {
                     nickname
                   }
                   ... on Account {

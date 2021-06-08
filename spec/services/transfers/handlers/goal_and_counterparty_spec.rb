@@ -64,7 +64,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       xfer.from = nil
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'from' must be an Goal or a Counterparty"
+        "'from' must be an Subaccount or a Counterparty"
       )
     end
 
@@ -72,7 +72,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       xfer.from = account
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'from' must be an Goal or a Counterparty"
+        "'from' must be an Subaccount or a Counterparty"
       )
       expect(xfer.reload.error_message).to eq 'invalid from_type'
       expect(xfer.canceled_at).to_not eq nil
@@ -83,7 +83,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       xfer.to = nil
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'to' must be an Goal or a Counterparty"
+        "'to' must be an Subaccount or a Counterparty"
       )
     end
 
@@ -91,7 +91,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       xfer.to = account
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'to' must be an Goal or a Counterparty"
+        "'to' must be an Subaccount or a Counterparty"
       )
       expect(xfer.reload.error_message).to eq 'invalid to_type'
       expect(xfer.canceled_at).to_not eq nil

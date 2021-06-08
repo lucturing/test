@@ -16,7 +16,8 @@ module Resolvers
              required: false, description: 'credit or debit'
     argument :goal_id,
              ID,
-             required: false, description: 'Goal ID to filter transactions by'
+             required: false,
+             description: 'Subaccount ID to filter transactions by'
     argument :starting_after_id,
              ID,
              required: false,

@@ -73,7 +73,7 @@ module DataSync
       user_ids = [local_primary.id, local_partner.id]
       Tran.where(account_id: local_account.id).destroy_all
       Transfer.where(creator_id: user_ids).destroy_all
-      goals = Goal.where(creator_id: user_ids)
+      goals = Subaccount.where(creator_id: user_ids)
       GoalLedgerItem.where(goal_id: goals.pluck(:id)).destroy_all
       goals.destroy_all
 
@@ -137,7 +137,7 @@ module DataSync
       SourceGoal.where(creator_id: [remote_primary.id, remote_partner.id])
         .map do |sg|
         g =
-          Goal.create!(
+          Subaccount.create!(
             sg.attributes.symbolize_keys.except(:id).merge(
               creator_id: local_primary.id,
               users: [local_primary, local_partner]
@@ -170,7 +170,7 @@ module DataSync
 
         if attrs[:from_type] == 'Counterparty'
           attrs[:from_id] = counterparty_map["source-#{attrs[:from_id]}"]
-        elsif attrs[:from_type] == 'Goal'
+        elsif attrs[:from_type] == 'Subaccount'
           attrs[:from_id] = goal_map["source-#{attrs[:from_id]}"]
         elsif attrs[:from_type] == 'Account'
           attrs[:from_id] = local_account.id
@@ -178,7 +178,7 @@ module DataSync
 
         if attrs[:to_type] == 'Counterparty'
           attrs[:to_id] = counterparty_map["source-#{attrs[:to_id]}"]
-        elsif attrs[:to_type] == 'Goal'
+        elsif attrs[:to_type] == 'Subaccount'
           attrs[:to_id] = goal_map["source-#{attrs[:to_id]}"]
         elsif attrs[:to_type] == 'Account'
           attrs[:to_id] = local_account.id

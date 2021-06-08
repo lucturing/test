@@ -13,7 +13,8 @@ module Resolvers
 
       argument :goal_id,
                ID,
-               required: false, description: 'Goal ID to filter transactions by'
+               required: false,
+               description: 'Subaccount ID to filter transactions by'
 
       type Types::AdminTransactionsPaginationType, null: true
 

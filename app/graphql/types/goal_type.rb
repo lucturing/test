@@ -9,6 +9,9 @@ module Types
     end
     field :archiver, Types::UserType, null: true
     field :goal_type, String, null: true
+    def goal_type
+      @object.purpose
+    end
     field :completed, Boolean, null: true
     def completed
       @object.completed_at.present?
@@ -29,7 +32,7 @@ module Types
           null: true
     field :transferrable_type, String, null: true
     def transferrable_type
-      'Goal'
+      'Subaccount'
     end
 
     field :completed_at, String, null: true

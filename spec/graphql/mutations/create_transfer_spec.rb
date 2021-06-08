@@ -168,7 +168,7 @@ describe Mutations::CreateTransfer do
               ... on Counterparty {
                 id
               }
-              ... on Goal {
+              ... on Subaccount {
                 id
               }
             }
@@ -179,7 +179,7 @@ describe Mutations::CreateTransfer do
               ... on Counterparty {
                 id
               }
-              ... on Goal {
+              ... on Subaccount {
                 id
               }
             }
@@ -196,7 +196,7 @@ describe Mutations::CreateTransfer do
                   ... on Account {
                     id
                   }
-                  ... on Goal {
+                  ... on Subaccount {
                     id
                   }
                 }
@@ -399,7 +399,7 @@ describe Mutations::CreateTransfer do
       #   expect(xfer['transactions']).to be_empty
       #   expect(errors).to eq [
       #        {
-      #          'message' => "Goal #{from.id} was unable to be transferred from",
+      #          'message' => "Subaccount #{from.id} was unable to be transferred from",
       #          'path' => %w[attributes from]
       #        }
       #      ]

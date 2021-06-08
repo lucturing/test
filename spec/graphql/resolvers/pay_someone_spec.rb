@@ -67,7 +67,7 @@ describe Resolvers::PaySomeone do
                 ... on Counterparty {
                   id
                 }
-                ... on Goal {
+                ... on Subaccount {
                   id
                 }
               }
@@ -78,7 +78,7 @@ describe Resolvers::PaySomeone do
                 ... on Counterparty {
                   id
                 }
-                ... on Goal {
+                ... on Subaccount {
                   id
                 }
               }

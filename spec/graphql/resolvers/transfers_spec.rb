@@ -52,7 +52,7 @@ describe Resolvers::Transfers do
               ... on Account {
                 id
               }
-              ... on Goal {
+              ... on Subaccount {
                 id
               }
               ... on Counterparty {
@@ -63,7 +63,7 @@ describe Resolvers::Transfers do
               ... on Account {
                 id
               }
-              ... on Goal {
+              ... on Subaccount {
                 id
               }
               ... on Counterparty {

@@ -3,9 +3,9 @@ module Transfers
     class GoalAndCounterparty < Base
       def account
         @account ||=
-          if from.is_a? Goal
+          if from.is_a? Subaccount
             from.users.first.accounts.first
-          elsif to.is_a? Goal
+          elsif to.is_a? Subaccount
             to.users.first.accounts.first
           end
       end
@@ -17,17 +17,17 @@ module Transfers
                 )
         end
 
-        unless from.class.to_s.in?(%w[Counterparty Goal])
+        unless from.class.to_s.in?(%w[Counterparty Subaccount])
           cancel!(msg: 'invalid from_type')
           raise Transfers::ProcessingError.new(
-                  "'from' must be an Goal or a Counterparty"
+                  "'from' must be an Subaccount or a Counterparty"
                 )
         end
 
-        unless to.class.to_s.in?(%w[Counterparty Goal])
+        unless to.class.to_s.in?(%w[Counterparty Subaccount])
           cancel!(msg: 'invalid to_type')
           raise Transfers::ProcessingError.new(
-                  "'to' must be an Goal or a Counterparty"
+                  "'to' must be an Subaccount or a Counterparty"
                 )
         end
 
@@ -127,7 +127,7 @@ module Transfers
       end
 
       def create_params
-        if from.is_a? Goal
+        if from.is_a? Subaccount
           {
             account_id: account.tp_id,
             amount: amount_in_dollars,
@@ -136,7 +136,7 @@ module Transfers
             service: service,
             direction: transfer.direction
           }
-        elsif to.is_a? Goal
+        elsif to.is_a? Subaccount
           {
             account_id: account.tp_id,
             amount: amount_in_dollars,

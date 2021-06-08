@@ -223,14 +223,14 @@ RSpec.describe Transactions::Processors::Transfer do
             :goal,
             creator: xfer.creator,
             user_ids: [xfer.creator_id],
-            nickname: 'My Goal'
+            nickname: 'My Subaccount'
           )
         disb =
           xfer.disbursements.create!(
-            effects: [{ to_id: goal.id, to_type: 'Goal' }],
+            effects: [{ to_id: goal.id, to_type: 'Subaccount' }],
             creator: xfer.creator
           )
-        expect(subject.to_name).to eq 'My Goal'
+        expect(subject.to_name).to eq 'My Subaccount'
       end
     end
   end

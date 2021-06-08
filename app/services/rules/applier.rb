@@ -82,7 +82,8 @@ module Rules
       if tx.goal_id || tx.bill_payment_id || tx.spend_from_editor_id
         return false
       end
-      goal = Goal.where(creator_id: tx.account.user_ids).find_by(id: goal_id)
+      goal =
+        Subaccount.where(creator_id: tx.account.user_ids).find_by(id: goal_id)
       return unless goal && goal.active?
       li = nil
 

@@ -100,7 +100,7 @@ describe Mutations::MarkAlertsRead do
             status
             readAt
             source {
-              ... on Goal {
+              ... on Subaccount {
                id
                archivedAt
                balanceInCents

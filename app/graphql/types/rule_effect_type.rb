@@ -35,7 +35,7 @@ module Types
       elsif field == 'category_id'
         ::Category.find_by(id: id)
       elsif field == 'goal_id'
-        ::Goal.find_by(id: id)
+        ::Subaccount.find_by(id: id)
       else
         nil
       end

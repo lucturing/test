@@ -189,12 +189,14 @@ class Transfer < ApplicationRecord
   end
 
   def for_goal?(id:)
-    return true if to_type == 'Goal' && to_id == id.to_i
-    return true if from_type == 'Goal' && from_id == id.to_i
+    return true if to_type == 'Subaccount' && to_id == id.to_i
+    return true if from_type == 'Subaccount' && from_id == id.to_i
     return false if disbursements.none?
     is_for = false
     disbursements.first.effects.map do |e|
-      is_for = true if e['to_type'] == 'Goal' && e['to_id'].to_i == id.to_i
+      if e['to_type'] == 'Subaccount' && e['to_id'].to_i == id.to_i
+        is_for = true
+      end
     end
     is_for
   end
@@ -288,9 +290,9 @@ class Transfer < ApplicationRecord
     return 'credit' if to_type == 'Counterparty'
     return 'debit' if from_type == 'Counterparty'
 
-    if from_type == 'Account' && to_type == 'Goal'
+    if from_type == 'Account' && to_type == 'Subaccount'
       'credit'
-    elsif from_type == 'Goal' && to_type == 'Account'
+    elsif from_type == 'Subaccount' && to_type == 'Account'
       'debit'
     else
       'credit'
@@ -351,7 +353,7 @@ class Transfer < ApplicationRecord
   end
 
   def book?
-    valid_transferrables = %w[Account Goal]
+    valid_transferrables = %w[Account Subaccount]
     ![from_type, to_type].include?('Counterparty') &&
       from_type.in?(valid_transferrables) && to_type.in?(valid_transferrables)
   end

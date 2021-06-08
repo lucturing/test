@@ -31,7 +31,7 @@ FactoryBot.define do
   factory :subaccount do
     purpose { 'custom' }
     emoji { ['😳', '👠', '🤯', '🌝', '🐝', '🧑‍🌾', '🧖', nil].sample }
-    nickname { 'New Goal' }
+    nickname { 'New Subaccount' }
     target_amount_in_cents { 10_000 }
     target_date { 1.year.from_now.to_date }
     association :creator, factory: :user
@@ -46,7 +46,17 @@ FactoryBot.define do
     end
 
     factory :goal do
+      transient { user_ids { [] } }
+
       subaccount_type { 'goal' }
+
+      after(:build) do |g, evaluator|
+        if evaluator.user_ids.present?
+          user = User.find_by(id: evaluator.user_ids)
+          g.update(account: user.main_account) if user&.main_account.present?
+          g.account.update(user_ids: evaluator.user_ids)
+        end
+      end
     end
   end
 end

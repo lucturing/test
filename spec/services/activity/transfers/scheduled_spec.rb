@@ -12,7 +12,7 @@ RSpec.describe Activity::Transfers::Scheduled do
   let(:goal) do
     create(
       :goal,
-      creator: partner, user_ids: account.user_ids, nickname: 'My Goal'
+      creator: partner, user_ids: account.user_ids, nickname: 'My Subaccount'
     )
   end
   let(:cp) do

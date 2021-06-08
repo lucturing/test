@@ -21,7 +21,7 @@ describe Resolvers::Goals do
       it 'returns an empty response' do
         expect(
           described_class.new(object: nil, context: {}, field: nil).resolve
-        ).to eq Goal.none
+        ).to eq Subaccount.none
       end
     end
 

@@ -34,7 +34,9 @@ RSpec.describe Activity::Goals::CreateFirstGoal do
 
   describe '#process' do
     let(:title) { 'Better Together ❤️' }
-    let(:body) { 'You can set up your first Team Aardvark shared Goal now.' }
+    let(:body) do
+      'You can set up your first Team Aardvark shared Subaccount now.'
+    end
 
     context 'if the user doesnt have a matching alert for this goal already' do
       it_behaves_like 'an activity that creates an alert' do
@@ -46,7 +48,7 @@ RSpec.describe Activity::Goals::CreateFirstGoal do
         let(:meta) { { alert_id: alert.id } }
         let(:title) { 'Better Together ❤️' }
         let(:body) do
-          'You can set up your first Team Aardvark shared Goal now.'
+          'You can set up your first Team Aardvark shared Subaccount now.'
         end
       end
     end

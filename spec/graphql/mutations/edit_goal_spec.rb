@@ -106,17 +106,17 @@ describe Mutations::EditGoal do
         end
 
         it 'doesnt change the completed status if nil' do
-          expect_any_instance_of(Goal).to_not receive(:mark_complete)
+          expect_any_instance_of(Subaccount).to_not receive(:mark_complete)
           subject.resolve(id: goal.id, completed: nil)
           goal.update(completed_at: Time.now.utc)
-          expect_any_instance_of(Goal).to_not receive(:mark_incomplete)
+          expect_any_instance_of(Subaccount).to_not receive(:mark_incomplete)
           subject.resolve(id: goal.id, completed: nil)
         end
         it 'doesnt change the completed status if not passed' do
-          expect_any_instance_of(Goal).to_not receive(:mark_complete)
+          expect_any_instance_of(Subaccount).to_not receive(:mark_complete)
           subject.resolve(id: goal.id)
           goal.update(completed_at: Time.now.utc)
-          expect_any_instance_of(Goal).to_not receive(:mark_incomplete)
+          expect_any_instance_of(Subaccount).to_not receive(:mark_incomplete)
           subject.resolve(id: goal.id)
         end
       end

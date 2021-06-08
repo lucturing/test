@@ -89,7 +89,7 @@ RSpec.describe TransferrableDisbursements do
         subject.create_disbursements
         expect(
           subject.obj.disbursements.first.effects.map { |e| e['to_type'] }
-        ).to match_array %w[Account Goal]
+        ).to match_array %w[Account Subaccount]
       end
     end
 

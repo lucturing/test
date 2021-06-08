@@ -57,7 +57,7 @@ describe Resolvers::TransfersForGoal do
       )
     xfer.disbursements.create(
       effects: [
-        { to_id: goal.id, to_type: 'Goal', amount_in_cents: 5000 },
+        { to_id: goal.id, to_type: 'Subaccount', amount_in_cents: 5000 },
         { to_id: account.id, to_type: 'Account', amount_in_cents: 5000 }
       ],
       creator: user
@@ -77,7 +77,9 @@ describe Resolvers::TransfersForGoal do
         recurring_transfer_id: recurring_xfer.id
       )
     xfer.disbursements.create(
-      effects: [{ to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_000 }],
+      effects: [
+        { to_id: goal.id, to_type: 'Subaccount', amount_in_cents: 10_000 }
+      ],
       creator: user
     )
     xfer

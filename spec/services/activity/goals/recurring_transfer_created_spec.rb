@@ -13,7 +13,7 @@ RSpec.describe Activity::Goals::RecurringTransferCreated do
   let(:goal) do
     create(
       :goal,
-      creator: user, user_ids: account.user_ids, nickname: 'My Goal'
+      creator: user, user_ids: account.user_ids, nickname: 'My Subaccount'
     )
   end
 

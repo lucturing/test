@@ -9,7 +9,7 @@ RSpec.describe Activity::Transfers::BookProcessed do
   let(:goal) do
     create(
       :goal,
-      creator: user, user_ids: account.user_ids, nickname: 'My Goal'
+      creator: user, user_ids: account.user_ids, nickname: 'My Subaccount'
     )
   end
   let(:transfer) do
@@ -58,7 +58,7 @@ RSpec.describe Activity::Transfers::BookProcessed do
           expect(pn).to receive(:create)
           expect(PushNotifications::Creator).to receive(:new).with(
             user: partner,
-            title: 'New transfer to My Goal',
+            title: 'New transfer to My Subaccount',
             body: "From Available to Spend \n$123.45",
             event: 'book_transfer_processed',
             meta: { id: goal.id, grouping: 'goals' }
@@ -83,7 +83,7 @@ RSpec.describe Activity::Transfers::BookProcessed do
           expect(PushNotifications::Creator).to receive(:new).with(
             user: partner,
             title: 'New transfer to Available to Spend',
-            body: "From My Goal \n$123.45",
+            body: "From My Subaccount \n$123.45",
             event: 'book_transfer_processed',
             meta: { id: goal.id, grouping: 'goals' }
           ).and_return pn
