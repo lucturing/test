@@ -74,4 +74,15 @@ class ExternalAccount < ApplicationRecord
     return false unless plaid_access_token.present?
     !linked # cant be relinked if already linked
   end
+
+  def flag_unlinked
+    return unless linked?
+
+    update(linked: false)
+    ActivityEvent.create(
+      event: Activity::ExternalAccounts::Unlinked::EVENT,
+      user: creator,
+      meta: { id: id }
+    )
+  end
 end

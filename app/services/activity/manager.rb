@@ -31,6 +31,7 @@ module Activity
       create_first_goal_reminder: Activity::Goals::CreateFirstGoal,
       direct_deposit_reminder: Activity::Accounts::DirectDepositReminder,
       deposit_posted: Activity::Transfers::DepositPosted,
+      external_account_unlinked: Activity::ExternalAccounts::Unlinked,
       first_ach_deposit_funds_available:
         Activity::Transfers::FirstDepositFundsAvailable,
       first_ach_deposit_posted: Activity::Transfers::FirstDepositPosted,

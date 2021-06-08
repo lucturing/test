@@ -111,6 +111,37 @@ RSpec.describe Counterparty, type: :model do
     end
   end
 
+  describe '#flag_unlinked' do
+    let(:counterparty) { create(:counterparty, creator: user, linked: true) }
+
+    it 'sets linked to false' do
+      expect { counterparty.flag_unlinked }.to(
+        change { counterparty.linked }.to(false)
+      )
+    end
+
+    it 'creates an activity event for the creator' do
+      expect { counterparty.flag_unlinked }.to(
+        change do
+          counterparty.creator.activity_events.where(
+            event: Activity::Counterparties::Unlinked::EVENT
+          ).count
+        end.by(1)
+      )
+    end
+
+    it 'doesnt create an activity event if already unlinked' do
+      counterparty.update(linked: false)
+      expect { counterparty.flag_unlinked }.to_not(
+        change do
+          ActivityEvent.where(
+            event: Activity::ExternalAccounts::Unlinked::EVENT
+          ).count
+        end
+      )
+    end
+  end
+
   describe '#balances' do
     it 'returns the presented output of the balance presenter' do
       r =
