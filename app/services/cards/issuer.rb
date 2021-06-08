@@ -2,6 +2,7 @@ module Cards
   class Issuer
     attr_reader :card_issue_record, :card
 
+    delegate :user, :account, to: :card_issue_record
     alias cir card_issue_record
 
     def initialize(card_issue_record:)
@@ -15,8 +16,8 @@ module Cards
     def process
       return false unless card_issue_record
 
-      raise MissingUserError.new unless cir.user && owner_id
-      raise MissingAccountError.new unless cir.account && account.tp_id
+      raise MissingUserError.new unless user && owner_id
+      raise MissingAccountError.new unless account && account.tp_id
 
       return true if Card.where(user: user, account: account).exists?
 
