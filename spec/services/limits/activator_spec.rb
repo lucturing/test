@@ -11,64 +11,14 @@ RSpec.describe Limits::Activator do
       limit_type: 'spend',
       limited_object: limited_object,
       period: 'day',
-      amount_in_cents: 120_000,
+      amount_in_cents: 50_000,
       activate_on: Time.now,
-      deactivate_on: '2021-08-01'
+      deactivate_on: 12.years.from_now
     )
   end
 
   let(:limit_restriction) do
-    LimitRestriction.new(
-      creator: user,
-      creator_notes: 'hi',
-      limited_object: limited_object,
-      limit_type: params.limit_type,
-      amount_in_cents: params.amount_in_cents,
-      period: params.period,
-      activate_on: params.activate_on,
-      deactivate_on: params.deactivate_on
-    )
-  end
-
-  let(:limit_restriction2) do
-    LimitRestriction.new(
-      creator: user,
-      creator_notes: 'hi2',
-      limit_type: params.limit_type,
-      amount_in_cents: params.amount_in_cents,
-      period: params.period,
-      activate_on: params.activate_on,
-      deactivate_on: params.deactivate_on
-    )
-  end
-
-  let(:limit_restriction3) do
-    LimitRestriction.new(
-      creator: user,
-      creator_notes: 'hi3',
-      limited_object: limited_object,
-      limit_type: params.limit_type,
-      amount_in_cents: params.amount_in_cents,
-      period: params.period,
-      activated_at: nil,
-      activate_on: 2.days.ago,
-      deactivate_on: 1.days.ago,
-      deactivated_at: 1.days.ago
-    )
-  end
-
-  let(:limit_restriction4) do
-    LimitRestriction.new(
-      creator: user,
-      creator_notes: 'hi',
-      limited_object: limited_object,
-      limit_type: params.limit_type,
-      amount_in_cents: params.amount_in_cents,
-      period: params.period,
-      activated_at: '2021-06-02',
-      activate_on: 1.days.ago,
-      deactivate_on: 2.days.from_now
-    )
+    create(:limit_restriction, creator: user, limited_object: limited_object)
   end
 
   let(:subject) do
@@ -93,32 +43,32 @@ RSpec.describe Limits::Activator do
     it 'wont activate with bad limit restriction object' do
       r =
         described_class.new(
-          params: params, limit_restriction: limit_restriction2
+          params: params, limit_restriction: limit_restriction
         )
+      limit_restriction.update(limited_object: nil)
+
       r.process
       expect(r.errors).to_not eq []
       expect(r.limit_restriction.activated_at).to eq nil
     end
 
     context 'when previous limit restrictions do exist' do
-      let!(:last_lr) do
-        LimitRestriction.create!(
+      let!(:previous_lr) do
+        create(
+          :limit_restriction,
           creator: user,
-          creator_notes: 'hiiiiii',
           limited_object: limited_object,
-          limit_type: params.limit_type,
-          amount_in_cents: params.amount_in_cents,
-          period: params.period,
-          activated_at: nil,
-          activate_on: 2.days.ago,
-          deactivate_on: 1.days.ago,
+          amount_in_cents: 6_000_000,
+          activated_at: 2.days.ago,
           deactivated_at: 1.days.ago
         )
       end
+
       it 'rollsback to previous limit if new limit cannot be activated' do
+        limit_restriction.update(deactivated_at: 1.days.ago)
         r =
           described_class.new(
-            params: params, limit_restriction: limit_restriction3
+            params: params, limit_restriction: limit_restriction
           )
         r.process
         expect(r.errors).to eq [
@@ -128,17 +78,16 @@ RSpec.describe Limits::Activator do
                  'limit creation failed and rollback to last limit was successful'
              }
            ]
-        expect(r.limit_restriction.activated_at).to eq limit_restriction3
-             .activated_at
-        expect(limit_restriction4.activated_at).to eq '2021-06-02'
+        expect(previous_lr.reload.deactivated_at).to eq nil
       end
     end
 
-    context 'when previous limit restrictions do exist' do
+    context 'when previous limit restrictions dont exist' do
       it 'returns an error if the last lr cannot be reactivated' do
+        limit_restriction.update(deactivated_at: 1.hour.ago)
         r =
           described_class.new(
-            params: params, limit_restriction: limit_restriction3
+            params: params, limit_restriction: limit_restriction
           )
         r.process
         expect(r.errors).to eq [

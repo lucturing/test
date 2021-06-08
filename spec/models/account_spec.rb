@@ -54,6 +54,14 @@ require 'rails_helper'
 RSpec.describe Account, type: :model do
   let(:account) { create(:account) }
 
+  describe '#generate_limit_restrictions' do
+    let!(:acc) { build(:account) }
+    it 'is called on create' do
+      expect(acc).to receive(:generate_limit_restrictions)
+      acc.save
+    end
+  end
+
   describe '#mark_first_tranasction' do
     let(:tx) { create(:tran, account: account) }
 

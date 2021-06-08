@@ -32,7 +32,6 @@ RSpec.describe Card, type: :model do
     let!(:c) { build(:card) }
     it 'is called on create' do
       expect(c).to receive(:generate_limit_restriction)
-
       c.save
     end
   end

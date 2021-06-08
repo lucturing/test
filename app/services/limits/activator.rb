@@ -29,10 +29,9 @@ module Limits
           return true
         else
           last_lr =
-            limited_object.limit_restrictions.where(
-              limit_type: params.limit_type
-            ).where.not(id: limit_restriction.id).order(activated_at: :desc)
-              .last
+            LimitRestriction.where(limit_type: params.limit_type).where.not(
+              id: limit_restriction.id
+            ).order(activated_at: :desc).last
 
           if last_lr&.reactivate!
             limit_restriction.destroy

@@ -74,6 +74,7 @@ class Account < ApplicationRecord
 
   has_paper_trail only: %i[tp_locked status]
 
+  after_create :generate_limit_restrictions
   after_update :instrument_update
   after_update :notify_team, if: :should_notify_team?
   after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
@@ -308,5 +309,27 @@ class Account < ApplicationRecord
 
   def rules
     @rules ||= Rule.for_account(self)
+  end
+
+  def generate_limit_restrictions
+    account_limits = %w[ach_credit ach_debit mrdc]
+
+    account_limits.map do |type|
+      creator =
+        Limits::Creator.new(
+          creator: self.users.first,
+          params: {
+            creator_notes: "automated #{type} limit",
+            limited_object_type: self.class.name,
+            limited_object_id: id,
+            limit_type: type == 'ach_credit' ? 'spend' : 'receieve',
+            period: 'day',
+            amount_in_cents: type == 'ach_credit' ? 500_000 : 100_000,
+            activate_on: Time.now
+          }
+        )
+
+      creator.create
+    end
   end
 end

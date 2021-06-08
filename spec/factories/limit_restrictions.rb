@@ -31,14 +31,14 @@
 #
 FactoryBot.define do
   factory :limit_restriction do
-    limit_type { 'Card' }
-    limited_object_id { 1 }
     association :creator, factory: :user
-    association :limited_object, factory: :card
+    limit_type { 'spend' }
+    limited_object_id { create(:card).id }
+    limited_object { create(:card) }
     period { 'day' }
     creator_notes { 'automated card limit' }
     amount_in_cents { 50_000 }
-    creator_id { create(:user).id }
-    activate_on { 1.days.from_now }
+    activate_on { 2.days.ago }
+    deactivate_on { 12.years.from_now }
   end
 end
