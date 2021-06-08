@@ -26,7 +26,8 @@ module Users
         return false
       end
       person_app_id =
-        account.person_applications.find_by(user: user).external_id
+        account.account_application.person_applications.find_by(user: user)
+          .external_id
       person_app =
         account.vault_client.person_application_api.get(id: user.person_app_id)
           &.data
