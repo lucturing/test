@@ -4,30 +4,22 @@ RSpec.describe Limits::Creator do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
 
+  let(:limited_object) { create(:card, account: account) }
+
   let(:params) do
     OpenStruct.new(
       limit_type: 'spend',
       limited_object_type: 'Card',
-      limited_object_id: 1234,
+      limited_object_id: limited_object.id,
       period: 'day',
-      amount_in_cents: 120_000,
-      activate_on: '2021-06-01',
-      deactivate_on: '2021-08-01'
+      amount_in_cents: 50_000,
+      activate_on: 2.days.ago,
+      deactivate_on: 12.years.from_now
     )
   end
 
   let(:limit_restriction) do
-    LimitRestriction.new(
-      creator: user,
-      creator_notes: 'hi',
-      limited_object_type: 'Card',
-      limited_object_id: 1234,
-      limit_type: params.limit_type,
-      amount_in_cents: params.amount_in_cents,
-      period: params.period,
-      activate_on: params.activate_on,
-      deactivate_on: params.deactivate_on
-    )
+    create(:limit_restriction, creator: user, limited_object: limited_object)
   end
 
   let(:subject) { described_class.new(creator: user, params: params) }
