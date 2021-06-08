@@ -7,13 +7,15 @@ module Resolvers
     argument :include_all, Boolean, required: false
     argument :exclude_completed, Boolean, required: false
     argument :exclude_book, Boolean, required: false
+    argument :account_id, ID, required: false
 
     def resolve(
       obj_type: nil,
       obj_id: nil,
       include_all: false,
       exclude_completed: false,
-      exclude_book: false
+      exclude_book: false,
+      account_id: nil
     )
       return ::Transfer.none unless current_user
 

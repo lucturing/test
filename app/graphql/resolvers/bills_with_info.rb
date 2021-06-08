@@ -4,19 +4,26 @@ module Resolvers
              String,
              required: false,
              description: 'Any filters were applying - defaults to `upcoming`'
+    argument :account_ids, [ID], required: false
+
     type [Types::BillType], null: true
 
-    def resolve(filter: 'upcoming')
+    def resolve(filter: 'upcoming', account_ids: [])
       return ::Bill.none unless current_user
-      base =
-        ::Bill.where(account_id: current_user.accounts.map(&:id)).not_deleted
+      user_account_ids = current_user.accounts.pluck(:id)
+      account_ids_to_query =
+        if account_ids.present?
+          account_ids.select { |id| id.to_i.in?(user_account_ids) }
+        else
+          user_account_ids
+        end
+      base = ::Bill.where(account_id: account_ids_to_query).not_deleted
       bills = base
 
       if filter == 'upcoming'
         bills =
-          ::Bill.where(account_id: current_user.accounts.map(&:id)).joins(
-            :bill_payments
-          ).where(
+          ::Bill.where(account_id: account_ids_to_query).joins(:bill_payments)
+            .where(
             bill_payments: {
               canceled_at: nil,
               tp_status: [nil, 'pending', 'processing', 'sent'],

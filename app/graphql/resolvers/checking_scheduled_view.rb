@@ -1,3 +1,4 @@
+# @todo - remove this once sure its no longer used.
 module Resolvers
   class CheckingScheduledView < BaseResolver
     type Types::CheckingScheduledViewType, null: true
