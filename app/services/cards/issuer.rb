@@ -43,7 +43,7 @@ module Cards
           card_type: 'debit'
         )
 
-      if response & response.data.id.present?
+      if response && response.data.id.present?
         @card = create_card(response.data)
         if @card && @card.persisted?
           ActivityEvent.create(
