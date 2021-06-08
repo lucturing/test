@@ -25,7 +25,10 @@ module Cards
         issue
       rescue Treasury::Errors::CardIssueError => e
         if cir.created_at <= 5.minutes.ago
-          Raven.capture_message(e.message, extra: { card_issue_record_id: id })
+          Raven.capture_message(
+            e.message,
+            extra: { card_issue_record_id: cir.id }
+          )
         end
       end
     end
