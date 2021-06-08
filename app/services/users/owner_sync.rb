@@ -31,8 +31,8 @@ module Users
       person_app =
         account.vault_client.person_application_api.get(id: person_app_id)&.data
 
-      if person_app && person_app.person_id.present?
-        user.set_owner_id_for_account(account, person_app.person_id)
+      if person_app && person_app.external_id.present?
+        user.set_owner_id_for_account(account, person_app.external_id)
         return true
       end
 
@@ -65,7 +65,9 @@ module Users
       else
         reenqueue
         Raven.capture_message(
-          "User ##{user.id} could not auto-match for person_id. Please assist."
+          "User ##{
+            user.id
+          } could not auto-match for external_id. Please assist."
         )
       end
     end
