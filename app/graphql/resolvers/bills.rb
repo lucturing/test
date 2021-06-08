@@ -1,10 +1,20 @@
 module Resolvers
   class Bills < BaseResolver
+    argument :account_ids, [ID], required: false
     type [Types::BillType], null: true
 
-    def resolve
+    def resolve(account_ids: [])
       return ::Bill.none unless current_user
-      ::Bill.where(account_id: current_user.accounts.map(&:id)).not_deleted
+
+      user_account_ids = current_user.accounts.pluck(:id)
+      account_ids_to_query =
+        if account_ids.present?
+          account_ids.select { |id| id.to_i.in?(user_account_ids) }
+        else
+          user_account_ids
+        end
+
+      ::Bill.where(account_id: account_ids_to_query).not_deleted
     end
   end
 end
