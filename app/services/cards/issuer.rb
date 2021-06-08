@@ -53,7 +53,7 @@ module Cards
           )
           cir.update(processed_at: Time.now.utc)
         else
-          raise Treasury::Errors.CardIssueError.new(
+          raise Treasury::Errors::CardIssueError.new(
                   "Card could not be issued for tp_person_id #{
                     owner_id
                   }, CIR: #{cir.id}"
@@ -62,7 +62,7 @@ module Cards
       elsif response.status == 202 # issued, but idempotence triggered
         sync_cards
       else
-        raise Treasury::Errors.CardIssueError.new(
+        raise Treasury::Errors::CardIssueError.new(
                 "Card could not be issued for tp_person_id #{owner_id}, CIR: #{
                   cir.id
                 }"
