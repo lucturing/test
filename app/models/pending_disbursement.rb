@@ -64,7 +64,7 @@ class PendingDisbursement < ApplicationRecord
 
   def apply_to_goal
     # sometimes users beat us to it with "Spend From" in UI
-    already_adjusted = target.goal_ledger_items.where(source: tran).present?
+    already_adjusted = target.ledger_items.where(source: tran).present?
     if already_adjusted
       update(error_message: 'Trans previously applied to goal')
       return false
@@ -78,14 +78,14 @@ class PendingDisbursement < ApplicationRecord
         )
         return false
       end
-      target.goal_ledger_items.create(
+      target.ledger_items.create(
         source: tran,
         credit_amount_in_cents: 0,
         debit_amount_in_cents: amount_in_cents,
         ending_balance_in_cents: target.balance_in_cents - amount_in_cents.abs
       )
     else
-      target.goal_ledger_items.create(
+      target.ledger_items.create(
         source: tran,
         credit_amount_in_cents: amount_in_cents,
         debit_amount_in_cents: 0,

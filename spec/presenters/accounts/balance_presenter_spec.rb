@@ -80,12 +80,12 @@ RSpec.describe Accounts::BalancePresenter do
     allow(account).to receive(:available_balance).and_return 100_000
     allow(account).to receive(:current_balance).and_return 120_000
     source = create(:system_account_admin)
-    goal.goal_ledger_items.create!(
+    goal.ledger_items.create!(
       credit_amount_in_cents: 50_000,
       ending_balance_in_cents: 50_000,
       source: source
     )
-    goal2.goal_ledger_items.create!(
+    goal2.ledger_items.create!(
       credit_amount_in_cents: 35_000,
       ending_balance_in_cents: 35_000,
       source: source

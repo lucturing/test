@@ -72,7 +72,7 @@ module Transfers
         return nil unless from.is_a? Subaccount
         return @debit_from_goal if @debit_from_goal
         @debit_from_goal =
-          from.goal_ledger_items.create(
+          from.ledger_items.create(
             debit_amount_in_cents: amount_in_cents,
             source: from_tx,
             ending_balance_in_cents: from.balance_in_cents - amount_in_cents
@@ -90,7 +90,7 @@ module Transfers
         return nil unless to.is_a? Subaccount
         return @credit_to_goal if @credit_to_goal
         @credit_to_goal =
-          to.goal_ledger_items.create(
+          to.ledger_items.create(
             credit_amount_in_cents: amount_in_cents,
             source: to_tx,
             ending_balance_in_cents: to.balance_in_cents + amount_in_cents

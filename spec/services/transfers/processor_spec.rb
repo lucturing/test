@@ -39,7 +39,7 @@ RSpec.describe Transfers::Processor do
       xfer.from = create(:user)
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'from' must be an Account, Counterparty or a Subaccount"
+        "'from' must be an Account, Counterparty, Subaccount, or Goal"
       )
       expect(xfer.reload.error_message).to eq 'invalid from_type'
       expect(xfer.canceled_at).to_not eq nil
@@ -50,7 +50,7 @@ RSpec.describe Transfers::Processor do
       xfer.to = create(:user)
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'to' must be an Account, Counterparty or a Subaccount"
+        "'to' must be an Account, Counterparty, Subaccount, or Goal"
       )
       expect(xfer.reload.error_message).to eq 'invalid to_type'
       expect(xfer.canceled_at).to_not eq nil
@@ -109,7 +109,7 @@ RSpec.describe Transfers::Processor do
 
   describe '#process' do
     before do
-      GoalLedgerItem.create!(
+      LedgerItem.create!(
         goal: xfer.from,
         credit_amount_in_cents: 500_000,
         ending_balance_in_cents: 500_000,

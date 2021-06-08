@@ -1,6 +1,6 @@
 # == Schema Information
 #
-# Table name: goals
+# Table name: subaccounts
 #
 #  id                       :bigint           not null, primary key
 #  archived_at              :datetime
@@ -10,110 +10,23 @@
 #  funded_half_at           :datetime
 #  funded_quarter_at        :datetime
 #  funded_three_quarters_at :datetime
-#  goal_type                :string           not null
 #  nickname                 :string           not null
+#  purpose                  :string           not null
 #  target_amount_in_cents   :integer
 #  target_date              :date
+#  type                     :string
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
-#  account_id               :integer          not null
+#  account_id               :bigint
 #  archiver_id              :integer
 #  creator_id               :integer          not null
 #
 # Indexes
 #
-#  index_goals_on_account_id    (account_id)
-#  index_goals_on_completed_at  (completed_at)
-#  index_goals_on_target_date   (target_date)
+#  index_subaccounts_on_completed_at  (completed_at)
+#  index_subaccounts_on_target_date   (target_date)
 #
 
-class Goal < ApplicationRecord
-  belongs_to :creator, class_name: 'User'
-  belongs_to :archiver, class_name: 'User', optional: true
-  belongs_to :account
-  has_many :user_goals
-  has_many :users, through: :user_goals
-  belongs_to :auto_source, class_name: 'Account', optional: true
-  has_many :goal_ledger_items
-  has_one :conversation, as: :source
-  has_many :comments, through: :conversation
-  has_many :incoming_recurring_transfers,
-           class_name: 'RecurringTransfer', as: :to
-
-  validates_presence_of :goal_type, :nickname, :user_ids, :creator_id
-
-  scope :active, -> { where(archived_at: nil) }
-  scope :archived, -> { where.not(archived_at: nil) }
-
-  def name
-    nickname
-  end
-
-  def active?
-    archived_at.nil?
-  end
-
-  def archived?
-    !active?
-  end
-
-  def balance_in_cents
-    goal_ledger_items.order(created_at: :desc).first&.ending_balance_in_cents ||
-      0
-  end
-
-  def can_transfer_to?(obj)
-    goal_user_ids = user_ids.map(&:to_s)
-    obj_user_ids = obj.user_ids.map(&:to_s)
-    goal_user_ids.to_set == obj_user_ids.to_set
-  end
-
-  def can_be_commented_on_by?(user)
-    user_ids.map(&:to_s).include?(user.id.to_s)
-  end
-
-  def convo_title
-    nickname
-  end
-
-  def completed?
-    completed_at.present?
-  end
-
-  def mark_complete
-    update(completed_at: Time.now.utc)
-  end
-
-  def mark_incomplete
-    update(completed_at: nil)
-  end
-
-  def notify_owners_of_target_reached
-    unless persisted? && target_amount_in_cents.to_i > 0 && funded_perc >= 100
-      return false
-    end
-    user_ids.map do |u_id|
-      ActivityEvent.create(
-        user_id: u_id.to_i,
-        event: Activity::Goals::TargetReached::EVENT,
-        meta: { id: id }
-      )
-    end
-  end
-
-  def funded_perc
-    return 100 if target_amount_in_cents.to_i == 0
-    ((balance_in_cents.to_f / target_amount_in_cents) * 100).to_i
-  end
-
-  def trigger_funding_level_check
-    return false if target_amount_in_cents.to_i == 0
-    if funded_perc >= 100
-      # inline
-      Goals::FundingNotifierJob.new.perform(id: id)
-    elsif funded_perc >= 25
-      # async
-      Goals::FundingNotifierJob.perform_later(id: id)
-    end
-  end
+class Goal < Subaccount
+  alias_attribute :goal_type, :purpose
 end

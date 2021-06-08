@@ -1138,7 +1138,7 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.datetime "funded_full_at"
     t.string "emoji"
     t.bigint "account_id"
-    t.string "subaccount_type"
+    t.string "type"
     t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
     t.index ["target_date"], name: "index_subaccounts_on_target_date"
   end

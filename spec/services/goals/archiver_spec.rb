@@ -93,7 +93,7 @@ RSpec.describe Goals::Archiver do
 
     context 'for a goal with a balance' do
       before do
-        GoalLedgerItem.create!(
+        LedgerItem.create!(
           goal: goal,
           credit_amount_in_cents: 10_000,
           ending_balance_in_cents: 10_000,

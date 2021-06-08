@@ -10,12 +10,14 @@
 #  funded_half_at           :datetime
 #  funded_quarter_at        :datetime
 #  funded_three_quarters_at :datetime
-#  subaccount_type                :string           not null
 #  nickname                 :string           not null
+#  purpose                  :string           not null
 #  target_amount_in_cents   :integer
 #  target_date              :date
+#  type                     :string
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
+#  account_id               :bigint
 #  archiver_id              :integer
 #  creator_id               :integer          not null
 #

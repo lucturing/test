@@ -6,10 +6,7 @@ describe Resolvers::Goals do
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:goal) do
-    create(
-      :goal,
-      account: account, emoji: '🌺', users: [user, partner], creator: user
-    )
+    create(:goal, emoji: '🌺', user_ids: [user.id, partner.id], creator: user)
   end
   let(:context) { { current_user: user } }
   let(:subject) do

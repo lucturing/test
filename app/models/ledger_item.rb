@@ -1,6 +1,6 @@
 # == Schema Information
 #
-# Table name: goal_ledger_items
+# Table name: ledger_items
 #
 #  id                      :bigint           not null, primary key
 #  credit_amount_in_cents  :integer          default(0), not null
@@ -9,18 +9,17 @@
 #  source_type             :string           not null
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
-#  goal_id                 :integer          not null
 #  source_id               :integer          not null
+#  subaccount_id           :integer          not null
 #
 # Indexes
 #
-#  index_goal_ledger_items_on_goal_id                    (goal_id)
-#  index_goal_ledger_items_on_source_id_and_source_type  (source_id,source_type)
+#  index_ledger_items_on_source_id_and_source_type  (source_id,source_type)
+#  index_ledger_items_on_subaccount_id              (subaccount_id)
 #
 
 class LedgerItem < ApplicationRecord
   attr_accessor :skip_funding_trigger
-
   belongs_to :subaccount
   belongs_to :source, polymorphic: true
 
@@ -36,6 +35,8 @@ class LedgerItem < ApplicationRecord
 
   after_create :trigger_funding_level_check
   after_commit :instrument_save
+
+  alias_attribute :goal, :subaccount
 
   def trigger_funding_level_check
     return if skip_funding_trigger

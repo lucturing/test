@@ -12,9 +12,9 @@
 #  funded_three_quarters_at :datetime
 #  nickname                 :string           not null
 #  purpose                  :string           not null
-#  subaccount_type          :string
 #  target_amount_in_cents   :integer
 #  target_date              :date
+#  type                     :string
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
 #  account_id               :bigint
@@ -41,7 +41,7 @@ class Subaccount < ApplicationRecord
 
   validates_presence_of :purpose, :nickname, :creator_id
 
-  scope :goal, -> { where(subaccount_type: :goal) }
+  scope :goal, -> { where(type: 'Goal') }
   scope :active, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
 
