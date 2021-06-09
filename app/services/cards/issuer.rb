@@ -1,6 +1,6 @@
 module Cards
   class Issuer
-    attr_reader :card_issue_record, :card
+    attr_reader :card_issue_record, :card, :response
 
     delegate :user, :account, to: :card_issue_record
     alias cir card_issue_record
@@ -33,13 +33,9 @@ module Cards
       end
     end
 
-    def client
-      @client ||= Vault::Client.new(context: cir.account.bank_client)
-    end
-
     def issue
-      response =
-        client.card_api.create(
+      @response =
+        account.vault_client.card_api.create(
           owner_id: owner_id,
           account_id: cir.account.tp_id,
           idempotency_key: cir.idempotency_key,
@@ -74,7 +70,7 @@ module Cards
     end
 
     def sync_cards
-      r = client.card_api.all_for_owner(owner_id: owner_id)
+      r = account.vault_client.card_api.all_for_owner(owner_id: owner_id)
       data = r.to_h.dig(:data, :data) || []
       data.map { |card_info| create_card(card_info) }
     end
