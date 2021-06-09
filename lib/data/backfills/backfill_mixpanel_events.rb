@@ -12,7 +12,7 @@ http.use_ssl = true
 request = Net::HTTP::Post.new(url)
 request['Accept'] = 'text/plain'
 request['Content-Type'] = 'application/x-www-form-urlencoded'
-month = Date.parse('2021-05-01')
+month = Date.parse('2021-04-01')
 base =
   AnalyticsEvent.where(created_at: month.beginning_of_month..month.end_of_month)
     .order(created_at: :desc)
@@ -24,7 +24,9 @@ total_pages = (total_count.to_f / limit).ceil
 page = 0
 
 while page <= total_pages
-  puts "#{page} / #{total_pages}"
+  puts "#{page} / #{total_pages} - #{
+         '%.1f' % ((page.to_f / total_pages) * 100)
+       }%"
   event_data = []
   base.limit(limit).offset(offset).includes(user: :analytics_profile)
     .map do |evt|
