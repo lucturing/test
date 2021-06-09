@@ -399,7 +399,7 @@ describe Mutations::CreateTransfer do
       #   expect(xfer['transactions']).to be_empty
       #   expect(errors).to eq [
       #        {
-      #          'message' => "Subaccount #{from.id} was unable to be transferred from",
+      #          'message' => "Goal #{from.id} was unable to be transferred from",
       #          'path' => %w[attributes from]
       #        }
       #      ]

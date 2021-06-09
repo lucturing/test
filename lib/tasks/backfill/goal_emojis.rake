@@ -13,7 +13,7 @@ namespace :backfill do
       'college' => '🎓',
       'custom' => '💾'
     }
-    Subaccount.find_each do |goal|
+    Goal.find_each do |goal|
       goal.update!(emoji: mapping[goal.purpose]) if goal.emoji.blank?
     end
   end

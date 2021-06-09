@@ -15,11 +15,11 @@ module Resolvers
         ::Transfer.where(creator_id: user_ids, to: account)
       ).or(
         ::Transfer.where(
-          creator_id: user_ids, from_type: 'Counterparty', to_type: 'Subaccount'
+          creator_id: user_ids, from_type: 'Counterparty', to_type: 'Goal'
         )
       ).or(
         ::Transfer.where(
-          creator_id: user_ids, from_type: 'Subaccount', to_type: 'Counterparty'
+          creator_id: user_ids, from_type: 'Goal', to_type: 'Counterparty'
         )
       ).includes(:trans).not_completed
     end

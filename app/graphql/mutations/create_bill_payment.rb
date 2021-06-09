@@ -42,8 +42,8 @@ module Mutations
         if account_id
           current_user.accounts.find_by(id: account_id)
         elsif from_type && from_id
-          if from_type == 'Subaccount'
-            Subaccount.find_by(
+          if from_type == 'Goal'
+            Goal.find_by(
               creator: [current_user, current_user&.partner].compact,
               id: from_id
             )

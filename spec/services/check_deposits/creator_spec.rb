@@ -55,14 +55,14 @@ RSpec.describe CheckDeposits::Creator do
 
     it 'returns the goal if the to_type is a goal' do
       args[:to_id] = goal.id
-      args[:to_type] = 'Subaccount'
+      args[:to_type] = 'Goal'
       expect(creator.to_obj).to eq goal
     end
 
     it 'returns nil if the to_type is a goal that the user doesnt have access to' do
       goal.update(account: create(:account))
       args[:to_id] = goal.id
-      args[:to_type] = 'Subaccount'
+      args[:to_type] = 'Goal'
       expect(creator.to_obj).to eq nil
     end
   end

@@ -24,8 +24,7 @@ module Activity
       end
 
       def goal
-        @goal ||=
-          transfer.from_type == 'Subaccount' ? transfer.from : transfer.to
+        @goal ||= transfer.from_type == 'Goal' ? transfer.from : transfer.to
       end
 
       def title

@@ -23,8 +23,8 @@ module Transfers
         end
       end
 
-      # For Subaccount -> Checking: adjust goal ledger for the debit, the credit is auto-available from reducing savings goals
-      # For Checking -> Subaccount: adjust goal ledger for the credit, the debit is auto-tracked from increasing savings goals
+      # For Goal -> Checking: adjust goal ledger for the debit, the credit is auto-available from reducing savings goals
+      # For Checking -> Goal: adjust goal ledger for the credit, the debit is auto-tracked from increasing savings goals
       def process
         validate_transfer
         create_trans

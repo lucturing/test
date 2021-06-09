@@ -10,7 +10,7 @@ RSpec.describe Alerts::Comment do
     )
   end
   let!(:partner) { user.partner }
-  let!(:conversation) { create(:conversation, subject: 'Family Subaccount') }
+  let!(:conversation) { create(:conversation, subject: 'Family Goal') }
   let!(:user_convo) do
     create(:user_conversation, conversation: conversation, user: user)
   end
@@ -124,7 +124,7 @@ RSpec.describe Alerts::Comment do
           event: 'new_comment',
           source: conversation,
           title: 'New 💌 from Dave',
-          subtitle: "Family Subaccount\nI made dis",
+          subtitle: "Family Goal\nI made dis",
           meta: meta
         )
       end
@@ -164,7 +164,7 @@ RSpec.describe Alerts::Comment do
         }.to(
           {
             title: 'New 💌 from Dave',
-            subtitle: "Family Subaccount\nI made dis",
+            subtitle: "Family Goal\nI made dis",
             dismissed_at: nil,
             actioned_at: nil,
             deleted_at: nil,
@@ -198,7 +198,7 @@ RSpec.describe Alerts::Comment do
           }.to(
             {
               title: 'New 💌 from Dave',
-              subtitle: '2 new messages about Family Subaccount'
+              subtitle: '2 new messages about Family Goal'
             }
           )
         end
@@ -230,7 +230,7 @@ RSpec.describe Alerts::Comment do
           event: 'new_comment',
           source: conversation,
           title: 'New 💌 from Dave',
-          subtitle: "Family Subaccount\nI made dis",
+          subtitle: "Family Goal\nI made dis",
           meta: meta
         )
       end

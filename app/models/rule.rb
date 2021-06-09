@@ -70,7 +70,7 @@ class Rule < ApplicationRecord
     elsif field == 'category_id'
       Category.find_by(id: id)
     elsif field == 'goal_id'
-      Subaccount.find_by(id: id)
+      Goal.find_by(id: id)
     else
       nil
     end

@@ -4,7 +4,7 @@ RSpec.shared_examples 'an alert state modifier' do |modifier_method|
       create :alert,
              :actionable,
              title: 'New 💌 from Freddo',
-             subtitle: "Family Subaccount\nI made dis",
+             subtitle: "Family Goal\nI made dis",
              user: partner,
              event: event.event,
              meta: meta,
@@ -42,7 +42,7 @@ RSpec.shared_examples 'an alert state modifier' do |modifier_method|
         create :alert,
                :actionable,
                title: 'New 💌 from Freddo',
-               subtitle: "Family Subaccount\nI made dis",
+               subtitle: "Family Goal\nI made dis",
                user: partner,
                event: event.event,
                meta: meta,
@@ -107,7 +107,7 @@ RSpec.shared_examples 'an alert state modifier' do |modifier_method|
       it 'replaces the related alerts copy' do
         expect { subject.send(modifier_method) }.to(
           change { alert.reload.slice(:subtitle) }.to(
-            { 'subtitle' => '2 messages about Family Subaccount' }
+            { 'subtitle' => '2 messages about Family Goal' }
           )
         )
       end
@@ -132,7 +132,7 @@ RSpec.shared_examples 'an alert state modifier' do |modifier_method|
         create :alert,
                :actionable,
                title: 'New 💌 from Freddo',
-               subtitle: "Family Subaccount\nbeep",
+               subtitle: "Family Goal\nbeep",
                user: partner,
                event: event.event,
                meta: meta,
@@ -185,8 +185,8 @@ RSpec.shared_examples 'an alert state modifier' do |modifier_method|
         it 'replaces the related alerts copy' do
           expect { subject.send(modifier_method) }.to(
             change { alert.reload.slice(:subtitle) }.from(
-              { 'subtitle' => "Family Subaccount\nI made dis" }
-            ).to({ 'subtitle' => '2 messages about Family Subaccount' })
+              { 'subtitle' => "Family Goal\nI made dis" }
+            ).to({ 'subtitle' => '2 messages about Family Goal' })
           )
         end
       end

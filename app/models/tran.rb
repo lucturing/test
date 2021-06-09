@@ -195,7 +195,7 @@ class Tran < ApplicationRecord
     elsif bill_payment_id
       'BillPayment'
     elsif goal_id
-      'Subaccount'
+      'Goal'
     else
       nil
     end

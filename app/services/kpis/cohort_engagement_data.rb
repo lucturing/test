@@ -135,7 +135,7 @@ module Kpis
       @active_goals_per_couple_collection = []
       relationships.map do |rel|
         @active_goals_per_couple_collection <<
-          Subaccount.where(creator_id: rel.user_ids).includes(:ledger_items)
+          Goal.where(creator_id: rel.user_ids).includes(:ledger_items)
             .select { |g| g.balance_in_cents > 0 }.count
       end
       @active_goals_per_couple_collection

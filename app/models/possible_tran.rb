@@ -135,7 +135,7 @@ class PossibleTran < ApplicationRecord
     elsif bill_payment_id
       prediction_item.source&.bill_id ? 'BillPayment' : 'Checkbook'
     elsif goal_id
-      'Subaccount'
+      'Goal'
     else
       prediction_item.code == 'paycheck' ? 'DirectDeposit' : 'Transaction'
     end

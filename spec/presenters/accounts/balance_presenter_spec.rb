@@ -91,7 +91,7 @@ RSpec.describe Accounts::BalancePresenter do
       source: source
     )
     allow(account).to receive(:goals).and_return(
-      Subaccount.where(id: [goal.id, goal2.id])
+      Goal.where(id: [goal.id, goal2.id])
     )
   end
 

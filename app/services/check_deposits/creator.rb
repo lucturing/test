@@ -102,7 +102,7 @@ module CheckDeposits
       @to_obj ||=
         if to_type == 'Account'
           user.accounts.last
-        elsif to_type == 'Subaccount'
+        elsif to_type == 'Goal'
           user.goals.find_by(id: to_id)
         else
           nil

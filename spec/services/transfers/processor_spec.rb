@@ -58,7 +58,7 @@ RSpec.describe Transfers::Processor do
 
   describe '#handler' do
     it 'returns the correct handler for a goal to goal transfer' do
-      xfer.to = Subaccount.new
+      xfer.to = Goal.new
       expect(subject.handler).to eq Transfers::Handlers::Book
     end
 
@@ -68,7 +68,7 @@ RSpec.describe Transfers::Processor do
 
     it 'returns the correct handler for an account to a goal transfer' do
       xfer.from = account
-      xfer.to = Subaccount.new
+      xfer.to = Goal.new
       expect(subject.handler).to eq Transfers::Handlers::Book
     end
 

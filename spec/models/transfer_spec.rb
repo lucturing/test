@@ -370,9 +370,7 @@ RSpec.describe Transfer, type: :model do
       Disbursement.create(
         source: recurring,
         creator: user,
-        effects: [
-          { to_id: goal.id, to_type: 'Subaccount', amount_in_cents: 2500 }
-        ]
+        effects: [{ to_id: goal.id, to_type: 'Goal', amount_in_cents: 2500 }]
       )
       expect { subject.save }.to change(subject.disbursements, :count).by(1)
       expect(subject.disbursements.first.id).to_not eq nil
@@ -380,9 +378,7 @@ RSpec.describe Transfer, type: :model do
       expect(subject.disbursements.first.creator).to eq user
       expect(subject.disbursements.first.effects).to eq [
            {
-             'to_id' => goal.id,
-             'to_type' => 'Subaccount',
-             'amount_in_cents' => 2500
+             'to_id' => goal.id, 'to_type' => 'Goal', 'amount_in_cents' => 2500
            }
          ]
     end
@@ -392,9 +388,7 @@ RSpec.describe Transfer, type: :model do
         Disbursement.new(
           source: subject,
           creator: user,
-          effects: [
-            { to_id: goal.id, to_type: 'Subaccount', amount_in_cents: 2500 }
-          ]
+          effects: [{ to_id: goal.id, to_type: 'Goal', amount_in_cents: 2500 }]
         )
       subject.save
       expect(subject.disbursements.length).to eq 1

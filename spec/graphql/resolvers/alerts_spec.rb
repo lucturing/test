@@ -130,7 +130,7 @@ describe Resolvers::Alerts do
                    'goalType' => 'custom',
                    'targetAmountInCents' => goal.target_amount_in_cents,
                    'targetDate' => goal.target_date.to_s,
-                   'transferrableType' => 'Subaccount'
+                   'transferrableType' => 'Goal'
                  },
                  'status' => 'active'
                }

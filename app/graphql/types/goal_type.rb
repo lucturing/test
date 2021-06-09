@@ -32,7 +32,7 @@ module Types
           null: true
     field :transferrable_type, String, null: true
     def transferrable_type
-      'Subaccount'
+      'Goal'
     end
 
     field :completed_at, String, null: true

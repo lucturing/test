@@ -519,7 +519,7 @@ RSpec.describe RecurringTransfers::Creator do
       end
 
       it 'returns nil if the user doesnt have access to the subaccount' do
-        expect(user).to receive(:subaccounts).and_return Subaccount.none
+        expect(user).to receive(:subaccounts).and_return Goal.none
         expect(
           creator.obj_for_type(type: subaccount.class.to_s, id: subaccount.id)
         ).to eq nil

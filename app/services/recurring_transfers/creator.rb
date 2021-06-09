@@ -57,19 +57,19 @@ module RecurringTransfers
           if from_type == 'Counterparty'
             if to_type == 'Account'
               obj.to.issue_cards unless obj.to.cards_issued?
-            elsif to_type == 'Subaccount'
+            elsif to_type == 'Goal'
               account = obj.creator.accounts.last
               account.issue_cards unless account.cards_issued?
             end
           end
 
           if !no_notify && obj.creator.partner &&
-               (from_type == 'Subaccount' || to_type == 'Subaccount')
+               (from_type == 'Goal' || to_type == 'Goal')
             ActivityEvent.create(
               event: Activity::Goals::RecurringTransferCreated::EVENT,
               user: obj.creator.partner,
               meta: {
-                id: to_type == 'Subaccount' ? to_id : from_id,
+                id: to_type == 'Goal' ? to_id : from_id,
                 recurring_transfer_id: obj.id
               }
             )

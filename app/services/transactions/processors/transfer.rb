@@ -73,8 +73,8 @@ module Transactions
 
           disb = transfer.disbursements.first
 
-          if disb.effects.one? && disb.effects.first['to_type'] == 'Subaccount'
-            goal = Subaccount.find_by(id: disb.effects.first['to_id'])
+          if disb.effects.one? && disb.effects.first['to_type'] == 'Goal'
+            goal = Goal.find_by(id: disb.effects.first['to_id'])
             return goal ? goal.nickname : transfer.to.nickname
           else
             return 'Zeta'

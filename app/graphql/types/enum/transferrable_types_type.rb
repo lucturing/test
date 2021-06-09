@@ -6,7 +6,7 @@ module Types
 
       value 'Account'
       value 'Counterparty'
-      value 'Subaccount'
+      value 'Goal'
     end
   end
 end
