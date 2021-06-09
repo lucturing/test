@@ -12,7 +12,7 @@ module Vault
         end
 
         def all_for_owner(owner_id:)
-          client.get("#{RESOURCE}/#{owner_id}/#{RESOURCE_SUFFIX}")
+          client.get(resource: "#{RESOURCE}/#{owner_id}/#{RESOURCE_SUFFIX}")
         end
 
         def create(owner_id:, account_id:, idempotency_key:, card_type: 'debit')

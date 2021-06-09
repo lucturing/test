@@ -46,7 +46,7 @@ module Cards
           card_type: 'debit'
         )
 
-      if response && response.data.id.present?
+      if response && response.data&.id.present?
         @card = create_card(response.data)
         if @card && @card.persisted?
           ActivityEvent.create(
@@ -74,7 +74,7 @@ module Cards
     end
 
     def sync_cards
-      r = client.all_for_owner(owner_id: owner_id)
+      r = client.card_api.all_for_owner(owner_id: owner_id)
       data = r.to_h.dig(:data, :data) || []
       data.map { |card_info| create_card(card_info) }
     end
