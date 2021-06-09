@@ -16,8 +16,6 @@
 #  index_person_applications_on_user_id      (user_id)
 #
 class PersonApplication < ApplicationRecord
-  DEFAULT_BANK_CLIENT = 'miser'
-  FBO_BANK_CLIENT = 'fbo'
   belongs_to :user
 
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }

@@ -38,7 +38,7 @@ module Mutations
             PersonApplications::Submitter.new(
               person_application:
                 target.person_applications.create(
-                  bank_client: PersonApplication::FBO_BANK_CLIENT # @todo - swap back to miser
+                  bank_client: Vault::Client::TP_MISER_KEY
                 )
             )
           submitter.process
