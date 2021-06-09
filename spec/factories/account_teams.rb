@@ -9,8 +9,9 @@
 #
 # Indexes
 #
-#  index_account_teams_on_account_id  (account_id)
-#  index_account_teams_on_team_id     (team_id)
+#  index_account_teams_on_account_id              (account_id)
+#  index_account_teams_on_account_id_and_team_id  (account_id,team_id) UNIQUE
+#  index_account_teams_on_team_id                 (team_id)
 #
 # Foreign Keys
 #

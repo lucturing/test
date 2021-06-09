@@ -30,4 +30,5 @@
 
 class Goal < Subaccount
   alias_attribute :goal_type, :purpose
+  has_many :user_goals
 end
