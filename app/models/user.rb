@@ -105,7 +105,7 @@ class User < ApplicationRecord
   has_many :survey_responses
   has_many :person_applications
   has_many :subaccounts, through: :accounts
-  has_many :goals, -> { goal }, through: :accounts, source: :subaccounts
+  has_many :goals, through: :accounts
 
   %i[
     first_name

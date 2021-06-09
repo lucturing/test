@@ -59,8 +59,9 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.integer "account_id", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.string "role", null: false
     t.string "tp_owner_id"
+    t.string "role", default: "owner"
+    t.index ["tp_owner_id"], name: "index_account_ownerships_on_tp_owner_id"
     t.index ["user_id", "account_id"], name: "index_account_ownerships_on_user_id_and_account_id", unique: true
   end
 
@@ -1137,8 +1138,9 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.datetime "funded_three_quarters_at"
     t.datetime "funded_full_at"
     t.string "emoji"
-    t.bigint "account_id"
+    t.integer "account_id"
     t.string "type"
+    t.index ["account_id"], name: "index_subaccounts_on_account_id"
     t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
     t.index ["target_date"], name: "index_subaccounts_on_target_date"
   end
