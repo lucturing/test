@@ -47,11 +47,12 @@
 #
 FactoryBot.define do
   factory :external_account do
+    association(:account)
+    association(:creator, factory: :user)
     plaid_institution_id { 'MyString' }
     plaid_access_token { 'MyString' }
     plaid_id { 'MyString' }
     plaid_public_token { 'MyString' }
-    account_id { 1 }
     balance_in_cents { 1 }
     apr_percentage_x_100 { 1 }
     apr_type { 'MyString' }
@@ -64,7 +65,6 @@ FactoryBot.define do
     last_statement_issue_date { 'MyString' }
     minimum_payment_amount_in_cents { 1 }
     next_payment_due_date { '2020-12-11' }
-    creator_id { 1 }
     plaid_webhook_id { 'MyString' }
   end
 end

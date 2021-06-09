@@ -12,7 +12,7 @@ module Activity
       def process
         return false if counterparty.nil? || counterparty.linked
 
-        title = '⚠️ Alert: Your credit card is unlinked.'
+        title = "⚠️ Alert: Your #{counterparty.name} account is unlinked."
 
         alert =
           Alert.create(
@@ -21,7 +21,7 @@ module Activity
             subtitle:
               "We lost connection to your #{
                 counterparty.name
-              } bill. Relink it to keep updating your bill reserve.",
+              } account. Relink to update.",
             event: EVENT,
             meta: meta.merge(grouping: 'counterparties')
           )

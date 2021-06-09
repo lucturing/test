@@ -79,11 +79,8 @@ module ExternalAccounts
           PlaidApi::Liabilities.new.retrieve(
             access_token: obj.plaid_access_token
           )
-      rescue Plaid::ItemError
-        obj.update(linked: false)
-        return {}
-      rescue Plaid::InvalidInputError
-        obj.update(linked: false)
+      rescue Plaid::ItemError, Plaid::InvalidInputError
+        obj.flag_unlinked if obj.linked?
         return {}
       end
     end

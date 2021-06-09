@@ -8,9 +8,7 @@ RSpec.describe Activity::Counterparties::Unlinked do
   end
   let(:event) do
     ActivityEvent.new(
-      user: user,
-      event: Activity::Counterparties::Unlinked::EVENT,
-      meta: { id: counterparty.id }
+      user: user, event: described_class::EVENT, meta: { id: counterparty.id }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -21,25 +19,23 @@ RSpec.describe Activity::Counterparties::Unlinked do
     )
   end
 
-  describe 'contants' do
+  describe 'constants' do
     it 'has the correct value for EVENT' do
-      expect(
-        Activity::Counterparties::Unlinked::EVENT
-      ).to eq 'counterparty_unlinked'
+      expect(described_class::EVENT).to eq 'counterparty_unlinked'
     end
   end
 
   describe '#process' do
     it_behaves_like 'an activity that creates an alert' do
-      let(:title) { '⚠️ Alert: Your credit card is unlinked.' }
+      let(:title) { '⚠️ Alert: Your Awesome account is unlinked.' }
       let(:body) do
-        'We lost connection to your Awesome bill. Relink it to keep updating your bill reserve.'
+        'We lost connection to your Awesome account. Relink to update.'
       end
       let(:meta) { event.meta.merge(grouping: 'counterparties') }
     end
 
     it_behaves_like 'an activity that creates a push notification' do
-      let(:title) { '⚠️ Alert: Your credit card is unlinked.' }
+      let(:title) { '⚠️ Alert: Your Awesome account is unlinked.' }
       let(:body) { 'Tap for more details' }
       let(:meta) do
         event.meta.merge(alert_id: alert.id, grouping: 'counterparties')
@@ -58,6 +54,10 @@ RSpec.describe Activity::Counterparties::Unlinked do
       counterparty.update(linked: true)
       expect(PushNotifications::Creator).to_not receive(:new)
       expect(subject.process).to eq false
+    end
+
+    it_behaves_like 'it creates a todo alert' do
+      let(:cta) { 'Relink' }
     end
   end
 
