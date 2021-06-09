@@ -277,9 +277,8 @@ RSpec.describe Transfers::Processor do
 
     before do
       Timecop.freeze(nowish)
-      allow(Treasury::Ach).to receive_message_chain(:new, :create).and_return(
-        tp_response
-      )
+      allow(Vault::Client).to receive_message_chain(:new, :ach_api, :create)
+        .and_return(tp_response)
     end
     after { Timecop.return }
 

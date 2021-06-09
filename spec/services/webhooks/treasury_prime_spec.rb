@@ -159,12 +159,16 @@ RSpec.describe Webhooks::TreasuryPrime do
       end
 
       context 'a found object' do
-        let(:obj) { build(:user, tp_id: 'abc123') }
-        let(:obj_id) { obj.tp_id }
+        let(:obj) do
+          build(:person_application, external_id: 'abc123', user: build(:user))
+        end
+        let(:obj_id) { 'abc123' }
 
         it 'updates it' do
-          expect(obj).to receive(:update_from_tp)
-          expect(User).to receive(:find_by).with(tp_id: 'abc123').and_return obj
+          expect(obj.user).to receive(:update_from_tp)
+          expect(PersonApplication).to receive(:find_by).with(
+            external_id: 'abc123'
+          ).and_return obj
           subject.process
         end
       end

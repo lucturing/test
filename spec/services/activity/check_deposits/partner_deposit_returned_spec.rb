@@ -2,12 +2,9 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::CheckDeposits::PartnerDepositReturned do
-  let!(:sansa) do
-    create :user,
-           :with_partner,
-           pfm_user: create(:pfm_user, first_name: 'Sansa')
-  end
-  let(:user) { sansa.partner }
+  let(:account) { create(:account) }
+  let!(:sansa) { account.users.first }
+  let(:user) { account.users.last }
   let(:event) do
     ActivityEvent.new(
       user: user,
@@ -16,14 +13,15 @@ RSpec.describe Activity::CheckDeposits::PartnerDepositReturned do
     )
   end
   let(:check_deposit) do
-    create :check_deposit, creator: sansa, amount_in_cents: 3000
+    create :check_deposit,
+           creator: sansa, amount_in_cents: 3000, account: account
   end
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
     it_behaves_like 'an activity that creates an alert' do
       let(:title) { 'Alert: Check deposit issue' }
-      let(:body) { "Sansa's $30.00 check was returned." }
+      let(:body) { "#{sansa.first_name}'s $30.00 check was returned." }
       let(:source) { check_deposit }
       let(:meta) { event.meta.merge(grouping: 'check_deposit') }
     end

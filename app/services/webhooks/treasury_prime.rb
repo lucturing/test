@@ -43,7 +43,7 @@ module Webhooks
         elsif event == 'counterparty.update'
           Counterparty.find_by(tp_id: obj_id)
         elsif event == 'person.update'
-          User.find_by(tp_id: obj_id)
+          PersonApplication.find_by(external_id: obj_id)&.user
         elsif event == 'setting.update'
           # nothing atm
         elsif event == 'wire.update'

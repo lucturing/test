@@ -77,10 +77,10 @@ FactoryBot.define do
     status { 'submitted' }
     mask { 1111 }
     after(:build) do |a|
-      owners = [
-        create(:user, pfm_user: create(:pfm_user)),
-        create(:user, pfm_user: create(:pfm_user))
-      ]
+      u = create(:user, pfm_user: create(:pfm_user))
+      p = create(:user, pfm_user: create(:pfm_user))
+      owners = [u, p]
+      Relationship.create_couple(user: u, partner: p)
       a.account_application =
         create(:account_application, user_ids: owners.map(&:id))
     end
