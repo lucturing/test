@@ -14,8 +14,9 @@ request['Accept'] = 'text/plain'
 request['Content-Type'] = 'application/x-www-form-urlencoded'
 month = Date.parse('2021-04-01')
 base =
-  AnalyticsEvent.where(created_at: month.beginning_of_month..month.end_of_month)
-    .order(created_at: :desc)
+  AnalyticsEvent.where('created_at < ?': month.beginning_of_month).order(
+    created_at: :desc
+  )
 total_count = base.count
 
 limit = 50
