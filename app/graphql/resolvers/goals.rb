@@ -10,7 +10,7 @@ module Resolvers
       user_account_ids = current_user.accounts.pluck(:id)
       account_ids_to_query =
         if account_ids.present?
-          [account_ids].select { |id| id.to_i.in?(user_account_ids) }
+          account_ids.select { |id| id.to_i.in?(user_account_ids) }
         else
           user_account_ids
         end
