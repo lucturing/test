@@ -20,14 +20,14 @@ module Transfers
         unless from.class.to_s.in?(%w[Counterparty Subaccount Goal])
           cancel!(msg: 'invalid from_type')
           raise Transfers::ProcessingError.new(
-                  "'from' must be an Subaccount or a Counterparty"
+                  "'from' must be a Goal, Subaccount or a Counterparty"
                 )
         end
 
         unless to.class.to_s.in?(%w[Counterparty Subaccount Goal])
           cancel!(msg: 'invalid to_type')
           raise Transfers::ProcessingError.new(
-                  "'to' must be an Subaccount or a Counterparty"
+                  "'to' must be a Goal, Subaccount or a Counterparty"
                 )
         end
 

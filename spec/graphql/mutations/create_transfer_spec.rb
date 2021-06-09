@@ -350,9 +350,7 @@ describe Mutations::CreateTransfer do
     context 'with a book transfer where the from and to cant be transferred between each other' do
       let(:to) { create(:account) }
       let!(:user) { to.users.first }
-      let!(:from) do
-        create(:goal, account: to, user_ids: [create(:user).id], creator: user)
-      end
+      let!(:from) { create(:goal, account: to, creator: user) }
       let!(:goal_adjustment) do
         from.ledger_items.create(
           credit_amount_in_cents: 500_000,
