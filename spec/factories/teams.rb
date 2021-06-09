@@ -17,6 +17,10 @@
 #
 FactoryBot.define do
   factory :team do
+    name do
+      "#{Faker::Games::DnD.alignment} #{Faker::Games::DnD.monster.pluralize}"
+    end
+    association(:creator, factory: :user)
     group_type { 'couple' }
   end
 end

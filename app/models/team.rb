@@ -23,5 +23,5 @@ class Team < ApplicationRecord
   has_many :accounts, through: :account_teams
 
   has_many :team_memberships, dependent: :destroy
-  has_many :users, through: :team_memberships
+  has_many :members, through: :team_memberships, source: :user
 end

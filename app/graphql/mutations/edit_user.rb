@@ -277,6 +277,15 @@ module Mutations
         if current_user.partner
           current_user.partner.update(team_name: args[:team_name])
         end
+
+        # TODO: Need to rework this once team name is not stored on user
+        Teams::Upserter.new(
+          current_user.teams.first,
+          name: args[:team_name],
+          accounts: current_user.accounts,
+          members: [current_user, current_user.partner].compact,
+          creator: current_user
+        ).upsert
       end
 
       if args[:timezone].present?

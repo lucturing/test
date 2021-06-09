@@ -106,6 +106,8 @@ class User < ApplicationRecord
   has_many :person_applications
   has_many :subaccounts, through: :accounts
   has_many :goals, through: :accounts
+  has_many :team_memberships
+  has_many :teams, through: :team_memberships
 
   %i[
     first_name
