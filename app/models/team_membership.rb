@@ -18,6 +18,8 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class TeamMembership < ApplicationRecord
+  attribute :role, :string, default: 'owner'
+
   belongs_to :team
   belongs_to :user
 end

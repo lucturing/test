@@ -1,0 +1,18 @@
+class BackfillTeams < ActiveRecord::Migration[6.1]
+  def up
+    Account.find_each do |account|
+      primary_user = account.users.find_by(user_type: 'primary')
+      team_name = primary_user.team_name
+      team =
+        Team.create!(
+          name: team_name, group_type: 'couple', creator: primary_user
+        )
+      team.accounts << account
+      team.users << account.users
+    end
+  end
+
+  def down
+    Team.destroy_all
+  end
+end

@@ -3,6 +3,7 @@
 # Table name: accounts
 #
 #  id                             :bigint           not null, primary key
+#  bank_client                    :string           default("miser"), not null
 #  bill_reserve_target_in_cents   :integer          default(0), not null
 #  bill_reserve_window_days       :integer          default(14), not null
 #  cards_issued_at                :datetime
@@ -27,6 +28,7 @@
 #  mask                           :integer
 #  name                           :string
 #  possible_close_date            :date
+#  product_code                   :string           default("personal_checking"), not null
 #  status                         :string           not null
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean

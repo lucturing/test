@@ -10,5 +10,7 @@ class UpdateAccountsGoalsAndLedgerItems < ActiveRecord::Migration[6.1]
     add_column :account_ownerships, :role, :string, default: 'owner'
 
     drop_table :user_goals, {}
+
+    Subaccount.update_all(type: 'Goal')
   end
 end

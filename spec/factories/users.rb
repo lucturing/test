@@ -83,6 +83,9 @@ FactoryBot.define do
         account = create(:account)
         account.account_ownerships.destroy_all
         Accounts::OwnerAssigner.new(account: account, user: u).process
+        if u.partner.present?
+          Accounts::OwnerAssigner.new(account: account, user: u.partner).process
+        end
       end
     end
   end

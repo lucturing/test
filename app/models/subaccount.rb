@@ -17,12 +17,13 @@
 #  type                     :string
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
-#  account_id               :bigint
+#  account_id               :integer
 #  archiver_id              :integer
 #  creator_id               :integer          not null
 #
 # Indexes
 #
+#  index_subaccounts_on_account_id    (account_id)
 #  index_subaccounts_on_completed_at  (completed_at)
 #  index_subaccounts_on_target_date   (target_date)
 #

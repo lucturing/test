@@ -16,9 +16,12 @@
 #  fk_rails_...  (creator_id => users.id)
 #
 class Team < ApplicationRecord
-  has_many :account_teams
+  attribute :group_type, :string, default: 'couple'
+  belongs_to :creator, class_name: 'User', foreign_key: :creator_id
+
+  has_many :account_teams, dependent: :destroy
   has_many :accounts, through: :account_teams
 
-  has_many :team_memberships
+  has_many :team_memberships, dependent: :destroy
   has_many :users, through: :team_memberships
 end
