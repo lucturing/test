@@ -37,7 +37,11 @@ module Rules
     end
 
     def regexp_match?
-      (matchable_name =~ /#{matcher_criteria}/) != nil
+      begin
+        (matchable_name =~ /#{matcher_criteria}/) != nil
+      rescue StandardError
+        false
+      end
     end
 
     def pipe_match?

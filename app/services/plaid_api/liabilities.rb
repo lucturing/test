@@ -2,10 +2,10 @@ module PlaidApi
   class Liabilities < Base
     def retrieve(access_token:)
       liabilities_api.get(access_token)
-    rescue Plaid::ItemError => e
-      return {}
-    rescue Plaid::InvalidInputError => e
-      return {}
+    end
+
+    def reset_sandbox_login(token:)
+      sandbox_item_api(keyset: 'zeta').reset_login(token)
     end
   end
 end

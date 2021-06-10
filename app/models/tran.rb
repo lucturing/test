@@ -44,27 +44,29 @@
 #
 # Indexes
 #
-#  index_trans_on_account_id                  (account_id)
-#  index_trans_on_applied_rule_ids            (applied_rule_ids) USING gin
-#  index_trans_on_bill_payment_id             (bill_payment_id)
-#  index_trans_on_category_id                 (category_id)
-#  index_trans_on_check_deposit_id            (check_deposit_id)
-#  index_trans_on_code                        (code)
-#  index_trans_on_direct_deposit              (direct_deposit)
-#  index_trans_on_display_date                (display_date)
-#  index_trans_on_goal_id                     (goal_id)
-#  index_trans_on_occurred_at                 (occurred_at)
-#  index_trans_on_pending                     (pending)
-#  index_trans_on_processed_data_at           (processed_data_at)
-#  index_trans_on_processed_notifications_at  (processed_notifications_at)
-#  index_trans_on_tp_id                       (tp_id) UNIQUE
-#  index_trans_on_tp_type                     (tp_type)
-#  index_trans_on_type_source                 (type_source)
-#  index_trans_on_vendor_matcher_id           (vendor_matcher_id)
+#  index_trans_on_account_id                   (account_id)
+#  index_trans_on_applied_rule_ids             (applied_rule_ids) USING gin
+#  index_trans_on_bill_payment_id              (bill_payment_id)
+#  index_trans_on_category_id                  (category_id)
+#  index_trans_on_check_deposit_id             (check_deposit_id)
+#  index_trans_on_code                         (code)
+#  index_trans_on_direct_deposit               (direct_deposit)
+#  index_trans_on_display_date                 (display_date)
+#  index_trans_on_display_date_and_created_at  (display_date,created_at)
+#  index_trans_on_goal_id                      (goal_id)
+#  index_trans_on_occurred_at                  (occurred_at)
+#  index_trans_on_pending                      (pending)
+#  index_trans_on_processed_data_at            (processed_data_at)
+#  index_trans_on_processed_notifications_at   (processed_notifications_at)
+#  index_trans_on_tp_id                        (tp_id) UNIQUE
+#  index_trans_on_tp_type                      (tp_type)
+#  index_trans_on_type_source                  (type_source)
+#  index_trans_on_vendor_matcher_id            (vendor_matcher_id)
 #
 
 class Tran < ApplicationRecord
   DEFAULT_CATEGORY = 'other expense'
+  DEPOSIT_HEURISTIC = '%zeta ext%'
   attr_accessor :editor
 
   belongs_to :account
@@ -87,8 +89,8 @@ class Tran < ApplicationRecord
   scope :pending, -> { where(pending: true) }
   scope :posted, -> { where(pending: false) }
 
-  scope :credit, -> { where('amount_in_cents > ?', 0) }
-  scope :debit, -> { where('amount_in_cents < ?', 0) }
+  scope :credit, -> { where('trans.amount_in_cents > ?', 0) }
+  scope :debit, -> { where('trans.amount_in_cents < ?', 0) }
 
   scope :not_hold, -> { where.not(tp_type: 'hold') }
   scope :hold,
@@ -96,6 +98,16 @@ class Tran < ApplicationRecord
   scope :real, -> { where.not(tp_id: nil) }
   scope :direct_deposit, -> { where(direct_deposit: true) }
   scope :from_card, -> { where(type_source: 'card') }
+  scope :unprocessed, -> { where(processed_notifications_at: nil) }
+
+  scope :for_withdrawal_transfers,
+        lambda {
+          debit.joins(:transfer).where(transfer: { to_type: 'Counterparty' })
+        }
+  scope :for_deposit_transfers,
+        lambda {
+          credit.joins(:transfer).where(transfer: { from_type: 'Counterparty' })
+        }
 
   before_create :set_display_date
   before_create :ensure_category

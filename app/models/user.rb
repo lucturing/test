@@ -69,6 +69,7 @@ class User < ApplicationRecord
   ONBOARDING_STATUSES = {
     completed: 'completed', pending_partner: 'pending_partner', error: 'error'
   }
+  DEFAULT_ANALYTICS_TARGET = 'mixpanel'
   attr_accessor :do_not_email_create
 
   belongs_to :pfm_user
@@ -76,8 +77,9 @@ class User < ApplicationRecord
   belongs_to :locked_by, optional: true, polymorphic: true
   belongs_to :cohort, optional: true
 
-  has_one :profile
-  has_many :alerts
+  has_one :profile, dependent: :destroy
+  has_one :analytics_profile, dependent: :destroy
+  has_many :alerts, dependent: :destroy
   has_many :invitations, foreign_key: :sender_id
   has_many :authored_comments, foreign_key: :creator_id, class_name: 'Comment'
   has_many :user_conversations
@@ -98,7 +100,7 @@ class User < ApplicationRecord
   has_many :email_logs
   has_many :check_deposits, as: :creator
   has_many :card_issue_records
-  has_many :external_accounts, as: :creator
+  has_many :external_accounts, foreign_key: :creator_id
   has_many :device_registrations
   has_many :survey_responses
   has_many :user_goals
@@ -120,6 +122,7 @@ class User < ApplicationRecord
   before_create :set_verification_code
   before_create :set_cohort
   after_create :set_pfm_flag
+  after_save :touch_analytics
 
   ADMINS = {
     kevin: 'kevin@askzeta.com',
@@ -142,6 +145,10 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def touch_analytics
+    analytics_profile.touch if analytics_profile
   end
 
   def login_locked?
@@ -317,10 +324,23 @@ class User < ApplicationRecord
 
   def initialize_identity
     return unless pfm_user
-    pfm_user.reportable_identity =
-      PfmIdentity.create(source_type: 'User', source_id: pfm_user.id)
-  rescue ActiveRecord::RecordNotUnique
-    pfm_user.identity
+    identity =
+      begin
+        PfmIdentity.create(source_type: 'User', source_id: pfm_user.id)
+      rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
+        pfm_user.identity
+      end
+    pfm_user.reportable_identity = identity
+    begin
+      unless analytics_profile
+        create_analytics_profile(
+          external_id: identity.reload.global_id,
+          sync_target: DEFAULT_ANALYTICS_TARGET
+        )
+      end
+    rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
+      analytics_profile
+    end
   end
 
   def reportable_identity
@@ -443,5 +463,9 @@ class User < ApplicationRecord
 
   def formatted_timezone
     ActiveSupport::TimeZone[timezone]&.to_s if timezone.present?
+  end
+
+  def first_product
+    pfm_user.claimed_on && pfm_user.claimed_on < created_at ? 'MM' : 'JC'
   end
 end

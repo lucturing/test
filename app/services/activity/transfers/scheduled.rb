@@ -12,9 +12,8 @@ module Activity
       def process
         return unless transfer && user.push_partner_alerts
         return if user.id == transfer.creator_id || transfer.book?
-
         adj = transfer.to_type == 'Counterparty' ? 'withdrawal' : 'deposit'
-        title = "#{transfer.creator.first_name} setup a #{adj}"
+        title = "#{transfer.creator.first_name} set up a #{adj}"
         body =
           "#{transfer.creator.first_name} setup a #{
             transfer.frequency.humanize.downcase
@@ -26,14 +25,22 @@ module Activity
             "from #{transfer.from.plaid_institution_name || 'your bank'}."
           end
 
-        body += ' Tap to view.'
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle: body,
+            event: event,
+            source: transfer,
+            meta: meta.merge(grouping: 'transfers')
+          )
 
         PushNotifications::Creator.new(
           user: user,
           title: title,
-          body: body,
+          body: 'Tap for more details.',
           event: EVENT,
-          meta: meta.merge(grouping: 'transfers')
+          meta: meta.merge(alert_id: alert.id, grouping: 'transfers')
         ).create
       end
 

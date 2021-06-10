@@ -10,13 +10,13 @@ class ExpoAdapter
       priority: priority,
       data: data.merge(type: type, title: deliverable_title(title), body: body)
     }
-    if data && data.with_indifferent_access['badge_count']
+    if data.with_indifferent_access['badge_count']
       args[:badge] = data.with_indifferent_access['badge_count']
     end
 
-    response = handle_delivery_and_log(args: args, rollup: rollup)
-    single_response = response[0] || {}
-    successful = single_response['status'] == 'ok'
+    handler = handle_delivery_and_log(args: args, rollup: rollup)
+
+    successful = handler.present? && handler.errors.blank?
     log_analytics(rollup) if successful && rollup
     successful
   end
@@ -37,6 +37,7 @@ class ExpoAdapter
     AnalyticsEvent.create(
       reportable_identity_id: rollup.user.reportable_identity.id,
       name: 'push-notification-sent',
+      user: rollup.user,
       data: { type: rollup.event },
       target: 'mixpanel',
       source: 'ignore'
@@ -46,25 +47,62 @@ class ExpoAdapter
   private
 
   def handle_delivery_and_log(args:, rollup: nil)
-    begin
-      response = client.publish([args])
-    rescue JSON::ParserError, Exponent::Push::UnknownError => e # Expo gateway times out, we get a 502.
-      response = { exception: e, action: 'none' }
-    rescue Exponent::Push::DeviceNotRegisteredError => e
-      response = { exception: e, action: 'deactivating token' }
-      device_token = DeviceToken.find_by(token: args[:to])&.deactivate!
-    rescue Exponent::Push::InvalidCredentialsError => e
-      raise e if ENV['SERVER_ENV'] == 'production'
-    end
+    client.send_messages([args]).tap do |handler|
+      if handler.errors?
+        handler.errors.each do |error|
+          case error
+          when Exponent::Push::InvalidCredentialsError
+            raise error if ENV['SERVER_ENV'] == 'production'
+          when Exponent::Push::DeviceNotRegisteredError
+            PushNotificationLog.create(
+              payload: args,
+              response: { exception: error, action: 'deactivating token' },
+              token: args[:to],
+              push_rollup_id: rollup&.id
+            )
+          when JSON::ParserError
+            PushNotificationLog.create(
+              payload: args,
+              response: { exception: error, action: 'none' },
+              token: args[:to],
+              push_rollup_id: rollup&.id
+            )
+          when Exponent::Push::UnknownError
+            PushNotificationLog.create(
+              payload: args,
+              response: { exception: err, response: response, action: 'none' },
+              token: args[:to],
+              push_rollup_id: rollup&.id
+            )
+            response = handler.response.try(:body) || handler.response
+            if ENV['SERVER_ENV'] != 'development'
+              Raven.capture_message(error, extra: response, level: :debug)
+            end
+          else
+            Raven.capture_message(error) if ENV['SERVER_ENV'] != 'development'
+          end
+        end
+      else
+        PushNotificationLog.create(
+          payload: args,
+          response: handler.response.body || { error: 'no_response' },
+          token: args[:to],
+          push_rollup_id: rollup&.id
+        )
+      end
 
-    log =
-      PushNotificationLog.create(
-        payload: args,
-        response: response || { error: 'no_response' },
-        token: args[:to],
-        push_rollup_id: rollup&.id
-      )
-    response
+      handler.invalid_push_tokens.each do |token|
+        DeviceToken.find_by(token: token)&.deactivate!
+      end
+    end
+  rescue Exponent::Push::UnknownError => err
+    PushNotificationLog.create(
+      payload: args,
+      response: { exception: err, action: 'none' },
+      token: args[:to],
+      push_rollup_id: rollup&.id
+    )
+    nil
   end
 
   def should_gate_check?

@@ -18,11 +18,19 @@ module Resolvers
              required: false,
              description:
                'The grouping of categories the segment is for. One of all, spend, deposit, transfer.'
+    argument :account_id, ID, required: false
 
-    def resolve(day: 1, month:, year:, grouping: 'spend', frequency:)
+    def resolve(
+      day: 1, month:, year:, grouping: 'spend', frequency:, account_id: nil
+    )
       return nil unless current_user
-      account = current_user.accounts.last
-      return nil unless account.first_debited_at
+      account =
+        if account_id
+          current_user.accounts.find_by(id: account_id)
+        else
+          current_user.accounts.last
+        end
+      return nil unless account && account.first_debited_at
 
       # if we're within the first 7 days since the account was debited
       account_within_initial =

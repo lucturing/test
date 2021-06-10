@@ -14,6 +14,9 @@
 #  closure_reason               :string
 #  demo                         :boolean          default(FALSE), not null
 #  first_debited_at             :datetime
+#  first_ach_deposit_available_at   :datetime
+#  first_ach_deposit_posted_at      :datetime
+#  first_ach_deposit_processed_at   :datetime
 #  first_transaction_at         :datetime
 #  initially_funded_at          :datetime
 #  last_available_balance       :integer          default(0), not null

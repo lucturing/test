@@ -66,6 +66,7 @@ module Transfers
           ht.create
           transfer.update(status: 'sent')
         end
+
         transfer
       end
 

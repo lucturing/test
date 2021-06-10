@@ -1,0 +1,35 @@
+require 'rails_helper'
+require 'support/shared_examples/an_activity'
+
+RSpec.describe Activity::Bills::Stopped do
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+  let(:partner) { account.users.last }
+  let!(:relationship) do
+    Relationship.create_couple(user: user, partner: partner)
+  end
+
+  let(:bill) { create(:bill, creator: user, name: 'Anti-Chocolate') }
+
+  let(:event) do
+    ActivityEvent.new(
+      user: user, event: described_class::EVENT, meta: { id: bill.id }
+    )
+  end
+
+  let(:subject) { described_class.new(activity_event: event) }
+
+  before do
+    user.pfm_user.update(first_name: 'Brett')
+    Bills::Destroyer.new(bill: bill, user: user).process
+  end
+
+  describe '#process' do
+    it_behaves_like 'an activity that creates an alert' do
+      let(:title) { 'Anti-Chocolate bill stopped' }
+      let(:body) { 'Brett stopped all future Anti-Chocolate bills.' }
+      let(:meta) { event.meta.merge(grouping: 'bills') }
+      let(:source) { bill }
+    end
+  end
+end

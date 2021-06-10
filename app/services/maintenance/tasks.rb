@@ -49,6 +49,7 @@ module Maintenance
 
       Predictive::CullJob.perform_later
       Metrics::CaptureJob.perform_later
+      Trackers::ProfileSyncJob.perform_later
       true
     end
 
@@ -77,6 +78,9 @@ module Maintenance
       PendingDisbursements::ApplyJob.perform_later
       Counterparties::PlaidBalanceUpdaterJob.perform_later
       Reports::DailyToplineJob.perform_later
+      Users::DirectDepositReminderJob.perform_later
+      Users::HoldPeriodChangedJob.perform_later
+      Transfers::DepositNotifierJob.perform_later
       true
     end
 

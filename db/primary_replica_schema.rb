@@ -10,6 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
+
 ActiveRecord::Schema.define(version: 2021_05_25_202206) do
 
   # These are extensions that must be enabled in order to support this database
@@ -91,6 +92,9 @@ ActiveRecord::Schema.define(version: 2021_05_25_202206) do
     t.date "possible_close_date"
     t.integer "bill_reserve_window_days", default: 14, null: false
     t.boolean "closed_for_fraud", default: false, null: false
+    t.datetime "first_ach_deposit_processed_at"
+    t.datetime "first_ach_deposit_posted_at"
+    t.datetime "first_ach_deposit_available_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
     t.index ["close_requested_at"], name: "index_accounts_on_close_requested_at"
@@ -207,6 +211,18 @@ ActiveRecord::Schema.define(version: 2021_05_25_202206) do
     t.string "duuid"
     t.index ["reportable_identity_id"], name: "index_analytics_events_on_reportable_identity_id"
     t.index ["user_id"], name: "index_analytics_events_on_user_id"
+  end
+
+  create_table "analytics_profiles", force: :cascade do |t|
+    t.string "external_id", null: false
+    t.integer "user_id", null: false
+    t.datetime "last_synced_at"
+    t.string "sync_target", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["external_id"], name: "index_analytics_profiles_on_external_id", unique: true
+    t.index ["user_id", "sync_target"], name: "index_analytics_profiles_on_user_id_and_sync_target", unique: true
+    t.index ["user_id"], name: "index_analytics_profiles_on_user_id"
   end
 
   create_table "api_client_trackings", force: :cascade do |t|
@@ -1191,6 +1207,7 @@ ActiveRecord::Schema.define(version: 2021_05_25_202206) do
     t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
     t.index ["code"], name: "index_trans_on_code"
     t.index ["direct_deposit"], name: "index_trans_on_direct_deposit"
+    t.index ["display_date", "created_at"], name: "index_trans_on_display_date_and_created_at"
     t.index ["display_date"], name: "index_trans_on_display_date"
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"

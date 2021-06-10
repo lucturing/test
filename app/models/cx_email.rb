@@ -82,15 +82,15 @@ class CxEmail < ApplicationRecord
         }"
       )
     elsif conversation
-      SlackNotifier.send("Email - #{subject} at #{convo_url}")
+      SlackNotifier.send("Email\nSubject: #{subject}\n#{convo_url}")
     else
-      SlackNotifier.send("Email - #{subject} (orphaned) at #{inbox_url}")
+      SlackNotifier.send("Email (orphaned)\nSubject: #{subject}\n#{inbox_url}")
     end
   end
 
   def notify_zeta_of_orphan
     SlackNotifier.send(
-      "Email - #{subject} from #{from} is in our inbox at #{inbox_url}"
+      "Email (orphaned)\nSubject: #{subject}\nSender: #{from}\n#{inbox_url}"
     )
   end
 end

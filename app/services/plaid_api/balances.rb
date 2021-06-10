@@ -47,8 +47,9 @@ module PlaidApi
 
     def response_for_plaid_exception(e)
       error = PlaidApi::ApiError.new(error: e)
+
       if unlink_error_codes.include?(e&.error_code.to_s)
-        counterparty.flag_unlinked
+        counterparty.flag_unlinked if counterparty.linked?
       elsif error.not_ready? || error.limited?
         return { response: { 'accounts' => [] }, retry: true, success: false }
       elsif error.plaid_server_error?
@@ -62,7 +63,7 @@ module PlaidApi
           "Institution Offline - #{account&.institution&.name}"
         )
       elsif error.item_removed?
-        counterparty.flag_unlinked
+        counterparty.flag_unlinked if counterparty.linked?
       else
         Raven.capture_message(
           e.message,

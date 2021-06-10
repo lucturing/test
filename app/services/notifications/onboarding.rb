@@ -36,6 +36,19 @@ module Notifications
       )
     end
 
+    subscribe to: Notifications::Event::FIRST_DEPOSIT_PROCESSED do |payload|
+      user = payload.user
+
+      unless has_been_notified?(
+               user,
+               Activity::Transfers::FirstDepositProcessed::EVENT
+             )
+        ActivityEvent.create(
+          event: Activity::Transfers::FirstDepositProcessed::EVENT, user: user
+        )
+      end
+    end
+
     def self.primary_user?(user, account)
       user.id == account.users.find_by(user_type: 'primary').id
     end

@@ -101,6 +101,13 @@ module Mutations
           source: 'Mutations::CreateBillPayment',
           data: { id: bill_payment.id }
         )
+        if bill_payment.context == PaySomeone::Query::CONTEXT
+          ActivityEvent.create(
+            user: bill_payment.creator,
+            event: Activity::PaySomeone::Sent::EVENT,
+            meta: { id: bill_payment.id, source_type: 'billpay' }
+          )
+        end
         send_status =
           if bill_payment.tp_id.present? && bill_payment.send_date == Date.today
             'sent'

@@ -14,6 +14,9 @@
 #  closure_reason               :string
 #  demo                         :boolean          default(FALSE), not null
 #  first_debited_at             :datetime
+#  first_ach_deposit_available_at   :datetime
+#  first_ach_deposit_posted_at      :datetime
+#  first_ach_deposit_processed_at   :datetime
 #  first_transaction_at         :datetime
 #  initially_funded_at          :datetime
 #  last_available_balance       :integer          default(0), not null
@@ -50,6 +53,8 @@
 #
 
 class Account < ApplicationRecord
+  MICRODEPOSIT_THRESHOLD = 100
+
   belongs_to :account_application
   belongs_to :close_requester, polymorphic: true, optional: true
   belongs_to :closer, polymorphic: true, optional: true
@@ -331,5 +336,33 @@ class Account < ApplicationRecord
 
       creator.create
     end
+
+  def mark_first_ach_deposit_processed
+    return unless first_ach_deposit_processed_at.blank?
+    update(first_ach_deposit_processed_at: Time.current)
+    users.each do |u|
+      Notifications::Event.instrument(
+        Notifications::Event::FIRST_DEPOSIT_PROCESSED,
+        user: u
+      )
+    end
+  end
+
+  def mark_first_ach_deposit_posted
+    return unless first_ach_deposit_posted_at.blank?
+    update(first_ach_deposit_posted_at: Time.current)
+  end
+
+  def mark_first_ach_deposit_funds_available
+    return unless first_ach_deposit_available_at.blank?
+    update(first_ach_deposit_available_at: Time.current)
+  end
+
+  def has_card_transactions?
+    trans.from_card.exists?
+  end
+
+  def has_direct_deposit?
+    trans.direct_deposit.exists?
   end
 end

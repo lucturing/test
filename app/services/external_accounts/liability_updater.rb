@@ -73,8 +73,16 @@ module ExternalAccounts
     end
 
     def details
-      @details ||=
-        PlaidApi::Liabilities.new.retrieve(access_token: obj.plaid_access_token)
+      return @details if @details
+      begin
+        @details ||=
+          PlaidApi::Liabilities.new.retrieve(
+            access_token: obj.plaid_access_token
+          )
+      rescue Plaid::ItemError, Plaid::InvalidInputError
+        obj.flag_unlinked if obj.linked?
+        return {}
+      end
     end
 
     def account_data
@@ -95,16 +103,15 @@ module ExternalAccounts
     end
 
     def data
+      sleep(1) if details.nil? || (details['accounts'] || []).empty? # yes, literally wait a second b/c Plaid's a pain in the ass
+      return {} unless details.dig('liabilities', 'credit').present?
+
       @data ||=
-        if details.dig('liabilities', 'credit')
-          OpenStruct.new(
-            details.dig('liabilities', 'credit').select do |a|
-              a['account_id'] == obj.plaid_id
-            end.first
-          )
-        else
-          {}
-        end
+        OpenStruct.new(
+          details.dig('liabilities', 'credit').select do |a|
+            a['account_id'] == obj.plaid_id
+          end.first
+        )
     end
   end
 end

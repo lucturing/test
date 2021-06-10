@@ -15,7 +15,7 @@ module Rules
       @rule =
         Rule.new(
           account_ids: [tx.account_id],
-          name_criteria: tx.name.downcase,
+          name_criteria: tx.name.downcase.gsub('*', ''),
           name_match_type: 'regexp',
           rule_type: rule_type,
           source: tx,

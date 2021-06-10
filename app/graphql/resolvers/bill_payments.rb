@@ -1,5 +1,6 @@
 module Resolvers
   class BillPayments < BaseResolver
+    argument :account_ids, [ID], required: false
     argument :limit, Integer, required: false
     argument :context,
              String,
@@ -8,17 +9,25 @@ module Resolvers
                'The context to filter by. e.g. checkbook, billpay, associatable'
     type [Types::BillPaymentType], null: true
 
-    def resolve(limit: nil, context: 'checkbook')
+    def resolve(limit: nil, context: 'checkbook', account_ids: [])
       return ::BillPayment.none unless current_user
+
+      user_account_ids = current_user.accounts.pluck(:id)
+      account_ids_to_query =
+        if account_ids.present?
+          account_ids.select { |id| id.to_i.in?(user_account_ids) }
+        else
+          user_account_ids
+        end
 
       base =
         if context == 'associatable'
           ::BillPayment.eligible_for_transaction_association.where(
-            account_id: current_user.accounts.pluck(:id)
+            account_id: account_ids_to_query
           ).includes(:trans)
         else
           ::BillPayment.where(
-            account_id: current_user.accounts.pluck(:id), context: context
+            account_id: account_ids_to_query, context: context
           ).includes(:trans)
         end
 

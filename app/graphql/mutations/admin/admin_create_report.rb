@@ -12,6 +12,7 @@ module Mutations
           return(
             OpenStruct.new(
               admin_note: nil,
+              ok: false,
               errors: [error_response('admin', 'must be signed in')]
             )
           )

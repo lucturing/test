@@ -180,6 +180,11 @@ RSpec.describe Maintenance::Tasks do
       subject.run_hourly
     end
 
+    it 'runs the check status job every call' do
+      expect(Trackers::ProfileSyncJob).to receive(:perform_later)
+      subject.run_hourly
+    end
+
     it 'runs the metrics job every call' do
       expect(Metrics::CaptureJob).to receive(:perform_later)
       subject.run_hourly
@@ -206,6 +211,9 @@ RSpec.describe Maintenance::Tasks do
       expect(Counterparties::PlaidBalanceUpdaterJob).to receive(:perform_later)
       expect(Accounts::AccountCloseWarningJob).to receive(:perform_later)
       expect(Reports::DailyToplineJob).to receive(:perform_later)
+      expect(Users::DirectDepositReminderJob).to receive(:perform_later)
+      expect(Users::HoldPeriodChangedJob).to receive(:perform_later)
+      expect(Transfers::DepositNotifierJob).to receive(:perform_later)
       subject.run_daily
     end
 

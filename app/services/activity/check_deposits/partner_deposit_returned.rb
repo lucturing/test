@@ -1,0 +1,43 @@
+module Activity
+  module CheckDeposits
+    class PartnerDepositReturned < Activity::Base
+      include ApplicationHelper
+      EVENT = 'partner_deposit_returned'
+
+      def deposit
+        @deposit ||= CheckDeposit.find_by(id: meta['id'])
+      end
+
+      def process
+        return if user == deposit.creator
+        alert =
+          Alert.create(
+            user: user,
+            title: 'Alert: Check deposit issue',
+            subtitle: body,
+            event: EVENT,
+            source: deposit,
+            meta: meta.merge(grouping: 'check_deposit')
+          )
+
+        PushNotifications::Creator.new(
+          user: user,
+          title: 'Alert: Check deposit issue',
+          body: 'Tap for more details.',
+          event: event,
+          meta: meta.merge(grouping: 'check_deposit', alert_id: alert.id)
+        ).create
+      end
+
+      def process_async
+        process
+      end
+
+      def body
+        "#{deposit.creator.first_name.possessive} $#{
+          cents_to_dollars(deposit.amount_in_cents)
+        } check was returned."
+      end
+    end
+  end
+end

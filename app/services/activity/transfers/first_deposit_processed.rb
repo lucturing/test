@@ -1,0 +1,37 @@
+module Activity
+  module Transfers
+    class FirstDepositProcessed < Activity::Base
+      EVENT = 'first_ach_deposit_processed'
+
+      def process
+        title = "#{user.first_name} - You’re Making Money Moves"
+        body = 'Your first Zeta transfer is in progress 🙌'
+
+        alert =
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle: body,
+            event: EVENT,
+            meta: meta.merge(grouping: 'transfers')
+          )
+
+        if user.push_new_charges
+          PushNotifications::Creator.new(
+            user: user,
+            title: title,
+            body: body,
+            event: EVENT,
+            meta: meta.merge(grouping: 'transfers', alert_id: alert.id),
+            no_rollup: true,
+            priority: 'high'
+          ).create
+        end
+      end
+
+      def process_async
+        process
+      end
+    end
+  end
+end
