@@ -141,7 +141,12 @@ module Mutations
           city: current_user.profile.city,
           state: current_user.profile.state,
           zipcode: current_user.profile.zipcode,
-          date_of_birth: current_user.pending_partner_date_of_birth
+          date_of_birth: current_user.pending_partner_date_of_birth,
+          mailing_street_address_1: current_user.profile.street_address_1,
+          mailing_street_address_2: current_user.profile.street_address_2,
+          mailing_city: current_user.profile.city,
+          mailing_state: current_user.profile.state,
+          mailing_zipcode: current_user.profile.zipcode
         )
 
         current_user.update(
