@@ -350,4 +350,23 @@ RSpec.describe User, type: :model do
       expect(user.formatted_timezone).to eq '(GMT-06:00) Saskatchewan'
     end
   end
+
+  describe 'team syncing' do
+    let!(:user) { create :user }
+
+    context 'when users team name changes', focus: :true do
+      it 'creates a team if none exists' do
+        expect { user.update!(team_name: 'People!') }.to(
+          change { user.teams.reload.count }.from(0).to(1)
+        )
+      end
+
+      it 'update an existing team when team is present' do
+        team = create(:team, members: [user])
+        expect { user.update!(team_name: 'People!') }.to(
+          change { team.reload.name }.to('People!')
+        )
+      end
+    end
+  end
 end

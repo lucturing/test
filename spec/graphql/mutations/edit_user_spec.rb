@@ -37,19 +37,6 @@ describe Mutations::EditUser do
            )
       end
 
-      it 'creates a team when team name is present' do
-        expect { subject.resolve(team_name: 'People!') }.to(
-          change { user.teams.count }.by(1)
-        )
-      end
-
-      it 'update an existing team when team name is present' do
-        team = create(:team, members: [user])
-        expect { subject.resolve(team_name: 'People!') }.to(
-          change { team.reload.name }.to('People!')
-        )
-      end
-
       it 'raises an error when the last name is invalid' do
         expect(
           subject.resolve(last_name: "') UNION ALL select NULL --")

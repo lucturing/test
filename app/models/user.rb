@@ -126,6 +126,7 @@ class User < ApplicationRecord
   before_create :set_cohort
   after_create :set_pfm_flag
   after_save :touch_analytics
+  after_save :sync_team, if: :saved_change_to_team_name?
 
   ADMINS = {
     kevin: 'kevin@askzeta.com',
@@ -488,5 +489,18 @@ class User < ApplicationRecord
 
   def first_product
     pfm_user.claimed_on && pfm_user.claimed_on < created_at ? 'MM' : 'JC'
+  end
+
+  def sync_team
+    # TODO: Need to rework this once team name is not stored on user
+    if team_name.present?
+      Teams::Upserter.new(
+        teams.first,
+        name: team_name,
+        accounts: [main_account].compact,
+        members: main_account&.users || [],
+        creator: self
+      ).upsert
+    end
   end
 end
