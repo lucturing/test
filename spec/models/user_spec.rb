@@ -352,9 +352,9 @@ RSpec.describe User, type: :model do
   end
 
   describe 'team syncing' do
-    let!(:user) { create :user }
+    let!(:user) { create :user, :with_account, team_name: nil }
 
-    context 'when users team name changes', focus: :true do
+    context 'when users team name changes' do
       it 'creates a team if none exists' do
         expect { user.update!(team_name: 'People!') }.to(
           change { user.teams.reload.count }.from(0).to(1)
