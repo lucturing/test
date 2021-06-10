@@ -3,9 +3,16 @@ require 'rails_helper'
 RSpec.describe Users::OwnerSync do
   let!(:account) { create(:account) }
   let(:user) { account.users.first }
+  let(:tp_id) { 'pp_1' }
+  let!(:pa) { user.person_applications.create(external_id: tp_id) }
+  let!(:account_app) do
+    account.create_account_application(
+      person_application_ids: [pa.id],
+      user_ids: [user.id],
+      product: 'personal_checking'
+    )
+  end
   let(:subject) { described_class.new(account: account, user: user) }
-
-  before { user.update(tp_id: 'pp_1') }
 
   describe '#new' do
     it 'requires an account and user' do
@@ -65,14 +72,14 @@ RSpec.describe Users::OwnerSync do
         expect(account.vault_client).to receive_message_chain(
           :person_application_api,
           :get
-        ).with(id: user.tp_id).and_return OpenStruct.new(
-                                                                                             data:
-                                                                                               OpenStruct
-                                                                                                 .new(
-                                                                                                 person_id:
-                                                                                                   'abc123'
-                                                                                               )
-                                                                                           )
+        ).with(id: tp_id).and_return OpenStruct.new(
+                                                                                        data:
+                                                                                          OpenStruct
+                                                                                            .new(
+                                                                                            person_id:
+                                                                                              'abc123'
+                                                                                          )
+                                                                                      )
         subject.process
         expect(user.reload.owner_id_for_account(account)).to eq 'abc123'
       end
@@ -82,14 +89,14 @@ RSpec.describe Users::OwnerSync do
           allow(account.vault_client).to receive_message_chain(
             :person_application_api,
             :get
-          ).with(id: user.tp_id).and_return OpenStruct.new(
-                                                                                               data:
-                                                                                                 OpenStruct
-                                                                                                   .new(
-                                                                                                   person_id:
-                                                                                                     ''
-                                                                                                 )
-                                                                                             )
+          ).with(id: tp_id).and_return OpenStruct.new(
+                                                                                          data:
+                                                                                            OpenStruct
+                                                                                              .new(
+                                                                                              person_id:
+                                                                                                ''
+                                                                                            )
+                                                                                        )
         end
 
         it 'gets the matching person from the person id queries based on email' do
@@ -180,7 +187,7 @@ RSpec.describe Users::OwnerSync do
             expect(Raven).to receive(:capture_message).with(
               "User ##{
                 user.id
-              } could not auto-match for person_id. Please assist."
+              } could not auto-match for external_id. Please assist."
             )
             subject.process
           end

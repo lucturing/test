@@ -27,12 +27,13 @@ module Users
       end
       person_app_id =
         account.account_application.person_applications.find_by(user: user)
-          .external_id
+          &.external_id
+      return false unless person_app_id
       person_app =
         account.vault_client.person_application_api.get(id: person_app_id)&.data
 
-      if person_app && person_app.external_id.present?
-        user.set_owner_id_for_account(account, person_app.external_id)
+      if person_app && person_app.person_id.present?
+        user.set_owner_id_for_account(account, person_app.person_id)
         return true
       end
 

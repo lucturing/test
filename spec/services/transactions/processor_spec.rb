@@ -166,7 +166,9 @@ RSpec.describe Transactions::Processor do
       let(:transactions) do
         [t1, t2, t3, merchant_hold, purchase, potential_transfer_tx]
       end
-      let(:counterparty) { create :counterparty, creator: user }
+      let(:counterparty) do
+        create :counterparty, creator: user, account: account
+      end
       let(:transfer1) do
         create :transfer,
                skip_notifications: true,

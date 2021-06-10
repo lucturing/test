@@ -80,7 +80,6 @@ FactoryBot.define do
       u = create(:user, pfm_user: create(:pfm_user))
       p = create(:user, pfm_user: create(:pfm_user))
       owners = [u, p]
-      Relationship.create_couple(user: u, partner: p)
       a.account_application =
         create(:account_application, user_ids: owners.map(&:id))
     end
