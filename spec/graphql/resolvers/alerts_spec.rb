@@ -50,11 +50,10 @@ describe Resolvers::Alerts do
           title
           status
           source {
-            ... on Account {
+            ... on Model {
               id
             }
             ... on Goal {
-              id
               archivedAt
               balanceInCents
               completed
@@ -65,23 +64,7 @@ describe Resolvers::Alerts do
               targetDate
               transferrableType
             }
-            ... on User {
-              id
-            }... on Invitation {
-              id
-            }... on Transaction {
-              id
-            }... on Conversation {
-              id
-            }... on Transfer {
-              id
-            }... on CheckDeposit {
-              id
-            }... on Bill {
-              id
-            }... on BillPayment {
-              id
-            }
+
           }
         }
       }
@@ -169,30 +152,14 @@ describe Resolvers::Alerts do
                 sourceType
                 alertContext
                 source {
-                  ... on Account {
+                  ... on Model {
                     id
-                    mask
                   }
                   ... on Goal {
-                    id
                     nickname
                   }
-                  ... on User {
-                    id
-                  }... on Invitation {
-                    id
-                  }... on Transaction {
-                    id
-                  }... on Conversation {
-                    id
-                  }... on Transfer {
-                    id
-                  }... on CheckDeposit {
-                    id
-                  }... on Bill {
-                    id
-                  }... on BillPayment {
-                    id
+                  ... on Account {
+                    mask
                   }
                 }
               }

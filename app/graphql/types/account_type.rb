@@ -1,7 +1,7 @@
 module Types
   class AccountType < BaseObject
     description 'An account record'
-    field :id, ID, null: true
+    implements Types::Interface::Model
 
     field :mask, Int, null: true
     field :bill_reserve_window_days,

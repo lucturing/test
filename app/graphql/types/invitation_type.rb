@@ -1,7 +1,7 @@
 module Types
   class InvitationType < BaseObject
     description 'A invitation for a user to join their partner'
-    field :id, ID, null: true
+    implements Types::Interface::Model
 
     field :body, String, null: true
     field :claim_url, String, null: true

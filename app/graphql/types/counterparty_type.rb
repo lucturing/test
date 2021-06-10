@@ -1,5 +1,5 @@
 class Types::CounterpartyType < Types::BaseObject
-  field :id, ID, null: true
+  implements Types::Interface::Model
   field :account_type, String, null: true
   field :creator, Types::UserType, null: true
   field :zeta_context, String, null: true, method: :context
