@@ -77,7 +77,7 @@ class Card < ApplicationRecord
           limit_type: 'spend',
           period: 'day',
           amount_in_cents: 50_000,
-          activate_on: Time.now
+          activate_on: Time.current
         }
       )
     creator.create

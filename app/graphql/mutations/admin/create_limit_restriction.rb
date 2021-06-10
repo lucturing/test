@@ -22,8 +22,8 @@ module Mutations
         amount_in_cents:,
         period:,
         activate_on:,
+        creator_notes:,
         deactivate_on: nil,
-        creator_notes: 'hi'
       )
         unless current_admin
           return(

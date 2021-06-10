@@ -53,9 +53,9 @@ class LimitRestriction < ApplicationRecord
         -> { not_deactivated.where('activated_at >= ?', Time.current.utc) }
 
   def activate!
-    return false if activate_on > Date.today
+    return false if activate_on > Date.current
     return false if deactivated_at
-    return false if deactivate_on <= Date.today
+    return false if deactivate_on <= Date.current
     update(activated_at: activated_at || Time.current)
   end
 
@@ -66,7 +66,13 @@ class LimitRestriction < ApplicationRecord
 
   def reactivate!
     return false if !deactivated_at
-    # to do log this interaction
+    AdminLog.create(
+      action: 'LimitRestriction#Reactivate!',
+      params: { self },
+      admin: current_admin,
+      ip_address: context.dig(:log_params, :ip_address),
+      browser: context.dig(:log_params, :browser),
+    )
     update(deactivated_at: nil)
   end
 end

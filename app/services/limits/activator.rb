@@ -11,15 +11,18 @@ module Limits
 
     def process
       if limit_restriction.save
-        active_existing_limits_for_object.map do |lr|
-          unless lr.deactivate!
-            errors <<
-              {
-                field: "existing-#{lr.id}",
-                error: 'Could not deactivate existing limit'
-              }
+        ActiveRecord::Base.transaction do
+          active_existing_limits_for_object.map do |lr|
+            unless lr.deactivate!
+              errors <<
+                {
+                  field: "existing-#{lr.id}",
+                  error: 'Could not deactivate existing limit'
+                }
+            end
           end
         end
+
         if errors.present?
           limit_restriction.destroy
           return nil

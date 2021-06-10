@@ -40,6 +40,7 @@ class Types::AdminAccountType < Types::BaseObject
       (@object.users.pluck(:seen_ftes) || []).flatten.include?('funding')
   end
 
+  field :status, String, null: true
   field :users, [Types::AdminUserType], null: true
 
   # Closure fields

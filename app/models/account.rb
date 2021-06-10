@@ -322,10 +322,10 @@ class Account < ApplicationRecord
             creator_notes: "automated #{type} limit",
             limited_object_type: self.class.name,
             limited_object_id: id,
-            limit_type: type == 'ach_credit' ? 'spend' : 'receieve',
+            limit_type: type == 'ach_credit' ? 'spend' : 'receive',
             period: 'day',
             amount_in_cents: type == 'ach_credit' ? 500_000 : 100_000,
-            activate_on: Time.now
+            activate_on: Time.current
           }
         )
 
