@@ -23,7 +23,7 @@ module Mutations
         period:,
         activate_on:,
         creator_notes:,
-        deactivate_on: nil,
+        deactivate_on: nil
       )
         unless current_admin
           return(

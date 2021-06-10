@@ -2,41 +2,41 @@
 #
 # Table name: accounts
 #
-#  id                           :bigint           not null, primary key
-#  bill_reserve_target_in_cents :integer          default(0), not null
-#  bill_reserve_window_days     :integer          default(14), not null
-#  cards_issued_at              :datetime
-#  close_requested_at           :datetime
-#  close_requester_type         :string
-#  closed_at                    :datetime
-#  closed_for_fraud             :boolean          default(FALSE), not null
-#  closer_type                  :string
-#  closure_reason               :string
-#  demo                         :boolean          default(FALSE), not null
-#  first_debited_at             :datetime
-#  first_ach_deposit_available_at   :datetime
-#  first_ach_deposit_posted_at      :datetime
-#  first_ach_deposit_processed_at   :datetime
-#  first_transaction_at         :datetime
-#  initially_funded_at          :datetime
-#  last_available_balance       :integer          default(0), not null
-#  last_balance_updates_at      :datetime
-#  last_current_balance         :integer          default(0), not null
-#  last_transaction_posted_at   :datetime
-#  last_updated_at              :datetime
-#  mask                         :integer
-#  name                         :string
-#  possible_close_date          :date
-#  status                       :string           not null
-#  tp_funded                    :boolean
-#  tp_locked                    :boolean
-#  tp_type                      :string
-#  created_at                   :datetime
-#  updated_at                   :datetime
-#  account_application_id       :integer          not null
-#  close_requester_id           :integer
-#  closer_id                    :integer
-#  tp_id                        :string           not null
+#  id                             :bigint           not null, primary key
+#  bill_reserve_target_in_cents   :integer          default(0), not null
+#  bill_reserve_window_days       :integer          default(14), not null
+#  cards_issued_at                :datetime
+#  close_requested_at             :datetime
+#  close_requester_type           :string
+#  closed_at                      :datetime
+#  closed_for_fraud               :boolean          default(FALSE), not null
+#  closer_type                    :string
+#  closure_reason                 :string
+#  demo                           :boolean          default(FALSE), not null
+#  first_ach_deposit_available_at :datetime
+#  first_ach_deposit_posted_at    :datetime
+#  first_ach_deposit_processed_at :datetime
+#  first_debited_at               :datetime
+#  first_transaction_at           :datetime
+#  initially_funded_at            :datetime
+#  last_available_balance         :integer          default(0), not null
+#  last_balance_updates_at        :datetime
+#  last_current_balance           :integer          default(0), not null
+#  last_transaction_posted_at     :datetime
+#  last_updated_at                :datetime
+#  mask                           :integer
+#  name                           :string
+#  possible_close_date            :date
+#  status                         :string           not null
+#  tp_funded                      :boolean
+#  tp_locked                      :boolean
+#  tp_type                        :string
+#  created_at                     :datetime
+#  updated_at                     :datetime
+#  account_application_id         :integer          not null
+#  close_requester_id             :integer
+#  closer_id                      :integer
+#  tp_id                          :string           not null
 #
 # Indexes
 #
@@ -337,32 +337,33 @@ class Account < ApplicationRecord
       creator.create
     end
 
-  def mark_first_ach_deposit_processed
-    return unless first_ach_deposit_processed_at.blank?
-    update(first_ach_deposit_processed_at: Time.current)
-    users.each do |u|
-      Notifications::Event.instrument(
-        Notifications::Event::FIRST_DEPOSIT_PROCESSED,
-        user: u
-      )
+    def mark_first_ach_deposit_processed
+      return unless first_ach_deposit_processed_at.blank?
+      update(first_ach_deposit_processed_at: Time.current)
+      users.each do |u|
+        Notifications::Event.instrument(
+          Notifications::Event::FIRST_DEPOSIT_PROCESSED,
+          user: u
+        )
+      end
     end
-  end
 
-  def mark_first_ach_deposit_posted
-    return unless first_ach_deposit_posted_at.blank?
-    update(first_ach_deposit_posted_at: Time.current)
-  end
+    def mark_first_ach_deposit_posted
+      return unless first_ach_deposit_posted_at.blank?
+      update(first_ach_deposit_posted_at: Time.current)
+    end
 
-  def mark_first_ach_deposit_funds_available
-    return unless first_ach_deposit_available_at.blank?
-    update(first_ach_deposit_available_at: Time.current)
-  end
+    def mark_first_ach_deposit_funds_available
+      return unless first_ach_deposit_available_at.blank?
+      update(first_ach_deposit_available_at: Time.current)
+    end
 
-  def has_card_transactions?
-    trans.from_card.exists?
-  end
+    def has_card_transactions?
+      trans.from_card.exists?
+    end
 
-  def has_direct_deposit?
-    trans.direct_deposit.exists?
+    def has_direct_deposit?
+      trans.direct_deposit.exists?
+    end
   end
 end
