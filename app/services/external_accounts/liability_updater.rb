@@ -103,7 +103,7 @@ module ExternalAccounts
     end
 
     def data
-      sleep(1) if details.nil? || details.dig('accounts', []).empty? # yes, literally wait a second b/c Plaid's a pain in the ass
+      sleep(1) if details.nil? || (details['accounts'] || []).empty? # yes, literally wait a second b/c Plaid's a pain in the ass
       return {} unless details.dig('liabilities', 'credit').present?
 
       @data ||=
