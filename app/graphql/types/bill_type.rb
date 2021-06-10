@@ -1,7 +1,7 @@
 module Types
   class BillType < BaseObject
     description 'A bill object'
-    implements Types::Interface::Model
+    field :id, ID, null: true
 
     field :amount_basis, String, null: true
     field :amount_in_cents, Integer, null: true

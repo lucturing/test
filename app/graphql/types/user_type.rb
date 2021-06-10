@@ -1,7 +1,7 @@
 module Types
   class UserType < BaseObject
     description 'A user record'
-    implements Types::Interface::Model
+    field :id, ID, null: true
 
     field :account_applications, [Types::AccountApplicationType], null: true
     def account_applications

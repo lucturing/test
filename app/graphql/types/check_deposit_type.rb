@@ -1,7 +1,7 @@
 module Types
   class CheckDepositType < BaseObject
     description 'A check deposit record'
-    implements Types::Interface::Model
+    field :id, ID, null: true
 
     field :amount_in_cents, Integer, null: true
     field :to_id, ID, null: true

@@ -1,6 +1,6 @@
 module Types
   class AlertType < BaseObject
-    implements Types::Interface::Model
+    field :id, ID, null: true
 
     field :cta, String, null: true
     field :ids, [ID], null: true
