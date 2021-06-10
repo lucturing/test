@@ -29,9 +29,20 @@ module Resolvers
             authenticatable: pfm_user.present?,
             registered: user.present?,
             pending_invitation_token: nil,
-            first_name: user&.first_name,
+            first_name: user.first_name,
             partner_first_name: nil,
             beta_listed: true
+          )
+        )
+      elsif waitlist_enabled && !email.include?('@askzeta.com')
+        return(
+          OpenStruct.new(
+            authenticatable: pfm_user.present?,
+            registered: false,
+            pending_invitation_token: nil,
+            first_name: pfm_user&.first_name,
+            partner_first_name: nil,
+            beta_listed: false
           )
         )
       end

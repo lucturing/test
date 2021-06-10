@@ -41,5 +41,9 @@ module Mutations
         pfm_identity: current_user.reportable_identity
       )
     end
+
+    def waitlist_enabled
+      ENV.fetch('GLOBAL_WAITLIST_ON', false) == 'true'
+    end
   end
 end
