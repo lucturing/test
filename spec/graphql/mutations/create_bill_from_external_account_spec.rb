@@ -144,6 +144,7 @@ describe Mutations::CreateBillFromExternalAccount do
             amountInCents
             frequency
             dayOne
+            name
             account {
               id
             }
@@ -177,7 +178,8 @@ describe Mutations::CreateBillFromExternalAccount do
       {
         external_account_id: external_account.id,
         account_id: account.id,
-        amount_basis: 'current'
+        amount_basis: 'current',
+        name: 'Booyah'
       }
     end
 
@@ -191,6 +193,7 @@ describe Mutations::CreateBillFromExternalAccount do
       expect(bill['id']).to_not eq nil
       expect(bill['amountInCents']).to eq 10_000
       expect(bill['frequency']).to eq 'monthly'
+      expect(bill['name']).to eq 'Booyah'
       expect(bill['dayOne']).to eq due_date.day
       expect(bill.dig('account', 'id')).to eq account.id.to_s
       expect(bill['billPayments'].length).to eq 1
