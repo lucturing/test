@@ -155,11 +155,11 @@ module Mutations
           state: partner_profile.state,
           zipcode: partner_profile.zipcode,
           date_of_birth: sender.pending_partner_date_of_birth,
-          mailing_street_address_1: partner_profile.mailng_street_address_1,
-          mailing_street_address_2: partner_profile.mailng_street_address_2,
-          mailing_city: partner_profile.mailng_city,
-          mailing_state: partner_profile.mailng_state,
-          mailing_zipcode: partner_profile.mailng_zipcode
+          mailing_street_address_1: partner_profile.mailing_street_address_1,
+          mailing_street_address_2: partner_profile.mailing_street_address_2,
+          mailing_city: partner_profile.mailing_city,
+          mailing_state: partner_profile.mailing_state,
+          mailing_zipcode: partner_profile.mailing_zipcode
         )
         if duuid.present?
           user.device_registrations.find_or_create_by(duuid: duuid)
