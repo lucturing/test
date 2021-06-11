@@ -27,11 +27,6 @@ module Teams
     end
 
     def create_team
-      if accounts.blank?
-        errors << { accounts: 'cannot create a team without an account' }
-        return false
-      end
-
       if accounts.map(&:team).any?
         errors << { accounts: 'cannot belong to multiple teams' }
         return false

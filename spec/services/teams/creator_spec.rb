@@ -33,27 +33,6 @@ RSpec.describe Teams::Creator do
       expect(subject.result.accounts).to contain_exactly(account)
     end
 
-    context 'when provided no accounts' do
-      subject do
-        described_class.new(
-          accounts: [],
-          members: account.users,
-          creator: user,
-          name: 'Team nifty'
-        )
-      end
-      it 'does not create a new team' do
-        expect { subject.create }.to_not(change { Team.count })
-      end
-
-      it 'populates errors' do
-        expect(subject.create).to be false
-        expect(subject.errors.as_json).to eq(
-          [{ 'accounts' => 'cannot create a team without an account' }]
-        )
-      end
-    end
-
     context 'when provided an account thats already in a team' do
       let!(:team) { create :team, accounts: [account], creator: create(:user) }
 

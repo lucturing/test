@@ -26,7 +26,7 @@ RSpec.describe Relationship, type: :model do
     it 'creates a relationship with expected parameters' do
       Timecop.freeze do
         r =
-          Relationship.create_couple(
+          described_class.create_couple(
             user: user, partner: partner, status: 'something'
           )
         expect(r.user_ids).to match_array([user.id, partner.id].map(&:to_s))
@@ -35,11 +35,42 @@ RSpec.describe Relationship, type: :model do
         expect(r.status).to eq 'something'
       end
     end
+
+    context 'team does not yet exist' do
+      let!(:user) { create(:user, team_name: 'Pandas') }
+
+      it 'creates a team for these users' do
+        expect do
+          described_class.create_couple(
+            user: user, partner: partner, status: 'something'
+          )
+        end.to(change { [user.reload.teams.count, partner.reload.teams.count] })
+      end
+    end
+
+    context 'team already exists' do
+      let!(:user) { create(:user) }
+      let!(:team) { create(:team, name: 'hi', members: [user], creator: user) }
+
+      it 'updates the team for these users' do
+        expect do
+          described_class.create_couple(
+            user: user, partner: partner, status: 'something'
+          )
+        end.to(
+          change { team.reload.member_ids }.from([user.id]).to(
+            [user.id, partner.id]
+          )
+        )
+      end
+    end
   end
 
   describe '#users' do
     let(:relationship) do
-      Relationship.create(user_ids: [user.id, partner.id], primary_user: user)
+      described_class.create(
+        user_ids: [user.id, partner.id], primary_user: user
+      )
     end
 
     it 'returns the users in the relationship' do
