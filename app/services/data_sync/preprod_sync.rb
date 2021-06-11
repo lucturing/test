@@ -119,7 +119,8 @@ module DataSync
               else
                 nil
               end,
-            linked: false
+            linked: false,
+            account: local_account
           )
         cp = Counterparty.create!(attrs)
         AccessibleCounterparty.create(
