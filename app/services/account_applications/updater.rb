@@ -119,6 +119,8 @@ module AccountApplications
             initially_funded_at: account_data.funded ? Time.current : nil,
             bank_client: account_application.bank_client
           )
+        HiddenTemple::Account.new(account: @account).upsert
+        @account
       rescue ActiveRecord::RecordNotUnique # its already in flight
         return nil
       end
