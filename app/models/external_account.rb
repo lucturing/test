@@ -67,6 +67,7 @@ class ExternalAccount < ApplicationRecord
   end
 
   def update_from_source
+    return false unless linked
     ExternalAccounts::LiabilityUpdater.new(external_account: self).update
   end
 
