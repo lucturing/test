@@ -30,4 +30,37 @@ RSpec.describe AccountOwnership, type: :model do
       expect(ao.role).to eq 'owner'
     end
   end
+
+  describe 'team sync' do
+    let(:account) { create :account }
+    let(:ao) { build :account_ownership, user: user, account: account }
+
+    context 'team does not yet exist' do
+      let(:user) { create(:user, team_name: 'Pandas') }
+
+      it 'creates a team for these users' do
+        expect { ao.save! }.to(
+          change { [user.reload.teams.count, account.reload.team] }
+        )
+      end
+    end
+
+    context 'team already exists' do
+      let!(:user) { create(:user, :with_partner) }
+      let!(:team) do
+        create(
+          :team,
+          name: 'Meow', members: [user.partner], creator: user.partner
+        )
+      end
+
+      it 'updates the team for these users' do
+        expect { ao.save! }.to(
+          change { team.reload.member_ids }.from([user.partner.id]).to(
+            [user.id, user.partner.id]
+          )
+        )
+      end
+    end
+  end
 end
