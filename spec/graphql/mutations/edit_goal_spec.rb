@@ -123,14 +123,14 @@ describe Mutations::EditGoal do
   end
 
   describe 'integration' do
+    let(:account) { user.accounts.first }
     let!(:goal) do
       create(
         :goal,
-        account: user.main_account,
+        account: account,
         creator: user,
         goal_type: 'general',
-        nickname: 'play money',
-        account: account
+        nickname: 'play money'
       )
     end
     let(:mutation_string) do
