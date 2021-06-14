@@ -9,7 +9,7 @@ class BackfillTeams < ActiveRecord::Migration[6.1]
           name: team_name, group_type: 'couple', creator: primary_user
         )
       team.accounts << account
-      team.users << account.users
+      team.members << account.users
     end
   end
 
