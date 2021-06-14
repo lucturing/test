@@ -69,7 +69,7 @@ module Mutations
             )
           )
         end
-        if current_user.partner.tp_id
+        if current_user.partner.last_person_application_external_id
           log_event(
             name: 'password-update-failed',
             source: 'Mutations::EditPassword',

@@ -56,6 +56,10 @@ class BillCounterparty < ApplicationRecord
     end
   end
 
+  def vault_client
+    @vault_client ||= Vault::Client.new(context: account.bank_client)
+  end
+
   def payable?
     payment_method.in?(%w[check ach]) && tp_id.present?
   end

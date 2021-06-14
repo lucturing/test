@@ -3,7 +3,9 @@ require 'rails_helper'
 RSpec.describe Transfers::Handlers::AccountAndCounterparty do
   let(:account) { create(:account, tp_id: '321cba') }
   let(:user) { account.users.first }
-  let(:cp) { create(:counterparty, creator: user, tp_id: 'abc123') }
+  let(:cp) do
+    create(:counterparty, creator: user, tp_id: 'abc123', account: account)
+  end
 
   let!(:xfer) do
     Transfer.create(
@@ -13,7 +15,8 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
       amount_in_cents: 10_000,
       process_on: 2.hours.from_now.iso8601,
       creator: user,
-      idempotency_key: '123'
+      idempotency_key: '123',
+      account: account
     )
   end
 
@@ -57,7 +60,11 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
     end
 
     it 'raises an error if the "from" is a goal' do
-      xfer.from = create(:goal, user_ids: account.user_ids, creator: user)
+      xfer.from =
+        create(
+          :goal,
+          account: account, user_ids: account.user_ids, creator: user
+        )
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
         "'from' must be an Account or a Counterparty"
@@ -76,7 +83,11 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
     end
 
     it 'raises an error if the "to" is a goal' do
-      xfer.to = create(:goal, user_ids: account.user_ids, creator: user)
+      xfer.to =
+        create(
+          :goal,
+          account: account, user_ids: account.user_ids, creator: user
+        )
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
         "'to' must be an Account or a Counterparty"
@@ -129,7 +140,7 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
 
   describe '#process' do
     let(:good_mock_response) do
-      Treasury::Response.new(
+      Vault::Responses::TreasuryPrime.new(
         OpenStruct.new(
           status: 200,
           body: { id: 'good_treasury_id', status: 'pending' }.to_json
@@ -138,7 +149,8 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
     end
 
     before do
-      allow_any_instance_of(Treasury::Ach).to receive(
+      allow_any_instance_of(Vault::Client).to receive_message_chain(
+        :ach_api,
         :create
       ).and_return good_mock_response
     end
@@ -172,7 +184,7 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
 
   describe '#handle_response' do
     let(:good_mock_response) do
-      Treasury::Response.new(
+      Vault::Responses::TreasuryPrime.new(
         OpenStruct.new(
           status: 200,
           body: { id: 'good_treasury_id', status: 'pending' }.to_json
@@ -181,11 +193,15 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
     end
 
     let(:bad_mock_response) do
-      Treasury::Response.new(OpenStruct.new(status: 500, body: {}.to_json))
+      Vault::Responses::TreasuryPrime.new(
+        OpenStruct.new(status: 500, body: {}.to_json)
+      )
     end
 
     let(:timeout_response) do
-      Treasury::Response.new(OpenStruct.new(status: nil, body: {}.to_json))
+      Vault::Responses::TreasuryPrime.new(
+        OpenStruct.new(status: nil, body: {}.to_json)
+      )
     end
 
     it 'expects the response as an argument' do

@@ -7,8 +7,9 @@
 #  shared_split_data :jsonb            not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
+#  account_id        :integer          not null
 #  last_editor_id    :integer
-#  relationship_id   :integer          not null
+#  relationship_id   :integer
 #
 # Indexes
 #
@@ -18,15 +19,12 @@ require 'rails_helper'
 
 RSpec.describe BillInfo, type: :model do
   let(:user) { create(:user) }
-  let(:relationship) do
-    Relationship.create(
-      user_ids: [user.id, create(:user).id], primary_user: user
-    )
-  end
-  let(:subject) { described_class.new(relationship_id: relationship.id) }
+  let(:partner) { create(:user) }
+  let(:account) { create(:account) }
+  let(:subject) { described_class.new(account: account) }
 
   before do
-    allow_any_instance_of(Relationship).to receive(
+    allow_any_instance_of(Account).to receive(
       :generate_bill_info_initial_state
     ).and_return true
   end
@@ -79,15 +77,15 @@ RSpec.describe BillInfo, type: :model do
       subject.shared_split_data = nil
       subject.save
       expect(subject.shared_split_data).to eq [
-           { 'userId' => relationship.user_ids.first.to_i, 'percentage' => 50 },
-           { 'userId' => relationship.user_ids.last.to_i, 'percentage' => 50 }
+           { 'userId' => account.user_ids.first.to_i, 'percentage' => 50 },
+           { 'userId' => account.user_ids.last.to_i, 'percentage' => 50 }
          ]
     end
 
     it 'doesnt change the value if the current is valid non-full' do
       new_state = [
-        { 'userId' => relationship.user_ids.first.to_i, 'percentage' => 60 },
-        { 'userId' => relationship.user_ids.last.to_i, 'percentage' => 40 }
+        { 'userId' => account.user_ids.first.to_i, 'percentage' => 60 },
+        { 'userId' => account.user_ids.last.to_i, 'percentage' => 40 }
       ]
       subject.shared_split_data = new_state
       subject.save
@@ -96,8 +94,8 @@ RSpec.describe BillInfo, type: :model do
 
     it 'doesnt change the value if the current is valid full amounts' do
       new_state = [
-        { 'userId' => relationship.user_ids.first.to_i, 'percentage' => 100 },
-        { 'userId' => relationship.user_ids.last.to_i, 'percentage' => 100 }
+        { 'userId' => account.user_ids.first.to_i, 'percentage' => 100 },
+        { 'userId' => account.user_ids.last.to_i, 'percentage' => 100 }
       ]
       subject.shared_split_data = new_state
       subject.save
@@ -106,26 +104,26 @@ RSpec.describe BillInfo, type: :model do
 
     it 'corrects incorrect values' do
       bad_state = [
-        { 'userId' => relationship.user_ids.first.to_i, 'percentage' => 70 },
-        { 'userId' => relationship.user_ids.last.to_i, 'percentage' => 50 }
+        { 'userId' => account.user_ids.first.to_i, 'percentage' => 70 },
+        { 'userId' => account.user_ids.last.to_i, 'percentage' => 50 }
       ]
       subject.shared_split_data = bad_state
       subject.save
       expect(subject.shared_split_data).to eq [
-           { 'userId' => relationship.user_ids.first.to_i, 'percentage' => 70 },
-           { 'userId' => relationship.user_ids.last.to_i, 'percentage' => 30 }
+           { 'userId' => account.user_ids.first.to_i, 'percentage' => 70 },
+           { 'userId' => account.user_ids.last.to_i, 'percentage' => 30 }
          ]
     end
 
     it 'corrects missing user data' do
       bad_state = [
-        { 'userId' => relationship.user_ids.first.to_i, 'percentage' => 70 }
+        { 'userId' => account.user_ids.first.to_i, 'percentage' => 70 }
       ]
       subject.shared_split_data = bad_state
       subject.save
       expect(subject.shared_split_data).to eq [
-           { 'userId' => relationship.user_ids.first.to_i, 'percentage' => 50 },
-           { 'userId' => relationship.user_ids.last.to_i, 'percentage' => 50 }
+           { 'userId' => account.user_ids.first.to_i, 'percentage' => 50 },
+           { 'userId' => account.user_ids.last.to_i, 'percentage' => 50 }
          ]
     end
   end

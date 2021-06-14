@@ -1,6 +1,6 @@
 module Users
   class OwnerSync
-    attr_reader :account, :user
+    attr_reader :account, :user, :ownership_obj
 
     def initialize(account:, user:)
       @account = account
@@ -9,7 +9,8 @@ module Users
 
     def account_owner_ids
       @account_owner_ids ||=
-        Treasury::Account.new(account: account).retrieve&.person_ids || []
+        account.vault_client.account_api.get(id: account.tp_id)&.data
+          &.person_ids || []
     end
 
     def reenqueue
@@ -19,23 +20,27 @@ module Users
     end
 
     def process
-      return true if user.tp_person_id
+      return true if user.owner_id_for_account(account).present?
       unless account_owner_ids.present?
         reenqueue
         return false
       end
-
-      person_app = Treasury::PersonApplication.new.retrieve(id: user.tp_id)
+      person_app_id =
+        account.account_application.person_applications.find_by(user: user)
+          &.external_id
+      return false unless person_app_id
+      person_app =
+        account.vault_client.person_application_api.get(id: person_app_id)&.data
 
       if person_app && person_app.person_id.present?
-        user.update(tp_person_id: person_app.person_id)
+        user.set_owner_id_for_account(account, person_app.person_id)
         return true
       end
 
       persons = []
       account_owner_ids.map do |owner_id|
-        person = Treasury::Person.new.retrieve(id: owner_id)
-        persons << person if person&.id
+        person = account.vault_client.person_api.get(id: owner_id)&.data
+        persons << person if person && person.id
       end
 
       unless persons.present?
@@ -57,11 +62,13 @@ module Users
         end.first
 
       if matching_person
-        user.update(tp_person_id: matching_person.id)
+        user.set_owner_id_for_account(account, matching_person.id)
       else
         reenqueue
         Raven.capture_message(
-          "User ##{user.id} could not auto-match for person_id. Please assist."
+          "User ##{
+            user.id
+          } could not auto-match for external_id. Please assist."
         )
       end
     end

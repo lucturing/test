@@ -17,8 +17,9 @@ RSpec.describe Accounts::Holds do
     let!(:posted) { create(:tran, account: account, pending: false) }
 
     it 'deletes existing pendings' do
-      expect_any_instance_of(Treasury::Hold).to receive(
-        :retrieve
+      expect(account.vault_client).to receive_message_chain(
+        :merchant_hold_api,
+        :get
       ).and_return OpenStruct.new(data: OpenStruct.new(error: nil, holds: []))
       expect(account.trans.pending.count).to eq 1
       subject.refresh
@@ -26,15 +27,17 @@ RSpec.describe Accounts::Holds do
     end
 
     it 'doesnt error if there is a TP error' do
-      expect_any_instance_of(Treasury::Hold).to receive(
-        :retrieve
+      expect(account.vault_client).to receive_message_chain(
+        :merchant_hold_api,
+        :get
       ).and_return OpenStruct.new(
-                                      data:
-                                        OpenStruct.new(
-                                          error:
-                                            'Active hold data for account is currently unavailable'
-                                        )
-                                    )
+                                                                  data:
+                                                                    OpenStruct
+                                                                      .new(
+                                                                      error:
+                                                                        'Active hold data for account is currently unavailable'
+                                                                    )
+                                                                )
       # changes by 1 bc the pending gets deleted
       expect { subject.refresh }.to change(account.trans, :count).by(-1)
     end
@@ -60,16 +63,22 @@ RSpec.describe Accounts::Holds do
           'desc' => 'POWELLS.COM PORTLAND OR US'
         }
       ]
-      expect_any_instance_of(Treasury::Hold).to receive(
-        :retrieve
+      expect(account.vault_client).to receive_message_chain(
+        :merchant_hold_api,
+        :get
       ).and_return OpenStruct.new(
-                                      data:
-                                        OpenStruct.new(
-                                          id: account.tp_id,
-                                          total_hold_amount: '87.04',
-                                          holds: holds
-                                        )
-                                    )
+                                                                  data:
+                                                                    OpenStruct
+                                                                      .new(
+                                                                      id:
+                                                                        account
+                                                                          .tp_id,
+                                                                      total_hold_amount:
+                                                                        '87.04',
+                                                                      holds:
+                                                                        holds
+                                                                    )
+                                                                )
       subject.refresh
       account.reload
       expect(account.trans.pending.count).to eq 3
@@ -101,16 +110,22 @@ RSpec.describe Accounts::Holds do
           'desc' => 'PEETSCOFFEE/MIGHTYLE EMERYVILLE CA US'
         }
       ]
-      expect_any_instance_of(Treasury::Hold).to receive(
-        :retrieve
+      expect(account.vault_client).to receive_message_chain(
+        :merchant_hold_api,
+        :get
       ).and_return OpenStruct.new(
-                                      data:
-                                        OpenStruct.new(
-                                          id: account.tp_id,
-                                          total_hold_amount: '20.95',
-                                          holds: holds
-                                        )
-                                    )
+                                                                  data:
+                                                                    OpenStruct
+                                                                      .new(
+                                                                      id:
+                                                                        account
+                                                                          .tp_id,
+                                                                      total_hold_amount:
+                                                                        '20.95',
+                                                                      holds:
+                                                                        holds
+                                                                    )
+                                                                )
       expect { subject.refresh }.to_not raise_error
       account.reload
       expect(account.trans.pending.count).to eq 1

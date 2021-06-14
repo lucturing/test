@@ -6,10 +6,22 @@ RSpec.describe Transfers::Handlers::Book do
   let(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let(:goal) do
-    create(:goal, creator: user, user_ids: account.user_ids, nickname: 'Cave')
+    create(
+      :goal,
+      account: account,
+      creator: user,
+      user_ids: account.user_ids,
+      nickname: 'Cave'
+    )
   end
   let(:goal2) do
-    create(:goal, creator: user, user_ids: account.user_ids, nickname: 'House')
+    create(
+      :goal,
+      account: account,
+      creator: user,
+      user_ids: account.user_ids,
+      nickname: 'House'
+    )
   end
 
   let(:g_to_a) do

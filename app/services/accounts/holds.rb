@@ -15,7 +15,7 @@ module Accounts
         if HiddenTemple::Client.online?
           HiddenTemple::ActiveHolds.new(id: account.tp_id).retrieve
         else
-          Treasury::Hold.new(account: account).retrieve
+          account.vault_client.merchant_hold_api.get(id: account.tp_id)
         end
 
       # generate new holds

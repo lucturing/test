@@ -72,7 +72,7 @@ describe Mutations::EditPassword do
     it 'sends the user profile changed mailer if the user has an account' do
       account = create(:account)
       account.account_ownerships.destroy
-      account.account_ownerships.create(user: user)
+      Accounts::OwnerAssigner.new(account: account, user: user).process
 
       mailer = UserMailer.profile_changed(user: user, fields: %w[password])
       expect(mailer).to receive(:deliver)

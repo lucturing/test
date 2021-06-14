@@ -10,17 +10,26 @@ describe Mutations::CreateManualCounterparty do
   let(:an) { '5756847' }
   let(:rn) { '100100011' }
 
-  let(:params) { { name: 'Bojangles', routing_number: rn, account_number: an } }
+  let(:params) do
+    {
+      name: 'Bojangles',
+      routing_number: rn,
+      account_number: an,
+      account_id: account.id
+    }
+  end
 
   let(:treasury_success) do
-    allow_any_instance_of(Treasury::Counterparty).to receive(
+    allow_any_instance_of(Vault::Client).to receive_message_chain(
+      :counterparty_api,
       :create
-    ).and_return OpenStruct.new(id: 'cp_123')
+    ).and_return OpenStruct.new(data: OpenStruct.new(id: 'cp_123'))
   end
   let(:treasury_failure) do
-    allow_any_instance_of(Treasury::Counterparty).to receive(
+    allow_any_instance_of(Vault::Client).to receive_message_chain(
+      :counterparty_api,
       :create
-    ).and_return OpenStruct.new(id: '')
+    ).and_return OpenStruct.new(data: OpenStruct.new(id: ''))
   end
 
   describe '#resolve' do

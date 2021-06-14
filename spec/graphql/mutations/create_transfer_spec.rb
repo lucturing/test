@@ -275,7 +275,9 @@ describe Mutations::CreateTransfer do
     context 'with a processable book transfer' do
       let(:to) { create(:account) }
       let!(:user) { to.users.first }
-      let!(:from) { create(:goal, user_ids: to.user_ids, creator: user) }
+      let!(:from) do
+        create(:goal, account: to, user_ids: to.user_ids, creator: user)
+      end
       let!(:goal_adjustment) do
         from.goal_ledger_items.create(
           credit_amount_in_cents: 500_000,
@@ -305,7 +307,9 @@ describe Mutations::CreateTransfer do
     context 'with a book transfer where the from has insufficient funds' do
       let(:to) { create(:account) }
       let!(:user) { to.users.first }
-      let!(:from) { create(:goal, user_ids: to.user_ids, creator: user) }
+      let!(:from) do
+        create(:goal, account: to, user_ids: to.user_ids, creator: user)
+      end
       let!(:goal_adjustment) do
         from.goal_ledger_items.create(
           credit_amount_in_cents: 8_000,
@@ -346,7 +350,9 @@ describe Mutations::CreateTransfer do
     context 'with a book transfer where the from and to cant be transferred between each other' do
       let(:to) { create(:account) }
       let!(:user) { to.users.first }
-      let!(:from) { create(:goal, user_ids: [create(:user).id], creator: user) }
+      let!(:from) do
+        create(:goal, account: to, user_ids: [create(:user).id], creator: user)
+      end
       let!(:goal_adjustment) do
         from.goal_ledger_items.create(
           credit_amount_in_cents: 500_000,

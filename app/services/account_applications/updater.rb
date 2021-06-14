@@ -2,6 +2,8 @@ module AccountApplications
   class Updater
     attr_reader :account_application, :response, :account
 
+    delegate :vault_client, to: :account_application
+
     def initialize(account_application:)
       @account_application = account_application
     end
@@ -13,7 +15,7 @@ module AccountApplications
     def process
       return nil unless account_application && account_application.tp_id
 
-      @response = Treasury::Apply.new.retrieve(id: account_application.tp_id)
+      @response = vault_client.apply_api.get(id: account_application.tp_id)
 
       handle_success if response.success?
     end
@@ -31,9 +33,9 @@ module AccountApplications
         kyc_status: data.bankdata&.fetch('kyc_person_status', {}) || {}
       )
 
-      if data.status == Treasury::Apply::REJECTED_STATUS
+      if data.status == Treasury::Utils::REJECTED_STATUS
         handle_rejection
-      elsif data.status == Treasury::Apply::MANUAL_REVIEW
+      elsif data.status == Treasury::Utils::MANUAL_REVIEW
         handle_manual_review
       elsif data.account_id
         handle_approved
@@ -78,20 +80,49 @@ module AccountApplications
 
     def handle_approved
       return if Account.not_demo.where(tp_id: response.data.account_id).exists?
-
-      @account =
-        Treasury::Account.new.create_from_id(
-          id: response.data.account_id, account_application: account_application
-        )
+      account = create_account_from_approval
 
       return false unless account&.persisted?
-      account_application.update(account_id: account.id)
+      account_application.update(
+        account_id: account.id, status: Treasury::Utils::APPROVED_STATUS
+      )
+      account_application.users.map do |user|
+        Accounts::OwnerAssigner.new(account: account, user: user).process
 
-      account_application.users.each do |u|
         Notifications::Event.instrument(
           Notifications::Event::ACCOUNT_APPROVED,
-          account_id: account.id, user_id: u.id
+          account_id: account.id, user_id: user.id
         )
+      end
+      account
+    end
+
+    def create_account_from_approval
+      account_data =
+        vault_client.account_api.get(id: response.data.account_id)&.data
+      return nil unless account_data&.id
+
+      # bomb out if the account already exists
+      return nil if Account.find_by(tp_id: account_data.id)
+
+      begin
+        @account =
+          account_application.create_account(
+            tp_id: account_data.id,
+            mask: account_data.account_number.to_s.split('').last(4).join(''),
+            last_available_balance: account_data.available_balance || 0,
+            name: account_data.name,
+            tp_funded: account_data.funded,
+            tp_locked: account_data.locked,
+            tp_type: account_data.account_type,
+            status: account_data.status,
+            initially_funded_at: account_data.funded ? Time.current : nil,
+            bank_client: account_application.bank_client
+          )
+        HiddenTemple::Account.new(account: @account).upsert
+        @account
+      rescue ActiveRecord::RecordNotUnique # its already in flight
+        return nil
       end
     end
   end

@@ -31,7 +31,9 @@ require 'rails_helper'
 RSpec.describe PendingDisbursement, type: :model do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
-  let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
+  let(:goal) do
+    create(:goal, account: account, user_ids: account.user_ids, creator: user)
+  end
   let(:transfer) do
     create(
       :transfer,
@@ -95,7 +97,8 @@ RSpec.describe PendingDisbursement, type: :model do
             creator: user,
             amount_in_cents: 1234,
             memo: 'hi',
-            submitted_at: Time.current
+            submitted_at: Time.current,
+            account: account
           )
         end
 

@@ -1,10 +1,16 @@
 module PlaidApi
   class LinkCounterpartyHandler < Base
-    attr_reader :params, :user, :counterparties
+    attr_reader :params, :user, :account, :counterparties
 
-    def initialize(params:, user:)
+    def initialize(params:, user:, account: nil)
       @params = OpenStruct.new(params)
       @user = user
+      @account =
+        if account
+          user.accounts.find_by(id: account.id) || user.main_account
+        else
+          user.main_account
+        end
       @counterparties = []
       raise Exception.new('User must be present') unless user.present?
     end
@@ -30,6 +36,7 @@ module PlaidApi
       institution = OpenStruct.new(params.institution)
       cp =
         Counterparty.create(
+          account: account,
           name: d.name,
           account_type: d.subtype,
           mask: d.mask,
@@ -101,13 +108,15 @@ module PlaidApi
       ach_data = PlaidApi::Auth.new.ach_data_for_counterparty(counterparty: cp)
 
       if ach_data
-        handler =
-          Treasury::Counterparty.new(
-            ach: ach_data.merge(account_type: cp.account_type),
-            name_on_account: user.full_name
-          )
-        response = handler.valid_for_create? ? handler.create : nil
-        if response
+        response =
+          cp.vault_client.counterparty_api.create(
+            name_on_account: user.full_name,
+            account_number: ach_data['account'],
+            routing_number: ach_data['routing'],
+            account_type: cp.account_type
+          )&.data
+
+        if response && response.id
           cp.update(tp_id: response.id, plaid_verification_status: 'verified')
         end
       end

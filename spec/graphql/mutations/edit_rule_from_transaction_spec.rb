@@ -121,7 +121,7 @@ describe Mutations::EditRuleFromTransaction do
       end
 
       it 'allows changing the rule type to a new type' do
-        goal = create(:goal, creator: user, users: [user])
+        goal = create(:goal, account: account, creator: user, users: [user])
         tx.update(goal_id: goal.id)
         result =
           subject.resolve(
@@ -136,7 +136,7 @@ describe Mutations::EditRuleFromTransaction do
       it 'returns an error if the new type conflicts with another rule' do
         existing =
           Rules::Creator.new(tx: tx, rule_type: 'category', user: user).create
-        goal = create(:goal, creator: user, users: [user])
+        goal = create(:goal, account: account, creator: user, users: [user])
         tx.update(goal_id: goal.id)
         result =
           subject.resolve(
@@ -159,7 +159,7 @@ describe Mutations::EditRuleFromTransaction do
     end
 
     it 'doesnt return an error when updating the existing rule' do
-      goal = create(:goal, creator: user, users: [user])
+      goal = create(:goal, account: account, creator: user, users: [user])
       tx.update(goal_id: goal.id)
       result =
         subject.resolve(

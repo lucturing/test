@@ -1,0 +1,111 @@
+module Vault
+  module Adapters
+    class TreasuryPrimeApi
+      OPEN_TIMEOUT = 4
+      GET_READ_TIMEOUT = 12
+      POST_READ_TIMEOUT = 15
+      GET_TOTAL_TIMEOUT = 12
+      POST_TOTAL_TIMEOUT = 25
+
+      attr_reader :key, :secret, :url, :context
+      def initialize(key:, secret:, url:, context:)
+        @key = key
+        @secret = secret
+        @url = url
+        @context = context
+      end
+
+      def format_url(path)
+        "#{path[0] == '/' ? path : "/#{path}"}"
+      end
+
+      def post(
+        resource:,
+        data: {},
+        idempotency_key: nil,
+        content_type: 'application/json'
+      )
+        ::Vault::Responses::TreasuryPrime.new(
+          write_connection.post do |req|
+            req.url format_url(resource)
+            req.headers['Content-Type'] = content_type
+            if idempotency_key
+              req.headers['X-Idempotency-Key'] = idempotency_key
+            end
+            req.body = data.to_json
+          end
+        )
+      rescue Faraday::ConnectionFailed, Faraday::TimeoutError
+        ::Vault::Responses::TreasuryPrime.new(
+          OpenStruct.new(status: 443, body: {}.to_json)
+        )
+      end
+
+      def patch(
+        resource:,
+        data: {},
+        idempotency_key: nil,
+        content_type: 'application/json'
+      )
+        ::Vault::Responses::TreasuryPrime.new(
+          write_connection.patch do |req|
+            req.url format_url(resource)
+            req.headers['Content-Type'] = content_type
+            if idempotency_key
+              req.headers['X-Idempotency-Key'] = idempotency_key
+            end
+            req.body = data.to_json
+          end
+        )
+      rescue Faraday::ConnectionFailed, Faraday::TimeoutError
+        ::Vault::Responses::TreasuryPrime.new(
+          OpenStruct.new(status: 443, body: {}.to_json)
+        )
+      end
+
+      def get(
+        resource:,
+        data: {},
+        idempotency_key: nil,
+        content_type: 'application/json'
+      )
+        ::Vault::Responses::TreasuryPrime.new(
+          read_connection.get do |req|
+            req.url format_url(resource)
+            req.headers['Content-Type'] = content_type
+            if idempotency_key
+              req.headers['X-Idempotency-Key'] = idempotency_key
+            end
+            req.body = data.to_json
+          end
+        )
+      rescue Faraday::ConnectionFailed, Faraday::TimeoutError
+        ::Vault::Responses::TreasuryPrime.new(
+          OpenStruct.new(status: 443, body: {}.to_json)
+        )
+      end
+
+      def read_connection
+        @connection ||=
+          Faraday.new(url: url) do |connection|
+            connection.adapter Faraday.default_adapter
+            connection.basic_auth(key, secret)
+            connection.options[:open_timeout] = OPEN_TIMEOUT
+            connection.options[:read_timeout] = GET_READ_TIMEOUT
+            connection.options[:timeout] = GET_TOTAL_TIMEOUT
+          end
+      end
+
+      def write_connection
+        @connection ||=
+          Faraday.new(url: url) do |connection|
+            connection.adapter Faraday.default_adapter
+            connection.basic_auth(key, secret)
+            connection.options[:open_timeout] = OPEN_TIMEOUT
+            connection.options[:read_timeout] = POST_READ_TIMEOUT
+            connection.options[:timeout] = POST_TOTAL_TIMEOUT
+          end
+      end
+    end
+  end
+end

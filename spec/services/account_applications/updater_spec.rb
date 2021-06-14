@@ -11,7 +11,7 @@ RSpec.describe AccountApplications::Updater do
            tp_id: 'tp123', user_ids: [primary_user.id, partner.id]
   end
   let(:treasury_response) do
-    Treasury::Response.new(
+    Vault::Responses::TreasuryPrime.new(
       OpenStruct.new(
         { status: 200, body: { account_id: 'abc123', status: status }.to_json }
       )
@@ -19,9 +19,10 @@ RSpec.describe AccountApplications::Updater do
   end
 
   before do
-    allow_any_instance_of(Treasury::Apply).to receive(:retrieve).and_return(
-      treasury_response
-    )
+    allow_any_instance_of(Vault::Client).to receive_message_chain(
+      :apply_api,
+      :get
+    ).and_return(treasury_response)
   end
 
   describe '#process' do
@@ -33,10 +34,9 @@ RSpec.describe AccountApplications::Updater do
       let!(:admin) { create :system_account_admin }
 
       before do
-        expect_any_instance_of(Treasury::Account).to receive(
-          :create_from_id
+        expect(subject).to receive(
+          :create_account_from_approval
         ).and_return account
-        account.update(users: [primary_user, partner])
       end
 
       describe 'notifications' do
@@ -137,6 +137,10 @@ RSpec.describe AccountApplications::Updater do
     end
 
     describe 'manual review' do
+      pending
+    end
+
+    describe '#create_account_from_approval' do
       pending
     end
   end

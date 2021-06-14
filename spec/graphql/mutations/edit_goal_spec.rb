@@ -2,10 +2,11 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::EditGoal do
-  let!(:user) { create(:user) }
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-  let(:goal) { create(:goal, users: [user], creator: user) }
+  let(:goal) { create(:goal, account: account, users: [user], creator: user) }
 
   context 'user is not signed in' do
     let(:ctx) { { current_user: nil } }
@@ -129,7 +130,8 @@ describe Mutations::EditGoal do
         users: [user],
         creator: user,
         goal_type: 'general',
-        nickname: 'play money'
+        nickname: 'play money',
+        account: account
       )
     end
     let(:mutation_string) do

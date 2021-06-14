@@ -4,7 +4,9 @@ RSpec.describe Transfers::Processor do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
-  let(:goal) { create(:goal, creator: user, user_ids: account.user_ids) }
+  let(:goal) do
+    create(:goal, account: account, creator: user, user_ids: account.user_ids)
+  end
   let(:xfer) do
     create(
       :transfer,
@@ -16,7 +18,7 @@ RSpec.describe Transfers::Processor do
 
   describe '.next_standard_time' do
     it 'returns a time object 2 hours behind the Treasury window' do
-      expect(described_class.next_standard_time).to eq Treasury::Ach
+      expect(described_class.next_standard_time).to eq Treasury::Utils
            .next_standard_time - 2.hours
     end
   end
@@ -275,9 +277,8 @@ RSpec.describe Transfers::Processor do
 
     before do
       Timecop.freeze(nowish)
-      allow(Treasury::Ach).to receive_message_chain(:new, :create).and_return(
-        tp_response
-      )
+      allow(Vault::Client).to receive_message_chain(:new, :ach_api, :create)
+        .and_return(tp_response)
     end
     after { Timecop.return }
 

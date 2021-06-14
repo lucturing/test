@@ -19,7 +19,8 @@ describe Resolvers::Transactions do
   let!(:other_user) { other_user_account.users.first }
   let!(:other_posted) { create(:posted_tran, account: other_user_account) }
   let(:goal) do
-    obj = create(:goal, creator: user, user_ids: account.user_ids)
+    obj =
+      create(:goal, account: account, creator: user, user_ids: account.user_ids)
     obj.goal_ledger_items.create(
       source: account,
       credit_amount_in_cents: 10_000,
@@ -304,12 +305,18 @@ describe Resolvers::Transactions do
                 from:
                   create(
                     :goal,
-                    creator: user, user_ids: account.user_ids, nickname: 'Cave'
+                    account: account,
+                    creator: user,
+                    user_ids: account.user_ids,
+                    nickname: 'Cave'
                   ),
                 to:
                   create(
                     :goal,
-                    creator: user, user_ids: account.user_ids, nickname: 'House'
+                    account: account,
+                    creator: user,
+                    user_ids: account.user_ids,
+                    nickname: 'House'
                   ),
                 creator: user,
                 amount_in_cents: 10_000
@@ -329,7 +336,10 @@ describe Resolvers::Transactions do
                 from:
                   create(
                     :goal,
-                    creator: user, user_ids: account.user_ids, nickname: 'Cave'
+                    account: account,
+                    creator: user,
+                    user_ids: account.user_ids,
+                    nickname: 'Cave'
                   ),
                 to: account,
                 creator: user,
@@ -356,7 +366,10 @@ describe Resolvers::Transactions do
                 to:
                   create(
                     :goal,
-                    creator: user, user_ids: account.user_ids, nickname: 'Cave'
+                    account: account,
+                    creator: user,
+                    user_ids: account.user_ids,
+                    nickname: 'Cave'
                   ),
                 creator: user,
                 amount_in_cents: 10_000

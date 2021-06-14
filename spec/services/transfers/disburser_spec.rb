@@ -10,7 +10,9 @@ RSpec.describe Transfers::Disburser do
       creator: user, from: counterparty, to: account, amount_in_cents: 50_000
     )
   end
-  let(:goal) { create(:goal, creator: user, user_ids: account.user_ids) }
+  let(:goal) do
+    create(:goal, account: account, creator: user, user_ids: account.user_ids)
+  end
   let(:disbursement) do
     Disbursement.create(
       source: transfer,

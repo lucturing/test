@@ -38,26 +38,26 @@
 #  verified_at                   :datetime
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
+#  archived_tp_id                :string
+#  archived_tp_person_id         :string
 #  cohort_id                     :integer
 #  concierge_id                  :integer
 #  last_seen_content_update_id   :integer
 #  locked_by_id                  :integer
 #  pfm_user_id                   :integer          not null
-#  tp_id                         :string
-#  tp_person_id                  :string
 #
 # Indexes
 #
-#  index_users_on_cohort_id     (cohort_id)
-#  index_users_on_concierge_id  (concierge_id)
-#  index_users_on_features      (features) USING gin
-#  index_users_on_ivr_key_1     (ivr_key_1)
-#  index_users_on_ivr_key_2     (ivr_key_2)
-#  index_users_on_locked_at     (locked_at)
-#  index_users_on_pfm_user_id   (pfm_user_id) UNIQUE
-#  index_users_on_tp_id         (tp_id)
-#  index_users_on_tp_person_id  (tp_person_id)
-#  index_users_on_verified_at   (verified_at)
+#  index_users_on_archived_tp_id         (archived_tp_id)
+#  index_users_on_archived_tp_person_id  (archived_tp_person_id)
+#  index_users_on_cohort_id              (cohort_id)
+#  index_users_on_concierge_id           (concierge_id)
+#  index_users_on_features               (features) USING gin
+#  index_users_on_ivr_key_1              (ivr_key_1)
+#  index_users_on_ivr_key_2              (ivr_key_2)
+#  index_users_on_locked_at              (locked_at)
+#  index_users_on_pfm_user_id            (pfm_user_id) UNIQUE
+#  index_users_on_verified_at            (verified_at)
 #
 
 FactoryBot.define do
@@ -82,7 +82,7 @@ FactoryBot.define do
       after(:create) do |u|
         account = create(:account)
         account.account_ownerships.destroy_all
-        account.account_ownerships.create(user: u)
+        Accounts::OwnerAssigner.new(account: account, user: u).process
       end
     end
   end

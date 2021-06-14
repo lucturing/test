@@ -7,8 +7,9 @@
 #  shared_split_data :jsonb            not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
+#  account_id        :integer          not null
 #  last_editor_id    :integer
-#  relationship_id   :integer          not null
+#  relationship_id   :integer
 #
 # Indexes
 #

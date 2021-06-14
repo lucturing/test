@@ -2,10 +2,14 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::Goals do
-  let!(:user) { create(:user) }
-  let(:partner) { create(:user) }
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
+  let(:partner) { account.users.last }
   let!(:goal) do
-    create(:goal, emoji: '🌺', users: [user, partner], creator: user)
+    create(
+      :goal,
+      account: account, emoji: '🌺', users: [user, partner], creator: user
+    )
   end
   let(:context) { { current_user: user } }
   let(:subject) do

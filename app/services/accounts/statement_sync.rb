@@ -47,13 +47,10 @@ module Accounts
     end
 
     def statement_for(date:)
-      response = client.retrieve(date: date)
+      response =
+        account.vault_client.statement_api.get(id: account.tp_id, date: date)
 
       response.success? ? response.data : nil
-    end
-
-    def client
-      @client ||= Treasury::Statement.new(account: account)
     end
   end
 end

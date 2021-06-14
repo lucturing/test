@@ -1,0 +1,93 @@
+module Vault
+  class Client
+    TP_FBO_KEY = 'fbo'
+    TP_MISER_KEY = 'miser'
+
+    attr_reader :context
+
+    def initialize(context:)
+      @context = context
+    end
+
+    def online?
+      health_check_api.online?
+    end
+
+    def adapter
+      @adapter ||=
+        (context == TP_FBO_KEY ? Adapters::Fbo.new : Adapters::Miser.new)
+          .adapter
+    end
+
+    def account_api
+      @account_api ||= Interfaces::Treasury::Account.new(client: adapter)
+    end
+
+    def ach_api
+      @ach_api ||= Interfaces::Treasury::Ach.new(client: adapter)
+    end
+
+    def apply_api
+      @apply_api ||= Interfaces::Treasury::Apply.new(client: adapter)
+    end
+
+    def bill_counterparty_api
+      @bill_counterparty_api ||=
+        Interfaces::Treasury::BillCounterparty.new(client: adapter)
+    end
+
+    def bill_payment_api
+      @bill_payment_api ||=
+        Interfaces::Treasury::BillPayment.new(client: adapter)
+    end
+
+    def card_api
+      @card_api ||= Interfaces::Treasury::Card.new(client: adapter)
+    end
+
+    def check_deposit_api
+      @check_deposit_api ||=
+        Interfaces::Treasury::CheckDeposit.new(client: adapter)
+    end
+
+    def counterparty_api
+      @counterparty_api ||=
+        Interfaces::Treasury::Counterparty.new(client: adapter)
+    end
+
+    def file_api
+      @file_api ||= Interfaces::Treasury::File.new(client: adapter)
+    end
+
+    def health_check_api
+      @uptime_api ||=
+        Vault::Interfaces::Treasury::HealthCheck.new(client: adapter)
+    end
+
+    def merchant_api
+      @merchant_api ||= Interfaces::Treasury::Merchant.new(client: adapter)
+    end
+
+    def merchant_hold_api
+      @merchant_hold_api ||= Interfaces::Treasury::Hold.new(client: adapter)
+    end
+
+    def person_application_api
+      @person_application_api ||=
+        Interfaces::Treasury::PersonApplication.new(client: adapter)
+    end
+
+    def person_api
+      @person_api ||= Interfaces::Treasury::Person.new(client: adapter)
+    end
+
+    def statement_api
+      @statement_api ||= Interfaces::Treasury::Statement.new(client: adapter)
+    end
+
+    def transaction_api
+      @transaction_api ||=
+        Interfaces::Treasury::Transaction.new(client: adapter)
+    end
+  end
+end

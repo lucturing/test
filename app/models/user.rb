@@ -38,26 +38,26 @@
 #  verified_at                   :datetime
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
+#  archived_tp_id                :string
+#  archived_tp_person_id         :string
 #  cohort_id                     :integer
 #  concierge_id                  :integer
 #  last_seen_content_update_id   :integer
 #  locked_by_id                  :integer
 #  pfm_user_id                   :integer          not null
-#  tp_id                         :string
-#  tp_person_id                  :string
 #
 # Indexes
 #
-#  index_users_on_cohort_id     (cohort_id)
-#  index_users_on_concierge_id  (concierge_id)
-#  index_users_on_features      (features) USING gin
-#  index_users_on_ivr_key_1     (ivr_key_1)
-#  index_users_on_ivr_key_2     (ivr_key_2)
-#  index_users_on_locked_at     (locked_at)
-#  index_users_on_pfm_user_id   (pfm_user_id) UNIQUE
-#  index_users_on_tp_id         (tp_id)
-#  index_users_on_tp_person_id  (tp_person_id)
-#  index_users_on_verified_at   (verified_at)
+#  index_users_on_archived_tp_id         (archived_tp_id)
+#  index_users_on_archived_tp_person_id  (archived_tp_person_id)
+#  index_users_on_cohort_id              (cohort_id)
+#  index_users_on_concierge_id           (concierge_id)
+#  index_users_on_features               (features) USING gin
+#  index_users_on_ivr_key_1              (ivr_key_1)
+#  index_users_on_ivr_key_2              (ivr_key_2)
+#  index_users_on_locked_at              (locked_at)
+#  index_users_on_pfm_user_id            (pfm_user_id) UNIQUE
+#  index_users_on_verified_at            (verified_at)
 #
 
 class User < ApplicationRecord
@@ -105,6 +105,7 @@ class User < ApplicationRecord
   has_many :survey_responses
   has_many :user_goals
   has_many :goals, through: :user_goals
+  has_many :person_applications
 
   %i[
     first_name
@@ -145,6 +146,25 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def last_person_application
+    person_applications.order(:submitted_at).last
+  end
+
+  def last_person_application_external_id
+    last_person_application&.external_id
+  end
+
+  def owner_id_for_account(account)
+    account_ownerships.where(account: account).where.not(tp_owner_id: nil)
+      .order(:created_at).last&.tp_owner_id
+  end
+
+  def set_owner_id_for_account(account, owner_id)
+    account_ownerships.where(account: account).where(tp_owner_id: nil).order(
+      :created_at
+    ).last&.update(tp_owner_id: owner_id)
   end
 
   def touch_analytics
@@ -386,9 +406,8 @@ class User < ApplicationRecord
   end
 
   def update_from_tp
-    return true
     # later will do something with this.
-    tp_data = Treasury::PersonApplication.new.retrieve(id: tp_id)
+    return true
   end
 
   def unread_conversations
@@ -449,7 +468,7 @@ class User < ApplicationRecord
   end
 
   def archive_person_application_id
-    return false if tp_person_id
+    return false if accounts.present?
     return false if !tp_id
     new_archive = previously_recorded_tp_ids || {}
     new_archive[tp_id] = Time.current
@@ -457,7 +476,7 @@ class User < ApplicationRecord
   end
 
   def reset_onboarding_path
-    return false if tp_person_id
+    return false if accounts.present?
     update(onboarding_status: nil, completed_onboarding_at: nil)
   end
 

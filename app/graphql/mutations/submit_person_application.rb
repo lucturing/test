@@ -32,13 +32,19 @@ module Mutations
         )
       end
 
-      unless target.tp_id
+      unless target.person_applications.present?
         begin
-          ::Treasury::PersonApplication.new.create_from_user(user: target)
-          target.reload
+          submitter =
+            PersonApplications::Submitter.new(
+              person_application:
+                target.person_applications.create(
+                  bank_client: Vault::Client::TP_MISER_KEY
+                )
+            )
+          submitter.process
 
           # if something goes wrong and the user doesnt get a TP id, return the error
-          unless target.tp_id
+          unless submitter.pa.external_id
             log_event(
               name: 'person-app-submission-failed',
               source: 'Mutations::SubmitPersonApplication',

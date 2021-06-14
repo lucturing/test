@@ -44,9 +44,11 @@ describe Mutations::RemediateBillPayment do
 
   context 'with valid arguments' do
     it 'registers the bill payment if eligible' do
-      expect_any_instance_of(Treasury::BillPayment).to receive(
-        :create
-      ).and_return OpenStruct.new(data: OpenStruct.new(id: 'bp_123'))
+      expect_any_instance_of(
+        Vault::Interfaces::Treasury::BillPayment
+      ).to receive(:create).and_return OpenStruct.new(
+                                    data: OpenStruct.new(id: 'bp_123')
+                                  )
       expect(bp.canceled?).to eq true
 
       resp = subject.resolve(id: bp.id)
@@ -88,9 +90,11 @@ describe Mutations::RemediateBillPayment do
     end
 
     before do
-      allow_any_instance_of(Treasury::BillPayment).to receive(
-        :create
-      ).and_return OpenStruct.new(data: OpenStruct.new(id: 'bp_123'))
+      allow_any_instance_of(
+        Vault::Interfaces::Treasury::BillPayment
+      ).to receive(:create).and_return OpenStruct.new(
+                                    data: OpenStruct.new(id: 'bp_123')
+                                  )
     end
 
     context 'bill payment type' do

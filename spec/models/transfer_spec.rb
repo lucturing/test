@@ -26,6 +26,7 @@
 #  transaction_appeared_at  :datetime
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
+#  account_id               :integer
 #  creator_id               :integer          not null
 #  from_id                  :integer          not null
 #  recurring_transfer_id    :integer
@@ -34,6 +35,7 @@
 #
 # Indexes
 #
+#  index_transfers_on_account_id                   (account_id)
 #  index_transfers_on_canceled_at                  (canceled_at)
 #  index_transfers_on_context                      (context)
 #  index_transfers_on_counterparty_notified_at     (counterparty_notified_at)
@@ -55,7 +57,9 @@ require 'rails_helper'
 RSpec.describe Transfer, type: :model do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
-  let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
+  let(:goal) do
+    create(:goal, account: account, user_ids: account.user_ids, creator: user)
+  end
   let(:cp) { create(:counterparty, creator: user) }
   let(:recurring) do
     create(
@@ -108,7 +112,9 @@ RSpec.describe Transfer, type: :model do
         status: 'sent'
       )
     end
-    let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
+    let(:goal) do
+      create(:goal, account: account, user_ids: account.user_ids, creator: user)
+    end
 
     let!(:xfer_for_account_goal) do
       create(

@@ -3,11 +3,12 @@ module Mutations
     description 'Creates a counterparty from Plaid Link data for external in/out transfers'
 
     argument :metadata_json, String, required: true
+    argument :account_id, ID, required: false
 
     field :counterparties, [Types::CounterpartyType], null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(metadata_json:)
+    def resolve(metadata_json:, account_id: nil)
       unless current_user
         return(
           OpenStruct.new(
@@ -18,7 +19,11 @@ module Mutations
       end
       handler =
         PlaidApi::LinkCounterpartyHandler.new(
-          params: JSON.parse(metadata_json), user: current_user
+          params: JSON.parse(metadata_json),
+          user: current_user,
+          account:
+            current_user.accounts.find_by(id: account_id) ||
+              current_user.main_account
         )
       handler.process
 
