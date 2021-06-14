@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_06_14_151026) do
+ActiveRecord::Schema.define(version: 2021_06_14_170437) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -60,8 +60,18 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "tp_owner_id"
+    t.string "role", default: "owner"
     t.index ["tp_owner_id"], name: "index_account_ownerships_on_tp_owner_id"
     t.index ["user_id", "account_id"], name: "index_account_ownerships_on_user_id_and_account_id", unique: true
+  end
+
+  create_table "account_teams", force: :cascade do |t|
+    t.string "access_level", default: "owner", null: false
+    t.bigint "account_id"
+    t.bigint "team_id"
+    t.index ["account_id", "team_id"], name: "index_account_teams_on_account_id_and_team_id", unique: true
+    t.index ["account_id"], name: "index_account_teams_on_account_id"
+    t.index ["team_id"], name: "index_account_teams_on_team_id"
   end
 
   create_table "accounts", force: :cascade do |t|
@@ -410,6 +420,19 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.index ["idempotency_key"], name: "index_card_issue_records_on_idempotency_key", unique: true
   end
 
+  create_table "card_products", force: :cascade do |t|
+    t.string "card_front_image_file_id"
+    t.string "card_back_image_file_id"
+    t.string "status", null: false
+    t.string "modality", default: "physical", null: false
+    t.string "external_id", null: false
+    t.string "bank_client", default: "miser", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["external_id"], name: "index_card_products_on_external_id", unique: true
+    t.index ["status"], name: "index_card_products_on_status"
+  end
+
   create_table "cards", force: :cascade do |t|
     t.integer "account_id", null: false
     t.datetime "created_at", precision: 6, null: false
@@ -422,7 +445,9 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.integer "user_id", null: false
     t.boolean "demo", default: false, null: false
     t.string "bank_client", default: "miser", null: false
+    t.integer "card_product_id"
     t.index ["account_id"], name: "index_cards_on_account_id"
+    t.index ["card_product_id"], name: "index_cards_on_card_product_id"
     t.index ["demo"], name: "index_cards_on_demo"
     t.index ["last_transaction_at"], name: "index_cards_on_last_transaction_at"
     t.index ["tp_id"], name: "index_cards_on_tp_id", unique: true
@@ -782,39 +807,24 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.string "service"
   end
 
-  create_table "goal_ledger_items", force: :cascade do |t|
-    t.integer "goal_id", null: false
-    t.integer "source_id", null: false
-    t.string "source_type", null: false
-    t.integer "debit_amount_in_cents", default: 0, null: false
-    t.integer "credit_amount_in_cents", default: 0, null: false
-    t.integer "ending_balance_in_cents", null: false
+  create_table "fbo_pending_migrations", force: :cascade do |t|
+    t.bigint "user_id"
+    t.string "date_of_birth"
+    t.string "ssn_token"
+    t.string "ssn_last_4"
+    t.string "city"
+    t.string "state"
+    t.string "street_address_1"
+    t.string "street_address_2"
+    t.string "zipcode"
+    t.string "mailing_city"
+    t.string "mailing_state"
+    t.string "mailing_street_address_1"
+    t.string "mailing_street_address_2"
+    t.string "mailing_zipcode"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["goal_id"], name: "index_goal_ledger_items_on_goal_id"
-    t.index ["source_id", "source_type"], name: "index_goal_ledger_items_on_source_id_and_source_type"
-  end
-
-  create_table "goals", force: :cascade do |t|
-    t.string "goal_type", null: false
-    t.string "nickname", null: false
-    t.integer "target_amount_in_cents"
-    t.date "target_date"
-    t.integer "creator_id", null: false
-    t.datetime "archived_at"
-    t.integer "archiver_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.datetime "completed_at"
-    t.datetime "funded_quarter_at"
-    t.datetime "funded_half_at"
-    t.datetime "funded_three_quarters_at"
-    t.datetime "funded_full_at"
-    t.string "emoji"
-    t.integer "account_id", null: false
-    t.index ["account_id"], name: "index_goals_on_account_id"
-    t.index ["completed_at"], name: "index_goals_on_completed_at"
-    t.index ["target_date"], name: "index_goals_on_target_date"
+    t.index ["user_id"], name: "index_fbo_pending_migrations_on_user_id"
   end
 
   create_table "idempotency_keys", force: :cascade do |t|
@@ -853,6 +863,19 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.string "scope"
     t.index ["range_start", "scope", "range_type"], name: "index_kpi_records_on_range_start_and_scope_and_range_type", unique: true
     t.index ["scope"], name: "index_kpi_records_on_scope"
+  end
+
+  create_table "ledger_items", force: :cascade do |t|
+    t.integer "subaccount_id", null: false
+    t.integer "source_id", null: false
+    t.string "source_type", null: false
+    t.integer "debit_amount_in_cents", default: 0, null: false
+    t.integer "credit_amount_in_cents", default: 0, null: false
+    t.integer "ending_balance_in_cents", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["source_id", "source_type"], name: "index_ledger_items_on_source_id_and_source_type"
+    t.index ["subaccount_id"], name: "index_ledger_items_on_subaccount_id"
   end
 
   create_table "link_logs", force: :cascade do |t|
@@ -1143,6 +1166,29 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.index ["account_id", "date", "scope"], name: "index_statements_on_account_id_and_date_and_scope", unique: true
   end
 
+  create_table "subaccounts", force: :cascade do |t|
+    t.string "purpose", null: false
+    t.string "nickname", null: false
+    t.integer "target_amount_in_cents"
+    t.date "target_date"
+    t.integer "creator_id", null: false
+    t.datetime "archived_at"
+    t.integer "archiver_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "completed_at"
+    t.datetime "funded_quarter_at"
+    t.datetime "funded_half_at"
+    t.datetime "funded_three_quarters_at"
+    t.datetime "funded_full_at"
+    t.string "emoji"
+    t.integer "account_id", null: false
+    t.string "type"
+    t.index ["account_id"], name: "index_subaccounts_on_account_id"
+    t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
+    t.index ["target_date"], name: "index_subaccounts_on_target_date"
+  end
+
   create_table "survey_responses", force: :cascade do |t|
     t.bigint "user_id"
     t.boolean "dismissed", default: false
@@ -1159,6 +1205,22 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["feature"], name: "index_system_features_on_feature"
+  end
+
+  create_table "team_memberships", force: :cascade do |t|
+    t.string "role", null: false
+    t.bigint "user_id"
+    t.bigint "team_id"
+    t.index ["team_id"], name: "index_team_memberships_on_team_id"
+    t.index ["user_id", "team_id"], name: "index_team_memberships_on_user_id_and_team_id", unique: true
+    t.index ["user_id"], name: "index_team_memberships_on_user_id"
+  end
+
+  create_table "teams", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "group_type"
+    t.bigint "creator_id"
+    t.index ["creator_id"], name: "index_teams_on_creator_id"
   end
 
   create_table "trans", force: :cascade do |t|
@@ -1288,16 +1350,6 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.index ["user_id"], name: "index_user_conversations_on_user_id"
   end
 
-  create_table "user_goals", force: :cascade do |t|
-    t.bigint "user_id"
-    t.bigint "goal_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["goal_id"], name: "index_user_goals_on_goal_id"
-    t.index ["user_id", "goal_id"], name: "index_user_goals_on_user_id_and_goal_id"
-    t.index ["user_id"], name: "index_user_goals_on_user_id"
-  end
-
   create_table "user_locations", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "city"
@@ -1423,4 +1475,9 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.index ["source", "processed_at"], name: "index_webhook_records_on_source_and_processed_at"
   end
 
+  add_foreign_key "account_teams", "accounts"
+  add_foreign_key "account_teams", "teams"
+  add_foreign_key "team_memberships", "teams"
+  add_foreign_key "team_memberships", "users"
+  add_foreign_key "teams", "users", column: "creator_id"
 end

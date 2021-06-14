@@ -12,12 +12,14 @@
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #  account_id          :integer          not null
+#  card_product_id     :integer
 #  tp_id               :string           not null
 #  user_id             :integer          not null
 #
 # Indexes
 #
 #  index_cards_on_account_id           (account_id)
+#  index_cards_on_card_product_id      (card_product_id)
 #  index_cards_on_demo                 (demo)
 #  index_cards_on_last_transaction_at  (last_transaction_at)
 #  index_cards_on_tp_id                (tp_id) UNIQUE
