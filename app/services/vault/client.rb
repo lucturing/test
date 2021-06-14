@@ -69,7 +69,8 @@ module Vault
     end
 
     def merchant_hold_api
-      @merchant_hold_api ||= Interfaces::Treasury::Hold.new(client: adapter)
+      @merchant_hold_api ||=
+        Interfaces::Treasury::MerchantHold.new(client: adapter)
     end
 
     def person_application_api
