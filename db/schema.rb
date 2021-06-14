@@ -60,7 +60,6 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "tp_owner_id"
-    t.string "role", default: "owner"
     t.index ["tp_owner_id"], name: "index_account_ownerships_on_tp_owner_id"
     t.index ["user_id", "account_id"], name: "index_account_ownerships_on_user_id_and_account_id", unique: true
   end
@@ -783,6 +782,41 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.string "service"
   end
 
+  create_table "goal_ledger_items", force: :cascade do |t|
+    t.integer "goal_id", null: false
+    t.integer "source_id", null: false
+    t.string "source_type", null: false
+    t.integer "debit_amount_in_cents", default: 0, null: false
+    t.integer "credit_amount_in_cents", default: 0, null: false
+    t.integer "ending_balance_in_cents", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["goal_id"], name: "index_goal_ledger_items_on_goal_id"
+    t.index ["source_id", "source_type"], name: "index_goal_ledger_items_on_source_id_and_source_type"
+  end
+
+  create_table "goals", force: :cascade do |t|
+    t.string "goal_type", null: false
+    t.string "nickname", null: false
+    t.integer "target_amount_in_cents"
+    t.date "target_date"
+    t.integer "creator_id", null: false
+    t.datetime "archived_at"
+    t.integer "archiver_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "completed_at"
+    t.datetime "funded_quarter_at"
+    t.datetime "funded_half_at"
+    t.datetime "funded_three_quarters_at"
+    t.datetime "funded_full_at"
+    t.string "emoji"
+    t.integer "account_id", null: false
+    t.index ["account_id"], name: "index_goals_on_account_id"
+    t.index ["completed_at"], name: "index_goals_on_completed_at"
+    t.index ["target_date"], name: "index_goals_on_target_date"
+  end
+
   create_table "idempotency_keys", force: :cascade do |t|
     t.string "key", null: false
     t.string "location"
@@ -819,19 +853,6 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.string "scope"
     t.index ["range_start", "scope", "range_type"], name: "index_kpi_records_on_range_start_and_scope_and_range_type", unique: true
     t.index ["scope"], name: "index_kpi_records_on_scope"
-  end
-
-  create_table "ledger_items", force: :cascade do |t|
-    t.integer "subaccount_id", null: false
-    t.integer "source_id", null: false
-    t.string "source_type", null: false
-    t.integer "debit_amount_in_cents", default: 0, null: false
-    t.integer "credit_amount_in_cents", default: 0, null: false
-    t.integer "ending_balance_in_cents", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["source_id", "source_type"], name: "index_ledger_items_on_source_id_and_source_type"
-    t.index ["subaccount_id"], name: "index_ledger_items_on_subaccount_id"
   end
 
   create_table "link_logs", force: :cascade do |t|
@@ -1122,29 +1143,6 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.index ["account_id", "date", "scope"], name: "index_statements_on_account_id_and_date_and_scope", unique: true
   end
 
-  create_table "subaccounts", force: :cascade do |t|
-    t.string "purpose", null: false
-    t.string "nickname", null: false
-    t.integer "target_amount_in_cents"
-    t.date "target_date"
-    t.integer "creator_id", null: false
-    t.datetime "archived_at"
-    t.integer "archiver_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.datetime "completed_at"
-    t.datetime "funded_quarter_at"
-    t.datetime "funded_half_at"
-    t.datetime "funded_three_quarters_at"
-    t.datetime "funded_full_at"
-    t.string "emoji"
-    t.integer "account_id"
-    t.string "type"
-    t.index ["account_id"], name: "index_subaccounts_on_account_id"
-    t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
-    t.index ["target_date"], name: "index_subaccounts_on_target_date"
-  end
-
   create_table "survey_responses", force: :cascade do |t|
     t.bigint "user_id"
     t.boolean "dismissed", default: false
@@ -1288,6 +1286,16 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["conversation_id"], name: "index_user_conversations_on_conversation_id"
     t.index ["user_id"], name: "index_user_conversations_on_user_id"
+  end
+
+  create_table "user_goals", force: :cascade do |t|
+    t.bigint "user_id"
+    t.bigint "goal_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["goal_id"], name: "index_user_goals_on_goal_id"
+    t.index ["user_id", "goal_id"], name: "index_user_goals_on_user_id_and_goal_id"
+    t.index ["user_id"], name: "index_user_goals_on_user_id"
   end
 
   create_table "user_locations", force: :cascade do |t|
