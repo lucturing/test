@@ -106,8 +106,10 @@ class User < ApplicationRecord
   has_many :person_applications
   has_many :subaccounts, through: :accounts
   has_many :goals, through: :accounts
-  has_many :team_memberships
+  has_many :team_memberships, dependent: :destroy
   has_many :teams, through: :team_memberships
+  has_many :created_teams,
+           foreign_key: :creator_id, class_name: 'Team', dependent: :destroy
 
   %i[
     first_name
