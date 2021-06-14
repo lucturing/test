@@ -5,7 +5,7 @@ class BackfillAccountApplicationIds < ActiveRecord::Migration[6.1]
       if a.users.map(&:last_person_application).present?
         a.update(
           person_application_ids:
-            a.users.map(&:last_person_application).map(&:id)
+            a.users.map(&:last_person_application).compact.map(&:id)
         )
       end
     end
