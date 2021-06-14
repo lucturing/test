@@ -16,7 +16,7 @@ module Cards
                 'person_id must be a non-empty string'
               )
       end
-      @idempotency_key ||= Base64.encode64("#{owner_id}-#{count}")
+      @idempotency_key ||= Base64.encode64("card-issuance-#{owner_id}-#{count}")
     end
 
     def issue_first_card
@@ -46,8 +46,9 @@ module Cards
     end
 
     def issue_new_card
-      if Card.where(account_id: account.id, user: user, status: 'active')
-           .exists?
+      if Card.where(account_id: account.id, user: user).where.not(
+           status: 'terminated'
+         ).exists?
         @errors << { user: 'Already has an active card for this account' }
         return false
       end
@@ -60,7 +61,7 @@ module Cards
         @errors <<
           {
             user:
-              "Has too many cards issued in the last #{
+              "Too many cards issued for this user in the last #{
                 REPLACEMENT_THROTTLE_MINUTES
               } minutes."
           }
@@ -84,6 +85,8 @@ module Cards
           )
       )
     end
+
+    private
 
     def notify_slack_of_owner_issue
       SlackNotifier.send(
