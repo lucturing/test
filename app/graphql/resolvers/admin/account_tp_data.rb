@@ -17,9 +17,9 @@ module Resolvers
             )
           )
         end
+        account = Account.find_by(tp_id: tp_id)
         client = Vault::Client.new(context: account&.bank_client || 'miser')
 
-        account = Account.find_by(tp_id: tp_id)
         AdminLog.create(
           action: 'Resolvers::Admin::AccountTpData',
           params: { id: account.id },
