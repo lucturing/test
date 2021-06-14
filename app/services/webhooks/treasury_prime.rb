@@ -23,31 +23,39 @@ module Webhooks
         return true
       end
 
-      if event == 'account.update'
-        Account.find_by(tp_id: obj_id)
-      elsif event == 'ach.update'
-        Transfer.find_by(tp_id: obj_id)
-      elsif event == 'apply.account-application.update'
-        AccountApplication.find_by(tp_id: obj_id)
-      elsif event == 'apply.account.update'
-        Account.find_by(tp_id: obj_id)
-      elsif event == 'billpay_payment.update'
-        # nothing atm
-      elsif event == 'billpay_rule.update'
-        # nothing atm
-      elsif event == 'check.update'
-        # nothing atm
-      elsif event == 'check_deposit.update'
-        CheckDeposit.find_by(tp_id: obj_id)
-      elsif event == 'counterparty.update'
-        Counterparty.find_by(tp_id: obj_id)
-      elsif event == 'person.update'
-        User.find_by(tp_id: obj_id)
-      elsif event == 'setting.update'
-        # nothing atm
-      elsif event == 'wire.update'
-        #nothing atm
-      end&.update_from_tp
+      obj =
+        if event == 'account.update'
+          Account.find_by(tp_id: obj_id)
+        elsif event == 'ach.update'
+          Transfer.find_by(tp_id: obj_id)
+        elsif event == 'apply.account-application.update'
+          AccountApplication.find_by(tp_id: obj_id)
+        elsif event == 'apply.account.update'
+          Account.find_by(tp_id: obj_id)
+        elsif event == 'billpay_payment.update'
+          # nothing atm
+        elsif event == 'billpay_rule.update'
+          # nothing atm
+        elsif event == 'check.update'
+          # nothing atm
+        elsif event == 'check_deposit.update'
+          CheckDeposit.find_by(tp_id: obj_id)
+        elsif event == 'counterparty.update'
+          Counterparty.find_by(tp_id: obj_id)
+        elsif event == 'person.update'
+          PersonApplication.find_by(external_id: obj_id)&.user
+        elsif event == 'setting.update'
+          # nothing atm
+        elsif event == 'wire.update'
+          #nothing atm
+        end
+      return unless obj
+
+      if obj.respond_to?(:update_from_tp)
+        obj.update_from_tp
+      elsif obj.respond_to?(:update_from_source)
+        obj.update_from_source
+      end
     end
   end
 end

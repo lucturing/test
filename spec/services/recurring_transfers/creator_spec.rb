@@ -4,7 +4,7 @@ RSpec.describe RecurringTransfers::Creator do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:counterparty) { create(:counterparty, creator: user) }
-  let(:goal) { create(:goal, user_ids: [user.id], creator: user) }
+  let(:goal) { create(:goal, account: account, user_ids: [user.id], creator: user) }
   let(:data) do
     {
       amount_in_cents: 10_000,

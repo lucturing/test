@@ -15,7 +15,8 @@ module BillPayments
         payment.update(tp_status: 'canceled', will_deliver: false)
         return false
       end
-      response = Treasury::BillPayment.new.create(params: payment.tp_params)
+      response =
+        payment.vault_client.bill_payment_api.create(params: payment.tp_params)
 
       if response.data&.id.present?
         payment.update_from_tp_data(response.data)

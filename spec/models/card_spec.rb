@@ -4,6 +4,7 @@
 #
 #  id                  :bigint           not null, primary key
 #  activated_at        :datetime
+#  bank_client         :string           default("miser"), not null
 #  demo                :boolean          default(FALSE), not null
 #  last_four           :integer          not null
 #  last_transaction_at :datetime

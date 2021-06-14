@@ -1,36 +1,40 @@
 module AccountApplications
   class Submitter
-    attr_reader :user,
-                :partner,
+    attr_reader :user_application,
+                :partner_application,
                 :account_application,
                 :errors,
                 :response,
                 :retry_count,
                 :account
 
-    def initialize(user:, partner:)
-      @user = user
-      @partner = partner
+    def initialize(user_application:, partner_application:)
+      @user_application = user_application
+      @partner_application = partner_application
       @retry_count = 0
       @errors = []
       build_app
     end
 
+    def user
+      @user ||= user_application.user
+    end
+
+    def partner
+      @partner ||= partner_application.user
+    end
+
     def validate
       if user
-        unless user.tp_id
+        all_have_ids =
+          account_application.person_applications.select do |pa|
+            pa.external_id.to_s.present?
+          end.count == account_application.person_applications.count
+        unless all_have_ids
           @errors << { user: 'does not have a valid person application id' }
         end
       else
         @errors << { user: 'must be present' }
-      end
-
-      if user
-        unless user.tp_id
-          @errors << { partner: 'does not have a valid person application id' }
-        end
-      else
-        @errors << { partner: 'must be present' }
       end
     end
 
@@ -58,7 +62,7 @@ module AccountApplications
 
       while account_application.tp_id.nil? && retry_count <= 5
         @response =
-          Treasury::Apply.new.create(
+          account_application.vault_client.apply_api.create(
             idempotency_key: account_application.idempotency_key,
             params: submission_params
           )
@@ -90,12 +94,12 @@ module AccountApplications
 
     def submission_params
       {
-        primary_person_application_id: user.tp_id,
+        primary_person_application_id: user_application.external_id,
         product: account_application.product,
-        person_applications: [
-          { id: user.tp_id, roles: %w[owner signer] },
-          { id: partner.tp_id, roles: %w[owner signer] }
-        ]
+        person_applications:
+          account_application.person_applications.map do |app|
+            { id: app.external_id, roles: %w[owner signer] }
+          end
       }
     end
 
@@ -104,7 +108,9 @@ module AccountApplications
         AccountApplication.new(
           user_ids: [user.id, partner.id].compact,
           status: 'pending',
-          product: AccountApplication::PRODUCT
+          product: AccountApplication::PRODUCT,
+          bank_client: user_application.bank_client,
+          person_application_ids: [user_application.id, partner_application.id]
         )
     end
   end

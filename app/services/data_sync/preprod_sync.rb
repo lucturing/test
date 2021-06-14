@@ -96,7 +96,8 @@ module DataSync
               else
                 nil
               end,
-            linked: false
+            linked: false,
+            account: local_account
           )
         cp = Counterparty.create!(attrs)
         AccessibleCounterparty.create(
@@ -118,7 +119,8 @@ module DataSync
               else
                 nil
               end,
-            linked: false
+            linked: false,
+            account: local_account
           )
         cp = Counterparty.create!(attrs)
         AccessibleCounterparty.create(
@@ -152,7 +154,9 @@ module DataSync
         c =
           CheckDeposit.create!(
             sc.attributes.symbolize_keys.except(:id).merge(
-              creator_id: local_primary.id, to_id: local_account.id
+              creator_id: local_primary.id,
+              to_id: local_account.id,
+              account: local_account
             )
           )
         check_deposit_map["source-#{sc.id}"] = c.id

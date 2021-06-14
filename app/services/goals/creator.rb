@@ -12,7 +12,12 @@ module Goals
       @data_obj = OpenStruct.new(data.merge(creator_id: user.id))
       @user = user
       @errors = []
-      @goal =
+      build
+      self
+    end
+
+    def build
+      @goal ||=
         Goal.new(
           nickname: data_obj.nickname,
           emoji: data_obj.emoji,
@@ -20,9 +25,17 @@ module Goals
           target_amount_in_cents: data_obj.target_amount_in_cents,
           target_date: data_obj.target_date,
           creator: user,
-          users: [user, user&.partner].compact
+          users: [user, user&.partner].compact,
+          account: goal_source_account
         )
-      self
+    end
+
+    def goal_source_account
+      if data_obj.account_id
+        user.accounts.find_by(id: account_id) || user.main_account
+      else
+        user.main_account
+      end
     end
 
     def create

@@ -2,10 +2,12 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Transfers::BillInfoTransferCreated do
-  let!(:user) { create :user, :with_partner }
-  let!(:partner) { user.partner }
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
+  let!(:partner) { account.users.last }
+  let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let!(:bill_info) do
-    user.relationships.last.bill_info.update!(
+    account.bill_info.update!(
       data: [{ amountInCents: 100_000 }].as_json,
       shared_split_data: [
         { percentage: 50, userId: user.id.to_s },

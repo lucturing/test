@@ -24,7 +24,6 @@ class Relationship < ApplicationRecord
 
   scope :active, -> { where(ended_at: nil) }
 
-  after_create :generate_bill_info_initial_state
   after_create :generate_categories
   after_commit :hive_subscribe, if: :should_update_hive?
   after_commit :touch_users
@@ -46,11 +45,6 @@ class Relationship < ApplicationRecord
 
   def users
     @users ||= User.where(id: user_ids)
-  end
-
-  def generate_bill_info_initial_state
-    return true if bill_info.present?
-    self.create_bill_info
   end
 
   def generate_categories

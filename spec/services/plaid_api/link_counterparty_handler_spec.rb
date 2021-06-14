@@ -1,7 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe PlaidApi::LinkCounterpartyHandler do
-  let(:user) { create(:user) }
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
   let(:verification_status) { 'pending_automatic_verification' }
   let(:account_data) do
     {
@@ -100,6 +101,7 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
       update_params = params
       update_params[:accounts][0][:verification_status] = 'manually_verified'
       handler = described_class.new(params: update_params, user: user)
+      expect(handler).to receive(:attempt_treasury_sync)
       expect { handler.process }.to_not change(Counterparty, :count)
       expect(handler.counterparties.first.id).to eq c.id
       expect(
@@ -203,6 +205,7 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
       expect(
         counterparty.plaid_verification_status
       ).to_not eq 'manually_verified'
+      expect(subject).to receive(:attempt_treasury_sync)
       subject.update(existing: counterparty, data: update_data)
       expect(counterparty.plaid_verification_status).to eq 'manually_verified'
     end
@@ -217,6 +220,7 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
         :ach_data_for_counterparty
       ).and_return({})
       expect(counterparty.plaid_verification_status).to_not eq 'not-real-status'
+      expect(subject).to receive(:attempt_treasury_sync)
       subject.update(existing: counterparty, data: update_data)
       expect(counterparty.plaid_verification_status).to eq 'not-real-status'
     end

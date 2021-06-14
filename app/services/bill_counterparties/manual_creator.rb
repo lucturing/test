@@ -47,7 +47,7 @@ module BillCounterparties
 
       if bcp.activatable?
         response =
-          Treasury::BillCounterparty.new.create(
+          bcp.vault_client.bill_counterparty_api.create(
             params: bcp.tp_registration_params
           )
 

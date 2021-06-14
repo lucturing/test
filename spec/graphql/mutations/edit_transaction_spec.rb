@@ -291,7 +291,7 @@ describe Mutations::EditTransaction do
 
     describe 'engaging with a goal' do
       let(:goal) do
-        create(:goal, users: account.users, creator: user).tap do |g|
+        create(:goal, account: account, users: account.users, creator: user).tap do |g|
           g.goal_ledger_items.create!(
             source: account,
             credit_amount_in_cents: 10_000,

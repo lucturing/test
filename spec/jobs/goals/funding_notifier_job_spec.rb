@@ -4,7 +4,10 @@ RSpec.describe Goals::FundingNotifierJob, type: :job do
   include ActiveJob::TestHelper
   let(:account) { create(:account) }
   let(:goal) do
-    create(:goal, user_ids: account.user_ids, creator: account.users.first)
+    create(
+      :goal,
+      account: account, user_ids: account.user_ids, creator: account.users.first
+    )
   end
   let(:perform) { described_class.new.perform(id: goal.id) }
 

@@ -15,7 +15,11 @@ RSpec.describe UptimeDetectorJob, type: :job do
   end
 
   it 'triggers the uptime checker' do
-    expect(Treasury::UptimeDetector).to receive(:check).and_return true
+    client = Vault::Client.new(context: 'miser')
+    expect(client).to receive_message_chain(:health_check_api, :get)
+    expect(Vault::Client).to receive(:new).with(
+      context: Vault::Client::TP_MISER_KEY
+    ).and_return client
     described_class.new.perform
   end
 

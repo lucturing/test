@@ -4,7 +4,9 @@ RSpec.describe Transactions::GoalAdjuster do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:tx) { create(:tran, account: account) }
-  let(:goal) { create(:goal, users: account.users, creator: user) }
+  let(:goal) do
+    create(:goal, account: account, users: account.users, creator: user)
+  end
 
   let(:subject) { described_class.new(tx: tx, goal: goal) }
 
@@ -25,7 +27,7 @@ RSpec.describe Transactions::GoalAdjuster do
     end
 
     it 'does nothing if the goal doesnt have access to the account' do
-      expect(goal).to receive(:primary_account).and_return create(:account)
+      goal.update(account: create(:account))
       expect(subject.apply).to eq false
       expect(tx.reload.goal_id).to eq nil
       expect(goal.reload.balance_in_cents).to eq 0

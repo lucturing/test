@@ -16,11 +16,13 @@
 #  target_date              :date
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
+#  account_id               :integer          not null
 #  archiver_id              :integer
 #  creator_id               :integer          not null
 #
 # Indexes
 #
+#  index_goals_on_account_id    (account_id)
 #  index_goals_on_completed_at  (completed_at)
 #  index_goals_on_target_date   (target_date)
 #
@@ -33,7 +35,7 @@ FactoryBot.define do
     target_amount_in_cents { 10_000 }
     target_date { 1.year.from_now.to_date }
     association :creator, factory: :user
-
+    association :account
     after(:build) do |g|
       unless g.user_ids.present?
         g.update(users: [g.creator, create(:user, pfm_user: create(:pfm_user))])
