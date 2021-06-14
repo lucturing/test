@@ -441,4 +441,20 @@ class Transfer < ApplicationRecord
   def external_withdrawal?
     external? && transfer_type == :debit
   end
+
+  def eligible_for_retry?
+    return false unless status.in?(%w[error canceled])
+    return false if account.closed?
+    [from, to].map do |involved|
+      if involved.is_a?(Counterparty)
+        involved.usable?
+      elsif involved.is_a?(Account)
+        !involved.closed?
+      elsif involved.is_a? Goal
+        involved.active?
+      else
+        true
+      end
+    end.include?(false) == false
+  end
 end

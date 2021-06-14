@@ -12,10 +12,7 @@ class Types::CounterpartyType < Types::BaseObject
 
   field :name_on_account, String, null: true
   field :plaid_verification_status, String, null: true
-  field :usable, Boolean, null: true
-  def usable
-    @object.usable?
-  end
+  field :usable, Boolean, null: true, method: :usable?
 
   field :plaid_institution_name, String, null: true
   def plaid_institution_name
