@@ -12,7 +12,10 @@ module Resolvers
       return nil unless current_user
       card = current_user.cards.find_by(id: id)
 
-      return nil unless card && card.tp_id
+      unless card && card.tp_id &&
+               card.bank_client != Vault::Client::TP_MISER_KEY
+        return nil
+      end
 
       response =
         card.vault_client.card_api.get_marqeta_token(id: card.tp_id)&.data
