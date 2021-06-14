@@ -34,6 +34,9 @@ module Mutations
              ID,
              required: false,
              description: 'The original bill that this bill replaces'
+    argument :name,
+             String,
+             required: false, description: 'The name you want the bill to have'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -45,7 +48,8 @@ module Mutations
       amount_in_cents: nil,
       split_data: '',
       bill_info_name: nil,
-      original_bill_id: nil
+      original_bill_id: nil,
+      name: nil
     )
       unless current_user
         return(
@@ -134,7 +138,8 @@ module Mutations
           account: account,
           amount_in_cents: amount_in_cents,
           split_data: split_data,
-          original_bill_id: original_bill_id
+          original_bill_id: original_bill_id,
+          name: name
         )
       creator.create
       if creator.bill.persisted?
