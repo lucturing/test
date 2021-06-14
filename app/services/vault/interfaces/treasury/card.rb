@@ -22,6 +22,10 @@ module Vault
             idempotency_key: idempotency_key
           )
         end
+
+        def update(id:, params:)
+          client.patch(resource: "#{RESOURCE_SUFFIX}/#{id}", data: params)
+        end
       end
     end
   end

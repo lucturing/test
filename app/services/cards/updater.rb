@@ -2,17 +2,11 @@ module Cards
   class Updater
     attr_reader :card, :user, :errors
 
-    delegate :status, to: :card
-
     def initialize(card:, user:)
       @card = card
       @user = user
       @errors = []
 
-      check_permissions
-    end
-
-    def check_permissions
       unless card.user_id == user.id
         raise Exception.new(
                 "User ##{user.id} cannot interact with Card ##{card.id}"
@@ -22,27 +16,31 @@ module Cards
 
     def update_status(new_status:, no_user_notification: false)
       params = {}
-      if status == 'active' && new_status == 'suspended'
-        params[:status] == new_status
-      elsif status == 'suspended' && new_status == 'active'
-        params[:status] == new_status
+      if card.status == 'active' && new_status == 'suspended'
+        params[:status] = new_status
+      elsif card.status == 'suspended' && new_status == 'active'
+        params[:status] = new_status
+      elsif card.status == 'unactivated' && new_status == 'active'
+        params[:status] = new_status
       else
         @errors <<
-          { status: "Cannot be changed from #{status} to #{new_status}" }
+          { status: "Cannot be changed from #{card.status} to #{new_status}" }
       end
 
       return false unless params[:status].present?
 
       activity_event_name =
-        if status = 'unactivated' && new_status == 'active'
+        if card.status == 'unactivated' && new_status == 'active'
           'card_activated'
         elsif new_status == 'suspended'
           'card_frozen'
-        elsif status == 'suspended' && new_status == 'active'
+        elsif card.status == 'suspended' && new_status == 'active'
           'card_unfrozen'
         end
 
-      response = card.vault_client.card_api.update(id: card.id, params: params)
+      response =
+        card.vault_client.card_api.update(id: card.tp_id, params: params)&.data
+
       if response && response.data && response.data['id']
         card.update(status: response.data['status'])
         if activity_event_name && !no_user_notification
@@ -59,12 +57,13 @@ module Cards
 
     def set_pin(pin:)
       unless pin && pin.to_s.length == 4 && pin.is_a?(Integer)
-        @errors << { pin: 'A card pin must be a 4 digit, number only pin.' }
+        @errors << { pin: 'Your pin must be 4 digits.' }
         return false
       end
 
       response =
-        card.vault_client.card_api.update(id: card.id, params: { pin: pin })
+        card.vault_client.card_api.update(id: card.tp_id, params: { pin: pin })
+          &.data
 
       if response && response.data && response.data['id']
         return card.update(pin_is_set: response.data['pin_is_set'])
@@ -82,8 +81,8 @@ module Cards
 
       response =
         card.vault_client.card_api.update(
-          id: card.id, params: { status: 'terminated' }
-        )
+          id: card.tp_id, params: { status: 'terminated' }
+        )&.data
       if response && response.data && response.data['id']
         card.update(status: response.data['status'], termination_reason: reason)
 

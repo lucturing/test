@@ -7,7 +7,7 @@ module Cards
     def initialize(user:, account:)
       @user = user
       @account = account
-      @errors << []
+      @errors = []
     end
 
     def issuance_idempotency_key(owner_id:, count:)

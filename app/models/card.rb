@@ -33,7 +33,7 @@
 #
 
 class Card < ApplicationRecord
-  USER_EDITABLE_STATUS_CODES = %w[active suspended]
+  USER_EDITABLE_STATUS_CODES = %w[active suspended terminated]
   STATUS_CODES = %w[unactivated active suspended terminated]
   TERMINATION_REASONS = %w[damaged lost stolen]
 
@@ -47,31 +47,5 @@ class Card < ApplicationRecord
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
-  def activate!
-    update(status: 'active')
-    ActivityEvent.create(
-      user: account.users.first, event: 'card_activated', meta: { id: id }
-    )
-  end
-
-  def unfreeze!
-    update(status: 'active')
-    ActivityEvent.create(
-      user: account.users.first, event: 'card_unfrozen', meta: { id: id }
-    )
-  end
-
-  def freeze!
-    update(status: 'frozen')
-    ActivityEvent.create(
-      user: account.users.first, event: 'card_frozen', meta: { id: id }
-    )
-  end
-
-  def replace!(reason:)
-    update(status: reason)
-    ActivityEvent.create(
-      user: account.users.first, event: "card_#{reason}", meta: { id: id }
-    )
-  end
+  delegate :vault_client, to: :account
 end

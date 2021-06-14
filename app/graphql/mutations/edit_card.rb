@@ -3,21 +3,56 @@ module Mutations
     description 'Edit a card the current user owns'
 
     argument :id, ID, required: true
-    argument :status, Types::Enum::CardStatusType, required: false
-    argument :reason, String, required: false
-    argument :pin, Integer, required: false
-    argument :issue_new_card, Boolean, required: false
+    argument :status,
+             Types::Enum::CardStatusType,
+             required: false, description: 'The status to update the card to.'
+    argument :reason,
+             String,
+             required: false,
+             description: 'The reason a card is being terminated'
+    argument :pin,
+             Integer,
+             required: false,
+             description:
+               'The user-provided PIN code for the card - should be 4 digits'
+    argument :issue_new_card,
+             Boolean,
+             required: false,
+             description:
+               'Whether a new card should be issued to replace the terminated one. Defaults to true'
 
     field :card, Types::CardType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(id:, status: nil, reason: nil, pin: nil, issue_new_card: false)
-      current_user.cards.find_by(id: id)
+    def resolve(id:, status: nil, reason: nil, pin: nil, issue_new_card: true)
+      unless current_user
+        return(
+          OpenStruct.new(
+            card: nil, errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
+
+      card = current_user.cards.find_by(id: id)
 
       unless card
         return(
           OpenStruct.new(
             card: nil, errors: [error_response('id', 'could not be found')]
+          )
+        )
+      end
+
+      if card.bank_client == Vault::Client::TP_MISER_KEY
+        return(
+          OpenStruct.new(
+            card: nil,
+            errors: [
+              error_response(
+                'id',
+                'That card cannot be edited this way. Please call the number on the back of the card.'
+              )
+            ]
           )
         )
       end
@@ -51,10 +86,11 @@ module Mutations
       end
 
       updater = Cards::Updater.new(card: card, user: current_user)
-      if status && status != 'terminated'
-        updater.update_status(new_status: status)
-      elsif status && status == 'terminated'
+
+      if status && status == 'terminated'
         updater.terminate(reason: reason, issue_new_card: issue_new_card)
+      elsif status
+        updater.update_status(new_status: status)
       elsif pin.present?
         updater.set_pin(pin: pin)
       end
@@ -62,12 +98,15 @@ module Mutations
       if updater.errors.present?
         return(
           OpenStruct.new(
-            check_deposit: nil,
-            errors: updater.errors.map { |k, v| error_response(k.to_s, v) }
+            card: card.reload,
+            errors:
+              updater.errors.map do |err|
+                error_response(err.keys[0].to_s, err.values[0])
+              end
           )
         )
       else
-        OpenStruct.new(card: card, errors: [])
+        OpenStruct.new(card: card.reload, errors: [])
       end
     end
   end
