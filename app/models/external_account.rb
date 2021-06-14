@@ -67,11 +67,23 @@ class ExternalAccount < ApplicationRecord
   end
 
   def update_from_source
+    return false unless linked
     ExternalAccounts::LiabilityUpdater.new(external_account: self).update
   end
 
   def can_be_relinked
     return false unless plaid_access_token.present?
     !linked # cant be relinked if already linked
+  end
+
+  def flag_unlinked
+    return unless linked?
+
+    update(linked: false)
+    ActivityEvent.create(
+      event: Activity::ExternalAccounts::Unlinked::EVENT,
+      user: creator,
+      meta: { id: id }
+    )
   end
 end

@@ -18,7 +18,8 @@ module Transactions
     end
 
     def process
-      Enricher.new(transactions: transactions, account: account).process
+      Enricher.new(transactions: transactions.not_hold, account: account)
+        .process
       update_account_timestamps
       trigger_webhooks
       handle_notifications

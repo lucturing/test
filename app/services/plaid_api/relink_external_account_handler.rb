@@ -22,7 +22,7 @@ module PlaidApi
       wr = WebhookRecord.create(source: 'plaid', params: params)
       at =
         TokenExchanger.new.exchange_public_token(
-          public_token: params.public_token
+          public_token: params.public_token, keyset: 'zeta'
         )
       obj.update(plaid_access_token: at, linked: true)
       obj

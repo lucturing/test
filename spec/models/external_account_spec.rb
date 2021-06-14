@@ -48,5 +48,38 @@
 require 'rails_helper'
 
 RSpec.describe ExternalAccount, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  it { should have_one(:pfm_institution) }
+  it { should belong_to(:creator) }
+  it { should belong_to(:account) }
+  it { should have_many(:bills) }
+
+  let(:external_account) { create :external_account, linked: true }
+  describe '#flag_unlinked' do
+    it 'sets linked to false' do
+      expect { external_account.flag_unlinked }.to(
+        change { external_account.linked }.to(false)
+      )
+    end
+
+    it 'creates an activity event for the creator' do
+      expect { external_account.flag_unlinked }.to(
+        change do
+          external_account.creator.activity_events.where(
+            event: Activity::ExternalAccounts::Unlinked::EVENT
+          ).count
+        end.by(1)
+      )
+    end
+
+    it 'doesnt create an activity event if already unlinked' do
+      external_account.update(linked: false)
+      expect { external_account.flag_unlinked }.to_not(
+        change do
+          ActivityEvent.where(
+            event: Activity::ExternalAccounts::Unlinked::EVENT
+          ).count
+        end
+      )
+    end
+  end
 end

@@ -121,7 +121,14 @@ class Counterparty < ApplicationRecord
   end
 
   def flag_unlinked
+    return unless linked?
+
     update(linked: false)
+    ActivityEvent.create(
+      event: Activity::Counterparties::Unlinked::EVENT,
+      user: creator,
+      meta: { id: id }
+    )
   end
 
   def update_from_tp

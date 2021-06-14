@@ -100,7 +100,7 @@ class User < ApplicationRecord
   has_many :email_logs
   has_many :check_deposits, as: :creator
   has_many :card_issue_records
-  has_many :external_accounts, as: :creator
+  has_many :external_accounts, foreign_key: :creator_id
   has_many :device_registrations
   has_many :survey_responses
   has_many :user_goals

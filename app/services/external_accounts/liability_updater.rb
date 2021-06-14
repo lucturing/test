@@ -79,11 +79,8 @@ module ExternalAccounts
           PlaidApi::Liabilities.new.retrieve(
             access_token: obj.plaid_access_token
           )
-      rescue Plaid::ItemError
-        obj.update(linked: false)
-        return {}
-      rescue Plaid::InvalidInputError
-        obj.update(linked: false)
+      rescue Plaid::ItemError, Plaid::InvalidInputError
+        obj.flag_unlinked if obj.linked?
         return {}
       end
     end
@@ -106,7 +103,7 @@ module ExternalAccounts
     end
 
     def data
-      sleep(1) if (details['accounts'] || []).empty? # yes, literally wait a second b/c Plaid's a pain in the ass
+      sleep(1) if details.nil? || (details['accounts'] || []).empty? # yes, literally wait a second b/c Plaid's a pain in the ass
       return {} unless details.dig('liabilities', 'credit').present?
 
       @data ||=
