@@ -4,7 +4,12 @@ include GraphQL::TestHelpers
 describe Resolvers::MarqetaToken do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
-  let(:card) { create(:card, user: user, account: account, tp_id: 'hello') }
+  let(:card) do
+    create(
+      :card,
+      user: user, account: account, tp_id: 'hello', bank_client: 'fbo'
+    )
+  end
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -44,9 +49,7 @@ describe Resolvers::MarqetaToken do
         expect_any_instance_of(Vault::Interfaces::Treasury::Card).to receive(
           :get_marqeta_token
         ).with(id: card.tp_id).and_return(
-          Vault::Responses::TreasuryPrime.new(
-            OpenStruct.new(body: { data: {} }.to_json)
-          )
+          Vault::Responses::TreasuryPrime.new(OpenStruct.new(body: {}.to_json))
         )
         expect(subject.resolve(id: card.id)).to eq nil
       end
