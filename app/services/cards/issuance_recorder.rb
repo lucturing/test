@@ -1,19 +1,22 @@
 module Cards
   class IssuanceRecorder
-    attr_reader :user, :account
+    REPLACEMENT_THROTTLE_MINUTES = 3
+
+    attr_reader :user, :account, :errors
 
     def initialize(user:, account:)
       @user = user
       @account = account
+      @errors << []
     end
 
-    def first_issue_idempotency_key(owner_id:)
+    def issuance_idempotency_key(owner_id:, count:)
       unless owner_id.present?
         raise MissingRequiredFieldError.new(
                 'person_id must be a non-empty string'
               )
       end
-      @idempotency_key ||= Base64.encode64("#{owner_id}-first-issue")
+      @idempotency_key ||= Base64.encode64("#{owner_id}-#{count}")
     end
 
     def issue_first_card
@@ -30,20 +33,65 @@ module Cards
 
       owner_id = user.owner_id_for_account(account)
 
-      if owner_id.present?
-        CardIssueRecord.create(
-          account: account,
-          user: user,
-          idempotency_key: first_issue_idempotency_key(owner_id: owner_id)
-        )
-      else
-        SlackNotifier.send(
-          "Account ##{account.id} could not issue cards to User ##{
-            user.id
-          } - tp_person_id is nil",
-          eng: ENV['SERVER_ENV'] != 'production'
-        )
+      unless owner_id.present?
+        notify_slack_of_owner_issue
+        return false
       end
+
+      CardIssueRecord.create(
+        account: account,
+        user: user,
+        idempotency_key: issuance_idempotency_key(owner_id: owner_id, count: 0)
+      )
+    end
+
+    def issue_new_card
+      if Card.where(account_id: account.id, user: user, status: 'active')
+           .exists?
+        @errors << { user: 'Already has an active card for this account' }
+        return false
+      end
+
+      if CardIssueRecord.where(
+           account_id: account.id,
+           user: user,
+           created_at: REPLACEMENT_THROTTLE_MINUTES.minutes.ago..Time.current
+         ).exists?
+        @errors <<
+          {
+            user:
+              "Has too many cards issued in the last #{
+                REPLACEMENT_THROTTLE_MINUTES
+              } minutes."
+          }
+        return false
+      end
+
+      owner_id = user.owner_id_for_account(account)
+      unless owner_id
+        @errors << { user: 'Does not have a valid owner ID to issue a card to' }
+        notify_slack_of_owner_issue
+        return false
+      end
+
+      CardIssueRecord.create(
+        account: account,
+        user: user,
+        idempotency_key:
+          issuance_idempotency_key(
+            owner_id: owner_id,
+            count: CardIssueRecord.where(account: account, user: user).count
+          )
+      )
+    end
+
+    def notify_slack_of_owner_issue
+      SlackNotifier.send(
+        "Account ##{account.id} could not issue cards to User ##{
+          user.id
+        } - tp_person_id is nil",
+        eng: ENV['SERVER_ENV'] != 'production'
+      )
     end
   end
 end

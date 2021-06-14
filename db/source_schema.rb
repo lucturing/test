@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_06_14_171551) do
+ActiveRecord::Schema.define(version: 2021_06_14_172059) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -437,7 +437,7 @@ ActiveRecord::Schema.define(version: 2021_06_14_171551) do
     t.integer "account_id", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.string "status", default: "pending", null: false
+    t.string "status", default: "unactivated", null: false
     t.datetime "activated_at"
     t.datetime "last_transaction_at"
     t.integer "last_four", null: false
@@ -455,6 +455,7 @@ ActiveRecord::Schema.define(version: 2021_06_14_171551) do
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"
     t.index ["demo"], name: "index_cards_on_demo"
     t.index ["last_transaction_at"], name: "index_cards_on_last_transaction_at"
+    t.index ["status"], name: "index_cards_on_status"
     t.index ["tp_id"], name: "index_cards_on_tp_id", unique: true
     t.index ["user_id"], name: "index_cards_on_user_id"
   end

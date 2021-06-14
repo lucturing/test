@@ -10,7 +10,7 @@
 #  last_four            :integer          not null
 #  last_transaction_at  :datetime
 #  pin_is_set           :boolean          default(FALSE), not null
-#  status               :string           default("pending"), not null
+#  status               :string           default("unactivated"), not null
 #  terminated_at        :datetime
 #  termination_reason   :string
 #  created_at           :datetime         not null
@@ -27,6 +27,7 @@
 #  index_cards_on_card_product_id      (card_product_id)
 #  index_cards_on_demo                 (demo)
 #  index_cards_on_last_transaction_at  (last_transaction_at)
+#  index_cards_on_status               (status)
 #  index_cards_on_tp_id                (tp_id) UNIQUE
 #  index_cards_on_user_id              (user_id)
 #

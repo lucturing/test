@@ -10,7 +10,7 @@
 #  last_four            :integer          not null
 #  last_transaction_at  :datetime
 #  pin_is_set           :boolean          default(FALSE), not null
-#  status               :string           default("pending"), not null
+#  status               :string           default("unactivated"), not null
 #  terminated_at        :datetime
 #  termination_reason   :string
 #  created_at           :datetime         not null
@@ -27,16 +27,21 @@
 #  index_cards_on_card_product_id      (card_product_id)
 #  index_cards_on_demo                 (demo)
 #  index_cards_on_last_transaction_at  (last_transaction_at)
+#  index_cards_on_status               (status)
 #  index_cards_on_tp_id                (tp_id) UNIQUE
 #  index_cards_on_user_id              (user_id)
 #
 
 class Card < ApplicationRecord
+  USER_EDITABLE_STATUS_CODES = %w[active suspended]
+  STATUS_CODES = %w[unactivated active suspended terminated]
+  TERMINATION_REASONS = %w[damaged lost stolen]
+
   belongs_to :account
   belongs_to :user
 
-  scope :unactivated, -> { where(status: 'pending') }
-  scope :active, -> { where(status: 'active') }
+  STATUS_CODES.map { |code| scope code.to_sym, -> { where(status: code) } }
+
   scope :not_demo, -> { where(demo: false) }
 
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
