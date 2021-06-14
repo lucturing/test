@@ -2,9 +2,12 @@ class BackfillAccountApplicationIds < ActiveRecord::Migration[6.1]
   def change
     AccountApplication.all.map do |a|
       next unless a.users.count == 2
-      a.update(
-        person_application_ids: a.users.map(&:last_person_application).map(&:id)
-      )
+      if a.users.map(&:last_person_application)
+        a.update(
+          person_application_ids:
+            a.users.map(&:last_person_application).map(&:id)
+        )
+      end
     end
   end
 end
