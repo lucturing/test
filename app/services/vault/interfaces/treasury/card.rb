@@ -11,6 +11,10 @@ module Vault
           )
         end
 
+        def get_marqeta_token(id:)
+          client.get(resource: "#{RESOURCE_SUFFIX}/#{id}/token")
+        end
+
         def all_for_owner(owner_id:)
           client.get(resource: "#{RESOURCE}/#{owner_id}/#{RESOURCE_SUFFIX}")
         end

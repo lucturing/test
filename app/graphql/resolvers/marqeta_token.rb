@@ -1,0 +1,23 @@
+module Resolvers
+  class MarqetaToken < BaseResolver
+    type String, null: true
+
+    argument :id,
+             ID,
+             required: true,
+             description:
+               'The ID of the card to retrieve the token for Marqeta.js for'
+
+    def resolve(id:)
+      return nil unless current_user
+      card = current_user.cards.find_by(id: id)
+
+      return nil unless card && card.tp_id
+
+      response =
+        card.vault_client.card_api.get_marqeta_token(id: card.tp_id)&.data
+
+      response && response.data['token'] ? response.data['token'] : nil
+    end
+  end
+end
