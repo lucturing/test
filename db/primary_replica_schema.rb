@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_06_14_151026) do
+ActiveRecord::Schema.define(version: 2021_06_15_205111) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -780,6 +780,28 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.datetime "updated_at", precision: 6, null: false
     t.uuid "transaction_id", default: -> { "uuid_generate_v4()" }, null: false
     t.string "service"
+  end
+
+  create_table "fbo_pending_migrations", force: :cascade do |t|
+    t.bigint "user_id"
+    t.string "date_of_birth"
+    t.string "ssn_token"
+    t.string "ssn_last_4"
+    t.string "city"
+    t.string "state"
+    t.string "street_address_1"
+    t.string "street_address_2"
+    t.string "zipcode"
+    t.string "mailing_city"
+    t.string "mailing_state"
+    t.string "mailing_street_address_1"
+    t.string "mailing_street_address_2"
+    t.string "mailing_zipcode"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.integer "account_id"
+    t.datetime "completed_at"
+    t.index ["user_id"], name: "index_fbo_pending_migrations_on_user_id"
   end
 
   create_table "goal_ledger_items", force: :cascade do |t|
