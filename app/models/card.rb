@@ -32,14 +32,8 @@ class Card < ApplicationRecord
   scope :active, -> { where(status: 'active') }
   scope :not_demo, -> { where(demo: false) }
 
-<<<<<<< HEAD
-  has_many :limit_restrictions, as: :limited_object
-
-  after_create :generate_limit_restriction
-=======
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
->>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
 
   def activate!
     update(status: 'active')

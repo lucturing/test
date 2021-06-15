@@ -3,10 +3,7 @@
 # Table name: accounts
 #
 #  id                             :bigint           not null, primary key
-<<<<<<< HEAD
-=======
 #  bank_client                    :string           default("miser"), not null
->>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
 #  bill_reserve_target_in_cents   :integer          default(0), not null
 #  bill_reserve_window_days       :integer          default(14), not null
 #  cards_issued_at                :datetime
@@ -31,10 +28,7 @@
 #  mask                           :integer
 #  name                           :string
 #  possible_close_date            :date
-<<<<<<< HEAD
-=======
 #  product_code                   :string           default("personal_checking"), not null
->>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
 #  status                         :string           not null
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
@@ -45,8 +39,6 @@
 #  close_requester_id             :integer
 #  closer_id                      :integer
 #  tp_id                          :string           not null
-<<<<<<< HEAD
-=======
 #
 # Indexes
 #
@@ -62,7 +54,6 @@
 #  index_accounts_on_tp_id                   (tp_id) UNIQUE
 #
 
->>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
 #
 # Indexes
 #
@@ -101,19 +92,11 @@ class Account < ApplicationRecord
   has_many :card_issue_records
   has_many :possible_trans
   has_many :api_client_trackings, as: :source
-<<<<<<< HEAD
-  has_many :limit_restrictions, as: :limited_object
-
-  has_paper_trail only: %i[tp_locked status]
-
-  after_create :generate_limit_restrictions
-=======
   has_one :bill_info
 
   has_paper_trail only: %i[tp_locked status]
 
   after_create :generate_bill_info_initial_state
->>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
   after_update :instrument_update
   after_update :notify_team, if: :should_notify_team?
   after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?

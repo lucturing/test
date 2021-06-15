@@ -3,10 +3,7 @@
 # Table name: accounts
 #
 #  id                             :bigint           not null, primary key
-<<<<<<< HEAD
-=======
 #  bank_client                    :string           default("miser"), not null
->>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
 #  bill_reserve_target_in_cents   :integer          default(0), not null
 #  bill_reserve_window_days       :integer          default(14), not null
 #  cards_issued_at                :datetime
@@ -31,10 +28,7 @@
 #  mask                           :integer
 #  name                           :string
 #  possible_close_date            :date
-<<<<<<< HEAD
-=======
 #  product_code                   :string           default("personal_checking"), not null
->>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
 #  status                         :string           not null
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
@@ -45,8 +39,6 @@
 #  close_requester_id             :integer
 #  closer_id                      :integer
 #  tp_id                          :string           not null
-<<<<<<< HEAD
-=======
 #
 # Indexes
 #
@@ -62,7 +54,6 @@
 #  index_accounts_on_tp_id                   (tp_id) UNIQUE
 #
 
->>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
 #
 # Indexes
 #

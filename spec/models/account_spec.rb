@@ -3,10 +3,7 @@
 # Table name: accounts
 #
 #  id                             :bigint           not null, primary key
-<<<<<<< HEAD
-=======
 #  bank_client                    :string           default("miser"), not null
->>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
 #  bill_reserve_target_in_cents   :integer          default(0), not null
 #  bill_reserve_window_days       :integer          default(14), not null
 #  cards_issued_at                :datetime
@@ -31,10 +28,7 @@
 #  mask                           :integer
 #  name                           :string
 #  possible_close_date            :date
-<<<<<<< HEAD
-=======
 #  product_code                   :string           default("personal_checking"), not null
->>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
 #  status                         :string           not null
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
@@ -65,13 +59,6 @@ require 'rails_helper'
 RSpec.describe Account, type: :model do
   let(:account) { create(:account) }
 
-<<<<<<< HEAD
-  describe '#generate_limit_restrictions' do
-    let!(:acc) { build(:account) }
-    it 'is called on create' do
-      expect(acc).to receive(:generate_limit_restrictions)
-      acc.save
-=======
   describe '#generate_bill_info_initial_state' do
     let(:account) { build(:account) }
     it 'is called on create' do
@@ -84,7 +71,6 @@ RSpec.describe Account, type: :model do
       account.save
       expect(account.bill_info).to_not eq nil
       expect(account.bill_info.data).to eq BillInfo::INITIAL_STATE
->>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
     end
   end
 
