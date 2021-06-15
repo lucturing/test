@@ -12,6 +12,8 @@ module Canary
             Domains::RecurringTransfers
           when 'check_deposits'
             Domains::CheckDeposits
+          when 'account_applications'
+            Domains::AccountApplications
           end
 
         if servicer

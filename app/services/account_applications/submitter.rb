@@ -60,6 +60,15 @@ module AccountApplications
         return nil
       end
 
+      Canary::Feeder.trigger(
+        'account_applications.submission_checker',
+        {
+          id: account_application.id,
+          async: true,
+          wait_until: 5.minutes.from_now
+        }
+      )
+
       while account_application.tp_id.nil? && retry_count <= 5
         @response =
           account_application.vault_client.apply_api.create(
