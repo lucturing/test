@@ -161,6 +161,7 @@ GEM
     gibbon (3.3.4)
       faraday (>= 0.16.0)
       multi_json (>= 1.11.0)
+    gli (2.20.0)
     globalid (0.4.2)
       activesupport (>= 4.2.0)
     graphiql-rails (1.7.0)
@@ -395,6 +396,12 @@ GEM
       docile (~> 1.1)
       simplecov-html (~> 0.11)
     simplecov-html (0.12.2)
+    slack-ruby-client (0.17.0)
+      faraday (>= 1.0)
+      faraday_middleware
+      gli
+      hashie
+      websocket-driver
     slim (4.1.0)
       temple (>= 0.7.6, < 0.9)
       tilt (>= 2.0.6, < 2.1)
@@ -515,6 +522,7 @@ DEPENDENCIES
   shoulda-matchers
   sidekiq
   simplecov
+  slack-ruby-client
   slim-rails
   strongbox
   terminal-notifier

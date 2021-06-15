@@ -4,10 +4,10 @@ class SlackNotifier
       ENV.fetch('ENABLE_SLACK', 'false') == 'true'
     end
 
-    def send(message, eng: false, user_activity: false)
+    def send(message, eng: false, user_activity: false, canary: false)
       return true unless enabled?
       begin
-        connection(eng: eng, user_activity: user_activity).post(
+        connection(eng: eng, user_activity: user_activity, canary: canary).post(
           '',
           {
             text:
@@ -23,7 +23,8 @@ class SlackNotifier
       prepend_env ? "#{message} - *#{ENV['SERVER_ENV'].capitalize}*" : message
     end
 
-    def connection(eng: false, user_activity: false)
+    def connection(eng: false, user_activity: false, canary: false)
+      return canary_connection if canary
       return engineering_connection if eng
       return user_activity_connection if user_activity
       bots_connection
@@ -45,6 +46,12 @@ class SlackNotifier
 
     def engineering_connection
       Faraday.new(url: ENV.fetch('SLACK_ENG_WEBHOOK_URL', '')) do |conn|
+        conn.adapter Faraday.default_adapter
+      end
+    end
+
+    def canary_connection
+      Faraday.new(url: ENV.fetch('SLACK_CANARY_WEBHOOK_URL', '')) do |conn|
         conn.adapter Faraday.default_adapter
       end
     end
