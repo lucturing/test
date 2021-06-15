@@ -51,6 +51,20 @@ module Canary
           end
         end
       end
+
+      def failed_submit_checker
+        if args.async
+          if args.wait_until
+            UrgentAsyncJob.set(wait_until: args.wait_until).perform_later(
+              evt: 'transfers.failed_submit_checker'
+            )
+          else
+            UrgentAsyncJob.perform_later(evt: 'transfers.failed_submit_checker')
+          end
+        else
+          Monitors::Transfers::FailedSubmitChecker.new.process
+        end
+      end
     end
   end
 end

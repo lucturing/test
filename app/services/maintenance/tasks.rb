@@ -20,9 +20,17 @@ module Maintenance
     def run_hourly
       if p_time.hour == TRANSFER_STANDARD_HOUR
         Transfers::StandardBatchJob.perform_later
+        Canary::Feeder.trigger(
+          'transfers.failed_submit_checker',
+          { async: true, wait_until: 15.minutes.from_now }
+        )
       end
       if p_time.hour == TRANSFER_SAMEDAY_HOUR
         Transfers::SamedayBatchJob.perform_later
+        Canary::Feeder.trigger(
+          'transfers.failed_submit_checker',
+          { async: true, wait_until: 15.minutes.from_now }
+        )
       end
       if p_time.hour == TRANSFER_DIGEST_HOUR
         Mailers::TransferDigestMailerJob.perform_later
