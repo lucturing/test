@@ -6,6 +6,7 @@
 #  data        :jsonb            not null
 #  location    :string
 #  message     :text             not null
+#  no_notify   :boolean          default(FALSE)
 #  reviewed_at :datetime
 #  source_type :string           not null
 #  created_at  :datetime         not null
@@ -23,6 +24,7 @@ class ErrorLog < ApplicationRecord
   after_create :notify_admin
 
   def notify_admin
+    return if no_notify
     SlackNotifier.send(message, eng: true)
   rescue StandardError
     true

@@ -6,6 +6,7 @@
 #  data        :jsonb            not null
 #  location    :string
 #  message     :text             not null
+#  no_notify   :boolean          default(FALSE)
 #  reviewed_at :datetime
 #  source_type :string           not null
 #  created_at  :datetime         not null
