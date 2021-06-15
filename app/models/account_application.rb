@@ -5,6 +5,7 @@
 #  id                     :bigint           not null, primary key
 #  archived_at            :datetime
 #  bank_client            :string           default("miser"), not null
+#  canary_reviewer_type   :integer
 #  demo                   :boolean          default(FALSE), not null
 #  idempotency_key        :string           not null
 #  kyc_status             :jsonb            not null
@@ -19,10 +20,12 @@
 #  updated_at             :datetime         not null
 #  account_id             :integer
 #  archiver_id            :integer
+#  canary_reviewer_id     :integer
 #  tp_id                  :string
 #
 # Indexes
 #
+#  acct_app_canary_reviewed                              (canary_reviewer_id,canary_reviewer_type)
 #  index_account_applications_on_account_id              (account_id)
 #  index_account_applications_on_archived_at             (archived_at)
 #  index_account_applications_on_demo                    (demo)
@@ -34,6 +37,7 @@
 #
 
 class AccountApplication < ApplicationRecord
+  include Canaryable
   PRODUCT = 'personal_checking'
 
   has_one :account

@@ -8,7 +8,7 @@ module Canary
         split = evt.split('.')
         @action = split[1..split.length - 1].join('_')
         @args = OpenStruct.new(args)
-        @obj = RecurringTransfer.find_by(id: args.id)
+        @obj = RecurringTransfer.find_by(id: @args.id)
       end
 
       def process
@@ -19,7 +19,7 @@ module Canary
       end
 
       def next_instance_checker
-        return true if !rt.active?
+        return true if !obj.active?
 
         monitor =
           Monitors::RecurringTransfers::NextInstanceChecker.new(

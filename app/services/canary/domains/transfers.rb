@@ -39,9 +39,16 @@ module Canary
 
       def standard_batch_canceled_check
         args.ids.map do |id|
-          UrgentAsyncJob.perform_later(
-            evt: 'recurring_transfers.next_instance_checker', args: { id: id }
-          )
+          if args.async
+            UrgentAsyncJob.perform_later(
+              evt: 'recurring_transfers.next_instance_checker', args: { id: id }
+            )
+          else
+            Feeder.trigger(
+              'recurring_transfers.next_instance_checker',
+              { id: id }
+            )
+          end
         end
       end
     end

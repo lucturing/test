@@ -2,24 +2,32 @@
 #
 # Table name: cards
 #
-#  id                  :bigint           not null, primary key
-#  activated_at        :datetime
-#  bank_client         :string           default("miser"), not null
-#  demo                :boolean          default(FALSE), not null
-#  last_four           :integer          not null
-#  last_transaction_at :datetime
-#  status              :string           default("pending"), not null
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  account_id          :integer          not null
-#  tp_id               :string           not null
-#  user_id             :integer          not null
+#  id                   :bigint           not null, primary key
+#  activated_at         :datetime
+#  bank_client          :string           default("miser"), not null
+#  demo                 :boolean          default(FALSE), not null
+#  first_transaction_at :datetime
+#  last_four            :integer          not null
+#  last_transaction_at  :datetime
+#  pin_is_set           :boolean          default(FALSE), not null
+#  status               :string           default("unactivated"), not null
+#  terminated_at        :datetime
+#  termination_reason   :string
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  account_id           :integer          not null
+#  card_product_id      :integer
+#  tp_id                :string           not null
+#  user_id              :integer          not null
 #
 # Indexes
 #
 #  index_cards_on_account_id           (account_id)
+#  index_cards_on_activated_at         (activated_at)
+#  index_cards_on_card_product_id      (card_product_id)
 #  index_cards_on_demo                 (demo)
 #  index_cards_on_last_transaction_at  (last_transaction_at)
+#  index_cards_on_status               (status)
 #  index_cards_on_tp_id                (tp_id) UNIQUE
 #  index_cards_on_user_id              (user_id)
 #

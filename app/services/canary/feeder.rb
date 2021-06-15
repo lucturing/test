@@ -1,7 +1,7 @@
 module Canary
   class Feeder
     class << self
-      def trigger(evt, args)
+      def trigger(evt, args = {})
         domain = evt.split('.')[0]
         return false unless domain
         servicer =
@@ -10,6 +10,8 @@ module Canary
             Domains::Transfers
           when 'recurring_transfers'
             Domains::RecurringTransfers
+          when 'check_deposits'
+            Domains::CheckDeposits
           end
 
         if servicer

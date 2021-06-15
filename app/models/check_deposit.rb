@@ -5,6 +5,7 @@
 #  id                      :bigint           not null, primary key
 #  amount_in_cents         :integer          not null
 #  back_image_file_name    :string
+#  canary_reviewer_type    :integer
 #  completion_estimate     :datetime
 #  front_image_file_name   :string
 #  memo                    :string
@@ -20,6 +21,7 @@
 #  updated_at              :datetime         not null
 #  account_id              :integer          not null
 #  back_tp_file_id         :string
+#  canary_reviewer_id      :integer
 #  creator_id              :integer          not null
 #  front_tp_file_id        :string
 #  to_id                   :integer          not null
@@ -27,6 +29,7 @@
 #
 # Indexes
 #
+#  check_depo_canary_reviewed                       (canary_reviewer_id,canary_reviewer_type)
 #  index_check_deposits_on_account_id               (account_id)
 #  index_check_deposits_on_creator_id               (creator_id)
 #  index_check_deposits_on_to_id_and_to_type        (to_id,to_type)
@@ -35,6 +38,7 @@
 #  index_check_deposits_on_transaction_appeared_at  (transaction_appeared_at)
 #
 class CheckDeposit < ApplicationRecord
+  include Canaryable
   DEPOSIT_LIMIT_IN_CENTS = 25_000_00
   belongs_to :creator, class_name: 'User'
   belongs_to :to, polymorphic: true

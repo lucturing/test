@@ -81,7 +81,13 @@ module Maintenance
       Users::DirectDepositReminderJob.perform_later
       Users::HoldPeriodChangedJob.perform_later
       Transfers::DepositNotifierJob.perform_later
+      canary_daily
       true
+    end
+
+    def canary_daily
+      Canary::Feeder.trigger('check_deposits.stalled_checker', { async: true })
+      Canary::Feeder.trigger('check_deposits.failed_checker', { async: true })
     end
 
     def run_account_updates
