@@ -12,10 +12,13 @@ module Counterparties
         counterparty.update(name_on_account: counterparty.creator.full_name)
       end
       response =
-        Treasury::Counterparty.new(
-          ach: format_ach_from_plaid_to_treasury,
-          name_on_account: counterparty.name_on_account
-        ).create
+        counterparty.vault_client.counterparty_api.create(
+          name_on_account: counterparty.name_on_account,
+          account_number: ach_data['account'],
+          routing_number: ach_data['routing'],
+          account_type: counterparty.account_type
+        )&.data
+
       if response && response['id'].present?
         counterparty.tp_id = response['id']
         unless counterparty.auth_passed?
@@ -31,14 +34,6 @@ module Counterparties
         )
         return false
       end
-    end
-
-    def format_ach_from_plaid_to_treasury
-      {
-        account_number: ach_data['account'],
-        routing_number: ach_data['routing'],
-        account_type: counterparty.account_type
-      }
     end
   end
 end

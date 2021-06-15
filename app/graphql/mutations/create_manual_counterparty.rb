@@ -8,6 +8,10 @@ module Mutations
     argument :email, String, required: false
     argument :name, String, required: true
     argument :routing_number, String, required: true
+    argument :account_id,
+             ID,
+             required: false,
+             description: 'The ID of the account this counterparty is linked to'
 
     field :counterparty, Types::CounterpartyType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -18,7 +22,8 @@ module Mutations
       context: PaySomeone::Query::CONTEXT,
       email: nil,
       name:,
-      routing_number:
+      routing_number:,
+      account_id: nil
     )
       unless current_user
         return(
@@ -28,9 +33,13 @@ module Mutations
           )
         )
       end
+      account =
+        current_user.accounts.find_by(id: account_id) ||
+          current_user.main_account
       creator =
         Counterparties::ManualCreator.new(
           user: current_user,
+          account: account,
           params:
             OpenStruct.new(
               account_number: account_number,

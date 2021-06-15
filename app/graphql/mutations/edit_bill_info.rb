@@ -28,11 +28,8 @@ module Mutations
           )
         )
       end
-
-      bill_info =
-        BillInfo.find_by(
-          id: id, relationship_id: current_user.relationships.map(&:id)
-        )
+      account = current_user.accounts.not_closed.last
+      bill_info = BillInfo.find_by(id: id, account: account)
       unless bill_info
         return(
           OpenStruct.new(
@@ -46,8 +43,6 @@ module Mutations
       if shared_split_data && shared_split_data.length > 0
         bill_info.update(shared_split_data: JSON.parse(shared_split_data))
       end
-
-      account = bill_info.relationship.users.first.accounts.last
 
       if data
         updated_data = JSON.parse(data)

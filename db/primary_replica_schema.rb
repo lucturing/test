@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_05_27_184555) do
+ActiveRecord::Schema.define(version: 2021_06_14_151026) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -42,10 +42,13 @@ ActiveRecord::Schema.define(version: 2021_05_27_184555) do
     t.integer "archiver_id"
     t.string "idempotency_key", null: false
     t.jsonb "kyc_status", default: {}, null: false
+    t.string "bank_client", default: "miser", null: false
+    t.text "person_application_ids", default: [], null: false, array: true
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
     t.index ["idempotency_key"], name: "index_account_applications_on_idempotency_key", unique: true
+    t.index ["person_application_ids"], name: "index_account_applications_on_person_application_ids", using: :gin
     t.index ["product"], name: "index_account_applications_on_product"
     t.index ["status"], name: "index_account_applications_on_status"
     t.index ["user_ids"], name: "index_account_applications_on_user_ids", using: :gin
@@ -56,6 +59,8 @@ ActiveRecord::Schema.define(version: 2021_05_27_184555) do
     t.integer "account_id", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "tp_owner_id"
+    t.index ["tp_owner_id"], name: "index_account_ownerships_on_tp_owner_id"
     t.index ["user_id", "account_id"], name: "index_account_ownerships_on_user_id_and_account_id", unique: true
   end
 
@@ -94,6 +99,8 @@ ActiveRecord::Schema.define(version: 2021_05_27_184555) do
     t.datetime "first_ach_deposit_processed_at"
     t.datetime "first_ach_deposit_posted_at"
     t.datetime "first_ach_deposit_available_at"
+    t.string "bank_client", default: "miser", null: false
+    t.string "product_code", default: "personal_checking", null: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
     t.index ["close_requested_at"], name: "index_accounts_on_close_requested_at"
@@ -308,11 +315,12 @@ ActiveRecord::Schema.define(version: 2021_05_27_184555) do
 
   create_table "bill_infos", force: :cascade do |t|
     t.jsonb "data", default: {}, null: false
-    t.integer "relationship_id", null: false
+    t.integer "relationship_id"
     t.integer "last_editor_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.jsonb "shared_split_data", default: {}, null: false
+    t.integer "account_id", null: false
     t.index ["relationship_id"], name: "index_bill_infos_on_relationship_id", unique: true
   end
 
@@ -413,6 +421,7 @@ ActiveRecord::Schema.define(version: 2021_05_27_184555) do
     t.string "tp_id", null: false
     t.integer "user_id", null: false
     t.boolean "demo", default: false, null: false
+    t.string "bank_client", default: "miser", null: false
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["demo"], name: "index_cards_on_demo"
     t.index ["last_transaction_at"], name: "index_cards_on_last_transaction_at"
@@ -469,6 +478,8 @@ ActiveRecord::Schema.define(version: 2021_05_27_184555) do
     t.datetime "completion_estimate"
     t.datetime "transaction_appeared_at"
     t.boolean "no_error_notify", default: false, null: false
+    t.integer "account_id", null: false
+    t.index ["account_id"], name: "index_check_deposits_on_account_id"
     t.index ["creator_id"], name: "index_check_deposits_on_creator_id"
     t.index ["to_id", "to_type"], name: "index_check_deposits_on_to_id_and_to_type"
     t.index ["tp_id"], name: "index_check_deposits_on_tp_id", unique: true
@@ -589,6 +600,8 @@ ActiveRecord::Schema.define(version: 2021_05_27_184555) do
     t.string "scope", default: "personal"
     t.string "email"
     t.string "context", default: "transfer", null: false
+    t.integer "account_id"
+    t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["context"], name: "index_counterparties_on_context"
     t.index ["creator_id"], name: "index_counterparties_on_creator_id"
     t.index ["deleted_at"], name: "index_counterparties_on_deleted_at"
@@ -798,6 +811,8 @@ ActiveRecord::Schema.define(version: 2021_05_27_184555) do
     t.datetime "funded_three_quarters_at"
     t.datetime "funded_full_at"
     t.string "emoji"
+    t.integer "account_id", null: false
+    t.index ["account_id"], name: "index_goals_on_account_id"
     t.index ["completed_at"], name: "index_goals_on_completed_at"
     t.index ["target_date"], name: "index_goals_on_target_date"
   end
@@ -918,6 +933,17 @@ ActiveRecord::Schema.define(version: 2021_05_27_184555) do
     t.index ["tran_id", "target_type", "target_id"], name: "pending_disb_tran_target_uniq", unique: true
     t.index ["tran_id"], name: "index_pending_disbursements_on_tran_id"
     t.index ["transfer_id"], name: "index_pending_disbursements_on_transfer_id"
+  end
+
+  create_table "person_applications", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "external_id"
+    t.datetime "submitted_at"
+    t.string "bank_client", default: "miser", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["external_id"], name: "index_person_applications_on_external_id"
+    t.index ["user_id"], name: "index_person_applications_on_user_id"
   end
 
   create_table "possible_trans", force: :cascade do |t|
@@ -1259,6 +1285,8 @@ ActiveRecord::Schema.define(version: 2021_05_27_184555) do
     t.text "notes"
     t.string "idempotency_key", null: false
     t.date "process_on"
+    t.integer "account_id"
+    t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
     t.index ["counterparty_notified_at"], name: "index_transfers_on_counterparty_notified_at"
@@ -1333,10 +1361,10 @@ ActiveRecord::Schema.define(version: 2021_05_27_184555) do
     t.integer "verification_code"
     t.datetime "verified_at"
     t.text "seen_ftes", default: [], array: true
-    t.string "tp_id"
+    t.string "archived_tp_id"
     t.string "onboarding_status"
     t.datetime "sent_love_note_at"
-    t.string "tp_person_id"
+    t.string "archived_tp_person_id"
     t.boolean "demo", default: false, null: false
     t.date "pending_partner_date_of_birth"
     t.integer "concierge_id"
@@ -1359,6 +1387,8 @@ ActiveRecord::Schema.define(version: 2021_05_27_184555) do
     t.string "two_factor_code"
     t.datetime "two_factor_code_issued_at"
     t.integer "failed_two_factor_code_count", default: 0
+    t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
+    t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
     t.index ["features"], name: "index_users_on_features", using: :gin
@@ -1366,8 +1396,6 @@ ActiveRecord::Schema.define(version: 2021_05_27_184555) do
     t.index ["ivr_key_2"], name: "index_users_on_ivr_key_2"
     t.index ["locked_at"], name: "index_users_on_locked_at"
     t.index ["pfm_user_id"], name: "index_users_on_pfm_user_id", unique: true
-    t.index ["tp_id"], name: "index_users_on_tp_id"
-    t.index ["tp_person_id"], name: "index_users_on_tp_person_id"
     t.index ["verified_at"], name: "index_users_on_verified_at"
   end
 

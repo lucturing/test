@@ -6,6 +6,11 @@ module Users
       account = Account.find_by(id: account_id)
       user = account.users.find_by(id: user_id)
 
+      if ENV['SERVER_ENV'] != 'production' &&
+           account.created_at <= 5.minutes.ago # just fail out. it keeps retrying
+        return true
+      end
+
       unless account && user
         raise Exception.new(
                 "could not sync owner for account_id ##{

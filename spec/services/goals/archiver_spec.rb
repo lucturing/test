@@ -4,7 +4,9 @@ RSpec.describe Goals::Archiver do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:counterparty) { create(:counterparty, creator: user) }
-  let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
+  let(:goal) do
+    create(:goal, account: account, user_ids: account.user_ids, creator: user)
+  end
 
   let(:subject) { described_class.new(goal: goal, user: user) }
 

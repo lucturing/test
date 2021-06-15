@@ -87,7 +87,7 @@ module Mutations
       creator.create
       if creator.bill.persisted?
         bill = creator.bill.reload
-        bi = current_user.relationships.last&.bill_info
+        bi = current_user.main_account&.bill_info
         if bi
           bi.update(
             data: bi.data.select { |d| d['name'] != args[:bill_info_name] }

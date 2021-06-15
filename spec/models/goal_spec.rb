@@ -16,11 +16,13 @@
 #  target_date              :date
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
+#  account_id               :integer          not null
 #  archiver_id              :integer
 #  creator_id               :integer          not null
 #
 # Indexes
 #
+#  index_goals_on_account_id    (account_id)
 #  index_goals_on_completed_at  (completed_at)
 #  index_goals_on_target_date   (target_date)
 #
@@ -28,9 +30,15 @@
 require 'rails_helper'
 
 RSpec.describe Goal, type: :model do
-  let(:user) { create(:user, :with_partner) }
-  let(:partner) { user.partner }
-  let(:goal) { create(:goal, creator: user, users: [user, partner]) }
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+  let(:partner) { account.users.last }
+  let(:goal) do
+    create(
+      :goal,
+      account: account, creator: user, users: [user, partner], account: account
+    )
+  end
 
   describe '#balance_in_cents' do
     context 'with no ledger items' do
@@ -58,17 +66,32 @@ RSpec.describe Goal, type: :model do
 
   describe '#can_transfer_to?' do
     it 'returns true if the goal belongs to the same users' do
-      goal2 = create(:goal, creator: user, users: [user, partner])
+      goal2 =
+        create(
+          :goal,
+          account: account,
+          account: account,
+          creator: user,
+          users: [user, partner]
+        )
       expect(goal.can_transfer_to?(goal2)).to eq true
     end
 
     it 'returns true if the goal belongs to the same users in a different order' do
-      goal2 = create(:goal, creator: partner, users: [partner, user])
+      goal2 =
+        create(
+          :goal,
+          account: account, creator: partner, users: [partner, user]
+        )
       expect(goal.can_transfer_to?(goal2)).to eq true
     end
 
     it 'returns false if the goal doesnt belong to the same users' do
-      goal2 = create(:goal, creator: user, users: [partner])
+      goal2 =
+        create(
+          :goal,
+          account: account, account: account, creator: user, users: [partner]
+        )
       expect(goal.can_transfer_to?(goal2)).to eq false
     end
   end

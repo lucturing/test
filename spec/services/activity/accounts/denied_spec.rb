@@ -1,7 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Accounts::Denied do
-  let!(:user) { create(:user, tp_id: 'apn_123') }
+  let!(:user) { create(:user) }
+  let(:tp_id) { 'apn_123' }
+  let!(:pa) { create(:person_application, user: user, external_id: tp_id) }
   let(:event_missing_app) do
     ActivityEvent.new(user: user, event: Activity::Accounts::Denied::EVENT)
   end
@@ -28,8 +30,8 @@ RSpec.describe Activity::Accounts::Denied do
     it 'sends the equifax rejected mailer if the account app reason is equifax' do
       account_app.update(
         kyc_status: {
-          "#{user.tp_id}" => {
-            'reason': "#{Treasury::Apply::EQUIFAX_DECLINE}",
+          "#{tp_id}" => {
+            'reason': "#{Treasury::Utils::EQUIFAX_DECLINE}",
             'status': 'rejected'
           }
         }
@@ -46,8 +48,8 @@ RSpec.describe Activity::Accounts::Denied do
     it 'sends the normal invalid id rejected mailer if the account app reason is other decline' do
       account_app.update(
         kyc_status: {
-          "#{user.tp_id}" => {
-            'reason': "#{Treasury::Apply::ID_DECLINE}", 'status': 'rejected'
+          "#{tp_id}" => {
+            'reason': "#{Treasury::Utils::ID_DECLINE}", 'status': 'rejected'
           }
         }
       )

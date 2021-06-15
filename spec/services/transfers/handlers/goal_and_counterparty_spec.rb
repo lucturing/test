@@ -3,7 +3,9 @@ require 'rails_helper'
 RSpec.describe Transfers::Handlers::GoalAndCounterparty do
   let(:account) { create(:account, tp_id: '321cba') }
   let(:user) { account.users.first }
-  let(:goal) { create(:goal, users: account.users, creator: user) }
+  let(:goal) do
+    create(:goal, account: account, users: account.users, creator: user)
+  end
   let(:cp) { create(:counterparty, creator: user, tp_id: 'abc123') }
 
   let!(:xfer) do
@@ -14,7 +16,8 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       amount_in_cents: 10_000,
       process_on: Date.today,
       creator: user,
-      idempotency_key: '123'
+      idempotency_key: '123',
+      account: account
     )
   end
 
@@ -133,7 +136,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
     end
 
     let(:good_mock_response) do
-      Treasury::Response.new(
+      Vault::Responses::TreasuryPrime.new(
         OpenStruct.new(
           status: 200,
           body: { id: 'good_treasury_id', status: 'pending' }.to_json
@@ -142,7 +145,8 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
     end
 
     before do
-      allow_any_instance_of(Treasury::Ach).to receive(
+      allow_any_instance_of(Vault::Client).to receive_message_chain(
+        :ach_api,
         :create
       ).and_return good_mock_response
     end
@@ -195,7 +199,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
 
   describe '#handle_response' do
     let(:good_mock_response) do
-      Treasury::Response.new(
+      Vault::Responses::TreasuryPrime.new(
         OpenStruct.new(
           status: 200,
           body: { id: 'good_treasury_id', status: 'pending' }.to_json
@@ -204,11 +208,15 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
     end
 
     let(:bad_mock_response) do
-      Treasury::Response.new(OpenStruct.new(status: 500, body: {}.to_json))
+      Vault::Responses::TreasuryPrime.new(
+        OpenStruct.new(status: 500, body: {}.to_json)
+      )
     end
 
     let(:timeout_response) do
-      Treasury::Response.new(OpenStruct.new(status: nil, body: {}.to_json))
+      Vault::Responses::TreasuryPrime.new(
+        OpenStruct.new(status: nil, body: {}.to_json)
+      )
     end
 
     it 'expects the response as an argument' do

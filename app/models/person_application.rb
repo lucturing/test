@@ -1,0 +1,23 @@
+# == Schema Information
+#
+# Table name: person_applications
+#
+#  id           :bigint           not null, primary key
+#  bank_client  :string           default("miser"), not null
+#  submitted_at :datetime
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  external_id  :string
+#  user_id      :integer          not null
+#
+# Indexes
+#
+#  index_person_applications_on_external_id  (external_id)
+#  index_person_applications_on_user_id      (user_id)
+#
+class PersonApplication < ApplicationRecord
+  belongs_to :user
+
+  scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
+  scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
+end

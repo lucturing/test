@@ -3,6 +3,10 @@
 # Table name: accounts
 #
 #  id                             :bigint           not null, primary key
+<<<<<<< HEAD
+=======
+#  bank_client                    :string           default("miser"), not null
+>>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
 #  bill_reserve_target_in_cents   :integer          default(0), not null
 #  bill_reserve_window_days       :integer          default(14), not null
 #  cards_issued_at                :datetime
@@ -27,6 +31,10 @@
 #  mask                           :integer
 #  name                           :string
 #  possible_close_date            :date
+<<<<<<< HEAD
+=======
+#  product_code                   :string           default("personal_checking"), not null
+>>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
 #  status                         :string           not null
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
@@ -37,6 +45,24 @@
 #  close_requester_id             :integer
 #  closer_id                      :integer
 #  tp_id                          :string           not null
+<<<<<<< HEAD
+=======
+#
+# Indexes
+#
+#  index_accounts_on_account_application_id  (account_application_id)
+#  index_accounts_on_cards_issued_at         (cards_issued_at)
+#  index_accounts_on_close_requested_at      (close_requested_at)
+#  index_accounts_on_closed_at               (closed_at)
+#  index_accounts_on_closed_for_fraud        (closed_for_fraud)
+#  index_accounts_on_demo                    (demo)
+#  index_accounts_on_first_debited_at        (first_debited_at)
+#  index_accounts_on_first_transaction_at    (first_transaction_at)
+#  index_accounts_on_last_updated_at         (last_updated_at)
+#  index_accounts_on_tp_id                   (tp_id) UNIQUE
+#
+
+>>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
 #
 # Indexes
 #
@@ -60,19 +86,18 @@ FactoryBot.define do
     status { 'submitted' }
     mask { 1111 }
     after(:build) do |a|
-      owners = [
-        create(:user, pfm_user: create(:pfm_user)),
-        create(:user, pfm_user: create(:pfm_user))
-      ]
+      u = create(:user, pfm_user: create(:pfm_user))
+      p = create(:user, pfm_user: create(:pfm_user))
+      owners = [u, p]
       a.account_application =
         create(:account_application, user_ids: owners.map(&:id))
     end
 
     after(:create) do |a|
       a.account_application.users.map do |owner|
-        a.account_ownerships <<
-          create(:account_ownership, user: owner, account: a)
+        Accounts::OwnerAssigner.new(account: a, user: owner).process
       end
+      a.reload
     end
   end
 end

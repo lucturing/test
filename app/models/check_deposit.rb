@@ -18,6 +18,7 @@
 #  transaction_appeared_at :datetime
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
+#  account_id              :integer          not null
 #  back_tp_file_id         :string
 #  creator_id              :integer          not null
 #  front_tp_file_id        :string
@@ -26,6 +27,7 @@
 #
 # Indexes
 #
+#  index_check_deposits_on_account_id               (account_id)
 #  index_check_deposits_on_creator_id               (creator_id)
 #  index_check_deposits_on_to_id_and_to_type        (to_id,to_type)
 #  index_check_deposits_on_tp_id                    (tp_id) UNIQUE
@@ -36,6 +38,7 @@ class CheckDeposit < ApplicationRecord
   DEPOSIT_LIMIT_IN_CENTS = 25_000_00
   belongs_to :creator, class_name: 'User'
   belongs_to :to, polymorphic: true
+  belongs_to :account
   has_many :trans
   has_many :prediction_items, as: :source, dependent: :destroy
   has_many :pending_disbursements, as: :source, dependent: :destroy
@@ -63,8 +66,7 @@ class CheckDeposit < ApplicationRecord
     end
 
     def for_account_on_hold(account:)
-      where(to: account).or(CheckDeposit.where(to: account.users.first.goals))
-        .where('completion_estimate > ?', Date.today)
+      where(account: account).where('completion_estimate > ?', Date.today)
     end
   end
 
@@ -79,7 +81,7 @@ class CheckDeposit < ApplicationRecord
 
   def update_from_tp
     CheckDeposits::Updater.new(check_deposit: self).process
-    Accounts::Updater.new(account: deposit_account).process(force_refresh: true)
+    Accounts::Updater.new(account: account).process(force_refresh: true)
     self.reload
   end
 
@@ -95,92 +97,32 @@ class CheckDeposit < ApplicationRecord
     if to_type == 'Account'
       to
     elsif to_type == 'Goal'
-      to.primary_account
+      to.account
     else
       nil
     end
   end
 
-  def deposit_params
-    @deposit_params ||=
-      {
-        account_id: deposit_account.tp_id,
-        amount: '%.2f' % (amount_in_cents.to_f / 100),
-        back_image_file_id: back_tp_file_id,
-        front_image_file_id: front_tp_file_id,
-        device: { os_name: os_name, os_version: os_version },
-        person_id: creator.tp_person_id
-      }
+  def vault_client
+    @vault_client ||= Vault::Client.new(context: account.bank_client)
   end
 
   def deposit
     if tp_id.present?
       raise Exception.new("#{self.class} ##{id} has already been submitted")
     end
-    Treasury::CheckDeposit.new.create(params: deposit_params)
+    vault_client.check_deposit_api.create(params: deposit_params)
   end
 
-  # DO NOT USE PROGAMMATICALLY. ONLY USE IF YOU KNOW WHAT YOURE DOING
-  def reprocess
-    front_path = "#{Rails.root}/front-#{id}.jpg"
-    back_path = "#{Rails.root}/back-#{id}.jpg"
-    front_file =
-      SecureFiles::CheckImageUploader.get_object_for(front_image_file_name).get(
-        response_target: front_path
-      )
-    back_file =
-      SecureFiles::CheckImageUploader.get_object_for(back_image_file_name).get(
-        response_target: back_path
-      )
-
-    front_response =
-      Treasury::Response.new(
-        Treasury::File.new.client.write_connection.post do |req|
-          req.url '/file'
-          req.headers['Content-Type'] = 'image/jpeg'
-          req.body = File.read(front_path)
-        end
-      )
-
-    front_done = false
-    if front_response.data['id']
-      self.front_tp_file_id = front_response.data['id']
-      front_done = true
-    end
-
-    back_response =
-      Treasury::Response.new(
-        Treasury::File.new.client.write_connection.post do |req|
-          req.url '/file'
-          req.headers['Content-Type'] = 'image/jpeg'
-          req.body = File.read(back_path)
-        end
-      )
-
-    back_done = false
-    if back_response.data['id']
-      self.back_tp_file_id = back_response.data['id']
-      back_done = true
-    end
-
-    if front_done && back_done
-      self.tp_id = nil
-      self.tp_error = nil
-      self.no_error_notify = true
-      save
-      deposit_response = deposit
-      if deposit_response.data['id']
-        update(
-          tp_id: deposit_response.data['id'],
-          tp_status: deposit_response.data['status'],
-          submitted_at: Time.now.utc
-        )
-        File.delete(front_path)
-        File.delete(back_path)
-      end
-    else
-      raise Exception.new("could not reprocess Check ##{id}")
-    end
+  def deposit_params
+    {
+      account_id: account.tp_id,
+      amount: '%.2f' % (amount_in_cents.to_f / 100),
+      back_image_file_id: back_tp_file_id,
+      front_image_file_id: front_tp_file_id,
+      device: { os_name: os_name, os_version: os_version },
+      person_id: creator.owner_id_for_account(account)
+    }
   end
 
   def run_predictions
@@ -191,7 +133,7 @@ class CheckDeposit < ApplicationRecord
       code: 'check_deposit',
       status: 'active',
       confidence_score: 100,
-      account: deposit_account
+      account: account
     )
   end
 

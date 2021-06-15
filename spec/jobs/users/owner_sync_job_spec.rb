@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Users::OwnerSyncJob, type: :job do
   include ActiveJob::TestHelper
-  let(:account) { create(:account) }
+  let!(:account) { create(:account) }
   let(:user) { account.users.first }
 
   let(:perform) do

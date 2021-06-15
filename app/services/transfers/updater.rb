@@ -9,10 +9,10 @@ module Transfers
     def treasury_data
       @treasury_data ||=
         if HiddenTemple::Client.online?
-          Treasury::Ach.new.retrieve(id: transfer.tp_id) # run this here just to make sure it doesnt error in code
+          transfer.vault_client.ach_api.get(id: transfer.tp_id) # run this here just to make sure it doesnt error in code
           OpenStruct.new(HiddenTemple::Ach.new(transfer: transfer).retrieve)
         else
-          Treasury::Ach.new.retrieve(id: transfer.tp_id)
+          transfer.vault_client.ach_api.get(id: transfer.tp_id)&.data
         end
     end
 

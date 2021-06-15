@@ -12,13 +12,14 @@ describe Resolvers::CheckDeposit do
       creator: user,
       amount_in_cents: 1234,
       memo: 'hi',
-      submitted_at: t
+      submitted_at: t,
+      account: account
     )
   end
   let!(:check_deposit_2) do
     create(
       :check_deposit,
-      to: create(:account), creator: create(:user), tp_id: '2'
+      to: create(:account), creator: create(:user), tp_id: '2', account: account
     )
   end
   let(:context) { { current_user: user } }

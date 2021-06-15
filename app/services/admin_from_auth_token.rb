@@ -15,7 +15,7 @@ class AdminFromAuthToken
     return Admin.find_by(email: token) if Rails.env.test?
     auth_token = AdminAuthToken.verify(token)
     @expired = auth_token.expired?
-    if auth_token.payload[:admin_id] && auth_token.valid?
+    if auth_token.payload && auth_token.payload[:admin_id] && auth_token.valid?
       Admin.find_by(id: auth_token.payload[:admin_id])
     end
   end

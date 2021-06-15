@@ -59,7 +59,9 @@ RSpec.describe Rules::Applier do
     end
 
     context 'for a goal rule' do
-      let(:goal) { create(:goal, creator: user, users: [user]) }
+      let(:goal) do
+        create(:goal, account: account, creator: user, users: [user])
+      end
       before do
         rule.update(
           effect: { 'goal_id' => goal.id }, rule_type: 'spend_from_goal'

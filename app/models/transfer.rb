@@ -26,6 +26,7 @@
 #  transaction_appeared_at  :datetime
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
+#  account_id               :integer
 #  creator_id               :integer          not null
 #  from_id                  :integer          not null
 #  recurring_transfer_id    :integer
@@ -34,6 +35,7 @@
 #
 # Indexes
 #
+#  index_transfers_on_account_id                   (account_id)
 #  index_transfers_on_canceled_at                  (canceled_at)
 #  index_transfers_on_context                      (context)
 #  index_transfers_on_counterparty_notified_at     (counterparty_notified_at)
@@ -57,6 +59,7 @@ class Transfer < ApplicationRecord
   belongs_to :to, polymorphic: true
   belongs_to :recurring_transfer, optional: true
   belongs_to :creator, optional: true, polymorphic: true
+  belongs_to :account, optional: true
   has_many :trans
   has_many :disbursements, as: :source
   has_many :pending_disbursements, as: :source
@@ -95,6 +98,7 @@ class Transfer < ApplicationRecord
   scope :canceled, -> { where(status: CANCELED_STATUS) }
 
   before_create :estimate_completion
+  before_create :ensure_account_id_is_set
   before_save :set_idempotency_key
   after_create :ensure_disbursements
   after_create :notify_creator_partner
@@ -168,6 +172,11 @@ class Transfer < ApplicationRecord
         Date.today
       )
     end
+  end
+
+  def ensure_account_id_is_set
+    return if account_id
+    self.account_id = involved_account.id
   end
 
   def set_idempotency_key
@@ -288,15 +297,16 @@ class Transfer < ApplicationRecord
     end
   end
 
+  # DEPRECATED: Use #account instead
   def involved_account
     if to_type == 'Account'
       to
     elsif from_type == 'Account'
       from
     elsif to_type == 'Goal'
-      to.primary_account
+      to.account
     elsif from_type == 'Goal'
-      from.primary_account
+      from.account
     else
       nil
     end
@@ -306,10 +316,15 @@ class Transfer < ApplicationRecord
     Transfers::SubmittalJob.perform_later(transfer_id: id)
   end
 
+  def vault_client
+    return nil if book?
+    account.vault_client
+  end
+
   def cancel!(by_user: true)
     return false if status == 'canceled'
     if tp_id && status != 'sent'
-      response = Treasury::Ach.new.cancel(id: tp_id)
+      response = vault_client.ach_api.cancel(id: tp_id)
       if response.success?
         update(
           status: 'canceled',
@@ -425,5 +440,21 @@ class Transfer < ApplicationRecord
 
   def external_withdrawal?
     external? && transfer_type == :debit
+  end
+
+  def eligible_for_retry?
+    return false unless status.in?(%w[error canceled])
+    return false if account.closed?
+    [from, to].map do |involved|
+      if involved.is_a?(Counterparty)
+        involved.usable?
+      elsif involved.is_a?(Account)
+        !involved.closed?
+      elsif involved.is_a? Goal
+        involved.active?
+      else
+        true
+      end
+    end.include?(false) == false
   end
 end

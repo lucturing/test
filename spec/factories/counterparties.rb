@@ -29,6 +29,7 @@
 #  street_line_2                 :string
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
+#  account_id                    :integer
 #  creator_id                    :integer          not null
 #  deleted_by_id                 :integer
 #  plaid_account_id              :string
@@ -38,6 +39,7 @@
 #
 # Indexes
 #
+#  index_counterparties_on_account_id                     (account_id)
 #  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
 #  index_counterparties_on_deleted_at                     (deleted_at)
@@ -52,6 +54,7 @@
 
 FactoryBot.define do
   factory :counterparty do
+    association(:account)
     name_on_account { 'Fake Name' }
     account_type { 'checking' }
     mask { '1234' }

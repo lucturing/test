@@ -2,14 +2,14 @@ require 'rails_helper'
 
 RSpec.describe PaySomeone::NotifyRecipientsJob, type: :job do
   include ActiveJob::TestHelper
-  let(:account) { create(:account) }
+  let!(:account) { create(:account) }
   let(:cp) do
     create(
       :counterparty,
       creator: account.users.first, name: 'Bobert the Builder'
     )
   end
-  let(:xfer) do
+  let!(:xfer) do
     create(
       :transfer,
       context: PaySomeone::Query::CONTEXT,

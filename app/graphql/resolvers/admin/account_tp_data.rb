@@ -10,13 +10,16 @@ module Resolvers
           return(
             OpenStruct.new(
               id: nil,
-              tp_online: Treasury::UptimeDetector.online?,
+              tp_online:
+                Vault::Client.new(context: Vault::Client::TP_MISER_KEY)
+                  .health_check_api.online?,
               tp_data: {}.to_json
             )
           )
         end
 
         account = Account.find_by(tp_id: tp_id)
+        client = Vault::Client.new(context: account&.bank_client || 'miser')
         AdminLog.create(
           action: 'Resolvers::Admin::AccountTpData',
           params: { id: account.id },
@@ -28,13 +31,13 @@ module Resolvers
         if account
           OpenStruct.new(
             id: account.id,
-            tp_online: Treasury::UptimeDetector.online?,
-            tp_data: Treasury::Account.new(account: account).retrieve.to_json
+            tp_online: client.health_check_api.online?,
+            tp_data: client.account_api.get(id: account.tp_id).data.to_json
           )
         else
           OpenStruct.new(
             id: nil,
-            tp_online: Treasury::UptimeDetector.online?,
+            tp_online: client.health_check_api.online?,
             tp_data: {}.to_json
           )
         end

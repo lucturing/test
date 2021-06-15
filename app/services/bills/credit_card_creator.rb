@@ -8,7 +8,8 @@ module Bills
                 :account,
                 :amount_in_cents,
                 :original_bill_id,
-                :split_data
+                :split_data,
+                :name
 
     delegate :next_payment_due_date, to: :external_account
 
@@ -19,7 +20,8 @@ module Bills
       account:,
       amount_in_cents: nil,
       split_data: nil,
-      original_bill_id: nil
+      original_bill_id: nil,
+      name: nil
     )
       @amount_basis = amount_basis
       @user = user
@@ -28,6 +30,7 @@ module Bills
       @amount_in_cents = amount_in_cents
       @split_data = split_data
       @original_bill_id = original_bill_id
+      @name = name
       @errors = []
       build
       self
@@ -42,7 +45,7 @@ module Bills
           frequency: 'monthly',
           creator: user,
           account: account,
-          name: external_account.name,
+          name: name.to_s.present? ? name : external_account.name,
           source: external_account,
           amount_basis: amount_basis,
           original_bill_id: original_bill_id,

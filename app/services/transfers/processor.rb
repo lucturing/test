@@ -11,15 +11,17 @@ module Transfers
     end
 
     def self.next_standard_time
-      (Treasury::Ach.next_standard_time - HOURS_BEFORE_TP_BATCH.hours)
+      (Treasury::Utils.next_standard_time - HOURS_BEFORE_TP_BATCH.hours)
         .in_time_zone('UTC')
     end
 
     def self.next_standard_time_from(d)
       base =
-        Time.parse("#{d.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}")
+        Time.parse(
+          "#{d.strftime('%Y-%m-%d')} #{Treasury::Utils::ACH_TIME_WINDOW}"
+        )
       t = d >= base ? base + 1.day : base
-      while !t.wday.in?(Treasury::Ach::ALLOWED_DAYS) ||
+      while !t.wday.in?(Treasury::Utils::ACH_ALLOWED_DAYS) ||
               Holidays.on(t, %i[us observed]).present?
         t += 1.day
       end

@@ -57,7 +57,7 @@ module Transfers
         validate_counterparty
         transfer.update(status: 'submitting')
         handle_response(
-          Treasury::Ach.new.create(
+          transfer.vault_client.ach_api.create(
             params: create_params, idempotency_key: transfer.idempotency_key
           )
         )

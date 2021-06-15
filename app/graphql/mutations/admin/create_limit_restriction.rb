@@ -1,7 +1,6 @@
 module Mutations
   module Admin
     class CreateLimitRestriction < BaseMutation
-      argument :user_id, ID, required: true
       argument :limited_object_id, String, required: true
       argument :limited_object_type, String, required: true
       argument :limit_type, String, required: true
@@ -15,7 +14,6 @@ module Mutations
       field :errors, [Types::ErrorType], null: true
 
       def resolve(
-        user_id:,
         limited_object_id:,
         limited_object_type:,
         limit_type:,
@@ -34,16 +32,16 @@ module Mutations
           )
         end
 
-        creator = User.find_by(id: user_id)
+        # creator = User.find_by(id: user_id)
 
-        unless creator
-          return(
-            OpenStruct.new(
-              limit_restriction: nil,
-              errors: [error_response('id', 'not found')]
-            )
-          )
-        end
+        # unless creator
+        #   return(
+        #     OpenStruct.new(
+        #       limit_restriction: nil,
+        #       errors: [error_response('id', 'not found')]
+        #     )
+        #   )
+        # end
 
         limited_object =
           limited_object_type.constantize.find_by(id: limited_object_id)
@@ -59,7 +57,7 @@ module Mutations
 
         limit_creator =
           Limits::Creator.new(
-            creator: creator,
+            creator: current_admin,
             params: {
               limited_object_id: limited_object_id,
               limited_object_type: limited_object_type,

@@ -6,7 +6,7 @@ module AccountApplications
       app = AccountApplication.find_by(id: id)
       raise SafeJobRetryError unless app
 
-      app.update_from_tp
+      app.update_from_source
     end
   end
 end

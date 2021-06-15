@@ -3,6 +3,10 @@
 # Table name: accounts
 #
 #  id                             :bigint           not null, primary key
+<<<<<<< HEAD
+=======
+#  bank_client                    :string           default("miser"), not null
+>>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
 #  bill_reserve_target_in_cents   :integer          default(0), not null
 #  bill_reserve_window_days       :integer          default(14), not null
 #  cards_issued_at                :datetime
@@ -27,6 +31,10 @@
 #  mask                           :integer
 #  name                           :string
 #  possible_close_date            :date
+<<<<<<< HEAD
+=======
+#  product_code                   :string           default("personal_checking"), not null
+>>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
 #  status                         :string           not null
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
@@ -37,6 +45,24 @@
 #  close_requester_id             :integer
 #  closer_id                      :integer
 #  tp_id                          :string           not null
+<<<<<<< HEAD
+=======
+#
+# Indexes
+#
+#  index_accounts_on_account_application_id  (account_application_id)
+#  index_accounts_on_cards_issued_at         (cards_issued_at)
+#  index_accounts_on_close_requested_at      (close_requested_at)
+#  index_accounts_on_closed_at               (closed_at)
+#  index_accounts_on_closed_for_fraud        (closed_for_fraud)
+#  index_accounts_on_demo                    (demo)
+#  index_accounts_on_first_debited_at        (first_debited_at)
+#  index_accounts_on_first_transaction_at    (first_transaction_at)
+#  index_accounts_on_last_updated_at         (last_updated_at)
+#  index_accounts_on_tp_id                   (tp_id) UNIQUE
+#
+
+>>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
 #
 # Indexes
 #
@@ -75,11 +101,19 @@ class Account < ApplicationRecord
   has_many :card_issue_records
   has_many :possible_trans
   has_many :api_client_trackings, as: :source
+<<<<<<< HEAD
   has_many :limit_restrictions, as: :limited_object
 
   has_paper_trail only: %i[tp_locked status]
 
   after_create :generate_limit_restrictions
+=======
+  has_one :bill_info
+
+  has_paper_trail only: %i[tp_locked status]
+
+  after_create :generate_bill_info_initial_state
+>>>>>>> dfe624c6b4cee64743f16741449f7cd0195d0094
   after_update :instrument_update
   after_update :notify_team, if: :should_notify_team?
   after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
@@ -88,6 +122,18 @@ class Account < ApplicationRecord
   scope :pending_closure,
         -> { where.not(close_requested_at: nil).where(closed_at: nil) }
   scope :not_closed, -> { where(closed_at: nil) }
+
+  scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
+  scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
+
+  def generate_bill_info_initial_state
+    return true if bill_info.present?
+    self.bill_info = BillInfo.create(account: self)
+  end
+
+  def vault_client
+    @vault_client ||= Vault::Client.new(context: bank_client)
+  end
 
   def should_notify_team?
     saved_change_to_status? || saved_change_to_tp_locked?
@@ -186,7 +232,7 @@ class Account < ApplicationRecord
   end
 
   def tp_data
-    @tp_data ||= Treasury::Account.new(account: self).retrieve
+    @tp_data ||= vault_client.account_api.get(id: tp_id)&.data
   end
 
   def balances
@@ -222,7 +268,7 @@ class Account < ApplicationRecord
 
   def can_transfer_to?(obj)
     if obj.is_a?(Goal)
-      obj.primary_account.id == id
+      obj.account_id == id
     elsif obj.is_a?(Counterparty)
       obj.creator_id.in? user_ids
     else
@@ -243,36 +289,7 @@ class Account < ApplicationRecord
     return if cards_issued?
 
     users.map do |user|
-      issued =
-        user.cards.exists?(account: self) ||
-          CardIssueRecord.exists?(account: self, user: user)
-      if issued
-        Raven.capture_message(
-          "User #{user.id} already has a card for Account #{id}"
-        )
-        next
-      end
-      if user.tp_person_id.nil?
-        Users::OwnerSync.new(account: self, user: user).process
-        user.reload
-      end
-
-      if user.tp_person_id.present?
-        i_key =
-          Treasury::Card.new.first_issue_idempotency_key(
-            person_id: user.tp_person_id
-          )
-        CardIssueRecord.create(
-          account: self, user: user, idempotency_key: i_key
-        )
-      else
-        SlackNotifier.send(
-          "Account ##{id} could not issue cards to User ##{
-            user.id
-          } - tp_person_id is nil",
-          eng: ENV['SERVER_ENV'] != 'production'
-        )
-      end
+      Cards::IssuanceRecorder.new(user: user, account: self).issue_first_card
     end
     update(cards_issued_at: Time.now.utc)
   end

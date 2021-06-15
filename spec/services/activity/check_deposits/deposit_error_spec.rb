@@ -15,7 +15,8 @@ RSpec.describe Activity::CheckDeposits::DepositError do
       memo: 'hi',
       submitted_at: Time.now.utc,
       tp_error: 'Unable to read MICR',
-      tp_status: 'error'
+      tp_status: 'error',
+      account: account
     )
   end
   let(:event) do

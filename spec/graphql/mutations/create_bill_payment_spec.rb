@@ -38,9 +38,11 @@ describe Mutations::CreateBillPayment do
 
     context 'with an authenticated user' do
       before do
-        allow_any_instance_of(Treasury::BillPayment).to receive(
-          :create
-        ).and_return OpenStruct.new(data: OpenStruct.new(id: 'bp123'))
+        allow_any_instance_of(
+          Vault::Interfaces::Treasury::BillPayment
+        ).to receive(:create).and_return OpenStruct.new(
+                                      data: OpenStruct.new(id: 'bp123')
+                                    )
       end
       it 'returns an error if the account doesnt belong to the user' do
         account2 = create(:account)
@@ -56,7 +58,7 @@ describe Mutations::CreateBillPayment do
       end
 
       it 'returns an error if the bill counterparty doesnt belong to the account' do
-        user.update(tp_person_id: 'abc123')
+        user.set_owner_id_for_account(account, 'abc123')
         bcp.update(account: create(:account))
         expect(subject.resolve(bp_args)).to eq OpenStruct.new(
              bill_payment: nil,
@@ -71,7 +73,7 @@ describe Mutations::CreateBillPayment do
       end
 
       it 'returns an error if the amount is under the limit' do
-        user.update(tp_person_id: 'abc123')
+        user.set_owner_id_for_account(account, 'abc123')
         expect(
           subject.resolve(bp_args.merge(amount_in_cents: 499))
         ).to eq OpenStruct.new(
@@ -88,7 +90,7 @@ describe Mutations::CreateBillPayment do
       end
 
       it 'returns an error if the amount is over the limit' do
-        user.update(tp_person_id: 'abc123')
+        user.set_owner_id_for_account(account, 'abc123')
         expect(
           subject.resolve(bp_args.merge(amount_in_cents: 1_000_001))
         ).to eq OpenStruct.new(
@@ -105,7 +107,7 @@ describe Mutations::CreateBillPayment do
       end
 
       it 'creates a new bill payment when valid' do
-        user.update(tp_person_id: 'abc123')
+        user.set_owner_id_for_account(account, 'abc123')
         response = subject.resolve(bp_args)
         expect(response.errors).to eq []
         bp = response.bill_payment
@@ -190,10 +192,10 @@ describe Mutations::CreateBillPayment do
     end
 
     before do
-      user.update(tp_person_id: 'p123')
-      allow_any_instance_of(Treasury::BillPayment).to receive(
-        :create
-      ).and_return OpenStruct.new(
+      user.set_owner_id_for_account(account, 'p123')
+      allow_any_instance_of(
+        Vault::Interfaces::Treasury::BillPayment
+      ).to receive(:create).and_return OpenStruct.new(
                                     data:
                                       OpenStruct.new(
                                         id: 'bp123',

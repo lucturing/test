@@ -19,7 +19,7 @@ RSpec.describe AccountApplications::UpdaterJob, type: :job do
   end
 
   it 'updates the application data' do
-    expect(app).to receive(:update_from_tp)
+    expect(app).to receive(:update_from_source)
     expect(AccountApplication).to receive(:find_by).with(
       id: app.id
     ).and_return app
