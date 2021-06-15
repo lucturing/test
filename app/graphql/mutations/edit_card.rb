@@ -7,7 +7,7 @@ module Mutations
              Types::Enum::CardStatusType,
              required: false, description: 'The status to update the card to.'
     argument :reason,
-             String,
+             Types::Enum::CardTerminationReasonType,
              required: false,
              description: 'The reason a card is being terminated'
     argument :pin,
