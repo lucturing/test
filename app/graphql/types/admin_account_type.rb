@@ -16,6 +16,8 @@ class Types::AdminAccountType < Types::BaseObject
     @object.cards_issued_at&.iso8601
   end
 
+  field :cards, [Types::CardType], null: true
+
   field :first_debited_at, String, null: true
   def first_debited_at
     @object.first_debited_at&.iso8601
