@@ -21,8 +21,11 @@ module Canary
         if servicer
           servicer.new(evt, args).process
         else
-          true
-          # log this
+          ErrorLog.create(
+            data: { evt: evt, args: args },
+            location: 'Canary::Feeder',
+            message: "Undefined domain ##{domain}"
+          )
         end
       end
     end
