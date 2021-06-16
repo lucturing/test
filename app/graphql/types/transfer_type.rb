@@ -9,6 +9,7 @@ module Types
     field :direction, String, null: true, method: :account_direction
     field :disbursements, [Types::DisbursementType], null: true
     field :editable, Boolean, null: true, method: :editable?
+    field :eligible_for_retry, Boolean, null: true, method: :eligible_for_retry?
     field :error, String, null: true
     def error
       if @object.status == 'canceled'

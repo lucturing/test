@@ -70,6 +70,83 @@ describe Mutations::CreateComment do
            )
       end
 
+      context 'with a link message & target' do
+        it 'creates a new conversation, associated comment, and link comment' do
+          response =
+            subject.resolve(
+              {
+                source_id: source.id,
+                source_type: source.class.to_s,
+                body: 'a comment',
+                user_ids: [user.id, user.partner.id],
+                link_message: 'Migrate to FBO',
+                link_target: 'zeta:fbo_opt_in'
+              }
+            )
+          expect(response.errors).to eq []
+          expect(response.comments.first).to have_attributes(
+            body: 'a comment',
+            creator: user,
+            conversation:
+              an_object_having_attributes(
+                chat_enabled: false, user_ids: [user.id, partner.id]
+              )
+          )
+
+          expect(response.comments.second).to have_attributes(
+            body: 'Migrate to FBO',
+            creator: user,
+            link_target: 'zeta:fbo_opt_in',
+            conversation:
+              an_object_having_attributes(
+                chat_enabled: false, user_ids: [user.id, partner.id]
+              )
+          )
+        end
+
+        context 'missing message' do
+          it 'returns an error' do
+            response =
+              subject.resolve(
+                {
+                  source_id: source.id,
+                  source_type: source.class.to_s,
+                  body: 'a comment',
+                  user_ids: [user.id, user.partner.id],
+                  link_target: 'zeta:fbo_opt_in'
+                }
+              )
+            expect(response.errors).to eq [
+                 {
+                   message: 'cannot be blank when creating a link',
+                   path: %w[attributes linkMessage]
+                 }
+               ]
+          end
+
+          context 'missing target' do
+            it 'returns an error' do
+              response =
+                subject.resolve(
+                  {
+                    source_id: source.id,
+                    source_type: source.class.to_s,
+                    body: 'a comment',
+                    user_ids: [user.id, user.partner.id],
+                    link_message: 'oh hi'
+                  }
+                )
+              expect(response.errors).to eq [
+                   {
+                     message: 'cannot be blank when creating a link',
+                     path: %w[attributes linkTarget]
+                   }
+                 ]
+            end
+          end
+        end
+      end
+
       context 'without a mention' do
         it 'creates a new conversation and associated comment' do
           response =

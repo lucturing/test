@@ -11,6 +11,7 @@ module Alerts
       create_first_goal_reminder: 'Get Started',
       direct_deposit_reminder: 'Set up direct deposit',
       external_account_unlinked: 'Relink',
+      fbo_reminder: 'Opt-in',
       first_ach_deposit_posted: 'Got it',
       goal_target_reached: 'Celebrate with {{partner}}. 🥂',
       hold_period_changed: 'Make a deposit',

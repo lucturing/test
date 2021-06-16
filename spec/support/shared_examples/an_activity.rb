@@ -115,12 +115,12 @@ RSpec.shared_examples 'it creates a todo alert' do
 
   it 'responds to #todo? correctly' do
     subject.process
-    expect(Alert.last.todo?).to be true
+    expect(Alert.last&.todo?).to be true
   end
 
   it 'uses the correct CTA' do
     subject.process
-    expect(Alert.last.cta).to eq cta
+    expect(Alert.last&.cta).to eq cta
   end
 end
 
