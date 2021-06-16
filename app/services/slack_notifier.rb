@@ -34,7 +34,6 @@ class SlackNotifier
           return cx_connection
         end
       else
-        return canary_connection if canary
         return engineering_connection if eng
         return user_activity_connection if user_activity
         cx_connection
