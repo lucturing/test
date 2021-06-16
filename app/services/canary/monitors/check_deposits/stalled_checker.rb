@@ -9,7 +9,7 @@ module Canary
         end
 
         def find_stalled
-          CheckDeposit.where(
+          CheckDeposit.for_canary_review.where(
             created_at: 5.days.ago.beginning_of_day..3.days.ago.end_of_day
           ).where.not(tp_status: %w[sent error])
         end
@@ -17,7 +17,7 @@ module Canary
         def process
           return true if stalled.empty?
 
-          Escalations::Sre.new.send(
+          Escalations::Sre.notify(
             "#{stalled.count} check deposits are stalled",
             { ids: stalled.pluck(:id) }
           )
@@ -35,8 +35,14 @@ module Canary
               }<li>"
           end
 
-          Escalations::Email.send(
+          Escalations::Email.notify(
             issue_type: 'Check Deposit Stalled', message: msg
+          )
+
+          ErrorLog.create(
+            data: { ids: stalled.pluck(:id) },
+            location: 'Canary::Monitors::CheckDeposits::StalledChecker',
+            message: 'Check Deposits status stalled'
           )
         end
       end

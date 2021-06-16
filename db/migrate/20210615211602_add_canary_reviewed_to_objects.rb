@@ -12,16 +12,10 @@ class AddCanaryReviewedToObjects < ActiveRecord::Migration[6.1]
               %i[canary_reviewer_id canary_reviewer_type],
               name: 'transfers_canary_reviewed'
 
-    add_column :recurring_transfers, :canary_reviewer_id, :integer
-    add_column :recurring_transfers, :canary_reviewer_type, :integer
-    add_index :recurring_transfers,
+    add_column :counterparties, :canary_reviewer_id, :integer
+    add_column :counterparties, :canary_reviewer_type, :integer
+    add_index :counterparties,
               %i[canary_reviewer_id canary_reviewer_type],
-              name: 'recur_transfers_canary_reviewed'
-
-    add_column :account_applications, :canary_reviewer_id, :integer
-    add_column :account_applications, :canary_reviewer_type, :integer
-    add_index :account_applications,
-              %i[canary_reviewer_id canary_reviewer_type],
-              name: 'acct_app_canary_reviewed'
+              name: 'counterparty_canary_reviewed'
   end
 end

@@ -9,7 +9,7 @@ module Canary
         end
 
         def find_failed
-          CheckDeposit.where(
+          CheckDeposit.for_canary_review.where(
             created_at: 1.month.ago.beginning_of_day..1.minute.ago
           ).where(tp_id: nil)
         end
@@ -35,12 +35,19 @@ module Canary
               }<li>"
           end
 
-          Escalations::Email.send(
+          Escalations::Email.notify(
             issue_type: 'Check Deposit Fail to Submit', message: msg
           )
 
           msg.gsub!('<br />', "\n").gsub!('<li>', "\n").gsub!('</li>', "\n")
-          Escalations::Slack.send(msg, channel: :cx)
+          Escalations::Slack.notify(msg, channel: :cx)
+
+          ErrorLog.create(
+            data: { ids: failed.pluck(:id) },
+            location: 'Canary::Monitors::CheckDeposits::FailedSubmitChecker',
+            message: 'Check Deposits failed to submit',
+            no_notify: true
+          )
         end
       end
     end

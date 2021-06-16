@@ -6,18 +6,26 @@ module Canary
 
         def initialize(recurring_transfer:)
           @rt = recurring_transfer
-          check
         end
 
-        def check
-          return true if !rt.active?
+        def process
+          return true if !rt.active? || next_exists?
 
-          if next_exists?
-            true
-          else
-            rt.create_next_transfer
-            rt.reload
-            next_exists?
+          rt.create_next_transfer
+          rt.reload
+          unless next_exists?
+            Escalations::Sre.notify(
+              'Recurring Transfer is not generating next instance',
+              { recurring_transfer_id: rt.id }
+            )
+            ErrorLog.create(
+              data: { id: rt.id },
+              location:
+                'Canary::Monitors::RecurringTransfers::NextInstanceChecker',
+              message: 'Recurring Transfer is not generating next instance',
+              no_notify: true,
+              source: rt
+            )
           end
         end
 

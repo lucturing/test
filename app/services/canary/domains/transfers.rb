@@ -11,14 +11,25 @@ module Canary
       end
 
       def process
-        send(action.to_sym)
+        if args.async
+          if args.wait_until
+            UrgentAsyncJob.set(wait_until: args.wait_until)
+          else
+            UrgentAsyncJob
+          end.perform_later(evt: evt, args: args.to_h.except(:async))
+        else
+          send(action.to_sym)
+        end
       rescue NoMethodError => e
-        # log this
-        true
+        ErrorLog.create(
+          data: { evt: evt, args: args },
+          location: 'Canary::Monitors::Domains::Transfers',
+          message: "Undefined domain method ##{action}"
+        )
       end
 
       def sameday_batch_enqueued
-        Escalations::Slack.send(
+        Escalations::Slack.notify(
           "Sameday Transfers processed:\n#{
             args.ids.count
           } SAMEDAY transfers submitted to Treasury",
@@ -27,7 +38,7 @@ module Canary
       end
 
       def standard_batch_enqueued
-        Escalations::Slack.send(
+        Escalations::Slack.notify(
           "Standard Transfers processed:\n#{
             args.external_count
           } Standard transfers submitted to Treasury\n#{
@@ -53,15 +64,7 @@ module Canary
       end
 
       def failed_submit_checker
-        if args.async
-          if args.wait_until
-            UrgentAsyncJob.set(wait_until: args.wait_until)
-          else
-            UrgentAsyncJob
-          end.perform_later(evt: 'transfers.failed_submit_checker')
-        else
-          Monitors::Transfers::FailedSubmitChecker.new.process
-        end
+        Monitors::Transfers::FailedSubmitChecker.new.process
       end
     end
   end

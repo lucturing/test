@@ -4,6 +4,7 @@
 #
 #  id                            :bigint           not null, primary key
 #  account_type                  :string           not null
+#  canary_reviewer_type          :integer
 #  city                          :string
 #  context                       :string           default("transfer"), not null
 #  deleted_at                    :datetime
@@ -30,6 +31,7 @@
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
 #  account_id                    :integer
+#  canary_reviewer_id            :integer
 #  creator_id                    :integer          not null
 #  deleted_by_id                 :integer
 #  plaid_account_id              :string
@@ -39,6 +41,7 @@
 #
 # Indexes
 #
+#  counterparty_canary_reviewed                           (canary_reviewer_id,canary_reviewer_type)
 #  index_counterparties_on_account_id                     (account_id)
 #  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
@@ -53,6 +56,8 @@
 #
 
 class Counterparty < ApplicationRecord
+  include Canaryable
+
   MANUAL_VERIFICATION_KEY = 'pending_manual_verification'
   belongs_to :creator, class_name: 'User'
   belongs_to :account

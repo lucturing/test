@@ -14,6 +14,8 @@ module Canary
             Domains::CheckDeposits
           when 'account_applications'
             Domains::AccountApplications
+          when 'counterparties'
+            Domains::Counterparties
           end
 
         if servicer

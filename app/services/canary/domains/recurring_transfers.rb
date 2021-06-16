@@ -12,26 +12,27 @@ module Canary
       end
 
       def process
-        send(action.to_sym)
+        if args.async
+          if args.wait_until
+            UrgentAsyncJob.set(wait_until: args.wait_until)
+          else
+            UrgentAsyncJob
+          end.perform_later(evt: evt, args: args.to_h.except(:async))
+        else
+          send(action.to_sym)
+        end
       rescue NoMethodError => e
-        # log this
-        true
+        ErrorLog.create(
+          data: { evt: evt, args: args },
+          location: 'Canary::Monitors::Domains::RecurringTransfers',
+          message: "Undefined domain method ##{action}"
+        )
       end
 
       def next_instance_checker
-        return true if !obj.active?
-
-        monitor =
-          Monitors::RecurringTransfers::NextInstanceChecker.new(
-            recurring_transfer: obj
-          )
-        monitor.process
-        unless monitor.next_exists?
-          Escalations::Sre.new.send(
-            'Recurring Transfer not generating next instance',
-            { recurring_transfer_id: obj.id }
-          )
-        end
+        Monitors::RecurringTransfers::NextInstanceChecker.new(
+          recurring_transfer: obj
+        ).process
       end
     end
   end

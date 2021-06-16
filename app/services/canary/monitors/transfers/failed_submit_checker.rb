@@ -25,7 +25,7 @@ module Canary
         def process
           return true if failed.empty?
 
-          Escalations::Sre.new.send(
+          Escalations::Sre.notify(
             "#{failed.count} transfers failed to submit",
             { ids: failed.pluck(:id) }
           )
@@ -41,12 +41,18 @@ module Canary
               }<li>"
           end
 
-          Escalations::Email.send(
+          Escalations::Email.notify(
             issue_type: 'Transfer Failure to Submit', message: msg
           )
 
           msg.gsub!('<br />', "\n").gsub!('<li>', "\n").gsub!('</li>', "\n")
-          Escalations::Slack.send(msg, channel: :cx)
+          Escalations::Slack.notify(msg, channel: :cx)
+          ErrorLog.create(
+            data: { ids: failed.pluck(:id) },
+            location: 'Canary::Monitors::Transfers::FailedSubmitChecker',
+            message: 'Transfers failed to submit',
+            no_notify: true
+          )
         end
       end
     end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_06_15_225136) do
+ActiveRecord::Schema.define(version: 2021_06_16_153740) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -44,11 +44,8 @@ ActiveRecord::Schema.define(version: 2021_06_15_225136) do
     t.jsonb "kyc_status", default: {}, null: false
     t.string "bank_client", default: "miser", null: false
     t.text "person_application_ids", default: [], null: false, array: true
-    t.integer "canary_reviewer_id"
-    t.integer "canary_reviewer_type"
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
-    t.index ["canary_reviewer_id", "canary_reviewer_type"], name: "acct_app_canary_reviewed"
     t.index ["demo"], name: "index_account_applications_on_demo"
     t.index ["idempotency_key"], name: "index_account_applications_on_idempotency_key", unique: true
     t.index ["person_application_ids"], name: "index_account_applications_on_person_application_ids", using: :gin
@@ -628,7 +625,10 @@ ActiveRecord::Schema.define(version: 2021_06_15_225136) do
     t.string "email"
     t.string "context", default: "transfer", null: false
     t.integer "account_id"
+    t.integer "canary_reviewer_id"
+    t.integer "canary_reviewer_type"
     t.index ["account_id"], name: "index_counterparties_on_account_id"
+    t.index ["canary_reviewer_id", "canary_reviewer_type"], name: "counterparty_canary_reviewed"
     t.index ["context"], name: "index_counterparties_on_context"
     t.index ["creator_id"], name: "index_counterparties_on_creator_id"
     t.index ["deleted_at"], name: "index_counterparties_on_deleted_at"
@@ -744,8 +744,8 @@ ActiveRecord::Schema.define(version: 2021_06_15_225136) do
   end
 
   create_table "error_logs", force: :cascade do |t|
-    t.integer "source_id", null: false
-    t.string "source_type", null: false
+    t.integer "source_id"
+    t.string "source_type"
     t.text "message", null: false
     t.string "location"
     t.datetime "reviewed_at"
@@ -1113,9 +1113,6 @@ ActiveRecord::Schema.define(version: 2021_06_15_225136) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "starts_at", null: false
-    t.integer "canary_reviewer_id"
-    t.integer "canary_reviewer_type"
-    t.index ["canary_reviewer_id", "canary_reviewer_type"], name: "recur_transfers_canary_reviewed"
     t.index ["creator_id"], name: "index_recurring_transfers_on_creator_id"
     t.index ["frequency"], name: "index_recurring_transfers_on_frequency"
     t.index ["from_id", "from_type"], name: "index_recurring_transfers_on_from_id_and_from_type"

@@ -2,6 +2,7 @@ module Vault
   class Client
     TP_FBO_KEY = 'fbo'
     TP_MISER_KEY = 'miser'
+    ALL_CLIENTS = [TP_MISER_KEY, TP_FBO_KEY]
 
     attr_reader :context
 

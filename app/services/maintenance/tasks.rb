@@ -94,8 +94,12 @@ module Maintenance
     end
 
     def canary_daily
-      Canary::Feeder.trigger('check_deposits.stalled_checker', { async: true })
-      Canary::Feeder.trigger('check_deposits.failed_checker', { async: true })
+      %w[
+        check_deposits.stalled_checker
+        check_deposits.failed_submit_checker
+        check_deposits.upstream_parity_checker
+        counterparties.auto_verification_checker
+      ].map { |task| Canary::Feeder.trigger(task, { async: true }) }
     end
 
     def run_account_updates
