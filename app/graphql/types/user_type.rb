@@ -62,5 +62,8 @@ module Types
     field :tp_id,
           String,
           null: true, method: :last_person_application_external_id
+
+    # FBO Migration
+    field :requires_fbo_opt_in, Boolean, null: true
   end
 end

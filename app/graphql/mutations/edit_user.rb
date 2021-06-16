@@ -40,6 +40,11 @@ module Mutations
     argument :pending_partner_last_name, String, required: false
     argument :pending_partner_date_of_birth, String, required: false
 
+    # FBO Opt-in
+    argument :for_fbo_opt_in, Boolean, required: false
+    argument :ssn_token, String, required: false
+    argument :ssn_last_4, String, required: false
+
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
 
@@ -51,6 +56,21 @@ module Mutations
           )
         )
       end
+
+      if args[:for_fbo_opt_in] == true
+        opt_in = FboMigration::OptIn.new(current_user, args)
+        opt_in.process
+        if opt_in.errors.any?
+          errors =
+            opt_in.errors.flat_map do |error_hash|
+              error_hash.map { |k, v| error_response(k, v) }
+            end
+          return OpenStruct.new(user: nil, errors: errors)
+        else
+          return OpenStruct.new(user: current_user.reload, errors: [])
+        end
+      end
+
       if args[:first_name]
         unless args[:first_name].gsub(/[^A-Za-z\s\&,-]/, '') ==
                  args[:first_name]

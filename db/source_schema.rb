@@ -827,6 +827,8 @@ ActiveRecord::Schema.define(version: 2021_06_16_153740) do
     t.string "mailing_zipcode"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "account_id"
+    t.datetime "completed_at"
     t.index ["user_id"], name: "index_fbo_pending_migrations_on_user_id"
   end
 
