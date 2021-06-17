@@ -13,8 +13,8 @@ RSpec.describe Activity::Accounts::FboReminder do
 
     context 'user does not need to opt-in' do
       let!(:pending_fbo_migration) do
-        partner.create_fbo_pending_migration!(
-          account: partner.main_account,
+        user.create_fbo_pending_migration!(
+          account: user.main_account,
           date_of_birth: 'Bloop',
           ssn_token: 'Bloop',
           ssn_last_4: 'Bloop',
@@ -24,7 +24,7 @@ RSpec.describe Activity::Accounts::FboReminder do
           zipcode: 'Bloop'
         )
       end
-      # @annarankin - this doesnt pass - the user has the fbo_opt_in feature and a miser account
+
       it 'does not send an alert or push notification' do
         expect { subject.process }.to_not(
           change { [Alert.count, PushEvent.count] }
