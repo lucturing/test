@@ -4,7 +4,6 @@
 #
 #  id                       :bigint           not null, primary key
 #  amount_in_cents          :integer          not null
-#  canary_reviewer_type     :integer
 #  canceled_at              :datetime
 #  canceled_by_user         :boolean          default(FALSE)
 #  completion_estimate      :date
@@ -28,7 +27,6 @@
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
 #  account_id               :integer
-#  canary_reviewer_id       :integer
 #  creator_id               :integer          not null
 #  from_id                  :integer          not null
 #  recurring_transfer_id    :integer
@@ -52,7 +50,6 @@
 #  index_transfers_on_to_id_and_to_type            (to_id,to_type)
 #  index_transfers_on_tp_id                        (tp_id)
 #  index_transfers_on_transaction_appeared_at      (transaction_appeared_at)
-#  transfers_canary_reviewed                       (canary_reviewer_id,canary_reviewer_type)
 #
 
 require 'rails_helper'

@@ -2,18 +2,12 @@ module Canary
   module Monitors
     module Counterparties
       class AutoVerificationChecker
-        attr_reader :counterparties
-
-        def initialize
-          find_stalled
-        end
-
-        def find_stalled
+        def counterparties
           @counterparties =
-            Counterparty.for_canary_review.where(
+            Counterparty.where(
               plaid_verification_status: 'pending_automatic_verification',
               created_at: 5.days.ago.beginning_of_day..5.days.ago.end_of_day
-            )
+            ).where.not(id: CanaryIgnore.counterparties.pluck(:id))
         end
 
         def process

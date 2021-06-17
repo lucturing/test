@@ -4,9 +4,11 @@ module Canary
       class FailedSubmitChecker
         def failed
           @failed ||=
-            CheckDeposit.for_canary_review.where(
+            CheckDeposit.where(
               created_at: 1.month.ago.beginning_of_day..1.minute.ago
-            ).where(tp_id: nil)
+            ).where(tp_id: nil).where.not(
+              id: CanaryIgnore.check_deposits.pluck(:id)
+            )
         end
 
         def process

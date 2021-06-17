@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_06_16_153740) do
+ActiveRecord::Schema.define(version: 2021_06_17_155600) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -409,6 +409,18 @@ ActiveRecord::Schema.define(version: 2021_06_16_153740) do
     t.index ["source_type", "source_id"], name: "index_bills_on_source_type_and_source_id"
   end
 
+  create_table "canary_ignores", force: :cascade do |t|
+    t.integer "reviewer_id", null: false
+    t.string "reviewer_type", null: false
+    t.string "object_type", null: false
+    t.integer "object_id", null: false
+    t.string "reason"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["object_type", "object_id"], name: "index_canary_ignores_on_object_type_and_object_id"
+    t.index ["reviewer_id", "reviewer_type"], name: "index_canary_ignores_on_reviewer_id_and_reviewer_type"
+  end
+
   create_table "card_issue_records", force: :cascade do |t|
     t.integer "account_id"
     t.integer "user_id"
@@ -510,10 +522,7 @@ ActiveRecord::Schema.define(version: 2021_06_16_153740) do
     t.datetime "transaction_appeared_at"
     t.boolean "no_error_notify", default: false, null: false
     t.integer "account_id", null: false
-    t.integer "canary_reviewer_id"
-    t.integer "canary_reviewer_type"
     t.index ["account_id"], name: "index_check_deposits_on_account_id"
-    t.index ["canary_reviewer_id", "canary_reviewer_type"], name: "check_depo_canary_reviewed"
     t.index ["creator_id"], name: "index_check_deposits_on_creator_id"
     t.index ["to_id", "to_type"], name: "index_check_deposits_on_to_id_and_to_type"
     t.index ["tp_id"], name: "index_check_deposits_on_tp_id", unique: true
@@ -635,10 +644,7 @@ ActiveRecord::Schema.define(version: 2021_06_16_153740) do
     t.string "email"
     t.string "context", default: "transfer", null: false
     t.integer "account_id"
-    t.integer "canary_reviewer_id"
-    t.integer "canary_reviewer_type"
     t.index ["account_id"], name: "index_counterparties_on_account_id"
-    t.index ["canary_reviewer_id", "canary_reviewer_type"], name: "counterparty_canary_reviewed"
     t.index ["context"], name: "index_counterparties_on_context"
     t.index ["creator_id"], name: "index_counterparties_on_creator_id"
     t.index ["deleted_at"], name: "index_counterparties_on_deleted_at"
@@ -1330,10 +1336,7 @@ ActiveRecord::Schema.define(version: 2021_06_16_153740) do
     t.string "idempotency_key", null: false
     t.date "process_on"
     t.integer "account_id"
-    t.integer "canary_reviewer_id"
-    t.integer "canary_reviewer_type"
     t.index ["account_id"], name: "index_transfers_on_account_id"
-    t.index ["canary_reviewer_id", "canary_reviewer_type"], name: "transfers_canary_reviewed"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
     t.index ["counterparty_notified_at"], name: "index_transfers_on_counterparty_notified_at"

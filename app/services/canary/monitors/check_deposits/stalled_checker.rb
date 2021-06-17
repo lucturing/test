@@ -2,16 +2,13 @@ module Canary
   module Monitors
     module CheckDeposits
       class StalledChecker
-        attr_reader :stalled
-
-        def initialize
-          @stalled = find_stalled
-        end
-
-        def find_stalled
-          CheckDeposit.for_canary_review.where(
-            created_at: 5.days.ago.beginning_of_day..3.days.ago.end_of_day
-          ).where.not(tp_status: %w[sent error])
+        def stalled
+          @stalled ||=
+            CheckDeposit.where(
+              created_at: 5.days.ago.beginning_of_day..3.days.ago.end_of_day
+            ).where.not(tp_status: %w[sent error]).where.not(
+              id: CanaryIgnore.check_deposits.pluck(:id)
+            )
         end
 
         def process
