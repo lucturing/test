@@ -352,7 +352,6 @@ RSpec.describe User, type: :model do
     end
   end
 
-<<<<<<< HEAD
   describe 'team syncing' do
     let!(:user) { create :user, :with_account, team_name: nil }
 
@@ -368,7 +367,10 @@ RSpec.describe User, type: :model do
         expect { user.update!(team_name: 'People!') }.to(
           change { team.reload.name }.to('People!')
         )
-=======
+      end
+    end
+  end
+
   describe '#requires_fbo_opt_in' do
     let!(:user) { create :user, :with_account, account_bank_client: 'fbo' }
 
@@ -407,7 +409,6 @@ RSpec.describe User, type: :model do
           )
           expect(user.requires_fbo_opt_in).to be false
         end
->>>>>>> 6bb6a8ed2c11308bbfddebf08f2362ad4e4fc4b2
       end
     end
   end
