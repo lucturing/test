@@ -7,6 +7,7 @@ module Types
     field :global_waitlist_on,
           Boolean,
           null: true, description: 'If the global waitlist is turned on'
+
     field :google_maps_key,
           String,
           null: true, description: 'Google Maps API key'
