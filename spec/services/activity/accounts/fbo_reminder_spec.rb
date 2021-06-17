@@ -24,7 +24,7 @@ RSpec.describe Activity::Accounts::FboReminder do
           zipcode: 'Bloop'
         )
       end
-
+      # @annarankin - this doesnt pass - the user has the fbo_opt_in feature and a miser account
       it 'does not send an alert or push notification' do
         expect { subject.process }.to_not(
           change { [Alert.count, PushEvent.count] }
