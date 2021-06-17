@@ -9,8 +9,7 @@ module Resolvers
           id: SecureRandom.hex,
           moneypass: ENV.fetch('MONEYPASS_KEY'),
           google_maps_key: ENV.fetch('GOOGLE_MAPS_KEY'),
-          global_waitlist_on: waitlist_enabled,
-          token_id_key: ENV.fetch('TOKEN_ID_KEY')
+          global_waitlist_on: waitlist_enabled
         )
       else
         OpenStruct.new(
