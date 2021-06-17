@@ -9,7 +9,7 @@ module Canary
         end
 
         def process
-          return true if account_application.tp_id
+          return true if aa.tp_id
 
           Escalations::Sre.notify(
             "Account Application ##{aa.id} failed to submit.",
