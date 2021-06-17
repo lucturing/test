@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_06_14_151026) do
+ActiveRecord::Schema.define(version: 2021_06_15_205111) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -793,6 +793,28 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.string "service"
   end
 
+  create_table "fbo_pending_migrations", force: :cascade do |t|
+    t.bigint "user_id"
+    t.string "date_of_birth"
+    t.string "ssn_token"
+    t.string "ssn_last_4"
+    t.string "city"
+    t.string "state"
+    t.string "street_address_1"
+    t.string "street_address_2"
+    t.string "zipcode"
+    t.string "mailing_city"
+    t.string "mailing_state"
+    t.string "mailing_street_address_1"
+    t.string "mailing_street_address_2"
+    t.string "mailing_zipcode"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.integer "account_id"
+    t.datetime "completed_at"
+    t.index ["user_id"], name: "index_fbo_pending_migrations_on_user_id"
+  end
+
   create_table "idempotency_keys", force: :cascade do |t|
     t.string "key", null: false
     t.string "location"
@@ -1102,14 +1124,6 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.index ["source_type", "source_id"], name: "index_rules_on_source_type_and_source_id"
   end
 
-  create_table "sensor_runs", force: :cascade do |t|
-    t.string "processor", null: false
-    t.jsonb "data", default: {}, null: false
-    t.datetime "processed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-  end
-
   create_table "sms_logs", force: :cascade do |t|
     t.integer "recipient_id", null: false
     t.string "phone_number", null: false
@@ -1316,19 +1330,6 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.index ["user_id"], name: "index_user_conversations_on_user_id"
   end
 
-  create_table "user_locations", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.string "city"
-    t.string "state"
-    t.string "country"
-    t.decimal "lat"
-    t.decimal "lng"
-    t.string "ip"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["user_id"], name: "index_user_locations_on_user_id"
-  end
-
   create_table "user_waitlists", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "waitlist_id", null: false
@@ -1407,20 +1408,6 @@ ActiveRecord::Schema.define(version: 2021_06_14_151026) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["name"], name: "index_waitlists_on_name"
-  end
-
-  create_table "watchdog_events", force: :cascade do |t|
-    t.integer "account_id"
-    t.integer "user_id"
-    t.string "event", null: false
-    t.string "message"
-    t.jsonb "meta", default: {}, null: false
-    t.string "triggered_by"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["account_id"], name: "index_watchdog_events_on_account_id"
-    t.index ["event"], name: "index_watchdog_events_on_event"
-    t.index ["user_id"], name: "index_watchdog_events_on_user_id"
   end
 
   create_table "webhook_messages", force: :cascade do |t|

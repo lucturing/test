@@ -17,7 +17,7 @@
 #  type                     :string
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
-#  account_id               :integer
+#  account_id               :integer          not null
 #  archiver_id              :integer
 #  creator_id               :integer          not null
 #
