@@ -62,6 +62,8 @@
 
 FactoryBot.define do
   factory :user do
+    transient { account_bank_client { nil } }
+
     pfm_user { build(:pfm_user) }
 
     push_new_charges { true }
@@ -79,8 +81,9 @@ FactoryBot.define do
     end
 
     trait :with_account do
-      after(:create) do |u|
-        account = create(:account)
+      after(:create) do |u, e|
+        account =
+          create(:account, { bank_client: e.account_bank_client }.compact)
         account.account_ownerships.destroy_all
         Accounts::OwnerAssigner.new(account: account, user: u).process
         if u.partner.present?

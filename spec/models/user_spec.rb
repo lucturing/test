@@ -314,6 +314,7 @@ RSpec.describe User, type: :model do
 
   describe '#internal_status' do
     let!(:user) { create :user }
+
     it 'returns incomplete for a user with no account applications' do
       expect(user.internal_status).to eq 'incomplete'
     end
@@ -351,6 +352,7 @@ RSpec.describe User, type: :model do
     end
   end
 
+<<<<<<< HEAD
   describe 'team syncing' do
     let!(:user) { create :user, :with_account, team_name: nil }
 
@@ -366,6 +368,46 @@ RSpec.describe User, type: :model do
         expect { user.update!(team_name: 'People!') }.to(
           change { team.reload.name }.to('People!')
         )
+=======
+  describe '#requires_fbo_opt_in' do
+    let!(:user) { create :user, :with_account, account_bank_client: 'fbo' }
+
+    it 'is false when the feature flag is off' do
+      expect(user.requires_fbo_opt_in).to be false
+    end
+
+    context 'feature flag is on' do
+      before { user.update!(features: %w[fbo_opt_in]) }
+
+      it 'is false when the user has no miser accounts' do
+        expect(user.requires_fbo_opt_in).to be false
+      end
+
+      context 'user has miser account(s)' do
+        let!(:user) { create :user, :with_account }
+
+        it 'is true when no pending migration data exists' do
+          expect(user.requires_fbo_opt_in).to be true
+        end
+
+        it 'is true when pending migration data is incomplete' do
+          user.create_fbo_pending_migration(date_of_birth: '1999-12-31')
+          expect(user.requires_fbo_opt_in).to be true
+        end
+
+        it 'is false when pending migration data is complete' do
+          user.create_fbo_pending_migration(
+            date_of_birth: '1999-12-31',
+            ssn_token: 'tkn_0hithere123',
+            ssn_last_4: '4321',
+            city: 'Bozzzeman',
+            state: 'Montana',
+            street_address_1: 'Meow St',
+            zipcode: '10101'
+          )
+          expect(user.requires_fbo_opt_in).to be false
+        end
+>>>>>>> 6bb6a8ed2c11308bbfddebf08f2362ad4e4fc4b2
       end
     end
   end

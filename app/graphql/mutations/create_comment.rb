@@ -41,6 +41,14 @@ module Mutations
              String,
              required: false,
              description: 'The subject of a conversation if needed'
+    argument :link_target,
+             String,
+             required: false,
+             description: 'URL for an optional link appended to this comment'
+    argument :link_message,
+             String,
+             required: false,
+             description: 'Copy for an optional link appended to this comment'
 
     def resolve(
       source_id: nil,
@@ -50,8 +58,13 @@ module Mutations
       helpdesk: false,
       user_ids: [],
       chat_enabled: nil,
-      subject: nil
+      subject: nil,
+      link_target: nil,
+      link_message: nil
     )
+      @body = body
+      @link_target = link_target
+      @link_message = link_message
       unless current_user
         return(
           OpenStruct.new(
@@ -59,7 +72,20 @@ module Mutations
           )
         )
       end
-      comment = nil
+
+      unless link_params_both_present_or_absent
+        return(
+          OpenStruct.new(
+            comments: [],
+            errors: [
+              error_response(
+                link_target.blank? ? 'link_target' : 'link_message',
+                'cannot be blank when creating a link'
+              )
+            ]
+          )
+        )
+      end
 
       if source_type.present? && source_id.present?
         source = source_type.constantize.find_by(id: source_id)
@@ -131,8 +157,7 @@ module Mutations
           convo.update(chat_enabled: true) if body.include?('@') || chat_enabled
         end
 
-        comment =
-          Comment.create(body: body, creator: current_user, conversation: convo)
+        create_comments(convo)
       elsif conversation_id.present?
         convo = Conversation.find_by(id: conversation_id)
         unless convo
@@ -155,8 +180,7 @@ module Mutations
           )
         end
 
-        comment =
-          Comment.create(body: body, creator: current_user, conversation: convo)
+        create_comments(convo)
 
         # escalates it to the messaging center & makes sure both users can see it
         convo.update(chat_enabled: true) if body.include?('@') || chat_enabled
@@ -178,8 +202,7 @@ module Mutations
         (user_ids.map(&:to_i) + [current_user.id]).uniq.map do |participant_id|
           convo.user_conversations.create(user_id: participant_id)
         end
-        comment =
-          Comment.create(body: body, creator: current_user, conversation: convo)
+        create_comments(convo)
       end
 
       if comment.persisted?
@@ -268,6 +291,7 @@ module Mutations
         OpenStruct.new(
           comments: [
             comment,
+            link_comment,
             helpdesk_auto_comment,
             helpdesk_auto_comment_2
           ].compact,
@@ -276,6 +300,40 @@ module Mutations
       else
         OpenStruct.new(comments: [comment], errors: model_errors(comment))
       end
+    end
+
+    private
+
+    attr_reader :comment, :comments, :body, :link_target, :link_message
+
+    def comment
+      @comment = comments.first
+    end
+
+    def link_comment
+      @link_comment = comments.second
+    end
+
+    def create_comments(conversation)
+      @comments =
+        conversation.comments.create(
+          [{ body: body, creator: current_user }, link_comment_params].compact
+        )
+    end
+
+    def link_comment_params
+      return if link_target.blank? || link_message.blank?
+
+      {
+        body: link_message,
+        link_target: link_target,
+        creator: current_user,
+        skip_notifications: true
+      }
+    end
+
+    def link_params_both_present_or_absent
+      link_target.blank? == link_message.blank?
     end
   end
 end

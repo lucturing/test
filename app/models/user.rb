@@ -79,6 +79,7 @@ class User < ApplicationRecord
 
   has_one :profile, dependent: :destroy
   has_one :analytics_profile, dependent: :destroy
+  has_one :fbo_pending_migration, dependent: :destroy
   has_many :alerts, dependent: :destroy
   has_many :invitations, foreign_key: :sender_id
   has_many :authored_comments, foreign_key: :creator_id, class_name: 'Comment'
@@ -504,5 +505,13 @@ class User < ApplicationRecord
         creator: self
       ).upsert
     end
+  end
+
+  def requires_fbo_opt_in
+    unless features.include?('fbo_opt_in') && accounts.miser.present?
+      return false
+    end
+
+    !fbo_pending_migration&.complete?
   end
 end
