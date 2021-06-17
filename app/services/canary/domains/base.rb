@@ -28,7 +28,7 @@ module Canary
       rescue NoMethodError => e
         ErrorLog.create(
           data: { evt: evt, args: args },
-          location: "Canary::Monitors::Domains::#{self.class.to_s}",
+          location: self.class.name,
           message: "Undefined domain method ##{action}"
         )
       end

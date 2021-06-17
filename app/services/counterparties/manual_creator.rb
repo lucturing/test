@@ -67,7 +67,7 @@ module Counterparties
         ErrorLog.create(
           source: user,
           data: { user_id: user.id, response: response },
-          location: 'Counterparties::ManualCreator#process',
+          location: "#{self.class.name}#process",
           message: 'application_creation_failed'
         )
         @errors <<

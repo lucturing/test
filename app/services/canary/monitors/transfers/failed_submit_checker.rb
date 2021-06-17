@@ -49,7 +49,7 @@ module Canary
           Escalations::Slack.notify(msg, channel: :cx)
           ErrorLog.create(
             data: { ids: failed.pluck(:id) },
-            location: 'Canary::Monitors::Transfers::FailedSubmitChecker',
+            location: self.class.name,
             message: 'Transfers failed to submit',
             no_notify: true
           )

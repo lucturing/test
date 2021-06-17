@@ -23,7 +23,7 @@ module Canary
         else
           ErrorLog.create(
             data: { evt: evt, args: args },
-            location: 'Canary::Feeder',
+            location: self.class.name,
             message: "Undefined domain ##{domain}"
           )
         end

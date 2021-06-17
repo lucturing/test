@@ -44,7 +44,7 @@ module Canary
 
           ErrorLog.create(
             data: { ids: failed.pluck(:id) },
-            location: 'Canary::Monitors::CheckDeposits::FailedSubmitChecker',
+            location: self.class.name,
             message: 'Check Deposits failed to submit',
             no_notify: true
           )

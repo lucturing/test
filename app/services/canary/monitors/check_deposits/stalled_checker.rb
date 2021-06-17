@@ -41,7 +41,7 @@ module Canary
 
           ErrorLog.create(
             data: { ids: stalled.pluck(:id) },
-            location: 'Canary::Monitors::CheckDeposits::StalledChecker',
+            location: self.class.name,
             message: 'Check Deposits status stalled'
           )
         end

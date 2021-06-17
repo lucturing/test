@@ -46,7 +46,7 @@ module Canary
 
           ErrorLog.create(
             data: missing_set,
-            location: 'Canary::Monitors::CheckDeposits::UpstreamParityChecker',
+            location: self.class.name,
             message: 'Check Deposits parity mismatch',
             no_notify: true
           )
