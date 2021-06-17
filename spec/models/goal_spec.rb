@@ -34,9 +34,7 @@ RSpec.describe Goal, type: :model do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
-  let(:goal) do
-    create(:goal, account: account, creator: user, account: account)
-  end
+  let(:goal) { create(:goal, account: account, creator: user) }
 
   describe '#balance_in_cents' do
     context 'with no ledger items' do
