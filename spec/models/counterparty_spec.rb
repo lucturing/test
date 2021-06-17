@@ -29,6 +29,7 @@
 #  street_line_2                 :string
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
+#  account_id                    :integer
 #  creator_id                    :integer          not null
 #  deleted_by_id                 :integer
 #  plaid_account_id              :string
@@ -38,6 +39,7 @@
 #
 # Indexes
 #
+#  index_counterparties_on_account_id                     (account_id)
 #  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
 #  index_counterparties_on_deleted_at                     (deleted_at)
@@ -53,6 +55,7 @@
 require 'rails_helper'
 
 RSpec.describe Counterparty, type: :model do
+  let(:account) { create(:account) }
   let(:user) { create(:user) }
   let!(:cp) { create(:counterparty, creator: user) }
 
@@ -223,7 +226,7 @@ RSpec.describe Counterparty, type: :model do
   end
 
   describe '#all_transfers' do
-    let(:goal) { create(:goal, creator: cp.creator, user_ids: [cp.creator_id]) }
+    let(:goal) { create(:goal, account: cp.account, creator: cp.creator) }
     let!(:from_transfer) do
       create(
         :transfer,
@@ -255,7 +258,7 @@ RSpec.describe Counterparty, type: :model do
   end
 
   describe '#process_holds' do
-    let(:goal) { create(:goal, creator: cp.creator, user_ids: [cp.creator_id]) }
+    let(:goal) { create(:goal, account: account, creator: cp.creator) }
     let(:transfer) do
       create(
         :transfer,

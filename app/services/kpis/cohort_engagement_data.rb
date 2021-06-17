@@ -83,15 +83,15 @@ module Kpis
     end
 
     def apps_approved
-      apps_submitted.where(status: Treasury::Apply::APPROVED_STATUS)
+      apps_submitted.where(status: Treasury::Utils::APPROVED_STATUS)
     end
 
     def apps_rejected
-      apps_submitted.where(status: Treasury::Apply::REJECTED_STATUS)
+      apps_submitted.where(status: Treasury::Utils::REJECTED_STATUS)
     end
 
     def apps_manually_reviewed
-      apps_submitted.where(status: Treasury::Apply::MANUAL_REVIEW)
+      apps_submitted.where(status: Treasury::Utils::MANUAL_REVIEW)
     end
 
     def days_to_submit_app_collection
@@ -135,7 +135,7 @@ module Kpis
       @active_goals_per_couple_collection = []
       relationships.map do |rel|
         @active_goals_per_couple_collection <<
-          Goal.where(creator_id: rel.user_ids).includes(:goal_ledger_items)
+          Goal.where(creator_id: rel.user_ids).includes(:ledger_items)
             .select { |g| g.balance_in_cents > 0 }.count
       end
       @active_goals_per_couple_collection

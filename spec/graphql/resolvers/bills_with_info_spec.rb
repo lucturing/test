@@ -6,7 +6,7 @@ describe Resolvers::BillsWithInfo do
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
-  let(:bill_info) { rel.bill_info }
+  let(:bill_info) { account.bill_info }
   let!(:bill) do
     create(
       :bill,

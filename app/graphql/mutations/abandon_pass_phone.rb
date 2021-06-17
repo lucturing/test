@@ -30,7 +30,7 @@ module Mutations
         )
       end
 
-      if partner.tp_id
+      if partner.last_person_application_external_id
         return(
           OpenStruct.new(
             ok: false, errors: [error_response('user', 'cannot do this')]
@@ -40,7 +40,7 @@ module Mutations
       current_user.update(
         pending_partner_first_name: partner.first_name,
         pending_partner_last_name: partner.last_name,
-        pending_partner_date_of_birth: partner.profile.date_of_birth,
+        pending_partner_date_of_birth: partner.profile&.date_of_birth,
         pending_relationship_status: current_user.relationships.last.status
       )
       pfm_user = partner.pfm_user

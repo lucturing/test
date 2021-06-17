@@ -12,13 +12,22 @@ module Resolvers
              required: false,
              description:
                'The zipcode of where the merchant bills the bill payer'
+    argument :account_id,
+             ID,
+             required: false,
+             description: 'The account the bill merchant will be connected to'
 
     type [Types::BillPayMerchantType], null: true
 
-    def resolve(name:, bill_account_number: nil, zipcode: nil)
+    def resolve(name:, bill_account_number: nil, zipcode: nil, account_id: nil)
       return [] unless current_user
+      account = Account.find_by(id: account_id)
+      client =
+        Vault::Client.new(
+          context: account&.bank_client || Vault::Client::TP_MISER_KEY
+        )
       response =
-        Treasury::Merchant.new.search(
+        client.merchant_api.search(
           name: name, bill_account_number: bill_account_number, zipcode: zipcode
         ).data
 

@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Transfers::Handlers::GoalAndCounterparty do
   let(:account) { create(:account, tp_id: '321cba') }
   let(:user) { account.users.first }
-  let(:goal) { create(:goal, users: account.users, creator: user) }
+  let(:goal) { create(:goal, account: account, creator: user) }
   let(:cp) { create(:counterparty, creator: user, tp_id: 'abc123') }
 
   let!(:xfer) do
@@ -14,7 +14,8 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       amount_in_cents: 10_000,
       process_on: Date.today,
       creator: user,
-      idempotency_key: '123'
+      idempotency_key: '123',
+      account: account
     )
   end
 
@@ -46,22 +47,11 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       )
     end
 
-    it 'raises an error if the associated account cant be found' do
-      account.destroy
-      expect { subject.validate_transfer }.to raise_error(
-        Transfers::ProcessingError,
-        "Transfer #{xfer.id} could not locate the account to use"
-      )
-      expect(xfer.reload.error_message).to eq 'could not locate account'
-      expect(xfer.canceled_at).to_not eq nil
-      expect(xfer.canceled_by_user).to eq false
-    end
-
     it 'raises an error if the "from" is nil' do
       xfer.from = nil
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'from' must be an Goal or a Counterparty"
+        "'from' must be a Goal, Subaccount or a Counterparty"
       )
     end
 
@@ -69,7 +59,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       xfer.from = account
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'from' must be an Goal or a Counterparty"
+        "'from' must be a Goal, Subaccount or a Counterparty"
       )
       expect(xfer.reload.error_message).to eq 'invalid from_type'
       expect(xfer.canceled_at).to_not eq nil
@@ -80,7 +70,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       xfer.to = nil
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'to' must be an Goal or a Counterparty"
+        "'to' must be a Goal, Subaccount or a Counterparty"
       )
     end
 
@@ -88,7 +78,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       xfer.to = account
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'to' must be an Goal or a Counterparty"
+        "'to' must be a Goal, Subaccount or a Counterparty"
       )
       expect(xfer.reload.error_message).to eq 'invalid to_type'
       expect(xfer.canceled_at).to_not eq nil
@@ -133,7 +123,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
     end
 
     let(:good_mock_response) do
-      Treasury::Response.new(
+      Vault::Responses::TreasuryPrime.new(
         OpenStruct.new(
           status: 200,
           body: { id: 'good_treasury_id', status: 'pending' }.to_json
@@ -142,7 +132,8 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
     end
 
     before do
-      allow_any_instance_of(Treasury::Ach).to receive(
+      allow_any_instance_of(Vault::Client).to receive_message_chain(
+        :ach_api,
         :create
       ).and_return good_mock_response
     end
@@ -195,7 +186,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
 
   describe '#handle_response' do
     let(:good_mock_response) do
-      Treasury::Response.new(
+      Vault::Responses::TreasuryPrime.new(
         OpenStruct.new(
           status: 200,
           body: { id: 'good_treasury_id', status: 'pending' }.to_json
@@ -204,11 +195,15 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
     end
 
     let(:bad_mock_response) do
-      Treasury::Response.new(OpenStruct.new(status: 500, body: {}.to_json))
+      Vault::Responses::TreasuryPrime.new(
+        OpenStruct.new(status: 500, body: {}.to_json)
+      )
     end
 
     let(:timeout_response) do
-      Treasury::Response.new(OpenStruct.new(status: nil, body: {}.to_json))
+      Vault::Responses::TreasuryPrime.new(
+        OpenStruct.new(status: nil, body: {}.to_json)
+      )
     end
 
     it 'expects the response as an argument' do

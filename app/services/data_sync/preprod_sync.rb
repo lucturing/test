@@ -74,7 +74,7 @@ module DataSync
       Tran.where(account_id: local_account.id).destroy_all
       Transfer.where(creator_id: user_ids).destroy_all
       goals = Goal.where(creator_id: user_ids)
-      GoalLedgerItem.where(goal_id: goals.pluck(:id)).destroy_all
+      LedgerItem.where(goal_id: goals.pluck(:id)).destroy_all
       goals.destroy_all
 
       local_primary.counterparties.delete_all
@@ -96,7 +96,8 @@ module DataSync
               else
                 nil
               end,
-            linked: false
+            linked: false,
+            account: local_account
           )
         cp = Counterparty.create!(attrs)
         AccessibleCounterparty.create(
@@ -118,7 +119,8 @@ module DataSync
               else
                 nil
               end,
-            linked: false
+            linked: false,
+            account: local_account
           )
         cp = Counterparty.create!(attrs)
         AccessibleCounterparty.create(
@@ -152,7 +154,9 @@ module DataSync
         c =
           CheckDeposit.create!(
             sc.attributes.symbolize_keys.except(:id).merge(
-              creator_id: local_primary.id, to_id: local_account.id
+              creator_id: local_primary.id,
+              to_id: local_account.id,
+              account: local_account
             )
           )
         check_deposit_map["source-#{sc.id}"] = c.id
@@ -262,7 +266,7 @@ module DataSync
     def move_ledger_items
       SourceGoal.where(creator_id: [remote_primary.id, remote_partner.id])
         .pluck(:id).map do |sg_id|
-        SourceGoalLedgerItem.where(goal_id: sg_id).map do |sgli|
+        SourceLedgerItem.where(goal_id: sg_id).map do |sgli|
           next unless goal_map["source-#{sg_id}"].present?
           attrs = sgli.attributes.symbolize_keys.except(:id)
           if attrs[:source_type] == 'Tran'
@@ -270,7 +274,7 @@ module DataSync
           end
           attrs[:goal_id] = goal_map["source-#{sg_id}"]
           begin
-            GoalLedgerItem.create!(attrs.merge(skip_funding_trigger: true))
+            LedgerItem.create!(attrs.merge(skip_funding_trigger: true))
           rescue ActiveRecord::RecordInvalid => e
             next if e.message.include?('Source must exist')
           end
@@ -316,8 +320,8 @@ module DataSync
     self.table_name = 'counterparties'
   end
 
-  class SourceGoalLedgerItem < ::SourceBase
-    self.table_name = 'goal_ledger_items'
+  class SourceLedgerItem < ::SourceBase
+    self.table_name = 'ledger_items'
   end
 
   class SourceGoal < ::SourceBase

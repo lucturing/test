@@ -2,7 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::CreateGoals do
-  let!(:user) { create(:user) }
+  let!(:user) { create(:user, :with_account) }
   let(:counterparty) { create(:counterparty, creator: user) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
@@ -13,7 +13,7 @@ describe Mutations::CreateGoals do
         {
           nickname: 'My goal',
           emoji: '🍀',
-          goal_type: 'custom',
+          purpose: 'custom',
           target_amount_in_cents: 120_000,
           target_date: 1.year.from_now.to_date,
           autosave: true,
@@ -22,7 +22,8 @@ describe Mutations::CreateGoals do
           auto_start_date: 1.week.from_now.to_date,
           auto_day_one: 1,
           auto_from_id: counterparty.id,
-          auto_from_type: counterparty.class.to_s
+          auto_from_type: counterparty.class.to_s,
+          account_id: user.main_account.id
         }
       ]
     }

@@ -10,5 +10,6 @@ module Types
     field :google_maps_key,
           String,
           null: true, description: 'Google Maps API key'
+    field :token_id_key, String, null: true, description: 'TokenID API key'
   end
 end

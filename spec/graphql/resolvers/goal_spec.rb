@@ -2,9 +2,9 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::Goal do
-  let!(:user) { create(:user) }
-  let(:partner) { create(:user) }
-  let!(:goal) { create(:goal, users: [user, partner], creator: user) }
+  let!(:user) { create(:user, :with_account, :with_partner) }
+  let(:partner) { user.partner }
+  let!(:goal) { create(:goal, account: user.main_account, creator: user) }
   let(:context) { { current_user: user } }
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
@@ -61,7 +61,7 @@ describe Resolvers::Goal do
         goal.update(
           archived_at: t,
           archiver: user,
-          goal_type: 'savings',
+          purpose: 'savings',
           nickname: 'my goal',
           target_amount_in_cents: 123,
           target_date: t,

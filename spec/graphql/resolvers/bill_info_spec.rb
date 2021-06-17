@@ -2,12 +2,13 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::BillInfo do
-  let!(:user) { create(:user) }
-  let(:partner) { create(:user) }
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
+  let(:partner) { account.users.last }
   let!(:relationship) do
     Relationship.create_couple(user: user, partner: partner)
   end
-  let(:bill_info) { relationship.bill_info }
+  let(:bill_info) { account.bill_info }
   let(:context) { { current_user: user } }
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)

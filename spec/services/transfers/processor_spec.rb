@@ -4,7 +4,7 @@ RSpec.describe Transfers::Processor do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
-  let(:goal) { create(:goal, creator: user, user_ids: account.user_ids) }
+  let(:goal) { create(:goal, creator: user, account: account) }
   let(:xfer) do
     create(
       :transfer,
@@ -16,7 +16,7 @@ RSpec.describe Transfers::Processor do
 
   describe '.next_standard_time' do
     it 'returns a time object 2 hours behind the Treasury window' do
-      expect(described_class.next_standard_time).to eq Treasury::Ach
+      expect(described_class.next_standard_time).to eq Treasury::Utils
            .next_standard_time - 2.hours
     end
   end
@@ -37,7 +37,7 @@ RSpec.describe Transfers::Processor do
       xfer.from = create(:user)
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'from' must be an Account, Counterparty or a Goal"
+        "'from' must be an Account, Counterparty, Subaccount, or Goal"
       )
       expect(xfer.reload.error_message).to eq 'invalid from_type'
       expect(xfer.canceled_at).to_not eq nil
@@ -48,7 +48,7 @@ RSpec.describe Transfers::Processor do
       xfer.to = create(:user)
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'to' must be an Account, Counterparty or a Goal"
+        "'to' must be an Account, Counterparty, Subaccount, or Goal"
       )
       expect(xfer.reload.error_message).to eq 'invalid to_type'
       expect(xfer.canceled_at).to_not eq nil
@@ -107,7 +107,7 @@ RSpec.describe Transfers::Processor do
 
   describe '#process' do
     before do
-      GoalLedgerItem.create!(
+      LedgerItem.create!(
         goal: xfer.from,
         credit_amount_in_cents: 500_000,
         ending_balance_in_cents: 500_000,
@@ -275,9 +275,8 @@ RSpec.describe Transfers::Processor do
 
     before do
       Timecop.freeze(nowish)
-      allow(Treasury::Ach).to receive_message_chain(:new, :create).and_return(
-        tp_response
-      )
+      allow(Vault::Client).to receive_message_chain(:new, :ach_api, :create)
+        .and_return(tp_response)
     end
     after { Timecop.return }
 

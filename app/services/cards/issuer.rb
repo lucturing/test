@@ -1,0 +1,90 @@
+module Cards
+  class Issuer
+    attr_reader :card_issue_record, :card, :response
+
+    delegate :user, :account, to: :card_issue_record
+    alias cir card_issue_record
+
+    def initialize(card_issue_record:)
+      @card_issue_record = card_issue_record
+    end
+
+    def owner_id
+      @owner_id ||= cir.user.owner_id_for_account(cir.account)
+    end
+
+    def process
+      return false unless card_issue_record
+
+      raise MissingUserError.new unless user && owner_id
+      raise MissingAccountError.new unless account && account.tp_id
+
+      return true if Card.where(user: user, account: account).exists?
+
+      begin
+        issue
+      rescue Treasury::Errors::CardIssueError => e
+        if cir.created_at <= 5.minutes.ago
+          Raven.capture_message(
+            e.message,
+            extra: { card_issue_record_id: cir.id }
+          )
+        end
+      end
+    end
+
+    def issue
+      @response =
+        account.vault_client.card_api.create(
+          owner_id: owner_id,
+          account_id: cir.account.tp_id,
+          idempotency_key: cir.idempotency_key,
+          card_type: 'debit'
+        )
+
+      if response && response.data&.id.present?
+        @card = create_card(response.data)
+        if @card && @card.persisted?
+          ActivityEvent.create(
+            user: user,
+            event: 'account_card_on_its_way',
+            meta: { id: cir.account_id }
+          )
+          cir.update(processed_at: Time.now.utc)
+        else
+          raise Treasury::Errors::CardIssueError.new(
+                  "Card could not be issued for tp_person_id #{
+                    owner_id
+                  }, CIR: #{cir.id}"
+                )
+        end
+      elsif response.status == 202 # issued, but idempotence triggered
+        sync_cards
+      else
+        raise Treasury::Errors::CardIssueError.new(
+                "Card could not be issued for tp_person_id #{owner_id}, CIR: #{
+                  cir.id
+                }"
+              )
+      end
+    end
+
+    def sync_cards
+      r = account.vault_client.card_api.all_for_owner(owner_id: owner_id)
+      data = r.to_h.dig(:data, :data) || []
+      data.map { |card_info| create_card(OpenStruct.new(card_info)) }
+    end
+
+    def create_card(data)
+      existing = Card.find_by(tp_id: data.id)
+      return existing if existing
+
+      Card.create(
+        user: cir.user,
+        account: cir.account,
+        last_four: data.last4,
+        tp_id: data.id
+      )
+    end
+  end
+end

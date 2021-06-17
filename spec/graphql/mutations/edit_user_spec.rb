@@ -21,6 +21,52 @@ describe Mutations::EditUser do
 
     context 'with an authenticated user' do
       let(:pfm_user) { user.pfm_user }
+      let(:args) do
+        {
+          date_of_birth: '1976-06-27',
+          ssn_token: 'tkn_12345abcdefg',
+          ssn_last_4: '1234',
+          city: 'Brooklyn',
+          state: 'New York',
+          street_address_1: '123 Main St',
+          street_address_2: 'Apt 100',
+          zipcode: '10010',
+          mailing_city: 'Saratoga',
+          mailing_state: 'New York',
+          mailing_street_address_1: '456 Lake Drive',
+          mailing_zipcode: '12486',
+          for_fbo_opt_in: true
+        }
+      end
+      context 'FBO opt-in' do
+        let(:response) { subject.resolve(args) }
+        let(:opt_in) do
+          instance_double('FboMigration::OptIn', process: true, errors: [])
+        end
+
+        it 'passes the correct information to FboMigration::OptIn' do
+          expect(FboMigration::OptIn).to receive(:new).with(user, args)
+            .and_return(opt_in)
+          expect(response).to eq OpenStruct.new(user: user, errors: [])
+        end
+
+        context 'errors encountered' do
+          let(:opt_in) do
+            instance_double(
+              'FboMigration::OptIn',
+              process: false, errors: [{ no: 'way' }]
+            )
+          end
+          it 'returns an error response' do
+            expect(FboMigration::OptIn).to receive(:new).with(user, args)
+              .and_return(opt_in)
+            expect(response).to eq OpenStruct.new(
+                 user: nil,
+                 errors: [{ path: %w[attributes no], message: 'way' }]
+               )
+          end
+        end
+      end
 
       it 'raises an error when the first name is invalid' do
         expect(

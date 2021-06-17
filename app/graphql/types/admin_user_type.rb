@@ -41,7 +41,9 @@ module Types
     field :team_name, String, null: true
     field :user_type, String, null: true
 
-    field :tp_id, String, null: true
+    field :tp_id,
+          String,
+          null: true, method: :last_person_application_external_id
 
     field :created_at, String, null: true
     def created_at

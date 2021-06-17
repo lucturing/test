@@ -12,7 +12,7 @@ module CheckDeposits
     end
 
     def goal
-      check_deposit.to.is_a?(Goal) ? check_deposit.to : nil
+      check_deposit.to.is_a?(Subaccount) ? check_deposit.to : nil
     end
 
     def process

@@ -38,26 +38,26 @@
 #  verified_at                   :datetime
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
+#  archived_tp_id                :string
+#  archived_tp_person_id         :string
 #  cohort_id                     :integer
 #  concierge_id                  :integer
 #  last_seen_content_update_id   :integer
 #  locked_by_id                  :integer
 #  pfm_user_id                   :integer          not null
-#  tp_id                         :string
-#  tp_person_id                  :string
 #
 # Indexes
 #
-#  index_users_on_cohort_id     (cohort_id)
-#  index_users_on_concierge_id  (concierge_id)
-#  index_users_on_features      (features) USING gin
-#  index_users_on_ivr_key_1     (ivr_key_1)
-#  index_users_on_ivr_key_2     (ivr_key_2)
-#  index_users_on_locked_at     (locked_at)
-#  index_users_on_pfm_user_id   (pfm_user_id) UNIQUE
-#  index_users_on_tp_id         (tp_id)
-#  index_users_on_tp_person_id  (tp_person_id)
-#  index_users_on_verified_at   (verified_at)
+#  index_users_on_archived_tp_id         (archived_tp_id)
+#  index_users_on_archived_tp_person_id  (archived_tp_person_id)
+#  index_users_on_cohort_id              (cohort_id)
+#  index_users_on_concierge_id           (concierge_id)
+#  index_users_on_features               (features) USING gin
+#  index_users_on_ivr_key_1              (ivr_key_1)
+#  index_users_on_ivr_key_2              (ivr_key_2)
+#  index_users_on_locked_at              (locked_at)
+#  index_users_on_pfm_user_id            (pfm_user_id) UNIQUE
+#  index_users_on_verified_at            (verified_at)
 #
 
 class User < ApplicationRecord
@@ -79,6 +79,7 @@ class User < ApplicationRecord
 
   has_one :profile, dependent: :destroy
   has_one :analytics_profile, dependent: :destroy
+  has_one :fbo_pending_migration, dependent: :destroy
   has_many :alerts, dependent: :destroy
   has_many :invitations, foreign_key: :sender_id
   has_many :authored_comments, foreign_key: :creator_id, class_name: 'Comment'
@@ -103,8 +104,13 @@ class User < ApplicationRecord
   has_many :external_accounts, foreign_key: :creator_id
   has_many :device_registrations
   has_many :survey_responses
-  has_many :user_goals
-  has_many :goals, through: :user_goals
+  has_many :person_applications
+  has_many :subaccounts, through: :accounts
+  has_many :goals, through: :accounts
+  has_many :team_memberships, dependent: :destroy
+  has_many :teams, through: :team_memberships
+  has_many :created_teams,
+           foreign_key: :creator_id, class_name: 'Team', dependent: :destroy
 
   %i[
     first_name
@@ -123,6 +129,7 @@ class User < ApplicationRecord
   before_create :set_cohort
   after_create :set_pfm_flag
   after_save :touch_analytics
+  after_save :sync_team, if: :saved_change_to_team_name?
 
   ADMINS = {
     kevin: 'kevin@askzeta.com',
@@ -145,6 +152,25 @@ class User < ApplicationRecord
     define_method "#{m}?" do
       email == e
     end
+  end
+
+  def last_person_application
+    person_applications.order(:submitted_at).last
+  end
+
+  def last_person_application_external_id
+    last_person_application&.external_id
+  end
+
+  def owner_id_for_account(account)
+    account_ownerships.where(account: account).where.not(tp_owner_id: nil)
+      .order(:created_at).last&.tp_owner_id
+  end
+
+  def set_owner_id_for_account(account, owner_id)
+    account_ownerships.where(account: account).where(tp_owner_id: nil).order(
+      :created_at
+    ).last&.update(tp_owner_id: owner_id)
   end
 
   def touch_analytics
@@ -386,9 +412,8 @@ class User < ApplicationRecord
   end
 
   def update_from_tp
-    return true
     # later will do something with this.
-    tp_data = Treasury::PersonApplication.new.retrieve(id: tp_id)
+    return true
   end
 
   def unread_conversations
@@ -449,7 +474,7 @@ class User < ApplicationRecord
   end
 
   def archive_person_application_id
-    return false if tp_person_id
+    return false if accounts.present?
     return false if !tp_id
     new_archive = previously_recorded_tp_ids || {}
     new_archive[tp_id] = Time.current
@@ -457,7 +482,7 @@ class User < ApplicationRecord
   end
 
   def reset_onboarding_path
-    return false if tp_person_id
+    return false if accounts.present?
     update(onboarding_status: nil, completed_onboarding_at: nil)
   end
 
@@ -467,5 +492,26 @@ class User < ApplicationRecord
 
   def first_product
     pfm_user.claimed_on && pfm_user.claimed_on < created_at ? 'MM' : 'JC'
+  end
+
+  def sync_team
+    # TODO: Need to rework this once team name is not stored on user
+    if team_name.present?
+      Teams::Upserter.new(
+        teams.first,
+        name: team_name,
+        accounts: [main_account].compact,
+        members: main_account&.users || [],
+        creator: self
+      ).upsert
+    end
+  end
+
+  def requires_fbo_opt_in
+    unless features.include?('fbo_opt_in') && accounts.miser.present?
+      return false
+    end
+
+    !fbo_pending_migration&.complete?
   end
 end

@@ -169,15 +169,22 @@ class BillPayment < ApplicationRecord
       end
   end
 
+  def vault_client
+    @vault_client ||= Vault::Client.new(context: account.bank_client)
+  end
+
+  def cancel_in_vault
+    vault_client.bill_payment_api.update(
+      id: tp_id, params: { status: 'canceled' }
+    )
+  end
+
   def mark_canceled(canceler:)
     return true if canceled?
 
     if tp_id
       return false unless editable?
-      response =
-        Treasury::BillPayment.new.update(
-          id: tp_id, params: { status: 'canceled' }
-        )
+      response = cancel_in_vault
 
       if response.data && response.data.status == 'canceled'
         update(
@@ -203,7 +210,7 @@ class BillPayment < ApplicationRecord
 
   def update_from_tp
     return false unless tp_id
-    response = Treasury::BillPayment.new.retrieve(id: tp_id)
+    response = vault_client.bill_payment_api.get(id: tp_id)
 
     if response.data
       d = response.data
@@ -230,7 +237,7 @@ class BillPayment < ApplicationRecord
       amount: '%.2f' % (amount_in_cents.to_f / 100),
       billpay_counterparty_id: bill_counterparty.tp_id,
       memo: memo,
-      person_id: creator.tp_person_id,
+      person_id: creator.owner_id_for_account(account),
       start_date: send_date
     }
   end
@@ -260,10 +267,7 @@ class BillPayment < ApplicationRecord
   def update_external_account_amount_and_reissue(amount_in_cents:)
     if tp_id
       return false unless editable?
-      cancelation =
-        Treasury::BillPayment.new.update(
-          id: tp_id, params: { status: 'canceled' }
-        )
+      cancelation = cancel_in_vault
 
       if cancelation.data&.status == 'canceled'
         update(amount_in_cents: amount_in_cents)
@@ -284,10 +288,7 @@ class BillPayment < ApplicationRecord
     return false unless amount_in_cents.to_i > 0
     if tp_id
       return false unless editable?
-      cancelation =
-        Treasury::BillPayment.new.update(
-          id: tp_id, params: { status: 'canceled' }
-        )
+      cancelation = cancel_in_vault
       if cancelation.data&.status == 'canceled'
         update(amount_in_cents: amount_in_cents)
         BillPayments::Registerer.new(payment: self).process(

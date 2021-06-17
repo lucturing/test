@@ -1,0 +1,59 @@
+# == Schema Information
+#
+# Table name: ledger_items
+#
+#  id                      :bigint           not null, primary key
+#  credit_amount_in_cents  :integer          default(0), not null
+#  debit_amount_in_cents   :integer          default(0), not null
+#  ending_balance_in_cents :integer          not null
+#  source_type             :string           not null
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  source_id               :integer          not null
+#  subaccount_id           :integer          not null
+#
+# Indexes
+#
+#  index_ledger_items_on_source_id_and_source_type  (source_id,source_type)
+#  index_ledger_items_on_subaccount_id              (subaccount_id)
+#
+
+class LedgerItem < ApplicationRecord
+  attr_accessor :skip_funding_trigger
+  belongs_to :subaccount
+  alias_attribute :goal, :subaccount
+  belongs_to :source, polymorphic: true
+
+  validates_presence_of :credit_amount_in_cents,
+                        :debit_amount_in_cents,
+                        :ending_balance_in_cents,
+                        :source_type,
+                        :source_id,
+                        :subaccount_id
+
+  validates :ending_balance_in_cents,
+            numericality: { greater_than_or_equal_to: 0 }
+
+  after_create :trigger_funding_level_check
+  after_commit :instrument_save
+
+  def trigger_funding_level_check
+    return if skip_funding_trigger
+
+    subaccount.trigger_funding_level_check
+  end
+
+  def instrument_save
+    subaccount.user_ids.each do |user_id|
+      Notifications::Event.instrument(
+        Notifications::Event::GOAL_LEDGER_ITEM_SAVED,
+        id: id,
+        user_id: user_id,
+        amount_changed?:
+          saved_change_to_credit_amount_in_cents? ||
+            saved_change_to_debit_amount_in_cents? ||
+            saved_change_to_ending_balance_in_cents?
+      )
+    end
+  end
+end

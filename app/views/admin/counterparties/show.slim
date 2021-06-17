@@ -8,10 +8,6 @@
     h2
       .d-flex.justify-content-between
         ' Status
-        - if @cp.usable?
-          span.badge.badge-success Usable
-        - else
-          span.badge.badge-danger Unusable
         - if @cp.auth_passed?
           span.badge.badge-success Auth Verified
         - else

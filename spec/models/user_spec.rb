@@ -38,26 +38,26 @@
 #  verified_at                   :datetime
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
+#  archived_tp_id                :string
+#  archived_tp_person_id         :string
 #  cohort_id                     :integer
 #  concierge_id                  :integer
 #  last_seen_content_update_id   :integer
 #  locked_by_id                  :integer
 #  pfm_user_id                   :integer          not null
-#  tp_id                         :string
-#  tp_person_id                  :string
 #
 # Indexes
 #
-#  index_users_on_cohort_id     (cohort_id)
-#  index_users_on_concierge_id  (concierge_id)
-#  index_users_on_features      (features) USING gin
-#  index_users_on_ivr_key_1     (ivr_key_1)
-#  index_users_on_ivr_key_2     (ivr_key_2)
-#  index_users_on_locked_at     (locked_at)
-#  index_users_on_pfm_user_id   (pfm_user_id) UNIQUE
-#  index_users_on_tp_id         (tp_id)
-#  index_users_on_tp_person_id  (tp_person_id)
-#  index_users_on_verified_at   (verified_at)
+#  index_users_on_archived_tp_id         (archived_tp_id)
+#  index_users_on_archived_tp_person_id  (archived_tp_person_id)
+#  index_users_on_cohort_id              (cohort_id)
+#  index_users_on_concierge_id           (concierge_id)
+#  index_users_on_features               (features) USING gin
+#  index_users_on_ivr_key_1              (ivr_key_1)
+#  index_users_on_ivr_key_2              (ivr_key_2)
+#  index_users_on_locked_at              (locked_at)
+#  index_users_on_pfm_user_id            (pfm_user_id) UNIQUE
+#  index_users_on_verified_at            (verified_at)
 #
 
 require 'rails_helper'
@@ -314,6 +314,7 @@ RSpec.describe User, type: :model do
 
   describe '#internal_status' do
     let!(:user) { create :user }
+
     it 'returns incomplete for a user with no account applications' do
       expect(user.internal_status).to eq 'incomplete'
     end
@@ -348,6 +349,67 @@ RSpec.describe User, type: :model do
     it 'returns a utc offset and name if timezone is set and valid' do
       user.update(timezone: 'Saskatchewan')
       expect(user.formatted_timezone).to eq '(GMT-06:00) Saskatchewan'
+    end
+  end
+
+  describe 'team syncing' do
+    let!(:user) { create :user, :with_account, team_name: nil }
+
+    context 'when users team name changes' do
+      it 'creates a team if none exists' do
+        expect { user.update!(team_name: 'People!') }.to(
+          change { user.teams.reload.count }.from(0).to(1)
+        )
+      end
+
+      it 'update an existing team when team is present' do
+        team = create(:team, members: [user])
+        expect { user.update!(team_name: 'People!') }.to(
+          change { team.reload.name }.to('People!')
+        )
+      end
+    end
+  end
+
+  describe '#requires_fbo_opt_in' do
+    let!(:user) { create :user, :with_account, account_bank_client: 'fbo' }
+
+    it 'is false when the feature flag is off' do
+      expect(user.requires_fbo_opt_in).to be false
+    end
+
+    context 'feature flag is on' do
+      before { user.update!(features: %w[fbo_opt_in]) }
+
+      it 'is false when the user has no miser accounts' do
+        expect(user.requires_fbo_opt_in).to be false
+      end
+
+      context 'user has miser account(s)' do
+        let!(:user) { create :user, :with_account }
+
+        it 'is true when no pending migration data exists' do
+          expect(user.requires_fbo_opt_in).to be true
+        end
+
+        it 'is true when pending migration data is incomplete' do
+          user.create_fbo_pending_migration(date_of_birth: '1999-12-31')
+          expect(user.requires_fbo_opt_in).to be true
+        end
+
+        it 'is false when pending migration data is complete' do
+          user.create_fbo_pending_migration(
+            date_of_birth: '1999-12-31',
+            ssn_token: 'tkn_0hithere123',
+            ssn_last_4: '4321',
+            city: 'Bozzzeman',
+            state: 'Montana',
+            street_address_1: 'Meow St',
+            zipcode: '10101'
+          )
+          expect(user.requires_fbo_opt_in).to be false
+        end
+      end
     end
   end
 end

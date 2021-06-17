@@ -62,7 +62,7 @@ module Mutations
         )
       end
 
-      if partner.tp_id
+      if partner.last_person_application_external_id
         return(
           OpenStruct.new(
             user: nil, errors: [error_response('user', 'cannot do this')]
@@ -180,7 +180,7 @@ module Mutations
         to_update[:street_address_2] = args[:street_address2]
       end
 
-      if partner.profile.legal_first_name.blank?
+      if partner.profile&.legal_first_name.blank?
         to_update[:legal_first_name] =
           args[:first_name]&.strip || partner.pfm_user&.first_name
       end

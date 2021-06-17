@@ -7,18 +7,19 @@
 #  shared_split_data :jsonb            not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
+#  account_id        :integer          not null
 #  last_editor_id    :integer
-#  relationship_id   :integer          not null
+#  relationship_id   :integer
 #
 # Indexes
 #
 #  index_bill_infos_on_relationship_id  (relationship_id) UNIQUE
 #
 class BillInfo < ApplicationRecord
-  belongs_to :relationship
+  belongs_to :relationship, optional: true
   belongs_to :last_editor, class_name: 'User', optional: true
+  belongs_to :account
 
-  validates_presence_of :relationship_id
   before_save :ensure_data_is_valid
   before_save :ensure_shared_split_is_valid
 
@@ -34,8 +35,7 @@ class BillInfo < ApplicationRecord
   end
 
   def ensure_shared_split_is_valid
-    user_ids = relationship.user_ids.map(&:to_i)
-
+    user_ids = AccountOwnership.where(account: account).pluck(:user_id) # get fresh data
     included_user_ids = []
     included_percents = []
     (shared_split_data || []).map do |segment|
@@ -58,12 +58,16 @@ class BillInfo < ApplicationRecord
     elsif includes_all_users && !valid_amounts
       first_user_id = shared_split_data[0]['userId'].to_i
       first_perc = shared_split_data[0]['percentage'].to_i
-      second_user_id = shared_split_data[1]['userId'].to_i
-      second_perc = first_perc == 100 ? 100 : 100 - first_perc
-      corrected_data = [
-        { userId: first_user_id, percentage: first_perc },
-        { userId: second_user_id, percentage: second_perc }
-      ]
+      if shared_split_data[1]
+        second_user_id = shared_split_data[1]['userId'].to_i
+        second_perc = first_perc == 100 ? 100 : 100 - first_perc
+        corrected_data = [
+          { userId: first_user_id, percentage: first_perc },
+          { userId: second_user_id, percentage: second_perc }
+        ]
+      else
+        corrected_data = [{ userId: first_user_id, percentage: 100 }]
+      end
     elsif !includes_all_users
       user_ids.map do |user_id|
         corrected_data << { userId: user_id, percentage: 50 }

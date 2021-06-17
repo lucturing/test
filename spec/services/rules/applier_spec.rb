@@ -59,7 +59,7 @@ RSpec.describe Rules::Applier do
     end
 
     context 'for a goal rule' do
-      let(:goal) { create(:goal, creator: user, users: [user]) }
+      let(:goal) { create(:goal, creator: user, account: account) }
       before do
         rule.update(
           effect: { 'goal_id' => goal.id }, rule_type: 'spend_from_goal'
@@ -79,7 +79,7 @@ RSpec.describe Rules::Applier do
         before { tx.update(amount_in_cents: -1234) }
 
         it 'applies a debit transaction to the goal (if enough balance) and adjusts balance' do
-          goal.goal_ledger_items.create(
+          goal.ledger_items.create(
             credit_amount_in_cents: 10_000,
             debit_amount_in_cents: 0,
             ending_balance_in_cents: 10_000,

@@ -33,17 +33,27 @@ RSpec.describe Activity::Accounts::NegativeBalanceTriggered do
     end
 
     context 'user has goals' do
-      let(:goal) { create(:goal, creator: user, user_ids: account.user_ids) }
+      let(:goal) do
+        create(
+          :goal,
+          account: account, creator: user, user_ids: account.user_ids
+        )
+      end
       let!(:ledger_1) do
-        goal.goal_ledger_items.create(
+        goal.ledger_items.create(
           credit_amount_in_cents: 50_000,
           source: account,
           ending_balance_in_cents: 50_000
         )
       end
-      let(:goal2) { create(:goal, creator: user, user_ids: account.user_ids) }
+      let(:goal2) do
+        create(
+          :goal,
+          account: account, creator: user, user_ids: account.user_ids
+        )
+      end
       let!(:ledger_2) do
-        goal2.goal_ledger_items.create(
+        goal2.ledger_items.create(
           credit_amount_in_cents: 50_000,
           source: account,
           ending_balance_in_cents: 50_000

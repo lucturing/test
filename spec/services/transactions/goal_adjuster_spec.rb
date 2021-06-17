@@ -4,7 +4,7 @@ RSpec.describe Transactions::GoalAdjuster do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:tx) { create(:tran, account: account) }
-  let(:goal) { create(:goal, users: account.users, creator: user) }
+  let(:goal) { create(:goal, account: account, creator: user) }
 
   let(:subject) { described_class.new(tx: tx, goal: goal) }
 
@@ -25,7 +25,7 @@ RSpec.describe Transactions::GoalAdjuster do
     end
 
     it 'does nothing if the goal doesnt have access to the account' do
-      expect(goal).to receive(:primary_account).and_return create(:account)
+      goal.update(account: create(:account))
       expect(subject.apply).to eq false
       expect(tx.reload.goal_id).to eq nil
       expect(goal.reload.balance_in_cents).to eq 0
@@ -37,7 +37,7 @@ RSpec.describe Transactions::GoalAdjuster do
     context 'for a debit' do
       before do
         tx.update(amount_in_cents: -50_000)
-        goal.goal_ledger_items.create(
+        goal.ledger_items.create(
           source: user,
           credit_amount_in_cents: 120_000,
           ending_balance_in_cents: 120_000
@@ -45,7 +45,7 @@ RSpec.describe Transactions::GoalAdjuster do
       end
 
       it 'does nothing if the transaction amount is a debit and exceeds the goal balance' do
-        goal.goal_ledger_items.last.update(ending_balance_in_cents: 10)
+        goal.ledger_items.last.update(ending_balance_in_cents: 10)
 
         expect(subject.apply).to eq false
         expect(tx.reload.goal_id).to eq nil
@@ -69,7 +69,7 @@ RSpec.describe Transactions::GoalAdjuster do
     context 'for a credit' do
       before do
         tx.update(amount_in_cents: 80_000)
-        goal.goal_ledger_items.create(
+        goal.ledger_items.create(
           source: user,
           credit_amount_in_cents: 120_000,
           ending_balance_in_cents: 120_000
@@ -100,7 +100,7 @@ RSpec.describe Transactions::GoalAdjuster do
     context 'for a debit' do
       before do
         tx.update(amount_in_cents: -500)
-        goal.goal_ledger_items.create(
+        goal.ledger_items.create(
           source: user,
           credit_amount_in_cents: 1000,
           ending_balance_in_cents: 1000
@@ -121,7 +121,7 @@ RSpec.describe Transactions::GoalAdjuster do
     context 'for a credit' do
       before do
         tx.update(amount_in_cents: 500, goal_id: goal.id)
-        goal.goal_ledger_items.create(
+        goal.ledger_items.create(
           source: user,
           credit_amount_in_cents: 1000,
           ending_balance_in_cents: 1000
@@ -130,7 +130,7 @@ RSpec.describe Transactions::GoalAdjuster do
       end
 
       it 'doesnt reverse the adjustment and returns an error' do
-        goal.goal_ledger_items.last.update(ending_balance_in_cents: 10)
+        goal.ledger_items.last.update(ending_balance_in_cents: 10)
         expect(subject.revert).to eq false
         expect(goal.reload.balance_in_cents).to eq 10
         expect(subject.errors).to eq [

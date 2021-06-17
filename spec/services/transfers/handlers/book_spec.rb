@@ -6,10 +6,10 @@ RSpec.describe Transfers::Handlers::Book do
   let(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let(:goal) do
-    create(:goal, creator: user, user_ids: account.user_ids, nickname: 'Cave')
+    create(:goal, creator: user, account: account, nickname: 'Cave')
   end
   let(:goal2) do
-    create(:goal, creator: user, user_ids: account.user_ids, nickname: 'House')
+    create(:goal, creator: user, account: account, nickname: 'House')
   end
 
   let(:g_to_a) do
@@ -44,7 +44,7 @@ RSpec.describe Transfers::Handlers::Book do
   describe '#validate_transfer' do
     context 'a goal to account transfer' do
       before do
-        goal.goal_ledger_items.create(
+        goal.ledger_items.create(
           credit_amount_in_cents: 50_000,
           ending_balance_in_cents: 50_000,
           source: create(:tran, account: account)
@@ -56,7 +56,7 @@ RSpec.describe Transfers::Handlers::Book do
       end
 
       it 'raises an error if the goal has insufficient funds' do
-        goal.goal_ledger_items.last.destroy
+        goal.ledger_items.last.destroy
         expect { subject.validate_transfer }.to raise_error(
           InsufficientGoalFundsError,
           'Cave balance is $0.00, and not enough for this transfer.'
@@ -83,7 +83,7 @@ RSpec.describe Transfers::Handlers::Book do
     context 'a goal to goal transfer' do
       let(:subject) { described_class.new(transfer: g_to_g) }
       before do
-        goal.goal_ledger_items.create(
+        goal.ledger_items.create(
           credit_amount_in_cents: 50_000,
           ending_balance_in_cents: 50_000,
           source: create(:tran, account: account)
@@ -95,7 +95,7 @@ RSpec.describe Transfers::Handlers::Book do
       end
 
       it 'raises an error if the goal has insufficient funds' do
-        goal.goal_ledger_items.last.destroy
+        goal.ledger_items.last.destroy
         expect { subject.validate_transfer }.to raise_error(
           InsufficientGoalFundsError,
           'Cave balance is $0.00, and not enough for this transfer.'
@@ -170,7 +170,7 @@ RSpec.describe Transfers::Handlers::Book do
 
       it 'credits the amount expected to the goal' do
         expect(goal.balance_in_cents).to eq 0
-        expect { subject.process }.to change(GoalLedgerItem, :count).by(1)
+        expect { subject.process }.to change(LedgerItem, :count).by(1)
         expect(goal.reload.balance_in_cents).to eq 10_000
       end
 
@@ -195,7 +195,7 @@ RSpec.describe Transfers::Handlers::Book do
     context 'a goal to an account transfer' do
       let(:subject) { described_class.new(transfer: g_to_a) }
       before do
-        goal.goal_ledger_items.create(
+        goal.ledger_items.create(
           credit_amount_in_cents: 50_000,
           ending_balance_in_cents: 50_000,
           source: create(:tran, account: account)
@@ -209,7 +209,7 @@ RSpec.describe Transfers::Handlers::Book do
 
       it 'debits the expected amount from the goal' do
         expect(goal.balance_in_cents).to eq 50_000
-        expect { subject.process }.to change(GoalLedgerItem, :count).by(1)
+        expect { subject.process }.to change(LedgerItem, :count).by(1)
         expect(goal.reload.balance_in_cents).to eq 40_000
       end
     end
@@ -217,7 +217,7 @@ RSpec.describe Transfers::Handlers::Book do
     context 'a goal to a goal transfer' do
       let(:subject) { described_class.new(transfer: g_to_g) }
       before do
-        goal.goal_ledger_items.create(
+        goal.ledger_items.create(
           credit_amount_in_cents: 50_000,
           ending_balance_in_cents: 50_000,
           source: create(:tran, account: account)
@@ -232,7 +232,7 @@ RSpec.describe Transfers::Handlers::Book do
       it 'debits the expected amount from the goal and credits to the target goal' do
         expect(goal.balance_in_cents).to eq 50_000
         expect(goal2.balance_in_cents).to eq 0
-        expect { subject.process }.to change(GoalLedgerItem, :count).by(2)
+        expect { subject.process }.to change(LedgerItem, :count).by(2)
         expect(goal.reload.balance_in_cents).to eq 40_000
         expect(goal2.reload.balance_in_cents).to eq 10_000
       end
@@ -291,7 +291,7 @@ RSpec.describe Transfers::Handlers::Book do
     let(:subject) { described_class.new(transfer: g_to_a) }
 
     before do
-      goal.goal_ledger_items.create(
+      goal.ledger_items.create(
         credit_amount_in_cents: 50_000,
         ending_balance_in_cents: 50_000,
         source: create(:tran, account: account)
@@ -300,19 +300,17 @@ RSpec.describe Transfers::Handlers::Book do
     end
     it 'creates a debit ledger item for the goal' do
       expect { subject.debit_from_goal }.to change(
-        goal.goal_ledger_items,
+        goal.ledger_items,
         :count
       ).by 1
-      li = goal.goal_ledger_items.last
+      li = goal.ledger_items.last
       expect(li.debit_amount_in_cents).to eq g_to_a.amount_in_cents
       expect(li.source).to eq subject.from_tx
       expect(li.ending_balance_in_cents).to eq 40_000
     end
 
     it 'raises an error if the ledger item could not be created' do
-      expect(goal.goal_ledger_items).to receive(
-        :create
-      ).and_return GoalLedgerItem.new
+      expect(goal.ledger_items).to receive(:create).and_return LedgerItem.new
       expect { subject.debit_from_goal }.to raise_error(
         FailedTransferError,
         "Goal #{goal.id} was unable to be transferred from"
@@ -321,7 +319,7 @@ RSpec.describe Transfers::Handlers::Book do
 
     it 'returns nil without adjusting the ledger if the from is not a Goal' do
       handler = described_class.new(transfer: a_to_g)
-      expect { handler.debit_from_goal }.to_not change(GoalLedgerItem, :count)
+      expect { handler.debit_from_goal }.to_not change(LedgerItem, :count)
       expect(handler.debit_from_goal).to eq nil
     end
   end
@@ -341,19 +339,17 @@ RSpec.describe Transfers::Handlers::Book do
 
     it 'creates a credit ledger item for the goal' do
       expect { subject.credit_to_goal }.to change(
-        goal.goal_ledger_items,
+        goal.ledger_items,
         :count
       ).by 1
-      li = goal.goal_ledger_items.last
+      li = goal.ledger_items.last
       expect(li.credit_amount_in_cents).to eq a_to_g.amount_in_cents
       expect(li.source).to eq subject.to_tx
       expect(li.ending_balance_in_cents).to eq 10_000
     end
 
     it 'raises an error if the ledger item could not be created' do
-      expect(goal.goal_ledger_items).to receive(
-        :create
-      ).and_return GoalLedgerItem.new
+      expect(goal.ledger_items).to receive(:create).and_return LedgerItem.new
       expect { subject.credit_to_goal }.to raise_error(
         FailedTransferError,
         "Goal #{goal.id} was unable to be transferred to"
@@ -362,7 +358,7 @@ RSpec.describe Transfers::Handlers::Book do
 
     it 'returns nil without adjusting the ledger if the to is not a Goal' do
       handler = described_class.new(transfer: g_to_a)
-      expect { handler.credit_to_goal }.to_not change(GoalLedgerItem, :count)
+      expect { handler.credit_to_goal }.to_not change(LedgerItem, :count)
       expect(handler.credit_to_goal).to eq nil
     end
   end

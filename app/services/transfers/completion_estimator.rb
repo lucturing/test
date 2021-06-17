@@ -17,8 +17,8 @@ module Transfers
     end
 
     def baseline_at
-      if transfer.process_on <= Treasury::Ach.next_standard_time.to_date
-        Treasury::Ach.next_standard_time.to_date
+      if transfer.process_on <= Treasury::Utils.next_standard_time.to_date
+        Treasury::Utils.next_standard_time.to_date
       else
         transfer.process_on
       end
@@ -63,9 +63,9 @@ module Transfers
       elsif transfer.to_type == 'Account'
         transfer.to
       elsif transfer.from_type == 'Goal'
-        transfer.from.users.first.main_account
+        transfer.from.account
       elsif transfer.to_type == 'Goal'
-        transfer.to.users.first.main_account
+        transfer.to.account
       end
     end
 

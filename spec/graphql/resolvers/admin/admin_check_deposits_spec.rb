@@ -13,7 +13,8 @@ describe Resolvers::Admin::CheckDeposits do
       creator: user,
       amount_in_cents: 1234,
       memo: 'hi',
-      submitted_at: Time.now.utc
+      submitted_at: Time.now.utc,
+      account: account
     )
   end
 

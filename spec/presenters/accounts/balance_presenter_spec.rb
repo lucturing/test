@@ -3,10 +3,16 @@ require 'rails_helper'
 RSpec.describe Accounts::BalancePresenter do
   let(:account) { create(:account) }
   let(:goal) do
-    create(:goal, user_ids: account.user_ids, creator: account.users.first)
+    create(
+      :goal,
+      account: account, user_ids: account.user_ids, creator: account.users.first
+    )
   end
   let(:goal2) do
-    create(:goal, user_ids: account.user_ids, creator: account.users.first)
+    create(
+      :goal,
+      account: account, user_ids: account.user_ids, creator: account.users.first
+    )
   end
   let!(:upcoming_bp) do
     create(
@@ -74,12 +80,12 @@ RSpec.describe Accounts::BalancePresenter do
     allow(account).to receive(:available_balance).and_return 100_000
     allow(account).to receive(:current_balance).and_return 120_000
     source = create(:system_account_admin)
-    goal.goal_ledger_items.create!(
+    goal.ledger_items.create!(
       credit_amount_in_cents: 50_000,
       ending_balance_in_cents: 50_000,
       source: source
     )
-    goal2.goal_ledger_items.create!(
+    goal2.ledger_items.create!(
       credit_amount_in_cents: 35_000,
       ending_balance_in_cents: 35_000,
       source: source

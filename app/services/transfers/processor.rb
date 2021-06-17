@@ -11,15 +11,17 @@ module Transfers
     end
 
     def self.next_standard_time
-      (Treasury::Ach.next_standard_time - HOURS_BEFORE_TP_BATCH.hours)
+      (Treasury::Utils.next_standard_time - HOURS_BEFORE_TP_BATCH.hours)
         .in_time_zone('UTC')
     end
 
     def self.next_standard_time_from(d)
       base =
-        Time.parse("#{d.strftime('%Y-%m-%d')} #{Treasury::Ach::TIME_WINDOW}")
+        Time.parse(
+          "#{d.strftime('%Y-%m-%d')} #{Treasury::Utils::ACH_TIME_WINDOW}"
+        )
       t = d >= base ? base + 1.day : base
-      while !t.wday.in?(Treasury::Ach::ALLOWED_DAYS) ||
+      while !t.wday.in?(Treasury::Utils::ACH_ALLOWED_DAYS) ||
               Holidays.on(t, %i[us observed]).present?
         t += 1.day
       end
@@ -27,7 +29,7 @@ module Transfers
     end
 
     def validate_transfer
-      unless from.class.to_s.in?(%w[Goal Counterparty Account])
+      unless from.class.to_s.in?(%w[Subaccount Goal Counterparty Account])
         transfer.update(
           error_message: 'invalid from_type',
           canceled_at: Time.now.utc,
@@ -36,11 +38,11 @@ module Transfers
         notify_user_of_cancellation
 
         raise Transfers::ProcessingError.new(
-                "'from' must be an Account, Counterparty or a Goal"
+                "'from' must be an Account, Counterparty, Subaccount, or Goal"
               )
       end
 
-      unless to.class.to_s.in?(%w[Goal Counterparty Account])
+      unless to.class.to_s.in?(%w[Subaccount Goal Counterparty Account])
         transfer.update(
           error_message: 'invalid to_type',
           canceled_at: Time.now.utc,
@@ -48,7 +50,7 @@ module Transfers
         )
         notify_user_of_cancellation
         raise Transfers::ProcessingError.new(
-                "'to' must be an Account, Counterparty or a Goal"
+                "'to' must be an Account, Counterparty, Subaccount, or Goal"
               )
       end
     end
@@ -76,9 +78,9 @@ module Transfers
           Transfers::Handlers::AccountAndCounterparty
         elsif from.is_a?(Account) && to.is_a?(Counterparty)
           Transfers::Handlers::AccountAndCounterparty
-        elsif from.is_a?(Counterparty) && to.is_a?(Goal)
+        elsif from.is_a?(Counterparty) && to.is_a?(Subaccount)
           Transfers::Handlers::GoalAndCounterparty
-        elsif from.is_a?(Goal) && to.is_a?(Counterparty)
+        elsif from.is_a?(Subaccount) && to.is_a?(Counterparty)
           Transfers::Handlers::GoalAndCounterparty
         else
           raise Transfers::ProcessingError.new(

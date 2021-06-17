@@ -17,8 +17,11 @@ module Resolvers
         else
           user_account_ids
         end
-      base = ::Bill.where(account_id: account_ids_to_query).not_deleted
+      accounts = Account.where(id: account_ids_to_query)
+      base = ::Bill.where(account: accounts).not_deleted
       bills = base
+
+      return ::Bill.none unless bills.present?
 
       if filter == 'upcoming'
         bills =
@@ -35,7 +38,7 @@ module Resolvers
           ).distinct(:id)
       end
 
-      bill_info = current_user.relationships.active.last&.bill_info
+      bill_infos = accounts.map(&:bill_info)
 
       existing_ids = bills.pluck(:id)
       bills = bills.to_a
@@ -48,49 +51,51 @@ module Resolvers
         bills << bill unless existing_ids.include?(bill.id)
       end
 
-      if bill_info
-        bill_info.data.map do |bi|
-          if (
-               begin
-                 bi['amountInCents'].to_i
-               rescue TypeError
-                 0
-               end
-             ) <= 0
-            next
+      if bill_infos.present?
+        bill_infos.map do |bill_info|
+          bill_info.data.map do |bi|
+            if (
+                 begin
+                   bi['amountInCents'].to_i
+                 rescue TypeError
+                   0
+                 end
+               ) <= 0
+              next
+            end
+            id = "bill-info-#{bi['name']}"
+            bp =
+              OpenStruct.new(
+                ::BillPayment.new.attributes.symbolize_keys.merge(
+                  id: "#{id}-pmt",
+                  amount_in_cents: bi['amountInCents'],
+                  account: nil,
+                  bill: nil,
+                  bill_counterparty: nil,
+                  creator: nil,
+                  canceler: nil,
+                  editable?: false,
+                  trans: []
+                )
+              )
+            bills <<
+              OpenStruct.new(
+                ::Bill.new.attributes.symbolize_keys.merge(
+                  account: nil,
+                  amount_in_cents: bi['amountInCents'],
+                  bill_counterparty: nil,
+                  bill_payments: [bp],
+                  creator: current_user,
+                  deleter: nil,
+                  frequency: 'monthly',
+                  id: id,
+                  name: bi['name'],
+                  next_bill_payment: bp,
+                  source: nil,
+                  upcoming_or_uncashed_bill_payments: [bp]
+                )
+              )
           end
-          id = "bill-info-#{bi['name']}"
-          bp =
-            OpenStruct.new(
-              ::BillPayment.new.attributes.symbolize_keys.merge(
-                id: "#{id}-pmt",
-                amount_in_cents: bi['amountInCents'],
-                account: nil,
-                bill: nil,
-                bill_counterparty: nil,
-                creator: nil,
-                canceler: nil,
-                editable?: false,
-                trans: []
-              )
-            )
-          bills <<
-            OpenStruct.new(
-              ::Bill.new.attributes.symbolize_keys.merge(
-                account: nil,
-                amount_in_cents: bi['amountInCents'],
-                bill_counterparty: nil,
-                bill_payments: [bp],
-                creator: current_user,
-                deleter: nil,
-                frequency: 'monthly',
-                id: id,
-                name: bi['name'],
-                next_bill_payment: bp,
-                source: nil,
-                upcoming_or_uncashed_bill_payments: [bp]
-              )
-            )
         end
       end
       bills

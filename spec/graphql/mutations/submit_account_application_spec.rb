@@ -7,6 +7,8 @@ describe Mutations::SubmitAccountApplication do
   let!(:relationship) do
     Relationship.create_couple(user: user, partner: partner)
   end
+  let!(:upa) { create(:person_application, user: user, external_id: '1234') }
+  let!(:ppa) { create(:person_application, user: partner, external_id: '1235') }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -29,7 +31,7 @@ describe Mutations::SubmitAccountApplication do
       context 'that has a TP id' do
         it 'returns the expected response if the user already has a pending account app' do
           app = create(:account_application, user_ids: [user.id])
-          user.update(onboarding_status: 'pending_partner', tp_id: '1234')
+          user.update(onboarding_status: 'pending_partner')
           expect(subject.resolve).to eq OpenStruct.new(
                account_application: app,
                errors: [],
@@ -44,13 +46,12 @@ describe Mutations::SubmitAccountApplication do
 
   describe 'integration' do
     before do
-      user.update(tp_id: '12345')
-      partner.update(tp_id: '54321')
-
-      allow_any_instance_of(Treasury::Apply).to receive_message_chain(
+      allow_any_instance_of(
+        Vault::Interfaces::Treasury::Apply
+      ).to receive_message_chain(
         :client,
         :post
-      ).and_return Treasury::Response.new(
+      ).and_return Vault::Responses::TreasuryPrime.new(
                                                         OpenStruct.new(
                                                           {
                                                             status: 200,

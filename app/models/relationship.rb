@@ -24,9 +24,9 @@ class Relationship < ApplicationRecord
 
   scope :active, -> { where(ended_at: nil) }
 
-  after_create :generate_bill_info_initial_state
   after_create :generate_categories
   after_commit :hive_subscribe, if: :should_update_hive?
+  after_commit :upsert_team
   after_commit :touch_users
 
   class << self
@@ -48,11 +48,6 @@ class Relationship < ApplicationRecord
     @users ||= User.where(id: user_ids)
   end
 
-  def generate_bill_info_initial_state
-    return true if bill_info.present?
-    self.create_bill_info
-  end
-
   def generate_categories
     Category.generate_for_relationship(self)
   end
@@ -64,6 +59,21 @@ class Relationship < ApplicationRecord
   def hive_subscribe
     user_ids.map do |user_id|
       Users::HiveSubscribeJob.perform_later(id: user_id)
+    end
+  end
+
+  def upsert_team
+    existing_team = primary_user.teams.first
+    team_name = existing_team&.name || primary_user.team_name
+
+    if team_name.present?
+      Teams::Upserter.new(
+        existing_team,
+        name: team_name,
+        accounts: primary_user.accounts,
+        members: users,
+        creator: primary_user
+      ).upsert
     end
   end
 end

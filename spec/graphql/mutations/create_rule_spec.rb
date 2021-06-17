@@ -110,7 +110,7 @@ describe Mutations::CreateRule do
       end
 
       context 'goal rule' do
-        let(:goal) { create(:goal, creator: user, users: [user]) }
+        let(:goal) { create(:goal, creator: user, account: account) }
         let(:resolve) do
           subject.resolve(transaction_id: tx.id, rule_type: 'spend_from_goal')
         end

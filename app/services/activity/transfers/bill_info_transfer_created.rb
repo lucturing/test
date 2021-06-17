@@ -7,7 +7,7 @@ module Activity
 
       def process
         sender = user.partner
-        bill_info = user.relationships.active.last.bill_info
+        bill_info = user.accounts.not_closed.last.bill_info
         if bill_info.shared_split_data.map { |seg| seg['percentage'] }.uniq ==
              [100]
           return

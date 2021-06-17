@@ -88,7 +88,12 @@ RSpec.describe Transactions::Upserter do
     context 'from an original transfer' do
       let(:cp) { create(:counterparty, creator: account.users.first) }
       let(:goal) do
-        create(:goal, user_ids: account.user_ids, creator: account.users.first)
+        create(
+          :goal,
+          account: account,
+          user_ids: account.user_ids,
+          creator: account.users.first
+        )
       end
       let!(:xfer) do
         create(
@@ -138,7 +143,8 @@ RSpec.describe Transactions::Upserter do
             tp_id: 'ck-123',
             to: account,
             creator: account.users.first,
-            amount_in_cents: 1234
+            amount_in_cents: 1234,
+            account: account
           )
         expect(CheckDeposits::Disburser).to receive(:new).and_call_original
         expect_any_instance_of(CheckDeposits::Disburser).to receive(:process)

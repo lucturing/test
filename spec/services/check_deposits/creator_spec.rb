@@ -3,7 +3,9 @@ require 'rails_helper'
 RSpec.describe CheckDeposits::Creator do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
-  let(:goal) { create(:goal, user_ids: [user.id], creator: user) }
+  let(:goal) do
+    create(:goal, account: account, user_ids: [user.id], creator: user)
+  end
   let(:front_image) do
     Rack::Test::UploadedFile.new(
       "#{Rails.root}/spec/fixtures/images/check_front.jpg",
@@ -58,7 +60,7 @@ RSpec.describe CheckDeposits::Creator do
     end
 
     it 'returns nil if the to_type is a goal that the user doesnt have access to' do
-      goal.update(user_ids: [create(:user).id])
+      goal.update(account: create(:account))
       args[:to_id] = goal.id
       args[:to_type] = 'Goal'
       expect(creator.to_obj).to eq nil
@@ -85,26 +87,32 @@ RSpec.describe CheckDeposits::Creator do
 
   describe '#treasury_front_upload' do
     it 'returns the result of creating from the treasury file class' do
-      f = Treasury::File.new
-      expect(f).to receive(:create).with(
+      expect(creator.depository_account.vault_client.file_api).to receive(
+        :create
+      ).with(
         file: front_image, content_type: 'image/jpeg'
-      ).and_return OpenStruct.new(data: { 'id' => '123' })
-      expect(Treasury::File).to receive(:new).and_return(f)
+      ).and_return OpenStruct.new(data: OpenStruct.new('id' => '123'))
       expect(creator.treasury_front_upload).to eq OpenStruct.new(
-           data: { 'id' => '123' }
+           data: OpenStruct.new('id' => '123')
          )
     end
   end
 
   describe '#treasury_back_upload' do
     it 'returns the result of creating from the treasury file class' do
-      f = Treasury::File.new
-      expect(f).to receive(:create).with(
-        file: back_image, content_type: 'image/jpeg'
-      ).and_return OpenStruct.new(data: { 'id' => '123' })
-      expect(Treasury::File).to receive(:new).and_return(f)
+      expect(creator.depository_account.vault_client.file_api).to receive(
+        :create
+      ).with(file: back_image, content_type: 'image/jpeg').and_return OpenStruct
+                                                                                    .new(
+                                                                                    data:
+                                                                                      OpenStruct
+                                                                                        .new(
+                                                                                        'id' =>
+                                                                                          '123'
+                                                                                      )
+                                                                                  )
       expect(creator.treasury_back_upload).to eq OpenStruct.new(
-           data: { 'id' => '123' }
+           data: OpenStruct.new('id' => '123')
          )
     end
   end

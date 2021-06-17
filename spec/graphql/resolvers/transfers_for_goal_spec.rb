@@ -5,7 +5,7 @@ describe Resolvers::TransfersForGoal do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:cp) { create(:counterparty, creator_id: user.id) }
-  let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
+  let(:goal) { create(:goal, account: account, creator: user) }
   let(:recurring_xfer) do
     xfer =
       create(

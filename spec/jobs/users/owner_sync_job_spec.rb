@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Users::OwnerSyncJob, type: :job do
   include ActiveJob::TestHelper
-  let(:account) { create(:account) }
+  let!(:account) { create(:account) }
   let(:user) { account.users.first }
 
   let(:perform) do
@@ -12,7 +12,7 @@ RSpec.describe Users::OwnerSyncJob, type: :job do
   it 'enqueues the job' do
     expect {
       described_class.perform_later(account_id: account.id, user_id: user.id)
-    }.to change(ActiveJob::Base.queue_adapter.enqueued_jobs, :size).by(1)
+    }.to have_enqueued_job(described_class)
   end
 
   it 'is in urgent queue' do

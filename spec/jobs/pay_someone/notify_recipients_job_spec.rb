@@ -2,14 +2,14 @@ require 'rails_helper'
 
 RSpec.describe PaySomeone::NotifyRecipientsJob, type: :job do
   include ActiveJob::TestHelper
-  let(:account) { create(:account) }
+  let!(:account) { create(:account) }
   let(:cp) do
     create(
       :counterparty,
       creator: account.users.first, name: 'Bobert the Builder'
     )
   end
-  let(:xfer) do
+  let!(:xfer) do
     create(
       :transfer,
       context: PaySomeone::Query::CONTEXT,
@@ -49,7 +49,7 @@ RSpec.describe PaySomeone::NotifyRecipientsJob, type: :job do
   it 'enqueues the job' do
     expect {
       described_class.perform_later(obj_id: xfer.id, obj_type: xfer.class.to_s)
-    }.to change(ActiveJob::Base.queue_adapter.enqueued_jobs, :size).by(1)
+    }.to have_enqueued_job(described_class)
   end
 
   it 'is in the low queue' do

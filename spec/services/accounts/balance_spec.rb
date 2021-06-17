@@ -11,13 +11,6 @@ RSpec.describe Accounts::Balance do
     end
   end
 
-  describe '#client' do
-    it 'instantiates a treasury account adapter' do
-      expect(subject.client).to be_a Treasury::Account
-      expect(subject.client.account).to eq account
-    end
-  end
-
   describe '#update_snapshot' do
     before do
       allow(HiddenTemple::Client).to receive(:online?).and_return true
@@ -58,7 +51,8 @@ RSpec.describe Accounts::Balance do
         last_current_balance: 10_000,
         last_balance_updates_at: t
       )
-      expect(subject.client).to receive(:retrieve).and_return OpenStruct.new
+      expect(account.vault_client).to receive_message_chain(:account_api, :get)
+        .with(id: account.tp_id).and_return OpenStruct.new
       subject.update_snapshot
       expect(account.reload.last_available_balance).to eq 10_000
       expect(account.last_current_balance).to eq 10_000
@@ -73,9 +67,8 @@ RSpec.describe Accounts::Balance do
         last_current_balance: 100,
         last_balance_updates_at: t
       )
-      expect(subject.client).to receive(:retrieve).and_return OpenStruct.new(
-                                      current_balance: 150
-                                    )
+      expect(account.vault_client).to receive_message_chain(:account_api, :get)
+        .with(id: account.tp_id).and_return OpenStruct.new(current_balance: 150)
       subject.update_snapshot
       expect(account.reload.last_available_balance).to eq 100
       expect(account.last_current_balance).to eq 100
@@ -121,7 +114,8 @@ RSpec.describe Accounts::Balance do
   describe '#query_upstream_data' do
     it 'calls retrieve on the client if in non HT mode' do
       expect(HiddenTemple::Client).to receive(:online?).and_return false
-      expect(subject.client).to receive(:retrieve).and_return OpenStruct.new
+      expect(account.vault_client).to receive_message_chain(:account_api, :get)
+        .with(id: account.tp_id).and_return OpenStruct.new
       subject.query_upstream_data
     end
 
@@ -155,38 +149,58 @@ RSpec.describe Accounts::Balance do
 
     it 'returns the account last data if data from retrieval is an empty OpenStruct' do
       Timecop.freeze do
-        expect(subject.client).to receive(:retrieve).and_return OpenStruct.new
+        expect(account.vault_client).to receive_message_chain(
+          :account_api,
+          :get
+        ).with(id: account.tp_id).and_return OpenStruct.new
         expect(subject.fetch).to eq OpenStruct.new(
              available_balance: 100,
              current_balance: 100,
-             last_balance_updates_at: Time.now.utc
+             last_balance_updates_at: Time.current.utc
            )
       end
     end
 
     it 'returns the account last data if data from retrieval is missing available balance' do
       Timecop.freeze do
-        expect(subject.client).to receive(:retrieve).and_return OpenStruct.new(
-                                        current_balance: '150.00'
-                                      )
+        expect(account.vault_client).to receive_message_chain(
+          :account_api,
+          :get
+        ).with(id: account.tp_id).and_return OpenStruct.new(
+                                                                                     data:
+                                                                                       OpenStruct
+                                                                                         .new(
+                                                                                         current_balance:
+                                                                                           '150.00'
+                                                                                       )
+                                                                                   )
         expect(subject.fetch).to eq OpenStruct.new(
              available_balance: 100,
              current_balance: 100,
-             last_balance_updates_at: Time.now.utc
+             last_balance_updates_at: Time.current.utc
            )
       end
     end
 
     it 'returns the account last data if data from retrieval is good' do
       Timecop.freeze do
-        expect(subject.client).to receive(:retrieve).and_return OpenStruct.new(
-                                        current_balance: '0.29',
-                                        available_balance: '0.28'
-                                      )
+        expect(account.vault_client).to receive_message_chain(
+          :account_api,
+          :get
+        ).with(id: account.tp_id).and_return OpenStruct.new(
+                                                                                     data:
+                                                                                       OpenStruct
+                                                                                         .new(
+                                                                                         current_balance:
+                                                                                           '0.29',
+                                                                                         available_balance:
+                                                                                           '0.28'
+                                                                                       )
+                                                                                   )
         expect(subject.fetch).to eq OpenStruct.new(
              available_balance: 28,
              current_balance: 29,
-             last_balance_updates_at: Time.now.utc
+             last_balance_updates_at: Time.current.utc
            )
       end
     end

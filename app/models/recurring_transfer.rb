@@ -44,7 +44,7 @@ class RecurringTransfer < ApplicationRecord
                         :to_id,
                         :creator_id
 
-  VALID_RELATIONSHIP_CLASSES = %w[Counterparty Account Goal]
+  VALID_RELATIONSHIP_CLASSES = %w[Counterparty Account Subaccount Goal]
 
   FREQUENCY_OPTIONS = %w[
     onetime
@@ -101,10 +101,10 @@ class RecurringTransfer < ApplicationRecord
       to
     elsif from_type == 'Account'
       from
-    elsif to_type == 'Goal'
-      to.primary_account
-    elsif from_type == 'Goal'
-      from.primary_account
+    elsif to.is_a? Subaccount
+      to.account
+    elsif from.is_a? Subaccount
+      from.account
     else
       nil
     end
@@ -171,7 +171,7 @@ class RecurringTransfer < ApplicationRecord
   end
 
   def book?
-    valid_transferrables = %w[Account Goal]
+    valid_transferrables = %w[Account Subaccount Goal]
     ![from_type, to_type].include?('Counterparty') &&
       from_type.in?(valid_transferrables) && to_type.in?(valid_transferrables)
   end

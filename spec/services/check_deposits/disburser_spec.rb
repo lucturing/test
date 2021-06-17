@@ -3,7 +3,9 @@ require 'rails_helper'
 RSpec.describe CheckDeposits::Disburser do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
-  let(:goal) { create(:goal, creator: user, user_ids: account.user_ids) }
+  let(:goal) do
+    create(:goal, account: account, creator: user, user_ids: account.user_ids)
+  end
   let!(:check_deposit) do
     create(
       :check_deposit,
@@ -11,7 +13,8 @@ RSpec.describe CheckDeposits::Disburser do
       creator: user,
       amount_in_cents: 1234,
       memo: 'hi',
-      submitted_at: Time.current
+      submitted_at: Time.current,
+      account: account
     )
   end
 

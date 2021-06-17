@@ -4,7 +4,7 @@ RSpec.describe TransferrableDisbursements do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:counterparty) { create(:counterparty, creator: user) }
-  let(:goal) { create(:goal, creator: user, user_ids: account.user_ids) }
+  let(:goal) { create(:goal, creator: user, account: account) }
   let(:transfer) do
     create(
       :transfer,

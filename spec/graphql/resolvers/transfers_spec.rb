@@ -5,7 +5,9 @@ describe Resolvers::Transfers do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:cp) { create(:counterparty, creator_id: user.id) }
-  let(:goal) { create(:goal, user_ids: account.user_ids, creator: user) }
+  let(:goal) do
+    create(:goal, account: account, user_ids: account.user_ids, creator: user)
+  end
   let!(:xfer) do
     create(
       :transfer,
@@ -69,6 +71,7 @@ describe Resolvers::Transfers do
               }
             }
             amountInCents
+            eligibleForRetry
           }
         }
       GRAPHQL
@@ -84,13 +87,15 @@ describe Resolvers::Transfers do
                       'id' => xfer.id.to_s,
                       'from' => { 'id' => xfer.from.id.to_s },
                       'to' => { 'id' => xfer.to.id.to_s },
-                      'amountInCents' => xfer.amount_in_cents
+                      'amountInCents' => xfer.amount_in_cents,
+                      'eligibleForRetry' => false
                     },
                     {
                       'id' => book_xfer.id.to_s,
                       'from' => { 'id' => book_xfer.from.id.to_s },
                       'to' => { 'id' => book_xfer.to.id.to_s },
-                      'amountInCents' => book_xfer.amount_in_cents
+                      'amountInCents' => book_xfer.amount_in_cents,
+                      'eligibleForRetry' => false
                     }
                   ]
     end
