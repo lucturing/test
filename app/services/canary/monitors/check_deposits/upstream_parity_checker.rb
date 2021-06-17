@@ -3,19 +3,17 @@ module Canary
     module CheckDeposits
       class UpstreamParityChecker
         def comparison_range
-          [5.days.ago.to_date, Date.today]
+          5.days.ago.to_date..Date.today
         end
 
         def upstream_records_for(bank_client)
           Vault::Client.new(context: bank_client).check_deposit_api.where(
-            from: comparison_range[0], to: comparison_range[1]
+            from: comparison_range.first, to: comparison_range.last
           )
         end
 
         def local_records
-          CheckDeposit.where(
-            created_at: comparison_range[0]..comparison_range[1]
-          )
+          CheckDeposit.where(created_at: comparison_range)
         end
 
         def process

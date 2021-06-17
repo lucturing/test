@@ -2,14 +2,8 @@ module Canary
   module Monitors
     module Transfers
       class FailedSubmitChecker
-        attr_reader :failed
-
-        def initialize
-          @failed = find_failed
-        end
-
-        def find_failed
-          base =
+        def failed
+          @failed ||=
             Transfer.where(
               created_at: 1.day.ago.beginning_of_day..Time.current,
               from: 'Counterparty'
@@ -18,8 +12,7 @@ module Canary
                 created_at: 1.day.ago.beginning_of_day..Time.current,
                 to: 'Counterparty'
               )
-            )
-          base.where.not(processed_at: nil)
+            ).where.not(processed_at: nil)
         end
 
         def process

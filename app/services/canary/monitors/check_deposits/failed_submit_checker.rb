@@ -2,16 +2,11 @@ module Canary
   module Monitors
     module CheckDeposits
       class FailedSubmitChecker
-        attr_reader :failed
-
-        def initialize
-          @failed = find_failed
-        end
-
-        def find_failed
-          CheckDeposit.for_canary_review.where(
-            created_at: 1.month.ago.beginning_of_day..1.minute.ago
-          ).where(tp_id: nil)
+        def failed
+          @failed ||=
+            CheckDeposit.for_canary_review.where(
+              created_at: 1.month.ago.beginning_of_day..1.minute.ago
+            ).where(tp_id: nil)
         end
 
         def process

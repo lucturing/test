@@ -34,7 +34,7 @@ module Canary
 
           Transfer.where(recurring_transfer_id: rt.id).where(
             'process_on > ?',
-            Date.today
+            Date.current
           ).not_canceled
         end
       end
