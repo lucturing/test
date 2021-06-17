@@ -12,13 +12,15 @@ describe Resolvers::AppKeys do
            id: 'good',
            moneypass: '',
            google_maps_key: '',
-           global_waitlist_on: true
+           global_waitlist_on: true,
+           token_id_key: ''
          )
     end
 
     it 'returns the expected response for a valid key' do
       allow(ENV).to receive(:fetch).with('MONEYPASS_KEY').and_return 'money'
       allow(ENV).to receive(:fetch).with('GOOGLE_MAPS_KEY').and_return 'maps'
+      allow(ENV).to receive(:fetch).with('TOKEN_ID_KEY').and_return 'tokenid'
       allow(ENV).to receive(:fetch).with(
         'GLOBAL_WAITLIST_ON',
         false
@@ -29,7 +31,8 @@ describe Resolvers::AppKeys do
            id: 'good',
            moneypass: 'money',
            google_maps_key: 'maps',
-           global_waitlist_on: true
+           global_waitlist_on: true,
+           token_id_key: 'tokenid'
          )
     end
   end
@@ -43,6 +46,7 @@ describe Resolvers::AppKeys do
             moneypass
             googleMapsKey
             globalWaitlistOn
+            tokenIdKey
           }
         }
       GRAPHQL
@@ -51,6 +55,7 @@ describe Resolvers::AppKeys do
     before do
       allow(ENV).to receive(:fetch).with('MONEYPASS_KEY').and_return 'money'
       allow(ENV).to receive(:fetch).with('GOOGLE_MAPS_KEY').and_return 'maps'
+      allow(ENV).to receive(:fetch).with('TOKEN_ID_KEY').and_return 'tokenid'
       allow(ENV).to receive(:fetch).with(
         'GLOBAL_WAITLIST_ON',
         false
@@ -67,6 +72,7 @@ describe Resolvers::AppKeys do
       expect(r['moneypass']).to eq 'money'
       expect(r['googleMapsKey']).to eq 'maps'
       expect(r['globalWaitlistOn']).to eq true
+      expect(r['tokenIdKey']).to eq 'tokenid'
     end
   end
 end
