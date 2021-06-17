@@ -47,8 +47,10 @@ module Predictive
 
     def spawn_book_transfer_tx
       return false if item.possible_trans.present?
-      return false unless source.to_type == 'Goal' || source.from_type == 'Goal'
-      goal = source.to_type == 'Goal' ? source.to : source.from
+      unless source.to.is_a?(Subaccount) || source.from.is_a?(Subaccount)
+        return false
+      end
+      goal = source.to.is_a?(Subaccount) ? source.to : source.from
       tx =
         PossibleTran.new(
           account: account,

@@ -3,9 +3,7 @@ require 'rails_helper'
 RSpec.describe Transfers::Creator do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
-  let(:to) do
-    create(:goal, account: account, user_ids: account.user_ids, creator: user)
-  end
+  let(:to) { create(:goal, account: account, creator: user) }
   let(:counterparty) { create(:counterparty, creator: user) }
   let(:data) do
     {

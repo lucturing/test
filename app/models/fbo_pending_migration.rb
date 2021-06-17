@@ -4,12 +4,14 @@
 #
 #  id                       :bigint           not null, primary key
 #  city                     :string
+#  completed_at             :datetime
 #  date_of_birth            :string
 #  mailing_city             :string
 #  mailing_state            :string
 #  mailing_street_address_1 :string
 #  mailing_street_address_2 :string
 #  mailing_zipcode          :string
+#  ssn_last_4               :string
 #  ssn_token                :string
 #  state                    :string
 #  street_address_1         :string
@@ -17,6 +19,7 @@
 #  zipcode                  :string
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
+#  account_id               :integer
 #  user_id                  :bigint
 #
 # Indexes

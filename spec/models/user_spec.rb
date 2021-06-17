@@ -352,6 +352,25 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe 'team syncing' do
+    let!(:user) { create :user, :with_account, team_name: nil }
+
+    context 'when users team name changes' do
+      it 'creates a team if none exists' do
+        expect { user.update!(team_name: 'People!') }.to(
+          change { user.teams.reload.count }.from(0).to(1)
+        )
+      end
+
+      it 'update an existing team when team is present' do
+        team = create(:team, members: [user])
+        expect { user.update!(team_name: 'People!') }.to(
+          change { team.reload.name }.to('People!')
+        )
+      end
+    end
+  end
+
   describe '#requires_fbo_opt_in' do
     let!(:user) { create :user, :with_account, account_bank_client: 'fbo' }
 

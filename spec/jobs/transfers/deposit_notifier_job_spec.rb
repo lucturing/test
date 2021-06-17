@@ -45,10 +45,7 @@ RSpec.describe Transfers::DepositNotifierJob, type: :job do
              amount_in_cents: 500_000
     end
 
-    before do
-      account.users << user.partner
-      Timecop.freeze(transfer1.completion_estimate - 1.day)
-    end
+    before { Timecop.freeze(transfer1.completion_estimate - 1.day) }
     after { Timecop.return }
 
     it 'creates an activity event for each user on involved accounts' do

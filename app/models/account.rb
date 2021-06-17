@@ -68,7 +68,8 @@ class Account < ApplicationRecord
   has_many :trans
   has_many :account_ownerships
   has_many :users, through: :account_ownerships
-  has_many :goals, -> { distinct }, through: :users
+  has_many :subaccounts
+  has_many :goals
   has_many :recurring_transfers_from, class_name: 'RecurringTransfer', as: :from
   has_many :recurring_transfers_to, class_name: 'RecurringTransfer', as: :to
   has_many :transfers_from, class_name: 'Transfer', as: :from
@@ -78,6 +79,8 @@ class Account < ApplicationRecord
   has_many :possible_trans
   has_many :api_client_trackings, as: :source
   has_one :bill_info
+  has_one :account_team
+  has_one :team, through: :account_team
 
   has_paper_trail only: %i[tp_locked status]
 
@@ -235,7 +238,7 @@ class Account < ApplicationRecord
   end
 
   def can_transfer_to?(obj)
-    if obj.is_a?(Goal)
+    if obj.is_a?(Subaccount)
       obj.account_id == id
     elsif obj.is_a?(Counterparty)
       obj.creator_id.in? user_ids

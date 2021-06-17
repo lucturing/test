@@ -1,6 +1,6 @@
-class CreateGoalLedgerItems < ActiveRecord::Migration[6.0]
+class CreateLedgerItems < ActiveRecord::Migration[6.0]
   def change
-    create_table :goal_ledger_items do |t|
+    create_table :ledger_items do |t|
       t.integer :goal_id, null: false
       t.integer :source_id, null: false
       t.string :source_type, null: false
@@ -11,7 +11,7 @@ class CreateGoalLedgerItems < ActiveRecord::Migration[6.0]
       t.timestamps
     end
 
-    add_index :goal_ledger_items, :goal_id
-    add_index :goal_ledger_items, [:source_id, :source_type]
+    add_index :ledger_items, :goal_id
+    add_index :ledger_items, %i[source_id source_type]
   end
 end

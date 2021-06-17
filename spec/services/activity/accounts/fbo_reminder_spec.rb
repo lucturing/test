@@ -32,7 +32,7 @@ RSpec.describe Activity::Accounts::FboReminder do
       end
     end
 
-    context 'user still needs to opt in', focus: true do
+    context 'user still needs to opt in' do
       it_behaves_like 'an activity that creates an alert' do
         let(:title) do
           '⚠️ Alert: Opt-in today to get access to our most requested features!'

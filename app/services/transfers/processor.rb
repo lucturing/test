@@ -29,7 +29,7 @@ module Transfers
     end
 
     def validate_transfer
-      unless from.class.to_s.in?(%w[Goal Counterparty Account])
+      unless from.class.to_s.in?(%w[Subaccount Goal Counterparty Account])
         transfer.update(
           error_message: 'invalid from_type',
           canceled_at: Time.now.utc,
@@ -38,11 +38,11 @@ module Transfers
         notify_user_of_cancellation
 
         raise Transfers::ProcessingError.new(
-                "'from' must be an Account, Counterparty or a Goal"
+                "'from' must be an Account, Counterparty, Subaccount, or Goal"
               )
       end
 
-      unless to.class.to_s.in?(%w[Goal Counterparty Account])
+      unless to.class.to_s.in?(%w[Subaccount Goal Counterparty Account])
         transfer.update(
           error_message: 'invalid to_type',
           canceled_at: Time.now.utc,
@@ -50,7 +50,7 @@ module Transfers
         )
         notify_user_of_cancellation
         raise Transfers::ProcessingError.new(
-                "'to' must be an Account, Counterparty or a Goal"
+                "'to' must be an Account, Counterparty, Subaccount, or Goal"
               )
       end
     end
@@ -78,9 +78,9 @@ module Transfers
           Transfers::Handlers::AccountAndCounterparty
         elsif from.is_a?(Account) && to.is_a?(Counterparty)
           Transfers::Handlers::AccountAndCounterparty
-        elsif from.is_a?(Counterparty) && to.is_a?(Goal)
+        elsif from.is_a?(Counterparty) && to.is_a?(Subaccount)
           Transfers::Handlers::GoalAndCounterparty
-        elsif from.is_a?(Goal) && to.is_a?(Counterparty)
+        elsif from.is_a?(Subaccount) && to.is_a?(Counterparty)
           Transfers::Handlers::GoalAndCounterparty
         else
           raise Transfers::ProcessingError.new(

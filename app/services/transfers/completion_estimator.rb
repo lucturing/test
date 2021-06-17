@@ -63,9 +63,9 @@ module Transfers
       elsif transfer.to_type == 'Account'
         transfer.to
       elsif transfer.from_type == 'Goal'
-        transfer.from.users.first.main_account
+        transfer.from.account
       elsif transfer.to_type == 'Goal'
-        transfer.to.users.first.main_account
+        transfer.to.account
       end
     end
 

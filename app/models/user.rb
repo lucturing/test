@@ -104,9 +104,13 @@ class User < ApplicationRecord
   has_many :external_accounts, foreign_key: :creator_id
   has_many :device_registrations
   has_many :survey_responses
-  has_many :user_goals
-  has_many :goals, through: :user_goals
   has_many :person_applications
+  has_many :subaccounts, through: :accounts
+  has_many :goals, through: :accounts
+  has_many :team_memberships, dependent: :destroy
+  has_many :teams, through: :team_memberships
+  has_many :created_teams,
+           foreign_key: :creator_id, class_name: 'Team', dependent: :destroy
 
   %i[
     first_name
@@ -125,6 +129,7 @@ class User < ApplicationRecord
   before_create :set_cohort
   after_create :set_pfm_flag
   after_save :touch_analytics
+  after_save :sync_team, if: :saved_change_to_team_name?
 
   ADMINS = {
     kevin: 'kevin@askzeta.com',
@@ -487,6 +492,19 @@ class User < ApplicationRecord
 
   def first_product
     pfm_user.claimed_on && pfm_user.claimed_on < created_at ? 'MM' : 'JC'
+  end
+
+  def sync_team
+    # TODO: Need to rework this once team name is not stored on user
+    if team_name.present?
+      Teams::Upserter.new(
+        teams.first,
+        name: team_name,
+        accounts: [main_account].compact,
+        members: main_account&.users || [],
+        creator: self
+      ).upsert
+    end
   end
 
   def requires_fbo_opt_in

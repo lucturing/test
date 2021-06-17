@@ -5,7 +5,7 @@ module Activity
 
       def process
         user.goals.select { |g| g.balance_in_cents > 0 }.map do |goal|
-          goal.goal_ledger_items.create!(
+          goal.ledger_items.create!(
             credit_amount_in_cents: 0,
             debit_amount_in_cents: goal.balance_in_cents,
             ending_balance_in_cents: 0,
