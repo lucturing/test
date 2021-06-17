@@ -279,7 +279,7 @@ describe Mutations::CreateTransfer do
         create(:goal, account: to, user_ids: to.user_ids, creator: user)
       end
       let!(:goal_adjustment) do
-        from.goal_ledger_items.create(
+        from.ledger_items.create(
           credit_amount_in_cents: 500_000,
           ending_balance_in_cents: 500_000,
           source: user
@@ -307,11 +307,9 @@ describe Mutations::CreateTransfer do
     context 'with a book transfer where the from has insufficient funds' do
       let(:to) { create(:account) }
       let!(:user) { to.users.first }
-      let!(:from) do
-        create(:goal, account: to, user_ids: to.user_ids, creator: user)
-      end
+      let!(:from) { create(:goal, account: to, creator: user) }
       let!(:goal_adjustment) do
-        from.goal_ledger_items.create(
+        from.ledger_items.create(
           credit_amount_in_cents: 8_000,
           ending_balance_in_cents: 8_000,
           source: user
@@ -350,11 +348,9 @@ describe Mutations::CreateTransfer do
     context 'with a book transfer where the from and to cant be transferred between each other' do
       let(:to) { create(:account) }
       let!(:user) { to.users.first }
-      let!(:from) do
-        create(:goal, account: to, user_ids: [create(:user).id], creator: user)
-      end
+      let!(:from) { create(:goal, account: create(:account), creator: user) }
       let!(:goal_adjustment) do
-        from.goal_ledger_items.create(
+        from.ledger_items.create(
           credit_amount_in_cents: 500_000,
           ending_balance_in_cents: 500_000,
           source: user
@@ -389,9 +385,9 @@ describe Mutations::CreateTransfer do
       # it 'should return the failed transfer error if the ledger item isnt persisted' do
       #   from.update(user_ids: to.user_ids)
       #   expect(from).to receive_message_chain(
-      #     :goal_ledger_items,
+      #     :ledger_items,
       #     :create
-      #   ).and_return GoalLedgerItem.new
+      #   ).and_return LedgerItem.new
       #   xfer = response.data.dig('createTransfer', 'transfer')
       #   errors = response.data.dig('createTransfer', 'errors')
       #   expect(xfer['id']).to_not eq nil

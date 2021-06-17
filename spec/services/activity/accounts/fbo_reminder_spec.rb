@@ -13,8 +13,8 @@ RSpec.describe Activity::Accounts::FboReminder do
 
     context 'user does not need to opt-in' do
       let!(:pending_fbo_migration) do
-        partner.create_fbo_pending_migration!(
-          account: partner.main_account,
+        user.create_fbo_pending_migration!(
+          account: user.main_account,
           date_of_birth: 'Bloop',
           ssn_token: 'Bloop',
           ssn_last_4: 'Bloop',
@@ -32,7 +32,7 @@ RSpec.describe Activity::Accounts::FboReminder do
       end
     end
 
-    context 'user still needs to opt in', focus: true do
+    context 'user still needs to opt in' do
       it_behaves_like 'an activity that creates an alert' do
         let(:title) do
           '⚠️ Alert: Opt-in today to get access to our most requested features!'

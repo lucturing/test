@@ -8,7 +8,7 @@ RSpec.describe AlertsPresenter do
     create :alert,
            :actionable,
            :deleted,
-           user: user, title: 'deleted', source: user.accounts.last
+           user: user, title: 'deleted', source: account
   end
   let!(:dismissed_alert) do
     create :alert,

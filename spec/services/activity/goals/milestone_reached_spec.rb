@@ -9,7 +9,7 @@ RSpec.describe Activity::Goals::MilestoneReached do
   let!(:goal) do
     create(
       :goal,
-      user_ids: [user.id],
+      account: account,
       creator: user,
       nickname: 'Save Cash',
       target_amount_in_cents: 24_000 * 4
@@ -32,7 +32,7 @@ RSpec.describe Activity::Goals::MilestoneReached do
   end
   let!(:li) do
     create(
-      :goal_ledger_item,
+      :ledger_item,
       goal: goal,
       credit_amount_in_cents: 24_000,
       ending_balance_in_cents: 24_000,

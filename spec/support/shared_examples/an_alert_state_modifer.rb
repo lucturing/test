@@ -21,7 +21,9 @@ RSpec.shared_examples 'an alert state modifier' do |modifier_method|
     context 'any existing alert is passed in' do
       let(:other_alert) { create :alert, :informative, source: create(:tran) }
       let(:subject) do
-        described_class.new(user: partner, comment: comment, meta: meta, alert: other_alert)
+        described_class.new(
+          user: partner, comment: comment, meta: meta, alert: other_alert
+        )
       end
 
       it 'operates on that alert' do
@@ -49,9 +51,7 @@ RSpec.shared_examples 'an alert state modifier' do |modifier_method|
       end
 
       it 'does not create a new Alert' do
-        expect { subject.send(modifier_method) }.to_not(
-          change { Alert.count }
-        )
+        expect { subject.send(modifier_method) }.to_not(change { Alert.count })
       end
 
       it 'does operate on prior alerts' do
@@ -64,8 +64,8 @@ RSpec.shared_examples 'an alert state modifier' do |modifier_method|
 
       it 'does not operate on unrelated alerts' do
         expect { subject.send(modifier_method) }.to_not (
-          change { other_alert.reload.attributes }
-        )
+                        change { other_alert.reload.attributes }
+                      )
       end
     end
 

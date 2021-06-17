@@ -40,7 +40,7 @@ RSpec.describe Activity::Accounts::NegativeBalanceTriggered do
         )
       end
       let!(:ledger_1) do
-        goal.goal_ledger_items.create(
+        goal.ledger_items.create(
           credit_amount_in_cents: 50_000,
           source: account,
           ending_balance_in_cents: 50_000
@@ -53,7 +53,7 @@ RSpec.describe Activity::Accounts::NegativeBalanceTriggered do
         )
       end
       let!(:ledger_2) do
-        goal2.goal_ledger_items.create(
+        goal2.ledger_items.create(
           credit_amount_in_cents: 50_000,
           source: account,
           ending_balance_in_cents: 50_000

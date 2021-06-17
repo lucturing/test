@@ -6,10 +6,9 @@ RSpec.describe AccountApplications::ReminderJob, type: :job do
   let!(:new_user) { create(:user) }
 
   it 'enqueues the job' do
-    expect { described_class.perform_later }.to change(
-      ActiveJob::Base.queue_adapter.enqueued_jobs,
-      :size
-    ).by(1)
+    expect { described_class.perform_later }.to have_enqueued_job(
+      described_class
+    )
   end
 
   it 'is in low queue' do
