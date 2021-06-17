@@ -33,7 +33,7 @@ module Rules
             )
           else
             ErrorLog.create(
-              location: 'Rules::Applier#apply_category',
+              location: "#{self.class.name}#apply_category",
               data: effect,
               message: 'Category no longer exists',
               source: rule

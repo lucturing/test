@@ -1,0 +1,14 @@
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      p
+        ' Hello,
+        br
+        br
+        = @message.html_safe
+      p
+       ' Cheers,
+       br
+       ' JC Canary
+      = render partial: "mailer_shared/footer"

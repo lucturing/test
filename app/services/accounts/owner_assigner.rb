@@ -18,7 +18,7 @@ module Accounts
       else
         ErrorLog.create(
           data: { account_id: account.id, user_id: user.id },
-          location: 'Accounts::OwnerAssigner',
+          location: self.class.name,
           message: 'Owner could not be assigned to account',
           source: account
         )

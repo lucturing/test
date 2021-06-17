@@ -10,10 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_06_15_205111) do
+ActiveRecord::Schema.define(version: 2021_06_17_155600) do
 
   # These are extensions that must be enabled in order to support this database
-  enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
   enable_extension "uuid-ossp"
@@ -410,6 +409,18 @@ ActiveRecord::Schema.define(version: 2021_06_15_205111) do
     t.index ["source_type", "source_id"], name: "index_bills_on_source_type_and_source_id"
   end
 
+  create_table "canary_ignores", force: :cascade do |t|
+    t.integer "reviewer_id", null: false
+    t.string "reviewer_type", null: false
+    t.string "object_type", null: false
+    t.integer "object_id", null: false
+    t.string "reason"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["object_type", "object_id"], name: "index_canary_ignores_on_object_type_and_object_id"
+    t.index ["reviewer_id", "reviewer_type"], name: "index_canary_ignores_on_reviewer_id_and_reviewer_type"
+  end
+
   create_table "card_issue_records", force: :cascade do |t|
     t.integer "account_id"
     t.integer "user_id"
@@ -421,11 +432,24 @@ ActiveRecord::Schema.define(version: 2021_06_15_205111) do
     t.index ["idempotency_key"], name: "index_card_issue_records_on_idempotency_key", unique: true
   end
 
+  create_table "card_products", force: :cascade do |t|
+    t.string "card_front_image_file_id"
+    t.string "card_back_image_file_id"
+    t.string "status", null: false
+    t.string "modality", default: "physical", null: false
+    t.string "external_id", null: false
+    t.string "bank_client", default: "miser", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["external_id"], name: "index_card_products_on_external_id", unique: true
+    t.index ["status"], name: "index_card_products_on_status"
+  end
+
   create_table "cards", force: :cascade do |t|
     t.integer "account_id", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.string "status", default: "pending", null: false
+    t.string "status", default: "unactivated", null: false
     t.datetime "activated_at"
     t.datetime "last_transaction_at"
     t.integer "last_four", null: false
@@ -433,9 +457,17 @@ ActiveRecord::Schema.define(version: 2021_06_15_205111) do
     t.integer "user_id", null: false
     t.boolean "demo", default: false, null: false
     t.string "bank_client", default: "miser", null: false
+    t.integer "card_product_id"
+    t.boolean "pin_is_set", default: false, null: false
+    t.datetime "terminated_at"
+    t.string "termination_reason"
+    t.datetime "first_transaction_at"
     t.index ["account_id"], name: "index_cards_on_account_id"
+    t.index ["activated_at"], name: "index_cards_on_activated_at"
+    t.index ["card_product_id"], name: "index_cards_on_card_product_id"
     t.index ["demo"], name: "index_cards_on_demo"
     t.index ["last_transaction_at"], name: "index_cards_on_last_transaction_at"
+    t.index ["status"], name: "index_cards_on_status"
     t.index ["tp_id"], name: "index_cards_on_tp_id", unique: true
     t.index ["user_id"], name: "index_cards_on_user_id"
   end
@@ -728,14 +760,15 @@ ActiveRecord::Schema.define(version: 2021_06_15_205111) do
   end
 
   create_table "error_logs", force: :cascade do |t|
-    t.integer "source_id", null: false
-    t.string "source_type", null: false
+    t.integer "source_id"
+    t.string "source_type"
     t.text "message", null: false
     t.string "location"
     t.datetime "reviewed_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.jsonb "data", default: {}, null: false
+    t.boolean "no_notify", default: false
     t.index ["reviewed_at"], name: "index_error_logs_on_reviewed_at"
     t.index ["source_id", "source_type"], name: "index_error_logs_on_source_id_and_source_type"
   end

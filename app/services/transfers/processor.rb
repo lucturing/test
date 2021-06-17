@@ -150,10 +150,12 @@ module Transfers
 
       if transfer.recurring_transfer&.active?
         transfer.recurring_transfer.create_next_transfer
-        RecurringTransfers::EnsureNextTransferExistsJob.perform_later(
-          id: transfer.recurring_transfer_id
+        Canary::Feeder.trigger(
+          'recurring_transfers.next_instance_checker',
+          { id: transfer.recurring_transfer_id }
         )
       end
+
       DigestAssigner.new(transfer: transfer).process
 
       if transfer.context == PaySomeone::Query::CONTEXT &&

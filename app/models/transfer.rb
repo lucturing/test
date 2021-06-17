@@ -107,33 +107,32 @@ class Transfer < ApplicationRecord
 
   class << self
     def enqueue_ready_standard_transfers
-      book_count = 0
-      external_count = 0
+      book_ids = 0
+      external_ids = 0
 
       unprocessed.not_canceled.standard.where('process_on <= ?', Date.today)
         .find_each do |xfer|
         if xfer.transfer_type == :book
-          book_count += 1
+          book_ids << xfer.id
         else
-          external_count += 1
+          external_ids << xfer.id
         end
 
         Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
       end
 
-      canceled.where.not(recurring_transfer_id: nil).where(
-        process_on: [1.day.ago.to_date, Date.today]
-      ).pluck(:recurring_transfer_id).map do |id|
-        RecurringTransfers::EnsureNextTransferExistsJob.perform_later(id: id)
-      end
+      Canary::Feeder.trigger(
+        'transfers.standard_batch_enqueued',
+        { book_ids: book_ids, external_ids: external_ids }
+      )
 
-      SlackNotifier.send(
-        "Standard Transfers processed:\n#{
-          external_count
-        } Standard transfers submitted to Treasury\n#{
-          book_count
-        } book transfers processed by Zeta",
-        eng: ENV['SERVER_ENV'] != 'production'
+      canceled_recurring_instance_ids =
+        canceled.where.not(recurring_transfer_id: nil).where(
+          process_on: [1.day.ago.to_date, Date.today]
+        ).pluck(:id)
+      Canary::Feeder.trigger(
+        'transfers.standard_batch_canceled_check',
+        { ids: canceled_recurring_instance_ids, async: true }
       )
     end
 
@@ -143,12 +142,9 @@ class Transfer < ApplicationRecord
       xfers.find_each do |xfer|
         Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
       end
-
-      SlackNotifier.send(
-        "Sameday Transfers processed:\n#{
-          xfers.count
-        } SAMEDAY transfers submitted to Treasury",
-        eng: ENV['SERVER_ENV'] != 'production'
+      Canary::Feeder.trigger(
+        'transfers.sameday_batch_enqueued',
+        { ids: xfers.pluck(:id) }
       )
     end
 
@@ -344,9 +340,10 @@ class Transfer < ApplicationRecord
       )
     end
     if recurring_transfer_id
-      RecurringTransfers::EnsureNextTransferExistsJob.set(
-        wait_until: 5.minutes.from_now
-      ).perform_later(id: recurring_transfer_id)
+      Canary::Feeder.trigger(
+        'recurring_transfers.next_instance_checker',
+        { id: recurring_transfer_id }
+      )
     end
   end
 

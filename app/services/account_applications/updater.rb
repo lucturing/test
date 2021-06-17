@@ -86,7 +86,7 @@ module AccountApplications
         unless Account.not_demo.where(tp_id: response.data.account_id).exists?
           ErrorLog.create(
             data: { account_application_id: account_application.id },
-            location: 'AccountApplications#Updater',
+            location: self.class.name,
             message: 'Account could not be created.',
             source: account_application
           )

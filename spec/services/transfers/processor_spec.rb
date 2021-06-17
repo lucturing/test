@@ -196,9 +196,10 @@ RSpec.describe Transfers::Processor do
           day_one: Date.today.day
         )
       xfer.update(recurring_transfer: rt)
-      expect(RecurringTransfers::EnsureNextTransferExistsJob).to receive(
-        :perform_later
-      ).with(id: rt.id)
+      expect(Canary::Feeder).to receive(:trigger).with(
+        'recurring_transfers.next_instance_checker',
+        { id: rt.id }
+      ).and_call_original
       subject.process
     end
 
@@ -214,7 +215,7 @@ RSpec.describe Transfers::Processor do
           deleted_at: Time.now.utc
         )
       xfer.update(recurring_transfer: rt)
-      expect(rt).to_not receive(:create_next_transfer)
+      expect(Canary::Feeder).to_not receive(:trigger)
       subject.process
     end
 

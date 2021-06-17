@@ -149,7 +149,7 @@ module Transactions
 
     def log(msg, tx)
       ErrorLog.create(
-        source: tx, message: msg, location: 'Transactions::Upserter#process'
+        source: tx, message: msg, location: "#{self.class.name}#process"
       )
     end
 
