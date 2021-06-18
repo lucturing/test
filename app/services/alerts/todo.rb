@@ -27,7 +27,9 @@ module Alerts
       payment_returned: 'Try again',
       pmf_survey_triggered: 'Share feedback',
       set_bill_reserve_reminder: "Ok. Let's do it!",
-      transfer_errored: 'Add more funds',
+      transfer_canceled_nsf: 'Try again',
+      transfer_canceled: 'View transfer',
+      transfer_errored: 'View transfer',
       transfer_returned: 'View transfer'
     }.with_indifferent_access.freeze
 

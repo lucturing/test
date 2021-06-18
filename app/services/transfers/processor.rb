@@ -55,19 +55,17 @@ module Transfers
       end
     end
 
-    def notify_user_of_cancellation
+    def notify_user_of_cancellation(nsf: false)
       ActivityEvent.create(
         user: transfer.creator,
-        event: Activity::Transfers::Errored::EVENT,
+        event:
+          if nsf
+            Activity::Transfers::CanceledNsf::EVENT
+          else
+            Activity::Transfers::Canceled::EVENT
+          end,
         meta: { id: transfer.id }
       )
-      if transfer.creator.partner
-        ActivityEvent.create(
-          user: transfer.creator.partner,
-          event: Activity::Transfers::Errored::EVENT,
-          meta: { id: transfer.id }
-        )
-      end
     end
 
     def handler
@@ -117,11 +115,13 @@ module Transfers
       transfer.update(status: 'submitting')
       begin
         handler.new(transfer: transfer).process
-      rescue FailedTransferError => e
+      rescue FailedTransferError, ProcessingError => e
+        notify_user_of_cancellation
         raise e if raise_errors
-      rescue InsufficientGoalFundsError, AlreadyProcessedError => e
+      rescue InsufficientGoalFundsError => e
+        notify_user_of_cancellation(nsf: true)
         raise e if raise_errors
-      rescue ProcessingError => e
+      rescue AlreadyProcessedError => e
         raise e if raise_errors
       rescue WillRetryProcessingError
         @will_retry = ENV['SERVER_ENV'] == 'preprod' ? false : true

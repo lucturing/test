@@ -23,16 +23,9 @@ module Transfers
         )
         ActivityEvent.create(
           user: transfer.creator,
-          event: Activity::Transfers::Errored::EVENT,
+          event: Activity::Transfers::Canceled::EVENT,
           meta: { id: transfer.id }
         )
-        if transfer.creator.partner
-          ActivityEvent.create(
-            user: transfer.creator.partner,
-            event: Activity::Transfers::Errored::EVENT,
-            meta: { id: transfer.id }
-          )
-        end
       end
     end
   end
