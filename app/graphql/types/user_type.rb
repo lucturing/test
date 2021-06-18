@@ -14,6 +14,7 @@ module Types
       @object.completed_onboarding_at&.iso8601
     end
     field :email, String, null: true
+    field :fbo_pending_migration, Types::FboPendingMigrationType, null: true
     field :features, [String], null: true
     field :first_name, String, null: true
     field :legal_first_name, String, null: true

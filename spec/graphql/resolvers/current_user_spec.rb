@@ -67,6 +67,11 @@ describe Resolvers::CurrentUser do
             teamName
             temporaryAuthToken
             userType
+
+            fboPendingMigration {
+              id
+              city
+            }
           }
         }
       GRAPHQL
@@ -101,7 +106,8 @@ describe Resolvers::CurrentUser do
             'userType' => user.user_type,
             'seenFtes' => user.seen_ftes,
             'teamName' => nil,
-            'temporaryAuthToken' => 'abc123'
+            'temporaryAuthToken' => 'abc123',
+            'fboPendingMigration' => nil
           }
         )
       end
