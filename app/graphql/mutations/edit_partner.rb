@@ -39,6 +39,12 @@ module Mutations
              Boolean,
              required: false,
              description: 'If we should skip address verification'
+    argument :mailing_city, String, required: false
+    argument :mailing_skip_address_verify, Boolean, required: false
+    argument :mailing_state, String, required: false
+    argument :mailing_street_address_1, String, required: false
+    argument :mailing_street_address_2, String, required: false
+    argument :mailing_zipcode, String, required: false
 
     field :user, Types::UserType, null: true, description: 'The updated partner'
     field :errors, [Types::ErrorType], null: true, description: 'Any errors'
@@ -168,36 +174,61 @@ module Mutations
         end
       end
 
-      to_update = {}
-      %i[street_address_1 city state zipcode date_of_birth].map do |key|
-        to_update[key] = args[key] if args[key].present?
-      end
-      if args[:street_address1].present?
-        to_update[:street_address_1] = args[:street_address1]
+      if args_includes_mailing_address?(args) &&
+           args[:mailing_skip_address_verify].to_s != 'true'
+        verified =
+          Address::Verifier.new(
+            street_address_one:
+              (
+                args[:mailing_street_address_1] ||
+                  args[:mailing_street_address1]
+              ),
+            city: args[:mailing_city],
+            state: args[:mailing_state],
+            zipcode: args[:mailing_zipcode]
+          ).verified?
+
+        if !verified
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [
+                error_response(
+                  'mailing_street_address_1',
+                  'is not a valid address'
+                )
+              ]
+            )
+          )
+        end
       end
 
-      if args[:street_address2].present?
-        to_update[:street_address_2] = args[:street_address2]
+      profile_args = args
+      if args[:first_name].present? &&
+           current_user.profile.legal_first_name.blank?
+        profile_args[:legal_first_name] = args[:first_name].strip
       end
 
-      if partner.profile&.legal_first_name.blank?
-        to_update[:legal_first_name] =
-          args[:first_name]&.strip || partner.pfm_user&.first_name
-      end
-
-      if args[:ssn].present?
-        to_update[:ssn] = args[:ssn]
-        to_update[:ssn_last_4] = args[:ssn].last(4)
-      end
-
-      partner.profile.update(to_update) if to_update.keys.size > 0
+      updater =
+        Users::ProfileUpdater.new(user: current_user, params: profile_args)
+      updater.update
+      current_user.reload
 
       return OpenStruct.new(user: partner, errors: [])
     end
 
     def args_includes_address?(args)
-      (args[:street_address_1].present? || args[:street_address1].present?) &&
-        args[:city].present? && args[:state].present? && args[:zipcode].present?
+      street = args[:street_address_1] || args[:street_address1]
+      (street.present?) && args[:city].present? && args[:state].present? &&
+        args[:zipcode].present?
+    end
+
+    def args_includes_mailing_address?(args)
+      (
+        args[:mailing_street_address_1].present? ||
+          args[:mailing_street_address1].present?
+      ) && args[:mailing_city].present? && args[:mailing_state].present? &&
+        args[:mailing_zipcode].present?
     end
   end
 end
