@@ -9,12 +9,6 @@ module Activity
         @transfer ||= Transfer.find_by(id: meta['id'])
       end
 
-      def alert_body
-        "There aren’t enough funds to complete your #{transfer_frequency}#{
-          cents_to_dollars_string transfer.amount_in_cents
-        } transfer. Add more funds and try again."
-      end
-
       def process
         unless transfer&.creator_id == user.id &&
                  transfer&.involved_account.present?
@@ -34,7 +28,7 @@ module Activity
           Alert.create(
             user: user,
             title: '⚠️ Alert: Transfer canceled',
-            subtitle: alert_body,
+            subtitle: 'Your transfer was canceled. Tap here for more info.',
             event: event,
             source: transfer,
             meta: meta.merge(grouping: 'transfers')
@@ -54,17 +48,6 @@ module Activity
 
       def process_async
         process
-      end
-
-      private
-
-      def transfer_frequency
-        if transfer.recurring_transfer_id
-          transfer.recurring_transfer.frequency.humanize(capitalize: false) +
-            ' '
-        else
-          nil
-        end
       end
     end
   end
