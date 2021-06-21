@@ -412,4 +412,43 @@ RSpec.describe User, type: :model do
       end
     end
   end
+
+  describe '#default_team_id' do
+    let(:user) { create :user }
+    let(:miser_account) do
+      create :account, bank_client: Vault::Client::TP_MISER_KEY
+    end
+    let(:fbo_account) do
+      create :account, bank_client: Vault::Client::TP_FBO_KEY
+    end
+
+    context 'when user has only a team w/DDA account' do
+      let!(:miser_team) do
+        create :team, members: [user], accounts: [miser_account]
+      end
+
+      it 'returns the miser teams id' do
+        expect(user.default_team_id).to eq miser_team.id
+      end
+    end
+
+    context 'when user has only a team w/FBO account' do
+      let!(:fbo_team) { create :team, members: [user], accounts: [fbo_account] }
+
+      it 'returns the fbo teams id' do
+        expect(user.default_team_id).to eq fbo_team.id
+      end
+    end
+
+    context 'when user has two teams, one w/DDA & one w/FBO account' do
+      let!(:miser_team) do
+        create :team, members: [user], accounts: [miser_account]
+      end
+      let!(:fbo_team) { create :team, members: [user], accounts: [fbo_account] }
+
+      it 'returns the fbo teams id' do
+        expect(user.default_team_id).to eq fbo_team.id
+      end
+    end
+  end
 end

@@ -54,6 +54,7 @@ class Types::QueryType < Types::BaseObject
         resolver: Resolvers::SegmentedCategoryTrackings
   field :spend_over_time, resolver: Resolvers::SpendOverTime
   field :statements, resolver: Resolvers::Statements
+  field :teams, resolver: Resolvers::Teams
   field :verify_address, resolver: Resolvers::VerifyAddress
   field :zipcode_autocomplete, resolver: Resolvers::ZipcodeAutocomplete
 

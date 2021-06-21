@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_06_17_155600) do
+ActiveRecord::Schema.define(version: 2021_06_17_170655) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1233,6 +1233,7 @@ ActiveRecord::Schema.define(version: 2021_06_17_155600) do
     t.string "name", null: false
     t.string "group_type"
     t.bigint "creator_id"
+    t.boolean "feature_limited", default: false
     t.index ["creator_id"], name: "index_teams_on_creator_id"
   end
 

@@ -296,6 +296,10 @@ class User < ApplicationRecord
     locked_at.present?
   end
 
+  def fully_closed?
+    accounts.closed.count == accounts.count
+  end
+
   def set_cohort
     active_cohort = Cohort.where(active: true).last
     self.cohort_id = active_cohort&.id
@@ -513,5 +517,13 @@ class User < ApplicationRecord
     end
 
     !fbo_pending_migration&.complete?
+  end
+
+  def default_team_id
+    fbo_team =
+      teams.joins(:accounts).find_by(
+        accounts: { bank_client: Vault::Client::TP_FBO_KEY }
+      )
+    (fbo_team || teams.first)&.id
   end
 end
