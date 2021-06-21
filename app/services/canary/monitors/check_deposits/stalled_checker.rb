@@ -5,7 +5,7 @@ module Canary
         def stalled
           @stalled ||=
             CheckDeposit.where(
-              created_at: 5.days.ago.beginning_of_day..3.days.ago.end_of_day
+              created_at: 5.days.ago.beginning_of_day..5.days.ago.end_of_day
             ).where.not(tp_status: %w[sent error]).where.not(
               id: CanaryIgnore.check_deposits.pluck(:id)
             )
