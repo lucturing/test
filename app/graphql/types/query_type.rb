@@ -68,6 +68,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_bills, resolver: Resolvers::Admin::Bills
   field :admin_bill_payments, resolver: Resolvers::Admin::BillPayments
   field :admin_bill_schedule, resolver: Resolvers::Admin::BillSchedule
+  field :admin_cards, resolver: Resolvers::Admin::Cards
   field :admin_card_issue_records, resolver: Resolvers::Admin::CardIssueRecords
   field :admin_category_trackings,
         resolver: Resolvers::Admin::AdminCategoryTrackings
