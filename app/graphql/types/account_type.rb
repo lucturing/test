@@ -8,7 +8,13 @@ module Types
           Int,
           null: true,
           description: 'The number of days the bill reserve indexes to'
+    field :card, Types::CardType, null: true
+    def card
+      @object.cards.where(user: current_user).order(created_at: :desc).first
+    end
+
     field :cards, [Types::CardType], null: true
+
     field :created_at, String, null: true
     def created_at
       @object.created_at&.iso8601
