@@ -495,7 +495,7 @@ class User < ApplicationRecord
   end
 
   def first_product
-    pfm_user.claimed_on && pfm_user.claimed_on < created_at ? 'MM' : 'JC'
+    pfm_user&.claimed_on && pfm_user&.claimed_on < created_at ? 'MM' : 'JC'
   end
 
   def sync_team
