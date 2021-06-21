@@ -50,9 +50,9 @@ RSpec.describe PendingDisbursements::ApplyJob, type: :job do
   end
 
   context 'with an id' do
-    it 'processes the pending disbursement' do
+    it 'processes the pending disbursements for the account' do
       expect(pd.processed_at).to eq nil
-      described_class.new.perform(id: pd.id)
+      described_class.new.perform(target_id: goal.id)
       expect(pd.reload.processed_at).to_not eq nil
     end
   end

@@ -33,7 +33,7 @@ module Activity
       end
 
       def alert_body
-        source = goal.goal_ledger_items.order(created_at: :desc).first&.source
+        source = goal.ledger_items.order(created_at: :desc).first&.source
 
         if source && source.is_a?(Tran) && source.credit? && source.transfer
           if source.transfer.creator_id == user.id

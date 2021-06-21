@@ -26,6 +26,7 @@ class Relationship < ApplicationRecord
 
   after_create :generate_categories
   after_commit :hive_subscribe, if: :should_update_hive?
+  after_commit :upsert_team
   after_commit :touch_users
 
   class << self
@@ -58,6 +59,21 @@ class Relationship < ApplicationRecord
   def hive_subscribe
     user_ids.map do |user_id|
       Users::HiveSubscribeJob.perform_later(id: user_id)
+    end
+  end
+
+  def upsert_team
+    existing_team = primary_user.teams.first
+    team_name = existing_team&.name || primary_user.team_name
+
+    if team_name.present?
+      Teams::Upserter.new(
+        existing_team,
+        name: team_name,
+        accounts: primary_user.accounts,
+        members: users,
+        creator: primary_user
+      ).upsert
     end
   end
 end

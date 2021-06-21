@@ -180,7 +180,7 @@ module Mutations
         to_update[:street_address_2] = args[:street_address2]
       end
 
-      if partner.profile.legal_first_name.blank?
+      if partner.profile&.legal_first_name.blank?
         to_update[:legal_first_name] =
           args[:first_name]&.strip || partner.pfm_user&.first_name
       end

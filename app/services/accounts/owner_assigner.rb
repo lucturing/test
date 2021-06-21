@@ -9,10 +9,18 @@ module Accounts
 
     def process
       return false if AccountOwnership.exists?(account: account, user: user)
-      if account.account_ownerships.create(user: user).persisted?
+      ao = AccountOwnership.create(account: account, user: user)
+      if ao.persisted?
         update_bill_info
         Users::OwnerSyncJob.perform_later(
           account_id: account.id, user_id: user.id
+        )
+      else
+        ErrorLog.create(
+          data: { account_id: account.id, user_id: user.id },
+          location: self.class.name,
+          message: 'Owner could not be assigned to account',
+          source: account
         )
       end
     end

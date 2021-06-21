@@ -28,7 +28,8 @@ module Reports
           contact_data,
           application_data,
           engagement_data,
-          account_data
+          account_data,
+          { 'FBO Opted In' => user.fbo_pending_migration&.complete? || false }
         ].map { |d| h.merge!(d) }
         h
       end
@@ -47,7 +48,7 @@ module Reports
           'Relationship ID' => user.relationships.active.last&.id,
           'Partner Invited At' => user.invitations.last&.created_at&.to_date,
           'Partner Joined At' => user.partner&.created_at&.to_date,
-          'Primary is PFM' => user.pfm_user.env_initialized_on.present?,
+          'Primary is PFM' => user.pfm_user&.env_initialized_on.present?,
           'Partner is PFM' =>
             user.partner&.pfm_user&.env_initialized_on.present?,
           'Primary First Product' => user.first_product,

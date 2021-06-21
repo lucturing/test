@@ -7,7 +7,8 @@ class Feature
     'category_threshold_notif' => false,
     'bill_autopay' => false,
     'transaction_bill_matching' => false,
-    'alert_rollups_v2' => true
+    'alert_rollups_v2' => false,
+    'fbo_opt_in' => false
   }
 
   def self.all

@@ -10,11 +10,9 @@ module Activity
       end
 
       def alert_body
-        "There aren’t enough funds to complete #{
-          transfer.creator.first_name.possessive
-        } #{transfer_frequency}#{
+        "#{transfer.creator.first_name.possessive} #{transfer_frequency}#{
           cents_to_dollars_string transfer.amount_in_cents
-        } transfer."
+        } transfer was canceled."
       end
 
       def process

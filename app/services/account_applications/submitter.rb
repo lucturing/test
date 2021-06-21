@@ -54,11 +54,20 @@ module AccountApplications
         ErrorLog.create(
           source: account_application,
           data: { user_id: user.id, partner_id: partner.id },
-          location: 'AccountApplications::Submitter#process',
+          location: "#{self.class.name}#process",
           message: 'application_creation_failed'
         )
         return nil
       end
+
+      Canary::Feeder.trigger(
+        'account_applications.submission_checker',
+        {
+          id: account_application.id,
+          async: true,
+          wait_until: 5.minutes.from_now
+        }
+      )
 
       while account_application.tp_id.nil? && retry_count <= 5
         @response =
@@ -72,7 +81,7 @@ module AccountApplications
           ErrorLog.create(
             source: account_application,
             data: response.to_h,
-            location: 'AccountApplications::Submitter#process',
+            location: "#{self.class.name}#process",
             message: 'application_submission_failed'
           )
           @retry_count += 1

@@ -32,6 +32,7 @@ module Activity
       direct_deposit_reminder: Activity::Accounts::DirectDepositReminder,
       deposit_posted: Activity::Transfers::DepositPosted,
       external_account_unlinked: Activity::ExternalAccounts::Unlinked,
+      fbo_reminder: Activity::Accounts::FboReminder,
       first_ach_deposit_funds_available:
         Activity::Transfers::FirstDepositFundsAvailable,
       first_ach_deposit_posted: Activity::Transfers::FirstDepositPosted,
@@ -65,6 +66,8 @@ module Activity
       payment_returned: Activity::PaySomeone::Returned,
       pmf_survey_triggered: Activity::Users::PmfSurveyTriggered,
       set_bill_reserve_reminder: Activity::Accounts::SetBillReserveReminder,
+      transfer_canceled_nsf: Activity::Transfers::CanceledNsf,
+      transfer_canceled: Activity::Transfers::Canceled,
       transfer_errored: Activity::Transfers::Errored,
       transfer_returned: Activity::Transfers::Returned,
       use_card_reminder: Activity::Cards::UseCardReminder,

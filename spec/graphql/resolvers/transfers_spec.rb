@@ -71,6 +71,7 @@ describe Resolvers::Transfers do
               }
             }
             amountInCents
+            eligibleForRetry
           }
         }
       GRAPHQL
@@ -86,13 +87,15 @@ describe Resolvers::Transfers do
                       'id' => xfer.id.to_s,
                       'from' => { 'id' => xfer.from.id.to_s },
                       'to' => { 'id' => xfer.to.id.to_s },
-                      'amountInCents' => xfer.amount_in_cents
+                      'amountInCents' => xfer.amount_in_cents,
+                      'eligibleForRetry' => false
                     },
                     {
                       'id' => book_xfer.id.to_s,
                       'from' => { 'id' => book_xfer.from.id.to_s },
                       'to' => { 'id' => book_xfer.to.id.to_s },
-                      'amountInCents' => book_xfer.amount_in_cents
+                      'amountInCents' => book_xfer.amount_in_cents,
+                      'eligibleForRetry' => false
                     }
                   ]
     end

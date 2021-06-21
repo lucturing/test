@@ -20,9 +20,17 @@ module Maintenance
     def run_hourly
       if p_time.hour == TRANSFER_STANDARD_HOUR
         Transfers::StandardBatchJob.perform_later
+        Canary::Feeder.trigger(
+          'transfers.failed_submit_checker',
+          { async: true, wait_until: 15.minutes.from_now }
+        )
       end
       if p_time.hour == TRANSFER_SAMEDAY_HOUR
         Transfers::SamedayBatchJob.perform_later
+        Canary::Feeder.trigger(
+          'transfers.failed_submit_checker',
+          { async: true, wait_until: 15.minutes.from_now }
+        )
       end
       if p_time.hour == TRANSFER_DIGEST_HOUR
         Mailers::TransferDigestMailerJob.perform_later
@@ -81,7 +89,17 @@ module Maintenance
       Users::DirectDepositReminderJob.perform_later
       Users::HoldPeriodChangedJob.perform_later
       Transfers::DepositNotifierJob.perform_later
+      canary_daily
       true
+    end
+
+    def canary_daily
+      %w[
+        check_deposits.stalled_checker
+        check_deposits.failed_submit_checker
+        check_deposits.upstream_parity_checker
+        counterparties.auto_verification_checker
+      ].map { |task| Canary::Feeder.trigger(task, { async: true }) }
     end
 
     def run_account_updates

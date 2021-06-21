@@ -46,48 +46,7 @@ RSpec.describe Activity::Transfers::Errored do
 
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { '⚠️ Alert: Transfer canceled' }
-        let(:body) do
-          'There aren’t enough funds to complete your $123.45 transfer. Add more funds and try again.'
-        end
-        let(:meta) { event.meta.merge(grouping: 'transfers') }
-        let(:source) { transfer }
-      end
-
-      it_behaves_like 'an activity that creates a push notification' do
-        let(:title) { '⚠️ Alert: Transfer canceled' }
-        let(:body) { 'Tap for more details' }
-        let(:meta) do
-          event.meta.merge(alert_id: alert.id, grouping: 'transfers')
-        end
-        let(:no_rollup) { true }
-        let(:priority) { 'high' }
-      end
-    end
-
-    context 'for a recurring transfer' do
-      let(:recurring) do
-        build(
-          :recurring_transfer,
-          creator: user,
-          amount_in_cents: 12_345,
-          from: counterparty,
-          to: account,
-          frequency: 'semi_monthly'
-        )
-      end
-
-      before do
-        allow(ActivityEvent).to receive(:create)
-        expect(recurring).to receive(:create_next_transfer).and_return true
-        recurring.save
-        transfer.update(recurring_transfer_id: recurring.id)
-      end
-
-      it_behaves_like 'an activity that creates an alert' do
-        let(:title) { '⚠️ Alert: Transfer canceled' }
-        let(:body) do
-          'There aren’t enough funds to complete your semi monthly $123.45 transfer. Add more funds and try again.'
-        end
+        let(:body) { 'Your transfer was canceled. Tap here for more info.' }
         let(:meta) { event.meta.merge(grouping: 'transfers') }
         let(:source) { transfer }
       end
@@ -111,6 +70,10 @@ RSpec.describe Activity::Transfers::Errored do
           ).count
         }
       end
+    end
+
+    it_behaves_like 'it creates a todo alert' do
+      let(:cta) { 'View transfer' }
     end
   end
 end

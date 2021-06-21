@@ -16,9 +16,14 @@ describe Resolvers::AppKeys do
     it 'returns the expected response for a valid key' do
       allow(ENV).to receive(:fetch).with('MONEYPASS_KEY').and_return 'money'
       allow(ENV).to receive(:fetch).with('GOOGLE_MAPS_KEY').and_return 'maps'
+      allow(ENV).to receive(:fetch).with('TOKEN_ID_KEY').and_return 'tokenid'
       allow(SecureRandom).to receive(:hex).and_return 'good'
+
       expect(subject.resolve(zeta_app_key: app_key)).to eq OpenStruct.new(
-           id: 'good', moneypass: 'money', google_maps_key: 'maps'
+           id: 'good',
+           moneypass: 'money',
+           google_maps_key: 'maps',
+           token_id_key: 'tokenid'
          )
     end
   end
@@ -31,6 +36,7 @@ describe Resolvers::AppKeys do
             id
             moneypass
             googleMapsKey
+            tokenIdKey
           }
         }
       GRAPHQL
@@ -39,6 +45,7 @@ describe Resolvers::AppKeys do
     before do
       allow(ENV).to receive(:fetch).with('MONEYPASS_KEY').and_return 'money'
       allow(ENV).to receive(:fetch).with('GOOGLE_MAPS_KEY').and_return 'maps'
+      allow(ENV).to receive(:fetch).with('TOKEN_ID_KEY').and_return 'tokenid'
     end
 
     let(:response) do
@@ -50,6 +57,7 @@ describe Resolvers::AppKeys do
       expect(r['id']).to_not eq nil
       expect(r['moneypass']).to eq 'money'
       expect(r['googleMapsKey']).to eq 'maps'
+      expect(r['tokenIdKey']).to eq 'tokenid'
     end
   end
 end

@@ -33,7 +33,7 @@ module Rules
             )
           else
             ErrorLog.create(
-              location: 'Rules::Applier#apply_category',
+              location: "#{self.class.name}#apply_category",
               data: effect,
               message: 'Category no longer exists',
               source: rule
@@ -89,7 +89,7 @@ module Rules
       if tx.amount_in_cents < 0
         return false if tx.amount_in_cents.abs > goal.balance_in_cents
         li =
-          goal.goal_ledger_items.create(
+          goal.ledger_items.create(
             source: tx,
             credit_amount_in_cents: 0,
             debit_amount_in_cents: tx.amount_in_cents,
@@ -98,7 +98,7 @@ module Rules
           )
       else
         li =
-          goal.goal_ledger_items.create(
+          goal.ledger_items.create(
             source: tx,
             credit_amount_in_cents: tx.amount_in_cents,
             debit_amount_in_cents: 0,

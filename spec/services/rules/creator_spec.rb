@@ -34,7 +34,7 @@ RSpec.describe Rules::Creator do
     )
   end
   let(:bp) { bill.bill_payments.first }
-  let(:goal) { create(:goal, account: account, creator: user, users: [user]) }
+  let(:goal) { create(:goal, creator: user, account: account) }
 
   describe '#new' do
     it 'requires arguments' do
@@ -124,12 +124,9 @@ RSpec.describe Rules::Creator do
       end
 
       it 'records an error if the tx has a goal thats not yours (griefing)' do
-        other_user = create(:user)
+        other_user = create(:user, :with_account)
         goal2 =
-          create(
-            :goal,
-            account: account, creator: other_user, users: [other_user]
-          )
+          create(:goal, creator: other_user, account: other_user.main_account)
         tx.update(goal_id: goal2.id)
         expect { subject.create }.to change(Rule, :count).by(0)
         expect(subject.errors).to eq [{ goal_id: 'Must be one of your goals' }]

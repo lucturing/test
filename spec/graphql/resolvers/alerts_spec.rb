@@ -175,6 +175,7 @@ describe Resolvers::Alerts do
               :goal,
               user_ids: [user.id], nickname: 'hoorah', creator: user
             )
+
           a =
             create(
               :alert,

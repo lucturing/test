@@ -103,7 +103,7 @@ module BillPayments
                 "Bill payment registration error - #{err} - #{
                   response.data.to_s
                 }",
-              location: 'BillPayments::Creator#create'
+              location: "#{self.class.name}#create"
             )
             set_error('amount_in_cents', 'Payment could not be scheduled.')
           end
@@ -111,7 +111,7 @@ module BillPayments
           ErrorLog.create(
             source: bcp,
             message: "Bill payment registration error - #{response.data.to_s}",
-            location: 'BillPayments::Creator#create'
+            location: "#{self.class.name}#create"
           )
           set_error('amount_in_cents', 'Payment could not be scheduled.')
         end
