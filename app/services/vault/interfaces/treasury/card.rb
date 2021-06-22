@@ -11,6 +11,10 @@ module Vault
           )
         end
 
+        def get_marqeta_token(id:)
+          client.get(resource: "#{RESOURCE_SUFFIX}/#{id}/token")
+        end
+
         def all_for_owner(owner_id:)
           client.get(resource: "#{RESOURCE}/#{owner_id}/#{RESOURCE_SUFFIX}")
         end
@@ -21,6 +25,10 @@ module Vault
             data: { account_id: account_id, type: card_type },
             idempotency_key: idempotency_key
           )
+        end
+
+        def update(id:, params:)
+          client.patch(resource: "#{RESOURCE_SUFFIX}/#{id}", data: params)
         end
       end
     end
