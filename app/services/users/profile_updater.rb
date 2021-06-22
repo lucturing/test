@@ -39,15 +39,20 @@ module Users
     def update_address_fields
       handle_physical_address_updates if updated_physical_address_is_present?
 
-      if updated_mailing_address_is_present?
-        handle_mailing_address_updates
-      elsif mailing_address_is_empty?
+      handle_mailing_address_updates if updated_mailing_address_is_present?
+
+      # dont do this yet - we will when we expose mailing for partner in onboarding
+      # copy_physical_address_to_mailing
+      user.profile.save
+    end
+
+    def copy_physical_address_to_mailing(force: false)
+      if force || mailing_address_is_empty?
         MAILING_FIELDS.map do |field|
           user.profile[field] =
             user.profile.send(field.to_s.gsub('mailing_', '').to_sym)
         end
       end
-      user.profile.save
     end
 
     def handle_physical_address_updates
