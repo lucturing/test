@@ -305,32 +305,54 @@ class Account < ApplicationRecord
     @rules ||= Rule.for_account(self)
   end
 
-  def mark_first_ach_deposit_processed
-    return unless first_ach_deposit_processed_at.blank?
-    update(first_ach_deposit_processed_at: Time.current)
-    users.each do |u|
-      Notifications::Event.instrument(
-        Notifications::Event::FIRST_DEPOSIT_PROCESSED,
-        user: u
-      )
+  def generate_limit_restrictions
+    account_limits = %w[ach_credit ach_debit mrdc]
+
+    account_limits.map do |type|
+      creator =
+        Limits::Creator.new(
+          creator: self.users.first,
+          params: {
+            creator_notes: "automated #{type} limit",
+            limited_object_type: self.class.name,
+            limited_object_id: id,
+            limit_type: type == 'ach_credit' ? 'spend' : 'receive',
+            period: 'day',
+            amount_in_cents: type == 'ach_credit' ? 500_000 : 100_000,
+            activate_on: Time.current
+          }
+        )
+
+      creator.create
     end
-  end
 
-  def mark_first_ach_deposit_posted
-    return unless first_ach_deposit_posted_at.blank?
-    update(first_ach_deposit_posted_at: Time.current)
-  end
+    def mark_first_ach_deposit_processed
+      return unless first_ach_deposit_processed_at.blank?
+      update(first_ach_deposit_processed_at: Time.current)
+      users.each do |u|
+        Notifications::Event.instrument(
+          Notifications::Event::FIRST_DEPOSIT_PROCESSED,
+          user: u
+        )
+      end
+    end
 
-  def mark_first_ach_deposit_funds_available
-    return unless first_ach_deposit_available_at.blank?
-    update(first_ach_deposit_available_at: Time.current)
-  end
+    def mark_first_ach_deposit_posted
+      return unless first_ach_deposit_posted_at.blank?
+      update(first_ach_deposit_posted_at: Time.current)
+    end
 
-  def has_card_transactions?
-    trans.from_card.exists?
-  end
+    def mark_first_ach_deposit_funds_available
+      return unless first_ach_deposit_available_at.blank?
+      update(first_ach_deposit_available_at: Time.current)
+    end
 
-  def has_direct_deposit?
-    trans.direct_deposit.exists?
+    def has_card_transactions?
+      trans.from_card.exists?
+    end
+
+    def has_direct_deposit?
+      trans.direct_deposit.exists?
+    end
   end
 end

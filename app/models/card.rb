@@ -48,4 +48,24 @@ class Card < ApplicationRecord
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
   delegate :vault_client, to: :account
+
+  def generate_limit_restriction
+    return false unless activated_at
+    return false if status === 'frozen'
+
+    creator =
+      Limits::Creator.new(
+        creator: account.users.first,
+        params: {
+          creator_notes: 'automated card limit',
+          limited_object_type: self.class.name,
+          limited_object_id: id,
+          limit_type: 'spend',
+          period: 'day',
+          amount_in_cents: 50_000,
+          activate_on: Time.current
+        }
+      )
+    creator.create
+  end
 end

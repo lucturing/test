@@ -1,0 +1,78 @@
+# == Schema Information
+#
+# Table name: limit_restrictions
+#
+#  id                  :bigint           not null, primary key
+#  activate_on         :date             not null
+#  activated_at        :datetime
+#  amount_in_cents     :integer          not null
+#  creator_notes       :string           not null
+#  creator_type        :string           not null
+#  deactivate_on       :date
+#  deactivated_at      :datetime
+#  limit_type          :string           not null
+#  limited_object_type :string           not null
+#  period              :string           not null
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  creator_id          :integer          not null
+#  limited_object_id   :integer          not null
+#
+# Indexes
+#
+#  index_limit_restrictions_on_activate_on                      (activate_on)
+#  index_limit_restrictions_on_activated_at                     (activated_at)
+#  index_limit_restrictions_on_activated_at_and_deactivated_at  (activated_at,deactivated_at)
+#  index_limit_restrictions_on_deactivate_on                    (deactivate_on)
+#  index_limit_restrictions_on_deactivated_at                   (deactivated_at)
+#  index_limit_restrictions_on_limit_type                       (limit_type)
+#  index_limit_restrictions_on_period                           (period)
+#  limit_restrictions_type_lookup                               (limited_object_type,limited_object_id,limit_type)
+#
+class LimitRestriction < ApplicationRecord
+  belongs_to :limited_object, polymorphic: true
+  belongs_to :creator, polymorphic: true
+
+  validates_presence_of :activate_on,
+                        :amount_in_cents,
+                        :creator_notes,
+                        :creator_type,
+                        :creator_id,
+                        :limited_object_type,
+                        :limited_object_id,
+                        :limit_type,
+                        :period
+
+  validates :amount_in_cents,
+            numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+
+  has_paper_trail on: %i[update destroy], ignore: %i[created_at updated_at]
+
+  scope :not_deactivated, -> { where(deactivated_at: nil) }
+  scope :active,
+        -> { not_deactivated.where('activated_at >= ?', Time.current.utc) }
+
+  def activate!
+    return false if activate_on > Date.current
+    return false if deactivated_at
+    return false if deactivate_on <= Date.current
+    update(activated_at: activated_at || Time.current)
+  end
+
+  def deactivate!
+    return false if !activated_at
+    update(deactivated_at: deactivated_at || Time.current)
+  end
+
+  def reactivate!
+    return false if !deactivated_at
+    AdminLog.create(
+      action: 'LimitRestriction#Reactivate!',
+      params: self,
+      admin: current_admin,
+      ip_address: context.dig(:log_params, :ip_address),
+      browser: context.dig(:log_params, :browser)
+    )
+    update(deactivated_at: nil)
+  end
+end
