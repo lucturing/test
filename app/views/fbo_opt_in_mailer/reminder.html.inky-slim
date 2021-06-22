@@ -1,0 +1,72 @@
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      spacer{size="16"}
+      h1 Don’t forget! Opt-in today for access to our most requested features!
+      br
+      p Hi #{@user.first_name},
+      br
+      p 
+        | Great news - your Zeta Joint Account is getting upgraded! We've been listening to all of our users' insightful 
+        | feedback since launching, and we're excited to announce that we've designed a new set of features for you! 
+      p  
+        | To take advantage of these features, just take two minutes to 
+        a<>[href="#{@cta_url}"] confirm your info here and opt in to the new account.
+      h3 What new features will you get?
+      p Some of our most requested features will now get unlocked including:
+      ul
+        li Real-time transactions and alerts
+        li In-app card controls including activating, locking, and unlocking your card
+        li Virtual cards for instant spending and increased privacy
+        li More details on transactions like whose card was used, ability to edit pending transactions, and more
+        li Faster access to your money when funding your account
+        li 
+          | Fewer fees - you already have zero monthly fees and now we’re getting rid of overdraft and insufficient funds fees!
+      p This upgrade will also enable us to build future support for your extended team including kids, nannies and more.
+      h3 What do you need to do?
+      ol
+        li 
+          p
+            b
+              | <span aria-hidden="true" style="margin: -3px 2px;">
+              | <img height="16px" width="16px" style="display: inline-block" src="https://zeta-site-assets.s3.us-east-2.amazonaws.com/emoji/right-arrow.png" /> 
+              | </span>
+              | Opt-into this new account: 
+            | While our banking partner (Lending Club) and zero monthly fees are not changing, 
+            | this upgrade does require you to opt-into a new account structure. You can 
+            a<[href="#{@cta_url}"] do that today in less than 2 minutes here!
+        li 
+          p 
+            b
+              | <span aria-hidden="true" style="margin: -3px 2px;">
+              | <img height="16px" width="16px" style="display: inline-block;" src="https://zeta-site-assets.s3.us-east-2.amazonaws.com/emoji/credit-card.png" /> 
+              | </span>
+              | Get your new Limited Edition Zeta cards: 
+            | Once the new accounts are available, we’ll drop you a note to let you know, and 
+            | will ship your new Limited Edition cards. With this upgraded account, you will have a new account number. Of course, 
+            a<>[href="https://www.askzeta.com/help/upgrade"] your Zeta Concierge will work with you 1:1 to help transition everything over. 
+            | Before your cards arrive, you’ll be able to access a virtual card so you can use your upgraded account.
+        li
+          p 
+            b
+              | <span aria-hidden="true" style="margin: -3px 2px;">
+              | <img height="16px" width="16px" style="display: inline-block;" src="https://zeta-site-assets.s3.us-east-2.amazonaws.com/emoji/green-heart.png" /> 
+              | </span>
+              | Live #Zetalife 
+            | and manage your money as a team. The Zeta team is continually striving to make it easier for you and your team to spend and save for the things 
+            | that are most important to you. Enjoy the new features and functionality and please give us feedback so we can 
+            | improve your Zeta experience. 
+      h3 Anything else?
+      p 
+        | If you want to keep using Zeta Joint Cards you'll need to opt into the new account by #{@cutoff_date.to_s(:long_ordinal)}, so we want to make 
+        | sure you have all the information you need. Have other questions? We’ve included some more 
+        a<>[href="https://www.askzeta.com/help/upgrade"] background info and FAQs here 
+        | or feel free to reach out to your Zeta Concierge within the app and we’ll ensure your transition is a smooth one. 
+
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Get Started"}
+      p — The Zeta Team
+
+      spacer{size="16"}
+
+      = render partial: "mailer_shared/footer"
