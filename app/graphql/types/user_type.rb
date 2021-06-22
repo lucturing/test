@@ -34,6 +34,10 @@ module Types
     field :pending_partner_date_of_birth, String, null: true
     field :phone_number, String, null: true
     field :preferences, String, null: true
+    def preferences
+      (@object.preferences || {}).to_json
+    end
+
     field :profile, Types::ProfileType, null: true
     field :relationships, [Types::RelationshipType], null: true
     field :seen_ftes, [String], null: true
@@ -49,7 +53,8 @@ module Types
     end
     field :tp_id,
           String,
-          null: true, method: :last_person_application_external_id
+          null: true,
+          method: :last_person_application_external_id
 
     # FBO Migration
     field :requires_fbo_opt_in, Boolean, null: true
