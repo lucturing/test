@@ -67,10 +67,10 @@ class ExpoAdapter
               token: args[:to],
               push_rollup_id: rollup&.id
             )
-          when Exponent::Push::UnknownError
+          when Exponent::Push::UnknownError =>
             PushNotificationLog.create(
               payload: args,
-              response: { exception: err, response: response, action: 'none' },
+              response: { exception: error, response: response, action: 'none' },
               token: args[:to],
               push_rollup_id: rollup&.id
             )
