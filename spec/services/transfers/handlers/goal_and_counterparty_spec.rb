@@ -3,9 +3,7 @@ require 'rails_helper'
 RSpec.describe Transfers::Handlers::GoalAndCounterparty do
   let(:account) { create(:account, tp_id: '321cba') }
   let(:user) { account.users.first }
-  let(:goal) do
-    create(:goal, account: account, users: account.users, creator: user)
-  end
+  let(:goal) { create(:goal, account: account, creator: user) }
   let(:cp) { create(:counterparty, creator: user, tp_id: 'abc123') }
 
   let!(:xfer) do
@@ -49,22 +47,11 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       )
     end
 
-    it 'raises an error if the associated account cant be found' do
-      account.destroy
-      expect { subject.validate_transfer }.to raise_error(
-        Transfers::ProcessingError,
-        "Transfer #{xfer.id} could not locate the account to use"
-      )
-      expect(xfer.reload.error_message).to eq 'could not locate account'
-      expect(xfer.canceled_at).to_not eq nil
-      expect(xfer.canceled_by_user).to eq false
-    end
-
     it 'raises an error if the "from" is nil' do
       xfer.from = nil
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'from' must be an Goal or a Counterparty"
+        "'from' must be a Goal, Subaccount or a Counterparty"
       )
     end
 
@@ -72,7 +59,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       xfer.from = account
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'from' must be an Goal or a Counterparty"
+        "'from' must be a Goal, Subaccount or a Counterparty"
       )
       expect(xfer.reload.error_message).to eq 'invalid from_type'
       expect(xfer.canceled_at).to_not eq nil
@@ -83,7 +70,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       xfer.to = nil
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'to' must be an Goal or a Counterparty"
+        "'to' must be a Goal, Subaccount or a Counterparty"
       )
     end
 
@@ -91,7 +78,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       xfer.to = account
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'to' must be an Goal or a Counterparty"
+        "'to' must be a Goal, Subaccount or a Counterparty"
       )
       expect(xfer.reload.error_message).to eq 'invalid to_type'
       expect(xfer.canceled_at).to_not eq nil

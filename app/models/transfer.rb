@@ -107,33 +107,32 @@ class Transfer < ApplicationRecord
 
   class << self
     def enqueue_ready_standard_transfers
-      book_count = 0
-      external_count = 0
+      book_ids = 0
+      external_ids = 0
 
       unprocessed.not_canceled.standard.where('process_on <= ?', Date.today)
         .find_each do |xfer|
         if xfer.transfer_type == :book
-          book_count += 1
+          book_ids << xfer.id
         else
-          external_count += 1
+          external_ids << xfer.id
         end
 
         Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
       end
 
-      canceled.where.not(recurring_transfer_id: nil).where(
-        process_on: [1.day.ago.to_date, Date.today]
-      ).pluck(:recurring_transfer_id).map do |id|
-        RecurringTransfers::EnsureNextTransferExistsJob.perform_later(id: id)
-      end
+      Canary::Feeder.trigger(
+        'transfers.standard_batch_enqueued',
+        { book_ids: book_ids, external_ids: external_ids }
+      )
 
-      SlackNotifier.send(
-        "Standard Transfers processed:\n#{
-          external_count
-        } Standard transfers submitted to Treasury\n#{
-          book_count
-        } book transfers processed by Zeta",
-        eng: ENV['SERVER_ENV'] != 'production'
+      canceled_recurring_instance_ids =
+        canceled.where.not(recurring_transfer_id: nil).where(
+          process_on: [1.day.ago.to_date, Date.today]
+        ).pluck(:id)
+      Canary::Feeder.trigger(
+        'transfers.standard_batch_canceled_check',
+        { ids: canceled_recurring_instance_ids, async: true }
       )
     end
 
@@ -143,12 +142,9 @@ class Transfer < ApplicationRecord
       xfers.find_each do |xfer|
         Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
       end
-
-      SlackNotifier.send(
-        "Sameday Transfers processed:\n#{
-          xfers.count
-        } SAMEDAY transfers submitted to Treasury",
-        eng: ENV['SERVER_ENV'] != 'production'
+      Canary::Feeder.trigger(
+        'transfers.sameday_batch_enqueued',
+        { ids: xfers.pluck(:id) }
       )
     end
 
@@ -166,7 +162,7 @@ class Transfer < ApplicationRecord
 
     def external_for_account_on_hold(account:)
       Transfer.where(from_type: 'Counterparty', to: account).or(
-        Transfer.where(from_type: 'Counterparty', to: account.users.first.goals)
+        Transfer.where(from_type: 'Counterparty', to: account.goals)
       ).where(status: %w[pending sent]).where(
         'completion_estimate > ?',
         Date.today
@@ -288,9 +284,9 @@ class Transfer < ApplicationRecord
     return 'credit' if to_type == 'Counterparty'
     return 'debit' if from_type == 'Counterparty'
 
-    if from_type == 'Account' && to_type == 'Goal'
+    if from_type == 'Account' && to.is_a?(Subaccount)
       'credit'
-    elsif from_type == 'Goal' && to_type == 'Account'
+    elsif from.is_a?(Subaccount) && to_type == 'Account'
       'debit'
     else
       'credit'
@@ -303,9 +299,9 @@ class Transfer < ApplicationRecord
       to
     elsif from_type == 'Account'
       from
-    elsif to_type == 'Goal'
+    elsif to.is_a? Subaccount
       to.account
-    elsif from_type == 'Goal'
+    elsif from.is_a? Subaccount
       from.account
     else
       nil
@@ -344,14 +340,15 @@ class Transfer < ApplicationRecord
       )
     end
     if recurring_transfer_id
-      RecurringTransfers::EnsureNextTransferExistsJob.set(
-        wait_until: 5.minutes.from_now
-      ).perform_later(id: recurring_transfer_id)
+      Canary::Feeder.trigger(
+        'recurring_transfers.next_instance_checker',
+        { id: recurring_transfer_id }
+      )
     end
   end
 
   def book?
-    valid_transferrables = %w[Account Goal]
+    valid_transferrables = %w[Account Subaccount Goal]
     ![from_type, to_type].include?('Counterparty') &&
       from_type.in?(valid_transferrables) && to_type.in?(valid_transferrables)
   end
@@ -440,5 +437,21 @@ class Transfer < ApplicationRecord
 
   def external_withdrawal?
     external? && transfer_type == :debit
+  end
+
+  def eligible_for_retry?
+    return false unless status.in?(%w[error canceled])
+    return false if account.closed?
+    [from, to].map do |involved|
+      if involved.is_a?(Counterparty)
+        involved.usable?
+      elsif involved.is_a?(Account)
+        !involved.closed?
+      elsif involved.is_a? Goal
+        involved.active?
+      else
+        true
+      end
+    end.include?(false) == false
   end
 end

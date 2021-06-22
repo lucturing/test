@@ -13,7 +13,7 @@ module TypeMutators
           'billReserveTargetBalance' => balances.bill_reserve_target_balance,
           'billReserveBalance' => balances.bill_reserve_balance
         },
-        'cards' => [],
+        'card' => nil,
         'initiallyFundedAt' => obj.initially_funded_at&.iso8601,
         'productName' => obj.account_application.product
       }

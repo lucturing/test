@@ -1,6 +1,6 @@
 # == Schema Information
 #
-# Table name: goals
+# Table name: subaccounts
 #
 #  id                       :bigint           not null, primary key
 #  archived_at              :datetime
@@ -10,10 +10,11 @@
 #  funded_half_at           :datetime
 #  funded_quarter_at        :datetime
 #  funded_three_quarters_at :datetime
-#  goal_type                :string           not null
 #  nickname                 :string           not null
+#  purpose                  :string           not null
 #  target_amount_in_cents   :integer
 #  target_date              :date
+#  type                     :string
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
 #  account_id               :integer          not null
@@ -22,23 +23,39 @@
 #
 # Indexes
 #
-#  index_goals_on_account_id    (account_id)
-#  index_goals_on_completed_at  (completed_at)
-#  index_goals_on_target_date   (target_date)
+#  index_subaccounts_on_account_id    (account_id)
+#  index_subaccounts_on_completed_at  (completed_at)
+#  index_subaccounts_on_target_date   (target_date)
 #
 
 FactoryBot.define do
-  factory :goal do
-    goal_type { 'custom' }
+  factory :subaccount do
+    purpose { 'custom' }
     emoji { ['😳', '👠', '🤯', '🌝', '🐝', '🧑‍🌾', '🧖', nil].sample }
-    nickname { 'New Goal' }
+    nickname { 'New Subaccount' }
     target_amount_in_cents { 10_000 }
     target_date { 1.year.from_now.to_date }
     association :creator, factory: :user
     association :account
     after(:build) do |g|
-      unless g.user_ids.present?
-        g.update(users: [g.creator, create(:user, pfm_user: create(:pfm_user))])
+      g.update(account: g.creator.main_account) if g.account.blank?
+      unless g.account.blank? || g.account.user_ids.present?
+        g.account.update(
+          users: [g.creator, create(:user, pfm_user: create(:pfm_user))]
+        )
+      end
+    end
+
+    factory :goal, class: 'Goal' do
+      transient { user_ids { [] } }
+      nickname { 'New Goal' }
+
+      after(:build) do |g, evaluator|
+        if evaluator.user_ids.present?
+          user = User.find_by(id: evaluator.user_ids)
+          g.update(account: user.main_account) if user&.main_account.present?
+          g.account.update(user_ids: evaluator.user_ids)
+        end
       end
     end
   end

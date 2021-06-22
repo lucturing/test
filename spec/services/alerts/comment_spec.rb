@@ -51,7 +51,7 @@ RSpec.describe Alerts::Comment do
     let(:subject) do
       described_class.new(user: partner, comment: comment, meta: meta)
     end
-    
+
     context 'this is an admin alert' do
       let!(:conversation) { create(:conversation, subject: 'Your faces') }
 

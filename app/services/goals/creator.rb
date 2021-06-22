@@ -7,26 +7,22 @@ module Goals
                 :skip_autosave_validation_check,
                 :xfer_creator
 
-    def initialize(data:, user:, skip_autosave_validation_check: false)
+    def initialize(
+      data:, user:, account: nil, skip_autosave_validation_check: false
+    )
       @skip_autosave_validation_check = skip_autosave_validation_check
       @data_obj = OpenStruct.new(data.merge(creator_id: user.id))
       @user = user
       @errors = []
-      build
-      self
-    end
-
-    def build
-      @goal ||=
+      @goal =
         Goal.new(
           nickname: data_obj.nickname,
           emoji: data_obj.emoji,
-          goal_type: data_obj.goal_type,
+          purpose: data_obj.goal_type || data_obj.purpose,
           target_amount_in_cents: data_obj.target_amount_in_cents,
           target_date: data_obj.target_date,
           creator: user,
-          users: [user, user&.partner].compact,
-          account: goal_source_account
+          account: account || user.main_account
         )
     end
 

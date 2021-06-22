@@ -71,9 +71,7 @@ module Mutations
         ikey =
           begin
             IdempotencyKey.create(
-              key: ikey,
-              location: 'Mutations::EditTransaction',
-              user_id: current_user.id
+              key: ikey, location: self.class.name, user_id: current_user.id
             )
           rescue ActiveRecord::RecordNotUnique
             nil

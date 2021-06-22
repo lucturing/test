@@ -72,7 +72,7 @@ module Cards
     def sync_cards
       r = account.vault_client.card_api.all_for_owner(owner_id: owner_id)
       data = r.to_h.dig(:data, :data) || []
-      data.map { |card_info| create_card(card_info) }
+      data.map { |card_info| create_card(OpenStruct.new(card_info)) }
     end
 
     def create_card(data)

@@ -49,6 +49,7 @@ gem 'webpacker', '~> 4.0'
 gem 'wicked_pdf'
 gem 'will_paginate'
 gem 'redis-mutex'
+gem 'store_base_sti_class'
 
 group :development, :test do
   gem 'annotate'

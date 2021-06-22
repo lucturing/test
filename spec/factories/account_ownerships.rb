@@ -20,5 +20,6 @@ FactoryBot.define do
   factory :account_ownership do
     user_id { 1 }
     account_id { 1 }
+    role { 'owner' }
   end
 end

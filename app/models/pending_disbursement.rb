@@ -45,9 +45,13 @@ class PendingDisbursement < ApplicationRecord
 
   class << self
     def enqueue_eligible_disbursements
-      unprocessed.where(process_on: Date.today).pluck(:id).map do |id|
-        PendingDisbursements::ApplyJob.perform_later(id: id)
+      for_today_processing.group_by(&:target_id).map do |target_id, pds|
+        PendingDisbursements::ApplyJob.perform_later(target_id: target_id)
       end
+    end
+
+    def for_today_processing
+      where(process_on: Date.today).unprocessed
     end
   end
 
@@ -64,7 +68,7 @@ class PendingDisbursement < ApplicationRecord
 
   def apply_to_goal
     # sometimes users beat us to it with "Spend From" in UI
-    already_adjusted = target.goal_ledger_items.where(source: tran).present?
+    already_adjusted = target.ledger_items.where(source: tran).present?
     if already_adjusted
       update(error_message: 'Trans previously applied to goal')
       return false
@@ -78,14 +82,14 @@ class PendingDisbursement < ApplicationRecord
         )
         return false
       end
-      target.goal_ledger_items.create(
+      target.ledger_items.create(
         source: tran,
         credit_amount_in_cents: 0,
         debit_amount_in_cents: amount_in_cents,
         ending_balance_in_cents: target.balance_in_cents - amount_in_cents.abs
       )
     else
-      target.goal_ledger_items.create(
+      target.ledger_items.create(
         source: tran,
         credit_amount_in_cents: amount_in_cents,
         debit_amount_in_cents: 0,

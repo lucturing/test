@@ -24,6 +24,7 @@ class ErrorLog < ApplicationRecord
   after_create :notify_admin
 
   def notify_admin
+    return if no_notify
     SlackNotifier.send(message, eng: true)
   rescue StandardError
     true

@@ -81,7 +81,8 @@ RSpec.describe Transfer, type: :model do
       creator: user,
       amount_in_cents: 10_000,
       process_on: Date.today,
-      service: Transfer::DEFAULT_SERVICE
+      service: Transfer::DEFAULT_SERVICE,
+      account: account
     )
   end
 
@@ -89,6 +90,46 @@ RSpec.describe Transfer, type: :model do
     AccessibleCounterparty.create!(
       user: user, counterparty: cp, added_by_id: user.id
     )
+  end
+
+  describe '#eligible_for_retry?' do
+    it 'returns false if sent' do
+      subject.status = 'sent'
+      expect(subject.eligible_for_retry?).to eq false
+    end
+
+    it 'returns false for hold' do
+      subject.status = 'hold'
+      expect(subject.eligible_for_retry?).to eq false
+    end
+
+    it 'returns false for pending' do
+      subject.status = 'pending'
+      expect(subject.eligible_for_retry?).to eq false
+    end
+
+    context 'when canceled' do
+      before { subject.update(status: 'canceled') }
+
+      it 'returns true if the from and to are still good' do
+        expect(subject.eligible_for_retry?).to eq true
+      end
+
+      it 'returns false if the from and to are good but the account is closed' do
+        account.update(closed_at: Time.current)
+        expect(subject.eligible_for_retry?).to eq false
+      end
+
+      it 'returns false if the from is a goal and archived' do
+        goal.update(archived_at: Time.current)
+        expect(subject.eligible_for_retry?).to eq false
+      end
+
+      it 'returns false if the to is an account thats closed' do
+        account.update(closed_at: Time.current)
+        expect(subject.eligible_for_retry?).to eq false
+      end
+    end
   end
 
   describe '.unprocessed' do
@@ -112,9 +153,7 @@ RSpec.describe Transfer, type: :model do
         status: 'sent'
       )
     end
-    let(:goal) do
-      create(:goal, account: account, user_ids: account.user_ids, creator: user)
-    end
+    let(:goal) { create(:goal, account: account, creator: user) }
 
     let!(:xfer_for_account_goal) do
       create(

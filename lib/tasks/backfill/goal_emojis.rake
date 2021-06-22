@@ -14,7 +14,7 @@ namespace :backfill do
       'custom' => '💾'
     }
     Goal.find_each do |goal|
-      goal.update!(emoji: mapping[goal.goal_type]) if goal.emoji.blank?
+      goal.update!(emoji: mapping[goal.purpose]) if goal.emoji.blank?
     end
   end
 end

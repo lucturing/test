@@ -25,6 +25,7 @@ describe Resolvers::CurrentUser do
   end
 
   describe 'integration' do
+    let!(:team) { create :team, members: [user] }
     let(:query_type) { 'currentUser' }
     let(:query_string) do
       <<-GRAPHQL
@@ -76,7 +77,7 @@ describe Resolvers::CurrentUser do
       let(:response) { query(query_string, variables: {}, context: context) }
 
       it 'should return the expected response' do
-        user.update(preferences: { foo: 'bar' })
+        user.update(preferences: { foo: 'bar' }.to_json)
         expect_any_instance_of(PfmUser).to receive(
           :temporary_auth_token
         ).and_return 'abc123'
@@ -96,7 +97,7 @@ describe Resolvers::CurrentUser do
             'pendingPartnerLastName' => user.pending_partner_last_name,
             'pendingRelationshipStatus' => user.pending_relationship_status,
             'phoneNumber' => user.phone_number,
-            'preferences' => "{\"foo\":\"bar\"}",
+            'preferences' => '{"foo":"bar"}',
             'profile' => TypeMutators::Profile.present(user.profile),
             'userType' => user.user_type,
             'seenFtes' => user.seen_ftes,
