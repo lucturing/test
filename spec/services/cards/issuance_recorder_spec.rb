@@ -1,0 +1,171 @@
+require 'rails_helper'
+
+RSpec.describe Cards::IssuanceRecorder do
+  let(:account) { create(:account) }
+  let!(:user) { account.users.first }
+  let(:owner_id) { 'abc123' }
+
+  let(:subject) { described_class.new(account: account, user: user) }
+
+  before do
+    account.account_ownerships.find_by(user: user).update(tp_owner_id: 'abc123')
+  end
+
+  describe '#new' do
+    it 'requires a user and an account' do
+      expect { described_class.new }.to raise_error ArgumentError
+      expect { subject }.to_not raise_error
+    end
+  end
+
+  describe '#issuance_idempotency_key' do
+    it 'returns an encoded key as expected' do
+      expect(
+        subject.issuance_idempotency_key(owner_id: owner_id, count: 0)
+      ).to eq Base64.encode64('card-issuance-abc123-0')
+    end
+
+    it 'raises an error if the owner id isnt present' do
+      expect {
+        subject.issuance_idempotency_key(owner_id: '', count: 0)
+      }.to raise_error MissingRequiredFieldError
+    end
+  end
+
+  describe '#issue_first_card' do
+    context 'when the user has an owner id stored' do
+      it 'creates a card issue record with the appropriate idem key' do
+        expect { subject.issue_first_card }.to change(CardIssueRecord, :count)
+          .by(1)
+        cir = CardIssueRecord.last
+        expect(cir.user).to eq user
+        expect(cir.account).to eq account
+        expect(cir.idempotency_key).to eq Base64.encode64(
+             'card-issuance-abc123-0'
+           )
+      end
+
+      it 'does nothing if the user is already issued their first card' do
+        expect { subject.issue_first_card }.to change(
+          user.card_issue_records,
+          :count
+        ).by(1)
+        expect { subject.issue_first_card }.to change(
+          user.card_issue_records,
+          :count
+        ).by(0)
+      end
+    end
+
+    context 'when this runs before an owner id is set' do
+      before { account.account_ownerships.update_all(tp_owner_id: nil) }
+
+      it 'attempts to sync the owner ids' do
+        sync = Users::OwnerSync.new(account: account, user: user)
+        expect(sync).to receive(:process)
+        expect(Users::OwnerSync).to receive(:new).with(
+          account: account, user: user
+        ).and_return sync
+        subject.issue_first_card
+      end
+
+      it 'notifies slack if it cant be syncd' do
+        sync = Users::OwnerSync.new(account: account, user: user)
+        expect(sync).to receive(:process)
+        expect(Users::OwnerSync).to receive(:new).with(
+          account: account, user: user
+        ).and_return sync
+        expect(SlackNotifier).to receive(:send).with(
+          "Account ##{account.id} could not issue cards to User ##{
+            user.id
+          } - tp_person_id is nil",
+          eng: true
+        )
+        subject.issue_first_card
+      end
+    end
+  end
+
+  describe '#issue_new_card' do
+    it 'records errors if the user already has an active card for this account' do
+      create(:card, user: user, account: account, status: 'active')
+      expect(subject.issue_new_card).to eq false
+      expect(subject.errors).to eq [
+           { user: 'Already has an active card for this account' }
+         ]
+    end
+
+    it 'records errors if the user already has a suspended card for this account' do
+      create(:card, user: user, account: account, status: 'suspended')
+      expect(subject.issue_new_card).to eq false
+      expect(subject.errors).to eq [
+           { user: 'Already has an active card for this account' }
+         ]
+    end
+
+    it 'records errors if the user already has an unactivated card for this account' do
+      create(:card, user: user, account: account, status: 'unactivated')
+      expect(subject.issue_new_card).to eq false
+      expect(subject.errors).to eq [
+           { user: 'Already has an active card for this account' }
+         ]
+    end
+
+    it 'records errors if the user already had a card issue record generated in the last few minutes (stop fast retries)' do
+      create(
+        :card_issue_record,
+        user: user, account: account, idempotency_key: '1234568'
+      )
+      expect(subject.issue_new_card).to eq false
+      expect(subject.errors).to eq [
+           {
+             user: 'Too many cards issued for this user in the last 3 minutes.'
+           }
+         ]
+    end
+
+    it 'records an error if the user doesnt have an owner id and notifies slack' do
+      account.account_ownerships.update_all(tp_owner_id: nil)
+      expect(SlackNotifier).to receive(:send).with(
+        "Account ##{account.id} could not issue cards to User ##{
+          user.id
+        } - tp_person_id is nil",
+        eng: true
+      )
+      expect(subject.issue_new_card).to eq false
+      expect(subject.errors).to eq [
+           { user: 'Does not have a valid owner ID to issue a card to' }
+         ]
+    end
+
+    it 'issues a new card if the user has no cards' do
+      expect { subject.issue_new_card }.to change(CardIssueRecord, :count).by(1)
+      cir = CardIssueRecord.last
+      expect(cir.user).to eq user
+      expect(cir.account).to eq account
+      expect(cir.idempotency_key).to eq Base64.encode64(
+           'card-issuance-abc123-0'
+         )
+    end
+
+    it 'issues a new card if the users existing card is terminated' do
+      old_cir =
+        create(
+          :card_issue_record,
+          user: user,
+          account: account,
+          idempotency_key: 'old',
+          created_at: 10.minutes.ago
+        )
+      card = create(:card, user: user, account: account, status: 'terminated')
+      expect { subject.issue_new_card }.to change(CardIssueRecord, :count).by(1)
+      expect(subject.errors).to eq []
+      cir = CardIssueRecord.last
+      expect(cir.user).to eq user
+      expect(cir.account).to eq account
+      expect(cir.idempotency_key).to eq Base64.encode64(
+           'card-issuance-abc123-1'
+         )
+    end
+  end
+end

@@ -135,7 +135,7 @@ RSpec.describe Transfers::Processor do
       expect(xfer.error_message).to eq 'account is locked'
       expect(
         xfer.creator.activity_events.where(
-          event: Activity::Transfers::Errored::EVENT
+          event: Activity::Transfers::Canceled::EVENT
         ).count
       ).to eq 1
     end

@@ -45,9 +45,13 @@ class PendingDisbursement < ApplicationRecord
 
   class << self
     def enqueue_eligible_disbursements
-      unprocessed.where(process_on: Date.today).pluck(:id).map do |id|
-        PendingDisbursements::ApplyJob.perform_later(id: id)
+      for_today_processing.group_by(&:target_id).map do |target_id, pds|
+        PendingDisbursements::ApplyJob.perform_later(target_id: target_id)
       end
+    end
+
+    def for_today_processing
+      where(process_on: Date.today).unprocessed
     end
   end
 

@@ -4,19 +4,14 @@ module Types
 
     field :id, ID, null: true
     field :account, Types::AccountType, null: true
-    field :activated_at, String, null: true
-    def activated_at
-      @object.activated_at&.iso8601
-    end
-
-    field :created_at, String, null: true
-    def created_at
-      @object.created_at&.iso8601
-    end
-
+    field :activated_at, GraphQL::Types::ISO8601Date, null: true
+    field :bank_client, String, null: true
+    field :created_at, GraphQL::Types::ISO8601Date, null: true
     field :last_four, Int, null: true
+    field :pin_is_set, Boolean, null: true
     field :status, String, null: true
-
+    field :terminated_at, GraphQL::Types::ISO8601Date, null: true
+    field :termination_reason, String, null: true
     field :user, Types::UserType, null: true
   end
 end

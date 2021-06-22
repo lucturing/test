@@ -34,9 +34,7 @@ RSpec.describe Activity::Accounts::FboReminder do
 
     context 'user still needs to opt in' do
       it_behaves_like 'an activity that creates an alert' do
-        let(:title) do
-          '⚠️ Alert: Opt-in today to get access to our most requested features!'
-        end
+        let(:title) { '⚠️ Alert: Upgrade your account' }
         let(:body) do
           'Take two minutes to confirm your info and upgrade your account.'
         end
@@ -44,9 +42,7 @@ RSpec.describe Activity::Accounts::FboReminder do
       end
 
       it_behaves_like 'an activity that creates a push notification' do
-        let(:title) do
-          '⚠️ Alert: Opt-in today to get access to our most requested features!'
-        end
+        let(:title) { '⚠️ Alert: Upgrade your account' }
         let(:body) do
           'Take two minutes to confirm your info and upgrade your account.'
         end

@@ -4,7 +4,7 @@ module Canary
       def sameday_batch_enqueued
         Escalations::Slack.notify(
           "Sameday Transfers processed:\n#{
-            args.ids.count
+            args.ids&.count
           } SAMEDAY transfers submitted to Treasury",
           channel: :cx
         )
@@ -13,9 +13,9 @@ module Canary
       def standard_batch_enqueued
         Escalations::Slack.notify(
           "Standard Transfers processed:\n#{
-            args.external_count
+            args.external_ids&.count
           } Standard transfers submitted to Treasury\n#{
-            args.book_count
+            args.book_ids&.count
           } book transfers processed by Zeta",
           channel: :cx
         )

@@ -9,10 +9,7 @@ module Types
     end
 
     field :accounts, [Types::AccountType], null: true
-    field :completed_onboarding_at, String, null: true
-    def completed_onboarding_at
-      @object.completed_onboarding_at&.iso8601
-    end
+    field :completed_onboarding_at, GraphQL::Types::ISO8601DateTime, null: true
     field :email, String, null: true
     field :fbo_pending_migration, Types::FboPendingMigrationType, null: true
     field :features, [String], null: true
@@ -23,10 +20,9 @@ module Types
     end
     field :global_id, String, null: true
 
-    field :locked_at, String, null: true
-    def locked_at
-      @object.locked_at&.iso8601
-    end
+    field :locked_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :fraud_locked, Boolean, null: true, method: :locked?
+    field :fully_closed, Boolean, null: true, method: :fully_closed?
 
     field :invitations, [Types::InvitationType], null: true
     field :last_name, String, null: true
@@ -38,19 +34,10 @@ module Types
     field :pending_partner_date_of_birth, String, null: true
     field :phone_number, String, null: true
     field :preferences, String, null: true
-    def preferences
-      @object.preferences.to_json
-    end
-
     field :profile, Types::ProfileType, null: true
     field :relationships, [Types::RelationshipType], null: true
     field :seen_ftes, [String], null: true
-
-    field :sent_love_note_at, String, null: true
-    def sent_love_note_at
-      @object.sent_love_note_at&.iso8601
-    end
-
+    field :sent_love_note_at, GraphQL::Types::ISO8601DateTime, null: true
     field :team_name, String, null: true
     field :temporary_auth_token, String, null: true
     field :timezone, String, null: true

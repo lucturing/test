@@ -66,6 +66,8 @@ module Activity
       payment_returned: Activity::PaySomeone::Returned,
       pmf_survey_triggered: Activity::Users::PmfSurveyTriggered,
       set_bill_reserve_reminder: Activity::Accounts::SetBillReserveReminder,
+      transfer_canceled_nsf: Activity::Transfers::CanceledNsf,
+      transfer_canceled: Activity::Transfers::Canceled,
       transfer_errored: Activity::Transfers::Errored,
       transfer_returned: Activity::Transfers::Returned,
       use_card_reminder: Activity::Cards::UseCardReminder,

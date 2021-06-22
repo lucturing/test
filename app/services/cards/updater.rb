@@ -1,0 +1,133 @@
+module Cards
+  class Updater
+    attr_reader :card, :user, :errors
+
+    def initialize(card:, user:)
+      @card = card
+      @user = user
+      @errors = []
+
+      unless card.user_id == user.id
+        raise Exception.new(
+                "User ##{user.id} cannot interact with Card ##{card.id}"
+              )
+      end
+    end
+
+    def valid_status_transition?
+      (card.status == 'active' && new_status == 'suspended') ||
+        (card.status == 'suspended' && new_status == 'active') ||
+        (card.status == 'unactivated' && new_status == 'active')
+    end
+
+    def update_status(new_status:, skip_notification: false)
+      params = {}
+      if valid_status_transition?
+        params[:status] = new_status
+      else
+        @errors << {
+          status: "Cannot be changed from #{card.status} to #{new_status}"
+        }
+      end
+
+      return false unless params[:status].present?
+
+      activity_event_name =
+        if card.status == 'unactivated' && new_status == 'active'
+          'card_activated'
+        elsif new_status == 'suspended'
+          'card_frozen'
+        elsif card.status == 'suspended' && new_status == 'active'
+          'card_unfrozen'
+        end
+
+      response =
+        card.vault_client.card_api.update(id: card.tp_id, params: params)&.data
+
+      if response&.data&.fetch('id', nil)
+        card.update(status: response.data['status'])
+        if activity_event_name && !skip_notification
+          ActivityEvent.create(
+            user: user,
+            event: activity_event_name,
+            meta: {
+              id: card.id
+            }
+          )
+        end
+      else
+        @errors << {
+          status: 'Status could not be changed. Please try again later.'
+        }
+        return false
+      end
+    end
+
+    def set_pin(pin:)
+      unless pin && pin.to_s.length == 4 && pin.is_a?(Integer)
+        @errors << { pin: 'Your pin must be 4 digits.' }
+        return false
+      end
+
+      response =
+        card
+          .vault_client
+          .card_api
+          .update(id: card.tp_id, params: { pin: pin })
+          &.data
+
+      if response && response.data && response.data['id']
+        return card.update(pin_is_set: response.data['pin_is_set'])
+      else
+        @errors << { pin: 'Pin could not be set. Please try again later.' }
+        return false
+      end
+    end
+
+    def terminate(reason:, issue_new_card: false)
+      unless reason.in?(Card::TERMINATION_REASONS)
+        @errors << { reason: 'Must be a valid termination reason.' }
+        return false
+      end
+
+      response =
+        card
+          .vault_client
+          .card_api
+          .update(id: card.tp_id, params: { status: 'terminated' })
+          &.data
+      if response && response.data && response.data['id']
+        card.update(status: response.data['status'], termination_reason: reason)
+
+        if issue_new_card
+          issuer =
+            Cards::IssuanceRecorder.new(user: user, account: card.account)
+          cir = issuer.issue_new_card
+          if issuer.errors.present?
+            @errors = issuer.errors
+            return false
+          elsif !cir.persisted?
+            @errors << {
+              status:
+                "Card was canceled, but its replacement couldn't be issued. Please contact your Concierge."
+            }
+            return false
+          end
+        end
+
+        ActivityEvent.create(
+          user: user,
+          event: "card_#{reason}",
+          meta: {
+            id: card.id
+          }
+        )
+      else
+        @errors << {
+          status: 'Card could not be canceled. Please try again later.'
+        }
+        return false
+      end
+    end
+  end
+end

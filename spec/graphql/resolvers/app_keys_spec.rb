@@ -9,7 +9,11 @@ describe Resolvers::AppKeys do
     it 'returns an empty response for an invalid key' do
       allow(SecureRandom).to receive(:hex).and_return 'good'
       expect(subject.resolve(zeta_app_key: 'yay!')).to eq OpenStruct.new(
-           id: 'good', moneypass: '', google_maps_key: ''
+           id: 'good',
+           moneypass: '',
+           google_maps_key: '',
+           global_waitlist_on: true,
+           token_id_key: ''
          )
     end
 
@@ -17,12 +21,17 @@ describe Resolvers::AppKeys do
       allow(ENV).to receive(:fetch).with('MONEYPASS_KEY').and_return 'money'
       allow(ENV).to receive(:fetch).with('GOOGLE_MAPS_KEY').and_return 'maps'
       allow(ENV).to receive(:fetch).with('TOKEN_ID_KEY').and_return 'tokenid'
+      allow(ENV).to receive(:fetch).with(
+        'GLOBAL_WAITLIST_ON',
+        false
+      ).and_return 'true'
       allow(SecureRandom).to receive(:hex).and_return 'good'
 
       expect(subject.resolve(zeta_app_key: app_key)).to eq OpenStruct.new(
            id: 'good',
            moneypass: 'money',
            google_maps_key: 'maps',
+           global_waitlist_on: true,
            token_id_key: 'tokenid'
          )
     end
@@ -36,6 +45,7 @@ describe Resolvers::AppKeys do
             id
             moneypass
             googleMapsKey
+            globalWaitlistOn
             tokenIdKey
           }
         }
@@ -46,6 +56,10 @@ describe Resolvers::AppKeys do
       allow(ENV).to receive(:fetch).with('MONEYPASS_KEY').and_return 'money'
       allow(ENV).to receive(:fetch).with('GOOGLE_MAPS_KEY').and_return 'maps'
       allow(ENV).to receive(:fetch).with('TOKEN_ID_KEY').and_return 'tokenid'
+      allow(ENV).to receive(:fetch).with(
+        'GLOBAL_WAITLIST_ON',
+        false
+      ).and_return 'true'
     end
 
     let(:response) do
@@ -57,6 +71,7 @@ describe Resolvers::AppKeys do
       expect(r['id']).to_not eq nil
       expect(r['moneypass']).to eq 'money'
       expect(r['googleMapsKey']).to eq 'maps'
+      expect(r['globalWaitlistOn']).to eq true
       expect(r['tokenIdKey']).to eq 'tokenid'
     end
   end

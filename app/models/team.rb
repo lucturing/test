@@ -2,10 +2,11 @@
 #
 # Table name: teams
 #
-#  id         :bigint           not null, primary key
-#  group_type :string
-#  name       :string           not null
-#  creator_id :bigint
+#  id              :bigint           not null, primary key
+#  feature_limited :boolean          default(FALSE)
+#  group_type      :string
+#  name            :string           not null
+#  creator_id      :bigint
 #
 # Indexes
 #

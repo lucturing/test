@@ -36,6 +36,7 @@ module Mutations
       @app_version = app_version
 
       pfm_user = PfmUser.find_by(email: email.downcase)
+
       unless pfm_user.present? && pfm_user.valid_password?(password)
         user = pfm_user&.user
         if user.present?
@@ -114,9 +115,25 @@ module Mutations
               remaining_login_attempts: nil
             }
           )
+        elsif waitlist_enabled && !email.include?('@askzeta.com')
+          return(
+            {
+              user: nil,
+              token: nil,
+              needs_beta_listed: true,
+              errors: [],
+              pending_invitation_token: nil,
+              new_user: false,
+              login_unlocks_at: nil,
+              login_locked: nil,
+              requires_2fa: false,
+              remaining_login_attempts: nil
+            }
+          )
+        else
+          new_user = true
+          user = User.create(pfm_user: pfm_user)
         end
-        new_user = true
-        user = User.create(pfm_user: pfm_user)
       end
 
       if app_version_supports_2fa? && feature_flag_2fa_enabled? &&

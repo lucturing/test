@@ -155,6 +155,12 @@ class Admin::MailController < AdminController
                 amount_in_cents: 12_345
               )
         )
+      elsif params[:t] == 'fbo_whats_next'
+        FboOptInMailer.whats_next(user: current_admin)
+      elsif params[:t] == 'fbo_reminder'
+        FboOptInMailer.reminder(
+          user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio')
+        )
       else
         OpenStruct.new(body: '')
       end

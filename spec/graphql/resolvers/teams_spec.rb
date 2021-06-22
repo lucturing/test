@@ -1,0 +1,98 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Resolvers::Teams do
+  describe '#resolve' do
+    let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+
+    context 'without an authenticated user' do
+      let(:ctx) { {} }
+
+      it 'returns an empty response' do
+        expect(subject.resolve).to eq Team.none
+      end
+    end
+
+    context 'with an authenticated user' do
+      let!(:user) { create :user, :with_account, :with_partner }
+      let(:ctx) { { current_user: user } }
+      let!(:team) do
+        create :team, members: user.main_account.users, accounts: user.accounts
+      end
+
+      it 'returns the users team' do
+        expect(subject.resolve).to eq [team]
+      end
+
+      context 'user is on a feature limited team & a fully active team' do
+        let!(:limited_team) do
+          create :team,
+                 feature_limited: true,
+                 members: user.main_account.users,
+                 accounts: user.accounts
+        end
+
+        it 'returns the users teams' do
+          expect(subject.resolve).to eq [team, limited_team]
+        end
+      end
+    end
+  end
+
+  describe 'integration' do
+    let!(:user) { create :user, :with_account, :with_partner }
+    let(:ctx) { { current_user: user } }
+    let!(:team) do
+      create :team, members: [user, user.partner], accounts: user.accounts
+    end
+    let!(:limited_team) do
+      create :team,
+             feature_limited: true, members: [user], accounts: user.accounts
+    end
+
+    let(:query_string) do
+      <<-GRAPHQL
+      query teams {
+        teams {
+          id
+          name
+          featureLimited
+          members {
+            firstName
+          }
+          accounts {
+            id
+          }
+        }
+      }
+      GRAPHQL
+    end
+
+    let(:response) { query(query_string, variables: {}, context: ctx) }
+
+    it 'should return the expected response for a scheduled payment' do
+      teams = response.data['teams']
+      expect(teams).to eq(
+        [
+          {
+            'id' => team.id.to_s,
+            'name' => team.name,
+            'featureLimited' => false,
+            'members' => [
+              { 'firstName' => user.first_name },
+              { 'firstName' => user.partner.first_name }
+            ],
+            'accounts' => [{ 'id' => user.main_account.id.to_s }]
+          },
+          {
+            'id' => limited_team.id.to_s,
+            'name' => limited_team.name,
+            'featureLimited' => true,
+            'members' => [{ 'firstName' => user.first_name }],
+            'accounts' => [{ 'id' => user.main_account.id.to_s }]
+          }
+        ]
+      )
+    end
+  end
+end
