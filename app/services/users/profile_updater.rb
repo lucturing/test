@@ -53,6 +53,7 @@ module Users
             user.profile.send(field.to_s.gsub('mailing_', '').to_sym)
         end
       end
+      user.profile.save
     end
 
     def handle_physical_address_updates
