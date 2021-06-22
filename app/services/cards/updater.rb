@@ -14,17 +14,20 @@ module Cards
       end
     end
 
-    def update_status(new_status:, no_user_notification: false)
+    def valid_status_transition?
+      (card.status == 'active' && new_status == 'suspended') ||
+        (card.status == 'suspended' && new_status == 'active') ||
+        (card.status == 'unactivated' && new_status == 'active')
+    end
+
+    def update_status(new_status:, skip_notification: false)
       params = {}
-      if card.status == 'active' && new_status == 'suspended'
-        params[:status] = new_status
-      elsif card.status == 'suspended' && new_status == 'active'
-        params[:status] = new_status
-      elsif card.status == 'unactivated' && new_status == 'active'
+      if valid_status_transition?
         params[:status] = new_status
       else
-        @errors <<
-          { status: "Cannot be changed from #{card.status} to #{new_status}" }
+        @errors << {
+          status: "Cannot be changed from #{card.status} to #{new_status}"
+        }
       end
 
       return false unless params[:status].present?
@@ -41,16 +44,21 @@ module Cards
       response =
         card.vault_client.card_api.update(id: card.tp_id, params: params)&.data
 
-      if response && response.data && response.data['id']
+      if response&.data&.fetch('id', nil)
         card.update(status: response.data['status'])
-        if activity_event_name && !no_user_notification
+        if activity_event_name && !skip_notification
           ActivityEvent.create(
-            user: user, event: activity_event_name, meta: { id: card.id }
+            user: user,
+            event: activity_event_name,
+            meta: {
+              id: card.id
+            }
           )
         end
       else
-        @errors <<
-          { status: 'Status could not be changed. Please try again later.' }
+        @errors << {
+          status: 'Status could not be changed. Please try again later.'
+        }
         return false
       end
     end
@@ -62,7 +70,10 @@ module Cards
       end
 
       response =
-        card.vault_client.card_api.update(id: card.tp_id, params: { pin: pin })
+        card
+          .vault_client
+          .card_api
+          .update(id: card.tp_id, params: { pin: pin })
           &.data
 
       if response && response.data && response.data['id']
@@ -80,9 +91,11 @@ module Cards
       end
 
       response =
-        card.vault_client.card_api.update(
-          id: card.tp_id, params: { status: 'terminated' }
-        )&.data
+        card
+          .vault_client
+          .card_api
+          .update(id: card.tp_id, params: { status: 'terminated' })
+          &.data
       if response && response.data && response.data['id']
         card.update(status: response.data['status'], termination_reason: reason)
 
@@ -94,21 +107,25 @@ module Cards
             @errors = issuer.errors
             return false
           elsif !cir.persisted?
-            @errors <<
-              {
-                status:
-                  "Card was canceled, but it's replacement couldn't be issued. Please contact your Concierge."
-              }
+            @errors << {
+              status:
+                "Card was canceled, but its replacement couldn't be issued. Please contact your Concierge."
+            }
             return false
           end
         end
 
         ActivityEvent.create(
-          user: user, event: "card_#{reason}", meta: { id: card.id }
+          user: user,
+          event: "card_#{reason}",
+          meta: {
+            id: card.id
+          }
         )
       else
-        @errors <<
-          { status: 'Card could not be canceled. Please try again later.' }
+        @errors << {
+          status: 'Card could not be canceled. Please try again later.'
+        }
         return false
       end
     end
