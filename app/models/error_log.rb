@@ -6,11 +6,12 @@
 #  data        :jsonb            not null
 #  location    :string
 #  message     :text             not null
+#  no_notify   :boolean          default(FALSE)
 #  reviewed_at :datetime
-#  source_type :string           not null
+#  source_type :string
 #  created_at  :datetime         not null
 #  updated_at  :datetime         not null
-#  source_id   :integer          not null
+#  source_id   :integer
 #
 # Indexes
 #
