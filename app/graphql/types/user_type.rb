@@ -11,6 +11,7 @@ module Types
     field :accounts, [Types::AccountType], null: true
     field :completed_onboarding_at, GraphQL::Types::ISO8601DateTime, null: true
     field :email, String, null: true
+    field :fbo_pending_migration, Types::FboPendingMigrationType, null: true
     field :features, [String], null: true
     field :first_name, String, null: true
     field :legal_first_name, String, null: true

@@ -34,6 +34,10 @@ module Mutations
 
       unless target.person_applications.present?
         begin
+          # propagate physical to mailing address
+          Users::ProfileUpdater.new(user: target)
+            .copy_physical_address_to_mailing
+
           submitter =
             PersonApplications::Submitter.new(
               person_application:
@@ -88,7 +92,9 @@ module Mutations
       log_event(
         name: 'person-app-submitted',
         source: 'Mutations::SubmitPersonApplication',
-        data: { id: target.id }
+        data: {
+          id: target.id
+        }
       )
 
       target.update(
@@ -97,7 +103,9 @@ module Mutations
       )
       return(
         OpenStruct.new(
-          user: target, errors: [], onboarding_status: target.onboarding_status
+          user: target,
+          errors: [],
+          onboarding_status: target.onboarding_status
         )
       )
     end

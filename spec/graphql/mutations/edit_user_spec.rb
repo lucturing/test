@@ -45,7 +45,8 @@ describe Mutations::EditUser do
         end
 
         it 'passes the correct information to FboMigration::OptIn' do
-          expect(FboMigration::OptIn).to receive(:new).with(user, args)
+          expect(FboMigration::OptIn).to receive(:new)
+            .with(user, args)
             .and_return(opt_in)
           expect(response).to eq OpenStruct.new(user: user, errors: [])
         end
@@ -54,11 +55,13 @@ describe Mutations::EditUser do
           let(:opt_in) do
             instance_double(
               'FboMigration::OptIn',
-              process: false, errors: [{ no: 'way' }]
+              process: false,
+              errors: [{ no: 'way' }]
             )
           end
           it 'returns an error response' do
-            expect(FboMigration::OptIn).to receive(:new).with(user, args)
+            expect(FboMigration::OptIn).to receive(:new)
+              .with(user, args)
               .and_return(opt_in)
             expect(response).to eq OpenStruct.new(
                  user: nil,
@@ -108,7 +111,8 @@ describe Mutations::EditUser do
 
         args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
         expect(subject.resolve(args)).to eq OpenStruct.new(
-             user: user, errors: []
+             user: user,
+             errors: []
            )
         pfm_user.reload
         args.map { |k, v| expect(pfm_user.send(k)).to eq v }
@@ -119,7 +123,8 @@ describe Mutations::EditUser do
 
         args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
         expect(subject.resolve(args)).to eq OpenStruct.new(
-             user: user, errors: []
+             user: user,
+             errors: []
            )
         pfm_user.reload
         args.map { |k, v| expect(pfm_user.send(k)).to eq v }
@@ -162,7 +167,8 @@ describe Mutations::EditUser do
 
         args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
         expect(subject.resolve(args)).to eq OpenStruct.new(
-             user: user, errors: []
+             user: user,
+             errors: []
            )
         pfm_user.reload
         args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
@@ -170,12 +176,16 @@ describe Mutations::EditUser do
 
       it 'wont update the pfm_user with null values' do
         args = {
-          email: nil, first_name: nil, last_name: nil, phone_number: nil
+          email: nil,
+          first_name: nil,
+          last_name: nil,
+          phone_number: nil
         }
 
         args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
         expect(subject.resolve(args)).to eq OpenStruct.new(
-             user: user, errors: []
+             user: user,
+             errors: []
            )
         pfm_user.reload
         args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
@@ -185,6 +195,30 @@ describe Mutations::EditUser do
         expect(user.seen_ftes).to eq []
         subject.resolve(seen_ftes: %w[savings onboarding])
         expect(user.reload.seen_ftes).to eq %w[savings onboarding]
+      end
+
+      it 'defaults the mailing address to the street address when provided' do
+        args = {
+          street_address_1: '123 My Rd',
+          street_address_2: 'Apt 2',
+          city: 'San Francisco',
+          state: 'CA',
+          zipcode: '94350'
+        }
+        expect(
+          subject.resolve(args.merge(skip_address_verify: true))
+        ).to eq OpenStruct.new(user: user, errors: [])
+
+        user.profile.reload
+        expect(user.profile.mailing_street_address_1).to eq args[
+             :street_address_1
+           ]
+        expect(user.profile.mailing_street_address_2).to eq args[
+             :street_address_2
+           ]
+        expect(user.profile.mailing_city).to eq args[:city]
+        expect(user.profile.mailing_state).to eq args[:state]
+        expect(user.profile.mailing_zipcode).to eq args[:zipcode]
       end
 
       it 'updates expected attribute on the user profile' do
@@ -292,7 +326,8 @@ describe Mutations::EditUser do
 
         args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
         expect(subject.resolve(args)).to eq OpenStruct.new(
-             user: user, errors: []
+             user: user,
+             errors: []
            )
         user.profile.reload
         args.map do |k, v|
@@ -306,7 +341,9 @@ describe Mutations::EditUser do
         allow(Trackers::AnalyticsEventJob).to receive(
           :perform_later
         ).and_return true
-        expect(ENV).to receive(:[]).with('RESTRICTED_SSNS').at_least(1)
+        expect(ENV).to receive(:[])
+          .with('RESTRICTED_SSNS')
+          .at_least(1)
           .times.and_return '123-12-1234,123-12-1235'
         r = subject.resolve({ ssn: '123-12-1234' })
         expect(r.user).to_not eq nil
@@ -346,7 +383,8 @@ describe Mutations::EditUser do
 
         args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
         expect(subject.resolve(args)).to eq OpenStruct.new(
-             user: user, errors: []
+             user: user,
+             errors: []
            )
         user.profile.reload
         args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
@@ -362,7 +400,10 @@ describe Mutations::EditUser do
         it 'does try and verify if all address fields are present and its not being skipped' do
           verifier =
             Address::Verifier.new(
-              street_address_one: '', city: '', state: '', zipcode: ''
+              street_address_one: '',
+              city: '',
+              state: '',
+              zipcode: ''
             )
           expect(verifier).to receive(:verified?).and_return true
           expect(Address::Verifier).to receive(:new).and_return verifier
