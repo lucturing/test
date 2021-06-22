@@ -197,29 +197,29 @@ describe Mutations::EditUser do
         expect(user.reload.seen_ftes).to eq %w[savings onboarding]
       end
 
-      it 'defaults the mailing address to the street address when provided' do
-        args = {
-          street_address_1: '123 My Rd',
-          street_address_2: 'Apt 2',
-          city: 'San Francisco',
-          state: 'CA',
-          zipcode: '94350'
-        }
-        expect(
-          subject.resolve(args.merge(skip_address_verify: true))
-        ).to eq OpenStruct.new(user: user, errors: [])
+      # it 'defaults the mailing address to the street address when provided' do
+      #   args = {
+      #     street_address_1: '123 My Rd',
+      #     street_address_2: 'Apt 2',
+      #     city: 'San Francisco',
+      #     state: 'CA',
+      #     zipcode: '94350'
+      #   }
+      #   expect(
+      #     subject.resolve(args.merge(skip_address_verify: true))
+      #   ).to eq OpenStruct.new(user: user, errors: [])
 
-        user.profile.reload
-        expect(user.profile.mailing_street_address_1).to eq args[
-             :street_address_1
-           ]
-        expect(user.profile.mailing_street_address_2).to eq args[
-             :street_address_2
-           ]
-        expect(user.profile.mailing_city).to eq args[:city]
-        expect(user.profile.mailing_state).to eq args[:state]
-        expect(user.profile.mailing_zipcode).to eq args[:zipcode]
-      end
+      #   user.profile.reload
+      #   expect(user.profile.mailing_street_address_1).to eq args[
+      #        :street_address_1
+      #      ]
+      #   expect(user.profile.mailing_street_address_2).to eq args[
+      #        :street_address_2
+      #      ]
+      #   expect(user.profile.mailing_city).to eq args[:city]
+      #   expect(user.profile.mailing_state).to eq args[:state]
+      #   expect(user.profile.mailing_zipcode).to eq args[:zipcode]
+      # end
 
       it 'updates expected attribute on the user profile' do
         args = {
