@@ -1,0 +1,121 @@
+module Users
+  class ProfileUpdater
+    CITY_STATE_VALIDATE_REGEX = /[^^A-Za-z\s\&,-]/
+    MAILING_FIELDS = %i[
+      mailing_street_address_1
+      mailing_street_address_2
+      mailing_city
+      mailing_state
+      mailing_zipcode
+    ]
+    PHYSICAL_FIELDS = %i[street_address_1 street_address_2 city state zipcode]
+    attr_reader :user, :params
+
+    def initialize(user:, params: {})
+      @user = user
+      @params = OpenStruct.new(params)
+    end
+
+    def update
+      update_address_fields
+      if params.anniversary.present?
+        user.profile.update(anniversary: params.anniversary)
+        user.partner&.profile&.update(anniversary: params.anniversary)
+      end
+
+      if params.date_of_birth.present?
+        user.profile.update(date_of_birth: params.date_of_birth)
+      end
+
+      if params.ssn.present?
+        user.profile.update(ssn: params.ssn, ssn_last_4: params.ssn.last(4))
+      end
+
+      if params.legal_first_name.present?
+        user.profile.update(legal_first_name: params.legal_first_name)
+      end
+    end
+
+    def update_address_fields
+      handle_physical_address_updates if updated_physical_address_is_present?
+
+      if updated_mailing_address_is_present?
+        handle_mailing_address_updates
+      elsif mailing_address_is_empty?
+        MAILING_FIELDS.map do |field|
+          user.profile[field] =
+            user.profile.send(field.to_s.gsub('mailing_', '').to_sym)
+        end
+      end
+      user.profile.save
+    end
+
+    def handle_physical_address_updates
+      if params.street_address_1.present? || params.street_address1.present?
+        street = params.street_address_1 || params.street_address1
+        user.profile.street_address_1 = street
+      end
+
+      # check for nil b/c street2 can be blank
+      if params.street_address_2 != nil || params.street_address2 != nil
+        street = params.street_address_2 || params.street_address2
+        user.profile.street_address_2 = street
+      end
+
+      if params.city.present? &&
+           params.city.gsub(CITY_STATE_VALIDATE_REGEX, '') == params.city
+        user.profile.city = params.city
+      end
+
+      if params.state.present? &&
+           params.state.gsub(CITY_STATE_VALIDATE_REGEX, '') == params.state
+        user.profile.state = params.state
+      end
+      user.profile.zipcode = params.zipcode if params.zipcode.present?
+    end
+
+    def handle_mailing_address_updates
+      if params.mailing_street_address_1.present? ||
+           params.mailing_street_address1.present?
+        street =
+          params.mailing_street_address_1 || params.mailing_street_address1
+        user.profile.mailing_street_address_1 = street
+      end
+
+      # check for nil b/c street2 can be blank
+      if params.mailing_street_address_2 != nil ||
+           params.mailing_street_address2 != nil
+        street =
+          params.mailing_street_address_2 || params.mailing_street_address2
+        user.profile.mailing_street_address_2 = street
+      end
+
+      if params.mailing_city.present? &&
+           params.mailing_city.gsub(CITY_STATE_VALIDATE_REGEX, '') ==
+             params.mailing_city
+        user.profile.mailing_city = params.mailing_city
+      end
+
+      if params.mailing_state.present? &&
+           params.mailing_state.gsub(CITY_STATE_VALIDATE_REGEX, '') ==
+             params.mailing_state
+        user.profile.mailing_state = params.mailing_state
+      end
+      if params.mailing_zipcode.present?
+        user.profile.mailing_zipcode = params.mailing_zipcode
+      end
+    end
+
+    def mailing_address_is_empty?
+      MAILING_FIELDS.select { |field| user.profile.send(field).present? }.empty?
+    end
+
+    def updated_mailing_address_is_present?
+      MAILING_FIELDS.select { |field| params.send(field).present? }.present?
+    end
+
+    def updated_physical_address_is_present?
+      PHYSICAL_FIELDS.select { |field| params.send(field).present? }.present?
+    end
+  end
+end
