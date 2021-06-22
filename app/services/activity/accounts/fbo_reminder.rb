@@ -8,8 +8,7 @@ module Activity
       def process
         return unless user.requires_fbo_opt_in
 
-        title =
-          '⚠️ Alert: Opt-in today to get access to our most requested features!'
+        title = '⚠️ Alert: Upgrade your account'
         body = 'Take two minutes to confirm your info and upgrade your account.'
         alert =
           Alert.create(
