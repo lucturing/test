@@ -32,17 +32,6 @@ module Mutations
           )
         end
 
-        # creator = User.find_by(id: user_id)
-
-        # unless creator
-        #   return(
-        #     OpenStruct.new(
-        #       limit_restriction: nil,
-        #       errors: [error_response('id', 'not found')]
-        #     )
-        #   )
-        # end
-
         limited_object =
           limited_object_type.constantize.find_by(id: limited_object_id)
 
