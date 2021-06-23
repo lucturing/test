@@ -12,8 +12,7 @@ namespace :backfill do
         end
 
       user.update!(
-        preferences:
-          new_preferences.merge(defaultTeamId: user.default_team_id).to_json
+        preferences: new_preferences.merge(defaultTeamId: user.default_team_id)
       )
     rescue StandardError => err
       puts "Encountered error for user ##{user.id}: #{err}"
