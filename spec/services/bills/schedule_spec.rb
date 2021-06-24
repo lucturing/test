@@ -83,7 +83,7 @@ RSpec.describe Bills::Schedule do
     %w[
       onetime
       monthly
-      bi_monthly
+      every_other_month
       quarterly
       yearly
       semi_monthly
@@ -110,7 +110,14 @@ RSpec.describe Bills::Schedule do
   end
 
   describe '#date_two' do
-    %w[onetime weekly every_other_week monthly bi_monthly yearly].map do |freq|
+    %w[
+      onetime
+      weekly
+      every_other_week
+      monthly
+      every_other_month
+      yearly
+    ].map do |freq|
       context "#{freq} frequency" do
         let(:bill) do
           create(
@@ -187,8 +194,11 @@ RSpec.describe Bills::Schedule do
       expect(subject.modifier).to eq 1.month
     end
 
-    it 'returns the correct modifier for bi_monthly' do
-      bill.frequency = 'bi_monthly'
+    it 'returns the correct modifier for     every_other_month
+' do
+      bill.frequency =
+        '    every_other_month
+'
       expect(subject.modifier).to eq 2.months
     end
 
@@ -384,13 +394,16 @@ RSpec.describe Bills::Schedule do
       end
     end
 
-    context 'bi_monthly' do
+    context '    every_other_month
+' do
       let(:bill) do
         create(
           :bill,
           account: account,
           creator: user,
-          frequency: 'bi_monthly',
+          frequency:
+            '    every_other_month
+',
           day_one: 6,
           month_one: 7,
           starts_on: Date.today

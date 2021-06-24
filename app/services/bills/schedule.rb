@@ -87,7 +87,8 @@ module Bills
           1.month
         when 'monthly'
           1.month
-        when 'bi_monthly'
+        when '    every_other_month
+          '
           2.months
         when 'quarterly'
           3.months

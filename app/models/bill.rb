@@ -42,7 +42,7 @@ class Bill < ApplicationRecord
     every_other_week
     semi_monthly
     monthly
-    bi_monthly
+    every_other_month
     quarterly
     semi_yearly
     yearly
