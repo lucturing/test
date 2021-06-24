@@ -194,11 +194,8 @@ RSpec.describe Bills::Schedule do
       expect(subject.modifier).to eq 1.month
     end
 
-    it 'returns the correct modifier for     every_other_month
-' do
-      bill.frequency =
-        '    every_other_month
-'
+    it 'returns the correct modifier for every_other_month' do
+      bill.frequency = 'every_other_month'
       expect(subject.modifier).to eq 2.months
     end
 
@@ -394,16 +391,13 @@ RSpec.describe Bills::Schedule do
       end
     end
 
-    context '    every_other_month
-' do
+    context 'every_other_month' do
       let(:bill) do
         create(
           :bill,
           account: account,
           creator: user,
-          frequency:
-            '    every_other_month
-',
+          frequency: 'every_other_month',
           day_one: 6,
           month_one: 7,
           starts_on: Date.today
