@@ -19,6 +19,7 @@
 #  process_now              :boolean          default(FALSE), not null
 #  process_on               :date
 #  processed_at             :datetime
+#  provider                 :string           not null
 #  service                  :string           not null
 #  status                   :string           default("hold"), not null
 #  to_type                  :string           not null
@@ -45,6 +46,7 @@
 #  index_transfers_on_process_at                   (process_at)
 #  index_transfers_on_process_on                   (process_on)
 #  index_transfers_on_processed_at                 (processed_at)
+#  index_transfers_on_provider                     (provider)
 #  index_transfers_on_recurring_transfer_id        (recurring_transfer_id)
 #  index_transfers_on_status                       (status)
 #  index_transfers_on_to_id_and_to_type            (to_id,to_type)
@@ -53,6 +55,19 @@
 #
 
 class Transfer < ApplicationRecord
+  CANCELED_STATUS = 'canceled'
+  SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
+  DEFAULT_SERVICE = 'standard'
+  SAMEDAY_SERVICE = 'sameday'
+  SERVICES = [DEFAULT_SERVICE, SAMEDAY_SERVICE]
+  ZETA_BOOK_KEY = 'zeta_book'
+  BOOK_KEY = 'book'
+  ACH_KEY = 'ach'
+  PROVIDERS = [ZETA_BOOK_KEY, BOOK_KEY, ACH_KEY]
+
+  DEFAULT_SEC_CODE = 'web'
+  COMPLETED_STATUSES = %w[canceled sent returned error]
+
   attr_accessor :skip_notifications
 
   belongs_to :from, polymorphic: true
@@ -75,14 +90,7 @@ class Transfer < ApplicationRecord
                         :creator_type
 
   validates :amount_in_cents, numericality: { greater_than_or_equal_to: 0 }
-
-  CANCELED_STATUS = 'canceled'
-  SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
-  DEFAULT_SERVICE = 'standard'
-  SAMEDAY_SERVICE = 'sameday'
-
-  DEFAULT_SEC_CODE = 'web'
-  COMPLETED_STATUSES = %w[canceled sent returned error]
+  validates :provider, inclusion: PROVIDERS
 
   scope :unprocessed,
         lambda {
@@ -96,88 +104,50 @@ class Transfer < ApplicationRecord
   scope :standard, -> { where(service: DEFAULT_SERVICE) }
   scope :sameday, -> { where(service: SAMEDAY_SERVICE) }
   scope :canceled, -> { where(status: CANCELED_STATUS) }
+  scope :from_recurring, -> { where.not(recurring_transfer_id: nil) }
+
+  PROVIDERS.map do |provider|
+    scope provider.to_sym, -> { where(provider: provider) }
+  end
 
   before_create :estimate_completion
   before_create :ensure_account_id_is_set
+  before_validation :ensure_provider_is_set
   before_save :set_idempotency_key
   after_create :ensure_disbursements
   after_create :notify_creator_partner
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
 
-  class << self
-    def enqueue_ready_standard_transfers
-      book_ids = []
-      external_ids = []
+  def self.external_for_account_on_hold(account:)
+    Transfer
+      .where(from_type: 'Counterparty', to: account)
+      .or(Transfer.where(from_type: 'Counterparty', to: account.goals))
+      .where(status: %w[pending sent])
+      .where('completion_estimate > ?', Date.today)
+  end
 
-      unprocessed
-        .not_canceled
-        .standard
-        .where('process_on <= ?', Date.today)
-        .find_each do |xfer|
-          if xfer.transfer_type == :book
-            book_ids << xfer.id
-          else
-            external_ids << xfer.id
-          end
+  def valid_provider?
+    provider.in?(PROVIDERS)
+  end
 
-          Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
-        end
-
-      Canary::Feeder.trigger(
-        'transfers.standard_batch_enqueued',
-        { book_ids: book_ids, external_ids: external_ids }
+  def ensure_provider_is_set
+    derived_provider = Transfers::ProviderDeriver.which_for(self)
+    if provider && provider == derived_provider
+      return true
+    elsif provider && provider != derived_provider
+      ErrorLog.create(
+        location: "#{self.class}#ensure_provider_is_set",
+        message: 'Transfer is trying to change providers',
+        data: {
+          id: id,
+          provider: provider,
+          derived_provider: derived_provider
+        },
+        source: self
       )
-
-      canceled_recurring_instance_ids =
-        canceled
-          .where
-          .not(recurring_transfer_id: nil)
-          .where(process_on: [1.day.ago.to_date, Date.today])
-          .pluck(:id)
-      Canary::Feeder.trigger(
-        'transfers.standard_batch_canceled_check',
-        { ids: canceled_recurring_instance_ids, async: true }
-      )
-    end
-
-    def enqueue_ready_sameday_transfers
-      xfers =
-        unprocessed.not_canceled.sameday.where('process_on <= ?', Date.today)
-      xfers.find_each do |xfer|
-        Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
-      end
-      Canary::Feeder.trigger(
-        'transfers.sameday_batch_enqueued',
-        { ids: xfers.pluck(:id) }
-      )
-    end
-
-    def enqueue_status_checks
-      where
-        .not(processed_at: nil)
-        .where
-        .not(tp_id: nil)
-        .where
-        .not(status: COMPLETED_STATUSES)
-        .pluck(:id)
-        .map { |id| Transfers::StatusUpdaterJob.perform_later(transfer_id: id) }
-      where
-        .not(processed_at: nil)
-        .where
-        .not(tp_id: nil)
-        .where(status: 'sent')
-        .where('processed_at >= ?', 10.days.ago)
-        .pluck(:id)
-        .map { |id| Transfers::StatusUpdaterJob.perform_later(transfer_id: id) }
-    end
-
-    def external_for_account_on_hold(account:)
-      Transfer
-        .where(from_type: 'Counterparty', to: account)
-        .or(Transfer.where(from_type: 'Counterparty', to: account.goals))
-        .where(status: %w[pending sent])
-        .where('completion_estimate > ?', Date.today)
+    else
+      self.provider = derived_provider
     end
   end
 

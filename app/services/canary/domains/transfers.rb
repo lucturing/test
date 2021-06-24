@@ -1,22 +1,9 @@
 module Canary
   module Domains
     class Transfers < Base
-      def sameday_batch_enqueued
+      def send_batch_notification
         Escalations::Slack.notify(
-          "Sameday Transfers processed:\n#{
-            args.ids&.count
-          } SAMEDAY transfers submitted to Treasury",
-          channel: :cx
-        )
-      end
-
-      def standard_batch_enqueued
-        Escalations::Slack.notify(
-          "Standard Transfers processed:\n#{
-            args.external_ids&.count
-          } Standard transfers submitted to Treasury\n#{
-            args.book_ids&.count
-          } book transfers processed by Zeta",
+          "#{args.service.capitalize} #{args.provider} transfers processed:\n#{args.count}",
           channel: :cx
         )
       end
@@ -25,7 +12,10 @@ module Canary
         args.ids.map do |id|
           if args.async
             UrgentAsyncJob.perform_later(
-              evt: 'recurring_transfers.next_instance_checker', args: { id: id }
+              evt: 'recurring_transfers.next_instance_checker',
+              args: {
+                id: id
+              }
             )
           else
             Feeder.trigger(

@@ -1,0 +1,95 @@
+require 'rails_helper'
+
+RSpec.describe Transfers::ProviderDeriver do
+  let(:account) { create(:account, tp_id: 'account_1') }
+  let(:user) { account.users.first }
+  let(:account_2) { create(:account, tp_id: 'account_2') }
+  let(:goal) do
+    create(:goal, account: account, user_ids: account.user_ids, creator: user)
+  end
+  let(:goal_2) do
+    create(:goal, account: account, user_ids: account.user_ids, creator: user)
+  end
+  let(:cp) { create(:counterparty, creator: user) }
+
+  let(:xfer) do
+    build(
+      :transfer,
+      from: goal,
+      to: account,
+      creator: user,
+      amount_in_cents: 10_000,
+      process_on: Date.today,
+      service: Transfer::DEFAULT_SERVICE,
+      account: account
+    )
+  end
+
+  let(:subject) { described_class.new(transfer: xfer) }
+
+  describe '.which_for' do
+    it 'requires a transfer argument' do
+      expect { described_class.which_for }.to raise_error(ArgumentError)
+    end
+
+    it 'returns the determination' do
+      expect(described_class.which_for(subject)).to eq 'zeta_book'
+    end
+  end
+
+  describe '#initialize' do
+    it 'requires a transfer argument' do
+      expect { described_class.new }.to raise_error(ArgumentError)
+    end
+  end
+
+  describe '#determination' do
+    it 'returns ach when a counterparty is the from and account as to' do
+      xfer.from = cp
+      xfer.to = account
+      expect(subject.determination).to eq 'ach'
+    end
+
+    it 'returns ach when a counterparty is the to and account is from' do
+      xfer.to = cp
+      xfer.from = account
+      expect(subject.determination).to eq 'ach'
+    end
+
+    it 'returns ach when a counterparty is the from and goal as to' do
+      xfer.from = cp
+      xfer.to = goal
+      expect(subject.determination).to eq 'ach'
+    end
+
+    it 'returns ach when a counterparty is the to and goal is from' do
+      xfer.to = cp
+      xfer.from = goal
+      expect(subject.determination).to eq 'ach'
+    end
+
+    it 'returns zeta_book when an account is the from and goal as to' do
+      xfer.from = account
+      xfer.to = goal
+      expect(subject.determination).to eq 'zeta_book'
+    end
+
+    it 'returns zeta_book when a account is the to and account is account' do
+      xfer.to = account
+      xfer.from = goal
+      expect(subject.determination).to eq 'zeta_book'
+    end
+
+    it 'returns zeta_book when a goal is the from and goal as to' do
+      xfer.from = goal
+      xfer.to = goal_2
+      expect(subject.determination).to eq 'zeta_book'
+    end
+
+    it 'returns book when an account is the from and a different account is the to' do
+      xfer.from = account
+      xfer.to = account_2
+      expect(subject.determination).to eq 'book'
+    end
+  end
+end

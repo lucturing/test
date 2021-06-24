@@ -79,6 +79,7 @@ module Maintenance
       Users::BirthdayJob.perform_later
       Categories::FrequentlyUsedUpdaterJob.perform_later
       System::MetricsNotifierJob.perform_later
+
       # DataSync::PreprodSyncJob.perform_later if ENV['SERVER_ENV'] == 'preprod'
       ExternalAccounts::UpdateJob.perform_later
       BillPayments::UpdaterJob.perform_later

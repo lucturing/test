@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_06_17_170655) do
+ActiveRecord::Schema.define(version: 2021_06_24_213315) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1345,6 +1345,7 @@ ActiveRecord::Schema.define(version: 2021_06_17_170655) do
     t.string "idempotency_key", null: false
     t.date "process_on"
     t.integer "account_id"
+    t.string "provider", null: false
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
@@ -1355,6 +1356,7 @@ ActiveRecord::Schema.define(version: 2021_06_17_170655) do
     t.index ["process_at"], name: "index_transfers_on_process_at"
     t.index ["process_on"], name: "index_transfers_on_process_on"
     t.index ["processed_at"], name: "index_transfers_on_processed_at"
+    t.index ["provider"], name: "index_transfers_on_provider"
     t.index ["recurring_transfer_id"], name: "index_transfers_on_recurring_transfer_id"
     t.index ["status"], name: "index_transfers_on_status"
     t.index ["to_id", "to_type"], name: "index_transfers_on_to_id_and_to_type"

@@ -19,6 +19,7 @@
 #  process_now              :boolean          default(FALSE), not null
 #  process_on               :date
 #  processed_at             :datetime
+#  provider                 :string           not null
 #  service                  :string           not null
 #  status                   :string           default("hold"), not null
 #  to_type                  :string           not null
@@ -45,6 +46,7 @@
 #  index_transfers_on_process_at                   (process_at)
 #  index_transfers_on_process_on                   (process_on)
 #  index_transfers_on_processed_at                 (processed_at)
+#  index_transfers_on_provider                     (provider)
 #  index_transfers_on_recurring_transfer_id        (recurring_transfer_id)
 #  index_transfers_on_status                       (status)
 #  index_transfers_on_to_id_and_to_type            (to_id,to_type)
@@ -88,8 +90,55 @@ RSpec.describe Transfer, type: :model do
 
   before do
     AccessibleCounterparty.create!(
-      user: user, counterparty: cp, added_by_id: user.id
+      user: user,
+      counterparty: cp,
+      added_by_id: user.id
     )
+  end
+
+  describe '#ensure_provider_is_set' do
+    it 'is called on create' do
+      xfer =
+        build(
+          :transfer,
+          from: goal,
+          to: account,
+          creator: user,
+          amount_in_cents: 10_000,
+          process_on: Date.today,
+          service: Transfer::DEFAULT_SERVICE,
+          account: account
+        )
+      expect(xfer).to receive(:ensure_provider_is_set)
+      xfer.save
+    end
+
+    it 'is called on future saves' do
+      expect(subject).to receive(:ensure_provider_is_set)
+      subject.update(process_on: 1.day.from_now)
+    end
+
+    it 'does nothing if the provider is set and is valid' do
+      expect(subject.provider).to eq 'zeta_book'
+      expect { subject.ensure_provider_is_set }.to_not change(
+                      subject,
+                      :provider
+                    )
+    end
+
+    it 'records an error if the transfer tries to change providers' do
+      expect { subject.update(from: cp) }.to change(ErrorLog, :count).by(1)
+      error = ErrorLog.find_by(source: subject)
+      expect(error.location).to eq 'Transfer#ensure_provider_is_set'
+      expect(error.message).to eq 'Transfer is trying to change providers'
+      expect(error.data).to eq(
+        {
+          'id' => subject.id,
+          'provider' => 'zeta_book',
+          'derived_provider' => 'ach'
+        }
+      )
+    end
   end
 
   describe '#eligible_for_retry?' do
@@ -130,12 +179,6 @@ RSpec.describe Transfer, type: :model do
         expect(subject.eligible_for_retry?).to eq false
       end
     end
-  end
-
-  describe '.unprocessed' do
-  end
-
-  describe '.enqueue_ready_standard_transfers' do
   end
 
   describe '.external_for_account_on_hold' do
@@ -189,94 +232,6 @@ RSpec.describe Transfer, type: :model do
       expect(
         Transfer.external_for_account_on_hold(account: account).pluck(:id)
       ).to match_array [xfer_for_account.id, xfer_for_account_goal.id]
-    end
-  end
-
-  describe '.enqueue_status_checks' do
-    let(:external_xfer) do
-      create(
-        :transfer,
-        from: cp,
-        to: account,
-        creator: user,
-        amount_in_cents: 10_000,
-        status: 'processing',
-        processed_at: 1.day.ago,
-        tp_id: 'abc123'
-      )
-    end
-    it 'doesnt enqueue a job for an unprocessed book transfer' do
-      xfer =
-        create(
-          :transfer,
-          from: account, to: goal, creator: user, amount_in_cents: 10_000
-        )
-      expect(xfer.persisted?).to eq true
-      expect(xfer.processed_at).to eq nil
-      expect(Transfers::StatusUpdaterJob).to_not receive(:perform_later)
-      described_class.enqueue_status_checks
-    end
-
-    it 'doesnt enqueue a job for an processed book transfer' do
-      xfer =
-        create(
-          :transfer,
-          from: account,
-          to: goal,
-          creator: user,
-          amount_in_cents: 10_000,
-          processed_at: 1.day.ago,
-          status: 'sent'
-        )
-      expect(xfer.persisted?).to eq true
-      expect(Transfers::StatusUpdaterJob).to_not receive(:perform_later)
-      described_class.enqueue_status_checks
-    end
-
-    it 'doesnt enqueue a job for an unprocessed external transfer' do
-      external_xfer.update(processed_at: nil, status: 'hold')
-      expect(external_xfer.persisted?).to eq true
-      expect(Transfers::StatusUpdaterJob).to_not receive(:perform_later)
-      described_class.enqueue_status_checks
-    end
-
-    it 'enqueues a job for a processing external transfer' do
-      external_xfer.update(status: 'processing')
-      expect(external_xfer.persisted?).to eq true
-      expect(Transfers::StatusUpdaterJob).to receive(:perform_later).with(
-        transfer_id: external_xfer.id
-      )
-      described_class.enqueue_status_checks
-    end
-
-    it 'doesnt enqueue a job for an sent external transfer from 11 days ago' do
-      external_xfer.update(processed_at: 11.days.ago)
-      expect(external_xfer.persisted?).to eq true
-      expect(Transfers::StatusUpdaterJob).to receive(:perform_later)
-      described_class.enqueue_status_checks
-    end
-
-    it 'enqueues a job for an sent external transfer from 9 days ago' do
-      external_xfer.update(status: 'sent', processed_at: 9.days.ago)
-      expect(external_xfer.persisted?).to eq true
-      expect(Transfers::StatusUpdaterJob).to receive(:perform_later).with(
-        transfer_id: external_xfer.id
-      )
-      described_class.enqueue_status_checks
-    end
-
-    it 'doesnt enqueue a job for an canceled external transfer from 10 days ago' do
-      external_xfer.update(status: 'canceled')
-      expect(external_xfer.persisted?).to eq true
-      expect(Transfers::StatusUpdaterJob).to_not receive(:perform_later)
-      described_class.enqueue_status_checks
-    end
-
-    it 'doesnt enqueue a job for a returned external transfer from 10 days ago' do
-      external_xfer.update(status: 'returned')
-      expect(external_xfer.persisted?).to eq true
-      expect(Transfers::StatusUpdaterJob).to_not receive(:perform_later)
-      described_class.enqueue_status_checks
     end
   end
 
@@ -419,7 +374,9 @@ RSpec.describe Transfer, type: :model do
       expect(subject.disbursements.first.creator).to eq user
       expect(subject.disbursements.first.effects).to eq [
            {
-             'to_id' => goal.id, 'to_type' => 'Goal', 'amount_in_cents' => 2500
+             'to_id' => goal.id,
+             'to_type' => 'Goal',
+             'amount_in_cents' => 2500
            }
          ]
     end

@@ -58,5 +58,9 @@ FactoryBot.define do
     name_on_account { 'Fake Name' }
     account_type { 'checking' }
     mask { '1234' }
+
+    after(:create) do |cp|
+      cp.accessible_counterparties.create(user: cp.creator)
+    end
   end
 end
