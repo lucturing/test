@@ -14,7 +14,7 @@ module Cards
       end
     end
 
-    def valid_status_transition?
+    def valid_status_transition?(new_status)
       (card.status == 'active' && new_status == 'suspended') ||
         (card.status == 'suspended' && new_status == 'active') ||
         (card.status == 'unactivated' && new_status == 'active')
@@ -22,7 +22,7 @@ module Cards
 
     def update_status(new_status:, skip_notification: false)
       params = {}
-      if valid_status_transition?
+      if valid_status_transition?(new_status)
         params[:status] = new_status
       else
         @errors << {
