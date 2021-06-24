@@ -1283,7 +1283,9 @@ ActiveRecord::Schema.define(version: 2021_06_17_170655) do
     t.boolean "direct_deposit", default: false, null: false
     t.string "type_source"
     t.integer "spend_from_editor_id"
+    t.text "applied_rule_ids", default: [], null: false, array: true
     t.index ["account_id"], name: "index_trans_on_account_id"
+    t.index ["applied_rule_ids"], name: "index_trans_on_applied_rule_ids", using: :gin
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
     t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
@@ -1300,18 +1302,6 @@ ActiveRecord::Schema.define(version: 2021_06_17_170655) do
     t.index ["tp_type"], name: "index_trans_on_tp_type"
     t.index ["type_source"], name: "index_trans_on_type_source"
     t.index ["vendor_matcher_id"], name: "index_trans_on_vendor_matcher_id"
-  end
-
-  create_table "transaction_rules", force: :cascade do |t|
-    t.bigint "rule_id"
-    t.bigint "tran_id"
-    t.datetime "deleted_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["deleted_at"], name: "index_transaction_rules_on_deleted_at"
-    t.index ["rule_id", "tran_id"], name: "index_transaction_rules_on_rule_id_and_tran_id", unique: true
-    t.index ["rule_id"], name: "index_transaction_rules_on_rule_id"
-    t.index ["tran_id"], name: "index_transaction_rules_on_tran_id"
   end
 
   create_table "transfer_digests", force: :cascade do |t|
