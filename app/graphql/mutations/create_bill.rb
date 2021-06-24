@@ -8,15 +8,17 @@ module Mutations
              description: 'The account the bill is being tied to'
     argument :amount_in_cents,
              Integer,
-             required: true, description: 'The amount being billed'
+             required: true,
+             description: 'The amount being billed'
     argument :bill_counterparty_id,
              ID,
              required: false,
              description:
                'The ID of the bill counterparty that should be paid for the bill'
     argument :frequency,
-             Types::Enum::TransferFrequencyType,
-             required: true, description: 'The frequency of payments'
+             Types::Enum::BillFrequencyType,
+             required: true,
+             description: 'The frequency of bill payments'
     argument :day_one,
              Integer,
              required: false,
@@ -59,7 +61,8 @@ module Mutations
              description: 'The name of the object being promoted from bill info'
     argument :notes,
              String,
-             required: false, description: 'Any notes about the bill'
+             required: false,
+             description: 'Any notes about the bill'
     argument :original_bill_id,
              ID,
              required: false,
@@ -82,7 +85,8 @@ module Mutations
 
       creator =
         Bills::Creator.new(
-          data: args.except(:bill_info_name), user: current_user
+          data: args.except(:bill_info_name),
+          user: current_user
         )
       creator.create
       if creator.bill.persisted?
@@ -98,21 +102,26 @@ module Mutations
         log_event(
           name: 'bill-created',
           source: 'Mutations::CreateBill',
-          data: { id: bill.id }
+          data: {
+            id: bill.id
+          }
         )
         OpenStruct.new(bill: bill.reload, errors: [], source_tx: source_tx)
       else
         log_event(
           name: 'bill-creation-failed',
           source: 'Mutations::CreateBill',
-          data: { errors: creator.errors.flatten }
+          data: {
+            errors: creator.errors.flatten
+          }
         )
         OpenStruct.new(
           bill: nil,
           errors:
-            creator.errors.flatten.map do |e|
-              error_response(e[:field], e[:error])
-            end,
+            creator
+              .errors
+              .flatten
+              .map { |e| error_response(e[:field], e[:error]) },
           source_tx: nil
         )
       end
