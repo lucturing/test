@@ -19,9 +19,10 @@ module Canary
               { recurring_transfer_id: rt.id }
             )
             ErrorLog.create(
-              data: { id: rt.id },
-              location:
-                'Canary::Monitors::RecurringTransfers::NextInstanceChecker',
+              data: {
+                id: rt.id
+              },
+              location: self.class,
               message: 'Recurring Transfer is not generating next instance',
               no_notify: true,
               source: rt
@@ -32,10 +33,10 @@ module Canary
         def next_exists?
           return true if !rt.active?
 
-          Transfer.where(recurring_transfer_id: rt.id).where(
-            'process_on > ?',
-            Date.current
-          ).not_canceled
+          Transfer
+            .where(recurring_transfer_id: rt.id)
+            .where('process_on > ?', Date.current)
+            .not_canceled
         end
       end
     end
