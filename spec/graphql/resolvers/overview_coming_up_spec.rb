@@ -21,7 +21,10 @@ describe Resolvers::OverviewComingUp do
   let!(:book_xfer) do
     create(
       :transfer,
-      from: account, to: goal, creator: user, amount_in_cents: 5_000
+      from: account,
+      to: goal,
+      creator: user,
+      amount_in_cents: 5_000
     ).reload
   end
 
@@ -48,6 +51,30 @@ describe Resolvers::OverviewComingUp do
   end
 
   let!(:dd_pt) { Predictive::TransDeriver.new(item: dd_pi).process }
+
+  let(:dd_tx_30) do
+    create(
+      :tran,
+      account: account,
+      amount_in_cents: 125_000,
+      occurred_at: 1.day.ago,
+      name: 'Direct Deposit'
+    )
+  end
+  let(:dd_pi_30) do
+    create(
+      :prediction_item,
+      account: account,
+      amount_type: 'credit',
+      amount_in_cents: 125_000,
+      code: 'paycheck',
+      source: dd_tx_30,
+      confidence_score: 100
+    )
+  end
+
+  let!(:dd_pt_30) { Predictive::TransDeriver.new(item: dd_pi_30).process }
+
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
   end
@@ -68,29 +95,53 @@ describe Resolvers::OverviewComingUp do
     end
 
     context 'with an authenticated user' do
-      it 'returns all returns transfers the user can see' do
-        response = subject.resolve
-        expected =
-          OpenStruct.new(
-            transfers: [xfer, book_xfer],
-            possible_transactions: [
-              dd_pt,
-              xfer.prediction_items.first.possible_trans.first,
-              book_xfer.prediction_items.first.possible_trans.first
-            ],
-            errors: []
-          )
-        expect(response.transfers).to match_array expected.transfers
-        expect(response.possible_transactions).to match_array expected
-                      .possible_transactions
-        expect(response.errors).to eq []
+      context 'with an account with a 14 day reserve window' do
+        it 'returns all returns transfers the user can see' do
+          account.update(bill_reserve_window_days: 14)
+          response = subject.resolve
+          expected =
+            OpenStruct.new(
+              transfers: [xfer, book_xfer],
+              possible_transactions: [
+                dd_pt,
+                xfer.prediction_items.first.possible_trans.first,
+                book_xfer.prediction_items.first.possible_trans.first
+              ],
+              errors: []
+            )
+          expect(response.transfers).to match_array expected.transfers
+          expect(response.possible_transactions).to match_array expected
+                        .possible_transactions
+          expect(response.errors).to eq []
+        end
+      end
+
+      context 'with an account with a 30 day reserve window' do
+        it 'returns all returns transfers the user can see' do
+          account.update(bill_reserve_window_days: 30)
+          response = subject.resolve
+          expected =
+            OpenStruct.new(
+              transfers: [xfer, book_xfer],
+              possible_transactions: [
+                dd_pt,
+                dd_pt_30,
+                xfer.prediction_items.first.possible_trans.first,
+                book_xfer.prediction_items.first.possible_trans.first
+              ],
+              errors: []
+            )
+          expect(response.transfers).to match_array expected.transfers
+          expect(response.possible_transactions).to match_array expected
+                        .possible_transactions
+          expect(response.errors).to eq []
+        end
       end
     end
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query overviewComingUp($limit: Int) {
           overviewComingUp(limit: $limit) {
             id
@@ -171,7 +222,6 @@ describe Resolvers::OverviewComingUp do
           }
         }
       GRAPHQL
-    end
 
     let(:response) { query(query_string, variables: {}, context: context) }
 
@@ -179,21 +229,31 @@ describe Resolvers::OverviewComingUp do
       expect(response.data['overviewComingUp']['transfers']).to match_array [
                     {
                       'id' => xfer.id.to_s,
-                      'from' => { 'id' => xfer.from.id.to_s },
-                      'to' => { 'id' => xfer.to.id.to_s },
+                      'from' => {
+                        'id' => xfer.from.id.to_s
+                      },
+                      'to' => {
+                        'id' => xfer.to.id.to_s
+                      },
                       'amountInCents' => xfer.amount_in_cents
                     },
                     {
                       'id' => book_xfer.id.to_s,
-                      'from' => { 'id' => book_xfer.from.id.to_s },
-                      'to' => { 'id' => book_xfer.to.id.to_s },
+                      'from' => {
+                        'id' => book_xfer.from.id.to_s
+                      },
+                      'to' => {
+                        'id' => book_xfer.to.id.to_s
+                      },
                       'amountInCents' => book_xfer.amount_in_cents
                     }
                   ]
       xfer_pt = xfer.prediction_items.first.possible_trans.first
       expected_one = {
         'id' => xfer_pt.id.to_s,
-        'account' => { 'id' => account.id.to_s },
+        'account' => {
+          'id' => account.id.to_s
+        },
         'accountId' => account.id.to_s,
         'amountInCents' => xfer_pt.amount_in_cents,
         'billPaymentId' => nil,
@@ -215,7 +275,9 @@ describe Resolvers::OverviewComingUp do
         'originalName' => xfer_pt.name,
         'ownership' => 'shared',
         'pending' => true,
-        'transfer' => { 'id' => xfer.id.to_s },
+        'transfer' => {
+          'id' => xfer.id.to_s
+        },
         'transferCompletionEstimate' =>
           xfer.completion_estimate.to_date.iso8601,
         'checkDepositCompletionEstimate' =>
@@ -225,7 +287,9 @@ describe Resolvers::OverviewComingUp do
       }
       expected_two = {
         'id' => dd_pt.id.to_s,
-        'account' => { 'id' => account.id.to_s },
+        'account' => {
+          'id' => account.id.to_s
+        },
         'accountId' => account.id.to_s,
         'amountInCents' => dd_pt.amount_in_cents,
         'billPaymentId' => nil,
@@ -256,7 +320,9 @@ describe Resolvers::OverviewComingUp do
       book_xfer_pt = book_xfer.prediction_items.first.possible_trans.first
       expected_three = {
         'id' => book_xfer_pt.id.to_s,
-        'account' => { 'id' => account.id.to_s },
+        'account' => {
+          'id' => account.id.to_s
+        },
         'accountId' => account.id.to_s,
         'amountInCents' => book_xfer_pt.amount_in_cents,
         'billPaymentId' => nil,
@@ -268,7 +334,9 @@ describe Resolvers::OverviewComingUp do
         'comments' => [],
         'description' => book_xfer_pt.description,
         'displayDate' => book_xfer.completion_estimate.to_date.iso8601,
-        'goal' => { 'id' => book_xfer_pt.goal.id.to_s },
+        'goal' => {
+          'id' => book_xfer_pt.goal.id.to_s
+        },
         'merchantHoldExpiresAt' => nil,
         'name' => book_xfer_pt.name,
         'notes' => [],
@@ -278,7 +346,9 @@ describe Resolvers::OverviewComingUp do
         'originalName' => book_xfer_pt.name,
         'ownership' => 'shared',
         'pending' => true,
-        'transfer' => { 'id' => book_xfer.id.to_s },
+        'transfer' => {
+          'id' => book_xfer.id.to_s
+        },
         'transferCompletionEstimate' =>
           book_xfer.completion_estimate.to_date.iso8601,
         'checkDepositCompletionEstimate' =>
