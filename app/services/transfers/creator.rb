@@ -31,9 +31,10 @@ module Transfers
       return @obj if @obj
       @obj =
         Transfer.new(
-          data.to_h.except(:disbursements).merge(
-            process_on: format_date(data[:process_on]), creator: user
-          )
+          data
+            .to_h
+            .except(:disbursements)
+            .merge(process_on: format_date(data[:process_on]), creator: user)
         )
       @obj.account = @obj.involved_account
     end
@@ -50,14 +51,14 @@ module Transfers
       validate_to
       validate_process_on
       validate_amount
-      validate_conflicts unless obj.book?
+      validate_conflicts unless obj.internal_book?
 
       if errors.empty?
         obj.save if obj.valid?
 
         if obj.persisted?
           create_disbursements
-          handle_processing if obj.book? && process_now
+          handle_processing if obj.internal_book? && process_now
 
           if from_type == 'Counterparty'
             if to_type == 'Account'
@@ -68,9 +69,12 @@ module Transfers
             end
           end
         else
-          obj.errors.messages.map do |attr, value|
-            @errors << { field: attr.to_s, error: value.join(', ') }
-          end
+          obj
+            .errors
+            .messages
+            .map do |attr, value|
+              @errors << { field: attr.to_s, error: value.join(', ') }
+            end
         end
       end
       obj

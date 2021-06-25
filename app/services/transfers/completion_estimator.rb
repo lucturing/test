@@ -36,7 +36,7 @@ module Transfers
 
     def estimate
       return nil unless transfer.process_on && account
-      return transfer.process_on if transfer.book?
+      return transfer.process_on if transfer.internal_book?
       return transfer.process_on if transfer.to_type == 'Counterparty'
 
       if transfer.effective_date

@@ -65,7 +65,7 @@ RSpec.describe Transactions::Processors::Transfer do
 
   describe '#process' do
     it 'does nothing if the transfer is a book' do
-      expect(xfer).to receive(:transfer_type).and_return :book
+      expect(xfer).to receive(:provider).and_return 'zeta_book'
       expect(tx).to_not receive(:update)
       expect(subject.process).to eq false
     end

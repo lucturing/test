@@ -20,7 +20,7 @@ module Predictive
       return spawn_check_deposit if source_type == 'CheckDeposit'
 
       if source_type == 'Transfer'
-        if source.transfer_type == :book
+        if source.provider == Transfer::ZETA_BOOK_KEY
           return spawn_book_transfer_tx
         else
           return spawn_external_transfer_tx

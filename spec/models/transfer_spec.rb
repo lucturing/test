@@ -284,44 +284,45 @@ RSpec.describe Transfer, type: :model do
     end
   end
 
-  describe '#book?' do
+  describe '#internal_book?' do
     it 'returns true for a goal to goal' do
       subject.to = build(:goal)
-      expect(subject.book?).to eq true
+      expect(subject.internal_book?).to eq true
     end
 
     it 'returns true for a goal to an account' do
-      expect(subject.book?).to eq true
+      expect(subject.internal_book?).to eq true
     end
 
     it 'returns true for an account to a goal' do
       subject.from = account
       subject.to = goal
-      expect(subject.book?).to eq true
+      expect(subject.internal_book?).to eq true
     end
 
     it 'returns false if its counterparty to goal' do
       subject.to = build(:counterparty)
       subject.from = goal
-      expect(subject.book?).to eq false
+      binding.pry
+      expect(subject.internal_book?).to eq false
     end
 
     it 'returns false for goal to counterparty' do
       subject.from = build(:counterparty)
       subject.to = goal
-      expect(subject.book?).to eq false
+      expect(subject.internal_book?).to eq false
     end
 
     it 'returns false for counterparty to account' do
       subject.from = build(:counterparty)
       subject.to = account
-      expect(subject.book?).to eq false
+      expect(subject.internal_book?).to eq false
     end
 
     it 'returns false for account to counterparty' do
       subject.from = account
       subject.to = build(:counterparty)
-      expect(subject.book?).to eq false
+      expect(subject.internal_book?).to eq false
     end
   end
 

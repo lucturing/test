@@ -64,13 +64,15 @@ module Transfers
           else
             Activity::Transfers::Canceled::EVENT
           end,
-        meta: { id: transfer.id }
+        meta: {
+          id: transfer.id
+        }
       )
     end
 
     def handler
       @handler ||=
-        if transfer.book?
+        if transfer.internal_book?
           Transfers::Handlers::Book
         elsif from.is_a?(Counterparty) && to.is_a?(Account)
           Transfers::Handlers::AccountAndCounterparty
@@ -135,7 +137,8 @@ module Transfers
     def post_process
       if will_retry
         transfer.update(status: 'hold')
-        Transfers::SubmittalJob.set(wait_until: 2.minutes.from_now)
+        Transfers::SubmittalJob
+          .set(wait_until: 2.minutes.from_now)
           .perform_later(transfer_id: transfer.id)
         return true
       end
@@ -160,17 +163,25 @@ module Transfers
 
       if transfer.context == PaySomeone::Query::CONTEXT &&
            transfer.status.in?(%w[pending sent])
-        transfer.involved_account.users.where.not(id: transfer.creator_id)
+        transfer
+          .involved_account
+          .users
+          .where
+          .not(id: transfer.creator_id)
           .each do |partner|
-          ActivityEvent.create(
-            event: Activity::PaySomeone::Sent::EVENT,
-            user: partner,
-            meta: { id: transfer.id, source_type: 'transfer' }
-          )
-        end
+            ActivityEvent.create(
+              event: Activity::PaySomeone::Sent::EVENT,
+              user: partner,
+              meta: {
+                id: transfer.id,
+                source_type: 'transfer'
+              }
+            )
+          end
 
         PaySomeone::NotifyRecipientsJob.perform_later(
-          obj_type: 'Transfer', obj_id: transfer.id
+          obj_type: 'Transfer',
+          obj_id: transfer.id
         )
       end
     end

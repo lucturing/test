@@ -55,28 +55,23 @@
 #
 
 class Transfer < ApplicationRecord
+  include Transferrable
+
   CANCELED_STATUS = 'canceled'
   SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
   DEFAULT_SERVICE = 'standard'
   SAMEDAY_SERVICE = 'sameday'
   SERVICES = [DEFAULT_SERVICE, SAMEDAY_SERVICE]
-  ZETA_BOOK_KEY = 'zeta_book'
-  BOOK_KEY = 'book'
-  ACH_KEY = 'ach'
-  PROVIDERS = [ZETA_BOOK_KEY, BOOK_KEY, ACH_KEY]
 
   DEFAULT_SEC_CODE = 'web'
   COMPLETED_STATUSES = %w[canceled sent returned error]
 
   attr_accessor :skip_notifications
 
-  belongs_to :from, polymorphic: true
-  belongs_to :to, polymorphic: true
   belongs_to :recurring_transfer, optional: true
   belongs_to :creator, optional: true, polymorphic: true
-  belongs_to :account, optional: true
+
   has_many :trans
-  has_many :disbursements, as: :source
   has_many :pending_disbursements, as: :source
   has_many :prediction_items, as: :source, dependent: :destroy
 
@@ -89,7 +84,6 @@ class Transfer < ApplicationRecord
                         :creator_id,
                         :creator_type
 
-  validates :amount_in_cents, numericality: { greater_than_or_equal_to: 0 }
   validates :provider, inclusion: PROVIDERS
 
   scope :unprocessed,
@@ -106,13 +100,7 @@ class Transfer < ApplicationRecord
   scope :canceled, -> { where(status: CANCELED_STATUS) }
   scope :from_recurring, -> { where.not(recurring_transfer_id: nil) }
 
-  PROVIDERS.map do |provider|
-    scope provider.to_sym, -> { where(provider: provider) }
-  end
-
   before_create :estimate_completion
-  before_create :ensure_account_id_is_set
-  before_validation :ensure_provider_is_set
   before_save :set_idempotency_key
   after_create :ensure_disbursements
   after_create :notify_creator_partner
@@ -131,31 +119,6 @@ class Transfer < ApplicationRecord
     provider.in?(PROVIDERS)
   end
 
-  def ensure_provider_is_set
-    derived_provider = Transfers::ProviderDeriver.which_for(self)
-    if provider && provider == derived_provider
-      return true
-    elsif provider && provider != derived_provider
-      ErrorLog.create(
-        location: "#{self.class}#ensure_provider_is_set",
-        message: 'Transfer is trying to change providers',
-        data: {
-          id: id,
-          provider: provider,
-          derived_provider: derived_provider
-        },
-        source: self
-      )
-    else
-      self.provider = derived_provider
-    end
-  end
-
-  def ensure_account_id_is_set
-    return if account_id
-    self.account_id = involved_account.id
-  end
-
   def set_idempotency_key
     self.idempotency_key = SecureRandom.hex unless idempotency_key.present?
   end
@@ -163,20 +126,6 @@ class Transfer < ApplicationRecord
   def should_update_prediction_data?
     saved_change_to_amount_in_cents? || saved_change_to_completion_estimate? ||
       saved_change_to_status? || saved_change_to_transaction_appeared_at?
-  end
-
-  def for_goal?(id:)
-    return true if to_type == 'Goal' && to_id == id.to_i
-    return true if from_type == 'Goal' && from_id == id.to_i
-    return false if disbursements.none?
-    is_for = false
-    disbursements
-      .first
-      .effects
-      .map do |e|
-        is_for = true if e['to_type'] == 'Goal' && e['to_id'].to_i == id.to_i
-      end
-    is_for
   end
 
   def can_process_now?
@@ -199,30 +148,16 @@ class Transfer < ApplicationRecord
     self
   end
 
-  def transfer_type
-    return :book if book?
-    return :credit if from_type == 'Counterparty'
-    return :debit if to_type == 'Counterparty'
-  end
-
-  # #direction is for the Treasury ACH direction, which is the inverse of the way
-  # we utilize direction for business logic for non-book transfers.
+  # If money is leaving the account, its debit
+  # if money is entering the account, its credit
+  # zeta_book operates inversely
   def account_direction
-    if book?
+    if internal_book?
       direction
     elsif to_type == 'Counterparty'
       'debit'
     elsif from_type == 'Counterparty'
       'credit'
-    end
-  end
-
-  def daily_transfer_limit
-    return nil if book?
-    if transfer_type == :credit
-      Accounts::TransferVelocityComparator::CREDIT_LIMIT_IN_CENTS
-    else
-      Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
     end
   end
 
@@ -264,40 +199,12 @@ class Transfer < ApplicationRecord
       .process(force_refresh: true)
   end
 
-  def direction
-    return 'credit' if to_type == 'Counterparty'
-    return 'debit' if from_type == 'Counterparty'
-
-    if from_type == 'Account' && to.is_a?(Subaccount)
-      'credit'
-    elsif from.is_a?(Subaccount) && to_type == 'Account'
-      'debit'
-    else
-      'credit'
-    end
-  end
-
-  # DEPRECATED: Use #account instead
-  def involved_account
-    if to_type == 'Account'
-      to
-    elsif from_type == 'Account'
-      from
-    elsif to.is_a? Subaccount
-      to.account
-    elsif from.is_a? Subaccount
-      from.account
-    else
-      nil
-    end
-  end
-
   def enqueue
     Transfers::SubmittalJob.perform_later(transfer_id: id)
   end
 
   def vault_client
-    return nil if book?
+    return nil if internal_book?
     account.vault_client
   end
 
@@ -335,12 +242,6 @@ class Transfer < ApplicationRecord
     end
   end
 
-  def book?
-    valid_transferrables = %w[Account Subaccount Goal]
-    ![from_type, to_type].include?('Counterparty') &&
-      from_type.in?(valid_transferrables) && to_type.in?(valid_transferrables)
-  end
-
   def ensure_disbursements
     unless recurring_transfer && recurring_transfer.disbursements.present?
       return false
@@ -357,7 +258,7 @@ class Transfer < ApplicationRecord
   def notify_creator_partner
     return if skip_notifications
     return unless persisted?
-    return unless creator.partner && !book?
+    return unless creator.partner && !internal_book?
 
     evt =
       ActivityEvent.new(
@@ -373,9 +274,9 @@ class Transfer < ApplicationRecord
 
   def run_predictions
     return false unless completion_estimate
-    return false if transfer_type == :book && process_now
+    return false if internal_book? && process_now
     amount_type =
-      if transfer_type == :book
+      if internal_book?
         'credit'
       else
         from_type == 'Counterparty' ? 'credit' : 'debit'
@@ -417,18 +318,6 @@ class Transfer < ApplicationRecord
         end
       end
     end
-  end
-
-  def external?
-    from_type == 'Counterparty' || to_type == 'Counterparty'
-  end
-
-  def external_deposit?
-    external? && transfer_type == :credit
-  end
-
-  def external_withdrawal?
-    external? && transfer_type == :debit
   end
 
   def eligible_for_retry?

@@ -2,10 +2,22 @@ module TransferrableValidations
   include ApplicationHelper
 
   OBJ_TYPE_ERRORS = {
-    from_id: { field: 'from_id', error: 'could not be found' },
-    from_type: { field: 'from_type', error: 'is not valid for transfers' },
-    to_id: { field: 'to_id', error: 'could not be found' },
-    to_type: { field: 'to_type', error: 'is not valid for transfers' }
+    from_id: {
+      field: 'from_id',
+      error: 'could not be found'
+    },
+    from_type: {
+      field: 'from_type',
+      error: 'is not valid for transfers'
+    },
+    to_id: {
+      field: 'to_id',
+      error: 'could not be found'
+    },
+    to_type: {
+      field: 'to_type',
+      error: 'is not valid for transfers'
+    }
   }
 
   def validate_from
@@ -38,18 +50,19 @@ module TransferrableValidations
     elsif amount_in_cents.zero?
       @errors << { field: 'amount_in_cents', error: "can't be zero" }
     elsif amount_in_cents < 0
-      @errors <<
-        { field: 'amount_in_cents', error: 'must be a positive integer' }
-    elsif !obj.book?
+      @errors << {
+        field: 'amount_in_cents',
+        error: 'must be a positive integer'
+      }
+    elsif !obj.internal_book?
       if amount_in_cents > obj.daily_transfer_limit
-        @errors <<
-          {
-            field: 'amount_in_cents',
-            error:
-              "This ACH will exceed your $#{
-                cents_to_dollars obj.daily_transfer_limit
-              } daily limit. Change the send date or lower the amount."
-          }
+        @errors << {
+          field: 'amount_in_cents',
+          error:
+            "This ACH will exceed your $#{
+              cents_to_dollars obj.daily_transfer_limit
+            } daily limit. Change the send date or lower the amount."
+        }
       end
     end
   end
@@ -62,7 +75,9 @@ module TransferrableValidations
     checker = Accounts::TransferConflictChecker.new(obj: obj)
     return true if checker.valid?
     first_conflict = checker.conflicts[0]
-    @errors <<
-      { field: 'amount_in_cents', error: checker.error_message_for_response }
+    @errors << {
+      field: 'amount_in_cents',
+      error: checker.error_message_for_response
+    }
   end
 end

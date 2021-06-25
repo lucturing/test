@@ -23,7 +23,9 @@ RSpec.describe RecurringTransfers::Creator do
 
   before do
     AccessibleCounterparty.create(
-      user: user, counterparty: counterparty, added_by_id: user.id
+      user: user,
+      counterparty: counterparty,
+      added_by_id: user.id
     )
   end
 
@@ -111,8 +113,8 @@ RSpec.describe RecurringTransfers::Creator do
         Accounts::TransferConflictChecker.new(obj: RecurringTransfer.new(data))
       conflict_time = 1.day.from_now
       expect(checker).to receive(:conflicts).at_least(2).times.and_return [
-                                                         conflict_time
-                                                       ]
+                    conflict_time
+                  ]
       expect(Accounts::TransferConflictChecker).to receive(
         :new
       ).and_return checker
@@ -162,7 +164,7 @@ RSpec.describe RecurringTransfers::Creator do
     after { Timecop.return }
 
     it 'returns without procesing if the recurring transfer isnt a book' do
-      expect(creator.obj).to receive(:book?).and_return false
+      expect(creator.obj).to receive(:internal_book?).and_return false
       expect_any_instance_of(Transfers::Processor).to_not receive(:process)
       expect(creator.handle_instant_book_processing).to eq nil
     end
@@ -491,7 +493,8 @@ RSpec.describe RecurringTransfers::Creator do
       it 'returns a users counterparty' do
         expect(
           creator.obj_for_type(
-            type: counterparty.class.to_s, id: counterparty.id
+            type: counterparty.class.to_s,
+            id: counterparty.id
           )
         ).to eq counterparty
       end
@@ -500,7 +503,8 @@ RSpec.describe RecurringTransfers::Creator do
         expect(user).to receive(:counterparties).and_return Counterparty.none
         expect(
           creator.obj_for_type(
-            type: counterparty.class.to_s, id: counterparty.id
+            type: counterparty.class.to_s,
+            id: counterparty.id
           )
         ).to eq nil
       end
