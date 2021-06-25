@@ -130,14 +130,15 @@ class Transfer < ApplicationRecord
       )
 
       canceled_recurring_instance_ids =
-        canceled
+        Transfer
+          .canceled
           .where
           .not(recurring_transfer_id: nil)
-          .where(process_on: [1.day.ago.to_date, Date.today])
-          .pluck(:id)
+          .where(process_on: [5.day.ago.to_date, Date.today])
+          .pluck(:recurring_transfer_id)
       Canary::Feeder.trigger(
         'transfers.standard_batch_canceled_check',
-        { ids: canceled_recurring_instance_ids, async: true }
+        { ids: canceled_recurring_instance_ids }
       )
     end
 
