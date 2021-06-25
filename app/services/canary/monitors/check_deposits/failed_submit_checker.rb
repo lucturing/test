@@ -36,8 +36,9 @@ module Canary
             issue_type: 'Check Deposit Fail to Submit',
             message: msg
           )
-
-          msg.gsub!('<br />', "\n").gsub!('<li>', "\n").gsub!('</li>', "\n")
+          ['<br />', '<ul>', '</ul>', '<li>', '</li>'].map do |to_remove|
+            msg.gsub!(to_remove, "\n")
+          end
           Escalations::Slack.notify(msg, channel: :cx)
 
           ErrorLog.create(
