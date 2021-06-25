@@ -22,11 +22,25 @@ module Types
 
     field :locked_at, GraphQL::Types::ISO8601DateTime, null: true
     field :fraud_locked, Boolean, null: true, method: :locked?
-    field :fully_closed, Boolean, null: true, method: :fully_closed?
+    field :fully_closed,
+          Boolean,
+          null: true,
+          method: :fully_closed?,
+          description:
+            'true/false as to if all the accounts a user has access to are closed'
 
     field :invitations, [Types::InvitationType], null: true
     field :last_name, String, null: true
-    field :onboarding_status, String, null: true
+    field :onboarding_status,
+          String,
+          null: true,
+          description:
+            '[DEPRECATED] use zetaOnboardingStatus instead. The original status as to a users completion level of onboarding'
+    field :zeta_onboarding_status,
+          String,
+          null: true,
+          description:
+            'The derived status of the user through onboarding and their confirmation of identity and first account application submittal'
     field :partner, Types::UserType, null: true
     field :pending_partner_first_name, String, null: true
     field :pending_partner_last_name, String, null: true
