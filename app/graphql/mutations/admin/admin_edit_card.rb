@@ -22,7 +22,7 @@ module Mutations
       field :card, Types::CardType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, status:, reason: nil, pin: nil, issue_new_card: false)
+      def resolve(id:, status:, reason: nil, issue_new_card: false)
         unless current_admin
           return(
             OpenStruct.new(
