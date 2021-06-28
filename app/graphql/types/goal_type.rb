@@ -25,9 +25,6 @@ module Types
     field :balance_in_cents, Integer, null: true
 
     field :ledger_items, [Types::LedgerItemType], null: true
-    def ledger_items
-      @object.ledger_items
-    end
 
     field :incoming_recurring_transfers,
           [Types::RecurringTransferType],
