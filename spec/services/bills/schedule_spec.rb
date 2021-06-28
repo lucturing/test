@@ -80,7 +80,15 @@ RSpec.describe Bills::Schedule do
       end
     end
 
-    %w[onetime monthly quarterly yearly semi_monthly semi_yearly].map do |freq|
+    %w[
+      onetime
+      monthly
+      every_other_month
+      quarterly
+      yearly
+      semi_monthly
+      semi_yearly
+    ].map do |freq|
       context "with a #{freq} frequency" do
         it 'returns nil if month_one isnt set' do
           bill.month_one = nil
@@ -102,7 +110,14 @@ RSpec.describe Bills::Schedule do
   end
 
   describe '#date_two' do
-    %w[onetime weekly every_other_week monthly yearly].map do |freq|
+    %w[
+      onetime
+      weekly
+      every_other_week
+      monthly
+      every_other_month
+      yearly
+    ].map do |freq|
       context "#{freq} frequency" do
         let(:bill) do
           create(
@@ -177,6 +192,11 @@ RSpec.describe Bills::Schedule do
     it 'returns the correct modifier for semi_monthly' do
       bill.frequency = 'semi_monthly'
       expect(subject.modifier).to eq 1.month
+    end
+
+    it 'returns the correct modifier for every_other_month' do
+      bill.frequency = 'every_other_month'
+      expect(subject.modifier).to eq 2.months
     end
 
     it 'returns the correct modifier for quarterly' do
@@ -366,6 +386,33 @@ RSpec.describe Bills::Schedule do
                Date.parse('2021-04-06'),
                Date.parse('2021-05-06'),
                Date.parse('2021-06-06')
+             ]
+        end
+      end
+    end
+
+    context 'every_other_month' do
+      let(:bill) do
+        create(
+          :bill,
+          account: account,
+          creator: user,
+          frequency: 'every_other_month',
+          day_one: 6,
+          month_one: 7,
+          starts_on: Date.today
+        )
+      end
+
+      it 'returns the expected dates' do
+        Timecop.freeze(start_date) do
+          expect(subject.list).to eq [
+               Date.parse('2020-07-06'),
+               Date.parse('2020-09-06'),
+               Date.parse('2020-11-06'),
+               Date.parse('2021-01-06'),
+               Date.parse('2021-03-06'),
+               Date.parse('2021-05-06')
              ]
         end
       end

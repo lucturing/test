@@ -36,7 +36,7 @@ module Types
           null: true
     field :day_one, Integer, null: true
     field :day_two, Integer, null: true
-    field :frequency, String, null: true
+    field :frequency, Types::Enum::BillFrequencyType, null: true
     field :month_one, Integer, null: true
     field :month_two, Integer, null: true
     field :starts_on, String, null: true

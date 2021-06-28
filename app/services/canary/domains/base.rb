@@ -29,7 +29,7 @@ module Canary
             ErrorLog.create(
               data: {
                 evt: evt,
-                args: args
+                args: args.to_h
               },
               location: self.class.name,
               message: "Undefined domain method ##{action}"
