@@ -89,7 +89,7 @@ RSpec.describe Transactions::Enricher do
           tx: t1, rule: rule
         ).and_return applier
         subject.process
-        expect(t1.reload.applied_rule_ids).to eq [rule.id.to_s]
+        expect(t1.reload.applied_rule_ids).to eq [rule.id]
       end
 
       it 'doesnt apply the rule if it doesnt match' do

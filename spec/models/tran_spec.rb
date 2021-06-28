@@ -105,4 +105,32 @@ RSpec.describe Tran, type: :model do
       expect(subject.display_date).to eq 10.years.ago.to_date
     end
   end
+
+  describe '#remove_rule' do
+    let(:user) { account.users.first }
+    let(:rule_1) do
+      create :rule,
+             account_ids: [account.id], rule_type: :category, creator: user
+    end
+    let(:rule_2) do
+      create :rule,
+             account_ids: [account.id],
+             rule_type: :spend_from_goal,
+             creator: user
+    end
+
+    subject { create(:tran, account: account, rules: [rule_1, rule_2]) }
+
+    it 'removes the rule from this transaction' do
+      expect { subject.remove_rule(rule_1) }.to(
+        change { subject.reload.rules }.from([rule_1, rule_2]).to([rule_2])
+      )
+    end
+
+    it 'does not destroy the rule' do
+      expect { subject.remove_rule(rule_1) }.to_not(
+        change { rule_1.reload.persisted? }
+      )
+    end
+  end
 end
