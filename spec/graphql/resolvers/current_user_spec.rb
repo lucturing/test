@@ -72,6 +72,7 @@ describe Resolvers::CurrentUser do
               id
               city
             }
+            zetaOnboardingStatus
           }
         }
       GRAPHQL
@@ -106,7 +107,8 @@ describe Resolvers::CurrentUser do
             'seenFtes' => user.seen_ftes,
             'teamName' => nil,
             'temporaryAuthToken' => 'abc123',
-            'fboPendingMigration' => nil
+            'fboPendingMigration' => nil,
+            'zetaOnboardingStatus' => 'primary_onboarding_incomplete'
           }
         )
       end
