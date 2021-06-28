@@ -41,12 +41,7 @@ module Users
     def handle_person_applications
       first_rel = relationships.active.first
       first_partner =
-        if first_rel
-          User.where(id: first_rel.users.map(&:id).map(&:to_i) - [user.id])
-            .first
-        else
-          nil
-        end
+        first_rel ? first_rel.users.where.not(id: user.id).first : nil
       if first_partner
         if first_partner.person_applications.present?
           if primary?
