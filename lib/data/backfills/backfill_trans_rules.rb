@@ -5,7 +5,7 @@ data.map do |line|
   id = line[0]
   applied_rule_ids = line[1].gsub('{', '').gsub('}', '').split(',')
 
-  tran = Tran.find(id)
+  tran = Tran.find_by(id: id)
   next unless tran
   rules = tran.account.rules.where(id: applied_rule_ids)
   if tran.update(rules: rules)
