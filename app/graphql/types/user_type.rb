@@ -37,7 +37,7 @@ module Types
           description:
             '[DEPRECATED] use zetaOnboardingStatus instead. The original status as to a users completion level of onboarding'
     field :zeta_onboarding_status,
-          String,
+          Types::Enum::ZetaOnboardingStatusType,
           null: true,
           description:
             'The derived status of the user through onboarding and their confirmation of identity and first account application submittal'

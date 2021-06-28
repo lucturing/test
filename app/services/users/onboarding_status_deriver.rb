@@ -43,18 +43,19 @@ module Users
       first_partner =
         if first_rel
           User.where(id: first_rel.users.map(&:id).map(&:to_i) - [user.id])
+            .first
         else
           nil
         end
       if first_partner
-        if partner.person_applications.present?
+        if first_partner.person_applications.present?
           if primary?
             @status = 'primary_onboarding_submit'
           else
             @status = 'partner_onboarding_submit'
           end
         else
-          if partner.onboarding_status.to_s.include?('pass-device')
+          if first_partner.onboarding_status.to_s.include?('pass-device')
             @status = 'pass_phone_interrupted'
           else
             @status = 'awaiting_partner_completion'
