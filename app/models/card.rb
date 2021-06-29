@@ -47,7 +47,6 @@ class Card < ApplicationRecord
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
-<<<<<<< HEAD
   def activate!
     update(status: 'active')
     ActivityEvent.create(
@@ -95,7 +94,5 @@ class Card < ApplicationRecord
       )
     creator.create
   end
-=======
   delegate :vault_client, to: :account
->>>>>>> 85dac08ff8dc931e910b8b62ec252f80e568b4e6
 end

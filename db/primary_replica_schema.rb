@@ -886,7 +886,6 @@ ActiveRecord::Schema.define(version: 2021_06_17_170655) do
     t.index ["scope"], name: "index_kpi_records_on_scope"
   end
 
-<<<<<<< HEAD
   create_table "limit_restrictions", force: :cascade do |t|
     t.string "limited_object_type", null: false
     t.integer "limited_object_id", null: false
@@ -910,7 +909,6 @@ ActiveRecord::Schema.define(version: 2021_06_17_170655) do
     t.index ["limit_type"], name: "index_limit_restrictions_on_limit_type"
     t.index ["limited_object_type", "limited_object_id", "limit_type"], name: "limit_restrictions_type_lookup"
     t.index ["period"], name: "index_limit_restrictions_on_period"
-=======
   create_table "ledger_items", force: :cascade do |t|
     t.integer "subaccount_id", null: false
     t.integer "source_id", null: false
@@ -922,7 +920,6 @@ ActiveRecord::Schema.define(version: 2021_06_17_170655) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["source_id", "source_type"], name: "index_ledger_items_on_source_id_and_source_type"
     t.index ["subaccount_id"], name: "index_ledger_items_on_subaccount_id"
->>>>>>> 85dac08ff8dc931e910b8b62ec252f80e568b4e6
   end
 
   create_table "link_logs", force: :cascade do |t|
