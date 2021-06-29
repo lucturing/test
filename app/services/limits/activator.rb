@@ -13,13 +13,7 @@ module Limits
       if limit_restriction.save
         ActiveRecord::Base.transaction do
           active_existing_limits_for_object.map do |lr|
-            unless lr.deactivate!
-              errors <<
-                {
-                  field: "existing-#{lr.id}",
-                  error: 'Could not deactivate existing limit'
-                }
-            end
+            deactivate_existing_limits(lr)
           end
         end
 
@@ -31,34 +25,7 @@ module Limits
         if limit_restriction.activate!
           return true
         else
-          last_lr =
-            LimitRestriction.where(limit_type: params.limit_type).where.not(
-              id: limit_restriction.id
-            ).order(activated_at: :desc).last
-
-          if last_lr&.reactivate!
-            limit_restriction.destroy
-            errors <<
-              {
-                field: 'limited_object_id',
-                error:
-                  'limit creation failed and rollback to last limit was successful'
-              }
-          else
-            ErrorLog.create(
-              location: 'Limits::Creator',
-              message:
-                'limit restriction activate failed and last limit could not be reactivated',
-              source: last_lr || limit_restriction,
-              data: params.to_h
-            )
-            errors <<
-              {
-                field: 'limited_object_id',
-                error:
-                  'limit creation failed and rollback could not occur, admin has been notified'
-              }
-          end
+          reactivate_previous_limit
         end
       else
         limit_restriction.errors.messages.map do |attr, value|
@@ -72,6 +39,47 @@ module Limits
         LimitRestriction.where(
           limited_object: limited_object, limit_type: params.limit_type
         ).active
+    end
+
+    def deactivate_existing_limits(limit_restriction)
+      unless limit_restriction.deactivate!
+        errors <<
+          {
+            field: "existing-#{lr.id}",
+            error: 'Could not deactivate existing limit'
+          }
+      end
+    end
+
+    def reactivate_previous_limit
+      last_lr =
+        LimitRestriction.where(limit_type: params.limit_type).where.not(
+          id: limit_restriction.id
+        ).order(activated_at: :desc).last
+
+      if last_lr&.reactivate!
+        limit_restriction.destroy
+        errors <<
+          {
+            field: 'limited_object_id',
+            error:
+              'limit creation failed and rollback to last limit was successful'
+          }
+      else
+        ErrorLog.create(
+          location: 'Limits::Creator',
+          message:
+            'limit restriction activate failed and last limit could not be reactivated',
+          source: last_lr || limit_restriction,
+          data: params.to_h
+        )
+        errors <<
+          {
+            field: 'limited_object_id',
+            error:
+              'limit creation failed and rollback could not occur, admin has been notified'
+          }
+      end
     end
   end
 end

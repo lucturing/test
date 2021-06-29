@@ -32,5 +32,80 @@
 require 'rails_helper'
 
 RSpec.describe LimitRestriction, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+  let!(:limited_object) { create(:card, account: account) }
+  let(:now) { Time.current }
+
+  let(:limit_restriction) do
+    described_class.create(
+      limited_object: limited_object,
+      activate_on: now,
+      deactivate_on: 1.days.from_now,
+      deactivated_at: nil
+    )
+  end
+
+  it { should belong_to(:creator) }
+  it { should belong_to(:limited_object) }
+
+  describe '#activate!' do
+    it 'activates the limit' do
+      Timecop.freeze now do
+        expect(limit_restriction.activated_at).to eq nil
+        limit_restriction.activate!
+        expect(limit_restriction.activated_at).to eq now
+      end
+    end
+
+    it 'doesnt activate before the activation date' do
+      limit_restriction.update(activate_on: 2.weeks.from_now)
+      expect(limit_restriction.activated_at).to eq nil
+      limit_restriction.activate!
+      expect(limit_restriction.activated_at).to eq nil
+    end
+
+    it 'doesnt activate if its been deactivated previously' do
+      Timecop.freeze now do
+        limit_restriction.update(deactivated_at: 1.days.ago)
+        limit_restriction.activate!
+        expect(limit_restriction.deactivated_at).to eq 1.days.ago
+      end
+    end
+
+    it 'doesnt activate if the deactivation date has passed' do
+      limit_restriction.update(deactivate_on: 2.days.ago)
+      allow(limit_restriction).to receive(:activate!).and_return false
+    end
+  end
+
+  describe '#deactivate' do
+    it 'deactivates the limit' do
+      Timecop.freeze now do
+        limit_restriction.update(activated_at: 1.days.ago)
+        expect(limit_restriction.deactivated_at).to eq nil
+        limit_restriction.deactivate!
+        expect(limit_restriction.deactivated_at).to eq now
+      end
+    end
+
+    it 'doesnt deactivate if the limit isnt active' do
+      limit_restriction.update(activated_at: nil)
+      allow(limit_restriction).to receive(:deactivate!).and_return false
+    end
+  end
+
+  describe '#reactivate!' do
+    it 'reactivates a limit' do
+      limit_restriction.update(deactivated_at: 1.days.ago)
+      expect(limit_restriction.deactivated_at).to_not eq nil
+      limit_restriction.reactivate!
+      expect(limit_restriction.deactivated_at).to eq nil
+    end
+  end
+
+  it 'doesnt reactivate if limit was never deactivated' do
+    limit_restriction.update(deactivated_at: 1.days.ago)
+    allow(limit_restriction).to receive(:reactivate!).and_return false
+  end
 end

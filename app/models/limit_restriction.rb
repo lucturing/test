@@ -66,13 +66,6 @@ class LimitRestriction < ApplicationRecord
 
   def reactivate!
     return false if !deactivated_at
-    AdminLog.create(
-      action: 'LimitRestriction#Reactivate!',
-      params: self,
-      admin: current_admin,
-      ip_address: context.dig(:log_params, :ip_address),
-      browser: context.dig(:log_params, :browser)
-    )
     update(deactivated_at: nil)
   end
 end

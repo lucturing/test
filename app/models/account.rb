@@ -325,34 +325,34 @@ class Account < ApplicationRecord
 
       creator.create
     end
+  end
 
-    def mark_first_ach_deposit_processed
-      return unless first_ach_deposit_processed_at.blank?
-      update(first_ach_deposit_processed_at: Time.current)
-      users.each do |u|
-        Notifications::Event.instrument(
-          Notifications::Event::FIRST_DEPOSIT_PROCESSED,
-          user: u
-        )
-      end
+  def mark_first_ach_deposit_processed
+    return unless first_ach_deposit_processed_at.blank?
+    update(first_ach_deposit_processed_at: Time.current)
+    users.each do |u|
+      Notifications::Event.instrument(
+        Notifications::Event::FIRST_DEPOSIT_PROCESSED,
+        user: u
+      )
     end
+  end
 
-    def mark_first_ach_deposit_posted
-      return unless first_ach_deposit_posted_at.blank?
-      update(first_ach_deposit_posted_at: Time.current)
-    end
+  def mark_first_ach_deposit_posted
+    return unless first_ach_deposit_posted_at.blank?
+    update(first_ach_deposit_posted_at: Time.current)
+  end
 
-    def mark_first_ach_deposit_funds_available
-      return unless first_ach_deposit_available_at.blank?
-      update(first_ach_deposit_available_at: Time.current)
-    end
+  def mark_first_ach_deposit_funds_available
+    return unless first_ach_deposit_available_at.blank?
+    update(first_ach_deposit_available_at: Time.current)
+  end
 
-    def has_card_transactions?
-      trans.from_card.exists?
-    end
+  def has_card_transactions?
+    trans.from_card.exists?
+  end
 
-    def has_direct_deposit?
-      trans.direct_deposit.exists?
-    end
+  def has_direct_deposit?
+    trans.direct_deposit.exists?
   end
 end
