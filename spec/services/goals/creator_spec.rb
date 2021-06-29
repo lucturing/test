@@ -24,12 +24,6 @@ RSpec.describe Goals::Creator do
     }
   end
 
-  before do
-    AccessibleCounterparty.create(
-      user: user, counterparty: counterparty, added_by_id: user.id
-    )
-  end
-
   describe '#new' do
     it 'expects two arguments' do
       expect { described_class.new }.to raise_error ArgumentError
@@ -91,22 +85,24 @@ RSpec.describe Goals::Creator do
     it 'calls to the creator to create the transfer' do
       data[:autosave] = false
       creator.create
-      expect(RecurringTransfers::Creator).to receive(:new).with(
-        data: {
-          to_id: creator.goal.id,
-          to_type: 'Goal',
-          from_id: counterparty.id,
-          from_type: 'Counterparty',
-          amount_in_cents: data[:auto_amount_in_cents],
-          frequency: data[:auto_frequency],
-          day_one: data[:auto_day_one],
-          day_two: data[:auto_day_two],
-          month_one: data[:auto_month_one],
-          month_two: data[:auto_month_two]
-        },
-        user: user,
-        no_notify: true
-      ).and_call_original
+      expect(RecurringTransfers::Creator).to receive(:new)
+        .with(
+          data: {
+            to_id: creator.goal.id,
+            to_type: 'Goal',
+            from_id: counterparty.id,
+            from_type: 'Counterparty',
+            amount_in_cents: data[:auto_amount_in_cents],
+            frequency: data[:auto_frequency],
+            day_one: data[:auto_day_one],
+            day_two: data[:auto_day_two],
+            month_one: data[:auto_month_one],
+            month_two: data[:auto_month_two]
+          },
+          user: user,
+          no_notify: true
+        )
+        .and_call_original
       expect_any_instance_of(RecurringTransfers::Creator).to receive(:create)
       creator.setup_autosave
     end

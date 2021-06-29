@@ -30,9 +30,6 @@ describe Mutations::CreateTransfer do
 
   describe '#resolve' do
     before do
-      AccessibleCounterparty.create!(
-        counterparty: from, user: user, added_by_id: user.id
-      )
       allow_any_instance_of(Account).to receive(:issue_cards).and_return true
     end
 
@@ -86,7 +83,8 @@ describe Mutations::CreateTransfer do
         creator = Transfers::Creator.new(data: {}, user: user)
         expect(creator).to receive(:create)
         expect(Transfers::Creator).to receive(:new).with(
-          user: user, data: args.merge(service: 'sameday')
+          user: user,
+          data: args.merge(service: 'sameday')
         ).and_return creator
         subject.resolve(args)
       end
@@ -98,7 +96,8 @@ describe Mutations::CreateTransfer do
         creator = Transfers::Creator.new(data: {}, user: user)
         expect(creator).to receive(:create)
         expect(Transfers::Creator).to receive(:new).with(
-          user: user, data: args
+          user: user,
+          data: args
         ).and_return creator
         subject.resolve(args)
       end
@@ -115,9 +114,6 @@ describe Mutations::CreateTransfer do
         let(:partner_from) { create(:counterparty, creator: partner) }
 
         before do
-          AccessibleCounterparty.create!(
-            counterparty: partner_from, user: partner, added_by_id: partner.id
-          )
           allow_any_instance_of(Account).to receive(
             :issue_cards
           ).and_return true
@@ -148,8 +144,7 @@ describe Mutations::CreateTransfer do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation createTransfer($input: CreateTransferInput!) {
         createTransfer(input: $input) {
           transfer {
@@ -210,7 +205,6 @@ describe Mutations::CreateTransfer do
         }
       }
       GRAPHQL
-    end
     let(:args) do
       {
         amount_in_cents: 10_000,
@@ -230,9 +224,6 @@ describe Mutations::CreateTransfer do
 
     context 'where from is a counterparty' do
       before do
-        AccessibleCounterparty.create!(
-          counterparty: from, user: user, added_by_id: user.id
-        )
         allow_any_instance_of(Account).to receive(:issue_cards).and_return true
       end
 

@@ -14,12 +14,6 @@ describe Mutations::DeleteCounterparty do
     create(:counterparty, creator_id: user.id, name: 'Hooah')
   end
 
-  before do
-    AccessibleCounterparty.create(
-      user: user, counterparty: counterparty, added_by_id: user.id
-    )
-  end
-
   describe '#resolve' do
     it 'requires an id' do
       expect { subject.resolve }.to raise_error ArgumentError
@@ -28,9 +22,9 @@ describe Mutations::DeleteCounterparty do
 
     it 'returns an error response if the user isnt signed in' do
       response =
-        described_class.new(object: nil, field: nil, context: {}).resolve(
-          id: counterparty.id
-        )
+        described_class
+          .new(object: nil, field: nil, context: {})
+          .resolve(id: counterparty.id)
       expect(response.ok).to eq false
       expect(response.errors).to eq [
            { path: %w[attributes user], message: 'must be signed in' }
@@ -44,6 +38,7 @@ describe Mutations::DeleteCounterparty do
     end
 
     it 'returns an error response if the id isnt accessible to the current user' do
+      counterparty
       user.accessible_counterparties.destroy_all
       expect(subject.resolve(id: counterparty.id).errors).to eq [
            { path: %w[attributes id], message: 'could not be found' }
@@ -55,27 +50,31 @@ describe Mutations::DeleteCounterparty do
         Counterparties::Destroyer.new(counterparty: counterparty, user: user)
       expect(destroyer).to receive(:process)
       expect(Counterparties::Destroyer).to receive(:new).with(
-        counterparty: counterparty, user: user
+        counterparty: counterparty,
+        user: user
       ).and_return destroyer
       subject.resolve(id: counterparty.id)
     end
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation deleteCounterparty($input: DeleteCounterpartyInput!) {
         deleteCounterparty(input: $input) {
           ok
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(
         mutation_string,
-        variables: { input: { id: counterparty.id } }, context: ctx
+        variables: {
+          input: {
+            id: counterparty.id
+          }
+        },
+        context: ctx
       )
     end
 

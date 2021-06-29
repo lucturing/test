@@ -88,14 +88,6 @@ RSpec.describe Transfer, type: :model do
     )
   end
 
-  before do
-    AccessibleCounterparty.create!(
-      user: user,
-      counterparty: cp,
-      added_by_id: user.id
-    )
-  end
-
   describe '#ensure_provider_is_set' do
     it 'is called on create' do
       xfer =
@@ -285,42 +277,15 @@ RSpec.describe Transfer, type: :model do
   end
 
   describe '#internal_book?' do
-    it 'returns true for a goal to goal' do
-      subject.to = build(:goal)
+    it 'returns true if the provider is zeta_book' do
+      expect(subject).to receive(:provider)
+        .at_least(1)
+        .times.and_return 'zeta_book'
       expect(subject.internal_book?).to eq true
     end
 
-    it 'returns true for a goal to an account' do
-      expect(subject.internal_book?).to eq true
-    end
-
-    it 'returns true for an account to a goal' do
-      subject.from = account
-      subject.to = goal
-      expect(subject.internal_book?).to eq true
-    end
-
-    it 'returns false if its counterparty to goal' do
-      subject.to = build(:counterparty)
-      subject.from = goal
-      expect(subject.internal_book?).to eq false
-    end
-
-    it 'returns false for goal to counterparty' do
-      subject.from = build(:counterparty)
-      subject.to = goal
-      expect(subject.internal_book?).to eq false
-    end
-
-    it 'returns false for counterparty to account' do
-      subject.from = build(:counterparty)
-      subject.to = account
-      expect(subject.internal_book?).to eq false
-    end
-
-    it 'returns false for account to counterparty' do
-      subject.from = account
-      subject.to = build(:counterparty)
+    it 'returns false if the provider is something else' do
+      expect(subject).to receive(:provider).at_least(1).times.and_return 'ach'
       expect(subject.internal_book?).to eq false
     end
   end

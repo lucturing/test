@@ -21,14 +21,6 @@ RSpec.describe RecurringTransfers::Creator do
     }
   end
 
-  before do
-    AccessibleCounterparty.create(
-      user: user,
-      counterparty: counterparty,
-      added_by_id: user.id
-    )
-  end
-
   let(:creator) { described_class.new(user: user, data: data) }
 
   describe '#new' do
