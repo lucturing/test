@@ -80,5 +80,13 @@ FactoryBot.define do
       end
       a.reload
     end
+
+    trait :miser do
+      bank_client { :miser }
+    end
+
+    trait :fbo do
+      bank_client { :fbo }
+    end
   end
 end
