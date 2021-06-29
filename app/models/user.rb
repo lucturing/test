@@ -550,6 +550,6 @@ class User < ApplicationRecord
   end
 
   def zeta_anniversary
-    accounts.order(:created_at).first&.created_at.to_date
+    accounts.order(:created_at).first&.created_at&.to_date
   end
 end
