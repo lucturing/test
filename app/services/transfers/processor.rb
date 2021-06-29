@@ -73,7 +73,9 @@ module Transfers
     def handler
       @handler ||=
         if transfer.internal_book?
-          Transfers::Handlers::Book
+          Transfers::Handlers::InternalBook
+        elsif transfer.external_book?
+          Transfers::Handlers::ExternalBook
         elsif from.is_a?(Counterparty) && to.is_a?(Account)
           Transfers::Handlers::AccountAndCounterparty
         elsif from.is_a?(Account) && to.is_a?(Counterparty)
@@ -83,9 +85,7 @@ module Transfers
         elsif from.is_a?(Subaccount) && to.is_a?(Counterparty)
           Transfers::Handlers::GoalAndCounterparty
         else
-          raise Transfers::ProcessingError.new(
-                  "#{transfer.id} does not have a handler"
-                )
+          nil
         end
     end
 
@@ -116,6 +116,11 @@ module Transfers
       validate_transfer
       transfer.update(status: 'submitting')
       begin
+        unless handler
+          raise Transfers::ProcessingError.new(
+                  "#{transfer.id} does not have a handler"
+                )
+        end
         handler.new(transfer: transfer).process
       rescue FailedTransferError, ProcessingError => e
         notify_user_of_cancellation

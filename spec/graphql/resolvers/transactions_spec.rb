@@ -10,7 +10,10 @@ describe Resolvers::Transactions do
   let!(:bill) do
     create(
       :bill,
-      source: posted, account: account, creator: user, starts_on: Date.today
+      source: posted,
+      account: account,
+      creator: user,
+      starts_on: Date.today
     )
   end
   let!(:pending) { create(:pending_tran, account: account) }
@@ -95,9 +98,9 @@ describe Resolvers::Transactions do
 
       it 'starts after the specified transaction if ID provided' do
         expect(
-          subject.resolve(
-            per_page: 5, starting_after_id: yesterdays_txs.first.id
-          ).map(&:id)
+          subject
+            .resolve(per_page: 5, starting_after_id: yesterdays_txs.first.id)
+            .map(&:id)
         ).to eq(
           [
             yesterdays_txs[1].id,
@@ -109,7 +112,8 @@ describe Resolvers::Transactions do
         )
 
         expect(
-          subject.resolve(per_page: 5, starting_after_id: yesterdays_txs[5].id)
+          subject
+            .resolve(per_page: 5, starting_after_id: yesterdays_txs[5].id)
             .map(&:id)
         ).to eq(
           [
@@ -122,9 +126,9 @@ describe Resolvers::Transactions do
         )
 
         expect(
-          subject.resolve(per_page: 5, starting_after_id: older_txs[0].id).map(
-            &:id
-          )
+          subject
+            .resolve(per_page: 5, starting_after_id: older_txs[0].id)
+            .map(&:id)
         ).to eq([older_txs[1].id])
       end
     end
@@ -132,8 +136,7 @@ describe Resolvers::Transactions do
 
   describe 'integration' do
     let(:query_type) { 'transactions' }
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query transactions {
           transactions {
             id
@@ -178,7 +181,6 @@ describe Resolvers::Transactions do
           }
         }
       GRAPHQL
-    end
 
     context 'transaction type' do
       let(:response) { query(query_string, variables: {}, context: context) }
@@ -224,7 +226,9 @@ describe Resolvers::Transactions do
     context 'without an authenticated user' do
       it 'returns an empty response' do
         expect(
-          described_class.new(object: nil, context: {}, field: nil).resolve
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve
             .count
         ).to eq 0
       end
@@ -320,12 +324,13 @@ describe Resolvers::Transactions do
                 creator: user,
                 amount_in_cents: 10_000
               )
-            Transfers::Handlers::Book.new(transfer: xfer).create_trans
+            Transfers::Handlers::InternalBook.new(transfer: xfer).create_trans
             expect(xfer.trans.pluck(:account_id).uniq).to eq [account.id]
             resolved_ids = subject.resolve(from: 1.week.ago).map(&:id)
-            xfer.trans.map(&:id).map do |id|
-              expect(resolved_ids.include?(id)).to eq false
-            end
+            xfer
+              .trans
+              .map(&:id)
+              .map { |id| expect(resolved_ids.include?(id)).to eq false }
           end
 
           it 'includes the expected transaction from goal to account book transfers' do
@@ -344,7 +349,7 @@ describe Resolvers::Transactions do
                 creator: user,
                 amount_in_cents: 10_000
               )
-            Transfers::Handlers::Book.new(transfer: xfer).create_trans
+            Transfers::Handlers::InternalBook.new(transfer: xfer).create_trans
             expect(xfer.trans.pluck(:account_id).uniq).to eq [account.id]
             resolved_ids = subject.resolve(from: 1.week.ago).map(&:id)
             xfer.trans.map do |trans|
@@ -373,7 +378,7 @@ describe Resolvers::Transactions do
                 creator: user,
                 amount_in_cents: 10_000
               )
-            Transfers::Handlers::Book.new(transfer: xfer).create_trans
+            Transfers::Handlers::InternalBook.new(transfer: xfer).create_trans
             expect(xfer.trans.pluck(:account_id).uniq).to eq [account.id]
             resolved_ids = subject.resolve(from: 1.week.ago).map(&:id)
             xfer.trans.map do |trans|

@@ -2,13 +2,19 @@ require 'rails_helper'
 
 RSpec.describe Transfers::Processor do
   let(:account) { create(:account) }
+  let(:account_2) { create(:account) }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let(:goal) { create(:goal, creator: user, account: account) }
+  let(:goal_2) { create(:goal, creator: user, account: account) }
+  let(:cp) { create(:counterparty, creator: user) }
   let(:xfer) do
     create(
       :transfer,
-      from: goal, to: account, creator: user, amount_in_cents: 10_000
+      from: goal,
+      to: account,
+      creator: user,
+      amount_in_cents: 10_000
     )
   end
 
@@ -58,50 +64,111 @@ RSpec.describe Transfers::Processor do
 
   describe '#handler' do
     it 'returns the correct handler for a goal to goal transfer' do
-      xfer.to = Goal.new
-      expect(subject.handler).to eq Transfers::Handlers::Book
+      expect(
+        described_class.new(
+          transfer:
+            create(
+              :transfer,
+              from: goal,
+              to: goal_2,
+              creator: user,
+              amount_in_cents: 10_000
+            )
+        ).handler
+      ).to eq Transfers::Handlers::InternalBook
     end
 
     it 'returns the correct handler for a goal to account transfer' do
-      expect(subject.handler).to eq Transfers::Handlers::Book
+      expect(subject.handler).to eq Transfers::Handlers::InternalBook
     end
 
     it 'returns the correct handler for an account to a goal transfer' do
-      xfer.from = account
-      xfer.to = Goal.new
-      expect(subject.handler).to eq Transfers::Handlers::Book
+      expect(
+        described_class.new(
+          transfer:
+            create(
+              :transfer,
+              from: account,
+              to: goal,
+              creator: user,
+              amount_in_cents: 10_000
+            )
+        ).handler
+      ).to eq Transfers::Handlers::InternalBook
+    end
+
+    it 'returns the correct handler for an account to account transfer' do
+      xfer =
+        create(
+          :transfer,
+          from: account,
+          to: account_2,
+          creator: user,
+          amount_in_cents: 10_000
+        )
+      expect(
+        described_class.new(transfer: xfer).handler
+      ).to eq Transfers::Handlers::ExternalBook
     end
 
     it 'returns the correct handler for an account to a counterparty transfer' do
-      xfer.from = account
-      xfer.to = create(:counterparty, creator: user)
-      expect(subject.handler).to eq Transfers::Handlers::AccountAndCounterparty
+      expect(
+        described_class.new(
+          transfer:
+            create(
+              :transfer,
+              from: account,
+              to: cp,
+              creator: user,
+              amount_in_cents: 10_000
+            )
+        ).handler
+      ).to eq Transfers::Handlers::AccountAndCounterparty
     end
 
     it 'returns the correct handler for a counterparty to an account transfer' do
-      xfer.from = create(:counterparty, creator: user)
-      xfer.to = account
-      expect(subject.handler).to eq Transfers::Handlers::AccountAndCounterparty
+      expect(
+        described_class.new(
+          transfer:
+            create(
+              :transfer,
+              from: cp,
+              to: account,
+              creator: user,
+              amount_in_cents: 10_000
+            )
+        ).handler
+      ).to eq Transfers::Handlers::AccountAndCounterparty
     end
 
     it 'returns the correct handler for a counterparty to a goal transfer' do
-      xfer.from = create(:counterparty, creator: user)
-      xfer.to = goal
-      expect(subject.handler).to eq Transfers::Handlers::GoalAndCounterparty
+      expect(
+        described_class.new(
+          transfer:
+            create(
+              :transfer,
+              from: cp,
+              to: goal,
+              creator: user,
+              amount_in_cents: 10_000
+            )
+        ).handler
+      ).to eq Transfers::Handlers::GoalAndCounterparty
     end
 
     it 'returns the correct handler for a goal to a counteparty transfer' do
-      xfer.from = create(:counterparty, creator: user)
-      xfer.to = goal
-      expect(subject.handler).to eq Transfers::Handlers::GoalAndCounterparty
-    end
-
-    it 'raises an error if there is no valid handler' do
-      xfer.from = User.new
-      expect { subject.handler }.to raise_error(
-        Transfers::ProcessingError,
-        "#{xfer.id} does not have a handler"
-      )
+      expect(
+        described_class.new(
+          transfer:
+            create(
+              :transfer,
+              from: goal,
+              to: cp,
+              creator: user,
+              amount_in_cents: 10_000
+            )
+        ).handler
+      ).to eq Transfers::Handlers::GoalAndCounterparty
     end
   end
 
@@ -134,9 +201,11 @@ RSpec.describe Transfers::Processor do
       expect(xfer.canceled_by_user).to eq false
       expect(xfer.error_message).to eq 'account is locked'
       expect(
-        xfer.creator.activity_events.where(
-          event: Activity::Transfers::Canceled::EVENT
-        ).count
+        xfer
+          .creator
+          .activity_events
+          .where(event: Activity::Transfers::Canceled::EVENT)
+          .count
       ).to eq 1
     end
 
@@ -157,7 +226,8 @@ RSpec.describe Transfers::Processor do
     end
 
     it 'asks the correct handler to process the transfer' do
-      expect(subject.handler).to receive(:new).with(transfer: xfer)
+      expect(subject.handler).to receive(:new)
+        .with(transfer: xfer)
         .and_call_original
       expect_any_instance_of(subject.handler).to receive(:process)
         .and_call_original
@@ -196,10 +266,9 @@ RSpec.describe Transfers::Processor do
           day_one: Date.today.day
         )
       xfer.update(recurring_transfer: rt)
-      expect(Canary::Feeder).to receive(:trigger).with(
-        'recurring_transfers.next_instance_checker',
-        { id: rt.id }
-      ).and_call_original
+      expect(Canary::Feeder).to receive(:trigger)
+        .with('recurring_transfers.next_instance_checker', { id: rt.id })
+        .and_call_original
       subject.process
     end
 
@@ -237,7 +306,8 @@ RSpec.describe Transfers::Processor do
     it 'notifies the recipient if needed' do
       xfer.update(context: PaySomeone::Query::CONTEXT)
       expect(PaySomeone::NotifyRecipientsJob).to receive(:perform_later).with(
-        obj_type: 'Transfer', obj_id: xfer.id
+        obj_type: 'Transfer',
+        obj_id: xfer.id
       )
       subject.process
     end
@@ -264,13 +334,17 @@ RSpec.describe Transfers::Processor do
     let(:xfer) do
       create(
         :transfer,
-        from: counterparty, to: account, creator: user, amount_in_cents: 10_000
+        from: counterparty,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000
       )
     end
     let(:tp_response) do
       double(
         'ACH response',
-        success?: true, data: double('data', status: 'pending', id: 'xfer-1234')
+        success?: true,
+        data: double('data', status: 'pending', id: 'xfer-1234')
       )
     end
 
@@ -293,12 +367,14 @@ RSpec.describe Transfers::Processor do
       expect { subject.process }.to(
         change do
           [
-            user.activity_events.where(
-              event: Activity::Transfers::FirstDepositProcessed::EVENT
-            ).count,
-            partner.activity_events.where(
-              event: Activity::Transfers::FirstDepositProcessed::EVENT
-            ).count
+            user
+              .activity_events
+              .where(event: Activity::Transfers::FirstDepositProcessed::EVENT)
+              .count,
+            partner
+              .activity_events
+              .where(event: Activity::Transfers::FirstDepositProcessed::EVENT)
+              .count
           ]
         end.from([0, 0]).to([1, 1])
       )
@@ -317,12 +393,14 @@ RSpec.describe Transfers::Processor do
         expect { subject.process }.to_not(
           change do
             [
-              user.activity_events.where(
-                event: Activity::Transfers::FirstDepositProcessed::EVENT
-              ).count,
-              partner.activity_events.where(
-                event: Activity::Transfers::FirstDepositProcessed::EVENT
-              ).count
+              user
+                .activity_events
+                .where(event: Activity::Transfers::FirstDepositProcessed::EVENT)
+                .count,
+              partner
+                .activity_events
+                .where(event: Activity::Transfers::FirstDepositProcessed::EVENT)
+                .count
             ]
           end
         )
