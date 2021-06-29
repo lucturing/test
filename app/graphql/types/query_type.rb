@@ -35,6 +35,7 @@ class Types::QueryType < Types::BaseObject
   field :goal, resolver: Resolvers::Goal, null: true
   field :goals, resolver: Resolvers::Goals, null: true
   field :link_token, resolver: Resolvers::LinkToken, null: true
+  field :marqeta_token, resolver: Resolvers::MarqetaToken, null: true
   field :overview_coming_up, resolver: Resolvers::OverviewComingUp, null: true
   field :pay_someone, resolver: Resolvers::PaySomeone, null: true
   field :transaction, resolver: Resolvers::Transaction, null: true
@@ -54,6 +55,7 @@ class Types::QueryType < Types::BaseObject
         resolver: Resolvers::SegmentedCategoryTrackings
   field :spend_over_time, resolver: Resolvers::SpendOverTime
   field :statements, resolver: Resolvers::Statements
+  field :teams, resolver: Resolvers::Teams
   field :verify_address, resolver: Resolvers::VerifyAddress
   field :zipcode_autocomplete, resolver: Resolvers::ZipcodeAutocomplete
 

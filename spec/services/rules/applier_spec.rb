@@ -36,7 +36,7 @@ RSpec.describe Rules::Applier do
         expect(tx.category_id).to_not eq category.id
         subject.process
         expect(tx.reload.category_id).to eq category.id
-        expect(tx.applied_rule_ids).to eq [rule.id.to_s]
+        expect(tx.applied_rule_ids).to eq [rule.id]
       end
 
       it 'doesnt apply the rule if the user edited the category on the tx' do
@@ -59,9 +59,7 @@ RSpec.describe Rules::Applier do
     end
 
     context 'for a goal rule' do
-      let(:goal) do
-        create(:goal, account: account, creator: user, users: [user])
-      end
+      let(:goal) { create(:goal, creator: user, account: account) }
       before do
         rule.update(
           effect: { 'goal_id' => goal.id }, rule_type: 'spend_from_goal'
@@ -81,7 +79,7 @@ RSpec.describe Rules::Applier do
         before { tx.update(amount_in_cents: -1234) }
 
         it 'applies a debit transaction to the goal (if enough balance) and adjusts balance' do
-          goal.goal_ledger_items.create(
+          goal.ledger_items.create(
             credit_amount_in_cents: 10_000,
             debit_amount_in_cents: 0,
             ending_balance_in_cents: 10_000,

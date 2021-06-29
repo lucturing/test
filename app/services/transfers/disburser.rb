@@ -29,12 +29,12 @@ module Transfers
     def process_single_target
       return unless transfer.to_type == 'Goal' || transfer.from_type == 'Goal'
       direction = transfer.from_type == 'Goal' ? 'from' : 'to'
-      goal_id = direction == 'from' ? transfer.from_id : transfer.to_id
-      goal =
+      subaccount_id = direction == 'from' ? transfer.from_id : transfer.to_id
+      subaccount =
         Goal.active.find_by(
-          id: goal_id, creator_id: [user.id, user.partner&.id].compact
+          id: subaccount_id, creator_id: [user.id, user.partner&.id].compact
         )
-      return unless goal
+      return unless subaccount
 
       amount_in_cents =
         direction == 'to' ? transfer.amount_in_cents : -transfer.amount_in_cents

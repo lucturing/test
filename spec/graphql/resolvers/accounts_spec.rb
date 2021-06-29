@@ -53,7 +53,7 @@ describe Resolvers::Accounts do
               billReserveTargetBalance
               billReserveBalance
             }
-            cards {
+            card {
               id
             }
             initiallyFundedAt

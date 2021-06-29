@@ -8,16 +8,20 @@ module Mutations
              description: "The partner's date of birth in YYYY-MM-DD format"
     argument :email,
              String,
-             required: false, description: "The partner's email address"
+             required: false,
+             description: "The partner's email address"
     argument :first_name,
              String,
-             required: false, description: "The partner's first name"
+             required: false,
+             description: "The partner's first name"
     argument :last_name,
              String,
-             required: false, description: "The partner's last name"
+             required: false,
+             description: "The partner's last name"
     argument :phone_number,
              String,
-             required: false, description: "The partner's phone number"
+             required: false,
+             description: "The partner's phone number"
     argument :ssn,
              String,
              required: false,
@@ -28,17 +32,26 @@ module Mutations
     argument :state, String, required: false, description: "The partner's state"
     argument :street_address_1,
              String,
-             required: false, description: "The partner's street address"
+             required: false,
+             description: "The partner's street address"
     argument :street_address_2,
              String,
-             required: false, description: "The partner's street address 2"
+             required: false,
+             description: "The partner's street address 2"
     argument :zipcode,
              String,
-             required: false, description: "The partner's zipcode"
+             required: false,
+             description: "The partner's zipcode"
     argument :skip_address_verify,
              Boolean,
              required: false,
              description: 'If we should skip address verification'
+    argument :mailing_city, String, required: false
+    argument :mailing_skip_address_verify, Boolean, required: false
+    argument :mailing_state, String, required: false
+    argument :mailing_street_address_1, String, required: false
+    argument :mailing_street_address_2, String, required: false
+    argument :mailing_zipcode, String, required: false
 
     field :user, Types::UserType, null: true, description: 'The updated partner'
     field :errors, [Types::ErrorType], null: true, description: 'Any errors'
@@ -47,7 +60,8 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            user: nil, errors: [error_response('user', 'must be signed in')]
+            user: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -57,7 +71,8 @@ module Mutations
       unless partner
         return(
           OpenStruct.new(
-            user: nil, errors: [error_response('user', 'must have a partner')]
+            user: nil,
+            errors: [error_response('user', 'must have a partner')]
           )
         )
       end
@@ -65,9 +80,55 @@ module Mutations
       if partner.last_person_application_external_id
         return(
           OpenStruct.new(
-            user: nil, errors: [error_response('user', 'cannot do this')]
+            user: nil,
+            errors: [error_response('user', 'cannot do this')]
           )
         )
+      end
+
+      if args[:first_name]
+        unless args[:first_name].gsub(/[^A-Za-z\s\&,-]/, '') ==
+                 args[:first_name]
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'first_name',
+                  'Sorry, we only allow letters or a - in your first name.'
+                )
+              ]
+            )
+          )
+        end
+      end
+
+      if args[:last_name]
+        unless args[:last_name].gsub(/[^A-Za-z\s\&,-]/, '') == args[:last_name]
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'last_name',
+                  'Sorry, we only allow letters or a - in your last name.'
+                )
+              ]
+            )
+          )
+        end
+      end
+
+      if args[:ssn] && ENV['RESTRICTED_SSNS'].to_s.present?
+        list = ENV['RESTRICTED_SSNS'].to_s.split(',')
+        if list.include?(args[:ssn].to_s)
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [error_response('ssn', 'Is not a valid SSN')]
+            )
+          )
+        end
       end
 
       to_update = {}
@@ -79,8 +140,12 @@ module Mutations
       end
 
       if args[:email].present? && args[:email] != current_user.email
-        if PfmUser.where(email: args[:email]).where.not(id: partner.pfm_user.id)
-             .map(&:user).present?
+        if PfmUser
+             .where(email: args[:email])
+             .where
+             .not(id: partner.pfm_user.id)
+             .map(&:user)
+             .present?
           return(
             OpenStruct.new(
               user: nil,
@@ -110,9 +175,12 @@ module Mutations
 
       if args[:phone_number].present? &&
            args[:phone_number] != current_user.phone_number
-        if PfmUser.where(phone_number: args[:phone_number]).where.not(
-             id: partner.pfm_user.id
-           ).map(&:user).present?
+        if PfmUser
+             .where(phone_number: args[:phone_number])
+             .where
+             .not(id: partner.pfm_user.id)
+             .map(&:user)
+             .present?
           return(
             OpenStruct.new(
               user: nil,
@@ -168,36 +236,59 @@ module Mutations
         end
       end
 
-      to_update = {}
-      %i[street_address_1 city state zipcode date_of_birth].map do |key|
-        to_update[key] = args[key] if args[key].present?
-      end
-      if args[:street_address1].present?
-        to_update[:street_address_1] = args[:street_address1]
+      if args_includes_mailing_address?(args) &&
+           args[:mailing_skip_address_verify].to_s != 'true'
+        verified =
+          Address::Verifier.new(
+            street_address_one:
+              (
+                args[:mailing_street_address_1] ||
+                  args[:mailing_street_address1]
+              ),
+            city: args[:mailing_city],
+            state: args[:mailing_state],
+            zipcode: args[:mailing_zipcode]
+          ).verified?
+
+        if !verified
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [
+                error_response(
+                  'mailing_street_address_1',
+                  'is not a valid address'
+                )
+              ]
+            )
+          )
+        end
       end
 
-      if args[:street_address2].present?
-        to_update[:street_address_2] = args[:street_address2]
+      profile_args = args
+      if args[:first_name].present? && partner.profile.legal_first_name.blank?
+        profile_args[:legal_first_name] = args[:first_name].strip
       end
 
-      if partner.profile.legal_first_name.blank?
-        to_update[:legal_first_name] =
-          args[:first_name]&.strip || partner.pfm_user&.first_name
-      end
-
-      if args[:ssn].present?
-        to_update[:ssn] = args[:ssn]
-        to_update[:ssn_last_4] = args[:ssn].last(4)
-      end
-
-      partner.profile.update(to_update) if to_update.keys.size > 0
+      updater = Users::ProfileUpdater.new(user: partner, params: profile_args)
+      updater.update
+      partner.reload
 
       return OpenStruct.new(user: partner, errors: [])
     end
 
     def args_includes_address?(args)
-      (args[:street_address_1].present? || args[:street_address1].present?) &&
-        args[:city].present? && args[:state].present? && args[:zipcode].present?
+      street = args[:street_address_1] || args[:street_address1]
+      (street.present?) && args[:city].present? && args[:state].present? &&
+        args[:zipcode].present?
+    end
+
+    def args_includes_mailing_address?(args)
+      (
+        args[:mailing_street_address_1].present? ||
+          args[:mailing_street_address1].present?
+      ) && args[:mailing_city].present? && args[:mailing_state].present? &&
+        args[:mailing_zipcode].present?
     end
   end
 end

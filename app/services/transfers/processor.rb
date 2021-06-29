@@ -29,7 +29,7 @@ module Transfers
     end
 
     def validate_transfer
-      unless from.class.to_s.in?(%w[Goal Counterparty Account])
+      unless from.class.to_s.in?(%w[Subaccount Goal Counterparty Account])
         transfer.update(
           error_message: 'invalid from_type',
           canceled_at: Time.now.utc,
@@ -38,11 +38,11 @@ module Transfers
         notify_user_of_cancellation
 
         raise Transfers::ProcessingError.new(
-                "'from' must be an Account, Counterparty or a Goal"
+                "'from' must be an Account, Counterparty, Subaccount, or Goal"
               )
       end
 
-      unless to.class.to_s.in?(%w[Goal Counterparty Account])
+      unless to.class.to_s.in?(%w[Subaccount Goal Counterparty Account])
         transfer.update(
           error_message: 'invalid to_type',
           canceled_at: Time.now.utc,
@@ -50,24 +50,22 @@ module Transfers
         )
         notify_user_of_cancellation
         raise Transfers::ProcessingError.new(
-                "'to' must be an Account, Counterparty or a Goal"
+                "'to' must be an Account, Counterparty, Subaccount, or Goal"
               )
       end
     end
 
-    def notify_user_of_cancellation
+    def notify_user_of_cancellation(nsf: false)
       ActivityEvent.create(
         user: transfer.creator,
-        event: Activity::Transfers::Errored::EVENT,
+        event:
+          if nsf
+            Activity::Transfers::CanceledNsf::EVENT
+          else
+            Activity::Transfers::Canceled::EVENT
+          end,
         meta: { id: transfer.id }
       )
-      if transfer.creator.partner
-        ActivityEvent.create(
-          user: transfer.creator.partner,
-          event: Activity::Transfers::Errored::EVENT,
-          meta: { id: transfer.id }
-        )
-      end
     end
 
     def handler
@@ -78,9 +76,9 @@ module Transfers
           Transfers::Handlers::AccountAndCounterparty
         elsif from.is_a?(Account) && to.is_a?(Counterparty)
           Transfers::Handlers::AccountAndCounterparty
-        elsif from.is_a?(Counterparty) && to.is_a?(Goal)
+        elsif from.is_a?(Counterparty) && to.is_a?(Subaccount)
           Transfers::Handlers::GoalAndCounterparty
-        elsif from.is_a?(Goal) && to.is_a?(Counterparty)
+        elsif from.is_a?(Subaccount) && to.is_a?(Counterparty)
           Transfers::Handlers::GoalAndCounterparty
         else
           raise Transfers::ProcessingError.new(
@@ -117,11 +115,13 @@ module Transfers
       transfer.update(status: 'submitting')
       begin
         handler.new(transfer: transfer).process
-      rescue FailedTransferError => e
+      rescue FailedTransferError, ProcessingError => e
+        notify_user_of_cancellation
         raise e if raise_errors
-      rescue InsufficientGoalFundsError, AlreadyProcessedError => e
+      rescue InsufficientGoalFundsError => e
+        notify_user_of_cancellation(nsf: true)
         raise e if raise_errors
-      rescue ProcessingError => e
+      rescue AlreadyProcessedError => e
         raise e if raise_errors
       rescue WillRetryProcessingError
         @will_retry = ENV['SERVER_ENV'] == 'preprod' ? false : true
@@ -150,10 +150,12 @@ module Transfers
 
       if transfer.recurring_transfer&.active?
         transfer.recurring_transfer.create_next_transfer
-        RecurringTransfers::EnsureNextTransferExistsJob.perform_later(
-          id: transfer.recurring_transfer_id
+        Canary::Feeder.trigger(
+          'recurring_transfers.next_instance_checker',
+          { id: transfer.recurring_transfer_id }
         )
       end
+
       DigestAssigner.new(transfer: transfer).process
 
       if transfer.context == PaySomeone::Query::CONTEXT &&

@@ -283,6 +283,16 @@ describe Mutations::Login do
         expect(resp[:new_user]).to eq true
         expect(resp[:needs_beta_listed]).to eq false
       end
+
+      it 'returns betalisted if enabled' do
+        expect(subject).to receive(:waitlist_enabled).and_return true
+        resp = subject.resolve(email: pfm_user.email, password: 'P@ssw0rd')
+        expect(resp[:token]).to eq nil
+        expect(resp[:user]).to eq nil
+        expect(resp[:errors]).to eq([])
+        expect(resp[:new_user]).to eq false
+        expect(resp[:needs_beta_listed]).to eq true
+      end
     end
   end
 
@@ -297,7 +307,7 @@ describe Mutations::Login do
           token
           newUser
           pendingInvitationToken
-          requires2fa    
+          requires2fa
           remainingLoginAttempts
           loginUnlocksAt
           loginLocked

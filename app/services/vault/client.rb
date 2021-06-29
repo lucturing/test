@@ -2,6 +2,7 @@ module Vault
   class Client
     TP_FBO_KEY = 'fbo'
     TP_MISER_KEY = 'miser'
+    ALL_CLIENTS = [TP_MISER_KEY, TP_FBO_KEY]
 
     attr_reader :context
 
@@ -43,6 +44,11 @@ module Vault
 
     def card_api
       @card_api ||= Interfaces::Treasury::Card.new(client: adapter)
+    end
+
+    def card_product_api
+      @card_product_api ||=
+        Interfaces::Treasury::CardProduct.new(client: adapter)
     end
 
     def check_deposit_api

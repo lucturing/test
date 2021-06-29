@@ -54,7 +54,7 @@ module Transactions
         return false
       end
 
-      goal.goal_ledger_items.create!(
+      goal.ledger_items.create!(
         source: tx,
         credit_amount_in_cents: 0,
         debit_amount_in_cents: amount_in_cents.abs,
@@ -78,7 +78,7 @@ module Transactions
           }
         return false
       end
-      goal.goal_ledger_items.create!(
+      goal.ledger_items.create!(
         source: tx,
         credit_amount_in_cents: amount_in_cents.abs,
         debit_amount_in_cents: 0,

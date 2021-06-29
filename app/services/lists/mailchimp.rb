@@ -42,7 +42,7 @@ module Lists
           Raven.capture_message(
             e.message,
             extra: {
-              email: email, location: 'Lists::Mailchimp#subscribe', error: e
+              email: email, location: "#{self.class.name}#subscribe", error: e
             }
           )
         end

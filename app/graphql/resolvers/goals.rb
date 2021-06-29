@@ -5,18 +5,17 @@ module Resolvers
 
     argument :include_archived, Boolean, required: false
 
-    def resolve(include_archived: false, account_ids: [])
+    def resolve(include_archived: false, account_ids: nil)
       return ::Goal.none unless current_user
-      user_account_ids = current_user.accounts.pluck(:id)
-      account_ids_to_query =
-        if account_ids.present?
-          account_ids.select { |id| id.to_i.in?(user_account_ids) }
-        else
-          user_account_ids
-        end
+      account_ids_to_query = {
+        account_id: account_ids.presence || current_user.account_ids
+      }
 
-      # @todo - update to do account id specific query once supported
-      include_archived ? current_user.goals : current_user.goals.active
+      if include_archived
+        current_user.goals.where(account_ids_to_query)
+      else
+        current_user.goals.where(account_ids_to_query).active
+      end
     end
   end
 end

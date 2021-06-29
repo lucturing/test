@@ -82,7 +82,18 @@ module AccountApplications
       return if Account.not_demo.where(tp_id: response.data.account_id).exists?
       account = create_account_from_approval
 
-      return false unless account&.persisted?
+      unless account&.persisted?
+        unless Account.not_demo.where(tp_id: response.data.account_id).exists?
+          ErrorLog.create(
+            data: { account_application_id: account_application.id },
+            location: self.class.name,
+            message: 'Account could not be created.',
+            source: account_application
+          )
+        end
+        return false
+      end
+
       account_application.update(
         account_id: account.id, status: Treasury::Utils::APPROVED_STATUS
       )

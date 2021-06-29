@@ -67,7 +67,9 @@ class User < ApplicationRecord
   PREPROD_2FA_CODE = '111111'.freeze
   DEMO_EMAIL = 'demo@askzeta.com'
   ONBOARDING_STATUSES = {
-    completed: 'completed', pending_partner: 'pending_partner', error: 'error'
+    completed: 'completed',
+    pending_partner: 'pending_partner',
+    error: 'error'
   }
   DEFAULT_ANALYTICS_TARGET = 'mixpanel'
   attr_accessor :do_not_email_create
@@ -79,6 +81,7 @@ class User < ApplicationRecord
 
   has_one :profile, dependent: :destroy
   has_one :analytics_profile, dependent: :destroy
+  has_one :fbo_pending_migration, dependent: :destroy
   has_many :alerts, dependent: :destroy
   has_many :invitations, foreign_key: :sender_id
   has_many :authored_comments, foreign_key: :creator_id, class_name: 'Comment'
@@ -103,9 +106,15 @@ class User < ApplicationRecord
   has_many :external_accounts, foreign_key: :creator_id
   has_many :device_registrations
   has_many :survey_responses
-  has_many :user_goals
-  has_many :goals, through: :user_goals
   has_many :person_applications
+  has_many :subaccounts, through: :accounts
+  has_many :goals, through: :accounts
+  has_many :team_memberships, dependent: :destroy
+  has_many :teams, through: :team_memberships
+  has_many :created_teams,
+           foreign_key: :creator_id,
+           class_name: 'Team',
+           dependent: :destroy
 
   %i[
     first_name
@@ -124,6 +133,7 @@ class User < ApplicationRecord
   before_create :set_cohort
   after_create :set_pfm_flag
   after_save :touch_analytics
+  after_save :sync_team, if: :saved_change_to_team_name?
 
   ADMINS = {
     kevin: 'kevin@askzeta.com',
@@ -148,6 +158,10 @@ class User < ApplicationRecord
     end
   end
 
+  def zeta_onboarding_status
+    Users::OnboardingStatusDeriver.new(user: self).status
+  end
+
   def last_person_application
     person_applications.order(:submitted_at).last
   end
@@ -157,14 +171,22 @@ class User < ApplicationRecord
   end
 
   def owner_id_for_account(account)
-    account_ownerships.where(account: account).where.not(tp_owner_id: nil)
-      .order(:created_at).last&.tp_owner_id
+    account_ownerships
+      .where(account: account)
+      .where
+      .not(tp_owner_id: nil)
+      .order(:created_at)
+      .last
+      &.tp_owner_id
   end
 
   def set_owner_id_for_account(account, owner_id)
-    account_ownerships.where(account: account).where(tp_owner_id: nil).order(
-      :created_at
-    ).last&.update(tp_owner_id: owner_id)
+    account_ownerships
+      .where(account: account)
+      .where(tp_owner_id: nil)
+      .order(:created_at)
+      .last
+      &.update(tp_owner_id: owner_id)
   end
 
   def touch_analytics
@@ -290,6 +312,10 @@ class User < ApplicationRecord
     locked_at.present?
   end
 
+  def fully_closed?
+    accounts.closed.count == accounts.count
+  end
+
   def set_cohort
     active_cohort = Cohort.where(active: true).last
     self.cohort_id = active_cohort&.id
@@ -372,7 +398,9 @@ class User < ApplicationRecord
 
   def track_event(event:, event_at: Time.current, meta: {})
     reportable_identity&.events&.create(
-      event: event, event_at: event_at, meta: meta
+      event: event,
+      event_at: event_at,
+      meta: meta
     )
   end
 
@@ -380,7 +408,9 @@ class User < ApplicationRecord
     ActivityEvent.create(
       user_id: id,
       event: 'user_created',
-      meta: { do_not_email: do_not_email_create }
+      meta: {
+        do_not_email: do_not_email_create
+      }
     )
   end
 
@@ -412,16 +442,18 @@ class User < ApplicationRecord
 
   def unread_conversations
     unread = []
-    conversations.includes(comments: :comment_read_receipts).map do |convo|
-      receipts =
-        convo.comments.order(:created_at).last&.comment_read_receipts ||
-          CommentReadReceipt.none
-      if receipts.empty?
-        unread << convo
-      elsif receipts.select { |crr| crr.user_id == id }.empty?
-        unread << convo
+    conversations
+      .includes(comments: :comment_read_receipts)
+      .map do |convo|
+        receipts =
+          convo.comments.order(:created_at).last&.comment_read_receipts ||
+            CommentReadReceipt.none
+        if receipts.empty?
+          unread << convo
+        elsif receipts.select { |crr| crr.user_id == id }.empty?
+          unread << convo
+        end
       end
-    end
     return Conversation.none unless unread.present?
     conversations.where(id: unread.map(&:id))
   end
@@ -485,6 +517,35 @@ class User < ApplicationRecord
   end
 
   def first_product
-    pfm_user.claimed_on && pfm_user.claimed_on < created_at ? 'MM' : 'JC'
+    pfm_user&.claimed_on && pfm_user&.claimed_on < created_at ? 'MM' : 'JC'
+  end
+
+  def sync_team
+    # TODO: Need to rework this once team name is not stored on user
+    if team_name.present?
+      Teams::Upserter.new(
+        teams.first,
+        name: team_name,
+        accounts: [main_account].compact,
+        members: main_account&.users || [],
+        creator: self
+      ).upsert
+    end
+  end
+
+  def requires_fbo_opt_in
+    unless features.include?('fbo_opt_in') && accounts.miser.present?
+      return false
+    end
+
+    !fbo_pending_migration&.complete?
+  end
+
+  def default_team_id
+    fbo_team =
+      teams
+        .joins(:accounts)
+        .find_by(accounts: { bank_client: Vault::Client::TP_FBO_KEY })
+    (fbo_team || teams.first)&.id
   end
 end

@@ -214,6 +214,14 @@ RSpec.describe Maintenance::Tasks do
       expect(Users::DirectDepositReminderJob).to receive(:perform_later)
       expect(Users::HoldPeriodChangedJob).to receive(:perform_later)
       expect(Transfers::DepositNotifierJob).to receive(:perform_later)
+      %w[
+        check_deposits.stalled_checker
+        check_deposits.failed_submit_checker
+        check_deposits.upstream_parity_checker
+        counterparties.auto_verification_checker
+      ].map do |task|
+        expect(Canary::Feeder).to receive(:trigger).with(task, { async: true })
+      end
       subject.run_daily
     end
 

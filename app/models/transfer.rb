@@ -86,9 +86,9 @@ class Transfer < ApplicationRecord
 
   scope :unprocessed,
         lambda {
-          where(processed_at: nil, tp_id: nil).where.not(
-            status: SUBMITTED_STATUSES
-          )
+          where(processed_at: nil, tp_id: nil)
+            .where
+            .not(status: SUBMITTED_STATUSES)
         }
   scope :processed, -> { where.not(processed_at: nil) }
   scope :not_completed, -> { where.not(status: COMPLETED_STATUSES) }
@@ -107,33 +107,38 @@ class Transfer < ApplicationRecord
 
   class << self
     def enqueue_ready_standard_transfers
-      book_count = 0
-      external_count = 0
+      book_ids = []
+      external_ids = []
 
-      unprocessed.not_canceled.standard.where('process_on <= ?', Date.today)
+      unprocessed
+        .not_canceled
+        .standard
+        .where('process_on <= ?', Date.today)
         .find_each do |xfer|
-        if xfer.transfer_type == :book
-          book_count += 1
-        else
-          external_count += 1
+          if xfer.transfer_type == :book
+            book_ids << xfer.id
+          else
+            external_ids << xfer.id
+          end
+
+          Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
         end
 
-        Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
-      end
+      Canary::Feeder.trigger(
+        'transfers.standard_batch_enqueued',
+        { book_ids: book_ids, external_ids: external_ids }
+      )
 
-      canceled.where.not(recurring_transfer_id: nil).where(
-        process_on: [1.day.ago.to_date, Date.today]
-      ).pluck(:recurring_transfer_id).map do |id|
-        RecurringTransfers::EnsureNextTransferExistsJob.perform_later(id: id)
-      end
-
-      SlackNotifier.send(
-        "Standard Transfers processed:\n#{
-          external_count
-        } Standard transfers submitted to Treasury\n#{
-          book_count
-        } book transfers processed by Zeta",
-        eng: ENV['SERVER_ENV'] != 'production'
+      canceled_recurring_instance_ids =
+        Transfer
+          .canceled
+          .where
+          .not(recurring_transfer_id: nil)
+          .where(process_on: [5.day.ago.to_date, Date.today])
+          .pluck(:recurring_transfer_id)
+      Canary::Feeder.trigger(
+        'transfers.standard_batch_canceled_check',
+        { ids: canceled_recurring_instance_ids }
       )
     end
 
@@ -143,34 +148,37 @@ class Transfer < ApplicationRecord
       xfers.find_each do |xfer|
         Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
       end
-
-      SlackNotifier.send(
-        "Sameday Transfers processed:\n#{
-          xfers.count
-        } SAMEDAY transfers submitted to Treasury",
-        eng: ENV['SERVER_ENV'] != 'production'
+      Canary::Feeder.trigger(
+        'transfers.sameday_batch_enqueued',
+        { ids: xfers.pluck(:id) }
       )
     end
 
     def enqueue_status_checks
-      where.not(processed_at: nil).where.not(tp_id: nil).where.not(
-        status: COMPLETED_STATUSES
-      ).pluck(:id).map do |id|
-        Transfers::StatusUpdaterJob.perform_later(transfer_id: id)
-      end
-      where.not(processed_at: nil).where.not(tp_id: nil).where(status: 'sent')
-        .where('processed_at >= ?', 10.days.ago).pluck(:id).map do |id|
-        Transfers::StatusUpdaterJob.perform_later(transfer_id: id)
-      end
+      where
+        .not(processed_at: nil)
+        .where
+        .not(tp_id: nil)
+        .where
+        .not(status: COMPLETED_STATUSES)
+        .pluck(:id)
+        .map { |id| Transfers::StatusUpdaterJob.perform_later(transfer_id: id) }
+      where
+        .not(processed_at: nil)
+        .where
+        .not(tp_id: nil)
+        .where(status: 'sent')
+        .where('processed_at >= ?', 10.days.ago)
+        .pluck(:id)
+        .map { |id| Transfers::StatusUpdaterJob.perform_later(transfer_id: id) }
     end
 
     def external_for_account_on_hold(account:)
-      Transfer.where(from_type: 'Counterparty', to: account).or(
-        Transfer.where(from_type: 'Counterparty', to: account.users.first.goals)
-      ).where(status: %w[pending sent]).where(
-        'completion_estimate > ?',
-        Date.today
-      )
+      Transfer
+        .where(from_type: 'Counterparty', to: account)
+        .or(Transfer.where(from_type: 'Counterparty', to: account.goals))
+        .where(status: %w[pending sent])
+        .where('completion_estimate > ?', Date.today)
     end
   end
 
@@ -193,9 +201,12 @@ class Transfer < ApplicationRecord
     return true if from_type == 'Goal' && from_id == id.to_i
     return false if disbursements.none?
     is_for = false
-    disbursements.first.effects.map do |e|
-      is_for = true if e['to_type'] == 'Goal' && e['to_id'].to_i == id.to_i
-    end
+    disbursements
+      .first
+      .effects
+      .map do |e|
+        is_for = true if e['to_type'] == 'Goal' && e['to_id'].to_i == id.to_i
+      end
     is_for
   end
 
@@ -279,18 +290,18 @@ class Transfer < ApplicationRecord
   def update_from_tp
     return false unless tp_id
     Transfers::Updater.new(transfer: self).process
-    Accounts::Updater.new(account: involved_account).process(
-      force_refresh: true
-    )
+    Accounts::Updater
+      .new(account: involved_account)
+      .process(force_refresh: true)
   end
 
   def direction
     return 'credit' if to_type == 'Counterparty'
     return 'debit' if from_type == 'Counterparty'
 
-    if from_type == 'Account' && to_type == 'Goal'
+    if from_type == 'Account' && to.is_a?(Subaccount)
       'credit'
-    elsif from_type == 'Goal' && to_type == 'Account'
+    elsif from.is_a?(Subaccount) && to_type == 'Account'
       'debit'
     else
       'credit'
@@ -303,9 +314,9 @@ class Transfer < ApplicationRecord
       to
     elsif from_type == 'Account'
       from
-    elsif to_type == 'Goal'
+    elsif to.is_a? Subaccount
       to.account
-    elsif from_type == 'Goal'
+    elsif from.is_a? Subaccount
       from.account
     else
       nil
@@ -334,24 +345,29 @@ class Transfer < ApplicationRecord
       else
         Raven.capture_message(
           "Transfer ##{id} could not be canceled",
-          extra: { response: response.data.to_h }
+          extra: {
+            response: response.data.to_h
+          }
         )
         return false
       end
     elsif !tp_id
       update(
-        status: 'canceled', canceled_at: Time.now.utc, canceled_by_user: by_user
+        status: 'canceled',
+        canceled_at: Time.now.utc,
+        canceled_by_user: by_user
       )
     end
     if recurring_transfer_id
-      RecurringTransfers::EnsureNextTransferExistsJob.set(
-        wait_until: 5.minutes.from_now
-      ).perform_later(id: recurring_transfer_id)
+      Canary::Feeder.trigger(
+        'recurring_transfers.next_instance_checker',
+        { id: recurring_transfer_id }
+      )
     end
   end
 
   def book?
-    valid_transferrables = %w[Account Goal]
+    valid_transferrables = %w[Account Subaccount Goal]
     ![from_type, to_type].include?('Counterparty') &&
       from_type.in?(valid_transferrables) && to_type.in?(valid_transferrables)
   end
@@ -363,7 +379,8 @@ class Transfer < ApplicationRecord
     return false unless disbursements.none?
     recurring_transfer.disbursements.map do |disbursement|
       disbursements.create(
-        effects: disbursement.effects, creator_id: disbursement.creator_id
+        effects: disbursement.effects,
+        creator_id: disbursement.creator_id
       )
     end
   end
@@ -377,7 +394,10 @@ class Transfer < ApplicationRecord
       ActivityEvent.new(
         event: Activity::Transfers::Scheduled::EVENT,
         user: creator.partner,
-        meta: { id: id, async: true }
+        meta: {
+          id: id,
+          async: true
+        }
       )
     evt if evt.save
   end

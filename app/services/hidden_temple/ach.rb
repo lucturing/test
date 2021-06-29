@@ -12,7 +12,7 @@ module HiddenTemple
     end
 
     def params
-      if transfer.from.is_a?(Goal) || transfer.to.is_a?(Goal)
+      if transfer.from.is_a?(Subaccount) || transfer.to.is_a?(Subaccount)
         Transfers::Handlers::GoalAndCounterparty
       else
         Transfers::Handlers::AccountAndCounterparty

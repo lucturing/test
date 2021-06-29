@@ -27,7 +27,7 @@ FactoryBot.define do
   factory :rule do
     account_ids { [create(:account).id] }
     association(:creator, factory: :user)
-    association(:source, factory: :tx, name: 'Test Tx')
+    association(:source, factory: :tran, name: 'Test Tx')
     name_criteria { 'test tx' }
     rule_type { 'category' }
   end

@@ -5,7 +5,6 @@
 #  id                         :bigint           not null, primary key
 #  account_balance_in_cents   :bigint
 #  amount_in_cents            :bigint           not null
-#  applied_rule_ids           :text             default([]), not null, is an Array
 #  check_number               :string
 #  code                       :string           default("other")
 #  description                :string
@@ -45,7 +44,6 @@
 # Indexes
 #
 #  index_trans_on_account_id                   (account_id)
-#  index_trans_on_applied_rule_ids             (applied_rule_ids) USING gin
 #  index_trans_on_bill_payment_id              (bill_payment_id)
 #  index_trans_on_category_id                  (category_id)
 #  index_trans_on_check_deposit_id             (check_deposit_id)
@@ -105,6 +103,34 @@ RSpec.describe Tran, type: :model do
       subject.display_date = 10.years.ago.to_date
       subject.save
       expect(subject.display_date).to eq 10.years.ago.to_date
+    end
+  end
+
+  describe '#remove_rule' do
+    let(:user) { account.users.first }
+    let(:rule_1) do
+      create :rule,
+             account_ids: [account.id], rule_type: :category, creator: user
+    end
+    let(:rule_2) do
+      create :rule,
+             account_ids: [account.id],
+             rule_type: :spend_from_goal,
+             creator: user
+    end
+
+    subject { create(:tran, account: account, rules: [rule_1, rule_2]) }
+
+    it 'removes the rule from this transaction' do
+      expect { subject.remove_rule(rule_1) }.to(
+        change { subject.reload.rules }.from([rule_1, rule_2]).to([rule_2])
+      )
+    end
+
+    it 'does not destroy the rule' do
+      expect { subject.remove_rule(rule_1) }.to_not(
+        change { rule_1.reload.persisted? }
+      )
     end
   end
 end

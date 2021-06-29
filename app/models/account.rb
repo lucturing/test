@@ -54,21 +54,6 @@
 #  index_accounts_on_tp_id                   (tp_id) UNIQUE
 #
 
-#
-# Indexes
-#
-#  index_accounts_on_account_application_id  (account_application_id)
-#  index_accounts_on_cards_issued_at         (cards_issued_at)
-#  index_accounts_on_close_requested_at      (close_requested_at)
-#  index_accounts_on_closed_at               (closed_at)
-#  index_accounts_on_closed_for_fraud        (closed_for_fraud)
-#  index_accounts_on_demo                    (demo)
-#  index_accounts_on_first_debited_at        (first_debited_at)
-#  index_accounts_on_first_transaction_at    (first_transaction_at)
-#  index_accounts_on_last_updated_at         (last_updated_at)
-#  index_accounts_on_tp_id                   (tp_id) UNIQUE
-#
-
 class Account < ApplicationRecord
   MICRODEPOSIT_THRESHOLD = 100
 
@@ -83,7 +68,8 @@ class Account < ApplicationRecord
   has_many :trans
   has_many :account_ownerships
   has_many :users, through: :account_ownerships
-  has_many :goals, -> { distinct }, through: :users
+  has_many :subaccounts
+  has_many :goals
   has_many :recurring_transfers_from, class_name: 'RecurringTransfer', as: :from
   has_many :recurring_transfers_to, class_name: 'RecurringTransfer', as: :to
   has_many :transfers_from, class_name: 'Transfer', as: :from
@@ -93,6 +79,8 @@ class Account < ApplicationRecord
   has_many :possible_trans
   has_many :api_client_trackings, as: :source
   has_one :bill_info
+  has_one :account_team
+  has_one :team, through: :account_team
 
   has_paper_trail only: %i[tp_locked status]
 
@@ -104,6 +92,7 @@ class Account < ApplicationRecord
   scope :not_demo, -> { where(demo: false) }
   scope :pending_closure,
         -> { where.not(close_requested_at: nil).where(closed_at: nil) }
+  scope :closed, -> { where.not(closed_at: nil) }
   scope :not_closed, -> { where(closed_at: nil) }
 
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
@@ -250,7 +239,7 @@ class Account < ApplicationRecord
   end
 
   def can_transfer_to?(obj)
-    if obj.is_a?(Goal)
+    if obj.is_a?(Subaccount)
       obj.account_id == id
     elsif obj.is_a?(Counterparty)
       obj.creator_id.in? user_ids

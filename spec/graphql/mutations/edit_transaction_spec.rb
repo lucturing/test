@@ -93,6 +93,10 @@ describe Mutations::EditTransaction do
     end
 
     describe 'editing the category' do
+      let(:rule) do
+        Rules::Creator.new(tx: tx, rule_type: 'category', user: user).create
+      end
+
       it 'successfully updates the category when provided' do
         expect(tx.category_name).to_not eq new_cat.name
         subject.resolve(id: tx.id, category_id: new_cat.id)
@@ -100,14 +104,13 @@ describe Mutations::EditTransaction do
       end
 
       it 'successfully updates the category applied by a rule and clears the rule' do
-        rule =
-          Rules::Creator.new(tx: tx, rule_type: 'category', user: user).create
         tx.update(applied_rule_ids: [rule.id])
         expect(tx.category_name).to_not eq new_cat.name
-        expect(tx.reload.applied_rule_ids).to eq [rule.id.to_s]
-        subject.resolve(id: tx.id, category_id: new_cat.id)
-        expect(tx.reload.category).to eq new_cat
-        expect(tx.applied_rule_ids).to eq []
+        expect(tx.reload.applied_rules).to eq [rule]
+
+        expect { subject.resolve(id: tx.id, category_id: new_cat.id) }.to(
+          change { [tx.reload.category, tx.applied_rules] }.to([new_cat, []])
+        )
       end
 
       it 'doesnt modify the category when nil is provided' do
@@ -230,10 +233,12 @@ describe Mutations::EditTransaction do
             .create
         tx.update(applied_rule_ids: [rule.id])
         expect(bp.reload.trans.count).to eq 1
+
         r = subject.resolve(id: tx.id, bill_payment_id: bp2.id)
+
         expect(tx.reload.bill_payment_id).to eq bp2.id
         expect(bp.reload.trans.count).to eq 0
-        expect(tx.applied_rule_ids).to eq [rule.id.to_s]
+        expect(tx.applied_rule_ids).to eq [rule.id]
       end
 
       it 'disassociates the bill payment if specified' do
@@ -291,8 +296,8 @@ describe Mutations::EditTransaction do
 
     describe 'engaging with a goal' do
       let(:goal) do
-        create(:goal, account: account, users: account.users, creator: user).tap do |g|
-          g.goal_ledger_items.create!(
+        create(:goal, account: account, creator: user).tap do |g|
+          g.ledger_items.create!(
             source: account,
             credit_amount_in_cents: 10_000,
             ending_balance_in_cents: 10_000
@@ -313,7 +318,7 @@ describe Mutations::EditTransaction do
       end
 
       it 'returns an error if the goal doesnt belong to the users the account is associated with' do
-        goal.update(users: create_list(:user, 2))
+        goal.update(account: create(:account))
         expect(Transactions::GoalAdjuster).to_not receive(:new)
         r = subject.resolve(id: tx.id, goal_id: goal.id)
         expect(r.transaction.id).to eq tx.id
@@ -362,7 +367,7 @@ describe Mutations::EditTransaction do
         expect(Transactions::GoalAdjuster).to receive(:new).with(
           tx: tx, goal: goal
         ).and_return ga
-        expect(tx.reload.applied_rule_ids).to eq [rule.id.to_s]
+        expect(tx.reload.applied_rule_ids).to eq [rule.id]
         r = subject.resolve(id: tx.id, clear_goal: true)
         expect(r.transaction.goal_id).to eq nil
         expect(tx.reload.applied_rule_ids).to eq []
@@ -394,7 +399,7 @@ describe Mutations::EditTransaction do
         expect(Transactions::GoalAdjuster).to receive(:new).with(
           tx: tx, goal: goal
         ).and_return ga
-        expect(tx.reload.applied_rule_ids).to eq [rule.id.to_s]
+        expect(tx.reload.applied_rule_ids).to eq [rule.id]
         r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
         expect(r.errors).to eq []
         expect(r.transaction.goal_id).to eq nil
@@ -431,7 +436,7 @@ describe Mutations::EditTransaction do
         expect(Transactions::GoalAdjuster).to receive(:new).with(
           tx: tx, goal: goal
         ).and_return ga
-        expect(tx.reload.applied_rule_ids).to eq [rule.id.to_s]
+        expect(tx.reload.applied_rule_ids).to eq [rule.id]
         r = subject.resolve(id: tx.id, goal_id: goal.id)
         expect(r.errors).to eq []
         expect(r.transaction.goal_id).to eq goal.id

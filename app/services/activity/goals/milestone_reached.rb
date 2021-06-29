@@ -50,8 +50,7 @@ module Activity
       end
 
       def source
-        @source ||=
-          goal.goal_ledger_items.order(created_at: :desc).first&.source
+        @source ||= goal.ledger_items.order(created_at: :desc).first&.source
       end
 
       def triggered_by_deposit?

@@ -26,24 +26,31 @@ module Resolvers
         end
 
       xfers =
-        ::Transfer.where(
-          creator_id: [current_user.id, current_user.partner&.id].compact
-        ).not_completed.order(:process_on)
+        ::Transfer
+          .where(
+            creator_id: [current_user.id, current_user.partner&.id].compact
+          )
+          .not_completed
+          .order(:process_on)
 
       xfers = xfers.limit(limit) if limit
 
       ptxs =
         if account
-          account.possible_trans.not_expired.where(
-            display_date: Date.today..14.days.from_now.to_date
-          ).order(:display_date)
+          account
+            .possible_trans
+            .not_expired
+            .where(display_date: Date.today..account.bill_reserve_window_end)
+            .order(:display_date)
         else
           PossibleTran.none
         end
       ptxs = ptxs.limit(limit) if limit
 
       OpenStruct.new(
-        transfers: xfers.to_a, possible_transactions: ptxs, errors: []
+        transfers: xfers.to_a,
+        possible_transactions: ptxs,
+        errors: []
       )
     end
   end

@@ -4,9 +4,7 @@ RSpec.describe Transfers::Processor do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
-  let(:goal) do
-    create(:goal, account: account, creator: user, user_ids: account.user_ids)
-  end
+  let(:goal) { create(:goal, creator: user, account: account) }
   let(:xfer) do
     create(
       :transfer,
@@ -39,7 +37,7 @@ RSpec.describe Transfers::Processor do
       xfer.from = create(:user)
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'from' must be an Account, Counterparty or a Goal"
+        "'from' must be an Account, Counterparty, Subaccount, or Goal"
       )
       expect(xfer.reload.error_message).to eq 'invalid from_type'
       expect(xfer.canceled_at).to_not eq nil
@@ -50,7 +48,7 @@ RSpec.describe Transfers::Processor do
       xfer.to = create(:user)
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'to' must be an Account, Counterparty or a Goal"
+        "'to' must be an Account, Counterparty, Subaccount, or Goal"
       )
       expect(xfer.reload.error_message).to eq 'invalid to_type'
       expect(xfer.canceled_at).to_not eq nil
@@ -109,7 +107,7 @@ RSpec.describe Transfers::Processor do
 
   describe '#process' do
     before do
-      GoalLedgerItem.create!(
+      LedgerItem.create!(
         goal: xfer.from,
         credit_amount_in_cents: 500_000,
         ending_balance_in_cents: 500_000,
@@ -137,7 +135,7 @@ RSpec.describe Transfers::Processor do
       expect(xfer.error_message).to eq 'account is locked'
       expect(
         xfer.creator.activity_events.where(
-          event: Activity::Transfers::Errored::EVENT
+          event: Activity::Transfers::Canceled::EVENT
         ).count
       ).to eq 1
     end
@@ -198,9 +196,10 @@ RSpec.describe Transfers::Processor do
           day_one: Date.today.day
         )
       xfer.update(recurring_transfer: rt)
-      expect(RecurringTransfers::EnsureNextTransferExistsJob).to receive(
-        :perform_later
-      ).with(id: rt.id)
+      expect(Canary::Feeder).to receive(:trigger).with(
+        'recurring_transfers.next_instance_checker',
+        { id: rt.id }
+      ).and_call_original
       subject.process
     end
 
@@ -216,7 +215,7 @@ RSpec.describe Transfers::Processor do
           deleted_at: Time.now.utc
         )
       xfer.update(recurring_transfer: rt)
-      expect(rt).to_not receive(:create_next_transfer)
+      expect(Canary::Feeder).to_not receive(:trigger)
       subject.process
     end
 

@@ -96,7 +96,7 @@ class CheckDeposit < ApplicationRecord
   def deposit_account
     if to_type == 'Account'
       to
-    elsif to_type == 'Goal'
+    elsif to.is_a? Subaccount
       to.account
     else
       nil
