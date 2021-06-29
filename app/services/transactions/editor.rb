@@ -27,7 +27,7 @@ module Transactions
       tx.update(category: new_category, category_editor_id: editor.id)
       applied_rule = tx.applied_rules.find_by(rule_type: 'category')
       if applied_rule && applied_rule.result_object&.id != new_category.id
-        tx.remove_rule_id(applied_rule.id)
+        tx.remove_rule(applied_rule)
       end
     end
 
@@ -35,7 +35,7 @@ module Transactions
       if revert_from_goal(goal: tx.goal)
         tx.update(spend_from_editor: editor)
         applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_goal')
-        tx.remove_rule_id(applied_rule.id) if applied_rule
+        tx.remove_rule(applied_rule) if applied_rule
       end
     end
 
@@ -53,7 +53,7 @@ module Transactions
           tx.update(bill_payment_id: nil, spend_from_editor: editor)
         end
         applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_bill')
-        tx.remove_rule_id(applied_rule.id) if applied_rule
+        tx.remove_rule(applied_rule) if applied_rule
       end
     end
 
@@ -127,7 +127,7 @@ module Transactions
       end
       applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_goal')
       if applied_rule && applied_rule.result_object&.id != new_goal.id
-        tx.remove_rule_id(applied_rule.id)
+        tx.remove_rule(applied_rule)
       end
     end
 
@@ -204,7 +204,7 @@ module Transactions
 
       applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_bill')
       if applied_rule && applied_rule.result_object&.id != new_payment.bill.id
-        tx.remove_rule_id(applied_rule.id)
+        tx.remove_rule(applied_rule)
       end
     end
 
@@ -247,7 +247,7 @@ module Transactions
         handle_new_payment_assignment if revert_from_goal(goal: tx.goal)
       end
       applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_goal')
-      tx.remove_rule_id(applied_rule.id) if applied_rule
+      tx.remove_rule(applied_rule) if applied_rule
     end
 
     def handle_payment_to_goal_swap
@@ -260,7 +260,7 @@ module Transactions
         end
       end
       applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_bill')
-      tx.remove_rule_id(applied_rule.id) if applied_rule
+      tx.remove_rule(applied_rule) if applied_rule
     end
   end
 end

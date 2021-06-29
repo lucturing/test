@@ -83,6 +83,11 @@ class Tran < ApplicationRecord
   has_many :notes, as: :source
   has_many :predicted_items, class_name: 'PredictionItem', as: :source
   has_many :generated_rules, class_name: 'Rule', as: :source
+  has_many :transaction_rules
+  has_many :rules, through: :transaction_rules
+  has_many :applied_rules,
+           -> { active },
+           through: :transaction_rules, source: :rule
 
   validates_presence_of :account_id, :amount_in_cents, :name
 
@@ -126,10 +131,6 @@ class Tran < ApplicationRecord
     return if display_date
     self.display_date =
       occurred_at.to_date > Date.today ? Date.today : occurred_at.to_date
-  end
-
-  def applied_rules
-    @applied_rules ||= Rule.where(id: applied_rule_ids).active
   end
 
   def category_name
@@ -205,10 +206,7 @@ class Tran < ApplicationRecord
     transfer_id || check_deposit_id || bill_payment_id || goal_id || nil
   end
 
-  def remove_rule_id(rule_id)
-    update(
-      applied_rule_ids:
-        (applied_rule_ids.map(&:to_i) - [rule_id.to_i]).uniq.compact
-    )
+  def remove_rule(rule)
+    transaction_rules.find_by(rule_id: rule.id).update(deleted_at: Time.current)
   end
 end
