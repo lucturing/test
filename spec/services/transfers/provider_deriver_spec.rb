@@ -10,6 +10,15 @@ RSpec.describe Transfers::ProviderDeriver do
   let(:goal_2) do
     create(:goal, account: account, user_ids: account.user_ids, creator: user)
   end
+  let(:account_2_goal) do
+    create(
+      :goal,
+      account: account_2,
+      user_ids: account_2.user_ids,
+      creator: account_2.users.first
+    )
+  end
+
   let(:cp) { create(:counterparty, creator: user) }
 
   let(:xfer) do
@@ -89,6 +98,18 @@ RSpec.describe Transfers::ProviderDeriver do
     it 'returns book when an account is the from and a different account is the to' do
       xfer.from = account
       xfer.to = account_2
+      expect(subject.determination).to eq 'book'
+    end
+
+    it 'returns book when a goal is the from and a different account goal is the to' do
+      xfer.from = account_2_goal
+      xfer.to = account
+      expect(subject.determination).to eq 'book'
+    end
+
+    it 'returns book when from is a goal on one account and to is a goal on another account' do
+      xfer.from = goal
+      xfer.to = account_2_goal
       expect(subject.determination).to eq 'book'
     end
   end

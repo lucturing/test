@@ -1,17 +1,27 @@
 module Transfers
   module Handlers
     class ExternalBook < Base
+      def from_account_id
+        from.is_a?(Account) ? from.external_id : from.account.external_id
+      end
+
+      def to_account_id
+        to.is_a?(Account) ? to.external_id : to.account.external_id
+      end
+
       def validate_transfer
-        if !transfer.external_book?
-          raise Transfers::ProcessingError.new(
-                  "#{transfer.id} is not an external book"
-                )
-        end
         if transfer.processed_at.present?
           raise Transfers::ProcessingError.new(
                   "#{transfer.id} has already been processed"
                 )
         end
+
+        if !transfer.external_book?
+          raise Transfers::ProcessingError.new(
+                  "#{transfer.id} is not an external book"
+                )
+        end
+
         unless from.class.to_s.in?(%w[Subaccount Account])
           cancel!(msg: 'invalid from_type')
           raise Transfers::ProcessingError.new(
@@ -19,16 +29,9 @@ module Transfers
                 )
         end
 
-        unless to.class.to_s.in?(%w[Account])
+        unless to.class.to_s.in?(%w[Account Subaccount])
           cancel!(msg: 'invalid to_type')
           raise Transfers::ProcessingError.new("'to' must be an Account")
-        end
-
-        if from.external_id == to.external_id
-          cancel!(msg: 'from and to are the same account')
-          raise Transfers::ProcessingError.new(
-                  "'to' and 'from' are the same account"
-                )
         end
 
         if from.demo? || to.demo?
@@ -37,13 +40,27 @@ module Transfers
                   'Demo accounts cannot transfer funds'
                 )
         end
+      end
 
+      def validate_external_book
+        if from_account_id == to_account_id
+          cancel!(msg: 'from and to are from the same account')
+          raise Transfers::ProcessingError.new(
+                  "'to' and 'from' are from the same account"
+                )
+        end
+      end
+
+      def validate_permissions
         # for now, we're just going to check that the transfer creator has
         # access to both accounts. In the future, this will need to support
         # other permissions checks to allow for cross-owner book transfers
-        user_account_ids = transfer.creator.accounts.map(&:id)
-        unless user_account_ids.include?(to.id) &&
-                 user_account_ids.include?(from.id)
+        user_account_ids = transfer.creator.accounts.map(&:external_id)
+        from_is_allowed =
+          from.is_a?(Account) && user_account_ids.include?(from_account_id)
+        to_is_allowed = user_account_ids.include?(to_account_id)
+
+        unless to_is_allowed && from_is_allowed
           cancel!(
             msg:
               'transfer creator does not have permission to transfer between those accounts'
@@ -56,6 +73,8 @@ module Transfers
 
       def process
         validate_transfer
+        validate_external_book
+        validate_permissions
         transfer.update(status: 'submitting')
         handle_response(
           transfer.vault_client.book_api.create(
@@ -63,7 +82,7 @@ module Transfers
             idempotency_key: transfer.idempotency_key
           )
         )
-        ht = HiddenTemple::Ach.new(transfer: transfer)
+        ht = HiddenTemple::Book.new(transfer: transfer)
         if ht.online?
           ht.create
           transfer.update(status: 'sent')

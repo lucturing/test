@@ -14,7 +14,7 @@ module Transfers
     def determination
       if involves_counterparty?
         Transfer::ACH_KEY
-      elsif between_bank_accounts?
+      elsif cross_account?
         Transfer::BOOK_KEY
       elsif internal_only?
         Transfer::ZETA_BOOK_KEY
@@ -27,13 +27,38 @@ module Transfers
       from.is_a?(Counterparty) || to.is_a?(Counterparty)
     end
 
-    def between_bank_accounts?
-      from.is_a?(Account) && to.is_a?(Account) &&
-        from.external_id != to.external_id
+    def cross_account?
+      if from.is_a?(Account) && to.is_a?(Account) &&
+           from.external_id != to.external_id
+        true
+      elsif from.is_a?(Account) && to.is_a?(Subaccount) &&
+            from.external_id != to.account.external_id
+        true
+      elsif from.is_a?(Subaccount) && to.is_a?(Account) &&
+            from.account.external_id != to.external_id
+        true
+      elsif from.is_a?(Subaccount) && to.is_a?(Subaccount) &&
+            from.account.external_id != to.account.external_id
+        true
+      else
+        false
+      end
     end
 
     def internal_only?
-      !involves_counterparty? && !between_bank_accounts?
+      return false if involves_counterparty? || cross_account?
+      if from.is_a?(Subaccount) && to.is_a?(Subaccount) &&
+           from.account.external_id == to.account.external_id
+        true
+      elsif from.is_a?(Subaccount) && to.is_a?(Account) &&
+            from.account.external_id == to.external_id
+        true
+      elsif from.is_a?(Account) && to.is_a?(Subaccount) &&
+            from.external_id == to.account.external_id
+        true
+      else
+        false
+      end
     end
   end
 end
