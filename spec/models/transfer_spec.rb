@@ -303,7 +303,6 @@ RSpec.describe Transfer, type: :model do
     it 'returns false if its counterparty to goal' do
       subject.to = build(:counterparty)
       subject.from = goal
-      binding.pry
       expect(subject.internal_book?).to eq false
     end
 
