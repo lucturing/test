@@ -548,4 +548,8 @@ class User < ApplicationRecord
         .find_by(accounts: { bank_client: Vault::Client::TP_FBO_KEY })
     (fbo_team || teams.first)&.id
   end
+
+  def zeta_anniversary
+    accounts.order(:created_at).first&.created_at.to_date
+  end
 end

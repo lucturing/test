@@ -72,5 +72,7 @@ module Types
 
     # FBO Migration
     field :requires_fbo_opt_in, Boolean, null: true
+
+    field :zeta_anniversary, GraphQ::Types::ISO8601Date, null: true
   end
 end
