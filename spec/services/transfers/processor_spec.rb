@@ -240,6 +240,21 @@ RSpec.describe Transfers::Processor do
       expect(xfer.reload.processed_at).to_not eq nil
     end
 
+    it 'immediately enqueues the status update job for external books' do
+      book =
+        create(
+          :transfer,
+          from: account,
+          to: create(:account),
+          creator: user,
+          amount_in_cents: 10_000
+        )
+      expect(Transfers::UpdaterJob).to receive(:perform_later)
+        .with(transfer_id: book.id)
+        .and_call_original
+      described_class.new(transfer: book).process
+    end
+
     it 'instructs the recurring transfer to generate the next sequence if present' do
       rt =
         create(
