@@ -46,7 +46,7 @@ module Maintenance
       Counterparties::AchUpdaterJob.perform_later if p_time.hour % 2 == 0
       KpiRecords::UpdateJob.perform_later if p_time.hour == KPI_HOUR
       if p_time.hour.in?(TRANSFER_STATUS_HOURS)
-        Transfers::StatusUpdaterJob.perform_later
+        Transfers::UpdaterJob.perform_later
       end
       Users::IvrKeyExpiryJob.perform_later
       CheckDeposits::StatusCheckerJob.perform_later

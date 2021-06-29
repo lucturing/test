@@ -63,7 +63,7 @@ module Transfers
           .not(status: Transfer::COMPLETED_STATUSES)
           .or(base.where(status: 'sent', processed_at: status_check_range))
           .find_each do |xfer|
-            Transfers::StatusUpdaterJob.perform_later(transfer_id: xfer.id)
+            Transfers::UpdaterJob.perform_later(transfer_id: xfer.id)
           end
       end
 

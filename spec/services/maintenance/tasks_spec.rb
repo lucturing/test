@@ -133,7 +133,7 @@ RSpec.describe Maintenance::Tasks do
     context 'Transfer Status Updater' do
       [0, 4, 8, 12, 16, 20].map do |i|
         it "enqueues the job on the #{i} hour" do
-          expect(Transfers::StatusUpdaterJob).to receive(:perform_later)
+          expect(Transfers::UpdaterJob).to receive(:perform_later)
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
         end
       end
@@ -159,7 +159,7 @@ RSpec.describe Maintenance::Tasks do
         23
       ].map do |i|
         it "doesnt enqueue the job on the #{i} hour" do
-          expect(Transfers::StatusUpdaterJob).to_not receive(:perform_later)
+          expect(Transfers::UpdaterJob).to_not receive(:perform_later)
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
         end
       end

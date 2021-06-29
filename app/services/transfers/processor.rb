@@ -156,6 +156,11 @@ module Transfers
         transfer.involved_account.mark_first_ach_deposit_processed
       end
 
+      # enqueue bank books for immediate status updating - theyre close to real-time
+      if transfer.external_book?
+        Transfers::UpdaterJob.perform_later(transfer_id: transfer.id)
+      end
+
       if transfer.recurring_transfer&.active?
         transfer.recurring_transfer.create_next_transfer
         Canary::Feeder.trigger(
