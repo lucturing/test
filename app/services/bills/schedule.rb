@@ -15,7 +15,9 @@ module Bills
     end
 
     def date_one
-      d = starts_on < Date.today ? Date.today : starts_on
+      d = starts_on
+      d += modifier while d < Date.current
+
       if frequency.in? %w[weekly every_other_week]
         # day one is 1-7. wday is 0-6
         d += 1.day while d.wday != (day_one - 1)
