@@ -26,7 +26,6 @@ module PersonApplications
     end
 
     def process
-      binding.pry
       return false if pa.external_id
       return false unless valid_for_submission?
       response = client.person_application_api.create(params: submission_params)

@@ -28,13 +28,36 @@
 #  index_fbo_pending_migrations_on_user_id  (user_id)
 #
 class FboPendingMigration < ApplicationRecord
+  ADDRESS_FIELDS = %w[
+    mailing_city
+    mailing_state
+    mailing_street_address_1
+    mailing_street_address_2
+    mailing_zipcode
+    state
+    street_address_1
+    street_address_2
+    zipcode
+  ]
+
   belongs_to :user
   belongs_to :account
 
   after_commit :mark_complete, if: :should_mark_complete?
 
+  ADDRESS_FIELDS.each do |field|
+    define_method field do
+      super() || user.profile.send(field.to_sym)
+    end
+  end
+
   def complete?
     ssn_token.present? && ssn_last_4.present?
+  end
+
+  def information_updated?
+    existing = user.profile.attributes.slice(ADDRESS_FIELDS)
+    existing != attributes.slice(ADDRESS_FIELDS)
   end
 
   private
