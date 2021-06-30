@@ -313,6 +313,7 @@ class User < ApplicationRecord
   end
 
   def fully_closed?
+    return false unless accounts.present?
     accounts.closed.count == accounts.count
   end
 
