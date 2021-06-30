@@ -1,7 +1,6 @@
 module Types
   class LedgerItemType < BaseObject
     description 'A ledger item record'
-    implements Types::Interface::Model
 
     field :id, ID, null: true
     field :credit_amount_in_cents, Integer, null: true
