@@ -29,6 +29,10 @@ module Canary
       def failed_submit_checker
         Monitors::Transfers::FailedSubmitChecker.new.process
       end
+
+      def upstream_parity_checker
+        Monitors::Transfers::ExternalBook::UpstreamParityChecker.new.process
+      end
     end
   end
 end

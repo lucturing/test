@@ -100,6 +100,7 @@ module Maintenance
         check_deposits.failed_submit_checker
         check_deposits.upstream_parity_checker
         counterparties.auto_verification_checker
+        transfers.upstream_parity_checker
       ].map { |task| Canary::Feeder.trigger(task, { async: true }) }
     end
 

@@ -219,6 +219,7 @@ RSpec.describe Maintenance::Tasks do
         check_deposits.failed_submit_checker
         check_deposits.upstream_parity_checker
         counterparties.auto_verification_checker
+        transfers.upstream_parity_checker
       ].map do |task|
         expect(Canary::Feeder).to receive(:trigger).with(task, { async: true })
       end
