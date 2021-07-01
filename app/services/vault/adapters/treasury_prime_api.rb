@@ -31,10 +31,11 @@ module Vault
         resource:,
         data: {},
         idempotency_key: nil,
-        content_type: 'application/json'
+        content_type: 'application/json',
+        proxy: false
       )
         ::Vault::Responses::TreasuryPrime.new(
-          write_connection.post do |req|
+          (proxy ? proxy_connection : write_connection).post do |req|
             req.url format_url(resource)
             req.headers['Content-Type'] = content_type
             if idempotency_key
@@ -107,6 +108,25 @@ module Vault
       def write_connection
         @connection ||=
           Faraday.new(url: url) do |connection|
+            connection.adapter Faraday.default_adapter
+            connection.basic_auth(key, secret)
+            connection.options[:open_timeout] = OPEN_TIMEOUT
+            connection.options[:read_timeout] = POST_READ_TIMEOUT
+            connection.options[:timeout] = POST_TOTAL_TIMEOUT
+          end
+      end
+
+      def proxy_connection
+        @connection ||=
+          Faraday.new(
+            url: url,
+            proxy: 'http://proxy.tokenidvault.com:8080',
+            headers: {
+              'Strac-Authorization' =>
+                "#{ENV.fetch('TOKEN_ID_USER')}:#{ENV.fetch('TOKEN_ID_PASS')}"
+            },
+            ssl: { ca_file: "#{Rails.root}/config/token_id_cert.pem" }
+          ) do |connection|
             connection.adapter Faraday.default_adapter
             connection.basic_auth(key, secret)
             connection.options[:open_timeout] = OPEN_TIMEOUT

@@ -85,7 +85,7 @@ class AccountApplication < ApplicationRecord
   def set_idempotency_key
     unless idempotency_key
       self.idempotency_key =
-        Base64.encode64("#{user_ids.join(',')}-#{product}-1")
+        Base64.encode64("#{user_ids.join(',')}-#{product}-#{bank_client}-1")
     end
   end
 end

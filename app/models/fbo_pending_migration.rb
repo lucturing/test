@@ -34,6 +34,7 @@ class FboPendingMigration < ApplicationRecord
     mailing_street_address_1
     mailing_street_address_2
     mailing_zipcode
+    city
     state
     street_address_1
     street_address_2

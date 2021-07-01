@@ -1,6 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe FboMigration::AccountCreator do
+  include ActiveJob::TestHelper
   let!(:user) do
     create :user, :with_partner, :with_account, team_name: 'Awesome sauce'
   end
@@ -156,7 +157,7 @@ RSpec.describe FboMigration::AccountCreator do
       it 'creates & submits an account application for account users' do
         expect(fbo_client.apply_api).to receive(:create).with(
           idempotency_key:
-            Base64.encode64("#{user.id},#{partner.id}-personal_checking-1"),
+            Base64.encode64("#{user.id},#{partner.id}-personal_checking-fbo-1"),
           params: {
             primary_person_application_id: pa_success.data.id,
             product: AccountApplication::PRODUCT,
@@ -170,8 +171,14 @@ RSpec.describe FboMigration::AccountCreator do
         expect { subject.process }.to(change { AccountApplication.count }.by(1))
       end
 
-      it 'creates a team and the correct relations between the users & new account' do
-        expect { subject.process }.to(change { user.teams.count }.from(1).to(2))
+      it 'queues up a job to create a new team' do
+        Timecop.freeze(Time.current) do
+          expect { subject.process }.to enqueue_job(
+            FboMigration::TeamCreatorJob
+          ).at(2.minutes.from_now).with(
+            account_application_id: a_kind_of(Integer)
+          )
+        end
       end
     end
 

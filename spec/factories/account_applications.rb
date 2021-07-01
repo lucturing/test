@@ -37,5 +37,8 @@ FactoryBot.define do
   factory :account_application do
     user_ids { [create(:user).id, create(:user).id] }
     product { 'primary_checking' }
+    trait :fbo do
+      bank_client { Vault::Client::TP_FBO_KEY }
+    end
   end
 end

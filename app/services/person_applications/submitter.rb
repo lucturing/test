@@ -33,7 +33,7 @@ module PersonApplications
         pa.update(submitted_at: Time.current, external_id: response.data.id)
       else
         pa.update(submitted_at: Time.current)
-        raise ::Treasury::Errors::PersonApplicationError.new(response.data)
+        raise ::Treasury::Errors::PersonApplicationError.new(response.to_h)
       end
     end
 

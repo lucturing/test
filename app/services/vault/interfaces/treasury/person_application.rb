@@ -10,7 +10,10 @@ module Vault
 
         def create(params:, idempotency_key: nil)
           client.post(
-            resource: RESOURCE, data: params, idempotency_key: idempotency_key
+            resource: RESOURCE,
+            data: params,
+            idempotency_key: idempotency_key,
+            proxy: true
           )
         end
       end

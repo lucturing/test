@@ -1,0 +1,47 @@
+require 'rails_helper'
+
+RSpec.describe FboMigration::TeamCreatorJob, type: :job do
+  include ActiveJob::TestHelper
+  let!(:application) { create(:account_application, :fbo) }
+
+  let(:perform) do
+    described_class.new.perform(account_application_id: record.id)
+  end
+
+  it 'enqueues the job' do
+    expect { described_class.perform_later }.to enqueue_job(described_class)
+  end
+
+  it 'raises a safe retry if the application has no account yet' do
+    expect {
+      described_class.new(account_application_id: application.id).perform_now
+    }.to raise_error SafeJobRetryError
+  end
+
+  context 'account exists for application' do
+    let!(:application) do
+      create(:account_application, :fbo, account: create(:account, :fbo))
+    end
+    let!(:account) { application.account }
+    let(:new_team) { account.users.first.teams.order(created_at: :desc).first }
+    before { account.users.each { |u| u.update!(team_name: 'Awesome') } }
+
+    it 'creates a team for the account' do
+      expect {
+        described_class.new(account_application_id: application.id).perform_now
+      }.to change { account.users.flat_map { |u| u.teams.count } }
+
+      expect(new_team).to have_attributes(
+        name: 'Awesome (New)',
+        members: account.users,
+        accounts: [account],
+        creator: account.users.first
+      )
+    end
+  end
+
+  after do
+    clear_enqueued_jobs
+    clear_performed_jobs
+  end
+end

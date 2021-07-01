@@ -12,13 +12,14 @@ module FboMigration
     end
 
     def process
-      set_ssn_token
+      set_ssn_token_on_profile
       log_new_address_info
       submit_person_applications
       submit_account_application
       create_team
       true
     rescue SsnMismatchError, ::Treasury::Errors::PersonApplicationError => e
+      binding.pry
       errors << e
       false
     end
@@ -30,7 +31,7 @@ module FboMigration
                 :person_applications,
                 :account_application
 
-    def set_ssn_token
+    def set_ssn_token_on_profile
       users.each do |u|
         if u.profile.ssn_last_4 != u.fbo_pending_migration.ssn_last_4
           raise SsnMismatchError,
@@ -70,20 +71,9 @@ module FboMigration
     end
 
     def create_team
-      retry_count = 0
-      while account_application.reload.account.blank? && retry_count < 5
-        AccountApplications::Updater.new(
-          account_application: account_application
-        ).process
-        retry_count += 1
-      end
-      raise 'no account :(' if account_application.account.blank?
-      Teams::Creator.new(
-        name: "#{users.first.teams.first.name} (New)",
-        members: users,
-        accounts: [],
-        creator: users.first
-      ).create
+      FboMigration::TeamCreatorJob.set(wait: 2.minutes).perform_later(
+        account_application_id: account_application.id
+      )
     end
 
     def pa_submitters
