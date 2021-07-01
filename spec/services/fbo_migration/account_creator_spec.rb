@@ -174,13 +174,27 @@ RSpec.describe FboMigration::AccountCreator do
         expect { subject.process }.to(change { AccountApplication.count }.by(1))
       end
 
+      context 'account doesnt exist yet' do
+        it 'queues up a job to create a new team' do
+          Timecop.freeze(Time.current) do
+            expect { subject.process }.to enqueue_job(
+              FboMigration::TeamCreatorJob
+            ).at(2.minutes.from_now).with(
+              account_application_id: a_kind_of(Integer)
+            )
+
+            expect {
+              perform_enqueued_jobs(only: FboMigration::TeamCreatorJob)
+            }.to raise_error(SafeJobRetryError)
+          end
+        end
+      end
+
       context 'account exists' do
         let(:application) do
           AccountApplication.find_by(idempotency_key: idem_key)
         end
-        let(:account) do
-          application.create_account(attributes_for(:account, :fbo))
-        end
+        let(:account) { create :account, :fbo, owners: [user, partner] }
 
         it 'queues up a job to create a new team' do
           Timecop.freeze(Time.current) do
