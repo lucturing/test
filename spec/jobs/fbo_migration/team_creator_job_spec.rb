@@ -2,11 +2,11 @@ require 'rails_helper'
 
 RSpec.describe FboMigration::TeamCreatorJob, type: :job do
   include ActiveJob::TestHelper
+  let!(:miser_account) { create :account, :miser }
   let!(:application) { create(:account_application, :fbo) }
+  let(:old_team) { miser_account.team }
 
-  let(:perform) do
-    described_class.new.perform(account_application_id: record.id)
-  end
+  before { miser_account.users.each { |u| u.update!(team_name: 'Awesome') } }
 
   it 'enqueues the job' do
     expect { described_class.perform_later }.to enqueue_job(described_class)
@@ -18,13 +18,17 @@ RSpec.describe FboMigration::TeamCreatorJob, type: :job do
     }.to raise_error SafeJobRetryError
   end
 
+  it 'does not set the old team to feature limited' do
+    expect {
+      described_class.new(account_application_id: application.id).perform_now
+    }.to raise_error SafeJobRetryError
+    expect(old_team).to have_attributes(feature_limited: false)
+  end
+
   context 'account exists for application' do
-    let!(:application) do
-      create(:account_application, :fbo, account: create(:account, :fbo))
-    end
-    let!(:account) { application.account }
-    let(:new_team) { account.users.first.teams.order(created_at: :desc).first }
-    before { account.users.each { |u| u.update!(team_name: 'Awesome') } }
+    let!(:application) { account.account_application }
+    let!(:account) { create :account, :fbo, owners: miser_account.users }
+    let(:new_team) { account.team }
 
     it 'creates a team for the account' do
       expect {
@@ -32,11 +36,17 @@ RSpec.describe FboMigration::TeamCreatorJob, type: :job do
       }.to change { account.users.flat_map { |u| u.teams.count } }
 
       expect(new_team).to have_attributes(
-        name: 'Awesome (New)',
+        name: 'Awesome',
         members: account.users,
         accounts: [account],
-        creator: account.users.first
+        creator: account.users.first,
+        feature_limited: false
       )
+    end
+
+    it 'sets the old team to feature limited' do
+      described_class.new(account_application_id: application.id).perform_now
+      expect(old_team).to have_attributes(feature_limited: true)
     end
   end
 

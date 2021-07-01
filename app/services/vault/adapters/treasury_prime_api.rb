@@ -120,7 +120,7 @@ module Vault
         @connection ||=
           Faraday.new(
             url: url,
-            proxy: 'http://proxy.tokenidvault.com:8080',
+            proxy: ENV.fetch('TOKEN_ID_PROXY'),
             headers: {
               'Strac-Authorization' =>
                 "#{ENV.fetch('TOKEN_ID_USER')}:#{ENV.fetch('TOKEN_ID_PASS')}"

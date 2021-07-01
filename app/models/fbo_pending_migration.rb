@@ -46,6 +46,7 @@ class FboPendingMigration < ApplicationRecord
 
   after_commit :mark_complete, if: :should_mark_complete?
 
+  # Default to the values on the profile if unspecified here
   ADDRESS_FIELDS.each do |field|
     define_method field do
       super() || user.profile.send(field.to_sym)

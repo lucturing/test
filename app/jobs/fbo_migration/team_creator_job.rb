@@ -7,15 +7,19 @@ module FboMigration
       application = AccountApplication.find_by(id: account_application_id)
       raise SafeJobRetryError unless application&.account
       account = application.account
+      primary = account.users.where(user_type: 'primary').first
       account.update!(team: nil) if account.team.present?
       creator =
         Teams::Creator.new(
-          name: "#{account.users.first.team_name} (New)",
+          name: primary.team_name,
           members: account.users,
           accounts: [account],
-          creator: account.users.where(user_type: 'primary').first
+          creator: primary
         )
       raise FailedToCreateTeam, creator.errors unless creator.create
+      primary.accounts.miser.each do |account|
+        account.team.update!(feature_limited: true)
+      end
     end
   end
 end
