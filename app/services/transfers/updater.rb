@@ -8,13 +8,22 @@ module Transfers
 
     def treasury_data
       @treasury_data ||=
-        if HiddenTemple::Client.online?
-          transfer.vault_client.ach_api.get(id: transfer.tp_id) # run this here just to make sure it doesnt error in code
-          OpenStruct.new(HiddenTemple::Ach.new(transfer: transfer).retrieve)
-        elsif transfer.ach?
-          transfer.vault_client.ach_api.get(id: transfer.tp_id)&.data
+        if transfer.ach?
+          if HiddenTemple::Client.online?
+            # run this here just to make sure it doesnt error in code
+            transfer.vault_client.ach_api.get(id: transfer.tp_id)
+            OpenStruct.new(HiddenTemple::Ach.new(transfer: transfer).retrieve)
+          else
+            transfer.vault_client.ach_api.get(id: transfer.tp_id)&.data
+          end
         elsif transfer.external_book?
-          transfer.vault_client.book_api.get(id: transfer.tp_id)&.data
+          if HiddenTemple::Client.online?
+            # run this here just to make sure it doesnt error in code
+            transfer.vault_client.book_api.get(id: transfer.tp_id)&.data
+            OpenStruct.new(HiddenTemple::Book.new(transfer: transfer).retrieve)
+          else
+            transfer.vault_client.book_api.get(id: transfer.tp_id)&.data
+          end
         end
     end
 
