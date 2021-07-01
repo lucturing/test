@@ -2,6 +2,7 @@ require 'rails_helper'
 
 RSpec.describe FboMigration::AccountCreator do
   include ActiveJob::TestHelper
+  before { ActiveJob::Base.queue_adapter = :test }
   let!(:user) do
     create :user, :with_partner, :with_account, team_name: 'Awesome sauce'
   end
