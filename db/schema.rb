@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_07_01_183156) do
+ActiveRecord::Schema.define(version: 2021_07_01_200158) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -453,7 +453,7 @@ ActiveRecord::Schema.define(version: 2021_07_01_183156) do
     t.string "status", default: "unactivated", null: false
     t.datetime "activated_at"
     t.datetime "last_transaction_at"
-    t.integer "last_four", null: false
+    t.string "last_four", null: false
     t.string "tp_id", null: false
     t.integer "user_id", null: false
     t.boolean "demo", default: false, null: false

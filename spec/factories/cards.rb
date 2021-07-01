@@ -8,7 +8,7 @@
 #  demo                 :boolean          default(FALSE), not null
 #  first_transaction_at :datetime
 #  fulfillment_status   :string
-#  last_four            :integer          not null
+#  last_four            :string           not null
 #  last_transaction_at  :datetime
 #  pin_is_set           :boolean          default(FALSE), not null
 #  status               :string           default("unactivated"), not null
