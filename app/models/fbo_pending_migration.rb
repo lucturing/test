@@ -46,10 +46,11 @@ class FboPendingMigration < ApplicationRecord
 
   after_commit :mark_complete, if: :should_mark_complete?
 
-  # Default to the values on the profile if unspecified here
-  ADDRESS_FIELDS.each do |field|
-    define_method field do
-      super() || user.profile.send(field.to_sym)
+  def address_fields
+    if information_updated?
+      self.slice(*ADDRESS_FIELDS).symbolize_keys
+    else
+      user.profile.slice(*ADDRESS_FIELDS).symbolize_keys
     end
   end
 
@@ -59,7 +60,8 @@ class FboPendingMigration < ApplicationRecord
 
   def information_updated?
     existing = user.profile.attributes.slice(*ADDRESS_FIELDS)
-    existing != attributes.slice(*ADDRESS_FIELDS)
+    migrated = attributes.slice(*ADDRESS_FIELDS)
+    migrated.compact.present? && existing != migrated
   end
 
   private

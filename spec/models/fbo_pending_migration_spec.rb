@@ -71,4 +71,78 @@ RSpec.describe FboPendingMigration, type: :model do
       ).to be true
     end
   end
+
+  describe '#address_fields' do
+    let(:address_fields) do
+      {
+        city: 'City',
+        state: 'State',
+        street_address_1: '123 Main St',
+        street_address_2: 'Apt B',
+        zipcode: '12345',
+        mailing_city: 'Mailing City',
+        mailing_state: 'Mailing State',
+        mailing_street_address_1: '123 Mailing St',
+        mailing_street_address_2: 'Apt MAIL',
+        mailing_zipcode: '54321'
+      }
+    end
+    let!(:user) { create :user, :with_account }
+    let(:profile) { user.profile }
+    let(:migration) do
+      user.create_fbo_pending_migration(account: user.main_account)
+    end
+
+    before { profile.update!(address_fields) }
+
+    context 'no fields differ from profile' do
+      it 'returns what the profile specifies' do
+        expect(migration.address_fields).to eq(
+          city: 'City',
+          state: 'State',
+          street_address_1: '123 Main St',
+          street_address_2: 'Apt B',
+          zipcode: '12345',
+          mailing_city: 'Mailing City',
+          mailing_state: 'Mailing State',
+          mailing_street_address_1: '123 Mailing St',
+          mailing_street_address_2: 'Apt MAIL',
+          mailing_zipcode: '54321'
+        )
+      end
+    end
+
+    context 'new address information' do
+      let(:migration) do
+        user.create_fbo_pending_migration(
+          account: user.main_account,
+          city: 'Washington DC',
+          state: 'District of Columbia',
+          street_address_1: '16 Pennsylvania Ave',
+          street_address_2: nil,
+          zipcode: '54321',
+          mailing_city: nil,
+          mailing_state: nil,
+          mailing_street_address_1: nil,
+          mailing_street_address_2: nil,
+          mailing_zipcode: nil
+        )
+      end
+
+      it 'returns what the migration specifies' do
+        expect(migration.address_fields).to eq(
+          city: 'Washington DC',
+          state: 'District of Columbia',
+          street_address_1: '16 Pennsylvania Ave',
+          street_address_2: nil,
+          zipcode: '54321',
+          mailing_city: nil,
+          mailing_state: nil,
+          mailing_street_address_1: nil,
+          mailing_street_address_2: nil,
+          mailing_zipcode: nil
+        )
+      end
+    end
+  end
 end

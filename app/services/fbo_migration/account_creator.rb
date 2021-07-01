@@ -103,6 +103,7 @@ module FboMigration
 
     def pa_submission_params(user)
       migration = user.fbo_pending_migration
+      address = OpenStruct.new(migration.address_fields)
       {
         citizenship: user.profile.citizenship,
         date_of_birth: user.profile.date_of_birth,
@@ -112,22 +113,22 @@ module FboMigration
         middle_name: nil,
         phone_number: user.phone_number,
         physical_address: {
-          street_line_1: migration.street_address_1,
-          street_line_2: migration.street_address_2,
-          city: migration.city,
-          state: migration.state,
-          postal_code: migration.zipcode
+          street_line_1: address.street_address_1,
+          street_line_2: address.street_address_2,
+          city: address.city,
+          state: address.state,
+          postal_code: address.zipcode
         },
         tin: user.profile.ssn_token,
         userdata: { user_id: user.id }
       }.tap do |params|
-        if migration.mailing_street_address_1.present?
+        if address.mailing_street_address_1.present?
           params[:mailing_address] = {
-            street_line_1: migration.mailing_street_address_1,
-            street_line_2: migration.mailing_street_address_2,
-            city: migration.mailing_city,
-            state: migration.mailing_state,
-            postal_code: migration.mailing_zipcode
+            street_line_1: address.mailing_street_address_1,
+            street_line_2: address.mailing_street_address_2,
+            city: address.mailing_city,
+            state: address.mailing_state,
+            postal_code: address.mailing_zipcode
           }
         end
       end
