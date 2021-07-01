@@ -27,6 +27,7 @@ RSpec.describe Bills::Schedule do
 
   describe '#date_one' do
     context 'weekly frequency' do
+      let(:date) { Date.parse('2020-06-18') }
       let(:bill) do
         create(
           :bill,
@@ -35,7 +36,7 @@ RSpec.describe Bills::Schedule do
           creator: user,
           frequency: 'weekly',
           day_one: 6,
-          starts_on: Date.today
+          starts_on: date
         )
       end
       it 'doesnt care about the month_one value' do
@@ -44,9 +45,8 @@ RSpec.describe Bills::Schedule do
       end
 
       it 'returns the expected date' do
-        d = Date.parse('2020-06-18') # Thursday
-        expected = d + 1.day #2020-06-19
-        Timecop.freeze(d) { expect(subject.date_one).to eq expected }
+        expected = date + 1.day #2020-06-19
+        Timecop.freeze(date) { expect(subject.date_one).to eq expected }
       end
     end
 
@@ -400,7 +400,7 @@ RSpec.describe Bills::Schedule do
           creator: user,
           frequency: 'monthly',
           day_one: 6,
-          starts_on: Date.today
+          starts_on: start_date
         )
       end
 
@@ -473,7 +473,7 @@ RSpec.describe Bills::Schedule do
           frequency: 'semi_monthly',
           day_one: 1,
           day_two: 18,
-          starts_on: Date.today
+          starts_on: start_date
         )
       end
 

@@ -15,7 +15,7 @@ module Bills
     end
 
     def date_one
-      d = starts_on
+      d = frequency == 'onetime' ? Date.current : starts_on
       d += modifier while d < Date.current
 
       if frequency.in? %w[weekly every_other_week]
