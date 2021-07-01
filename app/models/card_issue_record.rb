@@ -8,6 +8,7 @@
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  account_id      :integer
+#  card_product_id :integer
 #  user_id         :integer
 #
 # Indexes
@@ -18,13 +19,13 @@
 class CardIssueRecord < ApplicationRecord
   belongs_to :account
   belongs_to :user
+  belongs_to :card_product, optional: true
 
   validates :idempotency_key, presence: true, uniqueness: true
 
   after_create :enqueue_issuing
 
   def enqueue_issuing
-    # disabling again
     ::Cards::IssueCardJob.perform_later(id: id)
   end
 end
