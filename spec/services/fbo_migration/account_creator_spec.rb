@@ -38,10 +38,8 @@ RSpec.describe FboMigration::AccountCreator do
       apply_api:
         instance_double(
           'Vault::Interfaces::Treasury::Apply',
-          create: apply_success, get: apply_success
-        ),
-      account_api:
-        instance_double('Vault::Interfaces::Treasury::Account', get: tp_account)
+          create: apply_success
+        )
     )
   end
   let(:pa_success) do
@@ -204,18 +202,93 @@ RSpec.describe FboMigration::AccountCreator do
               account_application_id: a_kind_of(Integer)
             )
 
-            application.update(account: account)
+            application.update!(account: account)
             perform_enqueued_jobs(only: FboMigration::TeamCreatorJob)
 
             expect(user.teams.count).to eq 2
           end
         end
       end
+
+      context 'address information has changed' do
+        before do
+          user.profile.update!(
+            city: 'Gumdrop Mountains',
+            state: 'Candyland',
+            street_address_1: 'Candy Cane Lane',
+            zipcode: '10101'
+          )
+        end
+
+        it 'surfaces the users via #address_changes' do
+          subject.process
+          expect(subject.address_changes).to contain_exactly(user)
+        end
+      end
     end
 
-    context 'with no pending FBO migration'
-    context 'with a mismatched SSN'
-    context 'with a TP error for PersonApplication'
-    context 'with a TP error for AccountApplication'
+    context 'with no pending FBO migration' do
+      let!(:opt_in_info) { nil }
+      it 'returns false with an error' do
+        expect(subject.process).to be false
+        expect(subject.errors.first.to_s).to eq(
+          described_class::MissingOptIn.new(
+            "User ##{user.id} has not opted in to FBO account"
+          ).to_s
+        )
+      end
+    end
+
+    context 'with a mismatched SSN' do
+      before { user.profile.update!(ssn_last_4: '9999') }
+
+      it 'returns false with an error' do
+        expect(subject.process).to be false
+        expect(subject.errors.first.to_s).to eq(
+          described_class::SsnMismatchError.new(
+            "User ##{user.id} has mismatched SSN last 4, aborting migration"
+          ).to_s
+        )
+      end
+    end
+
+    context 'with a TP error for PersonApplication' do
+      let(:pa_fail) do
+        double(:pa_fail, success?: false, to_h: { success: false })
+      end
+      before do
+        allow(fbo_client.person_application_api).to receive(:create).and_return(
+          pa_fail
+        )
+      end
+
+      it 'returns false with an error' do
+        expect(subject.process).to be false
+        expect(subject.errors.first.to_s).to eq(
+          Treasury::Errors::PersonApplicationError.new(pa_fail.to_h).to_s
+        )
+      end
+    end
+
+    context 'with a TP error for AccountApplication' do
+      let(:application) do
+        AccountApplication.find_by(idempotency_key: idem_key)
+      end
+      let(:apply_fail) do
+        double(:apply_fail, success?: false, to_h: { success: false })
+      end
+      before do
+        allow(fbo_client.apply_api).to receive(:create).and_return(apply_fail)
+      end
+
+      it 'returns false with an error' do
+        expect(subject.process).to be false
+        expect(subject.errors.first.to_s).to eq(
+          FboMigration::AccountCreator::ApplicationSubmitFailed.new(
+            "AccountApplication ##{application.id} was not submitted to TP."
+          ).to_s
+        )
+      end
+    end
   end
 end

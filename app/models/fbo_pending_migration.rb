@@ -58,8 +58,8 @@ class FboPendingMigration < ApplicationRecord
   end
 
   def information_updated?
-    existing = user.profile.attributes.slice(ADDRESS_FIELDS)
-    existing != attributes.slice(ADDRESS_FIELDS)
+    existing = user.profile.attributes.slice(*ADDRESS_FIELDS)
+    existing != attributes.slice(*ADDRESS_FIELDS)
   end
 
   private

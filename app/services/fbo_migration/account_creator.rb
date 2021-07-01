@@ -1,25 +1,30 @@
 module FboMigration
   class AccountCreator
     class SsnMismatchError < StandardError; end
+    class MissingOptIn < StandardError; end
+    class ApplicationSubmitFailed < StandardError; end
 
-    attr_reader :errors
+    attr_reader :errors, :address_changes
 
     def initialize(miser_account:)
       @miser_account = miser_account
       @users = miser_account.users
       @errors = []
       @person_applications = []
+      @address_changes = []
     end
 
     def process
       set_ssn_token_on_profile
-      log_new_address_info
+      check_addresses
       submit_person_applications
       submit_account_application
       create_team
       true
-    rescue SsnMismatchError, ::Treasury::Errors::PersonApplicationError => e
-      binding.pry
+    rescue MissingOptIn,
+           SsnMismatchError,
+           ApplicationSubmitFailed,
+           ::Treasury::Errors::PersonApplicationError => e
       errors << e
       false
     end
@@ -33,6 +38,10 @@ module FboMigration
 
     def set_ssn_token_on_profile
       users.each do |u|
+        if u.fbo_pending_migration.blank?
+          raise MissingOptIn, "User ##{u.id} has not opted in to FBO account"
+        end
+
         if u.profile.ssn_last_4 != u.fbo_pending_migration.ssn_last_4
           raise SsnMismatchError,
                 "User ##{u.id} has mismatched SSN last 4, aborting migration"
@@ -41,12 +50,9 @@ module FboMigration
       end
     end
 
-    def log_new_address_info
+    def check_addresses
       users.each do |u|
-        if u.fbo_pending_migration.information_updated?
-          # raise to CX/at least log so I can slack emily
-          puts "Hey it's a different!"
-        end
+        @address_changes << u if u.fbo_pending_migration.information_updated?
       end
     end
 
@@ -59,7 +65,13 @@ module FboMigration
 
     def submit_account_application
       account_application_submitter.process
-      @account_application = account_application_submitter.account_application
+      application = account_application_submitter.account_application
+      if application.tp_id.blank?
+        raise ApplicationSubmitFailed,
+              "AccountApplication ##{application.id} was not submitted to TP."
+      end
+
+      @account_application = application
     end
 
     def account_application_submitter
