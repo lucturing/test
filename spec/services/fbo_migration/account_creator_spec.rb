@@ -23,6 +23,10 @@ RSpec.describe FboMigration::AccountCreator do
     end
   end
 
+  let(:idem_key) do
+    Base64.encode64("#{user.id},#{partner.id}-personal_checking-fbo-1")
+  end
+
   let(:fbo_client) do
     instance_double(
       'Vault::Client',
@@ -156,8 +160,7 @@ RSpec.describe FboMigration::AccountCreator do
 
       it 'creates & submits an account application for account users' do
         expect(fbo_client.apply_api).to receive(:create).with(
-          idempotency_key:
-            Base64.encode64("#{user.id},#{partner.id}-personal_checking-fbo-1"),
+          idempotency_key: idem_key,
           params: {
             primary_person_application_id: pa_success.data.id,
             product: AccountApplication::PRODUCT,
@@ -171,13 +174,27 @@ RSpec.describe FboMigration::AccountCreator do
         expect { subject.process }.to(change { AccountApplication.count }.by(1))
       end
 
-      it 'queues up a job to create a new team' do
-        Timecop.freeze(Time.current) do
-          expect { subject.process }.to enqueue_job(
-            FboMigration::TeamCreatorJob
-          ).at(2.minutes.from_now).with(
-            account_application_id: a_kind_of(Integer)
-          )
+      context 'account exists' do
+        let(:application) do
+          AccountApplication.find_by(idempotency_key: idem_key)
+        end
+        let(:account) do
+          application.create_account(attributes_for(:account, :fbo))
+        end
+
+        it 'queues up a job to create a new team' do
+          Timecop.freeze(Time.current) do
+            expect { subject.process }.to enqueue_job(
+              FboMigration::TeamCreatorJob
+            ).at(2.minutes.from_now).with(
+              account_application_id: a_kind_of(Integer)
+            )
+
+            application.update(account: account)
+            perform_enqueued_jobs(only: FboMigration::TeamCreatorJob)
+
+            expect(user.teams.count).to eq 2
+          end
         end
       end
     end
