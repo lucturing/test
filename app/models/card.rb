@@ -50,33 +50,6 @@ class Card < ApplicationRecord
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
   delegate :vault_client, to: :account
-  def activate!
-    update(status: 'active')
-    ActivityEvent.create(
-      user: account.users.first, event: 'card_activated', meta: { id: id }
-    )
-  end
-
-  def unfreeze!
-    update(status: 'active')
-    ActivityEvent.create(
-      user: account.users.first, event: 'card_unfrozen', meta: { id: id }
-    )
-  end
-
-  def freeze!
-    update(status: 'frozen')
-    ActivityEvent.create(
-      user: account.users.first, event: 'card_frozen', meta: { id: id }
-    )
-  end
-
-  def replace!(reason:)
-    update(status: reason)
-    ActivityEvent.create(
-      user: account.users.first, event: "card_#{reason}", meta: { id: id }
-    )
-  end
 
   def generate_limit_restriction
     return false unless activated_at
@@ -97,5 +70,4 @@ class Card < ApplicationRecord
       )
     creator.create
   end
-  delegate :vault_client, to: :account
 end
