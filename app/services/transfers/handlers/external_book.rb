@@ -52,6 +52,8 @@ module Transfers
       end
 
       def validate_permissions
+        return if transfer.source_ownership_overrider.is_a?(Admin)
+
         # for now, we're just going to check that the transfer creator has
         # access to both accounts. In the future, this will need to support
         # other permissions checks to allow for cross-owner book transfers

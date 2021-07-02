@@ -5,7 +5,7 @@ module Transfers
     include ::TransferrableValidations
     include ::SchedulingValidations
 
-    attr_reader :data, :user, :obj, :errors
+    attr_reader :data, :user, :obj, :errors, :source_ownership_overrider
 
     delegate :from_id,
              :from_type,
@@ -19,9 +19,10 @@ module Transfers
 
     alias transfer obj
 
-    def initialize(data:, user:)
+    def initialize(data:, user:, source_ownership_overrider: nil)
       @data = OpenStruct.new(data.merge(creator: user))
       @user = user
+      @source_ownership_overrider = source_ownership_overrider
       @errors = []
       build_transfer
       self
@@ -34,7 +35,11 @@ module Transfers
           data
             .to_h
             .except(:disbursements)
-            .merge(process_on: format_date(data[:process_on]), creator: user)
+            .merge(
+              process_on: format_date(data[:process_on]),
+              creator: user,
+              source_ownership_overrider: source_ownership_overrider
+            )
         )
       @obj.account = @obj.involved_account
     end
@@ -47,8 +52,8 @@ module Transfers
     end
 
     def create
-      validate_from
-      validate_to
+      validate_from unless source_ownership_overrider.is_a?(Admin)
+      validate_to unless source_ownership_overrider.is_a?(Admin)
       validate_process_on
       validate_amount
       validate_conflicts unless obj.internal_book?

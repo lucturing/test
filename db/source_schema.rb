@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_06_24_225544) do
+ActiveRecord::Schema.define(version: 2021_07_02_150732) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -428,6 +428,7 @@ ActiveRecord::Schema.define(version: 2021_06_24_225544) do
     t.datetime "processed_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "card_product_id"
     t.index ["account_id", "user_id"], name: "index_card_issue_records_on_account_id_and_user_id"
     t.index ["idempotency_key"], name: "index_card_issue_records_on_idempotency_key", unique: true
   end
@@ -452,7 +453,7 @@ ActiveRecord::Schema.define(version: 2021_06_24_225544) do
     t.string "status", default: "unactivated", null: false
     t.datetime "activated_at"
     t.datetime "last_transaction_at"
-    t.integer "last_four", null: false
+    t.string "last_four", null: false
     t.string "tp_id", null: false
     t.integer "user_id", null: false
     t.boolean "demo", default: false, null: false
@@ -462,6 +463,7 @@ ActiveRecord::Schema.define(version: 2021_06_24_225544) do
     t.datetime "terminated_at"
     t.string "termination_reason"
     t.datetime "first_transaction_at"
+    t.string "fulfillment_status"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"
@@ -1360,6 +1362,8 @@ ActiveRecord::Schema.define(version: 2021_06_24_225544) do
     t.date "process_on"
     t.integer "account_id"
     t.string "provider", null: false
+    t.integer "source_ownership_overrider_id"
+    t.string "source_ownership_overrider_type"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"

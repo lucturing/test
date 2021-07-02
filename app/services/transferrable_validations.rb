@@ -21,12 +21,14 @@ module TransferrableValidations
   }
 
   def validate_from
-    if valid_type(type: from_type)
-      unless obj_for_type(type: from_type, id: from_id).present?
-        @errors << OBJ_TYPE_ERRORS[:from_id]
-      end
-    else
-      @errors << OBJ_TYPE_ERRORS[:from_type]
+    if if valid_type(type: from_type)
+         unless obj_for_type(type: from_type, id: from_id).present?
+           @errors << OBJ_TYPE_ERRORS[:from_id]
+         end
+       else
+         @errors << OBJ_TYPE_ERRORS[:from_type]
+       end
+      return
     end
   end
 
