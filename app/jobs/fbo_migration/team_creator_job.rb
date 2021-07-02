@@ -8,6 +8,9 @@ module FboMigration
       raise SafeJobRetryError unless application&.account
       account = application.account
       primary = account.users.where(user_type: 'primary').first
+
+      return if primary.accounts.miser.all?(&:feature_limited)
+
       account.update!(team: nil) if account.team.present?
       creator =
         Teams::Creator.new(
