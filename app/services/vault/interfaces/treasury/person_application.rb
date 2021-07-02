@@ -13,7 +13,7 @@ module Vault
             resource: RESOURCE,
             data: params,
             idempotency_key: idempotency_key,
-            proxy: true
+            proxy: client.context == Vault::Client::TP_FBO_KEY
           )
         end
       end
