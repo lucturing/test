@@ -38,4 +38,15 @@ require 'rails_helper'
 
 RSpec.describe Card, type: :model do
   let(:card) { create(:card) }
+
+  describe '#estimated_arrives_on' do
+    it 'returns the correct estimate if it hasnt shipped yet' do
+      expect(card.estimated_arrives_on).to eq 10.days.from_now.to_date
+    end
+
+    it 'returns the correct estimate if it has shipped' do
+      card.shipped_on = Date.today
+      expect(card.estimated_arrives_on).to eq 7.days.from_now.to_date
+    end
+  end
 end
