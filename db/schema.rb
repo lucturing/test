@@ -1383,12 +1383,6 @@ ActiveRecord::Schema.define(version: 2021_07_02_192048) do
     t.string "idempotency_key", null: false
     t.date "process_on"
     t.integer "account_id"
-<<<<<<< HEAD
-=======
-    t.string "provider", null: false
-    t.integer "source_ownership_overrider_id"
-    t.string "source_ownership_overrider_type"
->>>>>>> 572f0011719072d7020586153f1a53a2b2f9bbf9
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"

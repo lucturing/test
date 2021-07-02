@@ -902,6 +902,31 @@ ActiveRecord::Schema.define(version: 2021_07_02_192048) do
     t.index ["subaccount_id"], name: "index_ledger_items_on_subaccount_id"
   end
 
+  create_table "limit_restrictions", force: :cascade do |t|
+    t.string "limited_object_type", null: false
+    t.integer "limited_object_id", null: false
+    t.string "limit_type", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "period", null: false
+    t.date "activate_on", null: false
+    t.datetime "activated_at"
+    t.date "deactivate_on"
+    t.datetime "deactivated_at"
+    t.string "creator_type", null: false
+    t.integer "creator_id", null: false
+    t.string "creator_notes", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["activate_on"], name: "index_limit_restrictions_on_activate_on"
+    t.index ["activated_at", "deactivated_at"], name: "index_limit_restrictions_on_activated_at_and_deactivated_at"
+    t.index ["activated_at"], name: "index_limit_restrictions_on_activated_at"
+    t.index ["deactivate_on"], name: "index_limit_restrictions_on_deactivate_on"
+    t.index ["deactivated_at"], name: "index_limit_restrictions_on_deactivated_at"
+    t.index ["limit_type"], name: "index_limit_restrictions_on_limit_type"
+    t.index ["limited_object_type", "limited_object_id", "limit_type"], name: "limit_restrictions_type_lookup"
+    t.index ["period"], name: "index_limit_restrictions_on_period"
+  end
+
   create_table "link_logs", force: :cascade do |t|
     t.integer "user_id", null: false
     t.jsonb "data", null: false
@@ -1112,13 +1137,9 @@ ActiveRecord::Schema.define(version: 2021_07_02_192048) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "starts_at", null: false
-    t.integer "account_id"
-    t.string "provider"
-    t.index ["account_id"], name: "index_recurring_transfers_on_account_id"
     t.index ["creator_id"], name: "index_recurring_transfers_on_creator_id"
     t.index ["frequency"], name: "index_recurring_transfers_on_frequency"
     t.index ["from_id", "from_type"], name: "index_recurring_transfers_on_from_id_and_from_type"
-    t.index ["provider"], name: "index_recurring_transfers_on_provider"
     t.index ["to_id", "to_type"], name: "index_recurring_transfers_on_to_id_and_to_type"
   end
 
@@ -1362,9 +1383,6 @@ ActiveRecord::Schema.define(version: 2021_07_02_192048) do
     t.string "idempotency_key", null: false
     t.date "process_on"
     t.integer "account_id"
-    t.string "provider", null: false
-    t.integer "source_ownership_overrider_id"
-    t.string "source_ownership_overrider_type"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
@@ -1375,7 +1393,6 @@ ActiveRecord::Schema.define(version: 2021_07_02_192048) do
     t.index ["process_at"], name: "index_transfers_on_process_at"
     t.index ["process_on"], name: "index_transfers_on_process_on"
     t.index ["processed_at"], name: "index_transfers_on_processed_at"
-    t.index ["provider"], name: "index_transfers_on_provider"
     t.index ["recurring_transfer_id"], name: "index_transfers_on_recurring_transfer_id"
     t.index ["status"], name: "index_transfers_on_status"
     t.index ["to_id", "to_type"], name: "index_transfers_on_to_id_and_to_type"
