@@ -35,6 +35,8 @@ module Limits
       params.limited_object_type.constantize.find_by(
         id: params.limited_object_id
       )
+    rescue NameError
+      nil
     end
   end
 end

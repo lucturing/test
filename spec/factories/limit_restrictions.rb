@@ -34,7 +34,6 @@ FactoryBot.define do
     association :creator, factory: :user
     limit_type { 'spend' }
     limited_object_id { create(:card).id }
-    limited_object { create(:card) }
     period { 'day' }
     creator_notes { 'automated card limit' }
     amount_in_cents { 50_000 }
