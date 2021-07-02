@@ -44,9 +44,12 @@ module Vault
             req.body = data.to_json
           end
         )
-      rescue Faraday::ConnectionFailed, Faraday::TimeoutError
+      rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
         ::Vault::Responses::TreasuryPrime.new(
-          OpenStruct.new(status: 443, body: {}.to_json)
+          OpenStruct.new(
+            status: 443,
+            body: { error: "#{e.class.name} : #{e.message}" }.to_json
+          )
         )
       end
 
