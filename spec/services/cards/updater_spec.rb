@@ -48,7 +48,7 @@ RSpec.describe Cards::Updater do
           .and_return(
             Vault::Responses::TreasuryPrime.new(
               OpenStruct.new(
-                body: { data: { id: card.tp_id, status: 'terminated' } }.to_json
+                body: { id: card.tp_id, status: 'terminated' }.to_json
               )
             )
           )
@@ -69,7 +69,7 @@ RSpec.describe Cards::Updater do
           .and_return(
             Vault::Responses::TreasuryPrime.new(
               OpenStruct.new(
-                body: { data: { id: card.tp_id, status: 'terminated' } }.to_json
+                body: { id: card.tp_id, status: 'terminated' }.to_json
               )
             )
           )
@@ -95,7 +95,7 @@ RSpec.describe Cards::Updater do
           .and_return(
             Vault::Responses::TreasuryPrime.new(
               OpenStruct.new(
-                body: { data: { id: card.tp_id, status: 'terminated' } }.to_json
+                body: { id: card.tp_id, status: 'terminated' }.to_json
               )
             )
           )
@@ -135,11 +135,6 @@ RSpec.describe Cards::Updater do
         expect(subject.set_pin(pin: 12_345)).to eq false
         expect(subject.errors).to eq [{ pin: 'Your pin must be 4 digits.' }]
       end
-
-      it 'does nothing and sets an error if the pin isnt numbers' do
-        expect(subject.set_pin(pin: '123a')).to eq false
-        expect(subject.errors).to eq [{ pin: 'Your pin must be 4 digits.' }]
-      end
     end
 
     context 'valid pin' do
@@ -151,11 +146,9 @@ RSpec.describe Cards::Updater do
             Vault::Responses::TreasuryPrime.new(
               OpenStruct.new(
                 body: {
-                  data: {
-                    id: card.tp_id,
-                    pin_is_set: true,
-                    status: 'active'
-                  }
+                  id: card.tp_id,
+                  pin_is_set: true,
+                  status: 'active'
                 }.to_json
               )
             )
@@ -216,9 +209,7 @@ RSpec.describe Cards::Updater do
           .with(id: card.tp_id, params: { status: 'active' })
           .and_return(
             Vault::Responses::TreasuryPrime.new(
-              OpenStruct.new(
-                body: { data: { id: card.tp_id, status: 'active' } }.to_json
-              )
+              OpenStruct.new(body: { id: card.tp_id, status: 'active' }.to_json)
             )
           )
         expect(ActivityEvent).to receive(:create)
@@ -241,7 +232,7 @@ RSpec.describe Cards::Updater do
           .and_return(
             Vault::Responses::TreasuryPrime.new(
               OpenStruct.new(
-                body: { data: { id: card.tp_id, status: 'suspended' } }.to_json
+                body: { id: card.tp_id, status: 'suspended' }.to_json
               )
             )
           )
@@ -264,9 +255,7 @@ RSpec.describe Cards::Updater do
           .with(id: card.tp_id, params: { status: 'active' })
           .and_return(
             Vault::Responses::TreasuryPrime.new(
-              OpenStruct.new(
-                body: { data: { id: card.tp_id, status: 'active' } }.to_json
-              )
+              OpenStruct.new(body: { id: card.tp_id, status: 'active' }.to_json)
             )
           )
         expect(ActivityEvent).to receive(:create)

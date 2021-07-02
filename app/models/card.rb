@@ -11,6 +11,7 @@
 #  last_four            :string           not null
 #  last_transaction_at  :datetime
 #  pin_is_set           :boolean          default(FALSE), not null
+#  shipped_on           :date
 #  status               :string           default("unactivated"), not null
 #  terminated_at        :datetime
 #  termination_reason   :string
@@ -51,6 +52,7 @@ class Card < ApplicationRecord
 
   delegate :vault_client, to: :account
 
+<<<<<<< HEAD
   def generate_limit_restriction
     return false unless activated_at
     return false if status === 'frozen'
@@ -69,5 +71,9 @@ class Card < ApplicationRecord
         }
       )
     creator.create
+=======
+  def estimated_arrives_on
+    shipped_on ? shipped_on + 7.days : created_at.to_date + 10.days
+>>>>>>> 572f0011719072d7020586153f1a53a2b2f9bbf9
   end
 end

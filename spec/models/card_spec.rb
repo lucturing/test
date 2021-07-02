@@ -11,6 +11,7 @@
 #  last_four            :string           not null
 #  last_transaction_at  :datetime
 #  pin_is_set           :boolean          default(FALSE), not null
+#  shipped_on           :date
 #  status               :string           default("unactivated"), not null
 #  terminated_at        :datetime
 #  termination_reason   :string
@@ -36,6 +37,7 @@
 require 'rails_helper'
 
 RSpec.describe Card, type: :model do
+<<<<<<< HEAD
   let!(:card) { create(:card) }
 
   describe '#generate_limit_restriction' do
@@ -138,6 +140,18 @@ RSpec.describe Card, type: :model do
         meta: { id: card.id }
       )
       card.replace!(reason: 'damaged')
+=======
+  let(:card) { create(:card) }
+
+  describe '#estimated_arrives_on' do
+    it 'returns the correct estimate if it hasnt shipped yet' do
+      expect(card.estimated_arrives_on).to eq 10.days.from_now.to_date
+    end
+
+    it 'returns the correct estimate if it has shipped' do
+      card.shipped_on = Date.today
+      expect(card.estimated_arrives_on).to eq 7.days.from_now.to_date
+>>>>>>> 572f0011719072d7020586153f1a53a2b2f9bbf9
     end
   end
 end
