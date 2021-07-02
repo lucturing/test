@@ -24,15 +24,18 @@ module Cards
     def process
       response = card.vault_client.card_api.get(id: card.tp_id)
       if response&.data&.id
-        card.status = response.data.status
-        initial_fulfillment_status = card.fulfillment_status
-        if (response.data.fulfillment || {})['status']
-          card.fulfillment_status = response.data.fulfillment['status']
-        end
+        card.status = response.data.status if response.data.status
 
-        if initial_fulfillment_status != 'shipped' &&
-             card.fulfillment_status == 'shipped'
-          card.shipped_on = Date.today
+        if (response.data.fulfillment || {})['status']
+          initial_fulfillment_status = card.fulfillment_status
+          if response.data.fulfillment['status']
+            card.fulfillment_status = response.data.fulfillment['status']
+
+            if initial_fulfillment_status != 'shipped' &&
+                 card.fulfillment_status == 'shipped'
+              card.shipped_on = Date.today
+            end
+          end
         end
 
         card.save
