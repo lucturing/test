@@ -8,7 +8,7 @@ module Maintenance
     # standard ACH cutoff is 12:45p PST
     TRANSFER_STANDARD_HOUR = 11
     TRANSFER_SAMEDAY_HOUR = 7
-    TRANSFER_STATUS_HOURS = [0, 4, 8, 12, 16, 20]
+    STATUS_UPDATE_HOURS = [0, 4, 8, 12, 16, 20]
     TRANSFER_DIGEST_HOUR = TRANSFER_STANDARD_HOUR + 1
 
     PAY_SOMEONE_NOTIF_HOUR = 5
@@ -45,8 +45,9 @@ module Maintenance
       end
       Counterparties::AchUpdaterJob.perform_later if p_time.hour % 2 == 0
       KpiRecords::UpdateJob.perform_later if p_time.hour == KPI_HOUR
-      if p_time.hour.in?(TRANSFER_STATUS_HOURS)
+      if p_time.hour.in?(STATUS_UPDATE_HOURS)
         Transfers::StatusUpdaterJob.perform_later
+        Cards::UpdaterJob.perform_later
       end
       Users::IvrKeyExpiryJob.perform_later
       CheckDeposits::StatusCheckerJob.perform_later

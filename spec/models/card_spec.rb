@@ -11,6 +11,7 @@
 #  last_four            :string           not null
 #  last_transaction_at  :datetime
 #  pin_is_set           :boolean          default(FALSE), not null
+#  shipped_on           :date
 #  status               :string           default("unactivated"), not null
 #  terminated_at        :datetime
 #  termination_reason   :string

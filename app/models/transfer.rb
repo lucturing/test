@@ -2,37 +2,39 @@
 #
 # Table name: transfers
 #
-#  id                       :bigint           not null, primary key
-#  amount_in_cents          :integer          not null
-#  canceled_at              :datetime
-#  canceled_by_user         :boolean          default(FALSE)
-#  completion_estimate      :date
-#  context                  :string           default("transfer"), not null
-#  counterparty_notified_at :datetime
-#  creator_type             :string           not null
-#  effective_date           :date
-#  error_message            :string
-#  from_type                :string           not null
-#  idempotency_key          :string           not null
-#  notes                    :text
-#  process_at               :datetime
-#  process_now              :boolean          default(FALSE), not null
-#  process_on               :date
-#  processed_at             :datetime
-#  provider                 :string           not null
-#  service                  :string           not null
-#  status                   :string           default("hold"), not null
-#  to_type                  :string           not null
-#  tp_error                 :string
-#  transaction_appeared_at  :datetime
-#  created_at               :datetime         not null
-#  updated_at               :datetime         not null
-#  account_id               :integer
-#  creator_id               :integer          not null
-#  from_id                  :integer          not null
-#  recurring_transfer_id    :integer
-#  to_id                    :integer          not null
-#  tp_id                    :string
+#  id                              :bigint           not null, primary key
+#  amount_in_cents                 :integer          not null
+#  canceled_at                     :datetime
+#  canceled_by_user                :boolean          default(FALSE)
+#  completion_estimate             :date
+#  context                         :string           default("transfer"), not null
+#  counterparty_notified_at        :datetime
+#  creator_type                    :string           not null
+#  effective_date                  :date
+#  error_message                   :string
+#  from_type                       :string           not null
+#  idempotency_key                 :string           not null
+#  notes                           :text
+#  process_at                      :datetime
+#  process_now                     :boolean          default(FALSE), not null
+#  process_on                      :date
+#  processed_at                    :datetime
+#  provider                        :string           not null
+#  service                         :string           not null
+#  source_ownership_overrider_type :string
+#  status                          :string           default("hold"), not null
+#  to_type                         :string           not null
+#  tp_error                        :string
+#  transaction_appeared_at         :datetime
+#  created_at                      :datetime         not null
+#  updated_at                      :datetime         not null
+#  account_id                      :integer
+#  creator_id                      :integer          not null
+#  from_id                         :integer          not null
+#  recurring_transfer_id           :integer
+#  source_ownership_overrider_id   :integer
+#  to_id                           :integer          not null
+#  tp_id                           :string
 #
 # Indexes
 #

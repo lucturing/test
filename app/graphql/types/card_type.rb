@@ -7,6 +7,7 @@ module Types
     field :activated_at, GraphQL::Types::ISO8601Date, null: true
     field :bank_client, String, null: true
     field :created_at, GraphQL::Types::ISO8601Date, null: true
+    field :estimated_arrives_on, GraphQL::Types::ISO8601Date, null: true
     field :last_four, String, null: true
     field :pin_is_set, Boolean, null: true
     field :status, String, null: true

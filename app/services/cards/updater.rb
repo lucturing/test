@@ -2,15 +2,40 @@ module Cards
   class Updater
     attr_reader :card, :user, :errors
 
-    def initialize(card:, user:)
+    def self.enqueue
+      Card
+        .where(fulfillment_status: %w[issued ordered reordered])
+        .pluck(:id)
+        .map { |id| Cards::UpdateJob.perform_later(id: id) }
+    end
+
+    def initialize(card:, user: nil)
       @card = card
-      @user = user
+      @user = user || card.user
       @errors = []
 
-      unless card.user_id == user.id
+      unless card.user_id == @user.id
         raise Exception.new(
                 "User ##{user.id} cannot interact with Card ##{card.id}"
               )
+      end
+    end
+
+    def process
+      response = card.vault_client.card_api.get(id: card.tp_id)
+      if response&.data&.id
+        card.status = response.data.status
+        initial_fulfillment_status = card.fulfillment_status
+        if (response.data.fulfillment || {})['status']
+          card.fulfillment_status = response.data.fulfillment['status']
+        end
+
+        if initial_fulfillment_status != 'shipped' &&
+             card.fulfillment_status == 'shipped'
+          card.shipped_on = Date.today
+        end
+
+        card.save
       end
     end
 
