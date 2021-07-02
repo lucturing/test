@@ -64,7 +64,8 @@ RSpec.describe Cards::IssuanceRecorder do
         sync = Users::OwnerSync.new(account: account, user: user)
         expect(sync).to receive(:process)
         expect(Users::OwnerSync).to receive(:new).with(
-          account: account, user: user
+          account: account,
+          user: user
         ).and_return sync
         subject.issue_first_card
       end
@@ -73,7 +74,8 @@ RSpec.describe Cards::IssuanceRecorder do
         sync = Users::OwnerSync.new(account: account, user: user)
         expect(sync).to receive(:process)
         expect(Users::OwnerSync).to receive(:new).with(
-          account: account, user: user
+          account: account,
+          user: user
         ).and_return sync
         expect(SlackNotifier).to receive(:send).with(
           "Account ##{account.id} could not issue cards to User ##{
@@ -114,7 +116,9 @@ RSpec.describe Cards::IssuanceRecorder do
     it 'records errors if the user already had a card issue record generated in the last few minutes (stop fast retries)' do
       create(
         :card_issue_record,
-        user: user, account: account, idempotency_key: '1234568'
+        user: user,
+        account: account,
+        idempotency_key: '1234568'
       )
       expect(subject.issue_new_card).to eq false
       expect(subject.errors).to eq [

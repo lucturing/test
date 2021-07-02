@@ -2,15 +2,40 @@ module Cards
   class Updater
     attr_reader :card, :user, :errors
 
-    def initialize(card:, user:)
+    def self.enqueue
+      Card
+        .where(fulfillment_status: %w[issued ordered reordered])
+        .pluck(:id)
+        .map { |id| Cards::UpdateJob.perform_later(id: id) }
+    end
+
+    def initialize(card:, user: nil)
       @card = card
-      @user = user
+      @user = user || card.user
       @errors = []
 
-      unless card.user_id == user.id
+      unless card.user_id == @user.id
         raise Exception.new(
                 "User ##{user.id} cannot interact with Card ##{card.id}"
               )
+      end
+    end
+
+    def process
+      response = card.vault_client.card_api.get(id: card.tp_id)
+      if response&.data&.id
+        card.status = response.data.status
+        initial_fulfillment_status = card.fulfillment_status
+        if (response.data.fulfillment || {})['status']
+          card.fulfillment_status = response.data.fulfillment['status']
+        end
+
+        if initial_fulfillment_status != 'shipped' &&
+             card.fulfillment_status == 'shipped'
+          card.shipped_on = Date.today
+        end
+
+        card.save
       end
     end
 
@@ -42,10 +67,10 @@ module Cards
         end
 
       response =
-        card.vault_client.card_api.update(id: card.tp_id, params: params)&.data
+        card.vault_client.card_api.update(id: card.tp_id, params: params)
 
-      if response&.data&.fetch('id', nil)
-        card.update(status: response.data['status'])
+      if response&.data&.id
+        card.update(status: response.data.status)
         if activity_event_name && !skip_notification
           ActivityEvent.create(
             user: user,
@@ -64,20 +89,16 @@ module Cards
     end
 
     def set_pin(pin:)
-      unless pin && pin.to_s.length == 4 && pin.is_a?(Integer)
+      unless pin && pin.to_s.length == 4
         @errors << { pin: 'Your pin must be 4 digits.' }
         return false
       end
 
       response =
-        card
-          .vault_client
-          .card_api
-          .update(id: card.tp_id, params: { pin: pin })
-          &.data
+        card.vault_client.card_api.update(id: card.tp_id, params: { pin: pin })
 
-      if response && response.data && response.data['id']
-        return card.update(pin_is_set: response.data['pin_is_set'])
+      if response&.data&.id
+        return card.update(pin_is_set: response.data.pin_is_set)
       else
         @errors << { pin: 'Pin could not be set. Please try again later.' }
         return false
@@ -91,13 +112,14 @@ module Cards
       end
 
       response =
-        card
-          .vault_client
-          .card_api
-          .update(id: card.tp_id, params: { status: 'terminated' })
-          &.data
-      if response && response.data && response.data['id']
-        card.update(status: response.data['status'], termination_reason: reason)
+        card.vault_client.card_api.update(
+          id: card.tp_id,
+          params: {
+            status: 'terminated'
+          }
+        )
+      if response&.data&.id
+        card.update(status: response.data.status, termination_reason: reason)
 
         if issue_new_card
           issuer =
