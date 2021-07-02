@@ -1,0 +1,35 @@
+module TokenId
+  class Ssn
+    class TokenizationFailure < StandardError; end
+    def self.tokenize(ssn)
+      new(ssn: ssn).tokenize
+    end
+
+    def initialize(ssn:)
+      @ssn = ssn
+    end
+
+    def tokenize
+      response = api.post('/tokens', { type: 'ssn', data: ssn }.to_json)
+      return JSON.parse(response.body)['id'] if response.success?
+      raise TokenizationFailure, response.body
+    rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
+      raise TokenizationFailure, e
+    end
+
+    private
+
+    attr_reader :ssn
+
+    def api
+      @api ||=
+        Faraday.new(
+          url: ENV.fetch('TOKEN_ID_URL'),
+          headers: {
+            'x-api-key' => ENV.fetch('TOKEN_ID_KEY'),
+            'content-type' => 'application/json'
+          }
+        )
+    end
+  end
+end
