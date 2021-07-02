@@ -61,6 +61,7 @@ module Maintenance
       true
     end
 
+    # When updating, please update https://docs.google.com/document/d/19q53LHu4mtrN-kWd90zuvpozVMyV9teh3WkmQP_1FqA/edit#
     def run_daily
       Alerter::ExpireJob.perform_later
       Cards::UsageReminderJob.perform_later
@@ -79,6 +80,7 @@ module Maintenance
       Users::BirthdayJob.perform_later
       Categories::FrequentlyUsedUpdaterJob.perform_later
       System::MetricsNotifierJob.perform_later
+
       # DataSync::PreprodSyncJob.perform_later if ENV['SERVER_ENV'] == 'preprod'
       ExternalAccounts::UpdateJob.perform_later
       BillPayments::UpdaterJob.perform_later
