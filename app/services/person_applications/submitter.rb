@@ -80,20 +80,10 @@ module PersonApplications
     end
 
     def get_tin
-      case pa.bank_client
-      when Vault::Client::TP_MISER_KEY
         user.profile.decrypted_ssn(
           decrypter: Admin.system_account,
           reason: 'Person Application submittal'
         )
-      when Vault::Client::TP_FBO_KEY
-        user.profile.ssn_token.presence ||
-          TokenId.tokenize(
-            user.profile.decrypted_ssn(
-              decrypter: Admin.system_account,
-              reason: 'Person Application submittal'
-            )
-          )
       end
     end
   end
