@@ -7,7 +7,8 @@
 #  bank_client          :string           default("miser"), not null
 #  demo                 :boolean          default(FALSE), not null
 #  first_transaction_at :datetime
-#  last_four            :integer          not null
+#  fulfillment_status   :string
+#  last_four            :string           not null
 #  last_transaction_at  :datetime
 #  pin_is_set           :boolean          default(FALSE), not null
 #  status               :string           default("unactivated"), not null
@@ -39,6 +40,7 @@ class Card < ApplicationRecord
 
   belongs_to :account
   belongs_to :user
+  belongs_to :card_product, optional: true
 
   STATUS_CODES.map { |code| scope code.to_sym, -> { where(status: code) } }
 

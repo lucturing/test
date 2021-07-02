@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_06_17_170655) do
+ActiveRecord::Schema.define(version: 2021_07_01_203019) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -428,6 +428,7 @@ ActiveRecord::Schema.define(version: 2021_06_17_170655) do
     t.datetime "processed_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "card_product_id"
     t.index ["account_id", "user_id"], name: "index_card_issue_records_on_account_id_and_user_id"
     t.index ["idempotency_key"], name: "index_card_issue_records_on_idempotency_key", unique: true
   end
@@ -452,7 +453,7 @@ ActiveRecord::Schema.define(version: 2021_06_17_170655) do
     t.string "status", default: "unactivated", null: false
     t.datetime "activated_at"
     t.datetime "last_transaction_at"
-    t.integer "last_four", null: false
+    t.string "last_four", null: false
     t.string "tp_id", null: false
     t.integer "user_id", null: false
     t.boolean "demo", default: false, null: false
@@ -462,6 +463,7 @@ ActiveRecord::Schema.define(version: 2021_06_17_170655) do
     t.datetime "terminated_at"
     t.string "termination_reason"
     t.datetime "first_transaction_at"
+    t.string "fulfillment_status"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"
@@ -1109,9 +1111,13 @@ ActiveRecord::Schema.define(version: 2021_06_17_170655) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "starts_at", null: false
+    t.integer "account_id"
+    t.string "provider"
+    t.index ["account_id"], name: "index_recurring_transfers_on_account_id"
     t.index ["creator_id"], name: "index_recurring_transfers_on_creator_id"
     t.index ["frequency"], name: "index_recurring_transfers_on_frequency"
     t.index ["from_id", "from_type"], name: "index_recurring_transfers_on_from_id_and_from_type"
+    t.index ["provider"], name: "index_recurring_transfers_on_provider"
     t.index ["to_id", "to_type"], name: "index_recurring_transfers_on_to_id_and_to_type"
   end
 
@@ -1283,7 +1289,6 @@ ActiveRecord::Schema.define(version: 2021_06_17_170655) do
     t.boolean "direct_deposit", default: false, null: false
     t.string "type_source"
     t.integer "spend_from_editor_id"
-    t.text "applied_rule_ids", default: [], null: false, array: true
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
@@ -1356,6 +1361,7 @@ ActiveRecord::Schema.define(version: 2021_06_17_170655) do
     t.string "idempotency_key", null: false
     t.date "process_on"
     t.integer "account_id"
+    t.string "provider", null: false
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
@@ -1366,6 +1372,7 @@ ActiveRecord::Schema.define(version: 2021_06_17_170655) do
     t.index ["process_at"], name: "index_transfers_on_process_at"
     t.index ["process_on"], name: "index_transfers_on_process_on"
     t.index ["processed_at"], name: "index_transfers_on_processed_at"
+    t.index ["provider"], name: "index_transfers_on_provider"
     t.index ["recurring_transfer_id"], name: "index_transfers_on_recurring_transfer_id"
     t.index ["status"], name: "index_transfers_on_status"
     t.index ["to_id", "to_type"], name: "index_transfers_on_to_id_and_to_type"

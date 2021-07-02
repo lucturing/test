@@ -18,7 +18,8 @@ module Cards
           card_back_image_file_id: data['card_back_image_file_id'],
           card_front_image_file_id: data['card_front_image_file_id'],
           status: data['status'],
-          modality: data['type']
+          modality: data['type'],
+          bank_client: bank_client
         )
       end
     end
