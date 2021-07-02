@@ -42,10 +42,10 @@ module Cards
         end
 
       response =
-        card.vault_client.card_api.update(id: card.tp_id, params: params)&.data
+        card.vault_client.card_api.update(id: card.tp_id, params: params)
 
-      if response&.data&.fetch('id', nil)
-        card.update(status: response.data['status'])
+      if response&.data&.id
+        card.update(status: response.data.status)
         if activity_event_name && !skip_notification
           ActivityEvent.create(
             user: user,
@@ -64,20 +64,16 @@ module Cards
     end
 
     def set_pin(pin:)
-      unless pin && pin.to_s.length == 4 && pin.is_a?(Integer)
+      unless pin && pin.to_s.length == 4
         @errors << { pin: 'Your pin must be 4 digits.' }
         return false
       end
 
       response =
-        card
-          .vault_client
-          .card_api
-          .update(id: card.tp_id, params: { pin: pin })
-          &.data
+        card.vault_client.card_api.update(id: card.tp_id, params: { pin: pin })
 
-      if response && response.data && response.data['id']
-        return card.update(pin_is_set: response.data['pin_is_set'])
+      if response&.data&.id
+        return card.update(pin_is_set: response.data.pin_is_set)
       else
         @errors << { pin: 'Pin could not be set. Please try again later.' }
         return false
@@ -91,13 +87,14 @@ module Cards
       end
 
       response =
-        card
-          .vault_client
-          .card_api
-          .update(id: card.tp_id, params: { status: 'terminated' })
-          &.data
-      if response && response.data && response.data['id']
-        card.update(status: response.data['status'], termination_reason: reason)
+        card.vault_client.card_api.update(
+          id: card.tp_id,
+          params: {
+            status: 'terminated'
+          }
+        )
+      if response&.data&.id
+        card.update(status: response.data.status, termination_reason: reason)
 
         if issue_new_card
           issuer =
