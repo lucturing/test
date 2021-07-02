@@ -9,7 +9,7 @@ module FboMigration
       account = application.account
       primary = account.users.where(user_type: 'primary').first
 
-      return if primary.accounts.miser.all?(&:feature_limited)
+      return if primary.accounts.miser.all? { |a| a.team&.feature_limited }
 
       account.update!(team: nil) if account.team.present?
       creator =
