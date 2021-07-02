@@ -21,5 +21,9 @@ module Resolvers
     def admin_log_params
       context ? context[:log_params] : {}
     end
+
+    def waitlist_enabled
+      ENV.fetch('GLOBAL_WAITLIST_ON', false) == 'true'
+    end
   end
 end

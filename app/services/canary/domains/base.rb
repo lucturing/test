@@ -21,16 +21,21 @@ module Canary
             async_job_class.set(wait_until: args.wait_until)
           else
             async_job_class
-          end.perform_later(evt: evt, args: args.to_h.except(:async))
+          end.perform_later(evt: evt, args: args.to_h.except(:async).to_json)
         else
-          send(action.to_sym)
+          if (methods - Object.methods).include?(action.to_sym)
+            send(action.to_sym)
+          else
+            ErrorLog.create(
+              data: {
+                evt: evt,
+                args: args.to_h
+              },
+              location: self.class.name,
+              message: "Undefined domain method ##{action}"
+            )
+          end
         end
-      rescue NoMethodError => e
-        ErrorLog.create(
-          data: { evt: evt, args: args },
-          location: self.class.name,
-          message: "Undefined domain method ##{action}"
-        )
       end
     end
   end

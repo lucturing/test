@@ -4,17 +4,17 @@ module Canary
       class FailedSubmitChecker
         def failed
           @failed ||=
-            CheckDeposit.where(
-              created_at: 1.month.ago.beginning_of_day..1.minute.ago
-            ).where(tp_id: nil).where.not(
-              id: CanaryIgnore.check_deposits.pluck(:id)
-            )
+            CheckDeposit
+              .where(created_at: 1.month.ago.beginning_of_day..1.minute.ago)
+              .where(tp_id: nil)
+              .where
+              .not(id: CanaryIgnore.check_deposits.pluck(:id))
         end
 
         def process
           return true if failed.empty?
 
-          Escalations::Sre.new.send(
+          Escalations::Sre.notify(
             "#{failed.count} check deposits failed to submit",
             { ids: failed.pluck(:id) }
           )
@@ -33,14 +33,18 @@ module Canary
           end
 
           Escalations::Email.notify(
-            issue_type: 'Check Deposit Fail to Submit', message: msg
+            issue_type: 'Check Deposit Fail to Submit',
+            message: msg
           )
-
-          msg.gsub!('<br />', "\n").gsub!('<li>', "\n").gsub!('</li>', "\n")
+          ['<br />', '<ul>', '</ul>', '<li>', '</li>'].map do |to_remove|
+            msg.gsub!(to_remove, "\n")
+          end
           Escalations::Slack.notify(msg, channel: :cx)
 
           ErrorLog.create(
-            data: { ids: failed.pluck(:id) },
+            data: {
+              ids: failed.pluck(:id)
+            },
             location: self.class.name,
             message: 'Check Deposits failed to submit',
             no_notify: true

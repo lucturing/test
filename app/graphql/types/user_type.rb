@@ -11,6 +11,7 @@ module Types
     field :accounts, [Types::AccountType], null: true
     field :completed_onboarding_at, GraphQL::Types::ISO8601DateTime, null: true
     field :email, String, null: true
+    field :fbo_pending_migration, Types::FboPendingMigrationType, null: true
     field :features, [String], null: true
     field :first_name, String, null: true
     field :legal_first_name, String, null: true
@@ -21,11 +22,25 @@ module Types
 
     field :locked_at, GraphQL::Types::ISO8601DateTime, null: true
     field :fraud_locked, Boolean, null: true, method: :locked?
-    field :fully_closed, Boolean, null: true, method: :fully_closed?
+    field :fully_closed,
+          Boolean,
+          null: true,
+          method: :fully_closed?,
+          description:
+            'true/false as to if all the accounts a user has access to are closed'
 
     field :invitations, [Types::InvitationType], null: true
     field :last_name, String, null: true
-    field :onboarding_status, String, null: true
+    field :onboarding_status,
+          String,
+          null: true,
+          description:
+            '[DEPRECATED] use zetaOnboardingStatus instead. The original status as to a users completion level of onboarding'
+    field :zeta_onboarding_status,
+          Types::Enum::ZetaOnboardingStatusType,
+          null: true,
+          description:
+            'The derived status of the user through onboarding and their confirmation of identity and first account application submittal'
     field :partner, Types::UserType, null: true
     field :pending_partner_first_name, String, null: true
     field :pending_partner_last_name, String, null: true
@@ -33,6 +48,10 @@ module Types
     field :pending_partner_date_of_birth, String, null: true
     field :phone_number, String, null: true
     field :preferences, String, null: true
+    def preferences
+      (@object.preferences || {}).to_json
+    end
+
     field :profile, Types::ProfileType, null: true
     field :relationships, [Types::RelationshipType], null: true
     field :seen_ftes, [String], null: true
@@ -48,9 +67,12 @@ module Types
     end
     field :tp_id,
           String,
-          null: true, method: :last_person_application_external_id
+          null: true,
+          method: :last_person_application_external_id
 
     # FBO Migration
     field :requires_fbo_opt_in, Boolean, null: true
+
+    field :zeta_anniversary, GraphQL::Types::ISO8601Date, null: true
   end
 end

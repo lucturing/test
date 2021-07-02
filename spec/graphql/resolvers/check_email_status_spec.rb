@@ -18,6 +18,18 @@ describe Resolvers::CheckEmailStatus do
              beta_listed: true
            )
       end
+
+      it 'returns that theyre not beta listed if enabled' do
+        expect(subject).to receive(:waitlist_enabled).and_return true
+        expect(subject.resolve(email: 'test@user.com')).to eq OpenStruct.new(
+             authenticatable: false,
+             registered: false,
+             pending_invitation_token: nil,
+             first_name: nil,
+             partner_first_name: nil,
+             beta_listed: false
+           )
+      end
     end
 
     context 'matching pfm user, not local' do
@@ -33,6 +45,18 @@ describe Resolvers::CheckEmailStatus do
              beta_listed: true
            )
       end
+
+      it 'returns that theyre not beta listed if enabled' do
+        expect(subject).to receive(:waitlist_enabled).and_return true
+        expect(subject.resolve(email: pfm_user.email)).to eq OpenStruct.new(
+             authenticatable: true,
+             registered: false,
+             pending_invitation_token: nil,
+             first_name: pfm_user.first_name,
+             partner_first_name: nil,
+             beta_listed: false
+           )
+      end
     end
 
     context 'matching local and pfm user, no partner' do
@@ -40,6 +64,18 @@ describe Resolvers::CheckEmailStatus do
       let!(:user) { create(:user, pfm_user: pfm_user) }
 
       it 'returns the expected response' do
+        expect(subject.resolve(email: pfm_user.email)).to eq OpenStruct.new(
+             authenticatable: true,
+             registered: true,
+             pending_invitation_token: nil,
+             first_name: user.first_name,
+             partner_first_name: nil,
+             beta_listed: true
+           )
+      end
+
+      it 'returns the expected response if waitlist is enabled' do
+        allow(subject).to receive(:waitlist_enabled).and_return true
         expect(subject.resolve(email: pfm_user.email)).to eq OpenStruct.new(
              authenticatable: true,
              registered: true,
@@ -81,6 +117,18 @@ describe Resolvers::CheckEmailStatus do
              beta_listed: true
            )
       end
+
+      it 'allows them through if waitlist is enabled' do
+        allow(subject).to receive(:waitlist_enabled).and_return true
+        expect(subject.resolve(email: invitation.email)).to eq OpenStruct.new(
+             authenticatable: false,
+             registered: false,
+             pending_invitation_token: invitation.claim_token,
+             first_name: user.pending_partner_first_name,
+             partner_first_name: user.first_name,
+             beta_listed: true
+           )
+      end
     end
 
     context 'pending partner with existing pfm user' do
@@ -105,6 +153,18 @@ describe Resolvers::CheckEmailStatus do
       end
 
       it 'returns the expected response' do
+        expect(subject.resolve(email: invitation.email)).to eq OpenStruct.new(
+             authenticatable: true,
+             registered: false,
+             pending_invitation_token: invitation.claim_token,
+             first_name: user.pending_partner_first_name,
+             partner_first_name: user.first_name,
+             beta_listed: true
+           )
+      end
+
+      it 'allows them through if waitlist is enabled' do
+        allow(subject).to receive(:waitlist_enabled).and_return true
         expect(subject.resolve(email: invitation.email)).to eq OpenStruct.new(
              authenticatable: true,
              registered: false,

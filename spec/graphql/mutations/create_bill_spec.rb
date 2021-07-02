@@ -66,7 +66,8 @@ describe Mutations::CreateBill do
         expect(resp.bill).to eq nil
         expect(resp.errors).to eq [
              {
-               path: %w[attributes dayOne], message: 'must be between 1 and 31'
+               path: %w[attributes dayOne],
+               message: 'must be between 1 and 31'
              }
            ]
       end
@@ -85,8 +86,7 @@ describe Mutations::CreateBill do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation createBill($input: CreateBillInput!) {
         createBill(input: $input) {
           bill {
@@ -123,7 +123,6 @@ describe Mutations::CreateBill do
         }
       }
       GRAPHQL
-    end
     let(:args) do
       {
         amount_in_cents: 10_000,

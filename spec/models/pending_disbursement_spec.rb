@@ -61,7 +61,7 @@ RSpec.describe PendingDisbursement, type: :model do
     it 'enqueues a job for eligible objects' do
       pd.update(process_on: Date.today)
       expect(PendingDisbursements::ApplyJob).to receive(:perform_later).with(
-        target_id: pd.id
+        target_id: goal.id
       )
       PendingDisbursement.enqueue_eligible_disbursements
     end

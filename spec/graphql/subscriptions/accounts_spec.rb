@@ -21,7 +21,8 @@ describe Subscriptions::Accounts do
 
       it 'updates the balance on force refresh' do
         expect_any_instance_of(Accounts::Updater).to receive(:process).with(
-          force_refresh: true, balance_only: true
+          force_refresh: true,
+          balance_only: true
         )
         expect(Accounts::UpdaterJob).to receive(:perform_later).with(
           account_id: account.id
@@ -52,7 +53,8 @@ describe Subscriptions::Accounts do
 
       it 'updates the balance on force refresh' do
         expect_any_instance_of(Accounts::Updater).to receive(:process).with(
-          force_refresh: true, balance_only: true
+          force_refresh: true,
+          balance_only: true
         )
         expect(Accounts::UpdaterJob).to receive(:perform_later).with(
           account_id: account.id
@@ -71,8 +73,7 @@ describe Subscriptions::Accounts do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
       subscription accounts {
         accounts {
           id
@@ -85,6 +86,9 @@ describe Subscriptions::Accounts do
             billReserveTargetBalance
             billReserveBalance
           }
+          card {
+            id
+          }
           cards {
             id
           }
@@ -93,7 +97,6 @@ describe Subscriptions::Accounts do
         }
       }
       GRAPHQL
-    end
 
     let(:ctx) do
       { current_user: user, channel: MockActionCable::MockChannel.new }
@@ -111,7 +114,26 @@ describe Subscriptions::Accounts do
 
     it 'should return the expected response' do
       expect(response.data).to eq (
-           { 'accounts' => [TypeMutators::Account.present(account)] }
+           {
+             'accounts' => [
+               {
+                 'id' => account.id.to_s,
+                 'mask' => account.mask,
+                 'balances' => {
+                   'totalBalance' => 0,
+                   'savingsBalance' => 0,
+                   'checkingBalance' => 0,
+                   'availableCheckingBalance' => 0,
+                   'billReserveTargetBalance' => 0,
+                   'billReserveBalance' => 0
+                 },
+                 'card' => nil,
+                 'cards' => [],
+                 'initiallyFundedAt' => account.initially_funded_at&.iso8601,
+                 'productName' => account.account_application.product
+               }
+             ]
+           }
          )
     end
   end

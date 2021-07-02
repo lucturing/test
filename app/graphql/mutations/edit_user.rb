@@ -280,7 +280,15 @@ module Mutations
         end
       end
 
-      update_user_profile(args)
+      profile_args = args
+      if args[:first_name].present? &&
+           current_user.profile.legal_first_name.blank?
+        profile_args[:legal_first_name] = args[:first_name].strip
+      end
+      updater =
+        Users::ProfileUpdater.new(user: current_user, params: profile_args)
+      updater.update
+      current_user.reload
 
       if args[:seen_ftes] && args[:seen_ftes].present?
         current_user.update(seen_ftes: args[:seen_ftes])
@@ -335,82 +343,6 @@ module Mutations
       log_event(name: 'user-updated', source: 'Mutations::EditUser')
 
       return OpenStruct.new(user: current_user, errors: [])
-    end
-
-    def update_user_profile(args)
-      to_update = {}
-
-      # Address Details - the missing _ before 1 and 2 is important b/c of how it formats fields
-      if args[:street_address_1].present?
-        to_update[:street_address_1] = args[:street_address_1]
-      end
-      if args[:street_address_2] != nil
-        to_update[:street_address_2] = args[:street_address_2]
-      end
-      if args[:street_address1].present?
-        to_update[:street_address_1] = args[:street_address1]
-      end
-      if args[:street_address2] != nil
-        to_update[:street_address_2] = args[:street_address2]
-      end
-      if args[:city].present? &&
-           args[:city].gsub(/[^^A-Za-z\s\&,-]/, '') == args[:city]
-        to_update[:city] = args[:city]
-      end
-      to_update[:state] = args[:state] if args[:state].present?
-      to_update[:zipcode] = args[:zipcode] if args[:zipcode].present?
-
-      # Mailing Address Details - the missing _ before 1 and 2 is important b/c of how it formats fields
-      if args[:mailing_street_address_1].present?
-        to_update[:mailing_street_address_1] = args[:mailing_street_address_1]
-      end
-      if args[:mailing_street_address_2] != nil
-        to_update[:mailing_street_address_2] = args[:mailing_street_address_2]
-      end
-      if args[:mailing_street_address1].present?
-        to_update[:mailing_street_address_1] = args[:mailing_street_address1]
-      end
-      if args[:mailing_street_address2] != nil
-        to_update[:mailing_street_address_2] = args[:mailing_street_address2]
-      end
-      if args[:mailing_city].present? &&
-           args[:mailing_city].gsub(/[^^A-Za-z\s\&,-]/, '') ==
-             args[:mailing_city]
-        to_update[:mailing_city] = args[:mailing_city]
-      end
-      if args[:mailing_state].present? &&
-           args[:mailing_state].gsub(/[^^A-Za-z\s\&,-]/, '') ==
-             args[:mailing_state]
-        to_update[:mailing_state] = args[:mailing_state]
-      end
-      if args[:mailing_zipcode].present?
-        to_update[:mailing_zipcode] = args[:mailing_zipcode]
-      end
-
-      if args[:anniversary].present?
-        to_update[:anniversary] = args[:anniversary]
-        if current_user.partner
-          current_user.partner.profile.update(anniversary: args[:anniversary])
-        end
-      end
-
-      if args[:date_of_birth].present?
-        to_update[:date_of_birth] = args[:date_of_birth]
-      end
-
-      # Encrypted data - Strongbox auto-encrypts on setting
-
-      if args[:ssn].present?
-        to_update[:ssn] = args[:ssn]
-        to_update[:ssn_last_4] = args[:ssn].last(4)
-      end
-
-      if args[:first_name].present? &&
-           current_user.profile.legal_first_name.blank?
-        to_update[:legal_first_name] = args[:first_name].strip
-      end
-
-      current_user.profile.update(to_update) if to_update.keys.size > 0
     end
 
     def args_includes_address?(args)

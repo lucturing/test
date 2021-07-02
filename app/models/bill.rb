@@ -36,12 +36,26 @@
 #  index_bills_on_source_type_and_source_id  (source_type,source_id)
 #
 class Bill < ApplicationRecord
+  FREQUENCY_OPTIONS = %w[
+    onetime
+    weekly
+    every_other_week
+    semi_monthly
+    monthly
+    every_other_month
+    quarterly
+    semi_yearly
+    yearly
+  ]
+
   belongs_to :account
   belongs_to :creator, class_name: 'User'
   belongs_to :deleter, class_name: 'User', optional: true
   belongs_to :bill_counterparty, optional: true
   belongs_to :source, polymorphic: true, optional: true
   has_many :bill_payments
+
+  validates :frequency, inclusion: FREQUENCY_OPTIONS
 
   validates_presence_of :amount_in_cents,
                         :day_one,
@@ -54,7 +68,7 @@ class Bill < ApplicationRecord
   after_create :create_upcoming_payments
 
   scope :not_deleted, -> { where(deleted_at: nil) }
-  scope :active, -> { where.not(deleted_at: nil) }
+  scope :active, -> { where(deleted_at: nil) }
 
   def active?
     deleted_at.nil?
@@ -90,9 +104,9 @@ class Bill < ApplicationRecord
   end
 
   def not_user_canceled_upcoming_payments
-    bill_payments.where(tp_status: [nil, 'hold', 'pending', 'canceled']).where(
-      canceler_id: nil, remediation_expired_at: nil
-    )
+    bill_payments
+      .where(tp_status: [nil, 'hold', 'pending', 'canceled'])
+      .where(canceler_id: nil, remediation_expired_at: nil)
   end
 
   def upcoming_payments
@@ -104,24 +118,32 @@ class Bill < ApplicationRecord
   end
 
   def upcoming_or_uncashed_bill_payments
-    bill_payments.where(tp_status: [nil, 'hold', 'pending', 'sent']).where(
-      due_date: 1.month.ago.to_date..account.bill_reserve_window_end
-    ).not_canceled.unpaid
+    bill_payments
+      .where(tp_status: [nil, 'hold', 'pending', 'sent'])
+      .where(due_date: 1.month.ago.to_date..account.bill_reserve_window_end)
+      .not_canceled
+      .unpaid
   end
 
   def cancel_upcoming_payments(user:)
     if bill_counterparty&.payable?
       # cancel all to-be-delivered payments in the future
-      upcoming_payments.where('send_date > ?', Date.today).map do |bp|
-        bp.mark_canceled(canceler: user)
-      end
+      upcoming_payments
+        .where('send_date > ?', Date.today)
+        .map { |bp| bp.mark_canceled(canceler: user) }
+
       # cancel all will-not-deliver payments from prior to setting up autopay
-      bill_payments.where(will_deliver: false).unpaid.not_canceled.map do |bp|
-        bp.mark_canceled(canceler: user)
-      end
+      bill_payments
+        .where(will_deliver: false)
+        .unpaid
+        .not_canceled
+        .map { |bp| bp.mark_canceled(canceler: user) }
     else
-      bill_payments.where(tp_status: [nil, 'hold', 'pending', 'sent'])
-        .not_canceled.unpaid.map { |bp| bp.mark_canceled(canceler: user) }
+      bill_payments
+        .where(tp_status: [nil, 'hold', 'pending', 'sent'])
+        .not_canceled
+        .unpaid
+        .map { |bp| bp.mark_canceled(canceler: user) }
     end
   end
 
@@ -136,15 +158,21 @@ class Bill < ApplicationRecord
   end
 
   def next_bill_payment
-    bill_payments.not_canceled.where('due_date >= ?', Date.today).order(
-      :due_date
-    ).first
+    bill_payments
+      .not_canceled
+      .where('due_date >= ?', Date.today)
+      .order(:due_date)
+      .first
   end
 
   def next_autopay_bill_payment
-    bill_payments.not_canceled.unpaid.where.not(tp_id: nil).where(
-      'due_date >= ?',
-      Date.today
-    ).order(:due_date).first
+    bill_payments
+      .not_canceled
+      .unpaid
+      .where
+      .not(tp_id: nil)
+      .where('due_date >= ?', Date.today)
+      .order(:due_date)
+      .first
   end
 end

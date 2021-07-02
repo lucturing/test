@@ -11,7 +11,11 @@ module FboMigration
     def process
       migration.save.tap do |success|
         if success
-          remind_partners_to_opt_in
+          if account.users.any?(&:requires_fbo_opt_in)
+            remind_partners_to_opt_in
+          else
+            send_confirmation_email
+          end
         else
           errors << migration.errors.messages
         end
@@ -60,6 +64,13 @@ module FboMigration
             user_id: partner.id
           )
         end
+      end
+    end
+
+    def send_confirmation_email
+      return unless migration.saved_change_to_completed_at?
+      account.users.each do |user|
+        FboOptInMailer.whats_next(user: user).deliver
       end
     end
   end

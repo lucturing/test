@@ -15,7 +15,9 @@ module Bills
     end
 
     def date_one
-      d = starts_on < Date.today ? Date.today : starts_on
+      d = frequency == 'onetime' ? Date.current : starts_on
+      d += modifier while d < Date.current
+
       if frequency.in? %w[weekly every_other_week]
         # day one is 1-7. wday is 0-6
         d += 1.day while d.wday != (day_one - 1)
@@ -87,6 +89,8 @@ module Bills
           1.month
         when 'monthly'
           1.month
+        when 'every_other_month'
+          2.months
         when 'quarterly'
           3.months
         when 'semi_yearly'
@@ -107,6 +111,8 @@ module Bills
     end
 
     def list(limit: 1.year.from_now)
+      return [date_one] if frequency == 'onetime'
+
       dates = []
       adjusted_limit =
         if frequency == 'semi_yearly'
@@ -117,15 +123,7 @@ module Bills
           limit
         end
 
-      if frequency == 'onetime'
-        dates << date_one
-      elsif frequency.in? %w[weekly every_other_week monthly quarterly yearly]
-        d = date_one
-        while d <= adjusted_limit
-          dates << d
-          d += modifier
-        end
-      elsif frequency.in? %w[semi_monthly semi_yearly]
+      if frequency.in? %w[semi_monthly semi_yearly]
         d = date_one
         d2 = date_two
 
@@ -134,6 +132,12 @@ module Bills
           d += modifier
           dates << d2 if d2 <= adjusted_limit
           d2 += modifier
+        end
+      else
+        d = date_one
+        while d <= adjusted_limit
+          dates << d
+          d += modifier
         end
       end
 

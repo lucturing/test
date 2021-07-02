@@ -28,6 +28,6 @@ module Types
     field :beta_listed,
           Boolean,
           null: true,
-          description: 'DEPRECATED: If the email is allowed in the Beta program'
+          description: 'If the email is allowed past our waitlist check'
   end
 end

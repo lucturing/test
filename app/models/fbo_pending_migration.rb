@@ -33,15 +33,7 @@ class FboPendingMigration < ApplicationRecord
   after_commit :mark_complete, if: :should_mark_complete?
 
   def complete?
-    [
-      date_of_birth,
-      ssn_token,
-      ssn_last_4,
-      city,
-      state,
-      street_address_1,
-      zipcode
-    ].all?(&:present?)
+    ssn_token.present? && ssn_last_4.present?
   end
 
   private

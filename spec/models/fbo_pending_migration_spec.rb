@@ -43,14 +43,7 @@ RSpec.describe FboPendingMigration, type: :model do
           change { record.reload.completed_at }.from(nil)
         )
         expect do
-          record.update!(
-            ssn_token: 'tkn_12345',
-            ssn_last_4: '1234',
-            city: 'New York',
-            state: 'New York',
-            street_address_1: '123 Wow St',
-            zipcode: '12345'
-          )
+          record.update!(ssn_token: 'tkn_12345', ssn_last_4: '1234')
         end.to(change { record.reload.completed_at }.from(nil).to(nowish))
       end
     end
@@ -72,18 +65,7 @@ RSpec.describe FboPendingMigration, type: :model do
     it 'is true when all required fields are filled' do
       expect(
         described_class.create(
-          user: create(:user),
-          date_of_birth: '1999-12-31',
-          ssn_token: 'tkn_12345',
-          ssn_last_4: '1234',
-          city: 'New York',
-          state: 'New York',
-          street_address_1: '123 Wow St',
-          zipcode: '12345',
-          mailing_city: 'New York',
-          mailing_state: 'New York',
-          mailing_street_address_1: '123 Wow St',
-          mailing_zipcode: '12345'
+          user: create(:user), ssn_token: 'tkn_12345', ssn_last_4: '1234'
         ).complete?
       ).to be true
     end

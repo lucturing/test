@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe FboMigration::OptIn do
   include ActiveJob::TestHelper
-
+  before { ActiveJob::Base.queue_adapter = :test }
   describe '#process' do
     let(:args) do
       {
@@ -53,6 +53,33 @@ RSpec.describe FboMigration::OptIn do
         )
       end
 
+      context 'confirmation emails' do
+        context 'all account owners have opted in' do
+          let(:mailer) { double('mailer', deliver: true) }
+          before do
+            partner.create_fbo_pending_migration!(args.merge(account: account))
+          end
+
+          it 'sends an email to everyone on the account' do
+            expect(FboOptInMailer).to receive(:whats_next).with(user: user)
+              .and_return(mailer)
+            expect(FboOptInMailer).to receive(:whats_next).with(user: partner)
+              .and_return(mailer)
+
+            subject.process
+
+            expect(mailer).to have_received(:deliver).twice
+          end
+        end
+
+        context 'all account owners have not yet opted in' do
+          it 'does not send the confirmation email' do
+            expect(FboOptInMailer).to_not receive(:whats_next)
+            subject.process
+          end
+        end
+      end
+
       context 'partner reminders' do
         let(:nowish) { Time.current.beginning_of_minute }
 
@@ -64,24 +91,6 @@ RSpec.describe FboMigration::OptIn do
               event_name: Activity::Accounts::FboReminder::EVENT,
               user_id: partner.id
             ).at(1.week.from_now)
-          end
-        end
-
-        context 'partner does not opt-in within a week' do
-          it 'alerts user' do
-            expect { subject.process }.to (
-              have_enqueued_job(Activity::ScheduleJob).with(
-                event_name: Activity::Accounts::FboReminder::EVENT,
-                user_id: partner.id
-              )
-            )
-            expect { perform_enqueued_jobs(only: Activity::ScheduleJob) }.to(
-              change do
-                partner.alerts.where(
-                  event: Activity::Accounts::FboReminder::EVENT
-                ).count
-              end
-            )
           end
         end
 
@@ -107,31 +116,6 @@ RSpec.describe FboMigration::OptIn do
                 user_id: partner.id
               )
             )
-          end
-        end
-
-        context 'partner opts-in within a week' do
-          it 'does not alert user' do
-            expect { subject.process }.to (
-              have_enqueued_job(Activity::ScheduleJob).with(
-                event_name: Activity::Accounts::FboReminder::EVENT,
-                user_id: partner.id
-              )
-            )
-            partner.create_fbo_pending_migration!(
-              account: account,
-              ssn_token: 'tkn_b3vr1y_hi11s_ch1hu4hu4',
-              ssn_last_4: '6666',
-              date_of_birth: '1999-12-31',
-              city: 'Beverly Hills',
-              state: 'California',
-              street_address_1: 'W00F Bork St',
-              street_address_2: 'Apt Chihuahua',
-              zipcode: '90210'
-            )
-            expect do
-              perform_enqueued_jobs(only: Activity::ScheduleJob)
-            end.to_not(change { partner.alerts.count })
           end
         end
       end

@@ -19,11 +19,5 @@
 #
 FactoryBot.define do
   factory :card_product do
-    card_front_image_file_id { "MyString" }
-    card_back_image_file_id { "MyString" }
-    status { "MyString" }
-    modality { "MyString" }
-    external_id { "MyString" }
-    bank_client { "MyString" }
   end
 end

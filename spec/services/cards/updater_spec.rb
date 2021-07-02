@@ -6,7 +6,10 @@ RSpec.describe Cards::Updater do
   let(:card) do
     create(
       :card,
-      account: account, user: user, tp_id: 'abc123', status: 'unactivated'
+      account: account,
+      user: user,
+      tp_id: 'abc123',
+      status: 'unactivated'
     )
   end
 
@@ -40,18 +43,18 @@ RSpec.describe Cards::Updater do
 
     context 'for a valid reason' do
       it 'terminates the card and records an activity event' do
-        expect(account.vault_client.card_api).to receive(:update).with(
-          id: card.tp_id, params: { status: 'terminated' }
-        ).and_return(
-          Vault::Responses::TreasuryPrime.new(
-            OpenStruct.new(
-              body: { data: { id: card.tp_id, status: 'terminated' } }.to_json
+        expect(account.vault_client.card_api).to receive(:update)
+          .with(id: card.tp_id, params: { status: 'terminated' })
+          .and_return(
+            Vault::Responses::TreasuryPrime.new(
+              OpenStruct.new(
+                body: { data: { id: card.tp_id, status: 'terminated' } }.to_json
+              )
             )
           )
-        )
-        expect(ActivityEvent).to receive(:create).with(
-          user: card.user, event: 'card_lost', meta: { id: card.id }
-        ).and_call_original
+        expect(ActivityEvent).to receive(:create)
+          .with(user: card.user, event: 'card_lost', meta: { id: card.id })
+          .and_call_original
         expect { subject.terminate(reason: 'lost') }.to change(
           ActivityEvent,
           :count
@@ -61,22 +64,23 @@ RSpec.describe Cards::Updater do
       end
 
       it 'terminates the existing card and issues a new one when specified' do
-        expect(account.vault_client.card_api).to receive(:update).with(
-          id: card.tp_id, params: { status: 'terminated' }
-        ).and_return(
-          Vault::Responses::TreasuryPrime.new(
-            OpenStruct.new(
-              body: { data: { id: card.tp_id, status: 'terminated' } }.to_json
+        expect(account.vault_client.card_api).to receive(:update)
+          .with(id: card.tp_id, params: { status: 'terminated' })
+          .and_return(
+            Vault::Responses::TreasuryPrime.new(
+              OpenStruct.new(
+                body: { data: { id: card.tp_id, status: 'terminated' } }.to_json
+              )
             )
           )
-        )
         expect(user).to receive(:owner_id_for_account).with(
           account
         ).and_return 'abc1234'
         issuer = Cards::IssuanceRecorder.new(user: user, account: account)
         expect(issuer).to receive(:issue_new_card).and_call_original
         expect(Cards::IssuanceRecorder).to receive(:new).with(
-          user: user, account: account
+          user: user,
+          account: account
         ).and_return issuer
         expect {
           subject.terminate(reason: 'lost', issue_new_card: true)
@@ -86,20 +90,21 @@ RSpec.describe Cards::Updater do
       end
 
       it 'terminates the existing card and safely handles an error when attempting to issue a new one' do
-        expect(account.vault_client.card_api).to receive(:update).with(
-          id: card.tp_id, params: { status: 'terminated' }
-        ).and_return(
-          Vault::Responses::TreasuryPrime.new(
-            OpenStruct.new(
-              body: { data: { id: card.tp_id, status: 'terminated' } }.to_json
+        expect(account.vault_client.card_api).to receive(:update)
+          .with(id: card.tp_id, params: { status: 'terminated' })
+          .and_return(
+            Vault::Responses::TreasuryPrime.new(
+              OpenStruct.new(
+                body: { data: { id: card.tp_id, status: 'terminated' } }.to_json
+              )
             )
           )
-        )
         issuer = Cards::IssuanceRecorder.new(user: user, account: account)
         expect(issuer).to receive(:issue_new_card).and_return CardIssueRecord
                                               .new
         expect(Cards::IssuanceRecorder).to receive(:new).with(
-          user: user, account: account
+          user: user,
+          account: account
         ).and_return issuer
         expect {
           subject.terminate(reason: 'lost', issue_new_card: true)
@@ -107,7 +112,7 @@ RSpec.describe Cards::Updater do
         expect(subject.errors).to eq [
              {
                status:
-                 "Card was canceled, but it's replacement couldn't be issued. Please contact your Concierge."
+                 "Card was canceled, but its replacement couldn't be issued. Please contact your Concierge."
              }
            ]
         expect(card.reload.status).to eq 'terminated'
@@ -140,27 +145,33 @@ RSpec.describe Cards::Updater do
     context 'valid pin' do
       it 'updates the pin correctly' do
         expect(card.pin_is_set).to eq false
-        expect(account.vault_client.card_api).to receive(:update).with(
-          id: card.tp_id, params: { pin: 1234 }
-        ).and_return(
-          Vault::Responses::TreasuryPrime.new(
-            OpenStruct.new(
-              body: {
-                data: { id: card.tp_id, pin_is_set: true, status: 'active' }
-              }.to_json
+        expect(account.vault_client.card_api).to receive(:update)
+          .with(id: card.tp_id, params: { pin: 1234 })
+          .and_return(
+            Vault::Responses::TreasuryPrime.new(
+              OpenStruct.new(
+                body: {
+                  data: {
+                    id: card.tp_id,
+                    pin_is_set: true,
+                    status: 'active'
+                  }
+                }.to_json
+              )
             )
           )
-        )
         subject.set_pin(pin: 1234)
         expect(card.reload.pin_is_set).to eq true
       end
 
       it 'safely handles a TP error' do
-        expect(account.vault_client.card_api).to receive(:update).with(
-          id: card.tp_id, params: { pin: 1234 }
-        ).and_return(
-          Vault::Responses::TreasuryPrime.new(OpenStruct.new(body: {}.to_json))
-        )
+        expect(account.vault_client.card_api).to receive(:update)
+          .with(id: card.tp_id, params: { pin: 1234 })
+          .and_return(
+            Vault::Responses::TreasuryPrime.new(
+              OpenStruct.new(body: {}.to_json)
+            )
+          )
         subject.set_pin(pin: 1234)
         expect(card.reload.pin_is_set).to eq false
         expect(subject.errors).to eq [
@@ -201,18 +212,18 @@ RSpec.describe Cards::Updater do
 
     context 'activation' do
       it 'activates the card and generates an activity event' do
-        expect(account.vault_client.card_api).to receive(:update).with(
-          id: card.tp_id, params: { status: 'active' }
-        ).and_return(
-          Vault::Responses::TreasuryPrime.new(
-            OpenStruct.new(
-              body: { data: { id: card.tp_id, status: 'active' } }.to_json
+        expect(account.vault_client.card_api).to receive(:update)
+          .with(id: card.tp_id, params: { status: 'active' })
+          .and_return(
+            Vault::Responses::TreasuryPrime.new(
+              OpenStruct.new(
+                body: { data: { id: card.tp_id, status: 'active' } }.to_json
+              )
             )
           )
-        )
-        expect(ActivityEvent).to receive(:create).with(
-          user: card.user, event: 'card_activated', meta: { id: card.id }
-        ).and_call_original
+        expect(ActivityEvent).to receive(:create)
+          .with(user: card.user, event: 'card_activated', meta: { id: card.id })
+          .and_call_original
         expect { subject.update_status(new_status: 'active') }.to change(
           ActivityEvent,
           :count
@@ -225,18 +236,18 @@ RSpec.describe Cards::Updater do
     context 'suspending' do
       it 'suspends the card and generates an activity event' do
         card.update(status: 'active')
-        expect(account.vault_client.card_api).to receive(:update).with(
-          id: card.tp_id, params: { status: 'suspended' }
-        ).and_return(
-          Vault::Responses::TreasuryPrime.new(
-            OpenStruct.new(
-              body: { data: { id: card.tp_id, status: 'suspended' } }.to_json
+        expect(account.vault_client.card_api).to receive(:update)
+          .with(id: card.tp_id, params: { status: 'suspended' })
+          .and_return(
+            Vault::Responses::TreasuryPrime.new(
+              OpenStruct.new(
+                body: { data: { id: card.tp_id, status: 'suspended' } }.to_json
+              )
             )
           )
-        )
-        expect(ActivityEvent).to receive(:create).with(
-          user: card.user, event: 'card_frozen', meta: { id: card.id }
-        ).and_call_original
+        expect(ActivityEvent).to receive(:create)
+          .with(user: card.user, event: 'card_frozen', meta: { id: card.id })
+          .and_call_original
         expect { subject.update_status(new_status: 'suspended') }.to change(
           ActivityEvent,
           :count
@@ -249,18 +260,18 @@ RSpec.describe Cards::Updater do
     context 'unsuspending' do
       it 're-activates the card and generates an activity event' do
         card.update(status: 'suspended')
-        expect(account.vault_client.card_api).to receive(:update).with(
-          id: card.tp_id, params: { status: 'active' }
-        ).and_return(
-          Vault::Responses::TreasuryPrime.new(
-            OpenStruct.new(
-              body: { data: { id: card.tp_id, status: 'active' } }.to_json
+        expect(account.vault_client.card_api).to receive(:update)
+          .with(id: card.tp_id, params: { status: 'active' })
+          .and_return(
+            Vault::Responses::TreasuryPrime.new(
+              OpenStruct.new(
+                body: { data: { id: card.tp_id, status: 'active' } }.to_json
+              )
             )
           )
-        )
-        expect(ActivityEvent).to receive(:create).with(
-          user: card.user, event: 'card_unfrozen', meta: { id: card.id }
-        ).and_call_original
+        expect(ActivityEvent).to receive(:create)
+          .with(user: card.user, event: 'card_unfrozen', meta: { id: card.id })
+          .and_call_original
         expect { subject.update_status(new_status: 'active') }.to change(
           ActivityEvent,
           :count
@@ -272,11 +283,13 @@ RSpec.describe Cards::Updater do
 
     context 'treasury error' do
       it 'records the error and returns' do
-        expect(account.vault_client.card_api).to receive(:update).with(
-          id: card.tp_id, params: { status: 'active' }
-        ).and_return(
-          Vault::Responses::TreasuryPrime.new(OpenStruct.new(body: {}.to_json))
-        )
+        expect(account.vault_client.card_api).to receive(:update)
+          .with(id: card.tp_id, params: { status: 'active' })
+          .and_return(
+            Vault::Responses::TreasuryPrime.new(
+              OpenStruct.new(body: {}.to_json)
+            )
+          )
         expect(ActivityEvent).to_not receive(:create)
         subject.update_status(new_status: 'active')
         expect(subject.errors).to eq [

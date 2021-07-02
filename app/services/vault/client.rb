@@ -47,7 +47,8 @@ module Vault
     end
 
     def card_product_api
-      @card_api ||= Interfaces::Treasury::CardProduct.new(client: adapter)
+      @card_product_api ||=
+        Interfaces::Treasury::CardProduct.new(client: adapter)
     end
 
     def check_deposit_api
