@@ -62,8 +62,8 @@ class Card < ApplicationRecord
         params: {
           creator_notes: 'automated card limit',
           limited_object_type: self.class.name,
-          limited_object_id: 'card',
-          limit_type: 'spend',
+          limited_object_id: id,
+          limit_type: 'card',
           period: 'day',
           amount_in_cents: AUTOMATED_CARD_LIMIT,
           activate_on: Time.current
