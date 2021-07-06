@@ -48,6 +48,9 @@ describe Resolvers::Admin::Goal do
               goalType
               nickname
               targetAmountInCents
+              ledgerItems {
+                id
+              }
             }
           }
         GRAPHQL
@@ -64,7 +67,8 @@ describe Resolvers::Admin::Goal do
             'id' => goal.id.to_s,
             'goalType' => goal.purpose,
             'nickname' => goal.nickname,
-            'targetAmountInCents' => goal.target_amount_in_cents
+            'targetAmountInCents' => goal.target_amount_in_cents,
+            'ledgerItems' => goal.ledger_items
           }
         )
       end
