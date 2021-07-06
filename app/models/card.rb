@@ -66,7 +66,8 @@ class Card < ApplicationRecord
           limit_type: 'card',
           period: 'day',
           amount_in_cents: AUTOMATED_CARD_LIMIT,
-          activate_on: Time.current
+          activate_on: Time.current,
+          deactivate_on: 1.years.from_now
         }
       )
     creator.create
