@@ -57,7 +57,7 @@ class LimitRestriction < ApplicationRecord
   def activate!
     return false if activate_on > Date.current
     return false if deactivated_at
-    return false if deactivate_on <= Date.current if deactivate_on != nil
+    return false if deactivate_on && deactivate_on <= Date.current
     update(activated_at: activated_at || Time.current)
   end
 
