@@ -22,13 +22,15 @@ module Resolvers
       user_ids = [current_user.id, current_user.partner&.id].compact
       base =
         if obj_type && obj_id
-          ::Transfer.where(
-            creator_id: user_ids, from_type: obj_type, from_id: obj_id
-          ).or(
-            ::Transfer.where(
-              creator_id: user_ids, to_type: obj_type, to_id: obj_id
+          ::Transfer
+            .where(creator_id: user_ids, from_type: obj_type, from_id: obj_id)
+            .or(
+              ::Transfer.where(
+                creator_id: user_ids,
+                to_type: obj_type,
+                to_id: obj_id
+              )
             )
-          )
         else
           ::Transfer.where(creator_id: user_ids)
         end.not_canceled
@@ -42,13 +44,15 @@ module Resolvers
 
       base =
         if exclude_completed
-          base.where('process_on >= ?', 1.week.ago).includes(:trans)
+          base
+            .where('process_on >= ?', 1.week.ago)
+            .includes(:trans)
             .select { |transfer| transfer.trans.empty? }
         else
           base
         end
 
-      exclude_book ? base.select { |transfer| !transfer.book? } : base
+      exclude_book ? base.select { |transfer| !transfer.internal_book? } : base
     end
   end
 end

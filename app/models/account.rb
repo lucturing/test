@@ -98,6 +98,8 @@ class Account < ApplicationRecord
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
+  alias_attribute :external_id, :tp_id
+
   def generate_bill_info_initial_state
     return true if bill_info.present?
     self.bill_info = BillInfo.create(account: self)
@@ -188,15 +190,19 @@ class Account < ApplicationRecord
   end
 
   def routing_number
-    Rails.cache.fetch("account-#{id}-RN", expires_in: 15.minutes) do
-      tp_data.routing_number
-    end
+    Rails
+      .cache
+      .fetch("account-#{id}-RN", expires_in: 15.minutes) do
+        tp_data.routing_number
+      end
   end
 
   def account_number
-    Rails.cache.fetch("account-#{id}-AN", expires_in: 15.minutes) do
-      tp_data.account_number
-    end
+    Rails
+      .cache
+      .fetch("account-#{id}-AN", expires_in: 15.minutes) do
+        tp_data.account_number
+      end
   end
 
   def funded?
@@ -281,11 +287,18 @@ class Account < ApplicationRecord
 
   def inactive_close_date
     last_active_balance_date =
-      balance_snapshots.where.not(current_balance: 0).order(:recorded_at).last
+      balance_snapshots
+        .where
+        .not(current_balance: 0)
+        .order(:recorded_at)
+        .last
         &.recorded_at
     if !last_active_balance_date
       last_active_balance_date =
-        balance_snapshots.where(current_balance: 0).order(:recorded_at).first
+        balance_snapshots
+          .where(current_balance: 0)
+          .order(:recorded_at)
+          .first
           &.recorded_at
     end
     return nil unless last_active_balance_date

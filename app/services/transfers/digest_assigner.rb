@@ -7,7 +7,7 @@ module Transfers
     end
 
     def process
-      return false if transfer.transfer_type == :book
+      return false if transfer.provider == Transfer::ZETA_BOOK_KEY
       unless transfer.status.in?(%w[pending sent]) && transfer.processed_at
         return false
       end

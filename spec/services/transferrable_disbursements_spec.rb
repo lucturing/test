@@ -8,7 +8,10 @@ RSpec.describe TransferrableDisbursements do
   let(:transfer) do
     create(
       :transfer,
-      creator: user, from: counterparty, to: goal, amount_in_cents: 15_000
+      creator: user,
+      from: counterparty,
+      to: goal,
+      amount_in_cents: 15_000
     )
   end
 
@@ -16,13 +19,11 @@ RSpec.describe TransferrableDisbursements do
     [
       { amount_in_cents: 2500, to_id: goal.id, to_type: goal.class.to_s },
       {
-        amount_in_cents: 12_500, to_id: account.id, to_type: account.class.to_s
+        amount_in_cents: 12_500,
+        to_id: account.id,
+        to_type: account.class.to_s
       }
     ]
-  end
-
-  before do
-    AccessibleCounterparty.create(user: user, counterparty: counterparty)
   end
 
   let(:test_obj) do

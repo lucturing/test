@@ -2,7 +2,7 @@ module Cards
   class Issuer
     attr_reader :card_issue_record, :card, :response
 
-    delegate :user, :account, to: :card_issue_record
+    delegate :user, :account, :card_product, to: :card_issue_record
     alias cir card_issue_record
 
     def initialize(card_issue_record:)
@@ -27,28 +27,45 @@ module Cards
         if cir.created_at <= 5.minutes.ago
           Raven.capture_message(
             e.message,
-            extra: { card_issue_record_id: cir.id }
+            extra: {
+              card_issue_record_id: cir.id
+            }
           )
         end
       end
     end
 
-    def issue
+    def issuance_params
+      if account.bank_client == Vault::Client::TP_FBO_KEY
+        {
+          person_id: owner_id,
+          account_id: cir.account.tp_id,
+          card_product_id: card_product.external_id
+        }
+      else
+        { person_id: owner_id, account_id: cir.account.tp_id, type: 'debit' }
+      end
+    end
+
+    def issue_upstream
       @response =
         account.vault_client.card_api.create(
-          owner_id: owner_id,
-          account_id: cir.account.tp_id,
-          idempotency_key: cir.idempotency_key,
-          card_type: 'debit'
+          params: issuance_params,
+          idempotency_key: cir.idempotency_key
         )
+    end
 
+    def issue
+      issue_upstream
       if response && response.data&.id.present?
         @card = create_card(response.data)
         if @card && @card.persisted?
           ActivityEvent.create(
             user: user,
             event: 'account_card_on_its_way',
-            meta: { id: cir.account_id }
+            meta: {
+              id: cir.account_id
+            }
           )
           cir.update(processed_at: Time.now.utc)
         else
@@ -58,7 +75,8 @@ module Cards
                   }, CIR: #{cir.id}"
                 )
         end
-      elsif response.status == 202 # issued, but idempotence triggered
+      elsif response.status == 202
+        # issued, but idempotence triggered
         sync_cards
       else
         raise Treasury::Errors::CardIssueError.new(
@@ -80,10 +98,15 @@ module Cards
       return existing if existing
 
       Card.create(
-        user: cir.user,
-        account: cir.account,
+        tp_id: data.id,
+        user: user,
+        account: account,
+        bank_client: account.bank_client,
+        fulfillment_status: (data.fulfillment || {})['status'],
         last_four: data.last4,
-        tp_id: data.id
+        pin_is_set: data.pin_is_set || false,
+        status: data.status || 'unactivated',
+        card_product: card_product
       )
     end
   end

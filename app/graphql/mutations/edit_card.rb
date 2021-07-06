@@ -5,13 +5,14 @@ module Mutations
     argument :id, ID, required: true
     argument :status,
              Types::Enum::CardStatusType,
-             required: false, description: 'The status to update the card to.'
+             required: false,
+             description: 'The status to update the card to.'
     argument :reason,
              Types::Enum::CardTerminationReasonType,
              required: false,
              description: 'The reason a card is being terminated'
     argument :pin,
-             Integer,
+             String,
              required: false,
              description:
                'The user-provided PIN code for the card - should be 4 digits'
@@ -28,7 +29,8 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            card: nil, errors: [error_response('user', 'must be signed in')]
+            card: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -38,7 +40,8 @@ module Mutations
       unless card
         return(
           OpenStruct.new(
-            card: nil, errors: [error_response('id', 'could not be found')]
+            card: nil,
+            errors: [error_response('id', 'could not be found')]
           )
         )
       end

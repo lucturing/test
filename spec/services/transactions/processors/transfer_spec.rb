@@ -48,10 +48,7 @@ RSpec.describe Transactions::Processors::Transfer do
 
   let(:subject) { described_class.new(category: nil, tx: tx) }
 
-  before do
-    user.pfm_user.update(first_name: 'Kevin')
-    AccessibleCounterparty.create(user: user, counterparty: counterparty)
-  end
+  before { user.pfm_user.update(first_name: 'Kevin') }
 
   describe '#new' do
     it 'requires an account and tx arg' do
@@ -65,7 +62,7 @@ RSpec.describe Transactions::Processors::Transfer do
 
   describe '#process' do
     it 'does nothing if the transfer is a book' do
-      expect(xfer).to receive(:transfer_type).and_return :book
+      expect(xfer).to receive(:provider).and_return 'zeta_book'
       expect(tx).to_not receive(:update)
       expect(subject.process).to eq false
     end

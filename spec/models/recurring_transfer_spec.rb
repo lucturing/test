@@ -11,10 +11,12 @@
 #  from_type       :string           not null
 #  month_one       :integer
 #  month_two       :integer
+#  provider        :string
 #  starts_at       :datetime         not null
 #  to_type         :string           not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
+#  account_id      :integer
 #  creator_id      :integer          not null
 #  deleted_by_id   :integer
 #  from_id         :integer          not null
@@ -22,9 +24,11 @@
 #
 # Indexes
 #
+#  index_recurring_transfers_on_account_id             (account_id)
 #  index_recurring_transfers_on_creator_id             (creator_id)
 #  index_recurring_transfers_on_frequency              (frequency)
 #  index_recurring_transfers_on_from_id_and_from_type  (from_id,from_type)
+#  index_recurring_transfers_on_provider               (provider)
 #  index_recurring_transfers_on_to_id_and_to_type      (to_id,to_type)
 #
 
@@ -89,18 +93,20 @@ RSpec.describe RecurringTransfer, type: :model do
       Timecop.freeze(1.month.from_now) { subject.create_next_transfer }
       expect(subject.transfers.count).to eq 3
       correct =
-        subject.transfers.where('process_on >= ?', Time.now.utc).order(
-          process_on: :asc
-        ).first
+        subject
+          .transfers
+          .where('process_on >= ?', Time.now.utc)
+          .order(process_on: :asc)
+          .first
       expect(subject.next_transfer).to eq correct
     end
   end
 
   describe '#schedule_calc' do
     it 'returns the schedule object' do
-      expect(RecurringTransfers::Schedule).to receive(:new).with(
-        recurring_transfer: subject
-      ).and_call_original
+      expect(RecurringTransfers::Schedule).to receive(:new)
+        .with(recurring_transfer: subject)
+        .and_call_original
       expect(subject.schedule_calc).to be_a RecurringTransfers::Schedule
     end
   end
@@ -140,13 +146,15 @@ RSpec.describe RecurringTransfer, type: :model do
 
     it 'doesnt create a duplicate transfer if the current date already exists but makes the next if the next date is today' do
       next_date = rt.schedule_calc.next_date
-      expect(rt.transfers.where(process_on: next_date).count).to eq 1
-      expect { rt.create_next_transfer }.to change(Transfer, :count).by(1)
-      expect(rt.transfers.count).to eq 2
-      expect(rt.transfers.pluck(:process_on)).to match_array [
-                    next_date,
-                    rt.schedule_calc.date_after_next
-                  ]
+      Timecop.freeze(next_date.beginning_of_day) do
+        expect(rt.transfers.where(process_on: next_date).count).to eq 1
+        expect { rt.create_next_transfer }.to change(Transfer, :count).by(1)
+        expect(rt.transfers.count).to eq 2
+        expect(rt.transfers.pluck(:process_on)).to match_array [
+                      next_date,
+                      rt.schedule_calc.date_after_next
+                    ]
+      end
     end
 
     it 'doesnt create a duplicate transfer if the current date already exists' do

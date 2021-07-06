@@ -68,16 +68,19 @@ module CheckDeposits
             tp_status: resp.data['status'],
             submitted_at: Time.now.utc
           )
+          obj.update_completion_estimate
           if HiddenTemple::Client.online?
-            HiddenTemple::Check.new(check_deposit: obj).create(
-              params: obj.deposit_params
-            )
+            HiddenTemple::Check
+              .new(check_deposit: obj)
+              .create(params: obj.deposit_params)
           end
           if user.partner
             ActivityEvent.create(
               user: user.partner,
               event: Activity::CheckDeposits::PartnerSubmitted::EVENT,
-              meta: { id: obj.id }
+              meta: {
+                id: obj.id
+              }
             )
           end
         else
@@ -122,25 +125,25 @@ module CheckDeposits
     def treasury_front_upload
       @treasury_front_upload ||=
         depository_account.vault_client.file_api.create(
-          file: front_image, content_type: 'image/jpeg'
+          file: front_image,
+          content_type: 'image/jpeg'
         )
     end
 
     def treasury_back_upload
       @treasury_back_upload ||=
         depository_account.vault_client.file_api.create(
-          file: back_image, content_type: 'image/jpeg'
+          file: back_image,
+          content_type: 'image/jpeg'
         )
     end
 
     def handle_front_image
       secure_result = secure_front_uploader.process
       if !secure_result[:response]
-        @errors <<
-          {
-            front_image:
-              'encountered an error while uploading for secure storage'
-          }
+        @errors << {
+          front_image: 'encountered an error while uploading for secure storage'
+        }
         return
       else
         @obj.front_image_file_name = secure_front_uploader.file_name
@@ -148,8 +151,9 @@ module CheckDeposits
 
       if !treasury_front_upload.data ||
            !treasury_front_upload.data['id'].present?
-        @errors <<
-          { front_image: 'encountered an error while uploading for submission' }
+        @errors << {
+          front_image: 'encountered an error while uploading for submission'
+        }
       else
         @obj.front_tp_file_id = treasury_front_upload.data['id']
       end
@@ -158,19 +162,18 @@ module CheckDeposits
     def handle_back_image
       secure_result = secure_back_uploader.process
       if !secure_result[:response]
-        @errors <<
-          {
-            back_image:
-              'encountered an error while uploading for secure storage'
-          }
+        @errors << {
+          back_image: 'encountered an error while uploading for secure storage'
+        }
         return
       else
         @obj.back_image_file_name = secure_back_uploader.file_name
       end
 
       if !treasury_back_upload.data || !treasury_back_upload.data['id'].present?
-        @errors <<
-          { back_image: 'encountered an error while uploading for submission' }
+        @errors << {
+          back_image: 'encountered an error while uploading for submission'
+        }
       else
         @obj.back_tp_file_id = treasury_back_upload.data['id']
       end

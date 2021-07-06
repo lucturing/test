@@ -68,7 +68,7 @@ class Bill < ApplicationRecord
   after_create :create_upcoming_payments
 
   scope :not_deleted, -> { where(deleted_at: nil) }
-  scope :active, -> { where.not(deleted_at: nil) }
+  scope :active, -> { where(deleted_at: nil) }
 
   def active?
     deleted_at.nil?

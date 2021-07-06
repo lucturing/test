@@ -2,36 +2,38 @@
 #
 # Table name: transfers
 #
-#  id                       :bigint           not null, primary key
-#  amount_in_cents          :integer          not null
-#  canceled_at              :datetime
-#  canceled_by_user         :boolean          default(FALSE)
-#  completion_estimate      :date
-#  context                  :string           default("transfer"), not null
-#  counterparty_notified_at :datetime
-#  creator_type             :string           not null
-#  effective_date           :date
-#  error_message            :string
-#  from_type                :string           not null
-#  idempotency_key          :string           not null
-#  notes                    :text
-#  process_at               :datetime
-#  process_now              :boolean          default(FALSE), not null
-#  process_on               :date
-#  processed_at             :datetime
-#  service                  :string           not null
-#  status                   :string           default("hold"), not null
-#  to_type                  :string           not null
-#  tp_error                 :string
-#  transaction_appeared_at  :datetime
-#  created_at               :datetime         not null
-#  updated_at               :datetime         not null
-#  account_id               :integer
-#  creator_id               :integer          not null
-#  from_id                  :integer          not null
-#  recurring_transfer_id    :integer
-#  to_id                    :integer          not null
-#  tp_id                    :string
+#  id                              :bigint           not null, primary key
+#  amount_in_cents                 :integer          not null
+#  canceled_at                     :datetime
+#  canceled_by_user                :boolean          default(FALSE)
+#  completion_estimate             :date
+#  context                         :string           default("transfer"), not null
+#  counterparty_notified_at        :datetime
+#  creator_type                    :string           not null
+#  effective_date                  :date
+#  error_message                   :string
+#  from_type                       :string           not null
+#  idempotency_key                 :string           not null
+#  notes                           :text
+#  process_now                     :boolean          default(FALSE), not null
+#  process_on                      :date
+#  processed_at                    :datetime
+#  provider                        :string           not null
+#  service                         :string           not null
+#  source_ownership_overrider_type :string
+#  status                          :string           default("hold"), not null
+#  to_type                         :string           not null
+#  tp_error                        :string
+#  transaction_appeared_at         :datetime
+#  created_at                      :datetime         not null
+#  updated_at                      :datetime         not null
+#  account_id                      :integer
+#  creator_id                      :integer          not null
+#  from_id                         :integer          not null
+#  recurring_transfer_id           :integer
+#  source_ownership_overrider_id   :integer
+#  to_id                           :integer          not null
+#  tp_id                           :string
 #
 # Indexes
 #
@@ -42,9 +44,9 @@
 #  index_transfers_on_creator_id_and_creator_type  (creator_id,creator_type)
 #  index_transfers_on_from_id_and_from_type        (from_id,from_type)
 #  index_transfers_on_idempotency_key              (idempotency_key) UNIQUE
-#  index_transfers_on_process_at                   (process_at)
 #  index_transfers_on_process_on                   (process_on)
 #  index_transfers_on_processed_at                 (processed_at)
+#  index_transfers_on_provider                     (provider)
 #  index_transfers_on_recurring_transfer_id        (recurring_transfer_id)
 #  index_transfers_on_status                       (status)
 #  index_transfers_on_to_id_and_to_type            (to_id,to_type)
@@ -53,15 +55,24 @@
 #
 
 class Transfer < ApplicationRecord
+  include Transferrable
+
+  CANCELED_STATUS = 'canceled'
+  SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
+  DEFAULT_SERVICE = 'standard'
+  SAMEDAY_SERVICE = 'sameday'
+  SERVICES = [DEFAULT_SERVICE, SAMEDAY_SERVICE]
+
+  DEFAULT_SEC_CODE = 'web'
+  COMPLETED_STATUSES = %w[canceled sent returned error]
+
   attr_accessor :skip_notifications
 
-  belongs_to :from, polymorphic: true
-  belongs_to :to, polymorphic: true
   belongs_to :recurring_transfer, optional: true
   belongs_to :creator, optional: true, polymorphic: true
-  belongs_to :account, optional: true
+  belongs_to :source_ownership_overrider, optional: true, polymorphic: true
+
   has_many :trans
-  has_many :disbursements, as: :source
   has_many :pending_disbursements, as: :source
   has_many :prediction_items, as: :source, dependent: :destroy
 
@@ -74,15 +85,7 @@ class Transfer < ApplicationRecord
                         :creator_id,
                         :creator_type
 
-  validates :amount_in_cents, numericality: { greater_than_or_equal_to: 0 }
-
-  CANCELED_STATUS = 'canceled'
-  SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
-  DEFAULT_SERVICE = 'standard'
-  SAMEDAY_SERVICE = 'sameday'
-
-  DEFAULT_SEC_CODE = 'web'
-  COMPLETED_STATUSES = %w[canceled sent returned error]
+  validates :provider, inclusion: PROVIDERS
 
   scope :unprocessed,
         lambda {
@@ -96,95 +99,25 @@ class Transfer < ApplicationRecord
   scope :standard, -> { where(service: DEFAULT_SERVICE) }
   scope :sameday, -> { where(service: SAMEDAY_SERVICE) }
   scope :canceled, -> { where(status: CANCELED_STATUS) }
+  scope :from_recurring, -> { where.not(recurring_transfer_id: nil) }
 
   before_create :estimate_completion
-  before_create :ensure_account_id_is_set
   before_save :set_idempotency_key
   after_create :ensure_disbursements
   after_create :notify_creator_partner
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
 
-  class << self
-    def enqueue_ready_standard_transfers
-      book_ids = []
-      external_ids = []
-
-      unprocessed
-        .not_canceled
-        .standard
-        .where('process_on <= ?', Date.today)
-        .find_each do |xfer|
-          if xfer.transfer_type == :book
-            book_ids << xfer.id
-          else
-            external_ids << xfer.id
-          end
-
-          Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
-        end
-
-      Canary::Feeder.trigger(
-        'transfers.standard_batch_enqueued',
-        { book_ids: book_ids, external_ids: external_ids }
-      )
-
-      canceled_recurring_instance_ids =
-        Transfer
-          .canceled
-          .where
-          .not(recurring_transfer_id: nil)
-          .where(process_on: [5.day.ago.to_date, Date.today])
-          .pluck(:recurring_transfer_id)
-      Canary::Feeder.trigger(
-        'transfers.standard_batch_canceled_check',
-        { ids: canceled_recurring_instance_ids }
-      )
-    end
-
-    def enqueue_ready_sameday_transfers
-      xfers =
-        unprocessed.not_canceled.sameday.where('process_on <= ?', Date.today)
-      xfers.find_each do |xfer|
-        Transfers::SubmittalJob.perform_later(transfer_id: xfer.id)
-      end
-      Canary::Feeder.trigger(
-        'transfers.sameday_batch_enqueued',
-        { ids: xfers.pluck(:id) }
-      )
-    end
-
-    def enqueue_status_checks
-      where
-        .not(processed_at: nil)
-        .where
-        .not(tp_id: nil)
-        .where
-        .not(status: COMPLETED_STATUSES)
-        .pluck(:id)
-        .map { |id| Transfers::StatusUpdaterJob.perform_later(transfer_id: id) }
-      where
-        .not(processed_at: nil)
-        .where
-        .not(tp_id: nil)
-        .where(status: 'sent')
-        .where('processed_at >= ?', 10.days.ago)
-        .pluck(:id)
-        .map { |id| Transfers::StatusUpdaterJob.perform_later(transfer_id: id) }
-    end
-
-    def external_for_account_on_hold(account:)
-      Transfer
-        .where(from_type: 'Counterparty', to: account)
-        .or(Transfer.where(from_type: 'Counterparty', to: account.goals))
-        .where(status: %w[pending sent])
-        .where('completion_estimate > ?', Date.today)
-    end
+  def self.external_for_account_on_hold(account:)
+    Transfer
+      .where(from_type: 'Counterparty', to: account)
+      .or(Transfer.where(from_type: 'Counterparty', to: account.goals))
+      .where(status: %w[pending sent])
+      .where('completion_estimate > ?', Date.today)
   end
 
-  def ensure_account_id_is_set
-    return if account_id
-    self.account_id = involved_account.id
+  def valid_provider?
+    provider.in?(PROVIDERS)
   end
 
   def set_idempotency_key
@@ -194,20 +127,6 @@ class Transfer < ApplicationRecord
   def should_update_prediction_data?
     saved_change_to_amount_in_cents? || saved_change_to_completion_estimate? ||
       saved_change_to_status? || saved_change_to_transaction_appeared_at?
-  end
-
-  def for_goal?(id:)
-    return true if to_type == 'Goal' && to_id == id.to_i
-    return true if from_type == 'Goal' && from_id == id.to_i
-    return false if disbursements.none?
-    is_for = false
-    disbursements
-      .first
-      .effects
-      .map do |e|
-        is_for = true if e['to_type'] == 'Goal' && e['to_id'].to_i == id.to_i
-      end
-    is_for
   end
 
   def can_process_now?
@@ -230,30 +149,16 @@ class Transfer < ApplicationRecord
     self
   end
 
-  def transfer_type
-    return :book if book?
-    return :credit if from_type == 'Counterparty'
-    return :debit if to_type == 'Counterparty'
-  end
-
-  # #direction is for the Treasury ACH direction, which is the inverse of the way
-  # we utilize direction for business logic for non-book transfers.
+  # If money is leaving the account, its debit
+  # if money is entering the account, its credit
+  # zeta_book operates inversely
   def account_direction
-    if book?
+    if internal_book?
       direction
     elsif to_type == 'Counterparty'
       'debit'
     elsif from_type == 'Counterparty'
       'credit'
-    end
-  end
-
-  def daily_transfer_limit
-    return nil if book?
-    if transfer_type == :credit
-      Accounts::TransferVelocityComparator::CREDIT_LIMIT_IN_CENTS
-    else
-      Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
     end
   end
 
@@ -295,40 +200,12 @@ class Transfer < ApplicationRecord
       .process(force_refresh: true)
   end
 
-  def direction
-    return 'credit' if to_type == 'Counterparty'
-    return 'debit' if from_type == 'Counterparty'
-
-    if from_type == 'Account' && to.is_a?(Subaccount)
-      'credit'
-    elsif from.is_a?(Subaccount) && to_type == 'Account'
-      'debit'
-    else
-      'credit'
-    end
-  end
-
-  # DEPRECATED: Use #account instead
-  def involved_account
-    if to_type == 'Account'
-      to
-    elsif from_type == 'Account'
-      from
-    elsif to.is_a? Subaccount
-      to.account
-    elsif from.is_a? Subaccount
-      from.account
-    else
-      nil
-    end
-  end
-
   def enqueue
     Transfers::SubmittalJob.perform_later(transfer_id: id)
   end
 
   def vault_client
-    return nil if book?
+    return nil if internal_book?
     account.vault_client
   end
 
@@ -366,12 +243,6 @@ class Transfer < ApplicationRecord
     end
   end
 
-  def book?
-    valid_transferrables = %w[Account Subaccount Goal]
-    ![from_type, to_type].include?('Counterparty') &&
-      from_type.in?(valid_transferrables) && to_type.in?(valid_transferrables)
-  end
-
   def ensure_disbursements
     unless recurring_transfer && recurring_transfer.disbursements.present?
       return false
@@ -388,7 +259,7 @@ class Transfer < ApplicationRecord
   def notify_creator_partner
     return if skip_notifications
     return unless persisted?
-    return unless creator.partner && !book?
+    return unless creator.partner && !internal_book?
 
     evt =
       ActivityEvent.new(
@@ -404,9 +275,9 @@ class Transfer < ApplicationRecord
 
   def run_predictions
     return false unless completion_estimate
-    return false if transfer_type == :book && process_now
+    return false if internal_book? && process_now
     amount_type =
-      if transfer_type == :book
+      if internal_book?
         'credit'
       else
         from_type == 'Counterparty' ? 'credit' : 'debit'
@@ -448,18 +319,6 @@ class Transfer < ApplicationRecord
         end
       end
     end
-  end
-
-  def external?
-    from_type == 'Counterparty' || to_type == 'Counterparty'
-  end
-
-  def external_deposit?
-    external? && transfer_type == :credit
-  end
-
-  def external_withdrawal?
-    external? && transfer_type == :debit
   end
 
   def eligible_for_retry?

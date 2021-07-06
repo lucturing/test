@@ -12,12 +12,6 @@ describe Resolvers::FundingOptions do
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
-  before do
-    AccessibleCounterparty.create(
-      user: user, counterparty: counterparty, added_by_id: user.id
-    )
-  end
-
   context 'user is not signed in' do
     let(:ctx) { { current_user: nil } }
 
@@ -45,8 +39,7 @@ describe Resolvers::FundingOptions do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query fundingOptions {
           fundingOptions {
             accounts {
@@ -65,7 +58,6 @@ describe Resolvers::FundingOptions do
           }
         }
       GRAPHQL
-    end
 
     context 'conversation type' do
       let(:response) { query(query_string, variables: {}, context: ctx) }
