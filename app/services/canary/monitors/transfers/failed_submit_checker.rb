@@ -4,15 +4,16 @@ module Canary
       class FailedSubmitChecker
         def failed
           @failed ||=
-            Transfer.where(
-              created_at: 1.day.ago.beginning_of_day..Time.current,
-              from: 'Counterparty'
-            ).or(
-              Transfer.where(
-                created_at: 1.day.ago.beginning_of_day..Time.current,
-                to: 'Counterparty'
+            Transfer
+              .where(process_on: Date.current, from_type: 'Counterparty')
+              .or(
+                Transfer.where(
+                  process_on: Date.current,
+                  to_type: 'Counterparty'
+                )
               )
-            ).where.not(processed_at: nil)
+              .where('created_at < ?', Time.current.beginning_of_day)
+              .where(tp_id: nil)
         end
 
         def process
@@ -35,13 +36,16 @@ module Canary
           end
 
           Escalations::Email.notify(
-            issue_type: 'Transfer Failure to Submit', message: msg
+            issue_type: 'Transfer Failure to Submit',
+            message: msg
           )
 
           msg.gsub!('<br />', "\n").gsub!('<li>', "\n").gsub!('</li>', "\n")
           Escalations::Slack.notify(msg, channel: :cx)
           ErrorLog.create(
-            data: { ids: failed.pluck(:id) },
+            data: {
+              ids: failed.pluck(:id)
+            },
             location: self.class.name,
             message: 'Transfers failed to submit',
             no_notify: true
