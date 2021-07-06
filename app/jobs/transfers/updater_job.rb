@@ -9,7 +9,7 @@ module Transfers
 
         Updater.new(transfer: xfer).process
       else
-        Transfer.enqueue_status_checks
+        Transfers::BatchProcessor.enqueue_status_checks
       end
     end
   end
