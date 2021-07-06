@@ -27,12 +27,6 @@ describe Mutations::SkipTransfer do
 
   let(:xfer) { rt.transfers.order(:process_on).first }
 
-  before do
-    AccessibleCounterparty.create!(
-      counterparty: from, user: user, added_by_id: user.id
-    )
-  end
-
   describe '#resolve' do
     context 'user is not signed in' do
       let(:ctx) { { current_user: nil } }
@@ -74,8 +68,7 @@ describe Mutations::SkipTransfer do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation skipTransfer($input: SkipTransferInput!) {
         skipTransfer(input: $input) {
           transfer {
@@ -95,7 +88,6 @@ describe Mutations::SkipTransfer do
         }
       }
       GRAPHQL
-    end
     let(:skip_args) { { recurring_transfer_id: rt.id, transfer_id: xfer.id } }
 
     let(:response) do

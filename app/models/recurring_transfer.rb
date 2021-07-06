@@ -33,20 +33,13 @@
 #
 
 class RecurringTransfer < ApplicationRecord
-  belongs_to :from, polymorphic: true
-  belongs_to :to, polymorphic: true
+  include Transferrable
+
   belongs_to :creator, class_name: 'User', optional: true
-  has_many :disbursements, as: :source
 
   has_many :transfers
 
-  validates_presence_of :amount_in_cents,
-                        :frequency,
-                        :from_type,
-                        :from_id,
-                        :to_type,
-                        :to_id,
-                        :creator_id
+  validates_presence_of :frequency, :creator_id
 
   VALID_RELATIONSHIP_CLASSES = %w[Counterparty Account Subaccount Goal]
 
@@ -68,18 +61,9 @@ class RecurringTransfer < ApplicationRecord
   scope :active, -> { where(deleted_at: nil) }
 
   def transfer_type
-    return :book if book?
+    return :book if internal_book?
     return :credit if from_type == 'Counterparty'
     return :debit if to_type == 'Counterparty'
-  end
-
-  def daily_transfer_limit
-    return nil if book?
-    if transfer_type == :credit
-      Accounts::TransferVelocityComparator::CREDIT_LIMIT_IN_CENTS
-    else
-      Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
-    end
   end
 
   def ensure_start_date
@@ -91,27 +75,16 @@ class RecurringTransfer < ApplicationRecord
   end
 
   def next_transfer
-    transfers.where('process_on >= ?', Date.current).where.not(
-      status: Transfer::SUBMITTED_STATUSES
-    ).order(process_on: :asc).first
+    transfers
+      .where('process_on >= ?', Date.current)
+      .where
+      .not(status: Transfer::SUBMITTED_STATUSES)
+      .order(process_on: :asc)
+      .first
   end
 
   def schedule_calc
     RecurringTransfers::Schedule.new(recurring_transfer: self)
-  end
-
-  def involved_account
-    if to_type == 'Account'
-      to
-    elsif from_type == 'Account'
-      from
-    elsif to.is_a? Subaccount
-      to.account
-    elsif from.is_a? Subaccount
-      from.account
-    else
-      nil
-    end
   end
 
   def create_next_transfer_from_skip
@@ -159,7 +132,8 @@ class RecurringTransfer < ApplicationRecord
     use_sameday =
       from_type == 'Counterparty' &&
         Transfer.where(
-          creator_id: involved_account.user_ids, from_type: 'Counterparty'
+          creator_id: involved_account.user_ids,
+          from_type: 'Counterparty'
         ).empty?
 
     xfer =
@@ -172,11 +146,5 @@ class RecurringTransfer < ApplicationRecord
         service:
           use_sameday ? Transfer::SAMEDAY_SERVICE : Transfer::DEFAULT_SERVICE
       )
-  end
-
-  def book?
-    valid_transferrables = %w[Account Subaccount Goal]
-    ![from_type, to_type].include?('Counterparty') &&
-      from_type.in?(valid_transferrables) && to_type.in?(valid_transferrables)
   end
 end

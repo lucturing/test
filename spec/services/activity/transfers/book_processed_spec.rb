@@ -9,19 +9,28 @@ RSpec.describe Activity::Transfers::BookProcessed do
   let(:goal) do
     create(
       :goal,
-      creator: user, user_ids: account.user_ids, nickname: 'My Goal'
+      creator: user,
+      user_ids: account.user_ids,
+      nickname: 'My Goal'
     )
   end
   let(:transfer) do
     create(
       :transfer,
-      from: account, to: goal, amount_in_cents: 12_345, creator: user
+      from: account,
+      to: goal,
+      amount_in_cents: 12_345,
+      creator: user
     )
   end
 
   let(:event) do
     ActivityEvent.new(
-      user: partner, event: 'book_transfer_processed', meta: { id: transfer.id }
+      user: partner,
+      event: 'book_transfer_processed',
+      meta: {
+        id: transfer.id
+      }
     )
   end
 
@@ -35,7 +44,10 @@ RSpec.describe Activity::Transfers::BookProcessed do
     end
 
     it 'returns false if the transfer isnt a book' do
-      transfer.update(from: create(:counterparty, creator: user))
+      transfer.update(
+        from: create(:counterparty, creator: user),
+        provider: 'ach'
+      )
       expect(PushNotifications::Creator).to_not receive(:new)
       expect(event.process).to eq false
     end
@@ -53,7 +65,11 @@ RSpec.describe Activity::Transfers::BookProcessed do
         it 'sends a push notification with expected args' do
           pn =
             PushNotifications::Creator.new(
-              user: partner, title: '', body: '', event: '', meta: {}
+              user: partner,
+              title: '',
+              body: '',
+              event: '',
+              meta: {}
             )
           expect(pn).to receive(:create)
           expect(PushNotifications::Creator).to receive(:new).with(
@@ -61,7 +77,10 @@ RSpec.describe Activity::Transfers::BookProcessed do
             title: 'New transfer to My Goal',
             body: "From Available to Spend \n$123.45",
             event: 'book_transfer_processed',
-            meta: { id: goal.id, grouping: 'goals' }
+            meta: {
+              id: goal.id,
+              grouping: 'goals'
+            }
           ).and_return pn
           subject.process
         end
@@ -71,13 +90,20 @@ RSpec.describe Activity::Transfers::BookProcessed do
         let(:transfer) do
           create(
             :transfer,
-            from: goal, to: account, amount_in_cents: 12_345, creator: user
+            from: goal,
+            to: account,
+            amount_in_cents: 12_345,
+            creator: user
           )
         end
         it 'sends a push notification with expected args' do
           pn =
             PushNotifications::Creator.new(
-              user: partner, title: '', body: '', event: '', meta: {}
+              user: partner,
+              title: '',
+              body: '',
+              event: '',
+              meta: {}
             )
           expect(pn).to receive(:create)
           expect(PushNotifications::Creator).to receive(:new).with(
@@ -85,7 +111,10 @@ RSpec.describe Activity::Transfers::BookProcessed do
             title: 'New transfer to Available to Spend',
             body: "From My Goal \n$123.45",
             event: 'book_transfer_processed',
-            meta: { id: goal.id, grouping: 'goals' }
+            meta: {
+              id: goal.id,
+              grouping: 'goals'
+            }
           ).and_return pn
           subject.process
         end

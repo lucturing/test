@@ -46,7 +46,7 @@ module Maintenance
       Counterparties::AchUpdaterJob.perform_later if p_time.hour % 2 == 0
       KpiRecords::UpdateJob.perform_later if p_time.hour == KPI_HOUR
       if p_time.hour.in?(STATUS_UPDATE_HOURS)
-        Transfers::StatusUpdaterJob.perform_later
+        Transfers::UpdaterJob.perform_later
         Cards::UpdateJob.perform_later
       end
       Users::IvrKeyExpiryJob.perform_later
@@ -102,6 +102,7 @@ module Maintenance
         check_deposits.failed_submit_checker
         check_deposits.upstream_parity_checker
         counterparties.auto_verification_checker
+        transfers.upstream_parity_checker
       ].map { |task| Canary::Feeder.trigger(task, { async: true }) }
     end
 

@@ -19,12 +19,6 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
     )
   end
 
-  before do
-    AccessibleCounterparty.create(
-      user: user, counterparty: cp, added_by_id: user.id
-    )
-  end
-
   let(:subject) { described_class.new(transfer: xfer) }
 
   describe '#new' do

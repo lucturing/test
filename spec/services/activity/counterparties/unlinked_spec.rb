@@ -8,16 +8,14 @@ RSpec.describe Activity::Counterparties::Unlinked do
   end
   let(:event) do
     ActivityEvent.new(
-      user: user, event: described_class::EVENT, meta: { id: counterparty.id }
+      user: user,
+      event: described_class::EVENT,
+      meta: {
+        id: counterparty.id
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
-
-  before do
-    AccessibleCounterparty.create(
-      counterparty: counterparty, user: user, added_by_id: user.id
-    )
-  end
 
   describe 'constants' do
     it 'has the correct value for EVENT' do
@@ -45,6 +43,7 @@ RSpec.describe Activity::Counterparties::Unlinked do
     end
 
     it 'returns false if the counterparty cant be located or doesnt belong to the user' do
+      subject
       AccessibleCounterparty.delete_all
       expect(PushNotifications::Creator).to_not receive(:new)
       expect(subject.process).to eq false

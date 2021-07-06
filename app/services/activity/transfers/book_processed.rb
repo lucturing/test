@@ -11,7 +11,7 @@ module Activity
 
       def process
         return false unless user.push_partner_alerts
-        return false unless transfer && transfer.book? && goal
+        return false unless transfer && transfer.internal_book? && goal
         return false if transfer.creator.id == user.id
 
         PushNotifications::Creator.new(
@@ -19,7 +19,10 @@ module Activity
           title: title,
           body: body,
           event: EVENT,
-          meta: { id: goal.id, grouping: 'goals' }
+          meta: {
+            id: goal.id,
+            grouping: 'goals'
+          }
         ).create
       end
 

@@ -133,7 +133,7 @@ RSpec.describe Maintenance::Tasks do
     context 'Status Update' do
       [0, 4, 8, 12, 16, 20].map do |i|
         it "enqueues the job on the #{i} hour" do
-          expect(Transfers::StatusUpdaterJob).to receive(:perform_later)
+          expect(Transfers::UpdaterJob).to receive(:perform_later)
           expect(Cards::UpdateJob).to receive(:perform_later)
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
         end
@@ -160,7 +160,7 @@ RSpec.describe Maintenance::Tasks do
         23
       ].map do |i|
         it "doesnt enqueue the job on the #{i} hour" do
-          expect(Transfers::StatusUpdaterJob).to_not receive(:perform_later)
+          expect(Transfers::UpdaterJob).to_not receive(:perform_later)
           expect(Cards::UpdateJob).to_not receive(:perform_later)
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
         end
@@ -221,6 +221,7 @@ RSpec.describe Maintenance::Tasks do
         check_deposits.failed_submit_checker
         check_deposits.upstream_parity_checker
         counterparties.auto_verification_checker
+        transfers.upstream_parity_checker
       ].map do |task|
         expect(Canary::Feeder).to receive(:trigger).with(task, { async: true })
       end

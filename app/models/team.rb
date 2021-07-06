@@ -6,6 +6,8 @@
 #  feature_limited :boolean          default(FALSE)
 #  group_type      :string
 #  name            :string           not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
 #  creator_id      :bigint
 #
 # Indexes
