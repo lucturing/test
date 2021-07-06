@@ -316,9 +316,14 @@ class Account < ApplicationRecord
             creator_notes: "automated #{type} limit",
             limited_object_type: self.class.name,
             limited_object_id: id,
-            limit_type: type == 'ach_credit' ? 'spend' : 'receive',
+            limit_type: type,
             period: 'day',
-            amount_in_cents: type == 'ach_credit' ? 500_000 : 100_000,
+            amount_in_cents:
+              if type == 'ach_credit'
+                Accounts::TransferVelocityComparator::CREDIT_LIMIT_IN_CENTS
+              else
+                Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
+              end,
             activate_on: Time.current
           }
         )

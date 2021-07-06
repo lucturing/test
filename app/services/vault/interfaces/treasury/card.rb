@@ -4,31 +4,42 @@ module Vault
       class Card < Base
         RESOURCE = '/person'
         RESOURCE_SUFFIX = 'card'
+        FBO_RESOURCE = '/card'
 
-        def get(id:, owner_id:)
-          client.get(
-            resource: "#{RESOURCE}/#{owner_id}/#{RESOURCE_SUFFIX}/#{id}"
-          )
+        def get(id:, owner_id: nil)
+          resource =
+            if client.fbo?
+              "#{FBO_RESOURCE}/#{id}"
+            else
+              "#{RESOURCE}/#{owner_id}/#{RESOURCE_SUFFIX}/#{id}"
+            end
+          client.get(resource: resource)
         end
 
         def get_marqeta_token(id:)
-          client.get(resource: "#{RESOURCE_SUFFIX}/#{id}/token")
+          client.get(resource: "#{FBO_RESOURCE}/#{id}/token")
         end
 
         def all_for_owner(owner_id:)
           client.get(resource: "#{RESOURCE}/#{owner_id}/#{RESOURCE_SUFFIX}")
         end
 
-        def create(owner_id:, account_id:, idempotency_key:, card_type: 'debit')
+        def create(params:, idempotency_key:)
+          resource =
+            if client.fbo?
+              "#{FBO_RESOURCE}"
+            else
+              "#{RESOURCE}/#{params[:person_id]}/#{RESOURCE_SUFFIX}"
+            end
           client.post(
-            resource: "#{RESOURCE}/#{owner_id}/#{RESOURCE_SUFFIX}",
-            data: { account_id: account_id, type: card_type },
+            resource: resource,
+            data: client.fbo? ? params : params.except(:person_id),
             idempotency_key: idempotency_key
           )
         end
 
         def update(id:, params:)
-          client.patch(resource: "#{RESOURCE_SUFFIX}/#{id}", data: params)
+          client.patch(resource: "#{FBO_RESOURCE}/#{id}", data: params)
         end
       end
     end

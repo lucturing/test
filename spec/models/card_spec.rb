@@ -7,9 +7,11 @@
 #  bank_client          :string           default("miser"), not null
 #  demo                 :boolean          default(FALSE), not null
 #  first_transaction_at :datetime
-#  last_four            :integer          not null
+#  fulfillment_status   :string
+#  last_four            :string           not null
 #  last_transaction_at  :datetime
 #  pin_is_set           :boolean          default(FALSE), not null
+#  shipped_on           :date
 #  status               :string           default("unactivated"), not null
 #  terminated_at        :datetime
 #  termination_reason   :string
@@ -140,4 +142,15 @@ RSpec.describe Card, type: :model do
     end
   end
   let(:card) { create(:card) }
+
+  describe '#estimated_arrives_on' do
+    it 'returns the correct estimate if it hasnt shipped yet' do
+      expect(card.estimated_arrives_on).to eq 10.days.from_now.to_date
+    end
+
+    it 'returns the correct estimate if it has shipped' do
+      card.shipped_on = Date.today
+      expect(card.estimated_arrives_on).to eq 7.days.from_now.to_date
+    end
+  end
 end

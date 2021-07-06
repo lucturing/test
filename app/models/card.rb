@@ -7,9 +7,11 @@
 #  bank_client          :string           default("miser"), not null
 #  demo                 :boolean          default(FALSE), not null
 #  first_transaction_at :datetime
-#  last_four            :integer          not null
+#  fulfillment_status   :string
+#  last_four            :string           not null
 #  last_transaction_at  :datetime
 #  pin_is_set           :boolean          default(FALSE), not null
+#  shipped_on           :date
 #  status               :string           default("unactivated"), not null
 #  terminated_at        :datetime
 #  termination_reason   :string
@@ -37,8 +39,11 @@ class Card < ApplicationRecord
   STATUS_CODES = %w[unactivated active suspended terminated]
   TERMINATION_REASONS = %w[damaged lost stolen]
 
+  AUTOMATED_CARD_LIMIT = 500_000 # $5,000
+
   belongs_to :account
   belongs_to :user
+  belongs_to :card_product, optional: true
 
   STATUS_CODES.map { |code| scope code.to_sym, -> { where(status: code) } }
 
@@ -47,52 +52,26 @@ class Card < ApplicationRecord
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
-  def activate!
-    update(status: 'active')
-    ActivityEvent.create(
-      user: account.users.first, event: 'card_activated', meta: { id: id }
-    )
-  end
-
-  def unfreeze!
-    update(status: 'active')
-    ActivityEvent.create(
-      user: account.users.first, event: 'card_unfrozen', meta: { id: id }
-    )
-  end
-
-  def freeze!
-    update(status: 'frozen')
-    ActivityEvent.create(
-      user: account.users.first, event: 'card_frozen', meta: { id: id }
-    )
-  end
-
-  def replace!(reason:)
-    update(status: reason)
-    ActivityEvent.create(
-      user: account.users.first, event: "card_#{reason}", meta: { id: id }
-    )
-  end
-
   def generate_limit_restriction
-    return false unless activated_at
-    return false if status === 'frozen'
-
+    return false unless bank_client == Vault::Client::TP_FBO_KEY
     creator =
       Limits::Creator.new(
         creator: account.users.first,
         params: {
           creator_notes: 'automated card limit',
           limited_object_type: self.class.name,
-          limited_object_id: id,
+          limited_object_id: 'card',
           limit_type: 'spend',
           period: 'day',
-          amount_in_cents: 50_000,
+          amount_in_cents: AUTOMATED_CARD_LIMIT,
           activate_on: Time.current
         }
       )
     creator.create
   end
   delegate :vault_client, to: :account
+
+  def estimated_arrives_on
+    shipped_on ? shipped_on + 7.days : created_at.to_date + 10.days
+  end
 end

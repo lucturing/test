@@ -76,6 +76,9 @@ RSpec.describe LimitRestriction, type: :model do
     it 'doesnt activate if the deactivation date has passed' do
       limit_restriction.update(deactivate_on: 2.days.ago)
       allow(limit_restriction).to receive(:activate!).and_return false
+      expect { limit_restriction.activate! }.to_not change {
+                      limit_restriction.activated_at
+                    }
     end
   end
 
@@ -92,6 +95,9 @@ RSpec.describe LimitRestriction, type: :model do
     it 'doesnt deactivate if the limit isnt active' do
       limit_restriction.update(activated_at: nil)
       allow(limit_restriction).to receive(:deactivate!).and_return false
+      expect { limit_restriction.deactivate! }.to_not change {
+                      limit_restriction.deactivated_at
+                    }
     end
   end
 
@@ -107,5 +113,8 @@ RSpec.describe LimitRestriction, type: :model do
   it 'doesnt reactivate if limit was never deactivated' do
     limit_restriction.update(deactivated_at: 1.days.ago)
     allow(limit_restriction).to receive(:reactivate!).and_return false
+    expect { limit_restriction.reactivate! }.to_not change {
+                    limit_restriction.deactivated_at
+                  }
   end
 end

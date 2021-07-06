@@ -73,6 +73,7 @@ describe Resolvers::CurrentUser do
               city
             }
             zetaOnboardingStatus
+            zetaAnniversary
           }
         }
       GRAPHQL
@@ -108,7 +109,8 @@ describe Resolvers::CurrentUser do
             'teamName' => nil,
             'temporaryAuthToken' => 'abc123',
             'fboPendingMigration' => nil,
-            'zetaOnboardingStatus' => 'primary_onboarding_incomplete'
+            'zetaOnboardingStatus' => 'primary_onboarding_incomplete',
+            'zetaAnniversary' => nil
           }
         )
       end
