@@ -54,6 +54,9 @@ describe Resolvers::Admin::Goals do
                 goalType
                 nickname
                 targetAmountInCents
+                ledgerItems {
+                  id
+                }
               }
             }
           }
@@ -74,7 +77,8 @@ describe Resolvers::Admin::Goals do
             {
               'goalType' => goal.purpose,
               'nickname' => goal.nickname,
-              'targetAmountInCents' => goal.target_amount_in_cents
+              'targetAmountInCents' => goal.target_amount_in_cents,
+              'ledgerItems' => goal.ledger_items
             }
           ]
         )

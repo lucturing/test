@@ -24,6 +24,8 @@ module Types
     field :creator, Types::UserType, null: true
     field :balance_in_cents, Integer, null: true
 
+    field :ledger_items, [Types::LedgerItemType], null: true
+
     field :incoming_recurring_transfers,
           [Types::RecurringTransferType],
           null: true
