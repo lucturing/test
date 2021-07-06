@@ -322,8 +322,10 @@ class Account < ApplicationRecord
             amount_in_cents:
               if type == 'ach_credit'
                 Accounts::TransferVelocityComparator::CREDIT_LIMIT_IN_CENTS
-              else
+              elsif type == 'ach_debit'
                 Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
+              else
+                CheckDeposit::DEPOSIT_LIMIT_IN_CENTS
               end,
             activate_on: Time.current,
             deactivate_on: 1.years.from_now
