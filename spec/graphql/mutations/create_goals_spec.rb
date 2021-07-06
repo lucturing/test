@@ -29,6 +29,10 @@ describe Mutations::CreateGoals do
     }
   end
 
+  before do
+    allow_any_instance_of(Account).to receive(:issue_cards).and_return true
+  end
+
   describe '#resolve' do
     context 'user is not signed in' do
       let(:ctx) { { current_user: nil } }
@@ -63,8 +67,7 @@ describe Mutations::CreateGoals do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation createGoals($input: CreateGoalsInput!) {
         createGoals(input: $input) {
           goals {
@@ -77,7 +80,6 @@ describe Mutations::CreateGoals do
         }
       }
       GRAPHQL
-    end
     let(:goal_data) do
       {
         nickname: 'General',
@@ -90,7 +92,12 @@ describe Mutations::CreateGoals do
     let(:response) do
       mutation(
         mutation_string,
-        variables: { input: { goals: [goal_data] } }, context: ctx
+        variables: {
+          input: {
+            goals: [goal_data]
+          }
+        },
+        context: ctx
       )
     end
 

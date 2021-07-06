@@ -18,15 +18,6 @@ describe Resolvers::Counterparty do
     )
   end
 
-  before do
-    AccessibleCounterparty.create(
-      user: user, counterparty: counterparty, added_by_id: user.id
-    )
-    AccessibleCounterparty.create(
-      user: user, counterparty: deleted_counterparty, added_by_id: user.id
-    )
-  end
-
   context 'user is not signed in' do
     let(:ctx) { { current_user: nil } }
 
@@ -43,8 +34,7 @@ describe Resolvers::Counterparty do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query counterparty($id: ID!) {
           counterparty(id: $id) {
             id
@@ -57,7 +47,6 @@ describe Resolvers::Counterparty do
           }
         }
       GRAPHQL
-    end
 
     let(:response) do
       query(query_string, variables: { id: counterparty.id }, context: ctx)

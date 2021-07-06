@@ -1,6 +1,6 @@
 module Transfers
   module Handlers
-    class Book < Base
+    class InternalBook < Base
       include ApplicationHelper
       attr_reader :from_tx, :to_tx
 
@@ -39,7 +39,10 @@ module Transfers
           ActivityEvent.create(
             event: Activity::Transfers::BookProcessed::EVENT,
             user: transfer.creator.partner,
-            meta: { id: transfer.id, async: true }
+            meta: {
+              id: transfer.id,
+              async: true
+            }
           )
         end
         transfer

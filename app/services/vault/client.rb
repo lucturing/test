@@ -42,6 +42,10 @@ module Vault
         Interfaces::Treasury::BillPayment.new(client: adapter)
     end
 
+    def book_api
+      @book_api ||= Interfaces::Treasury::Book.new(client: adapter)
+    end
+
     def card_api
       @card_api ||= Interfaces::Treasury::Card.new(client: adapter)
     end

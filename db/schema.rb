@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_07_02_192048) do
+ActiveRecord::Schema.define(version: 2021_07_06_192328) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1069,6 +1069,7 @@ ActiveRecord::Schema.define(version: 2021_07_02_192048) do
     t.string "mailing_state"
     t.string "mailing_zipcode"
     t.string "legal_first_name"
+    t.string "ssn_token"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
@@ -1274,6 +1275,8 @@ ActiveRecord::Schema.define(version: 2021_07_02_192048) do
     t.string "group_type"
     t.bigint "creator_id"
     t.boolean "feature_limited", default: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
     t.index ["creator_id"], name: "index_teams_on_creator_id"
   end
 
@@ -1364,7 +1367,6 @@ ActiveRecord::Schema.define(version: 2021_07_02_192048) do
     t.string "to_type", null: false
     t.integer "amount_in_cents", null: false
     t.string "service", null: false
-    t.datetime "process_at"
     t.datetime "processed_at"
     t.string "status", default: "hold", null: false
     t.datetime "created_at", precision: 6, null: false
@@ -1397,7 +1399,6 @@ ActiveRecord::Schema.define(version: 2021_07_02_192048) do
     t.index ["creator_id", "creator_type"], name: "index_transfers_on_creator_id_and_creator_type"
     t.index ["from_id", "from_type"], name: "index_transfers_on_from_id_and_from_type"
     t.index ["idempotency_key"], name: "index_transfers_on_idempotency_key", unique: true
-    t.index ["process_at"], name: "index_transfers_on_process_at"
     t.index ["process_on"], name: "index_transfers_on_process_on"
     t.index ["processed_at"], name: "index_transfers_on_processed_at"
     t.index ["provider"], name: "index_transfers_on_provider"

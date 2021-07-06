@@ -35,21 +35,24 @@ module RecurringTransfers
       validate_amount
 
       if errors.empty?
-        validate_conflicts unless obj.book?
+        validate_conflicts unless obj.internal_book?
         return obj unless errors.empty?
 
         obj.save if obj.valid?
 
         if !obj.persisted?
-          obj.errors.messages.map do |attr, value|
-            @errors << { field: attr.to_s, error: value.join(', ') }
-          end
+          obj
+            .errors
+            .messages
+            .map do |attr, value|
+              @errors << { field: attr.to_s, error: value.join(', ') }
+            end
         else
           create_disbursements
           obj.reload
           obj.transfers.first.ensure_disbursements if obj.disbursements.present?
 
-          if obj.book? && obj.starts_at <= Time.now.utc
+          if obj.internal_book? && obj.starts_at <= Time.now.utc
             handle_instant_book_processing
           end
 
@@ -80,7 +83,7 @@ module RecurringTransfers
     end
 
     def handle_instant_book_processing
-      return unless obj.book?
+      return unless obj.internal_book?
       first_xfer = obj.reload.transfers.first
       return unless first_xfer && first_xfer.can_process_now?
       Transfers::Processor.new(transfer: first_xfer).process
