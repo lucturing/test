@@ -29,9 +29,8 @@ module Cards
       if owner_id.nil?
         Users::OwnerSync.new(account: account, user: user).process
         @user = user.reload
+        owner_id = user.owner_id_for_account(account)
       end
-
-      owner_id = user.owner_id_for_account(account)
 
       unless owner_id.present?
         notify_slack_of_owner_issue
@@ -41,14 +40,22 @@ module Cards
       CardIssueRecord.create(
         account: account,
         user: user,
-        idempotency_key: issuance_idempotency_key(owner_id: owner_id, count: 0)
+        idempotency_key: issuance_idempotency_key(owner_id: owner_id, count: 0),
+        card_product:
+          if account.bank_client == Vault::Client::TP_FBO_KEY
+            CardProduct.default_fbo_card_product
+          else
+            nil
+          end
       )
     end
 
     def issue_new_card
-      if Card.where(account_id: account.id, user: user).where.not(
-           status: 'terminated'
-         ).exists?
+      if Card
+           .where(account_id: account.id, user: user)
+           .where
+           .not(status: 'terminated')
+           .exists?
         @errors << { user: 'Already has an active card for this account' }
         return false
       end
@@ -58,13 +65,12 @@ module Cards
            user: user,
            created_at: REPLACEMENT_THROTTLE_MINUTES.minutes.ago..Time.current
          ).exists?
-        @errors <<
-          {
-            user:
-              "Too many cards issued for this user in the last #{
-                REPLACEMENT_THROTTLE_MINUTES
-              } minutes."
-          }
+        @errors << {
+          user:
+            "Too many cards issued for this user in the last #{
+              REPLACEMENT_THROTTLE_MINUTES
+            } minutes."
+        }
         return false
       end
 
@@ -82,7 +88,13 @@ module Cards
           issuance_idempotency_key(
             owner_id: owner_id,
             count: CardIssueRecord.where(account: account, user: user).count
-          )
+          ),
+        card_product:
+          if account.bank_client == Vault::Client::TP_FBO_KEY
+            CardProduct.default_fbo_card_product
+          else
+            nil
+          end
       )
     end
 

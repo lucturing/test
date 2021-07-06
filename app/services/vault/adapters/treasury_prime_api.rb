@@ -15,6 +15,14 @@ module Vault
         @context = context
       end
 
+      def fbo?
+        context == Vault::Client::TP_FBO_KEY
+      end
+
+      def miser?
+        Vault::Client::TP_MISER_KEY
+      end
+
       def format_url(path)
         "#{path[0] == '/' ? path : "/#{path}"}"
       end

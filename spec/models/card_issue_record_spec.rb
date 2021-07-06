@@ -8,6 +8,7 @@
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  account_id      :integer
+#  card_product_id :integer
 #  user_id         :integer
 #
 # Indexes

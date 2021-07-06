@@ -48,6 +48,14 @@ class AccountApplication < ApplicationRecord
 
   before_create :set_idempotency_key
 
+  def self.default_account_bank_client
+    if ENV.fetch('MISER_ON', 'true') == 'true'
+      Vault::Client::TP_MISER_KEY
+    else
+      Vault::Client::TP_FBO_KEY
+    end
+  end
+
   def archive(by:)
     return false if archived_at
     return false if account.present?

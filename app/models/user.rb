@@ -313,6 +313,7 @@ class User < ApplicationRecord
   end
 
   def fully_closed?
+    return false unless accounts.present?
     accounts.closed.count == accounts.count
   end
 
@@ -547,5 +548,9 @@ class User < ApplicationRecord
         .joins(:accounts)
         .find_by(accounts: { bank_client: Vault::Client::TP_FBO_KEY })
     (fbo_team || teams.first)&.id
+  end
+
+  def zeta_anniversary
+    accounts.order(:created_at).first&.created_at&.to_date
   end
 end

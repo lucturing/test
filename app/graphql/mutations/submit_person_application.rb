@@ -42,7 +42,7 @@ module Mutations
             PersonApplications::Submitter.new(
               person_application:
                 target.person_applications.create(
-                  bank_client: Vault::Client::TP_MISER_KEY
+                  bank_client: AccountApplication.default_account_bank_client
                 )
             )
           submitter.process
