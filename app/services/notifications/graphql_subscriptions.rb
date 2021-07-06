@@ -22,6 +22,10 @@ module Notifications
       trigger_accounts_update payload.user_id if payload.amount_changed?
     end
 
+    subscribe to: Notifications::Event::CARD_UPDATED do |payload|
+      trigger_accounts_update payload.user_id
+    end
+
     subscribe to: Notifications::Event::POSSIBLE_TRAN_MODIFIED do |payload|
       WasabiSchema.subscriptions.trigger(
         'overviewComingUp',
