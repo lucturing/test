@@ -14,7 +14,8 @@ module Transactions
       end
 
       def process
-        unless transfer && transfer.transfer_type != :book && category
+        unless transfer && transfer.provider != ::Transfer::ZETA_BOOK_KEY &&
+                 category
           return false
         end
         tx.update(

@@ -8,17 +8,14 @@ RSpec.describe Transfers::SubmittalJob, type: :job do
   let(:transfer) do
     create(
       :transfer,
-      amount_in_cents: 500, from: account, to: cp, creator: user
+      amount_in_cents: 500,
+      from: account,
+      to: cp,
+      creator: user
     )
   end
 
   let(:perform) { described_class.new.perform(transfer_id: transfer.id) }
-
-  before do
-    AccessibleCounterparty.create(
-      counterparty: cp, user: user, added_by_id: user
-    )
-  end
 
   it 'enqueues the job' do
     expect { described_class.perform_later }.to change(
@@ -32,9 +29,9 @@ RSpec.describe Transfers::SubmittalJob, type: :job do
   end
 
   it 'processes a transfer if provided an id' do
-    expect(Transfer).to receive(:find_by).with(id: transfer.id).and_return(
-      transfer
-    )
+    expect(Transfer).to receive(:find_by)
+      .with(id: transfer.id)
+      .and_return(transfer)
     updater = Transfers::Processor.new(transfer: transfer)
     expect(updater).to receive(:process)
     expect(Transfers::Processor).to receive(:new).with(

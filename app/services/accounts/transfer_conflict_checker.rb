@@ -45,6 +45,8 @@ module Accounts
           from
         elsif to_type == 'Account' && from_type == 'Counterparty'
           to
+        elsif from_type == 'Account' && to_type == 'Account'
+          from
         else
           nil
         end

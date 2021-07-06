@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Transfers::Handlers::Book do
+RSpec.describe Transfers::Handlers::InternalBook do
   let(:account) { create(:account, name: 'Mattress') }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
@@ -15,20 +15,29 @@ RSpec.describe Transfers::Handlers::Book do
   let(:g_to_a) do
     create(
       :transfer,
-      from: goal, to: account, creator: user, amount_in_cents: 10_000
+      from: goal,
+      to: account,
+      creator: user,
+      amount_in_cents: 10_000
     )
   end
   let(:a_to_g) do
     create(
       :transfer,
-      from: account, to: goal, creator: user, amount_in_cents: 10_000
+      from: account,
+      to: goal,
+      creator: user,
+      amount_in_cents: 10_000
     )
   end
 
   let(:g_to_g) do
     create(
       :transfer,
-      from: goal, to: goal2, creator: user, amount_in_cents: 10_000
+      from: goal,
+      to: goal2,
+      creator: user,
+      amount_in_cents: 10_000
     )
   end
 

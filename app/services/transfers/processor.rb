@@ -64,14 +64,18 @@ module Transfers
           else
             Activity::Transfers::Canceled::EVENT
           end,
-        meta: { id: transfer.id }
+        meta: {
+          id: transfer.id
+        }
       )
     end
 
     def handler
       @handler ||=
-        if transfer.book?
-          Transfers::Handlers::Book
+        if transfer.internal_book?
+          Transfers::Handlers::InternalBook
+        elsif transfer.external_book?
+          Transfers::Handlers::ExternalBook
         elsif from.is_a?(Counterparty) && to.is_a?(Account)
           Transfers::Handlers::AccountAndCounterparty
         elsif from.is_a?(Account) && to.is_a?(Counterparty)
@@ -81,9 +85,7 @@ module Transfers
         elsif from.is_a?(Subaccount) && to.is_a?(Counterparty)
           Transfers::Handlers::GoalAndCounterparty
         else
-          raise Transfers::ProcessingError.new(
-                  "#{transfer.id} does not have a handler"
-                )
+          nil
         end
     end
 
@@ -114,6 +116,11 @@ module Transfers
       validate_transfer
       transfer.update(status: 'submitting')
       begin
+        unless handler
+          raise Transfers::ProcessingError.new(
+                  "#{transfer.id} does not have a handler"
+                )
+        end
         handler.new(transfer: transfer).process
       rescue FailedTransferError, ProcessingError => e
         notify_user_of_cancellation
@@ -135,7 +142,8 @@ module Transfers
     def post_process
       if will_retry
         transfer.update(status: 'hold')
-        Transfers::SubmittalJob.set(wait_until: 2.minutes.from_now)
+        Transfers::SubmittalJob
+          .set(wait_until: 2.minutes.from_now)
           .perform_later(transfer_id: transfer.id)
         return true
       end
@@ -146,6 +154,11 @@ module Transfers
            transfer.tp_id.present? &&
            transfer.amount_in_cents > Account::MICRODEPOSIT_THRESHOLD
         transfer.involved_account.mark_first_ach_deposit_processed
+      end
+
+      # enqueue bank books for immediate status updating - theyre close to real-time
+      if transfer.external_book?
+        Transfers::UpdaterJob.perform_later(transfer_id: transfer.id)
       end
 
       if transfer.recurring_transfer&.active?
@@ -160,17 +173,25 @@ module Transfers
 
       if transfer.context == PaySomeone::Query::CONTEXT &&
            transfer.status.in?(%w[pending sent])
-        transfer.involved_account.users.where.not(id: transfer.creator_id)
+        transfer
+          .involved_account
+          .users
+          .where
+          .not(id: transfer.creator_id)
           .each do |partner|
-          ActivityEvent.create(
-            event: Activity::PaySomeone::Sent::EVENT,
-            user: partner,
-            meta: { id: transfer.id, source_type: 'transfer' }
-          )
-        end
+            ActivityEvent.create(
+              event: Activity::PaySomeone::Sent::EVENT,
+              user: partner,
+              meta: {
+                id: transfer.id,
+                source_type: 'transfer'
+              }
+            )
+          end
 
         PaySomeone::NotifyRecipientsJob.perform_later(
-          obj_type: 'Transfer', obj_id: transfer.id
+          obj_type: 'Transfer',
+          obj_id: transfer.id
         )
       end
     end

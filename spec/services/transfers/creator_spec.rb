@@ -19,12 +19,6 @@ RSpec.describe Transfers::Creator do
   end
   let(:subject) { described_class.new(user: user, data: data) }
 
-  before do
-    AccessibleCounterparty.create(
-      user: user, counterparty: counterparty, added_by_id: user.id
-    )
-  end
-
   describe '#new' do
     it 'expects arguments for user and data' do
       expect { described_class.new }.to raise_error ArgumentError
@@ -137,8 +131,8 @@ RSpec.describe Transfers::Creator do
       checker = Accounts::TransferConflictChecker.new(obj: Transfer.new(data))
       conflict_time = 1.day.from_now
       expect(checker).to receive(:conflicts).at_least(2).times.and_return [
-                                                         conflict_time
-                                                       ]
+                    conflict_time
+                  ]
       expect(Accounts::TransferConflictChecker).to receive(
         :new
       ).and_return checker

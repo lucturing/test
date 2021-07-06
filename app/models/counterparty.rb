@@ -59,13 +59,15 @@ class Counterparty < ApplicationRecord
   has_many :accessible_counterparties
   has_many :users, through: :accessible_counterparties
   has_one :pfm_institution,
-          primary_key: :plaid_institution_id, foreign_key: :plaid_id
+          primary_key: :plaid_institution_id,
+          foreign_key: :plaid_id
 
   scope :active, -> { where(deleted_at: nil) }
   scope :eligible_for_ach_update,
         lambda {
           where(tp_id: nil, linked: true, plaid_verification_expired_at: nil)
-            .where.not(plaid_access_token: nil)
+            .where
+            .not(plaid_access_token: nil)
         }
   scope :plaid, -> { where.not(plaid_access_token: nil) }
   after_save :process_holds, if: :saved_change_to_tp_id?
@@ -127,7 +129,9 @@ class Counterparty < ApplicationRecord
     ActivityEvent.create(
       event: Activity::Counterparties::Unlinked::EVENT,
       user: creator,
-      meta: { id: id }
+      meta: {
+        id: id
+      }
     )
   end
 

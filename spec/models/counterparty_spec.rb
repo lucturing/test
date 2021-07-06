@@ -59,22 +59,15 @@ RSpec.describe Counterparty, type: :model do
   let(:user) { create(:user) }
   let!(:cp) { create(:counterparty, creator: user) }
 
-  before do
-    AccessibleCounterparty.create(
-      counterparty: cp, user: user, added_by_id: user.id
-    )
-  end
-
   describe '.active' do
     it 'returns non-deleted counterparties' do
       deleted =
         create(
           :counterparty,
-          creator: user, deleted_at: Time.now.utc, deleted_by_id: user.id
+          creator: user,
+          deleted_at: Time.now.utc,
+          deleted_by_id: user.id
         )
-      AccessibleCounterparty.create(
-        counterparty: deleted, user: user, added_by_id: user.id
-      )
       expect(user.counterparties.pluck(:id)).to match_array [cp.id, deleted.id]
       expect(user.counterparties.active.pluck(:id)).to eq [cp.id]
     end
@@ -126,9 +119,11 @@ RSpec.describe Counterparty, type: :model do
     it 'creates an activity event for the creator' do
       expect { counterparty.flag_unlinked }.to(
         change do
-          counterparty.creator.activity_events.where(
-            event: Activity::Counterparties::Unlinked::EVENT
-          ).count
+          counterparty
+            .creator
+            .activity_events
+            .where(event: Activity::Counterparties::Unlinked::EVENT)
+            .count
         end.by(1)
       )
     end
