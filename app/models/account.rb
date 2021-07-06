@@ -85,6 +85,7 @@ class Account < ApplicationRecord
   has_paper_trail only: %i[tp_locked status]
 
   after_create :generate_bill_info_initial_state
+  after_create :generate_limit_restrictions
   after_update :instrument_update
   after_update :notify_team, if: :should_notify_team?
   after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
@@ -324,7 +325,8 @@ class Account < ApplicationRecord
               else
                 Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
               end,
-            activate_on: Time.current
+            activate_on: Time.current,
+            deactivate_on: 1.years.from_now
           }
         )
 

@@ -45,6 +45,8 @@ class Card < ApplicationRecord
   belongs_to :user
   belongs_to :card_product, optional: true
 
+  after_create :generate_limit_restriction
+
   STATUS_CODES.map { |code| scope code.to_sym, -> { where(status: code) } }
 
   scope :not_demo, -> { where(demo: false) }

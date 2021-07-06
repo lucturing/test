@@ -40,108 +40,12 @@ RSpec.describe Card, type: :model do
   let!(:card) { create(:card) }
 
   describe '#generate_limit_restriction' do
-    let!(:c) { build(:card) }
+    let(:card) { build(:card) }
     it 'is called on create' do
-      expect(c).to receive(:generate_limit_restriction)
-      c.save
+      expect(card).to receive(:generate_limit_restriction)
+      card.save
     end
   end
-
-  describe '#activate!' do
-    it 'updates the card status to active' do
-      expect { card.activate! }.to change(card, :status).to 'active'
-    end
-
-    it 'creates an activity event' do
-      expect(ActivityEvent).to receive(:create).with(
-        user: card.account.users.first,
-        event: 'card_activated',
-        meta: { id: card.id }
-      )
-      card.activate!
-    end
-  end
-
-  describe '#unfreeze!' do
-    it 'updates the card status to active' do
-      expect { card.unfreeze! }.to change(card, :status).to 'active'
-    end
-
-    it 'creates an activity event' do
-      expect(ActivityEvent).to receive(:create).with(
-        user: card.account.users.first,
-        event: 'card_unfrozen',
-        meta: { id: card.id }
-      )
-      card.unfreeze!
-    end
-  end
-
-  describe '#freeze!' do
-    it 'updates the card status to active' do
-      expect { card.freeze! }.to change(card, :status).to 'frozen'
-    end
-
-    it 'creates an activity event' do
-      expect(ActivityEvent).to receive(:create).with(
-        user: card.account.users.first,
-        event: 'card_frozen',
-        meta: { id: card.id }
-      )
-      card.freeze!
-    end
-  end
-
-  describe '#replace!' do
-    it 'updates the card status to lost' do
-      expect { card.replace!(reason: 'lost') }.to change(
-        card,
-        :status
-      ).to 'lost'
-    end
-
-    it 'updates the card status to stolen' do
-      expect { card.replace!(reason: 'stolen') }.to change(
-        card,
-        :status
-      ).to 'stolen'
-    end
-
-    it 'updates the card status to damaged' do
-      expect { card.replace!(reason: 'damaged') }.to change(
-        card,
-        :status
-      ).to 'damaged'
-    end
-
-    it 'creates an activity event for lost if lost' do
-      expect(ActivityEvent).to receive(:create).with(
-        user: card.account.users.first,
-        event: 'card_lost',
-        meta: { id: card.id }
-      )
-      card.replace!(reason: 'lost')
-    end
-
-    it 'creates an activity event for stolen if stolen' do
-      expect(ActivityEvent).to receive(:create).with(
-        user: card.account.users.first,
-        event: 'card_stolen',
-        meta: { id: card.id }
-      )
-      card.replace!(reason: 'stolen')
-    end
-
-    it 'creates an activity event for damaged if damaged' do
-      expect(ActivityEvent).to receive(:create).with(
-        user: card.account.users.first,
-        event: 'card_damaged',
-        meta: { id: card.id }
-      )
-      card.replace!(reason: 'damaged')
-    end
-  end
-  let(:card) { create(:card) }
 
   describe '#estimated_arrives_on' do
     it 'returns the correct estimate if it hasnt shipped yet' do

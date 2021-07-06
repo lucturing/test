@@ -8,7 +8,7 @@ RSpec.describe Limits::Activator do
 
   let(:params) do
     OpenStruct.new(
-      limit_type: 'spend',
+      limit_type: 'card',
       limited_object: limited_object,
       period: 'day',
       amount_in_cents: 50_000,
