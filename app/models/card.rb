@@ -52,7 +52,13 @@ class Card < ApplicationRecord
 
   delegate :vault_client, to: :account
 
+  after_save :instrument_account_update
+
   def estimated_arrives_on
     shipped_on ? shipped_on + 7.days : created_at.to_date + 10.days
+  end
+
+  def instrument_account_update
+    account.instrument_update
   end
 end
