@@ -10,7 +10,7 @@ module Limits
     end
 
     def process
-      if limit_restriction.save
+      if limit_restriction.save!
         ActiveRecord::Base.transaction do
           active_existing_limits_for_object.map do |lr|
             deactivate_existing_limits(lr)

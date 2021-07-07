@@ -81,6 +81,12 @@ RSpec.describe Account, type: :model do
       expect(account).to receive(:generate_limit_restrictions)
       account.save
     end
+
+    it 'safely executes' do
+      account.save
+      expect(account.persisted?).to eq true
+      expect(account.reload.limit_restrictions.count).to eq 3
+    end
   end
 
   describe '#mark_first_tranasction' do

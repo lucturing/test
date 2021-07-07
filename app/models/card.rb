@@ -48,6 +48,7 @@ class Card < ApplicationRecord
   delegate :vault_client, to: :account
 
   after_create :generate_limit_restriction
+  after_save :instrument_account_update
 
   STATUS_CODES.map { |code| scope code.to_sym, -> { where(status: code) } }
 
@@ -60,7 +61,7 @@ class Card < ApplicationRecord
     return false unless bank_client == Vault::Client::TP_FBO_KEY
     creator =
       Limits::Creator.new(
-        creator: account.users.first,
+        creator: Admin.system_account,
         params: {
           creator_notes: 'automated card limit',
           limited_object_type: self.class.name,
@@ -73,8 +74,6 @@ class Card < ApplicationRecord
       )
     creator.create
   end
-
-  after_save :instrument_account_update
 
   def estimated_arrives_on
     shipped_on ? shipped_on + 7.days : created_at.to_date + 10.days
