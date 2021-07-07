@@ -27,7 +27,8 @@ module Canary
       end
 
       def failed_submit_checker
-        Monitors::Transfers::FailedSubmitChecker.new.process
+        Monitors::Transfers::FailedSubmitChecker.new(service: args.service)
+          .process
       end
 
       def upstream_parity_checker

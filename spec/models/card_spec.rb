@@ -57,4 +57,13 @@ RSpec.describe Card, type: :model do
       expect(card.estimated_arrives_on).to eq 7.days.from_now.to_date
     end
   end
+
+  describe '#instrument_account_update' do
+    let(:card) { build(:card, account: account) }
+
+    it 'is called on update' do
+      expect(card).to receive(:instrument_account_update)
+      card.save
+    end
+  end
 end
