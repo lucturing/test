@@ -86,7 +86,7 @@ class Account < ApplicationRecord
 
   after_create :generate_bill_info_initial_state
   after_create :generate_limit_restrictions
-  after_save :instrument_update
+  after_update :instrument_update
   after_update :notify_team, if: :should_notify_team?
   after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
 
