@@ -78,6 +78,7 @@ class Account < ApplicationRecord
   has_many :card_issue_records
   has_many :possible_trans
   has_many :api_client_trackings, as: :source
+  has_many :limit_restrictions, as: :limited_object
   has_one :bill_info
   has_one :account_team
   has_one :team, through: :account_team
@@ -89,7 +90,6 @@ class Account < ApplicationRecord
   after_update :instrument_update
   after_update :notify_team, if: :should_notify_team?
   after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
-  after_save :instrument_update
 
   scope :not_demo, -> { where(demo: false) }
   scope :pending_closure,
@@ -311,29 +311,29 @@ class Account < ApplicationRecord
 
   def generate_limit_restrictions
     account_limits = %w[ach_credit ach_debit mrdc]
-
     account_limits.map do |type|
+      amount =
+        if type == 'ach_credit'
+          Accounts::TransferVelocityComparator::CREDIT_LIMIT_IN_CENTS
+        elsif type == 'ach_debit'
+          Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
+        else
+          CheckDeposit::DEPOSIT_LIMIT_IN_CENTS
+        end
+
       creator =
         Limits::Creator.new(
-          creator: self.users.first,
+          creator: Admin.system_account,
           params: {
             creator_notes: "automated #{type} limit",
             limited_object_type: self.class.name,
             limited_object_id: id,
             limit_type: type,
             period: 'day',
-            amount_in_cents:
-              if type == 'ach_credit'
-                Accounts::TransferVelocityComparator::CREDIT_LIMIT_IN_CENTS
-              elsif type == 'ach_debit'
-                Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
-              else
-                CheckDeposit::DEPOSIT_LIMIT_IN_CENTS
-              end,
+            amount_in_cents: amount,
             activate_on: Time.current
           }
         )
-
       creator.create
     end
   end

@@ -55,13 +55,17 @@ module Limits
         end
 
       @deactivation_date =
-        if params.deactivate_on.is_a?(String)
-          Date.parse(params.deactivate_on)
+        if params.deactivate_on.present?
+          if params.deactivate_on.is_a?(String)
+            Date.parse(params.deactivate_on)
+          else
+            params.deactivate_on
+          end
         else
-          params.deactivate_on
+          nil
         end
 
-      if deactivation_date <= activation_date
+      if deactivation_date && deactivation_date <= activation_date
         @errors <<
           { field: 'deactivate_on', error: 'must occur after deactivate_on' }
       end

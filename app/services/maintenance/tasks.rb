@@ -22,14 +22,22 @@ module Maintenance
         Transfers::StandardBatchJob.perform_later
         Canary::Feeder.trigger(
           'transfers.failed_submit_checker',
-          { async: true, wait_until: 15.minutes.from_now }
+          {
+            async: true,
+            wait_until: 15.minutes.from_now,
+            service: Transfer::SAMEDAY_SERVICE
+          }
         )
       end
       if p_time.hour == TRANSFER_SAMEDAY_HOUR
         Transfers::SamedayBatchJob.perform_later
         Canary::Feeder.trigger(
           'transfers.failed_submit_checker',
-          { async: true, wait_until: 15.minutes.from_now }
+          {
+            async: true,
+            wait_until: 15.minutes.from_now,
+            service: Transfer::DEFAULT_SERVICE
+          }
         )
       end
       if p_time.hour == TRANSFER_DIGEST_HOUR
