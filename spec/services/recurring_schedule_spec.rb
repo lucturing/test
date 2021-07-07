@@ -82,7 +82,14 @@ RSpec.describe RecurringSchedule do
       end
     end
 
-    %w[monthly yearly semi_monthly semi_yearly].map do |freq|
+    %w[
+      semi_monthly
+      monthly
+      every_other_month
+      quarterly
+      semi_yearly
+      yearly
+    ].map do |freq|
       let(:xfer) do
         create(
           :recurring_transfer,
@@ -111,6 +118,8 @@ RSpec.describe RecurringSchedule do
           expected = {
             monthly: Date.parse("#{Time.now.utc.year}-06-08"),
             semi_monthly: Date.parse("#{Time.now.utc.year}-06-08"),
+            every_other_month: Date.parse("#{Time.now.utc.year}-06-08"),
+            quarterly: Date.parse("#{Time.now.utc.year}-06-08"),
             yearly: Date.parse("#{Time.now.utc.year}-06-08"),
             semi_yearly: Date.parse("#{Time.now.utc.year}-06-08")
           }
@@ -196,6 +205,11 @@ RSpec.describe RecurringSchedule do
     it 'returns the correct modifier for semi_monthly' do
       xfer.frequency = 'semi_monthly'
       expect(subject.modifier).to eq 1.month
+    end
+
+    it 'returns the correct modifier for every_other_month' do
+      xfer.frequency = 'every_other_month'
+      expect(subject.modifier).to eq 2.months
     end
 
     it 'returns the correct modifier for yearly' do
