@@ -151,15 +151,3 @@ class RecurringTransfer < ApplicationRecord
       )
   end
 end
-
-RecurringTransfer
-  .where(frequency: 'semi_monthly')
-  .active
-  .select do |rt|
-    rt
-      .transfers
-      .where(
-        process_on: 1.month.ago.beginning_of_month..1.month.ago.end_of_month
-      )
-      .count <= 1
-  end
