@@ -59,6 +59,29 @@ RSpec.describe Counterparty, type: :model do
   let(:user) { create(:user) }
   let!(:cp) { create(:counterparty, creator: user) }
 
+  before do
+    AccessibleCounterparty.create(
+      counterparty: cp, user: user, added_by_id: user.id
+    )
+  end
+
+  describe '#after_save' do
+    let(:message_handler) { double :message_handler, handle: true }
+    let!(:subscriber) do
+      Notifications::Event.subscribe(
+        Notifications::Event::FUNDING_OPTIONS_UPDATED
+      ) { |payload| message_handler.handle(payload) }
+    end
+    after { Notifications::Event.unsubscribe(subscriber) }
+
+    it 'instruments a FUNDING_OPTIONS_UPDATED event' do
+      expect(message_handler).to receive(:handle).with(
+        OpenStruct.new(account_id: cp.account.id)
+      )
+      cp.update!(name: 'New name')
+    end
+  end
+
   describe '.active' do
     it 'returns non-deleted counterparties' do
       deleted =

@@ -355,6 +355,7 @@ class BillPayment < ApplicationRecord
       Notifications::Event.instrument(
         Notifications::Event::BILL_PAYMENT_SAVED,
         id: id,
+        account_id: account_id,
         user_id: user.id,
         affects_bill_reserve?:
           saved_change_to_amount_in_cents? || saved_change_to_canceled_at? ||

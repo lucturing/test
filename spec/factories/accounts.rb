@@ -56,17 +56,22 @@
 
 FactoryBot.define do
   factory :account do
+    transient { owners { [] } }
+
     sequence :tp_id do |n|
       "tp_#{n}"
     end
     status { 'submitted' }
     mask { 1111 }
-    after(:build) do |a|
+    after(:build) do |a, e|
       u = create(:user, pfm_user: create(:pfm_user))
       p = create(:user, pfm_user: create(:pfm_user))
-      owners = [u, p]
+      owners = e.owners.presence || [u, p]
       a.account_application =
-        create(:account_application, user_ids: owners.map(&:id))
+        create(
+          :account_application,
+          bank_client: a.bank_client, user_ids: owners.map(&:id)
+        )
     end
 
     after(:create) do |a|
