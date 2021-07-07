@@ -10,12 +10,22 @@ module Bills
       @payments = []
     end
 
-    def process
-      eligible_dates =
+    def eligible_dates
+      @eligible_dates ||=
         payment_schedule.select do |d|
           d >= Date.today && d <= account.bill_reserve_window_end
         end
+    end
 
+    # Only use dates > today as today's payment will have already passed
+    def payment_schedule
+      @payment_schedule ||=
+        RecurringSchedule.new(obj: bill).list.select do |d|
+          d > Date.current
+        end.sort
+    end
+
+    def process
       if eligible_dates.present?
         eligible_dates.map do |d|
           pmt = create_for(d)
@@ -29,8 +39,11 @@ module Bills
 
       # after the processing check to make sure theres atleast 1 uncancelled future payment.
 
-      if BillPayment.where(bill: bill).where('send_date > ?', Date.today)
-           .not_canceled.count == 0
+      if BillPayment
+           .where(bill: bill)
+           .where('send_date > ?', Date.today)
+           .not_canceled
+           .count == 0
         i = 0
         while @payments.empty?
           pmt = create_for(payment_schedule[i])
@@ -66,10 +79,6 @@ module Bills
           )
         bill.source.update(bill_payment_id: bp.id)
       end
-    end
-
-    def payment_schedule
-      @payment_schedule ||= Schedule.new(bill: bill).list
     end
 
     def create_for(d)

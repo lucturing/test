@@ -84,7 +84,7 @@ class RecurringTransfer < ApplicationRecord
   end
 
   def schedule_calc
-    RecurringTransfers::Schedule.new(recurring_transfer: self)
+    RecurringSchedule.new(obj: self)
   end
 
   def create_next_transfer_from_skip

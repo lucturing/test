@@ -54,15 +54,16 @@ module Accounts
         end
 
         recurring_transfers(type: segment).map do |r_xfer|
-          RecurringTransfers::Schedule.new(recurring_transfer: r_xfer).list(
-            limit: range_end
-          ).map do |date|
-            record(
-              date: date.in_time_zone('UTC').beginning_of_day,
-              amount_in_cents: r_xfer.amount_in_cents,
-              segment: segment
-            )
-          end
+          RecurringSchedule
+            .new(obj: r_xfer)
+            .list(limit: range_end)
+            .map do |date|
+              record(
+                date: date.in_time_zone('UTC').beginning_of_day,
+                amount_in_cents: r_xfer.amount_in_cents,
+                segment: segment
+              )
+            end
         end
       end
       load_dates[:credit] =

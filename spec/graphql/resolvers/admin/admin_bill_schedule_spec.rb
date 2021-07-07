@@ -23,7 +23,7 @@ describe Resolvers::Admin::BillSchedule do
     )
   end
 
-  let!(:schedule) { Bills::Schedule.new(bill: bill) }
+  let!(:schedule) { RecurringSchedule.new(obj: bill) }
 
   let!(:expected_response) do
     %w[
@@ -46,9 +46,9 @@ describe Resolvers::Admin::BillSchedule do
     context 'without an authenticated user' do
       it 'returns an empty response' do
         expect(
-          described_class.new(object: nil, context: {}, field: nil).resolve(
-            bill_id: bill.id
-          )
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(bill_id: bill.id)
         ).to eq nil
       end
     end
@@ -70,13 +70,11 @@ describe Resolvers::Admin::BillSchedule do
 
   describe 'integration' do
     let(:query_type) { 'currentAdmin' }
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
             query adminBillSchedule($billId: ID!) {
               adminBillSchedule(billId: $billId) 
             }
           GRAPHQL
-    end
 
     context 'schedule type' do
       let(:response) do

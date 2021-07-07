@@ -91,7 +91,7 @@ RSpec.describe RecurringTransfer, type: :model do
       expect(subject.transfers.count).to eq 1
       Timecop.freeze(1.month.ago) { subject.create_next_transfer }
       Timecop.freeze(1.month.from_now) { subject.create_next_transfer }
-      expect(subject.transfers.count).to eq 3
+      expect(subject.transfers.count).to eq 2
       correct =
         subject
           .transfers
@@ -104,10 +104,10 @@ RSpec.describe RecurringTransfer, type: :model do
 
   describe '#schedule_calc' do
     it 'returns the schedule object' do
-      expect(RecurringTransfers::Schedule).to receive(:new)
-        .with(recurring_transfer: subject)
+      expect(RecurringSchedule).to receive(:new)
+        .with(obj: subject)
         .and_call_original
-      expect(subject.schedule_calc).to be_a RecurringTransfers::Schedule
+      expect(subject.schedule_calc).to be_a RecurringSchedule
     end
   end
 
@@ -205,7 +205,7 @@ RSpec.describe RecurringTransfer, type: :model do
       expect(t.service).to eq Transfer::SAMEDAY_SERVICE
     end
 
-    it 'creates the correct next transfer for a semi_monthly', focus: true do
+    it 'creates the correct next transfer for a semi_monthly' do
       rt = nil
       Timecop.freeze('2021-04-06 13:07:53.082174') do
         rt =

@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe RecurringTransfers::Schedule do
+RSpec.describe RecurringSchedule do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:counterparty) { create(:counterparty, creator: user) }
@@ -16,14 +16,12 @@ RSpec.describe RecurringTransfers::Schedule do
     )
   end
 
-  let(:subject) { described_class.new(recurring_transfer: xfer) }
+  let(:subject) { described_class.new(obj: xfer) }
 
   describe '#new' do
     it 'expects an argument' do
       expect { described_class.new }.to raise_error ArgumentError
-      expect {
-        described_class.new(recurring_transfer: xfer)
-      }.to_not raise_error
+      expect { described_class.new(obj: xfer) }.to_not raise_error
     end
   end
 

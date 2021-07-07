@@ -11,7 +11,7 @@ module Resolvers
         bill = ::Bill.find_by(id: bill_id)
         return nil unless bill
 
-        ::Bills::Schedule.new(bill: bill).list.map(&:iso8601)
+        RecurringSchedule.new(obj: bill).list.map(&:iso8601)
       end
     end
   end
