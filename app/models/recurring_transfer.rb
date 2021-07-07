@@ -110,6 +110,9 @@ class RecurringTransfer < ApplicationRecord
   def create_next_transfer
     return false unless active?
     date = schedule_calc.next_date
+
+    # dont include todays date in duplicate checking as this is called while processing
+    # transfers, and we need it to create the next date in the sequence
     if !date ||
          (
            date == Date.current &&
