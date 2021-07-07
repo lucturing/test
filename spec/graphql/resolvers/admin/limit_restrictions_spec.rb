@@ -12,7 +12,7 @@ describe Resolvers::Admin::LimitRestrictions do
 
   let(:params) do
     OpenStruct.new(
-      limit_type: 'spend',
+      limit_type: 'card',
       limited_object_type: 'Card',
       limited_object_id: limited_object.id,
       period: 'day',

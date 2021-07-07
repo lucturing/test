@@ -21,9 +21,6 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
   end
 
   before do
-    AccessibleCounterparty.create(
-      user: user, counterparty: cp, added_by_id: user.id
-    )
     allow_any_instance_of(HiddenTemple::Ach).to receive(
       :online?
     ).and_return false
@@ -63,7 +60,9 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
       xfer.from =
         create(
           :goal,
-          account: account, user_ids: account.user_ids, creator: user
+          account: account,
+          user_ids: account.user_ids,
+          creator: user
         )
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
@@ -86,7 +85,9 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
       xfer.to =
         create(
           :goal,
-          account: account, user_ids: account.user_ids, creator: user
+          account: account,
+          user_ids: account.user_ids,
+          creator: user
         )
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,

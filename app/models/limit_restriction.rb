@@ -52,10 +52,12 @@ class LimitRestriction < ApplicationRecord
   scope :active,
         -> { not_deactivated.where('activated_at >= ?', Time.current.utc) }
 
+  VALID_PERIODS = %w[day week month year]
+
   def activate!
     return false if activate_on > Date.current
     return false if deactivated_at
-    return false if deactivate_on <= Date.current
+    return false if deactivate_on && deactivate_on <= Date.current
     update(activated_at: activated_at || Time.current)
   end
 

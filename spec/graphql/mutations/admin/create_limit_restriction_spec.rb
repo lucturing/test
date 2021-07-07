@@ -10,7 +10,7 @@ describe Mutations::Admin::CreateLimitRestriction do
 
   let(:params) do
     OpenStruct.new(
-      limit_type: 'spend',
+      limit_type: 'card',
       creator_notes: 'automated card limit',
       limited_object_type: 'Card',
       limited_object_id: limited_object.id,

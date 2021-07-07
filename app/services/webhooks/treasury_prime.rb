@@ -26,7 +26,7 @@ module Webhooks
       obj =
         if event == 'account.update'
           Account.find_by(tp_id: obj_id)
-        elsif event == 'ach.update'
+        elsif event == 'ach.update' || event == 'book.update'
           Transfer.find_by(tp_id: obj_id)
         elsif event == 'apply.account-application.update'
           AccountApplication.find_by(tp_id: obj_id)

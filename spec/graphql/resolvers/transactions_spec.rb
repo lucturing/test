@@ -324,7 +324,7 @@ describe Resolvers::Transactions do
                 creator: user,
                 amount_in_cents: 10_000
               )
-            Transfers::Handlers::Book.new(transfer: xfer).create_trans
+            Transfers::Handlers::InternalBook.new(transfer: xfer).create_trans
             expect(xfer.trans.pluck(:account_id).uniq).to eq [account.id]
             resolved_ids = subject.resolve(from: 1.week.ago).map(&:id)
             xfer
@@ -349,7 +349,7 @@ describe Resolvers::Transactions do
                 creator: user,
                 amount_in_cents: 10_000
               )
-            Transfers::Handlers::Book.new(transfer: xfer).create_trans
+            Transfers::Handlers::InternalBook.new(transfer: xfer).create_trans
             expect(xfer.trans.pluck(:account_id).uniq).to eq [account.id]
             resolved_ids = subject.resolve(from: 1.week.ago).map(&:id)
             xfer.trans.map do |trans|
@@ -378,7 +378,7 @@ describe Resolvers::Transactions do
                 creator: user,
                 amount_in_cents: 10_000
               )
-            Transfers::Handlers::Book.new(transfer: xfer).create_trans
+            Transfers::Handlers::InternalBook.new(transfer: xfer).create_trans
             expect(xfer.trans.pluck(:account_id).uniq).to eq [account.id]
             resolved_ids = subject.resolve(from: 1.week.ago).map(&:id)
             xfer.trans.map do |trans|

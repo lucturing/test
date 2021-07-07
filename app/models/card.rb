@@ -39,9 +39,15 @@ class Card < ApplicationRecord
   STATUS_CODES = %w[unactivated active suspended terminated]
   TERMINATION_REASONS = %w[damaged lost stolen]
 
+  AUTOMATED_CARD_LIMIT = 500_000 # $5,000
+
   belongs_to :account
   belongs_to :user
   belongs_to :card_product, optional: true
+
+  delegate :vault_client, to: :account
+
+  after_create :generate_limit_restriction
 
   STATUS_CODES.map { |code| scope code.to_sym, -> { where(status: code) } }
 
@@ -50,12 +56,8 @@ class Card < ApplicationRecord
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
-  delegate :vault_client, to: :account
-
   def generate_limit_restriction
-    return false unless activated_at
-    return false if status === 'frozen'
-
+    return false unless bank_client == Vault::Client::TP_FBO_KEY
     creator =
       Limits::Creator.new(
         creator: account.users.first,
@@ -63,9 +65,9 @@ class Card < ApplicationRecord
           creator_notes: 'automated card limit',
           limited_object_type: self.class.name,
           limited_object_id: id,
-          limit_type: 'spend',
+          limit_type: 'card',
           period: 'day',
-          amount_in_cents: 50_000,
+          amount_in_cents: AUTOMATED_CARD_LIMIT,
           activate_on: Time.current
         }
       )

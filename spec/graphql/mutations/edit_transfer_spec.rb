@@ -24,9 +24,6 @@ describe Mutations::EditTransfer do
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
   before do
-    AccessibleCounterparty.create!(
-      counterparty: from, user: user, added_by_id: user.id
-    )
     allow_any_instance_of(Account).to receive(:issue_cards).and_return true
   end
 
@@ -61,7 +58,8 @@ describe Mutations::EditTransfer do
              transfer: nil,
              errors: [
                {
-                 path: %w[attributes amountInCents], message: 'must not be zero'
+                 path: %w[attributes amountInCents],
+                 message: 'must not be zero'
                }
              ]
            )
@@ -86,8 +84,8 @@ describe Mutations::EditTransfer do
         checker = Accounts::TransferConflictChecker.new(obj: xfer)
         conflict_time = Time.now.utc
         expect(checker).to receive(:conflicts).at_least(2).times.and_return [
-                                                           conflict_time
-                                                         ]
+                      conflict_time
+                    ]
         expect(Accounts::TransferConflictChecker).to receive(:new).with(
           obj: xfer
         ).and_return checker
@@ -111,15 +109,18 @@ describe Mutations::EditTransfer do
       it 'returns an error if the updated xfer is valid but theres a conflict with the recurring' do
         rt = RecurringTransfer.new(from: xfer.from, to: xfer.to)
         expect_any_instance_of(Transfer).to receive(:recurring_transfer)
-          .at_least(1).time.and_return rt
+          .at_least(1)
+          .time.and_return rt
 
         conflict_time = Time.now.utc
         checker = Accounts::TransferConflictChecker.new(obj: xfer)
         expect(checker).to receive(:conflicts).at_least(1).time.and_return [
-                                                          conflict_time
-                                                        ]
-        expect(subject).to receive(:recurring_transfer_checker).with(rt)
-          .at_least(1).time.and_return checker
+                      conflict_time
+                    ]
+        expect(subject).to receive(:recurring_transfer_checker)
+          .with(rt)
+          .at_least(1)
+          .time.and_return checker
 
         expect(
           subject.resolve(id: xfer.id, amount_in_cents: 50_000)
@@ -142,8 +143,7 @@ describe Mutations::EditTransfer do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation editTransfer($input: EditTransferInput!) {
         editTransfer(input: $input) {
           transfer {
@@ -158,7 +158,6 @@ describe Mutations::EditTransfer do
         }
       }
       GRAPHQL
-    end
     let(:edit_args) do
       { id: xfer.id, amount_in_cents: 10_000, notes: 'hello there' }
     end

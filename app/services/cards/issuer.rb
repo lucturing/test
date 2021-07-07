@@ -104,8 +104,8 @@ module Cards
         bank_client: account.bank_client,
         fulfillment_status: (data.fulfillment || {})['status'],
         last_four: data.last4,
-        pin_is_set: data.pin_is_set,
-        status: data.status,
+        pin_is_set: data.pin_is_set || false,
+        status: data.status || 'unactivated',
         card_product: card_product
       )
     end

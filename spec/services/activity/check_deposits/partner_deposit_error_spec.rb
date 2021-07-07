@@ -7,12 +7,18 @@ RSpec.describe Activity::CheckDeposits::PartnerDepositError do
   let(:user) { account.users.last }
   let(:event) do
     ActivityEvent.new(
-      user: user, event: 'partner_deposit_error', meta: { id: check_deposit.id }
+      user: user,
+      event: 'partner_deposit_error',
+      meta: {
+        id: check_deposit.id
+      }
     )
   end
   let(:check_deposit) do
     create :check_deposit,
-           creator: sansa, amount_in_cents: 3000, account: account
+           creator: sansa,
+           amount_in_cents: 3000,
+           account: account
   end
   let(:subject) { described_class.new(activity_event: event) }
 
@@ -28,7 +34,9 @@ RSpec.describe Activity::CheckDeposits::PartnerDepositError do
 
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { 'Alert: Check image error' }
-      let(:body) { "#{sansa.first_name}'s check image needs to be re-sent" }
+      let(:body) do
+        "#{sansa.first_name.possessive} check image needs to be re-sent"
+      end
       let(:meta) do
         event.meta.merge(alert_id: alert.id, grouping: 'check_deposit')
       end

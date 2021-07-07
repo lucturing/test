@@ -10,14 +10,8 @@ describe Mutations::EditCounterparty do
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
-  let(:counterparty) do
+  let!(:counterparty) do
     create(:counterparty, creator_id: user.id, name: 'Hooah')
-  end
-
-  before do
-    AccessibleCounterparty.create(
-      user: user, counterparty: counterparty, added_by_id: user.id
-    )
   end
 
   describe '#resolve' do
@@ -28,9 +22,9 @@ describe Mutations::EditCounterparty do
 
     it 'returns an error response if the user isnt signed in' do
       response =
-        described_class.new(object: nil, field: nil, context: {}).resolve(
-          id: counterparty.id
-        )
+        described_class
+          .new(object: nil, field: nil, context: {})
+          .resolve(id: counterparty.id)
       expect(response.counterparty).to be_nil
       expect(response.errors).to eq [
            { path: %w[attributes user], message: 'must be signed in' }
@@ -92,8 +86,7 @@ describe Mutations::EditCounterparty do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation editCounterparty($input: EditCounterpartyInput!) {
         editCounterparty(input: $input) {
           counterparty {
@@ -104,13 +97,16 @@ describe Mutations::EditCounterparty do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(
         mutation_string,
         variables: {
-          input: { id: counterparty.id, name: 'bogus', scope: 'shared' }
+          input: {
+            id: counterparty.id,
+            name: 'bogus',
+            scope: 'shared'
+          }
         },
         context: ctx
       )

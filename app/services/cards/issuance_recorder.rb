@@ -88,7 +88,13 @@ module Cards
           issuance_idempotency_key(
             owner_id: owner_id,
             count: CardIssueRecord.where(account: account, user: user).count
-          )
+          ),
+        card_product:
+          if account.bank_client == Vault::Client::TP_FBO_KEY
+            CardProduct.default_fbo_card_product
+          else
+            nil
+          end
       )
     end
 

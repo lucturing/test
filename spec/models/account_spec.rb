@@ -74,6 +74,15 @@ RSpec.describe Account, type: :model do
     end
   end
 
+  describe '#generate_limit_restrictions' do
+    let(:account) { build(:account) }
+    it 'is called on create' do
+      expect(account.persisted?).to eq false
+      expect(account).to receive(:generate_limit_restrictions)
+      account.save
+    end
+  end
+
   describe '#mark_first_tranasction' do
     let(:tx) { create(:tran, account: account) }
 

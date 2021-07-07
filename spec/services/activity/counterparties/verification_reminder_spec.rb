@@ -16,16 +16,12 @@ RSpec.describe Activity::Counterparties::VerificationReminder do
     ActivityEvent.new(
       user: user,
       event: Activity::Counterparties::VerificationReminder::EVENT,
-      meta: { id: counterparty.id }
+      meta: {
+        id: counterparty.id
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
-
-  before do
-    AccessibleCounterparty.create(
-      counterparty: counterparty, user: user, added_by_id: user.id
-    )
-  end
 
   describe 'contants' do
     it 'has the correct value for EVENT' do
@@ -57,6 +53,7 @@ RSpec.describe Activity::Counterparties::VerificationReminder do
     end
 
     it 'returns false if the counterparty cant be located or doesnt belong to the user' do
+      subject
       AccessibleCounterparty.delete_all
       expect(PushNotifications::Creator).to_not receive(:new)
       expect(subject.process).to eq false

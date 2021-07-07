@@ -12,7 +12,9 @@ RSpec.describe Activity::Transfers::Scheduled do
   let(:goal) do
     create(
       :goal,
-      creator: partner, user_ids: account.user_ids, nickname: 'My Goal'
+      creator: partner,
+      user_ids: account.user_ids,
+      nickname: 'My Goal'
     )
   end
   let(:cp) do
@@ -32,7 +34,11 @@ RSpec.describe Activity::Transfers::Scheduled do
 
   let(:event) do
     build :activity_event,
-          user: user, event: 'new_scheduled_transfer', meta: { id: transfer.id }
+          user: user,
+          event: 'new_scheduled_transfer',
+          meta: {
+            id: transfer.id
+          }
   end
 
   let(:subject) { described_class.new(activity_event: event) }
@@ -53,7 +59,7 @@ RSpec.describe Activity::Transfers::Scheduled do
     end
 
     it 'doesnt notify if the transfer is a book' do
-      transfer.update(to: goal)
+      transfer.update(to: goal, provider: 'zeta_book')
       expect(PushNotifications::Creator).to_not receive(:new)
       subject.process
     end
@@ -67,7 +73,7 @@ RSpec.describe Activity::Transfers::Scheduled do
           } setup a onetime $123.45 withdrawal to Yeah Boi."
         end
         let(:meta) do
-          event.meta.merge('id' => transfer.id, grouping: 'transfers')
+          event.meta.merge('id' => transfer.id, :grouping => 'transfers')
         end
         let(:source) { transfer }
       end
@@ -77,7 +83,9 @@ RSpec.describe Activity::Transfers::Scheduled do
         let(:body) { 'Tap for more details.' }
         let(:meta) do
           event.meta.merge(
-            'id' => transfer.id, grouping: 'transfers', alert_id: alert.id
+            'id' => transfer.id,
+            :grouping => 'transfers',
+            :alert_id => alert.id
           )
         end
       end
@@ -92,7 +100,7 @@ RSpec.describe Activity::Transfers::Scheduled do
           "#{partner.first_name} setup a onetime $123.45 deposit from Yeah Boi."
         end
         let(:meta) do
-          event.meta.merge('id' => transfer.id, grouping: 'transfers')
+          event.meta.merge('id' => transfer.id, :grouping => 'transfers')
         end
         let(:source) { transfer }
       end
@@ -102,7 +110,9 @@ RSpec.describe Activity::Transfers::Scheduled do
         let(:body) { 'Tap for more details.' }
         let(:meta) do
           event.meta.merge(
-            'id' => transfer.id, grouping: 'transfers', alert_id: alert.id
+            'id' => transfer.id,
+            :grouping => 'transfers',
+            :alert_id => alert.id
           )
         end
       end
@@ -112,7 +122,9 @@ RSpec.describe Activity::Transfers::Scheduled do
       let(:rt) do
         create(
           :recurring_transfer,
-          creator: user, from: transfer.from, to: transfer.to
+          creator: user,
+          from: transfer.from,
+          to: transfer.to
         )
       end
 
@@ -132,7 +144,7 @@ RSpec.describe Activity::Transfers::Scheduled do
             } setup a monthly $123.45 deposit from Yeah Boi."
           end
           let(:meta) do
-            event.meta.merge('id' => transfer.id, grouping: 'transfers')
+            event.meta.merge('id' => transfer.id, :grouping => 'transfers')
           end
           let(:source) { transfer }
         end
@@ -142,7 +154,9 @@ RSpec.describe Activity::Transfers::Scheduled do
           let(:body) { 'Tap for more details.' }
           let(:meta) do
             event.meta.merge(
-              'id' => transfer.id, grouping: 'transfers', alert_id: alert.id
+              'id' => transfer.id,
+              :grouping => 'transfers',
+              :alert_id => alert.id
             )
           end
         end
@@ -162,7 +176,7 @@ RSpec.describe Activity::Transfers::Scheduled do
             } setup a weekly $123.45 deposit from Yeah Boi."
           end
           let(:meta) do
-            event.meta.merge('id' => transfer.id, grouping: 'transfers')
+            event.meta.merge('id' => transfer.id, :grouping => 'transfers')
           end
           let(:source) { transfer }
         end
@@ -172,7 +186,9 @@ RSpec.describe Activity::Transfers::Scheduled do
           let(:body) { 'Tap for more details.' }
           let(:meta) do
             event.meta.merge(
-              'id' => transfer.id, grouping: 'transfers', alert_id: alert.id
+              'id' => transfer.id,
+              :grouping => 'transfers',
+              :alert_id => alert.id
             )
           end
         end

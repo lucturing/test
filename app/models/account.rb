@@ -85,9 +85,11 @@ class Account < ApplicationRecord
   has_paper_trail only: %i[tp_locked status]
 
   after_create :generate_bill_info_initial_state
+  after_create :generate_limit_restrictions
   after_update :instrument_update
   after_update :notify_team, if: :should_notify_team?
   after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
+  after_save :instrument_update
 
   scope :not_demo, -> { where(demo: false) }
   scope :pending_closure,
@@ -97,6 +99,8 @@ class Account < ApplicationRecord
 
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
+
+  alias_attribute :external_id, :tp_id
 
   def generate_bill_info_initial_state
     return true if bill_info.present?
@@ -316,9 +320,16 @@ class Account < ApplicationRecord
             creator_notes: "automated #{type} limit",
             limited_object_type: self.class.name,
             limited_object_id: id,
-            limit_type: type == 'ach_credit' ? 'spend' : 'receive',
+            limit_type: type,
             period: 'day',
-            amount_in_cents: type == 'ach_credit' ? 500_000 : 100_000,
+            amount_in_cents:
+              if type == 'ach_credit'
+                Accounts::TransferVelocityComparator::CREDIT_LIMIT_IN_CENTS
+              elsif type == 'ach_debit'
+                Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
+              else
+                CheckDeposit::DEPOSIT_LIMIT_IN_CENTS
+              end,
             activate_on: Time.current
           }
         )

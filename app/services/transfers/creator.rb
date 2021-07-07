@@ -5,7 +5,7 @@ module Transfers
     include ::TransferrableValidations
     include ::SchedulingValidations
 
-    attr_reader :data, :user, :obj, :errors
+    attr_reader :data, :user, :obj, :errors, :source_ownership_overrider
 
     delegate :from_id,
              :from_type,
@@ -19,9 +19,10 @@ module Transfers
 
     alias transfer obj
 
-    def initialize(data:, user:)
+    def initialize(data:, user:, source_ownership_overrider: nil)
       @data = OpenStruct.new(data.merge(creator: user))
       @user = user
+      @source_ownership_overrider = source_ownership_overrider
       @errors = []
       build_transfer
       self
@@ -31,9 +32,14 @@ module Transfers
       return @obj if @obj
       @obj =
         Transfer.new(
-          data.to_h.except(:disbursements).merge(
-            process_on: format_date(data[:process_on]), creator: user
-          )
+          data
+            .to_h
+            .except(:disbursements)
+            .merge(
+              process_on: format_date(data[:process_on]),
+              creator: user,
+              source_ownership_overrider: source_ownership_overrider
+            )
         )
       @obj.account = @obj.involved_account
     end
@@ -46,18 +52,18 @@ module Transfers
     end
 
     def create
-      validate_from
-      validate_to
+      validate_from unless source_ownership_overrider.is_a?(Admin)
+      validate_to unless source_ownership_overrider.is_a?(Admin)
       validate_process_on
       validate_amount
-      validate_conflicts unless obj.book?
+      validate_conflicts unless obj.internal_book?
 
       if errors.empty?
         obj.save if obj.valid?
 
         if obj.persisted?
           create_disbursements
-          handle_processing if obj.book? && process_now
+          handle_processing if obj.internal_book? && process_now
 
           if from_type == 'Counterparty'
             if to_type == 'Account'
@@ -68,9 +74,12 @@ module Transfers
             end
           end
         else
-          obj.errors.messages.map do |attr, value|
-            @errors << { field: attr.to_s, error: value.join(', ') }
-          end
+          obj
+            .errors
+            .messages
+            .map do |attr, value|
+              @errors << { field: attr.to_s, error: value.join(', ') }
+            end
         end
       end
       obj

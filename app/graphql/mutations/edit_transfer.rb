@@ -18,7 +18,8 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            transfer: nil, errors: [error_response('user', 'must be signed in')]
+            transfer: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -28,7 +29,8 @@ module Mutations
       unless xfer
         return(
           OpenStruct.new(
-            transfer: nil, errors: [error_response('id', 'could not be found')]
+            transfer: nil,
+            errors: [error_response('id', 'could not be found')]
           )
         )
       end
@@ -43,7 +45,7 @@ module Mutations
           )
         end
 
-        unless xfer.book?
+        unless xfer.internal_book?
           if amount_in_cents > xfer.daily_transfer_limit
             return(
               OpenStruct.new(

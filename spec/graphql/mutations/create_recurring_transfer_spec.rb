@@ -22,9 +22,6 @@ describe Mutations::CreateRecurringTransfer do
   end
 
   before do
-    AccessibleCounterparty.create!(
-      counterparty: from, user: user, added_by_id: user.id
-    )
     allow_any_instance_of(Account).to receive(:issue_cards).and_return true
   end
 
@@ -60,7 +57,8 @@ describe Mutations::CreateRecurringTransfer do
         expect(resp.first_transfer).to eq nil
         expect(resp.errors).to eq [
              {
-               path: %w[attributes dayOne], message: 'must be between 1 and 31'
+               path: %w[attributes dayOne],
+               message: 'must be between 1 and 31'
              }
            ]
       end
@@ -68,8 +66,7 @@ describe Mutations::CreateRecurringTransfer do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation createRecurringTransfer($input: CreateRecurringTransferInput!) {
         createRecurringTransfer(input: $input) {
           recurringTransfer {
@@ -89,7 +86,6 @@ describe Mutations::CreateRecurringTransfer do
         }
       }
       GRAPHQL
-    end
     let(:args) do
       {
         amount_in_cents: 10_000,
