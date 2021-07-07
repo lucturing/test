@@ -45,6 +45,8 @@ class Card < ApplicationRecord
   belongs_to :user
   belongs_to :card_product, optional: true
 
+  delegate :vault_client, to: :account
+
   after_create :generate_limit_restriction
 
   STATUS_CODES.map { |code| scope code.to_sym, -> { where(status: code) } }
@@ -66,13 +68,11 @@ class Card < ApplicationRecord
           limit_type: 'card',
           period: 'day',
           amount_in_cents: AUTOMATED_CARD_LIMIT,
-          activate_on: Time.current,
-          deactivate_on: 1.years.from_now
+          activate_on: Time.current
         }
       )
     creator.create
   end
-  delegate :vault_client, to: :account
 
   def estimated_arrives_on
     shipped_on ? shipped_on + 7.days : created_at.to_date + 10.days

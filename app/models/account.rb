@@ -89,6 +89,7 @@ class Account < ApplicationRecord
   after_update :instrument_update
   after_update :notify_team, if: :should_notify_team?
   after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
+  after_save :instrument_update
 
   scope :not_demo, -> { where(demo: false) }
   scope :pending_closure,
@@ -191,19 +192,15 @@ class Account < ApplicationRecord
   end
 
   def routing_number
-    Rails
-      .cache
-      .fetch("account-#{id}-RN", expires_in: 15.minutes) do
-        tp_data.routing_number
-      end
+    Rails.cache.fetch("account-#{id}-RN", expires_in: 15.minutes) do
+      tp_data.routing_number
+    end
   end
 
   def account_number
-    Rails
-      .cache
-      .fetch("account-#{id}-AN", expires_in: 15.minutes) do
-        tp_data.account_number
-      end
+    Rails.cache.fetch("account-#{id}-AN", expires_in: 15.minutes) do
+      tp_data.account_number
+    end
   end
 
   def funded?
@@ -288,18 +285,11 @@ class Account < ApplicationRecord
 
   def inactive_close_date
     last_active_balance_date =
-      balance_snapshots
-        .where
-        .not(current_balance: 0)
-        .order(:recorded_at)
-        .last
+      balance_snapshots.where.not(current_balance: 0).order(:recorded_at).last
         &.recorded_at
     if !last_active_balance_date
       last_active_balance_date =
-        balance_snapshots
-          .where(current_balance: 0)
-          .order(:recorded_at)
-          .first
+        balance_snapshots.where(current_balance: 0).order(:recorded_at).first
           &.recorded_at
     end
     return nil unless last_active_balance_date
@@ -340,8 +330,7 @@ class Account < ApplicationRecord
               else
                 CheckDeposit::DEPOSIT_LIMIT_IN_CENTS
               end,
-            activate_on: Time.current,
-            deactivate_on: 1.years.from_now
+            activate_on: Time.current
           }
         )
 
