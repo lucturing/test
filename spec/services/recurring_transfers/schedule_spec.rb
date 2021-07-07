@@ -79,12 +79,25 @@ RSpec.describe RecurringTransfers::Schedule do
         d = Date.parse('2021-02-26')
         xfer.update(starts_at: d, day_one: 6)
         Timecop.freeze(Date.parse('2021-02-27')) do
-          expect(subject.date_one).to eq Date.parse('2021-03-12')
+          expect(subject.date_one).to eq d
         end
       end
     end
 
-    %w[onetime monthly yearly semi_monthly semi_yearly].map do |freq|
+    %w[monthly yearly semi_monthly semi_yearly].map do |freq|
+      let(:xfer) do
+        create(
+          :recurring_transfer,
+          from: counterparty,
+          to: account,
+          creator: user,
+          frequency: freq,
+          day_one: 8,
+          month_one: 6,
+          starts_at: Date.parse("#{Time.now.utc.year}-06-05").beginning_of_day
+        )
+      end
+
       context "with a #{freq} frequency" do
         it 'returns nil if month_one isnt set' do
           xfer.month_one = nil
@@ -97,9 +110,13 @@ RSpec.describe RecurringTransfers::Schedule do
         end
 
         it 'returns the expected date' do
-          expect(subject.date_one).to eq Date.parse(
-               "#{Time.now.utc.year}-06-05"
-             )
+          expected = {
+            monthly: Date.parse("#{Time.now.utc.year}-06-08"),
+            semi_monthly: Date.parse("#{Time.now.utc.year}-06-08"),
+            yearly: Date.parse("#{Time.now.utc.year}-06-08"),
+            semi_yearly: Date.parse("#{Time.now.utc.year}-06-08")
+          }
+          expect(subject.date_one).to eq expected[freq.to_sym]
         end
       end
     end
@@ -345,7 +362,8 @@ RSpec.describe RecurringTransfers::Schedule do
           creator: user,
           frequency: 'monthly',
           day_one: 6,
-          month_one: 6
+          month_one: 6,
+          starts_at: start_date - 2.months
         )
       end
 

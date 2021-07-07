@@ -204,5 +204,43 @@ RSpec.describe RecurringTransfer, type: :model do
       expect(t.creator).to eq rt.creator
       expect(t.service).to eq Transfer::SAMEDAY_SERVICE
     end
+
+    it 'creates the correct next transfer for a semi_monthly', focus: true do
+      rt = nil
+      Timecop.freeze('2021-04-06 13:07:53.082174') do
+        rt =
+          create(
+            :recurring_transfer,
+            from: account,
+            to: goal,
+            creator: user,
+            amount_in_cents: 10_000,
+            frequency: 'semi_monthly',
+            day_one: 1,
+            day_two: 15,
+            month_one: nil,
+            month_two: nil,
+            starts_at: Time.parse('2021-04-06 00:00:00')
+          )
+        expect(rt.transfers.count).to eq 1
+        expect(rt.transfers.first.process_on).to eq Date.parse('2021-04-15')
+      end
+      xfer = rt.transfers.first
+      Timecop.freeze("#{xfer.process_on} 18:00:00") do
+        allow_any_instance_of(Account).to receive(
+          :raw_balance_data
+        ).and_return OpenStruct.new(
+                                                current_balance: 1_000_000,
+                                                available_balance: 100_000
+                                              )
+        Transfers::Processor.new(transfer: xfer).process
+        xfer.reload
+        expect(xfer.status).to_not eq 'canceled'
+        rt.reload
+        expect(rt.transfers.count).to eq 2
+        new_xfer = rt.transfers.where.not(id: xfer.id).first
+        expect(new_xfer.process_on).to eq Date.parse('2021-05-01')
+      end
+    end
   end
 end

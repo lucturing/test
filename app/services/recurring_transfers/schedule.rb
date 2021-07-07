@@ -16,21 +16,51 @@ module RecurringTransfers
       @recurring_transfer = recurring_transfer
     end
 
-    def date_one
-      d = starts_at.to_date
-      d = d + modifier while d < Date.current unless frequency == 'onetime'
+    def modifier
+      @modifier ||=
+        case frequency
+        when 'weekly'
+          1.week
+        when 'every_other_week'
+          2.weeks
+        when 'semi_monthly'
+          1.month
+        when 'monthly'
+          1.month
+        when 'semi_yearly'
+          1.year
+        when 'yearly'
+          1.year
+        else
+          0.days
+        end
+    end
 
+    def starts_at_base
+      if frequency == 'onetime'
+        begin
+          return Date.parse("#{starts_at.year}-#{month_one}-#{day_one}")
+        rescue ArgumentError
+          starts_at.to_date
+        end
+      end
+      starts_at.to_date
+    end
+
+    # This isnt relevant to today, its the first occurrence date from the starts_at
+    def date_one
+      d = starts_at_base
+      return d if frequency == 'onetime'
       if frequency.in? %w[weekly every_other_week]
         # day one is 1-7. wday is 0-6
         d += 1.day while d.wday != (day_one - 1)
-        d
-      elsif frequency.in?(%w[monthly semi_monthly]) && !month_one
+      elsif frequency.in?(%w[monthly semi_monthly])
+        return nil unless month_one && day_one
         if d.month == 2 && day_one > 28
           d += 1.day while d.day != 28
         else
           d += 1.day while d.day != day_one
         end
-        d
       else
         return nil unless month_one && day_one
         d =
@@ -44,14 +74,14 @@ module RecurringTransfers
             end
           end
       end
-      d < Date.current ? d + modifier : d
+      d
     end
 
+    # This isnt relevant to today, its the first occurrence date from the starts_at
     def date_two
       return nil unless frequency.in? %w[semi_monthly semi_yearly]
       return nil unless day_two
-      d = starts_at.to_date
-      d = d < Date.current ? Date.current : d
+      d = starts_at_base
       d =
         if frequency.in?(%w[semi_monthly])
           begin
@@ -74,34 +104,14 @@ module RecurringTransfers
             end
           end
         end
-      d < Date.current ? d + modifier : d
-    end
-
-    def modifier
-      @modifier ||=
-        case frequency
-        when 'weekly'
-          1.week
-        when 'every_other_week'
-          2.weeks
-        when 'semi_monthly'
-          1.month
-        when 'monthly'
-          1.month
-        when 'semi_yearly'
-          1.year
-        when 'yearly'
-          1.year
-        else
-          0.days
-        end
+      d
     end
 
     def next_date
       if frequency == 'onetime'
         date_one < Date.current ? nil : date_one
       else
-        list.reject { |d| d.to_date < Date.current }[0]&.to_date
+        list[0]
       end
     end
 
@@ -109,18 +119,23 @@ module RecurringTransfers
       if frequency == 'onetime'
         date_one < Date.current ? nil : date_one
       else
-        list.reject { |d| d.to_date < Date.current }[1]&.to_date
+        list[1]
       end
     end
 
     def list(limit: 1.year.from_now)
+      return [starts_at_base] if frequency == 'onetime'
+
+      full_list(limit: limit).reject { |d| d < Date.current }.sort
+    end
+
+    def full_list(limit: 1.year.from_now)
+      return [starts_at_base] if frequency == 'onetime'
       dates = []
       adjusted_limit =
         frequency.in?(%w[yearly semi_yearly]) ? 5.years.from_now : limit
 
-      if frequency == 'onetime'
-        dates << date_one
-      elsif frequency.in? %w[weekly every_other_week monthly yearly]
+      if frequency.in? %w[weekly every_other_week monthly yearly]
         d = date_one
         while d < adjusted_limit
           dates << d
@@ -133,11 +148,12 @@ module RecurringTransfers
         while d < adjusted_limit
           dates << d
           d += modifier
-          dates << d2 if d2 <= adjusted_limit
-          d2 += modifier
+          if d2
+            dates << d2 if d2 <= adjusted_limit
+            d2 += modifier
+          end
         end
       end
-
       dates.sort
     end
   end
