@@ -38,7 +38,8 @@ RSpec.describe Notifications::GraphqlSubscriptions do
 
       Notifications::Event.instrument(
         Notifications::Event::ACCOUNT_UPDATED,
-        balance_changed?: true, user_id: user_id
+        balance_changed?: true,
+        user_id: user_id
       )
     end
 
@@ -47,7 +48,8 @@ RSpec.describe Notifications::GraphqlSubscriptions do
 
       Notifications::Event.instrument(
         Notifications::Event::ACCOUNT_UPDATED,
-        balance_changed?: false, user_id: user_id
+        balance_changed?: false,
+        user_id: user_id
       )
     end
   end
@@ -65,7 +67,8 @@ RSpec.describe Notifications::GraphqlSubscriptions do
 
       Notifications::Event.instrument(
         Notifications::Event::BILL_PAYMENT_SAVED,
-        affects_bill_reserve?: true, user_id: user_id
+        affects_bill_reserve?: true,
+        user_id: user_id
       )
     end
 
@@ -74,7 +77,8 @@ RSpec.describe Notifications::GraphqlSubscriptions do
 
       Notifications::Event.instrument(
         Notifications::Event::BILL_PAYMENT_SAVED,
-        affects_bill_reserve?: false, user_id: user_id
+        affects_bill_reserve?: false,
+        user_id: user_id
       )
     end
   end
@@ -92,7 +96,8 @@ RSpec.describe Notifications::GraphqlSubscriptions do
 
       Notifications::Event.instrument(
         Notifications::Event::GOAL_LEDGER_ITEM_SAVED,
-        amount_changed?: true, user_id: user_id
+        amount_changed?: true,
+        user_id: user_id
       )
     end
 
@@ -101,7 +106,26 @@ RSpec.describe Notifications::GraphqlSubscriptions do
 
       Notifications::Event.instrument(
         Notifications::Event::GOAL_LEDGER_ITEM_SAVED,
-        amount_changed?: false, user_id: user_id
+        amount_changed?: false,
+        user_id: user_id
+      )
+    end
+  end
+
+  describe 'subscription to Notifications::Event::CARD_UPDATED' do
+    let(:user_id) { 1 }
+
+    it 'triggers a subscription update' do
+      expect(subscriptions).to receive(:trigger).with(
+        'accounts',
+        {},
+        nil,
+        scope: user_id
+      )
+
+      Notifications::Event.instrument(
+        Notifications::Event::CARD_UPDATED,
+        user_id: user_id
       )
     end
   end
@@ -124,6 +148,10 @@ RSpec.describe Notifications::GraphqlSubscriptions do
 
         expect(Notifications::Event).to receive(:subscribe).with(
           Notifications::Event::POSSIBLE_TRAN_MODIFIED
+        )
+
+        expect(Notifications::Event).to receive(:subscribe).with(
+          Notifications::Event::CARD_UPDATED
         )
 
         described_class.init
