@@ -70,6 +70,10 @@ class RecurringTransfer < ApplicationRecord
     self.starts_at = Time.now.utc unless starts_at.present?
   end
 
+  def starts_on
+    starts_at.to_date
+  end
+
   def active?
     deleted_at.nil?
   end

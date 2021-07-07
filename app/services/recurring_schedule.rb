@@ -32,15 +32,14 @@ class RecurringSchedule
   end
 
   def starts_on_base
-    d = obj.respond_to?(:starts_on) ? obj.starts_on : obj.starts_at
     if frequency == 'onetime'
       begin
-        return Date.parse("#{d.year}-#{month_one}-#{day_one}")
+        return Date.parse("#{obj.starts_on.year}-#{month_one}-#{day_one}")
       rescue ArgumentError
-        d.to_date
+        obj.starts_on
       end
     end
-    d.to_date
+    obj.starts_on
   end
 
   # This isnt relevant to today, its the first occurrence date from the starts_at
