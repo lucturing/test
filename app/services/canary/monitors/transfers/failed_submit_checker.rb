@@ -2,6 +2,12 @@ module Canary
   module Monitors
     module Transfers
       class FailedSubmitChecker
+        attr_reader :service
+
+        def initialize(service: nil)
+          @service = service
+        end
+
         def failed
           @failed ||=
             Transfer
@@ -13,7 +19,7 @@ module Canary
                 )
               )
               .where('created_at < ?', Time.current.beginning_of_day)
-              .where(tp_id: nil)
+              .where(tp_id: nil, service: service || Transfer::SERVICES)
         end
 
         def process
@@ -40,7 +46,10 @@ module Canary
             message: msg
           )
 
-          msg.gsub!('<br />', "\n").gsub!('<li>', "\n").gsub!('</li>', "\n")
+          ['<br />', '<ul>', '</ul>', '<li>', '</li>'].map do |to_remove|
+            msg.gsub!(to_remove, "\n")
+          end
+
           Escalations::Slack.notify(msg, channel: :cx)
           ErrorLog.create(
             data: {
