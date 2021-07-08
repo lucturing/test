@@ -48,6 +48,7 @@ class LedgerItem < ApplicationRecord
       Notifications::Event.instrument(
         Notifications::Event::GOAL_LEDGER_ITEM_SAVED,
         id: id,
+        account_id: subaccount.account_id,
         user_id: user_id,
         amount_changed?:
           saved_change_to_credit_amount_in_cents? ||

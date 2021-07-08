@@ -52,6 +52,20 @@ RSpec.describe Notifications::GraphqlSubscriptions do
         user_id: user_id
       )
     end
+
+    it 'triggers an account subscription update when account ID is present' do
+      expect(subscriptions).to receive(:trigger).with(
+        'account',
+        { account_id: 1 },
+        nil,
+        scope: user_id
+      )
+
+      Notifications::Event.instrument(
+        Notifications::Event::ACCOUNT_UPDATED,
+        balance_changed?: true, user_id: user_id, id: 1
+      )
+    end
   end
 
   describe 'subscription to Notifications::Event::BILL_PAYMENT_SAVED' do
@@ -79,6 +93,20 @@ RSpec.describe Notifications::GraphqlSubscriptions do
         Notifications::Event::BILL_PAYMENT_SAVED,
         affects_bill_reserve?: false,
         user_id: user_id
+      )
+    end
+
+    it 'triggers an account subscription update when account ID is present' do
+      expect(subscriptions).to receive(:trigger).with(
+        'account',
+        { account_id: 1 },
+        nil,
+        scope: user_id
+      )
+
+      Notifications::Event.instrument(
+        Notifications::Event::BILL_PAYMENT_SAVED,
+        affects_bill_reserve?: true, user_id: user_id, account_id: 1
       )
     end
   end
@@ -128,6 +156,38 @@ RSpec.describe Notifications::GraphqlSubscriptions do
         user_id: user_id
       )
     end
+
+    it 'triggers an account subscription update when account ID is present' do
+      expect(subscriptions).to receive(:trigger).with(
+        'account',
+        { account_id: 1 },
+        nil,
+        scope: user_id
+      )
+
+      Notifications::Event.instrument(
+        Notifications::Event::GOAL_LEDGER_ITEM_SAVED,
+        amount_changed?: true, user_id: user_id, account_id: 1
+      )
+    end
+  end
+
+  describe 'subscription to Notifications::Event::FUNDING_OPTIONS_UPDATED' do
+    let(:user_id) { 1 }
+
+    it 'triggers a subscription update when amount has changed' do
+      expect(subscriptions).to receive(:trigger).with(
+        'fundingOptions',
+        { account_id: 1 },
+        nil,
+        scope: user_id
+      )
+
+      Notifications::Event.instrument(
+        Notifications::Event::FUNDING_OPTIONS_UPDATED,
+        user_id: user_id, account_id: 1
+      )
+    end
   end
 
   describe '.init' do
@@ -145,9 +205,11 @@ RSpec.describe Notifications::GraphqlSubscriptions do
         expect(Notifications::Event).to receive(:subscribe).with(
           Notifications::Event::GOAL_LEDGER_ITEM_SAVED
         )
-
         expect(Notifications::Event).to receive(:subscribe).with(
           Notifications::Event::POSSIBLE_TRAN_MODIFIED
+        )
+        expect(Notifications::Event).to receive(:subscribe).with(
+          Notifications::Event::FUNDING_OPTIONS_UPDATED
         )
 
         expect(Notifications::Event).to receive(:subscribe).with(
