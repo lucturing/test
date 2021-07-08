@@ -71,7 +71,12 @@ class Counterparty < ApplicationRecord
         }
   scope :plaid, -> { where.not(plaid_access_token: nil) }
   after_save :process_holds, if: :saved_change_to_tp_id?
+  after_save :update_funding_options
   before_save :normalize_email
+
+  def nickname
+    name
+  end
 
   def normalize_email
     self.email = email&.downcase
@@ -145,5 +150,16 @@ class Counterparty < ApplicationRecord
     else
       "test+#{ENV['SERVER_ENV'].downcase}-recipient@askzeta.com"
     end
+  end
+
+  private
+
+  def update_funding_options
+    return if account_id.blank?
+
+    Notifications::Event.instrument(
+      Notifications::Event::FUNDING_OPTIONS_UPDATED,
+      account_id: account_id
+    )
   end
 end

@@ -3,14 +3,34 @@ include GraphQL::TestHelpers
 
 describe Resolvers::FundingOptions do
   let!(:account) { create(:account) }
+  let!(:other_account) { create(:account) }
   let!(:user) { account.users.first }
   let!(:goal) do
     create(:goal, account: account, creator: user, user_ids: account.user_ids)
   end
-  let!(:counterparty) { create(:counterparty, creator: user) }
+  let!(:other_goal) do
+    create(
+      :goal,
+      account: other_account, creator: user, user_ids: other_account.user_ids
+    )
+  end
+  let!(:counterparty) { create(:counterparty, creator: user, account: account) }
+  let!(:other_counterparty) do
+    create(:counterparty, creator: user, account: other_account)
+  end
 
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+
+  before do
+    AccessibleCounterparty.create(
+      user: user, counterparty: counterparty, added_by_id: user.id
+    )
+    AccessibleCounterparty.create(
+      user: user, counterparty: other_counterparty, added_by_id: user.id
+    )
+    Accounts::OwnerAssigner.new(account: other_account, user: user).process
+  end
 
   context 'user is not signed in' do
     let(:ctx) { { current_user: nil } }
@@ -26,12 +46,23 @@ describe Resolvers::FundingOptions do
   end
 
   context 'with an authenticated user' do
+    context 'when an account ID is specified' do
+      it 'returns counterparties for the current user + this account' do
+        expect(subject.resolve(account_id: account.id)).to eq OpenStruct.new(
+             accounts: [account, other_account],
+             counterparties: [counterparty],
+             goals: [goal],
+             errors: []
+           )
+      end
+    end
+
     context 'without including deleted counterparties' do
       it 'returns counterparties for the current user' do
         expect(subject.resolve).to eq OpenStruct.new(
-             accounts: [account],
-             counterparties: [counterparty],
-             goals: [goal],
+             accounts: [account, other_account],
+             counterparties: [counterparty, other_counterparty],
+             goals: [goal, other_goal],
              errors: []
            )
       end
@@ -47,6 +78,7 @@ describe Resolvers::FundingOptions do
             }
             counterparties {
               id
+              accountId
             }
             goals {
               id
@@ -66,6 +98,7 @@ describe Resolvers::FundingOptions do
         r = response.data['fundingOptions']
         expect(r['accounts'][0]['id']).to eq account.id.to_s
         expect(r['counterparties'][0]['id']).to eq counterparty.id.to_s
+        expect(r['counterparties'][0]['accountId']).to eq account.id.to_s
         expect(r['goals'][0]['id']).to eq goal.id.to_s
       end
     end

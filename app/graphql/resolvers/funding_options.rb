@@ -2,7 +2,9 @@ module Resolvers
   class FundingOptions < BaseResolver
     type Types::FundingOptionsType, null: true
 
-    def resolve
+    argument :account_id, ID, required: false
+
+    def resolve(account_id: nil)
       unless current_user
         return(
           OpenStruct.new(
@@ -14,10 +16,21 @@ module Resolvers
         )
       end
 
+      account = current_user.accounts.find_by(id: account_id)
+      counterparties =
+        if account.present?
+          current_user.counterparties.active.where(account_id: account.id)
+        else
+          current_user.counterparties.active
+        end
+
+      goals =
+        account.present? ? account.goals.active : current_user.goals.active
+
       OpenStruct.new(
         accounts: current_user.accounts,
-        counterparties: current_user.counterparties.active,
-        goals: current_user.goals.active,
+        counterparties: counterparties,
+        goals: goals,
         errors: []
       )
     end
