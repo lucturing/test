@@ -101,8 +101,10 @@ module Kpis
     end
 
     def baas_interchange_in_cents
-      (trans_in_range.hold.sum(:amount_in_cents).to_i.abs * INTERCHANGE_RATE)
-        .to_i
+      (
+        trans_in_range.from_card.debit.sum(:amount_in_cents).to_i.abs *
+          INTERCHANGE_RATE
+      ).to_i
     end
   end
 end
