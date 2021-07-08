@@ -224,8 +224,6 @@ RSpec.describe RecurringSchedule do
   end
 
   describe '#list' do
-    let(:start_date) { Date.parse('2020-06-01') }
-
     context 'onetime' do
       let(:xfer) do
         create(
@@ -236,18 +234,20 @@ RSpec.describe RecurringSchedule do
           frequency: 'onetime',
           day_one: 4,
           month_one: 6,
-          starts_at: start_date
+          starts_at: Date.parse('2020-06-01')
         )
       end
 
       it 'returns the expected dates' do
-        Timecop.freeze(start_date) do
+        Timecop.freeze(Date.parse('2020-06-01')) do
           expect(subject.list).to eq [Date.parse('2020-06-04')]
         end
       end
 
       it 'returns empty if the date was in the past' do
-        Timecop.freeze(start_date + 4.days) { expect(subject.list).to eq [] }
+        Timecop.freeze(Date.parse('2020-06-06')) do
+          expect(subject.list).to eq []
+        end
       end
     end
 
@@ -260,7 +260,7 @@ RSpec.describe RecurringSchedule do
           creator: user,
           frequency: 'weekly',
           day_one: 6,
-          starts_at: start_date
+          starts_at: Date.parse('2020-06-01')
         )
       end
 
@@ -284,7 +284,7 @@ RSpec.describe RecurringSchedule do
           Date.parse('2020-09-18'),
           Date.parse('2020-09-25')
         ]
-        Timecop.freeze(start_date) do
+        Timecop.freeze(Date.parse('2020-06-01')) do
           expect(subject.list(limit: 4.months.from_now)).to eq expected
         end
       end
@@ -299,12 +299,12 @@ RSpec.describe RecurringSchedule do
           creator: user,
           frequency: 'every_other_week',
           day_one: 6,
-          starts_at: start_date
+          starts_at: Date.parse('2020-06-01')
         )
       end
 
       it 'returns the expected dates' do
-        Timecop.freeze(start_date + 1.week) do
+        Timecop.freeze(Date.parse('2020-06-08')) do
           expected = [
             Date.parse('2020-06-19'),
             Date.parse('2020-07-03'),
@@ -366,7 +366,7 @@ RSpec.describe RecurringSchedule do
           Date.parse('2021-06-04'),
           Date.parse('2021-06-18')
         ]
-        Timecop.freeze(start_date + 3.week) do
+        Timecop.freeze(Date.parse('2020-06-22')) do
           expect(subject.list).to eq expected
         end
       end
@@ -382,12 +382,12 @@ RSpec.describe RecurringSchedule do
           frequency: 'monthly',
           day_one: 6,
           month_one: 6,
-          starts_at: start_date - 2.months
+          starts_at: Date.parse('2020-04-01')
         )
       end
 
       it 'returns the expected dates' do
-        Timecop.freeze(start_date) do
+        Timecop.freeze(Date.parse('2020-06-01')) do
           expected = [
             Date.parse('2020-06-06'),
             Date.parse('2020-07-06'),
@@ -416,14 +416,14 @@ RSpec.describe RecurringSchedule do
           frequency: 'every_other_month',
           day_one: 6,
           month_one: 7,
-          starts_on: start_date
+          starts_on: Date.parse('2020-06-01')
         )
       end
 
       let(:subject) { described_class.new(obj: bill) }
 
       it 'returns the expected dates' do
-        Timecop.freeze(start_date) do
+        Timecop.freeze(Date.parse('2020-06-01')) do
           expected = [
             Date.parse('2020-07-06'),
             Date.parse('2020-09-06'),
@@ -437,7 +437,7 @@ RSpec.describe RecurringSchedule do
       end
 
       it 'returns the expected dates when looking at the list later in the bye month' do
-        Timecop.freeze(start_date + 1.month + 10.days) do
+        Timecop.freeze(Date.parse('2020-07-10')) do
           expected = [
             Date.parse('2020-09-06'),
             Date.parse('2020-11-06'),
@@ -463,12 +463,12 @@ RSpec.describe RecurringSchedule do
           month_one: 6,
           month_two: 6,
           day_two: 18,
-          starts_at: start_date + 1.day
+          starts_at: Date.parse('2020-06-02')
         )
       end
 
       it 'returns the expected dates' do
-        Timecop.freeze(start_date) do
+        Timecop.freeze(Date.parse('2020-06-01')) do
           expected = [
             Date.parse('2020-06-18'),
             Date.parse('2020-07-01'),
@@ -509,13 +509,13 @@ RSpec.describe RecurringSchedule do
           frequency: 'quarterly',
           day_one: 1,
           month_one: 3,
-          starts_on: start_date + 1.month
+          starts_on: Date.parse('2020-07-01')
         )
       end
       let(:subject) { described_class.new(obj: bill) }
 
       it 'returns the expected dates' do
-        Timecop.freeze(start_date + 1.month) do
+        Timecop.freeze(Date.parse('2020-07-01')) do
           expected = [
             Date.parse('2020-09-01'),
             Date.parse('2020-12-01'),
@@ -538,12 +538,13 @@ RSpec.describe RecurringSchedule do
           day_one: 1,
           month_one: 3,
           month_two: 9,
-          day_two: 1
+          day_two: 1,
+          starts_at: Date.parse('2020-06-01')
         )
       end
 
       it 'returns the expected dates' do
-        Timecop.freeze(start_date) do
+        Timecop.freeze(Date.parse('2020-06-01')) do
           expect(subject.list).to eq [
                Date.parse('2020-09-01'),
                Date.parse('2021-03-01'),
@@ -555,7 +556,6 @@ RSpec.describe RecurringSchedule do
     end
 
     context 'yearly' do
-      let(:start_date) { Date.parse('2020-03-01') }
       let(:xfer) do
         create(
           :recurring_transfer,
@@ -564,12 +564,13 @@ RSpec.describe RecurringSchedule do
           creator: user,
           frequency: 'yearly',
           day_one: 1,
-          month_one: 3
+          month_one: 3,
+          starts_at: Date.parse('2020-03-01')
         )
       end
 
       it 'returns the expected dates' do
-        Timecop.freeze(start_date) do
+        Timecop.freeze(Date.parse('2020-03-01')) do
           expect(subject.list).to eq [
                Date.parse('2020-03-01'),
                Date.parse('2021-03-01'),
@@ -589,21 +590,22 @@ RSpec.describe RecurringSchedule do
   end
 
   describe '#next_date' do
-    let(:start_date) { Date.parse('2020-06-18') }
-
     let(:xfer) do
       create(
         :recurring_transfer,
         from: counterparty,
         to: account,
         creator: user,
-        frequency: 'onetime',
+        frequency: 'monthly',
         day_one: 1,
-        month_one: 3
+        month_one: 3,
+        starts_at: Date.parse('2020-06-01')
       )
     end
-    it 'returns the expected date for a onetime if its in the future' do
-      Timecop.freeze(start_date) {}
+    it 'returns the expected date for a monthly' do
+      Timecop.freeze(Date.parse('2020-06-02')) do
+        expect(subject.next_date).to eq Date.parse('2020-07-01')
+      end
     end
   end
 end
