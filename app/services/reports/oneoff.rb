@@ -2,9 +2,9 @@ module Reports
   class Oneoff
     include ApplicationHelper
 
-    def card_spend_monthly
+    def card_spend_monthly(from: nil)
       data = {}
-      d = Time.current.beginning_of_year
+      d = from || Time.current.beginning_of_year
       while d < Time.current
         data[d.strftime('%m/%Y')] =
           Tran
