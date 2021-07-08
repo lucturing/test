@@ -65,7 +65,7 @@ FactoryBot.define do
     mask { 1111 }
     after(:build) do |a, e|
       owners =
-        if e.owners.nil?
+        if e.owners.blank?
           u = create(:user, pfm_user: create(:pfm_user))
           p = create(:user, pfm_user: create(:pfm_user))
           [u, p]
@@ -76,18 +76,14 @@ FactoryBot.define do
       a.account_application =
         create(
           :account_application,
-          bank_client: a.bank_client,
-          user_ids: owners.map(&:id)
+          bank_client: a.bank_client, user_ids: owners.map(&:id)
         )
     end
 
     after(:create) do |a|
-      a
-        .account_application
-        .users
-        .map do |owner|
-          Accounts::OwnerAssigner.new(account: a, user: owner).process
-        end
+      a.account_application.users.map do |owner|
+        Accounts::OwnerAssigner.new(account: a, user: owner).process
+      end
       a.reload
     end
 

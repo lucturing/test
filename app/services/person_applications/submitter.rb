@@ -80,11 +80,9 @@ module PersonApplications
     end
 
     def get_tin
-        user.profile.decrypted_ssn(
-          decrypter: Admin.system_account,
-          reason: 'Person Application submittal'
-        )
-      end
+      user.profile.decrypted_ssn(
+        decrypter: Admin.system_account, reason: 'Person Application submittal'
+      )
     end
   end
 end

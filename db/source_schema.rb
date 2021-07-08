@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_07_06_192328) do
+ActiveRecord::Schema.define(version: 2021_07_08_214410) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -958,6 +958,17 @@ ActiveRecord::Schema.define(version: 2021_07_06_192328) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["source_id", "source_type"], name: "index_notes_on_source_id_and_source_type"
+  end
+
+  create_table "object_migrations", force: :cascade do |t|
+    t.integer "to_id"
+    t.string "to_type"
+    t.integer "from_id"
+    t.string "from_type"
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
   create_table "pending_disbursements", force: :cascade do |t|
