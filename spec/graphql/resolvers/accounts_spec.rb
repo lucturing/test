@@ -73,9 +73,25 @@ describe Resolvers::Accounts do
       let(:response) { query(query_string, variables: {}, context: context) }
 
       it 'should return the expected response' do
-        expect(response.data['accounts']).to eq [
-             TypeMutators::Account.present(account)
-           ]
+        expect(response.data['accounts']).to eq(
+          [
+            {
+              'id' => account.id.to_s,
+              'mask' => account.mask,
+              'balances' => {
+                'totalBalance' => 0,
+                'savingsBalance' => 0,
+                'checkingBalance' => 0,
+                'availableCheckingBalance' => 0,
+                'billReserveTargetBalance' => 0,
+                'billReserveBalance' => 0
+              },
+              'card' => nil,
+              'initiallyFundedAt' => account.initially_funded_at&.iso8601,
+              'productName' => account.account_application.product
+            }
+          ]
+        )
       end
     end
   end

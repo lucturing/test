@@ -8,6 +8,7 @@ module Notifications
     GOAL_LEDGER_ITEM_SAVED = 'goal_ledger_item.saved'
     ACCOUNT_APPROVED = 'account.approved'
     FIRST_DEPOSIT_PROCESSED = 'account.first_ach_deposit_processed'
+    FUNDING_OPTIONS_UPDATED = 'funding_options.updated'
     CARD_UPDATED = 'card.updated'
 
     class << self

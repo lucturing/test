@@ -36,6 +36,23 @@ RSpec.describe Goal, type: :model do
   let(:partner) { account.users.last }
   let(:goal) { create(:goal, account: account, creator: user) }
 
+  describe 'after_save' do
+    let(:message_handler) { double :message_handler, handle: true }
+    let!(:subscriber) do
+      Notifications::Event.subscribe(
+        Notifications::Event::FUNDING_OPTIONS_UPDATED
+      ) { |payload| message_handler.handle(payload) }
+    end
+    after { Notifications::Event.unsubscribe(subscriber) }
+
+    it 'instruments a FUNDING_OPTIONS_UPDATED event' do
+      expect(message_handler).to receive(:handle).with(
+        OpenStruct.new(account_id: account.id)
+      )
+      goal.update!(nickname: 'New name')
+    end
+  end
+
   describe '#balance_in_cents' do
     context 'with no ledger items' do
       it 'returns a balance of 0' do
