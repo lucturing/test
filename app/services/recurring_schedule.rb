@@ -27,7 +27,7 @@ class RecurringSchedule
       when 'yearly'
         1.year
       else
-        0.days
+        nil
       end
   end
 
@@ -119,34 +119,37 @@ class RecurringSchedule
   end
 
   def list(limit: 1.year.from_now)
-    return [starts_on_base] if frequency == 'onetime'
-
     full_list(limit: limit).reject { |d| d < Date.current }.sort
   end
 
   def full_list(limit: 1.year.from_now)
-    return [starts_on_base] if frequency == 'onetime'
     dates = []
     adjusted_limit =
-      frequency.in?(%w[yearly semi_yearly]) ? 5.years.from_now : limit
-
-    if frequency.in? %w[weekly every_other_week monthly yearly]
-      d = date_one
-      while d < adjusted_limit
-        dates << d
-        d += modifier
+      if frequency == 'semi_yearly'
+        2.years.from_now
+      elsif frequency == 'yearly'
+        10.years.from_now
+      else
+        limit
       end
-    elsif frequency.in? %w[semi_monthly semi_yearly]
+
+    if frequency.in? %w[semi_monthly semi_yearly]
       d = date_one
       d2 = date_two
 
-      while d < adjusted_limit
+      while d <= adjusted_limit
         dates << d
         d += modifier
-        if d2
-          dates << d2 if d2 <= adjusted_limit
-          d2 += modifier
-        end
+        dates << d2 if d2 <= adjusted_limit
+        d2 += modifier
+      end
+    elsif frequency == 'onetime'
+      dates << date_one
+    else
+      d = date_one
+      while modifier && d <= adjusted_limit
+        dates << d
+        d += modifier
       end
     end
     dates.sort
