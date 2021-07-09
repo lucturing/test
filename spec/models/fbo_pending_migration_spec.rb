@@ -14,6 +14,7 @@
 #  ssn_last_4               :string
 #  ssn_token                :string
 #  state                    :string
+#  status                   :string
 #  street_address_1         :string
 #  street_address_2         :string
 #  zipcode                  :string

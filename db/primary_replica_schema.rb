@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_07_06_192328) do
+ActiveRecord::Schema.define(version: 2021_07_06_212420) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -317,6 +317,7 @@ ActiveRecord::Schema.define(version: 2021_07_06_192328) do
     t.string "merchant_code"
     t.string "requested_payment_method"
     t.string "email"
+    t.integer "original_object_id"
     t.index ["account_id"], name: "index_bill_counterparties_on_account_id"
     t.index ["deleted_at"], name: "index_bill_counterparties_on_deleted_at"
     t.index ["payment_method"], name: "index_bill_counterparties_on_payment_method"
@@ -401,6 +402,7 @@ ActiveRecord::Schema.define(version: 2021_07_06_192328) do
     t.string "amount_basis"
     t.datetime "autopay_enabled_at"
     t.integer "original_bill_id"
+    t.integer "original_object_id"
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
     t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"
@@ -647,6 +649,7 @@ ActiveRecord::Schema.define(version: 2021_07_06_192328) do
     t.string "email"
     t.string "context", default: "transfer", null: false
     t.integer "account_id"
+    t.integer "original_object_id"
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["context"], name: "index_counterparties_on_context"
     t.index ["creator_id"], name: "index_counterparties_on_creator_id"
@@ -808,6 +811,7 @@ ActiveRecord::Schema.define(version: 2021_07_06_192328) do
     t.string "official_name"
     t.datetime "deleted_at"
     t.integer "deleted_by_id"
+    t.integer "original_object_id"
     t.index ["account_id"], name: "index_external_accounts_on_account_id"
     t.index ["account_type"], name: "index_external_accounts_on_account_type"
     t.index ["creator_id"], name: "index_external_accounts_on_creator_id"
@@ -848,6 +852,7 @@ ActiveRecord::Schema.define(version: 2021_07_06_192328) do
     t.datetime "updated_at", precision: 6, null: false
     t.integer "account_id"
     t.datetime "completed_at"
+    t.string "status"
     t.index ["user_id"], name: "index_fbo_pending_migrations_on_user_id"
   end
 
@@ -1140,6 +1145,7 @@ ActiveRecord::Schema.define(version: 2021_07_06_192328) do
     t.datetime "starts_at", null: false
     t.integer "account_id"
     t.string "provider"
+    t.integer "original_object_id"
     t.index ["account_id"], name: "index_recurring_transfers_on_account_id"
     t.index ["creator_id"], name: "index_recurring_transfers_on_creator_id"
     t.index ["frequency"], name: "index_recurring_transfers_on_frequency"
@@ -1392,6 +1398,7 @@ ActiveRecord::Schema.define(version: 2021_07_06_192328) do
     t.string "provider", null: false
     t.integer "source_ownership_overrider_id"
     t.string "source_ownership_overrider_type"
+    t.integer "original_object_id"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"

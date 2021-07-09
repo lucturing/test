@@ -32,6 +32,7 @@
 #  account_id                    :integer
 #  creator_id                    :integer          not null
 #  deleted_by_id                 :integer
+#  original_object_id            :integer
 #  plaid_account_id              :string
 #  plaid_institution_id          :string
 #  plaid_webhook_id              :string
