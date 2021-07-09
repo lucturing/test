@@ -21,6 +21,7 @@ module FboMigration
       submit_person_applications
       submit_account_application
       schedule_team_creation
+      feed_the_bird
       true
     rescue MissingOptIn,
            SsnMismatchError,
@@ -92,6 +93,18 @@ module FboMigration
     def schedule_team_creation
       FboMigration::TeamCreatorJob.set(wait: 2.minutes).perform_later(
         account_application_id: account_application.id
+      )
+    end
+
+    def feed_the_bird
+      Canary::Feeder.trigger(
+        'fbo_migrations.account_migration_checker',
+        {
+          id: account_application.id,
+          previous_account_id: miser_account.id,
+          async: true,
+          wait_until: 5.minutes.from_now
+        }
       )
     end
 

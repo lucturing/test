@@ -15,6 +15,10 @@ module Migratable
 
     validate :migration_is_not_circular
 
+    def has_migration?
+      [object_migration_to, object_migration_from].any?(&:present?)
+    end
+
     def migration_to_started?
       existing_migration_to&.started? || false
     end

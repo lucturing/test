@@ -16,6 +16,8 @@ module Canary
             Domains::AccountApplications
           when 'counterparties'
             Domains::Counterparties
+          when 'fbo_migrations'
+            Domains::FboMigrations
           end
 
         if servicer
