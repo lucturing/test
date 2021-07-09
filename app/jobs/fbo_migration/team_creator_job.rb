@@ -7,9 +7,13 @@ module FboMigration
       application = AccountApplication.find_by(id: account_application_id)
       raise SafeJobRetryError unless application&.account
       account = application.account
-      primary = account.users.where(user_type: 'primary').first
 
-      return if primary.accounts.miser.all? { |a| a.team&.feature_limited }
+      # Return if we've already recorded the migration for this account/team.
+      if account.migrated_from.present? || account.team&.migrated_from.present?
+        return
+      end
+
+      primary = account.users.where(user_type: 'primary').first
 
       account.update!(team: nil) if account.team.present?
       creator =
@@ -20,8 +24,10 @@ module FboMigration
           creator: primary
         )
       raise FailedToCreateTeam, creator.errors unless creator.create
-      primary.accounts.miser.each do |account|
-        account.team.update!(feature_limited: true)
+      primary.accounts.miser.each do |old_account|
+        old_account.complete_migration_to!(to: account)
+        old_account.team.update!(feature_limited: true)
+        old_account.team.complete_migration_to!(to: creator.result)
       end
     end
   end

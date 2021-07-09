@@ -15,7 +15,43 @@ module Migratable
 
     validate :migration_is_not_circular
 
-    def record_migration(to: nil, from: nil)
+    def migration_started?
+      existing_migration_to&.started? || false
+    end
+
+    def migration_completed?
+      existing_migration_to&.completed? || false
+    end
+
+    def start_migration_to!(to: nil)
+      if existing_migration_to.blank?
+        create_object_migration_to!(
+          { to: to, started_at: Time.current }.compact
+        )
+      elsif migrated_to.blank? || migrated_to == to
+        existing_migration_to.update!(to: to)
+        existing_migration_to.mark_started!
+      else
+        raise InvalidMigration,
+              "Migration already started for #{self.class.name} #{id}"
+      end
+    end
+
+    def complete_migration_to!(to: nil)
+      if existing_migration_to.blank?
+        create_object_migration_to!(
+          to: to, started_at: Time.current, completed_at: Time.current
+        )
+      elsif migrated_to.blank? || migrated_to == to
+        existing_migration_to.update!(to: to)
+        existing_migration_to.mark_completed!
+      else
+        raise InvalidMigration,
+              "Migration already started for #{self.class.name} #{id}"
+      end
+    end
+
+    def record_migration!(to: nil, from: nil)
       if to.present? == from.present?
         raise InvalidMigration,
               "Must provide only one of either to or from. You provided: #{
@@ -62,6 +98,10 @@ module Migratable
       if migrated_to.present? && migrated_to == migrated_from
         errors.add(:migrated_to, "can't be the same as migrated_from")
       end
+    end
+
+    def existing_migration_to
+      @existing_migration_to ||= object_migration_to
     end
   end
 end

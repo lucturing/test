@@ -15,15 +15,17 @@ module FboMigration
     end
 
     def process
+      mark_migrations_started
       set_ssn_token_on_profile
       check_addresses
       submit_person_applications
       submit_account_application
-      create_team
+      schedule_team_creation
       true
     rescue MissingOptIn,
            SsnMismatchError,
            ApplicationSubmitFailed,
+           Migratable::InvalidMigration,
            ::Treasury::Errors::PersonApplicationError => e
       errors << e
       false
@@ -35,6 +37,11 @@ module FboMigration
                 :users,
                 :person_applications,
                 :account_application
+
+    def mark_migrations_started
+      miser_account.start_migration_to!
+      miser_account.team.start_migration_to!
+    end
 
     def set_ssn_token_on_profile
       users.each do |u|
@@ -82,7 +89,7 @@ module FboMigration
         )
     end
 
-    def create_team
+    def schedule_team_creation
       FboMigration::TeamCreatorJob.set(wait: 2.minutes).perform_later(
         account_application_id: account_application.id
       )

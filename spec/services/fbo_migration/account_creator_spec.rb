@@ -173,6 +173,17 @@ RSpec.describe FboMigration::AccountCreator do
         expect { subject.process }.to(change { AccountApplication.count }.by(1))
       end
 
+      it 'marks the account & team migrations started' do
+        expect { subject.process }.to(
+          change do
+            [
+              miser_account.migration_started?,
+              miser_account.team.migration_started?
+            ]
+          end.from([false, false]).to([true, true])
+        )
+      end
+
       context 'account doesnt exist yet' do
         it 'queues up a job to create a new team' do
           Timecop.freeze(Time.current) do
@@ -189,7 +200,7 @@ RSpec.describe FboMigration::AccountCreator do
         end
       end
 
-      context 'account exists' do
+      context 'account gets created' do
         let(:application) do
           AccountApplication.find_by(idempotency_key: idem_key)
         end
@@ -207,6 +218,18 @@ RSpec.describe FboMigration::AccountCreator do
             perform_enqueued_jobs(only: FboMigration::TeamCreatorJob)
 
             expect(user.teams.count).to eq 2
+          end
+        end
+
+        it 'properly records migration once job runs successfully' do
+          Timecop.freeze(Time.current) do
+            subject.process
+
+            application.update!(account: account)
+            perform_enqueued_jobs(only: FboMigration::TeamCreatorJob)
+
+            expect(miser_account.reload.migrated_to).to eq account
+            expect(miser_account.team.reload.migrated_to).to be_kind_of(Team)
           end
         end
       end
@@ -255,7 +278,10 @@ RSpec.describe FboMigration::AccountCreator do
 
     context 'with a TP error for PersonApplication' do
       let(:pa_fail) do
-        double(:pa_fail, success?: false, to_h: { success: false })
+        double(
+          :pa_fail,
+          success?: false, to_h: { success: false }, data: { success: false }
+        )
       end
       before do
         allow(fbo_client.person_application_api).to receive(:create).and_return(

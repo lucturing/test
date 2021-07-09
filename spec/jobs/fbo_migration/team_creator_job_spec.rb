@@ -25,6 +25,22 @@ RSpec.describe FboMigration::TeamCreatorJob, type: :job do
     expect(old_team).to have_attributes(feature_limited: false)
   end
 
+  context 'migration already occurred' do
+    let!(:application) { account.account_application }
+    let!(:account) do
+      create :account,
+             :fbo,
+             owners: miser_account.users, migrated_from: miser_account
+    end
+    let(:new_team) { account.team.update!(migrated_from: old_team) }
+
+    it 'does not create a new team' do
+      expect {
+        described_class.new(account_application_id: application.id).perform_now
+      }.to_not change { [account.team, Team.count] }
+    end
+  end
+
   context 'account exists for application' do
     let!(:application) { account.account_application }
     let!(:account) { create :account, :fbo, owners: miser_account.users }
