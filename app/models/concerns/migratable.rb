@@ -15,11 +15,11 @@ module Migratable
 
     validate :migration_is_not_circular
 
-    def migration_started?
+    def migration_to_started?
       existing_migration_to&.started? || false
     end
 
-    def migration_completed?
+    def migration_to_completed?
       existing_migration_to&.completed? || false
     end
 

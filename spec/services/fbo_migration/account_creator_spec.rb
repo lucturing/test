@@ -177,8 +177,8 @@ RSpec.describe FboMigration::AccountCreator do
         expect { subject.process }.to(
           change do
             [
-              miser_account.migration_started?,
-              miser_account.team.migration_started?
+              miser_account.migration_to_started?,
+              miser_account.team.migration_to_started?
             ]
           end.from([false, false]).to([true, true])
         )
