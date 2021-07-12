@@ -974,6 +974,8 @@ ActiveRecord::Schema.define(version: 2021_07_06_212420) do
     t.datetime "completed_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.index ["from_id", "from_type"], name: "index_object_migrations_on_from_id_and_from_type", unique: true
+    t.index ["to_id", "to_type"], name: "index_object_migrations_on_to_id_and_to_type", unique: true
   end
 
   create_table "pending_disbursements", force: :cascade do |t|

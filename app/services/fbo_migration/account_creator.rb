@@ -73,13 +73,13 @@ module FboMigration
 
     def submit_account_application
       account_application_submitter.process
-      application = account_application_submitter.account_application
-      if application.tp_id.blank?
+      @account_application = account_application_submitter.account_application
+      if account_application.tp_id.blank?
         raise ApplicationSubmitFailed,
-              "AccountApplication ##{application.id} was not submitted to TP."
+              "AccountApplication ##{
+                account_application.id
+              } was not submitted to TP."
       end
-
-      @account_application = application
     end
 
     def account_application_submitter
