@@ -60,12 +60,6 @@ RSpec.describe Counterparty, type: :model do
   let(:user) { create(:user) }
   let!(:cp) { create(:counterparty, creator: user) }
 
-  before do
-    AccessibleCounterparty.create(
-      counterparty: cp, user: user, added_by_id: user.id
-    )
-  end
-
   describe '#after_save' do
     let(:message_handler) { double :message_handler, handle: true }
     let!(:subscriber) do

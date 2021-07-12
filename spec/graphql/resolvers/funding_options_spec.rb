@@ -11,7 +11,9 @@ describe Resolvers::FundingOptions do
   let!(:other_goal) do
     create(
       :goal,
-      account: other_account, creator: user, user_ids: other_account.user_ids
+      account: other_account,
+      creator: user,
+      user_ids: other_account.user_ids
     )
   end
   let!(:counterparty) { create(:counterparty, creator: user, account: account) }
@@ -23,12 +25,6 @@ describe Resolvers::FundingOptions do
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
   before do
-    AccessibleCounterparty.create(
-      user: user, counterparty: counterparty, added_by_id: user.id
-    )
-    AccessibleCounterparty.create(
-      user: user, counterparty: other_counterparty, added_by_id: user.id
-    )
     Accounts::OwnerAssigner.new(account: other_account, user: user).process
   end
 

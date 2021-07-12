@@ -16,12 +16,6 @@ describe Subscriptions::FundingOptions do
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
   before do
-    AccessibleCounterparty.create(
-      user: user, counterparty: counterparty, added_by_id: user.id
-    )
-    AccessibleCounterparty.create(
-      user: user, counterparty: other_counterparty, added_by_id: user.id
-    )
     Accounts::OwnerAssigner.new(account: other_account, user: user).process
   end
 
@@ -89,8 +83,7 @@ describe Subscriptions::FundingOptions do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
       subscription fundingOptions($accountId: ID!) {
         fundingOptions(accountId: $accountId) {
           accounts {
@@ -110,7 +103,6 @@ describe Subscriptions::FundingOptions do
         }
       }
       GRAPHQL
-    end
 
     let(:ctx) do
       { current_user: user, channel: MockActionCable::MockChannel.new }
@@ -132,7 +124,8 @@ describe Subscriptions::FundingOptions do
                ],
                'counterparties' => [
                  {
-                   'id' => counterparty.id.to_s, 'accountId' => account.id.to_s
+                   'id' => counterparty.id.to_s,
+                   'accountId' => account.id.to_s
                  }
                ],
                'errors' => [],
