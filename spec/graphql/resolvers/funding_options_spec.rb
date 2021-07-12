@@ -5,6 +5,19 @@ describe Resolvers::FundingOptions do
   let!(:account) { create(:account) }
   let!(:other_account) { create(:account) }
   let!(:user) { account.users.first }
+  let(:team_creator) do
+    Teams::Creator.new(
+      accounts: [account],
+      members: account.users,
+      name: 'Bojangles',
+      creator: user
+    )
+  end
+  let!(:team) do
+    team_creator.create
+    team_creator.result
+  end
+
   let!(:goal) do
     create(:goal, account: account, creator: user, user_ids: account.user_ids)
   end
@@ -36,6 +49,7 @@ describe Resolvers::FundingOptions do
            accounts: [],
            counterparties: [],
            goals: [],
+           teams: [],
            errors: [{ path: %w[attributes user], message: 'must be signed in' }]
          )
     end
@@ -44,10 +58,12 @@ describe Resolvers::FundingOptions do
   context 'with an authenticated user' do
     context 'when an account ID is specified' do
       it 'returns counterparties for the current user + this account' do
-        expect(subject.resolve(account_id: account.id)).to eq OpenStruct.new(
+        result = subject.resolve(account_id: account.id)
+        expect(result).to eq OpenStruct.new(
              accounts: [account, other_account],
              counterparties: [counterparty],
              goals: [goal],
+             teams: [team],
              errors: []
            )
       end
@@ -59,6 +75,7 @@ describe Resolvers::FundingOptions do
              accounts: [account, other_account],
              counterparties: [counterparty, other_counterparty],
              goals: [goal, other_goal],
+             teams: [team],
              errors: []
            )
       end

@@ -25,6 +25,9 @@ module Types
       @object.initially_funded_at&.iso8601
     end
 
+    field :counterparties, [Types::CounterpartyType], null: true
+    field :goals, [Types::GoalType], null: true
+
     field :product_name, String, null: true
     def product_name
       @object.account_application&.product

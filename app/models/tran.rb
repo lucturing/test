@@ -85,7 +85,8 @@ class Tran < ApplicationRecord
   has_many :rules, through: :transaction_rules
   has_many :applied_rules,
            -> { active },
-           through: :transaction_rules, source: :rule
+           through: :transaction_rules,
+           source: :rule
 
   validates_presence_of :account_id, :amount_in_cents, :name
 
@@ -121,6 +122,11 @@ class Tran < ApplicationRecord
                     processed_data_at
                     created_at
                     updated_at
+                    name
+                    description
+                    original_name
+                    original_description
+                    original_category
                   ],
                   on: %i[update destroy],
                   editor: proc { |tran| tran.editor&.full_name }

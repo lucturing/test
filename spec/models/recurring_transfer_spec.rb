@@ -218,14 +218,15 @@ RSpec.describe RecurringTransfer, type: :model do
             amount_in_cents: 10,
             frequency: 'semi_monthly',
             day_one: 15,
-            day_two: nil,
+            day_two: 30,
             month_one: nil,
             month_two: nil,
-            starts_at: Time.parse('2021-07-15 00:00:00')
+            starts_at: Time.parse('2021-07-14 00:00:00')
           )
         expect(rt.transfers.count).to eq 1
         expect(rt.transfers.first.process_on).to eq Date.parse('2021-07-15')
       end
+
       xfer = rt.transfers.first
       Timecop.freeze("#{xfer.process_on} 18:00:00") do
         allow_any_instance_of(Account).to receive(
@@ -240,7 +241,7 @@ RSpec.describe RecurringTransfer, type: :model do
         rt.reload
         expect(rt.transfers.count).to eq 2
         new_xfer = rt.transfers.where.not(id: xfer.id).first
-        expect(new_xfer.process_on).to eq Date.parse('2021-08-15')
+        expect(new_xfer.process_on).to eq Date.parse('2021-07-30')
       end
     end
 
@@ -256,10 +257,10 @@ RSpec.describe RecurringTransfer, type: :model do
             amount_in_cents: 10,
             frequency: 'semi_monthly',
             day_one: 15,
-            day_two: nil,
+            day_two: 30,
             month_one: nil,
             month_two: nil,
-            starts_at: Time.parse('2021-07-15 00:00:00')
+            starts_at: Time.parse('2021-07-14 00:00:00')
           )
         expect(rt.transfers.count).to eq 1
         expect(rt.transfers.first.process_on).to eq Date.parse('2021-07-15')
@@ -275,7 +276,7 @@ RSpec.describe RecurringTransfer, type: :model do
         rt.reload
         expect(rt.transfers.count).to eq 2
         new_xfer = rt.transfers.where.not(id: xfer.id).first
-        expect(new_xfer.process_on).to eq Date.parse('2021-08-15')
+        expect(new_xfer.process_on).to eq Date.parse('2021-07-30')
       end
     end
 

@@ -4,5 +4,6 @@ module Types
     field :counterparties, [Types::CounterpartyType], null: true
     field :goals, [Types::GoalType], null: true
     field :errors, [Types::ErrorType], null: true
+    field :teams, [Types::TeamType], null: true
   end
 end

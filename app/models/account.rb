@@ -82,7 +82,14 @@ class Account < ApplicationRecord
   has_one :account_team
   has_one :team, through: :account_team
 
-  has_paper_trail only: %i[tp_locked status]
+  has_paper_trail ignore: %i[
+                    updated_at
+                    created_at
+                    last_available_balance
+                    last_current_balance
+                    last_transaction_posted_at
+                    last_updated_at
+                  ]
 
   after_create :generate_bill_info_initial_state
   after_update :instrument_update

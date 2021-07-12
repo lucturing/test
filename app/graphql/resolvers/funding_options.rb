@@ -11,6 +11,7 @@ module Resolvers
             accounts: [],
             counterparties: [],
             goals: [],
+            teams: Team.none,
             errors: [error_response('user', 'must be signed in')]
           )
         )
@@ -28,9 +29,10 @@ module Resolvers
         account.present? ? account.goals.active : current_user.goals.active
 
       OpenStruct.new(
-        accounts: current_user.accounts,
-        counterparties: counterparties,
-        goals: goals,
+        accounts: current_user.accounts.to_a,
+        counterparties: counterparties.to_a,
+        goals: goals.to_a,
+        teams: current_user.teams.order(:id).to_a,
         errors: []
       )
     end

@@ -28,6 +28,7 @@ describe Subscriptions::FundingOptions do
              accounts: [account, other_account],
              counterparties: [counterparty],
              goals: [goal],
+             teams: [],
              errors: []
            )
       end
@@ -41,6 +42,7 @@ describe Subscriptions::FundingOptions do
              accounts: [],
              counterparties: [],
              goals: [],
+             teams: [],
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
              ]
@@ -61,6 +63,7 @@ describe Subscriptions::FundingOptions do
              accounts: [account, other_account],
              counterparties: [counterparty],
              goals: [goal],
+             teams: [],
              errors: []
            )
       end
@@ -74,6 +77,7 @@ describe Subscriptions::FundingOptions do
              accounts: [],
              counterparties: [],
              goals: [],
+             teams: [],
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
              ]
@@ -99,6 +103,19 @@ describe Subscriptions::FundingOptions do
           errors {
             path
             message
+          }
+          teams {
+            id
+            name
+            accounts {
+              id
+              counterparties {
+                id
+              }
+              goals {
+                id
+              }
+            }
           }
         }
       }
@@ -128,6 +145,7 @@ describe Subscriptions::FundingOptions do
                    'accountId' => account.id.to_s
                  }
                ],
+               'teams' => [],
                'errors' => [],
                'goals' => [{ 'id' => goal.id.to_s }]
              }
