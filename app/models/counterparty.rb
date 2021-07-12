@@ -77,6 +77,10 @@ class Counterparty < ApplicationRecord
 
   alias_attribute :nickname, :name
 
+  def self.for_user(user)
+    all.where(creator_id: user.id)
+  end
+
   def normalize_email
     self.email = email&.downcase
   end

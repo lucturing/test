@@ -26,6 +26,10 @@ module Types
     end
 
     field :counterparties, [Types::CounterpartyType], null: true
+    def counterparties
+      @object.counterparties.for_user(@context[:current_user])
+    end
+
     field :goals, [Types::GoalType], null: true
 
     field :product_name, String, null: true
