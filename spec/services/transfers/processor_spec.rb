@@ -282,7 +282,10 @@ RSpec.describe Transfers::Processor do
         )
       xfer.update(recurring_transfer: rt)
       expect(Canary::Feeder).to receive(:trigger)
-        .with('recurring_transfers.next_instance_checker', { id: rt.id })
+        .with(
+          'recurring_transfers.next_instance_checker',
+          { id: rt.id, async: true }
+        )
         .and_call_original
       subject.process
     end

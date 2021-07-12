@@ -75,9 +75,7 @@ class Counterparty < ApplicationRecord
   after_save :update_funding_options
   before_save :normalize_email
 
-  def nickname
-    name
-  end
+  alias_attribute :nickname, :name
 
   def normalize_email
     self.email = email&.downcase
