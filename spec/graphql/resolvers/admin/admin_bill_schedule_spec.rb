@@ -39,7 +39,7 @@ describe Resolvers::Admin::BillSchedule do
       2021-12-08
       2022-01-08
       2022-02-08
-    ]
+    ].map { |d| Date.parse(d) }
   end
 
   describe '#resolve' do
@@ -83,7 +83,9 @@ describe Resolvers::Admin::BillSchedule do
 
       it 'should return the expected response' do
         Timecop.freeze(bill.starts_on - 1.day) do
-          expect(response.data['adminBillSchedule']).to eq(expected_response)
+          expect(response.data['adminBillSchedule']).to eq(
+            expected_response.map(&:iso8601)
+          )
         end
       end
     end
