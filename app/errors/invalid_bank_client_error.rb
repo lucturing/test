@@ -1,0 +1,1 @@
+class InvalidBankClientError < StandardError; end

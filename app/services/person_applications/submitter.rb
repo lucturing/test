@@ -15,9 +15,8 @@ module PersonApplications
 
     delegate :user, to: :pa
 
-    def initialize(person_application:, submission_params: nil)
+    def initialize(person_application:)
       @pa = person_application
-      @submission_params = submission_params
       build_submission_params
     end
 
@@ -33,7 +32,7 @@ module PersonApplications
         pa.update(submitted_at: Time.current, external_id: response.data.id)
       else
         pa.update(submitted_at: Time.current)
-        raise ::Treasury::Errors::PersonApplicationError.new(response.data.to_h)
+        raise ::Treasury::Errors::PersonApplicationError.new(response.data)
       end
     end
 
@@ -46,25 +45,24 @@ module PersonApplications
     end
 
     def build_submission_params
-      @submission_params ||=
-        {
-          citizenship: user.profile.citizenship,
-          date_of_birth: user.profile.date_of_birth,
-          email_address: user.email,
-          first_name: user.profile.legal_first_name || user.first_name,
-          last_name: user.last_name,
-          middle_name: nil,
-          phone_number: user.phone_number,
-          physical_address: {
-            street_line_1: user.profile.street_address_1,
-            street_line_2: user.profile.street_address_2,
-            city: user.profile.city,
-            state: user.profile.state,
-            postal_code: user.profile.zipcode
-          },
-          tin: get_tin,
-          userdata: { user_id: user.id }
-        }
+      @submission_params = {
+        citizenship: user.profile.citizenship,
+        date_of_birth: user.profile.date_of_birth,
+        email_address: user.email,
+        first_name: user.profile.legal_first_name || user.first_name,
+        last_name: user.last_name,
+        middle_name: nil,
+        phone_number: user.phone_number,
+        physical_address: {
+          street_line_1: user.profile.street_address_1,
+          street_line_2: user.profile.street_address_2,
+          city: user.profile.city,
+          state: user.profile.state,
+          postal_code: user.profile.zipcode
+        },
+        tin: get_tin,
+        userdata: { user_id: user.id }
+      }
 
       if user.profile.mailing_street_address_1.present?
         @submission_params[:mailing_address] = {
@@ -80,9 +78,20 @@ module PersonApplications
     end
 
     def get_tin
-      user.profile.decrypted_ssn(
-        decrypter: Admin.system_account, reason: 'Person Application submittal'
-      )
+      case pa.bank_client
+      when Vault::Client::TP_FBO_KEY
+        user.profile.ssn_token
+      when Vault::Client::TP_MISER_KEY
+        user.profile.decrypted_ssn(
+          decrypter: Admin.system_account,
+          reason: 'Person Application submittal'
+        )
+      else
+        raise InvalidBankClientError,
+              "Cannot submit PersonApplication ##{pa.id}: '#{
+                pa.bank_client
+              }' is not a valid bank client."
+      end
     end
   end
 end

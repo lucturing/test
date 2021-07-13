@@ -4,7 +4,7 @@ module FboMigration
     class MissingOptIn < StandardError; end
     class ApplicationSubmitFailed < StandardError; end
 
-    attr_reader :errors, :address_changes
+    attr_reader :errors
 
     def initialize(miser_account:)
       @miser_account = miser_account
@@ -17,7 +17,7 @@ module FboMigration
     def process
       mark_migrations_started
       set_ssn_token_on_profile
-      check_addresses
+      update_addresses
       submit_person_applications
       submit_account_application
       schedule_team_creation
@@ -58,17 +58,26 @@ module FboMigration
       end
     end
 
-    def check_addresses
+    def update_addresses
       users.each do |u|
-        @address_changes << u if u.fbo_pending_migration.information_updated?
+        migration = u.fbo_pending_migration
+        if migration.information_updated?
+          u.profile.update!(**migration.address_fields)
+        end
       end
     end
 
     def submit_person_applications
-      if person_applications.empty?
-        pa_submitters.each(&:process)
-        @person_applications = pa_submitters.map(&:pa)
+      return unless person_applications.empty?
+
+      results = pa_submitters.map(&:process)
+      if results.include?(false)
+        raise ApplicationSubmitFailed,
+              "Person Application submission failed for users (#{
+                users.pluck(:id).join(', ')
+              })"
       end
+      @person_applications = pa_submitters.map(&:pa)
     end
 
     def submit_account_application
@@ -115,43 +124,9 @@ module FboMigration
             person_application:
               user.person_applications.create(
                 bank_client: Vault::Client::TP_FBO_KEY
-              ),
-            submission_params: pa_submission_params(user)
+              )
           )
         end
-    end
-
-    def pa_submission_params(user)
-      migration = user.fbo_pending_migration
-      address = OpenStruct.new(migration.address_fields)
-      {
-        citizenship: user.profile.citizenship,
-        date_of_birth: user.profile.date_of_birth,
-        email_address: user.email,
-        first_name: user.profile.legal_first_name || user.first_name,
-        last_name: user.last_name,
-        middle_name: nil,
-        phone_number: user.phone_number,
-        physical_address: {
-          street_line_1: address.street_address_1,
-          street_line_2: address.street_address_2,
-          city: address.city,
-          state: address.state,
-          postal_code: address.zipcode
-        },
-        tin: user.profile.ssn_token,
-        userdata: { user_id: user.id }
-      }.tap do |params|
-        if address.mailing_street_address_1.present?
-          params[:mailing_address] = {
-            street_line_1: address.mailing_street_address_1,
-            street_line_2: address.mailing_street_address_2,
-            city: address.mailing_city,
-            state: address.mailing_state,
-            postal_code: address.mailing_zipcode
-          }
-        end
-      end
     end
   end
 end

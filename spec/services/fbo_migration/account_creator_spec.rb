@@ -244,9 +244,27 @@ RSpec.describe FboMigration::AccountCreator do
           )
         end
 
-        it 'surfaces the users via #address_changes' do
-          subject.process
-          expect(subject.address_changes).to contain_exactly(user)
+        it 'updates the address on the users profile' do
+          expect { subject.process }.to(
+            change do
+              user.profile.reload.slice(
+                :city,
+                :state,
+                :street_address_1,
+                :zipcode
+              ).symbolize_keys
+            end.from(
+              city: 'Gumdrop Mountains',
+              state: 'Candyland',
+              street_address_1: 'Candy Cane Lane',
+              zipcode: '10101'
+            ).to(
+              city: 'Bozzzeman',
+              state: 'Montana',
+              street_address_1: 'Meow St',
+              zipcode: '10101'
+            )
+          )
         end
       end
     end
@@ -271,6 +289,25 @@ RSpec.describe FboMigration::AccountCreator do
         expect(subject.errors.first.to_s).to eq(
           described_class::SsnMismatchError.new(
             "User ##{user.id} has mismatched SSN last 4, aborting migration"
+          ).to_s
+        )
+      end
+    end
+
+    context 'with a failure for PersonApplication' do
+      before do
+        allow_any_instance_of(PersonApplications::Submitter).to receive(
+          :process
+        ).and_return(false)
+      end
+
+      it 'returns false with an error' do
+        expect(subject.process).to be false
+        expect(subject.errors.first.to_s).to eq(
+          described_class::ApplicationSubmitFailed.new(
+            "Person Application submission failed for users (#{user.id}, #{
+              partner.id
+            })"
           ).to_s
         )
       end
