@@ -220,6 +220,7 @@ RSpec.describe Cards::Updater do
           :count
         ).by(1)
         expect(subject.errors).to eq []
+        expect(card.activated_at).to_not eq nil
         expect(card.reload.status).to eq 'active'
       end
     end
