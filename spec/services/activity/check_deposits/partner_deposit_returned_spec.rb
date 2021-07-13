@@ -9,19 +9,23 @@ RSpec.describe Activity::CheckDeposits::PartnerDepositReturned do
     ActivityEvent.new(
       user: user,
       event: 'partner_deposit_returned',
-      meta: { id: check_deposit.id }
+      meta: {
+        id: check_deposit.id
+      }
     )
   end
   let(:check_deposit) do
     create :check_deposit,
-           creator: sansa, amount_in_cents: 3000, account: account
+           creator: sansa,
+           amount_in_cents: 3000,
+           account: account
   end
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
     it_behaves_like 'an activity that creates an alert' do
       let(:title) { 'Alert: Check deposit issue' }
-      let(:body) { "#{sansa.first_name}'s $30.00 check was returned." }
+      let(:body) { "#{sansa.first_name.possessive} $30.00 check was returned." }
       let(:source) { check_deposit }
       let(:meta) { event.meta.merge(grouping: 'check_deposit') }
     end
