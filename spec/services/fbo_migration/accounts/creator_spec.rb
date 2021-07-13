@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe FboMigration::AccountCreator do
+RSpec.describe FboMigration::Accounts::Creator do
   include ActiveJob::TestHelper
   before { ActiveJob::Base.queue_adapter = :test }
   let!(:user) do
@@ -348,7 +348,7 @@ RSpec.describe FboMigration::AccountCreator do
       it 'returns false with an error' do
         expect(subject.process).to be false
         expect(subject.errors.first.to_s).to eq(
-          FboMigration::AccountCreator::ApplicationSubmitFailed.new(
+          described_class::ApplicationSubmitFailed.new(
             "AccountApplication ##{application.id} was not submitted to TP."
           ).to_s
         )
