@@ -7,7 +7,7 @@ module Activity
         user.goals.select { |g| g.balance_in_cents > 0 }.map do |goal|
           goal.ledger_items.create!(
             credit_amount_in_cents: 0,
-            debit_amount_in_cents: goal.balance_in_cents,
+            debit_amount_in_cents: goal.balance_in_cents.abs,
             ending_balance_in_cents: 0,
             source: activity_event
           )
