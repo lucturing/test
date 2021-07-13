@@ -1,0 +1,96 @@
+puts 'HEMLO'
+RSpec.shared_context 'vault client', shared_context: :metadata do
+  let(:fbo_client) do
+    instance_double(
+      'Vault::Client',
+      person_application_api:
+        instance_double(
+          'Vault::Interfaces::Treasury::PersonApplication',
+          create: pa_create_response
+        ),
+      apply_api:
+        instance_double(
+          'Vault::Interfaces::Treasury::Apply',
+          create: apply_create_response, get: apply_get_response
+        ),
+      account_api:
+        instance_double(
+          'Vault::Interfaces::Treasury::Account',
+          get: account_get_response
+        )
+    )
+  end
+  let(:pa_create_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new({ status: 200, body: { id: SecureRandom.hex }.to_json })
+    )
+  end
+
+  let(:apply_create_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        {
+          status: 200,
+          body: {
+            id: 'tp-account-app-id',
+            status: 'pending',
+            account_id: 'tp-account-id',
+            bankdata: { 'kyc_person_status' => 'pending' }
+          }.to_json
+        }
+      )
+    )
+  end
+
+  let(:apply_get_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        {
+          status: 200,
+          body: {
+            id: 'tp-account-app-id',
+            status: Treasury::Utils::APPROVED_STATUS,
+            account_id: 'tp-account-id',
+            bankdata: {
+              'kyc_person_status' => Treasury::Utils::APPROVED_STATUS
+            }
+          }.to_json
+        }
+      )
+    )
+  end
+
+  let(:account_get_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        {
+          status: 200,
+          body: {
+            id: 'tp-account-id',
+            status: 'approved',
+            account_id: 'tp-account-id',
+            account_number: '12345678910',
+            name: 'Bananas McClane',
+            available_balance: 0,
+            funded: false,
+            locked: false,
+            account_type: 'joint-checking',
+            bankdata: {
+              'kyc_person_status' => Treasury::Utils::APPROVED_STATUS
+            }
+          }.to_json
+        }
+      )
+    )
+  end
+
+  before do
+    allow(Vault::Client).to receive(:new).with(
+      context: Vault::Client::TP_FBO_KEY
+    ).and_return(fbo_client)
+  end
+end
+
+RSpec.configure do |config|
+  config.include_context 'vault client', include_vault_client: true
+end

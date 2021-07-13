@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe FboMigration::Accounts::Creator do
+RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
   include ActiveJob::TestHelper
   before { ActiveJob::Base.queue_adapter = :test }
   let!(:user) do
@@ -28,63 +28,6 @@ RSpec.describe FboMigration::Accounts::Creator do
     Base64.encode64("#{user.id},#{partner.id}-personal_checking-fbo-1")
   end
 
-  let(:fbo_client) do
-    instance_double(
-      'Vault::Client',
-      person_application_api:
-        instance_double(
-          'Vault::Interfaces::Treasury::PersonApplication',
-          create: pa_success
-        ),
-      apply_api:
-        instance_double(
-          'Vault::Interfaces::Treasury::Apply',
-          create: apply_success
-        )
-    )
-  end
-  let(:pa_success) do
-    double(
-      :pa_success,
-      success?: true, data: double(:data, id: SecureRandom.hex)
-    )
-  end
-  let(:apply_success) do
-    double(
-      :apply_success,
-      success?: true,
-      status: 200,
-      data:
-        double(
-          :data,
-          id: 'tp-account-app-id',
-          status: Treasury::Utils::APPROVED_STATUS,
-          account_id: 'tp-account-id',
-          bankdata: { 'kyc_person_status' => Treasury::Utils::APPROVED_STATUS }
-        )
-    )
-  end
-  let(:tp_account) do
-    double(
-      :tp_account,
-      success?: true,
-      data:
-        double(
-          :data,
-          id: 'tp-account-id',
-          status: 'approved',
-          account_id: 'tp-account-id',
-          account_number: '12345678910',
-          name: 'Bananas McClane',
-          available_balance: 0,
-          funded: false,
-          locked: false,
-          account_type: 'joint-checking',
-          bankdata: { 'kyc_person_status' => Treasury::Utils::APPROVED_STATUS }
-        )
-    )
-  end
-
   before do
     [user, partner].each do |u|
       u.profile.update!(
@@ -97,10 +40,6 @@ RSpec.describe FboMigration::Accounts::Creator do
         zipcode: '10101'
       )
     end
-
-    allow(Vault::Client).to receive(:new).with(
-      context: Vault::Client::TP_FBO_KEY
-    ).and_return(fbo_client)
   end
 
   context 'with a miser account' do
@@ -168,7 +107,7 @@ RSpec.describe FboMigration::Accounts::Creator do
               { id: pa_success.data.id, roles: %w[owner signer] }
             ]
           }
-        ).and_return apply_success
+        ).and_return apply_create_response
 
         expect { subject.process }.to(change { AccountApplication.count }.by(1))
       end
@@ -188,13 +127,16 @@ RSpec.describe FboMigration::Accounts::Creator do
         it 'queues up a job to create a new team' do
           Timecop.freeze(Time.current) do
             expect { subject.process }.to enqueue_job(
-              FboMigration::TeamCreatorJob
-            ).at(2.minutes.from_now).with(
-              account_application_id: a_kind_of(Integer)
+              FboMigration::AccountApplicationUpdaterJob
+            ).at(30.seconds.from_now).with(
+              account_application_id: a_kind_of(Integer),
+              team_id: a_kind_of(Integer)
             )
 
             expect {
-              perform_enqueued_jobs(only: FboMigration::TeamCreatorJob)
+              perform_enqueued_jobs(
+                only: FboMigration::AccountApplicationUpdaterJob
+              )
             }.to raise_error(SafeJobRetryError)
           end
         end
@@ -211,7 +153,8 @@ RSpec.describe FboMigration::Accounts::Creator do
             expect { subject.process }.to enqueue_job(
               FboMigration::TeamCreatorJob
             ).at(2.minutes.from_now).with(
-              account_application_id: a_kind_of(Integer)
+              account_application_id: a_kind_of(Integer),
+              team_id: a_kind_of(Integer)
             )
 
             application.update!(account: account)

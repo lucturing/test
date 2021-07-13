@@ -1,13 +1,14 @@
 module FboMigration
   module Accounts
     class ApplicationChecker
-      attr_reader :account_application, :response, :account
+      attr_reader :account_application, :response, :account, :team
 
       delegate :vault_client, to: :account_application
       delegate :success?, to: :response
 
-      def initialize(account_application:, team_id: nil)
+      def initialize(account_application:, team_id:)
         @account_application = account_application
+        @team = Team.find_by(id: team_id)
       end
 
       ###########################################################################
@@ -83,6 +84,8 @@ module FboMigration
         account_application.users.map do |user|
           ::Accounts::OwnerAssigner.new(account: account, user: user).process
         end
+        FboMigration::Accounts::TeamAssigner.new(account: account, team: team)
+          .assign!
         account
       end
 

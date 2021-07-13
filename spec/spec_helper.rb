@@ -1,3 +1,7 @@
+path = File.join(__dir__, 'support', 'shared_contexts', '*.rb')
+puts path
+Dir[path].each { |file| require file }
+
 RSpec.configure do |config|
   config.run_all_when_everything_filtered = true
   config.filter_run focus: true

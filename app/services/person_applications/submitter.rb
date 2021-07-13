@@ -37,11 +37,11 @@ module PersonApplications
     end
 
     def valid_for_submission?
-      errors = []
+      @errors = []
       REQUIRED_FIELDS.map do |field|
-        errors << field if submission_params[field].in?([nil, '', {}])
+        @errors << field if submission_params[field].in?([nil, '', {}])
       end
-      !errors.present?
+      !@errors.present?
     end
 
     def build_submission_params

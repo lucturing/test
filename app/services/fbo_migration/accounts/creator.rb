@@ -5,7 +5,7 @@ module FboMigration
       class MissingOptIn < StandardError; end
       class ApplicationSubmitFailed < StandardError; end
 
-      attr_reader :errors
+      attr_reader :errors, :account_application
 
       def initialize(miser_account:)
         @miser_account = miser_account
@@ -24,7 +24,9 @@ module FboMigration
 
         if account_application_submitter.status ==
              Treasury::Utils::APPROVED_STATUS
-          # handle approved
+          FboMigration::Accounts::ApplicationChecker.new(
+            account_application: account_application, team_id: fbo_team.id
+          )
         else
           poll_for_application_approval
         end
@@ -42,14 +44,11 @@ module FboMigration
 
       private
 
-      attr_reader :miser_account,
-                  :users,
-                  :person_applications,
-                  :account_application
+      attr_reader :miser_account, :users, :person_applications
 
       def mark_migrations_started
         miser_account.start_migration_to!
-        miser_account.team.start_migration_to!
+        miser_account.team.start_migration_to!(to: fbo_team)
       end
 
       def set_ssn_token_on_profile
@@ -105,12 +104,6 @@ module FboMigration
         end
       end
 
-      def schedule_team_creation
-        FboMigration::TeamCreatorJob.set(wait: 2.minutes).perform_later(
-          account_application_id: account_application.id
-        )
-      end
-
       def account_application_submitter
         @account_application_submitter ||=
           FboMigration::Accounts::ApplicationSubmitter.new(
@@ -120,7 +113,10 @@ module FboMigration
       end
 
       def poll_for_application_approval
-        account_application_id: account_application.id
+        FboMigration::AccountApplicationUpdaterJob.set(wait: 30.seconds)
+          .perform_later(
+          account_application_id: account_application.id, team_id: fbo_team.id
+        )
       end
 
       def fbo_team
