@@ -10,7 +10,7 @@ module Types
           description: 'The number of days the bill reserve indexes to'
     field :card, Types::CardType, null: true
     def card
-      @object.cards.where(user: current_user).order(created_at: :desc).first
+      @object.cards.where(user: current_user).order(created_at: :desc).last
     end
 
     field :cards, [Types::CardType], null: true
