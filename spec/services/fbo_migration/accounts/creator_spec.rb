@@ -70,7 +70,7 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
             tin: user.profile.ssn_token,
             userdata: { user_id: user.id }
           }
-        ).and_return(pa_success)
+        ).and_return(pa_create_response)
 
         expect(fbo_client.person_application_api).to receive(:create).with(
           params: {
@@ -91,7 +91,7 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
             tin: partner.profile.ssn_token,
             userdata: { user_id: partner.id }
           }
-        ).and_return(pa_success)
+        ).and_return(pa_create_response)
 
         expect { subject.process }.to(change { PersonApplication.count }.by(2))
       end
@@ -100,11 +100,11 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
         expect(fbo_client.apply_api).to receive(:create).with(
           idempotency_key: idem_key,
           params: {
-            primary_person_application_id: pa_success.data.id,
+            primary_person_application_id: pa_create_response.data.id,
             product: AccountApplication::PRODUCT,
             person_applications: [
-              { id: pa_success.data.id, roles: %w[owner signer] },
-              { id: pa_success.data.id, roles: %w[owner signer] }
+              { id: pa_create_response.data.id, roles: %w[owner signer] },
+              { id: pa_create_response.data.id, roles: %w[owner signer] }
             ]
           }
         ).and_return apply_create_response
@@ -124,7 +124,23 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
       end
 
       context 'account doesnt exist yet' do
-        it 'queues up a job to create a new team' do
+        let(:apply_get_response) do
+          Vault::Responses::TreasuryPrime.new(
+            OpenStruct.new(
+              {
+                status: 200,
+                body: {
+                  id: nil,
+                  status: 'pending',
+                  account_id: nil,
+                  bankdata: { 'kyc_person_status' => 'pending' }
+                }.to_json
+              }
+            )
+          )
+        end
+
+        it 'raises a retry error' do
           Timecop.freeze(Time.current) do
             expect { subject.process }.to enqueue_job(
               FboMigration::AccountApplicationUpdaterJob
@@ -146,19 +162,19 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
         let(:application) do
           AccountApplication.find_by(idempotency_key: idem_key)
         end
-        let(:account) { create :account, :fbo, owners: [user, partner] }
 
         it 'queues up a job to create a new team' do
           Timecop.freeze(Time.current) do
             expect { subject.process }.to enqueue_job(
-              FboMigration::TeamCreatorJob
-            ).at(2.minutes.from_now).with(
+              FboMigration::AccountApplicationUpdaterJob
+            ).at(30.seconds.from_now).with(
               account_application_id: a_kind_of(Integer),
               team_id: a_kind_of(Integer)
             )
 
-            application.update!(account: account)
-            perform_enqueued_jobs(only: FboMigration::TeamCreatorJob)
+            perform_enqueued_jobs(
+              only: FboMigration::AccountApplicationUpdaterJob
+            )
 
             expect(user.teams.count).to eq 2
           end
@@ -168,11 +184,18 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
           Timecop.freeze(Time.current) do
             subject.process
 
-            application.update!(account: account)
-            perform_enqueued_jobs(only: FboMigration::TeamCreatorJob)
-
-            expect(miser_account.reload.migrated_to).to eq account
             expect(miser_account.team.reload.migrated_to).to be_kind_of(Team)
+
+            perform_enqueued_jobs(
+              only: FboMigration::AccountApplicationUpdaterJob
+            )
+
+            expect(miser_account.team.reload).to have_attributes(
+              feature_limited: true
+            )
+            expect(miser_account.reload.migrated_to).to have_attributes(
+              class: Account, status: 'approved'
+            )
           end
         end
       end

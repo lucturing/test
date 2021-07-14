@@ -1,4 +1,3 @@
-puts 'HEMLO'
 RSpec.shared_context 'vault client', shared_context: :metadata do
   let(:fbo_client) do
     instance_double(
@@ -49,8 +48,14 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
           status: 200,
           body: {
             id: 'tp-account-app-id',
-            status: Treasury::Utils::APPROVED_STATUS,
-            account_id: 'tp-account-id',
+            status:
+              if defined?(tp_apply_status)
+                tp_apply_status
+              else
+                Treasury::Utils::APPROVED_STATUS
+              end,
+            account_id:
+              defined?(tp_account_id) ? tp_account_id : 'tp-account-id',
             bankdata: {
               'kyc_person_status' => Treasury::Utils::APPROVED_STATUS
             }
