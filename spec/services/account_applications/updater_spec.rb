@@ -19,7 +19,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
 
     describe 'success' do
       let(:account) { create :account }
-      let(:status) { 'approved' }
+      let(:tp_apply_status) { 'approved' }
 
       before do
         expect(subject).to receive(
@@ -42,7 +42,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
           end
         end
 
-        context 'team specified on account application', :focus do
+        context 'team specified on account application' do
           let!(:team) { create :team }
           let!(:account_application) do
             create :account_application,
@@ -57,8 +57,6 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
           end
 
           context 'team has been migrated from another team' do
-            let(:team) { create :team }
-
             it 'adds the account to the existing team' do
               subject.process
               expect(account.reload.team).to eq team
@@ -176,7 +174,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
     end
 
     describe 'rejection' do
-      let(:status) { Treasury::Utils::REJECTED_STATUS }
+      let(:tp_apply_status) { Treasury::Utils::REJECTED_STATUS }
 
       context 'notifications skipped' do
         let(:account_application) do
@@ -199,7 +197,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
     end
 
     describe 'manual review' do
-      let(:status) { Treasury::Utils::MANUAL_REVIEW }
+      let(:tp_apply_status) { Treasury::Utils::MANUAL_REVIEW }
 
       context 'notifications skipped' do
         let(:account_application) do

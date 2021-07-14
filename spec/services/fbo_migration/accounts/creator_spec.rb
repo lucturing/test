@@ -7,6 +7,9 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
     create :user, :with_partner, :with_account, team_name: 'Awesome sauce'
   end
   let(:miser_account) { user.accounts.miser.first }
+  let!(:miser_team) do
+    create :team, accounts: [miser_account], members: [user, user.partner]
+  end
   let!(:partner) { user.partner }
 
   let!(:opt_in_info) do

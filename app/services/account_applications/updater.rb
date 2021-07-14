@@ -33,8 +33,6 @@ module AccountApplications
         kyc_status: data.bankdata&.fetch('kyc_person_status', {}) || {}
       )
 
-      binding.pry
-
       if data.status == Treasury::Utils::REJECTED_STATUS
         handle_rejection
       elsif data.status == Treasury::Utils::MANUAL_REVIEW
@@ -122,13 +120,13 @@ module AccountApplications
         account_id: account.id, status: Treasury::Utils::APPROVED_STATUS
       )
       account_application.users.map do |user|
-        Accounts::OwnerAssigner.new(account: account, user: user).process
-
-        unless account_application.skip_notifications
-          Notifications::Event.instrument(
-            Notifications::Event::ACCOUNT_APPROVED,
-            account_id: account.id, user_id: user.id
-          )
+        Accounts::OwnerAssigner.new(account: account, user: user).process.tap do
+          unless account_application.skip_notifications
+            Notifications::Event.instrument(
+              Notifications::Event::ACCOUNT_APPROVED,
+              account_id: account.id, user_id: user.id
+            )
+          end
         end
       end
 
@@ -138,10 +136,10 @@ module AccountApplications
           FboMigration::Accounts::TeamAssigner.new(account: account, team: team)
             .assign!
         else
-          pp({ team_id: team.id, account_id: account.id })
           updater =
             Teams::Updater.new(
-              team: team, accounts: [account], members: account.users
+              team,
+              accounts: [account], members: account.users
             )
           unless updater.update
             puts 'FAILERRROR'
