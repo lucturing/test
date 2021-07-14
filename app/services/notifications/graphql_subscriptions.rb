@@ -29,7 +29,7 @@ module Notifications
     end
 
     subscribe to: Notifications::Event::CARD_UPDATED do |payload|
-      trigger_accounts_update payload.user_id
+      trigger_accounts_update payload.user_id, payload.account_id
     end
 
     subscribe to: Notifications::Event::POSSIBLE_TRAN_MODIFIED do |payload|
