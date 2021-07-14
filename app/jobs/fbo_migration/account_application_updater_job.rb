@@ -9,9 +9,6 @@ module FboMigration
       FboMigration::Accounts::ApplicationChecker.new(
         account_application: application, team_id: team_id
       ).process
-
-      account = application.reload&.account
-      raise SafeJobRetryError unless account.present?
     end
   end
 end
