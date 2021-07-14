@@ -39,6 +39,7 @@ module Teams
 
     def add_accounts
       new_accounts = accounts - team.accounts
+      puts "accounts: #{new_accounts}"
       if new_accounts.map(&:team).any?
         errors << { accounts: 'cannot belong to multiple teams' }
         raise UpdateError

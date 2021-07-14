@@ -33,6 +33,8 @@ module AccountApplications
         kyc_status: data.bankdata&.fetch('kyc_person_status', {}) || {}
       )
 
+      binding.pry
+
       if data.status == Treasury::Utils::REJECTED_STATUS
         handle_rejection
       elsif data.status == Treasury::Utils::MANUAL_REVIEW
@@ -47,16 +49,28 @@ module AccountApplications
     end
 
     def handle_rejection
-      account_application.users.map do |u|
-        event_already_exists =
-          ActivityEvent.where(event: 'account_denied', user: u).select do |ae|
-            ae.meta['id'] == account_application.id
-          end.present?
+      # if this is running "silently" from the user perspective, alert SRE
 
-        next if event_already_exists
-        ActivityEvent.create(
-          event: 'account_denied', user: u, meta: { id: account_application.id }
+      if account_application.skip_notifications
+        Canary::Escalations::Sre.notify(
+          "AccountApplication #{
+            account_application.id
+          } rejected (user notifications are skipped)",
+          { account_application_id: account_application.id }
         )
+      else
+        account_application.users.map do |u|
+          event_already_exists =
+            ActivityEvent.where(event: 'account_denied', user: u)
+              .select { |ae| ae.meta['id'] == account_application.id }.present?
+
+          next if event_already_exists
+          ActivityEvent.create(
+            event: 'account_denied',
+            user: u,
+            meta: { id: account_application.id }
+          )
+        end
       end
     end
 
@@ -73,6 +87,16 @@ module AccountApplications
           )
         end
       end
+      # if this is running "silently" from the user perspective, alert SRE
+      if account_application.skip_notifications
+        Canary::Escalations::Sre.notify(
+          "AccountApplication #{
+            account_application.id
+          } in manual review (user notifications are skipped)",
+          { account_application_id: account_application.id }
+        )
+      end
+
       UpdaterJob.set(wait_until: 1.hour.from_now).perform_later(
         id: account_application.id
       )
@@ -100,10 +124,38 @@ module AccountApplications
       account_application.users.map do |user|
         Accounts::OwnerAssigner.new(account: account, user: user).process
 
-        Notifications::Event.instrument(
-          Notifications::Event::ACCOUNT_APPROVED,
-          account_id: account.id, user_id: user.id
-        )
+        unless account_application.skip_notifications
+          Notifications::Event.instrument(
+            Notifications::Event::ACCOUNT_APPROVED,
+            account_id: account.id, user_id: user.id
+          )
+        end
+      end
+
+      if account_application.team.present?
+        team = account_application.team
+        if team.migrated_from.present?
+          FboMigration::Accounts::TeamAssigner.new(account: account, team: team)
+            .assign!
+        else
+          pp({ team_id: team.id, account_id: account.id })
+          updater =
+            Teams::Updater.new(
+              team: team, accounts: [account], members: account.users
+            )
+          unless updater.update
+            puts 'FAILERRROR'
+            # TODO: notify SRE of team assignment error
+          end
+        end
+      else
+        primary_user = account.users.first
+        Teams::Creator.new(
+          name: primary_user.team_name,
+          accounts: [account],
+          members: account_application.users,
+          creator: primary_user
+        ).create
       end
       account
     end

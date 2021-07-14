@@ -21,14 +21,12 @@ module FboMigration
         update_addresses
         submit_person_applications
         submit_account_application
-        poll_for_application_approval
         feed_the_bird
         true
       rescue MissingOptIn,
              SsnMismatchError,
              ApplicationSubmitFailed,
-             Migratable::InvalidMigration,
-             ::Treasury::Errors::PersonApplicationError => e
+             Migratable::InvalidMigration => e
         errors << e
         false
       end
@@ -44,6 +42,7 @@ module FboMigration
                   miser_account.id
                 } already has a migration in progress."
         end
+        # We have no account yet, so to: is blank
         miser_account.start_migration_to!
         miser_account.team.start_migration_to!(to: fbo_team)
       end
@@ -82,6 +81,11 @@ module FboMigration
                 })"
         end
         @person_applications = pa_submitters.map(&:pa)
+      rescue ::Treasury::Errors::PersonApplicationError => e
+        raise ApplicationSubmitFailed,
+              "Person Application submission failed for users (#{
+                users.pluck(:id).join(', ')
+              }): #{e}"
       end
 
       def submit_account_application
@@ -95,25 +99,20 @@ module FboMigration
 
         unless account_application_submitter.success?
           raise ApplicationSubmitFailed,
-                "AccountApplication ##{
-                  account_application.id
-                } was not submitted to TP."
+                account_application_submitter.errors.flat_map(&:values).join(
+                  ', '
+                )
         end
       end
 
       def account_application_submitter
         @account_application_submitter ||=
-          FboMigration::Accounts::ApplicationSubmitter.new(
-            user_pa: person_applications.first,
-            partner_pa: person_applications.last
+          AccountApplications::Submitter.new(
+            user_application: person_applications.first,
+            partner_application: person_applications.last,
+            team_id: fbo_team.id,
+            skip_notifications: true
           )
-      end
-
-      def poll_for_application_approval
-        FboMigration::AccountApplicationUpdaterJob.set(wait: 30.seconds)
-          .perform_later(
-          account_application_id: account_application.id, team_id: fbo_team.id
-        )
       end
 
       def fbo_team

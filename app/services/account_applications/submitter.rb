@@ -1,19 +1,129 @@
 module AccountApplications
   class Submitter
-    attr_reader :user_application,
-                :partner_application,
-                :account_application,
-                :errors,
-                :response,
-                :retry_count,
-                :account
+    attr_reader :account_application, :errors, :response
 
-    def initialize(user_application:, partner_application:)
+    def initialize(
+      user_application:,
+      partner_application:,
+      team_id: nil,
+      skip_notifications: false
+    )
       @user_application = user_application
       @partner_application = partner_application
-      @retry_count = 0
+      @team_id = team_id
+      @skip_notifications = skip_notifications
       @errors = []
-      build_app
+    end
+
+    def valid?
+      validate
+      errors.blank?
+    end
+
+    def status
+      account_application&.status
+    end
+
+    def success?
+      account_application.tp_id.present?
+    end
+
+    def process
+      return false unless valid?
+
+      unless account_application.save
+        log_creation_failure
+        return false
+      end
+
+      schedule_canary_monitoring
+      submit_account_application
+      success?
+    end
+
+    def account_application
+      @account_application ||=
+        AccountApplication.new(
+          user_ids: [user.id, partner.id].compact,
+          status: 'pending',
+          product: AccountApplication::PRODUCT,
+          bank_client: user_application.bank_client,
+          person_application_ids: [user_application.id, partner_application.id],
+          skip_notifications: skip_notifications,
+          team_id: team_id
+        )
+    end
+
+    private
+
+    attr_reader :user_application,
+                :partner_application,
+                :skip_notifications,
+                :team_id
+
+    def submit_account_application
+      retry_count = 0
+      while account_application.tp_id.nil? && retry_count <= 5
+        @response =
+          account_application.vault_client.apply_api.create(
+            idempotency_key: account_application.idempotency_key,
+            params: submission_params
+          )
+        if response.success? && response.data.id
+          handle_success
+        else
+          log_api_failure
+          retry_count += 1
+        end
+      end
+      if !response.success?
+        errors <<
+          {
+            account_application:
+              "AccountApplication #{
+                account_application.id
+              } could not be created via API: Received status #{
+                response.status
+              }, body #{response.data.to_h}"
+          }
+      end
+    end
+
+    def schedule_canary_monitoring
+      Canary::Feeder.trigger(
+        'account_applications.submission_checker',
+        {
+          id: account_application.id,
+          async: true,
+          wait_until: 5.minutes.from_now
+        }
+      )
+    end
+
+    def log_api_failure
+      ErrorLog.create(
+        source: account_application,
+        data: response.to_h,
+        location: "#{self.class.name}#process",
+        message: 'application_submission_failed'
+      )
+    end
+
+    def log_creation_failure
+      errors <<
+        {
+          account_application:
+            "could not be saved: #{
+              account_application.errors.full_messages.join(', ')
+            }"
+        }
+
+      ErrorLog.create(
+        source: account_application,
+        data: { user_id: user.id, partner_id: partner.id },
+        location: "#{self.class.name}#process",
+        message: 'application_creation_failed'
+      )
     end
 
     def user
@@ -25,68 +135,23 @@ module AccountApplications
     end
 
     def validate
-      if user
-        all_have_ids =
-          account_application.person_applications.select do |pa|
-            pa.external_id.to_s.present?
-          end.count == account_application.person_applications.count
-        unless all_have_ids
-          @errors << { user: 'does not have a valid person application id' }
-        end
-      else
-        @errors << { user: 'must be present' }
+      return if @validated
+
+      unless [user, partner].all?(&:present?)
+        errors << { user: 'must be present' }
       end
-    end
 
-    def process
-      validate
+      unless account_application.person_applications.all? do |pa|
+               pa.external_id.present?
+             end
+        errors << { user: 'missing valid person application id' }
+      end
 
-      # In case of re-processing
       if account_application&.persisted? && account_application.tp_id
-        @errors << { account_application: 'was already submitted' }
+        errors << { account_application: 'was already submitted' }
       end
 
-      return nil if errors.present?
-
-      account_application.save
-
-      unless account_application.persisted?
-        ErrorLog.create(
-          source: account_application,
-          data: { user_id: user.id, partner_id: partner.id },
-          location: "#{self.class.name}#process",
-          message: 'application_creation_failed'
-        )
-        return nil
-      end
-
-      Canary::Feeder.trigger(
-        'account_applications.submission_checker',
-        {
-          id: account_application.id,
-          async: true,
-          wait_until: 5.minutes.from_now
-        }
-      )
-
-      while account_application.tp_id.nil? && retry_count <= 5
-        @response =
-          account_application.vault_client.apply_api.create(
-            idempotency_key: account_application.idempotency_key,
-            params: submission_params
-          )
-        if response.success? && response.data.id
-          handle_success
-        else
-          ErrorLog.create(
-            source: account_application,
-            data: response.to_h,
-            location: "#{self.class.name}#process",
-            message: 'application_submission_failed'
-          )
-          @retry_count += 1
-        end
-      end
+      @validated = true
     end
 
     def handle_success
@@ -110,17 +175,6 @@ module AccountApplications
             { id: app.external_id, roles: %w[owner signer] }
           end
       }
-    end
-
-    def build_app
-      @account_application =
-        AccountApplication.new(
-          user_ids: [user.id, partner.id].compact,
-          status: 'pending',
-          product: AccountApplication::PRODUCT,
-          bank_client: user_application.bank_client,
-          person_application_ids: [user_application.id, partner_application.id]
-        )
     end
   end
 end

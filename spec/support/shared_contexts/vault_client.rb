@@ -32,8 +32,14 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
           status: 200,
           body: {
             id: 'tp-account-app-id',
-            status: 'pending',
-            account_id: 'tp-account-id',
+            status:
+              if defined?(tp_apply_status)
+                tp_apply_status
+              else
+                Treasury::Utils::APPROVED_STATUS
+              end,
+            account_id:
+              defined?(tp_account_id) ? tp_account_id : 'tp-account-id',
             bankdata: { 'kyc_person_status' => 'pending' }
           }.to_json
         }
@@ -89,11 +95,7 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
     )
   end
 
-  before do
-    allow(Vault::Client).to receive(:new).with(
-      context: Vault::Client::TP_FBO_KEY
-    ).and_return(fbo_client)
-  end
+  before { allow(Vault::Client).to receive(:new).and_return(fbo_client) }
 end
 
 RSpec.configure do |config|

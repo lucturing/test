@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_07_12_165516) do
+ActiveRecord::Schema.define(version: 2021_07_14_185226) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -44,6 +44,8 @@ ActiveRecord::Schema.define(version: 2021_07_12_165516) do
     t.jsonb "kyc_status", default: {}, null: false
     t.string "bank_client", default: "miser", null: false
     t.text "person_application_ids", default: [], null: false, array: true
+    t.integer "team_id"
+    t.boolean "skip_notifications", default: false
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"

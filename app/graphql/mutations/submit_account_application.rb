@@ -77,6 +77,8 @@ module Mutations
           user_application: user.last_person_application,
           partner_application: partner.last_person_application
         )
+      # for example add team_id here
+
       submitter.process
       account_app = submitter.account_application
 

@@ -33,11 +33,15 @@
 #  index_account_applications_on_user_ids                (user_ids) USING gin
 #
 
+# add team_id to AA so we know which team to plop it on
+# Need a "no notify" flag for system operations that the user shouldn't get the "WELCOME LOL" info
+
 class AccountApplication < ApplicationRecord
   PRODUCT = 'personal_checking'
 
   has_one :account
   belongs_to :archiver, class_name: 'Admin', optional: true
+  belongs_to :team, optional: true
   delegate :profile, to: :user
 
   scope :not_demo, -> { where(demo: false) }

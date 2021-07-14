@@ -123,61 +123,9 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
         )
       end
 
-      context 'account doesnt exist yet' do
-        let(:apply_get_response) do
-          Vault::Responses::TreasuryPrime.new(
-            OpenStruct.new(
-              {
-                status: 200,
-                body: {
-                  id: nil,
-                  status: 'pending',
-                  account_id: nil,
-                  bankdata: { 'kyc_person_status' => 'pending' }
-                }.to_json
-              }
-            )
-          )
-        end
-
-        it 'raises a retry error' do
-          Timecop.freeze(Time.current) do
-            expect { subject.process }.to enqueue_job(
-              FboMigration::AccountApplicationUpdaterJob
-            ).at(30.seconds.from_now).with(
-              account_application_id: a_kind_of(Integer),
-              team_id: a_kind_of(Integer)
-            )
-
-            expect {
-              perform_enqueued_jobs(
-                only: FboMigration::AccountApplicationUpdaterJob
-              )
-            }.to raise_error(SafeJobRetryError)
-          end
-        end
-      end
-
       context 'account gets created' do
         let(:application) do
           AccountApplication.find_by(idempotency_key: idem_key)
-        end
-
-        it 'queues up a job to create a new team' do
-          Timecop.freeze(Time.current) do
-            expect { subject.process }.to enqueue_job(
-              FboMigration::AccountApplicationUpdaterJob
-            ).at(30.seconds.from_now).with(
-              account_application_id: a_kind_of(Integer),
-              team_id: a_kind_of(Integer)
-            )
-
-            perform_enqueued_jobs(
-              only: FboMigration::AccountApplicationUpdaterJob
-            )
-
-            expect(user.teams.count).to eq 2
-          end
         end
 
         it 'properly records migration once job runs successfully' do
@@ -186,15 +134,15 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
 
             expect(miser_account.team.reload.migrated_to).to be_kind_of(Team)
 
-            perform_enqueued_jobs(
-              only: FboMigration::AccountApplicationUpdaterJob
-            )
+            perform_enqueued_jobs(only: AccountApplications::UpdaterJob)
 
             expect(miser_account.team.reload).to have_attributes(
               feature_limited: true
             )
             expect(miser_account.reload.migrated_to).to have_attributes(
-              class: Account, status: 'approved'
+              class: Account,
+              status: 'approved',
+              team: miser_account.team.migrated_to
             )
           end
         end
@@ -280,42 +228,41 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
     end
 
     context 'with a TP error for PersonApplication' do
-      let(:pa_fail) do
-        double(
-          :pa_fail,
-          success?: false, to_h: { success: false }, data: { success: false }
+      let(:pa_create_response) do
+        Vault::Responses::TreasuryPrime.new(
+          OpenStruct.new({ status: 500, body: { so: :sad }.to_json })
         )
-      end
-      before do
-        allow(fbo_client.person_application_api).to receive(:create).and_return(
-          pa_fail
-        )
-      end
-
-      it 'returns false with an error' do
-        expect(subject.process).to be false
-        expect(subject.errors.first.to_s).to eq(
-          Treasury::Errors::PersonApplicationError.new(pa_fail.to_h).to_s
-        )
-      end
-    end
-
-    context 'with a TP error for AccountApplication' do
-      let(:application) do
-        AccountApplication.find_by(idempotency_key: idem_key)
-      end
-      let(:apply_fail) do
-        double(:apply_fail, success?: false, to_h: { success: false })
-      end
-      before do
-        allow(fbo_client.apply_api).to receive(:create).and_return(apply_fail)
       end
 
       it 'returns false with an error' do
         expect(subject.process).to be false
         expect(subject.errors.first.to_s).to eq(
           described_class::ApplicationSubmitFailed.new(
-            "AccountApplication ##{application.id} was not submitted to TP."
+            "Person Application submission failed for users (#{user.id}, #{
+              partner.id
+            }): {:so=>\"sad\"}"
+          ).to_s
+        )
+      end
+    end
+
+    context 'with a TP error for AccountApplication' do
+      let(:apply_create_response) do
+        Vault::Responses::TreasuryPrime.new(
+          OpenStruct.new({ status: 500, body: { oh: :no }.to_json })
+        )
+      end
+      let(:application) do
+        AccountApplication.find_by(idempotency_key: idem_key)
+      end
+
+      it 'returns false with an error' do
+        expect(subject.process).to be false
+        expect(subject.errors.first.to_s).to eq(
+          described_class::ApplicationSubmitFailed.new(
+            "AccountApplication #{
+              AccountApplication.last.id
+            } could not be created via API: Received status 500, body {:oh=>\"no\"}"
           ).to_s
         )
       end

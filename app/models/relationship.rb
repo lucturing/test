@@ -62,18 +62,5 @@ class Relationship < ApplicationRecord
     end
   end
 
-  def upsert_team
-    existing_team = primary_user.teams.first
-    team_name = existing_team&.name || primary_user.team_name
-
-    if team_name.present?
-      Teams::Upserter.new(
-        existing_team,
-        name: team_name,
-        accounts: primary_user.accounts,
-        members: users,
-        creator: primary_user
-      ).upsert
-    end
-  end
+  def upsert_team; end
 end
