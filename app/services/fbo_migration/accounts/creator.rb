@@ -21,16 +21,7 @@ module FboMigration
         update_addresses
         submit_person_applications
         submit_account_application
-
-        if account_application_submitter.status ==
-             Treasury::Utils::APPROVED_STATUS
-          FboMigration::Accounts::ApplicationChecker.new(
-            account_application: account_application, team_id: fbo_team.id
-          )
-        else
-          poll_for_application_approval
-        end
-
+        poll_for_application_approval
         feed_the_bird
         true
       rescue MissingOptIn,
@@ -47,6 +38,12 @@ module FboMigration
       attr_reader :miser_account, :users, :person_applications
 
       def mark_migrations_started
+        if miser_account.migration_to_started?
+          raise Migratable::InvalidMigration,
+                "Account #{
+                  miser_account.id
+                } already has a migration in progress."
+        end
         miser_account.start_migration_to!
         miser_account.team.start_migration_to!(to: fbo_team)
       end

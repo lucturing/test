@@ -17,7 +17,6 @@ module FboMigration
         end
         monitor_submission
         submit_application
-        jorb
         success?
       end
 
@@ -110,12 +109,6 @@ module FboMigration
             retry_count += 1
           end
         end
-      end
-
-      def jorb
-        # FboMigration::AccountApplicationUpdaterJob.perform_later(
-        #   id: account_application.id
-        # )
       end
 
       def user
