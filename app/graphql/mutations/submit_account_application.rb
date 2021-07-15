@@ -2,11 +2,16 @@ module Mutations
   class SubmitAccountApplication < BaseMutation
     description 'Creates an account application for the logged in user'
 
+    argument :team_id,
+             ID,
+             required: false,
+             description: 'Optional ID of the team to place account in'
+
     field :account_application, Types::AccountApplicationType, null: true
     field :onboarding_status, String, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve
+    def resolve(team_id: nil)
       unless current_user
         return(
           OpenStruct.new(
@@ -75,9 +80,9 @@ module Mutations
       submitter =
         AccountApplications::Submitter.new(
           user_application: user.last_person_application,
-          partner_application: partner.last_person_application
+          partner_application: partner.last_person_application,
+          team_id: team_id
         )
-      # for example add team_id here
 
       submitter.process
       account_app = submitter.account_application
