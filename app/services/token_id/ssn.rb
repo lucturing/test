@@ -1,4 +1,7 @@
 module TokenId
+  # This is a utility class; SSNs should not be sent to the platform directly
+  # so if you find yourself using it in production code, ask yourself (and others)
+  # if this is a bad idea
   class Ssn
     class TokenizationFailure < StandardError; end
     def self.tokenize(ssn)

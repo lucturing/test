@@ -26,7 +26,6 @@ class Relationship < ApplicationRecord
 
   after_create :generate_categories
   after_commit :hive_subscribe, if: :should_update_hive?
-  after_commit :upsert_team
   after_commit :touch_users
 
   class << self
@@ -61,6 +60,4 @@ class Relationship < ApplicationRecord
       Users::HiveSubscribeJob.perform_later(id: user_id)
     end
   end
-
-  def upsert_team; end
 end

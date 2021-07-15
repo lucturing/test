@@ -22,7 +22,6 @@
 #  creator_id               :integer          not null
 #  deleter_id               :integer
 #  external_account_id      :string
-#  original_object_id       :integer
 #  tp_id                    :string
 #
 # Indexes

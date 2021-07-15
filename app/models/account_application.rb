@@ -13,12 +13,14 @@
 #  response               :string
 #  response_status_code   :string
 #  response_timestamp     :datetime
+#  skip_notifications     :boolean          default(FALSE)
 #  status                 :string           default("pending"), not null
 #  user_ids               :text             is an Array
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
 #  account_id             :integer
 #  archiver_id            :integer
+#  team_id                :integer
 #  tp_id                  :string
 #
 # Indexes
@@ -32,9 +34,6 @@
 #  index_account_applications_on_status                  (status)
 #  index_account_applications_on_user_ids                (user_ids) USING gin
 #
-
-# add team_id to AA so we know which team to plop it on
-# Need a "no notify" flag for system operations that the user shouldn't get the "WELCOME LOL" info
 
 class AccountApplication < ApplicationRecord
   PRODUCT = 'personal_checking'

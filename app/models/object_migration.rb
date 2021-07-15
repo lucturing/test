@@ -12,6 +12,11 @@
 #  from_id      :integer
 #  to_id        :integer
 #
+# Indexes
+#
+#  index_object_migrations_on_from_id_and_from_type  (from_id,from_type) UNIQUE
+#  index_object_migrations_on_to_id_and_to_type      (to_id,to_type) UNIQUE
+#
 class ObjectMigration < ApplicationRecord
   belongs_to :from, polymorphic: true
   belongs_to :to, polymorphic: true, optional: true
