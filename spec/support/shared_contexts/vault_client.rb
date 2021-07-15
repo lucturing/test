@@ -1,5 +1,5 @@
 RSpec.shared_context 'vault client', shared_context: :metadata do
-  let(:fbo_client) do
+  let(:vault_client) do
     instance_double(
       'Vault::Client',
       person_application_api:
@@ -10,7 +10,8 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
       apply_api:
         instance_double(
           'Vault::Interfaces::Treasury::Apply',
-          create: apply_create_response, get: apply_get_response
+          create: apply_create_response,
+          get: apply_get_response
         ),
       account_api:
         instance_double(
@@ -19,6 +20,7 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
         )
     )
   end
+
   let(:pa_create_response) do
     Vault::Responses::TreasuryPrime.new(
       OpenStruct.new({ status: 200, body: { id: SecureRandom.hex }.to_json })
@@ -40,7 +42,9 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
               end,
             account_id:
               defined?(tp_account_id) ? tp_account_id : 'tp-account-id',
-            bankdata: { 'kyc_person_status' => 'pending' }
+            bankdata: {
+              'kyc_person_status' => 'pending'
+            }
           }.to_json
         }
       )
@@ -95,7 +99,7 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
     )
   end
 
-  before { allow(Vault::Client).to receive(:new).and_return(fbo_client) }
+  before { allow(Vault::Client).to receive(:new).and_return(vault_client) }
 end
 
 RSpec.configure do |config|

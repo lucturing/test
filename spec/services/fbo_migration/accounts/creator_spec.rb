@@ -54,53 +54,63 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
       end
 
       it 'creates & submits person applications for account users' do
-        expect(fbo_client.person_application_api).to receive(:create).with(
-          params: {
-            citizenship: user.profile.citizenship,
-            date_of_birth: user.profile.date_of_birth,
-            email_address: user.email,
-            first_name: user.first_name,
-            last_name: user.last_name,
-            middle_name: nil,
-            phone_number: user.phone_number,
-            physical_address: {
-              street_line_1: opt_in_info.first.street_address_1,
-              street_line_2: opt_in_info.first.street_address_2,
-              city: opt_in_info.first.city,
-              state: opt_in_info.first.state,
-              postal_code: opt_in_info.first.zipcode
+        expect(vault_client.person_application_api).to receive(:create)
+          .with(
+            params: {
+              citizenship: user.profile.citizenship,
+              date_of_birth: user.profile.date_of_birth,
+              email_address: user.email,
+              first_name: user.first_name,
+              last_name: user.last_name,
+              middle_name: nil,
+              phone_number: user.phone_number,
+              physical_address: {
+                street_line_1: opt_in_info.first.street_address_1,
+                street_line_2: opt_in_info.first.street_address_2,
+                city: opt_in_info.first.city,
+                state: opt_in_info.first.state,
+                postal_code: opt_in_info.first.zipcode
+              },
+              tin: user.profile.ssn_token,
+              userdata: {
+                user_id: user.id
+              }
             },
-            tin: user.profile.ssn_token,
-            userdata: { user_id: user.id }
-          }
-        ).and_return(pa_create_response)
+            proxy: true
+          )
+          .and_return(pa_create_response)
 
-        expect(fbo_client.person_application_api).to receive(:create).with(
-          params: {
-            citizenship: partner.profile.citizenship,
-            date_of_birth: partner.profile.date_of_birth,
-            email_address: partner.email,
-            first_name: partner.first_name,
-            last_name: partner.last_name,
-            middle_name: nil,
-            phone_number: partner.phone_number,
-            physical_address: {
-              street_line_1: opt_in_info.last.street_address_1,
-              street_line_2: opt_in_info.last.street_address_2,
-              city: opt_in_info.last.city,
-              state: opt_in_info.last.state,
-              postal_code: opt_in_info.last.zipcode
+        expect(vault_client.person_application_api).to receive(:create)
+          .with(
+            params: {
+              citizenship: partner.profile.citizenship,
+              date_of_birth: partner.profile.date_of_birth,
+              email_address: partner.email,
+              first_name: partner.first_name,
+              last_name: partner.last_name,
+              middle_name: nil,
+              phone_number: partner.phone_number,
+              physical_address: {
+                street_line_1: opt_in_info.last.street_address_1,
+                street_line_2: opt_in_info.last.street_address_2,
+                city: opt_in_info.last.city,
+                state: opt_in_info.last.state,
+                postal_code: opt_in_info.last.zipcode
+              },
+              tin: partner.profile.ssn_token,
+              userdata: {
+                user_id: partner.id
+              }
             },
-            tin: partner.profile.ssn_token,
-            userdata: { user_id: partner.id }
-          }
-        ).and_return(pa_create_response)
+            proxy: true
+          )
+          .and_return(pa_create_response)
 
         expect { subject.process }.to(change { PersonApplication.count }.by(2))
       end
 
       it 'creates & submits an account application for account users' do
-        expect(fbo_client.apply_api).to receive(:create).with(
+        expect(vault_client.apply_api).to receive(:create).with(
           idempotency_key: idem_key,
           params: {
             primary_person_application_id: pa_create_response.data.id,
@@ -118,11 +128,13 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
       it 'marks the account & team migrations started' do
         expect { subject.process }.to(
           change do
-            [
-              miser_account.migration_to_started?,
-              miser_account.team.migration_to_started?
-            ]
-          end.from([false, false]).to([true, true])
+              [
+                miser_account.migration_to_started?,
+                miser_account.team.migration_to_started?
+              ]
+            end
+            .from([false, false])
+            .to([true, true])
         )
       end
 
@@ -164,23 +176,24 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
         it 'updates the address on the users profile' do
           expect { subject.process }.to(
             change do
-              user.profile.reload.slice(
-                :city,
-                :state,
-                :street_address_1,
-                :zipcode
-              ).symbolize_keys
-            end.from(
-              city: 'Gumdrop Mountains',
-              state: 'Candyland',
-              street_address_1: 'Candy Cane Lane',
-              zipcode: '10101'
-            ).to(
-              city: 'Bozzzeman',
-              state: 'Montana',
-              street_address_1: 'Meow St',
-              zipcode: '10101'
-            )
+                user
+                  .profile
+                  .reload
+                  .slice(:city, :state, :street_address_1, :zipcode)
+                  .symbolize_keys
+              end
+              .from(
+                city: 'Gumdrop Mountains',
+                state: 'Candyland',
+                street_address_1: 'Candy Cane Lane',
+                zipcode: '10101'
+              )
+              .to(
+                city: 'Bozzzeman',
+                state: 'Montana',
+                street_address_1: 'Meow St',
+                zipcode: '10101'
+              )
           )
         end
       end

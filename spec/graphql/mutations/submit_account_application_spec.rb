@@ -90,8 +90,7 @@ describe Mutations::SubmitAccountApplication do
       )
     end
 
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation submitAccountApplication($input: SubmitAccountApplicationInput!) {
         submitAccountApplication(input: $input) {
           accountApplication {
@@ -106,7 +105,6 @@ describe Mutations::SubmitAccountApplication do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(mutation_string, variables: { input: {} }, context: ctx)

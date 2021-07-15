@@ -27,7 +27,11 @@ module PersonApplications
     def process
       return false if pa.external_id
       return false unless valid_for_submission?
-      response = client.person_application_api.create(params: submission_params)
+      response =
+        client.person_application_api.create(
+          params: submission_params,
+          proxy: needs_proxy?
+        )
       if response.success? && response.data&.id
         pa.update(submitted_at: Time.current, external_id: response.data.id)
       else
@@ -60,8 +64,10 @@ module PersonApplications
           state: user.profile.state,
           postal_code: user.profile.zipcode
         },
-        tin: get_tin,
-        userdata: { user_id: user.id }
+        tin: tin,
+        userdata: {
+          user_id: user.id
+        }
       }
 
       if user.profile.mailing_street_address_1.present?
@@ -77,21 +83,17 @@ module PersonApplications
       @submission_params
     end
 
-    def get_tin
-      case pa.bank_client
-      when Vault::Client::TP_FBO_KEY
-        user.profile.ssn_token
-      when Vault::Client::TP_MISER_KEY
-        user.profile.decrypted_ssn(
-          decrypter: Admin.system_account,
-          reason: 'Person Application submittal'
-        )
-      else
-        raise InvalidBankClientError,
-              "Cannot submit PersonApplication ##{pa.id}: '#{
-                pa.bank_client
-              }' is not a valid bank client."
-      end
+    def needs_proxy?
+      !tin.match? /\d{9}/
+    end
+
+    def tin
+      @tin ||=
+        user.profile.ssn_token ||
+          user.profile.decrypted_ssn(
+            decrypter: Admin.system_account,
+            reason: 'Person Application submittal'
+          )
     end
   end
 end

@@ -45,6 +45,7 @@ module FboMigration
                   miser_account.id
                 } already has a migration in progress."
         end
+
         # We have no account yet, so to: is blank
         miser_account.start_migration_to!
         miser_account.team.start_migration_to!(to: fbo_team)
@@ -102,9 +103,10 @@ module FboMigration
 
         unless account_application_submitter.success?
           raise ApplicationSubmitFailed,
-                account_application_submitter.errors.flat_map(&:values).join(
-                  ', '
-                )
+                account_application_submitter
+                  .errors
+                  .flat_map(&:values)
+                  .join(', ')
         end
       end
 
