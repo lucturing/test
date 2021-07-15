@@ -26,7 +26,7 @@ RSpec.describe Activity::CheckDeposits::PartnerDepositError do
     it_behaves_like 'an activity that creates an alert' do
       let(:title) { 'Alert: Check image error' }
       let(:body) do
-        "There was an error with #{sansa.first_name}'s $30.00 check image."
+        "There was an error with #{sansa.first_name.possessive} $30.00 check image."
       end
       let(:source) { check_deposit }
       let(:meta) { event.meta.merge(grouping: 'check_deposit') }
