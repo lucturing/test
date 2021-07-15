@@ -63,7 +63,8 @@ FactoryBot.define do
     end
     status { 'submitted' }
     mask { 1111 }
-    bank_client { Vault::Client::TP_FBO_KEY }
+    bank_client { Vault::Client::TP_MISER_KEY }
+
     after(:build) do |a, e|
       u = create(:user, pfm_user: create(:pfm_user))
       p = create(:user, pfm_user: create(:pfm_user))

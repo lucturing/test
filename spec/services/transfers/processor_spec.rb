@@ -1,8 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Processor do
-  let(:account) { create(:account) }
-  let(:account_2) { create(:account) }
+  let(:account) { create(:account, bank_client: 'fbo') }
+  let(:account_2) { create(:account, bank_client: 'fbo') }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let(:goal) { create(:goal, creator: user, account: account) }
