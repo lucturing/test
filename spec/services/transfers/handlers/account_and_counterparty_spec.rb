@@ -3,9 +3,7 @@ require 'rails_helper'
 RSpec.describe Transfers::Handlers::AccountAndCounterparty do
   let(:account) { create(:account, tp_id: '321cba') }
   let(:user) { account.users.first }
-  let(:cp) do
-    create(:counterparty, creator: user, tp_id: 'abc123', account: account)
-  end
+  let(:cp) { create(:counterparty, creator: user, account: account) }
 
   let!(:xfer) do
     Transfer.create(
@@ -116,7 +114,7 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
         {
           account_id: '321cba',
           amount: '100.00',
-          counterparty_id: 'abc123',
+          counterparty_id: cp.external_keys.last.token,
           direction: 'credit',
           sec_code: Transfer::DEFAULT_SEC_CODE,
           service: 'standard'
@@ -130,7 +128,7 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
         {
           account_id: '321cba',
           amount: '100.00',
-          counterparty_id: 'abc123',
+          counterparty_id: cp.external_keys.last.token,
           direction: 'debit',
           sec_code: Transfer::DEFAULT_SEC_CODE,
           service: 'standard'

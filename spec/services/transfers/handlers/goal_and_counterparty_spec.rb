@@ -4,7 +4,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
   let(:account) { create(:account, tp_id: '321cba') }
   let(:user) { account.users.first }
   let(:goal) { create(:goal, account: account, creator: user) }
-  let(:cp) { create(:counterparty, creator: user, tp_id: 'abc123') }
+  let(:cp) { create(:counterparty, creator: user) }
 
   let!(:xfer) do
     Transfer.create(
@@ -86,7 +86,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
         {
           account_id: '321cba',
           amount: '100.00',
-          counterparty_id: 'abc123',
+          counterparty_id: cp.external_keys.last.token,
           direction: 'credit',
           sec_code: Transfer::DEFAULT_SEC_CODE,
           service: 'standard'
@@ -100,7 +100,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
         {
           account_id: '321cba',
           amount: '100.00',
-          counterparty_id: 'abc123',
+          counterparty_id: cp.external_keys.last.token,
           direction: 'debit',
           sec_code: Transfer::DEFAULT_SEC_CODE,
           service: 'standard'
@@ -166,7 +166,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
 
   describe 'validate_counterparty' do
     it 'cancels the transfer if the counterparty isnt registed in tp' do
-      cp.update(tp_id: nil)
+      cp.external_keys.destroy_all
       expect {
         subject.validate_counterparty
       }.to raise_error Transfers::ProcessingError

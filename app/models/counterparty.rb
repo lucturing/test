@@ -65,13 +65,12 @@ class Counterparty < ApplicationRecord
 
   scope :active, -> { where(deleted_at: nil) }
   scope :eligible_for_ach_update,
-        lambda {
-          where(tp_id: nil, linked: true, plaid_verification_expired_at: nil)
+        -> {
+          where(linked: true, plaid_verification_expired_at: nil)
             .where
             .not(plaid_access_token: nil)
         }
   scope :plaid, -> { where.not(plaid_access_token: nil) }
-  after_save :process_holds, if: :saved_change_to_tp_id?
   after_save :update_funding_options
   before_save :normalize_email
 
@@ -102,7 +101,7 @@ class Counterparty < ApplicationRecord
   end
 
   def usable?
-    tp_id.present?
+    external_keys.present?
   end
 
   def auth_passed?

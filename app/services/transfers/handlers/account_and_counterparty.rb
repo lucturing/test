@@ -1,6 +1,28 @@
 module Transfers
   module Handlers
     class AccountAndCounterparty < Base
+      def counterparty
+        @counterparty ||=
+          if from.is_a?(Counterparty)
+            from
+          elsif to.is_a?(Counterparty)
+            to
+          end
+      end
+
+      def account
+        @account ||=
+          if from.is_a?(Account)
+            from
+          elsif to.is_a?(Account)
+            to
+          end
+      end
+
+      def counterparty_token
+        counterparty.external_key_for(client: account.bank_client).token
+      end
+
       def validate_transfer
         if transfer.processed_at.present?
           raise Transfers::ProcessingError.new(
@@ -30,13 +52,7 @@ module Transfers
       end
 
       def validate_counterparty
-        cp =
-          if from.is_a?(Counterparty)
-            from
-          elsif to.is_a?(Counterparty)
-            to
-          end
-        unless cp.tp_id.present?
+        unless counterparty.external_keys.present?
           cancel!(msg: 'counterparty not registered with TP')
           msg =
             "Counterparty #{
@@ -117,8 +133,7 @@ module Transfers
           {
             account_id: from.tp_id,
             amount: amount_in_dollars,
-            counterparty_id:
-              to.external_key_for(client: from.bank_client).token,
+            counterparty_id: counterparty_token,
             direction: transfer.direction,
             sec_code: Transfer::DEFAULT_SEC_CODE,
             service: service
@@ -127,8 +142,7 @@ module Transfers
           {
             account_id: to.tp_id,
             amount: amount_in_dollars,
-            counterparty_id:
-              from.external_key_for(client: from.bank_client).token,
+            counterparty_id: counterparty_token,
             direction: transfer.direction,
             sec_code: Transfer::DEFAULT_SEC_CODE,
             service: service

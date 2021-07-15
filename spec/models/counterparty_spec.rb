@@ -104,11 +104,6 @@ RSpec.describe Counterparty, type: :model do
       )
       expect(Counterparty.eligible_for_ach_update).to be_empty
     end
-
-    it 'doesnt return counterparties that have a tp_id' do
-      cp.update(linked: true, plaid_access_token: 'abc123', tp_id: '123')
-      expect(Counterparty.eligible_for_ach_update).to be_empty
-    end
   end
 
   describe '#normalize_email' do
@@ -193,11 +188,11 @@ RSpec.describe Counterparty, type: :model do
 
   describe '#usable?' do
     it 'returns false if there is no tp_id' do
+      cp.external_keys.destroy_all
       expect(cp.usable?).to eq false
     end
 
     it 'returns true if there is a tp_id' do
-      cp.tp_id = 'abc123'
       expect(cp.usable?).to eq true
     end
   end
@@ -293,11 +288,6 @@ RSpec.describe Counterparty, type: :model do
       expect(cp).to receive(:all_transfers).and_return [transfer]
       expect(transfer).to receive(:enqueue)
       cp.process_holds
-    end
-
-    it 'is called when the tp_id is updated' do
-      expect(cp).to receive(:process_holds)
-      cp.update(tp_id: 'abc123')
     end
 
     it 'returns false if the cp is made unusable' do
