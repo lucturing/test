@@ -16,9 +16,12 @@ module FboMigration
       end
 
       def process
-        mark_migrations_started
-        set_ssn_token_on_profile
-        update_addresses
+        ActiveRecord::Base.transaction do
+          # If we encounter an error before account application submittal, we can retry without consequence
+          mark_migrations_started
+          set_ssn_token_on_profile
+          update_addresses
+        end
         submit_person_applications
         submit_account_application
         feed_the_bird
@@ -121,7 +124,7 @@ module FboMigration
             creator =
               Teams::Creator.new(
                 members: users,
-                name: users.first.team_name,
+                name: users.first.teams.first.name,
                 creator: users.first
               )
             creator.create

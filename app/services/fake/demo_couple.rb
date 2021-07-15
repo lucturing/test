@@ -12,6 +12,8 @@ module Fake
       partner_last_name: nil,
       fbo_opt_in: false
     )
+      cohort =
+        Cohort.first || Cohort.create!(name: 'Cohort McCohort', active: true)
       # PFM Users
       pfm_user =
         PfmUser.find_by(email: user_email) ||
@@ -43,7 +45,7 @@ module Fake
       user =
         User.create!(
           pfm_user: pfm_user,
-          cohort_id: Cohort.first.id,
+          cohort_id: cohort.id,
           demo: true,
           completed_onboarding_at: Time.now.utc,
           team_name: 'Demo',
@@ -52,7 +54,7 @@ module Fake
       partner =
         User.create!(
           pfm_user: pfm_partner,
-          cohort_id: Cohort.first.id,
+          cohort_id: cohort.id,
           demo: true,
           completed_onboarding_at: Time.now.utc,
           team_name: 'Demo',
@@ -100,12 +102,15 @@ module Fake
           tp_id: SecureRandom.hex,
           demo: true
         )
+
       account.account_ownerships.create(
         user: user, account: account, tp_owner_id: SecureRandom.hex
       )
       account.account_ownerships.create(
         user: partner, account: account, tp_owner_id: SecureRandom.hex
       )
+
+      Teams::AccountApplicationHandler.new(account_app, account).assign!
       Card.create!(
         activated_at: Time.now.utc,
         last_four: '1111',

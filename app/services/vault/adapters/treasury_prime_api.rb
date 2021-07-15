@@ -6,6 +6,11 @@ module Vault
       POST_READ_TIMEOUT = 15
       GET_TOTAL_TIMEOUT = 12
       POST_TOTAL_TIMEOUT = 25
+      # Sometimes it takes the proxy up to 10 seconds to warm up;
+      # adding this buffer to help prevent timeouts posting to TP
+      PROXY_OPEN_TIMEOUT = OPEN_TIMEOUT + 10
+      PROXY_POST_READ_TIMEOUT = POST_READ_TIMEOUT + 10
+      PROXY_POST_TOTAL_TIMEOUT = POST_TOTAL_TIMEOUT + 15
 
       attr_reader :key, :secret, :url, :context
       def initialize(key:, secret:, url:, context:)
@@ -135,9 +140,9 @@ module Vault
           ) do |connection|
             connection.adapter Faraday.default_adapter
             connection.basic_auth(key, secret)
-            connection.options[:open_timeout] = OPEN_TIMEOUT
-            connection.options[:read_timeout] = POST_READ_TIMEOUT
-            connection.options[:timeout] = POST_TOTAL_TIMEOUT
+            connection.options[:open_timeout] = PROXY_OPEN_TIMEOUT
+            connection.options[:read_timeout] = PROXY_POST_READ_TIMEOUT
+            connection.options[:timeout] = PROXY_POST_TOTAL_TIMEOUT
           end
       end
     end
