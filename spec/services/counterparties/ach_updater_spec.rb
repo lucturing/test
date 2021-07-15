@@ -20,15 +20,11 @@ RSpec.describe Counterparties::AchUpdater do
 
   describe '#counterparty_eligible?' do
     it 'returns true if totally eligible' do
+      counterparty.external_keys.destroy_all
       expect(subject.counterparty_eligible?).to eq true
     end
 
     it 'returns false if it already has a treasury prime id' do
-      subject.counterparty.external_keys.create(
-        scope: 'tp',
-        client: 'fbo',
-        token: '1234'
-      )
       expect(subject.counterparty_eligible?).to eq false
     end
   end
@@ -41,6 +37,7 @@ RSpec.describe Counterparties::AchUpdater do
     end
 
     it 'requests ach data if eligible and if present calls the enroller' do
+      expect(subject).to receive(:counterparty_eligible?).and_return true
       ach_data = { 'account' => '1234', 'routing' => '4321' }
       auth = PlaidApi::Auth.new
       expect(auth).to receive(:ach_data_for_counterparty).with(

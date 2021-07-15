@@ -61,9 +61,11 @@ RSpec.describe FboMigration::OptIn do
           end
 
           it 'sends an email to everyone on the account' do
-            expect(FboOptInMailer).to receive(:whats_next).with(user: user)
+            expect(FboOptInMailer).to receive(:whats_next)
+              .with(user: user)
               .and_return(mailer)
-            expect(FboOptInMailer).to receive(:whats_next).with(user: partner)
+            expect(FboOptInMailer).to receive(:whats_next)
+              .with(user: partner)
               .and_return(mailer)
 
             subject.process
@@ -86,11 +88,13 @@ RSpec.describe FboMigration::OptIn do
         it 'enqueues a job to remind the other account users to opt-in' do
           Timecop.freeze(nowish) do
             expect { subject.process }.to have_enqueued_job(
-              Activity::ScheduleJob
-            ).with(
-              event_name: Activity::Accounts::FboReminder::EVENT,
-              user_id: partner.id
-            ).at(1.week.from_now)
+                Activity::ScheduleJob
+              )
+              .with(
+                event_name: Activity::Accounts::FboReminder::EVENT,
+                user_id: partner.id
+              )
+              .at(1.week.from_now)
           end
         end
 

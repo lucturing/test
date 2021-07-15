@@ -20,7 +20,7 @@ module Transfers
       end
 
       def counterparty_token
-        counterparty.external_key_for(client: account.bank_client).token
+        counterparty.external_key_for(client: account.bank_client)&.token
       end
 
       def validate_transfer
@@ -52,11 +52,11 @@ module Transfers
       end
 
       def validate_counterparty
-        unless counterparty.external_keys.present?
+        unless counterparty && counterparty_token.present?
           cancel!(msg: 'counterparty not registered with TP')
           msg =
             "Counterparty #{
-              cp&.id
+              counterparty&.id
             } must be registered in TP to process Transfer #{transfer.id}"
           ErrorLog.create(
             location:

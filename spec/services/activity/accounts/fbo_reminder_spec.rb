@@ -2,7 +2,7 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Accounts::FboReminder do
-  let!(:account) { create :account }
+  let!(:account) { create :account, bank_client: 'miser' }
   let(:user) { account.users.first }
   let!(:partner) { account.users.last }
   let(:event) { ActivityEvent.new(user: user, event: described_class::EVENT) }

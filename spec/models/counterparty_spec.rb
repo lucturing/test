@@ -56,7 +56,7 @@ require 'rails_helper'
 
 RSpec.describe Counterparty, type: :model do
   let(:account) { create(:account) }
-  let(:user) { create(:user) }
+  let(:user) { account.users.first }
   let!(:cp) { create(:counterparty, creator: user) }
 
   describe '#after_save' do
@@ -70,7 +70,7 @@ RSpec.describe Counterparty, type: :model do
 
     it 'instruments a FUNDING_OPTIONS_UPDATED event' do
       expect(message_handler).to receive(:handle).with(
-        OpenStruct.new(account_id: cp.account.id)
+        OpenStruct.new(account_id: account.id)
       )
       cp.update!(name: 'New name')
     end
@@ -233,7 +233,7 @@ RSpec.describe Counterparty, type: :model do
   end
 
   describe '#all_transfers' do
-    let(:goal) { create(:goal, account: cp.account, creator: cp.creator) }
+    let(:goal) { create(:goal, account: account, creator: cp.creator) }
     let!(:from_transfer) do
       create(
         :transfer,

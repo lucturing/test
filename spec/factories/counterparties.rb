@@ -54,7 +54,6 @@
 
 FactoryBot.define do
   factory :counterparty do
-    association(:account)
     name_on_account { 'Fake Name' }
     account_type { 'checking' }
     mask { '1234' }
@@ -67,7 +66,7 @@ FactoryBot.define do
       )
       cp.external_keys.create(
         token: SecureRandom.hex,
-        client: cp.account.bank_client,
+        client: 'fbo',
         scope: ExternalKey::DEFAULT_SCOPE
       )
     end

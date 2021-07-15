@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Handlers::AccountAndCounterparty do
-  let(:account) { create(:account, tp_id: '321cba') }
+  let(:account) { create(:account, tp_id: '321cba', bank_client: 'fbo') }
   let(:user) { account.users.first }
   let(:cp) { create(:counterparty, creator: user, account: account) }
 

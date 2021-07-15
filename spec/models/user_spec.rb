@@ -91,7 +91,8 @@ RSpec.describe User, type: :model do
   describe '#regenerate_two_factor_code' do
     let(:user) do
       create :user,
-             two_factor_code: 'old_code', two_factor_code_issued_at: 2.days.ago
+             two_factor_code: 'old_code',
+             two_factor_code_issued_at: 2.days.ago
     end
 
     it 'populates User#two_factor_code' do
@@ -282,7 +283,9 @@ RSpec.describe User, type: :model do
         user.track_event(
           event: 'hi-there',
           event_at: 1.month.ago.beginning_of_month,
-          meta: { key: 'value' }
+          meta: {
+            key: 'value'
+          }
         )
       expect(evt.persisted?).to eq true
       expect(evt.event).to eq 'hi-there'
@@ -386,7 +389,9 @@ RSpec.describe User, type: :model do
       end
 
       context 'user has miser account(s)' do
-        let!(:user) { create :user, :with_account }
+        let!(:user) do
+          create :user, :with_account, account_bank_client: 'miser'
+        end
 
         it 'is true when no pending migration data exists' do
           expect(user.requires_fbo_opt_in).to be true

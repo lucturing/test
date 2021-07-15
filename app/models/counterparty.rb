@@ -88,10 +88,6 @@ class Counterparty < ApplicationRecord
     self.email = email&.downcase
   end
 
-  def vault_client
-    @vault_client ||= Vault::Client.new(context: account.bank_client)
-  end
-
   def balances
     Counterparties::BalancePresenter.new(counterparty: self).present
   end
@@ -161,10 +157,10 @@ class Counterparty < ApplicationRecord
   private
 
   def update_funding_options
-    creator.accounts.map do |account|
+    creator.accounts.map do |a|
       Notifications::Event.instrument(
         Notifications::Event::FUNDING_OPTIONS_UPDATED,
-        account_id: account.id
+        account_id: a.id
       )
     end
   end

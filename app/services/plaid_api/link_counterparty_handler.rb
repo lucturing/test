@@ -101,7 +101,7 @@ module PlaidApi
       user.accounts.map do |account|
         if cp.external_key_for(
              scope: ExternalAccount::DEFAULT_SCOPE,
-             context: account.bank_client
+             client: account.bank_client
            ).exists?
           next
         end
@@ -120,7 +120,7 @@ module PlaidApi
         if response && response.id
           cp.external_keys.create(
             scope: ExternalKey::DEFAULT_SCOPE,
-            context: account.bank_client,
+            client: account.bank_client,
             token: response.id
           )
         end

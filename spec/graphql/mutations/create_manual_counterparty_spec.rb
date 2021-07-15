@@ -41,9 +41,9 @@ describe Mutations::CreateManualCounterparty do
 
     it 'returns an error response if the user isnt signed in' do
       response =
-        described_class.new(object: nil, field: nil, context: {}).resolve(
-          params
-        )
+        described_class
+          .new(object: nil, field: nil, context: {})
+          .resolve(params)
       expect(response.counterparty).to eq nil
       expect(response.errors).to eq [
            { path: %w[attributes user], message: 'must be signed in' }
@@ -101,7 +101,7 @@ describe Mutations::CreateManualCounterparty do
         c = response.counterparty
         expect(c.persisted?).to be true
         expect(c.mask).to eq an.last(4)
-        expect(c.tp_id).to eq 'cp_123'
+        expect(c.external_keys.last.token).to eq 'cp_123'
         expect(c.name).to eq params[:name]
         expect(c.context).to eq PaySomeone::Query::CONTEXT
         expect(c.account_type).to eq 'checking'
@@ -125,8 +125,7 @@ describe Mutations::CreateManualCounterparty do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation createManualCounterparty($input: CreateManualCounterpartyInput!) {
         createManualCounterparty(input: $input) {
           counterparty {
@@ -144,7 +143,6 @@ describe Mutations::CreateManualCounterparty do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(mutation_string, variables: { input: params }, context: ctx)
