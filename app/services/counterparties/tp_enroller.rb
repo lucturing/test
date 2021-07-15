@@ -12,15 +12,24 @@ module Counterparties
         counterparty.update(name_on_account: counterparty.creator.full_name)
       end
       response =
-        counterparty.vault_client.counterparty_api.create(
-          name_on_account: counterparty.name_on_account,
-          account_number: ach_data['account'],
-          routing_number: ach_data['routing'],
-          account_type: counterparty.account_type
-        )&.data
+        counterparty
+          .vault_client
+          .counterparty_api
+          .create(
+            name_on_account: counterparty.name_on_account,
+            account_number: ach_data['account'],
+            routing_number: ach_data['routing'],
+            account_type: counterparty.account_type
+          )
+          &.data
 
       if response && response['id'].present?
-        counterparty.tp_id = response['id']
+        cp.external_keys.create!(
+          client: counterparty.account.bank_client,
+          scope: ExternalKey::DEFAULT_SCOPE,
+          token: response['id'],
+          source: counterparty
+        )
         unless counterparty.auth_passed?
           counterparty.plaid_verification_status = 'verified'
         end

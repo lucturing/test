@@ -30,17 +30,17 @@
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
 #  account_id                    :integer
+#  archived_tp_id                :string
 #  creator_id                    :integer          not null
 #  deleted_by_id                 :integer
-#  original_object_id            :integer
 #  plaid_account_id              :string
 #  plaid_institution_id          :string
 #  plaid_webhook_id              :string
-#  tp_id                         :string
 #
 # Indexes
 #
 #  index_counterparties_on_account_id                     (account_id)
+#  index_counterparties_on_archived_tp_id                 (archived_tp_id)
 #  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
 #  index_counterparties_on_deleted_at                     (deleted_at)
@@ -50,7 +50,6 @@
 #  index_counterparties_on_plaid_access_token             (plaid_access_token)
 #  index_counterparties_on_plaid_account_id               (plaid_account_id)
 #  index_counterparties_on_plaid_verification_expired_at  (plaid_verification_expired_at)
-#  index_counterparties_on_tp_id                          (tp_id)
 #
 
 class Counterparty < ApplicationRecord
@@ -59,6 +58,7 @@ class Counterparty < ApplicationRecord
   belongs_to :account
   has_many :accessible_counterparties
   has_many :users, through: :accessible_counterparties
+  has_many :external_keys, as: :source
   has_one :pfm_institution,
           primary_key: :plaid_institution_id,
           foreign_key: :plaid_id
@@ -79,6 +79,10 @@ class Counterparty < ApplicationRecord
 
   def self.for_user(user)
     all.where(creator_id: user.id)
+  end
+
+  def external_key_for(client:, scope: ExternalKey::DEFAULT_SCOPE)
+    external_keys.send(client).send(scope).first
   end
 
   def normalize_email

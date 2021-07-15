@@ -14,7 +14,7 @@
 #  ssn_last_4               :string
 #  ssn_token                :string
 #  state                    :string
-#  status                   :string
+#  status                   :string           default("unstarted"), not null
 #  street_address_1         :string
 #  street_address_2         :string
 #  zipcode                  :string

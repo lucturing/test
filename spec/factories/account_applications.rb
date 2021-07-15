@@ -13,12 +13,14 @@
 #  response               :string
 #  response_status_code   :string
 #  response_timestamp     :datetime
+#  skip_notifications     :boolean          default(FALSE)
 #  status                 :string           default("pending"), not null
 #  user_ids               :text             is an Array
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
 #  account_id             :integer
 #  archiver_id            :integer
+#  team_id                :integer
 #  tp_id                  :string
 #
 # Indexes

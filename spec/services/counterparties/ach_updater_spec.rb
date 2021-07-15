@@ -4,7 +4,9 @@ RSpec.describe Counterparties::AchUpdater do
   let(:counterparty) do
     create(
       :counterparty,
-      creator: create(:user), plaid_access_token: '1234', linked: false
+      creator: create(:user),
+      plaid_access_token: '1234',
+      linked: false
     )
   end
   let(:subject) { described_class.new(counterparty: counterparty) }
@@ -22,7 +24,11 @@ RSpec.describe Counterparties::AchUpdater do
     end
 
     it 'returns false if it already has a treasury prime id' do
-      subject.counterparty.tp_id = '1234'
+      subject.counterparty.external_keys.create(
+        scope: 'tp',
+        client: 'fbo',
+        token: '1234'
+      )
       expect(subject.counterparty_eligible?).to eq false
     end
   end
@@ -44,11 +50,13 @@ RSpec.describe Counterparties::AchUpdater do
 
       enroller =
         Counterparties::TpEnroller.new(
-          counterparty: counterparty, ach_data: ach_data
+          counterparty: counterparty,
+          ach_data: ach_data
         )
       expect(enroller).to receive(:process)
       expect(Counterparties::TpEnroller).to receive(:new).with(
-        counterparty: counterparty, ach_data: ach_data
+        counterparty: counterparty,
+        ach_data: ach_data
       ).and_return enroller
       subject.process
     end

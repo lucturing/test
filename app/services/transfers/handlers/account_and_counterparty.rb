@@ -58,7 +58,8 @@ module Transfers
         transfer.update(status: 'submitting')
         handle_response(
           transfer.vault_client.ach_api.create(
-            params: create_params, idempotency_key: transfer.idempotency_key
+            params: create_params,
+            idempotency_key: transfer.idempotency_key
           )
         )
         ht = HiddenTemple::Ach.new(transfer: transfer)
@@ -104,6 +105,7 @@ module Transfers
               data: response,
               source: transfer
             )
+
             # re-enqueue b/c of a potential timeout
             raise Transfers::WillRetryProcessingError.new('enqueue for retry')
           end
@@ -115,7 +117,8 @@ module Transfers
           {
             account_id: from.tp_id,
             amount: amount_in_dollars,
-            counterparty_id: to.tp_id,
+            counterparty_id:
+              to.external_key_for(client: from.bank_client).token,
             direction: transfer.direction,
             sec_code: Transfer::DEFAULT_SEC_CODE,
             service: service
@@ -124,7 +127,8 @@ module Transfers
           {
             account_id: to.tp_id,
             amount: amount_in_dollars,
-            counterparty_id: from.tp_id,
+            counterparty_id:
+              from.external_key_for(client: from.bank_client).token,
             direction: transfer.direction,
             sec_code: Transfer::DEFAULT_SEC_CODE,
             service: service
