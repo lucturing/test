@@ -130,31 +130,8 @@ module AccountApplications
         end
       end
 
-      if account_application.team.present?
-        team = account_application.team
-        if team.migrated_from.present?
-          FboMigration::Accounts::TeamAssigner.new(account: account, team: team)
-            .assign!
-        else
-          updater =
-            Teams::Updater.new(
-              team,
-              accounts: [account], members: account.users
-            )
-          unless updater.update
-            puts 'FAILERRROR'
-            # TODO: notify SRE of team assignment error
-          end
-        end
-      else
-        primary_user = account.users.first
-        Teams::Creator.new(
-          name: primary_user.team_name,
-          accounts: [account],
-          members: account_application.users,
-          creator: primary_user
-        ).create
-      end
+      Teams::AccountApplicationHandler.new(account_application, account).assign!
+
       account
     end
 

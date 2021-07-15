@@ -850,6 +850,7 @@ ActiveRecord::Schema.define(version: 2021_07_14_185226) do
     t.datetime "updated_at", precision: 6, null: false
     t.integer "account_id"
     t.datetime "completed_at"
+    t.string "status"
     t.index ["user_id"], name: "index_fbo_pending_migrations_on_user_id"
   end
 
