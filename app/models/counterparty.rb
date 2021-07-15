@@ -55,7 +55,7 @@
 class Counterparty < ApplicationRecord
   MANUAL_VERIFICATION_KEY = 'pending_manual_verification'
   belongs_to :creator, class_name: 'User'
-  belongs_to :account
+  belongs_to :account, optional: true
   has_many :accessible_counterparties
   has_many :users, through: :accessible_counterparties
   has_many :external_keys, as: :source
@@ -161,11 +161,11 @@ class Counterparty < ApplicationRecord
   private
 
   def update_funding_options
-    return if account_id.blank?
-
-    Notifications::Event.instrument(
-      Notifications::Event::FUNDING_OPTIONS_UPDATED,
-      account_id: account_id
-    )
+    creator.accounts.map do |account|
+      Notifications::Event.instrument(
+        Notifications::Event::FUNDING_OPTIONS_UPDATED,
+        account_id: account.id
+      )
+    end
   end
 end
