@@ -21,7 +21,7 @@ module FboMigration
       when MIGRATE_FUNDING
       when MOVE_MONEY
       else
-        raise "Don't know how to perform action #{action}"
+        raise Error, "Don't know how to perform action #{action}"
       end
     end
 
