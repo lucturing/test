@@ -1,7 +1,8 @@
 module FboMigration
   module Accounts
     class TeamAssigner
-      class MigrationFailed < StandardError; end
+      class MigrationFailed < StandardError
+      end
 
       attr_reader :account, :team
       def initialize(account:, team:)

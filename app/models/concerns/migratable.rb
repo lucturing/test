@@ -1,5 +1,6 @@
 module Migratable
-  class InvalidMigration < StandardError; end
+  class InvalidMigration < StandardError
+  end
   extend ActiveSupport::Concern
 
   included do
@@ -7,7 +8,9 @@ module Migratable
     has_one :object_migration_from, class_name: 'ObjectMigration', as: :to
 
     has_one :migrated_to,
-            through: :object_migration_to, source: :to, source_type: self.name
+            through: :object_migration_to,
+            source: :to,
+            source_type: self.name
     has_one :migrated_from,
             through: :object_migration_from,
             source: :from,
@@ -15,16 +18,30 @@ module Migratable
 
     validate :migration_is_not_circular
 
+    def self.record_migration!(to: nil, from: nil)
+      invalid =
+        [to, from].any? { |record| record.blank? || !record.is_a?(self) }
+      if invalid
+        raise InvalidMigration,
+              "To and from must both be instances of #{self.name}. You provided: #{from.class} ##{from.id} (from), #{to.class} ##{to.id} (to)"
+      end
+
+      ObjectMigration.create!(
+        to: to,
+        from: from,
+        started_at: Time.current,
+        completed_at: Time.current
+      )
+    rescue ActiveRecord::RecordInvalid => e
+      raise InvalidMigration, e
+    end
+
     def has_migration?
-      [object_migration_to, object_migration_from].any?(&:present?)
+      object_migration_from&.present? || object_migration_to&.present?
     end
 
     def migration_to_started?
       existing_migration_to&.started? || false
-    end
-
-    def migration_to_completed?
-      existing_migration_to&.completed? || false
     end
 
     def start_migration_to!(to: nil)
@@ -44,7 +61,9 @@ module Migratable
     def complete_migration_to!(to: nil)
       if existing_migration_to.blank?
         create_object_migration_to!(
-          to: to, started_at: Time.current, completed_at: Time.current
+          to: to,
+          started_at: Time.current,
+          completed_at: Time.current
         )
       elsif migrated_to.blank? || migrated_to == to
         existing_migration_to.update!(to: to)
@@ -53,47 +72,6 @@ module Migratable
         raise InvalidMigration,
               "Migration already started for #{self.class.name} #{id}"
       end
-    end
-
-    def record_migration!(to: nil, from: nil)
-      if to.present? == from.present?
-        raise InvalidMigration,
-              "Must provide only one of either to or from. You provided: #{
-                { to: to.inspect, from: from.inspect }
-              }"
-      end
-
-      if to.present?
-        if migrated_to.present?
-          raise InvalidMigration,
-                "#{self.class.name} #{id} has already been migrated to #{
-                  migrated_to.id
-                }"
-        elsif to.migrated_from.present?
-          raise InvalidMigration,
-                "Cannot migrate to #{self.class.name} #{
-                  to.id
-                }, which already has a migrated_from recorded"
-        end
-
-        update!(migrated_to: to).tap { reload_migrated_to }
-      else
-        if migrated_from.present?
-          raise InvalidMigration,
-                "#{self.class.name} #{id} has already been migrated to #{
-                  migrated_from.id
-                }"
-        elsif from.migrated_to.present?
-          raise InvalidMigration,
-                "Cannot migrate from #{self.class.name} #{
-                  from.id
-                }, which already has a migrated_to recorded"
-        end
-
-        update!(migrated_from: from).tap { reload_migrated_from }
-      end
-    rescue ActiveRecord::RecordInvalid => e
-      raise InvalidMigration, e
     end
 
     private

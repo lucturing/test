@@ -198,15 +198,19 @@ class Account < ApplicationRecord
   end
 
   def routing_number
-    Rails.cache.fetch("account-#{id}-RN", expires_in: 15.minutes) do
-      tp_data.routing_number
-    end
+    Rails
+      .cache
+      .fetch("account-#{id}-RN", expires_in: 15.minutes) do
+        tp_data.routing_number
+      end
   end
 
   def account_number
-    Rails.cache.fetch("account-#{id}-AN", expires_in: 15.minutes) do
-      tp_data.account_number
-    end
+    Rails
+      .cache
+      .fetch("account-#{id}-AN", expires_in: 15.minutes) do
+        tp_data.account_number
+      end
   end
 
   def funded?
@@ -291,11 +295,17 @@ class Account < ApplicationRecord
 
   def inactive_close_date
     last_active_balance_date =
-      balance_snapshots.where.not(current_balance: 0).order(:recorded_at).last
+      balance_snapshots
+        .where.not(current_balance: 0)
+        .order(:recorded_at)
+        .last
         &.recorded_at
     if !last_active_balance_date
       last_active_balance_date =
-        balance_snapshots.where(current_balance: 0).order(:recorded_at).first
+        balance_snapshots
+          .where(current_balance: 0)
+          .order(:recorded_at)
+          .first
           &.recorded_at
     end
     return nil unless last_active_balance_date

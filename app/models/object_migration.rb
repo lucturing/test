@@ -38,7 +38,10 @@ class ObjectMigration < ApplicationRecord
   end
 
   def mark_completed!
-    update!(completed_at: completed_at || Time.current)
+    update!(
+      started_at: started_at || Time.current,
+      completed_at: completed_at || Time.current
+    )
   end
 
   def migration_is_not_circular
