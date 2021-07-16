@@ -100,7 +100,7 @@ module PlaidApi
 
       user.accounts.map do |account|
         if cp.external_key_for(
-             scope: ExternalAccount::DEFAULT_SCOPE,
+             scope: ExternalKey::DEFAULT_SCOPE,
              client: account.bank_client
            ).exists?
           next
