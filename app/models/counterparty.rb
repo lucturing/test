@@ -160,7 +160,8 @@ class Counterparty < ApplicationRecord
     creator.accounts.map do |a|
       Notifications::Event.instrument(
         Notifications::Event::FUNDING_OPTIONS_UPDATED,
-        account_id: a.id
+        account_id: a.id,
+        user_id: creator.id
       )
     end
   end
