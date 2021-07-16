@@ -11,7 +11,8 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
   end
   let(:account_application) do
     create :account_application,
-           tp_id: 'tp123', user_ids: [primary_user.id, partner.id]
+           tp_id: 'tp123',
+           user_ids: [primary_user.id, partner.id]
   end
 
   describe '#process' do
@@ -25,6 +26,38 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
         expect(subject).to receive(
           :create_account_from_approval
         ).and_return account
+      end
+
+      describe 'card issuance' do
+        context 'automatically_issue_cards is false' do
+          it 'does not issue cards' do
+            expect { subject.process }.to_not(change { Card.count })
+          end
+        end
+
+        context 'automatically_issue_cards is true' do
+          let(:account_application) do
+            create :account_application,
+                   automatically_issue_cards: true,
+                   tp_id: 'tp123',
+                   user_ids: [primary_user.id, partner.id]
+          end
+
+          before do
+            account.account_ownerships.first.update!(
+              tp_owner_id: SecureRandom.hex
+            )
+            account.account_ownerships.second.update!(
+              tp_owner_id: SecureRandom.hex
+            )
+          end
+
+          it 'issues cards' do
+            expect { subject.process }.to(
+              change { CardIssueRecord.count }.by(2)
+            )
+          end
+        end
       end
 
       describe 'team assignment' do
@@ -85,24 +118,31 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
           it 'creates onboarding events' do
             expect { subject.process }.to(
               change do
-                [
-                  primary_user.alerts.where(
-                    event: Activity::Accounts::Approved::EVENT
-                  ).count,
-                  primary_user.alerts.where(
-                    event: Activity::Accounts::Approved::EVENT
-                  ).count,
-                  partner.alerts.where(
-                    event: Activity::Accounts::Approved::EVENT
-                  ).count,
-                  primary_user.alerts.where(
-                    event: Activity::Goals::CreateFirstGoal::EVENT
-                  ).count,
-                  partner.alerts.where(
-                    event: Activity::Goals::CreateFirstGoal::EVENT
-                  ).count
-                ]
-              end.from([0, 0, 0, 0, 0]).to([1, 1, 1, 1, 1])
+                  [
+                    primary_user
+                      .alerts
+                      .where(event: Activity::Accounts::Approved::EVENT)
+                      .count,
+                    primary_user
+                      .alerts
+                      .where(event: Activity::Accounts::Approved::EVENT)
+                      .count,
+                    partner
+                      .alerts
+                      .where(event: Activity::Accounts::Approved::EVENT)
+                      .count,
+                    primary_user
+                      .alerts
+                      .where(event: Activity::Goals::CreateFirstGoal::EVENT)
+                      .count,
+                    partner
+                      .alerts
+                      .where(event: Activity::Goals::CreateFirstGoal::EVENT)
+                      .count
+                  ]
+                end
+                .from([0, 0, 0, 0, 0])
+                .to([1, 1, 1, 1, 1])
             )
           end
         end
@@ -117,18 +157,23 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
           it 'creates only a Activity::Accounts::Approved event' do
             expect { subject.process }.to(
               change do
-                [
-                  primary_user.alerts.where(
-                    event: Activity::Users::PartnerClaimed::EVENT
-                  ).count,
-                  primary_user.alerts.where(
-                    event: Activity::Accounts::Approved::EVENT
-                  ).count,
-                  partner.alerts.where(
-                    event: Activity::Accounts::Approved::EVENT
-                  ).count
-                ]
-              end.from([1, 0, 0]).to([1, 1, 1])
+                  [
+                    primary_user
+                      .alerts
+                      .where(event: Activity::Users::PartnerClaimed::EVENT)
+                      .count,
+                    primary_user
+                      .alerts
+                      .where(event: Activity::Accounts::Approved::EVENT)
+                      .count,
+                    partner
+                      .alerts
+                      .where(event: Activity::Accounts::Approved::EVENT)
+                      .count
+                  ]
+                end
+                .from([1, 0, 0])
+                .to([1, 1, 1])
             )
           end
         end
@@ -148,7 +193,8 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
 
           let!(:partner_approved) do
             create :activity_event,
-                   user: partner, event: Activity::Accounts::Approved::EVENT
+                   user: partner,
+                   event: Activity::Accounts::Approved::EVENT
           end
 
           let!(:primary_goal) do
@@ -159,7 +205,8 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
 
           let!(:partner_goal) do
             create :activity_event,
-                   user: partner, event: Activity::Goals::CreateFirstGoal::EVENT
+                   user: partner,
+                   event: Activity::Goals::CreateFirstGoal::EVENT
           end
 
           it 'creates no events' do

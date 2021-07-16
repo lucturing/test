@@ -1,9 +1,12 @@
 module FboMigration
   module Accounts
     class Creator
-      class SsnMismatchError < StandardError; end
-      class MissingOptIn < StandardError; end
-      class ApplicationSubmitFailed < StandardError; end
+      class SsnMismatchError < StandardError
+      end
+      class MissingOptIn < StandardError
+      end
+      class ApplicationSubmitFailed < StandardError
+      end
 
       attr_reader :errors, :account_application
 
@@ -116,7 +119,8 @@ module FboMigration
             user_application: person_applications.first,
             partner_application: person_applications.last,
             team_id: fbo_team.id,
-            skip_notifications: true
+            skip_notifications: true,
+            automatically_issue_cards: true
           )
       end
 

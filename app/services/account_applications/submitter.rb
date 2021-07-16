@@ -6,12 +6,14 @@ module AccountApplications
       user_application:,
       partner_application:,
       team_id: nil,
-      skip_notifications: false
+      skip_notifications: false,
+      automatically_issue_cards: false
     )
       @user_application = user_application
       @partner_application = partner_application
       @team_id = team_id
       @skip_notifications = skip_notifications
+      @automatically_issue_cards = automatically_issue_cards
       @errors = []
     end
 
@@ -50,7 +52,8 @@ module AccountApplications
           bank_client: user_application.bank_client,
           person_application_ids: [user_application.id, partner_application.id],
           skip_notifications: skip_notifications,
-          team_id: team_id
+          team_id: team_id,
+          automatically_issue_cards: automatically_issue_cards
         )
     end
 
@@ -59,7 +62,8 @@ module AccountApplications
     attr_reader :user_application,
                 :partner_application,
                 :skip_notifications,
-                :team_id
+                :team_id,
+                :automatically_issue_cards
 
     def submit_account_application
       retry_count = 0
@@ -77,15 +81,14 @@ module AccountApplications
         end
       end
       if !response.success?
-        errors <<
-          {
-            account_application:
-              "AccountApplication #{
-                account_application.id
-              } could not be created via API: Received status #{
-                response.status
-              }, body #{response.data.to_h}"
-          }
+        errors << {
+          account_application:
+            "AccountApplication #{
+              account_application.id
+            } could not be created via API: Received status #{
+              response.status
+            }, body #{response.data.to_h}"
+        }
       end
     end
 
@@ -110,17 +113,19 @@ module AccountApplications
     end
 
     def log_creation_failure
-      errors <<
-        {
-          account_application:
-            "could not be saved: #{
-              account_application.errors.full_messages.join(', ')
-            }"
-        }
+      errors << {
+        account_application:
+          "could not be saved: #{
+            account_application.errors.full_messages.join(', ')
+          }"
+      }
 
       ErrorLog.create(
         source: account_application,
-        data: { user_id: user.id, partner_id: partner.id },
+        data: {
+          user_id: user.id,
+          partner_id: partner.id
+        },
         location: "#{self.class.name}#process",
         message: 'application_creation_failed'
       )

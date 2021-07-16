@@ -123,6 +123,12 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
         ).and_return apply_create_response
 
         expect { subject.process }.to(change { AccountApplication.count }.by(1))
+
+        expect(subject.account_application).to have_attributes(
+          team_id: miser_team.reload.migrated_to.id,
+          skip_notifications: true,
+          automatically_issue_cards: true
+        )
       end
 
       it 'marks the account & team migrations started' do

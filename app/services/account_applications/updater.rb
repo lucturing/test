@@ -40,9 +40,9 @@ module AccountApplications
       elsif data.account_id
         handle_approved
       else
-        UpdaterJob.set(wait_until: 30.seconds.from_now).perform_later(
-          id: account_application.id
-        )
+        UpdaterJob
+          .set(wait_until: 30.seconds.from_now)
+          .perform_later(id: account_application.id)
       end
     end
 
@@ -59,14 +59,18 @@ module AccountApplications
       else
         account_application.users.map do |u|
           event_already_exists =
-            ActivityEvent.where(event: 'account_denied', user: u)
-              .select { |ae| ae.meta['id'] == account_application.id }.present?
+            ActivityEvent
+              .where(event: 'account_denied', user: u)
+              .select { |ae| ae.meta['id'] == account_application.id }
+              .present?
 
           next if event_already_exists
           ActivityEvent.create(
             event: 'account_denied',
             user: u,
-            meta: { id: account_application.id }
+            meta: {
+              id: account_application.id
+            }
           )
         end
       end
@@ -79,12 +83,15 @@ module AccountApplications
             user: u,
             pfm_identity: u.reportable_identity,
             name: 'application-submission-update',
-            data: { response: 'manual-review' },
+            data: {
+              response: 'manual-review'
+            },
             source: 'ruby',
             target: 'system'
           )
         end
       end
+
       # if this is running "silently" from the user perspective, alert SRE
       if account_application.skip_notifications
         Canary::Escalations::Sre.notify(
@@ -95,9 +102,9 @@ module AccountApplications
         )
       end
 
-      UpdaterJob.set(wait_until: 1.hour.from_now).perform_later(
-        id: account_application.id
-      )
+      UpdaterJob
+        .set(wait_until: 1.hour.from_now)
+        .perform_later(id: account_application.id)
     end
 
     def handle_approved
@@ -107,7 +114,9 @@ module AccountApplications
       unless account&.persisted?
         unless Account.not_demo.where(tp_id: response.data.account_id).exists?
           ErrorLog.create(
-            data: { account_application_id: account_application.id },
+            data: {
+              account_application_id: account_application.id
+            },
             location: self.class.name,
             message: 'Account could not be created.',
             source: account_application
@@ -117,19 +126,25 @@ module AccountApplications
       end
 
       account_application.update(
-        account_id: account.id, status: Treasury::Utils::APPROVED_STATUS
+        account_id: account.id,
+        status: Treasury::Utils::APPROVED_STATUS
       )
       account_application.users.map do |user|
-        Accounts::OwnerAssigner.new(account: account, user: user).process.tap do
-          unless account_application.skip_notifications
-            Notifications::Event.instrument(
-              Notifications::Event::ACCOUNT_APPROVED,
-              account_id: account.id, user_id: user.id
-            )
+        Accounts::OwnerAssigner
+          .new(account: account, user: user)
+          .process
+          .tap do
+            unless account_application.skip_notifications
+              Notifications::Event.instrument(
+                Notifications::Event::ACCOUNT_APPROVED,
+                account_id: account.id,
+                user_id: user.id
+              )
+            end
           end
-        end
       end
 
+      account.issue_cards if account_application.automatically_issue_cards?
       Teams::AccountApplicationHandler.new(account_application, account).assign!
 
       account

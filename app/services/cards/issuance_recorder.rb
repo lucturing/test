@@ -53,8 +53,7 @@ module Cards
     def issue_new_card
       if Card
            .where(account_id: account.id, user: user)
-           .where
-           .not(status: 'terminated')
+           .where.not(status: 'terminated')
            .exists?
         @errors << { user: 'Already has an active card for this account' }
         return false
