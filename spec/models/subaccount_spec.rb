@@ -36,6 +36,20 @@ RSpec.describe Subaccount, type: :model do
   let(:partner) { user.partner }
   let(:subaccount) { create(:subaccount, account: account, creator: user) }
 
+  describe '#update_funding_options' do
+    it 'is triggered on goal creation' do
+      goal = build(:subaccount, account: account, creator: user)
+      expect(goal).to receive(:update_funding_options)
+      goal.save
+    end
+
+    it 'is trigggered on subaccount "deletion"' do
+      subaccount
+      expect(subaccount).to receive(:update_funding_options)
+      subaccount.update(archived_at: Time.current)
+    end
+  end
+
   describe '#balance_in_cents' do
     context 'with no ledger items' do
       it 'returns a balance of 0' do

@@ -38,13 +38,16 @@ class Subaccount < ApplicationRecord
   has_one :conversation, as: :source
   has_many :comments, through: :conversation
   has_many :incoming_recurring_transfers,
-           class_name: 'RecurringTransfer', as: :to
+           class_name: 'RecurringTransfer',
+           as: :to
 
   validates_presence_of :purpose, :nickname, :creator_id
 
   scope :goal, -> { where(type: 'Goal') }
   scope :active, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
+
+  after_save :update_funding_options
 
   def primary_account
     creator.accounts.last
@@ -100,7 +103,9 @@ class Subaccount < ApplicationRecord
       ActivityEvent.create(
         user_id: u_id.to_i,
         event: Activity::Goals::TargetReached::EVENT,
-        meta: { id: id }
+        meta: {
+          id: id
+        }
       )
     end
   end
@@ -118,6 +123,16 @@ class Subaccount < ApplicationRecord
     elsif funded_perc >= 25
       # async
       Goals::FundingNotifierJob.perform_later(id: id)
+    end
+  end
+
+  def update_funding_options
+    account.users.map do |user|
+      Notifications::Event.instrument(
+        Notifications::Event::FUNDING_OPTIONS_UPDATED,
+        account_id: account_id,
+        user_id: user.id
+      )
     end
   end
 end
