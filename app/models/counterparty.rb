@@ -157,11 +157,12 @@ class Counterparty < ApplicationRecord
   private
 
   def update_funding_options
-    return if account_id.blank?
-
-    Notifications::Event.instrument(
-      Notifications::Event::FUNDING_OPTIONS_UPDATED,
-      account_id: account_id
-    )
+    creator.accounts.map do |a|
+      Notifications::Event.instrument(
+        Notifications::Event::FUNDING_OPTIONS_UPDATED,
+        account_id: a.id,
+        user_id: creator.id
+      )
+    end
   end
 end
