@@ -102,7 +102,7 @@ module PlaidApi
         if cp.external_key_for(
              scope: ExternalKey::DEFAULT_SCOPE,
              client: account.bank_client
-           ).exists?
+           ).present?
           next
         end
         response =
