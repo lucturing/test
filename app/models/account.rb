@@ -274,7 +274,7 @@ class Account < ApplicationRecord
     bills.map(&:create_upcoming_payments)
   end
 
-  def issue_cards
+  def issue_cards(skip_notifications: false)
     return if cards_issued?
 
     users.map do |user|

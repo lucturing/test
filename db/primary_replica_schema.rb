@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_07_16_173928) do
+ActiveRecord::Schema.define(version: 2021_07_19_215440) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -432,6 +432,7 @@ ActiveRecord::Schema.define(version: 2021_07_16_173928) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.integer "card_product_id"
+    t.boolean "skip_notifications", default: false
     t.index ["account_id", "user_id"], name: "index_card_issue_records_on_account_id_and_user_id"
     t.index ["idempotency_key"], name: "index_card_issue_records_on_idempotency_key", unique: true
   end

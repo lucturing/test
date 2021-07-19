@@ -144,7 +144,11 @@ module AccountApplications
           end
       end
 
-      account.issue_cards if account_application.automatically_issue_cards?
+      if account_application.automatically_issue_cards?
+        account.issue_cards(
+          skip_notifications: account_application.skip_notifications
+        )
+      end
       Teams::AccountApplicationHandler.new(account_application, account).assign!
 
       account

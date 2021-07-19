@@ -55,6 +55,20 @@ RSpec.describe Cards::IssuanceRecorder do
           :count
         ).by(0)
       end
+
+      it 'sets CIR#skip_notifications to false by default' do
+        subject.issue_first_card
+        expect(CardIssueRecord.last.skip_notifications).to be false
+      end
+
+      context 'notifications are skipped' do
+        before { account.account_application.update!(skip_notifications: true) }
+
+        it 'does not create an activity event' do
+          subject.issue_first_card
+          expect(CardIssueRecord.last.skip_notifications).to be true
+        end
+      end
     end
 
     context 'when this runs before an owner id is set' do

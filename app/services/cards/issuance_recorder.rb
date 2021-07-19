@@ -2,7 +2,7 @@ module Cards
   class IssuanceRecorder
     REPLACEMENT_THROTTLE_MINUTES = 3
 
-    attr_reader :user, :account, :errors
+    attr_reader :user, :account, :errors, :skip_notifications
 
     def initialize(user:, account:)
       @user = user
@@ -40,6 +40,7 @@ module Cards
       CardIssueRecord.create(
         account: account,
         user: user,
+        skip_notifications: account.account_application.skip_notifications,
         idempotency_key: issuance_idempotency_key(owner_id: owner_id, count: 0),
         card_product:
           if account.bank_client == Vault::Client::TP_FBO_KEY
@@ -83,6 +84,7 @@ module Cards
       CardIssueRecord.create(
         account: account,
         user: user,
+        skip_notifications: account.account_application.skip_notifications,
         idempotency_key:
           issuance_idempotency_key(
             owner_id: owner_id,

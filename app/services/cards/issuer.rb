@@ -60,13 +60,15 @@ module Cards
       if response && response.data&.id.present?
         @card = create_card(response.data)
         if @card && @card.persisted?
-          ActivityEvent.create(
-            user: user,
-            event: 'account_card_on_its_way',
-            meta: {
-              id: cir.account_id
-            }
-          )
+          unless cir.skip_notifications
+            ActivityEvent.create(
+              user: user,
+              event: 'account_card_on_its_way',
+              meta: {
+                id: cir.account_id
+              }
+            )
+          end
           cir.update(processed_at: Time.now.utc)
         else
           raise Treasury::Errors::CardIssueError.new(
