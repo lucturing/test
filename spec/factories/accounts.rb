@@ -63,6 +63,8 @@ FactoryBot.define do
     end
     status { 'submitted' }
     mask { 1111 }
+    bank_client { Vault::Client::TP_MISER_KEY }
+
     after(:build) do |a, e|
       owners =
         if e.owners.blank?
@@ -76,14 +78,18 @@ FactoryBot.define do
       a.account_application =
         create(
           :account_application,
-          bank_client: a.bank_client, user_ids: owners.map(&:id)
+          bank_client: a.bank_client,
+          user_ids: owners.map(&:id)
         )
     end
 
     after(:create) do |a|
-      a.account_application.users.map do |owner|
-        Accounts::OwnerAssigner.new(account: a, user: owner).process
-      end
+      a
+        .account_application
+        .users
+        .map do |owner|
+          Accounts::OwnerAssigner.new(account: a, user: owner).process
+        end
       a.reload
     end
 

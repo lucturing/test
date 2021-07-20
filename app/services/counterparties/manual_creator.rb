@@ -1,11 +1,10 @@
 module Counterparties
   class ManualCreator
-    attr_reader :params, :user, :account, :counterparty, :errors
+    attr_reader :params, :user, :counterparty, :errors
 
-    def initialize(params:, user:, account:)
+    def initialize(params:, user:)
       @params = OpenStruct.new(params)
       @user = user
-      @account = account
       @errors = []
       build
     end
@@ -18,8 +17,7 @@ module Counterparties
           name_on_account: params.name,
           context: params.context,
           mask: params.account_number.to_s.last(4),
-          account_type: params.account_type,
-          account: account
+          account_type: params.account_type
         )
     end
 
@@ -31,11 +29,10 @@ module Counterparties
       if params.routing_number.to_s.empty?
         @errors << { 'routing_number' => 'Please enter a routing number.' }
       elsif params.routing_number.to_s.length != 9
-        @errors <<
-          {
-            'routing_number' =>
-              'Your routing number must be a 9 digit number provided by your bank.'
-          }
+        @errors << {
+          'routing_number' =>
+            'Your routing number must be a 9 digit number provided by your bank.'
+        }
       end
 
       if params.email &&
@@ -52,28 +49,46 @@ module Counterparties
       return false unless counterparty.persisted?
 
       HiddenTemple::Counterparty.new(counterparty: counterparty).upsert
+      user.accounts.map do |account|
+        response =
+          account
+            .vault_client
+            .counterparty_api
+            .create(
+              account_number: params.account_number.to_s,
+              routing_number: params.routing_number.to_s,
+              account_type: counterparty.account_type,
+              name_on_account: counterparty.name.gsub("'", '')
+            )
+            &.data
 
-      response =
-        counterparty.vault_client.counterparty_api.create(
-          account_number: params.account_number.to_s,
-          routing_number: params.routing_number.to_s,
-          account_type: counterparty.account_type,
-          name_on_account: counterparty.name.gsub("'", '')
-        )&.data
+        if response&.id.present?
+          counterparty.external_keys.create(
+            token: response.id,
+            scope: ExternalKey::DEFAULT_SCOPE,
+            client: account.bank_client
+          )
+        else
+          ErrorLog.create(
+            source: user,
+            data: {
+              user_id: user.id,
+              response: response
+            },
+            location: "#{self.class.name}#process",
+            message: 'application_creation_failed'
+          )
+          @errors << {
+            'name' => 'Could not be registered. Please try again later.'
+          }
+        end
+      end
 
-      if response&.id.present?
-        counterparty.update(tp_id: response.id)
+      if counterparty.external_keys.present?
+        return true
       else
-        ErrorLog.create(
-          source: user,
-          data: { user_id: user.id, response: response },
-          location: "#{self.class.name}#process",
-          message: 'application_creation_failed'
-        )
-        @errors <<
-          { 'name' => 'Could not be registered. Please try again later.' }
         counterparty.destroy
-        false
+        return false
       end
     end
   end

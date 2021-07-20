@@ -2,24 +2,25 @@
 #
 # Table name: subaccounts
 #
-#  id                       :bigint           not null, primary key
-#  archived_at              :datetime
-#  completed_at             :datetime
-#  emoji                    :string
-#  funded_full_at           :datetime
-#  funded_half_at           :datetime
-#  funded_quarter_at        :datetime
-#  funded_three_quarters_at :datetime
-#  nickname                 :string           not null
-#  purpose                  :string           not null
-#  target_amount_in_cents   :integer
-#  target_date              :date
-#  type                     :string
-#  created_at               :datetime         not null
-#  updated_at               :datetime         not null
-#  account_id               :integer          not null
-#  archiver_id              :integer
-#  creator_id               :integer          not null
+#  id                        :bigint           not null, primary key
+#  archived_at               :datetime
+#  balance_in_cents_at_close :integer
+#  completed_at              :datetime
+#  emoji                     :string
+#  funded_full_at            :datetime
+#  funded_half_at            :datetime
+#  funded_quarter_at         :datetime
+#  funded_three_quarters_at  :datetime
+#  nickname                  :string           not null
+#  purpose                   :string           not null
+#  target_amount_in_cents    :integer
+#  target_date               :date
+#  type                      :string
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  account_id                :integer          not null
+#  archiver_id               :integer
+#  creator_id                :integer          not null
 #
 # Indexes
 #

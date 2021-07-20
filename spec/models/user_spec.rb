@@ -376,7 +376,9 @@ RSpec.describe User, type: :model do
       end
 
       context 'user has miser account(s)' do
-        let!(:user) { create :user, :with_account }
+        let!(:user) do
+          create :user, :with_account, account_bank_client: 'miser'
+        end
 
         it 'is true when no pending migration data exists' do
           expect(user.requires_fbo_opt_in).to be true

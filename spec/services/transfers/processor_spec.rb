@@ -1,8 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Processor do
-  let(:account) { create(:account) }
-  let(:account_2) { create(:account) }
+  let(:account) { create(:account, bank_client: 'fbo') }
+  let(:account_2) { create(:account, bank_client: 'fbo') }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let(:goal) { create(:goal, creator: user, account: account) }
@@ -348,7 +348,7 @@ RSpec.describe Transfers::Processor do
 
   context 'first deposit' do
     let(:nowish) { Time.current.beginning_of_minute }
-    let(:counterparty) { create :counterparty, tp_id: 'cp-123', creator: user }
+    let(:counterparty) { create :counterparty, creator: user }
     let(:xfer) do
       create(
         :transfer,
@@ -374,11 +374,9 @@ RSpec.describe Transfers::Processor do
     after { Timecop.return }
 
     it 'updates the accounts first_ach_deposit_processed_at timestamp if needed' do
-      expect { subject.process }.to(
-        change { account.reload.first_ach_deposit_processed_at }.from(nil).to(
-          Time.current
-        )
-      )
+      expect(account.first_ach_deposit_processed_at).to eq nil
+      subject.process
+      expect(account.reload.first_ach_deposit_processed_at).to_not eq nil
     end
 
     it 'instruments an event' do

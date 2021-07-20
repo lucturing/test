@@ -29,10 +29,8 @@ describe Resolvers::FundingOptions do
       user_ids: other_account.user_ids
     )
   end
-  let!(:counterparty) { create(:counterparty, creator: user, account: account) }
-  let!(:other_counterparty) do
-    create(:counterparty, creator: user, account: other_account)
-  end
+  let!(:counterparty) { create(:counterparty, creator: user) }
+  let!(:other_counterparty) { create(:counterparty, creator: user) }
 
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
@@ -56,29 +54,27 @@ describe Resolvers::FundingOptions do
   end
 
   context 'with an authenticated user' do
-    context 'when an account ID is specified' do
-      it 'returns counterparties for the current user + this account' do
-        result = subject.resolve(account_id: account.id)
-        expect(result).to eq OpenStruct.new(
-             accounts: [account, other_account],
-             counterparties: [counterparty],
-             goals: [goal],
-             teams: [team],
-             errors: []
-           )
-      end
+    it 'returns all counterparties for the current user' do
+      result = subject.resolve(account_id: account.id)
+      expect(result).to eq OpenStruct.new(
+           accounts: [account],
+           counterparties: [counterparty, other_counterparty],
+           goals: [goal],
+           teams: [team],
+           errors: []
+         )
     end
 
-    context 'without including deleted counterparties' do
-      it 'returns counterparties for the current user' do
-        expect(subject.resolve).to eq OpenStruct.new(
-             accounts: [account, other_account],
-             counterparties: [counterparty, other_counterparty],
-             goals: [goal, other_goal],
-             teams: [team],
-             errors: []
-           )
-      end
+    it 'returns only active counterparties for the current user' do
+      other_counterparty.update(deleted_at: Time.current)
+      result = subject.resolve
+      expect(result).to eq OpenStruct.new(
+           accounts: [account],
+           counterparties: [counterparty],
+           goals: [goal, other_goal],
+           teams: [team],
+           errors: []
+         )
     end
   end
 
@@ -111,7 +107,6 @@ describe Resolvers::FundingOptions do
         r = response.data['fundingOptions']
         expect(r['accounts'][0]['id']).to eq account.id.to_s
         expect(r['counterparties'][0]['id']).to eq counterparty.id.to_s
-        expect(r['counterparties'][0]['accountId']).to eq account.id.to_s
         expect(r['goals'][0]['id']).to eq goal.id.to_s
       end
     end

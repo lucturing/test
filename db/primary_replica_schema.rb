@@ -628,7 +628,7 @@ ActiveRecord::Schema.define(version: 2021_07_16_173928) do
     t.integer "creator_id", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.string "tp_id"
+    t.string "archived_tp_id"
     t.string "plaid_access_token"
     t.string "plaid_public_token"
     t.string "plaid_verification_status"
@@ -651,6 +651,7 @@ ActiveRecord::Schema.define(version: 2021_07_16_173928) do
     t.string "context", default: "transfer", null: false
     t.integer "account_id"
     t.index ["account_id"], name: "index_counterparties_on_account_id"
+    t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
     t.index ["context"], name: "index_counterparties_on_context"
     t.index ["creator_id"], name: "index_counterparties_on_creator_id"
     t.index ["deleted_at"], name: "index_counterparties_on_deleted_at"
@@ -660,7 +661,6 @@ ActiveRecord::Schema.define(version: 2021_07_16_173928) do
     t.index ["plaid_access_token"], name: "index_counterparties_on_plaid_access_token"
     t.index ["plaid_account_id"], name: "index_counterparties_on_plaid_account_id"
     t.index ["plaid_verification_expired_at"], name: "index_counterparties_on_plaid_verification_expired_at"
-    t.index ["tp_id"], name: "index_counterparties_on_tp_id"
   end
 
   create_table "cx_attachments", force: :cascade do |t|
@@ -832,6 +832,21 @@ ActiveRecord::Schema.define(version: 2021_07_16_173928) do
     t.string "service"
   end
 
+  create_table "external_keys", force: :cascade do |t|
+    t.string "scope", null: false
+    t.string "client", null: false
+    t.integer "source_id", null: false
+    t.string "source_type", null: false
+    t.string "token", null: false
+    t.datetime "deactivated_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["client", "scope"], name: "index_external_keys_on_client_and_scope"
+    t.index ["deactivated_at"], name: "index_external_keys_on_deactivated_at"
+    t.index ["source_id", "source_type", "client", "scope"], name: "ext_keys_source_and_scope", unique: true
+    t.index ["token"], name: "index_external_keys_on_token"
+  end
+
   create_table "fbo_pending_migrations", force: :cascade do |t|
     t.bigint "user_id"
     t.string "date_of_birth"
@@ -851,7 +866,7 @@ ActiveRecord::Schema.define(version: 2021_07_16_173928) do
     t.datetime "updated_at", precision: 6, null: false
     t.integer "account_id"
     t.datetime "completed_at"
-    t.string "status"
+    t.string "status", default: "unstarted", null: false
     t.index ["user_id"], name: "index_fbo_pending_migrations_on_user_id"
   end
 
@@ -1255,6 +1270,7 @@ ActiveRecord::Schema.define(version: 2021_07_16_173928) do
     t.string "emoji"
     t.integer "account_id", null: false
     t.string "type"
+    t.integer "balance_in_cents_at_close"
     t.index ["account_id"], name: "index_subaccounts_on_account_id"
     t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
     t.index ["target_date"], name: "index_subaccounts_on_target_date"

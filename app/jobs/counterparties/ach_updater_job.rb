@@ -6,8 +6,10 @@ module Counterparties
       if counterparty_id
         AchUpdater.new(counterparty: Counterparty.find(counterparty_id)).process
       else
-        Counterparty.eligible_for_ach_update.pluck(:id).map do |id|
-          AchUpdaterJob.perform_later(counterparty_id: id)
+        Counterparty.eligible_for_ach_update.find_each do |cp|
+          unless cp.external_keys.present?
+            AchUpdaterJob.perform_later(counterparty_id: cp.id)
+          end
         end
       end
     end
