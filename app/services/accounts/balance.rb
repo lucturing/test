@@ -38,6 +38,7 @@ module Accounts
               pfm_identity: id,
               name: 'balance-updated',
               data: {
+                account_id: account.id,
                 old_available: account.last_available_balance,
                 old_current: account.last_current_balance,
                 available: new_available,

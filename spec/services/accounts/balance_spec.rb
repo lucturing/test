@@ -51,6 +51,7 @@ RSpec.describe Accounts::Balance do
       expect(ae.name).to eq 'balance-updated'
       expect(ae.data).to eq(
         {
+          account_id: account.id,
           old_available: 0,
           old_current: 0,
           available: 9900,
