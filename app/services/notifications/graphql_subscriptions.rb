@@ -11,19 +11,25 @@ module Notifications
     end
 
     subscribe to: Notifications::Event::ACCOUNT_UPDATED do |payload|
-      trigger_accounts_update payload.user_id if payload.balance_changed?
+      if payload.balance_changed?
+        trigger_accounts_update(payload.user_id, payload.id)
+      end
     end
 
     subscribe to: Notifications::Event::BILL_PAYMENT_SAVED do |payload|
-      trigger_accounts_update payload.user_id if payload.affects_bill_reserve?
+      if payload.affects_bill_reserve?
+        trigger_accounts_update(payload.user_id, payload.account_id)
+      end
     end
 
     subscribe to: Notifications::Event::GOAL_LEDGER_ITEM_SAVED do |payload|
-      trigger_accounts_update payload.user_id if payload.amount_changed?
+      if payload.amount_changed?
+        trigger_accounts_update(payload.user_id, payload.account_id)
+      end
     end
 
     subscribe to: Notifications::Event::CARD_UPDATED do |payload|
-      trigger_accounts_update payload.user_id
+      trigger_accounts_update payload.user_id, payload.account_id
     end
 
     subscribe to: Notifications::Event::POSSIBLE_TRAN_MODIFIED do |payload|
@@ -35,8 +41,25 @@ module Notifications
       )
     end
 
-    def self.trigger_accounts_update(user_id)
+    subscribe to: Notifications::Event::FUNDING_OPTIONS_UPDATED do |payload|
+      WasabiSchema.subscriptions.trigger(
+        'fundingOptions',
+        { account_id: payload.account_id },
+        nil,
+        scope: payload[:user_id]
+      )
+    end
+
+    def self.trigger_accounts_update(user_id, account_id = nil)
       WasabiSchema.subscriptions.trigger('accounts', {}, nil, scope: user_id)
+      if account_id.present?
+        WasabiSchema.subscriptions.trigger(
+          'account',
+          { account_id: account_id },
+          nil,
+          scope: user_id
+        )
+      end
     end
   end
 end

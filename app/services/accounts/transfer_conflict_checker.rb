@@ -80,7 +80,7 @@ module Accounts
     def schedule
       @schedule ||=
         if obj.is_a?(RecurringTransfer)
-          RecurringTransfers::Schedule.new(recurring_transfer: obj).list
+          RecurringSchedule.new(obj: obj).list
         else
           [obj.process_on]
         end

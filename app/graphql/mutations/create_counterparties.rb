@@ -3,7 +3,11 @@ module Mutations
     description 'Creates a counterparty from Plaid Link data for external in/out transfers'
 
     argument :metadata_json, String, required: true
-    argument :account_id, ID, required: false
+    argument :account_id,
+             ID,
+             required: false,
+             description:
+               '[Deprecated] Counterparties now live across accounts the user has access to'
 
     field :counterparties, [Types::CounterpartyType], null: true
     field :errors, [Types::ErrorType], null: true
@@ -20,10 +24,7 @@ module Mutations
       handler =
         PlaidApi::LinkCounterpartyHandler.new(
           params: JSON.parse(metadata_json),
-          user: current_user,
-          account:
-            current_user.accounts.find_by(id: account_id) ||
-              current_user.main_account
+          user: current_user
         )
       handler.process
 
@@ -31,7 +32,9 @@ module Mutations
         log_event(
           name: 'counterparties-created',
           source: 'Mutations::CreateCounterparties',
-          data: { id: handler.counterparties.first.id }
+          data: {
+            id: handler.counterparties.first.id
+          }
         )
       end
 

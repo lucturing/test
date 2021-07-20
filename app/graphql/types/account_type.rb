@@ -10,7 +10,7 @@ module Types
           description: 'The number of days the bill reserve indexes to'
     field :card, Types::CardType, null: true
     def card
-      @object.cards.where(user: current_user).order(created_at: :desc).first
+      @object.cards.where(user: current_user).order(created_at: :desc).last
     end
 
     field :cards, [Types::CardType], null: true
@@ -23,6 +23,16 @@ module Types
     field :initially_funded_at, String, null: true
     def initially_funded_at
       @object.initially_funded_at&.iso8601
+    end
+
+    field :counterparties, [Types::CounterpartyType], null: true
+    def counterparties
+      @object.counterparties.for_user(@context[:current_user])
+    end
+
+    field :goals, [Types::GoalType], null: true
+    def goals
+      @object.goals.active
     end
 
     field :product_name, String, null: true

@@ -19,6 +19,8 @@
 #  fk_rails_...  (creator_id => users.id)
 #
 class Team < ApplicationRecord
+  include Migratable
+
   attribute :group_type, :string, default: 'couple'
   belongs_to :creator, class_name: 'User', foreign_key: :creator_id
 

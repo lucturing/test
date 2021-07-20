@@ -1,28 +1,18 @@
 require 'rails_helper'
 
-RSpec.describe AccountApplications::Updater do
-  let(:primary_user) { create :user, :with_partner }
+RSpec.describe AccountApplications::Updater, :include_vault_client do
+  let!(:admin) { create :system_account_admin }
+  let(:primary_user) do
+    create :user, :with_partner, team_name: 'Amazing Apples'
+  end
   let(:partner) { primary_user.partner }
   let(:subject) do
     described_class.new(account_application: account_application)
   end
   let(:account_application) do
     create :account_application,
-           tp_id: 'tp123', user_ids: [primary_user.id, partner.id]
-  end
-  let(:treasury_response) do
-    Vault::Responses::TreasuryPrime.new(
-      OpenStruct.new(
-        { status: 200, body: { account_id: 'abc123', status: status }.to_json }
-      )
-    )
-  end
-
-  before do
-    allow_any_instance_of(Vault::Client).to receive_message_chain(
-      :apply_api,
-      :get
-    ).and_return(treasury_response)
+           tp_id: 'tp123',
+           user_ids: [primary_user.id, partner.id]
   end
 
   describe '#process' do
@@ -30,8 +20,7 @@ RSpec.describe AccountApplications::Updater do
 
     describe 'success' do
       let(:account) { create :account }
-      let(:status) { 'approved' }
-      let!(:admin) { create :system_account_admin }
+      let(:tp_apply_status) { 'approved' }
 
       before do
         expect(subject).to receive(
@@ -39,29 +28,121 @@ RSpec.describe AccountApplications::Updater do
         ).and_return account
       end
 
+      describe 'card issuance' do
+        context 'automatically_issue_cards is false' do
+          it 'does not issue cards' do
+            expect { subject.process }.to_not(change { Card.count })
+          end
+        end
+
+        context 'automatically_issue_cards is true' do
+          let(:account_application) do
+            create :account_application,
+                   automatically_issue_cards: true,
+                   tp_id: 'tp123',
+                   user_ids: [primary_user.id, partner.id]
+          end
+
+          before do
+            account.account_ownerships.first.update!(
+              tp_owner_id: SecureRandom.hex
+            )
+            account.account_ownerships.second.update!(
+              tp_owner_id: SecureRandom.hex
+            )
+          end
+
+          it 'issues cards' do
+            expect { subject.process }.to(
+              change { CardIssueRecord.count }.by(2)
+            )
+          end
+        end
+      end
+
+      describe 'team assignment' do
+        context 'no team specified on account application' do
+          it 'creates a new team for this account' do
+            expect { subject.process }.to(
+              change { primary_user.teams.count }.by(1)
+            )
+            expect(primary_user.teams.last).to have_attributes(
+              name: 'Amazing Apples',
+              accounts: [account],
+              members: [primary_user, partner],
+              creator: primary_user
+            )
+          end
+        end
+
+        context 'team specified on account application' do
+          let!(:team) { create :team }
+          let!(:account_application) do
+            create :account_application,
+                   tp_id: 'tp123',
+                   user_ids: [primary_user.id, partner.id],
+                   team_id: team.id
+          end
+
+          it 'adds the account to the existing team' do
+            subject.process
+            expect(account.reload.team).to eq team
+          end
+
+          context 'team has been migrated from another team' do
+            it 'adds the account to the existing team' do
+              subject.process
+              expect(account.reload.team).to eq team
+            end
+          end
+        end
+      end
+
       describe 'notifications' do
+        context 'notifications skipped' do
+          let(:account_application) do
+            create :account_application,
+                   tp_id: 'tp123',
+                   user_ids: [primary_user.id, partner.id],
+                   skip_notifications: true
+          end
+
+          it 'does not create notifications' do
+            expect { subject.process }.to_not(
+              change { [primary_user.alerts.count, partner.alerts.count] }
+            )
+          end
+        end
+
         context 'users have not received onboarding alerts/notifications' do
           it 'creates onboarding events' do
             expect { subject.process }.to(
               change do
-                [
-                  primary_user.alerts.where(
-                    event: Activity::Accounts::Approved::EVENT
-                  ).count,
-                  primary_user.alerts.where(
-                    event: Activity::Accounts::Approved::EVENT
-                  ).count,
-                  partner.alerts.where(
-                    event: Activity::Accounts::Approved::EVENT
-                  ).count,
-                  primary_user.alerts.where(
-                    event: Activity::Goals::CreateFirstGoal::EVENT
-                  ).count,
-                  partner.alerts.where(
-                    event: Activity::Goals::CreateFirstGoal::EVENT
-                  ).count
-                ]
-              end.from([0, 0, 0, 0, 0]).to([1, 1, 1, 1, 1])
+                  [
+                    primary_user
+                      .alerts
+                      .where(event: Activity::Accounts::Approved::EVENT)
+                      .count,
+                    primary_user
+                      .alerts
+                      .where(event: Activity::Accounts::Approved::EVENT)
+                      .count,
+                    partner
+                      .alerts
+                      .where(event: Activity::Accounts::Approved::EVENT)
+                      .count,
+                    primary_user
+                      .alerts
+                      .where(event: Activity::Goals::CreateFirstGoal::EVENT)
+                      .count,
+                    partner
+                      .alerts
+                      .where(event: Activity::Goals::CreateFirstGoal::EVENT)
+                      .count
+                  ]
+                end
+                .from([0, 0, 0, 0, 0])
+                .to([1, 1, 1, 1, 1])
             )
           end
         end
@@ -76,18 +157,23 @@ RSpec.describe AccountApplications::Updater do
           it 'creates only a Activity::Accounts::Approved event' do
             expect { subject.process }.to(
               change do
-                [
-                  primary_user.alerts.where(
-                    event: Activity::Users::PartnerClaimed::EVENT
-                  ).count,
-                  primary_user.alerts.where(
-                    event: Activity::Accounts::Approved::EVENT
-                  ).count,
-                  partner.alerts.where(
-                    event: Activity::Accounts::Approved::EVENT
-                  ).count
-                ]
-              end.from([1, 0, 0]).to([1, 1, 1])
+                  [
+                    primary_user
+                      .alerts
+                      .where(event: Activity::Users::PartnerClaimed::EVENT)
+                      .count,
+                    primary_user
+                      .alerts
+                      .where(event: Activity::Accounts::Approved::EVENT)
+                      .count,
+                    partner
+                      .alerts
+                      .where(event: Activity::Accounts::Approved::EVENT)
+                      .count
+                  ]
+                end
+                .from([1, 0, 0])
+                .to([1, 1, 1])
             )
           end
         end
@@ -107,7 +193,8 @@ RSpec.describe AccountApplications::Updater do
 
           let!(:partner_approved) do
             create :activity_event,
-                   user: partner, event: Activity::Accounts::Approved::EVENT
+                   user: partner,
+                   event: Activity::Accounts::Approved::EVENT
           end
 
           let!(:primary_goal) do
@@ -118,7 +205,8 @@ RSpec.describe AccountApplications::Updater do
 
           let!(:partner_goal) do
             create :activity_event,
-                   user: partner, event: Activity::Goals::CreateFirstGoal::EVENT
+                   user: partner,
+                   event: Activity::Goals::CreateFirstGoal::EVENT
           end
 
           it 'creates no events' do
@@ -133,15 +221,49 @@ RSpec.describe AccountApplications::Updater do
     end
 
     describe 'rejection' do
-      pending
+      let(:tp_apply_status) { Treasury::Utils::REJECTED_STATUS }
+
+      context 'notifications skipped' do
+        let(:account_application) do
+          create :account_application,
+                 tp_id: 'tp123',
+                 user_ids: [primary_user.id, partner.id],
+                 skip_notifications: true
+        end
+
+        it 'notifies the SRE escalation' do
+          expect(Canary::Escalations::Sre).to receive(:notify).with(
+            "AccountApplication #{
+              account_application.id
+            } rejected (user notifications are skipped)",
+            { account_application_id: account_application.id }
+          )
+          subject.process
+        end
+      end
     end
 
     describe 'manual review' do
-      pending
-    end
+      let(:tp_apply_status) { Treasury::Utils::MANUAL_REVIEW }
 
-    describe '#create_account_from_approval' do
-      pending
+      context 'notifications skipped' do
+        let(:account_application) do
+          create :account_application,
+                 tp_id: 'tp123',
+                 user_ids: [primary_user.id, partner.id],
+                 skip_notifications: true
+        end
+
+        it 'notifies the SRE escalation' do
+          expect(Canary::Escalations::Sre).to receive(:notify).with(
+            "AccountApplication #{
+              account_application.id
+            } in manual review (user notifications are skipped)",
+            { account_application_id: account_application.id }
+          )
+          subject.process
+        end
+      end
     end
   end
 end

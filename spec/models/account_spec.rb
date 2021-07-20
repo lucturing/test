@@ -55,9 +55,15 @@
 #
 
 require 'rails_helper'
+require 'support/shared_examples/a_migratable_model'
 
 RSpec.describe Account, type: :model do
   let(:account) { create(:account) }
+
+  it_behaves_like 'a migratable model' do
+    let(:first_record) { create(:account) }
+    let(:second_record) { create(:account) }
+  end
 
   describe '#generate_bill_info_initial_state' do
     let(:account) { build(:account) }

@@ -165,7 +165,7 @@ module Transfers
         transfer.recurring_transfer.create_next_transfer
         Canary::Feeder.trigger(
           'recurring_transfers.next_instance_checker',
-          { id: transfer.recurring_transfer_id }
+          { id: transfer.recurring_transfer_id, async: true }
         )
       end
 

@@ -2,24 +2,25 @@
 #
 # Table name: subaccounts
 #
-#  id                       :bigint           not null, primary key
-#  archived_at              :datetime
-#  completed_at             :datetime
-#  emoji                    :string
-#  funded_full_at           :datetime
-#  funded_half_at           :datetime
-#  funded_quarter_at        :datetime
-#  funded_three_quarters_at :datetime
-#  nickname                 :string           not null
-#  purpose                  :string           not null
-#  target_amount_in_cents   :integer
-#  target_date              :date
-#  type                     :string
-#  created_at               :datetime         not null
-#  updated_at               :datetime         not null
-#  account_id               :integer          not null
-#  archiver_id              :integer
-#  creator_id               :integer          not null
+#  id                        :bigint           not null, primary key
+#  archived_at               :datetime
+#  balance_in_cents_at_close :integer
+#  completed_at              :datetime
+#  emoji                     :string
+#  funded_full_at            :datetime
+#  funded_half_at            :datetime
+#  funded_quarter_at         :datetime
+#  funded_three_quarters_at  :datetime
+#  nickname                  :string           not null
+#  purpose                   :string           not null
+#  target_amount_in_cents    :integer
+#  target_date               :date
+#  type                      :string
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  account_id                :integer          not null
+#  archiver_id               :integer
+#  creator_id                :integer          not null
 #
 # Indexes
 #
@@ -35,6 +36,23 @@ RSpec.describe Goal, type: :model do
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let(:goal) { create(:goal, account: account, creator: user) }
+
+  describe 'after_save' do
+    let(:message_handler) { double :message_handler, handle: true }
+    let!(:subscriber) do
+      Notifications::Event.subscribe(
+        Notifications::Event::FUNDING_OPTIONS_UPDATED
+      ) { |payload| message_handler.handle(payload) }
+    end
+    after { Notifications::Event.unsubscribe(subscriber) }
+
+    it 'instruments a FUNDING_OPTIONS_UPDATED event' do
+      expect(message_handler).to receive(:handle).with(
+        OpenStruct.new(account_id: account.id)
+      )
+      goal.update!(nickname: 'New name')
+    end
+  end
 
   describe '#balance_in_cents' do
     context 'with no ledger items' do

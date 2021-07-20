@@ -32,12 +32,15 @@ module PlaidApi
         )
       counterparty.update(plaid_access_token: at, linked: true)
 
-      unless counterparty.tp_id.present?
-        PlaidApi::LinkCounterpartyHandler.new(
-          params: {}, user: counterparty.creator
-        ).update(
-          existing: counterparty, data: { id: counterparty.plaid_account_id }
-        )
+      unless counterparty.external_keys.present?
+        PlaidApi::LinkCounterpartyHandler
+          .new(params: {}, user: counterparty.creator)
+          .update(
+            existing: counterparty,
+            data: {
+              id: counterparty.plaid_account_id
+            }
+          )
       end
       counterparty
     end

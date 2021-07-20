@@ -440,8 +440,9 @@ RSpec.describe RecurringTransfers::Creator do
       end
     end
 
-    it 'returns an error if the expected object is found or permissable' do
-      expect(user).to receive(:accounts).and_return Account.none
+    it 'returns an error if the expected object is not found or permissable' do
+      expect(user).to receive(:accounts).at_least(1).time.and_return Account
+                    .none
       creator.validate_to
       expect(creator.errors).to eq [
            { field: 'to_id', error: 'could not be found' }
@@ -474,7 +475,8 @@ RSpec.describe RecurringTransfers::Creator do
       end
 
       it 'returns nil if the user doesnt have access to the account' do
-        expect(user).to receive(:accounts).and_return Account.none
+        expect(user).to receive(:accounts).at_least(1).time.and_return Account
+                      .none
         expect(
           creator.obj_for_type(type: account.class.to_s, id: account.id)
         ).to eq nil

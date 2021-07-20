@@ -91,7 +91,7 @@ RSpec.describe RecurringTransfer, type: :model do
       expect(subject.transfers.count).to eq 1
       Timecop.freeze(1.month.ago) { subject.create_next_transfer }
       Timecop.freeze(1.month.from_now) { subject.create_next_transfer }
-      expect(subject.transfers.count).to eq 3
+      expect(subject.transfers.count).to eq 2
       correct =
         subject
           .transfers
@@ -104,10 +104,10 @@ RSpec.describe RecurringTransfer, type: :model do
 
   describe '#schedule_calc' do
     it 'returns the schedule object' do
-      expect(RecurringTransfers::Schedule).to receive(:new)
-        .with(recurring_transfer: subject)
+      expect(RecurringSchedule).to receive(:new)
+        .with(obj: subject)
         .and_call_original
-      expect(subject.schedule_calc).to be_a RecurringTransfers::Schedule
+      expect(subject.schedule_calc).to be_a RecurringSchedule
     end
   end
 
@@ -203,6 +203,118 @@ RSpec.describe RecurringTransfer, type: :model do
       expect(t.to).to eq rt.to
       expect(t.creator).to eq rt.creator
       expect(t.service).to eq Transfer::SAMEDAY_SERVICE
+    end
+
+    it 'creates the correct next transfer for a monthly on the day of processing successfully' do
+      rt = nil
+      Timecop.freeze('2021-07-01 00:00:00') do
+        rt =
+          create(
+            :recurring_transfer,
+            from: account,
+            to: goal,
+            creator: user,
+            amount_in_cents: 10,
+            frequency: 'semi_monthly',
+            day_one: 15,
+            day_two: 30,
+            month_one: nil,
+            month_two: nil,
+            starts_at: Time.parse('2021-07-14 00:00:00')
+          )
+        expect(rt.transfers.count).to eq 1
+        expect(rt.transfers.first.process_on).to eq Date.parse('2021-07-15')
+      end
+
+      xfer = rt.transfers.first
+      Timecop.freeze("#{xfer.process_on} 18:00:00") do
+        allow_any_instance_of(Account).to receive(
+          :raw_balance_data
+        ).and_return OpenStruct.new(
+                                                current_balance: 100,
+                                                available_balance: 1000
+                                              )
+        Transfers::Processor.new(transfer: xfer).process
+        xfer.reload
+        expect(xfer.status).to_not eq 'canceled'
+        rt.reload
+        expect(rt.transfers.count).to eq 2
+        new_xfer = rt.transfers.where.not(id: xfer.id).first
+        expect(new_xfer.process_on).to eq Date.parse('2021-07-30')
+      end
+    end
+
+    it 'creates the correct next transfer for a monthly on the day of processing unsuccessfully' do
+      rt = nil
+      Timecop.freeze('2021-07-01 00:00:00') do
+        rt =
+          create(
+            :recurring_transfer,
+            from: account,
+            to: goal,
+            creator: user,
+            amount_in_cents: 10,
+            frequency: 'semi_monthly',
+            day_one: 15,
+            day_two: 30,
+            month_one: nil,
+            month_two: nil,
+            starts_at: Time.parse('2021-07-14 00:00:00')
+          )
+        expect(rt.transfers.count).to eq 1
+        expect(rt.transfers.first.process_on).to eq Date.parse('2021-07-15')
+      end
+      xfer = rt.transfers.first
+      Timecop.freeze("#{xfer.process_on} 18:00:00") do
+        allow_any_instance_of(Account).to receive(
+          :raw_balance_data
+        ).and_return OpenStruct.new(current_balance: 0, available_balance: 0)
+        Transfers::Processor.new(transfer: xfer).process
+        xfer.reload
+        expect(xfer.status).to eq 'canceled'
+        rt.reload
+        expect(rt.transfers.count).to eq 2
+        new_xfer = rt.transfers.where.not(id: xfer.id).first
+        expect(new_xfer.process_on).to eq Date.parse('2021-07-30')
+      end
+    end
+
+    it 'creates the correct next transfer for a semi_monthly' do
+      rt = nil
+      Timecop.freeze('2021-04-06 13:07:53.082174') do
+        rt =
+          create(
+            :recurring_transfer,
+            from: account,
+            to: goal,
+            creator: user,
+            amount_in_cents: 10_000,
+            frequency: 'semi_monthly',
+            day_one: 1,
+            day_two: 15,
+            month_one: nil,
+            month_two: nil,
+            starts_at: Time.parse('2021-04-06 00:00:00')
+          )
+        expect(rt.transfers.count).to eq 1
+        expect(rt.transfers.first.process_on).to eq Date.parse('2021-04-15')
+      end
+      xfer = rt.transfers.first
+      Timecop.freeze("#{xfer.process_on} 18:00:00") do
+        allow_any_instance_of(Account).to receive(
+          :raw_balance_data
+        ).and_return OpenStruct.new(
+                                                current_balance: 1_000_000,
+                                                available_balance: 100_000
+                                              )
+        Transfers::Processor.new(transfer: xfer).process
+        xfer.reload
+        expect(xfer.status).to_not eq 'canceled'
+        rt.reload
+        expect(rt.transfers.count).to eq 2
+        new_xfer = rt.transfers.where.not(id: xfer.id).first
+        expect(new_xfer.process_on).to eq Date.parse('2021-05-01')
+      end
     end
   end
 end

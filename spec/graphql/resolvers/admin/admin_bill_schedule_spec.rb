@@ -23,7 +23,7 @@ describe Resolvers::Admin::BillSchedule do
     )
   end
 
-  let!(:schedule) { Bills::Schedule.new(bill: bill) }
+  let!(:schedule) { RecurringSchedule.new(obj: bill) }
 
   let!(:expected_response) do
     %w[
@@ -39,16 +39,16 @@ describe Resolvers::Admin::BillSchedule do
       2021-12-08
       2022-01-08
       2022-02-08
-    ]
+    ].map { |d| Date.parse(d) }
   end
 
   describe '#resolve' do
     context 'without an authenticated user' do
       it 'returns an empty response' do
         expect(
-          described_class.new(object: nil, context: {}, field: nil).resolve(
-            bill_id: bill.id
-          )
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(bill_id: bill.id)
         ).to eq nil
       end
     end
@@ -70,13 +70,11 @@ describe Resolvers::Admin::BillSchedule do
 
   describe 'integration' do
     let(:query_type) { 'currentAdmin' }
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
             query adminBillSchedule($billId: ID!) {
               adminBillSchedule(billId: $billId) 
             }
           GRAPHQL
-    end
 
     context 'schedule type' do
       let(:response) do
@@ -85,7 +83,9 @@ describe Resolvers::Admin::BillSchedule do
 
       it 'should return the expected response' do
         Timecop.freeze(bill.starts_on - 1.day) do
-          expect(response.data['adminBillSchedule']).to eq(expected_response)
+          expect(response.data['adminBillSchedule']).to eq(
+            expected_response.map(&:iso8601)
+          )
         end
       end
     end

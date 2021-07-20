@@ -6,7 +6,10 @@ RSpec.describe Bills::PaymentCreator do
   let(:bcp) do
     create(
       :bill_counterparty,
-      creator: user, account: account, payment_method: 'check', tp_id: nil
+      creator: user,
+      account: account,
+      payment_method: 'check',
+      tp_id: nil
     )
   end
   let(:bill) do
@@ -26,9 +29,9 @@ RSpec.describe Bills::PaymentCreator do
 
   describe '#payment_schedule' do
     it 'asks the scheduler what the schedule is' do
-      sch = Bills::Schedule.new(bill: bill)
-      expect(sch).to receive(:list)
-      expect(Bills::Schedule).to receive(:new).with(bill: bill).and_return sch
+      sch = RecurringSchedule.new(obj: bill)
+      expect(sch).to receive(:list).and_call_original
+      expect(RecurringSchedule).to receive(:new).with(obj: bill).and_return sch
       subject.payment_schedule
     end
   end

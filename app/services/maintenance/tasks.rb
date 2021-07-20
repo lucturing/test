@@ -25,7 +25,7 @@ module Maintenance
           {
             async: true,
             wait_until: 15.minutes.from_now,
-            service: Transfer::SAMEDAY_SERVICE
+            service: Transfer::DEFAULT_SERVICE
           }
         )
       end
@@ -36,7 +36,7 @@ module Maintenance
           {
             async: true,
             wait_until: 15.minutes.from_now,
-            service: Transfer::DEFAULT_SERVICE
+            service: Transfer::SAMEDAY_SERVICE
           }
         )
       end

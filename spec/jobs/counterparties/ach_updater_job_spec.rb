@@ -7,11 +7,12 @@ RSpec.describe Counterparties::AchUpdaterJob, type: :job do
     create(
       :counterparty,
       creator: create(:user),
-      tp_id: nil,
       plaid_access_token: '1234',
       linked: true
     )
   end
+
+  before { counterparty.external_keys.destroy_all }
 
   it 'enqueues the job' do
     expect { described_class.perform_later }.to change(

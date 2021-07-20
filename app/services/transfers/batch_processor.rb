@@ -31,7 +31,7 @@ module Transfers
           end
           Canary::Feeder.trigger(
             'transfers.send_batch_notification',
-            { count: ready_ids.count, provider: provider, service: 'sameday' }
+            { count: ready_ids.count, provider: provider, service: 'standard' }
           )
         end
         enqueue_canceled_recurring_checks

@@ -55,6 +55,7 @@
 #
 
 class Account < ApplicationRecord
+  include Migratable
   MICRODEPOSIT_THRESHOLD = 100
 
   belongs_to :account_application
@@ -83,7 +84,14 @@ class Account < ApplicationRecord
   has_one :account_team
   has_one :team, through: :account_team
 
-  has_paper_trail only: %i[tp_locked status]
+  has_paper_trail ignore: %i[
+                    updated_at
+                    created_at
+                    last_available_balance
+                    last_current_balance
+                    last_transaction_posted_at
+                    last_updated_at
+                  ]
 
   after_create :generate_bill_info_initial_state
   after_create :generate_limit_restrictions
@@ -192,15 +200,19 @@ class Account < ApplicationRecord
   end
 
   def routing_number
-    Rails.cache.fetch("account-#{id}-RN", expires_in: 15.minutes) do
-      tp_data.routing_number
-    end
+    Rails
+      .cache
+      .fetch("account-#{id}-RN", expires_in: 15.minutes) do
+        tp_data.routing_number
+      end
   end
 
   def account_number
-    Rails.cache.fetch("account-#{id}-AN", expires_in: 15.minutes) do
-      tp_data.account_number
-    end
+    Rails
+      .cache
+      .fetch("account-#{id}-AN", expires_in: 15.minutes) do
+        tp_data.account_number
+      end
   end
 
   def funded?
@@ -285,11 +297,17 @@ class Account < ApplicationRecord
 
   def inactive_close_date
     last_active_balance_date =
-      balance_snapshots.where.not(current_balance: 0).order(:recorded_at).last
+      balance_snapshots
+        .where.not(current_balance: 0)
+        .order(:recorded_at)
+        .last
         &.recorded_at
     if !last_active_balance_date
       last_active_balance_date =
-        balance_snapshots.where(current_balance: 0).order(:recorded_at).first
+        balance_snapshots
+          .where(current_balance: 0)
+          .order(:recorded_at)
+          .first
           &.recorded_at
     end
     return nil unless last_active_balance_date

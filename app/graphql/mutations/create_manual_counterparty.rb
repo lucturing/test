@@ -11,7 +11,8 @@ module Mutations
     argument :account_id,
              ID,
              required: false,
-             description: 'The ID of the account this counterparty is linked to'
+             description:
+               '[Deprecated] The ID of the account this counterparty is linked to'
 
     field :counterparty, Types::CounterpartyType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -33,13 +34,9 @@ module Mutations
           )
         )
       end
-      account =
-        current_user.accounts.find_by(id: account_id) ||
-          current_user.main_account
       creator =
         Counterparties::ManualCreator.new(
           user: current_user,
-          account: account,
           params:
             OpenStruct.new(
               account_number: account_number,
@@ -56,7 +53,9 @@ module Mutations
         log_event(
           name: 'counterparty-created',
           source: 'Mutations::CreateManualCounterparty',
-          data: { id: creator.counterparty.id }
+          data: {
+            id: creator.counterparty.id
+          }
         )
         OpenStruct.new(counterparty: creator.counterparty, errors: [])
       else
@@ -72,7 +71,9 @@ module Mutations
         log_event(
           name: 'counterparty-creation-failed',
           source: 'Mutations::CreateManualCounterparty',
-          data: { errors: errors }
+          data: {
+            errors: errors
+          }
         )
         OpenStruct.new(counterparty: nil, errors: errors)
       end

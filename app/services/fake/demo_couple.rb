@@ -2,24 +2,37 @@ module Fake
   class DemoCouple
     DEFAULT_PASSWORD = 'H0lyD1ver'
 
-    def self.create(**args)
+    def self.create(
+      user_email:,
+      partner_email:,
+      password: nil,
+      user_first_name: nil,
+      user_last_name: nil,
+      partner_first_name: nil,
+      partner_last_name: nil,
+      fbo_opt_in: false
+    )
+      cohort =
+        Cohort.first || Cohort.create!(name: 'Cohort McCohort', active: true)
       # PFM Users
       pfm_user =
-        PfmUser.find_by(email: args[:user_email]) ||
+        PfmUser.find_by(email: user_email) ||
           PfmUser.create!(
-            email: args[:user_email],
-            password: args[:password] || DEFAULT_PASSWORD,
-            first_name: args[:user_first_name] || 'User',
-            last_name: args[:user_last_name] || 'Demo'
+            email: user_email,
+            password: password || DEFAULT_PASSWORD,
+            first_name: user_first_name || 'User',
+            phone_number: Faker::PhoneNumber.cell_phone.gsub('.', ''),
+            last_name: user_last_name || 'Demo'
           )
 
       pfm_partner =
-        PfmUser.find_by(email: args[:user_email]) ||
+        PfmUser.find_by(email: partner_email) ||
           PfmUser.create!(
-            email: args[:partner_email],
-            password: args[:password] || DEFAULT_PASSWORD,
-            first_name: args[:partner_first_name] || 'Partner',
-            last_name: args[:partner_last_name] || 'Demo'
+            email: partner_email,
+            password: password || DEFAULT_PASSWORD,
+            first_name: partner_first_name || 'Partner',
+            phone_number: Faker::PhoneNumber.cell_phone.gsub('.', ''),
+            last_name: partner_last_name || 'Demo'
           )
 
       # Local User Accounts
@@ -32,22 +45,20 @@ module Fake
       user =
         User.create!(
           pfm_user: pfm_user,
-          cohort_id: Cohort.first.id,
+          cohort_id: cohort.id,
           demo: true,
           completed_onboarding_at: Time.now.utc,
           team_name: 'Demo',
-          user_type: 'primary',
-          tp_id: SecureRandom.hex
+          user_type: 'primary'
         )
       partner =
         User.create!(
           pfm_user: pfm_partner,
-          cohort_id: Cohort.first.id,
+          cohort_id: cohort.id,
           demo: true,
           completed_onboarding_at: Time.now.utc,
           team_name: 'Demo',
-          user_type: 'partner',
-          tp_id: SecureRandom.hex
+          user_type: 'partner'
         )
 
       # Profile info
@@ -57,7 +68,7 @@ module Fake
         street_address_1: '10 Something Rd',
         zipcode: 10_010,
         city: 'New York',
-        state: 'New York',
+        state: 'NY',
         ssn_last_4: 1111
       )
       partner.profile.update(
@@ -66,7 +77,7 @@ module Fake
         street_address_1: '10 Something Rd',
         zipcode: 10_010,
         city: 'New York',
-        state: 'New York',
+        state: 'NY',
         ssn_last_4: 1112
       )
       Relationship.create_couple(user: user, partner: partner)
@@ -75,7 +86,7 @@ module Fake
         AccountApplication.create!(
           user_ids: [user.id, partner.id],
           status: Treasury::Utils::APPROVED_STATUS,
-          product: Treasury::Utils::PRODUCT,
+          product: AccountApplication::PRODUCT,
           demo: true
         )
 
@@ -91,12 +102,15 @@ module Fake
           tp_id: SecureRandom.hex,
           demo: true
         )
+
       account.account_ownerships.create(
-        user: user, account: account, tp_person_id: SecureRandom.hex
+        user: user, account: account, tp_owner_id: SecureRandom.hex
       )
       account.account_ownerships.create(
-        user: partner, account: account, tp_person_id: SecureRandom.hex
+        user: partner, account: account, tp_owner_id: SecureRandom.hex
       )
+
+      Teams::AccountApplicationHandler.new(account_app, account).assign!
       Card.create!(
         activated_at: Time.now.utc,
         last_four: '1111',
@@ -135,6 +149,19 @@ module Fake
       end
 
       Transactions::Processor.new(transactions: trans, account: account).process
+
+      if fbo_opt_in
+        user.create_fbo_pending_migration!(
+          account: user.main_account,
+          ssn_last_4: '1111',
+          ssn_token: TokenId::Ssn.tokenize('123451111')
+        )
+        partner.create_fbo_pending_migration!(
+          account: user.main_account,
+          ssn_last_4: '1112',
+          ssn_token: TokenId::Ssn.tokenize('123451112')
+        )
+      end
 
       OpenStruct.new(user: user, partner: partner, account: account)
     end

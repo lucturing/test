@@ -4,7 +4,9 @@ RSpec.describe Counterparties::AchUpdater do
   let(:counterparty) do
     create(
       :counterparty,
-      creator: create(:user), plaid_access_token: '1234', linked: false
+      creator: create(:user),
+      plaid_access_token: '1234',
+      linked: false
     )
   end
   let(:subject) { described_class.new(counterparty: counterparty) }
@@ -18,11 +20,11 @@ RSpec.describe Counterparties::AchUpdater do
 
   describe '#counterparty_eligible?' do
     it 'returns true if totally eligible' do
+      counterparty.external_keys.destroy_all
       expect(subject.counterparty_eligible?).to eq true
     end
 
     it 'returns false if it already has a treasury prime id' do
-      subject.counterparty.tp_id = '1234'
       expect(subject.counterparty_eligible?).to eq false
     end
   end
@@ -35,6 +37,7 @@ RSpec.describe Counterparties::AchUpdater do
     end
 
     it 'requests ach data if eligible and if present calls the enroller' do
+      expect(subject).to receive(:counterparty_eligible?).and_return true
       ach_data = { 'account' => '1234', 'routing' => '4321' }
       auth = PlaidApi::Auth.new
       expect(auth).to receive(:ach_data_for_counterparty).with(
@@ -44,11 +47,13 @@ RSpec.describe Counterparties::AchUpdater do
 
       enroller =
         Counterparties::TpEnroller.new(
-          counterparty: counterparty, ach_data: ach_data
+          counterparty: counterparty,
+          ach_data: ach_data
         )
       expect(enroller).to receive(:process)
       expect(Counterparties::TpEnroller).to receive(:new).with(
-        counterparty: counterparty, ach_data: ach_data
+        counterparty: counterparty,
+        ach_data: ach_data
       ).and_return enroller
       subject.process
     end

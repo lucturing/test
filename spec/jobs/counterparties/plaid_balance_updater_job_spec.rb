@@ -7,7 +7,6 @@ RSpec.describe Counterparties::PlaidBalanceUpdaterJob, type: :job do
     create(
       :counterparty,
       creator: create(:user),
-      tp_id: nil,
       plaid_access_token: '1234',
       linked: true
     )
