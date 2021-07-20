@@ -86,6 +86,13 @@ describe Mutations::EditUser do
            )
       end
 
+      it 'allows an apostrophe in the first and last name' do
+        response = subject.resolve(first_name: "H'an", last_name: "S'olo")
+        expect(response.errors).to eq []
+        expect(response.user.first_name).to eq "H'an"
+        expect(response.user.last_name).to eq "S'olo"
+      end
+
       it 'raises an error when the last name is invalid' do
         expect(
           subject.resolve(last_name: "') UNION ALL select NULL --")

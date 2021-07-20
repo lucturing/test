@@ -52,7 +52,8 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            user: nil, errors: [error_response('user', 'must be signed in')]
+            user: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -72,7 +73,7 @@ module Mutations
       end
 
       if args[:first_name]
-        unless args[:first_name].gsub(/[^A-Za-z\s\&,-]/, '') ==
+        unless args[:first_name].gsub(/[^A-Za-z\s\&',-]/, '') ==
                  args[:first_name]
           return(
             OpenStruct.new(
@@ -89,7 +90,7 @@ module Mutations
       end
 
       if args[:last_name]
-        unless args[:last_name].gsub(/[^A-Za-z\s\&,-]/, '') == args[:last_name]
+        unless args[:last_name].gsub(/[^A-Za-z\s\&',-]/, '') == args[:last_name]
           return(
             OpenStruct.new(
               user: nil,
@@ -134,9 +135,11 @@ module Mutations
       end
 
       if args[:email].present? && args[:email] != current_user.email
-        if PfmUser.where(email: args[:email]).where.not(
-             id: current_user.pfm_user.id
-           ).map(&:user).present?
+        if PfmUser
+             .where(email: args[:email])
+             .where.not(id: current_user.pfm_user.id)
+             .map(&:user)
+             .present?
           return(
             OpenStruct.new(
               user: nil,
@@ -165,9 +168,11 @@ module Mutations
       end
       if args[:phone_number].present? &&
            args[:phone_number] != current_user.phone_number
-        if PfmUser.where(phone_number: args[:phone_number]).where.not(
-             id: current_user.pfm_user.id
-           ).map(&:user).present?
+        if PfmUser
+             .where(phone_number: args[:phone_number])
+             .where.not(id: current_user.pfm_user.id)
+             .map(&:user)
+             .present?
           return(
             OpenStruct.new(
               user: nil,
@@ -203,7 +208,9 @@ module Mutations
         log_event(
           name: 'pfm-user-updated',
           source: 'Mutations::EditUser',
-          data: { updates: to_update.keys }
+          data: {
+            updates: to_update.keys
+          }
         )
       end
 
