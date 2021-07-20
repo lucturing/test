@@ -39,7 +39,7 @@ class Card < ApplicationRecord
   STATUS_CODES = %w[unactivated active suspended terminated]
   TERMINATION_REASONS = %w[damaged lost stolen]
 
-  AUTOMATED_CARD_LIMIT = 500_000 # $5,000
+  AUTOMATED_CARD_LIMIT = 50_000 # $500
 
   belongs_to :account
   belongs_to :user
