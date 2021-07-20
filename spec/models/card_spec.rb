@@ -37,7 +37,8 @@
 require 'rails_helper'
 
 RSpec.describe Card, type: :model do
-  let!(:card) { create(:card) }
+  let(:account) { create(:account) }
+  let(:card) { create(:card, account: account) }
 
   describe '#generate_limit_restriction' do
     let(:card) { build(:card) }

@@ -74,7 +74,7 @@ class Card < ApplicationRecord
       )
     creator.create
   end
-
+  
   def estimated_arrives_on
     shipped_on ? shipped_on + 7.days : created_at.to_date + 10.days
   end

@@ -108,6 +108,7 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::Admin::AdminCreateConversation
   field :admin_create_report, mutation: Mutations::Admin::AdminCreateReport
   field :admin_edit_account, mutation: Mutations::Admin::AdminEditAccount
+  field :admin_edit_card, mutation: Mutations::Admin::AdminEditCard
   field :admin_edit_cohort, mutation: Mutations::Admin::EditCohort
   field :admin_edit_content_update,
         mutation: Mutations::Admin::EditContentUpdate
