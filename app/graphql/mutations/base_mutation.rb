@@ -45,5 +45,10 @@ module Mutations
     def waitlist_enabled
       ENV.fetch('GLOBAL_WAITLIST_ON', false) == 'true'
     end
+
+    def valid_name?(name)
+      return false unless name.present?
+      name.match(/[^A-Za-z\s\&,'-]/).present?
+    end
   end
 end

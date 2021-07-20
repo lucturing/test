@@ -73,15 +73,14 @@ module Mutations
       end
 
       if args[:first_name]
-        unless args[:first_name].gsub(/[^A-Za-z\s\&',-]/, '') ==
-                 args[:first_name]
+        unless valid_name?(args[:first_name])
           return(
             OpenStruct.new(
               user: nil,
               errors: [
                 error_response(
                   'first_name',
-                  'Sorry, we only allow letters or a - in your first name.'
+                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
                 )
               ]
             )
@@ -90,14 +89,14 @@ module Mutations
       end
 
       if args[:last_name]
-        unless args[:last_name].gsub(/[^A-Za-z\s\&',-]/, '') == args[:last_name]
+        unless valid_name?(args[:last_name])
           return(
             OpenStruct.new(
               user: nil,
               errors: [
                 error_response(
                   'last_name',
-                  'Sorry, we only allow letters or a - in your last name.'
+                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
                 )
               ]
             )
