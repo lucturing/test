@@ -1170,9 +1170,13 @@ ActiveRecord::Schema.define(version: 2021_07_16_173928) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "starts_at", null: false
+    t.integer "account_id"
+    t.string "provider"
+    t.index ["account_id"], name: "index_recurring_transfers_on_account_id"
     t.index ["creator_id"], name: "index_recurring_transfers_on_creator_id"
     t.index ["frequency"], name: "index_recurring_transfers_on_frequency"
     t.index ["from_id", "from_type"], name: "index_recurring_transfers_on_from_id_and_from_type"
+    t.index ["provider"], name: "index_recurring_transfers_on_provider"
     t.index ["to_id", "to_type"], name: "index_recurring_transfers_on_to_id_and_to_type"
   end
 
@@ -1418,6 +1422,9 @@ ActiveRecord::Schema.define(version: 2021_07_16_173928) do
     t.string "idempotency_key", null: false
     t.date "process_on"
     t.integer "account_id"
+    t.string "provider", null: false
+    t.integer "source_ownership_overrider_id"
+    t.string "source_ownership_overrider_type"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
@@ -1427,6 +1434,7 @@ ActiveRecord::Schema.define(version: 2021_07_16_173928) do
     t.index ["idempotency_key"], name: "index_transfers_on_idempotency_key", unique: true
     t.index ["process_on"], name: "index_transfers_on_process_on"
     t.index ["processed_at"], name: "index_transfers_on_processed_at"
+    t.index ["provider"], name: "index_transfers_on_provider"
     t.index ["recurring_transfer_id"], name: "index_transfers_on_recurring_transfer_id"
     t.index ["status"], name: "index_transfers_on_status"
     t.index ["to_id", "to_type"], name: "index_transfers_on_to_id_and_to_type"
