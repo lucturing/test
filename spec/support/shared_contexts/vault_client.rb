@@ -17,6 +17,11 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
         instance_double(
           'Vault::Interfaces::Treasury::Account',
           get: account_get_response
+        ),
+      card_api:
+        instance_double(
+          'Vault::Interfaces::Treasury::Card',
+          create: card_create_response
         )
     )
   end
@@ -95,6 +100,20 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
             }
           }.to_json
         }
+      )
+    )
+  end
+
+  let(:card_create_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        status: 200,
+        body: {
+          id: SecureRandom.hex,
+          status: 'issued',
+          last4: '1234',
+          pin_is_set: false
+        }.to_json
       )
     )
   end

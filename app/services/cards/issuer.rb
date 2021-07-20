@@ -60,7 +60,7 @@ module Cards
       if response && response.data&.id.present?
         @card = create_card(response.data)
         if @card && @card.persisted?
-          unless cir.skip_notifications
+          unless cir.skip_notifications?
             ActivityEvent.create(
               user: user,
               event: 'account_card_on_its_way',

@@ -62,11 +62,17 @@ RSpec.describe Cards::IssuanceRecorder do
       end
 
       context 'notifications are skipped' do
-        before { account.account_application.update!(skip_notifications: true) }
+        let(:subject) do
+          described_class.new(
+            account: account,
+            user: user,
+            skip_notifications: true
+          )
+        end
 
         it 'does not create an activity event' do
           subject.issue_first_card
-          expect(CardIssueRecord.last.skip_notifications).to be true
+          expect(subject.card_issue_record.skip_notifications).to be true
         end
       end
     end

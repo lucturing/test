@@ -278,7 +278,11 @@ class Account < ApplicationRecord
     return if cards_issued?
 
     users.map do |user|
-      Cards::IssuanceRecorder.new(user: user, account: self).issue_first_card
+      Cards::IssuanceRecorder.new(
+        user: user,
+        account: self,
+        skip_notifications: skip_notifications
+      ).issue_first_card
     end
     update(cards_issued_at: Time.now.utc)
   end

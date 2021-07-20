@@ -48,8 +48,7 @@ module AccountApplications
 
     def handle_rejection
       # if this is running "silently" from the user perspective, alert SRE
-
-      if account_application.skip_notifications
+      if account_application.skip_notifications?
         Canary::Escalations::Sre.notify(
           "AccountApplication #{
             account_application.id
@@ -93,7 +92,7 @@ module AccountApplications
       end
 
       # if this is running "silently" from the user perspective, alert SRE
-      if account_application.skip_notifications
+      if account_application.skip_notifications?
         Canary::Escalations::Sre.notify(
           "AccountApplication #{
             account_application.id
@@ -134,7 +133,7 @@ module AccountApplications
           .new(account: account, user: user)
           .process
           .tap do
-            unless account_application.skip_notifications
+            unless account_application.skip_notifications?
               Notifications::Event.instrument(
                 Notifications::Event::ACCOUNT_APPROVED,
                 account_id: account.id,
@@ -146,7 +145,7 @@ module AccountApplications
 
       if account_application.automatically_issue_cards?
         account.issue_cards(
-          skip_notifications: account_application.skip_notifications
+          skip_notifications: account_application.skip_notifications?
         )
       end
       Teams::AccountApplicationHandler.new(account_application, account).assign!

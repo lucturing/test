@@ -45,7 +45,8 @@ RSpec.describe AccountApplications::Submitter, :include_vault_client do
         it 'sets these attributes on the new account_application' do
           subject.process
           expect(subject.account_application).to have_attributes(
-            team_id: team_id, skip_notifications: true
+            team_id: team_id,
+            skip_notifications: true
           )
         end
       end

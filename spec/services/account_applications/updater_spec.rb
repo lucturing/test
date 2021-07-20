@@ -57,6 +57,26 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
               change { CardIssueRecord.count }.by(2)
             )
           end
+
+          it 'sets skip_notifications correctly on card issue record' do
+            subject.process
+            expect(CardIssueRecord.last(2).pluck(:skip_notifications)).to eq [
+                 false,
+                 false
+               ]
+          end
+
+          context 'skip_notifications is false on application' do
+            before { account_application.update!(skip_notifications: true) }
+
+            it 'sets skip_notifications correctly on card issue record' do
+              subject.process
+              expect(CardIssueRecord.last(2).pluck(:skip_notifications)).to eq [
+                   true,
+                   true
+                 ]
+            end
+          end
         end
       end
 
