@@ -81,6 +81,7 @@ end
 
 group :test do
   gem 'database_cleaner'
+  gem 'mock_redis'
 end
 
 group :production do

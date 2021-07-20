@@ -35,10 +35,7 @@ module Accounts
           'balance_update'
         else
           if total_balance < 4000
-            # TODO:
-            # * Send if account balance is under $40 after first time funded
-            # * Limit send to 1x week max 3 weeks.
-            'low_balance_update'
+            Activity::Accounts::LowBalanceUpdate::EVENT
           else
             if bill_reserve_balance < bill_reserve_target_balance
               'low_bill_reserve_update'

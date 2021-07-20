@@ -12,6 +12,11 @@ module Caching
       @cache = storage.new(key)
     end
 
+    def set(n)
+      cache.write(n)
+      count
+    end
+
     def count
       cache.fetch { 0 }.to_i
     end

@@ -1,24 +1,25 @@
 module Activity
   module Accounts
     class LowBalanceUpdate < Activity::Base
-      include ApplicationHelper
       EVENT = 'low_balance_update'
+      include ApplicationHelper
+      include Activity::Concerns::LimitedSend
 
       def process
-        return if alerted_thrice_or_more? || alerted_this_week?
+        limit_send do
+          alert =
+            Alert.create(user: user, title: title, subtitle: body, event: EVENT)
 
-        alert =
-          Alert.create(user: user, title: title, subtitle: body, event: EVENT)
-
-        if user&.push_balance_updates
-          PushNotifications::Creator.new(
-            user: user,
-            title: title,
-            body: body,
-            event: EVENT,
-            meta: meta.merge(grouping: 'move_money', alert_id: alert.id),
-            no_rollup: true
-          ).create
+          if user&.push_balance_updates
+            PushNotifications::Creator.new(
+              user: user,
+              title: title,
+              body: body,
+              event: EVENT,
+              meta: meta.merge(grouping: 'move_money', alert_id: alert.id),
+              no_rollup: true
+            ).create
+          end
         end
       end
 
@@ -32,18 +33,6 @@ module Activity
 
       def body
         'Your Zeta Joint Cards balance is under $40. Top up your account.'
-      end
-
-      def alerted_this_week?
-        Alert.where(event: EVENT, user: user).where(
-          'created_at > ?',
-          1.week.ago
-        ).exists?
-      end
-
-      def alerted_thrice_or_more?
-        # TODO: Need a timeframe/trigger from product for when this should reset
-        Alert.where(event: EVENT, user: user).count >= 3
       end
     end
   end

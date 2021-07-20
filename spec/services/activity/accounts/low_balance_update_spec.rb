@@ -7,7 +7,10 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
     ActivityEvent.new(
       user: user,
       event: 'low_balance_update',
-      meta: { account_id: account.id, balance: -120 }
+      meta: {
+        account_id: account.id,
+        balance: -120
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -32,7 +35,7 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
     before { allow(creator).to receive(:create) }
 
     it 'creates a push notification to the user' do
-      expect(Alert).to receive(:create).and_return alert
+      allow(Alert).to receive(:create).and_return alert
 
       expect(PushNotifications::Creator).to receive(:new).with(
         user: user,
@@ -42,8 +45,8 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
         meta: {
           'account_id' => account.id,
           'balance' => -120,
-          grouping: 'move_money',
-          alert_id: alert.id
+          :grouping => 'move_money',
+          :alert_id => alert.id
         },
         no_rollup: true
       ).and_return creator
@@ -67,20 +70,17 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
       end
 
       it 'does not send an alert or push' do
-        expect { subject.process }.to_not change {
-                        [Alert.count, PushEvent.count]
-                      }
+        expect { subject.process }.to_not(
+          change { [Alert.count, PushEvent.count] }
+        )
       end
     end
 
     context 'user has been alerted 3 times already' do
-      let!(:existing_alerts) do
-        create_list :alert,
-                    3,
-                    user: user,
-                    event: described_class::EVENT,
-                    created_at: 1.month.ago
+      let(:counter) do
+        Caching::Counter.new(user, scope: described_class::EVENT)
       end
+      before { counter.set(3) }
 
       it 'does not send an alert or push' do
         expect { subject.process }.to_not change {
