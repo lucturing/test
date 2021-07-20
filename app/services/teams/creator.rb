@@ -1,5 +1,7 @@
 module Teams
   class Creator
+    class CreateError < StandardError; end
+
     attr_reader :errors
 
     def initialize(accounts: [], members: [], name: nil, creator: nil)

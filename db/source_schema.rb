@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_07_06_192328) do
+ActiveRecord::Schema.define(version: 2021_07_16_173928) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -44,6 +44,9 @@ ActiveRecord::Schema.define(version: 2021_07_06_192328) do
     t.jsonb "kyc_status", default: {}, null: false
     t.string "bank_client", default: "miser", null: false
     t.text "person_application_ids", default: [], null: false, array: true
+    t.integer "team_id"
+    t.boolean "skip_notifications", default: false
+    t.boolean "automatically_issue_cards", default: false, null: false
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
@@ -848,6 +851,7 @@ ActiveRecord::Schema.define(version: 2021_07_06_192328) do
     t.datetime "updated_at", precision: 6, null: false
     t.integer "account_id"
     t.datetime "completed_at"
+    t.string "status"
     t.index ["user_id"], name: "index_fbo_pending_migrations_on_user_id"
   end
 
@@ -958,6 +962,19 @@ ActiveRecord::Schema.define(version: 2021_07_06_192328) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["source_id", "source_type"], name: "index_notes_on_source_id_and_source_type"
+  end
+
+  create_table "object_migrations", force: :cascade do |t|
+    t.integer "to_id"
+    t.string "to_type"
+    t.integer "from_id"
+    t.string "from_type"
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["from_id", "from_type"], name: "index_object_migrations_on_from_id_and_from_type", unique: true
+    t.index ["to_id", "to_type"], name: "index_object_migrations_on_to_id_and_to_type", unique: true
   end
 
   create_table "pending_disbursements", force: :cascade do |t|

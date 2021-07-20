@@ -91,7 +91,8 @@ RSpec.describe User, type: :model do
   describe '#regenerate_two_factor_code' do
     let(:user) do
       create :user,
-             two_factor_code: 'old_code', two_factor_code_issued_at: 2.days.ago
+             two_factor_code: 'old_code',
+             two_factor_code_issued_at: 2.days.ago
     end
 
     it 'populates User#two_factor_code' do
@@ -156,12 +157,14 @@ RSpec.describe User, type: :model do
       it 'sets the correct attributes' do
         Timecop.freeze(Time.now.beginning_of_minute) do
           expect { user.record_failed_login }.to change {
-            [
-              user.failed_login_count,
-              user.first_recent_failed_login_at,
-              user.login_locked_at
-            ]
-          }.from([0, nil, nil]).to([1, Time.now, nil])
+              [
+                user.failed_login_count,
+                user.first_recent_failed_login_at,
+                user.login_locked_at
+              ]
+            }
+            .from([0, nil, nil])
+            .to([1, Time.now, nil])
         end
       end
     end
@@ -177,12 +180,14 @@ RSpec.describe User, type: :model do
       it 'resets the count & timestamp' do
         Timecop.freeze(Time.now.beginning_of_minute) do
           expect { user.record_failed_login }.to change {
-            [
-              user.failed_login_count,
-              user.first_recent_failed_login_at,
-              user.login_locked_at
-            ]
-          }.from([4, 20.minutes.ago, nil]).to([5, 20.minutes.ago, Time.now])
+              [
+                user.failed_login_count,
+                user.first_recent_failed_login_at,
+                user.login_locked_at
+              ]
+            }
+            .from([4, 20.minutes.ago, nil])
+            .to([5, 20.minutes.ago, Time.now])
         end
       end
     end
@@ -198,12 +203,14 @@ RSpec.describe User, type: :model do
       it 'resets the count & timestamp' do
         Timecop.freeze(Time.now.beginning_of_minute) do
           expect { user.record_failed_login }.to change {
-            [
-              user.failed_login_count,
-              user.first_recent_failed_login_at,
-              user.login_locked_at
-            ]
-          }.from([5, 40.minutes.ago, 35.minutes.ago]).to([1, Time.now, nil])
+              [
+                user.failed_login_count,
+                user.first_recent_failed_login_at,
+                user.login_locked_at
+              ]
+            }
+            .from([5, 40.minutes.ago, 35.minutes.ago])
+            .to([1, Time.now, nil])
         end
       end
     end
@@ -282,7 +289,9 @@ RSpec.describe User, type: :model do
         user.track_event(
           event: 'hi-there',
           event_at: 1.month.ago.beginning_of_month,
-          meta: { key: 'value' }
+          meta: {
+            key: 'value'
+          }
         )
       expect(evt.persisted?).to eq true
       expect(evt.event).to eq 'hi-there'
@@ -349,25 +358,6 @@ RSpec.describe User, type: :model do
     it 'returns a utc offset and name if timezone is set and valid' do
       user.update(timezone: 'Saskatchewan')
       expect(user.formatted_timezone).to eq '(GMT-06:00) Saskatchewan'
-    end
-  end
-
-  describe 'team syncing' do
-    let!(:user) { create :user, :with_account, team_name: nil }
-
-    context 'when users team name changes' do
-      it 'creates a team if none exists' do
-        expect { user.update!(team_name: 'People!') }.to(
-          change { user.teams.reload.count }.from(0).to(1)
-        )
-      end
-
-      it 'update an existing team when team is present' do
-        team = create(:team, members: [user])
-        expect { user.update!(team_name: 'People!') }.to(
-          change { team.reload.name }.to('People!')
-        )
-      end
     end
   end
 

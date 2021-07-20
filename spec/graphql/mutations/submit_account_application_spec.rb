@@ -40,6 +40,36 @@ describe Mutations::SubmitAccountApplication do
         end
       end
 
+      context 'with a team ID' do
+        let(:team) { create :team }
+
+        before do
+          allow_any_instance_of(
+            Vault::Interfaces::Treasury::Apply
+          ).to receive_message_chain(:client, :post).and_return(
+            Vault::Responses::TreasuryPrime.new(
+              OpenStruct.new(
+                {
+                  status: 200,
+                  body: { id: 'abc123', status: 'awaiting_approval' }.to_json
+                }
+              )
+            )
+          )
+        end
+
+        it 'passes that ID along to the new account application' do
+          response = subject.resolve(team_id: team.id)
+
+          expect(subject.resolve).to have_attributes(
+            account_application: a_kind_of(AccountApplication),
+            errors: [],
+            onboarding_status: User::ONBOARDING_STATUSES[:completed]
+          )
+          expect(response.account_application).to have_attributes(team: team)
+        end
+      end
+
       pending
     end
   end
@@ -48,25 +78,19 @@ describe Mutations::SubmitAccountApplication do
     before do
       allow_any_instance_of(
         Vault::Interfaces::Treasury::Apply
-      ).to receive_message_chain(
-        :client,
-        :post
-      ).and_return Vault::Responses::TreasuryPrime.new(
-                                                        OpenStruct.new(
-                                                          {
-                                                            status: 200,
-                                                            body: {
-                                                              id: 'abc123',
-                                                              status:
-                                                                'awaiting_approval'
-                                                            }.to_json
-                                                          }
-                                                        )
-                                                      )
+      ).to receive_message_chain(:client, :post).and_return(
+        Vault::Responses::TreasuryPrime.new(
+          OpenStruct.new(
+            {
+              status: 200,
+              body: { id: 'abc123', status: 'awaiting_approval' }.to_json
+            }
+          )
+        )
+      )
     end
 
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation submitAccountApplication($input: SubmitAccountApplicationInput!) {
         submitAccountApplication(input: $input) {
           accountApplication {
@@ -81,7 +105,6 @@ describe Mutations::SubmitAccountApplication do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(mutation_string, variables: { input: {} }, context: ctx)
