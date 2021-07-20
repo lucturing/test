@@ -90,8 +90,7 @@ class Transfer < ApplicationRecord
   scope :unprocessed,
         lambda {
           where(processed_at: nil, tp_id: nil)
-            .where
-            .not(status: SUBMITTED_STATUSES)
+            .where.not(status: SUBMITTED_STATUSES)
         }
   scope :processed, -> { where.not(processed_at: nil) }
   scope :not_completed, -> { where.not(status: COMPLETED_STATUSES) }
