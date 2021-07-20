@@ -19,7 +19,6 @@ RSpec.describe Activity::Transfers::BillInfoTransferCreated do
     ActivityEvent.new(user: user, event: 'bill_info_transfer_created')
   end
   let(:subject) { described_class.new(activity_event: event) }
-  let!(:admin) { create :system_account_admin }
 
   describe 'constants' do
     it 'has the correct value for EVENT' do

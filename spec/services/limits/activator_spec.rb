@@ -43,7 +43,8 @@ RSpec.describe Limits::Activator do
     it 'wont activate with bad limit restriction object' do
       r =
         described_class.new(
-          params: params, limit_restriction: limit_restriction
+          params: params,
+          limit_restriction: limit_restriction
         )
       limit_restriction.update(limited_object: nil)
 
@@ -68,7 +69,8 @@ RSpec.describe Limits::Activator do
         limit_restriction.update(deactivated_at: 1.days.ago)
         r =
           described_class.new(
-            params: params, limit_restriction: limit_restriction
+            params: params,
+            limit_restriction: limit_restriction
           )
         r.process
         expect(r.errors).to eq [
@@ -87,7 +89,8 @@ RSpec.describe Limits::Activator do
         limit_restriction.update(deactivated_at: 1.hour.ago)
         r =
           described_class.new(
-            params: params, limit_restriction: limit_restriction
+            params: params,
+            limit_restriction: limit_restriction
           )
         r.process
         expect(r.errors).to eq [

@@ -192,7 +192,6 @@ RSpec.describe Transfers::Processor do
     end
 
     it 'stops if the involved account has been locked' do
-      create(:system_account_admin)
       account.update(tp_locked: true)
       expect(subject.handler).to_not receive(:new)
       expect { subject.process }.to_not raise_error
@@ -210,7 +209,6 @@ RSpec.describe Transfers::Processor do
     end
 
     it 'stops if the involved account has been closed' do
-      create(:system_account_admin)
       account.update(closed_at: Time.now.utc)
       expect(subject.handler).to_not receive(:new)
       expect { subject.process }.to_not raise_error
@@ -382,17 +380,19 @@ RSpec.describe Transfers::Processor do
     it 'instruments an event' do
       expect { subject.process }.to(
         change do
-          [
-            user
-              .activity_events
-              .where(event: Activity::Transfers::FirstDepositProcessed::EVENT)
-              .count,
-            partner
-              .activity_events
-              .where(event: Activity::Transfers::FirstDepositProcessed::EVENT)
-              .count
-          ]
-        end.from([0, 0]).to([1, 1])
+            [
+              user
+                .activity_events
+                .where(event: Activity::Transfers::FirstDepositProcessed::EVENT)
+                .count,
+              partner
+                .activity_events
+                .where(event: Activity::Transfers::FirstDepositProcessed::EVENT)
+                .count
+            ]
+          end
+          .from([0, 0])
+          .to([1, 1])
       )
     end
 

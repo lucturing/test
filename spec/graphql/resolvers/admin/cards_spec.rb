@@ -27,9 +27,9 @@ describe Resolvers::Admin::Cards do
     context 'without an authenticated admin' do
       it 'returns an empty response' do
         expect(
-          described_class.new(object: nil, context: {}, field: nil).resolve(
-            user_id: user.id
-          )
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(user_id: user.id)
         )
       end
     end
@@ -42,15 +42,13 @@ describe Resolvers::Admin::Cards do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
       query adminCards($userId: ID!) {
         adminCards(userId: $userId) {
           id
         }
       }
     GRAPHQL
-    end
 
     context 'card type' do
       let(:response) do

@@ -34,15 +34,15 @@ describe Mutations::Admin::MarkAccountClosed do
 
     it 'closes the account successfully' do
       expect(subject.resolve(args)).to eq OpenStruct.new(
-           account: account.reload, errors: []
+           account: account.reload,
+           errors: []
          )
       expect(account.closed?).to eq true
     end
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         mutation adminMarkAccountClosed($input: MarkAccountClosedInput!) {
           adminMarkAccountClosed(input: $input) {
             account {
@@ -65,22 +65,28 @@ describe Mutations::Admin::MarkAccountClosed do
           }
         }
       GRAPHQL
-    end
 
     context 'success' do
       let(:response) do
         mutation(
           query_string,
-          variables: { input: args }, context: { current_admin: admin }
+          variables: {
+            input: args
+          },
+          context: {
+            current_admin: admin
+          }
         )
       end
 
       it 'should return the expected response' do
         Timecop.freeze do
-          Accounts::Closer.new(account: account, by: account.users.first)
+          Accounts::Closer
+            .new(account: account, by: account.users.first)
             .mark_pending_closure(
-            closure_reason: 'because', possible_close_date: 5.days.from_now
-          )
+              closure_reason: 'because',
+              possible_close_date: 5.days.from_now
+            )
           expect(response.data['adminMarkAccountClosed']['errors']).to eq []
           a =
             OpenStruct.new(

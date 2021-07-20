@@ -10,7 +10,7 @@ module Limits
     end
 
     def process
-      if limit_restriction.save!
+      if limit_restriction.save
         ActiveRecord::Base.transaction do
           active_existing_limits_for_object.map do |lr|
             deactivate_existing_limits(lr)
@@ -28,43 +28,47 @@ module Limits
           reactivate_previous_limit
         end
       else
-        limit_restriction.errors.messages.map do |attr, value|
-          @errors << { field: attr.to_s, error: value.join(', ') }
-        end
+        limit_restriction
+          .errors
+          .messages
+          .map do |attr, value|
+            @errors << { field: attr.to_s, error: value.join(', ') }
+          end
       end
     end
 
     def active_existing_limits_for_object
       @active_existing_limits_for_object ||=
         LimitRestriction.where(
-          limited_object: limited_object, limit_type: params.limit_type
+          limited_object: limited_object,
+          limit_type: params.limit_type
         ).active
     end
 
     def deactivate_existing_limits(limit_restriction)
       unless limit_restriction.deactivate!
-        errors <<
-          {
-            field: "existing-#{lr.id}",
-            error: 'Could not deactivate existing limit'
-          }
+        errors << {
+          field: "existing-#{lr.id}",
+          error: 'Could not deactivate existing limit'
+        }
       end
     end
 
     def reactivate_previous_limit
       last_lr =
-        LimitRestriction.where(limit_type: params.limit_type).where.not(
-          id: limit_restriction.id
-        ).order(activated_at: :desc).last
+        LimitRestriction
+          .where(limit_type: params.limit_type)
+          .where.not(id: limit_restriction.id)
+          .order(activated_at: :desc)
+          .last
 
       if last_lr&.reactivate!
         limit_restriction.destroy
-        errors <<
-          {
-            field: 'limited_object_id',
-            error:
-              'limit creation failed and rollback to last limit was successful'
-          }
+        errors << {
+          field: 'limited_object_id',
+          error:
+            'limit creation failed and rollback to last limit was successful'
+        }
       else
         ErrorLog.create(
           location: 'Limits::Creator',
@@ -73,12 +77,11 @@ module Limits
           source: last_lr || limit_restriction,
           data: params.to_h
         )
-        errors <<
-          {
-            field: 'limited_object_id',
-            error:
-              'limit creation failed and rollback could not occur, admin has been notified'
-          }
+        errors << {
+          field: 'limited_object_id',
+          error:
+            'limit creation failed and rollback could not occur, admin has been notified'
+        }
       end
     end
   end

@@ -13,7 +13,9 @@ describe Resolvers::Accounts do
     context 'without an authenticated user' do
       it 'returns an empty response' do
         expect(
-          described_class.new(object: nil, context: {}, field: nil).resolve
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve
             .count
         ).to eq 0
       end
@@ -26,7 +28,8 @@ describe Resolvers::Accounts do
 
       it 'updates the balance on force refresh' do
         expect_any_instance_of(Accounts::Updater).to receive(:process).with(
-          force_refresh: true, balance_only: true
+          force_refresh: true,
+          balance_only: true
         )
         expect(Accounts::UpdaterJob).to receive(:perform_later).with(
           account_id: account.id
@@ -37,10 +40,8 @@ describe Resolvers::Accounts do
   end
 
   describe 'integration' do
-    let!(:system_account) { create(:system_account_admin) }
     let(:query_type) { 'accounts' }
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query accounts {
           accounts {
             id
@@ -61,7 +62,6 @@ describe Resolvers::Accounts do
           }
         }
       GRAPHQL
-    end
 
     context 'account type' do
       before do

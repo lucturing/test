@@ -50,7 +50,8 @@ describe Mutations::Admin::MarkAccountPendingClosure do
 
     it 'closes the account successfully' do
       expect(subject.resolve(args)).to eq OpenStruct.new(
-           account: account.reload, errors: []
+           account: account.reload,
+           errors: []
          )
       expect(account.pending_close?).to eq true
     end
@@ -71,8 +72,7 @@ describe Mutations::Admin::MarkAccountPendingClosure do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         mutation adminMarkAccountPendingClosure($input: MarkAccountPendingClosureInput!) {
           adminMarkAccountPendingClosure(input: $input) {
             account {
@@ -95,13 +95,17 @@ describe Mutations::Admin::MarkAccountPendingClosure do
           }
         }
       GRAPHQL
-    end
 
     context 'success' do
       let(:response) do
         mutation(
           query_string,
-          variables: { input: args }, context: { current_admin: admin }
+          variables: {
+            input: args
+          },
+          context: {
+            current_admin: admin
+          }
         )
       end
 

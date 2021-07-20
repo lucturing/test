@@ -73,11 +73,8 @@ class Admin < ApplicationRecord
   end
 
   def self.system_account
-    @system_account ||=
-      Admin.find_by(email: 'engineering@askzeta.com') ||
-        Admin.create(
-          email: 'engineering@askzeta.com', password: SecureRandom.hex
-        )
+    Admin.find_by(email: 'engineering@askzeta.com') ||
+      Admin.create(email: 'engineering@askzeta.com', password: SecureRandom.hex)
   end
 
   # @todo move to roles
