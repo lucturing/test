@@ -11,12 +11,10 @@
 #  from_type       :string           not null
 #  month_one       :integer
 #  month_two       :integer
-#  provider        :string
 #  starts_at       :datetime         not null
 #  to_type         :string           not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
-#  account_id      :integer
 #  creator_id      :integer          not null
 #  deleted_by_id   :integer
 #  from_id         :integer          not null
@@ -24,11 +22,9 @@
 #
 # Indexes
 #
-#  index_recurring_transfers_on_account_id             (account_id)
 #  index_recurring_transfers_on_creator_id             (creator_id)
 #  index_recurring_transfers_on_frequency              (frequency)
 #  index_recurring_transfers_on_from_id_and_from_type  (from_id,from_type)
-#  index_recurring_transfers_on_provider               (provider)
 #  index_recurring_transfers_on_to_id_and_to_type      (to_id,to_type)
 #
 

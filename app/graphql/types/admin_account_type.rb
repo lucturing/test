@@ -1,6 +1,7 @@
 class Types::AdminAccountType < Types::BaseObject
   field :id, ID, null: true
   field :mask, Int, null: true
+  field :bank_client, String, null: true
   field :created_at, String, null: true
   def created_at
     @object.created_at&.iso8601
