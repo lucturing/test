@@ -26,6 +26,11 @@ module Mutations
              String,
              required: false,
              description: "The partner's social security number"
+    argument :ssn_token,
+             String,
+             required: false,
+             description: 'Tokenized value for SSN'
+    argument :ssn_last_4, String, required: false
 
     # Address & Verification
     argument :city, String, required: false, description: "The partner's city"
@@ -142,8 +147,7 @@ module Mutations
       if args[:email].present? && args[:email] != current_user.email
         if PfmUser
              .where(email: args[:email])
-             .where
-             .not(id: partner.pfm_user.id)
+             .where.not(id: partner.pfm_user.id)
              .map(&:user)
              .present?
           return(
@@ -177,8 +181,7 @@ module Mutations
            args[:phone_number] != current_user.phone_number
         if PfmUser
              .where(phone_number: args[:phone_number])
-             .where
-             .not(id: partner.pfm_user.id)
+             .where.not(id: partner.pfm_user.id)
              .map(&:user)
              .present?
           return(

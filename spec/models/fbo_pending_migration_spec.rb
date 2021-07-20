@@ -32,6 +32,36 @@ require 'rails_helper'
 RSpec.describe FboPendingMigration, type: :model do
   it { should belong_to(:user) }
   it { should belong_to(:account) }
+  it do
+    should define_enum_for(:status)
+             .with_values(
+               unstarted: 'unstarted',
+               started: 'started',
+               card_activated: 'card_activated',
+               settings_started: 'settings_started',
+               settings_completed: 'settings_completed',
+               funding_started: 'funding_started',
+               funding_completed: 'funding_completed',
+               funding_error: 'funding_error',
+               partner_funding_started: 'partner_funding_started',
+               partner_funding_completed: 'partner_funding_completed',
+               partner_funding_error: 'partner_funding_error',
+               move_money_started: 'move_money_started',
+               move_money_completed: 'move_money_completed',
+               move_money_error: 'move_money_error',
+               completed: 'completed',
+               partner_completed: 'partner_completed'
+             )
+             .backed_by_column_of_type(:string)
+  end
+
+  describe 'default #status' do
+    it 'is "unstarted"' do
+      new_record = described_class.new
+      expect(new_record.unstarted?).to be true
+      expect(new_record.status).to eq 'unstarted'
+    end
+  end
 
   describe 'completion timestamp recording' do
     let!(:record) do
@@ -49,9 +79,9 @@ RSpec.describe FboPendingMigration, type: :model do
     end
   end
 
-  describe '#complete?' do
+  describe '#opt_in_complete?' do
     it 'is false when all fields are nil' do
-      expect(described_class.new.complete?).to be false
+      expect(described_class.new.opt_in_complete?).to be false
     end
 
     it 'is false when not all required fields are filled' do
@@ -60,7 +90,7 @@ RSpec.describe FboPendingMigration, type: :model do
           user: create(:user),
           city: 'Neu Yerk Chitty',
           ssn_last_4: '5432'
-        ).complete?
+        ).opt_in_complete?
       ).to be false
     end
 
@@ -70,7 +100,7 @@ RSpec.describe FboPendingMigration, type: :model do
           user: create(:user),
           ssn_token: 'tkn_12345',
           ssn_last_4: '1234'
-        ).complete?
+        ).opt_in_complete?
       ).to be true
     end
   end

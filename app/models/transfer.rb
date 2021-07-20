@@ -56,6 +56,7 @@
 
 class Transfer < ApplicationRecord
   include Transferrable
+  include Migratable
 
   CANCELED_STATUS = 'canceled'
   SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
@@ -65,6 +66,7 @@ class Transfer < ApplicationRecord
 
   DEFAULT_SEC_CODE = 'web'
   COMPLETED_STATUSES = %w[canceled sent returned error]
+  FAILED_STATUSES = %w[canceled returned error]
 
   attr_accessor :skip_notifications
 

@@ -72,6 +72,8 @@ describe Resolvers::CurrentUser do
               id
               city
             }
+            fboOptInStatus
+            requiresFboMigration
             zetaOnboardingStatus
             zetaAnniversary
           }
@@ -108,7 +110,9 @@ describe Resolvers::CurrentUser do
             'seenFtes' => user.seen_ftes,
             'teamName' => nil,
             'temporaryAuthToken' => 'abc123',
+            'fboOptInStatus' => nil,
             'fboPendingMigration' => nil,
+            'requiresFboMigration' => false,
             'zetaOnboardingStatus' => 'primary_onboarding_incomplete',
             'zetaAnniversary' => nil
           }
