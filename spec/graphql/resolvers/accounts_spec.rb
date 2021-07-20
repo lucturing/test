@@ -59,6 +59,7 @@ describe Resolvers::Accounts do
             }
             initiallyFundedAt
             productName
+            bankClient
           }
         }
       GRAPHQL
@@ -88,7 +89,8 @@ describe Resolvers::Accounts do
               },
               'card' => nil,
               'initiallyFundedAt' => account.initially_funded_at&.iso8601,
-              'productName' => account.account_application.product
+              'productName' => account.account_application.product,
+              'bankClient' => 'miser'
             }
           ]
         )

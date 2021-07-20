@@ -40,14 +40,17 @@ describe Resolvers::Teams do
   end
 
   describe 'integration' do
+    let(:fbo_account) { create :account, bank_client: 'fbo', owners: [user] }
     let!(:user) { create :user, :with_account, :with_partner }
     let(:ctx) { { current_user: user } }
     let!(:team) do
-      create :team, members: [user, user.partner], accounts: user.accounts
+      create :team, members: [user, user.partner], accounts: [fbo_account]
     end
     let!(:limited_team) do
       create :team,
-             feature_limited: true, members: [user], accounts: user.accounts
+             feature_limited: true,
+             members: [user],
+             accounts: user.accounts.miser
     end
 
     let(:query_string) do
@@ -63,6 +66,7 @@ describe Resolvers::Teams do
           accounts {
             id
           }
+          bankClient
         }
       }
       GRAPHQL
@@ -82,14 +86,16 @@ describe Resolvers::Teams do
               { 'firstName' => user.first_name },
               { 'firstName' => user.partner.first_name }
             ],
-            'accounts' => [{ 'id' => user.main_account.id.to_s }]
+            'bankClient' => 'fbo',
+            'accounts' => [{ 'id' => fbo_account.id.to_s }]
           },
           {
             'id' => limited_team.id.to_s,
             'name' => limited_team.name,
             'featureLimited' => true,
+            'bankClient' => 'miser',
             'members' => [{ 'firstName' => user.first_name }],
-            'accounts' => [{ 'id' => user.main_account.id.to_s }]
+            'accounts' => [{ 'id' => user.accounts.miser.first.id.to_s }]
           }
         ]
       )

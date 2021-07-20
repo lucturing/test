@@ -57,7 +57,6 @@
 FactoryBot.define do
   factory :account do
     transient { owners { [] } }
-
     sequence :tp_id do |n|
       "tp_#{n}"
     end

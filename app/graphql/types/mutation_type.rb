@@ -48,6 +48,7 @@ class Types::MutationType < Types::BaseObject
   field :edit_category, mutation: Mutations::EditCategory
   field :edit_category_tracking, mutation: Mutations::EditCategoryTracking
   field :edit_counterparty, mutation: Mutations::EditCounterparty
+  field :edit_fbo_migration, mutation: Mutations::EditFboMigration
   field :edit_goal, mutation: Mutations::EditGoal
   field :edit_invitation, mutation: Mutations::EditInvitation
   field :edit_comment, mutation: Mutations::EditComment

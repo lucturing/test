@@ -8,7 +8,8 @@ class Feature
     'bill_autopay' => false,
     'transaction_bill_matching' => false,
     'alert_rollups_v2' => false,
-    'fbo_opt_in' => false
+    'fbo_opt_in' => false,
+    'fbo_migration' => false
   }
 
   def self.all

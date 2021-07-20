@@ -37,6 +37,7 @@ RSpec.describe FboMigration::OptIn do
         )
         expect(user.fbo_pending_migration).to have_attributes(
           account: user.main_account,
+          status: 'unstarted',
           date_of_birth: '1986-11-08',
           ssn_token: 'tkn_12345abcdefg',
           ssn_last_4: '1234',
@@ -188,6 +189,7 @@ RSpec.describe FboMigration::OptIn do
             end
             .from(
               {
+                status: 'unstarted',
                 completed_at: nil,
                 date_of_birth: '1986-11-08',
                 ssn_token: nil,

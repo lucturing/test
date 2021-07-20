@@ -31,6 +31,7 @@ class Types::QueryType < Types::BaseObject
   field :current_user, resolver: Resolvers::CurrentUser, null: true
   field :external_account, resolver: Resolvers::ExternalAccount, null: true
   field :external_accounts, resolver: Resolvers::ExternalAccounts, null: true
+  field :fbo_migration, resolver: Resolvers::FboMigration, null: true
   field :funding_options, resolver: Resolvers::FundingOptions, null: true
   field :goal, resolver: Resolvers::Goal, null: true
   field :goals, resolver: Resolvers::Goals, null: true
@@ -44,7 +45,8 @@ class Types::QueryType < Types::BaseObject
   field :transfers, resolver: Resolvers::Transfers, null: true
   field :transfers_for_goal, resolver: Resolvers::TransfersForGoal, null: true
   field :transfers_index_view,
-        resolver: Resolvers::TransfersIndexView, null: true
+        resolver: Resolvers::TransfersIndexView,
+        null: true
   field :pending_invitation, resolver: Resolvers::PendingInvitation
   field :product_triggers, resolver: Resolvers::ProductTriggers
   field :push_settings, resolver: Resolvers::PushSettings

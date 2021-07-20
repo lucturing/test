@@ -29,7 +29,10 @@ module Reports
           application_data,
           engagement_data,
           account_data,
-          { 'FBO Opted In' => user.fbo_pending_migration&.complete? || false }
+          {
+            'FBO Opted In' =>
+              user.fbo_pending_migration&.opt_in_complete? || false
+          }
         ].map { |d| h.merge!(d) }
         h
       end

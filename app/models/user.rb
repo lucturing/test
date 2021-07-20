@@ -67,7 +67,9 @@ class User < ApplicationRecord
   PREPROD_2FA_CODE = '111111'.freeze
   DEMO_EMAIL = 'demo@askzeta.com'
   ONBOARDING_STATUSES = {
-    completed: 'completed', pending_partner: 'pending_partner', error: 'error'
+    completed: 'completed',
+    pending_partner: 'pending_partner',
+    error: 'error'
   }
   DEFAULT_ANALYTICS_TARGET = 'mixpanel'
   attr_accessor :do_not_email_create
@@ -110,7 +112,9 @@ class User < ApplicationRecord
   has_many :team_memberships, dependent: :destroy
   has_many :teams, through: :team_memberships
   has_many :created_teams,
-           foreign_key: :creator_id, class_name: 'Team', dependent: :destroy
+           foreign_key: :creator_id,
+           class_name: 'Team',
+           dependent: :destroy
 
   %i[
     first_name
@@ -166,14 +170,21 @@ class User < ApplicationRecord
   end
 
   def owner_id_for_account(account)
-    account_ownerships.where(account: account).where.not(tp_owner_id: nil)
-      .order(:created_at).last&.tp_owner_id
+    account_ownerships
+      .where(account: account)
+      .where.not(tp_owner_id: nil)
+      .order(:created_at)
+      .last
+      &.tp_owner_id
   end
 
   def set_owner_id_for_account(account, owner_id)
-    account_ownerships.where(account: account).where(tp_owner_id: nil).order(
-      :created_at
-    ).last&.update(tp_owner_id: owner_id)
+    account_ownerships
+      .where(account: account)
+      .where(tp_owner_id: nil)
+      .order(:created_at)
+      .last
+      &.update(tp_owner_id: owner_id)
   end
 
   def touch_analytics
@@ -386,7 +397,9 @@ class User < ApplicationRecord
 
   def track_event(event:, event_at: Time.current, meta: {})
     reportable_identity&.events&.create(
-      event: event, event_at: event_at, meta: meta
+      event: event,
+      event_at: event_at,
+      meta: meta
     )
   end
 
@@ -394,7 +407,9 @@ class User < ApplicationRecord
     ActivityEvent.create(
       user_id: id,
       event: 'user_created',
-      meta: { do_not_email: do_not_email_create }
+      meta: {
+        do_not_email: do_not_email_create
+      }
     )
   end
 
@@ -426,16 +441,18 @@ class User < ApplicationRecord
 
   def unread_conversations
     unread = []
-    conversations.includes(comments: :comment_read_receipts).map do |convo|
-      receipts =
-        convo.comments.order(:created_at).last&.comment_read_receipts ||
-          CommentReadReceipt.none
-      if receipts.empty?
-        unread << convo
-      elsif receipts.select { |crr| crr.user_id == id }.empty?
-        unread << convo
+    conversations
+      .includes(comments: :comment_read_receipts)
+      .map do |convo|
+        receipts =
+          convo.comments.order(:created_at).last&.comment_read_receipts ||
+            CommentReadReceipt.none
+        if receipts.empty?
+          unread << convo
+        elsif receipts.select { |crr| crr.user_id == id }.empty?
+          unread << convo
+        end
       end
-    end
     return Conversation.none unless unread.present?
     conversations.where(id: unread.map(&:id))
   end
@@ -507,14 +524,23 @@ class User < ApplicationRecord
       return false
     end
 
-    !fbo_pending_migration&.complete?
+    !fbo_pending_migration&.opt_in_complete?
+  end
+
+  def requires_fbo_migration
+    unless features.include?('fbo_migration') && !accounts.miser.count.zero?
+      return false
+    end
+
+    !requires_fbo_opt_in && !accounts.fbo.count.zero? &&
+      fbo_pending_migration.incomplete?
   end
 
   def default_team_id
     fbo_team =
-      teams.joins(:accounts).find_by(
-        accounts: { bank_client: Vault::Client::TP_FBO_KEY }
-      )
+      teams
+        .joins(:accounts)
+        .find_by(accounts: { bank_client: Vault::Client::TP_FBO_KEY })
     (fbo_team || teams.first)&.id
   end
 

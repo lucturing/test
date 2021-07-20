@@ -9,6 +9,7 @@ module Users
       mailing_zipcode
     ]
     PHYSICAL_FIELDS = %i[street_address_1 street_address_2 city state zipcode]
+    SSN_FIELDS = %i[ssn ssn_last_4 ssn_token]
     attr_reader :user, :params
 
     def initialize(user:, params: {})
@@ -27,9 +28,7 @@ module Users
         user.profile.update(date_of_birth: params.date_of_birth)
       end
 
-      if params.ssn.present?
-        user.profile.update(ssn: params.ssn, ssn_last_4: params.ssn.last(4))
-      end
+      update_ssn_fields if params.to_h.slice(*SSN_FIELDS).compact.present?
 
       if params.legal_first_name.present?
         user.profile.update(legal_first_name: params.legal_first_name)
@@ -122,6 +121,17 @@ module Users
 
     def updated_physical_address_is_present?
       PHYSICAL_FIELDS.select { |field| params.send(field).present? }.present?
+    end
+
+    def update_ssn_fields
+      if params.ssn_token.present?
+        user.profile.update(
+          ssn_token: params.ssn_token,
+          ssn_last_4: params.ssn_last_4
+        )
+      else
+        user.profile.update(ssn: params.ssn, ssn_last_4: params.ssn.last(4))
+      end
     end
   end
 end

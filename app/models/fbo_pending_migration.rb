@@ -44,16 +44,43 @@ class FboPendingMigration < ApplicationRecord
     mailing_zipcode
   ]
 
+  attribute :status, :string, default: 'unstarted'
+  enum status: {
+         unstarted: 'unstarted',
+         started: 'started',
+         card_activated: 'card_activated',
+         settings_started: 'settings_started',
+         settings_completed: 'settings_completed',
+         funding_started: 'funding_started',
+         funding_completed: 'funding_completed',
+         funding_error: 'funding_error',
+         partner_funding_started: 'partner_funding_started',
+         partner_funding_completed: 'partner_funding_completed',
+         partner_funding_error: 'partner_funding_error',
+         move_money_started: 'move_money_started',
+         move_money_completed: 'move_money_completed',
+         move_money_error: 'move_money_error',
+         completed: 'completed',
+         partner_completed: 'partner_completed'
+       }
   belongs_to :user
   belongs_to :account
 
-  after_commit :mark_complete, if: :should_mark_complete?
+  after_commit :mark_opt_in_complete, if: :should_mark_opt_in_complete?
 
   def address_fields
     residential_address.merge(mailing_address)
   end
 
-  def complete?
+  def incomplete?
+    !fully_complete?
+  end
+
+  def fully_complete?
+    completed? || partner_completed?
+  end
+
+  def opt_in_complete?
     ssn_token.present? && ssn_last_4.present?
   end
 
@@ -93,11 +120,11 @@ class FboPendingMigration < ApplicationRecord
     migrated.compact.present? && existing != migrated
   end
 
-  def mark_complete
+  def mark_opt_in_complete
     update!(completed_at: Time.current)
   end
 
-  def should_mark_complete?
-    completed_at.blank? && complete?
+  def should_mark_opt_in_complete?
+    completed_at.blank? && opt_in_complete?
   end
 end

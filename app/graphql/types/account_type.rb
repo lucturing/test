@@ -50,6 +50,10 @@ module Types
 
     field :balances, Types::AccountBalancesType, null: true
 
+    field :bank_client,
+          Types::Enum::BankClientType,
+          null: true, description: 'The bank client backing this account'
+
     field :transferrable_type, String, null: true
     def transferrable_type
       'Account'
