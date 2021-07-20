@@ -11,13 +11,19 @@ describe Resolvers::Transfers do
   let!(:xfer) do
     create(
       :transfer,
-      from: cp, to: account, creator: user, amount_in_cents: 10_000
+      from: cp,
+      to: account,
+      creator: user,
+      amount_in_cents: 10_000
     )
   end
   let!(:book_xfer) do
     create(
       :transfer,
-      from: account, to: goal, creator: user, amount_in_cents: 5_000
+      from: account,
+      to: goal,
+      creator: user,
+      amount_in_cents: 5_000
     )
   end
 
@@ -43,8 +49,7 @@ describe Resolvers::Transfers do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query transfers($includeAll: Boolean) {
           transfers(includeAll: $includeAll) {
             id
@@ -75,7 +80,6 @@ describe Resolvers::Transfers do
           }
         }
       GRAPHQL
-    end
 
     let(:response) do
       query(query_string, variables: { include_all: true }, context: context)
@@ -85,15 +89,23 @@ describe Resolvers::Transfers do
       expect(response.data['transfers']).to match_array [
                     {
                       'id' => xfer.id.to_s,
-                      'from' => { 'id' => xfer.from.id.to_s },
-                      'to' => { 'id' => xfer.to.id.to_s },
+                      'from' => {
+                        'id' => xfer.from.id.to_s
+                      },
+                      'to' => {
+                        'id' => xfer.to.id.to_s
+                      },
                       'amountInCents' => xfer.amount_in_cents,
                       'eligibleForRetry' => false
                     },
                     {
                       'id' => book_xfer.id.to_s,
-                      'from' => { 'id' => book_xfer.from.id.to_s },
-                      'to' => { 'id' => book_xfer.to.id.to_s },
+                      'from' => {
+                        'id' => book_xfer.from.id.to_s
+                      },
+                      'to' => {
+                        'id' => book_xfer.to.id.to_s
+                      },
                       'amountInCents' => book_xfer.amount_in_cents,
                       'eligibleForRetry' => false
                     }

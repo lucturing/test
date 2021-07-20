@@ -27,7 +27,8 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
       "account_id": 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
       "accounts": [account_data],
       "institution": {
-        "institution_id": 'ins_109512', "name": 'Houndstooth Bank'
+        "institution_id": 'ins_109512',
+        "name": 'Houndstooth Bank'
       },
       "link_session_id": '51c92284-259f-4880-a5b1-2632ad4fbd10',
       "public_token": 'public-sandbox-940bfab7-29bd-4ac6-9c94-d11e48e9ff40'
@@ -246,8 +247,10 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
 
     it 'only calls the token exchanger once' do
       expect_any_instance_of(PlaidApi::TokenExchanger).to receive(
-        :exchange_public_token
-      ).exactly(1).times.and_return '1234'
+          :exchange_public_token
+        )
+        .exactly(1)
+        .times.and_return '1234'
       expect(subject.access_token).to eq '1234'
       expect(subject.access_token).to eq '1234'
     end

@@ -8,7 +8,7 @@ describe Subscriptions::FundingOptions do
   let!(:goal) do
     create(:goal, account: account, creator: user, user_ids: account.user_ids)
   end
-  let!(:counterparty) { create(:counterparty, creator: user, account: account) }
+  let!(:counterparty) { create(:counterparty, creator: user) }
   let!(:other_counterparty) do
     create(:counterparty, creator: user, account: other_account)
   end
@@ -16,12 +16,6 @@ describe Subscriptions::FundingOptions do
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
   before do
-    AccessibleCounterparty.create(
-      user: user, counterparty: counterparty, added_by_id: user.id
-    )
-    AccessibleCounterparty.create(
-      user: user, counterparty: other_counterparty, added_by_id: user.id
-    )
     Accounts::OwnerAssigner.new(account: other_account, user: user).process
   end
 
@@ -29,13 +23,14 @@ describe Subscriptions::FundingOptions do
     context 'with an authenticated user' do
       let(:ctx) { { current_user: user } }
 
-      it 'returns counterparties for the current user + this account' do
-        expect(subject.resolve(account_id: account.id)).to eq OpenStruct.new(
-             accounts: [account, other_account],
-             counterparties: [counterparty],
-             goals: [goal],
-             errors: []
-           )
+      it 'proxies the response from the resolver' do
+        resolver =
+          Resolvers::FundingOptions.new(object: nil, field: nil, context: ctx)
+        expect(resolver).to receive(:resolve)
+          .with(account_id: account.id)
+          .and_call_original
+        expect(Resolvers::FundingOptions).to receive(:new).and_return resolver
+        subject.resolve(account_id: account.id)
       end
     end
 
@@ -47,6 +42,7 @@ describe Subscriptions::FundingOptions do
              accounts: [],
              counterparties: [],
              goals: [],
+             teams: [],
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
              ]
@@ -62,13 +58,14 @@ describe Subscriptions::FundingOptions do
     context 'with an authenticated user' do
       let(:ctx) { { current_user: user } }
 
-      it 'returns counterparties for the current user + this account' do
-        expect(subject.update(account_id: account.id)).to eq OpenStruct.new(
-             accounts: [account, other_account],
-             counterparties: [counterparty],
-             goals: [goal],
-             errors: []
-           )
+      it 'proxies the response from the resolver' do
+        resolver =
+          Resolvers::FundingOptions.new(object: nil, field: nil, context: ctx)
+        expect(resolver).to receive(:resolve)
+          .with(account_id: account.id)
+          .and_call_original
+        expect(Resolvers::FundingOptions).to receive(:new).and_return resolver
+        subject.resolve(account_id: account.id)
       end
     end
 
@@ -80,6 +77,7 @@ describe Subscriptions::FundingOptions do
              accounts: [],
              counterparties: [],
              goals: [],
+             teams: [],
              errors: [
                { path: %w[attributes user], message: 'must be signed in' }
              ]
@@ -89,8 +87,7 @@ describe Subscriptions::FundingOptions do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
       subscription fundingOptions($accountId: ID!) {
         fundingOptions(accountId: $accountId) {
           accounts {
@@ -98,7 +95,6 @@ describe Subscriptions::FundingOptions do
           }
           counterparties {
             id
-            accountId
           }
           goals {
             id
@@ -107,10 +103,22 @@ describe Subscriptions::FundingOptions do
             path
             message
           }
+          teams {
+            id
+            name
+            accounts {
+              id
+              counterparties {
+                id
+              }
+              goals {
+                id
+              }
+            }
+          }
         }
       }
       GRAPHQL
-    end
 
     let(:ctx) do
       { current_user: user, channel: MockActionCable::MockChannel.new }
@@ -126,15 +134,12 @@ describe Subscriptions::FundingOptions do
       expect(response.data).to eq (
            {
              'fundingOptions' => {
-               'accounts' => [
-                 { 'id' => account.id.to_s },
-                 { 'id' => other_account.id.to_s }
-               ],
+               'accounts' => [{ 'id' => account.id.to_s }],
                'counterparties' => [
-                 {
-                   'id' => counterparty.id.to_s, 'accountId' => account.id.to_s
-                 }
+                 { 'id' => counterparty.id.to_s },
+                 { 'id' => other_counterparty.id.to_s }
                ],
+               'teams' => [],
                'errors' => [],
                'goals' => [{ 'id' => goal.id.to_s }]
              }

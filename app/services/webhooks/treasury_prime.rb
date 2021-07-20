@@ -41,7 +41,7 @@ module Webhooks
         elsif event == 'check_deposit.update'
           CheckDeposit.find_by(tp_id: obj_id)
         elsif event == 'counterparty.update'
-          Counterparty.find_by(tp_id: obj_id)
+          ExternalKey.find_by(token: obj_id)&.source
         elsif event == 'person.update'
           PersonApplication.find_by(external_id: obj_id)&.user
         elsif event == 'setting.update'

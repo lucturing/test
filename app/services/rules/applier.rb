@@ -92,7 +92,7 @@ module Rules
           goal.ledger_items.create(
             source: tx,
             credit_amount_in_cents: 0,
-            debit_amount_in_cents: tx.amount_in_cents,
+            debit_amount_in_cents: tx.amount_in_cents.abs,
             ending_balance_in_cents:
               goal.reload.balance_in_cents - tx.amount_in_cents.abs
           )
@@ -100,7 +100,7 @@ module Rules
         li =
           goal.ledger_items.create(
             source: tx,
-            credit_amount_in_cents: tx.amount_in_cents,
+            credit_amount_in_cents: tx.amount_in_cents.abs,
             debit_amount_in_cents: 0,
             ending_balance_in_cents:
               goal.reload.balance_in_cents + tx.amount_in_cents.abs

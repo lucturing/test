@@ -10,7 +10,10 @@ module HiddenTemple
     def upsert
       if online?
         client.post(
-          resource: RESOURCE, data: { external_id: counterparty.tp_id }
+          resource: RESOURCE,
+          data: {
+            external_id: counterparty.external_keys.last.token
+          }
         )
       else
         true

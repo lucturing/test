@@ -30,16 +30,17 @@
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
 #  account_id                    :integer
+#  archived_tp_id                :string
 #  creator_id                    :integer          not null
 #  deleted_by_id                 :integer
 #  plaid_account_id              :string
 #  plaid_institution_id          :string
 #  plaid_webhook_id              :string
-#  tp_id                         :string
 #
 # Indexes
 #
 #  index_counterparties_on_account_id                     (account_id)
+#  index_counterparties_on_archived_tp_id                 (archived_tp_id)
 #  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
 #  index_counterparties_on_deleted_at                     (deleted_at)
@@ -49,41 +50,42 @@
 #  index_counterparties_on_plaid_access_token             (plaid_access_token)
 #  index_counterparties_on_plaid_account_id               (plaid_account_id)
 #  index_counterparties_on_plaid_verification_expired_at  (plaid_verification_expired_at)
-#  index_counterparties_on_tp_id                          (tp_id)
 #
 
 class Counterparty < ApplicationRecord
   MANUAL_VERIFICATION_KEY = 'pending_manual_verification'
   belongs_to :creator, class_name: 'User'
-  belongs_to :account
+  belongs_to :account, optional: true
   has_many :accessible_counterparties
   has_many :users, through: :accessible_counterparties
+  has_many :external_keys, as: :source
   has_one :pfm_institution,
           primary_key: :plaid_institution_id,
           foreign_key: :plaid_id
 
   scope :active, -> { where(deleted_at: nil) }
   scope :eligible_for_ach_update,
-        lambda {
-          where(tp_id: nil, linked: true, plaid_verification_expired_at: nil)
+        -> {
+          where(linked: true, plaid_verification_expired_at: nil)
             .where
             .not(plaid_access_token: nil)
         }
   scope :plaid, -> { where.not(plaid_access_token: nil) }
-  after_save :process_holds, if: :saved_change_to_tp_id?
   after_save :update_funding_options
   before_save :normalize_email
 
-  def nickname
-    name
+  alias_attribute :nickname, :name
+
+  def self.for_user(user)
+    all.where(creator_id: user.id)
+  end
+
+  def external_key_for(client:, scope: ExternalKey::DEFAULT_SCOPE)
+    external_keys.send(client).send(scope).first
   end
 
   def normalize_email
     self.email = email&.downcase
-  end
-
-  def vault_client
-    @vault_client ||= Vault::Client.new(context: account.bank_client)
   end
 
   def balances
@@ -95,7 +97,7 @@ class Counterparty < ApplicationRecord
   end
 
   def usable?
-    tp_id.present?
+    external_keys.present?
   end
 
   def auth_passed?
@@ -155,11 +157,12 @@ class Counterparty < ApplicationRecord
   private
 
   def update_funding_options
-    return if account_id.blank?
-
-    Notifications::Event.instrument(
-      Notifications::Event::FUNDING_OPTIONS_UPDATED,
-      account_id: account_id
-    )
+    creator.accounts.map do |a|
+      Notifications::Event.instrument(
+        Notifications::Event::FUNDING_OPTIONS_UPDATED,
+        account_id: a.id,
+        user_id: creator.id
+      )
+    end
   end
 end

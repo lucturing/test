@@ -136,14 +136,15 @@ RSpec.describe Webhooks::TreasuryPrime do
       end
 
       context 'a found object' do
-        let(:obj) { build(:counterparty, tp_id: 'abc123') }
-        let(:obj_id) { obj.tp_id }
+        let(:obj) { create(:counterparty) }
+        let(:key) { obj.external_keys.last }
+        let(:obj_id) { key.token }
 
         it 'updates it' do
           expect(obj).to receive(:update_from_tp)
-          expect(Counterparty).to receive(:find_by).with(
-            tp_id: 'abc123'
-          ).and_return obj
+          expect(ExternalKey).to receive(:find_by).with(
+            token: obj_id
+          ).and_return key
           subject.process
         end
       end

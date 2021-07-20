@@ -45,9 +45,11 @@ class PendingDisbursement < ApplicationRecord
 
   class << self
     def enqueue_eligible_disbursements
-      for_today_processing.group_by(&:target_id).map do |target_id, pds|
-        PendingDisbursements::ApplyJob.perform_later(target_id: target_id)
-      end
+      for_today_processing
+        .group_by(&:target_id)
+        .map do |target_id, pds|
+          PendingDisbursements::ApplyJob.perform_later(target_id: target_id)
+        end
     end
 
     def for_today_processing
@@ -85,13 +87,13 @@ class PendingDisbursement < ApplicationRecord
       target.ledger_items.create(
         source: tran,
         credit_amount_in_cents: 0,
-        debit_amount_in_cents: amount_in_cents,
+        debit_amount_in_cents: amount_in_cents.abs,
         ending_balance_in_cents: target.balance_in_cents - amount_in_cents.abs
       )
     else
       target.ledger_items.create(
         source: tran,
-        credit_amount_in_cents: amount_in_cents,
+        credit_amount_in_cents: amount_in_cents.abs,
         debit_amount_in_cents: 0,
         ending_balance_in_cents:
           target.reload.balance_in_cents + amount_in_cents.abs

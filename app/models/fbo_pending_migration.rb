@@ -14,6 +14,7 @@
 #  ssn_last_4               :string
 #  ssn_token                :string
 #  state                    :string
+#  status                   :string           default("unstarted"), not null
 #  street_address_1         :string
 #  street_address_2         :string
 #  zipcode                  :string
@@ -27,16 +28,70 @@
 #  index_fbo_pending_migrations_on_user_id  (user_id)
 #
 class FboPendingMigration < ApplicationRecord
+  RESIDENTIAL_ADDRESS_FIELDS = %w[
+    city
+    state
+    street_address_1
+    street_address_2
+    zipcode
+  ]
+
+  MAILING_ADDRESS_FIELDS = %w[
+    mailing_city
+    mailing_state
+    mailing_street_address_1
+    mailing_street_address_2
+    mailing_zipcode
+  ]
+
   belongs_to :user
   belongs_to :account
 
   after_commit :mark_complete, if: :should_mark_complete?
 
+  def address_fields
+    residential_address.merge(mailing_address)
+  end
+
   def complete?
     ssn_token.present? && ssn_last_4.present?
   end
 
+  def information_updated?
+    residential_address_updated? || mailing_address_updated?
+  end
+
   private
+
+  def residential_address
+    if residential_address_updated?
+      self.slice(*RESIDENTIAL_ADDRESS_FIELDS).symbolize_keys
+    else
+      user.profile.slice(*RESIDENTIAL_ADDRESS_FIELDS).symbolize_keys
+    end
+  end
+
+  def mailing_address
+    if mailing_address_updated?
+      self.slice(*MAILING_ADDRESS_FIELDS).symbolize_keys
+    else
+      user.profile.slice(*MAILING_ADDRESS_FIELDS).symbolize_keys
+    end
+  end
+
+  def residential_address_updated?
+    fields_changed_from_profile? RESIDENTIAL_ADDRESS_FIELDS
+  end
+
+  def mailing_address_updated?
+    fields_changed_from_profile? MAILING_ADDRESS_FIELDS
+  end
+
+  def fields_changed_from_profile?(fields)
+    existing = user.profile.attributes.slice(*fields)
+    migrated = attributes.slice(*fields)
+    migrated.compact.present? && existing != migrated
+  end
 
   def mark_complete
     update!(completed_at: Time.current)

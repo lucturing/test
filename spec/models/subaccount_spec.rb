@@ -2,24 +2,25 @@
 #
 # Table name: subaccounts
 #
-#  id                       :bigint           not null, primary key
-#  archived_at              :datetime
-#  completed_at             :datetime
-#  emoji                    :string
-#  funded_full_at           :datetime
-#  funded_half_at           :datetime
-#  funded_quarter_at        :datetime
-#  funded_three_quarters_at :datetime
-#  nickname                 :string           not null
-#  purpose                  :string           not null
-#  target_amount_in_cents   :integer
-#  target_date              :date
-#  type                     :string
-#  created_at               :datetime         not null
-#  updated_at               :datetime         not null
-#  account_id               :integer          not null
-#  archiver_id              :integer
-#  creator_id               :integer          not null
+#  id                        :bigint           not null, primary key
+#  archived_at               :datetime
+#  balance_in_cents_at_close :integer
+#  completed_at              :datetime
+#  emoji                     :string
+#  funded_full_at            :datetime
+#  funded_half_at            :datetime
+#  funded_quarter_at         :datetime
+#  funded_three_quarters_at  :datetime
+#  nickname                  :string           not null
+#  purpose                   :string           not null
+#  target_amount_in_cents    :integer
+#  target_date               :date
+#  type                      :string
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  account_id                :integer          not null
+#  archiver_id               :integer
+#  creator_id                :integer          not null
 #
 # Indexes
 #
@@ -35,6 +36,20 @@ RSpec.describe Subaccount, type: :model do
   let(:account) { user.accounts.last }
   let(:partner) { user.partner }
   let(:subaccount) { create(:subaccount, account: account, creator: user) }
+
+  describe '#update_funding_options' do
+    it 'is triggered on goal creation' do
+      goal = build(:subaccount, account: account, creator: user)
+      expect(goal).to receive(:update_funding_options)
+      goal.save
+    end
+
+    it 'is trigggered on subaccount "deletion"' do
+      subaccount
+      expect(subaccount).to receive(:update_funding_options)
+      subaccount.update(archived_at: Time.current)
+    end
+  end
 
   describe '#balance_in_cents' do
     context 'with no ledger items' do

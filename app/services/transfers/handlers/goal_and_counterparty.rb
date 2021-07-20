@@ -10,6 +10,19 @@ module Transfers
           end
       end
 
+      def counterparty
+        @counterparty ||=
+          if from.is_a?(Counterparty)
+            from
+          elsif to.is_a?(Counterparty)
+            to
+          end
+      end
+
+      def counterparty_token
+        counterparty.external_key_for(client: account.bank_client)&.token
+      end
+
       def validate_transfer
         if transfer.processed_at.present?
           raise Transfers::ProcessingError.new(
@@ -52,7 +65,8 @@ module Transfers
         transfer.update(status: 'submitting')
         handle_response(
           transfer.vault_client.ach_api.create(
-            params: create_params, idempotency_key: transfer.idempotency_key
+            params: create_params,
+            idempotency_key: transfer.idempotency_key
           )
         )
         ht = HiddenTemple::Ach.new(transfer: transfer)
@@ -64,17 +78,11 @@ module Transfers
       end
 
       def validate_counterparty
-        cp =
-          if from.is_a?(Counterparty)
-            from
-          elsif to.is_a?(Counterparty)
-            to
-          end
-        unless cp.tp_id.present?
+        unless counterparty && counterparty_token.present?
           cancel!(msg: 'counterparty not registered with TP')
           msg =
             "Counterparty #{
-              cp&.id
+              counterparty&.id
             } must be registered in TP to process Transfer #{transfer.id}"
           ErrorLog.create(
             location:
@@ -120,6 +128,7 @@ module Transfers
               data: response,
               source: transfer
             )
+
             # re-enqueue b/c of a potential timeout
             raise Transfers::WillRetryProcessingError.new('enqueue for retry')
           end
@@ -131,7 +140,7 @@ module Transfers
           {
             account_id: account.tp_id,
             amount: amount_in_dollars,
-            counterparty_id: to.tp_id,
+            counterparty_id: counterparty_token,
             sec_code: Transfer::DEFAULT_SEC_CODE,
             service: service,
             direction: transfer.direction
@@ -140,7 +149,7 @@ module Transfers
           {
             account_id: account.tp_id,
             amount: amount_in_dollars,
-            counterparty_id: from.tp_id,
+            counterparty_id: counterparty_token,
             sec_code: Transfer::DEFAULT_SEC_CODE,
             service: service,
             direction: transfer.direction

@@ -5,7 +5,9 @@ RSpec.describe Tasks::OverviewPrefetcher do
   let(:counterparty) do
     create(
       :counterparty,
-      creator: user, plaid_access_token: '1234', linked: true
+      creator: user,
+      plaid_access_token: '1234',
+      linked: true
     )
   end
   let(:subject) { described_class.new(user: user) }
@@ -19,7 +21,8 @@ RSpec.describe Tasks::OverviewPrefetcher do
 
   describe '#process' do
     it 'triggers each counterparty to update balances' do
-      expect(counterparty).to receive(:update_balances)
+      expect(Counterparties::PlaidBalanceUpdaterJob).to receive(:perform_later)
+        .with(id: counterparty.id)
       expect(user).to receive(:counterparties).and_return [counterparty]
       subject.process
     end

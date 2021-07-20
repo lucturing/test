@@ -60,10 +60,11 @@ RSpec.describe Card, type: :model do
   end
 
   describe '#instrument_account_update' do
-    let(:card) { build(:card, account: account) }
+    let!(:card) { create(:card, account: account) }
 
     it 'is called on update' do
-      expect(card).to receive(:instrument_account_update)
+      expect(account).to receive(:instrument_update)
+      expect(card).to receive(:instrument_account_update).and_call_original
       card.save
     end
   end

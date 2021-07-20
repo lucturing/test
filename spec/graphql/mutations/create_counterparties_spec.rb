@@ -33,7 +33,8 @@ describe Mutations::CreateCounterparties do
       "account_id": 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
       "accounts": [account_data],
       "institution": {
-        "institution_id": 'ins_109512', "name": 'Houndstooth Bank'
+        "institution_id": 'ins_109512',
+        "name": 'Houndstooth Bank'
       },
       "link_session_id": '51c92284-259f-4880-a5b1-2632ad4fbd10',
       "public_token": 'public-sandbox-940bfab7-29bd-4ac6-9c94-d11e48e9ff40'
@@ -68,9 +69,9 @@ describe Mutations::CreateCounterparties do
 
     it 'returns an error response if the user isnt signed in' do
       response =
-        described_class.new(object: nil, field: nil, context: {}).resolve(
-          metadata_json: json_string
-        )
+        described_class
+          .new(object: nil, field: nil, context: {})
+          .resolve(metadata_json: json_string)
       expect(response.counterparties).to be_empty
       expect(response.errors).to eq [
            { path: %w[attributes user], message: 'must be signed in' }
@@ -85,13 +86,6 @@ describe Mutations::CreateCounterparties do
       expect(response.counterparties.first).to be_a Counterparty
     end
 
-    it 'assumes the account if not provided' do
-      response = subject.resolve(metadata_json: json_string)
-      expect(response.errors).to be_empty
-      expect(response.counterparties).to_not be_empty
-      expect(response.counterparties.first.account).to eq account
-    end
-
     it 'returns the counterparties with expected attributes' do
       response = subject.resolve(metadata_json: json_string)
       c = response.counterparties.first
@@ -101,8 +95,7 @@ describe Mutations::CreateCounterparties do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation createCounterparties($input: CreateCounterpartiesInput!) {
         createCounterparties(input: $input) {
           counterparties {
@@ -120,12 +113,16 @@ describe Mutations::CreateCounterparties do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(
         mutation_string,
-        variables: { input: { metadata_json: json_string } }, context: ctx
+        variables: {
+          input: {
+            metadata_json: json_string
+          }
+        },
+        context: ctx
       )
     end
 

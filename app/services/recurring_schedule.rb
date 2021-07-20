@@ -1,0 +1,157 @@
+class RecurringSchedule
+  attr_reader :obj
+
+  delegate :frequency, :day_one, :day_two, :month_one, :month_two, to: :obj
+
+  def initialize(obj:)
+    @obj = obj
+  end
+
+  def modifier
+    @modifier ||=
+      case frequency
+      when 'weekly'
+        1.week
+      when 'every_other_week'
+        2.weeks
+      when 'semi_monthly'
+        1.month
+      when 'monthly'
+        1.month
+      when 'every_other_month'
+        2.months
+      when 'quarterly'
+        3.months
+      when 'semi_yearly'
+        1.year
+      when 'yearly'
+        1.year
+      else
+        nil
+      end
+  end
+
+  def starts_on_base
+    if frequency == 'onetime'
+      begin
+        return Date.parse("#{obj.starts_on.year}-#{month_one}-#{day_one}")
+      rescue ArgumentError
+        obj.starts_on
+      end
+    end
+    obj.starts_on
+  end
+
+  # This isnt relevant to today, its the first occurrence date from the starts_at
+  def date_one
+    d = starts_on_base
+    return d if frequency == 'onetime'
+    if frequency.in? %w[weekly every_other_week]
+      # day one is 1-7. wday is 0-6
+      d += 1.day while d.wday != (day_one - 1)
+    elsif frequency.in?(%w[monthly semi_monthly])
+      return nil unless day_one
+      if d.month == 2 && day_one > 28
+        d += 1.day while d.day != 28
+      else
+        d += 1.day while d.day != day_one
+      end
+    else
+      return nil unless month_one && day_one
+      d =
+        begin
+          Date.parse("#{d.year}-#{month_one}-#{day_one}")
+        rescue ArgumentError
+          if d.month == 2 && day_one >= 28
+            Date.parse("#{d.year}-#{month_one}-28")
+          else
+            Date.parse("#{d.year}-#{month_one}-#{day_one - 1}")
+          end
+        end
+    end
+    d
+  end
+
+  # This isnt relevant to today, its the first occurrence date from the starts_at
+  def date_two
+    return nil unless frequency.in? %w[semi_monthly semi_yearly]
+    return nil unless day_two
+    d = starts_on_base
+    d =
+      if frequency.in?(%w[semi_monthly])
+        begin
+          Date.parse("#{d.year}-#{d.month}-#{day_two}")
+        rescue ArgumentError
+          if d.month == 2 && day_two >= 28
+            Date.parse("#{d.year}-#{d.month}-28")
+          else
+            Date.parse("#{d.year}-#{d.month}-#{day_two - 1}")
+          end
+        end
+      else
+        begin
+          Date.parse("#{d.year}-#{month_two}-#{day_two}")
+        rescue ArgumentError
+          if d.month == 2 && day_two >= 28
+            Date.parse("#{d.year}-#{d.month}-28")
+          else
+            Date.parse("#{d.year}-#{d.month}-#{day_two - 1}")
+          end
+        end
+      end
+    d
+  end
+
+  def next_date
+    if frequency == 'onetime'
+      date_one < Date.current ? nil : date_one
+    else
+      list[0]
+    end
+  end
+
+  def date_after_next
+    if frequency == 'onetime'
+      date_one < Date.current ? nil : date_one
+    else
+      list[1]
+    end
+  end
+
+  def list(limit: 1.year.from_now)
+    full_list(limit: limit).reject { |d| d < Date.current }.sort
+  end
+
+  def full_list(limit: 1.year.from_now)
+    dates = []
+    adjusted_limit =
+      if frequency == 'semi_yearly'
+        2.years.from_now
+      elsif frequency == 'yearly'
+        10.years.from_now
+      else
+        limit
+      end
+
+    if frequency.in? %w[semi_monthly semi_yearly]
+      d = date_one
+      d2 = date_two
+
+      while d <= adjusted_limit
+        dates << d
+        d += modifier
+        dates << d2 if d2 <= adjusted_limit
+        d2 += modifier
+      end
+    elsif frequency == 'onetime'
+      dates << date_one
+    else
+      d = date_one
+      while modifier && d <= adjusted_limit
+        dates << d
+        d += modifier
+      end
+    end
+    dates.sort
+  end
+end

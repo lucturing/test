@@ -74,6 +74,7 @@ module Cards
 
       if response&.data&.id
         card.update(status: response.data.status)
+        card.update(activated_at: Time.now.utc) if card.activated_at.nil?
         if activity_event_name && !skip_notification
           ActivityEvent.create(
             user: user,
@@ -122,7 +123,11 @@ module Cards
           }
         )
       if response&.data&.id
-        card.update(status: response.data.status, termination_reason: reason)
+        card.update(
+          status: response.data.status,
+          termination_reason: reason,
+          terminated_at: Time.now.utc
+        )
 
         if issue_new_card
           issuer =

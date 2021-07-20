@@ -53,7 +53,8 @@ RSpec.describe Transactions::Processor do
       er = Transactions::Enricher.new(transactions: [], account: account)
       expect(er).to receive(:process)
       expect(Transactions::Enricher).to receive(:new).with(
-        transactions: [t1, t2], account: account
+        transactions: [t1, t2],
+        account: account
       ).and_return er
       subject.process
     end
@@ -64,7 +65,9 @@ RSpec.describe Transactions::Processor do
       let!(:t3) do
         create(
           :tran,
-          account: account, amount_in_cents: 15_000, bill_payment: bill_payment
+          account: account,
+          amount_in_cents: 15_000,
+          bill_payment: bill_payment
         )
       end
 
@@ -104,7 +107,8 @@ RSpec.describe Transactions::Processor do
         expect { subject.process }.to(change { t3.reload.notes.count })
 
         expect(t3.notes.first).to have_attributes(
-          creator: user, body: 'wow cooool a bill payment'
+          creator: user,
+          body: 'wow cooool a bill payment'
         )
       end
 
@@ -112,7 +116,8 @@ RSpec.describe Transactions::Processor do
         expect { subject.process }.to(change { t4.reload.notes.count })
 
         expect(t4.notes.first).to have_attributes(
-          creator: user, body: 'wow cooool a check'
+          creator: user,
+          body: 'wow cooool a check'
         )
       end
     end
@@ -137,7 +142,7 @@ RSpec.describe Transactions::Processor do
 
     it 'creates an activity event for each transaction if the user is enrolled in pushes' do
       partner.update(push_new_charges: false)
-
+      account.reload # needed to update the cached users
       expect { subject.handle_notifications }.to change(ActivityEvent, :count)
         .by(2)
       expect(subject.activity_events.map(&:event).uniq).to eq %w[
@@ -151,6 +156,7 @@ RSpec.describe Transactions::Processor do
 
     it 'creates an activity event for each transaction if the partner is enrolled in pushes' do
       user.update(push_new_charges: false)
+      account.reload # needed to update the cached users
       expect { subject.handle_notifications }.to change(ActivityEvent, :count)
         .by(2)
       expect(subject.activity_events.map(&:event).uniq).to eq %w[
@@ -241,7 +247,9 @@ RSpec.describe Transactions::Processor do
       let(:purchase) do
         create(
           :tran,
-          account: account, amount_in_cents: 4500, original_name: 'Sephora'
+          account: account,
+          amount_in_cents: 4500,
+          original_name: 'Sephora'
         )
       end
 
@@ -265,7 +273,7 @@ RSpec.describe Transactions::Processor do
       it 'creates an event for the first deposit-related transaction if not notified before',
          :aggregate_failures do
         partner.update(push_new_charges: false)
-
+        account.reload # needed to update cached users
         expect { subject.handle_notifications }.to change(ActivityEvent, :count)
           .by(4)
 
@@ -280,6 +288,7 @@ RSpec.describe Transactions::Processor do
       it 'only creates an event for the first deposit-related transaction if not notified before',
          :aggregate_failures do
         partner.update(push_new_charges: false)
+        account.reload # needed to update cached users
         account.update(first_ach_deposit_posted_at: Time.current)
 
         expect { subject.handle_notifications }.to change(ActivityEvent, :count)
@@ -299,13 +308,17 @@ RSpec.describe Transactions::Processor do
     let!(:t1) do
       create(
         :tran,
-        account: account, occurred_at: 1.day.ago, amount_in_cents: 10_000
+        account: account,
+        occurred_at: 1.day.ago,
+        amount_in_cents: 10_000
       )
     end
     let!(:t2) do
       create(
         :tran,
-        account: account, occurred_at: Time.now.utc, amount_in_cents: -10_000
+        account: account,
+        occurred_at: Time.now.utc,
+        amount_in_cents: -10_000
       )
     end
 
