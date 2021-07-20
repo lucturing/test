@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_07_15_164703) do
+ActiveRecord::Schema.define(version: 2021_07_16_173928) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -46,6 +46,7 @@ ActiveRecord::Schema.define(version: 2021_07_15_164703) do
     t.text "person_application_ids", default: [], null: false, array: true
     t.integer "team_id"
     t.boolean "skip_notifications", default: false
+    t.boolean "automatically_issue_cards", default: false, null: false
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
@@ -1269,6 +1270,7 @@ ActiveRecord::Schema.define(version: 2021_07_15_164703) do
     t.string "emoji"
     t.integer "account_id", null: false
     t.string "type"
+    t.integer "balance_in_cents_at_close"
     t.index ["account_id"], name: "index_subaccounts_on_account_id"
     t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
     t.index ["target_date"], name: "index_subaccounts_on_target_date"

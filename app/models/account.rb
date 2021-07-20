@@ -55,6 +55,7 @@
 #
 
 class Account < ApplicationRecord
+  include Migratable
   MICRODEPOSIT_THRESHOLD = 100
 
   belongs_to :account_application
@@ -295,8 +296,7 @@ class Account < ApplicationRecord
   def inactive_close_date
     last_active_balance_date =
       balance_snapshots
-        .where
-        .not(current_balance: 0)
+        .where.not(current_balance: 0)
         .order(:recorded_at)
         .last
         &.recorded_at

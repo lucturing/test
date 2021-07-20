@@ -38,12 +38,17 @@ module Mutations
           Users::ProfileUpdater.new(user: target)
             .copy_physical_address_to_mailing
 
+          bank_client =
+            if current_user.email.include?('@askzeta.com')
+              Vault::Client::TP_FBO_KEY
+            else
+              AccountApplication.default_account_bank_client
+            end
+
           submitter =
             PersonApplications::Submitter.new(
               person_application:
-                target.person_applications.create(
-                  bank_client: AccountApplication.default_account_bank_client
-                )
+                target.person_applications.create(bank_client: bank_client)
             )
           submitter.process
 

@@ -66,9 +66,15 @@ FactoryBot.define do
     bank_client { Vault::Client::TP_MISER_KEY }
 
     after(:build) do |a, e|
-      u = create(:user, pfm_user: create(:pfm_user))
-      p = create(:user, pfm_user: create(:pfm_user))
-      owners = e.owners.presence || [u, p]
+      owners =
+        if e.owners.blank?
+          u = create(:user, pfm_user: create(:pfm_user))
+          p = create(:user, pfm_user: create(:pfm_user))
+          [u, p]
+        else
+          e.owners
+        end
+
       a.account_application =
         create(
           :account_application,
@@ -85,6 +91,14 @@ FactoryBot.define do
           Accounts::OwnerAssigner.new(account: a, user: owner).process
         end
       a.reload
+    end
+
+    trait :miser do
+      bank_client { :miser }
+    end
+
+    trait :fbo do
+      bank_client { :fbo }
     end
   end
 end

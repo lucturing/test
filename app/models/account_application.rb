@@ -2,26 +2,27 @@
 #
 # Table name: account_applications
 #
-#  id                     :bigint           not null, primary key
-#  archived_at            :datetime
-#  bank_client            :string           default("miser"), not null
-#  demo                   :boolean          default(FALSE), not null
-#  idempotency_key        :string           not null
-#  kyc_status             :jsonb            not null
-#  person_application_ids :text             default([]), not null, is an Array
-#  product                :string           not null
-#  response               :string
-#  response_status_code   :string
-#  response_timestamp     :datetime
-#  skip_notifications     :boolean          default(FALSE)
-#  status                 :string           default("pending"), not null
-#  user_ids               :text             is an Array
-#  created_at             :datetime         not null
-#  updated_at             :datetime         not null
-#  account_id             :integer
-#  archiver_id            :integer
-#  team_id                :integer
-#  tp_id                  :string
+#  id                        :bigint           not null, primary key
+#  archived_at               :datetime
+#  automatically_issue_cards :boolean          default(FALSE), not null
+#  bank_client               :string           default("miser"), not null
+#  demo                      :boolean          default(FALSE), not null
+#  idempotency_key           :string           not null
+#  kyc_status                :jsonb            not null
+#  person_application_ids    :text             default([]), not null, is an Array
+#  product                   :string           not null
+#  response                  :string
+#  response_status_code      :string
+#  response_timestamp        :datetime
+#  skip_notifications        :boolean          default(FALSE)
+#  status                    :string           default("pending"), not null
+#  user_ids                  :text             is an Array
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  account_id                :integer
+#  archiver_id               :integer
+#  team_id                   :integer
+#  tp_id                     :string
 #
 # Indexes
 #
@@ -40,6 +41,7 @@ class AccountApplication < ApplicationRecord
 
   has_one :account
   belongs_to :archiver, class_name: 'Admin', optional: true
+  belongs_to :team, optional: true
   delegate :profile, to: :user
 
   scope :not_demo, -> { where(demo: false) }
@@ -87,7 +89,7 @@ class AccountApplication < ApplicationRecord
   def set_idempotency_key
     unless idempotency_key
       self.idempotency_key =
-        Base64.encode64("#{user_ids.join(',')}-#{product}-1")
+        Base64.encode64("#{user_ids.join(',')}-#{product}-#{bank_client}-1")
     end
   end
 end

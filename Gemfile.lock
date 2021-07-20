@@ -231,7 +231,7 @@ GEM
     multipart-post (2.1.1)
     nenv (0.3.0)
     netrc (0.11.0)
-    newrelic_rpm (6.11.0.365)
+    newrelic_rpm (7.2.0)
     nio4r (2.5.7)
     nokogiri (1.11.4)
       mini_portile2 (~> 2.5.0)
@@ -261,7 +261,6 @@ GEM
     premailer-rails (1.11.1)
       actionmailer (>= 3)
       premailer (~> 1.7, >= 1.7.9)
-    prettier (1.6.1)
     pry (0.13.1)
       coderay (~> 1.1)
       method_source (~> 1.0)
@@ -500,7 +499,6 @@ DEPENDENCIES
   plaid
   pre-commit
   premailer-rails
-  prettier
   pry-byebug
   pry-rails
   puma
@@ -537,4 +535,4 @@ RUBY VERSION
    ruby 2.6.6p146
 
 BUNDLED WITH
-   2.2.15
+   2.2.20

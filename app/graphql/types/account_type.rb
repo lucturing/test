@@ -31,6 +31,9 @@ module Types
     end
 
     field :goals, [Types::GoalType], null: true
+    def goals
+      @object.goals.active
+    end
 
     field :product_name, String, null: true
     def product_name

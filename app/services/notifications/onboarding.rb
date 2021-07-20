@@ -50,7 +50,7 @@ module Notifications
     end
 
     def self.primary_user?(user, account)
-      user.id == account.users.find_by(user_type: 'primary').id
+      user.id == account.users.find_by(user_type: 'primary')&.id
     end
 
     def self.has_been_notified?(user, event)

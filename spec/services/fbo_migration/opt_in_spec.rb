@@ -177,67 +177,16 @@ RSpec.describe FboMigration::OptIn do
       it 'should update the existing record with the right info' do
         expect { subject.process }.to(
           change do
-            existing_fpm.reload.attributes.except(
-              'created_at',
-              'updated_at',
-              'user_id',
-              'account_id',
-              'id'
-            )
-          end.from(
-            {
-              completed_at: nil,
-              date_of_birth: '1986-11-08',
-              ssn_token: nil,
-              ssn_last_4: nil,
-              city: 'Beverly Hills',
-              state: 'California',
-              street_address_1: '123 Main St',
-              street_address_2: 'Apt 100',
-              zipcode: '90210',
-              mailing_city: 'Brooklyn',
-              mailing_state: 'New York',
-              mailing_street_address_1: '317 Noodle Row',
-              mailing_street_address_2: 'Apt Cheese',
-              mailing_zipcode: '11231'
-            }.stringify_keys
-          ).to(
-            {
-              completed_at: nowish,
-              date_of_birth: '1986-11-08',
-              ssn_token: 'tkn_12345abcdefg',
-              ssn_last_4: '1234',
-              city: 'Beverly Hills',
-              state: 'California',
-              street_address_1: '123 Main St',
-              street_address_2: 'Apt 100',
-              zipcode: '90210',
-              mailing_city: 'Kingston',
-              mailing_state: 'New York',
-              mailing_street_address_1: '32 Cemetary Drive',
-              mailing_street_address_2: 'Macaroni Flats',
-              mailing_zipcode: '12486'
-            }.stringify_keys
-          )
-        )
-      end
-
-      context 'only partial info provided' do
-        let(:args) do
-          { ssn_token: 'mxyzptlk', zipcode: nil, date_of_birth: nil }
-        end
-
-        it 'creates the fbo_pending_migration with info provided' do
-          expect { subject.process }.to(
-            change do
               existing_fpm.reload.attributes.except(
                 'created_at',
                 'updated_at',
                 'user_id',
                 'account_id',
+                'status',
                 'id'
               )
-            end.from(
+            end
+            .from(
               {
                 completed_at: nil,
                 date_of_birth: '1986-11-08',
@@ -254,24 +203,81 @@ RSpec.describe FboMigration::OptIn do
                 mailing_street_address_2: 'Apt Cheese',
                 mailing_zipcode: '11231'
               }.stringify_keys
-            ).to(
+            )
+            .to(
               {
-                completed_at: nil,
+                completed_at: nowish,
                 date_of_birth: '1986-11-08',
-                ssn_token: 'mxyzptlk',
-                ssn_last_4: nil,
+                ssn_token: 'tkn_12345abcdefg',
+                ssn_last_4: '1234',
                 city: 'Beverly Hills',
                 state: 'California',
                 street_address_1: '123 Main St',
                 street_address_2: 'Apt 100',
                 zipcode: '90210',
-                mailing_city: 'Brooklyn',
+                mailing_city: 'Kingston',
                 mailing_state: 'New York',
-                mailing_street_address_1: '317 Noodle Row',
-                mailing_street_address_2: 'Apt Cheese',
-                mailing_zipcode: '11231'
+                mailing_street_address_1: '32 Cemetary Drive',
+                mailing_street_address_2: 'Macaroni Flats',
+                mailing_zipcode: '12486'
               }.stringify_keys
             )
+        )
+      end
+
+      context 'only partial info provided' do
+        let(:args) do
+          { ssn_token: 'mxyzptlk', zipcode: nil, date_of_birth: nil }
+        end
+
+        it 'creates the fbo_pending_migration with info provided' do
+          expect { subject.process }.to(
+            change do
+                existing_fpm.reload.attributes.except(
+                  'created_at',
+                  'updated_at',
+                  'user_id',
+                  'account_id',
+                  'status',
+                  'id'
+                )
+              end
+              .from(
+                {
+                  completed_at: nil,
+                  date_of_birth: '1986-11-08',
+                  ssn_token: nil,
+                  ssn_last_4: nil,
+                  city: 'Beverly Hills',
+                  state: 'California',
+                  street_address_1: '123 Main St',
+                  street_address_2: 'Apt 100',
+                  zipcode: '90210',
+                  mailing_city: 'Brooklyn',
+                  mailing_state: 'New York',
+                  mailing_street_address_1: '317 Noodle Row',
+                  mailing_street_address_2: 'Apt Cheese',
+                  mailing_zipcode: '11231'
+                }.stringify_keys
+              )
+              .to(
+                {
+                  completed_at: nil,
+                  date_of_birth: '1986-11-08',
+                  ssn_token: 'mxyzptlk',
+                  ssn_last_4: nil,
+                  city: 'Beverly Hills',
+                  state: 'California',
+                  street_address_1: '123 Main St',
+                  street_address_2: 'Apt 100',
+                  zipcode: '90210',
+                  mailing_city: 'Brooklyn',
+                  mailing_state: 'New York',
+                  mailing_street_address_1: '317 Noodle Row',
+                  mailing_street_address_2: 'Apt Cheese',
+                  mailing_zipcode: '11231'
+                }.stringify_keys
+              )
           )
         end
       end
