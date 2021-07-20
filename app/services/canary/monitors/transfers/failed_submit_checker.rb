@@ -20,6 +20,7 @@ module Canary
               )
               .where('created_at < ?', Time.current.beginning_of_day)
               .where(tp_id: nil, service: service || Transfer::SERVICES)
+              .where.not(status: 'canceled')
         end
 
         def process
