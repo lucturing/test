@@ -88,9 +88,8 @@ class Transfer < ApplicationRecord
 
   scope :unprocessed,
         lambda {
-          where(processed_at: nil, tp_id: nil).where.not(
-            status: SUBMITTED_STATUSES
-          )
+          where(processed_at: nil, tp_id: nil)
+            .where.not(status: SUBMITTED_STATUSES)
         }
   scope :processed, -> { where.not(processed_at: nil) }
   scope :not_completed, -> { where.not(status: COMPLETED_STATUSES) }
@@ -108,12 +107,11 @@ class Transfer < ApplicationRecord
   after_update :update_prediction_data, if: :should_update_prediction_data?
 
   def self.external_for_account_on_hold(account:)
-    Transfer.where(from_type: 'Counterparty', to: account).or(
-      Transfer.where(from_type: 'Counterparty', to: account.goals)
-    ).where(status: %w[pending sent]).where(
-      'completion_estimate > ?',
-      Date.today
-    )
+    Transfer
+      .where(from_type: 'Counterparty', to: account)
+      .or(Transfer.where(from_type: 'Counterparty', to: account.goals))
+      .where(status: %w[pending sent])
+      .where('completion_estimate > ?', Date.today)
   end
 
   def valid_provider?
@@ -195,9 +193,9 @@ class Transfer < ApplicationRecord
   def update_from_tp
     return false unless tp_id
     Transfers::Updater.new(transfer: self).process
-    Accounts::Updater.new(account: involved_account).process(
-      force_refresh: true
-    )
+    Accounts::Updater
+      .new(account: involved_account)
+      .process(force_refresh: true)
   end
 
   def enqueue
@@ -222,13 +220,17 @@ class Transfer < ApplicationRecord
       else
         Raven.capture_message(
           "Transfer ##{id} could not be canceled",
-          extra: { response: response.data.to_h }
+          extra: {
+            response: response.data.to_h
+          }
         )
         return false
       end
     elsif !tp_id
       update(
-        status: 'canceled', canceled_at: Time.now.utc, canceled_by_user: by_user
+        status: 'canceled',
+        canceled_at: Time.now.utc,
+        canceled_by_user: by_user
       )
     end
     if recurring_transfer_id
@@ -246,7 +248,8 @@ class Transfer < ApplicationRecord
     return false unless disbursements.none?
     recurring_transfer.disbursements.map do |disbursement|
       disbursements.create(
-        effects: disbursement.effects, creator_id: disbursement.creator_id
+        effects: disbursement.effects,
+        creator_id: disbursement.creator_id
       )
     end
   end
@@ -260,7 +263,10 @@ class Transfer < ApplicationRecord
       ActivityEvent.new(
         event: Activity::Transfers::Scheduled::EVENT,
         user: creator.partner,
-        meta: { id: id, async: true }
+        meta: {
+          id: id,
+          async: true
+        }
       )
     evt if evt.save
   end
