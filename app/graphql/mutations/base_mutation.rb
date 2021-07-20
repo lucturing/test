@@ -48,7 +48,7 @@ module Mutations
 
     def valid_name?(name)
       return false unless name.present?
-      name.match(/[^A-Za-z\s\&,'-]/).present?
+      !name.match(/[^A-Za-z\s\&,'-]/).present?
     end
   end
 end

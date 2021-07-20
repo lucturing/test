@@ -227,15 +227,34 @@ describe Mutations::EditUser do
       end
 
       it 'wont update the pfm_user with blank values' do
-        args = { email: '', first_name: '', last_name: '', phone_number: '' }
-
-        args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+        expect(subject.resolve(email: '')).to eq OpenStruct.new(
              user: user,
              errors: []
            )
-        pfm_user.reload
-        args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
+        expect(subject.resolve(phone_number: '')).to eq OpenStruct.new(
+             user: user,
+             errors: []
+           )
+        expect(subject.resolve(first_name: '')).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes firstName],
+                 message:
+                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+               }
+             ]
+           )
+        expect(subject.resolve(last_name: '')).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes lastName],
+                 message:
+                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+               }
+             ]
+           )
       end
 
       it 'wont update the pfm_user with null values' do
