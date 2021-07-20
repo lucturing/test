@@ -39,9 +39,16 @@ class Card < ApplicationRecord
   STATUS_CODES = %w[unactivated active suspended terminated]
   TERMINATION_REASONS = %w[damaged lost stolen]
 
+  AUTOMATED_CARD_LIMIT = 50_000 # $500
+
   belongs_to :account
   belongs_to :user
   belongs_to :card_product, optional: true
+
+  delegate :vault_client, to: :account
+
+  after_create :generate_limit_restriction
+  after_save :instrument_account_update
 
   STATUS_CODES.map { |code| scope code.to_sym, -> { where(status: code) } }
 
@@ -50,9 +57,23 @@ class Card < ApplicationRecord
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
-  delegate :vault_client, to: :account
-
-  after_save :instrument_account_update
+  def generate_limit_restriction
+    return false unless bank_client == Vault::Client::TP_FBO_KEY
+    creator =
+      Limits::Creator.new(
+        creator: Admin.system_account,
+        params: {
+          creator_notes: 'automated card limit',
+          limited_object_type: self.class.name,
+          limited_object_id: id,
+          limit_type: 'card',
+          period: 'day',
+          amount_in_cents: AUTOMATED_CARD_LIMIT,
+          activate_on: Time.current
+        }
+      )
+    creator.create
+  end
 
   def estimated_arrives_on
     shipped_on ? shipped_on + 7.days : created_at.to_date + 10.days

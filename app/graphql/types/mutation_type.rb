@@ -93,6 +93,8 @@ class Types::MutationType < Types::BaseObject
   # Admin
   field :admin_assign_concierge, mutation: Mutations::Admin::AssignConcierge
   field :admin_archive_rule, mutation: Mutations::Admin::ArchiveRule
+  field :admin_create_limit_restriction,
+        mutation: Mutations::Admin::CreateLimitRestriction
   field :admin_create_beta_email, mutation: Mutations::Admin::CreateBetaEmail
   field :admin_delete_beta_email, mutation: Mutations::Admin::DeleteBetaEmail
   field :admin_delete_content_update,

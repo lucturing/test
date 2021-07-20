@@ -27,3 +27,5 @@ yarn-debug.log*
 keypair.pem
 public.pem
 private.pem
+
+.prettierignore

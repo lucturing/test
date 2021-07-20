@@ -37,8 +37,15 @@
 require 'rails_helper'
 
 RSpec.describe Card, type: :model do
-  let(:account) { create(:account) }
-  let(:card) { create(:card, account: account) }
+  let!(:card) { create(:card) }
+
+  describe '#generate_limit_restriction' do
+    let(:card) { build(:card) }
+    it 'is called on create' do
+      expect(card).to receive(:generate_limit_restriction)
+      card.save
+    end
+  end
 
   describe '#estimated_arrives_on' do
     it 'returns the correct estimate if it hasnt shipped yet' do
