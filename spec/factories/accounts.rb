@@ -92,11 +92,11 @@ FactoryBot.define do
     end
 
     trait :miser do
-      bank_client { :miser }
+      bank_client { Vault::Client::TP_MISER_KEY }
     end
 
     trait :fbo do
-      bank_client { :fbo }
+      bank_client { Vault::Client::TP_FBO_KEY }
     end
   end
 end

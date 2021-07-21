@@ -2,6 +2,11 @@ require 'rails_helper'
 
 RSpec.describe FboMigration::Migrator do
   let(:user) { create :user }
+  let(:fbo_account) { create :account, :fbo, owners: [user] }
+  let!(:miser_account) do
+    create :account, :miser, owners: [user], migrated_to: fbo_account
+  end
+
   subject { described_class.new(user: user, status: status) }
 
   context 'without an existing FBO pending migration' do
@@ -25,6 +30,7 @@ RSpec.describe FboMigration::Migrator do
 
     describe 'simple status update' do
       let(:status) { FboPendingMigration.statuses[:started] }
+
       it 'updates the FboPendingMigration status' do
         expect { subject.process }.to(
           change { migration.status }.from('unstarted').to('started')
@@ -34,17 +40,50 @@ RSpec.describe FboMigration::Migrator do
 
     describe 'settings migration' do
       let(:status) { FboPendingMigration.statuses[:settings_started] }
-      pending
+
+      it 'calls the settings migrator' do
+        expect(FboMigration::Migrators::Settings).to receive(:new)
+          .with(user: user, from_account: miser_account)
+          .and_call_original
+
+        expect_any_instance_of(FboMigration::Migrators::Settings).to receive(
+          :migrate!
+        ).and_call_original
+
+        subject.process
+      end
     end
 
     describe 'funding migration' do
       let(:status) { FboPendingMigration.statuses[:funding_started] }
-      pending
+
+      it 'calls the funding migrator' do
+        expect(FboMigration::Migrators::Funding).to receive(:new)
+          .with(user: user, from_account: miser_account)
+          .and_call_original
+
+        expect_any_instance_of(FboMigration::Migrators::Funding).to receive(
+          :migrate!
+        ).and_call_original
+
+        subject.process
+      end
     end
 
     describe 'move money' do
       let(:status) { FboPendingMigration.statuses[:move_money_started] }
-      pending
+
+      it 'calls the money migrator' do
+        expect(FboMigration::Migrators::MoveMoney).to receive(:new)
+          .with(user: user, from_account: miser_account)
+          .and_call_original
+
+        expect_any_instance_of(FboMigration::Migrators::MoveMoney).to receive(
+          :migrate!
+        ).and_call_original
+
+        subject.process
+      end
     end
 
     describe 'unknown' do
