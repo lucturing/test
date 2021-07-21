@@ -309,8 +309,16 @@ RSpec.describe Accounts::BalanceNotifier do
         )
       end
 
+      let(:low_reserve_counter) do
+        Caching::Counter.new(
+          user,
+          scope: Activity::Accounts::LowBillReserveUpdate::EVENT
+        )
+      end
+
       before do
         low_balance_counter.set(3)
+        low_reserve_counter.set(3)
         expect_any_instance_of(Accounts::BalancePresenter).to receive(:present)
           .and_return(balances)
       end
@@ -321,7 +329,7 @@ RSpec.describe Accounts::BalanceNotifier do
 
         it 'does not reset counters' do
           expect { subject.process }.to_not(
-            change { low_balance_counter.count }
+            change { [low_reserve_counter.count, low_balance_counter.count] }
           )
         end
       end
@@ -332,7 +340,7 @@ RSpec.describe Accounts::BalanceNotifier do
 
         it 'does not reset counters' do
           expect { subject.process }.to_not(
-            change { low_balance_counter.count }
+            change { [low_reserve_counter.count, low_balance_counter.count] }
           )
         end
       end
@@ -343,7 +351,9 @@ RSpec.describe Accounts::BalanceNotifier do
 
         it 'resets any counters' do
           expect { subject.process }.to(
-            change { low_balance_counter.count }.from(3).to(0)
+            change { [low_reserve_counter.count, low_balance_counter.count] }
+              .from([3, 3])
+              .to([0, 0])
           )
         end
       end
