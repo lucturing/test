@@ -77,6 +77,7 @@ RSpec.describe Activity::Transfers::BookProcessed do
             title: 'New transfer to My Goal',
             body: "From Available to Spend \n$123.45",
             event: 'book_transfer_processed',
+            no_rollup: true,
             meta: {
               id: goal.id,
               grouping: 'goals'
@@ -111,6 +112,7 @@ RSpec.describe Activity::Transfers::BookProcessed do
             title: 'New transfer to Available to Spend',
             body: "From My Goal \n$123.45",
             event: 'book_transfer_processed',
+            no_rollup: true,
             meta: {
               id: goal.id,
               grouping: 'goals'

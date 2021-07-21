@@ -16,7 +16,11 @@ RSpec.describe Activity::Transfers::DepositPosted do
 
   let(:event) do
     ActivityEvent.new(
-      user: user, event: described_class::EVENT, meta: { id: transfer.id }
+      user: user,
+      event: described_class::EVENT,
+      meta: {
+        id: transfer.id
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -32,6 +36,7 @@ RSpec.describe Activity::Transfers::DepositPosted do
       let(:title) { 'Deposit to Available to Spend' }
       let(:body) { "+$10.00 \nFunds will be available on May 9th" }
       let(:meta) { event.meta.merge(grouping: 'transfers') }
+      let(:no_rollup) { true }
     end
   end
 
