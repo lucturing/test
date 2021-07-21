@@ -49,7 +49,8 @@ module Transactions
       new_transfer_match =
         update_params[:tp_ach_id].present? ||
           update_params[:tp_book_id].present?
-      tx_already_matched = tx.tp_ach_id.present?
+      tx_already_matched = tx.transfer_id.present?
+
       matched_transfer_is_different =
         if update_params[:tp_ach_id].present?
           update_params[:tp_ach_id] != tx.tp_ach_id
