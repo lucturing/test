@@ -32,7 +32,12 @@ RSpec.describe Activity::Accounts::LowBillReserveUpdate do
     let(:expected_title) { 'Action Recommended: Low bill reserve 🚨' }
     let(:expected_body) { 'Is now a good time to add more funds?' }
 
-    before { allow(creator).to receive(:create) }
+    before do
+      allow(PushNotifications::Creator).to receive(:new).and_return creator
+      allow(creator).to receive(:create) {
+        create :push_event, push_rollup: create(:push_rollup)
+      }
+    end
 
     it 'creates a push notification to the user' do
       expect(Alert).to receive(:create).and_return alert
@@ -74,6 +79,20 @@ RSpec.describe Activity::Accounts::LowBillReserveUpdate do
         expect { subject.process }.to_not(
           change { [Alert.count, PushEvent.count] }
         )
+      end
+    end
+
+    context 'user has an undismissed alert' do
+      let!(:existing_alert) do
+        create :alert,
+               user: user,
+               event: described_class::EVENT,
+               created_at: 2.weeks.ago
+      end
+
+      it 'does not send an alert' do
+        expect { subject.process }.to(change { PushEvent.count }.by(1))
+        expect { subject.process }.to_not(change { Alert.count })
       end
     end
 

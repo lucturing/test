@@ -12,6 +12,10 @@ module Activity
 
         private
 
+        def has_undismissed_alert?
+          user_alerts.active.present?
+        end
+
         def alerted_this_week?
           last_alerted_at = user_alerts.maximum(:created_at)
           return false if last_alerted_at.blank?

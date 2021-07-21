@@ -8,7 +8,12 @@ module Activity
       def process
         limit_send do
           alert =
-            Alert.create(user: user, title: title, subtitle: body, event: EVENT)
+            Alert.create(
+              user: user,
+              title: title,
+              subtitle: body,
+              event: EVENT
+            ) unless has_undismissed_alert?
 
           if user.push_balance_updates
             PushNotifications::Creator.new(
@@ -16,7 +21,7 @@ module Activity
               title: title,
               body: body,
               event: EVENT,
-              meta: meta.merge(grouping: 'move_money', alert_id: alert.id),
+              meta: meta.merge(grouping: 'move_money', alert_id: alert&.id),
               no_rollup: true,
               priority: 'high'
             ).create

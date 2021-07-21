@@ -22,6 +22,9 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
   end
 
   describe '#process' do
+    let(:push_event) do
+      -> { create :push_event, push_rollup: create(:push_rollup) }
+    end
     let(:alert) { create :alert }
     let(:creator) do
       PushNotifications::Creator.new(user: user, title: '', body: '', event: '')
@@ -32,7 +35,10 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
       'Your Zeta Joint Cards balance is under $40. Top up your account.'
     end
 
-    before { allow(creator).to receive(:create) }
+    before do
+      allow(PushNotifications::Creator).to receive(:new).and_return creator
+      allow(creator).to receive(:create) { push_event.call }
+    end
 
     it 'creates a push notification to the user' do
       allow(Alert).to receive(:create).and_return alert
@@ -73,6 +79,20 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
         expect { subject.process }.to_not(
           change { [Alert.count, PushEvent.count] }
         )
+      end
+    end
+
+    context 'user has an undismissed alert' do
+      let!(:existing_alert) do
+        create :alert,
+               user: user,
+               event: described_class::EVENT,
+               created_at: 2.weeks.ago
+      end
+
+      it 'does not send an alert' do
+        expect { subject.process }.to(change { PushEvent.count }.by(1))
+        expect { subject.process }.to_not(change { Alert.count })
       end
     end
 
