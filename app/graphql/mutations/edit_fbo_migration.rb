@@ -4,7 +4,8 @@ module Mutations
 
     argument :status,
              Types::Enum::FboMigrationStatus,
-             required: true, description: 'new status for migration'
+             required: true,
+             description: 'new status for migration'
 
     field :fbo_migration, Types::FboMigrationType, null: true
     field :errors,
@@ -34,7 +35,7 @@ module Mutations
       end
 
       # TODO: call FBO migration updater service
-      current_user.fbo_pending_migration&.update(status: status)
+      FboMigration::Migrator.new(user: current_user, status: status)
 
       return(
         OpenStruct.new(
