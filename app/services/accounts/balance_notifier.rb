@@ -90,6 +90,7 @@ module Accounts
       @credit_transfer_expected ||=
         account
           .transfers_to
+          .ach
           .where.not(status: Transfer::FAILED_STATUSES)
           .where('process_on <= ?', Date.current)
           .where(transaction_appeared_at: nil)

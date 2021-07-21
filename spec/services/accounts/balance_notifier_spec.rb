@@ -42,14 +42,15 @@ RSpec.describe Accounts::BalanceNotifier do
     end
 
     it 'triggers a low bill reserve update when the total is greater than zero but the bill reserve is short' do
-      expect_any_instance_of(Accounts::BalancePresenter).to receive(
-        :present
-      ).and_return OpenStruct.new(
-                                     available_checking_balance: 15_000,
-                                     total_balance: 25_000,
-                                     bill_reserve_balance: 15_000,
-                                     bill_reserve_target_balance: 30_000
-                                   )
+      expect_any_instance_of(Accounts::BalancePresenter).to receive(:present)
+        .and_return(
+        OpenStruct.new(
+          available_checking_balance: 15_000,
+          total_balance: 25_000,
+          bill_reserve_balance: 15_000,
+          bill_reserve_target_balance: 30_000
+        )
+      )
       expect { subject.process }.to change(ActivityEvent, :count).by(1)
       evt = ActivityEvent.last
       expect(evt.event).to eq 'low_bill_reserve_update'
