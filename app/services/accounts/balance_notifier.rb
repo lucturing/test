@@ -61,7 +61,8 @@ module Accounts
 
     def balance
       @balance ||=
-        if transfers_on_hold? || check_deposits_on_hold?
+        case event
+        when Activity::Accounts::BalanceUpdate::EVENT
           available_checking_balance
         else
           total_balance
