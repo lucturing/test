@@ -1,8 +1,5 @@
 module FboMigration
   class Migrator
-    class Error < StandardError
-    end
-
     UPDATE_STATUS = 'update_status'
     MIGRATE_SETTINGS = 'migrate_settings'
     MIGRATE_FUNDING = 'migrate_funding'
@@ -66,17 +63,18 @@ module FboMigration
       when statuses[:move_money_started]
         MOVE_MONEY
       else
-        raise Error, "Don't know how to handle status #{status}"
+        raise FboMigration::Error, "Don't know how to handle status #{status}"
       end
     end
 
     def validate!
       unless migration&.opt_in_complete?
-        raise Error, "User #{user.id} has not yet opted in"
+        raise FboMigration::Error, "User #{user.id} has not yet opted in"
       end
 
       if miser_account.blank?
-        raise Error, "Cannot locate migrated miser account for user #{user.id}"
+        raise FboMigration::Error,
+              "Cannot locate migrated miser account for user #{user.id}"
       end
     end
   end

@@ -14,7 +14,7 @@ RSpec.describe FboMigration::Migrator do
 
     it 'raises an error' do
       expect { subject.process }.to raise_error(
-        described_class::Error,
+        FboMigration::Error,
         "User #{user.id} has not yet opted in"
       )
     end
@@ -91,7 +91,7 @@ RSpec.describe FboMigration::Migrator do
 
       it 'raises an error' do
         expect { subject.process }.to raise_error(
-          described_class::Error,
+          FboMigration::Error,
           "Don't know how to handle status lolwat"
         )
       end

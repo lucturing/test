@@ -1,12 +1,13 @@
 module FboMigration
   module Migrators
     class Base
-      attr_reader :from_account, :to_account
+      attr_reader :from_account, :to_account, :errors
 
-      def initialize(user:, from_account:)
+      def initialize(user: nil, from_account: nil, to_account: nil)
         @user = user
-        @from_account = from_account
-        @to_account = from_account.migrated_to
+        @from_account = from_account || to_account.migrated_from
+        @to_account = to_account || @from_account.migrated_to
+        @errors = []
       end
 
       def migrate!
