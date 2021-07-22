@@ -127,6 +127,7 @@ class Types::MutationType < Types::BaseObject
   field :admin_edit_transfer, mutation: Mutations::Admin::AdminEditTransfer
   field :admin_edit_user_profile, mutation: Mutations::Admin::EditUserProfile
 
+  field :admin_process_transfer, mutation: Mutations::Admin::ProcessTransfer
   field :admin_issue_cards, mutation: Mutations::Admin::IssueCards
 
   field :admin_login, mutation: Mutations::Admin::LoginAdmin
