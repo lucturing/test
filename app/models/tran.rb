@@ -11,6 +11,7 @@
 #  direct_deposit             :boolean          default(FALSE), not null
 #  display_date               :date
 #  fingerprint                :string
+#  hold_released_at           :datetime
 #  merchant_hold_expires_at   :datetime
 #  name                       :string           not null
 #  occurred_at                :datetime
@@ -20,6 +21,7 @@
 #  pending                    :boolean          default(FALSE)
 #  processed_data_at          :datetime
 #  processed_notifications_at :datetime
+#  release_hold_on            :date
 #  tp_type                    :string           default("purchase"), not null
 #  type_source                :string
 #  wire                       :string
@@ -32,6 +34,7 @@
 #  check_deposit_id           :integer
 #  goal_id                    :integer
 #  name_editor_id             :integer
+#  parent_id                  :integer
 #  spend_from_editor_id       :integer
 #  tp_ach_id                  :string
 #  tp_billpay_payment_id      :string
@@ -54,9 +57,11 @@
 #  index_trans_on_display_date_and_created_at  (display_date,created_at)
 #  index_trans_on_goal_id                      (goal_id)
 #  index_trans_on_occurred_at                  (occurred_at)
+#  index_trans_on_parent_id                    (parent_id)
 #  index_trans_on_pending                      (pending)
 #  index_trans_on_processed_data_at            (processed_data_at)
 #  index_trans_on_processed_notifications_at   (processed_notifications_at)
+#  index_trans_on_release_hold_on              (release_hold_on)
 #  index_trans_on_tp_book_id                   (tp_book_id)
 #  index_trans_on_tp_id                        (tp_id) UNIQUE
 #  index_trans_on_tp_type                      (tp_type)
@@ -75,6 +80,8 @@ class Tran < ApplicationRecord
   belongs_to :check_deposit, optional: true
   belongs_to :bill_payment, optional: true
   belongs_to :spend_from_editor, optional: true, class_name: 'User'
+  belongs_to :parent, optional: true, class_name: 'Tran'
+  has_many :children, class_name: 'Tran', foreign_key: :parent_id
 
   has_one :conversation, as: :source
   has_many :originated_bills, as: :source, class_name: 'Bill'

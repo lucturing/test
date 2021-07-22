@@ -26,19 +26,17 @@ module Transactions
       end
 
       if !allow_credit && tx.credit?
-        @errors <<
-          {
-            tx:
-              "Credit transactions can't be applied to goals. Please transfer funds instead"
-          }
+        @errors << {
+          tx:
+            "Credit transactions can't be applied to goals. Please transfer funds instead"
+        }
         return false
       end
 
       if tx.amount_in_cents.abs > goal.balance_in_cents
-        @errors <<
-          {
-            tx: 'Cannot be associated - transaction amount exceeds goal balance'
-          }
+        @errors << {
+          tx: 'Cannot be associated - transaction amount exceeds goal balance'
+        }
         return false
       end
 
@@ -46,11 +44,10 @@ module Transactions
       ending_amount = goal.reload.balance_in_cents - amount_in_cents.abs
 
       if ending_amount < 0
-        @errors <<
-          {
-            tx:
-              'Cannot be associated - goal balance would be in the negative after applying'
-          }
+        @errors << {
+          tx:
+            'Cannot be associated - goal balance would be in the negative after applying'
+        }
         return false
       end
 
@@ -64,19 +61,28 @@ module Transactions
       tx.update(goal_id: goal.id)
     end
 
-    def revert
+    def revert(allow_credit: false)
       unless tx.goal_id
         @errors << { tx: 'doesnt have a goal to unassociate' }
         return false
       end
 
       if tx.credit?
-        @errors <<
-          {
+        if allow_credit
+          remainder = goal.balance_in_cents - amount_in_cents.abs
+          goal.ledger_items.create!(
+            source: tx,
+            credit_amount_in_cents: 0,
+            debit_amount_in_cents: amount_in_cents.abs,
+            ending_balance_in_cents: remainder < 0 ? 0 : remainder
+          )
+        else
+          @errors << {
             tx:
               "Credit transactions can't be applied to goals. Please transfer funds instead"
           }
-        return false
+          return false
+        end
       end
       goal.ledger_items.create!(
         source: tx,

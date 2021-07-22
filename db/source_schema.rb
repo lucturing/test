@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_07_21_161225) do
+ActiveRecord::Schema.define(version: 2021_07_22_221006) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1353,6 +1353,9 @@ ActiveRecord::Schema.define(version: 2021_07_21_161225) do
     t.string "type_source"
     t.integer "spend_from_editor_id"
     t.string "tp_book_id"
+    t.integer "parent_id"
+    t.datetime "hold_released_at"
+    t.date "release_hold_on"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
@@ -1363,9 +1366,11 @@ ActiveRecord::Schema.define(version: 2021_07_21_161225) do
     t.index ["display_date"], name: "index_trans_on_display_date"
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
+    t.index ["parent_id"], name: "index_trans_on_parent_id"
     t.index ["pending"], name: "index_trans_on_pending"
     t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"
     t.index ["processed_notifications_at"], name: "index_trans_on_processed_notifications_at"
+    t.index ["release_hold_on"], name: "index_trans_on_release_hold_on"
     t.index ["tp_book_id"], name: "index_trans_on_tp_book_id"
     t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true
     t.index ["tp_type"], name: "index_trans_on_tp_type"
