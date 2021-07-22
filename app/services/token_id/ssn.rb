@@ -3,7 +3,9 @@ module TokenId
   # so if you find yourself using it in production code, ask yourself (and others)
   # if this is a bad idea
   class Ssn
-    class TokenizationFailure < StandardError; end
+    class TokenizationFailure < StandardError
+    end
+
     def self.tokenize(ssn)
       new(ssn: ssn).tokenize
     end
@@ -32,7 +34,12 @@ module TokenId
             'x-api-key' => ENV.fetch('TOKEN_ID_KEY'),
             'content-type' => 'application/json'
           }
-        )
+        ) do |connection|
+          connection.request(
+            :retry,
+            { methods: %i[post], exceptions: [Faraday::TimeoutError] }
+          )
+        end
     end
   end
 end

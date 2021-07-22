@@ -33,6 +33,7 @@
 #
 
 class RecurringTransfer < ApplicationRecord
+  include Migratable
   include Transferrable
 
   belongs_to :creator, class_name: 'User', optional: true
@@ -81,8 +82,7 @@ class RecurringTransfer < ApplicationRecord
   def next_transfer
     transfers
       .where('process_on >= ?', Date.current)
-      .where
-      .not(status: Transfer::SUBMITTED_STATUSES)
+      .where.not(status: Transfer::SUBMITTED_STATUSES)
       .order(process_on: :asc)
       .first
   end
