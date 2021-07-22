@@ -105,9 +105,10 @@ class BillCounterparty < ApplicationRecord
         bp.set_send_date(force_override: true)
         bp.save
       end
-      bill.bill_payments.where('send_date <= ?', Date.today).update_all(
-        will_deliver: false
-      )
+      bill
+        .bill_payments
+        .where('send_date <= ?', Date.today)
+        .update_all(will_deliver: false)
       upcoming = bill.bill_payments.where('send_date > ?', Date.today)
       if upcoming.empty?
         bill.create_upcoming_payments

@@ -2,6 +2,10 @@ module BillCounterparties
   class ManualCreator
     attr_reader :errors, :bcp
 
+    def self.create(params:, user:, account:)
+      new(params: params, user: user, account: account).create
+    end
+
     def initialize
       @errors = []
     end
@@ -39,9 +43,12 @@ module BillCounterparties
       bcp.save
 
       unless bcp.persisted?
-        bcp.errors.messages.map do |attr, val|
-          @errors << { field: attr.to_s, error: val.join(', ') }
-        end
+        bcp
+          .errors
+          .messages
+          .map do |attr, val|
+            @errors << { field: attr.to_s, error: val.join(', ') }
+          end
         return nil
       end
 

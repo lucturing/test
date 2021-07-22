@@ -4,11 +4,7 @@ module FboMigration
       include Utils::DisbursementMigrator
 
       def migrate!
-        # binding.pry
-        recurrings.map do |rt|
-          next if rt.deleted_at.present?
-          migrate_recurring(rt)
-        end
+        recurrings.map { |rt| migrate_recurring(rt) }
         errors.blank?
       end
 
@@ -16,8 +12,11 @@ module FboMigration
 
       def recurrings
         @recurrings ||=
-          RecurringTransfer.where(creator: user, account_id: from_account.id)
-            .active
+          RecurringTransfer.where(
+            creator: user,
+            account_id: from_account.id,
+            deleted_at: nil
+          ).active
       end
 
       def migrate_recurring(rt)
