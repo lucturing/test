@@ -32,14 +32,4 @@
 class Goal < Subaccount
   alias_attribute :goal_type, :purpose
   has_many :user_goals
-  after_save :update_funding_options
-
-  private
-
-  def update_funding_options
-    Notifications::Event.instrument(
-      Notifications::Event::FUNDING_OPTIONS_UPDATED,
-      account_id: account_id
-    )
-  end
 end
