@@ -21,10 +21,16 @@ module FboMigration
         end
       end
 
-      def migrate_bills; end
+      def migrate_bills
+        unless bill_migrator.migrate!
+          raise FboMigration::Error, 'Could not migrate bills'
+        end
+      end
 
       def migrate_rules
-        rule_migrator.migrate!
+        unless rule_migrator.migrate!
+          raise FboMigration::Error, 'Could not migrate rules'
+        end
       end
 
       def subaccount_migrator
