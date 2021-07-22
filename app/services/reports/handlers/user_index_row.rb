@@ -62,12 +62,21 @@ module Reports
       def engagement_data
         has_recurring_trans =
           if account
-            Transfer.where(
-              id:
-                Tran.real.credit.where.not(transfer_id: nil).where(
-                  account_id: account.id, occurred_at: range_start..range_end
-                ).pluck(:transfer_id)
-            ).where.not(recurring_transfer_id: nil).exists?
+            Transfer
+              .where(
+                id:
+                  Tran
+                    .real
+                    .credit
+                    .where.not(transfer_id: nil)
+                    .where(
+                      account_id: account.id,
+                      occurred_at: range_start..range_end
+                    )
+                    .pluck(:transfer_id)
+              )
+              .where.not(recurring_transfer_id: nil)
+              .exists?
           else
             false
           end
@@ -153,10 +162,13 @@ module Reports
             0
           else
             avg(
-              account.balance_snapshots.where(
-                recorded_at:
-                  range_start..generation_date.end_of_day.end_of_month
-              ).pluck(:current_balance)
+              account
+                .balance_snapshots
+                .where(
+                  recorded_at:
+                    range_start..generation_date.end_of_day.end_of_month
+                )
+                .pluck(:current_balance)
             )
           end
 
@@ -184,7 +196,9 @@ module Reports
           "Card Tx Interchange (#{
             Kpis::DashboardData::INTERCHANGE_RATE * 100
           }%, 30 days)" =>
-            cents_to_dollars_string(debit_interchange)
+            cents_to_dollars_string(debit_interchange),
+          'Account Closed At' => account&.closed_at&.to_date,
+          'Account Closure Reason' => account&.closure_reason
         }
       end
 
@@ -197,11 +211,15 @@ module Reports
             [(generation_date - 7.days).beginning_of_day, range_end]
           end
 
-        AnalyticsEvent.where(
-          user: user,
-          created_at: range.first..range.last,
-          name: 'new-user-session'
-        ).group('DATE(created_at)').pluck('DATE(created_at)').count
+        AnalyticsEvent
+          .where(
+            user: user,
+            created_at: range.first..range.last,
+            name: 'new-user-session'
+          )
+          .group('DATE(created_at)')
+          .pluck('DATE(created_at)')
+          .count
       end
     end
   end
