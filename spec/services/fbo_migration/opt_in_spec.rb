@@ -180,10 +180,9 @@ RSpec.describe FboMigration::OptIn do
           change do
               existing_fpm.reload.attributes.except(
                 'created_at',
-                'updated_at',
                 'user_id',
+                'updated_at',
                 'account_id',
-                'status',
                 'id'
               )
             end
@@ -208,6 +207,7 @@ RSpec.describe FboMigration::OptIn do
             )
             .to(
               {
+                status: 'unstarted',
                 completed_at: nowish,
                 date_of_birth: '1986-11-08',
                 ssn_token: 'tkn_12345abcdefg',

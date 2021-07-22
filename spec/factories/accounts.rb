@@ -66,14 +66,13 @@ FactoryBot.define do
 
     after(:build) do |a, e|
       owners =
-        if e.owners.blank?
+        if e.owners.present?
+          e.owners
+        else
           u = create(:user, pfm_user: create(:pfm_user))
           p = create(:user, pfm_user: create(:pfm_user))
           [u, p]
-        else
-          e.owners
         end
-
       a.account_application =
         create(
           :account_application,

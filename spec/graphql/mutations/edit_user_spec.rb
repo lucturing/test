@@ -34,8 +34,8 @@ describe Mutations::EditUser do
           mailing_city: 'Saratoga',
           mailing_state: 'New York',
           mailing_street_address_1: '456 Lake Drive',
-          mailing_zipcode: '12486',
-          for_fbo_opt_in: true
+          for_fbo_opt_in: true,
+          mailing_zipcode: '12486'
         }
       end
 

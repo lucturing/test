@@ -63,7 +63,9 @@ RSpec.describe Notifications::GraphqlSubscriptions do
 
       Notifications::Event.instrument(
         Notifications::Event::ACCOUNT_UPDATED,
-        balance_changed?: true, user_id: user_id, id: 1
+        balance_changed?: true,
+        user_id: user_id,
+        id: 1
       )
     end
   end
@@ -106,7 +108,9 @@ RSpec.describe Notifications::GraphqlSubscriptions do
 
       Notifications::Event.instrument(
         Notifications::Event::BILL_PAYMENT_SAVED,
-        affects_bill_reserve?: true, user_id: user_id, account_id: 1
+        affects_bill_reserve?: true,
+        user_id: user_id,
+        account_id: 1
       )
     end
   end
@@ -167,7 +171,9 @@ RSpec.describe Notifications::GraphqlSubscriptions do
 
       Notifications::Event.instrument(
         Notifications::Event::GOAL_LEDGER_ITEM_SAVED,
-        amount_changed?: true, user_id: user_id, account_id: 1
+        amount_changed?: true,
+        user_id: user_id,
+        account_id: 1
       )
     end
   end
@@ -185,7 +191,8 @@ RSpec.describe Notifications::GraphqlSubscriptions do
 
       Notifications::Event.instrument(
         Notifications::Event::FUNDING_OPTIONS_UPDATED,
-        user_id: user_id, account_id: 1
+        user_id: user_id,
+        account_id: 1
       )
     end
   end

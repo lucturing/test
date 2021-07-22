@@ -90,7 +90,7 @@ describe Resolvers::Accounts do
               'card' => nil,
               'initiallyFundedAt' => account.initially_funded_at&.iso8601,
               'productName' => account.account_application.product,
-              'bankClient' => 'miser'
+              'bankClient' => account.bank_client
             }
           ]
         )

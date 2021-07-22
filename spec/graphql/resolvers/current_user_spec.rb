@@ -27,7 +27,8 @@ describe Resolvers::CurrentUser do
   describe 'integration' do
     let!(:team) { create :team, members: [user] }
     let(:query_type) { 'currentUser' }
-    let(:query_string) { <<-GRAPHQL }
+    let(:query_string) do
+      <<-GRAPHQL
         query currentUser {
           currentUser {
             id
@@ -79,6 +80,7 @@ describe Resolvers::CurrentUser do
           }
         }
       GRAPHQL
+    end
 
     context 'account type' do
       let(:response) { query(query_string, variables: {}, context: context) }

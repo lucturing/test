@@ -291,9 +291,9 @@ RSpec.describe Transactions::Processor do
       it 'only creates an event for the first deposit-related transaction if not notified before',
          :aggregate_failures do
         partner.update(push_new_charges: false)
-        account.reload # needed to update cached users
         account.update(first_ach_deposit_posted_at: Time.current)
-        account.users.reload
+
+        account.users.reload # needed to update cached users
 
         expect { subject.handle_notifications }.to change(ActivityEvent, :count)
           .by(4)
