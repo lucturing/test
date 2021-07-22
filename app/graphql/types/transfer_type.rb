@@ -3,7 +3,9 @@ module Types
     implements Types::Interface::Model
     field :amount_in_cents, Integer, null: true
     field :canceled_at, String, null: true
+    field :canceled_by_user, Boolean, null: true
     field :completion_estimate, GraphQL::Types::ISO8601Date, null: true
+    field :created_at, GraphQL::Types::ISO8601DateTime, null: true
     field :creator_id, ID, null: true
     field :creator, Types::UserType, null: true
     field :direction, String, null: true, method: :account_direction
@@ -47,6 +49,7 @@ module Types
           method: :process_on
     field :process_on, GraphQL::Types::ISO8601Date, null: true
     field :processed_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :provider, String, null: true
     field :recurring_transfer, Types::RecurringTransferType, null: true
     field :service, String, null: true
     field :status, String, null: true
