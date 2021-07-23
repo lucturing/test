@@ -32,6 +32,8 @@
 #  index_bill_counterparties_on_tp_id           (tp_id)
 #
 class BillCounterparty < ApplicationRecord
+  include Migratable
+
   belongs_to :creator, class_name: 'User'
   belongs_to :account
   belongs_to :deleter, polymorphic: true, optional: true

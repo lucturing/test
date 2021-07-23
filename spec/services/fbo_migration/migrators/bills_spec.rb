@@ -29,13 +29,17 @@ RSpec.describe FboMigration::Migrators::Bills do
       )
     end
 
-    context 'when bills have bill counterparties' do
+    context 'when bills have bill counterparties', :include_vault_client do
       let(:bcp_1) do
         create :bill_counterparty,
                name: 'Deleted',
                creator: user,
                account: miser_account,
-               deleted_at: Date.current
+               deleted_at: Date.current,
+               street_address_1: '123 Main St',
+               city: 'Brooklyn',
+               state: 'NY',
+               zipcode: '11231'
       end
       let!(:deleted_bill) do
         create :bill,
@@ -47,12 +51,19 @@ RSpec.describe FboMigration::Migrators::Bills do
         create :bill_counterparty,
                name: 'Not deleted',
                creator: user,
-               account: miser_account
+               account: miser_account,
+               street_address_1: '123 Main St',
+               city: 'Brooklyn',
+               state: 'NY',
+               zipcode: '11231'
       end
       let!(:bill_with_bcp) do
         create :bill, account: miser_account, bill_counterparty: bcp_2
       end
-      let!(:bill_without_bcp) { create :bill, account: miser_account }
+      let(:external_account) { create :external_account, creator: user }
+      let!(:bill_without_bcp) do
+        create :bill, account: miser_account, source: external_account
+      end
 
       it 'copies active bills bcps to new account', :aggregate_failures do
         expect { subject.migrate! }.to(
@@ -68,6 +79,51 @@ RSpec.describe FboMigration::Migrators::Bills do
             creator: user
           )
         )
+      end
+
+      it 'does not delete external accounts' do
+        expect { subject.migrate! }.to_not(
+          change { external_account.reload.persisted? }.from(true)
+        )
+        expect(bill_without_bcp.source).to eq external_account
+      end
+
+      context 'with a TP error registering new BCP' do
+        let(:bill_counterparty_get_response) do
+          Vault::Responses::TreasuryPrime.new(
+            OpenStruct.new(status: 500, body: nil)
+          )
+        end
+
+        it 'does not move any bills to new account', :aggregate_failures do
+          expect { subject.migrate! }.to_not(
+            change { bills.map { |b| b.reload.active? } }.from(
+              [true, true, true]
+            )
+          )
+
+          expect { subject.migrate! }.to_not(
+            change { fbo_account.reload.bills.count }.from(0)
+          )
+        end
+
+        it 'does not move any bill counterparties to new account',
+           :aggregate_failures do
+          expect { subject.migrate! }.to_not(
+            change { [bcp_1.reload.active?, bcp_2.reload.active?] }
+          )
+
+          expect(fbo_account.reload.bill_counterparties).to be_empty
+        end
+
+        it 'creates an error log' do
+          subject.migrate!
+          expect(ErrorLog.last).to have_attributes(
+            source: bcp_2,
+            message: 'Could not migrate bill counterparty.',
+            location: "#{described_class.name}#migrate!"
+          )
+        end
       end
     end
   end

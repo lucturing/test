@@ -22,6 +22,12 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
         instance_double(
           'Vault::Interfaces::Treasury::Card',
           create: card_create_response
+        ),
+      bill_counterparty_api:
+        instance_double(
+          'Vault::Interfaces::BillCounterparty',
+          get: bill_counterparty_get_response,
+          create: bill_counterparty_get_response
         )
     )
   end
@@ -114,6 +120,15 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
           last4: '1234',
           pin_is_set: false
         }.to_json
+      )
+    )
+  end
+
+  let(:bill_counterparty_get_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        status: 200,
+        body: { id: SecureRandom.hex, status: 'submitted' }.to_json
       )
     )
   end
