@@ -17,49 +17,47 @@ module Transactions
       @tx = tx
     end
 
+    def adjuster
+      @adjuster ||= GoalAdjuster.new(tx: tx, goal: goal)
+    end
+
+    def eligible_for_release
+      if tx.debit? && amount_in_cents.abs > goal.balance_in_cents
+        false
+      else
+        # Dont adjust if the transaction has already applied, or if the transaction
+        # parent has been applied to the goal.
+        goal.ledger_items.reload.where(source: [tx, tx.parent]).empty?
+      end
+    end
+
     def process
-      return false unless tx.pending && !tx.hold_released_at
+      return if !tx.pending || tx.hold_released_at || !goal
 
-      # Dont adjust if the transaction has already applied, or if the transaction
-      # parent has been applied to the goal.
-      already_adjusted = goal.ledger_items.where(source: [tx, tx.parent).present?
-      if already_adjusted
+      unless eligible_for_release
         tx.destroy
-        return false
+        return
       end
 
-      amount_in_cents < 0 ? process_debit : process_credit
+      unless ledger_item
+        @ledger_item = tx.credit? ? adjuster.apply_credit : adjuster.apply_debit
+      end
 
-      tx.update(hold_released_at: Time.now.utc, pending: false) if ledger_item
+      if ledger_item
+        tx.update(hold_released_at: Time.now.utc, pending: false)
+      else
+        ErrorLog.create(
+          source: tx,
+          location: "#{self.class}#process",
+          data: {
+            id: tx.id,
+            goal_id: goal.id
+          },
+          message:
+            'Hold release on a debit transaction could not be applied to goal'
+        )
+      end
       tx
-    end
-
-    def process_credit
-      return false if ledger_item
-      @ledger_item =
-        goal.ledger_items.create(
-          source: tx,
-          credit_amount_in_cents: amount_in_cents.abs,
-          debit_amount_in_cents: 0,
-          ending_balance_in_cents:
-            goal.reload.balance_in_cents + amount_in_cents.abs
-        )
-    end
-
-    def process_debit
-      return false if ledger_item
-      if amount_in_cents.abs > goal.balance_in_cents
-        tx.destroy
-        return false
-      end
-
-      @ledger_item =
-        goal.ledger_items.create(
-          source: tx,
-          credit_amount_in_cents: 0,
-          debit_amount_in_cents: amount_in_cents.abs,
-          ending_balance_in_cents: goal.balance_in_cents - amount_in_cents.abs
-        )
     end
   end
 end

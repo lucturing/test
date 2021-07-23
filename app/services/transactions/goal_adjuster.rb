@@ -33,7 +33,7 @@ module Transactions
         return false
       end
 
-      if tx.amount_in_cents.abs > goal.balance_in_cents
+      if tx.debit? && tx.amount_in_cents.abs > goal.balance_in_cents
         @errors << {
           tx: 'Cannot be associated - transaction amount exceeds goal balance'
         }
@@ -51,12 +51,7 @@ module Transactions
         return false
       end
 
-      goal.ledger_items.create!(
-        source: tx,
-        credit_amount_in_cents: 0,
-        debit_amount_in_cents: amount_in_cents.abs,
-        ending_balance_in_cents: goal.balance_in_cents - amount_in_cents.abs
-      )
+      tx.debit? ? apply_debit : apply_credit
 
       tx.update(goal_id: goal.id)
     end
@@ -70,12 +65,7 @@ module Transactions
       if tx.credit?
         if allow_credit
           remainder = goal.balance_in_cents - amount_in_cents.abs
-          goal.ledger_items.create!(
-            source: tx,
-            credit_amount_in_cents: 0,
-            debit_amount_in_cents: amount_in_cents.abs,
-            ending_balance_in_cents: remainder < 0 ? 0 : remainder
-          )
+          apply_debit
         else
           @errors << {
             tx:
@@ -83,15 +73,30 @@ module Transactions
           }
           return false
         end
+      else
+        apply_credit
       end
+
+      tx.update(goal_id: nil)
+    end
+
+    def apply_credit
       goal.ledger_items.create!(
         source: tx,
         credit_amount_in_cents: amount_in_cents.abs,
         debit_amount_in_cents: 0,
         ending_balance_in_cents: goal.balance_in_cents + amount_in_cents.abs
       )
+    end
 
-      tx.update(goal_id: nil)
+    def apply_debit
+      remainder = goal.balance_in_cents - amount_in_cents.abs
+      goal.ledger_items.create!(
+        source: tx,
+        credit_amount_in_cents: 0,
+        debit_amount_in_cents: amount_in_cents.abs,
+        ending_balance_in_cents: remainder < 0 ? 0 : remainder
+      )
     end
   end
 end
