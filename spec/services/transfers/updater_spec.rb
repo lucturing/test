@@ -29,23 +29,19 @@ RSpec.describe Transfers::Updater do
   describe '#treasury_data' do
     context 'for an ach' do
       it 'asks the ach api for data and returns it' do
-        expect(transfer.vault_client.ach_api).to receive(:get).with(
-          id: transfer.tp_id
-        ).and_return OpenStruct.new(
-                                                           data:
-                                                             OpenStruct.new(
-                                                               id:
-                                                                 transfer.tp_id,
-                                                               effective_date:
-                                                                 3
-                                                                   .days
-                                                                   .from_now
-                                                                   .to_date
-                                                                   .iso8601,
-                                                               status: 'sent',
-                                                               error: nil
-                                                             )
-                                                         )
+        expect(transfer.vault_client.ach_api).to receive(:get)
+          .with(id: transfer.tp_id)
+          .and_return(
+            OpenStruct.new(
+              data:
+                OpenStruct.new(
+                  id: transfer.tp_id,
+                  effective_date: 3.days.from_now.to_date.iso8601,
+                  status: 'sent',
+                  error: nil
+                )
+            )
+          )
         expect(subject.treasury_data).to eq OpenStruct.new(
              id: transfer.tp_id,
              effective_date: 3.days.from_now.to_date.iso8601,

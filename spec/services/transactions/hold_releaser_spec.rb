@@ -160,9 +160,9 @@ RSpec.describe Transactions::HoldReleaser do
 
     context 'for a credit transaction' do
       it 'applies a credit to the goal and releases the hold' do
-        expect(goal.balance_in_cents).to eq 0
-        subject.process
-        expect(goal.reload.balance_in_cents).to eq tx.amount_in_cents
+        expect { subject.process }.to(
+          change { goal.reload.balance_in_cents }.from(0).to(tx.amount_in_cents)
+        )
         expect(tx.reload.pending).to eq false
         expect(tx.hold_released_at).to_not eq nil
       end

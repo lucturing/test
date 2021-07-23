@@ -71,9 +71,7 @@ module Transfers
       return if disbursement.processed_at
 
       disbursement.effects.map do |effect|
-        unless effect['to_type'] == 'Goal' || effect['to_type'] == 'Subaccount'
-          next
-        end
+        next unless effect['to_type'].in?(%w[Goal Subaccount])
         subaccount = tx.account.subaccounts.active.find_by(id: effect['to_id'])
         next unless subaccount
 
@@ -90,7 +88,7 @@ module Transfers
             )
           )
       end
-      disbursement.update(processed_at: Time.now.utc)
+      disbursement.update(processed_at: Time.current)
     end
 
     private
@@ -98,7 +96,7 @@ module Transfers
     def child_base_attributes
       {
         occurred_at: tx.occurred_at,
-        processed_data_at: Time.now.utc,
+        processed_data_at: Time.current,
         code: 'subaccount_disbursement',
         account: tx.account,
         original_category: 'transfer',
