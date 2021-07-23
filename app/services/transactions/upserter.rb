@@ -123,6 +123,7 @@ module Transactions
     end
 
     def params
+      name = data.summary.present? ? data.summary : data.desc
       @params ||=
         {
           account: account,
@@ -131,8 +132,8 @@ module Transactions
           check_number: data.check_number,
           description: data.desc,
           fingerprint: data.fingerprint,
-          name: data.summary,
-          original_name: data.summary,
+          name: name,
+          original_name: name,
           original_description: data.desc,
           occurred_at: DateTime.parse(data.date),
           pending: false,
@@ -149,7 +150,9 @@ module Transactions
 
     def log(msg, tx)
       ErrorLog.create(
-        source: tx, message: msg, location: "#{self.class.name}#process"
+        source: tx,
+        message: msg,
+        location: "#{self.class.name}#process"
       )
     end
 
