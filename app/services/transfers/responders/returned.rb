@@ -29,22 +29,22 @@ module Transfers
       end
 
       def record_activity
-        case transfer.context
+        case xfer.context
         when PaySomeone::Query::CONTEXT
           ActivityEvent.create(
-            user: transfer.creator,
+            user: xfer.creator,
             event: Activity::PaySomeone::Returned::EVENT,
             meta: {
-              id: transfer.id,
+              id: xfer.id,
               source_type: 'transfer'
             }
           )
         else
           ActivityEvent.create(
-            user: transfer.creator,
+            user: xfer.creator,
             event: Activity::Transfers::Returned::EVENT,
             meta: {
-              id: transfer.id
+              id: xfer.id
             }
           )
         end

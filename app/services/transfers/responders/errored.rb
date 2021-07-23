@@ -8,22 +8,22 @@ module Transfers
       end
 
       def process
-        case transfer.context
+        case xfer.context
         when PaySomeone::Query::CONTEXT
           ActivityEvent.create(
-            user: transfer.creator,
+            user: xfer.creator,
             event: Activity::PaySomeone::Error::EVENT,
             meta: {
-              id: transfer.id,
+              id: xfer.id,
               source_type: 'transfer'
             }
           )
         else
           ActivityEvent.create(
-            user: transfer.creator,
+            user: xfer.creator,
             event: Activity::Transfers::Errored::EVENT,
             meta: {
-              id: transfer.id
+              id: xfer.id
             }
           )
         end
