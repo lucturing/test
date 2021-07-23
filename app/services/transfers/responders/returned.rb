@@ -18,9 +18,13 @@ module Transfers
 
         child_disbursements.map do |db|
           next unless db.goal && db.goal.active?
-          Transactions::GoalAdjuster
-            .new(tx: db, goal: db.goal)
-            .revert(allow_credit: true)
+          if db.holds_released_at
+            Transactions::GoalAdjuster
+              .new(tx: db, goal: db.goal)
+              .revert(allow_credit: true)
+          else
+            db.destroy
+          end
         end
       end
 
