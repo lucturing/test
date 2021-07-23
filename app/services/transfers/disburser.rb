@@ -99,7 +99,7 @@ module Transfers
       {
         occurred_at: tx.occurred_at,
         processed_data_at: Time.now.utc,
-        code: 'disbursement',
+        code: 'subaccount_disbursement',
         account: tx.account,
         original_category: 'transfer',
         category: transfer.creator.categories.find_by(name: 'transfer'),

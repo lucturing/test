@@ -135,7 +135,7 @@ RSpec.describe Transfers::Disburser do
         expect(child_tx.goal).to eq goal
         expect(child_tx.occurred_at).to eq tx.occurred_at
         expect(child_tx.processed_data_at).to_not eq nil
-        expect(child_tx.code).to eq 'disbursement'
+        expect(child_tx.code).to eq 'subaccount_disbursement'
         expect(child_tx.account).to eq account
         expect(child_tx.original_category).to eq 'transfer'
         expect(child_tx.category).to eq user.categories.find_by(
@@ -180,7 +180,7 @@ RSpec.describe Transfers::Disburser do
         expect(child_tx.goal).to eq goal
         expect(child_tx.occurred_at).to eq tx.occurred_at
         expect(child_tx.processed_data_at).to_not eq nil
-        expect(child_tx.code).to eq 'disbursement'
+        expect(child_tx.code).to eq 'subaccount_disbursement'
         expect(child_tx.account).to eq account
         expect(child_tx.original_category).to eq 'transfer'
         expect(child_tx.category).to eq user.categories.find_by(
@@ -252,7 +252,7 @@ RSpec.describe Transfers::Disburser do
         expect(child_tx.goal).to eq goal
         expect(child_tx.occurred_at).to eq tx.occurred_at
         expect(child_tx.processed_data_at).to_not eq nil
-        expect(child_tx.code).to eq 'disbursement'
+        expect(child_tx.code).to eq 'subaccount_disbursement'
         expect(child_tx.account).to eq account
         expect(child_tx.original_category).to eq 'transfer'
         expect(child_tx.category).to eq user.categories.find_by(

@@ -16,14 +16,14 @@ module Transfers
         disbursed_trans = Tran.where(parent_id: xfer.trans.pluck(:id))
         return unless disbursed_trans.present?
 
-        disbursed_trans.map do |db|
-          next unless db.goal && db.goal.active?
-          if db.hold_released_at
+        disbursed_trans.map do |tx|
+          next unless tx.goal && tx.goal.active? && !tx.archived?
+          if tx.hold_released_at
             Transactions::GoalAdjuster
-              .new(tx: db, goal: db.goal)
+              .new(tx: tx, goal: tx.goal)
               .revert(allow_credit: true)
           end
-          db.update(
+          tx.update(
             archived_at: Time.current,
             archived_reason: 'Transfer was returned'
           )
