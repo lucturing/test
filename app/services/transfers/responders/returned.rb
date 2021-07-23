@@ -13,10 +13,10 @@ module Transfers
       end
 
       def reverse_disbursements
-        child_disbursements = Tran.where(parent_id: xfer.trans.pluck(:id))
-        return unless child_disbursements.present?
+        disbursed_trans = Tran.where(parent_id: xfer.trans.pluck(:id))
+        return unless disbursed_trans.present?
 
-        child_disbursements.map do |db|
+        disbursed_trans.map do |db|
           next unless db.goal && db.goal.active?
           if db.holds_released_at
             Transactions::GoalAdjuster
