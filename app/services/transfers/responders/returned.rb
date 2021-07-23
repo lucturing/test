@@ -18,13 +18,15 @@ module Transfers
 
         disbursed_trans.map do |db|
           next unless db.goal && db.goal.active?
-          if db.holds_released_at
+          if db.hold_released_at
             Transactions::GoalAdjuster
               .new(tx: db, goal: db.goal)
               .revert(allow_credit: true)
-          else
-            db.destroy
           end
+          db.update(
+            archived_at: Time.current,
+            archived_reason: 'Transfer was returned'
+          )
         end
       end
 

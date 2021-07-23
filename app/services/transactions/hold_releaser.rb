@@ -32,10 +32,13 @@ module Transactions
     end
 
     def process
-      return if !tx.pending || tx.hold_released_at || !goal
+      return if !tx.pending? || tx.hold_released_at || !goal
 
       unless eligible_for_release
-        tx.destroy
+        tx.update(
+          archived_at: Time.current,
+          archived_reason: 'Ineligible for funds release'
+        )
         return
       end
 
@@ -54,7 +57,7 @@ module Transactions
             goal_id: goal.id
           },
           message:
-            'Hold release on a debit transaction could not be applied to goal'
+            'Funds release on a debit transaction could not be applied to goal'
         )
       end
       tx

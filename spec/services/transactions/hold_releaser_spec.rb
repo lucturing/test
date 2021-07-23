@@ -151,10 +151,10 @@ RSpec.describe Transactions::HoldReleaser do
     end
 
     context 'for an unreleasable tx' do
-      it 'destroys the tx and doesnt adjust anything' do
+      it 'archives the tx and doesnt adjust anything' do
         expect(subject).to receive(:eligible_for_release).and_return false
         expect { subject.process }.to_not change(LedgerItem, :count)
-        expect(Tran.find_by(id: tx.id)).to eq nil
+        expect(tx.archived_reason).to eq 'Ineligible for funds release'
       end
     end
 
@@ -197,7 +197,7 @@ RSpec.describe Transactions::HoldReleaser do
         expect(log.data).to eq({ id: tx.id, goal_id: goal.id }.stringify_keys)
         expect(
           log.message
-        ).to eq 'Hold release on a debit transaction could not be applied to goal'
+        ).to eq 'Funds release on a debit transaction could not be applied to goal'
       end
     end
   end

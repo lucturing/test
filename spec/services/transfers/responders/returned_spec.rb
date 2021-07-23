@@ -63,5 +63,41 @@ RSpec.describe Transfers::Responders::Returned do
         )
       end
     end
+
+    context 'when the transfer has disbursements that led to child transactions' do
+      let(:goal) { create(:goal, account: account, creator: user) }
+      let(:parent) { create(:tran, account: account, transfer: transfer) }
+      let!(:child) do
+        create(
+          :tran,
+          account: account,
+          transfer: transfer,
+          goal: goal,
+          parent: parent
+        )
+      end
+
+      it 'reverts the child transaction if its hold has been released and archives' do
+        child.update(hold_released_at: Time.current)
+        adj = Transactions::GoalAdjuster.new(tx: child, goal: goal)
+        expect(adj).to receive(:revert)
+          .with(allow_credit: true)
+          .and_call_original
+        expect(Transactions::GoalAdjuster).to receive(:new).with(
+          tx: child,
+          goal: goal
+        ).and_return adj
+        subject.process
+        expect(child.reload.archived_at).to_not eq nil
+        expect(child.archived_reason).to eq 'Transfer was returned'
+      end
+
+      it 'doesnt try to revert the child transaction if it hasnt been released but archives' do
+        expect(Transactions::GoalAdjuster).to_not receive(:new)
+        subject.process
+        expect(child.reload.archived_at).to_not eq nil
+        expect(child.archived_reason).to eq 'Transfer was returned'
+      end
+    end
   end
 end

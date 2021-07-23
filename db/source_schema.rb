@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_07_22_221006) do
+ActiveRecord::Schema.define(version: 2021_07_23_212454) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1356,7 +1356,10 @@ ActiveRecord::Schema.define(version: 2021_07_22_221006) do
     t.integer "parent_id"
     t.datetime "hold_released_at"
     t.date "release_hold_on"
+    t.datetime "archived_at"
+    t.string "archived_reason"
     t.index ["account_id"], name: "index_trans_on_account_id"
+    t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
     t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
