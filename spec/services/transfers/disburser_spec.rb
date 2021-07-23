@@ -3,22 +3,22 @@ require 'rails_helper'
 RSpec.describe Transfers::Disburser do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
-  let(:counterparty) { create(:counterparty, creator: user) }
+  let(:counterparty) do
+    create(:counterparty, creator: user, name: 'Bank of Kev')
+  end
+  let(:goal) do
+    create(:goal, creator: user, account: account, nickname: 'Mattress Fund')
+  end
   let(:transfer) do
     create(
       :transfer,
-      creator: user, from: counterparty, to: account, amount_in_cents: 50_000
-    )
-  end
-  let(:goal) { create(:goal, creator: user, account: account) }
-  let(:disbursement) do
-    Disbursement.create(
-      source: transfer,
       creator: user,
-      effects: [{ to_id: goal.id, to_type: 'Goal', amount_in_cents: 2500 }]
+      from: counterparty,
+      to: goal,
+      amount_in_cents: 50_000
     )
   end
-  let(:tx) { create(:tran, amount_in_cents: 50_000, transfer_id: transfer.id) }
+  let(:tx) { create(:tran, amount_in_cents: 50_000, transfer: transfer) }
 
   let(:subject) { described_class.new(tx: tx) }
 
@@ -30,101 +30,242 @@ RSpec.describe Transfers::Disburser do
   end
 
   describe '#process' do
-    let(:completion_estimate) { 3.days.from_now }
-    before do
-      transfer.update(completion_estimate: completion_estimate)
-      allow(subject.transfer).to receive(
-        :update_completion_estimate
-      ).and_return true
+    it 'does nothing if the tx doesnt have a transfer' do
+      tx.update(transfer: nil)
+      expect { subject }.to_not change(Tran, :count)
     end
 
-    it 'returns false if theres no transfer for the transaction' do
-      subject.transfer.destroy
-      expect(subject.process).to eq false
+    it 'does nothing if the transfer isnt persisted' do
+      transfer.destroy
+      tx.reload
+      expect { subject }.to_not change(Tran, :count)
     end
 
-    it 'doesnt do anything if the transfer doesnt involve a goal' do
-      subject.transfer.update(from: counterparty, to: account)
-      expect { subject.process }.to_not change(PendingDisbursement, :count)
-    end
-
-    it 'ensures that the transaction appeared at timestamp is set on the transfer' do
+    it 'updates the transaction appeared at on the transfer if its not set' do
       expect(transfer.transaction_appeared_at).to eq nil
       subject.process
-      expect(transfer.reload.transaction_appeared_at).to eq tx.created_at
+      expect(transfer.reload.transaction_appeared_at).to_not eq nil
     end
 
-    context 'for a transfer with disbursements present' do
-      before { disbursement }
+    it 'triggers the transfer to update its completion estimate now that the transaction is here' do
+      expect(subject.transfer).to receive(:update_completion_estimate)
+      subject.process
+    end
 
-      it 'calls to process the disbursements' do
-        expect(subject).to receive(:process_disbursements)
+    context 'for a transfer with no multi disbursements' do
+      it 'calls to handle the direct applier' do
+        expect(subject).to receive(:handle_direct)
         subject.process
-      end
-
-      it 'runs the expected effects of the disbursement' do
-        expect { subject.process }.to change(PendingDisbursement, :count).by(1)
-
-        pd = transfer.pending_disbursements.last
-        expect(pd.target).to eq goal
-        expect(pd.amount_in_cents).to eq 2500
-        expect(pd.tran).to eq tx
-        expect(pd.process_on).to eq completion_estimate.to_date
-      end
-
-      it 'marks the disbursement as processed' do
-        expect(disbursement.processed_at).to eq nil
-        subject.process
-        expect(disbursement.reload.processed_at).to_not eq nil
-      end
-
-      it 'wont process an already processed disbursement' do
-        disbursement.update(processed_at: Time.now.utc)
-        expect { subject.process }.to_not change(PendingDisbursement, :count)
       end
     end
 
-    context 'for a transfer with no disbursements but a single target goal' do
-      let(:transfer) do
-        create(
-          :transfer,
-          creator: user, from: counterparty, to: goal, amount_in_cents: 50_000
+    context 'for a transfer with multiple disbursements' do
+      let!(:disbursement) do
+        Disbursement.create(
+          source: transfer,
+          creator: user,
+          effects: [{ to_id: goal.id, to_type: 'Goal', amount_in_cents: 2500 }]
         )
       end
 
-      it 'calls to create a single target' do
-        expect(subject).to receive(:process_single_target)
+      it 'handles each disbursement' do
+        expect(subject).to receive(:handle_disbursement).with(disbursement)
+        expect(subject).to_not receive(:handle_direct)
         subject.process
       end
+    end
+  end
 
-      it 'creates the expected pending disbursement for a transfer to the goal' do
-        expect { subject.process }.to change(PendingDisbursement, :count).by(1)
-        pd = transfer.pending_disbursements.last
-        expect(pd.target).to eq goal
-        expect(pd.amount_in_cents).to eq transfer.amount_in_cents
-        expect(pd.tran).to eq tx
-        expect(pd.process_on).to eq completion_estimate.to_date
+  describe '#handle_direct' do
+    it 'does nothing if the transfer to isnt a goal' do
+      tx.transfer.update(to: account)
+      expect { subject.handle_direct }.to_not change(Tran, :count)
+    end
+
+    it 'does nothing if the subaccount cant be found (like belongs to someone else)' do
+      tx.transfer.to.update(account: create(:account))
+      expect { subject.handle_direct }.to_not change(Tran, :count)
+    end
+
+    it 'does nothing if the subaccount is there but is archived' do
+      tx.transfer.to.update(archived_at: Time.current)
+      expect { subject.handle_direct }.to_not change(Tran, :count)
+    end
+
+    context 'for a transfer from goal to counterparty' do
+      let(:transfer) do
+        create(
+          :transfer,
+          creator: user,
+          from: goal,
+          to: counterparty,
+          amount_in_cents: 10
+        )
+      end
+      let!(:tx) do
+        create(
+          :tran,
+          amount_in_cents: -10,
+          transfer: transfer,
+          account: account
+        )
       end
 
-      it 'creates the expected pending disbursement for a transfer from the goal and processes it' do
-        subject.transfer.update(from: goal, to: counterparty)
-        expect { subject.process }.to change(PendingDisbursement, :count).by(1)
-        pd = transfer.pending_disbursements.last
-        expect(pd.target).to eq goal
-        expect(pd.amount_in_cents).to eq transfer.amount_in_cents * -1
-        expect(pd.tran).to eq tx
-        expect(pd.process_on).to eq completion_estimate.to_date
+      before do
+        goal.ledger_items.create(
+          credit_amount_in_cents: 100,
+          ending_balance_in_cents: 100,
+          source: Admin.system_account
+        )
+      end
+
+      it 'creates a transaction removing the funds from the goal' do
+        allow_any_instance_of(Transactions::HoldReleaser).to receive(
+          :process
+        ).and_return true
+        expect { subject.handle_direct }.to change(Tran, :count).by(1)
+        child_tx = Tran.find_by(parent: tx)
+        expect(child_tx.name).to eq Transactions::Namer.name_from_transfer(
+             from: goal,
+             to: counterparty
+           )
+        expect(child_tx.description).to eq Transactions::Namer
+             .name_from_transfer(from: goal, to: counterparty)
+        expect(child_tx.amount_in_cents).to eq -10
+        expect(child_tx.goal).to eq goal
+        expect(child_tx.occurred_at).to eq tx.occurred_at
+        expect(child_tx.processed_data_at).to_not eq nil
+        expect(child_tx.code).to eq 'disbursement'
+        expect(child_tx.account).to eq account
+        expect(child_tx.original_category).to eq 'transfer'
+        expect(child_tx.category).to eq user.categories.find_by(
+             name: 'transfer'
+           )
+        expect(child_tx.pending).to eq true
+        expect(child_tx.release_hold_on).to eq transfer.completion_estimate
+      end
+
+      it 'instantly releases the hold' do
+        hr = Transactions::HoldReleaser.new(tx: build(:tran))
+        expect(hr).to receive(:process)
+        expect(Transactions::HoldReleaser).to receive(:new).and_return hr
+        subject.handle_direct
+      end
+    end
+
+    context 'for a transfer from counterparty to goal' do
+      let(:transfer) do
+        create(
+          :transfer,
+          creator: user,
+          from: counterparty,
+          to: goal,
+          amount_in_cents: 10
+        )
+      end
+      let!(:tx) do
+        create(:tran, amount_in_cents: 10, transfer: transfer, account: account)
+      end
+
+      it 'creates a transaction apply the funds from the goal on release' do
+        expect { subject.handle_direct }.to change(Tran, :count).by(1)
+        child_tx = Tran.find_by(parent: tx)
+        expect(child_tx.name).to eq Transactions::Namer.name_from_transfer(
+             from: counterparty,
+             to: goal
+           )
+        expect(child_tx.description).to eq Transactions::Namer
+             .name_from_transfer(from: counterparty, to: goal)
+        expect(child_tx.amount_in_cents).to eq 10
+        expect(child_tx.goal).to eq goal
+        expect(child_tx.occurred_at).to eq tx.occurred_at
+        expect(child_tx.processed_data_at).to_not eq nil
+        expect(child_tx.code).to eq 'disbursement'
+        expect(child_tx.account).to eq account
+        expect(child_tx.original_category).to eq 'transfer'
+        expect(child_tx.category).to eq user.categories.find_by(
+             name: 'transfer'
+           )
+        expect(child_tx.pending).to eq true
+        expect(child_tx.release_hold_on).to eq transfer.completion_estimate
+      end
+
+      it 'doesnt instantly release the hold' do
+        expect(Transactions::HoldReleaser).to_not receive(:new)
+        subject.handle_direct
+      end
+    end
+
+    describe '#handle_disbursement' do
+      let(:transfer) do
+        create(
+          :transfer,
+          creator: user,
+          from: counterparty,
+          to: account,
+          amount_in_cents: 10
+        )
+      end
+
+      let!(:tx) do
+        create(:tran, amount_in_cents: 10, transfer: transfer, account: account)
+      end
+
+      let!(:disbursement) do
+        Disbursement.create(
+          source: transfer,
+          creator: user,
+          effects: [{ to_id: goal.id, to_type: 'Goal', amount_in_cents: 10 }]
+        )
+      end
+      let(:run) { subject.handle_disbursement(disbursement) }
+
+      it 'doesnt do anything if the disbursement is already processed' do
+        disbursement.update(processed_at: Time.current)
+        expect { run }.to_not change(Tran, :count)
+      end
+
+      it 'doesnt do anything if the effect of the disbursement isnt a goal' do
+        disbursement.update(
+          effects: [
+            { to_id: account.id, to_type: 'Account', amount_in_cents: 10 }
+          ]
+        )
+        expect { run }.to_not change(Tran, :count)
+      end
+
+      it 'doesnt do anything if the target of the effect cant be found' do
+        goal.update(account: create(:account))
+        expect { run }.to_not change(Tran, :count)
+      end
+
+      it 'creates a transaction to apply the funds to the target' do
+        expect { run }.to change(Tran, :count).by(1)
+        child_tx = Tran.find_by(parent: tx)
+        expect(child_tx.name).to eq Transactions::Namer.name_from_transfer(
+             from: counterparty,
+             to: goal
+           )
+        expect(child_tx.description).to eq Transactions::Namer
+             .name_from_transfer(from: counterparty, to: goal)
+        expect(child_tx.amount_in_cents).to eq 10
+        expect(child_tx.goal).to eq goal
+        expect(child_tx.occurred_at).to eq tx.occurred_at
+        expect(child_tx.processed_data_at).to_not eq nil
+        expect(child_tx.code).to eq 'disbursement'
+        expect(child_tx.account).to eq account
+        expect(child_tx.original_category).to eq 'transfer'
+        expect(child_tx.category).to eq user.categories.find_by(
+             name: 'transfer'
+           )
+        expect(child_tx.pending).to eq true
+        expect(child_tx.release_hold_on).to eq transfer.completion_estimate
       end
 
       it 'marks the disbursement as processed' do
         expect(disbursement.processed_at).to eq nil
-        subject.process
+        run
         expect(disbursement.reload.processed_at).to_not eq nil
-      end
-
-      it 'wont process an already processed disbursement' do
-        disbursement.update(processed_at: Time.now.utc)
-        expect { subject.process }.to_not change(PendingDisbursement, :count)
       end
     end
   end

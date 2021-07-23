@@ -2,7 +2,7 @@ module Transfers
   class Disburser
     include ::TransferrableLookup
 
-    attr_reader :tx, :transfer
+    attr_reader :tx, :transfer, :user
 
     delegate :disbursements,
              :from,
@@ -12,21 +12,13 @@ module Transfers
              :from_id,
              :to_id,
              :amount_in_cents,
+             :account,
              to: :transfer
 
     def initialize(tx:)
       @tx = tx.reload
       @transfer = tx.transfer
-    end
-
-    def user
-      @user ||= transfer.creator
-    end
-
-    def generated_name(from:, to:)
-      "From #{from.respond_to?(:nickname) ? from.nickname : from.name} > #{
-        to.respond_to?(:nickname) ? to.nickname : to.name
-      }"
+      @user = tx.transfer&.creator
     end
 
     def process
@@ -44,34 +36,28 @@ module Transfers
       end
     end
 
-    # Some transfers are direct from and to w/o multi-disbursements
+    # For transfers without multiple disbursement locations
     def handle_direct
       return unless to_type == 'Goal' || from_type == 'Goal'
       direction = from_type == 'Goal' ? 'from' : 'to'
-      subaccount_id = direction == 'from' ? from_id : to_id
-      subaccount =
-        Subaccount.active.find_by(
-          id: subaccount_id,
-          creator_id: tx.account.user_ids
-        )
-      return unless subaccount
+      target = direction == 'to' ? to : from
+      return unless account.subaccounts.active.find_by(id: target.id).present?
 
       amt = direction == 'to' ? amount_in_cents : -amount_in_cents
-      target = direction == 'to' ? to : from
 
       return if tx.children.where(account: target).exists?
-      name = generated_name(from: from, to: to)
+      name = Transactions::Namer.name_from_transfer(from: from, to: to)
       child =
         Tran.create(
           child_base_attributes.merge(
             name: name,
             description: name,
             amount_in_cents: amt,
-            goal: subaccount
+            goal: target
           )
         )
 
-      # outgoing transfers should apply now
+      # outgoing transfers should apply now as funds arent subject to hold
       if transfer.from_type == 'Goal'
         Transactions::HoldReleaser.new(tx: child).process
       end
@@ -79,9 +65,10 @@ module Transfers
 
     # Some transfers arent direct from to to target, they have multiple
     # disbursements, each to a different target
+    # This currently is only used for credits - only counterparty pull transfers
+    # can have multiple disbursements
     def handle_disbursement(disbursement)
-      next if disbursement.processed_at
-      user = disbursement.creator
+      return if disbursement.processed_at
 
       disbursement.effects.map do |effect|
         unless effect['to_type'] == 'Goal' || effect['to_type'] == 'Subaccount'
@@ -90,7 +77,8 @@ module Transfers
         subaccount = tx.account.subaccounts.active.find_by(id: effect['to_id'])
         next unless subaccount
 
-        name = generated_name(from: from, to: subaccount)
+        name =
+          Transactions::Namer.name_from_transfer(from: from, to: subaccount)
 
         child =
           Tran.create(
@@ -104,6 +92,8 @@ module Transfers
       end
       disbursement.update(processed_at: Time.now.utc)
     end
+
+    private
 
     def child_base_attributes
       {
