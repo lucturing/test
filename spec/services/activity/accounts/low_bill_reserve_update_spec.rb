@@ -7,7 +7,10 @@ RSpec.describe Activity::Accounts::LowBillReserveUpdate do
     ActivityEvent.new(
       user: user,
       event: 'balance_update',
-      meta: { id: account.id, balance: 120 }
+      meta: {
+        id: account.id,
+        balance: 120
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -29,7 +32,12 @@ RSpec.describe Activity::Accounts::LowBillReserveUpdate do
     let(:expected_title) { 'Action Recommended: Low bill reserve 🚨' }
     let(:expected_body) { 'Is now a good time to add more funds?' }
 
-    before { expect(creator).to receive(:create) }
+    before do
+      allow(PushNotifications::Creator).to receive(:new).and_return creator
+      allow(creator).to receive(:create) {
+        create :push_event, push_rollup: create(:push_rollup)
+      }
+    end
 
     it 'creates a push notification to the user' do
       expect(Alert).to receive(:create).and_return alert
@@ -42,8 +50,8 @@ RSpec.describe Activity::Accounts::LowBillReserveUpdate do
         meta: {
           'id' => account.id,
           'balance' => 120,
-          grouping: 'move_money',
-          alert_id: alert.id
+          :grouping => 'move_money',
+          :alert_id => alert.id
         },
         no_rollup: true,
         priority: 'high'
@@ -60,6 +68,45 @@ RSpec.describe Activity::Accounts::LowBillReserveUpdate do
       ).and_return alert
       expect(PushNotifications::Creator).to receive(:new).and_return creator
       subject.process
+    end
+
+    context 'user has already been alerted this week' do
+      let!(:existing_alert) do
+        create :alert, user: user, event: described_class::EVENT
+      end
+
+      it 'does not send an alert or push' do
+        expect { subject.process }.to_not(
+          change { [Alert.count, PushEvent.count] }
+        )
+      end
+    end
+
+    context 'user has an undismissed alert' do
+      let!(:existing_alert) do
+        create :alert,
+               user: user,
+               event: described_class::EVENT,
+               created_at: 2.weeks.ago
+      end
+
+      it 'does not send an alert' do
+        expect { subject.process }.to(change { PushEvent.count }.by(1))
+        expect { subject.process }.to_not(change { Alert.count })
+      end
+    end
+
+    context 'user has been alerted 3 times already' do
+      let(:counter) do
+        Caching::Counter.new(user, scope: described_class::EVENT)
+      end
+      before { counter.set(3) }
+
+      it 'does not send an alert or push' do
+        expect { subject.process }.to_not change {
+                        [Alert.count, PushEvent.count]
+                      }
+      end
     end
   end
 

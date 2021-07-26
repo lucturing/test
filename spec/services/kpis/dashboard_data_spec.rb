@@ -27,6 +27,7 @@ RSpec.describe Kpis::DashboardData do
           apps_rejected_ct: 0,
           apps_manually_reviewed_ct: 0,
           cards_created_ct: 0,
+          card_spend_value: 0,
           active_accounts_ct: 0,
           currently_funded_account_ct: 0,
           currently_funded_account_perc: 0,

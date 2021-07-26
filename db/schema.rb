@@ -432,6 +432,7 @@ ActiveRecord::Schema.define(version: 2021_07_21_161225) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.integer "card_product_id"
+    t.boolean "skip_notifications", default: false
     t.index ["account_id", "user_id"], name: "index_card_issue_records_on_account_id_and_user_id"
     t.index ["idempotency_key"], name: "index_card_issue_records_on_idempotency_key", unique: true
   end

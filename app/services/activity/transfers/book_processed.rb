@@ -19,6 +19,7 @@ module Activity
           title: title,
           body: body,
           event: EVENT,
+          no_rollup: true,
           meta: {
             id: goal.id,
             grouping: 'goals'

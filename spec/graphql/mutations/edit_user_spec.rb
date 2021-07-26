@@ -34,8 +34,8 @@ describe Mutations::EditUser do
           mailing_city: 'Saratoga',
           mailing_state: 'New York',
           mailing_street_address_1: '456 Lake Drive',
-          mailing_zipcode: '12486',
-          for_fbo_opt_in: true
+          for_fbo_opt_in: true,
+          mailing_zipcode: '12486'
         }
       end
 
@@ -224,6 +224,18 @@ describe Mutations::EditUser do
            )
         pfm_user.reload
         expect(pfm_user.last_name).to_not eq 'Zeta 1'
+      end
+
+      it 'disallows team names with an empty string' do
+        expect(subject.resolve(team_name: ' ')).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes teamName],
+                 message: 'Sorry, your team name must be entered.'
+               }
+             ]
+           )
       end
 
       it 'wont update the pfm_user with blank values' do

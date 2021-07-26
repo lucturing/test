@@ -274,11 +274,15 @@ class Account < ApplicationRecord
     bills.map(&:create_upcoming_payments)
   end
 
-  def issue_cards
+  def issue_cards(skip_notifications: false)
     return if cards_issued?
 
     users.map do |user|
-      Cards::IssuanceRecorder.new(user: user, account: self).issue_first_card
+      Cards::IssuanceRecorder.new(
+        user: user,
+        account: self,
+        skip_notifications: skip_notifications
+      ).issue_first_card
     end
     update(cards_issued_at: Time.now.utc)
   end

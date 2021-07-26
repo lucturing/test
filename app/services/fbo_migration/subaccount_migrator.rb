@@ -1,0 +1,51 @@
+module FboMigration
+  class SubaccountMigrator
+    attr_reader :from_account, :to_account
+
+    def initialize(from_account:, to_account:)
+      @from_account = from_account
+      @to_account = to_account
+    end
+
+    def subaccounts
+      @subaccounts ||= from_account.subaccounts.active
+    end
+
+    def process
+      return true if subaccounts.empty?
+      subaccounts.map { |subaccount| migrate_subaccount(subaccount) }
+    end
+
+    def migrate_subaccount(subaccount)
+      # Create new goal only copying metadata (no ledger)
+      new_obj = subaccount.dup
+      new_obj.account = to_account
+
+      ErrorLog.create unless new_obj.save
+
+      # Create migration mapping from old goal to new goal
+      subaccount.complete_migration_to!(to: new_obj)
+
+      # Capture closing balance
+      subaccount.update(balance_in_cents_at_close: subaccount.balance_in_cents)
+
+      # Return funds from goal to ATS for future transfer across accounts
+      if subaccount.balance_in_cents > 0
+        xfer =
+          Transfer.create(
+            amount_in_cents: subaccount.balance_in_cents,
+            creator: user,
+            from: subaccount,
+            to: from_account,
+            service: 'standard',
+            skip_notifications: true
+          )
+        Transfers::Processor.new(transfer: xfer).process
+      end
+
+      # Mark goal archived, but dont use archiver because the transfers will need to still be active for
+      # future migration steps
+      subaccount.update(archived_at: Time.current, archiver: subaccount.creator)
+    end
+  end
+end

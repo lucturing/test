@@ -2,14 +2,15 @@
 #
 # Table name: card_issue_records
 #
-#  id              :bigint           not null, primary key
-#  idempotency_key :string
-#  processed_at    :datetime
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
-#  account_id      :integer
-#  card_product_id :integer
-#  user_id         :integer
+#  id                 :bigint           not null, primary key
+#  idempotency_key    :string
+#  processed_at       :datetime
+#  skip_notifications :boolean          default(FALSE)
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
+#  account_id         :integer
+#  card_product_id    :integer
+#  user_id            :integer
 #
 # Indexes
 #

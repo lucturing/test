@@ -8,8 +8,9 @@ module Activity
       def process
         sender = user.partner
         bill_info = user.accounts.not_closed.last.bill_info
-        if bill_info.shared_split_data.map { |seg| seg['percentage'] }.uniq ==
-             [100]
+        if bill_info.shared_split_data.map { |seg| seg['percentage'] }.uniq == [
+             100
+           ]
           return
         end
         split_segment =
@@ -48,6 +49,7 @@ module Activity
             title: title,
             body: "Now it's your turn. Tap to set up your contribution.",
             event: EVENT,
+            no_rollup: true,
             meta: meta.merge(grouping: 'bill_reserve', alert_id: alert.id)
           ).create
         end

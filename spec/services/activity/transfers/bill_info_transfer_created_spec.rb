@@ -44,6 +44,7 @@ RSpec.describe Activity::Transfers::BillInfoTransferCreated do
       let(:meta) do
         event.meta.merge(alert_id: alert.id, grouping: 'bill_reserve')
       end
+      let(:no_rollup) { true }
     end
   end
 

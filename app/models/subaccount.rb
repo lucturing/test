@@ -30,6 +30,7 @@
 #
 
 class Subaccount < ApplicationRecord
+  include Migratable
   belongs_to :creator, class_name: 'User'
   belongs_to :archiver, class_name: 'User', optional: true
   belongs_to :account
@@ -133,6 +134,10 @@ class Subaccount < ApplicationRecord
         Notifications::Event::FUNDING_OPTIONS_UPDATED,
         account_id: account_id,
         user_id: user.id
+      )
+      Notifications::Event.instrument(
+        Notifications::Event::FUNDING_OPTIONS_UPDATED,
+        account_id: account_id
       )
     end
   end

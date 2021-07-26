@@ -131,12 +131,12 @@ RSpec.describe Account, type: :model do
         it 'instruments an event for each account owner' do
           account.update!(name: 'New Kitten Fund')
 
-          expect(message_handler).to have_received(:do_stuff_with).with(
-            id: account.id, user_id: user.id, balance_changed?: false
-          ).once
-          expect(message_handler).to have_received(:do_stuff_with).with(
-            id: account.id, user_id: partner.id, balance_changed?: false
-          ).once
+          expect(message_handler).to have_received(:do_stuff_with)
+            .with(id: account.id, user_id: user.id, balance_changed?: false)
+            .once
+          expect(message_handler).to have_received(:do_stuff_with)
+            .with(id: account.id, user_id: partner.id, balance_changed?: false)
+            .once
         end
       end
 
@@ -144,12 +144,12 @@ RSpec.describe Account, type: :model do
         it 'instruments an event for each account owner' do
           account.update!(last_available_balance: 1_000_000)
 
-          expect(message_handler).to have_received(:do_stuff_with).with(
-            id: account.id, user_id: user.id, balance_changed?: true
-          ).once
-          expect(message_handler).to have_received(:do_stuff_with).with(
-            id: account.id, user_id: partner.id, balance_changed?: true
-          ).once
+          expect(message_handler).to have_received(:do_stuff_with)
+            .with(id: account.id, user_id: user.id, balance_changed?: true)
+            .once
+          expect(message_handler).to have_received(:do_stuff_with)
+            .with(id: account.id, user_id: partner.id, balance_changed?: true)
+            .once
         end
       end
     end
@@ -162,15 +162,18 @@ RSpec.describe Account, type: :model do
     before { partner.destroy }
 
     it 'issues the cards' do
-      user.account_ownerships.find_by(account: account).update(
-        tp_owner_id: '1234'
-      )
+      user
+        .account_ownerships
+        .find_by(account: account)
+        .update(tp_owner_id: '1234')
       expect(account.cards_issued_at).to eq nil
       expect(user.cards).to_not be_present
       issuer = Cards::IssuanceRecorder.new(user: user, account: account)
       expect(issuer).to receive(:issue_first_card).and_call_original
       expect(Cards::IssuanceRecorder).to receive(:new).with(
-        user: user, account: account
+        user: user,
+        account: account,
+        skip_notifications: false
       ).and_return issuer
       expect { account.issue_cards }.to change(CardIssueRecord, :count).by(1)
 

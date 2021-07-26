@@ -17,7 +17,9 @@ module Reports
         @data = [header]
         users.find_each do |user|
           @data <<
-            UserIndexRow.new(user: user, generation_date: generation_date).to_h
+            UserIndexRow
+              .new(user: user, generation_date: generation_date)
+              .to_h
               .values
         end
         @data
@@ -28,17 +30,23 @@ module Reports
           f << header.to_csv
           users.find_each do |user|
             f <<
-              UserIndexRow.new(user: user, generation_date: generation_date)
-                .to_h.values.to_csv
+              UserIndexRow
+                .new(user: user, generation_date: generation_date)
+                .to_h
+                .values
+                .to_csv
           end
         end
       end
 
       def header
-        UserIndexRow.new(
-          user: User.new(pfm_user: PfmUser.new),
-          generation_date: generation_date
-        ).to_h.keys
+        UserIndexRow
+          .new(
+            user: User.new(pfm_user: PfmUser.new),
+            generation_date: generation_date
+          )
+          .to_h
+          .keys
       end
 
       def process
@@ -55,7 +63,8 @@ module Reports
 
       def upload_file
         SecureFiles::AdminReportUploader.new(
-          file: File.open(file_path), report: report
+          file: File.open(file_path),
+          report: report
         ).process
       end
 
