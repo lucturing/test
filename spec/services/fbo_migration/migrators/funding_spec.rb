@@ -2,14 +2,16 @@ require 'rails_helper'
 
 RSpec.describe FboMigration::Migrators::Funding do
   let_it_be(:user) { create :user, :with_partner }
+  let_it_be(:fbo_account) { create :account, :fbo, owners: [user] }
   let_it_be(:miser_account) do
     create :account, :miser, owners: [user], migrated_to: fbo_account
   end
-  let_it_be(:fbo_account) { create :account, :fbo, owners: [user] }
+  let_it_be(:fbo_goal) { create(:goal, creator: user, account: fbo_account) }
   let_it_be(:miser_goal) do
     create(:goal, creator: user, account: miser_account, migrated_to: fbo_goal)
   end
-  let_it_be(:fbo_goal) { create(:goal, creator: user, account: fbo_account) }
+
+  # Counterparties
   let_it_be(:active_counterparty) do
     create :counterparty, creator: user, bank_client: :miser
   end
@@ -23,15 +25,167 @@ RSpec.describe FboMigration::Migrators::Funding do
            bank_client: :miser
   end
 
+  # Transfers
+  let_it_be(:unprocessed_xfer_today) do
+    create(
+      :transfer,
+      process_on: Date.current,
+      creator: user,
+      amount_in_cents: 100,
+      from: active_counterparty,
+      to: miser_account
+    )
+  end
+
+  let_it_be(:unprocessed_xfer_in_2_days) do
+    create(
+      :transfer,
+      process_on: 2.days.from_now,
+      creator: user,
+      amount_in_cents: 100,
+      from: active_counterparty,
+      to: miser_account
+    )
+  end
+
+  let_it_be(:unprocessed_partner_xfer_in_2_days) do
+    create(
+      :transfer,
+      process_on: 2.days.from_now,
+      creator: user.partner,
+      amount_in_cents: 100,
+      from: active_counterparty,
+      to: miser_account
+    )
+  end
+
+  let_it_be(:unprocessed_goal_xfer_in_2_days) do
+    create(
+      :transfer,
+      process_on: 2.days.from_now,
+      creator: user,
+      amount_in_cents: 100,
+      from: active_counterparty,
+      to: miser_goal
+    )
+  end
+
+  # Recurring transfers
+  let_it_be(:rt_from_account) do
+    create(
+      :recurring_transfer,
+      frequency: :weekly,
+      amount_in_cents: 200,
+      from: miser_account,
+      to: active_counterparty,
+      creator: user,
+      starts_at: 2.weeks.ago
+    )
+  end
+
+  let_it_be(:rt_from_account_to_goal) do
+    create(
+      :recurring_transfer,
+      frequency: :monthly,
+      amount_in_cents: 200,
+      from: miser_account,
+      to: miser_goal,
+      creator: user,
+      starts_at: 20.days.ago
+    )
+  end
+
+  let_it_be(:rt_from_goal_to_counterparty) do
+    create(
+      :recurring_transfer,
+      frequency: :weekly,
+      amount_in_cents: 200,
+      from: miser_goal,
+      to: active_counterparty,
+      creator: user,
+      starts_at: 2.days.from_now
+    )
+  end
+
   subject { described_class.new(user: user, from_account: miser_account) }
 
   describe '#migrate!', :include_vault_client do
-    it 'moves the users active counterparties' do
-      expect { subject.migrate! }.to change {
-          active_counterparty.external_keys.fbo.length
-        }
-        .from(0)
-        .to(1)
+    context 'all subaccounts migrated' do
+      before_all do
+        miser_goal.complete_migration_to!(to: fbo_goal)
+        miser_goal.object_migration_to.reload
+      end
+
+      it 'moves the users active counterparties' do
+        expect { subject.migrate! }.to change {
+            active_counterparty.external_keys.fbo.length
+          }
+          .from(0)
+          .to(1)
+      end
+
+      it 'does not move the partners active counterparties' do
+        expect { subject.migrate! }.to_not(
+          change { partner_counterparty.external_keys.fbo.length }
+        )
+      end
+
+      it 'cancels old accounts upcoming unprocessed transfers for user',
+         :aggregate_failures do
+        expect { subject.migrate! }.to(
+          change do
+              [
+                unprocessed_xfer_today.reload.status, # unchanging
+                unprocessed_partner_xfer_in_2_days.reload.status, # unchanging
+                unprocessed_xfer_in_2_days.reload.status,
+                unprocessed_goal_xfer_in_2_days.reload.status
+              ]
+            end
+            .from(%w[hold hold hold hold])
+            .to(%w[hold hold canceled canceled])
+        )
+      end
+
+      it 'migrates transfers correctly', :aggregate_failures do
+        subject.migrate!
+        expect(unprocessed_xfer_today.migrated_to).to be_blank
+        expect(
+          unprocessed_xfer_in_2_days.reload.migrated_to
+        ).to have_attributes(to: fbo_account, from: active_counterparty)
+        expect(
+          unprocessed_goal_xfer_in_2_days.reload.migrated_to
+        ).to have_attributes(to: fbo_goal, from: active_counterparty)
+      end
+
+      it 'cancels old recurring transfers correctly' do
+        expect { subject.migrate! }.to(
+          change do
+              [
+                rt_from_account.reload.active?,
+                rt_from_account_to_goal.reload.active?,
+                rt_from_goal_to_counterparty.reload.active?
+              ]
+            end
+            .from([true, true, true])
+            .to([false, false, false])
+        )
+      end
+
+      it 'migrates recurring transfers correctly', :aggregate_failures do
+        subject.migrate!
+        expect(rt_from_account.migrated_to).to have_attributes(
+          to: active_counterparty,
+          from: fbo_account
+        )
+        expect(rt_from_account_to_goal.migrated_to).to have_attributes(
+          to: fbo_goal,
+          from: fbo_account
+        )
+        expect(rt_from_goal_to_counterparty.migrated_to).to have_attributes(
+          to: active_counterparty,
+          from: fbo_goal
+        )
+      end
     end
   end
 end

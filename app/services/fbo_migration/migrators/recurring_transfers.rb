@@ -56,9 +56,11 @@ module FboMigration
         end
 
         new_rt = rt.dup
-        new_rt.account = to_account
-        new_rt.from = new_from
-        new_rt.to = new_to
+        new_rt.assign_attributes(
+          account: to_account,
+          from: new_from,
+          to: new_to
+        )
 
         unless new_rt.save
           log =

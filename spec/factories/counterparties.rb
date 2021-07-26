@@ -54,25 +54,18 @@
 
 FactoryBot.define do
   factory :counterparty do
-    transient { bank_client { :fbo } }
+    transient { bank_client { Vault::Client::TP_FBO_KEY } }
     name_on_account { 'Fake Name' }
     account_type { 'checking' }
     mask { '1234' }
     creator { create(:user) }
-    external_keys do
-      build_list(:external_key, 1, bank_client, source: instance)
-    end
 
-    after(:create) do |cp|
+    after(:create) do |cp, e|
       cp.accessible_counterparties.create(
         user: cp.creator,
         added_by_id: cp.creator_id
       )
-      # cp.external_keys.create(
-      #   token: SecureRandom.hex,
-      #   client: 'fbo',
-      #   scope: ExternalKey::DEFAULT_SCOPE
-      # )
+      create(:external_key, client: e.bank_client, source: cp)
     end
   end
 end

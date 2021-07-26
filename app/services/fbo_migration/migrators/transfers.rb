@@ -1,6 +1,6 @@
 module FboMigration
   module Migrators
-    class Transfer
+    class Transfers
       include Utils::DisbursementMigrator
       attr_reader :user
 
@@ -12,7 +12,7 @@ module FboMigration
         @transfers ||=
           Transfer
             .where(creator: user, recurring_transfer_id: nil)
-            .where('process_on > ?', Date.today + 1.day)
+            .where('process_on > ?', Date.current + 1.day)
             .not_canceled
       end
 
@@ -39,7 +39,7 @@ module FboMigration
           return false
         end
 
-        old_to = new_obj_for(xfer.to)
+        new_to = new_obj_for(xfer.to)
 
         unless new_to
           ErrorLog.create(
@@ -55,15 +55,18 @@ module FboMigration
         end
 
         new_xfer = xfer.dup
-        new_xfer.skip_notifications = true
-        new_xfer.from = new_from
-        new_xfer.to = new_to
+        new_xfer.assign_attributes(
+          skip_notifications: true,
+          from: new_from,
+          to: new_to,
+          idempotency_key: SecureRandom.hex
+        )
 
         unless new_xfer.save
           ErrorLog.create(
             message: 'Could not save newly migrated transfer',
             data: {
-              id: rt.id,
+              id: xfer.id,
               errors: new_xfer.errors.full_messages
             },
             location: "#{self.class}#migrate_transfer",
