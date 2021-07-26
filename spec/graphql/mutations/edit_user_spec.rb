@@ -226,6 +226,18 @@ describe Mutations::EditUser do
         expect(pfm_user.last_name).to_not eq 'Zeta 1'
       end
 
+      it 'disallows team names with an empty string' do
+        expect(subject.resolve(team_name: ' ')).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes teamName],
+                 message: 'Sorry, your team name must be entered.'
+               }
+             ]
+           )
+      end
+
       it 'wont update the pfm_user with blank values' do
         expect(subject.resolve(email: '')).to eq OpenStruct.new(
              user: user,

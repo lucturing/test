@@ -311,6 +311,18 @@ module Mutations
         if current_user.partner
           current_user.partner.update(team_name: args[:team_name])
         end
+      elsif args[:team_name] == ' '
+        return(
+          OpenStruct.new(
+            user: nil,
+            errors: [
+              error_response(
+                'team_name',
+                'Sorry, your team name must be entered.'
+              )
+            ]
+          )
+        )
       end
 
       if args[:timezone].present?
