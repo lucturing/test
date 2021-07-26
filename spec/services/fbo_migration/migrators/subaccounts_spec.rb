@@ -50,5 +50,27 @@ RSpec.describe FboMigration::Migrators::Subaccounts do
         expect(fbo.reload.subaccounts.active.count).to eq 1
       end
     end
+
+    context 'new goal cannot be saved' do
+      let!(:goals) { create_list(:goal, 3, account: miser, creator: user) }
+
+      before { allow_any_instance_of(Goal).to receive(:save).and_return(false) }
+
+      it 'does not migrate any subaccounts' do
+        expect { subject.migrate! }.to_not(
+          change { fbo.reload.subaccounts.count }
+        )
+        expect(goals.pluck(:archived_at)).to eq [nil, nil, nil]
+      end
+
+      it 'creates an error log' do
+        subject.migrate!
+        expect(ErrorLog.last).to have_attributes(
+          source: goals.first,
+          message: 'Could not save duplicate of Goal',
+          location: "#{described_class.name}#migrate!"
+        )
+      end
+    end
   end
 end

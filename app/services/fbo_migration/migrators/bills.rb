@@ -3,8 +3,9 @@ module FboMigration
     class Bills < Base
       def migrate!
         # If any of these migrations fail unexpectedly, roll back DB transaction
-
-        ActiveRecord::Base.transaction do
+        # See this guide for nested transaction gotchas (and why requires_new is true here)
+        # https://api.rubyonrails.org/v6.1.4/classes/ActiveRecord/Transactions/ClassMethods.html
+        ActiveRecord::Base.transaction(requires_new: true) do
           from_account
             .bills
             .active

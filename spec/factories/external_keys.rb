@@ -21,10 +21,14 @@
 #
 FactoryBot.define do
   factory :external_key do
-    scope { "MyString" }
-    client { "MyString" }
-    source_id { 1 }
-    source_type { "MyString" }
-    deactivated_at { "2021-07-15 12:31:02" }
+    scope { ExternalKey::DEFAULT_SCOPE }
+    token { SecureRandom.hex }
+    association(:source, factory: :counterparty)
+    trait :fbo do
+      client { Vault::Client::TP_FBO_KEY }
+    end
+    trait :miser do
+      client { Vault::Client::TP_FBO_KEY }
+    end
   end
 end

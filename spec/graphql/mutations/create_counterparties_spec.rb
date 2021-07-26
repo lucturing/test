@@ -12,32 +12,32 @@ describe Mutations::CreateCounterparties do
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
   let(:account_data) do
     {
-      "id": 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
-      "mask": '0000',
-      "name": 'Plaid Checking',
-      "subtype": 'checking',
-      "type": 'depository',
-      "verification_status": 'pending_automatic_verification'
+      'id': 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
+      'mask': '0000',
+      'name': 'Plaid Checking',
+      'subtype': 'checking',
+      'type': 'depository',
+      'verification_status': 'pending_automatic_verification'
     }
   end
   let(:params) do
     {
-      "account": {
-        "id": 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
-        "mask": '0000',
-        "name": 'Plaid Checking',
-        "subtype": 'checking',
-        "type": 'depository',
-        "verification_status": 'pending_automatic_verification'
+      'account': {
+        'id': 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
+        'mask': '0000',
+        'name': 'Plaid Checking',
+        'subtype': 'checking',
+        'type': 'depository',
+        'verification_status': 'pending_automatic_verification'
       },
-      "account_id": 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
-      "accounts": [account_data],
-      "institution": {
-        "institution_id": 'ins_109512',
-        "name": 'Houndstooth Bank'
+      'account_id': 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
+      'accounts': [account_data],
+      'institution': {
+        'institution_id': 'ins_109512',
+        'name': 'Houndstooth Bank'
       },
-      "link_session_id": '51c92284-259f-4880-a5b1-2632ad4fbd10',
-      "public_token": 'public-sandbox-940bfab7-29bd-4ac6-9c94-d11e48e9ff40'
+      'link_session_id': '51c92284-259f-4880-a5b1-2632ad4fbd10',
+      'public_token': 'public-sandbox-940bfab7-29bd-4ac6-9c94-d11e48e9ff40'
     }
   end
   let(:json_string) { params.to_json }
@@ -48,14 +48,9 @@ describe Mutations::CreateCounterparties do
     ).and_return '1234'
     allow_any_instance_of(
       PlaidApi::LinkCounterpartyHandler
-    ).to receive_message_chain(:webhook_api, :update).and_return (
-                                                             {
-                                                               'item' => {
-                                                                 'item_id' =>
-                                                                   '1234'
-                                                               }
-                                                             }
-                                                           )
+    ).to receive_message_chain(:webhook_api, :update).and_return(
+      { 'item' => { 'item_id' => '1234' } }
+    )
     allow_any_instance_of(HiddenTemple::Counterparty).to receive(
       :online?
     ).and_return false

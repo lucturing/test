@@ -3,12 +3,25 @@ module FboMigration
     class Subaccounts < Base
       def migrate!
         return true if subaccounts.empty?
-        subaccounts
-          .map { |subaccount| migrate_subaccount(subaccount) }
-          .all?(&:present?)
+        ActiveRecord::Base.transaction(requires_new: true) do
+          subaccounts
+            .map { |subaccount| migrate_subaccount(subaccount) }
+            .all?(&:present?)
+        end
+      rescue FboMigration::Error => e
+        error =
+          ErrorLog.create(
+            message: e.message,
+            source: source,
+            data: data,
+            location: "#{self.class.name}#migrate!"
+          )
+        false
       end
 
       private
+
+      attr_reader :source, :data
 
       def migrate_subaccount(subaccount)
         # Create new goal only copying metadata (no ledger)
@@ -16,13 +29,11 @@ module FboMigration
         new_obj.account = to_account
 
         unless new_obj.save
-          error =
-            ErrorLog.create(
-              message: "Could not save duplicate of #{subaccount.class.name}",
-              source: subaccount,
-              data: new_obj.errors.full_messages
-            )
-          errors << error.message
+          log_error(
+            subaccount,
+            "Could not save duplicate of #{subaccount.class.name}",
+            data: new_obj.errors.full_messages
+          )
         end
 
         # Create migration mapping from old goal to new goal
@@ -56,6 +67,13 @@ module FboMigration
 
       def subaccounts
         @subaccounts ||= from_account.subaccounts.active
+      end
+
+      def log_error(source, message, data:)
+        @source = source
+        @data = data
+        errors << message
+        raise FboMigration::Error, message
       end
     end
   end
