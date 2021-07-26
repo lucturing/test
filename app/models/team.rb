@@ -35,6 +35,6 @@ class Team < ApplicationRecord
 
   def set_team_name
     return if name.present?
-    assign_attributes(name: ' ')
+    assign_attributes(name: creator.team_name || ' ')
   end
 end
