@@ -21,6 +21,10 @@ module Transferrable
 
     validates :amount_in_cents, numericality: { greater_than_or_equal_to: 0 }
 
+    scope :internal_book, -> { where(provider: ZETA_BOOK_KEY) }
+    scope :book, -> { where(provider: BOOK_KEY) }
+    scope :ach, -> { where(provider: ACH_KEY) }
+
     before_create :ensure_account_id_is_set
     before_validation :ensure_provider_is_set
 
