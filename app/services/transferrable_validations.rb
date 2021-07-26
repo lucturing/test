@@ -56,7 +56,7 @@ module TransferrableValidations
         field: 'amount_in_cents',
         error: 'must be a positive integer'
       }
-    elsif !obj.internal_book?
+    elsif !book_transfer?
       if amount_in_cents > obj.daily_transfer_limit
         @errors << {
           field: 'amount_in_cents',
@@ -81,5 +81,10 @@ module TransferrableValidations
       field: 'amount_in_cents',
       error: checker.error_message_for_response
     }
+  end
+
+  def book_transfer?
+    return true if obj.internal_book? || obj.external_book?
+    false
   end
 end

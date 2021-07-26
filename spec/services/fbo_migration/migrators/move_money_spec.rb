@@ -35,8 +35,16 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
       )
     end
 
-    it 'moves the correct amount of money to the new account' do
+    before do
+      allow(FboMigration::FundsTransferCalculator).to receive(:for)
+        .with(miser_account)
+        .and_return(funding_calculator)
+    end
+
+    it 'moves the correct amount of money to the new account',
+       :aggregate_failures do
       expect { subject.migrate! }.to change { Transfer.book.count }.by(1)
+      expect(ErrorLog.all).to be_blank
     end
 
     it 'records the correct status for both users FBO migration records'
