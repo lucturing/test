@@ -28,7 +28,7 @@ module Teams
     def team
       @team ||=
         Team.new(
-          name: name || members.map(&:last_name).join(' '),
+          name: name.presence || members.map(&:last_name).join(' '),
           creator: creator
         )
     end
