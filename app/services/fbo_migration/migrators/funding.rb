@@ -1,14 +1,25 @@
 module FboMigration
   module Migrators
     class Funding < Base
+      BEGINNING_STATUS = FboPendingMigration.statuses[:funding_started]
+      SUCCESS_STATUS = FboPendingMigration.statuses[:funding_completed]
+      ERROR_STATUS = FboPendingMigration.statuses[:funding_error]
+
       def migrate!
-        ensure_subaccounts_migrated!
-        migrate_counterparty_keys
-        migrate_unprocessed_future_transfers
-        migrate_recurring_transfers
+        update_fbo_migration do
+          ensure_subaccounts_migrated!
+          migrate_counterparty_keys
+          migrate_unprocessed_future_transfers
+          migrate_recurring_transfers
+        end
+        errors.blank?
       end
 
       private
+
+      def error_message(e)
+        "Unable to migrate funding entities for user #{user.id}"
+      end
 
       def ensure_subaccounts_migrated!
         unless active_subaccounts.all?(&:migration_to_completed?)

@@ -51,6 +51,7 @@ class FboPendingMigration < ApplicationRecord
          card_activated: 'card_activated',
          settings_started: 'settings_started',
          settings_completed: 'settings_completed',
+         settings_error: 'settings_error',
          funding_started: 'funding_started',
          funding_completed: 'funding_completed',
          funding_error: 'funding_error',

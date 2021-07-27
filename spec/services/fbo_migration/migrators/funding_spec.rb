@@ -110,81 +110,110 @@ RSpec.describe FboMigration::Migrators::Funding do
   subject { described_class.new(user: user, from_account: miser_account) }
 
   describe '#migrate!', :include_vault_client do
-    context 'all subaccounts migrated' do
-      before_all do
-        miser_goal.complete_migration_to!(to: fbo_goal)
-        miser_goal.object_migration_to.reload
+    context 'without a completed FBO opt-in' do
+      it 'fails', :aggregate_failures do
+        expect(subject.migrate!).to be false
+        expect(subject.errors.map(&:to_s)).to eq [
+             FboMigration::Error.new(
+               "User #{user.id} has not opted-in to FBO migration"
+             ).to_s
+           ]
       end
+    end
 
-      it 'moves the users active counterparties' do
-        expect { subject.migrate! }.to change {
-            active_counterparty.external_keys.fbo.length
-          }
-          .from(0)
-          .to(1)
-      end
-
-      it 'does not move the partners active counterparties' do
-        expect { subject.migrate! }.to_not(
-          change { partner_counterparty.external_keys.fbo.length }
+    context 'with a completed FBO opt-in' do
+      let_it_be(:migration) do
+        user.create_fbo_pending_migration!(
+          ssn_last_4: '4321',
+          ssn_token: 'tkn_4321',
+          account: miser_account,
+          status: 'move_money_started'
         )
       end
-
-      it 'cancels old accounts upcoming unprocessed transfers for user',
-         :aggregate_failures do
-        expect { subject.migrate! }.to(
-          change do
-              [
-                unprocessed_xfer_today.reload.status, # unchanging
-                unprocessed_partner_xfer_in_2_days.reload.status, # unchanging
-                unprocessed_xfer_in_2_days.reload.status,
-                unprocessed_goal_xfer_in_2_days.reload.status
-              ]
-            end
-            .from(%w[hold hold hold hold])
-            .to(%w[hold hold canceled canceled])
+      let_it_be(:partner_migration) do
+        user.partner.create_fbo_pending_migration!(
+          ssn_last_4: '1234',
+          ssn_token: 'tkn_1234',
+          account: miser_account,
+          status: 'partner_funding_completed'
         )
       end
+      context 'all subaccounts migrated' do
+        before_all do
+          miser_goal.complete_migration_to!(to: fbo_goal)
+          miser_goal.object_migration_to.reload
+        end
 
-      it 'migrates transfers correctly', :aggregate_failures do
-        subject.migrate!
-        expect(unprocessed_xfer_today.migrated_to).to be_blank
-        expect(
-          unprocessed_xfer_in_2_days.reload.migrated_to
-        ).to have_attributes(to: fbo_account, from: active_counterparty)
-        expect(
-          unprocessed_goal_xfer_in_2_days.reload.migrated_to
-        ).to have_attributes(to: fbo_goal, from: active_counterparty)
-      end
+        it 'moves the users active counterparties' do
+          expect { subject.migrate! }.to change {
+              active_counterparty.external_keys.fbo.length
+            }
+            .from(0)
+            .to(1)
+        end
 
-      it 'cancels old recurring transfers correctly' do
-        expect { subject.migrate! }.to(
-          change do
-              [
-                rt_from_account.reload.active?,
-                rt_from_account_to_goal.reload.active?,
-                rt_from_goal_to_counterparty.reload.active?
-              ]
-            end
-            .from([true, true, true])
-            .to([false, false, false])
-        )
-      end
+        it 'does not move the partners active counterparties' do
+          expect { subject.migrate! }.to_not(
+            change { partner_counterparty.external_keys.fbo.length }
+          )
+        end
 
-      it 'migrates recurring transfers correctly', :aggregate_failures do
-        subject.migrate!
-        expect(rt_from_account.migrated_to).to have_attributes(
-          to: active_counterparty,
-          from: fbo_account
-        )
-        expect(rt_from_account_to_goal.migrated_to).to have_attributes(
-          to: fbo_goal,
-          from: fbo_account
-        )
-        expect(rt_from_goal_to_counterparty.migrated_to).to have_attributes(
-          to: active_counterparty,
-          from: fbo_goal
-        )
+        it 'cancels old accounts upcoming unprocessed transfers for user',
+           :aggregate_failures do
+          expect { subject.migrate! }.to(
+            change do
+                [
+                  unprocessed_xfer_today.reload.status, # unchanging
+                  unprocessed_partner_xfer_in_2_days.reload.status, # unchanging
+                  unprocessed_xfer_in_2_days.reload.status,
+                  unprocessed_goal_xfer_in_2_days.reload.status
+                ]
+              end
+              .from(%w[hold hold hold hold])
+              .to(%w[hold hold canceled canceled])
+          )
+        end
+
+        it 'migrates transfers correctly', :aggregate_failures do
+          subject.migrate!
+          expect(unprocessed_xfer_today.migrated_to).to be_blank
+          expect(
+            unprocessed_xfer_in_2_days.reload.migrated_to
+          ).to have_attributes(to: fbo_account, from: active_counterparty)
+          expect(
+            unprocessed_goal_xfer_in_2_days.reload.migrated_to
+          ).to have_attributes(to: fbo_goal, from: active_counterparty)
+        end
+
+        it 'cancels old recurring transfers correctly' do
+          expect { subject.migrate! }.to(
+            change do
+                [
+                  rt_from_account.reload.active?,
+                  rt_from_account_to_goal.reload.active?,
+                  rt_from_goal_to_counterparty.reload.active?
+                ]
+              end
+              .from([true, true, true])
+              .to([false, false, false])
+          )
+        end
+
+        it 'migrates recurring transfers correctly', :aggregate_failures do
+          subject.migrate!
+          expect(rt_from_account.migrated_to).to have_attributes(
+            to: active_counterparty,
+            from: fbo_account
+          )
+          expect(rt_from_account_to_goal.migrated_to).to have_attributes(
+            to: fbo_goal,
+            from: fbo_account
+          )
+          expect(rt_from_goal_to_counterparty.migrated_to).to have_attributes(
+            to: active_counterparty,
+            from: fbo_goal
+          )
+        end
       end
     end
   end

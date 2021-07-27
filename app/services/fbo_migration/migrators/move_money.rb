@@ -1,27 +1,28 @@
 module FboMigration
   module Migrators
     class MoveMoney < Base
+      include ApplicationHelper
+      BEGINNING_STATUS = FboPendingMigration.statuses[:move_money_started]
+      SUCCESS_STATUS = FboPendingMigration.statuses[:move_money_completed]
+      ERROR_STATUS = FboPendingMigration.statuses[:move_money_error]
+
       def migrate!
-        # validate step
-        schedule_book
-        # ensure status changed
-      rescue FboMigration::Error
-        ErrorLog.create(
-          location: "#{self.class}#migrate!",
-          message:
-            "Unable to schedule book transfer for #{funding_calculator.total_to_transfer}",
-          data: {
-            user_id: user.id,
-            from_account_id: from_account.id,
-            to_account_id: to_account.id
-          },
-          source: from_account
-        )
+        update_fbo_migration do
+          # validate_ready_for_xfer
+          schedule_book
+        end
+        errors.blank?
       end
 
       private
 
+      def error_message(e = nil)
+        "Unable to schedule book transfer for #{cents_to_dollars_string funding_calculator.total_to_transfer}"
+      end
+
       def schedule_book
+        return unless funding_calculator.total_to_transfer > 0
+
         book_transfer.create
         if book_transfer.errors.present?
           raise FboMigration::Error, book_transfer.errors
