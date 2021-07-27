@@ -100,6 +100,7 @@ module Maintenance
       Users::DirectDepositReminderJob.perform_later
       Users::HoldPeriodChangedJob.perform_later
       Transfers::DepositNotifierJob.perform_later
+      Accounts::FundAccountJob.perform_later
       canary_daily
       true
     end
