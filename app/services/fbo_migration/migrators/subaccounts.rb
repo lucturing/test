@@ -49,7 +49,7 @@ module FboMigration
         # Return funds from goal to ATS for future transfer across accounts
         if subaccount.balance_in_cents > 0
           xfer =
-            Transfer.create(
+            ::Transfer.create(
               amount_in_cents: subaccount.balance_in_cents,
               creator: user,
               from: subaccount,
@@ -57,7 +57,7 @@ module FboMigration
               service: 'standard',
               skip_notifications: true
             )
-          Transfers::Processor.new(transfer: xfer).process
+          ::Transfers::Processor.new(transfer: xfer).process
         end
 
         # Mark goal archived, but dont use archiver because the transfers will need to still be active for
