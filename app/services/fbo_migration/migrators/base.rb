@@ -22,13 +22,7 @@ module FboMigration
       attr_reader :user
 
       def update_fbo_migration
-        [user, *user.partners].each do |u|
-          unless u.fbo_pending_migration&.opt_in_complete?
-            raise FboMigration::Error,
-                  "User #{u.id} has not opted-in to FBO migration"
-          end
-          u.fbo_pending_migration.update(status: self.class::BEGINNING_STATUS)
-        end
+        begin_migration_status_change
         yield
       rescue FboMigration::Error => e
         @errors << e
@@ -43,10 +37,20 @@ module FboMigration
           source: from_account
         )
       ensure
-        update_migration_status
+        complete_migration_status_change
       end
 
-      def update_migration_status
+      def begin_migration_status_change
+        [user, *user.partners].each do |u|
+          unless u.fbo_pending_migration&.opt_in_complete?
+            raise FboMigration::Error,
+                  "User #{u.id} has not opted-in to FBO migration"
+          end
+          u.fbo_pending_migration.update(status: self.class::BEGINNING_STATUS)
+        end
+      end
+
+      def complete_migration_status_change
         if errors.blank?
           user.fbo_pending_migration.update(status: self.class::SUCCESS_STATUS)
           user.partners.each do |p|

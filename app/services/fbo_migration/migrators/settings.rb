@@ -21,6 +21,24 @@ module FboMigration
 
       private
 
+      def begin_migration_status_change
+        unless user.fbo_pending_migration&.opt_in_complete?
+          raise FboMigration::Error,
+                "User #{user.id} has not opted-in to FBO migration"
+        end
+        user.fbo_pending_migration.update!(status: self.class::BEGINNING_STATUS)
+      end
+
+      def complete_migration_status_change
+        if errors.blank?
+          user.fbo_pending_migration.update(status: self.class::SUCCESS_STATUS)
+        else
+          [user, *user.partners].each do |p|
+            p.fbo_pending_migration&.update(status: self.class::ERROR_STATUS)
+          end
+        end
+      end
+
       def error_message(e)
         "Unable to migrate settings for user #{user.id}"
       end
