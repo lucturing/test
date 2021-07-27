@@ -90,10 +90,8 @@ RSpec.describe FboMigration::Migrator do
       let(:status) { 'lolwat' }
 
       it 'raises an error' do
-        expect { subject.process }.to raise_error(
-          FboMigration::Error,
-          "Don't know how to handle status lolwat"
-        )
+        expect { subject.process }.to raise_error ArgumentError,
+                    "'lolwat' is not a valid status"
       end
     end
   end

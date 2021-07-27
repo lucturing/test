@@ -35,7 +35,7 @@ module Mutations
       end
 
       # TODO: call FBO migration updater service
-      FboMigration::Migrator.new(user: current_user, status: status)
+      FboMigration::Migrator.new(user: current_user, status: status).process
 
       return(
         OpenStruct.new(

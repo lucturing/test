@@ -52,10 +52,6 @@ module FboMigration
 
     def action
       case status
-      when *statuses.values_at(
-             *%i[unstarted started card_activated completed partner_completed]
-           )
-        UPDATE_STATUS
       when statuses[:settings_started]
         MIGRATE_SETTINGS
       when *statuses.values_at(*%i[funding_started partner_funding_started])
@@ -63,7 +59,7 @@ module FboMigration
       when statuses[:move_money_started]
         MOVE_MONEY
       else
-        raise FboMigration::Error, "Don't know how to handle status #{status}"
+        UPDATE_STATUS
       end
     end
 
