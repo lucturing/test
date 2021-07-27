@@ -2,18 +2,20 @@ module FboMigration
   class Presenter
     REQUIRES_OPT_IN = 'requires_opt_in'
 
-    def self.present(user)
-      new(user: user).present
+    def self.present(user, errors: [])
+      new(user: user, errors: errors).present
     end
 
-    def initialize(user:)
+    def initialize(user:, errors: [])
       @user = user
+      @errors = errors
     end
 
     def present
       if migration&.opt_in_complete? && fbo_account.present?
         OpenStruct.new(
           user: user,
+          errors: formatted_errors,
           status: migration.status,
           settings: settings,
           funds_transfer: funds_transfer
@@ -21,6 +23,7 @@ module FboMigration
       else
         OpenStruct.new(
           user: user,
+          errors: formatted_errors,
           status:
             migration&.opt_in_complete? ? migration.status : REQUIRES_OPT_IN,
           settings:
@@ -49,7 +52,15 @@ module FboMigration
 
     private
 
-    attr_reader :user
+    attr_reader :user, :errors
+
+    def formatted_errors
+      errors.map { |message| error_response(message) }
+    end
+
+    def error_response(message)
+      { path: %w[attributes migration], message: message }
+    end
 
     def settings
       OpenStruct.new(

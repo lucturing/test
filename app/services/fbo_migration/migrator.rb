@@ -17,25 +17,30 @@ module FboMigration
     def process
       validate!
 
-      case action
-      when UPDATE_STATUS
-        user.fbo_pending_migration.update(status: status)
-      when MIGRATE_SETTINGS
-        FboMigration::Migrators::Settings.new(
-          user: user,
-          from_account: miser_account
-        ).migrate!
-      when MIGRATE_FUNDING
-        FboMigration::Migrators::Funding.new(
-          user: user,
-          from_account: miser_account
-        ).migrate!
-      when MOVE_MONEY
-        FboMigration::Migrators::MoveMoney.new(
-          user: user,
-          from_account: miser_account
-        ).migrate!
+      if action == UPDATE_STATUS
+        return user.fbo_pending_migration.update(status: status)
       end
+
+      migrator =
+        case action
+        when MIGRATE_SETTINGS
+          FboMigration::Migrators::Settings.new(
+            user: user,
+            from_account: miser_account
+          )
+        when MIGRATE_FUNDING
+          FboMigration::Migrators::Funding.new(
+            user: user,
+            from_account: miser_account
+          )
+        when MOVE_MONEY
+          FboMigration::Migrators::MoveMoney.new(
+            user: user,
+            from_account: miser_account
+          )
+        end
+      migrator.migrate!
+      @errors += migrator.errors
     end
 
     private
