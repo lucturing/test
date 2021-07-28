@@ -1,7 +1,7 @@
 module FboMigration
   module Migrators
     class Rules < Base
-      def migrate!
+      def process
         from_account
           .rules
           .where.not("account_ids @> '{#{to_account.id}}'")

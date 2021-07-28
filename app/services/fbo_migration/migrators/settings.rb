@@ -5,7 +5,7 @@ module FboMigration
       SUCCESS_STATUS = FboPendingMigration.statuses[:settings_completed]
       ERROR_STATUS = FboPendingMigration.statuses[:settings_error]
 
-      def migrate!
+      def process
         update_fbo_migration do
           migrate_subaccounts
           migrate_bills
@@ -21,42 +21,24 @@ module FboMigration
 
       private
 
-      def begin_migration_status_change
-        unless user.fbo_pending_migration&.opt_in_complete?
-          raise FboMigration::Error,
-                "User #{user.id} has not opted-in to FBO migration"
-        end
-        user.fbo_pending_migration.update!(status: self.class::BEGINNING_STATUS)
-      end
-
-      def complete_migration_status_change
-        if errors.blank?
-          user.fbo_pending_migration.update(status: self.class::SUCCESS_STATUS)
-        else
-          [user, *user.partners].each do |p|
-            p.fbo_pending_migration&.update(status: self.class::ERROR_STATUS)
-          end
-        end
-      end
-
       def error_message(e)
         "Unable to migrate settings for user #{user.id}"
       end
 
       def migrate_subaccounts
-        unless subaccount_migrator.migrate!
+        unless subaccount_migrator.process
           raise FboMigration::Error, 'Could not migrate subaccounts'
         end
       end
 
       def migrate_bills
-        unless bill_migrator.migrate!
+        unless bill_migrator.process
           raise FboMigration::Error, 'Could not migrate bills'
         end
       end
 
       def migrate_rules
-        unless rule_migrator.migrate!
+        unless rule_migrator.process
           raise FboMigration::Error, 'Could not migrate rules'
         end
       end

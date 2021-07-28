@@ -39,7 +39,7 @@ module FboMigration
             from_account: miser_account
           )
         end
-      migrator.migrate!
+      migrator.process
       @errors += migrator.errors
     end
 
@@ -52,7 +52,7 @@ module FboMigration
     end
 
     def miser_account
-      user.accounts.miser.find(&:has_migration?)
+      @miser_account ||= migration.account
     end
 
     def action

@@ -3,7 +3,7 @@ module FboMigration
     class RecurringTransfers < Base
       include Utils::DisbursementMigrator
 
-      def migrate!
+      def process
         recurrings.map { |rt| migrate_recurring(rt) }
         errors.blank?
       end

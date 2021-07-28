@@ -10,12 +10,12 @@ RSpec.describe FboMigration::Migrators::Rules do
 
   subject { described_class.new(user: user, from_account: miser_account) }
 
-  describe '#migrate!' do
+  describe '#process' do
     let(:original_ids) { [miser_account.id.to_s] }
     let(:new_ids) { [miser_account.id.to_s, fbo_account.id.to_s] }
 
     it 'adds new account ids to records account_ids array' do
-      expect { expect(subject.migrate!).to be true }.to(
+      expect { expect(subject.process).to be true }.to(
         change { rules.map { |rule| rule.reload.account_ids } }
           .from([original_ids, original_ids, original_ids])
           .to([new_ids, new_ids, new_ids])

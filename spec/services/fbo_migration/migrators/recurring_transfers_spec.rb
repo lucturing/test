@@ -44,25 +44,25 @@ RSpec.describe FboMigration::Migrators::RecurringTransfers do
 
   subject { described_class.new(user: user, from_account: miser_account) }
 
-  describe '#migrate!' do
+  describe '#process' do
     let(:nowish) { Time.current.beginning_of_minute }
 
     shared_examples 'a successful migration' do
       it 'is true', :aggregate_failures do
-        expect(subject.migrate!).to be true
+        expect(subject.process).to be true
         expect(subject.errors).to be_blank
       end
 
       it 'archives the existing recurring transfer', :aggregate_failures do
         Timecop.freeze(nowish) do
-          expect { subject.migrate! }.to(
+          expect { subject.process }.to(
             change { rt.reload.deleted_at }.from(nil).to(nowish)
           )
         end
       end
 
       it 'creates a new recurring transfer' do
-        expect { subject.migrate! }.to(change { RecurringTransfer.count }.by(1))
+        expect { subject.process }.to(change { RecurringTransfer.count }.by(1))
         expect(RecurringTransfer.last).to have_attributes(
           account: fbo_account,
           creator: user,
@@ -72,7 +72,7 @@ RSpec.describe FboMigration::Migrators::RecurringTransfers do
       end
 
       it 'records the migration' do
-        expect { subject.migrate! }.to(
+        expect { subject.process }.to(
           change { rt.reload.migrated_to }
             .from(nil)
             .to(
@@ -88,7 +88,7 @@ RSpec.describe FboMigration::Migrators::RecurringTransfers do
       end
 
       it 'cancels upcoming transfers' do
-        expect { subject.migrate! }.to(
+        expect { subject.process }.to(
           change { Transfer.find_by(id: upcoming_transfer.id) }
             .from(upcoming_transfer)
             .to(nil)
@@ -126,7 +126,7 @@ RSpec.describe FboMigration::Migrators::RecurringTransfers do
       context 'when goals have not been migrated yet' do
         let(:migrated_to) { nil }
         it 'is false', :aggregate_failures do
-          expect(subject.migrate!).to be false
+          expect(subject.process).to be false
           expect(subject.errors).to contain_exactly(
             'Could not save newly migrated recurring transfer - failed to find new to object'
           )
@@ -159,7 +159,7 @@ RSpec.describe FboMigration::Migrators::RecurringTransfers do
       context 'when goals have not been migrated yet' do
         let(:migrated_to_1) { nil }
         it 'is false', :aggregate_failures do
-          expect(subject.migrate!).to be false
+          expect(subject.process).to be false
           expect(subject.errors).to contain_exactly(
             'Could not save newly migrated recurring transfer - failed to find new from object'
           )

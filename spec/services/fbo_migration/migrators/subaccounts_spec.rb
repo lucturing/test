@@ -29,10 +29,10 @@ RSpec.describe FboMigration::Migrators::Subaccounts do
     end
   end
 
-  describe '#migrate!' do
+  describe '#process' do
     context 'no subaccounts' do
       it 'returns true if there are no goals' do
-        expect(subject.migrate!).to eq true
+        expect(subject.process).to eq true
         expect(fbo.subaccounts.count).to eq 0
       end
     end
@@ -45,7 +45,7 @@ RSpec.describe FboMigration::Migrators::Subaccounts do
       it 'migrates the goal to the new account' do
         expect(miser.subaccounts.active.to_a).to eq [goal]
         expect(fbo.subaccounts.active.to_a).to eq []
-        subject.migrate!
+        subject.process
         expect(miser.reload.subaccounts.active.to_a).to eq []
         expect(fbo.reload.subaccounts.active.count).to eq 1
       end
@@ -57,18 +57,18 @@ RSpec.describe FboMigration::Migrators::Subaccounts do
       before { allow_any_instance_of(Goal).to receive(:save).and_return(false) }
 
       it 'does not migrate any subaccounts' do
-        expect { subject.migrate! }.to_not(
+        expect { subject.process }.to_not(
           change { fbo.reload.subaccounts.count }
         )
         expect(goals.pluck(:archived_at)).to eq [nil, nil, nil]
       end
 
       it 'creates an error log' do
-        subject.migrate!
+        subject.process
         expect(ErrorLog.last).to have_attributes(
           source: goals.first,
           message: 'Could not save duplicate of Goal',
-          location: "#{described_class.name}#migrate!"
+          location: "#{described_class.name}#process"
         )
       end
     end

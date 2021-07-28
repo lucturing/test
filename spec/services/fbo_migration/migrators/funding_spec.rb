@@ -109,10 +109,10 @@ RSpec.describe FboMigration::Migrators::Funding do
 
   subject { described_class.new(user: user, from_account: miser_account) }
 
-  describe '#migrate!', :include_vault_client do
+  describe '#process', :include_vault_client do
     context 'without a completed FBO opt-in' do
       it 'fails', :aggregate_failures do
-        expect(subject.migrate!).to be false
+        expect(subject.process).to be false
         expect(subject.errors.map(&:to_s)).to eq [
              FboMigration::Error.new(
                "User #{user.id} has not opted-in to FBO migration"
@@ -127,7 +127,7 @@ RSpec.describe FboMigration::Migrators::Funding do
           ssn_last_4: '4321',
           ssn_token: 'tkn_4321',
           account: miser_account,
-          status: 'move_money_started'
+          status: 'settings_completed'
         )
       end
       let_it_be(:partner_migration) do
@@ -138,14 +138,36 @@ RSpec.describe FboMigration::Migrators::Funding do
           status: 'partner_funding_completed'
         )
       end
+
       context 'all subaccounts migrated' do
         before_all do
           miser_goal.complete_migration_to!(to: fbo_goal)
           miser_goal.object_migration_to.reload
         end
 
+        context 'when partner has migrated their funding already' do
+          before do
+            described_class.new(user: user.partner, from_account: miser_account)
+              .process
+          end
+
+          it 'updates the users status accurately' do
+            expect { subject.process }.to(
+              change { migration.reload.status }
+                .from('settings_completed')
+                .to('funding_completed')
+            )
+          end
+
+          it 'does not change partner status' do
+            expect { subject.process }.to_not(
+              change { partner_migration.reload.status }
+            )
+          end
+        end
+
         it 'moves the users active counterparties' do
-          expect { subject.migrate! }.to change {
+          expect { subject.process }.to change {
               active_counterparty.external_keys.fbo.length
             }
             .from(0)
@@ -153,14 +175,14 @@ RSpec.describe FboMigration::Migrators::Funding do
         end
 
         it 'does not move the partners active counterparties' do
-          expect { subject.migrate! }.to_not(
+          expect { subject.process }.to_not(
             change { partner_counterparty.external_keys.fbo.length }
           )
         end
 
         it 'cancels old accounts upcoming unprocessed transfers for user',
            :aggregate_failures do
-          expect { subject.migrate! }.to(
+          expect { subject.process }.to(
             change do
                 [
                   unprocessed_xfer_today.reload.status, # unchanging
@@ -175,7 +197,7 @@ RSpec.describe FboMigration::Migrators::Funding do
         end
 
         it 'migrates transfers correctly', :aggregate_failures do
-          subject.migrate!
+          subject.process
           expect(unprocessed_xfer_today.migrated_to).to be_blank
           expect(
             unprocessed_xfer_in_2_days.reload.migrated_to
@@ -186,7 +208,7 @@ RSpec.describe FboMigration::Migrators::Funding do
         end
 
         it 'cancels old recurring transfers correctly' do
-          expect { subject.migrate! }.to(
+          expect { subject.process }.to(
             change do
                 [
                   rt_from_account.reload.active?,
@@ -200,7 +222,7 @@ RSpec.describe FboMigration::Migrators::Funding do
         end
 
         it 'migrates recurring transfers correctly', :aggregate_failures do
-          subject.migrate!
+          subject.process
           expect(rt_from_account.migrated_to).to have_attributes(
             to: active_counterparty,
             from: fbo_account

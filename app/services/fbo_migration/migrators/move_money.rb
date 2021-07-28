@@ -6,15 +6,24 @@ module FboMigration
       SUCCESS_STATUS = FboPendingMigration.statuses[:move_money_completed]
       ERROR_STATUS = FboPendingMigration.statuses[:move_money_error]
 
-      def migrate!
-        update_fbo_migration do
-          # validate_ready_for_xfer
-          schedule_book
+      def process
+        RedisMutex.with_lock(key) do
+          update_fbo_migration { schedule_book unless money_already_moved? }
         end
         errors.blank?
       end
 
       private
+
+      def key
+        "#{self.class.name}.#{from_account.id}"
+      end
+
+      def money_already_moved?
+        !IdempotencyKey.create(key: key, location: self.class.name).persisted?
+      rescue ActiveRecord::RecordNotUnique
+        true
+      end
 
       def error_message(e = nil)
         "Unable to schedule book transfer for #{cents_to_dollars_string funding_calculator.total_to_transfer}"
@@ -49,6 +58,10 @@ module FboMigration
 
       def funding_calculator
         FboMigration::FundsTransferCalculator.for(from_account)
+      end
+
+      def active_subaccounts
+        from_account.subaccounts.active.reload
       end
     end
   end

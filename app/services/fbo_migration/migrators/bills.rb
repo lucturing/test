@@ -1,7 +1,7 @@
 module FboMigration
   module Migrators
     class Bills < Base
-      def migrate!
+      def process
         # If any of these migrations fail unexpectedly, roll back DB transaction
         # See this guide for nested transaction gotchas (and why requires_new is true here)
         # https://api.rubyonrails.org/v6.1.4/classes/ActiveRecord/Transactions/ClassMethods.html
@@ -22,7 +22,7 @@ module FboMigration
         ErrorLog.create(
           message: e.message,
           source: source,
-          location: "#{self.class.name}#migrate!"
+          location: "#{self.class.name}#process"
         )
         false
       end

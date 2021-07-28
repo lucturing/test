@@ -10,13 +10,13 @@ RSpec.describe FboMigration::Migrators::Bills do
 
   subject { described_class.new(user: user, from_account: miser_account) }
 
-  describe '#migrate!' do
+  describe '#process' do
     it 'is true' do
-      expect(subject.migrate!).to be true
+      expect(subject.process).to be true
     end
 
     it 'destroys existing bills' do
-      expect { subject.migrate! }.to(
+      expect { subject.process }.to(
         change { bills.map { |b| b.reload.active? } }
           .from([true, true, true])
           .to([false, false, false])
@@ -24,7 +24,7 @@ RSpec.describe FboMigration::Migrators::Bills do
     end
 
     it 'copies existing bills to new account' do
-      expect { subject.migrate! }.to(
+      expect { subject.process }.to(
         change { fbo_account.bills.count }.from(0).to(3)
       )
     end
@@ -66,7 +66,7 @@ RSpec.describe FboMigration::Migrators::Bills do
       end
 
       it 'copies active bills bcps to new account', :aggregate_failures do
-        expect { subject.migrate! }.to(
+        expect { subject.process }.to(
           change { [bcp_1.reload.active?, bcp_2.reload.active?] }
             .from([false, true])
             .to([false, false])
@@ -82,7 +82,7 @@ RSpec.describe FboMigration::Migrators::Bills do
       end
 
       it 'does not delete external accounts' do
-        expect { subject.migrate! }.to_not(
+        expect { subject.process }.to_not(
           change { external_account.reload.persisted? }.from(true)
         )
         expect(bill_without_bcp.source).to eq external_account
@@ -96,20 +96,20 @@ RSpec.describe FboMigration::Migrators::Bills do
         end
 
         it 'does not move any bills to new account', :aggregate_failures do
-          expect { subject.migrate! }.to_not(
+          expect { subject.process }.to_not(
             change { bills.map { |b| b.reload.active? } }.from(
               [true, true, true]
             )
           )
 
-          expect { subject.migrate! }.to_not(
+          expect { subject.process }.to_not(
             change { fbo_account.reload.bills.count }.from(0)
           )
         end
 
         it 'does not move any bill counterparties to new account',
            :aggregate_failures do
-          expect { subject.migrate! }.to_not(
+          expect { subject.process }.to_not(
             change { [bcp_1.reload.active?, bcp_2.reload.active?] }
           )
 
@@ -117,11 +117,11 @@ RSpec.describe FboMigration::Migrators::Bills do
         end
 
         it 'creates an error log' do
-          subject.migrate!
+          subject.process
           expect(ErrorLog.last).to have_attributes(
             source: bcp_2,
             message: 'Could not migrate bill counterparty.',
-            location: "#{described_class.name}#migrate!"
+            location: "#{described_class.name}#process"
           )
         end
       end

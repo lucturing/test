@@ -1,7 +1,7 @@
 module FboMigration
   module Migrators
     class Subaccounts < Base
-      def migrate!
+      def process
         return true if subaccounts.empty?
         ActiveRecord::Base.transaction(requires_new: true) do
           subaccounts
@@ -14,7 +14,7 @@ module FboMigration
             message: e.message,
             source: source,
             data: data,
-            location: "#{self.class.name}#migrate!"
+            location: "#{self.class.name}#process"
           )
         false
       end

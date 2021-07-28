@@ -2,9 +2,14 @@ require 'rails_helper'
 
 RSpec.describe FboMigration::Migrators::MoveMoney do
   let_it_be(:user) { create :user, :with_partner }
-  let_it_be(:fbo_account) { create :account, :fbo, owners: [user] }
+  let_it_be(:fbo_account) do
+    create :account, :fbo, owners: [user, user.partner]
+  end
   let_it_be(:miser_account) do
-    create :account, :miser, owners: [user], migrated_to: fbo_account
+    create :account,
+           :miser,
+           owners: [user, user.partner],
+           migrated_to: fbo_account
   end
   let_it_be(:migration) do
     user.create_fbo_pending_migration!(
@@ -31,12 +36,38 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
     )
   end
 
-  describe '#migrate!' do
+  describe '#process' do
     let(:funding_calculator) do
       instance_double(
         'FboMigration::FundsTransferCalculator',
         total_to_transfer: 1_234_567
       )
+    end
+
+    context 'when partner has moved their money already' do
+      let(:partner_migrator) do
+        described_class.new(user: user.partner, from_account: miser_account)
+      end
+
+      before { partner_migrator.process }
+
+      it 'does not schedule another book transfer' do
+        expect { subject.process }.to_not change { Transfer.book.count }
+      end
+
+      it 'updates the users status accurately' do
+        expect { subject.process }.to(
+          change { migration.reload.status }
+            .from('move_money_started')
+            .to('move_money_completed')
+        )
+      end
+
+      it 'does not change partner status' do
+        expect { subject.process }.to_not(
+          change { partner_migration.reload.status }
+        )
+      end
     end
 
     before do
@@ -47,7 +78,7 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
 
     it 'moves the correct amount of money to the new account',
        :aggregate_failures do
-      expect { subject.migrate! }.to change { Transfer.book.count }.by(1)
+      expect { subject.process }.to change { Transfer.book.count }.by(1)
       expect(ErrorLog.all).to be_blank
       expect(Transfer.book.last).to have_attributes(
         to: fbo_account,
@@ -57,16 +88,11 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
       )
     end
 
-    it 'records the correct status for both users FBO migration records' do
-      expect { subject.migrate! }.to(
-        change do
-            [
-              user.fbo_pending_migration.status,
-              user.partner.fbo_pending_migration.status
-            ]
-          end
-          .from(%w[move_money_started partner_funding_completed])
-          .to(%w[move_money_completed move_money_completed])
+    it 'records the correct status for user' do
+      expect { subject.process }.to(
+        change { user.fbo_pending_migration.status }
+          .from('move_money_started')
+          .to('move_money_completed')
       )
     end
 
@@ -79,20 +105,15 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
       end
 
       it 'does not make a book transfer' do
-        expect { subject.migrate! }.to_not change { Transfer.count }
+        expect { subject.process }.to_not change { Transfer.count }
         expect(ErrorLog.all).to be_blank
       end
 
-      it 'records the correct status for both users FBO migration records' do
-        expect { subject.migrate! }.to(
-          change do
-              [
-                user.fbo_pending_migration.status,
-                user.partner.fbo_pending_migration.status
-              ]
-            end
-            .from(%w[move_money_started partner_funding_completed])
-            .to(%w[move_money_completed move_money_completed])
+      it 'updates the users status accurately' do
+        expect { subject.process }.to(
+          change { migration.reload.status }
+            .from('move_money_started')
+            .to('move_money_completed')
         )
       end
     end
@@ -101,9 +122,9 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
       let_it_be(:fbo_account) { create :account }
 
       it 'records the error', :aggregate_failures do
-        expect { subject.migrate! }.to_not change { Transfer.count }
+        expect { subject.process }.to_not change { Transfer.count }
         expect(ErrorLog.last).to have_attributes(
-          location: "#{described_class.name}#migrate!",
+          location: "#{described_class.name}#process",
           message: 'Unable to schedule book transfer for $12,345.67',
           data: {
             user_id: user.id,
@@ -115,7 +136,7 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
       end
 
       it 'records the correct status for both users FBO migration records' do
-        expect { subject.migrate! }.to(
+        expect { subject.process }.to(
           change do
               [
                 user.fbo_pending_migration.reload.status,

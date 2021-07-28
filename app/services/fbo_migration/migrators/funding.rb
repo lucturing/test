@@ -5,7 +5,7 @@ module FboMigration
       SUCCESS_STATUS = FboPendingMigration.statuses[:funding_completed]
       ERROR_STATUS = FboPendingMigration.statuses[:funding_error]
 
-      def migrate!
+      def process
         update_fbo_migration do
           ensure_subaccounts_migrated!
           migrate_counterparty_keys
@@ -43,7 +43,7 @@ module FboMigration
           user: user,
           from_account: from_account,
           to_account: to_account
-        ).migrate!
+        ).process
       end
 
       def counterparty_migrator

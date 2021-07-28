@@ -16,13 +16,13 @@ RSpec.describe FboMigration::Migrators::Settings do
 
   subject { described_class.new(user: user, from_account: miser_account) }
 
-  describe '#migrate!' do
+  describe '#process' do
     let(:original_ids) { [miser_account.id.to_s] }
     let(:new_ids) { [miser_account.id.to_s, fbo_account.id.to_s] }
 
     context 'without a completed FBO opt-in' do
       it 'fails', :aggregate_failures do
-        expect(subject.migrate!).to be false
+        expect(subject.process).to be false
         expect(subject.errors.map(&:to_s)).to eq [
              FboMigration::Error.new(
                "User #{user.id} has not opted-in to FBO migration"
@@ -37,7 +37,7 @@ RSpec.describe FboMigration::Migrators::Settings do
           ssn_last_4: '4321',
           ssn_token: 'tkn_4321',
           account: miser_account,
-          status: 'move_money_started'
+          status: 'card_activated'
         )
       end
       let_it_be(:partner_migration) do
@@ -49,20 +49,56 @@ RSpec.describe FboMigration::Migrators::Settings do
         )
       end
 
+      context 'when partner has migrated their settings already' do
+        before do
+          described_class.new(user: user.partner, from_account: miser_account)
+            .process
+        end
+
+        it 'does not attempt to re-migrate shared bills, goals, or rules' do
+          expect { subject.process }.to_not(
+            change do
+              [
+                Bill.count,
+                Goal.count,
+                bills.map { |bill| bill.reload.migrated_to },
+                goals.map { |goal| goal.reload.migrated_to },
+                rule.reload.account_ids
+              ]
+            end
+          )
+          expect(subject.errors).to be_blank
+        end
+
+        it 'updates the users status accurately' do
+          expect { subject.process }.to(
+            change { migration.reload.status }
+              .from('card_activated')
+              .to('settings_completed')
+          )
+        end
+
+        it 'does not change partner status' do
+          expect { subject.process }.to_not(
+            change { partner_migration.reload.status }
+          )
+        end
+      end
+
       it 'migrates all goals' do
-        expect { expect(subject.migrate!).to be true }.to change {
+        expect { expect(subject.process).to be true }.to change {
           goals.map { |goal| goal.reload.migrated_to }
         }
       end
 
       it 'migrates all bills' do
-        expect { expect(subject.migrate!).to be true }.to change {
+        expect { expect(subject.process).to be true }.to change {
           bills.map { |bill| bill.reload.migrated_to }
         }
       end
 
       it 'migrates all rules' do
-        expect { expect(subject.migrate!).to be true }.to(
+        expect { expect(subject.process).to be true }.to(
           change { rule.reload.account_ids }
             .from([miser_account.id.to_s])
             .to([miser_account.id.to_s, fbo_account.id.to_s])

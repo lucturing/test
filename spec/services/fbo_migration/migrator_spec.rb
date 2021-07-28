@@ -23,6 +23,7 @@ RSpec.describe FboMigration::Migrator do
   context 'with an opted-in FBO migration' do
     let!(:migration) do
       user.create_fbo_pending_migration(
+        account: miser_account,
         ssn_token: 'tkn_1234567890',
         ssn_last_4: '4321'
       )
@@ -47,7 +48,7 @@ RSpec.describe FboMigration::Migrator do
           .and_call_original
 
         expect_any_instance_of(FboMigration::Migrators::Settings).to receive(
-          :migrate!
+          :process
         ).and_call_original
 
         subject.process
@@ -63,7 +64,7 @@ RSpec.describe FboMigration::Migrator do
           .and_call_original
 
         expect_any_instance_of(FboMigration::Migrators::Funding).to receive(
-          :migrate!
+          :process
         ).and_call_original
 
         subject.process
@@ -79,7 +80,7 @@ RSpec.describe FboMigration::Migrator do
           .and_call_original
 
         expect_any_instance_of(FboMigration::Migrators::MoveMoney).to receive(
-          :migrate!
+          :process
         ).and_call_original
 
         subject.process
