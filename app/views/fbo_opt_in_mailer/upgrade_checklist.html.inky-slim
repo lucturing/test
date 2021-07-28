@@ -24,12 +24,13 @@ container{style="background-color: #F8F8F8;"}
           p Enterprise Enterprises
 
 
-      h3 Recurring Payments
-      p Update these vendors with your new account or card number.
-      ul 
-        - @vendors.map do |vendor|
-          li 
-            p #{vendor}
+      - if @vendors.present?
+        h3 Recurring Payments
+        p Update these vendors with your new account or card number.
+        ul 
+          - @vendors.map do |vendor|
+            li 
+              p #{vendor}
 
       h3 Payment Apps
       p Update these vendors with your new account or card number.

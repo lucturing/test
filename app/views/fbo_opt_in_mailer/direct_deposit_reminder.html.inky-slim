@@ -21,7 +21,11 @@ container{style="background-color: #F8F8F8;"}
         | so it's an easy way to fund your Zeta Joint Cards account. Plus,  
         | when you set up direct deposit, you can even get paid up to 2 days early<sup>#{'1'}</sup>, depending on your employer.
 
+      spacer{size="16"}
+
       p Got it? Let's go! 
+
+      spacer{size="16"}
 
       p 
         | Remember: You need to complete these actions by #{@cutoff_date.to_s(:long_ordinal)}, 

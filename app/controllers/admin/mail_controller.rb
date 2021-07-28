@@ -190,6 +190,10 @@ class Admin::MailController < AdminController
           user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio'),
           team_name: 'Kardashianz'
         )
+      elsif params[:t] == 'fbo_card_activation_reminder'
+        FboOptInMailer.card_activation_reminder(
+          user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio')
+        )
       else
         OpenStruct.new(body: '')
       end
