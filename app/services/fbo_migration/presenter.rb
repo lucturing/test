@@ -73,7 +73,7 @@ module FboMigration
 
     def funds_transfer
       OpenStruct.new(
-        counterparty_count: user.counterparties.count,
+        counterparty_count: unmigrated_counterparty_count,
         checks: funding_calculator.outstanding_paysomeone_checks,
         ach: funding_calculator.outstanding_paysomeone_ach,
         transfers: transfers_to_move,
@@ -86,6 +86,19 @@ module FboMigration
         bank_hold_total: funding_calculator.bank_hold_total,
         total: funding_calculator.total_to_transfer
       )
+    end
+
+    def unmigrated_counterparty_count
+      user
+        .counterparties
+        .joins(:external_keys)
+        .having(
+          "COUNT(external_keys.id) FILTER (WHERE client = '#{Vault::Client::TP_FBO_KEY}') < 1"
+        )
+        .group('counterparties.id')
+        .count
+        .values
+        .length
     end
 
     def funding_calculator
