@@ -14,13 +14,18 @@ module Transfers
     def determination
       if involves_counterparty?
         Transfer::ACH_KEY
-      elsif cross_account?
+      elsif cross_account? || internal_adjustment?
         Transfer::BOOK_KEY
       elsif internal_only?
         Transfer::ZETA_BOOK_KEY
       else
         nil
       end
+    end
+
+    def internal_adjustment?
+      (from.is_a?(InternalAccount) && to.is_a?(Account)) ||
+        (from.is_a?(Account) && to.is_a?(InternalAccount))
     end
 
     def involves_counterparty?

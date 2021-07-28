@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_07_21_161225) do
+ActiveRecord::Schema.define(version: 2021_07_28_153404) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -881,6 +881,24 @@ ActiveRecord::Schema.define(version: 2021_07_21_161225) do
     t.index ["user_id"], name: "index_idempotency_keys_on_user_id"
   end
 
+  create_table "internal_accounts", force: :cascade do |t|
+    t.string "bank_client", null: false
+    t.string "key", null: false
+    t.string "purpose"
+    t.string "mask"
+    t.boolean "active", default: true, null: false
+    t.integer "last_current_balance_in_cents"
+    t.integer "last_available_balance_in_cents"
+    t.datetime "balances_updated_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "external_id"
+    t.index ["active"], name: "index_internal_accounts_on_active"
+    t.index ["bank_client"], name: "index_internal_accounts_on_bank_client"
+    t.index ["external_id"], name: "index_internal_accounts_on_external_id", unique: true
+    t.index ["key"], name: "index_internal_accounts_on_key"
+  end
+
   create_table "invitations", force: :cascade do |t|
     t.integer "sender_id", null: false
     t.string "email", null: false
@@ -1353,7 +1371,13 @@ ActiveRecord::Schema.define(version: 2021_07_21_161225) do
     t.string "type_source"
     t.integer "spend_from_editor_id"
     t.string "tp_book_id"
+    t.integer "parent_id"
+    t.datetime "hold_released_at"
+    t.date "release_hold_on"
+    t.datetime "archived_at"
+    t.string "archived_reason"
     t.index ["account_id"], name: "index_trans_on_account_id"
+    t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
     t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
@@ -1363,9 +1387,11 @@ ActiveRecord::Schema.define(version: 2021_07_21_161225) do
     t.index ["display_date"], name: "index_trans_on_display_date"
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
+    t.index ["parent_id"], name: "index_trans_on_parent_id"
     t.index ["pending"], name: "index_trans_on_pending"
     t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"
     t.index ["processed_notifications_at"], name: "index_trans_on_processed_notifications_at"
+    t.index ["release_hold_on"], name: "index_trans_on_release_hold_on"
     t.index ["tp_book_id"], name: "index_trans_on_tp_book_id"
     t.index ["tp_id"], name: "index_trans_on_tp_id", unique: true
     t.index ["tp_type"], name: "index_trans_on_tp_type"
