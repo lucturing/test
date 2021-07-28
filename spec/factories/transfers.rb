@@ -21,6 +21,7 @@
 #  provider                        :string           not null
 #  service                         :string           not null
 #  source_ownership_overrider_type :string
+#  source_type                     :string
 #  status                          :string           default("hold"), not null
 #  to_type                         :string           not null
 #  tp_error                        :string
@@ -31,6 +32,7 @@
 #  creator_id                      :integer          not null
 #  from_id                         :integer          not null
 #  recurring_transfer_id           :integer
+#  source_id                       :integer
 #  source_ownership_overrider_id   :integer
 #  to_id                           :integer          not null
 #  tp_id                           :string
@@ -48,6 +50,7 @@
 #  index_transfers_on_processed_at                 (processed_at)
 #  index_transfers_on_provider                     (provider)
 #  index_transfers_on_recurring_transfer_id        (recurring_transfer_id)
+#  index_transfers_on_source_type_and_source_id    (source_type,source_id)
 #  index_transfers_on_status                       (status)
 #  index_transfers_on_to_id_and_to_type            (to_id,to_type)
 #  index_transfers_on_tp_id                        (tp_id)

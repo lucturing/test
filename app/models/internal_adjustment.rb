@@ -1,0 +1,56 @@
+# == Schema Information
+#
+# Table name: internal_adjustments
+#
+#  id                      :bigint           not null, primary key
+#  amount_in_cents         :integer          not null
+#  code                    :string           not null
+#  creator_type            :string           not null
+#  from_type               :string           not null
+#  idempotency_key         :string           not null
+#  processing_completed_at :datetime
+#  processing_initiated_at :datetime
+#  source_type             :string
+#  to_type                 :string           not null
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  creator_id              :integer          not null
+#  from_id                 :integer          not null
+#  source_id               :integer
+#  to_id                   :integer          not null
+#
+# Indexes
+#
+#  index_internal_adjustments_on_code                         (code)
+#  index_internal_adjustments_on_creator_type_and_creator_id  (creator_type,creator_id)
+#  index_internal_adjustments_on_from_type_and_from_id        (from_type,from_id)
+#  index_internal_adjustments_on_idempotency_key              (idempotency_key) UNIQUE
+#  index_internal_adjustments_on_source_type_and_source_id    (source_type,source_id)
+#  index_internal_adjustments_on_to_type_and_to_id            (to_type,to_id)
+#
+class InternalAdjustment < ApplicationRecord
+  LIST = %i[wire_fee wire_return account_close_charge_off].map(&:freeze)
+
+  belongs_to :creator, polymorphic: true
+  belongs_to :from, polymorphic: true
+  belongs_to :to, polymorphic: true
+  belongs_to :source, polymorphic: true, optional: true
+
+  validates_presence_of :amount_in_cents,
+                        :code,
+                        :creator_type,
+                        :creator_id,
+                        :idempotency_key,
+                        :from_type,
+                        :from_id,
+                        :to_type,
+                        :to_id
+
+  validates :amount_in_cents, numericality: { greater_than_or_equal_to: 0 }
+  validates :code, inclusion: LIST
+
+  def process
+    return false if processing_initiated_at || processing_completed_at
+    InternalAdjustments::Processor.new(ia: self).process
+  end
+end
