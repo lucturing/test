@@ -4,12 +4,13 @@ include GraphQL::TestHelpers
 describe Mutations::Admin::AdminEditCard do
   let(:admin) { create(:admin) }
   let(:account) { create(:account) }
+  let(:user) { account.users.first }
   let(:card_status) { 'unactivated' }
   let(:card) do
     create(
       :card,
       account: account,
-      user: account.users.first,
+      user: user,
       status: card_status,
       tp_id: 'abc123',
       bank_client: 'fbo'
@@ -45,7 +46,7 @@ describe Mutations::Admin::AdminEditCard do
       it 'returns an error if the card is from miser' do
         card.update(bank_client: 'miser')
         expect(
-          subject.resolve(id: card.id, pin: 1234, status: card_status)
+          subject.resolve(id: card.id, status: card_status)
         ).to eq OpenStruct.new(
              card: nil,
              errors: [
@@ -61,14 +62,16 @@ describe Mutations::Admin::AdminEditCard do
       context 'when editing status' do
         it 'changes an unactivated card to active' do
           allow_any_instance_of(Vault::Interfaces::Treasury::Card).to receive(
-            :update
-          ).with(id: card.tp_id, params: { status: 'active' }).and_return(
-            Vault::Responses::TreasuryPrime.new(
-              OpenStruct.new(
-                body: { data: { id: card.tp_id, status: 'active' } }.to_json
+              :update
+            )
+            .with(id: card.tp_id, params: { status: 'active' })
+            .and_return(
+              Vault::Responses::TreasuryPrime.new(
+                OpenStruct.new(
+                  body: { id: card.tp_id, status: 'active' }.to_json
+                )
               )
             )
-          )
           expect(
             subject.resolve(id: card.id, status: 'active')
           ).to eq OpenStruct.new(card: card.reload, errors: [])
@@ -79,14 +82,16 @@ describe Mutations::Admin::AdminEditCard do
         it 'changes an activated card to suspended' do
           card.update(status: 'active')
           allow_any_instance_of(Vault::Interfaces::Treasury::Card).to receive(
-            :update
-          ).with(id: card.tp_id, params: { status: 'suspended' }).and_return(
-            Vault::Responses::TreasuryPrime.new(
-              OpenStruct.new(
-                body: { data: { id: card.tp_id, status: 'suspended' } }.to_json
+              :update
+            )
+            .with(id: card.tp_id, params: { status: 'suspended' })
+            .and_return(
+              Vault::Responses::TreasuryPrime.new(
+                OpenStruct.new(
+                  body: { id: card.tp_id, status: 'suspended' }.to_json
+                )
               )
             )
-          )
           expect(
             subject.resolve(id: card.id, status: 'suspended')
           ).to eq OpenStruct.new(card: card.reload, errors: [])
@@ -97,14 +102,16 @@ describe Mutations::Admin::AdminEditCard do
         it 'changes an suspended card to active' do
           card.update(status: 'suspended')
           allow_any_instance_of(Vault::Interfaces::Treasury::Card).to receive(
-            :update
-          ).with(id: card.tp_id, params: { status: 'active' }).and_return(
-            Vault::Responses::TreasuryPrime.new(
-              OpenStruct.new(
-                body: { data: { id: card.tp_id, status: 'active' } }.to_json
+              :update
+            )
+            .with(id: card.tp_id, params: { status: 'active' })
+            .and_return(
+              Vault::Responses::TreasuryPrime.new(
+                OpenStruct.new(
+                  body: { id: card.tp_id, status: 'active' }.to_json
+                )
               )
             )
-          )
           expect(
             subject.resolve(id: card.id, status: 'active')
           ).to eq OpenStruct.new(card: card.reload, errors: [])
@@ -114,14 +121,16 @@ describe Mutations::Admin::AdminEditCard do
 
         it 'changes an active card to terminated' do
           allow_any_instance_of(Vault::Interfaces::Treasury::Card).to receive(
-            :update
-          ).with(id: card.tp_id, params: { status: 'terminated' }).and_return(
-            Vault::Responses::TreasuryPrime.new(
-              OpenStruct.new(
-                body: { data: { id: card.tp_id, status: 'terminated' } }.to_json
+              :update
+            )
+            .with(id: card.tp_id, params: { status: 'terminated' })
+            .and_return(
+              Vault::Responses::TreasuryPrime.new(
+                OpenStruct.new(
+                  body: { id: card.tp_id, status: 'terminated' }.to_json
+                )
               )
             )
-          )
 
           expect(
             subject.resolve(id: card.id, status: 'terminated', reason: 'stolen')
