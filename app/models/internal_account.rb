@@ -23,6 +23,10 @@
 #  index_internal_accounts_on_key          (key)
 #
 class InternalAccount < ApplicationRecord
+  def self.fees_account
+    find_by(key: 'zeta_fees')
+  end
+
   after_create :sync_ht
 
   def vault_client

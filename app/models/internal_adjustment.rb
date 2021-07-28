@@ -53,4 +53,12 @@ class InternalAdjustment < ApplicationRecord
     return false if processing_initiated_at || processing_completed_at
     InternalAdjustments::Processor.new(ia: self).process
   end
+
+  def in_processing?
+    processing_initiated_at.present?
+  end
+
+  def completed_processing?
+    processing_completed_at.present?
+  end
 end
