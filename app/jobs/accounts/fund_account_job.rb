@@ -9,21 +9,27 @@ module Accounts
     end
 
     def send_alerts(days_since_open:)
-      Account.not_demo.where(
-        created_at:
-          days_since_open.days.ago.beginning_of_day..days_since_open.days.ago
-            .end_of_day,
-        initially_funded_at: nil
-      ).map do |account|
-        next if Transfer.where(creator_id: account.user_ids).exists?
-        account.users.map do |user|
-          ActivityEvent.create(
-            event: 'account_not_yet_funded',
-            user: user,
-            meta: { id: account.id, days_since_open: days_since_open }
-          )
+      Account
+        .not_demo
+        .where(
+          created_at:
+            days_since_open.days.ago.beginning_of_day..days_since_open.days.ago
+              .end_of_day,
+          initially_funded_at: nil
+        )
+        .map do |account|
+          next if Transfer.where(creator_id: account.user_ids).exists?
+          account.users.map do |user|
+            ActivityEvent.create(
+              event: 'account_not_yet_funded',
+              user: user,
+              meta: {
+                id: account.id,
+                days_since_open: days_since_open
+              }
+            )
+          end
         end
-      end
     end
   end
 end
