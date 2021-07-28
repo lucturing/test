@@ -17,7 +17,19 @@ module FboMigration
 
       private
 
-      def error_message(e)
+      def beginning_status
+        status || BEGINNING_STATUS
+      end
+
+      def success_status
+        if status === FboPendingMigration.statuses[:partner_funding_started]
+          FboPendingMigration.statuses[:partner_funding_completed]
+        else
+          SUCCESS_STATUS
+        end
+      end
+
+      def error_message(_error)
         "Unable to migrate funding entities for user #{user.id}"
       end
 

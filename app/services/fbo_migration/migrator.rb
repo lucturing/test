@@ -31,7 +31,8 @@ module FboMigration
         when MIGRATE_FUNDING
           FboMigration::Migrators::Funding.new(
             user: user,
-            from_account: miser_account
+            from_account: miser_account,
+            status: status
           )
         when MOVE_MONEY
           FboMigration::Migrators::MoveMoney.new(

@@ -1,12 +1,13 @@
 module FboMigration
   module Migrators
     class Base
-      attr_reader :from_account, :to_account, :errors
+      attr_reader :from_account, :to_account, :errors, :status
 
-      def initialize(user: nil, from_account: nil, to_account: nil)
+      def initialize(user: nil, from_account: nil, to_account: nil, status: nil)
         @user = user
         @from_account = from_account || to_account.migrated_from
         @to_account = to_account || @from_account.migrated_to
+        @status = status
         @errors = []
       end
 
@@ -45,17 +46,25 @@ module FboMigration
           raise FboMigration::Error,
                 "User #{user.id} has not opted-in to FBO migration"
         end
-        user.fbo_pending_migration.update!(status: self.class::BEGINNING_STATUS)
+        user.fbo_pending_migration.update!(status: beginning_status)
       end
 
       def complete_migration_status_change
         if errors.blank?
-          user.fbo_pending_migration.update(status: self.class::SUCCESS_STATUS)
+          user.fbo_pending_migration.update(status: success_status)
         else
           [user, *user.partners].each do |p|
             p.fbo_pending_migration&.update(status: self.class::ERROR_STATUS)
           end
         end
+      end
+
+      def beginning_status
+        self.class::BEGINNING_STATUS
+      end
+
+      def success_status
+        self.class::SUCCESS_STATUS
       end
     end
   end

@@ -145,6 +145,22 @@ RSpec.describe FboMigration::Migrators::Funding do
           miser_goal.object_migration_to.reload
         end
 
+        context 'when requested status is partner_funding_started' do
+          subject do
+            described_class.new(
+              user: user,
+              from_account: miser_account,
+              status: 'partner_funding_started'
+            )
+          end
+
+          it 'sets the correct success status' do
+            expect { subject.process }.to(
+              change { migration.reload.status }.to('partner_funding_completed')
+            )
+          end
+        end
+
         context 'when partner has migrated their funding already' do
           before do
             described_class.new(user: user.partner, from_account: miser_account)
