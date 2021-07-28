@@ -19,7 +19,7 @@ container{style="background-color: #F8F8F8;"}
         | If you don't use direct deposit with Zeta, today's a great day to start! The funds 
         | that are direct deposited into your account are instantly available to you, 
         | so it's an easy way to fund your Zeta Joint Cards account. Plus,  
-        | when you set up direct deposit, you can even get paid up to 2 days early, depending on your employer.
+        | when you set up direct deposit, you can even get paid up to 2 days early<sup>#{'1'}</sup>, depending on your employer.
 
       p Got it? Let's go! 
 
@@ -35,6 +35,12 @@ container{style="background-color: #F8F8F8;"}
         | on what "moving your account" means for you. 
         | As always, if you have additional questions just reach out to your Zeta Concierce 
         | and we'll be more than happy to help walk you through the process.
+
+
+      p
+        | 1 - Early access to direct deposit funds depends on timing of payer's submission of deposits. 
+        | We generally post such deposits on the day they are received which may be up to 2 days earlier than the payer's 
+        | scheduled payment date.
 
       p 
         | Cheers,

@@ -143,24 +143,30 @@ class FboOptInMailer < ApplicationMailer
     )
   end
 
-  def upgrade_check_list(user:, team_name:)
+  def upgrade_checklist(user:, team_name:)
     @user = user
     @team_name = team_name
     @cutoff_date = Date.parse('2021-09-02')
+    @vendors = [
+      'Amazon',
+      'Verizon Wireless',
+      'Big Mortgage Company',
+      'PG&E Utilities'
+    ]
 
     if user.persisted? && user.is_a?(User)
       EmailLog.create(
         user: user,
         email: user.email,
         mailer_class: self.class.name,
-        mailer: 'upgrade_check_list'
+        mailer: 'upgrade_checklist'
       )
     end
-    headers['X-MC-Tags'] = 'fbo_upgrade_check_list'
+    headers['X-MC-Tags'] = 'fbo_upgrade_checklist'
     mail(
       to: user.delivery_email,
       from: 'Zeta Concierge <no-reply@askzeta.com>',
-      subject: 'Zeta Joint Cards Upgraqde Checklist'
+      subject: 'Zeta Joint Cards Upgrade Checklist'
     )
   end
 end
