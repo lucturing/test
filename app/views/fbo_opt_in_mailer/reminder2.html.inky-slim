@@ -2,8 +2,9 @@ container{style="background-color: #F8F8F8;"}
   = render partial: 'mailer_shared/logo_header'
   row
     columns
-      img{style="width: 138px;" src="https://d142whjg6dsdg2.cloudfront.net/product-update-images/512x512-10.png"}
       spacer{size="16"}
+      h1 Account Action Required
+      br
 
       p Hi #{@user.first_name},
 
@@ -32,7 +33,7 @@ container{style="background-color: #F8F8F8;"}
               | <img height="16px" width="16px" style="display: inline-block;" src="https://zeta-site-assets.s3.us-east-2.amazonaws.com/emoji/credit-card.png" /> 
               | </span>
               | Get your new Limited Edition Zeta cards: 
-            | Once the new accoutns are available, we'll drop you a note to let you know, 
+            | Once the new accounts are available, we'll drop you a note to let you know, 
             | and will ship your new Limited Edition cards.
         li
           p 
@@ -40,7 +41,7 @@ container{style="background-color: #F8F8F8;"}
               | <span aria-hidden="true" style="margin: -3px 2px;">
               | <img height="16px" width="16px" style="display: inline-block;" src="https://zeta-site-assets.s3.us-east-2.amazonaws.com/emoji/green-heart.png" /> 
               | </span>
-              | Live #Zetalife 
+              | Live #Zetalife and manage your money as a team:  
             | Enjoy the new features and functionality and please give us feedback so we can improve your Zeta experience.
 
       p 
