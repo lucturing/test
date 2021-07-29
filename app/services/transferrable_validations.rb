@@ -82,7 +82,6 @@ module TransferrableValidations
   end
 
   def book_transfer?
-    return true if obj.internal_book? || obj.external_book?
-    false
+    obj.internal_book? || obj.external_book?
   end
 end

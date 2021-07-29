@@ -20,7 +20,8 @@ module FboMigration
       end
 
       def money_already_moved?
-        !IdempotencyKey.create(key: key, location: self.class.name).persisted?
+        IdempotencyKey.create(key: key, location: self.class.name)
+        false
       rescue ActiveRecord::RecordNotUnique
         true
       end
