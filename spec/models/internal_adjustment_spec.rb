@@ -31,5 +31,76 @@
 require 'rails_helper'
 
 RSpec.describe InternalAdjustment, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:ia) do
+    build(
+      :internal_adjustment,
+      from: create(:internal_account),
+      to: create(:account),
+      amount_in_cents: 3000,
+      code: 'wire_fee'
+    )
+  end
+
+  describe '::LIST' do
+    it 'contains the expected values' do
+      expect(InternalAdjustment::LIST).to eq %w[
+           wire_fee
+           wire_return
+           account_close_charge_off
+         ]
+    end
+  end
+
+  describe '#process' do
+    it 'doesnt do anything if its already in processing' do
+      expect(ia).to receive(:in_processing?).and_return true
+      expect(InternalAdjustments::Processor).to_not receive(:new)
+      ia.process
+    end
+
+    it 'doesnt do anything if its already completed processing' do
+      expect(ia).to receive(:completed_processing?).and_return true
+      expect(InternalAdjustments::Processor).to_not receive(:new)
+      ia.process
+    end
+
+    it 'calls to the processor to do its thang' do
+      iap = InternalAdjustments::Processor.new(ia: ia)
+      expect(iap).to receive(:process)
+      expect(InternalAdjustments::Processor).to receive(:new).with(
+        ia: ia
+      ).and_return iap
+      ia.process
+    end
+  end
+
+  describe '#in_processing?' do
+    it 'returns false if its not currently in processing' do
+      expect(ia.in_processing?).to eq false
+    end
+
+    it 'returns true if its in processing' do
+      ia.update(processing_initiated_at: Time.current)
+      expect(ia.in_processing?).to eq true
+    end
+
+    it 'returns false if it has completed processing' do
+      ia.update(
+        processing_initiated_at: Time.current,
+        processing_completed_at: Time.current
+      )
+      expect(ia.in_processing?).to eq false
+    end
+  end
+
+  describe '#completed_processing?' do
+    it 'returns false if its not completed' do
+      expect(ia.in_processing?).to eq false
+    end
+
+    it 'returns true if it is completed' do
+      ia.update(processing_completed_at: Time.current)
+      expect(ia.in_processing?).to eq false
+    end
+  end
 end

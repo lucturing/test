@@ -16,6 +16,7 @@
 #  mask                          :string
 #  name                          :string
 #  name_on_account               :string           not null
+#  payment_method                :string           default("ach")
 #  plaid_access_token            :string
 #  plaid_identity_names          :string
 #  plaid_institution_name        :string
@@ -47,6 +48,7 @@
 #  index_counterparties_on_identity_passed                (identity_passed)
 #  index_counterparties_on_last_balance_updates_at        (last_balance_updates_at)
 #  index_counterparties_on_linked                         (linked)
+#  index_counterparties_on_payment_method                 (payment_method)
 #  index_counterparties_on_plaid_access_token             (plaid_access_token)
 #  index_counterparties_on_plaid_account_id               (plaid_account_id)
 #  index_counterparties_on_plaid_verification_expired_at  (plaid_verification_expired_at)

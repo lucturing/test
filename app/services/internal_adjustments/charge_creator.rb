@@ -11,28 +11,18 @@ module InternalAdjustments
       build
     end
 
-    def build
-      @ia =
-        InternalAdjustment.new(
-          source: source,
-          from: InternalAccount.fees_account,
-          to: source.account,
-          amount_in_cents: chargable_amount,
-          creator: creator,
-          code: type_code,
-          idempotency_key: generated_idempotency_key
-        )
-    end
-
     def process
       unless ia.from.present?
-        @errors << { from: 'Zeta operational account is not configured' }
+        @errors << {
+          field: 'from',
+          error: 'Zeta operational account is not configured'
+        }
       end
       unless ia.amount_in_cents > 0
-        @errors << { amount_in_cents: 'Amount is invalid' }
+        @errors << { field: 'amount_in_cents', error: 'Amount is invalid' }
       end
 
-      return false unless errors.empty?
+      return nil unless errors.empty?
 
       if ia.save
         return ia
@@ -51,16 +41,27 @@ module InternalAdjustments
       FEES[type_code] || 0
     end
 
-    def generated_idempotency_key
-      "#{ia.code}-#{source.class}-#{source.id}"
+    def type_code
+      @type_code ||= source.is_a?(Transfer) && source.wire? ? :wire_fee : nil
     end
 
-    def type_code
-      if source.is_a?(Transfer) && source.respond_to?(:wire?) && source.wire?
-        :wire_fee
-      else
-        nil
-      end
+    private
+
+    def build
+      @ia =
+        InternalAdjustment.new(
+          source: source,
+          from: InternalAccount.fees_account,
+          to: source.account,
+          amount_in_cents: chargable_amount,
+          creator: creator,
+          code: type_code,
+          idempotency_key: ikey
+        )
+    end
+
+    def ikey
+      @ikey ||= "#{type_code}-#{source.class}-#{source.id}"
     end
   end
 end

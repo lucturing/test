@@ -13,7 +13,11 @@ module Transfers
 
     def determination
       if involves_counterparty?
-        Transfer::ACH_KEY
+        if is_wire?
+          Transfer::WIRE_KEY
+        elsif is_ach?
+          Transfer::ACH_KEY
+        end
       elsif cross_account? || internal_adjustment?
         Transfer::BOOK_KEY
       elsif internal_only?
@@ -21,6 +25,16 @@ module Transfers
       else
         nil
       end
+    end
+
+    # wires ONLY go from our account out to the wire network, not inbound
+    def is_wire?
+      from.is_a?(Account) && to.is_a?(Counterparty) && to.wire?
+    end
+
+    def is_ach?
+      (from.is_a?(Counterparty) && from.ach?) ||
+        (to.is_a?(Counterparty) && to.ach?)
     end
 
     def internal_adjustment?

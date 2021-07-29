@@ -29,7 +29,7 @@
 #  index_internal_adjustments_on_to_type_and_to_id            (to_type,to_id)
 #
 class InternalAdjustment < ApplicationRecord
-  LIST = %i[wire_fee wire_return account_close_charge_off].map(&:freeze)
+  LIST = %w[wire_fee wire_return account_close_charge_off].map(&:freeze)
 
   belongs_to :creator, polymorphic: true
   belongs_to :from, polymorphic: true
@@ -50,12 +50,12 @@ class InternalAdjustment < ApplicationRecord
   validates :code, inclusion: LIST
 
   def process
-    return false if processing_initiated_at || processing_completed_at
+    return false if in_processing? || completed_processing?
     InternalAdjustments::Processor.new(ia: self).process
   end
 
   def in_processing?
-    processing_initiated_at.present?
+    processing_initiated_at.present? && !completed_processing?
   end
 
   def completed_processing?

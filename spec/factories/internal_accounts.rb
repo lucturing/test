@@ -24,12 +24,13 @@
 #
 FactoryBot.define do
   factory :internal_account do
-    bank_client { "MyString" }
-    key { "MyString" }
-    purpose { "MyString" }
-    mask { "MyString" }
-    active { false }
-    last_current_balance_in_cents { 1 }
-    last_available_balance_in_cents { 1 }
+    bank_client { 'fbo' }
+    key { 'zeta_fees' }
+    purpose { 'To charge fees' }
+    mask { '0100' }
+    active { true }
+    last_current_balance_in_cents { 10_000 }
+    last_available_balance_in_cents { 10_000 }
+    external_id { 'acct_123456' }
   end
 end

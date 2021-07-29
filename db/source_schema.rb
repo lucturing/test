@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_07_28_161347) do
+ActiveRecord::Schema.define(version: 2021_07_29_154330) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -651,6 +651,7 @@ ActiveRecord::Schema.define(version: 2021_07_28_161347) do
     t.string "email"
     t.string "context", default: "transfer", null: false
     t.integer "account_id"
+    t.string "payment_method", default: "ach"
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
     t.index ["context"], name: "index_counterparties_on_context"
@@ -659,6 +660,7 @@ ActiveRecord::Schema.define(version: 2021_07_28_161347) do
     t.index ["identity_passed"], name: "index_counterparties_on_identity_passed"
     t.index ["last_balance_updates_at"], name: "index_counterparties_on_last_balance_updates_at"
     t.index ["linked"], name: "index_counterparties_on_linked"
+    t.index ["payment_method"], name: "index_counterparties_on_payment_method"
     t.index ["plaid_access_token"], name: "index_counterparties_on_plaid_access_token"
     t.index ["plaid_account_id"], name: "index_counterparties_on_plaid_account_id"
     t.index ["plaid_verification_expired_at"], name: "index_counterparties_on_plaid_verification_expired_at"

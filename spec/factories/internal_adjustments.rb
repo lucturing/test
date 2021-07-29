@@ -30,15 +30,11 @@
 #
 FactoryBot.define do
   factory :internal_adjustment do
-    creator_type { "MyString" }
-    creator_id { 1 }
-    from_type { "MyString" }
-    from_id { 1 }
-    to_type { "MyString" }
-    to_id { 1 }
-    code { "MyString" }
-    amount_in_cents { 1 }
-    source_type { "MyString" }
-    source_id { 1 }
+    creator { Admin.system_account }
+    from { InternalAccount.fees_account }
+    to { create(:account) }
+    code { 'wire_fee' }
+    amount_in_cents { 3000 }
+    idempotency_key { SecureRandom.hex }
   end
 end

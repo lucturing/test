@@ -21,11 +21,15 @@ module Transfers
           status: 'canceled',
           processed_at: transfer.processed_at || Time.now.utc
         )
-        ActivityEvent.create(
-          user: transfer.creator,
-          event: Activity::Transfers::Canceled::EVENT,
-          meta: { id: transfer.id }
-        )
+        if transfer.creator.is_a?(User)
+          ActivityEvent.create(
+            user: transfer.creator,
+            event: Activity::Transfers::Canceled::EVENT,
+            meta: {
+              id: transfer.id
+            }
+          )
+        end
       end
     end
   end

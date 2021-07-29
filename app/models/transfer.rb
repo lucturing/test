@@ -61,6 +61,7 @@ class Transfer < ApplicationRecord
   include Transferrable
   include Migratable
 
+  PROCESSABLE_TYPES = %w[Subaccount Goal Counterparty Account InternalAccount]
   CANCELED_STATUS = 'canceled'
   SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
   DEFAULT_SERVICE = 'standard'
@@ -119,6 +120,10 @@ class Transfer < ApplicationRecord
       .or(Transfer.where(from_type: 'Counterparty', to: account.goals))
       .where(status: %w[pending sent])
       .where('completion_estimate > ?', Date.today)
+  end
+
+  def from_internal_adjustment?
+    source && source.is_a?(InternalAdjustment)
   end
 
   def valid_provider?
@@ -263,6 +268,7 @@ class Transfer < ApplicationRecord
 
   def notify_creator_partner
     return if skip_notifications
+    return if from_internal_adjustment?
     return unless persisted?
     return unless creator.partner && !internal_book?
 
@@ -279,6 +285,7 @@ class Transfer < ApplicationRecord
   end
 
   def run_predictions
+    return false if from_internal_adjustment?
     return false unless completion_estimate
     return false if internal_book? && process_now
     amount_type =
