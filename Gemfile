@@ -50,6 +50,7 @@ gem 'wicked_pdf'
 gem 'will_paginate'
 gem 'redis-mutex'
 gem 'store_base_sti_class'
+gem 'mock_redis'
 
 group :development, :test do
   gem 'annotate'
@@ -68,7 +69,6 @@ group :development, :test do
   gem 'guard-rspec'
   gem 'listen'
   gem 'pre-commit', require: false
-  gem 'prettier'
   gem 'pry-byebug'
   gem 'pry-rails'
   gem 'rspec-rails'

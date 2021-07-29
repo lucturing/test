@@ -1,0 +1,126 @@
+RSpec.shared_context 'vault client', shared_context: :metadata do
+  let(:vault_client) do
+    instance_double(
+      'Vault::Client',
+      person_application_api:
+        instance_double(
+          'Vault::Interfaces::Treasury::PersonApplication',
+          create: pa_create_response
+        ),
+      apply_api:
+        instance_double(
+          'Vault::Interfaces::Treasury::Apply',
+          create: apply_create_response,
+          get: apply_get_response
+        ),
+      account_api:
+        instance_double(
+          'Vault::Interfaces::Treasury::Account',
+          get: account_get_response
+        ),
+      card_api:
+        instance_double(
+          'Vault::Interfaces::Treasury::Card',
+          create: card_create_response
+        )
+    )
+  end
+
+  let(:pa_create_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new({ status: 200, body: { id: SecureRandom.hex }.to_json })
+    )
+  end
+
+  let(:apply_create_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        {
+          status: 200,
+          body: {
+            id: 'tp-account-app-id',
+            status:
+              if defined?(tp_apply_status)
+                tp_apply_status
+              else
+                Treasury::Utils::APPROVED_STATUS
+              end,
+            account_id:
+              defined?(tp_account_id) ? tp_account_id : 'tp-account-id',
+            bankdata: {
+              'kyc_person_status' => 'pending'
+            }
+          }.to_json
+        }
+      )
+    )
+  end
+
+  let(:apply_get_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        {
+          status: 200,
+          body: {
+            id: 'tp-account-app-id',
+            status:
+              if defined?(tp_apply_status)
+                tp_apply_status
+              else
+                Treasury::Utils::APPROVED_STATUS
+              end,
+            account_id:
+              defined?(tp_account_id) ? tp_account_id : 'tp-account-id',
+            bankdata: {
+              'kyc_person_status' => Treasury::Utils::APPROVED_STATUS
+            }
+          }.to_json
+        }
+      )
+    )
+  end
+
+  let(:account_get_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        {
+          status: 200,
+          body: {
+            id: 'tp-account-id',
+            status: 'approved',
+            account_id: 'tp-account-id',
+            account_number: '12345678910',
+            name: 'Bananas McClane',
+            available_balance: 0,
+            funded: false,
+            locked: false,
+            account_type: 'joint-checking',
+            bankdata: {
+              'kyc_person_status' => Treasury::Utils::APPROVED_STATUS
+            }
+          }.to_json
+        }
+      )
+    )
+  end
+
+  let(:card_create_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        status: 200,
+        body: {
+          id: SecureRandom.hex,
+          status: 'issued',
+          last4: '1234',
+          pin_is_set: false
+        }.to_json
+      )
+    )
+  end
+
+  before { allow(Vault::Client).to receive(:new).and_return(vault_client) }
+end
+
+RSpec.configure do |config|
+  config.include_context 'vault client', include_vault_client: true
+end

@@ -53,7 +53,6 @@ RSpec.describe Accounts::Updater do
 
   describe '#process' do
     subject { described_class.new(account: account) }
-    let!(:system_account) { create(:system_account_admin) }
 
     it 'gets balance data from the treasury adapter' do
       allow_any_instance_of(Transactions::Sync).to receive(
@@ -106,7 +105,6 @@ RSpec.describe Accounts::Updater do
     end
 
     context 'an account pending closure' do
-      let(:system_account) { create(:system_account_admin) }
       before do
         allow_any_instance_of(Accounts::Holds).to receive(:refresh)
         allow_any_instance_of(Transactions::Sync).to receive(
@@ -127,7 +125,8 @@ RSpec.describe Accounts::Updater do
           Accounts::Closer.new(account: account, by: Admin.system_account)
         expect(closer).to receive(:mark_closed)
         expect(Accounts::Closer).to receive(:new).with(
-          account: account, by: Admin.system_account
+          account: account,
+          by: Admin.system_account
         ).and_return closer
         subject.process(force_refresh: false)
       end

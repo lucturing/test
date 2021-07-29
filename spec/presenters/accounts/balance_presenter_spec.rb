@@ -5,13 +5,17 @@ RSpec.describe Accounts::BalancePresenter do
   let(:goal) do
     create(
       :goal,
-      account: account, user_ids: account.user_ids, creator: account.users.first
+      account: account,
+      user_ids: account.user_ids,
+      creator: account.users.first
     )
   end
   let(:goal2) do
     create(
       :goal,
-      account: account, user_ids: account.user_ids, creator: account.users.first
+      account: account,
+      user_ids: account.user_ids,
+      creator: account.users.first
     )
   end
   let!(:upcoming_bp) do
@@ -26,7 +30,8 @@ RSpec.describe Accounts::BalancePresenter do
       bill_counterparty:
         create(
           :bill_counterparty,
-          creator: account.users.first, account: account
+          creator: account.users.first,
+          account: account
         )
     )
   end
@@ -69,7 +74,8 @@ RSpec.describe Accounts::BalancePresenter do
       bill_counterparty:
         create(
           :bill_counterparty,
-          creator: account.users.first, account: account
+          creator: account.users.first,
+          account: account
         )
     )
   end
@@ -79,16 +85,15 @@ RSpec.describe Accounts::BalancePresenter do
   before do
     allow(account).to receive(:available_balance).and_return 100_000
     allow(account).to receive(:current_balance).and_return 120_000
-    source = create(:system_account_admin)
     goal.ledger_items.create!(
       credit_amount_in_cents: 50_000,
       ending_balance_in_cents: 50_000,
-      source: source
+      source: Admin.system_account
     )
     goal2.ledger_items.create!(
       credit_amount_in_cents: 35_000,
       ending_balance_in_cents: 35_000,
-      source: source
+      source: Admin.system_account
     )
     allow(account).to receive(:goals).and_return(
       Goal.where(id: [goal.id, goal2.id])
@@ -136,13 +141,15 @@ RSpec.describe Accounts::BalancePresenter do
     end
 
     it 'returns 0 if the checking balance is 0' do
-      expect(subject).to receive(:checking_balance).at_least(1)
+      expect(subject).to receive(:checking_balance)
+        .at_least(1)
         .times.and_return 0
       expect(subject.bill_reserve_balance).to eq 0
     end
 
     it 'returns 0 if the checking balance is in overdraft' do
-      expect(subject).to receive(:checking_balance).at_least(1)
+      expect(subject).to receive(:checking_balance)
+        .at_least(1)
         .times.and_return -100
       expect(subject.bill_reserve_balance).to eq 0
     end
@@ -152,15 +159,18 @@ RSpec.describe Accounts::BalancePresenter do
     end
 
     it 'returns the max target amount if the checking balance is equal to the target' do
-      expect(subject).to receive(:bill_reserve_target_balance).at_least(1)
+      expect(subject).to receive(:bill_reserve_target_balance)
+        .at_least(1)
         .times.and_return 50_000
-      expect(subject).to receive(:checking_balance).at_least(1)
+      expect(subject).to receive(:checking_balance)
+        .at_least(1)
         .times.and_return 50_000
       expect(subject.bill_reserve_balance).to eq 50_000
     end
 
     it 'returns the partial amount of the target of the bill reserve if the checking is less than' do
-      expect(subject).to receive(:checking_balance).at_least(1)
+      expect(subject).to receive(:checking_balance)
+        .at_least(1)
         .times.and_return 100
       expect(subject.bill_reserve_target_balance).to eq 234
       expect(subject.bill_reserve_balance).to eq 100

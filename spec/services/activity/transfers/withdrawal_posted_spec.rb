@@ -15,7 +15,11 @@ RSpec.describe Activity::Transfers::WithdrawalPosted do
 
   let(:event) do
     ActivityEvent.new(
-      user: user, event: described_class::EVENT, meta: { id: transfer.id }
+      user: user,
+      event: described_class::EVENT,
+      meta: {
+        id: transfer.id
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -34,6 +38,7 @@ RSpec.describe Activity::Transfers::WithdrawalPosted do
       let(:title) { 'Withdrawal from Available to Spend' }
       let(:body) { "-$10.00 \nNov 8th" }
       let(:meta) { event.meta.merge(grouping: 'transfers') }
+      let(:no_rollup) { true }
     end
 
     context 'when from a goal' do
@@ -42,6 +47,7 @@ RSpec.describe Activity::Transfers::WithdrawalPosted do
         let(:title) { 'Withdrawal from Vacation' }
         let(:body) { "-$10.00 \nNov 8th" }
         let(:meta) { event.meta.merge(grouping: 'transfers') }
+        let(:no_rollup) { true }
       end
     end
   end

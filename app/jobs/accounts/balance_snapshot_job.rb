@@ -7,9 +7,12 @@ module Accounts
         account = Account.find_by(id: account_id)
         Accounts::BalanceSnapshotter.new(account: account).capture if account
       else
-        Account.select(:id).map do |a|
-          Accounts::BalanceSnapshotJob.perform_later(account_id: a.id)
-        end
+        Account
+          .not_closed
+          .select(:id)
+          .map do |a|
+            Accounts::BalanceSnapshotJob.perform_later(account_id: a.id)
+          end
       end
     end
   end

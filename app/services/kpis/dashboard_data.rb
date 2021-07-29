@@ -15,6 +15,7 @@ module Kpis
         apps_rejected_ct: apps_rejected.count,
         apps_manually_reviewed_ct: apps_manually_reviewed.count,
         cards_created_ct: cards_created.count,
+        card_spend_value: card_spend_value,
         active_accounts_ct: active_accounts.count,
         currently_funded_account_ct: currently_funded_accounts.count,
         currently_funded_account_perc: currently_funded_accounts_perc,
@@ -52,6 +53,11 @@ module Kpis
     # Cards Metrics
     def cards_created
       @cards_created ||= Card.not_demo.where(created_at: range_start..range_end)
+    end
+
+    def card_spend_value
+      @card_spend_value ||=
+        trans_in_range.from_card.sum(:amount_in_cents).to_i.abs
     end
 
     # Accounts Metrics

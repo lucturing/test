@@ -30,17 +30,17 @@
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
 #  account_id                    :integer
+#  archived_tp_id                :string
 #  creator_id                    :integer          not null
 #  deleted_by_id                 :integer
-#  original_object_id            :integer
 #  plaid_account_id              :string
 #  plaid_institution_id          :string
 #  plaid_webhook_id              :string
-#  tp_id                         :string
 #
 # Indexes
 #
 #  index_counterparties_on_account_id                     (account_id)
+#  index_counterparties_on_archived_tp_id                 (archived_tp_id)
 #  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
 #  index_counterparties_on_deleted_at                     (deleted_at)
@@ -50,14 +50,13 @@
 #  index_counterparties_on_plaid_access_token             (plaid_access_token)
 #  index_counterparties_on_plaid_account_id               (plaid_account_id)
 #  index_counterparties_on_plaid_verification_expired_at  (plaid_verification_expired_at)
-#  index_counterparties_on_tp_id                          (tp_id)
 #
 
 require 'rails_helper'
 
 RSpec.describe Counterparty, type: :model do
   let(:account) { create(:account) }
-  let(:user) { create(:user) }
+  let(:user) { account.users.first }
   let!(:cp) { create(:counterparty, creator: user) }
 
   describe '#after_save' do
@@ -71,7 +70,7 @@ RSpec.describe Counterparty, type: :model do
 
     it 'instruments a FUNDING_OPTIONS_UPDATED event' do
       expect(message_handler).to receive(:handle).with(
-        OpenStruct.new(account_id: cp.account.id)
+        OpenStruct.new(account_id: account.id, user_id: user.id)
       )
       cp.update!(name: 'New name')
     end
@@ -103,11 +102,6 @@ RSpec.describe Counterparty, type: :model do
         plaid_access_token: 'abc123',
         plaid_verification_expired_at: 1.day.ago
       )
-      expect(Counterparty.eligible_for_ach_update).to be_empty
-    end
-
-    it 'doesnt return counterparties that have a tp_id' do
-      cp.update(linked: true, plaid_access_token: 'abc123', tp_id: '123')
       expect(Counterparty.eligible_for_ach_update).to be_empty
     end
   end
@@ -194,11 +188,11 @@ RSpec.describe Counterparty, type: :model do
 
   describe '#usable?' do
     it 'returns false if there is no tp_id' do
+      cp.external_keys.destroy_all
       expect(cp.usable?).to eq false
     end
 
     it 'returns true if there is a tp_id' do
-      cp.tp_id = 'abc123'
       expect(cp.usable?).to eq true
     end
   end
@@ -239,7 +233,7 @@ RSpec.describe Counterparty, type: :model do
   end
 
   describe '#all_transfers' do
-    let(:goal) { create(:goal, account: cp.account, creator: cp.creator) }
+    let(:goal) { create(:goal, account: account, creator: cp.creator) }
     let!(:from_transfer) do
       create(
         :transfer,
@@ -294,11 +288,6 @@ RSpec.describe Counterparty, type: :model do
       expect(cp).to receive(:all_transfers).and_return [transfer]
       expect(transfer).to receive(:enqueue)
       cp.process_holds
-    end
-
-    it 'is called when the tp_id is updated' do
-      expect(cp).to receive(:process_holds)
-      cp.update(tp_id: 'abc123')
     end
 
     it 'returns false if the cp is made unusable' do

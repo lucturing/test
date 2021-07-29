@@ -2,11 +2,16 @@ module Cards
   class IssuanceRecorder
     REPLACEMENT_THROTTLE_MINUTES = 3
 
-    attr_reader :user, :account, :errors
+    attr_reader :user,
+                :account,
+                :errors,
+                :skip_notifications,
+                :card_issue_record
 
-    def initialize(user:, account:)
+    def initialize(user:, account:, skip_notifications: false)
       @user = user
       @account = account
+      @skip_notifications = skip_notifications
       @errors = []
     end
 
@@ -25,11 +30,10 @@ module Cards
         return false
       end
 
-      owner_id = user.owner_id_for_account(account)
       if owner_id.nil?
         Users::OwnerSync.new(account: account, user: user).process
         @user = user.reload
-        owner_id = user.owner_id_for_account(account)
+        @owner_id = user.owner_id_for_account(account)
       end
 
       unless owner_id.present?
@@ -37,24 +41,13 @@ module Cards
         return false
       end
 
-      CardIssueRecord.create(
-        account: account,
-        user: user,
-        idempotency_key: issuance_idempotency_key(owner_id: owner_id, count: 0),
-        card_product:
-          if account.bank_client == Vault::Client::TP_FBO_KEY
-            CardProduct.default_fbo_card_product
-          else
-            nil
-          end
-      )
+      create_card_issue_record
     end
 
     def issue_new_card
       if Card
            .where(account_id: account.id, user: user)
-           .where
-           .not(status: 'terminated')
+           .where.not(status: 'terminated')
            .exists?
         @errors << { user: 'Already has an active card for this account' }
         return false
@@ -74,31 +67,39 @@ module Cards
         return false
       end
 
-      owner_id = user.owner_id_for_account(account)
       unless owner_id
         @errors << { user: 'Does not have a valid owner ID to issue a card to' }
         notify_slack_of_owner_issue
         return false
       end
 
-      CardIssueRecord.create(
-        account: account,
-        user: user,
-        idempotency_key:
-          issuance_idempotency_key(
-            owner_id: owner_id,
-            count: CardIssueRecord.where(account: account, user: user).count
-          ),
-        card_product:
-          if account.bank_client == Vault::Client::TP_FBO_KEY
-            CardProduct.default_fbo_card_product
-          else
-            nil
-          end
+      create_card_issue_record(
+        count: CardIssueRecord.where(account: account, user: user).count
       )
     end
 
     private
+
+    def owner_id
+      @owner_id ||= user.owner_id_for_account(account)
+    end
+
+    def create_card_issue_record(count: 0)
+      @card_issue_record =
+        CardIssueRecord.create(
+          account: account,
+          user: user,
+          skip_notifications: skip_notifications,
+          idempotency_key:
+            issuance_idempotency_key(owner_id: owner_id, count: count),
+          card_product:
+            if account.bank_client == Vault::Client::TP_FBO_KEY
+              CardProduct.default_fbo_card_product
+            else
+              nil
+            end
+        )
+    end
 
     def notify_slack_of_owner_issue
       SlackNotifier.send(

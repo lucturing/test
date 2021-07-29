@@ -30,7 +30,6 @@
 #  account_id                      :integer
 #  creator_id                      :integer          not null
 #  from_id                         :integer          not null
-#  original_object_id              :integer
 #  recurring_transfer_id           :integer
 #  source_ownership_overrider_id   :integer
 #  to_id                           :integer          not null
@@ -279,8 +278,7 @@ RSpec.describe Transfer, type: :model do
 
   describe '#internal_book?' do
     it 'returns true if the provider is zeta_book' do
-      expect(subject).to receive(:provider)
-        .at_least(1)
+      expect(subject).to receive(:provider).at_least(1)
         .times.and_return 'zeta_book'
       expect(subject.internal_book?).to eq true
     end
@@ -340,9 +338,7 @@ RSpec.describe Transfer, type: :model do
       expect(subject.disbursements.first.creator).to eq user
       expect(subject.disbursements.first.effects).to eq [
            {
-             'to_id' => goal.id,
-             'to_type' => 'Goal',
-             'amount_in_cents' => 2500
+             'to_id' => goal.id, 'to_type' => 'Goal', 'amount_in_cents' => 2500
            }
          ]
     end

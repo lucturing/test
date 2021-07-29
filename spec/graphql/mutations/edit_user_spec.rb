@@ -34,11 +34,68 @@ describe Mutations::EditUser do
           mailing_city: 'Saratoga',
           mailing_state: 'New York',
           mailing_street_address_1: '456 Lake Drive',
-          mailing_zipcode: '12486',
-          for_fbo_opt_in: true
+          for_fbo_opt_in: true,
+          mailing_zipcode: '12486'
         }
       end
+
+      context 'submitting ssn' do
+        let(:ssn) { '123456789' }
+        let(:response) { subject.resolve(ssn: ssn) }
+
+        it 'sets the SSN fields correctly' do
+          expect { response }.to(
+            change do
+                [
+                  user.profile.decrypted_ssn(decrypter: user),
+                  user.profile.ssn_token,
+                  user.profile.ssn_last_4
+                ]
+              end
+              .from([nil, nil, nil])
+              .to([ssn, nil, '6789'])
+          )
+        end
+      end
+
+      context 'using ssn token' do
+        let(:token) { 'tkn_lolhiitsamemario' }
+        let(:last_4) { '0123' }
+        let(:response) { subject.resolve(ssn_token: token, ssn_last_4: last_4) }
+
+        it 'sets the SSN fields correctly' do
+          expect { response }.to(
+            change do
+                [
+                  user.profile.decrypted_ssn(decrypter: user),
+                  user.profile.ssn_token,
+                  user.profile.ssn_last_4
+                ]
+              end
+              .from([nil, nil, nil])
+              .to([nil, token, last_4])
+          )
+        end
+      end
+
       context 'FBO opt-in' do
+        let(:args) do
+          {
+            date_of_birth: '1976-06-27',
+            ssn_token: 'tkn_12345abcdefg',
+            ssn_last_4: '1234',
+            city: 'Brooklyn',
+            state: 'New York',
+            street_address_1: '123 Main St',
+            street_address_2: 'Apt 100',
+            zipcode: '10010',
+            mailing_city: 'Saratoga',
+            mailing_state: 'New York',
+            mailing_street_address_1: '456 Lake Drive',
+            mailing_zipcode: '12486',
+            for_fbo_opt_in: true
+          }
+        end
         let(:response) { subject.resolve(args) }
         let(:opt_in) do
           instance_double('FboMigration::OptIn', process: true, errors: [])
@@ -80,10 +137,17 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes firstName],
                  message:
-                   'Sorry, we only allow letters or a - in your first name.'
+                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
                }
              ]
            )
+      end
+
+      it 'allows an apostrophe in the first and last name' do
+        response = subject.resolve(first_name: "H'an", last_name: "S'olo")
+        expect(response.errors).to eq []
+        expect(response.user.first_name).to eq "H'an"
+        expect(response.user.last_name).to eq "S'olo"
       end
 
       it 'raises an error when the last name is invalid' do
@@ -95,7 +159,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes lastName],
                  message:
-                   'Sorry, we only allow letters or a - in your last name.'
+                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
                }
              ]
            )
@@ -138,7 +202,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes firstName],
                  message:
-                   'Sorry, we only allow letters or a - in your first name.'
+                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
                }
              ]
            )
@@ -154,7 +218,7 @@ describe Mutations::EditUser do
                {
                  path: %w[attributes lastName],
                  message:
-                   'Sorry, we only allow letters or a - in your last name.'
+                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
                }
              ]
            )
@@ -162,16 +226,47 @@ describe Mutations::EditUser do
         expect(pfm_user.last_name).to_not eq 'Zeta 1'
       end
 
-      it 'wont update the pfm_user with blank values' do
-        args = { email: '', first_name: '', last_name: '', phone_number: '' }
+      it 'disallows team names with an empty string' do
+        expect(subject.resolve(team_name: ' ')).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes teamName],
+                 message: 'Sorry, your team name must be entered.'
+               }
+             ]
+           )
+      end
 
-        args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
-        expect(subject.resolve(args)).to eq OpenStruct.new(
+      it 'wont update the pfm_user with blank values' do
+        expect(subject.resolve(email: '')).to eq OpenStruct.new(
              user: user,
              errors: []
            )
-        pfm_user.reload
-        args.map { |k, v| expect(pfm_user.send(k)).to_not eq v }
+        expect(subject.resolve(phone_number: '')).to eq OpenStruct.new(
+             user: user,
+             errors: []
+           )
+        expect(subject.resolve(first_name: '')).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes firstName],
+                 message:
+                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+               }
+             ]
+           )
+        expect(subject.resolve(last_name: '')).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes lastName],
+                 message:
+                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+               }
+             ]
+           )
       end
 
       it 'wont update the pfm_user with null values' do

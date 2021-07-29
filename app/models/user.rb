@@ -133,7 +133,6 @@ class User < ApplicationRecord
   before_create :set_cohort
   after_create :set_pfm_flag
   after_save :touch_analytics
-  after_save :sync_team, if: :saved_change_to_team_name?
 
   ADMINS = {
     kevin: 'kevin@askzeta.com',
@@ -173,8 +172,7 @@ class User < ApplicationRecord
   def owner_id_for_account(account)
     account_ownerships
       .where(account: account)
-      .where
-      .not(tp_owner_id: nil)
+      .where.not(tp_owner_id: nil)
       .order(:created_at)
       .last
       &.tp_owner_id
@@ -521,25 +519,21 @@ class User < ApplicationRecord
     pfm_user&.claimed_on && pfm_user&.claimed_on < created_at ? 'MM' : 'JC'
   end
 
-  def sync_team
-    # TODO: Need to rework this once team name is not stored on user
-    if team_name.present?
-      Teams::Upserter.new(
-        teams.first,
-        name: team_name,
-        accounts: [main_account].compact,
-        members: main_account&.users || [],
-        creator: self
-      ).upsert
-    end
-  end
-
   def requires_fbo_opt_in
     unless features.include?('fbo_opt_in') && accounts.miser.present?
       return false
     end
 
-    !fbo_pending_migration&.complete?
+    !fbo_pending_migration&.opt_in_complete?
+  end
+
+  def requires_fbo_migration
+    unless features.include?('fbo_migration') && !accounts.miser.count.zero?
+      return false
+    end
+
+    !requires_fbo_opt_in && !accounts.fbo.count.zero? &&
+      fbo_pending_migration.incomplete?
   end
 
   def default_team_id

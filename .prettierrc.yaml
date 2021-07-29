@@ -1,7 +1,8 @@
+endOfLine: lf
 tabWidth: 2
 semi: false
 singleQuote: true
-inlineConitionals: true
+inlineConditionals: true
 inlineLoops: true
 preferHashLabels: true
 preferSingleQuotes: true

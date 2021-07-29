@@ -1,0 +1,65 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Resolvers::Admin::Cards do
+  let(:admin) { create(:admin) }
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+
+  let(:context) { { current_admin: admin } }
+  let(:subject) do
+    described_class.new(object: nil, field: nil, context: context)
+  end
+  let(:resolve) { subject.resolve(user_id: user.id) }
+
+  let!(:card) do
+    create(
+      :card,
+      account: account,
+      user: user,
+      status: 'active',
+      tp_id: 'abc123',
+      bank_client: 'fbo'
+    )
+  end
+
+  describe '#resolve' do
+    context 'without an authenticated admin' do
+      it 'returns an empty response' do
+        expect(
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(user_id: user.id)
+        )
+      end
+    end
+
+    context 'with an authenticated admin' do
+      it 'returns cards associated with that user id' do
+        expect(resolve.to_a).to eq [card]
+      end
+    end
+  end
+
+  describe 'integration' do
+    let(:query_string) { <<-GRAPHQL }
+      query adminCards($userId: ID!) {
+        adminCards(userId: $userId) {
+          id
+        }
+      }
+    GRAPHQL
+
+    context 'card type' do
+      let(:response) do
+        query(query_string, variables: { user_id: user.id }, context: context)
+      end
+
+      it 'should return the expected response' do
+        expect(response.data['adminCards'][0]).to eq(
+          { id: card.id.to_s }.stringify_keys
+        )
+      end
+    end
+  end
+end

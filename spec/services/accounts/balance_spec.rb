@@ -43,6 +43,24 @@ RSpec.describe Accounts::Balance do
       expect(account.last_balance_updates_at).to_not eq nil
     end
 
+    it 'records analytics of the balance change' do
+      account.users.last.destroy
+      expect { subject.update_snapshot }.to change(AnalyticsEvent, :count).by(1)
+      ae = AnalyticsEvent.last
+      expect(ae.user).to eq account.users.first
+      expect(ae.name).to eq 'balance-updated'
+      expect(ae.data).to eq(
+        {
+          account_id: account.id,
+          old_available: 0,
+          old_current: 0,
+          available: 9900,
+          current: 10_000
+        }.stringify_keys
+      )
+      expect(ae.target).to eq 'system'
+    end
+
     it 'only updates the account timestamp if data is an empty openstruct' do
       expect(HiddenTemple::Client).to receive(:online?).and_return false
       t = 10.minutes.ago
@@ -97,14 +115,18 @@ RSpec.describe Accounts::Balance do
         user: account.users.first,
         event: Activity::Accounts::NegativeBalanceTriggered::EVENT,
         meta: {
-          id: account.id, available_balance: -10_000, current_balance: -20_000
+          id: account.id,
+          available_balance: -10_000,
+          current_balance: -20_000
         }
       )
       expect(ActivityEvent).to receive(:create).with(
         user: account.users.last,
         event: Activity::Accounts::NegativeBalanceTriggered::EVENT,
         meta: {
-          id: account.id, available_balance: -10_000, current_balance: -20_000
+          id: account.id,
+          available_balance: -10_000,
+          current_balance: -20_000
         }
       )
       subject.trigger_overdraft

@@ -30,7 +30,6 @@
 #  account_id                      :integer
 #  creator_id                      :integer          not null
 #  from_id                         :integer          not null
-#  original_object_id              :integer
 #  recurring_transfer_id           :integer
 #  source_ownership_overrider_id   :integer
 #  to_id                           :integer          not null
@@ -57,6 +56,7 @@
 
 class Transfer < ApplicationRecord
   include Transferrable
+  include Migratable
 
   CANCELED_STATUS = 'canceled'
   SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
@@ -66,6 +66,7 @@ class Transfer < ApplicationRecord
 
   DEFAULT_SEC_CODE = 'web'
   COMPLETED_STATUSES = %w[canceled sent returned error]
+  FAILED_STATUSES = %w[canceled returned error]
 
   attr_accessor :skip_notifications
 
@@ -91,8 +92,7 @@ class Transfer < ApplicationRecord
   scope :unprocessed,
         lambda {
           where(processed_at: nil, tp_id: nil)
-            .where
-            .not(status: SUBMITTED_STATUSES)
+            .where.not(status: SUBMITTED_STATUSES)
         }
   scope :processed, -> { where.not(processed_at: nil) }
   scope :not_completed, -> { where.not(status: COMPLETED_STATUSES) }

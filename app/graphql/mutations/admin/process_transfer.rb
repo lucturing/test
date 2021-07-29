@@ -1,0 +1,66 @@
+module Mutations
+  module Admin
+    class ProcessTransfer < BaseMutation
+      argument :id, ID, required: true
+
+      field :transfer, Types::TransferType, null: true
+      field :errors, [Types::ErrorType], null: true
+
+      def resolve(id:)
+        unless current_admin.present?
+          return(
+            OpenStruct.new(
+              transfer: nil,
+              errors: [error_response('admin', 'must be logged in')]
+            )
+          )
+        end
+
+        if ENV.fetch('SERVER_ENV', 'production') == 'production'
+          return(
+            OpenStruct.new(
+              transfer: nil,
+              errors: [
+                error_response('id', 'THIS IS NOT AVAILABLE IN PRODUCTION')
+              ]
+            )
+          )
+        end
+
+        AdminLog.create(
+          action: self.class.name,
+          params: {
+            id: id
+          },
+          admin: current_admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser)
+        )
+        xfer = Transfer.find_by(id: id)
+
+        unless xfer.present?
+          return(
+            OpenStruct.new(
+              transfer: nil,
+              errors: [error_response('id', 'could not be found')]
+            )
+          )
+        end
+
+        unless xfer.status == 'hold'
+          return(
+            OpenStruct.new(
+              transfer: nil,
+              errors: [error_response('id', 'Is not in a processable state.')]
+            )
+          )
+        end
+
+        processor = Transfers::Processor.new(transfer: xfer)
+        processor.process
+
+        return OpenStruct.new(transfer: xfer.reload, errors: [])
+      end
+    end
+  end
+end

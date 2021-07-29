@@ -27,7 +27,8 @@ describe Resolvers::CurrentUser do
   describe 'integration' do
     let!(:team) { create :team, members: [user] }
     let(:query_type) { 'currentUser' }
-    let(:query_string) { <<-GRAPHQL }
+    let(:query_string) do
+      <<-GRAPHQL
         query currentUser {
           currentUser {
             id
@@ -72,11 +73,14 @@ describe Resolvers::CurrentUser do
               id
               city
             }
+            fboOptInStatus
+            requiresFboMigration
             zetaOnboardingStatus
             zetaAnniversary
           }
         }
       GRAPHQL
+    end
 
     context 'account type' do
       let(:response) { query(query_string, variables: {}, context: context) }
@@ -108,7 +112,9 @@ describe Resolvers::CurrentUser do
             'seenFtes' => user.seen_ftes,
             'teamName' => nil,
             'temporaryAuthToken' => 'abc123',
+            'fboOptInStatus' => nil,
             'fboPendingMigration' => nil,
+            'requiresFboMigration' => false,
             'zetaOnboardingStatus' => 'primary_onboarding_incomplete',
             'zetaAnniversary' => nil
           }

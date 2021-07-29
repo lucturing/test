@@ -40,6 +40,14 @@ RSpec.describe Card, type: :model do
   let(:account) { create(:account) }
   let(:card) { create(:card, account: account) }
 
+  describe '#generate_limit_restriction' do
+    let(:card) { build(:card) }
+    it 'is called on create' do
+      expect(card).to receive(:generate_limit_restriction)
+      card.save
+    end
+  end
+
   describe '#estimated_arrives_on' do
     it 'returns the correct estimate if it hasnt shipped yet' do
       expect(card.estimated_arrives_on).to eq 10.days.from_now.to_date

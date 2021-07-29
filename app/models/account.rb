@@ -55,6 +55,7 @@
 #
 
 class Account < ApplicationRecord
+  include Migratable
   MICRODEPOSIT_THRESHOLD = 100
 
   belongs_to :account_application
@@ -65,6 +66,7 @@ class Account < ApplicationRecord
   has_many :bills
   has_many :bill_payments
   has_many :balance_snapshots, dependent: :destroy, as: :obj
+  has_many :check_deposits
   has_many :trans
   has_many :account_ownerships
   has_many :users, through: :account_ownerships
@@ -78,6 +80,7 @@ class Account < ApplicationRecord
   has_many :card_issue_records
   has_many :possible_trans
   has_many :api_client_trackings, as: :source
+  has_many :limit_restrictions, as: :limited_object
   has_one :bill_info
   has_one :account_team
   has_one :team, through: :account_team
@@ -92,6 +95,7 @@ class Account < ApplicationRecord
                   ]
 
   after_create :generate_bill_info_initial_state
+  after_create :generate_limit_restrictions
   after_update :instrument_update
   after_update :notify_team, if: :should_notify_team?
   after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
@@ -232,11 +236,13 @@ class Account < ApplicationRecord
   end
 
   def update_from_tp
-    self.mask = tp_data.account_number.last(4) if tp_data.account_number
-    self.status = tp_data.status if tp_data.status
-    self.tp_funded = tp_data.funded if tp_data.funded != nil
-    self.tp_locked = tp_data.locked if tp_data.locked != nil
-    self.save
+    if tp_data&.status && tp_data.account_number.present?
+      self.mask = tp_data.account_number.last(4) if tp_data.account_number
+      self.status = tp_data.status if tp_data.status
+      self.tp_funded = tp_data.funded if tp_data.funded != nil
+      self.tp_locked = tp_data.locked if tp_data.locked != nil
+      self.save
+    end
   end
 
   def available_balance(realtime: false)
@@ -270,11 +276,15 @@ class Account < ApplicationRecord
     bills.map(&:create_upcoming_payments)
   end
 
-  def issue_cards
+  def issue_cards(skip_notifications: false)
     return if cards_issued?
 
     users.map do |user|
-      Cards::IssuanceRecorder.new(user: user, account: self).issue_first_card
+      Cards::IssuanceRecorder.new(
+        user: user,
+        account: self,
+        skip_notifications: skip_notifications
+      ).issue_first_card
     end
     update(cards_issued_at: Time.now.utc)
   end
@@ -295,8 +305,7 @@ class Account < ApplicationRecord
   def inactive_close_date
     last_active_balance_date =
       balance_snapshots
-        .where
-        .not(current_balance: 0)
+        .where.not(current_balance: 0)
         .order(:recorded_at)
         .last
         &.recorded_at
@@ -323,6 +332,35 @@ class Account < ApplicationRecord
 
   def rules
     @rules ||= Rule.for_account(self)
+  end
+
+  def generate_limit_restrictions
+    account_limits = %w[ach_credit ach_debit mrdc]
+    account_limits.map do |type|
+      amount =
+        if type == 'ach_credit'
+          Accounts::TransferVelocityComparator::CREDIT_LIMIT_IN_CENTS
+        elsif type == 'ach_debit'
+          Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
+        else
+          CheckDeposit::DEPOSIT_LIMIT_IN_CENTS
+        end
+
+      creator =
+        Limits::Creator.new(
+          creator: Admin.system_account,
+          params: {
+            creator_notes: "automated #{type} limit",
+            limited_object_type: self.class.name,
+            limited_object_id: id,
+            limit_type: type,
+            period: 'day',
+            amount_in_cents: amount,
+            activate_on: Time.current
+          }
+        )
+      creator.create
+    end
   end
 
   def mark_first_ach_deposit_processed

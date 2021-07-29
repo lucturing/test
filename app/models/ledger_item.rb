@@ -32,7 +32,9 @@ class LedgerItem < ApplicationRecord
                         :subaccount_id
 
   validates :ending_balance_in_cents,
-            numericality: { greater_than_or_equal_to: 0 }
+            numericality: {
+              greater_than_or_equal_to: 0
+            }
 
   after_create :trigger_funding_level_check
   after_commit :instrument_save
@@ -44,6 +46,7 @@ class LedgerItem < ApplicationRecord
   end
 
   def instrument_save
+    subaccount.update_funding_options
     subaccount.user_ids.each do |user_id|
       Notifications::Event.instrument(
         Notifications::Event::GOAL_LEDGER_ITEM_SAVED,

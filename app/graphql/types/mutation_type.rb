@@ -48,6 +48,7 @@ class Types::MutationType < Types::BaseObject
   field :edit_category, mutation: Mutations::EditCategory
   field :edit_category_tracking, mutation: Mutations::EditCategoryTracking
   field :edit_counterparty, mutation: Mutations::EditCounterparty
+  field :edit_fbo_migration, mutation: Mutations::EditFboMigration
   field :edit_goal, mutation: Mutations::EditGoal
   field :edit_invitation, mutation: Mutations::EditInvitation
   field :edit_comment, mutation: Mutations::EditComment
@@ -93,40 +94,49 @@ class Types::MutationType < Types::BaseObject
   # Admin
   field :admin_assign_concierge, mutation: Mutations::Admin::AssignConcierge
   field :admin_archive_rule, mutation: Mutations::Admin::ArchiveRule
+
   field :admin_create_beta_email, mutation: Mutations::Admin::CreateBetaEmail
-  field :admin_delete_beta_email, mutation: Mutations::Admin::DeleteBetaEmail
-  field :admin_delete_content_update,
-        mutation: Mutations::Admin::DeleteContentUpdate
-  field :admin_edit_account_lock_status,
-        mutation: Mutations::Admin::EditAccountLockStatus
-  field :admin_login, mutation: Mutations::Admin::LoginAdmin
+  field :admin_create_comment, mutation: Mutations::Admin::CreateAdminComment
   field :admin_create_content_update,
         mutation: Mutations::Admin::CreateContentUpdate
   field :admin_create_conversation,
         mutation: Mutations::Admin::AdminCreateConversation
+  field :admin_create_cx_email, mutation: Mutations::Admin::CreateCxEmail
+  field :admin_create_limit_restriction,
+        mutation: Mutations::Admin::CreateLimitRestriction
+  field :admin_create_note, mutation: Mutations::Admin::CreateAdminNote
   field :admin_create_report, mutation: Mutations::Admin::AdminCreateReport
+
+  field :admin_delete_beta_email, mutation: Mutations::Admin::DeleteBetaEmail
+  field :admin_delete_content_update,
+        mutation: Mutations::Admin::DeleteContentUpdate
+  field :admin_delete_recurring_transfer,
+        mutation: Mutations::Admin::AdminDeleteRecurringTransfer
+
   field :admin_edit_account, mutation: Mutations::Admin::AdminEditAccount
+  field :admin_edit_account_lock_status,
+        mutation: Mutations::Admin::EditAccountLockStatus
+  field :admin_edit_card, mutation: Mutations::Admin::AdminEditCard
   field :admin_edit_cohort, mutation: Mutations::Admin::EditCohort
   field :admin_edit_content_update,
         mutation: Mutations::Admin::EditContentUpdate
   field :admin_edit_conversation, mutation: Mutations::Admin::EditConversation
+  field :admin_edit_cx_email, mutation: Mutations::Admin::EditCxEmail
   field :admin_edit_transaction,
         mutation: Mutations::Admin::AdminEditTransaction
-
   field :admin_edit_transfer, mutation: Mutations::Admin::AdminEditTransfer
   field :admin_edit_user_profile, mutation: Mutations::Admin::EditUserProfile
-  field :admin_delete_recurring_transfer,
-        mutation: Mutations::Admin::AdminDeleteRecurringTransfer
-  field :admin_create_comment, mutation: Mutations::Admin::CreateAdminComment
-  field :admin_create_note, mutation: Mutations::Admin::CreateAdminNote
-  field :admin_create_cx_email, mutation: Mutations::Admin::CreateCxEmail
-  field :admin_edit_cx_email, mutation: Mutations::Admin::EditCxEmail
+
+  field :admin_process_transfer, mutation: Mutations::Admin::ProcessTransfer
   field :admin_issue_cards, mutation: Mutations::Admin::IssueCards
 
-  field :admin_reverse_account_closure,
-        mutation: Mutations::Admin::ReverseAccountClosure
+  field :admin_login, mutation: Mutations::Admin::LoginAdmin
+
   field :admin_mark_account_pending_closure,
         mutation: Mutations::Admin::MarkAccountPendingClosure
   field :admin_mark_account_closed,
         mutation: Mutations::Admin::MarkAccountClosed
+
+  field :admin_reverse_account_closure,
+        mutation: Mutations::Admin::ReverseAccountClosure
 end

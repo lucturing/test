@@ -26,6 +26,11 @@ module Mutations
              String,
              required: false,
              description: "The partner's social security number"
+    argument :ssn_token,
+             String,
+             required: false,
+             description: 'Tokenized value for SSN'
+    argument :ssn_last_4, String, required: false
 
     # Address & Verification
     argument :city, String, required: false, description: "The partner's city"
@@ -87,7 +92,7 @@ module Mutations
       end
 
       if args[:first_name]
-        unless args[:first_name].gsub(/[^A-Za-z\s\&,-]/, '') ==
+        unless args[:first_name].gsub(/[^A-Za-z\s\&,'-]/, '') ==
                  args[:first_name]
           return(
             OpenStruct.new(
@@ -95,7 +100,7 @@ module Mutations
               errors: [
                 error_response(
                   'first_name',
-                  'Sorry, we only allow letters or a - in your first name.'
+                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
                 )
               ]
             )
@@ -104,14 +109,14 @@ module Mutations
       end
 
       if args[:last_name]
-        unless args[:last_name].gsub(/[^A-Za-z\s\&,-]/, '') == args[:last_name]
+        unless args[:last_name].gsub(/[^A-Za-z\s\&,'-]/, '') == args[:last_name]
           return(
             OpenStruct.new(
               user: nil,
               errors: [
                 error_response(
                   'last_name',
-                  'Sorry, we only allow letters or a - in your last name.'
+                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
                 )
               ]
             )
@@ -142,8 +147,7 @@ module Mutations
       if args[:email].present? && args[:email] != current_user.email
         if PfmUser
              .where(email: args[:email])
-             .where
-             .not(id: partner.pfm_user.id)
+             .where.not(id: partner.pfm_user.id)
              .map(&:user)
              .present?
           return(
@@ -177,8 +181,7 @@ module Mutations
            args[:phone_number] != current_user.phone_number
         if PfmUser
              .where(phone_number: args[:phone_number])
-             .where
-             .not(id: partner.pfm_user.id)
+             .where.not(id: partner.pfm_user.id)
              .map(&:user)
              .present?
           return(

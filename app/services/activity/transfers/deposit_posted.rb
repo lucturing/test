@@ -22,6 +22,7 @@ module Activity
             } \nFunds will be available on #{
               transfer.completion_estimate.to_s(:month_and_day)
             }",
+          no_rollup: true,
           event: EVENT,
           meta: meta.merge(grouping: 'transfers')
         ).create

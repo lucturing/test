@@ -78,7 +78,7 @@ describe Mutations::EditPartner do
                {
                  path: %w[attributes firstName],
                  message:
-                   'Sorry, we only allow letters or a - in your first name.'
+                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
                }
              ]
            )
@@ -94,7 +94,7 @@ describe Mutations::EditPartner do
                {
                  path: %w[attributes lastName],
                  message:
-                   'Sorry, we only allow letters or a - in your last name.'
+                   'Sorry, we only allow letters, apostrophes or dashes in your first name.'
                }
              ]
            )

@@ -1,5 +1,8 @@
 module Teams
   class Creator
+    class CreateError < StandardError
+    end
+
     attr_reader :errors
 
     def initialize(accounts: [], members: [], name: nil, creator: nil)
@@ -23,7 +26,11 @@ module Teams
     attr_reader :accounts, :name, :members, :creator
 
     def team
-      @team ||= Team.new(name: name, creator: creator)
+      @team ||=
+        Team.new(
+          name: name.presence || members.map(&:last_name).join(' '),
+          creator: creator
+        )
     end
 
     def create_team

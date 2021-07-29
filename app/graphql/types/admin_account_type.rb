@@ -1,6 +1,7 @@
 class Types::AdminAccountType < Types::BaseObject
   field :id, ID, null: true
   field :mask, Int, null: true
+  field :bank_client, String, null: true
   field :created_at, String, null: true
   def created_at
     @object.created_at&.iso8601
@@ -15,6 +16,8 @@ class Types::AdminAccountType < Types::BaseObject
   def cards_issued_at
     @object.cards_issued_at&.iso8601
   end
+
+  field :cards, [Types::CardType], null: true
 
   field :first_debited_at, String, null: true
   def first_debited_at
@@ -40,6 +43,7 @@ class Types::AdminAccountType < Types::BaseObject
       (@object.users.pluck(:seen_ftes) || []).flatten.include?('funding')
   end
 
+  field :status, String, null: true
   field :users, [Types::AdminUserType], null: true
 
   # Closure fields

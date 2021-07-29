@@ -31,6 +31,9 @@ module Types
     end
 
     field :goals, [Types::GoalType], null: true
+    def goals
+      @object.goals.active
+    end
 
     field :product_name, String, null: true
     def product_name
@@ -46,6 +49,10 @@ module Types
     field :users, [Types::UserType], null: true
 
     field :balances, Types::AccountBalancesType, null: true
+
+    field :bank_client,
+          Types::Enum::BankClientType,
+          null: true, description: 'The bank client backing this account'
 
     field :transferrable_type, String, null: true
     def transferrable_type

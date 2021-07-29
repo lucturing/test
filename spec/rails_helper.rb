@@ -44,8 +44,10 @@ end
 RSpec.configure do |config|
   config.include Devise::Test::ControllerHelpers, type: :controller
   config.include FactoryBot::Syntax::Methods
+
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
   config.fixture_path = "#{::Rails.root}/spec/fixtures"
+
   # config.extend VCR::RSpec::Macros
 
   # If you're not using ActiveRecord, or you'd prefer not to run each of your
@@ -58,7 +60,10 @@ RSpec.configure do |config|
     DatabaseCleaner.clean_with(:truncation, except: %w[ar_internal_metadata])
   end
 
-  config.around(:each) { |example| DatabaseCleaner.cleaning { example.run } }
+  config.around(:each) do |example|
+    RedisClassy.redis.flushdb
+    DatabaseCleaner.cleaning { example.run }
+  end
 
   config.before(:all) { |example| DatabaseCleaner.start }
 

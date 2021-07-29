@@ -3,17 +3,23 @@
 # accepts arguments for environment
 # usage as bin/db_clone staging or bin/db_clone production
 
+require 'active_support'
+require 'active_support/core_ext'
+require 'erb'
 require 'yaml'
 require 'uri'
 
 remote_env = ARGV[0] || 'staging'
-db_config = YAML.load(File.open('./config/database.yml'))['development']['primary']
+
+config_file = File.read('./config/database.yml')
+rendered_config = ERB.new(config_file).result
+db_config = YAML.load(rendered_config)['development']['primary']
 creds = YAML.load(File.open('./.env'))
 
 if db_config['url']
   db_url = URI.parse(db_config['url'])
   host = db_url.host || db_config['host'] || 'localhost'
-  database = (db_url.path || creds['DEV_DB_NAME']).gsub("/", "")
+  database = (db_url.path || creds['DEV_DB_NAME']).gsub('/', '')
   username = db_url.user || creds['DEV_DB_USERNAME']
 else
   database = creds['DEV_DB_NAME']
@@ -24,18 +30,18 @@ end
 dump_file = "#{remote_env}-#{Time.now.to_i}.dump"
 
 puts "Backing up #{remote_env} database to #{dump_file}.  Please wait..."
-%x( heroku pg:backups capture -a zeta-wasabi-#{remote_env} DATABASE_URL )
+` heroku pg:backups capture -a zeta-wasabi-#{remote_env} DATABASE_URL `
 
 puts 'Downloading database backup'
-%x( curl -o #{dump_file} `heroku pg:backups public-url -a zeta-wasabi-#{remote_env}`)
+` curl -o #{dump_file} \`heroku pg:backups public-url -a zeta-wasabi-#{remote_env}\``
 
 puts "Restoring to local database #{database}"
-%x( pg_restore #{dump_file} --clean --no-acl --no-owner -h #{host} -U #{username} -d #{database} )
-%x( rm -rf #{dump_file} )
+` pg_restore #{dump_file} --clean --no-acl --no-owner -h #{host} -U #{username} -d #{database} `
+` rm -rf #{dump_file} `
 
 if remote_env == 'production'
   puts 'Sanitizing production information'
-  %x( rake data:sanitize_local )
+  ` rake data:sanitize_local `
 end
 
 puts 'Clone is complete'

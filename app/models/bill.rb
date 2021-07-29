@@ -24,7 +24,6 @@
 #  creator_id           :integer          not null
 #  deleter_id           :integer
 #  original_bill_id     :integer
-#  original_object_id   :integer
 #  source_id            :integer
 #
 # Indexes

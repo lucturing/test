@@ -1,16 +1,10 @@
 module PlaidApi
   class LinkCounterpartyHandler < Base
-    attr_reader :params, :user, :account, :counterparties
+    attr_reader :params, :user, :counterparties
 
-    def initialize(params:, user:, account: nil)
+    def initialize(params:, user:)
       @params = OpenStruct.new(params)
       @user = user
-      @account =
-        if account
-          user.accounts.find_by(id: account.id) || user.main_account
-        else
-          user.main_account
-        end
       @counterparties = []
       raise Exception.new('User must be present') unless user.present?
     end
@@ -36,7 +30,6 @@ module PlaidApi
       institution = OpenStruct.new(params.institution)
       cp =
         Counterparty.create(
-          account: account,
           name: d.name,
           account_type: d.subtype,
           mask: d.mask,
@@ -50,7 +43,9 @@ module PlaidApi
           plaid_account_id: d.id
         )
       AccessibleCounterparty.create(
-        user: user, counterparty: cp, added_by_id: user.id
+        user: user,
+        counterparty: cp,
+        added_by_id: user.id
       )
       response =
         webhook_api.update(access_token, ENV.fetch('PLAID_CALLBACK_URL'))
@@ -83,12 +78,7 @@ module PlaidApi
         )
       end
 
-      attempt_treasury_sync(existing) unless existing.tp_id.present?
-
-      if existing.reload.tp_id && !existing.auth_passed?
-        existing.update(plaid_verification_status: 'verified')
-      end
-
+      attempt_treasury_sync(existing)
       existing
     end
 
@@ -106,20 +96,36 @@ module PlaidApi
 
     def attempt_treasury_sync(cp)
       ach_data = PlaidApi::Auth.new.ach_data_for_counterparty(counterparty: cp)
+      return unless ach_data
 
-      if ach_data
+      user.accounts.map do |account|
+        if cp.external_key_for(
+             scope: ExternalKey::DEFAULT_SCOPE,
+             client: account.bank_client
+           ).present?
+          next
+        end
         response =
-          cp.vault_client.counterparty_api.create(
-            name_on_account: user.full_name,
-            account_number: ach_data['account'],
-            routing_number: ach_data['routing'],
-            account_type: cp.account_type
-          )&.data
+          account
+            .vault_client
+            .counterparty_api
+            .create(
+              name_on_account: user.full_name,
+              account_number: ach_data['account'],
+              routing_number: ach_data['routing'],
+              account_type: cp.account_type
+            )
+            &.data
 
         if response && response.id
-          cp.update(tp_id: response.id, plaid_verification_status: 'verified')
+          cp.external_keys.create(
+            scope: ExternalKey::DEFAULT_SCOPE,
+            client: account.bank_client,
+            token: response.id
+          )
         end
       end
+      cp.update(plaid_verification_status: 'verified')
     end
   end
 end

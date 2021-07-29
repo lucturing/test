@@ -2,24 +2,25 @@
 #
 # Table name: subaccounts
 #
-#  id                       :bigint           not null, primary key
-#  archived_at              :datetime
-#  completed_at             :datetime
-#  emoji                    :string
-#  funded_full_at           :datetime
-#  funded_half_at           :datetime
-#  funded_quarter_at        :datetime
-#  funded_three_quarters_at :datetime
-#  nickname                 :string           not null
-#  purpose                  :string           not null
-#  target_amount_in_cents   :integer
-#  target_date              :date
-#  type                     :string
-#  created_at               :datetime         not null
-#  updated_at               :datetime         not null
-#  account_id               :integer          not null
-#  archiver_id              :integer
-#  creator_id               :integer          not null
+#  id                        :bigint           not null, primary key
+#  archived_at               :datetime
+#  balance_in_cents_at_close :integer
+#  completed_at              :datetime
+#  emoji                     :string
+#  funded_full_at            :datetime
+#  funded_half_at            :datetime
+#  funded_quarter_at         :datetime
+#  funded_three_quarters_at  :datetime
+#  nickname                  :string           not null
+#  purpose                   :string           not null
+#  target_amount_in_cents    :integer
+#  target_date               :date
+#  type                      :string
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  account_id                :integer          not null
+#  archiver_id               :integer
+#  creator_id                :integer          not null
 #
 # Indexes
 #
@@ -29,6 +30,7 @@
 #
 
 class Subaccount < ApplicationRecord
+  include Migratable
   belongs_to :creator, class_name: 'User'
   belongs_to :archiver, class_name: 'User', optional: true
   belongs_to :account
@@ -38,13 +40,16 @@ class Subaccount < ApplicationRecord
   has_one :conversation, as: :source
   has_many :comments, through: :conversation
   has_many :incoming_recurring_transfers,
-           class_name: 'RecurringTransfer', as: :to
+           class_name: 'RecurringTransfer',
+           as: :to
 
   validates_presence_of :purpose, :nickname, :creator_id
 
   scope :goal, -> { where(type: 'Goal') }
   scope :active, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
+
+  after_save :update_funding_options
 
   def primary_account
     creator.accounts.last
@@ -100,7 +105,9 @@ class Subaccount < ApplicationRecord
       ActivityEvent.create(
         user_id: u_id.to_i,
         event: Activity::Goals::TargetReached::EVENT,
-        meta: { id: id }
+        meta: {
+          id: id
+        }
       )
     end
   end
@@ -118,6 +125,20 @@ class Subaccount < ApplicationRecord
     elsif funded_perc >= 25
       # async
       Goals::FundingNotifierJob.perform_later(id: id)
+    end
+  end
+
+  def update_funding_options
+    account.users.map do |user|
+      Notifications::Event.instrument(
+        Notifications::Event::FUNDING_OPTIONS_UPDATED,
+        account_id: account_id,
+        user_id: user.id
+      )
+      Notifications::Event.instrument(
+        Notifications::Event::FUNDING_OPTIONS_UPDATED,
+        account_id: account_id
+      )
     end
   end
 end

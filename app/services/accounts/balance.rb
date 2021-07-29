@@ -25,11 +25,33 @@ module Accounts
     def update_snapshot
       query_upstream_data unless data
       if data && data.to_h.has_key?(:available_balance)
+        new_available = (BigDecimal(data.available_balance || 0) * 100).to_i
+        new_current = (BigDecimal(data.current_balance || 0) * 100).to_i
+
+        # Record differential for auditing
+        if new_available != account.last_available_balance
+          account.users.map do |user|
+            id = user.reportable_identity
+            next unless id
+            AnalyticsEvent.create(
+              user: user,
+              pfm_identity: id,
+              name: 'balance-updated',
+              data: {
+                account_id: account.id,
+                old_available: account.last_available_balance,
+                old_current: account.last_current_balance,
+                available: new_available,
+                current: new_current
+              },
+              target: 'system'
+            )
+          end
+        end
+
         account.update(
-          last_available_balance:
-            (BigDecimal(data.available_balance || 0) * 100).to_i,
-          last_current_balance:
-            (BigDecimal(data.current_balance || 0) * 100).to_i,
+          last_available_balance: new_available,
+          last_current_balance: new_current,
           last_balance_updates_at: Time.now.utc
         )
       else
@@ -63,14 +85,19 @@ module Accounts
     end
 
     def trigger_webhooks
-      account.api_client_trackings.active.pluck(:api_client_id)
+      account
+        .api_client_trackings
+        .active
+        .pluck(:api_client_id)
         .map do |api_client_id|
-        WebhookMessage.create(
-          message: WebhookMessage::BALANCE_UPDATE_MESSAGE,
-          data: { id: id },
-          api_client_id: api_client_id
-        )
-      end
+          WebhookMessage.create(
+            message: WebhookMessage::BALANCE_UPDATE_MESSAGE,
+            data: {
+              id: id
+            },
+            api_client_id: api_client_id
+          )
+        end
     end
   end
 end

@@ -67,11 +67,15 @@ module Types
     end
     field :tp_id,
           String,
-          null: true,
-          method: :last_person_application_external_id
+          null: true, method: :last_person_application_external_id
 
     # FBO Migration
     field :requires_fbo_opt_in, Boolean, null: true
+    field :requires_fbo_migration, Boolean, null: true
+    field :fbo_opt_in_status, String, null: true
+    def fbo_opt_in_status
+      @object.fbo_pending_migration&.status
+    end
 
     field :zeta_anniversary, GraphQL::Types::ISO8601Date, null: true
   end

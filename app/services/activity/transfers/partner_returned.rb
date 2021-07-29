@@ -39,6 +39,7 @@ module Activity
             } transfer was returned.",
           body: 'Tap for more details',
           event: EVENT,
+          no_rollup: true,
           meta: meta.merge(grouping: 'transfers', alert_id: alert.id)
         ).create
       end

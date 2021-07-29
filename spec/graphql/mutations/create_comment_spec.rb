@@ -89,7 +89,8 @@ describe Mutations::CreateComment do
             creator: user,
             conversation:
               an_object_having_attributes(
-                chat_enabled: false, user_ids: [user.id, partner.id]
+                chat_enabled: false,
+                user_ids: [user.id, partner.id]
               )
           )
 
@@ -99,7 +100,8 @@ describe Mutations::CreateComment do
             link_target: 'zeta:fbo_opt_in',
             conversation:
               an_object_having_attributes(
-                chat_enabled: false, user_ids: [user.id, partner.id]
+                chat_enabled: false,
+                user_ids: [user.id, partner.id]
               )
           )
         end
@@ -308,14 +310,20 @@ describe Mutations::CreateComment do
 
       it 'returns an error if the user is not part of the passed conversation' do
         response =
-          described_class.new(
-            object: nil, context: { current_user: create(:user) }, field: nil
-          ).resolve(
-            {
-              body: "what is this @#{partner.first_name}",
-              conversation_id: conversation.id
-            }
-          )
+          described_class
+            .new(
+              object: nil,
+              context: {
+                current_user: create(:user)
+              },
+              field: nil
+            )
+            .resolve(
+              {
+                body: "what is this @#{partner.first_name}",
+                conversation_id: conversation.id
+              }
+            )
         expect(response.comment).to eq nil
         expect(response.errors).to eq(
           [
@@ -352,7 +360,6 @@ describe Mutations::CreateComment do
     end
 
     describe 'auto replies' do
-      let!(:admin) { create(:system_account_admin) }
       let(:conversation) { create(:conversation, source: source) }
 
       before { UserConversation.create(user: user, conversation: conversation) }
@@ -365,12 +372,12 @@ describe Mutations::CreateComment do
         expect(cmt.body).to eq "Thanks for your message #{
              user.first_name
            }! I'll get back to you within a business day or less. Meanwhile, you might find a quick answer in our frequently asked questions."
-        expect(cmt.creator).to eq admin
+        expect(cmt.creator).to eq Admin.system_account
         expect(cmt.conversation).to eq response.comments.first.conversation
         expect(cmt.link_target).to eq nil
         cmt = response.comments.last
         expect(cmt.body).to eq 'See our FAQs'
-        expect(cmt.creator).to eq admin
+        expect(cmt.creator).to eq Admin.system_account
         expect(cmt.conversation).to eq response.comments.first.conversation
         expect(cmt.link_target).to eq 'https://www.askzeta.com/help'
         expect(cmt.conversation.received_helpdesk_autoresponse).to_not eq nil
@@ -391,7 +398,7 @@ describe Mutations::CreateComment do
         expect(
           cmt.body
         ).to eq "We're sorry to see you go. I'll get back to you within a business day to get the process started."
-        expect(cmt.creator).to eq admin
+        expect(cmt.creator).to eq Admin.system_account
         expect(cmt.conversation).to eq response.comments.first.conversation
         expect(cmt.link_target).to eq nil
       end
@@ -427,7 +434,9 @@ describe Mutations::CreateComment do
         comment =
           create(
             :comment,
-            conversation: convo, creator: admin, body: 'hello from dog'
+            conversation: convo,
+            creator: admin,
+            body: 'hello from dog'
           )
         create(:user_conversation, conversation: convo, user: user)
 
@@ -452,7 +461,9 @@ describe Mutations::CreateComment do
         comment =
           create(
             :comment,
-            conversation: convo, creator: admin, body: 'hello from dog'
+            conversation: convo,
+            creator: admin,
+            body: 'hello from dog'
           )
         create(:user_conversation, conversation: convo, user: user)
 
@@ -480,7 +491,10 @@ describe Mutations::CreateComment do
     describe 'reopening a resolve convo' do
       it 'reopens a resolved convo' do
         convo =
-          subject.resolve({ body: 'hi', helpdesk: true }).comments.first
+          subject
+            .resolve({ body: 'hi', helpdesk: true })
+            .comments
+            .first
             .conversation
         convo.update(resolved_at: Time.now.utc)
         subject.resolve({ body: 'hi again', conversation_id: convo.id })
@@ -490,8 +504,7 @@ describe Mutations::CreateComment do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         mutation createComment($input: CreateCommentInput!) {
           createComment(input: $input) {
             comments {
@@ -513,7 +526,6 @@ describe Mutations::CreateComment do
           }
         }
       GRAPHQL
-    end
 
     context 'transaction type' do
       let(:response) do
@@ -526,7 +538,9 @@ describe Mutations::CreateComment do
               body: 'new name'
             }
           },
-          context: { current_user: user }
+          context: {
+            current_user: user
+          }
         )
       end
 

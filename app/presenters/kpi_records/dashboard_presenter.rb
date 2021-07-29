@@ -80,7 +80,9 @@ module KpiRecords
 
     def cards_data
       cards_data = {}
-      %w[cards_created_ct].map { |field| cards_data[field] = data[field] }
+      %w[cards_created_ct card_spend_value].map do |field|
+        cards_data[field] = data[field]
+      end
       cards_data
     end
 

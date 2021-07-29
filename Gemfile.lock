@@ -226,12 +226,14 @@ GEM
     mini_portile2 (2.5.1)
     minitest (5.14.4)
     mixpanel-ruby (2.2.2)
+    mock_redis (0.28.0)
+      ruby2_keywords
     msgpack (1.3.3)
     multi_json (1.15.0)
     multipart-post (2.1.1)
     nenv (0.3.0)
     netrc (0.11.0)
-    newrelic_rpm (6.11.0.365)
+    newrelic_rpm (7.2.0)
     nio4r (2.5.7)
     nokogiri (1.11.4)
       mini_portile2 (~> 2.5.0)
@@ -261,7 +263,6 @@ GEM
     premailer-rails (1.11.1)
       actionmailer (>= 3)
       premailer (~> 1.7, >= 1.7.9)
-    prettier (1.6.1)
     pry (0.13.1)
       coderay (~> 1.1)
       method_source (~> 1.0)
@@ -494,13 +495,13 @@ DEPENDENCIES
   lograge
   mailgun-ruby
   mixpanel-ruby
+  mock_redis
   newrelic_rpm
   paper_trail
   pg
   plaid
   pre-commit
   premailer-rails
-  prettier
   pry-byebug
   pry-rails
   puma
@@ -537,4 +538,4 @@ RUBY VERSION
    ruby 2.6.6p146
 
 BUNDLED WITH
-   2.2.15
+   2.2.20

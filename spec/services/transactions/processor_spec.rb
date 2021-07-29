@@ -19,6 +19,7 @@ RSpec.describe Transactions::Processor do
   before do
     user.update(push_new_charges: true)
     partner.update(push_new_charges: true)
+    account.users.each(&:reload)
   end
 
   describe '#new' do
@@ -265,8 +266,10 @@ RSpec.describe Transactions::Processor do
       it 'sets the transactions account first_ach_deposit_posted_at timestamp if unset' do
         Timecop.freeze(Time.current.beginning_of_minute) do
           expect { subject.handle_notifications }.to change {
-            account.reload.first_ach_deposit_posted_at
-          }.from(nil).to(Time.current)
+              account.reload.first_ach_deposit_posted_at
+            }
+            .from(nil)
+            .to(Time.current)
         end
       end
 
@@ -288,8 +291,9 @@ RSpec.describe Transactions::Processor do
       it 'only creates an event for the first deposit-related transaction if not notified before',
          :aggregate_failures do
         partner.update(push_new_charges: false)
-        account.reload # needed to update cached users
         account.update(first_ach_deposit_posted_at: Time.current)
+
+        account.users.reload # needed to update cached users
 
         expect { subject.handle_notifications }.to change(ActivityEvent, :count)
           .by(4)

@@ -65,6 +65,56 @@ require 'rails_helper'
 RSpec.describe User, type: :model do
   let(:user) { build(:user) }
 
+  describe '#requires_fbo_migration' do
+    let!(:user) { create(:user) }
+
+    before { user.update!(features: %w[fbo_migration fbo_opt_in]) }
+
+    context 'user has no miser accounts' do
+      it 'is false' do
+        expect(user.requires_fbo_migration).to be false
+      end
+    end
+
+    context 'user has miser account & feature enabled' do
+      let!(:account) { create :account, bank_client: :miser, owners: [user] }
+
+      it 'is false' do
+        expect(user.requires_fbo_migration).to be false
+      end
+
+      context 'user has completed opt in' do
+        before do
+          user.create_fbo_pending_migration!(
+            account: account,
+            ssn_token: 'tkn_lol',
+            ssn_last_4: '1234'
+          )
+        end
+
+        it 'is false' do
+          expect(user.requires_fbo_migration).to be false
+        end
+
+        context 'user has an FBO account' do
+          let!(:fbo_account) do
+            create :account, bank_client: :fbo, owners: [user]
+          end
+          it 'is true' do
+            expect(user.requires_fbo_migration).to be true
+          end
+        end
+
+        context 'user has completed migration' do
+          before { user.fbo_pending_migration.completed! }
+          it 'is false' do
+            expect(user.requires_fbo_migration).to be false
+          end
+        end
+      end
+    end
+  end
+
   describe '#login_locked?' do
     context 'login_locked_at is nil' do
       it 'is false' do
@@ -91,7 +141,8 @@ RSpec.describe User, type: :model do
   describe '#regenerate_two_factor_code' do
     let(:user) do
       create :user,
-             two_factor_code: 'old_code', two_factor_code_issued_at: 2.days.ago
+             two_factor_code: 'old_code',
+             two_factor_code_issued_at: 2.days.ago
     end
 
     it 'populates User#two_factor_code' do
@@ -156,12 +207,14 @@ RSpec.describe User, type: :model do
       it 'sets the correct attributes' do
         Timecop.freeze(Time.now.beginning_of_minute) do
           expect { user.record_failed_login }.to change {
-            [
-              user.failed_login_count,
-              user.first_recent_failed_login_at,
-              user.login_locked_at
-            ]
-          }.from([0, nil, nil]).to([1, Time.now, nil])
+              [
+                user.failed_login_count,
+                user.first_recent_failed_login_at,
+                user.login_locked_at
+              ]
+            }
+            .from([0, nil, nil])
+            .to([1, Time.now, nil])
         end
       end
     end
@@ -177,12 +230,14 @@ RSpec.describe User, type: :model do
       it 'resets the count & timestamp' do
         Timecop.freeze(Time.now.beginning_of_minute) do
           expect { user.record_failed_login }.to change {
-            [
-              user.failed_login_count,
-              user.first_recent_failed_login_at,
-              user.login_locked_at
-            ]
-          }.from([4, 20.minutes.ago, nil]).to([5, 20.minutes.ago, Time.now])
+              [
+                user.failed_login_count,
+                user.first_recent_failed_login_at,
+                user.login_locked_at
+              ]
+            }
+            .from([4, 20.minutes.ago, nil])
+            .to([5, 20.minutes.ago, Time.now])
         end
       end
     end
@@ -198,12 +253,14 @@ RSpec.describe User, type: :model do
       it 'resets the count & timestamp' do
         Timecop.freeze(Time.now.beginning_of_minute) do
           expect { user.record_failed_login }.to change {
-            [
-              user.failed_login_count,
-              user.first_recent_failed_login_at,
-              user.login_locked_at
-            ]
-          }.from([5, 40.minutes.ago, 35.minutes.ago]).to([1, Time.now, nil])
+              [
+                user.failed_login_count,
+                user.first_recent_failed_login_at,
+                user.login_locked_at
+              ]
+            }
+            .from([5, 40.minutes.ago, 35.minutes.ago])
+            .to([1, Time.now, nil])
         end
       end
     end
@@ -282,7 +339,9 @@ RSpec.describe User, type: :model do
         user.track_event(
           event: 'hi-there',
           event_at: 1.month.ago.beginning_of_month,
-          meta: { key: 'value' }
+          meta: {
+            key: 'value'
+          }
         )
       expect(evt.persisted?).to eq true
       expect(evt.event).to eq 'hi-there'
@@ -352,25 +411,6 @@ RSpec.describe User, type: :model do
     end
   end
 
-  describe 'team syncing' do
-    let!(:user) { create :user, :with_account, team_name: nil }
-
-    context 'when users team name changes' do
-      it 'creates a team if none exists' do
-        expect { user.update!(team_name: 'People!') }.to(
-          change { user.teams.reload.count }.from(0).to(1)
-        )
-      end
-
-      it 'update an existing team when team is present' do
-        team = create(:team, members: [user])
-        expect { user.update!(team_name: 'People!') }.to(
-          change { team.reload.name }.to('People!')
-        )
-      end
-    end
-  end
-
   describe '#requires_fbo_opt_in' do
     let!(:user) { create :user, :with_account, account_bank_client: 'fbo' }
 
@@ -386,7 +426,9 @@ RSpec.describe User, type: :model do
       end
 
       context 'user has miser account(s)' do
-        let!(:user) { create :user, :with_account }
+        let!(:user) do
+          create :user, :with_account, account_bank_client: 'miser'
+        end
 
         it 'is true when no pending migration data exists' do
           expect(user.requires_fbo_opt_in).to be true
