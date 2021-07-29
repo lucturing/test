@@ -2,10 +2,11 @@ container{style="background-color: #F8F8F8;"}
   = render partial: 'mailer_shared/logo_header'
   row
     columns
-      img{style="width: 138px;" src="https://d142whjg6dsdg2.cloudfront.net/product-update-images/512x512-10.png"}
       spacer{size="16"}
+      h1 Upgrade checklist
+      br
 
-      h2 Hey, team #{@team_name}
+      p Hey, team #{@team_name}
 
       p
         | Thanks for upgrading! To help you setup your new account, here's a nifty checklist  
@@ -15,7 +16,7 @@ container{style="background-color: #F8F8F8;"}
 
       spacer{size="16"}
 
-      h3 Direct Deposit
+      h4 Direct Deposit
       p Let your employers know your new account information.
       ul 
         li
@@ -25,14 +26,14 @@ container{style="background-color: #F8F8F8;"}
 
 
       - if @vendors.present?
-        h3 Recurring Payments
+        h4 Recurring Payments
         p Update these vendors with your new account or card number.
         ul 
           - @vendors.map do |vendor|
             li 
               p #{vendor}
 
-      h3 Payment Apps
+      h4 Payment Apps
       p Update these vendors with your new account or card number.
       ul
         li 
