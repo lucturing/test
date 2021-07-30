@@ -93,7 +93,7 @@ module Counterparties
       client
         .counterparty_api
         .create(
-          type: cp.payment_type,
+          type: cp.payment_method,
           name_on_account:
             if cp.name_on_account.present?
               cp.name_on_account
