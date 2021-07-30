@@ -17,7 +17,18 @@ module Counterparties
           name_on_account: params.name,
           context: params.context,
           mask: params.account_number.to_s.last(4),
-          account_type: params.account_type
+          account_type: params.account_type,
+          bank_name: params.bank_name,
+          bank_street_line_1: bank_address.street_line_1,
+          bank_street_line_2: bank_address.street_line_2,
+          bank_city: bank_address.city,
+          bank_state: bank_address.state,
+          bank_postal_code: bank_address.postal_code,
+          street_line_1: account_address.street_line_1,
+          street_line_2: account_address.street_line_2,
+          city: account_address.city,
+          state: account_address.state,
+          postal_code: account_address.postal_code
         )
     end
 
@@ -112,12 +123,12 @@ module Counterparties
     end
 
     def bank_address
-      return unless params.bank_address.present?
+      return OpenStruct.new unless params.bank_address.present?
       Address.new(params.bank_address)
     end
 
     def account_address
-      return unless params.account_address.present?
+      return OpenStruct.new unless params.account_address.present?
       Address.new(params.account_address)
     end
   end

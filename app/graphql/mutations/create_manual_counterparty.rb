@@ -46,7 +46,8 @@ module Mutations
       routing_number:,
       account_id: nil,
       account_address: nil,
-      bank_address: nil
+      bank_address: nil,
+      bank_name: nil
     )
       unless current_user
         return(
@@ -70,7 +71,8 @@ module Mutations
               name: name,
               routing_number: routing_number,
               bank_address: bank_address,
-              account_address: account_address
+              account_address: account_address,
+              bank_name: bank_name
             )
         )
       creator.process
