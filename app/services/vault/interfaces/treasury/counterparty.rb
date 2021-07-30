@@ -8,14 +8,36 @@ module Vault
           client.get(resource: "#{RESOURCE}/#{id}")
         end
 
-        def create(type:, **params)
-          case type
-          when :wire, 'wire'
-            create_wire(**params)
+        def create(
+          payment_method:,
+          account_number:,
+          routing_number:,
+          name_on_account:,
+          account_type: nil,
+          account_address: nil,
+          bank_address: nil,
+          bank_name: nil
+        )
+          case payment_method
           when :ach, 'ach'
-            create_ach(**params)
+            create_ach(
+              account_number: account_number,
+              routing_number: routing_number,
+              account_type: account_type,
+              name_on_account: name_on_account
+            )
+          when :wire, 'wire'
+            create_wire(
+              name_on_account: name_on_account,
+              account_number: account_number,
+              routing_number: routing_number,
+              account_address: account_address,
+              bank_address: bank_address,
+              bank_name: bank_name
+            )
           else
-            raise ArgumentError, "Don't know how to handle #{type} transfers"
+            raise ArgumentError,
+                  "Don't know how to handle #{payment_method} transfers"
           end
         end
 

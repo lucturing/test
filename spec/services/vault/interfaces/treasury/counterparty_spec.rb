@@ -11,7 +11,7 @@ RSpec.describe Vault::Interfaces::Treasury::Counterparty do
     end
   end
 
-  describe '#create (type: ach)' do
+  describe '#create (payment_method: ach)' do
     it 'makes the expected request' do
       expect(fake_client).to receive(:post).with(
         resource: '/counterparty',
@@ -26,7 +26,7 @@ RSpec.describe Vault::Interfaces::Treasury::Counterparty do
       )
 
       subject.create(
-        type: 'ach',
+        payment_method: 'ach',
         account_number: '123456789',
         routing_number: '987654321',
         account_type: 'checking i guess',
@@ -35,7 +35,7 @@ RSpec.describe Vault::Interfaces::Treasury::Counterparty do
     end
   end
 
-  describe '#create (type: wire)' do
+  describe '#create (payment_method: wire)' do
     let(:account_address) { build :address }
     let(:bank_address) { build :address }
 
@@ -67,7 +67,7 @@ RSpec.describe Vault::Interfaces::Treasury::Counterparty do
       )
 
       subject.create(
-        type: 'wire',
+        payment_method: 'wire',
         name_on_account: 'Mr. Bean',
         account_number: '123456789',
         routing_number: '987654321',
@@ -78,12 +78,16 @@ RSpec.describe Vault::Interfaces::Treasury::Counterparty do
     end
   end
 
-  describe '#create (type: unknown)' do
+  describe '#create (payment_method: unknown)' do
     it 'raises an error' do
-      expect { subject.create(type: 'soul') }.to raise_error(
-        ArgumentError,
-        "Don't know how to handle soul transfers"
-      )
+      expect {
+        subject.create(
+          payment_method: 'soul',
+          account_number: '123456789',
+          routing_number: '987654321',
+          name_on_account: 'Lucifer'
+        )
+      }.to raise_error(ArgumentError, "Don't know how to handle soul transfers")
     end
   end
 end
