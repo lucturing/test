@@ -55,6 +55,7 @@ module Counterparties
             .vault_client
             .counterparty_api
             .create(
+              type: cp.payment_type,
               account_number: params.account_number.to_s,
               routing_number: params.routing_number.to_s,
               account_type: counterparty.account_type,

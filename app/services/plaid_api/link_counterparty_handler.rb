@@ -16,11 +16,13 @@ module PlaidApi
     def process
       wr = WebhookRecord.create(source: 'plaid', params: params)
       @counterparties =
-        (params.accounts || []).map do |data|
-          plaid_id = OpenStruct.new(data).id
-          existing = Counterparty.find_by(plaid_account_id: plaid_id)
-          existing ? update(existing: existing, data: data) : create(data)
-        end.select(&:persisted?)
+        (params.accounts || [])
+          .map do |data|
+            plaid_id = OpenStruct.new(data).id
+            existing = Counterparty.find_by(plaid_account_id: plaid_id)
+            existing ? update(existing: existing, data: data) : create(data)
+          end
+          .select(&:persisted?)
       wr.update(processed_at: Time.now.utc)
       counterparties
     end
@@ -110,6 +112,7 @@ module PlaidApi
             .vault_client
             .counterparty_api
             .create(
+              type: cp.payment_type,
               name_on_account: user.full_name,
               account_number: ach_data['account'],
               routing_number: ach_data['routing'],
