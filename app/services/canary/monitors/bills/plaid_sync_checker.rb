@@ -7,7 +7,12 @@ module Canary
             .liabilities
             .active
             .pluck(:id)
-            .map { |id| Canary::Feeder.trigger(task, { async: true, id: id }) }
+            .map do |id|
+              Canary::Feeder.trigger(
+                'bills.find_out_of_plaid_sync',
+                { async: true, id: id }
+              )
+            end
         end
 
         attr_reader :bill
