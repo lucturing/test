@@ -124,12 +124,12 @@ module Counterparties
 
     def bank_address
       return OpenStruct.new unless params.bank_address.present?
-      Address.new(params.bank_address)
+      Address::Domestic.new(params.bank_address)
     end
 
     def account_address
       return OpenStruct.new unless params.account_address.present?
-      Address.new(params.account_address)
+      Address::Domestic.new(params.account_address)
     end
   end
 end

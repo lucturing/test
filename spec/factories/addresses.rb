@@ -1,5 +1,5 @@
 FactoryBot.define do
-  factory :address, class: Address do
+  factory :address, class: Address::Domestic do
     street_line_1 { Faker::Address.street_address }
     street_line_2 { nil }
     city { Faker::Address.city }

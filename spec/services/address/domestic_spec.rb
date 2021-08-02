@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Address do
+RSpec.describe Address::Domestic do
   describe '#postal_code' do
     subject do
       described_class.new(
