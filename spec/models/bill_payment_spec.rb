@@ -17,6 +17,7 @@
 #  processed_at             :datetime
 #  remediation_expired_at   :datetime
 #  send_date                :date             not null
+#  source_synced_at         :datetime
 #  tp_error                 :string
 #  tp_status                :string
 #  transaction_appeared_at  :date
@@ -127,7 +128,8 @@ RSpec.describe BillPayment, type: :model do
 
     it 'enqueues a job for an eligible payment' do
       expect(PaySomeone::NotifyRecipientsJob).to receive(:perform_later).with(
-        obj_id: sendable.id, obj_type: 'BillPayment'
+        obj_id: sendable.id,
+        obj_type: 'BillPayment'
       )
       described_class.enqueue_pay_someone_notifications
     end
@@ -224,10 +226,6 @@ RSpec.describe BillPayment, type: :model do
   end
 
   describe '#update_from_tp_data' do
-    pending
-  end
-
-  describe '#update_external_account_amount_and_reissue' do
     pending
   end
 
@@ -336,18 +334,22 @@ RSpec.describe BillPayment, type: :model do
         it 'instruments an event for each account owner' do
           bp.update!(amount_in_cents: 8_675_309)
 
-          expect(message_handler).to have_received(:do_stuff_with).with(
-            id: bp.id,
-            user_id: user.id,
-            account_id: account.id,
-            affects_bill_reserve?: true
-          ).once
-          expect(message_handler).to have_received(:do_stuff_with).with(
-            id: bp.id,
-            user_id: partner.id,
-            account_id: account.id,
-            affects_bill_reserve?: true
-          ).once
+          expect(message_handler).to have_received(:do_stuff_with)
+            .with(
+              id: bp.id,
+              user_id: user.id,
+              account_id: account.id,
+              affects_bill_reserve?: true
+            )
+            .once
+          expect(message_handler).to have_received(:do_stuff_with)
+            .with(
+              id: bp.id,
+              user_id: partner.id,
+              account_id: account.id,
+              affects_bill_reserve?: true
+            )
+            .once
         end
       end
 
@@ -365,18 +367,22 @@ RSpec.describe BillPayment, type: :model do
         it 'instruments an event for each account owner' do
           bp.save!
 
-          expect(message_handler).to have_received(:do_stuff_with).with(
-            id: bp.id,
-            user_id: user.id,
-            account_id: account.id,
-            affects_bill_reserve?: true
-          ).once
-          expect(message_handler).to have_received(:do_stuff_with).with(
-            id: bp.id,
-            user_id: partner.id,
-            account_id: account.id,
-            affects_bill_reserve?: true
-          ).once
+          expect(message_handler).to have_received(:do_stuff_with)
+            .with(
+              id: bp.id,
+              user_id: user.id,
+              account_id: account.id,
+              affects_bill_reserve?: true
+            )
+            .once
+          expect(message_handler).to have_received(:do_stuff_with)
+            .with(
+              id: bp.id,
+              user_id: partner.id,
+              account_id: account.id,
+              affects_bill_reserve?: true
+            )
+            .once
         end
       end
     end

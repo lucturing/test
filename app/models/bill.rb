@@ -69,13 +69,15 @@ class Bill < ApplicationRecord
 
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :active, -> { where(deleted_at: nil) }
+  scope :liabilities,
+        -> { where.not(source_id: nil).where(source_type: 'ExternalAccount') }
 
   def active?
     deleted_at.nil?
   end
 
   def next_credit_card_payment_amount_in_cents
-    return nil unless credit_card?
+    return nil unless linked_liability?
 
     amt =
       if amount_basis == 'current'
@@ -90,13 +92,13 @@ class Bill < ApplicationRecord
     amt < 0 ? 0 : amt
   end
 
-  def credit_card?
+  def linked_liability?
     source_type == 'ExternalAccount'
   end
 
   def create_upcoming_payments
     return false unless active?
-    if credit_card?
+    if linked_liability?
       Bills::CreditCardPaymentUpserter.new(bill: self).process
     else
       Bills::PaymentCreator.new(bill: self).process
@@ -150,7 +152,7 @@ class Bill < ApplicationRecord
   def reissue_upcoming_payments(user:)
     return false unless active?
     cancel_upcoming_payments(user: user)
-    if credit_card?
+    if linked_liability?
       Bills::CreditCardPaymentUpserter.new(bill: self).process
     else
       Bills::PaymentCreator.new(bill: self, reissue: true).process
@@ -169,8 +171,7 @@ class Bill < ApplicationRecord
     bill_payments
       .not_canceled
       .unpaid
-      .where
-      .not(tp_id: nil)
+      .where.not(tp_id: nil)
       .where('due_date >= ?', Date.today)
       .order(:due_date)
       .first
