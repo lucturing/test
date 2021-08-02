@@ -68,7 +68,28 @@ FactoryBot.define do
     mask { '1234' }
     creator { create(:user) }
 
-    after(:create) do |cp, e|
+    trait :ach do
+      payment_method { 'ach' }
+    end
+
+    trait :wire do
+      payment_method { 'wire' }
+      bank_name { Faker::Bank.name }
+
+      bank_street_line_1 { Faker::Address.street_address }
+      bank_street_line_2 { nil }
+      bank_city { Faker::Address.city }
+      bank_state { Faker::Address.state_abbr }
+      bank_postal_code { Faker::Address.zip }
+
+      street_line_1 { Faker::Address.street_address }
+      street_line_2 { nil }
+      city { Faker::Address.city }
+      state { Faker::Address.state_abbr }
+      postal_code { Faker::Address.zip }
+    end
+
+    after(:create) do |cp|
       cp.accessible_counterparties.create(
         user: cp.creator,
         added_by_id: cp.creator_id
