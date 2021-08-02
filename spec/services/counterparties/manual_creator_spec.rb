@@ -58,7 +58,7 @@ RSpec.describe Counterparties::ManualCreator do
             street_line_2: nil,
             city: 'Bankersville',
             state: 'CA',
-            zip_code: '90210'
+            postal_code: '90210'
     end
     let(:account_address) do
       build :address,
@@ -66,7 +66,7 @@ RSpec.describe Counterparties::ManualCreator do
             street_line_2: 'Ste 45',
             city: 'Bagton',
             state: 'MA',
-            zip_code: '54321'
+            postal_code: '54321'
     end
 
     let(:params) do
@@ -82,14 +82,14 @@ RSpec.describe Counterparties::ManualCreator do
           street_line_2: nil,
           city: bank_address.city,
           state: bank_address.state,
-          zip_code: bank_address.zip_code
+          postal_code: bank_address.postal_code
         },
         account_address: {
           street_line_1: account_address.street_line_1,
           street_line_2: account_address.street_line_2,
           city: account_address.city,
           state: account_address.state,
-          zip_code: account_address.zip_code
+          postal_code: account_address.postal_code
         },
         bank_name: 'Capital Two'
       }

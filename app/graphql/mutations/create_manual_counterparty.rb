@@ -14,12 +14,12 @@ module Mutations
              description:
                'Which method will be used to transfer funds to this counterparty (eg: wire, ach)'
     argument :bank_address,
-             Types::Input::AddressType,
+             Types::Input::AddressInputType,
              required: false,
              description:
                'Address of the bank associated with this counterparty'
     argument :account_address,
-             Types::Input::AddressType,
+             Types::Input::AddressInputType,
              required: false,
              description:
                'Address on the account associated with this counterparty'

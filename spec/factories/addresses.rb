@@ -4,7 +4,7 @@ FactoryBot.define do
     street_line_2 { nil }
     city { Faker::Address.city }
     state { Faker::Address.state_abbr }
-    zip_code { Faker::Address.zip }
+    postal_code { Faker::Address.zip }
 
     initialize_with { new(attributes) }
   end

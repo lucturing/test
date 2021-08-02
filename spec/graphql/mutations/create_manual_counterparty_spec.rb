@@ -16,7 +16,15 @@ describe Mutations::CreateManualCounterparty do
       name: 'Bojangles',
       routing_number: rn,
       account_number: an,
-      account_id: account.id
+      account_id: account.id,
+      bank_name: 'CatCoin Bank',
+      account_address: {
+        street_line_1: '456 Wow St.',
+        street_line_2: 'Floor 1',
+        city: 'Alabamer',
+        state: 'AK',
+        postal_code: '09876'
+      }
     }
   end
 
@@ -139,14 +147,14 @@ describe Mutations::CreateManualCounterparty do
           street_line_1: '123 Finance St.',
           city: 'Chicago',
           state: 'IL',
-          zip_code: '60652'
+          postal_code: '60652'
         },
         account_address: {
           street_line_1: '456 Wow St.',
           street_line_2: 'Floor 1',
           city: 'Alabamer',
           state: 'AK',
-          zip_code: '09876'
+          postal_code: '09876'
         }
       }
     end
@@ -207,6 +215,21 @@ describe Mutations::CreateManualCounterparty do
             mask
             name
             usable
+            bankName
+             address {
+              streetLine1
+              streetLine2
+              city
+              state
+              postalCode
+            }
+            bankAddress {
+              streetLine1
+              streetLine2
+              city
+              state
+              postalCode
+            }
           }
         }
       }
@@ -226,6 +249,21 @@ describe Mutations::CreateManualCounterparty do
       expect(cp['mask']).to eq an.last(4)
       expect(cp['creator']['id']).to eq user.id.to_s
       expect(cp['usable']).to eq true
+      expect(cp['bankName']).to eq 'CatCoin Bank'
+      expect(cp['address']).to eq(
+        'city' => 'Alabamer',
+        'postalCode' => '09876',
+        'state' => 'AK',
+        'streetLine1' => '456 Wow St.',
+        'streetLine2' => 'Floor 1'
+      )
+      expect(cp['bankAddress']).to eq(
+        'streetLine1' => nil,
+        'streetLine2' => nil,
+        'city' => nil,
+        'state' => nil,
+        'postalCode' => nil
+      )
       expect(cp['zetaContext']).to eq PaySomeone::Query::CONTEXT
     end
   end
