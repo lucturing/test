@@ -18,6 +18,14 @@ RSpec.describe Vault::Interfaces::Treasury::Wire do
 
       subject.all
     end
+
+    it 'makes the expected request when filtered' do
+      expect(fake_client).to receive(:get).with(
+        resource: '/wire?counterparty_id=abc123&status=pending'
+      )
+
+      subject.all(status: 'pending', counterparty_id: 'abc123')
+    end
   end
 
   describe 'create' do
