@@ -25,7 +25,12 @@ module Canary
           return unless bill.source && bill.source.linked
           return unless bill.active?
 
-          unless bill.bill_payments.where('due_date > ?', Date.today).exists?
+          future_synced_payments =
+            bill
+              .bill_payments
+              .where.not(source_synced_at: nil)
+              .where('due_date > ?', Date.today)
+          if future_synced_payments.empty?
             ErrorLog.create(
               data: {
                 id: bill.id

@@ -32,18 +32,36 @@ RSpec.describe Canary::Monitors::Bills::PlaidSyncChecker do
       expect { subject.process }.to_not change(ErrorLog, :count)
     end
 
-    it 'records an error log if a future payment doesnt exist' do
-      bill.bill_payments.destroy_all
-      expect { subject.process }.to change(ErrorLog, :count).by(1)
-      er = ErrorLog.last
-      expect(er).to have_attributes(
-        source: bill,
-        message: 'Liability Bill has not populated a future payment',
-        location: 'Canary::Monitors::Bills::PlaidSyncChecker',
-        data: {
-          'id' => bill.id
-        }
-      )
+    context 'when theres no future payment' do
+      before { bill.bill_payments.destroy_all }
+
+      it 'records an error log if a future payment doesnt exist' do
+        expect { subject.process }.to change(ErrorLog, :count).by(1)
+        er = ErrorLog.last
+        expect(er).to have_attributes(
+          source: bill,
+          message: 'Liability Bill has not populated a future payment',
+          location: 'Canary::Monitors::Bills::PlaidSyncChecker',
+          data: {
+            'id' => bill.id
+          }
+        )
+      end
+
+      it 'does nothing if the bill is inactive' do
+        bill.update(deleted_at: Time.current)
+        expect { subject.process }.to_not change(ErrorLog, :count)
+      end
+
+      it 'does nothing if the bill doesnt have a source liability' do
+        bill.update(source: nil)
+        expect { subject.process }.to_not change(ErrorLog, :count)
+      end
+
+      it 'does nothing if the bill source is unlinked' do
+        bill.source.update(linked: false)
+        expect { subject.process }.to_not change(ErrorLog, :count)
+      end
     end
   end
 end
