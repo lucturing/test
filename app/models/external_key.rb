@@ -34,4 +34,8 @@ class ExternalKey < ApplicationRecord
   validates :client,
             inclusion: [Vault::Client::TP_FBO_KEY, Vault::Client::TP_MISER_KEY]
   validates_presence_of :client, :scope, :token, :source_id, :source_type
+
+  def self.for_account(account)
+    active.where(client: account.bank_client).first
+  end
 end

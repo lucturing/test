@@ -16,13 +16,19 @@ module Vault
           client.get(resource: "#{RESOURCE}#{filter_by}")
         end
 
-        def create(account_id:, amount_in_cents:, counterparty_id:)
+        def create(
+          account_id:,
+          amount_in_cents:,
+          counterparty_id:,
+          idempotency_key:
+        )
           client.post(
             resource: RESOURCE,
             data: {
               account_id: account_id,
               amount: (amount_in_cents.to_f / 100).to_s,
-              counterparty_id: counterparty_id
+              counterparty_id: counterparty_id,
+              idempotency_key: idempotency_key
             }
           )
         end
