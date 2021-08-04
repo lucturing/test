@@ -9,6 +9,7 @@ RSpec.describe Transfers::Handlers::Wire do
            account: account,
            amount_in_cents: 999_900
   end
+  let(:counterparty) { xfer.to }
   let(:subject) { described_class.new(transfer: xfer) }
 
   describe 'initialize' do
@@ -43,11 +44,44 @@ RSpec.describe Transfers::Handlers::Wire do
         expect(subject.process).to be false
       end
     end
+
+    context 'transfer has already been processed' do
+      before { xfer.update(processed_at: Time.current) }
+
+      it 'raises an error' do
+        expect { subject.process }.to raise_error(
+          Transfers::ProcessingError,
+          "#{xfer.id} has already been processed"
+        )
+      end
+    end
   end
 
   describe '#valid?' do
     context 'account does not have enough to cover transfer amount' do
       before { allow(account).to receive(:current_balance).and_return 1_000 }
+
+      it 'is not valid' do
+        expect(subject.valid?).to be false
+      end
+    end
+
+    context 'counterparty is not registered in TP' do
+      before do
+        allow(account).to receive(:current_balance).and_return 1_000_000
+        counterparty.external_keys.destroy_all
+      end
+
+      it 'is not valid' do
+        expect(subject.valid?).to be false
+      end
+    end
+
+    context 'counterparty is not for a wire' do
+      before do
+        allow(account).to receive(:current_balance).and_return 1_000_000
+        counterparty.update!(payment_method: 'ach')
+      end
 
       it 'is not valid' do
         expect(subject.valid?).to be false
