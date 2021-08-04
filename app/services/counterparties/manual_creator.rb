@@ -62,7 +62,6 @@ module Counterparties
         return false
       end
 
-      HiddenTemple::Counterparty.new(counterparty: counterparty).upsert
       user.accounts.map do |account|
         response =
           account.vault_client.counterparty_api.create(params_for_type)&.data
@@ -90,6 +89,7 @@ module Counterparties
       end
 
       if counterparty.external_keys.present?
+        HiddenTemple::Counterparty.new(counterparty: counterparty).upsert
         return true
       else
         counterparty.destroy
