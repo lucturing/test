@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Canary::Monitors::Bills::PlaidSyncChecker do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
-  let(:ea) { create(:external_account, creator: user) }
+  let(:ea) { create(:external_account, creator: user, linked: true) }
   let!(:bill) { create(:bill, source: ea, creator: user) }
 
   describe '.analyze_all' do
@@ -61,6 +61,55 @@ RSpec.describe Canary::Monitors::Bills::PlaidSyncChecker do
       it 'does nothing if the bill source is unlinked' do
         bill.source.update(linked: false)
         expect { subject.process }.to_not change(ErrorLog, :count)
+      end
+    end
+
+    context 'when theres too many unsynced payments' do
+      before do
+        bill
+        bp = bill.bill_payments.first
+        bp2 = bp.dup
+        bp2.due_date -= 1.month
+        bp2.save!
+        bp3 = bp2.dup
+        bp3.due_date -= 1.month
+        bp3.save!
+      end
+
+      it 'records an error' do
+        expect { subject.process }.to change(ErrorLog, :count).by(1)
+        er = ErrorLog.last
+        expect(er).to have_attributes(
+          source: bill,
+          message: 'Liability Bill has too many unsynced bill payments',
+          location: 'Canary::Monitors::Bills::PlaidSyncChecker',
+          data: {
+            'id' => bill.id
+          }
+        )
+      end
+    end
+
+    context 'when theres too many future payments' do
+      before do
+        bill
+        bp = bill.bill_payments.first
+        bp2 = bp.dup
+        bp2.due_date += 1.week
+        bp2.save!
+      end
+
+      it 'records an error' do
+        expect { subject.process }.to change(ErrorLog, :count).by(1)
+        er = ErrorLog.last
+        expect(er).to have_attributes(
+          source: bill,
+          message: 'Liability Bill has too many payments in the next month',
+          location: 'Canary::Monitors::Bills::PlaidSyncChecker',
+          data: {
+            'id' => bill.id
+          }
+        )
       end
     end
   end
