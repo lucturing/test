@@ -18,15 +18,15 @@ module Vault
           bank_address: nil,
           bank_name: nil
         )
-          case payment_method
-          when :ach, 'ach'
+          case payment_method.to_s
+          when 'ach'
             create_ach(
               account_number: account_number,
               routing_number: routing_number,
               account_type: account_type,
               name_on_account: name_on_account
             )
-          when :wire, 'wire'
+          when 'wire'
             create_wire(
               name_on_account: name_on_account,
               account_number: account_number,
@@ -36,8 +36,10 @@ module Vault
               bank_name: bank_name
             )
           else
-            raise ArgumentError,
-                  "Don't know how to handle #{payment_method} transfers"
+            raise(
+              ArgumentError,
+              "Don't know how to handle #{payment_method} transfers"
+            )
           end
         end
 
