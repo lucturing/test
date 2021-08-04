@@ -112,7 +112,7 @@ module PlaidApi
             .vault_client
             .counterparty_api
             .create(
-              type: cp.payment_method,
+              payment_method: cp.payment_method,
               name_on_account: user.full_name,
               account_number: ach_data['account'],
               routing_number: ach_data['routing'],
