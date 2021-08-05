@@ -4,6 +4,12 @@
 #
 #  id                            :bigint           not null, primary key
 #  account_type                  :string           not null
+#  bank_city                     :string
+#  bank_name                     :string
+#  bank_postal_code              :string
+#  bank_state                    :string
+#  bank_street_line_1            :string
+#  bank_street_line_2            :string
 #  city                          :string
 #  context                       :string           default("transfer"), not null
 #  deleted_at                    :datetime
@@ -90,6 +96,26 @@ class Counterparty < ApplicationRecord
     end
 
     scope m.to_sym, -> { where(payment_method: m) }
+  end
+
+  def bank_address
+    Address::Domestic.new(
+      city: bank_city,
+      postal_code: bank_postal_code,
+      state: bank_state,
+      street_line_1: bank_street_line_1,
+      street_line_2: bank_street_line_2
+    )
+  end
+
+  def address
+    Address::Domestic.new(
+      city: city,
+      postal_code: postal_code,
+      state: state,
+      street_line_1: street_line_1,
+      street_line_2: street_line_2
+    )
   end
 
   def external_key_for(client:, scope: ExternalKey::DEFAULT_SCOPE)

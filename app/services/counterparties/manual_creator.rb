@@ -1,23 +1,34 @@
 module Counterparties
   class ManualCreator
-    attr_reader :params, :user, :counterparty, :errors
+    attr_reader :params, :user, :errors
 
     def initialize(params:, user:)
       @params = OpenStruct.new(params)
       @user = user
       @errors = []
-      build
     end
 
-    def build
-      @counterparty =
+    def counterparty
+      @counterparty ||=
         Counterparty.new(
+          payment_method: params.payment_method,
           creator: user,
           name: params.name,
           name_on_account: params.name,
           context: params.context,
           mask: params.account_number.to_s.last(4),
-          account_type: params.account_type
+          account_type: params.account_type,
+          bank_name: params.bank_name,
+          bank_street_line_1: bank_address.street_line_1,
+          bank_street_line_2: bank_address.street_line_2,
+          bank_city: bank_address.city,
+          bank_state: bank_address.state,
+          bank_postal_code: bank_address.postal_code,
+          street_line_1: account_address.street_line_1,
+          street_line_2: account_address.street_line_2,
+          city: account_address.city,
+          state: account_address.state,
+          postal_code: account_address.postal_code
         )
     end
 
@@ -46,50 +57,91 @@ module Counterparties
       return false if errors.present?
 
       counterparty.save
-      return false unless counterparty.persisted?
+      unless counterparty.persisted?
+        @errors << counterparty.errors.messages
+        return false
+      end
 
-      HiddenTemple::Counterparty.new(counterparty: counterparty).upsert
       user.accounts.map do |account|
-        response =
-          account
-            .vault_client
-            .counterparty_api
-            .create(
-              account_number: params.account_number.to_s,
-              routing_number: params.routing_number.to_s,
-              account_type: counterparty.account_type,
-              name_on_account: counterparty.name.gsub("'", '')
-            )
-            &.data
+        begin
+          counterparty
+            .external_keys
+            .find_or_create_by(
+              scope: ExternalKey::DEFAULT_SCOPE,
+              client: account.bank_client
+            ) do |key|
+              next if key.token.present?
+              response =
+                account
+                  .vault_client
+                  .counterparty_api
+                  .create(params_for_type)
+                  &.data
 
-        if response&.id.present?
-          counterparty.external_keys.create(
-            token: response.id,
-            scope: ExternalKey::DEFAULT_SCOPE,
-            client: account.bank_client
-          )
-        else
-          ErrorLog.create(
-            source: user,
-            data: {
-              user_id: user.id,
-              response: response
-            },
-            location: "#{self.class.name}#process",
-            message: 'application_creation_failed'
-          )
-          @errors << {
-            'name' => 'Could not be registered. Please try again later.'
-          }
+              if response&.id.present?
+                key.update!(token: response.id)
+              else
+                ErrorLog.create(
+                  source: user,
+                  data: {
+                    user_id: user.id,
+                    response: response
+                  },
+                  location: "#{self.class.name}#process",
+                  message: 'application_creation_failed'
+                )
+                @errors << {
+                  'name' => 'Could not be registered. Please try again later.'
+                }
+              end
+            rescue ActiveRecord::RecordNotUnique
+              retry
+            end
         end
       end
 
       if counterparty.external_keys.present?
+        HiddenTemple::Counterparty.new(counterparty: counterparty).upsert
         return true
       else
         counterparty.destroy
         return false
       end
+    end
+
+    private
+
+    def params_for_type
+      case counterparty.payment_method
+      when 'ach'
+        {
+          payment_method: counterparty.payment_method,
+          account_number: params.account_number.to_s,
+          routing_number: params.routing_number.to_s,
+          account_type: counterparty.account_type,
+          name_on_account: counterparty.name.gsub("'", '')
+        }
+      when 'wire'
+        {
+          payment_method: counterparty.payment_method,
+          account_number: params.account_number.to_s,
+          routing_number: params.routing_number.to_s,
+          account_address: account_address,
+          bank_address: bank_address,
+          bank_name: params.bank_name,
+          name_on_account: counterparty.name.gsub("'", '')
+        }
+      end
+    end
+
+    def bank_address
+      return OpenStruct.new unless params.bank_address.present?
+      Address::Domestic.new(params.bank_address)
+    end
+
+    def account_address
+      return OpenStruct.new unless params.account_address.present?
+      Address::Domestic.new(params.account_address)
     end
   end
 end

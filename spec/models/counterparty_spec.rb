@@ -4,6 +4,12 @@
 #
 #  id                            :bigint           not null, primary key
 #  account_type                  :string           not null
+#  bank_city                     :string
+#  bank_name                     :string
+#  bank_postal_code              :string
+#  bank_state                    :string
+#  bank_street_line_1            :string
+#  bank_street_line_2            :string
 #  city                          :string
 #  context                       :string           default("transfer"), not null
 #  deleted_at                    :datetime
@@ -105,6 +111,82 @@ RSpec.describe Counterparty, type: :model do
         plaid_verification_expired_at: 1.day.ago
       )
       expect(Counterparty.eligible_for_ach_update).to be_empty
+    end
+  end
+
+  describe '#bank_address' do
+    context 'when bank address fields are present' do
+      let(:cp) do
+        create :counterparty,
+               creator: user,
+               bank_city: 'Banktown',
+               bank_postal_code: '12345',
+               bank_state: 'DE',
+               bank_street_line_1: '1 Bank Lane',
+               bank_street_line_2: 'Floor 1'
+      end
+
+      it 'returns an address object w/correct fields' do
+        expect(cp.bank_address).to have_attributes(
+          city: 'Banktown',
+          postal_code: '12345',
+          state: 'DE',
+          street_line_1: '1 Bank Lane',
+          street_line_2: 'Floor 1'
+        )
+      end
+    end
+
+    context 'when bank address fields are not present' do
+      let(:cp) { create :counterparty, creator: user }
+
+      it 'returns an address object w/correct fields' do
+        expect(cp.bank_address).to have_attributes(
+          city: nil,
+          postal_code: nil,
+          state: nil,
+          street_line_1: nil,
+          street_line_2: nil
+        )
+      end
+    end
+  end
+
+  describe '#address' do
+    context 'when address fields are present' do
+      let(:cp) do
+        create :counterparty,
+               creator: user,
+               city: 'Banktown',
+               postal_code: '12345',
+               state: 'DE',
+               street_line_1: '1 Bank Lane',
+               street_line_2: 'Floor 1'
+      end
+
+      it 'returns an address object w/correct fields' do
+        expect(cp.address).to have_attributes(
+          city: 'Banktown',
+          postal_code: '12345',
+          state: 'DE',
+          street_line_1: '1 Bank Lane',
+          street_line_2: 'Floor 1'
+        )
+      end
+    end
+
+    context 'when bank address fields are not present' do
+      let(:cp) { create :counterparty, creator: user }
+
+      it 'returns an address object w/correct fields' do
+        expect(cp.address).to have_attributes(
+          city: nil,
+          postal_code: nil,
+          state: nil,
+          street_line_1: nil,
+          street_line_2: nil
+        )
+      end
     end
   end
 

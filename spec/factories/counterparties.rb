@@ -4,6 +4,12 @@
 #
 #  id                            :bigint           not null, primary key
 #  account_type                  :string           not null
+#  bank_city                     :string
+#  bank_name                     :string
+#  bank_postal_code              :string
+#  bank_state                    :string
+#  bank_street_line_1            :string
+#  bank_street_line_2            :string
 #  city                          :string
 #  context                       :string           default("transfer"), not null
 #  deleted_at                    :datetime

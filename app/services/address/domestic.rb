@@ -1,0 +1,44 @@
+module Address
+  class Domestic
+    attr_reader :street_line_1, :street_line_2, :city, :state, :postal_code
+
+    def initialize(
+      street_line_1: nil,
+      street_line_2: nil,
+      city: nil,
+      state: nil,
+      postal_code: nil
+    )
+      @street_line_1 = street_line_1&.to_s
+      @street_line_2 = street_line_2&.to_s
+      @city = city&.to_s
+      @state = state&.to_s
+      @postal_code = postal_code&.to_s
+    end
+
+    def ==(other)
+      return false unless other.present? && other.respond_to?(:to_hash)
+      other.to_hash == to_hash
+    end
+
+    def to_hash
+      {
+        street_line_1: street_line_1,
+        street_line_2: street_line_2,
+        city: city,
+        state: state,
+        postal_code: postal_code
+      }
+    end
+
+    def blank?
+      to_hash.compact.blank?
+    end
+
+    def inspect
+      "#<#{self.class.name} #{to_hash.map { |k, v| "#{k}: #{v.nil? ? 'nil' : v}" }.join(', ')}>"
+    end
+
+    alias_method :to_s, :inspect
+  end
+end
