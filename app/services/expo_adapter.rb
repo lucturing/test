@@ -88,7 +88,6 @@ class ExpoAdapter
                 payload: args,
                 response: {
                   exception: error,
-                  response: response,
                   action: 'none'
                 },
                 token: args[:to],

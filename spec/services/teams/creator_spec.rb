@@ -33,6 +33,24 @@ RSpec.describe Teams::Creator do
       expect(subject.result.accounts).to contain_exactly(account)
     end
 
+    context 'when team name is blank' do
+      it 'populates a reasonable default' do
+        creator =
+          described_class.new(
+            accounts: [account],
+            members: account.users,
+            creator: user,
+            name: nil
+          )
+
+        creator.create
+        expect(creator.result.name).to eq account
+             .users
+             .map(&:last_name)
+             .join(' ')
+      end
+    end
+
     context 'when provided an account thats already in a team' do
       let!(:team) { create :team, accounts: [account], creator: create(:user) }
 

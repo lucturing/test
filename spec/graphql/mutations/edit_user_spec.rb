@@ -78,6 +78,28 @@ describe Mutations::EditUser do
         end
       end
 
+      context 'missing ssn info' do
+        let(:response) do
+          subject.resolve(ssn_token: nil, ssn_last_4: '1234', ssn: nil)
+        end
+
+        it 'logs an error' do
+          expect { response }.to(change { ErrorLog.count })
+          expect(ErrorLog.last).to have_attributes(
+            location: "#{Users::ProfileUpdater.name}#update_ssn_fields",
+            message: 'SSN information is incomplete.',
+            data: {
+              'provided_keys' => {
+                'ssn_token' => false,
+                'ssn_last_4' => true,
+                'ssn' => false
+              }
+            },
+            source: user.profile
+          )
+        end
+      end
+
       context 'FBO opt-in' do
         let(:args) do
           {
@@ -224,6 +246,18 @@ describe Mutations::EditUser do
            )
         pfm_user.reload
         expect(pfm_user.last_name).to_not eq 'Zeta 1'
+      end
+
+      it 'disallows team names with an empty string' do
+        expect(subject.resolve(team_name: ' ')).to eq OpenStruct.new(
+             user: nil,
+             errors: [
+               {
+                 path: %w[attributes teamName],
+                 message: 'Sorry, your team name must be entered.'
+               }
+             ]
+           )
       end
 
       it 'wont update the pfm_user with blank values' do

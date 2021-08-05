@@ -9,21 +9,25 @@ module Canary
       end
 
       def standard_batch_canceled_check
-        args.ids.map do |id|
-          if args.async
-            UrgentAsyncJob.perform_later(
-              evt: 'recurring_transfers.next_instance_checker',
-              args: {
-                id: id
-              }
-            )
-          else
-            Feeder.trigger(
-              'recurring_transfers.next_instance_checker',
-              { id: id }
-            )
+        Transfer
+          .where(id: args.ids)
+          .from_recurring
+          .pluck(:recurring_transfer_id)
+          .map do |id|
+            if args.async
+              UrgentAsyncJob.perform_later(
+                evt: 'recurring_transfers.next_instance_checker',
+                args: {
+                  id: id
+                }
+              )
+            else
+              Feeder.trigger(
+                'recurring_transfers.next_instance_checker',
+                { id: id }
+              )
+            end
           end
-        end
       end
 
       def failed_submit_checker
