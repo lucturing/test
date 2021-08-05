@@ -7,6 +7,7 @@ module Transactions
       @account = account
     end
 
+    # When changing, please update https://docs.google.com/drawings/d/1JixJl1VKCXUhvY-nptV4laYbiCno0_Bnl4JHR-9VVfw/edit
     def process
       tx = Tran.find_by(account: account, tp_id: data.id)
       tx = tx ? update_existing(tx) : create
@@ -46,13 +47,27 @@ module Transactions
         )
       end
 
-      if !tx.tp_ach_id && update_params[:tp_ach_id]
-        update_params[:transfer_id] = matched_ach&.id
+      new_transfer_match =
+        update_params[:tp_ach_id].present? ||
+          update_params[:tp_book_id].present?
+      tx_already_matched = tx.transfer_id.present?
+
+      matched_transfer_is_different =
+        if update_params[:tp_ach_id].present?
+          update_params[:tp_ach_id] != tx.tp_ach_id
+        elsif update_params[:tp_book_id]
+          update_params[:tp_book_id] != tx.tp_book_id
+        else
+          false
+        end
+
+      if !tx_already_matched && new_transfer_match
+        update_params[:transfer_id] = matched_transfer&.id
         update_params[:goal_id] = goal&.id
         run_transfer_disbursements = true
-      elsif tx.tp_ach_id && !update_params[:tp_ach_id]
+      elsif tx_already_matched && !new_transfer_match
         log("Tran ##{tx.id} attempt clear tp_ach_id from #{tx.tp_ach_id}", tx)
-      elsif tx.tp_ach_id != update_params[:tp_ach_id]
+      elsif matched_transfer_is_different
         log(
           "Tran ##{tx.id} attempt to change tp_ach_id from #{tx.tp_ach_id} to #{
             update_params[:tp_ach_id]
@@ -98,7 +113,7 @@ module Transactions
 
     def create
       create_params = params
-      create_params[:transfer_id] = matched_ach&.id
+      create_params[:transfer_id] = matched_transfer&.id
       create_params[:goal_id] = goal&.id
       create_params[:check_deposit_id] = matched_check&.id
       create_params[:bill_payment_id] = matched_bill_payment&.id
@@ -138,6 +153,7 @@ module Transactions
           occurred_at: DateTime.parse(data.date),
           pending: false,
           tp_ach_id: data.ach_id,
+          tp_book_id: data.book_id,
           tp_billpay_payment_id: data.billpay_payment_id,
           tp_check_id: data.check_id,
           tp_type: data.type || 'purchase',
@@ -156,8 +172,15 @@ module Transactions
       )
     end
 
-    def matched_ach
-      @matched_ach ||= data.ach_id ? Transfer.find_by(tp_id: data.ach_id) : nil
+    def matched_transfer
+      @matched_transfer ||=
+        if data.ach_id
+          Transfer.find_by(tp_id: data.ach_id)
+        elsif data.book_id
+          Transfer.find_by(tp_id: data.book_id)
+        else
+          nil
+        end
     end
 
     def matched_check
@@ -175,11 +198,11 @@ module Transactions
     end
 
     def goal
-      if matched_ach
-        if matched_ach.from.is_a?(Subaccount)
-          matched_ach.from
-        elsif matched_ach.to.is_a?(Subaccount)
-          matched_ach.to
+      if matched_transfer
+        if matched_transfer.from.is_a?(Subaccount)
+          matched_transfer.from
+        elsif matched_transfer.to.is_a?(Subaccount)
+          matched_transfer.to
         end
       elsif matched_bill_payment && matched_bill_payment&.from.is_a?(Subaccount)
         matched_bill_payment.from
