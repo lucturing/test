@@ -79,7 +79,8 @@ RSpec.describe Tran, type: :model do
 
   before do
     Relationship.create_couple(
-      user: account.users.first, partner: account.users.last
+      user: account.users.first,
+      partner: account.users.last
     )
   end
 
@@ -120,7 +121,9 @@ RSpec.describe Tran, type: :model do
     let(:user) { account.users.first }
     let(:rule_1) do
       create :rule,
-             account_ids: [account.id], rule_type: :category, creator: user
+             account_ids: [account.id],
+             rule_type: :category,
+             creator: user
     end
     let(:rule_2) do
       create :rule,
