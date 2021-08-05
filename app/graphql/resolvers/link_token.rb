@@ -52,14 +52,13 @@ module Resolvers
             args[:products] = []
           else
             args[:products] = %w[liabilities]
-            subtypes =
-              if current_user.features.include?('extended_liablities')
-                ['credit card', 'mortgage', 'student']
-              else
-                ['credit card']
-              end
+            filters = { credit: { account_subtypes: ['credit card'] } }
 
-            args[:account_filters] = { credit: { account_subtypes: subtypes } }
+            if current_user.features.include?('extended_liablities')
+              filters[:loan] = { account_subtypes: %w[mortgage student] }
+            end
+
+            args[:account_filters] = filters
           end
         end
       else
