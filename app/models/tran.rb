@@ -155,6 +155,20 @@ class Tran < ApplicationRecord
       occurred_at.to_date > Date.today ? Date.today : occurred_at.to_date
   end
 
+  def hold_type
+    if merchant_hold_expires_at
+      'merchant_hold'
+    elsif release_hold_on || transfer_completion_estimate ||
+          check_deposit_completion_estimate
+      'bank_hold'
+    end
+  end
+
+  def hold_release_date
+    merchant_hold_expires_at || release_hold_on ||
+      transfer_completion_estimate || check_deposit_completion_estimate
+  end
+
   def category_name
     category&.name
   end

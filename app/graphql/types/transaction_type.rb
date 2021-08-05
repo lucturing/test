@@ -73,12 +73,9 @@ module Types
           description: 'The non-editable description of the transaction'
 
     field :display_date,
-          String,
+          GraphQL::Types::ISO8601DateTime,
           null: true,
           description: 'The date for display in ISO8601'
-    def display_date
-      @object.display_date&.iso8601
-    end
 
     field :goal,
           Types::GoalType,
@@ -86,12 +83,19 @@ module Types
           description: 'A goal associated with this transaction'
 
     field :merchant_hold_expires_at,
-          String,
+          GraphQL::Types::ISO8601Date,
           null: true,
           description: 'The date that a merchant hold on this amount expires'
-    def merchant_hold_expires_at
-      @object.merchant_hold_expires_at&.iso8601
-    end
+
+    field :hold_type,
+          String,
+          null: true,
+          description: 'The type of hold applied - merchant_hold or bank_hold'
+    field :hold_release_date,
+          GraphQL::Types::ISO8601DateTime,
+          null: true,
+          description:
+            'When any hold on this transaction is released, dictated by merchant, zeta, transfer completion, check deposit completion'
 
     field :name,
           String,
@@ -104,12 +108,9 @@ module Types
           description: 'Notes about the transaction'
 
     field :occurred_at,
-          String,
+          GraphQL::Types::ISO8601DateTime,
           null: true,
           description: 'The date of occurrence in ISO8601'
-    def occurred_at
-      @object.occurred_at&.to_date&.iso8601
-    end
 
     field :originated_bills,
           [Types::BillType],
