@@ -29,7 +29,7 @@ RSpec.describe Counterparties::ManualCreator do
     end
 
     before do
-      expect(counterparty_api).to receive(:create_ach)
+      allow(counterparty_api).to receive(:create_ach)
         .with(
           name_on_account: 'Cool Beans Beanbag Co.',
           account_number: '123456789',
@@ -46,8 +46,24 @@ RSpec.describe Counterparties::ManualCreator do
     end
 
     it 'is successful', :aggregate_failures do
+      expect(counterparty_api).to receive(:create_ach).once
       expect(subject.process).to be true
       expect(subject.errors).to be_blank
+    end
+
+    context 'with multiple accounts on the same client' do
+      let!(:fbo_account_1) do
+        create :account, :fbo, owners: [user, create(:user)]
+      end
+      let!(:fbo_account_2) do
+        create :account, :fbo, owners: [user, create(:user)]
+      end
+
+      it 'is successful', :aggregate_failures do
+        expect(counterparty_api).to receive(:create_ach).twice
+        expect(subject.process).to be true
+        expect(subject.errors).to be_blank
+      end
     end
   end
 

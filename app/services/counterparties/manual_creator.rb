@@ -62,34 +62,43 @@ module Counterparties
         return false
       end
 
-      user
-        .accounts
-        .distinct(:bank_client)
-        .map do |account|
-          response =
-            account.vault_client.counterparty_api.create(params_for_type)&.data
-
-          if response&.id.present?
-            counterparty.external_keys.create(
-              token: response.id,
+      user.accounts.map do |account|
+        begin
+          counterparty
+            .external_keys
+            .find_or_create_by(
               scope: ExternalKey::DEFAULT_SCOPE,
               client: account.bank_client
-            )
-          else
-            ErrorLog.create(
-              source: user,
-              data: {
-                user_id: user.id,
-                response: response
-              },
-              location: "#{self.class.name}#process",
-              message: 'application_creation_failed'
-            )
-            @errors << {
-              'name' => 'Could not be registered. Please try again later.'
-            }
-          end
+            ) do |key|
+              next if key.token.present?
+              response =
+                account
+                  .vault_client
+                  .counterparty_api
+                  .create(params_for_type)
+                  &.data
+
+              if response&.id.present?
+                key.update!(token: response.id)
+              else
+                ErrorLog.create(
+                  source: user,
+                  data: {
+                    user_id: user.id,
+                    response: response
+                  },
+                  location: "#{self.class.name}#process",
+                  message: 'application_creation_failed'
+                )
+                @errors << {
+                  'name' => 'Could not be registered. Please try again later.'
+                }
+              end
+            rescue ActiveRecord::RecordNotUnique
+              retry
+            end
         end
+      end
 
       if counterparty.external_keys.present?
         HiddenTemple::Counterparty.new(counterparty: counterparty).upsert
