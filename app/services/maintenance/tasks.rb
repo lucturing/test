@@ -98,7 +98,7 @@ module Maintenance
       PendingDisbursements::ApplyJob.perform_later
       Counterparties::PlaidBalanceUpdaterJob.perform_later
       Reports::DailyToplineJob.perform_later
-      Reports::MonthlyFeeJob.perform_later
+      Reports::MonthlyFeeJob.perform_later if p_time.day == FEE_REPORT_DAY
       Users::DirectDepositReminderJob.perform_later
       Users::HoldPeriodChangedJob.perform_later
       Transfers::DepositNotifierJob.perform_later

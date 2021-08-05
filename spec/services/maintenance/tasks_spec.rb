@@ -213,7 +213,6 @@ RSpec.describe Maintenance::Tasks do
       expect(Counterparties::PlaidBalanceUpdaterJob).to receive(:perform_later)
       expect(Accounts::AccountCloseWarningJob).to receive(:perform_later)
       expect(Reports::DailyToplineJob).to receive(:perform_later)
-      expect(Reports::MonthlyFeeJob).to receive(:perform_later)
       expect(Users::DirectDepositReminderJob).to receive(:perform_later)
       expect(Users::HoldPeriodChangedJob).to receive(:perform_later)
       expect(Transfers::DepositNotifierJob).to receive(:perform_later)
@@ -237,6 +236,18 @@ RSpec.describe Maintenance::Tasks do
 
       Timecop.freeze(Time.now.utc.beginning_of_year + 1.day) do
         expect(Holidays::NewYearsJob).to_not receive(:perform_later)
+        subject.run_daily
+      end
+    end
+
+    it 'enqueues the fee report job on the 1st' do
+      Timecop.freeze(Time.current.beginning_of_month) do
+        expect(Reports::MonthlyFeeJob).to receive(:perform_later)
+        subject.run_daily
+      end
+
+      Timecop.freeze(Time.now.utc.beginning_of_year + 1.day) do
+        expect(Reports::MonthlyFeeJob).to_not receive(:perform_later)
         subject.run_daily
       end
     end
