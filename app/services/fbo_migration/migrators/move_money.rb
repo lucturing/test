@@ -31,6 +31,7 @@ module FboMigration
       end
 
       def schedule_book
+        # TODO: @annarankin Determine the best way to do this now that it's no longer a book
         return unless funding_calculator.total_to_transfer > 0
 
         book_transfer.create

@@ -44,7 +44,11 @@ module Mutations
             FboMigration::Presenter.present(
               current_user,
               errors: migrator.errors
-            )
+            ),
+          errors:
+            migrator.errors.map do |e|
+              { path: %w[attributes migration], message: e }
+            end
         )
       )
     end

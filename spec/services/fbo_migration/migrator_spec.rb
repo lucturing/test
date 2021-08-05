@@ -60,7 +60,7 @@ RSpec.describe FboMigration::Migrator do
 
       it 'calls the funding migrator' do
         expect(FboMigration::Migrators::Funding).to receive(:new)
-          .with(user: user, from_account: miser_account)
+          .with(user: user, from_account: miser_account, status: status)
           .and_call_original
 
         expect_any_instance_of(FboMigration::Migrators::Funding).to receive(
