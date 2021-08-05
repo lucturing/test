@@ -3,10 +3,10 @@ module Resolvers
     class InternalAdjustments < BaseResolver
       PER_PAGE = 50
       type Types::AdminInternalAdjustmentsPaginationType, null: true
-      argument :account_id, ID, required: true
+      argument :account_id, ID, required: false
       argument :page, Integer, required: false
 
-      def resolve(account_id:, page: 1)
+      def resolve(account_id: nil, page: 1)
         unless current_admin
           return(
             OpenStruct.new(
@@ -27,7 +27,7 @@ module Resolvers
           browser: context.dig(:log_params, :browser)
         )
 
-        account = Account.find(account_id)
+        account = Account.find(account_id) if account_id
         ias =
           if account
             InternalAdjustment

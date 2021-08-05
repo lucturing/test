@@ -7,8 +7,8 @@ module Types
     field :creator_id, ID, null: true
     field :from, Types::Union::TransferrableSource, null: true
     field :to, Types::Union::TransferrableSource, null: true
-    field :processing_initiated_at, GraphQL::Types::ISO8601DateTime
-    field :processing_completed_at, GraphQL::Types::ISO8601DateTime
+    field :processing_initiated_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :processing_completed_at, GraphQL::Types::ISO8601DateTime, null: true
     field :source, Types::Union::InternalAdjustmentSource, null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
   end
