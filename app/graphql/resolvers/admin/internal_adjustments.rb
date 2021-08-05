@@ -8,28 +8,43 @@ module Resolvers
 
       def resolve(account_id:, page: 1)
         unless current_admin
-          return OpenStruct.new(goals: ::Goal.none, page_count: 1)
+          return(
+            OpenStruct.new(
+              internal_adjustments: InternalAdjustment.none,
+              page_count: 1
+            )
+          )
         end
 
         AdminLog.create(
-          action: 'Resolvers::Admin::Goals',
+          action: 'Resolvers::Admin::InternalAdjustments',
           params: {
-            account_id: account_id
+            account_id: account_id,
+            page: page
           },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
-          browser: context.dig(:log_params, :browser),
-          conversation_id: context.dig(:log_params, :conversation_id)
+          browser: context.dig(:log_params, :browser)
         )
 
         account = Account.find(account_id)
+        ias =
+          if account
+            InternalAdjustment
+              .where(from: account)
+              .or(InternalAdjustment.where(to: account))
+          else
+            InternalAdjustment.all
+          end
+
+        total = ias.count
+
         OpenStruct.new(
-          goals:
-            account
-              .goals
+          internal_adjustments:
+            ias
               .order(created_at: :desc)
               .paginate(page: page, per_page: PER_PAGE),
-          page_count: (account.goals.count.to_f / PER_PAGE).ceil
+          page_count: (total.to_f / PER_PAGE).ceil
         )
       end
     end
