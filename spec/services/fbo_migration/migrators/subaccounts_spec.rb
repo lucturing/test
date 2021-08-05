@@ -1,33 +1,31 @@
 require 'rails_helper'
 
-RSpec.describe FboMigration::SubaccountMigrator do
+RSpec.describe FboMigration::Migrators::Subaccounts do
   let!(:user) do
     create :user, :with_partner, :with_account, team_name: 'Awesome sauce'
   end
   let(:miser) { user.accounts.miser.first }
-  let(:fbo) { create(:account) }
+  let(:fbo) { create(:account, owners: [user]) }
+  let(:subject) { described_class.new(from_account: miser) }
 
-  let(:subject) { described_class.new(from_account: miser, to_account: fbo) }
-
-  before do
-    fbo.account_ownerships.destroy_all
-    Accounts::OwnerAssigner.new(account: fbo, user: user).process
-  end
+  before { miser.update!(migrated_to: fbo) }
 
   describe '#subaccounts' do
+    let(:subaccounts) { subject.send(:subaccounts) }
+
     it 'returns nothing if the account has no goals' do
-      expect(subject.subaccounts).to be_empty
+      expect(subaccounts).to be_empty
     end
 
     it 'returns active goals if present' do
       goal = create(:goal, account: miser, creator: user)
-      expect(subject.subaccounts.to_a).to eq [goal]
+      expect(subaccounts.to_a).to eq [goal]
     end
 
     it 'doesnt return inactive goals' do
       goal =
         create(:goal, account: miser, creator: user, archived_at: Time.current)
-      expect(subject.subaccounts).to be_empty
+      expect(subaccounts).to be_empty
     end
   end
 
@@ -50,6 +48,28 @@ RSpec.describe FboMigration::SubaccountMigrator do
         subject.process
         expect(miser.reload.subaccounts.active.to_a).to eq []
         expect(fbo.reload.subaccounts.active.count).to eq 1
+      end
+    end
+
+    context 'new goal cannot be saved' do
+      let!(:goals) { create_list(:goal, 3, account: miser, creator: user) }
+
+      before { allow_any_instance_of(Goal).to receive(:save).and_return(false) }
+
+      it 'does not migrate any subaccounts' do
+        expect { subject.process }.to_not(
+          change { fbo.reload.subaccounts.count }
+        )
+        expect(goals.pluck(:archived_at)).to eq [nil, nil, nil]
+      end
+
+      it 'creates an error log' do
+        subject.process
+        expect(ErrorLog.last).to have_attributes(
+          source: goals.first,
+          message: 'Could not save duplicate of Goal',
+          location: "#{described_class.name}#process"
+        )
       end
     end
   end

@@ -7,7 +7,8 @@ module Resolvers
     def resolve(id:)
       return nil unless current_user
 
-      ::ExternalAccount.where(account_id: current_user.accounts.pluck(:id))
+      ::ExternalAccount
+        .where(creator_id: current_user.all_relationship_user_ids)
         .find_by(id: id)
     end
   end

@@ -59,7 +59,7 @@ group :development, :test do
   gem 'brakeman'
   gem 'bundle-audit'
   gem 'byebug'
-  gem 'clockwork-test'
+  gem 'clockwork-test'  
   gem 'wkhtmltopdf-binary'
   gem 'foreman'
   gem 'terminal-notifier'
@@ -82,6 +82,7 @@ end
 
 group :test do
   gem 'database_cleaner'
+  gem 'test-prof', '~> 1.0'
 end
 
 group :production do

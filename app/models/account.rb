@@ -65,6 +65,7 @@ class Account < ApplicationRecord
   has_many :cards, dependent: :destroy
   has_many :bills
   has_many :bill_payments
+  has_many :bill_counterparties
   has_many :balance_snapshots, dependent: :destroy, as: :obj
   has_many :check_deposits
   has_many :trans
