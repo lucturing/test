@@ -21,6 +21,8 @@ module Reports
         Reports::Handlers::UserIndexCsv.new(report: report)
       when 'topline_health_check_csv'
         Reports::Handlers::ToplineHealthCheckCsv.new(report: report)
+      when 'fees_csv'
+        Reports::Handlers::FeesCsv.new(report: report)
       end
     end
   end
