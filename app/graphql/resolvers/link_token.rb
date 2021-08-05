@@ -24,7 +24,9 @@ module Resolvers
         end
 
       args = {
-        user: { client_user_id: current_user.id.to_s },
+        user: {
+          client_user_id: current_user.id.to_s
+        },
         client_name: 'AskZeta',
         products: %w[auth],
         country_codes: %w[US],
@@ -50,9 +52,15 @@ module Resolvers
             args[:products] = []
           else
             args[:products] = %w[liabilities]
-            args[:account_filters] = {
-              credit: { account_subtypes: ['credit card'] }
-            }
+            subtypes = subtypes = ['credit card']
+            subtypes +=
+              [
+                'mortgage',
+                'home equity',
+                'construction',
+                'student'
+              ] if current_user.features.include?('extended_liablities')
+            args[:account_filters] = { credit: { account_subtypes: subtypes } }
           end
         end
       else
@@ -73,7 +81,9 @@ module Resolvers
           { error_code: e.error_code, message: e.message, link_token: nil }
         end
       LinkLog.create(
-        data: response, source: 'Resolvers::LinkToken', user_id: current_user.id
+        data: response,
+        source: 'Resolvers::LinkToken',
+        user_id: current_user.id
       )
 
       response['link_token']

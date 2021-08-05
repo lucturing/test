@@ -9,7 +9,8 @@ class Feature
     'transaction_bill_matching' => false,
     'alert_rollups_v2' => false,
     'fbo_opt_in' => false,
-    'fbo_migration' => false
+    'fbo_migration' => false,
+    'extended_liablities' => false
   }
 
   def self.all
