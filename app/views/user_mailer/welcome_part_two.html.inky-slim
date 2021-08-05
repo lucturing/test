@@ -10,7 +10,7 @@ container{style="background-color: #F8F8F8;"}
       spacer{size="16"}
 
       p
-        | Hi #{@user.first_name}, I’m your Zeta Concierge and it’s my goal to help you get the most out of Zeta.
+        | Hi #{@user.first_name}, I’m your Zeta Concierge and it’s my goal to help you get the most out of Zeta. 
         | And before you ask, let me assure you that I’m a real human being. 🧝
         br
         br

@@ -68,7 +68,7 @@ class Admin::MailController < AdminController
         UserMailer.partner_claimed(user: User.first)
       elsif params[:t] == 'reset_password'
         UserMailer.reset_password(
-          user:
+          pfm_user:
             User.new(
               pfm_user: PfmUser.new(email: 'test@test.com'),
               reset_password_code: rand(100_000..999_999)
@@ -79,6 +79,8 @@ class Admin::MailController < AdminController
           user: User.first,
           fields: %w[password email address phone_number]
         )
+      elsif params[:t] == 'two_factor_code'
+        UserMailer.two_factor_code(user: User.first)
       elsif params[:t] == 'new_admin_digest'
         digest =
           OpenStruct.new(

@@ -11,7 +11,7 @@ class TransferMailer < ApplicationMailer
         user: @user,
         email: @user.email,
         mailer_class: 'TransferMailer',
-        mailer: 'returned'
+        mailer: 'transfer_returned'
       )
     end
     headers['X-MC-Tags'] = 'transfer-returned'
@@ -43,7 +43,7 @@ class TransferMailer < ApplicationMailer
         user: @user,
         email: @user.email,
         mailer_class: 'TransferMailer',
-        mailer: 'error'
+        mailer: 'transfer_error'
       )
     end
     headers['X-MC-Tags'] = 'transfer-error'
