@@ -17,15 +17,16 @@ module Transactions
       @activity_events = []
     end
 
+    # When changing, please update https://docs.google.com/drawings/d/1rvlVQ8Ciaxckg3doyWbp7MKRa6Vs7UNq-05JGekl_3s/edit
     def process
       Enricher.new(transactions: transactions.not_hold, account: account)
         .process
       update_account_timestamps
       trigger_webhooks
       handle_notifications
-      transactions.where(processed_data_at: nil).update_all(
-        processed_data_at: Time.now.utc
-      )
+      transactions
+        .where(processed_data_at: nil)
+        .update_all(processed_data_at: Time.now.utc)
     end
 
     def update_account_timestamps
@@ -70,9 +71,10 @@ module Transactions
         new_deposit_txs = unprocessed_txs.for_deposit_transfers
         new_withdrawal_txs = unprocessed_txs.for_withdrawal_transfers
         other_new_txs =
-          unprocessed_txs.where.not(id: new_deposit_txs.pluck(:id)).where.not(
-            id: new_withdrawal_txs.pluck(:id)
-          ).where('original_name NOT ILIKE ?', Tran::DEPOSIT_HEURISTIC)
+          unprocessed_txs
+            .where.not(id: new_deposit_txs.pluck(:id))
+            .where.not(id: new_withdrawal_txs.pluck(:id))
+            .where('original_name NOT ILIKE ?', Tran::DEPOSIT_HEURISTIC)
 
         users.map do |user|
           if user.push_new_charges
@@ -82,19 +84,24 @@ module Transactions
                   {
                     event: Activity::Transactions::NewTransaction::EVENT,
                     user: user,
-                    meta: { id: t.id, async: true }
+                    meta: {
+                      id: t.id,
+                      async: true
+                    }
                   }
                 end
               )
 
             @activity_events +=
               Transactions::TransferNotifier.new(
-                transactions: new_deposit_txs, user: user
+                transactions: new_deposit_txs,
+                user: user
               ).send_notifications
 
             @activity_events +=
               Transactions::TransferNotifier.new(
-                transactions: new_withdrawal_txs, user: user
+                transactions: new_withdrawal_txs,
+                user: user
               ).send_notifications
           end
         end
@@ -112,13 +119,18 @@ module Transactions
     end
 
     def trigger_webhooks
-      api_client_trackings.active.pluck(:api_client_id).map do |api_client_id|
-        WebhookMessage.create(
-          message: WebhookMessage::TRANSACTION_UPDATE_MESSAGE,
-          data: { id: id },
-          api_client_id: api_client_id
-        )
-      end
+      api_client_trackings
+        .active
+        .pluck(:api_client_id)
+        .map do |api_client_id|
+          WebhookMessage.create(
+            message: WebhookMessage::TRANSACTION_UPDATE_MESSAGE,
+            data: {
+              id: id
+            },
+            api_client_id: api_client_id
+          )
+        end
     end
   end
 end
