@@ -29,7 +29,7 @@ module Transfers
     end
 
     def validate_transfer
-      unless from.class.to_s.in?(%w[Subaccount Goal Counterparty Account])
+      unless from.class.to_s.in?(Transfer::PROCESSABLE_TYPES)
         transfer.update(
           error_message: 'invalid from_type',
           canceled_at: Time.now.utc,
@@ -38,11 +38,11 @@ module Transfers
         notify_user_of_cancellation
 
         raise Transfers::ProcessingError.new(
-                "'from' must be an Account, Counterparty, Subaccount, or Goal"
+                "'from' must be an #{Transfer::PROCESSABLE_TYPES.join(', ')}"
               )
       end
 
-      unless to.class.to_s.in?(%w[Subaccount Goal Counterparty Account])
+      unless to.class.to_s.in?(Transfer::PROCESSABLE_TYPES)
         transfer.update(
           error_message: 'invalid to_type',
           canceled_at: Time.now.utc,
@@ -50,24 +50,26 @@ module Transfers
         )
         notify_user_of_cancellation
         raise Transfers::ProcessingError.new(
-                "'to' must be an Account, Counterparty, Subaccount, or Goal"
+                "'to' must be an #{Transfer::PROCESSABLE_TYPES.join(', ')}"
               )
       end
     end
 
     def notify_user_of_cancellation(nsf: false)
-      ActivityEvent.create(
-        user: transfer.creator,
-        event:
-          if nsf
-            Activity::Transfers::CanceledNsf::EVENT
-          else
-            Activity::Transfers::Canceled::EVENT
-          end,
-        meta: {
-          id: transfer.id
-        }
-      )
+      if transfer.creator.is_a?(User)
+        ActivityEvent.create(
+          user: transfer.creator,
+          event:
+            if nsf
+              Activity::Transfers::CanceledNsf::EVENT
+            else
+              Activity::Transfers::Canceled::EVENT
+            end,
+          meta: {
+            id: transfer.id
+          }
+        )
+      end
     end
 
     def handler
@@ -176,8 +178,7 @@ module Transfers
         transfer
           .involved_account
           .users
-          .where
-          .not(id: transfer.creator_id)
+          .where.not(id: transfer.creator_id)
           .each do |partner|
             ActivityEvent.create(
               event: Activity::PaySomeone::Sent::EVENT,

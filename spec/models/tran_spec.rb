@@ -5,12 +5,15 @@
 #  id                         :bigint           not null, primary key
 #  account_balance_in_cents   :bigint
 #  amount_in_cents            :bigint           not null
+#  archived_at                :datetime
+#  archived_reason            :string
 #  check_number               :string
 #  code                       :string           default("other")
 #  description                :string
 #  direct_deposit             :boolean          default(FALSE), not null
 #  display_date               :date
 #  fingerprint                :string
+#  hold_released_at           :datetime
 #  merchant_hold_expires_at   :datetime
 #  name                       :string           not null
 #  occurred_at                :datetime
@@ -20,6 +23,7 @@
 #  pending                    :boolean          default(FALSE)
 #  processed_data_at          :datetime
 #  processed_notifications_at :datetime
+#  release_hold_on            :date
 #  tp_type                    :string           default("purchase"), not null
 #  type_source                :string
 #  wire                       :string
@@ -32,6 +36,7 @@
 #  check_deposit_id           :integer
 #  goal_id                    :integer
 #  name_editor_id             :integer
+#  parent_id                  :integer
 #  spend_from_editor_id       :integer
 #  tp_ach_id                  :string
 #  tp_billpay_payment_id      :string
@@ -45,6 +50,7 @@
 # Indexes
 #
 #  index_trans_on_account_id                   (account_id)
+#  index_trans_on_archived_at                  (archived_at)
 #  index_trans_on_bill_payment_id              (bill_payment_id)
 #  index_trans_on_category_id                  (category_id)
 #  index_trans_on_check_deposit_id             (check_deposit_id)
@@ -54,9 +60,11 @@
 #  index_trans_on_display_date_and_created_at  (display_date,created_at)
 #  index_trans_on_goal_id                      (goal_id)
 #  index_trans_on_occurred_at                  (occurred_at)
+#  index_trans_on_parent_id                    (parent_id)
 #  index_trans_on_pending                      (pending)
 #  index_trans_on_processed_data_at            (processed_data_at)
 #  index_trans_on_processed_notifications_at   (processed_notifications_at)
+#  index_trans_on_release_hold_on              (release_hold_on)
 #  index_trans_on_tp_book_id                   (tp_book_id)
 #  index_trans_on_tp_id                        (tp_id) UNIQUE
 #  index_trans_on_tp_type                      (tp_type)
@@ -71,7 +79,8 @@ RSpec.describe Tran, type: :model do
 
   before do
     Relationship.create_couple(
-      user: account.users.first, partner: account.users.last
+      user: account.users.first,
+      partner: account.users.last
     )
   end
 
@@ -112,7 +121,9 @@ RSpec.describe Tran, type: :model do
     let(:user) { account.users.first }
     let(:rule_1) do
       create :rule,
-             account_ids: [account.id], rule_type: :category, creator: user
+             account_ids: [account.id],
+             rule_type: :category,
+             creator: user
     end
     let(:rule_2) do
       create :rule,

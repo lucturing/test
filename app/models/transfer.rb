@@ -21,6 +21,7 @@
 #  provider                        :string           not null
 #  service                         :string           not null
 #  source_ownership_overrider_type :string
+#  source_type                     :string
 #  status                          :string           default("hold"), not null
 #  to_type                         :string           not null
 #  tp_error                        :string
@@ -31,6 +32,7 @@
 #  creator_id                      :integer          not null
 #  from_id                         :integer          not null
 #  recurring_transfer_id           :integer
+#  source_id                       :integer
 #  source_ownership_overrider_id   :integer
 #  to_id                           :integer          not null
 #  tp_id                           :string
@@ -48,6 +50,7 @@
 #  index_transfers_on_processed_at                 (processed_at)
 #  index_transfers_on_provider                     (provider)
 #  index_transfers_on_recurring_transfer_id        (recurring_transfer_id)
+#  index_transfers_on_source_type_and_source_id    (source_type,source_id)
 #  index_transfers_on_status                       (status)
 #  index_transfers_on_to_id_and_to_type            (to_id,to_type)
 #  index_transfers_on_tp_id                        (tp_id)
@@ -58,6 +61,7 @@ class Transfer < ApplicationRecord
   include Transferrable
   include Migratable
 
+  PROCESSABLE_TYPES = %w[Subaccount Goal Counterparty Account InternalAccount]
   CANCELED_STATUS = 'canceled'
   SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
   DEFAULT_SERVICE = 'standard'
@@ -73,10 +77,12 @@ class Transfer < ApplicationRecord
   belongs_to :recurring_transfer, optional: true
   belongs_to :creator, optional: true, polymorphic: true
   belongs_to :source_ownership_overrider, optional: true, polymorphic: true
+  belongs_to :source, polymorphic: true, optional: true
 
   has_many :trans
   has_many :pending_disbursements, as: :source
   has_many :prediction_items, as: :source, dependent: :destroy
+  has_many :internal_adjustments, as: :source
 
   validates_presence_of :from_id,
                         :from_type,
@@ -115,6 +121,10 @@ class Transfer < ApplicationRecord
       .or(Transfer.where(from_type: 'Counterparty', to: account.goals))
       .where(status: %w[pending sent])
       .where('completion_estimate > ?', Date.today)
+  end
+
+  def from_internal_adjustment?
+    source && source.is_a?(InternalAdjustment)
   end
 
   def valid_provider?
@@ -259,6 +269,7 @@ class Transfer < ApplicationRecord
 
   def notify_creator_partner
     return if skip_notifications
+    return if from_internal_adjustment?
     return unless persisted?
     return unless creator.partner && !internal_book?
 
@@ -275,6 +286,7 @@ class Transfer < ApplicationRecord
   end
 
   def run_predictions
+    return false if from_internal_adjustment?
     return false unless completion_estimate
     return false if internal_book? && process_now
     amount_type =

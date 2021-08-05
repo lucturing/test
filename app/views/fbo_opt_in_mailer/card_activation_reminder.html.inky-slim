@@ -1,0 +1,51 @@
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      spacer{size="16"}
+      h1 Activate Debit Cards
+      br
+
+      p Hello #{@user.first_name},
+
+      p 
+        | According to our records, your exclusive Zeta Joint Cards should have arrived by now. 
+        | Now that you have them in hand, let's start getting your new account all set up! 
+
+      p 
+        | (If you haven't received your new card yet, please reach out in the app to your Zeta Concierge.) 
+
+
+      p It's time to go ahead and activate your Limited Edition cards! Follow these instructions to activate in the app:
+      ol
+        li 
+          p Go to settings
+        li 
+          p Click on Physical Card
+        li 
+          p Activate away!
+            
+      p Got it? Awesome :) That was easy!
+
+      p 
+        | 💡 <b>Tip:</b> With a new account number, any bills or subscriptions (Netflix, Hulu, the electric company, 
+        | and the like) that have been set up to be paid with your Zeta Joint Cards will not change automatically,  
+        | so remember to update. Also, if you use Apple Pay, don't forget to set it up with your new card information.
+
+      p 
+        | Remember: You need to complete these actions by #{@cutoff_date.to_s(:long_ordinal)}, 
+        | which is when your original account will close and automatically transfer to your new account.
+
+      p
+        | Need a reminder about what all this means? No problem! 
+        | Refer to this 
+        a<>[href="https://www.askzeta.com/help/upgrade"] FAQ  
+        | on what "moving your account" means for you. 
+        | As always, if you have additional questions just reach out to your Zeta Concierce 
+        | and we'll be more than happy to help walk you through the process.
+    
+      p — The Zeta Team
+      
+      spacer{size="16"}
+
+      = render partial: "mailer_shared/footer"

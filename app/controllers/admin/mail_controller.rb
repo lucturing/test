@@ -197,6 +197,31 @@ class Admin::MailController < AdminController
         FboOptInMailer.reminder(
           user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio')
         )
+      elsif params[:t] == 'fbo_reminder2'
+        FboOptInMailer.reminder2(
+          user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio')
+        )
+      elsif params[:t] == 'fbo_announcement'
+        FboOptInMailer.announcement(
+          user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio')
+        )
+      elsif params[:t] == 'fbo_account_open'
+        FboOptInMailer.account_open(
+          user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio')
+        )
+      elsif params[:t] == 'fbo_direct_deposit_reminder'
+        FboOptInMailer.direct_deposit_reminder(
+          user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio')
+        )
+      elsif params[:t] == 'fbo_upgrade_checklist'
+        FboOptInMailer.upgrade_checklist(
+          user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio'),
+          team_name: 'Kardashianz'
+        )
+      elsif params[:t] == 'fbo_card_activation_reminder'
+        FboOptInMailer.card_activation_reminder(
+          user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio')
+        )
       else
         OpenStruct.new(body: '')
       end

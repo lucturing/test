@@ -4,7 +4,9 @@ RSpec.describe Counterparties::TpEnroller do
   let(:counterparty) do
     create(
       :counterparty,
-      creator: create(:user), plaid_access_token: '1234', linked: true
+      creator: create(:user),
+      plaid_access_token: '1234',
+      linked: true
     )
   end
   let(:ach_data) { ach_data = { 'account' => '1234', 'routing' => '4321' } }

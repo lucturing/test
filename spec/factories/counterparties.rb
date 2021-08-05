@@ -4,6 +4,12 @@
 #
 #  id                            :bigint           not null, primary key
 #  account_type                  :string           not null
+#  bank_city                     :string
+#  bank_name                     :string
+#  bank_postal_code              :string
+#  bank_state                    :string
+#  bank_street_line_1            :string
+#  bank_street_line_2            :string
 #  city                          :string
 #  context                       :string           default("transfer"), not null
 #  deleted_at                    :datetime
@@ -16,6 +22,7 @@
 #  mask                          :string
 #  name                          :string
 #  name_on_account               :string           not null
+#  payment_method                :string           default("ach")
 #  plaid_access_token            :string
 #  plaid_identity_names          :string
 #  plaid_institution_name        :string
@@ -47,6 +54,7 @@
 #  index_counterparties_on_identity_passed                (identity_passed)
 #  index_counterparties_on_last_balance_updates_at        (last_balance_updates_at)
 #  index_counterparties_on_linked                         (linked)
+#  index_counterparties_on_payment_method                 (payment_method)
 #  index_counterparties_on_plaid_access_token             (plaid_access_token)
 #  index_counterparties_on_plaid_account_id               (plaid_account_id)
 #  index_counterparties_on_plaid_verification_expired_at  (plaid_verification_expired_at)
@@ -54,21 +62,18 @@
 
 FactoryBot.define do
   factory :counterparty do
+    transient { bank_client { Vault::Client::TP_FBO_KEY } }
     name_on_account { 'Fake Name' }
     account_type { 'checking' }
     mask { '1234' }
     creator { create(:user) }
 
-    after(:create) do |cp|
+    after(:create) do |cp, e|
       cp.accessible_counterparties.create(
         user: cp.creator,
         added_by_id: cp.creator_id
       )
-      cp.external_keys.create(
-        token: SecureRandom.hex,
-        client: 'fbo',
-        scope: ExternalKey::DEFAULT_SCOPE
-      )
+      create(:external_key, client: e.bank_client, source: cp)
     end
   end
 end

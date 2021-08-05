@@ -36,6 +36,8 @@
 #  index_bills_on_source_type_and_source_id  (source_type,source_id)
 #
 class Bill < ApplicationRecord
+  include Migratable
+
   FREQUENCY_OPTIONS = %w[
     onetime
     weekly
@@ -169,8 +171,7 @@ class Bill < ApplicationRecord
     bill_payments
       .not_canceled
       .unpaid
-      .where
-      .not(tp_id: nil)
+      .where.not(tp_id: nil)
       .where('due_date >= ?', Date.today)
       .order(:due_date)
       .first
