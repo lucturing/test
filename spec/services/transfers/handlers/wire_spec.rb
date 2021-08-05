@@ -21,27 +21,75 @@ RSpec.describe Transfers::Handlers::Wire do
 
   describe '#process' do
     context 'transfer is valid' do
+      let(:success_response) do
+        Vault::Responses::TreasuryPrime.new(
+          OpenStruct.new(
+            status: 200,
+            body: { id: 'good_treasury_id', status: 'pending' }.to_json
+          )
+        )
+      end
+
       before do
         allow(account).to receive(:current_balance).and_return 1_000_000
       end
 
       it 'sends the wire to TP for processing' do
-        expect(xfer.vault_client.wire_api).to receive(:create).with(
-          account_id: account.tp_id,
-          amount_in_cents: xfer.amount_in_cents,
-          counterparty_id: xfer.to.external_keys.first.token,
-          idempotency_key: xfer.idempotency_key
-        )
+        expect(xfer.vault_client.wire_api).to receive(:create)
+          .with(
+            account_id: account.tp_id,
+            amount_in_cents: xfer.amount_in_cents,
+            counterparty_id: xfer.to.external_keys.first.token,
+            idempotency_key: xfer.idempotency_key
+          )
+          .and_return(success_response)
         subject.process
+      end
+
+      context 'with a successful repsonse' do
+        before do
+          allow(xfer.vault_client.wire_api).to receive(:create).and_return(
+            success_response
+          )
+        end
+
+        it 'updates the transfer' do
+          expect { subject.process }.to(
+            change { [xfer.status, xfer.processed_at, xfer.tp_id] }
+              .from(['hold', nil, nil])
+              .to(['pending', a_kind_of(Time), 'good_treasury_id'])
+          )
+        end
+      end
+
+      context 'with an idempotentcy repsonse' do
+        before do
+          allow(xfer.vault_client.wire_api).to receive(:create).and_return(
+            Vault::Responses::TreasuryPrime.new(
+              OpenStruct.new(status: 202, body: { id: nil }.to_json)
+            )
+          )
+        end
+
+        it 'updates the transfer' do
+          expect { subject.process }.to(
+            change { [xfer.status, xfer.processed_at, xfer.tp_id] }
+              .from(['hold', nil, nil])
+              .to(['pending', a_kind_of(Time), 'good_treasury_id'])
+          )
+        end
       end
     end
 
-    context 'transfer is invalid' do
+    context 'transfer has insufficient funds' do
       before { allow(account).to receive(:current_balance).and_return 1_000 }
 
-      it 'does not send to TP' do
+      it 'raises an error' do
         expect(xfer.vault_client.wire_api).to_not receive(:create)
-        expect(subject.process).to be false
+        expect { subject.process }.to raise_error(
+          Transfers::ProcessingError,
+          "Cannot send wire Transfer #{xfer.id}; account does not have sufficient funds"
+        )
       end
     end
 
@@ -49,20 +97,11 @@ RSpec.describe Transfers::Handlers::Wire do
       before { xfer.update(processed_at: Time.current) }
 
       it 'raises an error' do
+        expect(xfer.vault_client.wire_api).to_not receive(:create)
         expect { subject.process }.to raise_error(
           Transfers::ProcessingError,
-          "#{xfer.id} has already been processed"
+          "Transfer #{xfer.id} has already been processed"
         )
-      end
-    end
-  end
-
-  describe '#valid?' do
-    context 'account does not have enough to cover transfer amount' do
-      before { allow(account).to receive(:current_balance).and_return 1_000 }
-
-      it 'is not valid' do
-        expect(subject.valid?).to be false
       end
     end
 
@@ -72,8 +111,12 @@ RSpec.describe Transfers::Handlers::Wire do
         counterparty.external_keys.destroy_all
       end
 
-      it 'is not valid' do
-        expect(subject.valid?).to be false
+      it 'raises an error' do
+        expect(xfer.vault_client.wire_api).to_not receive(:create)
+        expect { subject.process }.to raise_error(
+          Transfers::ProcessingError,
+          "Cannot send wire Transfer #{xfer.id} to Counterparty without external key"
+        )
       end
     end
 
@@ -83,8 +126,24 @@ RSpec.describe Transfers::Handlers::Wire do
         counterparty.update!(payment_method: 'ach')
       end
 
-      it 'is not valid' do
-        expect(subject.valid?).to be false
+      it 'raises an error' do
+        expect(xfer.vault_client.wire_api).to_not receive(:create)
+        expect { subject.process }.to raise_error(
+          Transfers::ProcessingError,
+          "Cannot send wire Transfer #{xfer.id} to an ach Counterparty"
+        )
+      end
+    end
+
+    context 'from is not an account' do
+      before { xfer.update(from: create(:goal)) }
+
+      it 'raises an error' do
+        expect(xfer.vault_client.wire_api).to_not receive(:create)
+        expect { subject.process }.to raise_error(
+          Transfers::ProcessingError,
+          "'from' must be an Account"
+        )
       end
     end
   end

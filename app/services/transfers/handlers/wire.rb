@@ -2,36 +2,126 @@ module Transfers
   module Handlers
     class Wire < Base
       def process
-        return false unless valid?
+        validate!
+        transfer.update(status: 'submitting')
         send_wire
+        handle_completion
       end
 
-      def valid?
-        transfer_valid? && counterparty_valid?
+      def validate!
+        validate_transfer!
+        validate_counterparty!
       end
 
       private
 
-      def transfer_valid?
+      attr_reader :response
+
+      def validate_transfer!
         unless transfer.processed_at.blank?
-          raise Transfers::ProcessingError,
-                "#{transfer.id} has already been processed"
+          raise(
+            Transfers::ProcessingError,
+            "Transfer #{transfer.id} has already been processed"
+          )
         end
 
-        account_balance >= amount_in_cents
+        unless from.is_a?(Account)
+          cancel!(msg: 'invalid from_type')
+          raise(Transfers::ProcessingError, "'from' must be an Account")
+        end
+
+        unless account_balance >= amount_in_cents
+          cancel!(msg: 'insufficent funds')
+          raise(
+            Transfers::ProcessingError,
+            "Cannot send wire Transfer #{transfer.id}; account does not have sufficient funds"
+          )
+        end
+
+        if from.demo?
+          cancel!(msg: 'demo accounts cannot transfer funds')
+          raise(
+            Transfers::ProcessingError,
+            'Demo accounts cannot transfer funds'
+          )
+        end
       end
 
-      def counterparty_valid?
-        to.is_a?(Counterparty) && to.wire? && external_key.present?
+      def validate_counterparty!
+        unless to.is_a?(Counterparty)
+          cancel!(msg: 'invalid to_type')
+          raise(
+            Transfers::ProcessingError,
+            "Cannot send wire Transfer #{transfer.id} without a valid wire Counterparty"
+          )
+        end
+
+        unless to.wire?
+          cancel!(msg: 'invalid destination payment_method')
+          raise(
+            Transfers::ProcessingError,
+            "Cannot send wire Transfer #{transfer.id} to an #{to.payment_method} Counterparty"
+          )
+        end
+
+        unless external_key.present?
+          raise(
+            Transfers::ProcessingError,
+            "Cannot send wire Transfer #{transfer.id} to Counterparty without external key"
+          )
+        end
       end
 
       def send_wire
-        transfer.vault_client.wire_api.create(
-          account_id: transfer.account.tp_id,
-          amount_in_cents: transfer.amount_in_cents,
-          counterparty_id: external_key&.token,
-          idempotency_key: transfer.idempotency_key
-        )
+        @response ||=
+          transfer.vault_client.wire_api.create(
+            account_id: transfer.account.tp_id,
+            amount_in_cents: transfer.amount_in_cents,
+            counterparty_id: external_key&.token,
+            idempotency_key: transfer.idempotency_key
+          )
+      end
+
+      def handle_completion
+        if response.success? && response.data.id
+          transfer.update(
+            status: response.data.status,
+            tp_id: response.data.id,
+            processed_at: Time.current
+          )
+        else
+          if response.status == 202
+            SlackNotifier.send(
+              "[ZJC] Transfer ##{
+                transfer.id
+              } processing returned idempotency check. Please notify Kevin to reconcile.",
+              eng: ENV['SERVER_ENV'] != 'production'
+            )
+          elsif response.status == 500
+            ErrorLog.create(
+              location:
+                'Transfers::Handlers::AccountAndCounterparty#handle_response',
+              message: 'ACH could not be submitted',
+              data: response,
+              source: transfer
+            )
+            raise(
+              Transfers::ProcessingError,
+              "ACH could not be submitted - #{response.to_h}"
+            )
+          else
+            ErrorLog.create(
+              location:
+                'Transfers::Handlers::AccountAndCounterparty#handle_response',
+              message: 'ACH could not be submitted - will retry',
+              data: response,
+              source: transfer
+            )
+
+            # re-enqueue b/c of a potential timeout
+            raise Transfers::WillRetryProcessingError.new('enqueue for retry')
+          end
+        end
       end
 
       def account_balance
@@ -39,7 +129,8 @@ module Transfers
       end
 
       def external_key
-        @external_key ||= to.external_keys.for_account(transfer.account)
+        @external_key ||=
+          to.external_key_for(client: transfer.account.bank_client)
       end
     end
   end

@@ -89,7 +89,7 @@ FactoryBot.define do
       postal_code { Faker::Address.zip }
     end
 
-    after(:create) do |cp|
+    after(:create) do |cp, e|
       cp.accessible_counterparties.create(
         user: cp.creator,
         added_by_id: cp.creator_id
@@ -97,7 +97,7 @@ FactoryBot.define do
       create(
         :external_key,
         token: SecureRandom.hex,
-        client: e.bank_client || cp.account&.bank_client,
+        client: cp.account&.bank_client || e.bank_client,
         scope: ExternalKey::DEFAULT_SCOPE,
         source: cp
       )
