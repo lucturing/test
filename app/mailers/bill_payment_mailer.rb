@@ -1,10 +1,10 @@
 class BillPaymentMailer < ApplicationMailer
-  def counterparty_notification(bill_payment:)
+  def counterparty_notification(bill_payment:, admin_preview: false)
     @bill_payment = bill_payment
     @counterparty = bill_payment.bill_counterparty
     @user = bill_payment.creator
 
-    return false unless @counterparty.email.present?
+    return false unless @counterparty.email.present? || admin_preview == true
 
     headers['X-MC-Tags'] = 'bill-payment-sent-recipient'
     EmailLog.create(

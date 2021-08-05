@@ -92,11 +92,12 @@ class TransferMailer < ApplicationMailer
     )
   end
 
-  def counterparty_notification(transfer:)
+  def counterparty_notification(transfer:, admin_preview: false)
     @transfer = transfer
     @user = transfer.creator
     @counterparty = transfer.to
-    return false unless @counterparty.email.present?
+
+    return false unless @counterparty.email.present? || admin_preview == true
 
     if @user.persisted?
       EmailLog.create(

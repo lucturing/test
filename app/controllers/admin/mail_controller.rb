@@ -154,7 +154,8 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'bill_payment_recipient'
         BillPaymentMailer.counterparty_notification(
           bill_payment:
-            BillPayment.where.not(deliver_by_date: nil).sample(1).first
+            BillPayment.where.not(deliver_by_date: nil).sample(1).first,
+          admin_preview: true
         )
       elsif params[:t] == 'ach_recipient'
         TransferMailer.counterparty_notification(
@@ -167,7 +168,8 @@ class Admin::MailController < AdminController
                 to: Counterparty.new(name: 'Bob the Builder'),
                 creator: User.new(pfm_user: PfmUser.new(first_name: 'Alice')),
                 amount_in_cents: 12_345
-              )
+              ),
+          admin_preview: true
         )
       elsif params[:t] == 'fbo_whats_next'
         FboOptInMailer.whats_next(user: current_admin)
