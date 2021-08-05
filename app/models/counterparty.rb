@@ -16,6 +16,7 @@
 #  mask                          :string
 #  name                          :string
 #  name_on_account               :string           not null
+#  payment_method                :string           default("ach")
 #  plaid_access_token            :string
 #  plaid_identity_names          :string
 #  plaid_institution_name        :string
@@ -47,12 +48,14 @@
 #  index_counterparties_on_identity_passed                (identity_passed)
 #  index_counterparties_on_last_balance_updates_at        (last_balance_updates_at)
 #  index_counterparties_on_linked                         (linked)
+#  index_counterparties_on_payment_method                 (payment_method)
 #  index_counterparties_on_plaid_access_token             (plaid_access_token)
 #  index_counterparties_on_plaid_account_id               (plaid_account_id)
 #  index_counterparties_on_plaid_verification_expired_at  (plaid_verification_expired_at)
 #
 
 class Counterparty < ApplicationRecord
+  PAYMENT_METHODS = %w[ach wire]
   MANUAL_VERIFICATION_KEY = 'pending_manual_verification'
   belongs_to :creator, class_name: 'User'
   belongs_to :account, optional: true
@@ -67,8 +70,7 @@ class Counterparty < ApplicationRecord
   scope :eligible_for_ach_update,
         -> {
           where(linked: true, plaid_verification_expired_at: nil)
-            .where
-            .not(plaid_access_token: nil)
+            .where.not(plaid_access_token: nil)
         }
   scope :plaid, -> { where.not(plaid_access_token: nil) }
   after_save :update_funding_options
@@ -76,8 +78,18 @@ class Counterparty < ApplicationRecord
 
   alias_attribute :nickname, :name
 
+  validates :payment_method, presence: true, inclusion: PAYMENT_METHODS
+
   def self.for_user(user)
     all.where(creator_id: user.id)
+  end
+
+  PAYMENT_METHODS.map do |m|
+    define_method "#{m}?" do
+      payment_method == m
+    end
+
+    scope m.to_sym, -> { where(payment_method: m) }
   end
 
   def external_key_for(client:, scope: ExternalKey::DEFAULT_SCOPE)

@@ -1,0 +1,78 @@
+require 'rails_helper'
+
+RSpec.describe InternalAdjustments::ChargeCreator do
+  let(:account) { create(:account) }
+  let(:wire_cp) do
+    create(:counterparty, creator: account.users.first, payment_method: 'wire')
+  end
+  let!(:internal_account) { create(:internal_account) }
+  let(:source) do
+    create(
+      :transfer,
+      from: account,
+      to: wire_cp,
+      amount_in_cents: 10_000,
+      creator: account.users.first
+    )
+  end
+
+  let(:subject) { described_class.new(source: source) }
+
+  describe '#new' do
+    it 'requires the source but not a creator' do
+      expect { described_class.new }.to raise_error ArgumentError
+      expect { subject }.to_not raise_error
+      expect(subject.creator).to eq Admin.system_account
+      creator_override =
+        described_class.new(source: source, creator: account.users.first)
+      expect(creator_override.creator).to eq account.users.first
+    end
+  end
+
+  describe '#process' do
+    it 'doesnt create an adjustment and records an error if the internal account isnt configured' do
+      InternalAccount.destroy_all
+      expect { subject.process }.to_not change(InternalAdjustment, :count)
+      expect(subject.errors).to eq [
+           {
+             field: 'from',
+             error: 'Zeta operational account is not configured'
+           }
+         ]
+    end
+
+    it 'doesnt create an adjustment and records an error if the type isnt chargable' do
+      wire_cp.update(payment_method: 'ach')
+      expect { subject.process }.to_not change(InternalAdjustment, :count)
+      expect(subject.errors).to eq [
+           { field: 'amount_in_cents', error: 'Amount is invalid' }
+         ]
+    end
+
+    it 'saves an adjustment with the expected attributes' do
+      expect { subject.process }.to change(InternalAdjustment, :count).by(1)
+      expect(subject.ia).to have_attributes(
+        source: source,
+        from: internal_account,
+        to: account,
+        amount_in_cents: 3000,
+        creator: Admin.system_account,
+        code: 'wire_fee',
+        idempotency_key: "wire_fee-Transfer-#{source.id}"
+      )
+    end
+  end
+
+  describe '#chargable_amount' do
+    it 'returns the correct amount for a wire_fee' do
+      expect(subject).to receive(:type_code).and_return :wire_fee
+      expect(subject.chargable_amount).to eq 3000
+    end
+  end
+
+  describe '#type_code' do
+    it 'returns wire_fee when appropriate' do
+      expect(subject.type_code).to eq :wire_fee
+    end
+  end
+end
