@@ -62,7 +62,8 @@ RSpec.describe Transactions::Upserter do
           tp_wire_id: 'wr-123',
           tp_id: 'mtx_113333abcd',
           tp_billpay_payment_id: 'bp-123',
-          type_source: 'ach'
+          type_source: 'ach',
+          tp_book_id: nil
         }
       )
     end
@@ -85,7 +86,7 @@ RSpec.describe Transactions::Upserter do
       expect(t.reload.original_name).to eq 'ACME CORP VENDOR PMT'
     end
 
-    context 'from an original transfer' do
+    context 'from an ach transfer' do
       let(:cp) { create(:counterparty, creator: account.users.first) }
       let(:goal) do
         create(
@@ -110,6 +111,52 @@ RSpec.describe Transactions::Upserter do
         tran = subject.process
         expect(tran.transfer_id).to eq xfer.id
         expect(tran.goal_id).to eq goal.id
+      end
+
+      it 'runs the transfer disburser' do
+        expect(Transfers::Disburser).to receive(:new).and_call_original
+        expect_any_instance_of(Transfers::Disburser).to receive(:process)
+        subject.process
+      end
+    end
+
+    context 'from a book transfer' do
+      let(:data) do
+        {
+          ach_id: nil,
+          amount: '1975.00',
+          balance: '256147.27',
+          book_id: 'book_123',
+          check_id: 'ck-123',
+          check_number: '123',
+          date: '2017-11-27',
+          desc: 'EXT-XFER Sq. Nbr.: 123456',
+          fingerprint: '2k7vxetham4i1v3ceb5vs6',
+          id: 'mtx_113333abcd',
+          summary: 'ACME CORP VENDOR PMT',
+          type: 'charge',
+          wire: 'standard',
+          wire_id: 'wr-123',
+          billpay_payment_id: 'bp-123',
+          type_source: 'ach'
+        }
+      end
+      let(:other_account) { create(:account) }
+      let!(:xfer) do
+        create(
+          :transfer,
+          from: other_account,
+          to: account,
+          amount_in_cents: 197_500,
+          creator: account.users.first,
+          tp_id: data[:book_id]
+        )
+      end
+
+      it 'stores the transfer association' do
+        tran = subject.process
+        expect(tran.transfer_id).to eq xfer.id
+        expect(tran.goal_id).to eq nil
       end
 
       it 'runs the transfer disburser' do

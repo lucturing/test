@@ -40,6 +40,7 @@
 #  spend_from_editor_id       :integer
 #  tp_ach_id                  :string
 #  tp_billpay_payment_id      :string
+#  tp_book_id                 :string
 #  tp_check_id                :string
 #  tp_id                      :string
 #  tp_wire_id                 :string
@@ -64,6 +65,7 @@
 #  index_trans_on_processed_data_at            (processed_data_at)
 #  index_trans_on_processed_notifications_at   (processed_notifications_at)
 #  index_trans_on_release_hold_on              (release_hold_on)
+#  index_trans_on_tp_book_id                   (tp_book_id)
 #  index_trans_on_tp_id                        (tp_id) UNIQUE
 #  index_trans_on_tp_type                      (tp_type)
 #  index_trans_on_type_source                  (type_source)

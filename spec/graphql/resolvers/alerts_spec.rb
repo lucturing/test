@@ -13,7 +13,9 @@ describe Resolvers::Alerts do
     context 'without an authenticated user' do
       it 'returns an empty response' do
         expect(
-          described_class.new(object: nil, context: {}, field: nil).resolve
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve
             .count
         ).to eq 0
       end
@@ -40,8 +42,7 @@ describe Resolvers::Alerts do
   describe 'integration' do
     let(:account) { create(:account) }
     let(:user) { account.users.first }
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
       query alerts {
         alerts {
           id
@@ -69,7 +70,6 @@ describe Resolvers::Alerts do
         }
       }
       GRAPHQL
-    end
 
     context 'alert type' do
       let(:response) { query(query_string, variables: {}, context: context) }
@@ -104,7 +104,9 @@ describe Resolvers::Alerts do
           goal =
             create(
               :goal,
-              user_ids: [user.id], nickname: 'hoorah', creator: user
+              user_ids: [user.id],
+              nickname: 'hoorah',
+              creator: user
             )
           a =
             Alert.create(
@@ -140,8 +142,7 @@ describe Resolvers::Alerts do
 
       describe 'user can access rollups v2' do
         let(:context) { { current_user: user, app_version: '2.7.5' } }
-        let(:query_string) do
-          <<-GRAPHQL
+        let(:query_string) { <<-GRAPHQL }
             query alerts {
               alerts {
                 id
@@ -165,7 +166,6 @@ describe Resolvers::Alerts do
               }
             }
           GRAPHQL
-        end
         let(:response) { query(query_string, variables: {}, context: context) }
 
         it 'should return the expected response' do
@@ -173,7 +173,9 @@ describe Resolvers::Alerts do
           goal =
             create(
               :goal,
-              user_ids: [user.id], nickname: 'hoorah', creator: user
+              user_ids: [user.id],
+              nickname: 'hoorah',
+              creator: user
             )
 
           a =
@@ -193,7 +195,9 @@ describe Resolvers::Alerts do
             create(
               :alert,
               :informative,
-              user: user, actioned_at: 2.days.ago, updated_at: 2.days.ago
+              user: user,
+              actioned_at: 2.days.ago,
+              updated_at: 2.days.ago
             )
           excluded = create(:alert, :actionable, :expired)
           ancient_alert = create(:alert, updated_at: 91.days.ago)
@@ -208,7 +212,8 @@ describe Resolvers::Alerts do
                  'sourceType' => goal.class.to_s,
                  'alertContext' => 'fyi',
                  'source' => {
-                   'id' => goal.id.to_s, 'nickname' => goal.nickname
+                   'id' => goal.id.to_s,
+                   'nickname' => goal.nickname
                  }
                },
                {

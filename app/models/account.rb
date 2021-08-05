@@ -81,6 +81,7 @@ class Account < ApplicationRecord
   has_many :possible_trans
   has_many :api_client_trackings, as: :source
   has_many :limit_restrictions, as: :limited_object
+
   has_one :bill_info
   has_one :account_team
   has_one :team, through: :account_team

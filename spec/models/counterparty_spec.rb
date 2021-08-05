@@ -16,6 +16,7 @@
 #  mask                          :string
 #  name                          :string
 #  name_on_account               :string           not null
+#  payment_method                :string           default("ach")
 #  plaid_access_token            :string
 #  plaid_identity_names          :string
 #  plaid_institution_name        :string
@@ -33,7 +34,6 @@
 #  archived_tp_id                :string
 #  creator_id                    :integer          not null
 #  deleted_by_id                 :integer
-#  original_object_id            :integer
 #  plaid_account_id              :string
 #  plaid_institution_id          :string
 #  plaid_webhook_id              :string
@@ -48,6 +48,7 @@
 #  index_counterparties_on_identity_passed                (identity_passed)
 #  index_counterparties_on_last_balance_updates_at        (last_balance_updates_at)
 #  index_counterparties_on_linked                         (linked)
+#  index_counterparties_on_payment_method                 (payment_method)
 #  index_counterparties_on_plaid_access_token             (plaid_access_token)
 #  index_counterparties_on_plaid_account_id               (plaid_account_id)
 #  index_counterparties_on_plaid_verification_expired_at  (plaid_verification_expired_at)
@@ -104,6 +105,24 @@ RSpec.describe Counterparty, type: :model do
         plaid_verification_expired_at: 1.day.ago
       )
       expect(Counterparty.eligible_for_ach_update).to be_empty
+    end
+  end
+
+  context 'Payment methods' do
+    it 'defines wire?' do
+      expect(cp.wire?).to eq false
+    end
+
+    it 'defines ach?' do
+      expect(cp.ach?).to eq true
+    end
+
+    it 'defines the wire scope' do
+      expect(Counterparty.respond_to?(:wire)).to eq true
+    end
+
+    it 'defines the ach scope' do
+      expect(Counterparty.respond_to?(:ach)).to eq true
     end
   end
 
