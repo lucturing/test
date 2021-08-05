@@ -52,7 +52,7 @@ module Resolvers
             args[:products] = []
           else
             args[:products] = %w[liabilities]
-            subtypes = subtypes = ['credit card']
+            subtypes = ['credit card']
             subtypes +=
               [
                 'mortgage',
