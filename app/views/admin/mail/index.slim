@@ -74,6 +74,10 @@
     h3 Transfers
     = link_to 'Digest', '/admin/mail-preview?t=transfer_digest', class: 'btn btn-primary mb-2', target: "_blank"
     br
+    = link_to 'Transfer Error', '/admin/mail-preview?t=transfer_error', class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to 'Transfer Returned', '/admin/mail-preview?t=transfer_returned', class: 'btn btn-primary mb-2', target: "_blank"
+    br
     h3 PDFs
     = link_to "Direct Deposit Form", "/admin/pdf-preview", class: 'btn btn-primary mb-2', target: "_blank"
     br

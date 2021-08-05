@@ -1,9 +1,9 @@
 class TransferMailer < ApplicationMailer
-  def returned(transfer:, user:)
+  def returned(transfer:, user:, admin_preview: false)
     @user = user
     @transfer = transfer
-    return false unless transfer.creator == user
-    return false unless transfer.error_category
+    return false unless transfer.creator == user || admin_preview == true
+    return false unless transfer.error_category || admin_preview == true
     @cta_url = transfer_returned_url(transfer)
 
     if user.persisted?
@@ -23,10 +23,10 @@ class TransferMailer < ApplicationMailer
     )
   end
 
-  def error(transfer:, user:)
+  def error(transfer:, user:, admin_preview: false)
     @user = user
     @transfer = transfer
-    return false unless transfer.creator == user
+    return false unless transfer.creator == user || admin_preview == true
 
     @reason =
       if transfer.error_category == 'counterparty'

@@ -151,6 +151,26 @@ class Admin::MailController < AdminController
           digest:
             OpenStruct.new(user: user, transfers: Transfer.processed.sample(4))
         )
+      elsif params[:t] == 'transfer_error'
+        user =
+          User.new(
+            pfm_user: PfmUser.new(first_name: 'Person', email: 'test@test.com')
+          )
+        TransferMailer.error(
+          user: user,
+          transfer: Transfer.processed.sample(1).first,
+          admin_preview: true
+        )
+      elsif params[:t] == 'transfer_returned'
+        user =
+          User.new(
+            pfm_user: PfmUser.new(first_name: 'Person', email: 'test@test.com')
+          )
+        TransferMailer.returned(
+          user: user,
+          transfer: Transfer.processed.sample(1).first,
+          admin_preview: true
+        )
       elsif params[:t] == 'bill_payment_recipient'
         BillPaymentMailer.counterparty_notification(
           bill_payment:
