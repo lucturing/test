@@ -66,7 +66,7 @@ module Counterparties
         begin
           counterparty
             .external_keys
-            .find_or_create_by(
+            .find_or_initialize_by(
               scope: ExternalKey::DEFAULT_SCOPE,
               client: account.bank_client
             ) do |key|
@@ -100,7 +100,7 @@ module Counterparties
         end
       end
 
-      if counterparty.external_keys.present?
+      if counterparty.reload.external_keys.present?
         HiddenTemple::Counterparty.new(counterparty: counterparty).upsert
         return true
       else
