@@ -23,5 +23,6 @@
 #
 class CxComplaint < ApplicationRecord
   belongs_to :creator, polymorphic: true
-  belogns_to :conversation, optional: true
+  belongs_to :conversation, optional: true
+  belongs_to :user
 end

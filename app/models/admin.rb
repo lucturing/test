@@ -41,6 +41,7 @@ class Admin < ApplicationRecord
          :validatable
 
   has_many :decryption_logs, as: :decrypter
+  has_many :cx_complaints
 
   ROLES = %i[admin superadmin concierge].freeze
 
