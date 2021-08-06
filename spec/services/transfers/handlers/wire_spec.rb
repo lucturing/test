@@ -71,11 +71,47 @@ RSpec.describe Transfers::Handlers::Wire do
           )
         end
 
-        it 'updates the transfer' do
-          expect { subject.process }.to(
-            change { [xfer.status, xfer.processed_at, xfer.tp_id] }
-              .from(['hold', nil, nil])
-              .to(['pending', a_kind_of(Time), 'good_treasury_id'])
+        it 'notifies slack' do
+          expect(SlackNotifier).to receive(:send).with(
+            "[ZJC] Transfer ##{
+              xfer.id
+            } processing returned idempotency check. Please notify Kevin to reconcile.",
+            eng: true
+          )
+          subject.process
+        end
+      end
+
+      context 'with an error response' do
+        before do
+          allow(xfer.vault_client.wire_api).to receive(:create).and_return(
+            Vault::Responses::TreasuryPrime.new(
+              OpenStruct.new(status: 500, body: { id: nil })
+            )
+          )
+        end
+
+        it 'raises an error' do
+          expect { subject.process }.to raise_error(
+            Transfers::ProcessingError,
+            'ACH could not be submitted - {:status=>500, :data=>nil}'
+          )
+        end
+      end
+
+      context 'with a timeout or other error' do
+        before do
+          allow(xfer.vault_client.wire_api).to receive(:create).and_return(
+            Vault::Responses::TreasuryPrime.new(
+              OpenStruct.new(status: nil, body: nil)
+            )
+          )
+        end
+
+        it 'raises a retryable error' do
+          expect { subject.process }.to raise_error(
+            Transfers::WillRetryProcessingError,
+            'enqueue for retry'
           )
         end
       end

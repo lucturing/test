@@ -6,6 +6,7 @@ module Transfers
         transfer.update(status: 'submitting')
         send_wire
         handle_completion
+        update_in_hidden_temple
       end
 
       def validate!
@@ -89,39 +90,46 @@ module Transfers
             tp_id: response.data.id,
             processed_at: Time.current
           )
+        elsif response.status == 202
+          SlackNotifier.send(
+            "[ZJC] Transfer ##{
+              transfer.id
+            } processing returned idempotency check. Please notify Kevin to reconcile.",
+            eng: ENV['SERVER_ENV'] != 'production'
+          )
+        elsif response.status == 500
+          ErrorLog.create(
+            location:
+              'Transfers::Handlers::AccountAndCounterparty#handle_response',
+            message: 'ACH could not be submitted',
+            data: response,
+            source: transfer
+          )
+          raise(
+            Transfers::ProcessingError,
+            "ACH could not be submitted - #{response.to_h}"
+          )
         else
-          if response.status == 202
-            SlackNotifier.send(
-              "[ZJC] Transfer ##{
-                transfer.id
-              } processing returned idempotency check. Please notify Kevin to reconcile.",
-              eng: ENV['SERVER_ENV'] != 'production'
-            )
-          elsif response.status == 500
-            ErrorLog.create(
-              location:
-                'Transfers::Handlers::AccountAndCounterparty#handle_response',
-              message: 'ACH could not be submitted',
-              data: response,
-              source: transfer
-            )
-            raise(
-              Transfers::ProcessingError,
-              "ACH could not be submitted - #{response.to_h}"
-            )
-          else
-            ErrorLog.create(
-              location:
-                'Transfers::Handlers::AccountAndCounterparty#handle_response',
-              message: 'ACH could not be submitted - will retry',
-              data: response,
-              source: transfer
-            )
+          ErrorLog.create(
+            location:
+              'Transfers::Handlers::AccountAndCounterparty#handle_response',
+            message: 'ACH could not be submitted - will retry',
+            data: response,
+            source: transfer
+          )
 
-            # re-enqueue b/c of a potential timeout
-            raise Transfers::WillRetryProcessingError.new('enqueue for retry')
-          end
+          # re-enqueue b/c of a potential timeout
+          raise Transfers::WillRetryProcessingError.new('enqueue for retry')
         end
+      end
+
+      def update_in_hidden_temple
+        # TODO: Wire xfer support in HT @annarankin
+        # ht = HiddenTemple::Wire.new(transfer: transfer)
+        # if ht.online?
+        #   ht.create
+        #   transfer.update(status: 'sent')
+        # end
       end
 
       def account_balance

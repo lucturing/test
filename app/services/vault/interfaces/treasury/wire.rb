@@ -26,7 +26,7 @@ module Vault
             resource: RESOURCE,
             data: {
               account_id: account_id,
-              amount: (amount_in_cents.to_f / 100).to_s,
+              amount: '%.2f' % (amount_in_cents.to_f / 100),
               counterparty_id: counterparty_id,
               idempotency_key: idempotency_key
             }
