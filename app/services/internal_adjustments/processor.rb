@@ -5,11 +5,10 @@ module InternalAdjustments
     def initialize(ia:)
       @ia = ia
       @errors = []
-      build
     end
 
-    def build
-      @xfer =
+    def xfer
+      @xfer ||=
         Transfer.new(
           from: ia.from,
           to: ia.to,

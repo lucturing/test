@@ -8,7 +8,6 @@ module InternalAdjustments
       @source = source
       @creator = creator || Admin.system_account
       @errors = []
-      build
     end
 
     def process
@@ -47,8 +46,8 @@ module InternalAdjustments
 
     private
 
-    def build
-      @ia =
+    def ia
+      @ia ||=
         InternalAdjustment.new(
           source: source,
           from: InternalAccount.fees_account,
