@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_07_30_221452) do
+ActiveRecord::Schema.define(version: 2021_08_06_204237) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -320,6 +320,7 @@ ActiveRecord::Schema.define(version: 2021_07_30_221452) do
     t.string "merchant_code"
     t.string "requested_payment_method"
     t.string "email"
+    t.integer "original_object_id"
     t.index ["account_id"], name: "index_bill_counterparties_on_account_id"
     t.index ["deleted_at"], name: "index_bill_counterparties_on_deleted_at"
     t.index ["payment_method"], name: "index_bill_counterparties_on_payment_method"
@@ -365,7 +366,6 @@ ActiveRecord::Schema.define(version: 2021_07_30_221452) do
     t.datetime "counterparty_notified_at"
     t.integer "from_id", null: false
     t.string "from_type", null: false
-    t.datetime "source_synced_at"
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
@@ -405,6 +405,7 @@ ActiveRecord::Schema.define(version: 2021_07_30_221452) do
     t.string "amount_basis"
     t.datetime "autopay_enabled_at"
     t.integer "original_bill_id"
+    t.integer "original_object_id"
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
     t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"
@@ -652,6 +653,7 @@ ActiveRecord::Schema.define(version: 2021_07_30_221452) do
     t.string "email"
     t.string "context", default: "transfer", null: false
     t.integer "account_id"
+    t.integer "original_object_id"
     t.string "payment_method", default: "ach"
     t.string "bank_name"
     t.string "bank_street_line_1"
@@ -681,6 +683,23 @@ ActiveRecord::Schema.define(version: 2021_07_30_221452) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["admin_id"], name: "index_cx_attachments_on_admin_id"
     t.index ["cx_email_id"], name: "index_cx_attachments_on_cx_email_id"
+  end
+
+  create_table "cx_complaints", force: :cascade do |t|
+    t.string "cx_lead"
+    t.integer "creator_id", null: false
+    t.text "user_ids", default: [], null: false, array: true
+    t.integer "conversation_id", null: false
+    t.date "date_of_complaint", null: false
+    t.text "description", null: false
+    t.text "resolution", null: false
+    t.boolean "raised_to_compliance", null: false
+    t.string "status", null: false
+    t.string "tag", null: false
+    t.string "sub_tab", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_ids"], name: "index_cx_complaints_on_user_ids", using: :gin
   end
 
   create_table "cx_emails", force: :cascade do |t|
@@ -821,6 +840,7 @@ ActiveRecord::Schema.define(version: 2021_07_30_221452) do
     t.string "official_name"
     t.datetime "deleted_at"
     t.integer "deleted_by_id"
+    t.integer "original_object_id"
     t.index ["account_id"], name: "index_external_accounts_on_account_id"
     t.index ["account_type"], name: "index_external_accounts_on_account_type"
     t.index ["creator_id"], name: "index_external_accounts_on_creator_id"
@@ -1224,6 +1244,7 @@ ActiveRecord::Schema.define(version: 2021_07_30_221452) do
     t.datetime "starts_at", null: false
     t.integer "account_id"
     t.string "provider"
+    t.integer "original_object_id"
     t.index ["account_id"], name: "index_recurring_transfers_on_account_id"
     t.index ["creator_id"], name: "index_recurring_transfers_on_creator_id"
     t.index ["frequency"], name: "index_recurring_transfers_on_frequency"
@@ -1403,12 +1424,12 @@ ActiveRecord::Schema.define(version: 2021_07_30_221452) do
     t.boolean "direct_deposit", default: false, null: false
     t.string "type_source"
     t.integer "spend_from_editor_id"
-    t.string "tp_book_id"
     t.integer "parent_id"
     t.datetime "hold_released_at"
     t.date "release_hold_on"
     t.datetime "archived_at"
     t.string "archived_reason"
+    t.string "tp_book_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
@@ -1487,6 +1508,7 @@ ActiveRecord::Schema.define(version: 2021_07_30_221452) do
     t.string "provider", null: false
     t.integer "source_ownership_overrider_id"
     t.string "source_ownership_overrider_type"
+    t.integer "original_object_id"
     t.string "source_type"
     t.integer "source_id"
     t.index ["account_id"], name: "index_transfers_on_account_id"

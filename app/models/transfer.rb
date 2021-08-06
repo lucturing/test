@@ -31,6 +31,7 @@
 #  account_id                      :integer
 #  creator_id                      :integer          not null
 #  from_id                         :integer          not null
+#  original_object_id              :integer
 #  recurring_transfer_id           :integer
 #  source_id                       :integer
 #  source_ownership_overrider_id   :integer

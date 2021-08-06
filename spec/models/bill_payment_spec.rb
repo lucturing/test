@@ -17,7 +17,6 @@
 #  processed_at             :datetime
 #  remediation_expired_at   :datetime
 #  send_date                :date             not null
-#  source_synced_at         :datetime
 #  tp_error                 :string
 #  tp_status                :string
 #  transaction_appeared_at  :date
