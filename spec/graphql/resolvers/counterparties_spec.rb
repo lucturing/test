@@ -8,6 +8,14 @@ describe Resolvers::Counterparties do
   let!(:counterparty) do
     create(:counterparty, creator_id: user.id, name: 'Hooah')
   end
+  let!(:wire_counterparty) do
+    create(
+      :counterparty,
+      payment_method: :wire,
+      creator_id: user.id,
+      name: 'Heeah'
+    )
+  end
   let!(:deleted_counterparty) do
     create(
       :counterparty,
@@ -26,6 +34,16 @@ describe Resolvers::Counterparties do
     end
   end
 
+  context 'filtering by payment method' do
+    it 'returns ach counterparties by default' do
+      expect(subject.resolve).to eq [counterparty]
+    end
+
+    it 'returns wire counterparties when specified' do
+      expect(subject.resolve(payment_method: 'wire')).to eq [wire_counterparty]
+    end
+  end
+
   context 'with an authenticated user' do
     context 'without including deleted counterparties' do
       it 'returns counterparties for the current user' do
@@ -37,7 +55,7 @@ describe Resolvers::Counterparties do
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
         query counterparties {
-          counterparties {
+          counterparties(paymentMethod: ach) {
             id
             name
             balances {
