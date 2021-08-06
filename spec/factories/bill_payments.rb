@@ -21,6 +21,7 @@
 #  tp_error                 :string
 #  tp_status                :string
 #  transaction_appeared_at  :date
+#  user_edited_amount       :boolean          default(FALSE)
 #  will_deliver             :boolean          default(TRUE), not null
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null

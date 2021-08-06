@@ -48,6 +48,7 @@ module Types
     end
 
     field :tp_id, String, null: true
+    field :user_edited_amount, Boolean, null: true
     field :will_deliver, Boolean, null: true
   end
 end

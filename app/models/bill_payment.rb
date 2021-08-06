@@ -21,6 +21,7 @@
 #  tp_error                 :string
 #  tp_status                :string
 #  transaction_appeared_at  :date
+#  user_edited_amount       :boolean          default(FALSE)
 #  will_deliver             :boolean          default(TRUE), not null
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
@@ -283,13 +284,16 @@ class BillPayment < ApplicationRecord
       .process(retry_date_errors: send_date >= Date.today)
   end
 
-  def update_amount_and_reissue(amount_in_cents:)
+  def update_amount_and_reissue(amount_in_cents:, user_edited: false)
     return false unless amount_in_cents.to_i > 0
     if enrolled?
       return false unless editable?
       cancelation = cancel_in_vault
       if cancelation.data&.status == 'canceled'
-        update(amount_in_cents: amount_in_cents)
+        update(
+          amount_in_cents: amount_in_cents,
+          user_edited_amount: user_edited
+        )
         BillPayments::Registerer
           .new(payment: self)
           .process(retry_date_errors: true)
@@ -297,7 +301,7 @@ class BillPayment < ApplicationRecord
         return false
       end
     else
-      update(amount_in_cents: amount_in_cents)
+      update(amount_in_cents: amount_in_cents, user_edited_amount: user_edited)
     end
   end
 

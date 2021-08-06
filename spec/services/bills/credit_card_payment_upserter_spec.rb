@@ -147,6 +147,7 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
         end
 
         it 'creates a payment with the expected attributes with our derived due date' do
+          ea.update(minimum_payment_amount_in_cents: 98_765)
           expect(bill.bill_payments.find_by(due_date: expected_date)).to eq nil
           subject.process
           bp = bill.bill_payments.find_by(due_date: expected_date)
@@ -155,15 +156,35 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
             account: bill.account,
             from: bill.account,
             bill_counterparty: bill.bill_counterparty,
-            amount_in_cents: bill.next_credit_card_payment_amount_in_cents
+            amount_in_cents: 98_765
           )
           expect(bp.source_synced_at).to eq nil
+        end
+
+        context 'with an existing pseudo payment' do
+          let(:existing) { bill.bill_payments.find_by(due_date: expected_date) }
+
+          before do
+            ea.update(minimum_payment_amount_in_cents: 98_765)
+            bill.create_upcoming_payments
+            expect(existing).to_not eq nil
+          end
+
+          it 'doesnt overwrite a user set amount if plaid is not in sync' do
+            existing.update(amount_in_cents: 123, user_edited_amount: true)
+            expect(existing.source_synced_at).to eq nil
+            subject.process
+            expect(existing.reload.source_synced_at).to eq nil
+            expect(existing.amount_in_cents).to eq 123
+            expect(bill.next_credit_card_payment_amount_in_cents).to_not eq 123
+          end
         end
 
         context 'then plaid gives us updated data' do
           let(:existing) { bill.bill_payments.find_by(due_date: expected_date) }
 
           before do
+            ea.update(minimum_payment_amount_in_cents: 98_765)
             bill.create_upcoming_payments
             expect(existing).to_not eq nil
           end
@@ -173,6 +194,16 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
             expect(existing.source_synced_at).to eq nil
             subject.process
             expect(existing.reload.source_synced_at).to_not eq nil
+          end
+
+          it 'overwrites the user set amount' do
+            existing.update(amount_in_cents: 123, user_edited_amount: true)
+            ea.update(next_payment_due_date: expected_date)
+            expect(existing.source_synced_at).to eq nil
+            subject.process
+            expect(existing.reload.source_synced_at).to_not eq nil
+            expect(existing.amount_in_cents).to eq bill
+                 .next_credit_card_payment_amount_in_cents
           end
         end
       end

@@ -4,17 +4,7 @@ module Bills
 
     attr_reader :bill, :external_account, :payment
 
-    delegate :amount_basis,
-             :creator,
-             :account,
-             :bill_counterparty,
-             :next_credit_card_payment_amount_in_cents,
-             to: :bill
-    delegate :balance_in_cents,
-             :minimum_payment_amount_in_cents,
-             :last_statement_balance_in_cents,
-             :next_payment_due_date,
-             to: :external_account
+    delegate :next_payment_due_date, to: :external_account
 
     def initialize(bill:)
       @bill = bill
@@ -64,16 +54,29 @@ module Bills
       else
         @payment =
           bill.bill_payments.create(
-            creator: creator,
-            account: account,
-            from: account,
-            bill_counterparty: bill_counterparty,
-            amount_in_cents: next_credit_card_payment_amount_in_cents,
+            creator: bill.creator,
+            account: bill.account,
+            from: bill.account,
+            bill_counterparty: bill.bill_counterparty,
+            amount_in_cents: payment_amount,
             due_date: adjusted_date,
             will_deliver: true,
             source_synced_at: source_in_sync? ? Time.current : nil
           )
       end
+    end
+
+    def payment_amount
+      @payment_amount ||=
+        if source_in_sync?
+          bill.next_credit_card_payment_amount_in_cents
+        else
+          if payment&.user_edited_amount
+            payment.amount_in_cents
+          else
+            bill.source.minimum_payment_amount_in_cents
+          end
+        end
     end
 
     def update
@@ -88,15 +91,13 @@ module Bills
       end
 
       # Dont reissue if amount isnt changing
-      if next_credit_card_payment_amount_in_cents == payment.amount_in_cents
-        return true
-      end
+      return true if payment_amount == payment.amount_in_cents
 
       if payment.enrolled?
         return false unless payment.editable?
         reissue_with_new_amount
       else
-        update(amount_in_cents: amount_in_cents)
+        payment.update(amount_in_cents: payment_amount)
       end
     end
 
@@ -104,7 +105,7 @@ module Bills
       cancelation = payment.cancel_in_vault
 
       if cancelation.data&.status == 'canceled'
-        update(amount_in_cents: amount_in_cents)
+        payment.update(amount_in_cents: payment_amount)
         if amount_in_cents > 0
           BillPayments::Registerer
             .new(payment: payment)

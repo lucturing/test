@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_07_30_190740) do
+ActiveRecord::Schema.define(version: 2021_08_06_203516) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -366,6 +366,7 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.integer "from_id", null: false
     t.string "from_type", null: false
     t.datetime "source_synced_at"
+    t.boolean "user_edited_amount", default: false
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
@@ -653,6 +654,12 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.string "context", default: "transfer", null: false
     t.integer "account_id"
     t.string "payment_method", default: "ach"
+    t.string "bank_name"
+    t.string "bank_street_line_1"
+    t.string "bank_street_line_2"
+    t.string "bank_city"
+    t.string "bank_state"
+    t.string "bank_postal_code"
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
     t.index ["context"], name: "index_counterparties_on_context"
