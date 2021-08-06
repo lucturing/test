@@ -13,12 +13,19 @@ RSpec.describe Activity::Conversations::NewComment do
   let!(:comment) do
     create(
       :comment,
-      conversation: conversation, creator: user, body: 'I made dis'
+      conversation: conversation,
+      creator: user,
+      body: 'I made dis'
     )
   end
   let!(:event) do
     ActivityEvent.create(
-      user: partner, event: 'new_comment', meta: { id: comment.id, async: true }
+      user: partner,
+      event: 'new_comment',
+      meta: {
+        id: comment.id,
+        async: true
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -34,7 +41,10 @@ RSpec.describe Activity::Conversations::NewComment do
       it 'generates a push notification if the user is enrolled' do
         creator =
           PushNotifications::Creator.new(
-            user: user, title: '', body: '', event: ''
+            user: user,
+            title: '',
+            body: '',
+            event: ''
           )
         expect(creator).to receive(:create)
         expect(PushNotifications::Creator).to receive(:new).with(
@@ -43,10 +53,9 @@ RSpec.describe Activity::Conversations::NewComment do
           body: 'I made dis',
           event: Activity::Conversations::NewComment::EVENT,
           meta: {
-            grouping: 'messages',
+            :grouping => 'messages',
             'async' => true,
-            'id' => comment.id,
-            alert_id: a_kind_of(Integer)
+            'id' => comment.id
           }
         ).and_return creator
         subject.process
@@ -74,7 +83,9 @@ RSpec.describe Activity::Conversations::NewComment do
         initial_time = 2.minutes.from_now
         digest =
           MessageDigest.create(
-            user: partner, comment_ids: %w[123], deliver_after: initial_time
+            user: partner,
+            comment_ids: %w[123],
+            deliver_after: initial_time
           )
         expect { subject.process }.to change(MessageDigest, :count).by(0)
         expect(subject.digest.id).to eq digest.id
@@ -83,35 +94,6 @@ RSpec.describe Activity::Conversations::NewComment do
                       comment.id.to_s
                     ]
         expect(subject.digest.deliver_after).to_not eq initial_time
-      end
-    end
-
-    it 'creates an alert for the user' do
-      expect(Alert).to receive(:create).with(
-        user: partner,
-        title: "#{user.first_name} sent you a message",
-        subtitle: 'I made dis',
-        event: Activity::Conversations::NewComment::EVENT,
-        meta: { 'id' => comment.id },
-        source: conversation
-      ).and_call_original
-
-      subject.process
-    end
-
-    context 'alerts v2 flag enabled' do
-      before { partner.update!(features: %w[alert_rollups_v2]) }
-
-      it 'creates an alert for the user' do
-        expect { subject.process }.to change { Alert.count }
-        expect(Alert.last).to have_attributes(
-          user: partner,
-          title: "New 💌 from #{user.first_name}",
-          subtitle: "#{conversation.subject}\nI made dis",
-          event: Activity::Conversations::NewComment::EVENT,
-          meta: { 'id' => comment.id },
-          source: conversation
-        )
       end
     end
 
