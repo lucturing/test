@@ -92,7 +92,7 @@ module Types
           null: true,
           description: 'The type of hold applied - merchant_hold or bank_hold'
     field :hold_release_date,
-          GraphQL::Types::ISO8601DateTime,
+          GraphQL::Types::ISO8601Date,
           null: true,
           description:
             'When any hold on this transaction is released, dictated by merchant, zeta, transfer completion, check deposit completion'
