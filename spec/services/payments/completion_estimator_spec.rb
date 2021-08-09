@@ -2,15 +2,21 @@ require 'rails_helper'
 
 RSpec.describe Payments::CompletionEstimator do
   subject do
-    described_class.new(send_on: send_on, payment_method: payment_method)
+    described_class.new(
+      send_on: send_on,
+      payment_method: payment_method,
+      service: service
+    )
   end
+
+  let(:service) { 'standard' }
 
   describe '#to_hash' do
     before { Timecop.freeze(datetime) }
     after { Timecop.return }
 
     context 'a bill payment' do
-      let(:payment_method) { described_class::BILL_PAYMENT }
+      let(:payment_method) { described_class::CHECK }
 
       context 'when cutoff is past' do
         let(:datetime) { DateTime.parse('2020-06-01 20:46:00 -0000') }
@@ -66,7 +72,8 @@ RSpec.describe Payments::CompletionEstimator do
     end
 
     context 'a standard ACH' do
-      let(:payment_method) { described_class::ACH_STANDARD }
+      let(:payment_method) { described_class::ACH }
+      let(:service) { 'standard' }
 
       context 'when cutoff is past' do
         let(:datetime) { DateTime.parse('2020-06-01 20:46:00 -0000') }
@@ -122,7 +129,8 @@ RSpec.describe Payments::CompletionEstimator do
     end
 
     context 'a sameday ACH' do
-      let(:payment_method) { described_class::ACH_SAMEDAY }
+      let(:payment_method) { described_class::ACH }
+      let(:service) { 'sameday' }
 
       context 'when cutoff is past' do
         let(:datetime) { DateTime.parse('2020-06-01 20:46:00 -0000') }

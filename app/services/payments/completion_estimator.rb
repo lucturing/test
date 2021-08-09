@@ -1,13 +1,15 @@
 module Payments
   class CompletionEstimator
-    ACH_STANDARD = 'ach_standard'
-    ACH_SAMEDAY = 'ach_sameday'
-    BILL_PAYMENT = 'bill_payment'
+    class CalculationError < StandardError
+    end
+    ACH = 'ach'
+    CHECK = 'check'
     WIRE = 'wire'
 
-    def initialize(send_on:, payment_method:)
+    def initialize(send_on:, payment_method:, service: 'standard')
       @send_on = send_on.to_date
       @payment_method = payment_method
+      @service = service
     end
 
     def to_hash
@@ -30,31 +32,37 @@ module Payments
 
     private
 
-    attr_reader :send_on, :payment_method
+    attr_reader :send_on, :payment_method, :service
 
     def minimum_days_to_process
       case payment_method
-      when ACH_STANDARD
-        2
-      when ACH_SAMEDAY
-        0
-      when BILL_PAYMENT
+      when ACH
+        service == 'standard' ? 2 : 0
+      when CHECK
         6
       when WIRE
         0
+      else
+        raise(
+          CalculationError,
+          "Don't know how to estimate completion for #{payment_method} payments"
+        )
       end
     end
 
     def maximum_days_to_process
       case payment_method
-      when ACH_STANDARD
-        3
-      when ACH_SAMEDAY
-        2
-      when BILL_PAYMENT
+      when ACH
+        service == 'standard' ? 3 : 2
+      when CHECK
         15
       when WIRE
         1
+      else
+        raise(
+          CalculationError,
+          "Don't know how to estimate completion for #{payment_method} payments"
+        )
       end
     end
   end
