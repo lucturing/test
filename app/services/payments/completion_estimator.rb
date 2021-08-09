@@ -11,7 +11,7 @@ module Payments
     end
 
     def to_hash
-      { from: from, to: to }
+      { adjusted_send_on: adjusted_send_on, from: from, to: to }
     end
 
     def from
@@ -22,6 +22,10 @@ module Payments
     def to
       BankingDaysFrom.new(from: send_on, days_to_add: maximum_days_to_process)
         .calculate
+    end
+
+    def adjusted_send_on
+      BankingDaysFrom.new(from: send_on, days_to_add: 0).calculate
     end
 
     private

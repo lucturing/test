@@ -4,7 +4,8 @@ module Types
       graphql_name 'PaymentType'
       description 'Supported payment methods for bills or paysomeone'
 
-      value 'ach'
+      value 'ach_standard'
+      value 'ach_sameday'
       value 'bill_payment'
       value 'wire'
     end
