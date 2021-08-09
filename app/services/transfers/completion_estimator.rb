@@ -1,5 +1,3 @@
-require 'us_bank_holidays'
-
 module Transfers
   class CompletionEstimator
     NEW_HOLD_DAYS = 5 # actually five but it shares the first day with the Processing last day
@@ -10,20 +8,19 @@ module Transfers
 
     attr_accessor :transfer
 
-    def estimate
-      return nil unless transfer.process_on && account
-
-      Payments::CompletionEstimator.new(
-        immediate: immediate?,
-        send_on: transfer.process_on,
-        sent_on: transfer.effective_date,
-        processing_days: processing_days,
-        hold_days: account.transfer_hold_days
-      ).estimate
-    end
-
     def initialize(transfer:)
       @transfer = transfer
+    end
+
+    def estimate
+      return nil unless transfer.process_on && account
+      return transfer.process_on if immediate?
+
+      BankingDaysFrom.new(
+        from: processed? ? transfer.effective_date : transfer.process_on,
+        days_to_add: processing_days + hold_days,
+        historical: processed?
+      ).calculate
     end
 
     private
@@ -33,7 +30,21 @@ module Transfers
     end
 
     def processing_days
+      return 0 if processed?
+
       transfer.service == 'sameday' ? SAMEDAY_PROCESSING_DAYS : PROCESSING_DAYS
+    end
+
+    def hold_days
+      credit? ? account.transfer_hold_days : 0
+    end
+
+    def credit?
+      transfer.amount_in_cents > 0
+    end
+
+    def processed?
+      transfer.effective_date.present?
     end
 
     def account
