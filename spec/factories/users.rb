@@ -64,7 +64,7 @@ FactoryBot.define do
   factory :user do
     transient { account_bank_client { nil } }
 
-    pfm_user { build(:pfm_user) }
+    association(:pfm_user)
 
     push_new_charges { true }
     push_balance_updates { true }

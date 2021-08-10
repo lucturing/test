@@ -17,9 +17,11 @@
 #  processed_at             :datetime
 #  remediation_expired_at   :datetime
 #  send_date                :date             not null
+#  source_synced_at         :datetime
 #  tp_error                 :string
 #  tp_status                :string
 #  transaction_appeared_at  :date
+#  user_edited_amount       :boolean          default(FALSE)
 #  will_deliver             :boolean          default(TRUE), not null
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null

@@ -109,6 +109,6 @@ FactoryBot.define do
     last_name { Faker::Name.last_name }
     email
     phone_number
-    password { "Test1234@" }
+    password { 'Test1234@' }
   end
 end

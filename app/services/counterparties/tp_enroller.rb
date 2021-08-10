@@ -26,6 +26,7 @@ module Counterparties
               .vault_client
               .counterparty_api
               .create(
+                payment_method: counterparty.payment_method,
                 name_on_account: counterparty.name_on_account,
                 account_number: ach_data['account'],
                 routing_number: ach_data['routing'],

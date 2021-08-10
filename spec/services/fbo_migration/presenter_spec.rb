@@ -3,7 +3,14 @@ require 'rails_helper'
 RSpec.describe FboMigration::Presenter do
   let!(:user) { create :user, :with_account, :with_partner }
   let(:account) { user.main_account }
-  let(:counterparty) { create(:counterparty, creator: user, account: account) }
+  let(:counterparty) do
+    create(
+      :counterparty,
+      creator: user,
+      account: account,
+      bank_client: Vault::Client::TP_MISER_KEY
+    )
+  end
   subject { described_class.present(user) }
 
   context 'unstarted migration with no opt-in' do
@@ -139,10 +146,16 @@ RSpec.describe FboMigration::Presenter do
         end
 
         let!(:user_counterparty) do
-          create :counterparty, account: account, creator: user
+          create :counterparty,
+                 account: account,
+                 creator: user,
+                 bank_client: Vault::Client::TP_MISER_KEY
         end
         let!(:partner_counterparty) do
-          create :counterparty, account: account, creator: user.partner
+          create :counterparty,
+                 account: account,
+                 creator: user.partner,
+                 bank_client: Vault::Client::TP_MISER_KEY
         end
 
         it 'only includes non-BCP in the count' do
@@ -373,7 +386,13 @@ RSpec.describe FboMigration::Presenter do
                  process_on: 2.days.from_now,
                  amount_in_cents: 100_000,
                  creator: user.partner,
-                 to: create(:counterparty, creator: user, account: account),
+                 to:
+                   create(
+                     :counterparty,
+                     creator: user,
+                     account: account,
+                     bank_client: Vault::Client::TP_MISER_KEY
+                   ),
                  status: Transfer::CANCELED_STATUS,
                  canceled_by_user: true,
                  canceled_at: 1.day.ago,

@@ -12,6 +12,7 @@ module Maintenance
     TRANSFER_DIGEST_HOUR = TRANSFER_STANDARD_HOUR + 1
 
     PAY_SOMEONE_NOTIF_HOUR = 5
+    FEE_REPORT_DAY = 1
 
     def p_time
       Time.now.utc.in_time_zone('Pacific Time (US & Canada)')
@@ -98,6 +99,7 @@ module Maintenance
       Transactions::HoldReleaserJob.perform_later
       Counterparties::PlaidBalanceUpdaterJob.perform_later
       Reports::DailyToplineJob.perform_later
+      Reports::MonthlyFeeJob.perform_later if p_time.day == FEE_REPORT_DAY
       Users::DirectDepositReminderJob.perform_later
       Users::HoldPeriodChangedJob.perform_later
       Transfers::DepositNotifierJob.perform_later
