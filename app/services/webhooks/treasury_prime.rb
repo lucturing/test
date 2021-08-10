@@ -47,7 +47,7 @@ module Webhooks
         elsif event == 'setting.update'
           # nothing atm
         elsif event == 'wire.update'
-          #nothing atm
+          Transfer.find_by(tp_id: obj_id)
         end
       return unless obj
 
