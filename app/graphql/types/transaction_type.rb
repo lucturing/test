@@ -73,7 +73,7 @@ module Types
           description: 'The non-editable description of the transaction'
 
     field :display_date,
-          GraphQL::Types::ISO8601DateTime,
+          GraphQL::Types::ISO8601Date,
           null: true,
           description: 'The date for display in ISO8601'
 
