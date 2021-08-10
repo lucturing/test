@@ -33,7 +33,7 @@ module Cards
 
             if initial_fulfillment_status != 'shipped' &&
                  card.fulfillment_status == 'shipped'
-              card.shipped_on = Date.today
+              card.shipped_on = Date.current
             end
           end
         end

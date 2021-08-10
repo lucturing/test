@@ -15,7 +15,7 @@ describe Mutations::EditBillCounterparty do
       frequency: 'monthly',
       day_one: 1.week.from_now.day,
       account: account,
-      starts_on: Date.today
+      starts_on: Date.current
     )
   end
 
@@ -105,8 +105,7 @@ describe Mutations::EditBillCounterparty do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation editBillCounterparty($input: EditBillCounterpartyInput!) {
         editBillCounterparty(input: $input) {
           billCounterparty {
@@ -137,12 +136,17 @@ describe Mutations::EditBillCounterparty do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(
         mutation_string,
-        variables: { input: { id: bcp.id, **bcp_args } }, context: ctx
+        variables: {
+          input: {
+            id: bcp.id,
+            **bcp_args
+          }
+        },
+        context: ctx
       )
     end
 
@@ -150,7 +154,11 @@ describe Mutations::EditBillCounterparty do
       mutation(
         mutation_string,
         variables: {
-          input: { id: bcp.id, merchant_code: 'm123', bill_id: bill.id }
+          input: {
+            id: bcp.id,
+            merchant_code: 'm123',
+            bill_id: bill.id
+          }
         },
         context: ctx
       )
@@ -163,7 +171,8 @@ describe Mutations::EditBillCounterparty do
       ).to receive(:create).and_return OpenStruct.new(
                                     data:
                                       OpenStruct.new(
-                                        id: 'bp123', status: 'submitted'
+                                        id: 'bp123',
+                                        status: 'submitted'
                                       )
                                   )
     end

@@ -27,7 +27,7 @@ RSpec.describe Canary::Monitors::Bills::PlaidSyncChecker do
 
     it 'does nothing if a future payment exists' do
       expect(
-        bill.bill_payments.where('due_date >= ?', Date.today).exists?
+        bill.bill_payments.where('due_date >= ?', Date.current).exists?
       ).to eq true
       expect { subject.process }.to_not change(ErrorLog, :count)
     end

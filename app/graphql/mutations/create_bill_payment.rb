@@ -67,7 +67,8 @@ module Mutations
 
       unless bcp =
                BillCounterparty.find_by(
-                 id: bill_counterparty_id, account_id: account.id
+                 id: bill_counterparty_id,
+                 account_id: account.id
                )
         return(
           OpenStruct.new(
@@ -99,37 +100,48 @@ module Mutations
         log_event(
           name: 'bill-payment-created',
           source: 'Mutations::CreateBillPayment',
-          data: { id: bill_payment.id }
+          data: {
+            id: bill_payment.id
+          }
         )
         if bill_payment.context == PaySomeone::Query::CONTEXT
           ActivityEvent.create(
             user: bill_payment.creator,
             event: Activity::PaySomeone::Sent::EVENT,
-            meta: { id: bill_payment.id, source_type: 'billpay' }
+            meta: {
+              id: bill_payment.id,
+              source_type: 'billpay'
+            }
           )
         end
         send_status =
-          if bill_payment.tp_id.present? && bill_payment.send_date == Date.today
+          if bill_payment.tp_id.present? &&
+               bill_payment.send_date == Date.current
             'sent'
           else
             'scheduled'
           end
         OpenStruct.new(
-          bill_payment: bill_payment, send_status: send_status, errors: []
+          bill_payment: bill_payment,
+          send_status: send_status,
+          errors: []
         )
       else
         log_event(
           name: 'bill-payment-creation-failed',
           source: 'Mutations::CreateBillPayment',
-          data: { errors: creator.errors.flatten }
+          data: {
+            errors: creator.errors.flatten
+          }
         )
         OpenStruct.new(
           bill_payment: nil,
           send_status: nil,
           errors:
-            creator.errors.flatten.map do |e|
-              error_response(e[:field], e[:error])
-            end
+            creator
+              .errors
+              .flatten
+              .map { |e| error_response(e[:field], e[:error]) }
         )
       end
     end

@@ -43,7 +43,7 @@ module Canary
         def check_that_theres_not_too_many_payments
           futures =
             bill.bill_payments.where(
-              due_date: Date.today..1.month.from_now.to_date
+              due_date: Date.current..1.month.from_now.to_date
             )
 
           return if futures.count <= 1
@@ -53,7 +53,7 @@ module Canary
 
         def check_that_its_tracking
           future_synced_payments =
-            bill.bill_payments.where('due_date > ?', Date.today)
+            bill.bill_payments.where('due_date > ?', Date.current)
 
           return if future_synced_payments.present?
 
@@ -64,7 +64,7 @@ module Canary
           past_untracked_payments =
             bill
               .bill_payments
-              .where('due_date <= ?', Date.today)
+              .where('due_date <= ?', Date.current)
               .where(source_synced_at: nil)
 
           return if past_untracked_payments.count < 2

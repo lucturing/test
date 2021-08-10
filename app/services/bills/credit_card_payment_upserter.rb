@@ -18,7 +18,7 @@ module Bills
 
     def adjusted_date
       @adjusted_date ||=
-        if next_payment_due_date && next_payment_due_date >= Date.today
+        if next_payment_due_date && next_payment_due_date >= Date.current
           next_payment_due_date
         elsif next_payment_due_date
           RecurringSchedule.new(

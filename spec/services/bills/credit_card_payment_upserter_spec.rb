@@ -17,14 +17,14 @@ RSpec.describe Bills::CreditCardPaymentUpserter do
 
   describe '#source_in_sync?' do
     it 'returns true if the plaid due date matches our adjusted date' do
-      ea.update(next_payment_due_date: Date.today)
-      expect(subject).to receive(:adjusted_date).and_return Date.today
+      ea.update(next_payment_due_date: Date.current)
+      expect(subject).to receive(:adjusted_date).and_return Date.current
       expect(subject.source_in_sync?).to eq true
     end
 
     it 'returns false if the plaid due date doesnt our adjusted date' do
       ea.update(next_payment_due_date: 15.days.ago.to_date)
-      expect(subject).to receive(:adjusted_date).and_return Date.today
+      expect(subject).to receive(:adjusted_date).and_return Date.current
       expect(subject.source_in_sync?).to eq false
     end
 

@@ -50,16 +50,20 @@ describe Mutations::DeleteBillPayment do
 
     it 'sends an alert to accounts other users' do
       expect { subject.resolve(id: bp.id) }.to change {
-        partner.activity_events.where(event: Activity::Bills::Skipped::EVENT)
+        partner
+          .activity_events
+          .where(event: Activity::Bills::Skipped::EVENT)
           .count
       }
     end
 
     it 'returns an error if the bill payment is no longer editable' do
       bcp.update(
-        payment_method: 'check', tp_id: 'bcp_123', merchant_code: '123'
+        payment_method: 'check',
+        tp_id: 'bcp_123',
+        merchant_code: '123'
       )
-      bp.update(send_date: Date.today)
+      bp.update(send_date: Date.current)
       allow_any_instance_of(BillPayment).to receive(:editable?).and_return false
       resp = subject.resolve(id: bp.id)
       expect(resp.errors).to eq [
@@ -87,8 +91,7 @@ describe Mutations::DeleteBillPayment do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         mutation deleteBillPayment($input: DeleteBillPaymentInput!) {
           deleteBillPayment(input: $input) {
             billPayment {
@@ -102,13 +105,19 @@ describe Mutations::DeleteBillPayment do
           }
         }
       GRAPHQL
-    end
 
     context 'transaction type' do
       let(:response) do
         mutation(
           query_string,
-          variables: { input: { id: bp.id } }, context: { current_user: user }
+          variables: {
+            input: {
+              id: bp.id
+            }
+          },
+          context: {
+            current_user: user
+          }
         )
       end
 

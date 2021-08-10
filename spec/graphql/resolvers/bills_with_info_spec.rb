@@ -16,7 +16,7 @@ describe Resolvers::BillsWithInfo do
       account: account,
       day_one: 1,
       frequency: 'monthly',
-      starts_on: Date.today,
+      starts_on: Date.current,
       amount_in_cents: 12_345,
       name: 'Verizon'
     )
@@ -89,8 +89,7 @@ describe Resolvers::BillsWithInfo do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query billsWithInfo {
           billsWithInfo {
             account {
@@ -172,7 +171,6 @@ describe Resolvers::BillsWithInfo do
           }
         }
       GRAPHQL
-    end
 
     context 'bills type' do
       let(:response) { query(query_string, variables: {}, context: context) }

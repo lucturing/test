@@ -16,13 +16,15 @@ describe Resolvers::BillSearch do
       account: account,
       day_one: 1,
       frequency: 'monthly',
-      starts_on: Date.today
+      starts_on: Date.current
     )
   end
   let(:bcp2) do
     create(
       :bill_counterparty,
-      name: 'American Express', creator: user, account: account
+      name: 'American Express',
+      creator: user,
+      account: account
     )
   end
   let!(:bill2) do
@@ -34,7 +36,7 @@ describe Resolvers::BillSearch do
       account: account,
       day_one: 1,
       frequency: 'monthly',
-      starts_on: Date.today
+      starts_on: Date.current
     )
   end
   let(:context) { { current_user: user } }
@@ -46,9 +48,9 @@ describe Resolvers::BillSearch do
     context 'without an authenticated user' do
       it 'returns an empty response' do
         expect(
-          described_class.new(object: nil, context: {}, field: nil).resolve(
-            search: 'verizon'
-          )
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(search: 'verizon')
         ).to eq Bill.none
       end
     end
@@ -66,15 +68,13 @@ describe Resolvers::BillSearch do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query billSearch($search: String!) {
           billSearch(search: $search) {
             id
           }
         }
       GRAPHQL
-    end
 
     context 'bills type' do
       let(:response) do

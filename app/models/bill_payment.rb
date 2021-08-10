@@ -94,7 +94,7 @@ class BillPayment < ApplicationRecord
 
     def enqueue_eligible_for_processing
       all
-        .where(send_date: Date.today)
+        .where(send_date: Date.current)
         .pluck(:id)
         .map { |id| BillPayments::ProcessorJob.perform_later(id: id) }
     end
@@ -113,7 +113,7 @@ class BillPayment < ApplicationRecord
     def enqueue_pay_someone_notifications
       not_canceled
         .where(
-          send_date: Date.today,
+          send_date: Date.current,
           tp_status: 'sent',
           context: PaySomeone::Query::CONTEXT,
           counterparty_notified_at: nil
@@ -140,7 +140,7 @@ class BillPayment < ApplicationRecord
 
   def editable?
     return true unless autopay?
-    Date.today < send_date
+    Date.current < send_date
   end
 
   def autopay?
@@ -152,7 +152,7 @@ class BillPayment < ApplicationRecord
   end
 
   def derived_send_date(d)
-    # return Date.today unless d
+    # return Date.current unless d
     return d unless bill_counterparty
     if bill_counterparty.payment_method == 'ach'
       d - ACH_BUFFER_DAYS.days
@@ -281,7 +281,7 @@ class BillPayment < ApplicationRecord
     end
     BillPayments::Registerer
       .new(payment: self)
-      .process(retry_date_errors: send_date >= Date.today)
+      .process(retry_date_errors: send_date >= Date.current)
   end
 
   def update_amount_and_reissue(amount_in_cents:, user_edited: false)

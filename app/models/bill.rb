@@ -131,7 +131,7 @@ class Bill < ApplicationRecord
     if bill_counterparty&.payable?
       # cancel all to-be-delivered payments in the future
       upcoming_payments
-        .where('send_date > ?', Date.today)
+        .where('send_date > ?', Date.current)
         .map { |bp| bp.mark_canceled(canceler: user) }
 
       # cancel all will-not-deliver payments from prior to setting up autopay
@@ -162,7 +162,7 @@ class Bill < ApplicationRecord
   def next_bill_payment
     bill_payments
       .not_canceled
-      .where('due_date >= ?', Date.today)
+      .where('due_date >= ?', Date.current)
       .order(:due_date)
       .first
   end
@@ -172,7 +172,7 @@ class Bill < ApplicationRecord
       .not_canceled
       .unpaid
       .where.not(tp_id: nil)
-      .where('due_date >= ?', Date.today)
+      .where('due_date >= ?', Date.current)
       .order(:due_date)
       .first
   end

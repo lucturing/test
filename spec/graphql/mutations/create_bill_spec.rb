@@ -19,7 +19,7 @@ describe Mutations::CreateBill do
       day_one: 1,
       account_id: account.id,
       bill_counterparty_id: bcp.id,
-      starts_on: Date.today.iso8601,
+      starts_on: Date.current.iso8601,
       name: 'Verizon',
       original_trans_id: trans.id,
       split_data: [
@@ -130,7 +130,7 @@ describe Mutations::CreateBill do
         day_one: 1,
         account_id: account.id,
         bill_counterparty_id: bcp.id,
-        starts_on: Date.today.iso8601,
+        starts_on: Date.current.iso8601,
         name: 'Verizon',
         original_trans_id: trans.id,
         split_data: [
@@ -154,7 +154,7 @@ describe Mutations::CreateBill do
       expect(bill.dig('billCounterparty', 'id')).to eq bcp.id.to_s
       expect(
         bill['billPayments'].select { |pmt|
-          Date.parse(pmt['dueDate']) > Date.today
+          Date.parse(pmt['dueDate']) > Date.current
         }.length
       ).to eq 1
       expect(bill['splitData']).to eq [

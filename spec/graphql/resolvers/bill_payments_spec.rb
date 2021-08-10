@@ -13,7 +13,7 @@ describe Resolvers::BillPayments do
       bill_counterparty: bcp,
       account: account,
       creator: user,
-      starts_on: Date.today,
+      starts_on: Date.current,
       amount_in_cents: 10_000,
       frequency: 'monthly'
     )

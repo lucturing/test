@@ -290,7 +290,7 @@ class Account < ApplicationRecord
   end
 
   def bill_reserve_window_end
-    Date.today + bill_reserve_window_days.days
+    Date.current + bill_reserve_window_days.days
   end
 
   def eligible_for_user_refresh?

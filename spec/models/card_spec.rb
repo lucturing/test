@@ -54,7 +54,7 @@ RSpec.describe Card, type: :model do
     end
 
     it 'returns the correct estimate if it has shipped' do
-      card.shipped_on = Date.today
+      card.shipped_on = Date.current
       expect(card.estimated_arrives_on).to eq 7.days.from_now.to_date
     end
   end

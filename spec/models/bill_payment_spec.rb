@@ -69,7 +69,7 @@ RSpec.describe BillPayment, type: :model do
     create(
       :bill,
       frequency: 'monthly',
-      starts_on: Date.today,
+      starts_on: Date.current,
       day_one: 10.days.from_now.day,
       account: account,
       bill_counterparty: bcp,
@@ -103,7 +103,7 @@ RSpec.describe BillPayment, type: :model do
     let!(:sendable) do
       create(
         :bill_payment,
-        send_date: Date.today,
+        send_date: Date.current,
         account: account,
         from: account,
         creator: user,

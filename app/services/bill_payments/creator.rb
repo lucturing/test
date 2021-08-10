@@ -79,7 +79,7 @@ module BillPayments
         if response.data.error.present?
           err = response.data.error.to_s
           if err.include?(Registerer::DATE_BASED_ERROR)
-            if bp.send_date <= Date.today
+            if bp.send_date <= Date.current
               cutoff_time = Time.parse("#{bp.send_date} 15:00:00.000Z")
               set_error(
                 'start_date',

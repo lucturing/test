@@ -22,7 +22,7 @@ describe Resolvers::Admin::Bills do
       frequency: 'monthly',
       account: account,
       creator: user,
-      starts_on: Date.today
+      starts_on: Date.current
     )
   end
 
@@ -30,9 +30,9 @@ describe Resolvers::Admin::Bills do
     context 'without an authenticated user' do
       it 'returns an empty response' do
         r =
-          described_class.new(object: nil, context: {}, field: nil).resolve(
-            account_id: account.id
-          )
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(account_id: account.id)
         expect(r.bills).to eq Bill.none
         expect(r.page_count).to eq 1
       end
@@ -49,8 +49,7 @@ describe Resolvers::Admin::Bills do
 
   describe 'integration' do
     let(:query_type) { 'currentAdmin' }
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
             query adminBills($accountId: ID!) {
               adminBills(accountId: $accountId) {
                 id
@@ -64,13 +63,15 @@ describe Resolvers::Admin::Bills do
               }
             }
           GRAPHQL
-    end
 
     context 'bill type' do
       let(:response) do
         query(
           query_string,
-          variables: { account_id: account.id }, context: context
+          variables: {
+            account_id: account.id
+          },
+          context: context
         )
       end
 

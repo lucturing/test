@@ -11,7 +11,7 @@ module FboMigration
       @transfers ||=
         Transfer
           .where(creator: user, recurring_transfer_id: nil)
-          .where('process_on > ?', Date.today + 1.day)
+          .where('process_on > ?', Date.current + 1.day)
           .not_canceled
     end
 

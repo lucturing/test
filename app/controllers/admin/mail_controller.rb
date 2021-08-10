@@ -47,11 +47,12 @@ class Admin::MailController < AdminController
         AccountMailer.monthly_statement(
           user: User.first,
           statement:
-            Statement.new(date: Date.today, url: 'https://www.askzeta.com')
+            Statement.new(date: Date.current, url: 'https://www.askzeta.com')
         )
       elsif params[:t] == 'account_close_warning'
         AccountMailer.account_close_warning(
-          user: User.first, account: Account.first
+          user: User.first,
+          account: Account.first
         )
       elsif params[:t] == 'use_card_reminder'
         CardMailer.use_card_reminder(user: User.first)
@@ -71,7 +72,8 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'profile_changed'
         UserMailer.profile_changed(
-          user: User.first, fields: %w[password email address phone_number]
+          user: User.first,
+          fields: %w[password email address phone_number]
         )
       elsif params[:t] == 'new_admin_digest'
         digest =
@@ -81,7 +83,8 @@ class Admin::MailController < AdminController
               Comment.new(body: 'hey there', created_at: 20.minutes.ago),
               Comment.new(body: 'you have new', created_at: 5.minutes.ago),
               Comment.new(
-                body: 'messages from your partner', created_at: 20.seconds.ago
+                body: 'messages from your partner',
+                created_at: 20.seconds.ago
               )
             ]
           )
@@ -94,14 +97,17 @@ class Admin::MailController < AdminController
               Comment.new(body: 'hey there', created_at: 20.minutes.ago),
               Comment.new(body: 'you have new', created_at: 5.minutes.ago),
               Comment.new(
-                body: 'messages from your partner', created_at: 20.seconds.ago
+                body: 'messages from your partner',
+                created_at: 20.seconds.ago
               )
             ]
           )
         MessageMailer.message_digest(digest: digest)
       elsif params[:t] == 'direct_deposit'
         AccountMailer.direct_deposit(
-          user: User.first, account: nil, no_attachment: true
+          user: User.first,
+          account: nil,
+          no_attachment: true
         )
       elsif params[:t] == 'check_deposit_returned'
         CheckDepositMailer.returned(
@@ -147,7 +153,9 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'ach_recipient'
         TransferMailer.counterparty_notification(
           transfer:
-            Transfer.where(context: PaySomeone::Query::CONTEXT).sample(1)
+            Transfer
+              .where(context: PaySomeone::Query::CONTEXT)
+              .sample(1)
               .first ||
               OpenStruct.new(
                 to: Counterparty.new(name: 'Bob the Builder'),
