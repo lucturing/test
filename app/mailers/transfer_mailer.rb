@@ -2,8 +2,8 @@ class TransferMailer < ApplicationMailer
   def returned(transfer:, user:, admin_preview: false)
     @user = user
     @transfer = transfer
-    return false unless transfer.creator == user || admin_preview == true
-    return false unless transfer.error_category || admin_preview == true
+    return false unless transfer.creator == user || admin_preview
+    return false unless transfer.error_category || admin_preview
     @cta_url = transfer_returned_url(transfer)
 
     if user.persisted?
@@ -26,7 +26,7 @@ class TransferMailer < ApplicationMailer
   def error(transfer:, user:, admin_preview: false)
     @user = user
     @transfer = transfer
-    return false unless transfer.creator == user || admin_preview == true
+    return false unless transfer.creator == user || admin_preview
 
     @reason =
       if transfer.error_category == 'counterparty'
@@ -97,7 +97,7 @@ class TransferMailer < ApplicationMailer
     @user = transfer.creator
     @counterparty = transfer.to
 
-    return false unless @counterparty.email.present? || admin_preview == true
+    return false unless @counterparty.email.present? || admin_preview
 
     if @user.persisted?
       EmailLog.create(
