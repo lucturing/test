@@ -96,6 +96,7 @@ module Transfers
     def child_base_attributes
       {
         occurred_at: tx.occurred_at,
+        display_date: tx.display_date,
         processed_data_at: Time.current,
         code: 'subaccount_disbursement',
         account: tx.account,
@@ -103,7 +104,8 @@ module Transfers
         category: transfer.creator.categories.find_by(name: 'transfer'),
         pending: true,
         release_hold_on: transfer.completion_estimate,
-        parent: tx
+        parent: tx,
+        transfer_id: tx.transfer_id
       }
     end
   end
