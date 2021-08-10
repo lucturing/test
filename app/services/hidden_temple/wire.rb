@@ -13,12 +13,12 @@ module HiddenTemple
 
     def params
       {
-        account_id: transfer.involved_account.tp_id,
+        account_id: transfer.account.tp_id,
         amount: '%.2f' % (transfer.amount_in_cents.to_f / 100),
         counterparty_id:
           transfer
             .to
-            .external_key_for(client: transfer.involved_account.bank_client)
+            .external_key_for(client: transfer.account.bank_client)
             &.token,
         sec_code: Transfer::DEFAULT_SEC_CODE,
         service: transfer.service,

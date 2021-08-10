@@ -6,7 +6,6 @@ module Transfers
         transfer.update(status: 'submitting')
         send_wire
         handle_completion
-        update_in_hidden_temple
       end
 
       def validate!
@@ -66,6 +65,10 @@ module Transfers
         end
 
         unless external_key.present?
+          Canary::Escalations::Sre.notify(
+            'Tried to send a wire without an external key',
+            { transfer_id: transfer.id, counterparty_id: to.id }
+          )
           raise(
             Transfers::ProcessingError,
             "Cannot send wire Transfer #{transfer.id} to Counterparty without external key"
@@ -78,7 +81,7 @@ module Transfers
           transfer.vault_client.wire_api.create(
             account_id: transfer.account.tp_id,
             amount_in_cents: transfer.amount_in_cents,
-            counterparty_id: external_key&.token,
+            counterparty_id: external_key,
             idempotency_key: transfer.idempotency_key
           )
       end
@@ -90,6 +93,7 @@ module Transfers
             tp_id: response.data.id,
             processed_at: Time.current
           )
+          update_in_hidden_temple
         elsif response.status == 202
           SlackNotifier.send(
             "[ZJC] Transfer ##{
@@ -99,21 +103,19 @@ module Transfers
           )
         elsif response.status == 500
           ErrorLog.create(
-            location:
-              'Transfers::Handlers::AccountAndCounterparty#handle_response',
-            message: 'ACH could not be submitted',
+            location: "#{self.class.name}#handle_response",
+            message: 'Wire could not be submitted',
             data: response,
             source: transfer
           )
           raise(
             Transfers::ProcessingError,
-            "ACH could not be submitted - #{response.to_h}"
+            "Wire could not be submitted - #{response.to_h}"
           )
         else
           ErrorLog.create(
-            location:
-              'Transfers::Handlers::AccountAndCounterparty#handle_response',
-            message: 'ACH could not be submitted - will retry',
+            location: "#{self.class.name}#handle_response",
+            message: 'Wire could not be submitted - will retry',
             data: response,
             source: transfer
           )
@@ -124,12 +126,11 @@ module Transfers
       end
 
       def update_in_hidden_temple
-        # TODO: Wire xfer support in HT @annarankin
-        # ht = HiddenTemple::Wire.new(transfer: transfer)
-        # if ht.online?
-        #   ht.create
-        #   transfer.update(status: 'sent')
-        # end
+        ht = HiddenTemple::Wire.new(transfer: transfer)
+        if ht.online?
+          ht.create
+          transfer.update(status: 'sent')
+        end
       end
 
       def account_balance
@@ -138,7 +139,7 @@ module Transfers
 
       def external_key
         @external_key ||=
-          to.external_key_for(client: transfer.account.bank_client)
+          to.external_key_for(client: transfer.account.bank_client)&.token
       end
     end
   end

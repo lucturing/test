@@ -94,7 +94,7 @@ RSpec.describe Transfers::Handlers::Wire do
         it 'raises an error' do
           expect { subject.process }.to raise_error(
             Transfers::ProcessingError,
-            'ACH could not be submitted - {:status=>500, :data=>nil}'
+            'Wire could not be submitted - {:status=>500, :data=>nil}'
           )
         end
       end
