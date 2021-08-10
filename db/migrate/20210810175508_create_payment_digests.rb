@@ -15,6 +15,7 @@ class CreatePaymentDigests < ActiveRecord::Migration[6.1]
       t.timestamps
     end
 
-    add_index :payment_digest_objects, [:payment_id, :payment_type], unique: true
+    add_index :payment_digests, [:process_date, :user_id], unique: true
+    add_index :payment_digest_objects, [:payment_id, :payment_type, :payment_digest_id], unique: true, name: :index_payment_digest_objects_on_payment_and_digest
   end
 end

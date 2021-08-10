@@ -1052,7 +1052,7 @@ ActiveRecord::Schema.define(version: 2021_08_10_175508) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["payment_digest_id"], name: "index_payment_digest_objects_on_payment_digest_id"
-    t.index ["payment_id", "payment_type"], name: "index_payment_digest_objects_on_payment_id_and_payment_type", unique: true
+    t.index ["payment_id", "payment_type", "payment_digest_id"], name: "index_payment_digest_objects_on_payment_and_digest", unique: true
   end
 
   create_table "payment_digests", force: :cascade do |t|
@@ -1061,6 +1061,7 @@ ActiveRecord::Schema.define(version: 2021_08_10_175508) do
     t.bigint "user_id", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.index ["process_date", "user_id"], name: "index_payment_digests_on_process_date_and_user_id", unique: true
     t.index ["user_id"], name: "index_payment_digests_on_user_id"
   end
 

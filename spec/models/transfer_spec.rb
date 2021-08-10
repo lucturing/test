@@ -58,6 +58,7 @@
 #
 
 require 'rails_helper'
+require 'support/shared_examples/a_payment_digestable_model'
 
 RSpec.describe Transfer, type: :model do
   let(:account) { create(:account) }
@@ -88,6 +89,13 @@ RSpec.describe Transfer, type: :model do
       process_on: Date.current,
       service: Transfer::DEFAULT_SERVICE,
       account: account
+    )
+  end
+
+  context 'lol', :focus do
+    it_behaves_like(
+      'a payment_digestable model',
+      paysomeone_context: PaySomeone::Query::CONTEXT
     )
   end
 

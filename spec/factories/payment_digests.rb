@@ -11,7 +11,8 @@
 #
 # Indexes
 #
-#  index_payment_digests_on_user_id  (user_id)
+#  index_payment_digests_on_process_date_and_user_id  (process_date,user_id) UNIQUE
+#  index_payment_digests_on_user_id                   (user_id)
 #
 # Foreign Keys
 #
@@ -19,9 +20,8 @@
 #
 FactoryBot.define do
   factory :payment_digest do
-    delivered_at { "2021-08-10 13:55:08" }
-    process_date { "2021-08-10" }
-    user { nil }
-    payment { nil }
+    delivered_at { '2021-08-10 13:55:08' }
+    process_date { '2021-08-10' }
+    association(:user)
   end
 end

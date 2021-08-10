@@ -11,7 +11,8 @@
 #
 # Indexes
 #
-#  index_payment_digests_on_user_id  (user_id)
+#  index_payment_digests_on_process_date_and_user_id  (process_date,user_id) UNIQUE
+#  index_payment_digests_on_user_id                   (user_id)
 #
 # Foreign Keys
 #
