@@ -11,7 +11,7 @@ container{style="background-color: #F8F8F8;"}
 
       p
         | #{@sender.pending_partner_first_name}, good news! #{@sender.first_name} has signed you both up for Zeta’s Joint Card.
-        | As part of the program, you’ll each receive a Zeta Debit Card and a Zeta Joint Account to use together.
+        | As part of the program, you’ll each receive a Zeta Debit Card and a Zeta Joint Account to use together. 
         | Once you’re onboard, you’ll be able to manage your shared money easily and painlessly.
         br
         br
