@@ -108,7 +108,7 @@ module Types
           description: 'Notes about the transaction'
 
     field :occurred_at,
-          GraphQL::Types::ISO8601DateTime,
+          GraphQL::Types::ISO8601Date,
           null: true,
           description: 'The date of occurrence in ISO8601'
 

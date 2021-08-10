@@ -59,7 +59,8 @@ describe Mutations::EditTransaction do
 
     it 'doesnt return an error when editing a partner transaction' do
       expect(subject.resolve(id: partner_tx.id)).to eq OpenStruct.new(
-           transaction: partner_tx, errors: []
+           transaction: partner_tx,
+           errors: []
          )
     end
 
@@ -246,7 +247,9 @@ describe Mutations::EditTransaction do
         bp.update(transaction_appeared_at: 1.day.ago)
         r =
           subject.resolve(
-            id: tx.id, bill_payment_id: nil, clear_bill_payment: true
+            id: tx.id,
+            bill_payment_id: nil,
+            clear_bill_payment: true
           )
         expect(r.transaction.id).to eq tx.id
         expect(r.errors).to eq []
@@ -264,7 +267,9 @@ describe Mutations::EditTransaction do
         tx.update(applied_rule_ids: [rule.id])
         r =
           subject.resolve(
-            id: tx.id, bill_payment_id: nil, clear_bill_payment: true
+            id: tx.id,
+            bill_payment_id: nil,
+            clear_bill_payment: true
           )
         expect(r.transaction.id).to eq tx.id
         expect(r.errors).to eq []
@@ -279,7 +284,9 @@ describe Mutations::EditTransaction do
         bp.update(transaction_appeared_at: 1.day.ago, tp_id: 'bp_123')
         r =
           subject.resolve(
-            id: tx.id, bill_payment_id: nil, clear_bill_payment: true
+            id: tx.id,
+            bill_payment_id: nil,
+            clear_bill_payment: true
           )
         expect(r.transaction.id).to eq tx.id
         expect(r.errors).to eq [
@@ -310,7 +317,8 @@ describe Mutations::EditTransaction do
         ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
         expect(ga).to receive(:apply).and_call_original
         expect(Transactions::GoalAdjuster).to receive(:new).with(
-          tx: tx, goal: goal
+          tx: tx,
+          goal: goal
         ).and_return ga
         r = subject.resolve(id: tx.id, goal_id: goal.id)
         expect(r.transaction.goal_id).to eq goal.id
@@ -349,7 +357,8 @@ describe Mutations::EditTransaction do
         ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
         expect(ga).to receive(:revert).and_call_original
         expect(Transactions::GoalAdjuster).to receive(:new).with(
-          tx: tx, goal: goal
+          tx: tx,
+          goal: goal
         ).and_return ga
         r = subject.resolve(id: tx.id, clear_goal: true)
         expect(r.transaction.goal_id).to eq nil
@@ -365,7 +374,8 @@ describe Mutations::EditTransaction do
         ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
         expect(ga).to receive(:revert).and_call_original
         expect(Transactions::GoalAdjuster).to receive(:new).with(
-          tx: tx, goal: goal
+          tx: tx,
+          goal: goal
         ).and_return ga
         expect(tx.reload.applied_rule_ids).to eq [rule.id]
         r = subject.resolve(id: tx.id, clear_goal: true)
@@ -379,7 +389,8 @@ describe Mutations::EditTransaction do
         ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
         expect(ga).to receive(:revert).and_call_original
         expect(Transactions::GoalAdjuster).to receive(:new).with(
-          tx: tx, goal: goal
+          tx: tx,
+          goal: goal
         ).and_return ga
         r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
         expect(r.errors).to eq []
@@ -397,7 +408,8 @@ describe Mutations::EditTransaction do
         ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
         expect(ga).to receive(:revert).and_call_original
         expect(Transactions::GoalAdjuster).to receive(:new).with(
-          tx: tx, goal: goal
+          tx: tx,
+          goal: goal
         ).and_return ga
         expect(tx.reload.applied_rule_ids).to eq [rule.id]
         r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
@@ -414,7 +426,8 @@ describe Mutations::EditTransaction do
         ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
         expect(ga).to receive(:apply).and_call_original
         expect(Transactions::GoalAdjuster).to receive(:new).with(
-          tx: tx, goal: goal
+          tx: tx,
+          goal: goal
         ).and_return ga
         r = subject.resolve(id: tx.id, goal_id: goal.id)
         expect(r.errors).to eq []
@@ -434,7 +447,8 @@ describe Mutations::EditTransaction do
         ga = Transactions::GoalAdjuster.new(tx: tx, goal: goal)
         expect(ga).to receive(:apply).and_call_original
         expect(Transactions::GoalAdjuster).to receive(:new).with(
-          tx: tx, goal: goal
+          tx: tx,
+          goal: goal
         ).and_return ga
         expect(tx.reload.applied_rule_ids).to eq [rule.id]
         r = subject.resolve(id: tx.id, goal_id: goal.id)
@@ -464,8 +478,7 @@ describe Mutations::EditTransaction do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         mutation editTransaction($input: EditTransactionInput!) {
           editTransaction(input: $input) {
             transaction {
@@ -504,7 +517,6 @@ describe Mutations::EditTransaction do
           }
         }
       GRAPHQL
-    end
 
     context 'transaction type' do
       let(:response) do
@@ -512,10 +524,14 @@ describe Mutations::EditTransaction do
           query_string,
           variables: {
             input: {
-              id: tx.id, name: 'integration name', category_id: new_cat.id
+              id: tx.id,
+              name: 'integration name',
+              category_id: new_cat.id
             }
           },
-          context: { current_user: user }
+          context: {
+            current_user: user
+          }
         )
       end
 
