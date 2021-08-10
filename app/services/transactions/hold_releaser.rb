@@ -2,10 +2,20 @@ module Transactions
   class HoldReleaser
     class << self
       def enqueue_hold_releases
-        Tran
-          .where(release_hold_on: Date.today, hold_released_at: nil)
-          .pluck(:id)
-          .map { |id| HoldReleaserJob.perform_later(id: id) }
+        ids =
+          Tran
+            .where(release_hold_on: Date.today, hold_released_at: nil)
+            .pluck(:id)
+
+        ids.map { |id| HoldReleaserJob.perform_later(id: id) }
+        begin
+          Canary::Escalations::Slack.notify(
+            "Processing #{ids.count} disbursement holds to release today",
+            channel: :cx
+          )
+        rescue Exception
+          true
+        end
       end
     end
 
@@ -43,7 +53,10 @@ module Transactions
       end
 
       unless ledger_item
-        @ledger_item = tx.credit? ? adjuster.apply_credit : adjuster.apply_debit
+        if goal && goal.active?
+          @ledger_item =
+            tx.credit? ? adjuster.apply_credit : adjuster.apply_debit
+        end
       end
 
       if ledger_item
