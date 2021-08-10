@@ -14,11 +14,11 @@ container{style="background-color: #F8F8F8;"}
         | And before you ask, let me assure you that I’m a real human being. 🧝
         br
         br
-        | I’m here for anything you might need - an answer to a question, help getting your team setup or even a random chat.
+        | I’m here for anything you might need - an answer to a question, help getting your team setup or even a random chat. 
         | I’ll check in with you from time to time, but you can also message me if you need me in the Message tab on the Zeta Joint Card app.
         br
         br
-        | Before I sign off, I don’t want to miss this opportunity to tell you about some of the amazing features that we’ve designed for you.
+        | Before I sign off, I don’t want to miss this opportunity to tell you about some of the amazing features that we’ve designed for you. 
         | If you need any help getting set up, you can book an onboarding call with me
         = link_to ' here.', 'https://card.askzeta.com/messages'
         br
