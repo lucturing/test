@@ -29,13 +29,15 @@ describe Mutations::CreateManualCounterparty do
   end
 
   let(:treasury_success) do
-    allow_any_instance_of(Vault::Client).to receive_message_chain(
+    allow_any_instance_of(Account).to receive_message_chain(
+      :vault_client,
       :counterparty_api,
       :create
     ).and_return(OpenStruct.new(data: OpenStruct.new(id: 'cp_123')))
   end
   let(:treasury_failure) do
-    allow_any_instance_of(Vault::Client).to receive_message_chain(
+    allow_any_instance_of(Account).to receive_message_chain(
+      :vault_client,
       :counterparty_api,
       :create
     ).and_return OpenStruct.new(data: OpenStruct.new(id: ''))
