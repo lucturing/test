@@ -33,9 +33,7 @@ module Bills
     end
 
     def process
-      unless external_account && bill && bill.active? && adjusted_date
-        return false
-      end
+      return false unless external_account && bill&.active? && adjusted_date
       @payment =
         BillPayment.find_by(
           bill: bill,
