@@ -696,7 +696,7 @@ ActiveRecord::Schema.define(version: 2021_08_06_204237) do
     t.boolean "raised_to_compliance", null: false
     t.string "status", null: false
     t.string "tag", null: false
-    t.string "sub_tab", null: false
+    t.string "sub_tag", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["user_ids"], name: "index_cx_complaints_on_user_ids", using: :gin

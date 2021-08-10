@@ -11,7 +11,7 @@ class CreateCxComplaints < ActiveRecord::Migration[6.1]
       t.boolean :raised_to_compliance, null: false
       t.string :status, null: false
       t.string :tag, null: false
-      t.string :sub_tab, null: false
+      t.string :sub_tag, null: false
 
       t.timestamps
     end

@@ -18,7 +18,9 @@ describe Resolvers::Admin::Users do
            pfm_user:
              create(
                :pfm_user,
-               first_name: 'Carl', last_name: 'Carlovski', email: 'carl@aol.com'
+               first_name: 'Carl',
+               last_name: 'Carlovski',
+               email: 'carl@aol.com'
              )
   end
   let!(:dave) do
@@ -26,7 +28,9 @@ describe Resolvers::Admin::Users do
            pfm_user:
              create(
                :pfm_user,
-               first_name: 'Dave', last_name: 'Davison', email: 'dave@davids.on'
+               first_name: 'Dave',
+               last_name: 'Davison',
+               email: 'dave@davids.on'
              )
   end
 
@@ -52,7 +56,8 @@ describe Resolvers::Admin::Users do
     context 'with an authenticated user' do
       it 'returns all users without filter' do
         expect(subject.resolve).to have_attributes(
-          users: a_collection_containing_exactly(bob, carl, dave), page_count: 1
+          users: a_collection_containing_exactly(bob, carl, dave),
+          page_count: 1
         )
       end
 

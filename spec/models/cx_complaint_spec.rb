@@ -9,7 +9,7 @@
 #  raised_to_compliance :boolean          not null
 #  resolution           :text             not null
 #  status               :string           not null
-#  sub_tab              :string           not null
+#  sub_tag              :string           not null
 #  tag                  :string           not null
 #  user_ids             :text             default([]), not null, is an Array
 #  created_at           :datetime         not null

@@ -8,6 +8,7 @@ module Resolvers
       def resolve(search: nil, conversation_id: nil)
         return nil unless current_admin
 
+        users = ::User.none
         if search.present?
           search_param = "%#{search}%"
           pfm_user_ids =
@@ -24,6 +25,11 @@ module Resolvers
             Profile
               .where('legal_first_name ILIKE ?', search_param)
               .pluck(:user_id)
+
+          users =
+            ::User
+              .where(pfm_user_id: pfm_user_ids)
+              .or(::User.where(id: user_ids))
 
           CxComplaint.where(id: user_ids)
         end
