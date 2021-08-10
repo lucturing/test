@@ -114,6 +114,100 @@ RSpec.describe Counterparty, type: :model do
     end
   end
 
+  describe '#bank_address' do
+    context 'when bank address fields are present' do
+      let(:cp) do
+        create :counterparty,
+               creator: user,
+               bank_city: 'Banktown',
+               bank_postal_code: '12345',
+               bank_state: 'DE',
+               bank_street_line_1: '1 Bank Lane',
+               bank_street_line_2: 'Floor 1'
+      end
+
+      it 'returns an address object w/correct fields' do
+        expect(cp.bank_address).to have_attributes(
+          city: 'Banktown',
+          postal_code: '12345',
+          state: 'DE',
+          street_line_1: '1 Bank Lane',
+          street_line_2: 'Floor 1'
+        )
+      end
+    end
+
+    context 'when bank address fields are not present' do
+      let(:cp) { create :counterparty, creator: user }
+
+      it 'returns an address object w/correct fields' do
+        expect(cp.bank_address).to have_attributes(
+          city: nil,
+          postal_code: nil,
+          state: nil,
+          street_line_1: nil,
+          street_line_2: nil
+        )
+      end
+    end
+  end
+
+  describe '#address' do
+    context 'when address fields are present' do
+      let(:cp) do
+        create :counterparty,
+               creator: user,
+               city: 'Banktown',
+               postal_code: '12345',
+               state: 'DE',
+               street_line_1: '1 Bank Lane',
+               street_line_2: 'Floor 1'
+      end
+
+      it 'returns an address object w/correct fields' do
+        expect(cp.address).to have_attributes(
+          city: 'Banktown',
+          postal_code: '12345',
+          state: 'DE',
+          street_line_1: '1 Bank Lane',
+          street_line_2: 'Floor 1'
+        )
+      end
+    end
+
+    context 'when bank address fields are not present' do
+      let(:cp) { create :counterparty, creator: user }
+
+      it 'returns an address object w/correct fields' do
+        expect(cp.address).to have_attributes(
+          city: nil,
+          postal_code: nil,
+          state: nil,
+          street_line_1: nil,
+          street_line_2: nil
+        )
+      end
+    end
+  end
+
+  context 'Payment methods' do
+    it 'defines wire?' do
+      expect(cp.wire?).to eq false
+    end
+
+    it 'defines ach?' do
+      expect(cp.ach?).to eq true
+    end
+
+    it 'defines the wire scope' do
+      expect(Counterparty.respond_to?(:wire)).to eq true
+    end
+
+    it 'defines the ach scope' do
+      expect(Counterparty.respond_to?(:ach)).to eq true
+    end
+  end
+
   describe '#normalize_email' do
     it 'is called on create' do
       cp = build(:counterparty, creator: user, email: 'EMAIL@email.com')

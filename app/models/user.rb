@@ -358,7 +358,18 @@ class User < ApplicationRecord
   # for multi partner support
   def partners
     return User.none unless relationships.active.last
-    User.where(id: relationships.pluck(:user_ids).flatten.uniq - [id.to_s])
+    User.where(id: partner_ids)
+  end
+
+  def partner_ids
+    all_relationship_user_ids - [id.to_s]
+  end
+
+  def all_relationship_user_ids
+    relationships
+      .active
+      .select('DISTINCT unnest(user_ids) AS user_id')
+      .map(&:user_id)
   end
 
   # most recent, single active partner

@@ -129,8 +129,20 @@ module Users
           ssn_token: params.ssn_token,
           ssn_last_4: params.ssn_last_4
         )
-      else
+      elsif params.ssn.present?
         user.profile.update(ssn: params.ssn, ssn_last_4: params.ssn.last(4))
+      else
+        ErrorLog.create(
+          location: "#{self.class}#update_ssn_fields",
+          message: 'SSN information is incomplete.',
+          data: {
+            provided_keys:
+              params
+                .each_pair
+                .each_with_object({}) { |(k, v), m| m[k] = v.present? }
+          },
+          source: user.profile
+        )
       end
     end
   end

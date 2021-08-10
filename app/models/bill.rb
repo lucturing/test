@@ -36,6 +36,8 @@
 #  index_bills_on_source_type_and_source_id  (source_type,source_id)
 #
 class Bill < ApplicationRecord
+  include Migratable
+
   FREQUENCY_OPTIONS = %w[
     onetime
     weekly

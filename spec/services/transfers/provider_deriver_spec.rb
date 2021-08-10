@@ -53,7 +53,7 @@ RSpec.describe Transfers::ProviderDeriver do
   end
 
   describe '#determination' do
-    it 'returns ach when a counterparty is the from and account as to' do
+    it 'returns ach when an ach counterparty is the from and account as to' do
       xfer.from = cp
       xfer.to = account
       expect(subject.determination).to eq 'ach'
@@ -63,6 +63,20 @@ RSpec.describe Transfers::ProviderDeriver do
       xfer.to = cp
       xfer.from = account
       expect(subject.determination).to eq 'ach'
+    end
+
+    it 'returns nil when a wire counterparty is the from and account as to' do
+      cp.update(payment_method: 'wire')
+      xfer.from = cp
+      xfer.to = account
+      expect(subject.determination).to eq nil
+    end
+
+    it 'returns wire when a wire counterparty is the to and account is from' do
+      cp.update(payment_method: 'wire')
+      xfer.to = cp
+      xfer.from = account
+      expect(subject.determination).to eq 'wire'
     end
 
     it 'returns ach when a counterparty is the from and goal as to' do

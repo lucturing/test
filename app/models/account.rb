@@ -65,6 +65,7 @@ class Account < ApplicationRecord
   has_many :cards, dependent: :destroy
   has_many :bills
   has_many :bill_payments
+  has_many :bill_counterparties
   has_many :balance_snapshots, dependent: :destroy, as: :obj
   has_many :check_deposits
   has_many :trans
@@ -81,6 +82,7 @@ class Account < ApplicationRecord
   has_many :possible_trans
   has_many :api_client_trackings, as: :source
   has_many :limit_restrictions, as: :limited_object
+
   has_one :bill_info
   has_one :account_team
   has_one :team, through: :account_team

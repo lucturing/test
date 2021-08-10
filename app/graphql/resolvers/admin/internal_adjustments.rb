@@ -1,0 +1,52 @@
+module Resolvers
+  module Admin
+    class InternalAdjustments < BaseResolver
+      PER_PAGE = 50
+      type Types::AdminInternalAdjustmentsPaginationType, null: true
+      argument :account_id, ID, required: false
+      argument :page, Integer, required: false
+
+      def resolve(account_id: nil, page: 1)
+        unless current_admin
+          return(
+            OpenStruct.new(
+              internal_adjustments: InternalAdjustment.none,
+              page_count: 1
+            )
+          )
+        end
+
+        AdminLog.create(
+          action: 'Resolvers::Admin::InternalAdjustments',
+          params: {
+            account_id: account_id,
+            page: page
+          },
+          admin: current_admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser)
+        )
+
+        account = Account.find(account_id) if account_id
+        ias =
+          if account
+            InternalAdjustment
+              .where(from: account)
+              .or(InternalAdjustment.where(to: account))
+          else
+            InternalAdjustment.all
+          end
+
+        total = ias.count
+
+        OpenStruct.new(
+          internal_adjustments:
+            ias
+              .order(created_at: :desc)
+              .paginate(page: page, per_page: PER_PAGE),
+          page_count: (total.to_f / PER_PAGE).ceil
+        )
+      end
+    end
+  end
+end

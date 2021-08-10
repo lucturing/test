@@ -43,7 +43,7 @@ RSpec.describe Transfers::Processor do
       xfer.from = create(:user)
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'from' must be an Account, Counterparty, Subaccount, or Goal"
+        "'from' must be an Subaccount, Goal, Counterparty, Account, InternalAccount"
       )
       expect(xfer.reload.error_message).to eq 'invalid from_type'
       expect(xfer.canceled_at).to_not eq nil
@@ -54,7 +54,7 @@ RSpec.describe Transfers::Processor do
       xfer.to = create(:user)
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
-        "'to' must be an Account, Counterparty, Subaccount, or Goal"
+        "'to' must be an Subaccount, Goal, Counterparty, Account, InternalAccount"
       )
       expect(xfer.reload.error_message).to eq 'invalid to_type'
       expect(xfer.canceled_at).to_not eq nil

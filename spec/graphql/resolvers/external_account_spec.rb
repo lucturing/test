@@ -6,7 +6,7 @@ describe Resolvers::ExternalAccount do
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
-  let(:account) { user.accounts.first }
+  let(:account) { user.main_account }
   let(:due_date) { 1.week.from_now.to_date }
   let!(:external_account) do
     create(
@@ -15,6 +15,16 @@ describe Resolvers::ExternalAccount do
       creator: user,
       name: 'Card of Power',
       balance_in_cents: 10_000,
+      next_payment_due_date: due_date
+    )
+  end
+  let!(:partner_external_account) do
+    create(
+      :external_account,
+      account: account,
+      creator: user.partner,
+      name: 'Card of Greater Power',
+      balance_in_cents: 100_000,
       next_payment_due_date: due_date
     )
   end
@@ -31,11 +41,16 @@ describe Resolvers::ExternalAccount do
     it 'returns requested external_account for the current user' do
       expect(subject.resolve(id: external_account.id)).to eq external_account
     end
+
+    it 'returns requested external_account for the current users partner' do
+      expect(
+        subject.resolve(id: partner_external_account.id)
+      ).to eq partner_external_account
+    end
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query externalAccount($id: ID!) {
           externalAccount(id: $id) {
             id
@@ -45,7 +60,6 @@ describe Resolvers::ExternalAccount do
           }
         }
       GRAPHQL
-    end
 
     let(:response) do
       query(query_string, variables: { id: external_account.id }, context: ctx)

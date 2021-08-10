@@ -25,6 +25,8 @@ end
 require 'rspec/rails'
 require 'factory_bot'
 require 'graphql_helpers'
+require 'test_prof/recipes/rspec/before_all'
+require 'test_prof/recipes/rspec/let_it_be'
 
 Dir["#{Rails.root}/spec/support/type_mutators/*.rb"].map { |f| require f }
 
@@ -79,4 +81,12 @@ Shoulda::Matchers.configure do |config|
     with.test_framework :rspec
     with.library :rails
   end
+end
+
+TestProf::LetItBe.configure do |config|
+  config.default_modifiers[:reload] = true
+end
+TestProf::BeforeAll.configure do |config|
+  config.after(:begin) { PfmBase.connection.begin_transaction(joinable: false) }
+  config.before(:rollback) { PfmBase.connection.rollback_transaction }
 end

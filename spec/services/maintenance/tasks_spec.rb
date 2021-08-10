@@ -241,6 +241,18 @@ RSpec.describe Maintenance::Tasks do
       end
     end
 
+    it 'enqueues the fee report job on the 1st' do
+      Timecop.freeze(Time.current.beginning_of_month) do
+        expect(Reports::MonthlyFeeJob).to receive(:perform_later)
+        subject.run_daily
+      end
+
+      Timecop.freeze(Time.now.utc.beginning_of_year + 1.day) do
+        expect(Reports::MonthlyFeeJob).to_not receive(:perform_later)
+        subject.run_daily
+      end
+    end
+
     it 'enqueues the valentines day job on Feb 14th' do
       Timecop.freeze(Time.now.utc.beginning_of_year + 1.months + 13.days) do
         expect(Time.now.utc.day).to eq (14)

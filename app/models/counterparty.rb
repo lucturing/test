@@ -61,6 +61,7 @@
 #
 
 class Counterparty < ApplicationRecord
+  PAYMENT_METHODS = %w[ach wire]
   MANUAL_VERIFICATION_KEY = 'pending_manual_verification'
   belongs_to :creator, class_name: 'User'
   belongs_to :account, optional: true
@@ -75,8 +76,7 @@ class Counterparty < ApplicationRecord
   scope :eligible_for_ach_update,
         -> {
           where(linked: true, plaid_verification_expired_at: nil)
-            .where
-            .not(plaid_access_token: nil)
+            .where.not(plaid_access_token: nil)
         }
   scope :plaid, -> { where.not(plaid_access_token: nil) }
   after_save :update_funding_options
@@ -84,8 +84,38 @@ class Counterparty < ApplicationRecord
 
   alias_attribute :nickname, :name
 
+  validates :payment_method, presence: true, inclusion: PAYMENT_METHODS
+
   def self.for_user(user)
     all.where(creator_id: user.id)
+  end
+
+  PAYMENT_METHODS.map do |m|
+    define_method "#{m}?" do
+      payment_method == m
+    end
+
+    scope m.to_sym, -> { where(payment_method: m) }
+  end
+
+  def bank_address
+    Address::Domestic.new(
+      city: bank_city,
+      postal_code: bank_postal_code,
+      state: bank_state,
+      street_line_1: bank_street_line_1,
+      street_line_2: bank_street_line_2
+    )
+  end
+
+  def address
+    Address::Domestic.new(
+      city: city,
+      postal_code: postal_code,
+      state: state,
+      street_line_1: street_line_1,
+      street_line_2: street_line_2
+    )
   end
 
   def external_key_for(client:, scope: ExternalKey::DEFAULT_SCOPE)

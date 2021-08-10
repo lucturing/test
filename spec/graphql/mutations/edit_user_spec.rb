@@ -78,6 +78,28 @@ describe Mutations::EditUser do
         end
       end
 
+      context 'missing ssn info' do
+        let(:response) do
+          subject.resolve(ssn_token: nil, ssn_last_4: '1234', ssn: nil)
+        end
+
+        it 'logs an error' do
+          expect { response }.to(change { ErrorLog.count })
+          expect(ErrorLog.last).to have_attributes(
+            location: "#{Users::ProfileUpdater.name}#update_ssn_fields",
+            message: 'SSN information is incomplete.',
+            data: {
+              'provided_keys' => {
+                'ssn_token' => false,
+                'ssn_last_4' => true,
+                'ssn' => false
+              }
+            },
+            source: user.profile
+          )
+        end
+      end
+
       context 'FBO opt-in' do
         let(:args) do
           {
