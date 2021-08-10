@@ -7,20 +7,34 @@ module HiddenTemple
     end
 
     def retrieve
-      # TODO: Wire xfer support in HT @annarankin
-      # resp = client.get(resource: "/aches/#{transfer.tp_id}").body
-      # JSON.parse(resp)['ach']
+      resp = client.get(resource: "/wires/#{transfer.tp_id}").body
+      JSON.parse(resp)['wire']
+    end
+
+    def params
+      {
+        account_id: transfer.involved_account.tp_id,
+        amount: '%.2f' % (transfer.amount_in_cents.to_f / 100),
+        counterparty_id:
+          transfer
+            .to
+            .external_key_for(client: transfer.involved_account.bank_client)
+            &.token,
+        sec_code: Transfer::DEFAULT_SEC_CODE,
+        service: transfer.service,
+        direction: transfer.direction
+      }
     end
 
     def create
-      # TODO: Wire xfer support in HT @annarankin
-      # if online?
-      #   client.post(
-      #     resource: 'aches', data: params.merge(external_id: transfer.tp_id)
-      #   )
-      # else
-      #   true
-      # end
+      if online?
+        client.post(
+          resource: 'wires',
+          data: params.merge(external_id: transfer.tp_id)
+        )
+      else
+        true
+      end
     end
   end
 end
