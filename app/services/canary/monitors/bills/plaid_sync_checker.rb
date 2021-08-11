@@ -53,7 +53,7 @@ module Canary
 
         def check_that_its_tracking
           future_synced_payments =
-            bill.bill_payments.where('due_date > ?', Date.current)
+            bill.bill_payments.where('due_date >= ?', Date.current)
 
           return if future_synced_payments.present?
 
