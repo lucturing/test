@@ -1,0 +1,21 @@
+p
+  span{style="font-weight:500;"} Amount:
+  span
+    |  #{cents_to_dollars_string payment.amount_in_cents}
+  br
+  span{style="font-weight:500;"} From:
+  span
+    |  #{payment.from.name}
+  br
+  span{style="font-weight:500;"} To:
+    span
+      |  #{payment.to.name}
+  br
+  span{style="font-weight:500;"} Transfer Date:
+  span
+    |  #{payment.processed_at&.strftime('%m/%d/%Y')}
+  - if payment.from_type == 'Counterparty'
+    br
+    span{style="font-size: 12px"}
+      ' (To maximize your security, incoming payments will be held for #{payment.involved_account&.payment_hold_days || 5} business days.)
+  spacer{size="16"}

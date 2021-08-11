@@ -21,5 +21,53 @@
 require 'rails_helper'
 
 RSpec.describe PaymentDigest, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  it { should belong_to(:user) }
+  it { should have_many(:payment_digest_objects) }
+  it { should have_many(:bill_payments) }
+  it { should have_many(:transfers) }
+
+  subject { create :payment_digest }
+
+  describe '#payments' do
+    let(:user) { create :user, :with_account }
+
+    context 'with both transfers and bill payments' do
+      let!(:bill_payment) do
+        create :bill_payment,
+               amount_in_cents: 10_000,
+               payment_digests: [subject],
+               account: user.main_account,
+               creator: user,
+               bill_counterparty:
+                 create(
+                   :bill_counterparty,
+                   name: 'Bob Bobberson',
+                   creator: user,
+                   account: user.main_account
+                 )
+      end
+
+      # let!(:transfer) do
+      #   create :bill_payment,
+      #          payment_digests: [subject],
+      #          account: user.main_account,
+      #          creator: user
+      # end
+      it 'returns a set of uniform objects' do
+        expect(subject.payments).to eq(
+          [
+            described_class::Payment.new(
+              10_000,
+              'Bob Bobberson',
+              user.main_account.nickname,
+              'Check',
+              nil,
+              nil,
+              nil
+            )
+          ]
+        )
+      end
+    end
+  end
 end

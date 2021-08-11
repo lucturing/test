@@ -2,21 +2,23 @@ class PaysomeoneMailer < ApplicationMailer
   def digest(digest:)
     @digest = digest
     @user = digest.user
-    @cta_url = transfers_url
-
-    if @user.persisted?
-      EmailLog.create(
-        user: @user,
-        email: @user.email,
-        mailer_class: self.class.name,
-        mailer: 'digest'
-      )
-    end
+    @cta_url = move_money_url
+    @payments = digest.payments
+    @mailer =
+      if @user.persisted?
+        EmailLog.create(
+          user: @user,
+          email: @user.email,
+          mailer_class: self.class.name,
+          mailer: 'digest'
+        )
+      end
     headers['X-MC-Tags'] = 'paysomeone-digest'
     count = digest.payments.length
-    subject = <<~SUBJECT
-      Your #{'payment'.pluralize(count)} #{'is'.pluralize(count)} on the way
-    SUBJECT
+    return if count.zero?
+
+    subject =
+      "Your #{'payment'.pluralize(count)} #{'is'.pluralize(count)} on the way"
 
     mail(
       to: @user.delivery_email,
