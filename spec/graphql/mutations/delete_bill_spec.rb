@@ -13,7 +13,7 @@ describe Mutations::DeleteBill do
       bill_counterparty: bcp,
       account: account,
       creator: user,
-      starts_on: Date.today
+      starts_on: Date.current
     )
   end
 
@@ -46,8 +46,7 @@ describe Mutations::DeleteBill do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         mutation deleteBill($input: DeleteBillInput!) {
           deleteBill(input: $input) {
             bill {
@@ -61,13 +60,19 @@ describe Mutations::DeleteBill do
           }
         }
       GRAPHQL
-    end
 
     context 'bill type' do
       let(:response) do
         mutation(
           query_string,
-          variables: { input: { id: bill.id } }, context: { current_user: user }
+          variables: {
+            input: {
+              id: bill.id
+            }
+          },
+          context: {
+            current_user: user
+          }
         )
       end
 

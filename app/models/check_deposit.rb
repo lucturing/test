@@ -66,7 +66,7 @@ class CheckDeposit < ApplicationRecord
     end
 
     def for_account_on_hold(account:)
-      where(account: account).where('completion_estimate > ?', Date.today)
+      where(account: account).where('completion_estimate > ?', Date.current)
     end
   end
 
@@ -120,7 +120,10 @@ class CheckDeposit < ApplicationRecord
       amount: '%.2f' % (amount_in_cents.to_f / 100),
       back_image_file_id: back_tp_file_id,
       front_image_file_id: front_tp_file_id,
-      device: { os_name: os_name, os_version: os_version },
+      device: {
+        os_name: os_name,
+        os_version: os_version
+      },
       person_id: creator.owner_id_for_account(account)
     }
   end

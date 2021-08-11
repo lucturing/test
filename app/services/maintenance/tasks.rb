@@ -115,6 +115,7 @@ module Maintenance
         check_deposits.upstream_parity_checker
         counterparties.auto_verification_checker
         transfers.upstream_parity_checker
+        bills.find_out_of_plaid_sync
       ].map { |task| Canary::Feeder.trigger(task, { async: true }) }
     end
 

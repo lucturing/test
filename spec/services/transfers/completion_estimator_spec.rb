@@ -8,7 +8,7 @@ RSpec.describe Transfers::CompletionEstimator do
   let(:xfer) do
     build(:transfer, process_on: process_on, to: account, from: counterparty)
   end
-  let(:process_on) { Date.today }
+  let(:process_on) { Date.current }
   let(:subject) { described_class.new(transfer: xfer) }
 
   let(:new_hold) { Transfers::CompletionEstimator::NEW_HOLD_DAYS }

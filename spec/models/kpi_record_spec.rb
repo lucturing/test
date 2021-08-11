@@ -21,7 +21,8 @@ RSpec.describe KpiRecord, type: :model do
   let!(:cohort) { create(:cohort, name: 'cohort') }
   let(:subject) do
     described_class.new(
-      range_type: 'day', range_start: Date.today.beginning_of_day
+      range_type: 'day',
+      range_start: Date.current.beginning_of_day
     )
   end
   describe 'RANGE_TYPES' do
@@ -45,16 +46,19 @@ RSpec.describe KpiRecord, type: :model do
         described_class.create_or_update_for
       }.to raise_error ArgumentError
       expect {
-        described_class.create_or_update_for(date: Date.today)
+        described_class.create_or_update_for(date: Date.current)
       }.to raise_error ArgumentError
       expect {
         described_class.create_or_update_for(
-          date: Date.today, range_type: 'month'
+          date: Date.current,
+          range_type: 'month'
         )
       }.to_not raise_error
       expect {
         described_class.create_or_update_for(
-          date: Date.today, range_type: 'month', scope: 'cohort'
+          date: Date.current,
+          range_type: 'month',
+          scope: 'cohort'
         )
       }.to_not raise_error
     end
@@ -63,26 +67,29 @@ RSpec.describe KpiRecord, type: :model do
       it 'creates a new record with the expected attributes' do
         expect {
           described_class.create_or_update_for(
-            date: Date.today, range_type: 'day'
+            date: Date.current,
+            range_type: 'day'
           )
         }.to change(KpiRecord, :count).by(1)
         kpi = KpiRecord.last
         expect(kpi.data.values).to_not be_empty
         expect(kpi.range_type).to eq 'day'
         expect(kpi.range_start).to eq DateTime.parse(
-             "#{Date.today.year}-#{Date.today.month}-#{
-               Date.today.day
+             "#{Date.current.year}-#{Date.current.month}-#{
+               Date.current.day
              } 00:00:00 Pacific Time (US & Canada)"
            )
       end
 
       it 'doesnt create a new record if there is one existing' do
         described_class.create_or_update_for(
-          date: Date.today, range_type: 'day'
+          date: Date.current,
+          range_type: 'day'
         )
         expect {
           described_class.create_or_update_for(
-            date: Date.today, range_type: 'day'
+            date: Date.current,
+            range_type: 'day'
           )
         }.to_not change(KpiRecord, :count)
       end
@@ -90,12 +97,14 @@ RSpec.describe KpiRecord, type: :model do
       it 'updates the existing record data' do
         record =
           described_class.create_or_update_for(
-            date: Date.today, range_type: 'day'
+            date: Date.current,
+            range_type: 'day'
           )
         expect(record).to receive(:update_data)
         expect(KpiRecord).to receive(:find_by).and_return record
         described_class.create_or_update_for(
-          date: Date.today, range_type: 'day'
+          date: Date.current,
+          range_type: 'day'
         )
       end
     end
@@ -104,13 +113,14 @@ RSpec.describe KpiRecord, type: :model do
       it 'creates a new record with the expected attributes' do
         expect {
           described_class.create_or_update_for(
-            date: Date.today, range_type: 'month'
+            date: Date.current,
+            range_type: 'month'
           )
         }.to change(KpiRecord, :count).by(1)
         kpi = KpiRecord.last
         expect(kpi.data.values).to_not be_empty
         expect(kpi.range_type).to eq 'month'
-        d = Date.today.beginning_of_month
+        d = Date.current.beginning_of_month
         expect(kpi.range_start).to eq DateTime.parse(
              "#{d.year}-#{d.month}-#{d.day} 00:00:00 Pacific Time (US & Canada)"
            )
@@ -118,11 +128,13 @@ RSpec.describe KpiRecord, type: :model do
 
       it 'doesnt create a new record if there is one existing' do
         described_class.create_or_update_for(
-          date: Date.today, range_type: 'month'
+          date: Date.current,
+          range_type: 'month'
         )
         expect {
           described_class.create_or_update_for(
-            date: Date.today, range_type: 'month'
+            date: Date.current,
+            range_type: 'month'
           )
         }.to_not change(KpiRecord, :count)
       end
@@ -130,12 +142,14 @@ RSpec.describe KpiRecord, type: :model do
       it 'updates the existing record data' do
         record =
           described_class.create_or_update_for(
-            date: Date.today, range_type: 'month'
+            date: Date.current,
+            range_type: 'month'
           )
         expect(record).to receive(:update_data)
         expect(KpiRecord).to receive(:find_by).and_return record
         described_class.create_or_update_for(
-          date: Date.today, range_type: 'month'
+          date: Date.current,
+          range_type: 'month'
         )
       end
     end
@@ -170,7 +184,8 @@ RSpec.describe KpiRecord, type: :model do
         dd = Kpis::DashboardData.new(range_start: nil, range_end: nil)
         expect(dd).to receive(:present).and_return({ foo: 'bar' })
         expect(Kpis::DashboardData).to receive(:new).with(
-          range_start: subject.range_start, range_end: subject.range_end
+          range_start: subject.range_start,
+          range_end: subject.range_end
         ).and_return dd
         subject.update_data
       end

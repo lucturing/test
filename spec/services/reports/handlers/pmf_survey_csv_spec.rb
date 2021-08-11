@@ -2,7 +2,9 @@ require 'rails_helper'
 
 RSpec.describe Reports::Handlers::PmfSurveyCsv do
   let(:admin) { create(:admin) }
-  let(:report) { Report.create(generation_date: Date.today, requester: admin) }
+  let(:report) do
+    Report.create(generation_date: Date.current, requester: admin)
+  end
   let(:subject) { described_class.new(report: report) }
 
   describe '#process' do
@@ -12,15 +14,15 @@ RSpec.describe Reports::Handlers::PmfSurveyCsv do
     end
 
     before do
-      allow(SecureFiles::AdminReportUploader).to receive(:new).with(
-        file: temp_file, report: report
-      ).and_return(processor)
+      allow(SecureFiles::AdminReportUploader).to receive(:new)
+        .with(file: temp_file, report: report)
+        .and_return(processor)
     end
 
     it 'uploads the report to S3' do
-      expect(SecureFiles::AdminReportUploader).to receive(:new).with(
-        file: temp_file, report: report
-      ).and_return(processor)
+      expect(SecureFiles::AdminReportUploader).to receive(:new)
+        .with(file: temp_file, report: report)
+        .and_return(processor)
       subject.process
     end
 
@@ -46,7 +48,8 @@ RSpec.describe Reports::Handlers::PmfSurveyCsv do
     let(:user_with_rt) { create :user, :with_account }
     let!(:dd_tx) do
       create :tran,
-             direct_deposit: :true, account: user_with_dirdep.accounts.first
+             direct_deposit: :true,
+             account: user_with_dirdep.accounts.first
     end
     let!(:card_tx) do
       create :tran,
@@ -64,19 +67,22 @@ RSpec.describe Reports::Handlers::PmfSurveyCsv do
     let!(:last_month_result) do
       create :survey_response,
              :with_results,
-             created_at: 1.month.ago, user: user_with_rt
+             created_at: 1.month.ago,
+             user: user_with_rt
     end
     let!(:last_week_results) do
       create_list :survey_response,
                   2,
                   :with_results,
-                  created_at: 8.days.ago, user: user_with_dirdep
+                  created_at: 8.days.ago,
+                  user: user_with_dirdep
     end
     let!(:yesterday_results) do
       create_list :survey_response,
                   2,
                   :with_results,
-                  created_at: 1.day.ago, user: user_with_card_tx
+                  created_at: 1.day.ago,
+                  user: user_with_card_tx
     end
     let!(:dismissed) { create :survey_response, dismissed: true }
     let!(:blank) { create :survey_response, results: {} }

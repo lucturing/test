@@ -43,7 +43,9 @@ RSpec.describe BillCounterparty, type: :model do
       bcp =
         build(
           :bill_counterparty,
-          creator: user, email: 'EMAIL@email.com', account: account
+          creator: user,
+          email: 'EMAIL@email.com',
+          account: account
         )
       bcp.save
       expect(bcp.email).to eq 'email@email.com'
@@ -62,7 +64,7 @@ RSpec.describe BillCounterparty, type: :model do
         creator: user,
         account: account,
         bill_counterparty: bcp,
-        starts_on: Date.today
+        starts_on: Date.current
       )
     end
     let(:bp) { bill.bill_payments.last }

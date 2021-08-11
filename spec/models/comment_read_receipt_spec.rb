@@ -53,13 +53,14 @@ RSpec.describe CommentReadReceipt, type: :model do
     end
 
     it 'expires active alerts for the user' do
-      ActivityEvent.create(
+      Alert.create(
         user: user,
         event: Activity::Conversations::NewComment::EVENT,
         meta: {
           id: comment.id,
           convo_id: conversation.id
-        }
+        },
+        title: 'new comment'
       )
       alert =
         user

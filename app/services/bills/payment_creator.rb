@@ -13,16 +13,18 @@ module Bills
     def eligible_dates
       @eligible_dates ||=
         payment_schedule.select do |d|
-          d >= Date.today && d <= account.bill_reserve_window_end
+          d >= Date.current && d <= account.bill_reserve_window_end
         end
     end
 
     # Only use dates > today as today's payment will have already passed
     def payment_schedule
       @payment_schedule ||=
-        RecurringSchedule.new(obj: bill).list.select do |d|
-          d > Date.current
-        end.sort
+        RecurringSchedule
+          .new(obj: bill)
+          .list
+          .select { |d| d > Date.current }
+          .sort
     end
 
     def process
@@ -41,7 +43,7 @@ module Bills
 
       if BillPayment
            .where(bill: bill)
-           .where('send_date > ?', Date.today)
+           .where('send_date > ?', Date.current)
            .not_canceled
            .count == 0
         i = 0

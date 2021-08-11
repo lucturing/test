@@ -53,7 +53,7 @@ class PendingDisbursement < ApplicationRecord
     end
 
     def for_today_processing
-      where(process_on: Date.today).unprocessed
+      where(process_on: Date.current).unprocessed
     end
   end
 

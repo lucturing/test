@@ -7,7 +7,7 @@ module ExternalAccounts
         account = ExternalAccount.find_by(id: external_account_id)
         account.update_from_source
       else
-        LiabilityUpdater.enqueue_for_update
+        Updater.enqueue_for_update
       end
     end
   end

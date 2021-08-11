@@ -62,5 +62,10 @@ FactoryBot.define do
     service { Transfer::DEFAULT_SEC_CODE }
     status { 'hold' }
     process_on { 1.day.from_now }
+
+    trait :wire do
+      to { create(:counterparty, :wire, account: account) }
+      from { account }
+    end
   end
 end

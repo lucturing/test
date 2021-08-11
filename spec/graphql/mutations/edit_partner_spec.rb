@@ -229,7 +229,7 @@ describe Mutations::EditPartner do
           city: 'San Francisco',
           state: 'CA',
           zipcode: '94350',
-          date_of_birth: Date.today.to_s,
+          date_of_birth: Date.current.to_s,
           occupation: 'dev',
           source_of_income: 'paycheck',
           individual_annual_income: '10,000',

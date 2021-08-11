@@ -11,7 +11,7 @@ module Transfers
               Transfer
                 .canceled
                 .from_recurring
-                .where(process_on: 1.day.ago.to_date..Date.today)
+                .where(process_on: 1.day.ago.to_date..Date.current)
                 .pluck(:id),
             async: true
           }
@@ -22,7 +22,7 @@ module Transfers
         base =
           Transfer.unprocessed.not_canceled.standard.where(
             'process_on <= ?',
-            Date.today
+            Date.current
           )
         Transfer::PROVIDERS.map do |provider|
           ready_ids = base.send(provider.to_sym).pluck(:id)
@@ -41,7 +41,7 @@ module Transfers
         base =
           Transfer.unprocessed.not_canceled.sameday.where(
             'process_on <= ?',
-            Date.today
+            Date.current
           )
 
         Transfer::PROVIDERS.map do |provider|
@@ -59,8 +59,7 @@ module Transfers
       def enqueue_status_checks
         base = Transfer.where.not(processed_at: nil).where.not(tp_id: nil)
         base
-          .where
-          .not(status: Transfer::COMPLETED_STATUSES)
+          .where.not(status: Transfer::COMPLETED_STATUSES)
           .or(base.where(status: 'sent', processed_at: status_check_range))
           .find_each do |xfer|
             Transfers::UpdaterJob.perform_later(transfer_id: xfer.id)

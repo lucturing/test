@@ -12,7 +12,7 @@ describe Mutations::EditTransfer do
       from_type: from.class.to_s,
       to_id: to.id,
       to_type: to.class.to_s,
-      process_on: Date.today.iso8601,
+      process_on: Date.current.iso8601,
       service: 'standard',
       process_now: false,
       notes: 'Hello i am note'

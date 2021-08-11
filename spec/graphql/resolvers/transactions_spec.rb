@@ -13,7 +13,7 @@ describe Resolvers::Transactions do
       source: posted,
       account: account,
       creator: user,
-      starts_on: Date.today
+      starts_on: Date.current
     )
   end
   let!(:pending) { create(:pending_tran, account: account) }

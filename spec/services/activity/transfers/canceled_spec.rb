@@ -18,13 +18,17 @@ RSpec.describe Activity::Transfers::Canceled do
       to: account,
       amount_in_cents: 12_345,
       creator: user,
-      process_on: Date.today
+      process_on: Date.current
     )
   end
 
   let(:event) do
     ActivityEvent.new(
-      user: user, event: 'transfer_canceled', meta: { id: transfer.id }
+      user: user,
+      event: 'transfer_canceled',
+      meta: {
+        id: transfer.id
+      }
     )
   end
 
@@ -35,7 +39,8 @@ RSpec.describe Activity::Transfers::Canceled do
       mailer = TransferMailer.error(transfer: transfer, user: user)
       expect(mailer).to receive(:deliver)
       expect(TransferMailer).to receive(:error).with(
-        transfer: transfer, user: user
+        transfer: transfer,
+        user: user
       ).and_return mailer
 
       subject.process
@@ -66,7 +71,8 @@ RSpec.describe Activity::Transfers::Canceled do
       it 'creates an ActivityEvent for the partner' do
         expect { subject.process }.to change {
           Alert.where(
-            user: partner, event: Activity::Transfers::PartnerErrored::EVENT
+            user: partner,
+            event: Activity::Transfers::PartnerErrored::EVENT
           ).count
         }
       end

@@ -48,9 +48,11 @@ class AccountMailer < ApplicationMailer
 
     unless no_attachment
       pdf_data =
-        ERB.new(
-          File.read("#{Rails.root}/app/views/pdfs/direct_deposit.html.erb")
-        ).result(binding)
+        ERB
+          .new(
+            File.read("#{Rails.root}/app/views/pdfs/direct_deposit.html.erb")
+          )
+          .result(binding)
       attachments['direct_deposit.pdf'] =
         WickedPdf.new.pdf_from_string(pdf_data)
     end
@@ -87,13 +89,13 @@ class AccountMailer < ApplicationMailer
     @user = user
     @account = account
     @closer_name =
-      if account.close_requester.id == user.id
+      if account.close_requester&.id == user.id
         'your'
       else
-        if @account.close_requester.first_name.last == 's'
-          "#{@account.close_requester.first_name}'"
+        if @account.close_requester&.first_name&.last == 's'
+          "#{@account.close_requester&.first_name}'"
         else
-          "#{@account.close_requester.first_name}'s"
+          "#{@account.close_requester&.first_name}'s"
         end
       end
     headers['X-MC-Tags'] = 'close-account'

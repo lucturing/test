@@ -11,7 +11,7 @@ module BillPayments
     end
 
     def process(retry_date_errors: false)
-      if payment.send_date <= Date.today
+      if payment.send_date <= Date.current
         payment.update(tp_status: 'canceled', will_deliver: false)
         return false
       end
