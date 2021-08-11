@@ -3,8 +3,16 @@ require 'rails_helper'
 RSpec.describe Bills::CreditCardPaymentUpserter do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
-  let(:ea) { create(:external_account, creator: user) }
-  let(:bill) { create(:bill, source: ea, creator: user) }
+  let(:ea) do
+    create(
+      :external_account,
+      creator: user,
+      minimum_payment_amount_in_cents: 3500
+    )
+  end
+  let(:bill) do
+    create(:bill, source: ea, creator: user, amount_basis: 'minimum')
+  end
 
   let(:subject) { described_class.new(bill: bill) }
 

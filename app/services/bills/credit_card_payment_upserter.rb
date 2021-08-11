@@ -60,7 +60,7 @@ module Bills
             due_date: adjusted_date,
             will_deliver: true,
             source_synced_at: source_in_sync? ? Time.current : nil
-          )
+          ) if source_in_sync? || payment_amount > 0
       end
     end
 
