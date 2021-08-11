@@ -81,11 +81,11 @@ module Resolvers
     end
 
     def payment_method
-      if from_type == 'Account' && to_type == 'Counterparty'
+      if to_type == 'BillCounterparty'
+        to.payment_method
+      else
         transfer = ::Transfer.new(from: from, to: to)
         ::Transfers::ProviderDeriver.which_for(transfer)
-      elsif to_type == 'BillCounterparty'
-        to.payment_method
       end
     end
 
