@@ -11,36 +11,20 @@ module Activity
       def process
         return unless comment
 
-        alert =
-          if user.features.include?('alert_rollups_v2')
-            Alerts::Comment.new(
-              user: user,
-              comment: comment,
-              meta: meta.merge(grouping: 'messages')
-            ).create_or_update
-          else
-            Alert.create(
-              user: user,
-              title: 'New 💌 from Zeta',
-              subtitle: comment.stripped_body.truncate(20),
-              event: EVENT,
-              meta: meta.merge(grouping: 'messages'),
-              source: comment.conversation
-            )
-          end
-
         PushNotifications::Creator.new(
           user: user,
           title: 'Zeta sent you a message',
           body: comment.stripped_body,
           event: EVENT,
-          meta: meta.merge(grouping: 'messages', alert_id: alert.id)
+          meta: meta.merge(grouping: 'messages')
         ).create
 
         @digest =
-          MessageDigest.where(user: user, scope: 'admin').undelivered.order(
-            :deliver_after
-          ).last
+          MessageDigest
+            .where(user: user, scope: 'admin')
+            .undelivered
+            .order(:deliver_after)
+            .last
 
         if @digest
           @digest.update(

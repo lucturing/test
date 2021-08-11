@@ -21,7 +21,10 @@ RSpec.describe Activity::Conversations::NewAdminComment do
     ActivityEvent.create(
       user: user,
       event: Activity::Conversations::NewAdminComment::EVENT,
-      meta: { id: comment.id, async: true }
+      meta: {
+        id: comment.id,
+        async: true
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -39,7 +42,10 @@ RSpec.describe Activity::Conversations::NewAdminComment do
       it 'generates a push notification' do
         creator =
           PushNotifications::Creator.new(
-            user: user, title: '', body: '', event: ''
+            user: user,
+            title: '',
+            body: '',
+            event: ''
           )
         expect(creator).to receive(:create)
         expect(PushNotifications::Creator).to receive(:new).with(
@@ -48,10 +54,9 @@ RSpec.describe Activity::Conversations::NewAdminComment do
           body: comment.body,
           event: Activity::Conversations::NewAdminComment::EVENT,
           meta: {
-            grouping: 'messages',
+            :grouping => 'messages',
             'async' => true,
-            'id' => comment.id,
-            alert_id: a_kind_of(Integer)
+            'id' => comment.id
           }
         ).and_return creator
         subject.process
@@ -62,17 +67,6 @@ RSpec.describe Activity::Conversations::NewAdminComment do
       comment.destroy
       expect(PushNotifications::Creator).to_not receive(:new)
       subject.process
-    end
-
-    it 'creates an alert' do
-      user.alerts.destroy_all
-      expect(user.alerts.count).to eq 0
-      expect { subject.process }.to change(Alert, :count).by(1)
-      alert = user.reload.alerts.last
-      expect(alert.title).to eq 'New 💌 from Zeta'
-      expect(alert.subtitle).to eq 'I made dis commen...'
-      expect(alert.expires_at).to_not eq nil
-      expect(alert.event).to eq 'new_admin_comment'
     end
 
     context 'message digest' do
