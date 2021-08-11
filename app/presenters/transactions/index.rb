@@ -7,48 +7,56 @@ module Transactions
     end
 
     def present(base_query:)
-      base_query.includes(
-        :account,
-        :transfer,
-        :check_deposit,
-        :goal,
-        :comments,
-        :notes,
-        :bill_payment,
-        :originated_bills
-      ).map do |t|
-        OpenStruct.new(
-          id: t.id,
-          account: t.account,
-          account_id: t.account_id,
-          amount_in_cents: t.amount_in_cents,
-          applied_rules: t.applied_rules,
-          bill_payment: t.bill_payment,
-          category_name: t.category&.name,
-          category: t.category,
-          check_deposit: t.check_deposit,
-          code: t.code,
-          comments: t.comments,
-          description: t.description,
-          display_date: t.display_date,
-          goal: t.goal,
-          merchant_hold_expires_at: t.merchant_hold_expires_at,
-          name: t.name,
-          notes: t.notes,
-          occurred_at: t.occurred_at,
-          original_category: t.original_category,
-          original_name: t.original_name,
-          ownership: t.ownership,
-          pending: t.pending,
-          transfer: t.transfer,
-          transfer_completion_estimate: t.transfer_completion_estimate,
-          check_deposit_completion_estimate:
-            t.check_deposit_completion_estimate,
-          originated_bills: t.originated_bills,
-          source_type: t.source_type,
-          source_id: t.source_id
+      base_query
+        .includes(
+          :account,
+          :transfer,
+          :check_deposit,
+          :goal,
+          :comments,
+          :notes,
+          :bill_payment,
+          :originated_bills
         )
-      end
+        .map do |t|
+          OpenStruct.new(
+            id: t.id,
+            account: t.account,
+            account_id: t.account_id,
+            amount_in_cents: t.amount_in_cents,
+            applied_rules: t.applied_rules,
+            bill_payment_id: t.bill_payment_id,
+            bill_payment: t.bill_payment,
+            category_name: t.category&.name,
+            category: t.category,
+            check_deposit: t.check_deposit,
+            code: t.code,
+            comments: t.comments,
+            description: t.description,
+            display_date: t.display_date,
+            goal: t.goal,
+            merchant_hold_expires_at: t.merchant_hold_expires_at,
+            hold_type: t.hold_type,
+            hold_release_date: t.hold_release_date,
+            name: t.name,
+            notes: t.notes,
+            occurred_at: t.occurred_at,
+            originated_bills: t.originated_bills.not_deleted,
+            original_category: t.original_category,
+            original_name: t.original_name,
+            ownership: t.ownership,
+            parent: t.parent,
+            pending: t.pending,
+            transfer: t.transfer,
+            transfer_completion_estimate: t.transfer_completion_estimate,
+            tp_id: t.tp_id,
+            tp_ach_id: t.tp_ach_id,
+            check_deposit_completion_estimate:
+              t.check_deposit_completion_estimate,
+            source_type: t.source_type,
+            source_id: t.source_id
+          )
+        end
     end
   end
 end

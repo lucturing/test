@@ -321,7 +321,7 @@ RSpec.describe Transactions::Processor do
       create(
         :tran,
         account: account,
-        occurred_at: Time.now.utc,
+        occurred_at: Time.current.beginning_of_minute,
         amount_in_cents: -10_000
       )
     end
@@ -364,7 +364,7 @@ RSpec.describe Transactions::Processor do
     end
 
     it 'doesnt change the account funded and event if the account is already funded' do
-      t = Time.now.utc
+      t = Time.current.beginning_of_minute
       account.update(initially_funded_at: t)
       orig_count = AnalyticsEvent.count
       subject.update_account_timestamps

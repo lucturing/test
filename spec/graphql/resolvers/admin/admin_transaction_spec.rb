@@ -8,7 +8,8 @@ describe Resolvers::Admin::Transaction do
 
   let!(:rel) do
     Relationship.create_couple(
-      user: account.users.first, partner: account.users.last
+      user: account.users.first,
+      partner: account.users.last
     )
   end
   let(:user) { account.users.first }
@@ -23,9 +24,9 @@ describe Resolvers::Admin::Transaction do
     context 'without an authenticated admin' do
       it 'returns an empty response' do
         expect(
-          described_class.new(object: nil, context: {}, field: nil).resolve(
-            id: transaction.id
-          )
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(id: transaction.id)
         ).to eq nil
       end
     end
@@ -46,8 +47,7 @@ describe Resolvers::Admin::Transaction do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query adminTransaction($id: ID!) {
           adminTransaction(id: $id) {
             id
@@ -79,7 +79,6 @@ describe Resolvers::Admin::Transaction do
           }
         }
       GRAPHQL
-    end
 
     let(:response) do
       query(query_string, variables: { id: transaction.id }, context: context)

@@ -49,7 +49,7 @@ describe Mutations::Admin::EditConversation do
     end
 
     it 'updates resolve values if already resolved' do
-      t = Time.now.utc
+      t = Time.current.beginning_of_minute
       convo.update(resolved_at: t, resolved_by_id: 1234)
       subject.resolve(id: convo.id, resolved: false)
       expect(convo.reload.resolved_at).to eq nil
@@ -57,7 +57,7 @@ describe Mutations::Admin::EditConversation do
     end
 
     it 'doesnt change resolve values if already resolved and resolved is nil' do
-      t = Time.now.utc
+      t = Time.current.beginning_of_minute
       convo.update(resolved_at: t, resolved_by_id: 1234)
       subject.resolve(id: convo.id, resolved: nil)
       expect(convo.reload.resolved_at).to eq t
@@ -87,14 +87,14 @@ describe Mutations::Admin::EditConversation do
 
     it 'returns the expected response when successful' do
       expect(subject.resolve(id: convo.id)).to eq OpenStruct.new(
-           conversation: convo, errors: []
+           conversation: convo,
+           errors: []
          )
     end
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         mutation adminEditConversation($input: EditConversationInput!) {
           adminEditConversation(input: $input) {
             conversation {
@@ -108,14 +108,20 @@ describe Mutations::Admin::EditConversation do
           }
         }
       GRAPHQL
-    end
 
     context 'conversation type' do
       let(:response) do
         mutation(
           query_string,
-          variables: { input: { id: convo.id, assigned_admin_id: admin.id } },
-          context: { current_admin: admin }
+          variables: {
+            input: {
+              id: convo.id,
+              assigned_admin_id: admin.id
+            }
+          },
+          context: {
+            current_admin: admin
+          }
         )
       end
 
