@@ -44,7 +44,7 @@ RSpec.describe Transfers::Handlers::InternalBook do
   let(:subject) { described_class.new(transfer: g_to_a) }
 
   describe 'initialize' do
-    it 'expects a transfer transfer argument' do
+    it 'expects a transfer argument' do
       expect { described_class.new }.to raise_error ArgumentError
       expect { subject }.to_not raise_error
     end
