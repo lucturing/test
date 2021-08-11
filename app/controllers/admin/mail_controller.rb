@@ -54,6 +54,10 @@ class Admin::MailController < AdminController
           user: User.first,
           account: Account.first
         )
+      elsif params[:t] == 'close_account'
+        AccountMailer.close_account(user: User.first, account: Account.first)
+      elsif params[:t] == 'direct-deposit-form'
+        AccountMailer.direct_deposit(user: User.first, account: Account.first)
       elsif params[:t] == 'use_card_reminder'
         CardMailer.use_card_reminder(user: User.first)
       elsif params[:t] == 'card_sent'
@@ -64,7 +68,7 @@ class Admin::MailController < AdminController
         UserMailer.partner_claimed(user: User.first)
       elsif params[:t] == 'reset_password'
         UserMailer.reset_password(
-          user:
+          pfm_user:
             User.new(
               pfm_user: PfmUser.new(email: 'test@test.com'),
               reset_password_code: rand(100_000..999_999)
@@ -75,6 +79,8 @@ class Admin::MailController < AdminController
           user: User.first,
           fields: %w[password email address phone_number]
         )
+      elsif params[:t] == 'two_factor_code'
+        UserMailer.two_factor_code(user: User.first)
       elsif params[:t] == 'new_admin_digest'
         digest =
           OpenStruct.new(
@@ -145,10 +151,31 @@ class Admin::MailController < AdminController
           digest:
             OpenStruct.new(user: user, transfers: Transfer.processed.sample(4))
         )
+      elsif params[:t] == 'transfer_error'
+        user =
+          User.new(
+            pfm_user: PfmUser.new(first_name: 'Person', email: 'test@test.com')
+          )
+        TransferMailer.error(
+          user: user,
+          transfer: Transfer.processed.sample(1).first,
+          admin_preview: true
+        )
+      elsif params[:t] == 'transfer_returned'
+        user =
+          User.new(
+            pfm_user: PfmUser.new(first_name: 'Person', email: 'test@test.com')
+          )
+        TransferMailer.returned(
+          user: user,
+          transfer: Transfer.processed.sample(1).first,
+          admin_preview: true
+        )
       elsif params[:t] == 'bill_payment_recipient'
         BillPaymentMailer.counterparty_notification(
           bill_payment:
-            BillPayment.where.not(deliver_by_date: nil).sample(1).first
+            BillPayment.where.not(deliver_by_date: nil).sample(1).first,
+          admin_preview: true
         )
       elsif params[:t] == 'ach_recipient'
         TransferMailer.counterparty_notification(
@@ -161,7 +188,8 @@ class Admin::MailController < AdminController
                 to: Counterparty.new(name: 'Bob the Builder'),
                 creator: User.new(pfm_user: PfmUser.new(first_name: 'Alice')),
                 amount_in_cents: 12_345
-              )
+              ),
+          admin_preview: true
         )
       elsif params[:t] == 'fbo_whats_next'
         FboOptInMailer.whats_next(user: current_admin)
