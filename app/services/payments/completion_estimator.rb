@@ -1,0 +1,69 @@
+module Payments
+  class CompletionEstimator
+    class CalculationError < StandardError
+    end
+    ACH = 'ach'
+    CHECK = 'check'
+    WIRE = 'wire'
+
+    def initialize(send_on:, payment_method:, service: 'standard')
+      @send_on = send_on.to_date
+      @payment_method = payment_method
+      @service = service
+    end
+
+    def to_hash
+      { adjusted_send_on: adjusted_send_on, from: from, to: to }
+    end
+
+    def from
+      BankingDaysFrom.new(from: send_on, days_to_add: minimum_days_to_process)
+        .calculate
+    end
+
+    def to
+      BankingDaysFrom.new(from: send_on, days_to_add: maximum_days_to_process)
+        .calculate
+    end
+
+    def adjusted_send_on
+      BankingDaysFrom.new(from: send_on, days_to_add: 0).calculate
+    end
+
+    private
+
+    attr_reader :send_on, :payment_method, :service
+
+    def minimum_days_to_process
+      case payment_method
+      when ACH
+        service == 'standard' ? 2 : 0
+      when CHECK
+        6
+      when WIRE
+        0
+      else
+        raise(
+          CalculationError,
+          "Don't know how to estimate completion for #{payment_method} payments"
+        )
+      end
+    end
+
+    def maximum_days_to_process
+      case payment_method
+      when ACH
+        service == 'standard' ? 3 : 2
+      when CHECK
+        15
+      when WIRE
+        1
+      else
+        raise(
+          CalculationError,
+          "Don't know how to estimate completion for #{payment_method} payments"
+        )
+      end
+    end
+  end
+end
