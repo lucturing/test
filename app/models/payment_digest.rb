@@ -19,24 +19,26 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class PaymentDigest < ApplicationRecord
-  Payment =
-    Struct.new(
-      :amount_in_cents,
-      :to_name,
-      :from_name,
-      :type,
-      :memo,
-      :send_date,
-      :est_arrival_date
-    )
-
   belongs_to :user
   has_many :payment_digest_objects
   has_many :bill_payments,
+           -> {
+             joins(:bill_counterparty).where(
+               context: [
+                 PaySomeone::Query::CONTEXT,
+                 PaySomeone::Query::BILL_CONTEXT
+               ],
+               bill_counterparties: {
+                 payment_method: %w[ach check]
+               }
+             )
+           },
            through: :payment_digest_objects,
            source_type: BillPayment.name,
            source: :payment
+
   has_many :transfers,
+           -> { where(context: [PaySomeone::Query::CONTEXT]) },
            through: :payment_digest_objects,
            source_type: Transfer.name,
            source: :payment
@@ -44,24 +46,6 @@ class PaymentDigest < ApplicationRecord
   def payments
     (bill_payments + transfers)
       .sort_by(&:created_at)
-      .map do |payment|
-        Payment.new(
-          payment.amount_in_cents,
-          if payment.is_a?(BillPayment)
-            payment.bill_counterparty&.name
-          else
-            payment.to.name
-          end,
-          payment.from.nickname,
-          if payment.is_a?(BillPayment)
-            'Check'
-          else
-            payment.wire? ? 'Wire' : 'ACH'
-          end,
-          payment.try(:memo) || payment.try(:notes),
-          payment.try(:send_date) || payment.try(:process_on),
-          payment.completion_estimate
-        )
-      end
+      .map { |payment| Payment.new(payment: payment) }
   end
 end

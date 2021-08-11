@@ -38,34 +38,32 @@ RSpec.describe PaymentDigest, type: :model do
                payment_digests: [subject],
                account: user.main_account,
                creator: user,
+               context: PaySomeone::Query::BILL_CONTEXT,
                bill_counterparty:
                  create(
                    :bill_counterparty,
                    name: 'Bob Bobberson',
                    creator: user,
+                   street_address_1: '123 Main St.',
                    account: user.main_account
                  )
       end
 
-      # let!(:transfer) do
-      #   create :bill_payment,
-      #          payment_digests: [subject],
-      #          account: user.main_account,
-      #          creator: user
-      # end
+      let!(:transfer) do
+        create :transfer,
+               payment_digests: [subject],
+               amount_in_cents: 55_000,
+               account: user.main_account,
+               to: create(:counterparty, name: 'Mom', creator: user),
+               from: user.main_account,
+               creator: user,
+               context: PaySomeone::Query::CONTEXT
+      end
+
       it 'returns a set of uniform objects' do
-        expect(subject.payments).to eq(
-          [
-            described_class::Payment.new(
-              10_000,
-              'Bob Bobberson',
-              user.main_account.nickname,
-              'Check',
-              nil,
-              nil,
-              nil
-            )
-          ]
+        expect(subject.payments.map(&:to_h)).to contain_exactly(
+          Payment.new(payment: bill_payment).to_h,
+          Payment.new(payment: transfer).to_h
         )
       end
     end
