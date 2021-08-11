@@ -5,7 +5,12 @@ module Transactions
     STATUSES = %i[posted pending all]
 
     def initialize(
-      user:, from: nil, to: nil, status: nil, ownership: nil, search: nil
+      user:,
+      from: nil,
+      to: nil,
+      status: nil,
+      ownership: nil,
+      search: nil
     )
       @user = user
       @from = from || 10.years.ago.beginning_of_day
@@ -71,7 +76,7 @@ module Transactions
           Tran.where(account_id: user.partner.accounts.pluck(:id))
         else
           Tran.none
-        end.where.not(tp_type: 'hold')
+        end.not_hold.not_archived
     end
   end
 end

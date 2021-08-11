@@ -13,7 +13,14 @@ RSpec.describe Accounts::Holds do
   end
 
   describe '#refresh' do
-    let!(:pending) { create(:tran, account: account, pending: true) }
+    let!(:pending) do
+      create(
+        :tran,
+        account: account,
+        pending: true,
+        code: 'miser_merchant_hold'
+      )
+    end
     let!(:posted) { create(:tran, account: account, pending: false) }
 
     it 'deletes existing pendings' do
@@ -38,6 +45,7 @@ RSpec.describe Accounts::Holds do
                                                                         'Active hold data for account is currently unavailable'
                                                                     )
                                                                 )
+
       # changes by 1 bc the pending gets deleted
       expect { subject.refresh }.to change(account.trans, :count).by(-1)
     end

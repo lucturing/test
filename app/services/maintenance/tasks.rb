@@ -96,6 +96,7 @@ module Maintenance
       BillPayments::UpdaterJob.perform_later
       BillPayments::ProcessorJob.perform_later
       PendingDisbursements::ApplyJob.perform_later
+      Transactions::HoldReleaserJob.perform_later
       Counterparties::PlaidBalanceUpdaterJob.perform_later
       Reports::DailyToplineJob.perform_later
       Reports::MonthlyFeeJob.perform_later if p_time.day == FEE_REPORT_DAY
