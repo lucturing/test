@@ -47,7 +47,7 @@ module PlaidApi
             ENV.fetch('PLAID_CALLBACK_URL')
           )
         acc.update(plaid_webhook_id: response['item']['item_id'])
-        ExternalAccounts::LiabilityUpdater.new(external_account: acc).update
+        ExternalAccounts::Updater.new(external_account: acc).update
       end
       acc
     end
@@ -55,7 +55,8 @@ module PlaidApi
     def access_token
       @access_token ||=
         TokenExchanger.new.exchange_public_token(
-          public_token: params.public_token, keyset: 'zeta'
+          public_token: params.public_token,
+          keyset: 'zeta'
         )
     rescue Plaid::InvalidRequestError => e
       if e.error_message != 'public_token must be a non-empty string'

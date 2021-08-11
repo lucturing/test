@@ -142,7 +142,10 @@ RSpec.describe CheckDeposit, type: :model do
           amount: '100.00',
           back_image_file_id: 'file1',
           front_image_file_id: 'file2',
-          device: { os_name: 'ios', os_version: '14' },
+          device: {
+            os_name: 'ios',
+            os_version: '14'
+          },
           person_id: user.owner_id_for_account(account)
         }
       )
@@ -185,8 +188,8 @@ RSpec.describe CheckDeposit, type: :model do
     it 'is called when the completion estimate updates' do
       expect(pt.display_date).to eq subject.completion_estimate.to_date
       expect(subject).to receive(:update_prediction_data).and_call_original
-      subject.update(completion_estimate: Date.today.beginning_of_day)
-      expect(pt.reload.display_date).to eq Date.today
+      subject.update(completion_estimate: Date.current.beginning_of_day)
+      expect(pt.reload.display_date).to eq Date.current
     end
 
     it 'expires the possible trans if the status becomes error' do

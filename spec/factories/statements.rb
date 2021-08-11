@@ -22,6 +22,6 @@ FactoryBot.define do
     url { 'https://www.askzeta.com' }
     account { create(:account) }
     scope { 'monthly' }
-    date { Date.today.beginning_of_month }
+    date { Date.current.beginning_of_month }
   end
 end

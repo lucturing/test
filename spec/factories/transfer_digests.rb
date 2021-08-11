@@ -18,7 +18,7 @@
 FactoryBot.define do
   factory :transfer_digest do
     association(:user)
-    process_date { Date.today }
+    process_date { Date.current }
     obj_ids { [] }
   end
 end

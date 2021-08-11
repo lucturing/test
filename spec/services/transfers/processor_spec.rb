@@ -277,7 +277,7 @@ RSpec.describe Transfers::Processor do
           to: account,
           amount_in_cents: 10_000,
           frequency: 'monthly',
-          day_one: Date.today.day
+          day_one: Date.current.day
         )
       xfer.update(recurring_transfer: rt)
       expect(rt).to receive(:create_next_transfer)
@@ -292,7 +292,7 @@ RSpec.describe Transfers::Processor do
           to: account,
           amount_in_cents: 10_000,
           frequency: 'monthly',
-          day_one: Date.today.day
+          day_one: Date.current.day
         )
       xfer.update(recurring_transfer: rt)
       expect(Canary::Feeder).to receive(:trigger)
@@ -312,7 +312,7 @@ RSpec.describe Transfers::Processor do
           to: account,
           amount_in_cents: 10_000,
           frequency: 'monthly',
-          day_one: Date.today.day,
+          day_one: Date.current.day,
           deleted_at: Time.now.utc
         )
       xfer.update(recurring_transfer: rt)

@@ -40,7 +40,7 @@ module Resolvers
           account
             .possible_trans
             .not_expired
-            .where(display_date: Date.today..account.bill_reserve_window_end)
+            .where(display_date: Date.current..account.bill_reserve_window_end)
             .order(:display_date)
         else
           PossibleTran.none

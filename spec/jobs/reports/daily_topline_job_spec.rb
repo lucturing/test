@@ -21,7 +21,7 @@ RSpec.describe Reports::DailyToplineJob, type: :job do
     r = Report.last
     expect(r.requester).to eq admin
     expect(r.name).to eq 'topline_health_check_csv'
-    expect(r.generation_date).to eq Date.today
+    expect(r.generation_date).to eq Date.current
   end
 
   after do

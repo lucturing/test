@@ -79,17 +79,19 @@ describe Mutations::CreateRule do
         let(:bcp) do
           create(
             :bill_counterparty,
-            name: 'test vendor', creator: user, account: account
+            name: 'test vendor',
+            creator: user,
+            account: account
           )
         end
         let(:bill) do
           create(
             :bill,
             creator: user,
-            day_one: Date.today.day,
+            day_one: Date.current.day,
             frequency: 'monthly',
             bill_counterparty: bcp,
-            starts_on: Date.today,
+            starts_on: Date.current,
             account: account
           )
         end
@@ -128,8 +130,7 @@ describe Mutations::CreateRule do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation createRule($input: CreateRuleInput!) {
         createRule(input: $input) {
           rule {
@@ -177,12 +178,16 @@ describe Mutations::CreateRule do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(
         mutation_string,
-        variables: { input: { transaction_id: tx.id, rule_type: 'category' } },
+        variables: {
+          input: {
+            transaction_id: tx.id,
+            rule_type: 'category'
+          }
+        },
         context: context
       )
     end
@@ -200,7 +205,8 @@ describe Mutations::CreateRule do
           'affectedField' => 'category_id',
           'result' => category.id.to_s,
           'resultObject' => {
-            'id' => category.id.to_s, 'name' => category.name
+            'id' => category.id.to_s,
+            'name' => category.name
           }
         }
       )

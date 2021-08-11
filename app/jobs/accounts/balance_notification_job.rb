@@ -11,16 +11,21 @@ module Accounts
         end
       else
         Account.find_each do |a|
-          a.users.where(push_balance_updates: true).map do |user|
-            BalanceNotificationJob.set(
-              wait_until:
-                DateTime.parse(
-                  "#{Date.today} 8:00:00 #{
-                    user.formatted_timezone || 'Pacific Time (US & Canada)'
-                  }"
+          a
+            .users
+            .where(push_balance_updates: true)
+            .map do |user|
+              BalanceNotificationJob
+                .set(
+                  wait_until:
+                    DateTime.parse(
+                      "#{Date.current} 8:00:00 #{
+                        user.formatted_timezone || 'Pacific Time (US & Canada)'
+                      }"
+                    )
                 )
-            ).perform_later(account_id: a.id, user_id: user.id)
-          end
+                .perform_later(account_id: a.id, user_id: user.id)
+            end
         end
       end
     end
