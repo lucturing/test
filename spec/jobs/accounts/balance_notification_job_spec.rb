@@ -32,7 +32,8 @@ RSpec.describe Accounts::BalanceNotificationJob, type: :job do
     bn = Accounts::BalanceNotifier.new(account: account, user: user)
     expect(bn).to receive(:process)
     expect(Accounts::BalanceNotifier).to receive(:new).with(
-      account: account, user: user
+      account: account,
+      user: user
     ).and_return bn
     perform
   end
@@ -47,10 +48,12 @@ RSpec.describe Accounts::BalanceNotificationJob, type: :job do
     expect(Accounts::BalanceNotificationJob).to receive(:set)
       .twice.and_return job_double
     expect(job_double).to receive(:perform_later).with(
-      account_id: account.id, user_id: user.id
+      account_id: account.id,
+      user_id: user.id
     )
     expect(job_double).to receive(:perform_later).with(
-      account_id: account.id, user_id: account.users.last.id
+      account_id: account.id,
+      user_id: account.users.last.id
     )
     described_class.new.perform
   end
@@ -66,12 +69,12 @@ RSpec.describe Accounts::BalanceNotificationJob, type: :job do
     ).and_return 0
     expect(Accounts::BalanceNotificationJob).to receive(:set).with(
       wait_until:
-        DateTime.parse("#{Date.today} 8:00:00 (GMT-06:00) Saskatchewan")
+        DateTime.parse("#{Date.current} 8:00:00 (GMT-06:00) Saskatchewan")
     ).and_return job_double
     expect(Accounts::BalanceNotificationJob).to receive(:set).with(
       wait_until:
         DateTime.parse(
-          "#{Date.today} 8:00:00 (GMT-04:00) Atlantic Standard Time"
+          "#{Date.current} 8:00:00 (GMT-04:00) Atlantic Standard Time"
         )
     ).and_return job_double
     described_class.new.perform
@@ -84,10 +87,12 @@ RSpec.describe Accounts::BalanceNotificationJob, type: :job do
     allow_any_instance_of(Account).to receive(:available_balance).with(
       realtime: true
     ).and_return 0
-    expect(Accounts::BalanceNotificationJob).to receive(:set).with(
-      wait_until:
-        DateTime.parse("#{Date.today} 8:00:00 Pacific Time (US & Canada)")
-    ).twice.and_return job_double
+    expect(Accounts::BalanceNotificationJob).to receive(:set)
+      .with(
+        wait_until:
+          DateTime.parse("#{Date.current} 8:00:00 Pacific Time (US & Canada)")
+      )
+      .twice.and_return job_double
     described_class.new.perform
   end
 

@@ -18,13 +18,18 @@ module Canary
             Domains::Counterparties
           when 'fbo_migrations'
             Domains::FboMigrations
+          when 'bills'
+            Domains::Bills
           end
 
         if servicer
           servicer.new(evt, args).process
         else
           ErrorLog.create(
-            data: { evt: evt, args: args },
+            data: {
+              evt: evt,
+              args: args
+            },
             location: self.class.name,
             message: "Undefined domain ##{domain}"
           )

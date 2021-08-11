@@ -1,8 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Kpis::DashboardData do
-  let(:start_date) { Date.today.beginning_of_month }
-  let(:end_date) { Date.today.end_of_month }
+  let(:start_date) { Date.current.beginning_of_month }
+  let(:end_date) { Date.current.end_of_month }
   let(:subject) do
     described_class.new(range_start: start_date, range_end: end_date)
   end

@@ -85,7 +85,7 @@ RSpec.describe Transfer, type: :model do
       to: account,
       creator: user,
       amount_in_cents: 10_000,
-      process_on: Date.today,
+      process_on: Date.current,
       service: Transfer::DEFAULT_SERVICE,
       account: account
     )
@@ -100,7 +100,7 @@ RSpec.describe Transfer, type: :model do
           to: account,
           creator: user,
           amount_in_cents: 10_000,
-          process_on: Date.today,
+          process_on: Date.current,
           service: Transfer::DEFAULT_SERVICE,
           account: account
         )
@@ -184,7 +184,7 @@ RSpec.describe Transfer, type: :model do
         to: account,
         creator: user,
         amount_in_cents: 10_000,
-        process_on: Date.today,
+        process_on: Date.current,
         processed_at: Time.now.utc,
         service: Transfer::DEFAULT_SERVICE,
         completion_estimate: 2.days.from_now,
@@ -200,7 +200,7 @@ RSpec.describe Transfer, type: :model do
         to: goal,
         creator: user,
         amount_in_cents: 10_000,
-        process_on: Date.today,
+        process_on: Date.current,
         processed_at: Time.now.utc,
         service: Transfer::DEFAULT_SERVICE,
         completion_estimate: 2.days.from_now,
@@ -215,10 +215,10 @@ RSpec.describe Transfer, type: :model do
         to: goal,
         creator: user,
         amount_in_cents: 10_000,
-        process_on: Date.today,
+        process_on: Date.current,
         processed_at: Time.now.utc,
         service: Transfer::DEFAULT_SERVICE,
-        completion_estimate: Date.today,
+        completion_estimate: Date.current,
         status: 'sent'
       )
     end
@@ -281,7 +281,8 @@ RSpec.describe Transfer, type: :model do
 
   describe '#internal_book?' do
     it 'returns true if the provider is zeta_book' do
-      expect(subject).to receive(:provider).at_least(1)
+      expect(subject).to receive(:provider)
+        .at_least(1)
         .times.and_return 'zeta_book'
       expect(subject.internal_book?).to eq true
     end
@@ -312,7 +313,7 @@ RSpec.describe Transfer, type: :model do
         to: account,
         creator: user,
         amount_in_cents: 10_000,
-        process_on: Date.today,
+        process_on: Date.current,
         service: Transfer::DEFAULT_SERVICE,
         recurring_transfer_id: recurring.id
       )
@@ -341,7 +342,9 @@ RSpec.describe Transfer, type: :model do
       expect(subject.disbursements.first.creator).to eq user
       expect(subject.disbursements.first.effects).to eq [
            {
-             'to_id' => goal.id, 'to_type' => 'Goal', 'amount_in_cents' => 2500
+             'to_id' => goal.id,
+             'to_type' => 'Goal',
+             'amount_in_cents' => 2500
            }
          ]
     end
@@ -369,7 +372,7 @@ RSpec.describe Transfer, type: :model do
         to: account,
         creator: user,
         amount_in_cents: 10_000,
-        process_on: Date.today,
+        process_on: Date.current,
         processed_at: Time.now.utc,
         service: Transfer::DEFAULT_SERVICE
       )
@@ -409,7 +412,7 @@ RSpec.describe Transfer, type: :model do
         to: account,
         creator: user,
         amount_in_cents: 10_000,
-        process_on: Date.today,
+        process_on: Date.current,
         processed_at: Time.now.utc,
         service: Transfer::DEFAULT_SERVICE,
         completion_estimate: 2.days.from_now,
@@ -425,7 +428,7 @@ RSpec.describe Transfer, type: :model do
           to: account,
           creator: user,
           amount_in_cents: 10_000,
-          process_on: Date.today,
+          process_on: Date.current,
           processed_at: Time.now.utc,
           service: Transfer::DEFAULT_SERVICE,
           completion_estimate: 5.days.from_now
@@ -462,7 +465,7 @@ RSpec.describe Transfer, type: :model do
           to: cp,
           creator: user,
           amount_in_cents: 10_000,
-          process_on: Date.today,
+          process_on: Date.current,
           processed_at: Time.now.utc,
           service: Transfer::DEFAULT_SERVICE,
           completion_estimate: 2.days.from_now,
@@ -481,7 +484,7 @@ RSpec.describe Transfer, type: :model do
         to: account,
         creator: user,
         amount_in_cents: 10_000,
-        process_on: Date.today,
+        process_on: Date.current,
         processed_at: Time.now.utc,
         service: Transfer::DEFAULT_SERVICE,
         completion_estimate: 2.days.from_now,
@@ -506,8 +509,8 @@ RSpec.describe Transfer, type: :model do
     it 'is called when the completion estimate updates' do
       expect(pt.display_date).to eq xfer.completion_estimate.to_date
       expect(xfer).to receive(:update_prediction_data).and_call_original
-      xfer.update(completion_estimate: Date.today.beginning_of_day)
-      expect(pt.reload.display_date).to eq Date.today
+      xfer.update(completion_estimate: Date.current.beginning_of_day)
+      expect(pt.reload.display_date).to eq Date.current
     end
 
     it 'expires the possible trans if the status becomes error' do

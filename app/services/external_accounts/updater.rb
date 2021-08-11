@@ -1,11 +1,15 @@
 module ExternalAccounts
-  class LiabilityUpdater
+  class Updater
     attr_reader :obj
 
     def self.enqueue_for_update
-      ExternalAccount.where(linked: true).not_deleted.pluck(:id).map do |id|
-        ExternalAccounts::UpdateJob.perform_later(external_account_id: id)
-      end
+      ExternalAccount
+        .where(linked: true)
+        .not_deleted
+        .pluck(:id)
+        .map do |id|
+          ExternalAccounts::UpdateJob.perform_later(external_account_id: id)
+        end
     end
 
     def initialize(external_account:)
@@ -89,9 +93,8 @@ module ExternalAccounts
       @account_data ||=
         OpenStruct.new(
           if details['accounts']
-            details['accounts'].select do |a|
-              a['account_id'] == obj.plaid_id
-            end.first
+            details['accounts'].select { |a| a['account_id'] == obj.plaid_id }
+              .first
           else
             {}
           end
@@ -108,9 +111,10 @@ module ExternalAccounts
 
       @data ||=
         OpenStruct.new(
-          details.dig('liabilities', 'credit').select do |a|
-            a['account_id'] == obj.plaid_id
-          end.first
+          details
+            .dig('liabilities', 'credit')
+            .select { |a| a['account_id'] == obj.plaid_id }
+            .first
         )
     end
   end

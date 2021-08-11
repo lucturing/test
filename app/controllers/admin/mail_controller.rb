@@ -47,7 +47,7 @@ class Admin::MailController < AdminController
         AccountMailer.monthly_statement(
           user: User.first,
           statement:
-            Statement.new(date: Date.today, url: 'https://www.askzeta.com')
+            Statement.new(date: Date.current, url: 'https://www.askzeta.com')
         )
       elsif params[:t] == 'account_close_warning'
         AccountMailer.account_close_warning(

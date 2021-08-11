@@ -58,7 +58,7 @@ RSpec.describe Accounts::StatementSync do
     it 'has the statement notify_owners when created' do
       statement =
         Statement.create(
-          date: Date.today,
+          date: Date.current,
           url: 'https://www.askzeta.com',
           scope: 'monthly',
           account: account
@@ -69,7 +69,8 @@ RSpec.describe Accounts::StatementSync do
         :create
       ).and_return statement
       expect(subject).to receive(:get_statements).with(
-        from: 1.month.ago.beginning_of_month, to: 1.month.ago.beginning_of_month
+        from: 1.month.ago.beginning_of_month,
+        to: 1.month.ago.beginning_of_month
       ).and_return [mock_a]
       subject.process
     end

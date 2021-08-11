@@ -144,7 +144,7 @@ class Tran < ApplicationRecord
   def set_display_date
     return if display_date
     self.display_date =
-      occurred_at.to_date > Date.today ? Date.today : occurred_at.to_date
+      occurred_at.to_date > Date.current ? Date.current : occurred_at.to_date
   end
 
   def category_name

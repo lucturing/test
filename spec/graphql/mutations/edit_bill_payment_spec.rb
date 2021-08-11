@@ -14,7 +14,7 @@ describe Mutations::EditBillPayment do
       bill_counterparty: bcp,
       account: account,
       creator: user,
-      starts_on: Date.today,
+      starts_on: Date.current,
       amount_in_cents: 10_000,
       frequency: 'monthly'
     )
@@ -50,7 +50,7 @@ describe Mutations::EditBillPayment do
            errors: [
              {
                path: %w[attributes amountInCents],
-               message: 'Must be a positive amount in cents'
+               message: 'Must be a positive amount'
              }
            ]
          )
@@ -72,9 +72,11 @@ describe Mutations::EditBillPayment do
 
     it 'successfully updates the amount' do
       expect(pmt.amount_in_cents).to_not eq 123
+      expect(pmt.user_edited_amount).to eq false
       r = subject.resolve(id: pmt.id, amount_in_cents: 123)
       expect(r.errors).to eq []
       expect(r.bill_payment.amount_in_cents).to eq 123
+      expect(pmt.reload.user_edited_amount).to eq true
     end
 
     it 'successfully updates the split data' do
@@ -95,8 +97,7 @@ describe Mutations::EditBillPayment do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         mutation editBillPayment($input: EditBillPaymentInput!) {
           editBillPayment(input: $input) {
             billPayment {
@@ -117,7 +118,6 @@ describe Mutations::EditBillPayment do
           }
         }
       GRAPHQL
-    end
 
     context 'bill payment type' do
       let(:response) do
@@ -134,7 +134,9 @@ describe Mutations::EditBillPayment do
               ].to_json
             }
           },
-          context: { current_user: user }
+          context: {
+            current_user: user
+          }
         )
       end
 

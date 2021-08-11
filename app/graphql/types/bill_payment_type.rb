@@ -17,10 +17,12 @@ module Types
     field :account, Types::AccountType, null: true
     field :bill,
           Types::BillType,
-          null: true, description: 'The associated bill object'
+          null: true,
+          description: 'The associated bill object'
     field :bill_id,
           ID,
-          null: true, description: 'The ID of an associated bill object'
+          null: true,
+          description: 'The ID of an associated bill object'
 
     field :bill_counterparty, Types::BillCounterpartyType, null: true
     field :creator, Types::UserType, null: true
@@ -40,8 +42,13 @@ module Types
     def transaction
       @object.trans.first
     end
+    field :source_synced, Boolean, null: true
+    def source_synced
+      @object.source_synced_at.present?
+    end
 
     field :tp_id, String, null: true
+    field :user_edited_amount, Boolean, null: true
     field :will_deliver, Boolean, null: true
   end
 end

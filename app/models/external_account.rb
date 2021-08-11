@@ -47,7 +47,8 @@
 #
 class ExternalAccount < ApplicationRecord
   has_one :pfm_institution,
-          primary_key: :plaid_institution_id, foreign_key: :plaid_id
+          primary_key: :plaid_institution_id,
+          foreign_key: :plaid_id
   belongs_to :creator, class_name: 'User'
   belongs_to :account
   has_many :bills, as: :source
@@ -68,7 +69,7 @@ class ExternalAccount < ApplicationRecord
 
   def update_from_source
     return false unless linked
-    ExternalAccounts::LiabilityUpdater.new(external_account: self).update
+    ExternalAccounts::Updater.new(external_account: self).update
   end
 
   def can_be_relinked
@@ -83,7 +84,9 @@ class ExternalAccount < ApplicationRecord
     ActivityEvent.create(
       event: Activity::ExternalAccounts::Unlinked::EVENT,
       user: creator,
-      meta: { id: id }
+      meta: {
+        id: id
+      }
     )
   end
 end

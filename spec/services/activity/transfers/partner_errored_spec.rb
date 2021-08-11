@@ -18,13 +18,17 @@ RSpec.describe Activity::Transfers::PartnerErrored do
       to: account,
       amount_in_cents: 12_345,
       creator: shelby,
-      process_on: Date.today
+      process_on: Date.current
     )
   end
 
   let(:event) do
     ActivityEvent.new(
-      user: user, event: 'partner_transfer_errored', meta: { id: transfer.id }
+      user: user,
+      event: 'partner_transfer_errored',
+      meta: {
+        id: transfer.id
+      }
     )
   end
 

@@ -29,7 +29,7 @@ RSpec.describe Transfers::ProviderDeriver do
       to: account,
       creator: user,
       amount_in_cents: 10_000,
-      process_on: Date.today,
+      process_on: Date.current,
       service: Transfer::DEFAULT_SERVICE,
       account: account
     )

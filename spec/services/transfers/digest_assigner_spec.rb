@@ -33,7 +33,9 @@ RSpec.describe Transfers::DigestAssigner do
     it 'appends the transfer id to an existing digest' do
       digest =
         TransferDigest.create(
-          process_date: Date.today, user: user, obj_ids: [1000]
+          process_date: Date.current,
+          user: user,
+          obj_ids: [1000]
         )
       expect { subject.process }.to_not change(TransferDigest, :count)
       expect(digest.reload.obj_ids).to eq ['1000', transfer.id.to_s]

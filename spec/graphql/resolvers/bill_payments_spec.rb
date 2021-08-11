@@ -13,7 +13,7 @@ describe Resolvers::BillPayments do
       bill_counterparty: bcp,
       account: account,
       creator: user,
-      starts_on: Date.today,
+      starts_on: Date.current,
       amount_in_cents: 10_000,
       frequency: 'monthly'
     )
@@ -40,8 +40,7 @@ describe Resolvers::BillPayments do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query billPayments($context: String, $limit: Int) {
           billPayments(context: $context, limit: $limit) {
             id
@@ -53,17 +52,21 @@ describe Resolvers::BillPayments do
                 percentage
               }
             }
+            sourceSynced
           }
         }
       GRAPHQL
-    end
 
     context 'bill payment type' do
       let(:response) do
         query(
           query_string,
-          variables: { context: 'associatable' },
-          context: { current_user: user }
+          variables: {
+            context: 'associatable'
+          },
+          context: {
+            current_user: user
+          }
         )
       end
 
@@ -71,6 +74,7 @@ describe Resolvers::BillPayments do
         b = response.data['billPayments'][0]
         expect(b['id']).to eq pmt.id.to_s
         expect(b['amountInCents']).to eq pmt.amount_in_cents
+        expect(b['sourceSynced']).to eq false
       end
     end
   end
