@@ -129,7 +129,7 @@ module Transfers
       rescue FailedTransferError, ProcessingError => e
         notify_user_of_cancellation
         ErrorLog.create(
-          location: "#{handler.name}#process",
+          location: "#{handler&.name || self.class.name}#process",
           message: e.message,
           source: transfer,
           no_notify: true

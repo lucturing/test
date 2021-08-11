@@ -450,9 +450,17 @@ RSpec.describe Transfers::Processor do
     end
 
     context 'book transfer' do
-      before { xfer.update(from: goal) }
+      let(:xfer) do
+        create(
+          :transfer,
+          from: goal,
+          to: account,
+          creator: user,
+          amount_in_cents: 10_000
+        )
+      end
 
-      it 'does not set the timestamp' do
+      it 'does not set the timestamp', :aggregate_failures do
         expect { subject.process }.to_not(
           change { account.reload.first_ach_deposit_processed_at }
         )

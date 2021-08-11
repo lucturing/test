@@ -35,13 +35,15 @@ RSpec.describe Vault::Interfaces::Treasury::Wire do
         data: {
           account_id: 'account_tp_id',
           counterparty_id: 'counterparty_tp_id',
-          amount: '399.99'
+          amount: '399.99',
+          idempotency_key: '123abc'
         }
       )
       subject.create(
         account_id: 'account_tp_id',
         counterparty_id: 'counterparty_tp_id',
-        amount_in_cents: 39_999
+        amount_in_cents: 39_999,
+        idempotency_key: '123abc'
       )
     end
   end
