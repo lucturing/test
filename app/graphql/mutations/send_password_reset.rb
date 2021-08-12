@@ -10,12 +10,13 @@ module Mutations
     field :ok, Boolean, null: false
 
     def resolve(email:)
-      pfm_user = ::PfmUser.find_by(email: email.gsub(/\s/, ''))
+      pfm_user = ::PfmUser.find_by(email: email.downcase.gsub(/\s/, ''))
       return response if pfm_user.blank?
       if pfm_user.user&.login_locked?
         return(
           OpenStruct.new(
-            ok: false, login_unlocks_at: pfm_user.user.login_unlocks_at
+            ok: false,
+            login_unlocks_at: pfm_user.user.login_unlocks_at
           )
         )
       end
