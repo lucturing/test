@@ -366,6 +366,8 @@ ActiveRecord::Schema.define(version: 2021_08_06_204237) do
     t.datetime "counterparty_notified_at"
     t.integer "from_id", null: false
     t.string "from_type", null: false
+    t.datetime "source_synced_at"
+    t.boolean "user_edited_amount", default: false
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
@@ -687,8 +689,10 @@ ActiveRecord::Schema.define(version: 2021_08_06_204237) do
 
   create_table "cx_complaints", force: :cascade do |t|
     t.string "cx_lead"
+    t.string "creator_type", null: false
     t.integer "creator_id", null: false
     t.text "user_ids", default: [], null: false, array: true
+    t.integer "user_id", null: false
     t.integer "conversation_id", null: false
     t.date "date_of_complaint", null: false
     t.text "description", null: false

@@ -2,13 +2,13 @@ module Resolvers
   module Admin
     class CxComplaints < BaseResolver
       argument :search, String, required: false
+      argument :conversation_id, Integer, required: false
 
       type [Types::AdminCxComplaintType], null: true
 
       def resolve(search: nil, conversation_id: nil)
         return nil unless current_admin
 
-        users = ::User.none
         if search.present?
           search_param = "%#{search}%"
           pfm_user_ids =
@@ -21,6 +21,8 @@ module Resolvers
               )
               .pluck(:id)
 
+          return ::CxComplaint.all unless pfm_user_ids.count > 0
+
           user_ids =
             Profile
               .where('legal_first_name ILIKE ?', search_param)
@@ -31,9 +33,10 @@ module Resolvers
               .where(pfm_user_id: pfm_user_ids)
               .or(::User.where(id: user_ids))
 
-          CxComplaint.where(id: user_ids)
+          ::CxComplaint.where(user_id: users.map { |u| u.id })
+        else
+          ::CxComplaint.all
         end
-        CxComplaint.all
       end
     end
   end

@@ -3,6 +3,7 @@
 # Table name: cx_complaints
 #
 #  id                   :bigint           not null, primary key
+#  creator_type         :string           not null
 #  cx_lead              :string
 #  date_of_complaint    :date             not null
 #  description          :text             not null
@@ -16,6 +17,7 @@
 #  updated_at           :datetime         not null
 #  conversation_id      :integer          not null
 #  creator_id           :integer          not null
+#  user_id              :integer          not null
 #
 # Indexes
 #
