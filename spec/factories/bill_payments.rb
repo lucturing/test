@@ -61,5 +61,16 @@ FactoryBot.define do
     end
     send_date { Date.current + 1.day }
     due_date { Date.current + 1.week }
+
+    trait :check do
+      bill_counterparty do
+        create(
+          :bill_counterparty,
+          creator: creator,
+          street_address_1: '123 Main St.',
+          account: creator.main_account
+        )
+      end
+    end
   end
 end
