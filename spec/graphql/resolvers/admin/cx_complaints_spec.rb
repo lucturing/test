@@ -3,9 +3,6 @@ include GraphQL::TestHelpers
 
 describe Resolvers::Admin::CxComplaints do
   let(:admin) { create(:admin) }
-  let(:account) { create(:account) }
-  let(:user) { account.users.first }
-  let(:partner) { account.users.last }
 
   let!(:brian) do
     create :user,
