@@ -19,7 +19,8 @@ RSpec.describe Transfers::ProviderDeriver do
     )
   end
 
-  let(:cp) { create(:counterparty, creator: user) }
+  let(:cp) { create(:counterparty, :ach, creator: user) }
+  let(:wire_cp) { create(:counterparty, :wire, creator: user) }
 
   let(:xfer) do
     build(
@@ -28,7 +29,7 @@ RSpec.describe Transfers::ProviderDeriver do
       to: account,
       creator: user,
       amount_in_cents: 10_000,
-      process_on: Date.today,
+      process_on: Date.current,
       service: Transfer::DEFAULT_SERVICE,
       account: account
     )
@@ -125,6 +126,12 @@ RSpec.describe Transfers::ProviderDeriver do
       xfer.from = goal
       xfer.to = account_2_goal
       expect(subject.determination).to eq 'book'
+    end
+
+    it 'returns wire when from is an account and to is a wire counterparty' do
+      xfer.from = account
+      xfer.to = wire_cp
+      expect(subject.determination).to eq 'wire'
     end
   end
 end

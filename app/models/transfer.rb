@@ -121,7 +121,7 @@ class Transfer < ApplicationRecord
       .where(from_type: 'Counterparty', to: account)
       .or(Transfer.where(from_type: 'Counterparty', to: account.goals))
       .where(status: %w[pending sent])
-      .where('completion_estimate > ?', Date.today)
+      .where('completion_estimate > ?', Date.current)
   end
 
   def from_internal_adjustment?
@@ -143,7 +143,7 @@ class Transfer < ApplicationRecord
 
   def can_process_now?
     return false unless process_on.present?
-    process_on <= Date.today
+    process_on <= Date.current
   end
 
   def estimate_completion

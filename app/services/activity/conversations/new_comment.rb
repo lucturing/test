@@ -18,33 +18,20 @@ module Activity
 
       def process
         return unless comment
-        alert =
-          if user.features.include?('alert_rollups_v2')
-            Alerts::Comment.new(
-              user: user, comment: comment, meta: meta.except('async')
-            ).create_or_update
-          else
-            Alert.create(
-              user: user,
-              title: title,
-              subtitle: body,
-              event: EVENT,
-              meta: meta.except('async'),
-              source: comment.conversation
-            )
-          end
-
         if user.push_partner_alerts
           PushNotifications::Creator.new(
             user: user,
             title: title,
             body: body,
             event: EVENT,
-            meta: meta.merge(grouping: 'messages', alert_id: alert.id)
+            meta: meta.merge(grouping: 'messages')
           ).create
         else
           @digest =
-            MessageDigest.where(user: user).undelivered.order(:deliver_after)
+            MessageDigest
+              .where(user: user)
+              .undelivered
+              .order(:deliver_after)
               .last
           if digest
             digest.update(

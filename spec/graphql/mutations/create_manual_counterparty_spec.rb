@@ -189,7 +189,7 @@ describe Mutations::CreateManualCounterparty do
     context 'with an invalid response from Treasury' do
       before { treasury_failure }
 
-      it 'returns the eror' do
+      it 'returns the error' do
         response = subject.resolve(params)
         expect(response.counterparty).to eq nil
         expect(response.errors).to eq [

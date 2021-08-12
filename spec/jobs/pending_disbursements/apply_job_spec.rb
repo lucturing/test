@@ -23,7 +23,7 @@ RSpec.describe PendingDisbursements::ApplyJob, type: :job do
       target: goal,
       source: transfer,
       amount_in_cents: transfer.amount_in_cents,
-      process_on: Date.today,
+      process_on: Date.current,
       tran: tx
     )
   end

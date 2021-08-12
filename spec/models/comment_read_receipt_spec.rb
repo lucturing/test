@@ -30,7 +30,9 @@ RSpec.describe CommentReadReceipt, type: :model do
   let!(:comment) do
     create(
       :comment,
-      conversation: conversation, creator: partner, body: 'what up homie'
+      conversation: conversation,
+      creator: partner,
+      body: 'what up homie'
     )
   end
   let(:read_receipt) do
@@ -51,13 +53,19 @@ RSpec.describe CommentReadReceipt, type: :model do
     end
 
     it 'expires active alerts for the user' do
-      ActivityEvent.create(
+      Alert.create(
         user: user,
         event: Activity::Conversations::NewComment::EVENT,
-        meta: { id: comment.id, convo_id: conversation.id }
+        meta: {
+          id: comment.id,
+          convo_id: conversation.id
+        },
+        title: 'new comment'
       )
       alert =
-        user.alerts.where(event: Activity::Conversations::NewComment::EVENT)
+        user
+          .alerts
+          .where(event: Activity::Conversations::NewComment::EVENT)
           .last
       expect(alert.status).to eq 'active'
       read_receipt.save

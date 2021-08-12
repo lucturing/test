@@ -17,6 +17,8 @@
     br
     = link_to "Profile Changed", "/admin/mail-preview?t=profile_changed", class: 'btn btn-primary mb-2', target: "_blank"
     br
+    = link_to "Two Factor Code", "/admin/mail-preview?t=two_factor_code", class: 'btn btn-primary mb-2', target: "_blank"
+    br
     = link_to "Birthday", "/admin/mail-preview?t=birthday", class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to "Anniversary", "/admin/mail-preview?t=anniversary", class: 'btn btn-primary mb-2', target: "_blank"
@@ -44,6 +46,8 @@
     br
     = link_to "Account Close Warning", "/admin/mail-preview?t=account_close_warning", class: 'btn btn-primary mb-2', target: "_blank"
     br
+    = link_to "Close Account", "/admin/mail-preview?t=close_account", class: 'btn btn-primary mb-2', target: "_blank"
+    br
     h3 Cards
     = link_to "Unused Card Reminder", "/admin/mail-preview?t=use_card_reminder", class: 'btn btn-primary mb-2', target: "_blank"
     br
@@ -65,6 +69,10 @@
     br
     h3 Transfers
     = link_to 'Digest', '/admin/mail-preview?t=transfer_digest', class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to 'Transfer Error', '/admin/mail-preview?t=transfer_error', class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to 'Transfer Returned', '/admin/mail-preview?t=transfer_returned', class: 'btn btn-primary mb-2', target: "_blank"
     br
     h3 PDFs
     = link_to "Direct Deposit Form", "/admin/pdf-preview", class: 'btn btn-primary mb-2', target: "_blank"

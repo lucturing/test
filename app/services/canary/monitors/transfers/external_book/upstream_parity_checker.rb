@@ -4,7 +4,7 @@ module Canary
       module ExternalBook
         class UpstreamParityChecker
           def comparison_range
-            5.days.ago.to_date..Date.today
+            5.days.ago.to_date..Date.current
           end
 
           def upstream_records_for(bank_client)

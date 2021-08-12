@@ -93,15 +93,15 @@ RSpec.describe Tran, type: :model do
     end
 
     it 'uses the occurrence date if it equals today' do
-      subject.occurred_at = Date.today
+      subject.occurred_at = Date.current
       subject.save
-      expect(subject.display_date).to eq Date.today
+      expect(subject.display_date).to eq Date.current
     end
 
     it 'uses today if the occurrence date is tomorrow' do
       subject.occurred_at = 1.day.from_now.to_date
       subject.save
-      expect(subject.display_date).to eq Date.today
+      expect(subject.display_date).to eq Date.current
     end
 
     it 'uses the occurence date if it was yesterday' do

@@ -19,7 +19,11 @@ module Mutations
     field :errors, [Types::ErrorType], null: true
 
     def resolve(
-      id:, amount_in_cents: nil, notes: nil, split_data: nil, name: nil
+      id:,
+      amount_in_cents: nil,
+      notes: nil,
+      split_data: nil,
+      name: nil
     )
       unless current_user
         return(
@@ -46,10 +50,7 @@ module Mutations
           OpenStruct.new(
             bill_payment: nil,
             errors: [
-              error_response(
-                'amount_in_cents',
-                'Must be a positive amount in cents'
-              )
+              error_response('amount_in_cents', 'Must be a positive amount')
             ]
           )
         )
@@ -64,7 +65,10 @@ module Mutations
             )
           )
         end
-        pmt.update_amount_and_reissue(amount_in_cents: amount_in_cents)
+        pmt.update_amount_and_reissue(
+          amount_in_cents: amount_in_cents,
+          user_edited: true
+        )
       end
 
       if pmt.bill
@@ -81,14 +85,20 @@ module Mutations
         log_event(
           name: 'bill-payment-edited',
           source: 'Mutations::EditBillPayment',
-          data: { id: id, amount_in_cents: amount_in_cents }
+          data: {
+            id: id,
+            amount_in_cents: amount_in_cents
+          }
         )
         OpenStruct.new(bill_payment: pmt, errors: [])
       else
         log_event(
           name: 'bill-payment-failed',
           source: 'Mutations::EditBillPayment',
-          data: { id: id, amount_in_cents: amount_in_cents }
+          data: {
+            id: id,
+            amount_in_cents: amount_in_cents
+          }
         )
         OpenStruct.new(
           bill_payment: pmt,

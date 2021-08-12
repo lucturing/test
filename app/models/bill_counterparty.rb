@@ -110,12 +110,12 @@ class BillCounterparty < ApplicationRecord
       end
       bill
         .bill_payments
-        .where('send_date <= ?', Date.today)
+        .where('send_date <= ?', Date.current)
         .update_all(will_deliver: false)
-      upcoming = bill.bill_payments.where('send_date > ?', Date.today)
+      upcoming = bill.bill_payments.where('send_date > ?', Date.current)
       if upcoming.empty?
         bill.create_upcoming_payments
-        upcoming = bill.bill_payments.where('send_date > ?', Date.today)
+        upcoming = bill.bill_payments.where('send_date > ?', Date.current)
       end
 
       upcoming.map do |bp|

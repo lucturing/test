@@ -63,7 +63,6 @@ module Transactions
 
       if !tx_already_matched && new_transfer_match
         update_params[:transfer_id] = matched_transfer&.id
-        update_params[:goal_id] = goal&.id
         run_transfer_disbursements = true
       elsif tx_already_matched && !new_transfer_match
         log("Tran ##{tx.id} attempt clear tp_ach_id from #{tx.tp_ach_id}", tx)
@@ -197,14 +196,10 @@ module Transactions
         end
     end
 
+    # don't match Transfers. They all get run through the Disburser, both
+    # direct and multi-disbursement which always spawns a child transaction
     def goal
-      if matched_transfer
-        if matched_transfer.from.is_a?(Subaccount)
-          matched_transfer.from
-        elsif matched_transfer.to.is_a?(Subaccount)
-          matched_transfer.to
-        end
-      elsif matched_bill_payment && matched_bill_payment&.from.is_a?(Subaccount)
+      if matched_bill_payment && matched_bill_payment&.from.is_a?(Subaccount)
         matched_bill_payment.from
       elsif matched_check && matched_check.to.is_a?(Subaccount)
         matched_check.to

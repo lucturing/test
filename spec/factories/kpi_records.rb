@@ -18,7 +18,7 @@
 FactoryBot.define do
   factory :kpi_record do
     range_type { 'monthly' }
-    range_start_date { Date.today.beginning_of_month }
+    range_start_date { Date.current.beginning_of_month }
     data { {} }
   end
 end

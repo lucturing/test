@@ -83,6 +83,8 @@ class Tran < ApplicationRecord
   belongs_to :check_deposit, optional: true
   belongs_to :bill_payment, optional: true
   belongs_to :spend_from_editor, optional: true, class_name: 'User'
+  belongs_to :parent, optional: true, class_name: 'Tran'
+  has_many :children, class_name: 'Tran', foreign_key: :parent_id
 
   has_one :conversation, as: :source
   has_many :originated_bills, as: :source, class_name: 'Bill'
@@ -123,6 +125,12 @@ class Tran < ApplicationRecord
           credit.joins(:transfer).where(transfer: { from_type: 'Counterparty' })
         }
 
+  scope :not_archived, -> { where(archived_at: nil) }
+  scope :archived, -> { where.not(archived_at: nil) }
+  scope :not_children, -> { where(parent_id: nil) }
+  scope :miser_merchant_holds, -> { where(code: 'miser_merchant_hold') }
+  scope :subaccount_disbursements, -> { where(code: 'subaccount_disbursement') }
+
   before_create :set_display_date
   before_create :ensure_category
   before_save :ensure_category
@@ -144,7 +152,21 @@ class Tran < ApplicationRecord
   def set_display_date
     return if display_date
     self.display_date =
-      occurred_at.to_date > Date.today ? Date.today : occurred_at.to_date
+      occurred_at.to_date > Date.current ? Date.current : occurred_at.to_date
+  end
+
+  def hold_type
+    if merchant_hold_expires_at
+      'merchant_hold'
+    elsif release_hold_on || transfer_completion_estimate ||
+          check_deposit_completion_estimate
+      'bank_hold'
+    end
+  end
+
+  def hold_release_date
+    merchant_hold_expires_at || release_hold_on ||
+      transfer_completion_estimate || check_deposit_completion_estimate
   end
 
   def category_name
@@ -222,5 +244,9 @@ class Tran < ApplicationRecord
 
   def remove_rule(rule)
     transaction_rules.find_by(rule_id: rule.id).update(deleted_at: Time.current)
+  end
+
+  def archived?
+    archived_at.present?
   end
 end

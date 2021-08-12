@@ -100,5 +100,9 @@ module Vault
       @transaction_api ||=
         Interfaces::Treasury::Transaction.new(client: adapter)
     end
+
+    def wire_api
+      @wire_api ||= Interfaces::Treasury::Wire.new(client: adapter)
+    end
   end
 end

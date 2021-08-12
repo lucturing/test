@@ -9,7 +9,9 @@ RSpec.describe Reports::Handlers::UserIndexCsv do
   end
   let(:admin) { create(:admin) }
 
-  let(:report) { Report.create(generation_date: Date.today, requester: admin) }
+  let(:report) do
+    Report.create(generation_date: Date.current, requester: admin)
+  end
 
   let(:subject) { described_class.new(report: report) }
 

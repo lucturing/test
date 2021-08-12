@@ -1,0 +1,79 @@
+module Transactions
+  class HoldReleaser
+    class << self
+      def enqueue_hold_releases
+        ids =
+          Tran
+            .where(release_hold_on: Date.today, hold_released_at: nil)
+            .pluck(:id)
+
+        ids.map { |id| HoldReleaserJob.perform_later(id: id) }
+        begin
+          Canary::Escalations::Slack.notify(
+            "Processing #{ids.count} disbursement holds to release today",
+            channel: :cx
+          )
+        rescue Exception
+          true
+        end
+      end
+    end
+
+    attr_reader :tx, :ledger_item
+
+    delegate :goal, :amount_in_cents, to: :tx
+
+    def initialize(tx:)
+      @tx = tx
+    end
+
+    def adjuster
+      @adjuster ||= GoalAdjuster.new(tx: tx, goal: goal)
+    end
+
+    def eligible_for_release
+      if tx.debit? && amount_in_cents.abs > goal.balance_in_cents
+        false
+      else
+        # Dont adjust if the transaction has already applied, or if the transaction
+        # parent has been applied to the goal.
+        goal.ledger_items.reload.where(source: [tx, tx.parent]).empty?
+      end
+    end
+
+    def process
+      return if !tx.pending? || tx.hold_released_at || !goal
+
+      unless eligible_for_release
+        tx.update(
+          archived_at: Time.current,
+          archived_reason: 'Ineligible for funds release'
+        )
+        return
+      end
+
+      unless ledger_item
+        if goal && goal.active?
+          @ledger_item =
+            tx.credit? ? adjuster.apply_credit : adjuster.apply_debit
+        end
+      end
+
+      if ledger_item
+        tx.update(hold_released_at: Time.now.utc, pending: false)
+      else
+        ErrorLog.create(
+          source: tx,
+          location: "#{self.class}#process",
+          data: {
+            id: tx.id,
+            goal_id: goal.id
+          },
+          message:
+            'Funds release on a debit transaction could not be applied to goal'
+        )
+      end
+      tx
+    end
+  end
+end

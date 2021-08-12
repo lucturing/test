@@ -8,7 +8,7 @@ RSpec.describe Transfers::CompletionEstimator do
   let(:xfer) do
     build(:transfer, process_on: process_on, to: account, from: counterparty)
   end
-  let(:process_on) { Date.today }
+  let(:process_on) { Date.current }
   let(:subject) { described_class.new(transfer: xfer) }
 
   let(:new_hold) { Transfers::CompletionEstimator::NEW_HOLD_DAYS }
@@ -21,7 +21,7 @@ RSpec.describe Transfers::CompletionEstimator do
       expect(subject.estimate).to eq nil
     end
 
-    it 'returns the begining of the day of the process_on if the xfer is a book ' do
+    it 'returns the begining of the day of the process_on if the xfer is a book' do
       xfer.from = account
       xfer.to = goal
       expect(subject.estimate).to eq process_on.beginning_of_day

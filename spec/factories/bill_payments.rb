@@ -55,7 +55,7 @@ FactoryBot.define do
     amount_in_cents { 100 }
     memo { 'MyString' }
     creator_id { 1 }
-    send_date { Date.today + 1.day }
-    due_date { Date.today + 1.week }
+    send_date { Date.current + 1.day }
+    due_date { Date.current + 1.week }
   end
 end

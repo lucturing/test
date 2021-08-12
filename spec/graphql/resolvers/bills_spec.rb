@@ -11,7 +11,7 @@ describe Resolvers::Bills do
       account: account,
       day_one: 1,
       frequency: 'monthly',
-      starts_on: Date.today
+      starts_on: Date.current
     )
   end
   let(:context) { { current_user: user } }
@@ -36,8 +36,7 @@ describe Resolvers::Bills do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query bills($transactionId: ID) {
           bills {
             id
@@ -47,7 +46,6 @@ describe Resolvers::Bills do
           }
         }
       GRAPHQL
-    end
 
     context 'bills type' do
       let(:response) { query(query_string, variables: {}, context: context) }

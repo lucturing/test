@@ -45,7 +45,7 @@ RSpec.describe Api::TransactionsController, type: :controller do
               client_secret: api_client.client_secret,
               user_token: user.email,
               account_id: account.id,
-              from: Date.today.iso8601
+              from: Date.current.iso8601
             }
           }
       expect(response.status).to eq 200

@@ -121,7 +121,7 @@ RSpec.describe RecurringTransfer, type: :model do
         creator: user,
         amount_in_cents: 10_000,
         frequency: 'monthly',
-        day_one: Date.today.day
+        day_one: Date.current.day
       )
     end
 
@@ -134,7 +134,7 @@ RSpec.describe RecurringTransfer, type: :model do
           creator: user,
           amount_in_cents: 10_000,
           frequency: 'monthly',
-          day_one: Date.today.day
+          day_one: Date.current.day
         )
       expect(xfer).to receive(:create_next_transfer)
       xfer.save

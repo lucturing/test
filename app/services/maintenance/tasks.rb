@@ -96,6 +96,7 @@ module Maintenance
       BillPayments::UpdaterJob.perform_later
       BillPayments::ProcessorJob.perform_later
       PendingDisbursements::ApplyJob.perform_later
+      Transactions::HoldReleaserJob.perform_later
       Counterparties::PlaidBalanceUpdaterJob.perform_later
       Reports::DailyToplineJob.perform_later
       Reports::MonthlyFeeJob.perform_later if p_time.day == FEE_REPORT_DAY
@@ -114,6 +115,7 @@ module Maintenance
         check_deposits.upstream_parity_checker
         counterparties.auto_verification_checker
         transfers.upstream_parity_checker
+        bills.find_out_of_plaid_sync
       ].map { |task| Canary::Feeder.trigger(task, { async: true }) }
     end
 

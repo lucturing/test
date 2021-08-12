@@ -51,7 +51,7 @@ describe Mutations::Admin::IssueCards do
       end
 
       it 'with valid args creates a card issue record and returns it' do
-        account.update(cards_issued_at: Date.today)
+        account.update(cards_issued_at: Date.current)
         response = subject.resolve(account_id: account.id)
         expect(response).to eq(
           OpenStruct.new(card_records: account.card_issue_records, errors: [])
@@ -61,8 +61,7 @@ describe Mutations::Admin::IssueCards do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         mutation adminIssueCards($input: IssueCardsInput!) {
           adminIssueCards(input: $input) {
             cardRecords {
@@ -79,19 +78,24 @@ describe Mutations::Admin::IssueCards do
           }
         }
       GRAPHQL
-    end
 
     context 'success' do
       let(:response) do
         mutation(
           query_string,
-          variables: { input: { account_id: account.id } },
-          context: { current_admin: admin }
+          variables: {
+            input: {
+              account_id: account.id
+            }
+          },
+          context: {
+            current_admin: admin
+          }
         )
       end
 
       it 'should return the expected response' do
-        account.update(cards_issued_at: Date.today)
+        account.update(cards_issued_at: Date.current)
         expect(response.data['adminIssueCards']['errors']).to eq []
         expect(response.data['adminIssueCards']['cardRecords']).to eq account
              .card_issue_records

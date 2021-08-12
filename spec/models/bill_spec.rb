@@ -50,7 +50,7 @@ RSpec.describe Bill, type: :model do
       frequency: 'monthly',
       day_one: 5,
       amount_in_cents: 12_345,
-      starts_on: Date.today
+      starts_on: Date.current
     )
   end
 

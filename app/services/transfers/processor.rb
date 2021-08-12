@@ -78,6 +78,8 @@ module Transfers
           Transfers::Handlers::InternalBook
         elsif transfer.external_book?
           Transfers::Handlers::ExternalBook
+        elsif transfer.wire?
+          Transfers::Handlers::Wire
         elsif from.is_a?(Counterparty) && to.is_a?(Account)
           Transfers::Handlers::AccountAndCounterparty
         elsif from.is_a?(Account) && to.is_a?(Counterparty)
@@ -126,6 +128,12 @@ module Transfers
         handler.new(transfer: transfer).process
       rescue FailedTransferError, ProcessingError => e
         notify_user_of_cancellation
+        ErrorLog.create(
+          location: "#{handler&.name || self.class.name}#process",
+          message: e.message,
+          source: transfer,
+          no_notify: true
+        )
         raise e if raise_errors
       rescue InsufficientGoalFundsError => e
         notify_user_of_cancellation(nsf: true)

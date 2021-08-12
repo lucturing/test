@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Mailers::TransferDigestMailerJob, type: :job do
   include ActiveJob::TestHelper
   let!(:digest_to_deliver) do
-    TransferDigest.create(user: create(:user), process_date: Date.today)
+    TransferDigest.create(user: create(:user), process_date: Date.current)
   end
   let!(:digest_not_to_deliver) do
     TransferDigest.create(user: create(:user), process_date: 1.day.from_now)

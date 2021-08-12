@@ -14,7 +14,7 @@ describe Mutations::EditBill do
       bill_counterparty: bcp,
       account: account,
       creator: user,
-      starts_on: Date.today,
+      starts_on: Date.current,
       amount_in_cents: 10_000,
       frequency: 'monthly'
     )
@@ -75,7 +75,8 @@ describe Mutations::EditBill do
            bill: bill,
            errors: [
              {
-               path: %w[attributes dayOne], message: 'must be between 1 and 31'
+               path: %w[attributes dayOne],
+               message: 'must be between 1 and 31'
              }
            ]
          )
@@ -98,8 +99,7 @@ describe Mutations::EditBill do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         mutation editBill($input: EditBillInput!) {
           editBill(input: $input) {
             bill {
@@ -118,7 +118,6 @@ describe Mutations::EditBill do
           }
         }
       GRAPHQL
-    end
 
     context 'bill type' do
       let(:response) do
@@ -135,7 +134,9 @@ describe Mutations::EditBill do
               ].to_json
             }
           },
-          context: { current_user: user }
+          context: {
+            current_user: user
+          }
         )
       end
 

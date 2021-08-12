@@ -10,6 +10,7 @@ class Types::CounterpartyType < Types::BaseObject
   def name
     @object.name || 'My Account'
   end
+  field :payment_method, String, null: true
 
   field :bank_name, String, null: true
   field :bank_address, Types::AddressType, null: true

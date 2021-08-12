@@ -39,7 +39,7 @@ module Resolvers
         if include_all
           base
         else
-          base.unprocessed.where('process_on >= ?', Date.today)
+          base.unprocessed.where('process_on >= ?', Date.current)
         end
 
       base =

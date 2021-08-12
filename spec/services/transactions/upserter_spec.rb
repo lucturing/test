@@ -107,10 +107,10 @@ RSpec.describe Transactions::Upserter do
         )
       end
 
-      it 'stores the transfer and goal id' do
+      it 'stores the transfer but not goal id' do
         tran = subject.process
         expect(tran.transfer_id).to eq xfer.id
-        expect(tran.goal_id).to eq goal.id
+        expect(tran.goal_id).to eq nil
       end
 
       it 'runs the transfer disburser' do

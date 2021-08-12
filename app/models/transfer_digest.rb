@@ -21,9 +21,10 @@ class TransferDigest < ApplicationRecord
   scope :undelivered, -> { where(delivered_at: nil) }
 
   def self.enqueue_ready_for_delivery
-    undelivered.where(process_date: Date.today).pluck(:id).map do |id|
-      Mailers::TransferDigestMailerJob.perform_later(id: id)
-    end
+    undelivered
+      .where(process_date: Date.current)
+      .pluck(:id)
+      .map { |id| Mailers::TransferDigestMailerJob.perform_later(id: id) }
   end
 
   def transfers
