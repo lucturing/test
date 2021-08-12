@@ -1,5 +1,3 @@
-require 'us_bank_holidays'
-
 module Transfers
   class CompletionEstimator
     NEW_HOLD_DAYS = 5 # actually five but it shares the first day with the Processing last day
@@ -8,72 +6,49 @@ module Transfers
     PROCESSING_DAYS = 2 # three days but the third is quick into the hold time
     SAMEDAY_PROCESSING_DAYS = 1
 
-    BLOCKED_DAYS = [0, 6] # Sunday and Saturday - is wday
-
     attr_accessor :transfer
 
     def initialize(transfer:)
       @transfer = transfer
     end
 
-    def baseline_at
-      if transfer.process_on <= Treasury::Utils.next_standard_time.to_date
-        Treasury::Utils.next_standard_time.to_date
-      else
-        transfer.process_on
-      end
-    end
-
-    def banking_days_from(base:, days_to_add:)
-      d = next_valid_day(base)
-      d2 = days_to_add
-      while d2 > 0
-        d = next_valid_day(d + 1.day)
-        d2 -= 1
-      end
-      d
-    end
-
     def estimate
       return nil unless transfer.process_on && account
-      if transfer.internal_book? || transfer.external_book?
-        return transfer.process_on
-      end
-      return transfer.process_on if transfer.to_type == 'Counterparty'
+      return transfer.process_on if immediate?
 
-      if transfer.effective_date
-        days = account.transfer_hold_days
-        base = transfer.effective_date
-      else
-        days =
-          (
-            if transfer.service == 'sameday'
-              SAMEDAY_PROCESSING_DAYS
-            else
-              PROCESSING_DAYS
-            end
-          ) + account.transfer_hold_days
-        base = baseline_at
-      end
+      BankingDaysFrom.new(
+        from: processed? ? transfer.effective_date : transfer.process_on,
+        days_to_add: processing_days + hold_days,
+        historical: processed?
+      ).calculate
+    end
 
-      banking_days_from(base: base, days_to_add: days)
+    private
+
+    def immediate?
+      transfer.internal_book? || transfer.external_book?
+    end
+
+    def processing_days
+      return 0 if processed?
+
+      transfer.service == 'sameday' ? SAMEDAY_PROCESSING_DAYS : PROCESSING_DAYS
+    end
+
+    def hold_days
+      credit? ? account.transfer_hold_days : 0
+    end
+
+    def credit?
+      transfer.amount_in_cents > 0
+    end
+
+    def processed?
+      transfer.effective_date.present?
     end
 
     def account
-      if transfer.from_type == 'Account'
-        transfer.from
-      elsif transfer.to_type == 'Account'
-        transfer.to
-      elsif transfer.from_type == 'Goal'
-        transfer.from.account
-      elsif transfer.to_type == 'Goal'
-        transfer.to.account
-      end
-    end
-
-    def next_valid_day(t)
-      t += 1.day while t.wday.in?(BLOCKED_DAYS) || t.to_date.bank_holiday?
-      t
+      @account ||= transfer.involved_account
     end
   end
 end
