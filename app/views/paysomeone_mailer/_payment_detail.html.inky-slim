@@ -3,14 +3,26 @@ p
   span
     |  #{cents_to_dollars_string payment.amount_in_cents}
   br
+  span{style="font-weight:500;"} To:
+  span
+    |  #{payment.to_name}
+  br
   span{style="font-weight:500;"} From:
   span
     |  #{payment.from_name}
   br
-  span{style="font-weight:500;"} To:
-    span
-      |  #{payment.to_name}
+  span{style="font-weight:500;"} Type:
+  span
+    |  #{payment.type}
   br
-  span{style="font-weight:500;"} Transfer Date:
+  span{style="font-weight:500;"} Memo:
+  span
+    |  #{payment.memo}
+  br
+  span{style="font-weight:500;"} Send Date:
   span
     |  #{payment.send_date&.strftime('%m/%d/%Y')}
+  br
+  span{style="font-weight:500;"} Est arrival date:
+  span
+    |  #{payment.est_arrival_date.to&.strftime('%m/%d/%Y')}—#{payment.est_arrival_date.from&.strftime('%m/%d/%Y')}    

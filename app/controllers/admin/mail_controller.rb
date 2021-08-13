@@ -222,6 +222,39 @@ class Admin::MailController < AdminController
         FboOptInMailer.card_activation_reminder(
           user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio')
         )
+      elsif params[:t] == 'payment_digest'
+        PaysomeoneMailer.digest(
+          digest:
+            OpenStruct.new(
+              user:
+                OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio'),
+              payments: [
+                OpenStruct.new(
+                  amount_in_cents: 55_000,
+                  to_name: 'Mom',
+                  from_name: 'Available to Spend',
+                  type: 'Wire',
+                  memo: 'Thanks ma',
+                  send_date: Date.current,
+                  est_arrival_date:
+                    OpenStruct.new(from: Date.current, to: Date.current + 1.day)
+                ),
+                OpenStruct.new(
+                  amount_in_cents: 123_00,
+                  to_name: 'My Dog',
+                  from_name: 'Fancy Goal',
+                  type: 'ACH',
+                  memo: 'For tolerating me',
+                  send_date: Date.current,
+                  est_arrival_date:
+                    OpenStruct.new(
+                      from: Date.current + 2.days,
+                      to: Date.current + 3.days
+                    )
+                )
+              ]
+            )
+        )
       else
         OpenStruct.new(body: '')
       end
