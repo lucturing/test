@@ -74,7 +74,7 @@ describe Mutations::EditTransfer do
                {
                  path: %w[attributes amountInCents],
                  message:
-                   'This ACH will exceed your $10,000.00 daily limit. Change the send date or lower the amount.'
+                   'This transfer will exceed your $10,000.00 daily limit. Change the send date or lower the amount.'
                }
              ]
            )
