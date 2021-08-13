@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_08_06_203516) do
+ActiveRecord::Schema.define(version: 2021_08_13_162927) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -691,8 +691,6 @@ ActiveRecord::Schema.define(version: 2021_08_06_203516) do
     t.string "cx_lead"
     t.string "creator_type", null: false
     t.integer "creator_id", null: false
-    t.text "user_ids", default: [], null: false, array: true
-    t.integer "user_id", null: false
     t.integer "conversation_id", null: false
     t.date "date_of_complaint", null: false
     t.text "description", null: false
@@ -703,7 +701,6 @@ ActiveRecord::Schema.define(version: 2021_08_06_203516) do
     t.string "sub_tag", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["user_ids"], name: "index_cx_complaints_on_user_ids", using: :gin
   end
 
   create_table "cx_emails", force: :cascade do |t|
@@ -1531,6 +1528,15 @@ ActiveRecord::Schema.define(version: 2021_08_06_203516) do
     t.index ["to_id", "to_type"], name: "index_transfers_on_to_id_and_to_type"
     t.index ["tp_id"], name: "index_transfers_on_tp_id"
     t.index ["transaction_appeared_at"], name: "index_transfers_on_transaction_appeared_at"
+  end
+
+  create_table "user_complaints", force: :cascade do |t|
+    t.integer "cx_complaint_id", null: false
+    t.integer "user_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["cx_complaint_id"], name: "index_user_complaints_on_cx_complaint_id"
+    t.index ["user_id"], name: "index_user_complaints_on_user_id"
   end
 
   create_table "user_conversations", force: :cascade do |t|

@@ -45,29 +45,35 @@ describe Resolvers::Admin::CxComplaints do
   let!(:brick_convo) { convo3.user_conversations.create(user: brick) }
 
   let!(:brian_complaint) do
-    create(
-      :cx_complaint,
-      creator_id: admin.id,
-      conversation_id: brian_convo.id,
-      user_id: brian.id
-    )
+    create(:cx_complaint, creator_id: admin.id, conversation_id: brian_convo.id)
   end
 
   let!(:linus_complaint) do
-    create(
-      :cx_complaint,
-      creator_id: admin.id,
-      conversation_id: linus_convo.id,
-      user_id: linus.id
-    )
+    create(:cx_complaint, creator_id: admin.id, conversation_id: linus_convo.id)
   end
 
   let!(:brick_complaint) do
-    create(
-      :cx_complaint,
-      creator_id: admin.id,
-      conversation_id: brick_convo.id,
-      user_id: brick.id
+    create(:cx_complaint, creator_id: admin.id, conversation_id: brick_convo.id)
+  end
+
+  let!(:user_complaint1) do
+    brian_complaint.user_complaints.create(
+      user_id: brian.id,
+      cx_complaint_id: brian_complaint.id
+    )
+  end
+
+  let!(:user_complaint2) do
+    linus_complaint.user_complaints.create(
+      user_id: linus.id,
+      cx_complaint_id: linus_complaint.id
+    )
+  end
+
+  let!(:user_complaint3) do
+    brick_complaint.user_complaints.create(
+      user_id: brick.id,
+      cx_complaint_id: brick_complaint.id
     )
   end
 
@@ -95,17 +101,21 @@ describe Resolvers::Admin::CxComplaints do
 
       context 'fuzzy search' do
         it 'finds cx_complaints that match by PfmUser#first_name' do
-          expect(subject.resolve(search: 'Brian')).to eq [brian_complaint]
+          expect(
+            subject.resolve(search: 'Brian')
+          ).to contain_exactly brian_complaint
         end
 
         it 'finds cx_complaints that match by PfmUser#last_name' do
-          expect(subject.resolve(search: 'linus')).to eq [linus_complaint]
+          expect(
+            subject.resolve(search: 'linus')
+          ).to contain_exactly linus_complaint
         end
 
         it 'finds cx_complaints that match by PfmUser#email' do
-          expect(subject.resolve(search: 'brick@channel5news')).to eq [
-               brick_complaint
-             ]
+          expect(
+            subject.resolve(search: 'brick@channel5news')
+          ).to contain_exactly brick_complaint
         end
       end
     end

@@ -12,19 +12,13 @@
 #  status               :string           not null
 #  sub_tag              :string           not null
 #  tag                  :string           not null
-#  user_ids             :text             default([]), not null, is an Array
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
 #  conversation_id      :integer          not null
 #  creator_id           :integer          not null
-#  user_id              :integer          not null
-#
-# Indexes
-#
-#  index_cx_complaints_on_user_ids  (user_ids) USING gin
 #
 class CxComplaint < ApplicationRecord
   belongs_to :creator, polymorphic: true
   belongs_to :conversation, optional: true
-  belongs_to :user
+  has_many :user_complaints
 end

@@ -33,7 +33,7 @@ module Resolvers
               .where(pfm_user_id: pfm_user_ids)
               .or(::User.where(id: user_ids))
 
-          ::CxComplaint.where(user_id: users.map { |u| u.id })
+          complaints = users.flat_map { |u| u.cx_complaints }
         else
           ::CxComplaint.all
         end

@@ -45,29 +45,35 @@ describe Resolvers::Admin::CxComplaint do
   let!(:brick_convo) { convo3.user_conversations.create(user: brick) }
 
   let!(:brian_complaint) do
-    create(
-      :cx_complaint,
-      creator_id: admin.id,
-      conversation_id: brian_convo.id,
-      user_id: brian.id
-    )
+    create(:cx_complaint, creator_id: admin.id, conversation_id: brian_convo.id)
   end
 
   let!(:linus_complaint) do
-    create(
-      :cx_complaint,
-      creator_id: admin.id,
-      conversation_id: linus_convo.id,
-      user_id: linus.id
-    )
+    create(:cx_complaint, creator_id: admin.id, conversation_id: linus_convo.id)
   end
 
   let!(:brick_complaint) do
-    create(
-      :cx_complaint,
-      creator_id: admin.id,
-      conversation_id: brick_convo.id,
-      user_id: brick.id
+    create(:cx_complaint, creator_id: admin.id, conversation_id: brick_convo.id)
+  end
+
+  let!(:user_complaint1) do
+    brian_complaint.user_complaints.create(
+      user_id: brian.id,
+      cx_complaint_id: brian_complaint.id
+    )
+  end
+
+  let!(:user_complaint2) do
+    linus_complaint.user_complaints.create(
+      user_id: linus.id,
+      cx_complaint_id: linus_complaint.id
+    )
+  end
+
+  let!(:user_complaint3) do
+    brick_complaint.user_complaints.create(
+      user_id: brick.id,
+      cx_complaint_id: brick_complaint.id
     )
   end
 
