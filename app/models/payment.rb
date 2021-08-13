@@ -2,7 +2,7 @@ class Payment
   include ActiveModel::Model
   attr_accessor :payment
 
-  delegate :amount_in_cents, to: :payment
+  delegate :amount_in_cents, :id, to: :payment
 
   def to_h
     {

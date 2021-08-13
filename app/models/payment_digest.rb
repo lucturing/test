@@ -43,6 +43,10 @@ class PaymentDigest < ApplicationRecord
            source_type: Transfer.name,
            source: :payment
 
+  def add_to_digest(payment)
+    payment_digest_objects.create(payment: payment)
+  end
+
   def payments
     (bill_payments + transfers)
       .sort_by(&:created_at)

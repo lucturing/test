@@ -68,7 +68,8 @@ FactoryBot.define do
           :bill_counterparty,
           creator: creator,
           street_address_1: '123 Main St.',
-          account: creator.main_account
+          account: creator.main_account,
+          tp_id: SecureRandom.hex
         )
       end
     end
