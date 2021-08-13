@@ -7,7 +7,7 @@
 #  cx_lead              :string
 #  date_of_complaint    :date             not null
 #  description          :text             not null
-#  raised_to_compliance :boolean          not null
+#  raised_to_compliance :boolean          default(FALSE), not null
 #  resolution           :text             not null
 #  status               :string           not null
 #  sub_tag              :string           not null

@@ -85,6 +85,7 @@ describe Resolvers::Admin::CxComplaint do
   describe '#resolve' do
     it 'requires arguments' do
       expect { subject.resolve }.to raise_error ArgumentError
+      expect { subject.resolve(id: brick_complaint.id) }.to_not raise_error
     end
 
     context 'without an authenticated admin' do
