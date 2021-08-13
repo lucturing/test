@@ -11,7 +11,7 @@ module Types
     class FundsTransferType < BaseObject
       field :counterparty_count, Integer, null: false
       field :checks, [BillPaymentType], null: false
-      field :ach, [TransferType], null: false
+      field :ach, [TransferType], null: false #could _technically_ contain wires, but since we're only migrating Miser to FBO this won't happen
       field :transfers, [TransferType], null: false
       field :outstanding_partner_transfers, [TransferType], null: false
       field :moved_partner_transfers, [TransferType], null: false

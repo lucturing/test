@@ -51,6 +51,38 @@ RSpec.describe Transfers::Updater do
       end
     end
 
+    context 'for a wire' do
+      let(:wire_cp) do
+        create(:counterparty, :wire, creator: account.users.first)
+      end
+      let(:transfer) do
+        create(
+          :transfer,
+          creator: user,
+          from: account,
+          to: wire_cp,
+          amount_in_cents: 50_000,
+          tp_id: 'wire_123'
+        )
+      end
+
+      it 'asks the wire api for data and returns it' do
+        expect(transfer.vault_client.wire_api).to receive(:get)
+          .with(id: transfer.tp_id)
+          .and_return(
+            OpenStruct.new(
+              data:
+                OpenStruct.new(id: transfer.tp_id, status: 'sent', error: nil)
+            )
+          )
+        expect(subject.treasury_data).to eq OpenStruct.new(
+             id: transfer.tp_id,
+             status: 'sent',
+             error: nil
+           )
+      end
+    end
+
     context 'for an external book' do
       let(:account2) { create(:account) }
       let(:transfer) do
@@ -65,23 +97,19 @@ RSpec.describe Transfers::Updater do
       end
 
       it 'asks the book api for data and returns it' do
-        expect(transfer.vault_client.book_api).to receive(:get).with(
-          id: transfer.tp_id
-        ).and_return OpenStruct.new(
-                                                           data:
-                                                             OpenStruct.new(
-                                                               id:
-                                                                 transfer.tp_id,
-                                                               effective_date:
-                                                                 3
-                                                                   .days
-                                                                   .from_now
-                                                                   .to_date
-                                                                   .iso8601,
-                                                               status: 'sent',
-                                                               error: nil
-                                                             )
-                                                         )
+        expect(transfer.vault_client.book_api).to receive(:get)
+          .with(id: transfer.tp_id)
+          .and_return(
+            OpenStruct.new(
+              data:
+                OpenStruct.new(
+                  id: transfer.tp_id,
+                  effective_date: 3.days.from_now.to_date.iso8601,
+                  status: 'sent',
+                  error: nil
+                )
+            )
+          )
         expect(subject.treasury_data).to eq OpenStruct.new(
              id: transfer.tp_id,
              effective_date: 3.days.from_now.to_date.iso8601,

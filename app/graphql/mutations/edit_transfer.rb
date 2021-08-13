@@ -53,7 +53,7 @@ module Mutations
                 errors: [
                   error_response(
                     'amount_in_cents',
-                    "This ACH will exceed your $#{
+                    "This transfer will exceed your $#{
                       cents_to_dollars xfer.daily_transfer_limit
                     } daily limit. Change the send date or lower the amount."
                   )

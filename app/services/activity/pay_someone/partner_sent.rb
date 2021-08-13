@@ -30,7 +30,11 @@ module Activity
       end
 
       def payment_type
-        payment.is_a?(Transfer) ? 'An ACH' : 'A check'
+        if payment.is_a?(Transfer)
+          payment.wire? ? 'A wire' : 'An ACH'
+        else
+          'A check'
+        end
       end
     end
   end

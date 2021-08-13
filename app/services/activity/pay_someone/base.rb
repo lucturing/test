@@ -21,7 +21,11 @@ module Activity
       end
 
       def payment_type
-        payment.is_a?(Transfer) ? 'ACH' : 'check'
+        if payment.is_a?(Transfer)
+          payment.wire? ? 'wire' : 'ACH'
+        elsif payment.is_a?(BillPayment)
+          'check'
+        end
       end
 
       def recipient

@@ -120,6 +120,54 @@ RSpec.describe Transactions::Upserter do
       end
     end
 
+    context 'from a wire transfer' do
+      let(:data) do
+        {
+          ach_id: nil,
+          amount: '1975.00',
+          balance: '256147.27',
+          book_id: nil,
+          check_id: 'ck-123',
+          check_number: '123',
+          date: '2021-05-09',
+          desc: 'its a wire',
+          fingerprint: SecureRandom.hex,
+          id: 'mtx_113333abcd',
+          summary: 'wier',
+          type: 'charge',
+          wire: 'standard',
+          wire_id: 'wr-123',
+          billpay_payment_id: nil,
+          type_source: 'wire'
+        }
+      end
+      let(:wire_cp) do
+        create(:counterparty, :wire, creator: account.users.first)
+      end
+      let!(:xfer) do
+        create(
+          :transfer,
+          from: account,
+          to: wire_cp,
+          amount_in_cents: 197_500,
+          creator: account.users.first,
+          tp_id: data[:wire_id]
+        )
+      end
+
+      it 'stores the transfer association' do
+        tran = subject.process
+        expect(tran.transfer_id).to eq xfer.id
+        expect(tran.goal_id).to eq nil
+      end
+
+      it 'runs the transfer disburser' do
+        expect(Transfers::Disburser).to receive(:new).and_call_original
+        expect_any_instance_of(Transfers::Disburser).to receive(:process)
+        subject.process
+      end
+    end
+
     context 'from a book transfer' do
       let(:data) do
         {
