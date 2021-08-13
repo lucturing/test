@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::DigestAssigner do
-  let(:user) { create(:user, :with_account) }
+  let(:user) { create(:user, :with_partner, :with_account) }
   let(:transfer) do
     create(
       :transfer,
@@ -56,14 +56,19 @@ RSpec.describe Transfers::DigestAssigner do
         )
       end
 
-      it 'creates a digest and assigns the transfer to it' do
-        expect { subject.process }.to change(PaymentDigest, :count).by(1)
-        expect(subject.payment_digest.payments.map(&:id)).to eq [transfer.id]
-        expect(subject.payment_digest.user).to eq user
-        expect(subject.payment_digest.process_date).to eq transfer.process_on
+      it 'creates a digest per account user and assigns the transfer to it' do
+        expect { subject.process }.to change(PaymentDigest, :count).by(2)
+
+        expect(user.payment_digests.flat_map(&:payments).map(&:to_h)).to eq [
+             Payment.new(payment: transfer).to_h
+           ]
+
+        expect(
+          user.partner.payment_digests.flat_map(&:payments).map(&:to_h)
+        ).to eq [Payment.new(payment: transfer).to_h]
       end
 
-      it 'appends the transfer id to an existing digest' do
+      it 'appends the transfer id to existing digests' do
         digest = PaymentDigest.create(process_date: Date.current, user: user)
         expect { subject.process }.to_not change(TransferDigest, :count)
         expect(digest.reload.payments.map(&:id)).to eq [transfer.id]

@@ -15,21 +15,8 @@ module BillPayments
 
       if bill_payment.autopay? &&
            bill_payment.context == PaySomeone::Query::BILL_CONTEXT
-        add_to_payment_digests
+        bill_payment.add_to_payment_digest
       end
-    end
-
-    private
-
-    def add_to_payment_digests
-      bill_payment
-        .account
-        .users
-        .each do |u|
-          PaymentDigest
-            .find_or_create_by(user: u, process_date: bill_payment.send_date)
-            .add_to_digest(bill_payment)
-        end
     end
   end
 end
