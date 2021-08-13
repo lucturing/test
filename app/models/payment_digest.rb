@@ -43,6 +43,15 @@ class PaymentDigest < ApplicationRecord
            source_type: Transfer.name,
            source: :payment
 
+  scope :undelivered, -> { where(delivered_at: nil) }
+
+  def self.enqueue_ready_for_delivery
+    undelivered
+      .where(process_date: Date.current)
+      .pluck(:id)
+      .map { |id| Mailers::TransferDigestMailerJob.perform_later(id: id) }
+  end
+
   def add_to_digest(payment)
     payment_digest_objects.create(payment: payment)
   end
@@ -51,5 +60,11 @@ class PaymentDigest < ApplicationRecord
     (bill_payments + transfers)
       .sort_by(&:created_at)
       .map { |payment| Payment.new(payment: payment) }
+  end
+
+  def deliver
+    return false if delivered_at
+    TransferMailer.digest(digest: self).deliver if payments.present?
+    update(delivered_at: Time.current)
   end
 end
