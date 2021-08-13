@@ -26,7 +26,8 @@ module Transfers
     private
 
     def immediate?
-      transfer.internal_book? || transfer.external_book?
+      transfer.internal_book? || transfer.external_book? ||
+        transfer.to_type == 'Counterparty'
     end
 
     def processing_days
