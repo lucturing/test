@@ -49,11 +49,7 @@ class PaymentDigest < ApplicationRecord
     undelivered
       .where(process_date: Date.current)
       .pluck(:id)
-      .map { |id| Mailers::TransferDigestMailerJob.perform_later(id: id) }
-  end
-
-  def add_to_digest(payment)
-    payment_digest_objects.create(payment: payment)
+      .map { |id| Mailers::PaymentDigestMailerJob.perform_later(id: id) }
   end
 
   def payments

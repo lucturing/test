@@ -11,7 +11,7 @@ module BillPayments
       # We need to ensure the ledger of payment is updated for the parent bill
 
       bill_payment.bill&.create_upcoming_payments
-      bill_payment.update(tp_status: 'sent') if bill_payment.autopay?
+      bill_payment.update(tp_status: 'sent') unless bill_payment.autopay?
 
       if bill_payment.autopay? &&
            bill_payment.context == PaySomeone::Query::BILL_CONTEXT

@@ -92,12 +92,10 @@ RSpec.describe Transfer, type: :model do
     )
   end
 
-  context 'lol', :focus do
-    it_behaves_like(
-      'a payment_digestable model',
-      paysomeone_context: PaySomeone::Query::CONTEXT
-    )
-  end
+  it_behaves_like(
+    'a payment_digestable model',
+    paysomeone_context: PaySomeone::Query::CONTEXT
+  )
 
   describe '#ensure_provider_is_set' do
     it 'is called on create' do

@@ -55,6 +55,7 @@ FactoryBot.define do
     amount_in_cents { 100 }
     memo { 'MyString' }
     association(:creator, factory: :user)
+    association(:account)
     from { create :account }
     bill_counterparty do
       create :bill_counterparty, creator: creator, account: from

@@ -51,6 +51,7 @@
 #  index_bill_payments_on_will_deliver                (will_deliver)
 #
 require 'rails_helper'
+require 'support/shared_examples/a_payment_digestable_model'
 
 RSpec.describe BillPayment, type: :model do
   let(:account) { create(:account) }
@@ -77,6 +78,11 @@ RSpec.describe BillPayment, type: :model do
     )
   end
   let!(:bp) { bill.bill_payments.first }
+
+  it_behaves_like(
+    'a payment_digestable model',
+    paysomeone_context: PaySomeone::Query::BILL_CONTEXT
+  )
 
   describe '.enqueue_eligible_for_processing' do
     let!(:bp2) do
