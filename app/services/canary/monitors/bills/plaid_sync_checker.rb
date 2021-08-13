@@ -41,14 +41,11 @@ module Canary
         end
 
         def check_that_theres_not_too_many_payments
-          futures =
-            bill.bill_payments.where(
-              due_date: Date.current..1.month.from_now.to_date
-            )
+          futures = bill.bill_payments.where('due_date > ?', 1.day.from_now)
 
           return if futures.count <= 1
 
-          log 'Liability Bill has too many payments in the next month'
+          log "Liability Bill #{bill.id} has too many payments in the next month"
         end
 
         def check_that_its_tracking
@@ -57,7 +54,7 @@ module Canary
 
           return if future_synced_payments.present?
 
-          log 'Liability Bill has not populated a future payment'
+          log "Liability Bill #{bill.id} has not populated a future payment"
         end
 
         def check_that_its_syncing
@@ -69,7 +66,7 @@ module Canary
 
           return if past_untracked_payments.count < 2
 
-          log 'Liability Bill has too many unsynced bill payments'
+          log "Liability Bill #{bill.id} has too many unsynced bill payments"
         end
       end
     end
