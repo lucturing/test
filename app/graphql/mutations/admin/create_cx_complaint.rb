@@ -1,0 +1,94 @@
+module Mutations
+  module Admin
+    class CreateCxComplaint < BaseMutation
+      description 'Create a cx complaint'
+
+      argument :creator_id, ID, required: true
+      argument :cx_clead, String, required: false
+      argument :conversation_id, ID, required: true
+      argument :date_of_complaint, GraphQL::Types::ISO8601Date, required: true
+      argument :description, String, required: true
+      argument :resolution, String, required: true
+      argument :status, String, required: true
+      argument :tag, String, required: true
+      argument :sub_tag, String, required: true
+      argument :user_ids, [ID], required: true
+
+      field :cx_complaint, Types::AdminCxComplaintType, null: true
+      field :errors, [Types::ErrorType], null: true
+
+      def resolve(
+        user_ids:,
+        conversation_id:,
+        creator_id:,
+        date_of_complaint:,
+        description:,
+        resolution:,
+        tag:,
+        sub_tag:,
+        status:,
+        cx_lead: nil
+      )
+        unless current_admin
+          return(
+            OpenStruct.new(
+              cx_complaint: nil,
+              errors: [error_response('admin', 'must be signed in')]
+            )
+          )
+        end
+
+        users = [User.find_by(id: user_ids.first)]
+
+        unless users
+          return(
+            OpenStruct.new(
+              cx_complaint: nil,
+              errors: [error_response('users', 'could not be found')]
+            )
+          )
+        end
+
+        conversation = Conversation.find_by(id: conversation_id)
+        if conversation_id && !conversation
+          return(
+            OpenStruct.new(
+              cx_complaint: nil,
+              errors: [error_response('conversation_id', 'could not be found')]
+            )
+          )
+        end
+
+        complaint =
+          CxComplaint.create(
+            creator_id: creator_id,
+            date_of_complaint: date_of_complaint,
+            description: description,
+            resolution: resolution,
+            tag: tag,
+            sub_tag: sub_tag,
+            status: status,
+            cx_lead: cx_lead
+          )
+
+        unless complaint
+          return(
+            OpenStruct.new(
+              cx_complaint: nil,
+              errors: [error_response('complaint', 'could not be created')]
+            )
+          )
+        end
+
+        users.map do |user|
+          complaint.user_complaints.create(
+            user_id: user.id,
+            cx_complaint_id: complaint.id
+          )
+        end
+
+        OpenStruct.new(cx_complaint: complaint, errors: [])
+      end
+    end
+  end
+end
