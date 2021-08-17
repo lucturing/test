@@ -236,7 +236,7 @@ class Admin::MailController < AdminController
                   type: 'Wire',
                   memo: 'Thanks ma',
                   send_date: Date.current,
-                  est_arrival_date:
+                  estimated_arrival_dates:
                     OpenStruct.new(from: Date.current, to: Date.current + 1.day)
                 ),
                 OpenStruct.new(
@@ -246,7 +246,7 @@ class Admin::MailController < AdminController
                   type: 'ACH',
                   memo: 'For tolerating me',
                   send_date: Date.current,
-                  est_arrival_date:
+                  estimated_arrival_dates:
                     OpenStruct.new(
                       from: Date.current + 2.days,
                       to: Date.current + 3.days

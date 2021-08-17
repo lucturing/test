@@ -25,4 +25,4 @@ p
   br
   span{style="font-weight:500;"} Est arrival date:
   span
-    |  #{payment.est_arrival_date.to&.strftime('%m/%d/%Y')}—#{payment.est_arrival_date.from&.strftime('%m/%d/%Y')}    
+    |  #{payment.estimated_arrival_dates.to&.strftime('%m/%d/%Y')}—#{payment.estimated_arrival_dates.from&.strftime('%m/%d/%Y')}    
