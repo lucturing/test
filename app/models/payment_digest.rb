@@ -60,7 +60,7 @@ class PaymentDigest < ApplicationRecord
 
   def deliver
     return false if delivered_at
-    TransferMailer.digest(digest: self).deliver if payments.present?
+    PaysomeoneMailer.digest(digest: self).deliver if payments.present?
     update(delivered_at: Time.current)
   end
 end
