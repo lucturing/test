@@ -58,11 +58,12 @@ module Counterparties
             id: cp.id
           },
           location: "#{self.class.name}#copy_counterparty",
-          message: 'TP didnt respond with ACH data for existing counterparty'
+          message: 'TP didnt respond with data for existing counterparty'
         )
         return false
       end
 
+      #  TODO: Handle wire counterparties as well
       ach_data = OpenStruct.new(data.ach)
 
       (bank_clients - [key_to_query.client]).map do |client|
