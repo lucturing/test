@@ -2,10 +2,10 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::Admin::CreateCxComplaint do
-  let!(:admin) { create(:admin) }
-  let!(:account) { create(:account) }
+  let(:admin) { create(:admin) }
+  let(:account) { create(:account) }
   let!(:primary_user) { account.users.first }
-  let!(:secondary_user) { account.users.last }
+  let(:secondary_user) { account.users.last }
 
   let!(:convo) { create(:conversation) }
   let!(:user_conversation) do
@@ -17,11 +17,12 @@ describe Mutations::Admin::CreateCxComplaint do
     described_class.new(object: nil, context: context, field: nil)
   end
 
-  let(:resolve) do
-    subject.resolve(
+  let(:params) do
+    OpenStruct.new(
       user_ids: [primary_user.id, secondary_user.id],
       creator_id: admin.id,
-      conversation_id: convo.id,
+      creator_type: 'Admin',
+      conversation_id: user_conversation.id,
       date_of_complaint: Date.current,
       description: 'description',
       resolution: 'resolution',
@@ -32,9 +33,45 @@ describe Mutations::Admin::CreateCxComplaint do
     )
   end
 
+  let(:resolve) do
+    subject.resolve(
+      user_ids: params.user_ids,
+      creator_id: params.creator_id,
+      creator_type: params.creator_type,
+      conversation_id: params.conversation_id,
+      date_of_complaint: params.date_of_complaint,
+      description: params.description,
+      resolution: params.resolution,
+      tag: params.tag,
+      sub_tag: params.sub_tag,
+      status: params.status,
+      cx_lead: params.cx_lead
+    )
+  end
+
+  let(:complaint) do
+    build(
+      :cx_complaint,
+      creator_id: params.admin_id,
+      creator_type: params.creator_type,
+      conversation_id: params.conversation_id,
+      creator_id: params.creator_id,
+      creator_type: params.creator_type,
+      conversation_id: params.conversation_id,
+      date_of_complaint: params.date_of_complaint,
+      description: params.description,
+      resolution: params.resolution,
+      tag: params.tag,
+      sub_tag: params.sub_tag,
+      status: params.status,
+      cx_lead: params.cx_lead
+    )
+  end
+
   describe '#resolve' do
     it 'requires arguments' do
       expect { subject.resolve }.to raise_error ArgumentError
+      expect { resolve }.to_not raise_error
     end
 
     context 'without an authenticated admin' do
@@ -44,6 +81,25 @@ describe Mutations::Admin::CreateCxComplaint do
              cx_complaint: nil,
              errors: [path: %w[attributes admin], message: 'must be signed in']
            )
+      end
+    end
+
+    context 'with an authenticated admin' do
+      it 'returns the newnly created cx complaint' do
+        expect(resolve.cx_complaint).to have_attributes(
+          creator_id: complaint.creator_id,
+          conversation_id: complaint.conversation_id,
+          creator_id: complaint.creator_id,
+          creator_type: complaint.creator_type,
+          conversation_id: complaint.conversation_id,
+          date_of_complaint: complaint.date_of_complaint,
+          description: complaint.description,
+          resolution: complaint.resolution,
+          tag: complaint.tag,
+          sub_tag: complaint.sub_tag,
+          status: complaint.status,
+          cx_lead: complaint.cx_lead
+        )
       end
     end
   end

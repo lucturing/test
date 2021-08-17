@@ -6,6 +6,7 @@ module Mutations
       argument :creator_id, ID, required: true
       argument :cx_clead, String, required: false
       argument :conversation_id, ID, required: true
+      argument :creator_type, String, required: true
       argument :date_of_complaint, GraphQL::Types::ISO8601Date, required: true
       argument :description, String, required: true
       argument :resolution, String, required: true
@@ -21,6 +22,7 @@ module Mutations
         user_ids:,
         conversation_id:,
         creator_id:,
+        creator_type:,
         date_of_complaint:,
         description:,
         resolution:,
@@ -62,6 +64,8 @@ module Mutations
         complaint =
           CxComplaint.create(
             creator_id: creator_id,
+            creator_type: creator_type,
+            conversation_id: conversation_id,
             date_of_complaint: date_of_complaint,
             description: description,
             resolution: resolution,
@@ -80,10 +84,19 @@ module Mutations
           )
         end
 
-        users.map do |user|
-          complaint.user_complaints.create(
-            user_id: user.id,
-            cx_complaint_id: complaint.id
+        if complaint.save!
+          users.map do |user|
+            complaint.user_complaints.create(
+              user_id: user.id,
+              cx_complaint_id: complaint.id
+            )
+          end
+        else
+          return(
+            OpenStruct.new(
+              cx_complaint: nil,
+              errors: [error_response('complaint', 'could not be created')]
+            )
           )
         end
 
