@@ -92,7 +92,6 @@ module Mutations
             )
           end
         else
-          # complaint.destroy
           return(
             OpenStruct.new(
               cx_complaint: nil,
