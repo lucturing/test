@@ -37,8 +37,8 @@ container{style="background-color: #F8F8F8;"}
               | <img height="16px" width="16px" style="display: inline-block" src="https://zeta-site-assets.s3.us-east-2.amazonaws.com/emoji/right-arrow.png" /> 
               | </span>
               | Opt-into this new account: 
-            | While our banking partner (LendingClub) and zero monthly fees are not changing, this upgrade does 
-            | require you to opt-into a new account structure. You can
+            | While our zero monthly fees are not changing, you will be issued a new accout number 
+            | so this upgrade does require you to opt in to a new account structure. You can 
             a<[href="#{@cta_url}"] do that today in less than 2 minutes here!
         li 
           p 
@@ -68,7 +68,8 @@ container{style="background-color: #F8F8F8;"}
         | If you want to keep using Zeta Joint Cards you'll need to opt into the new account. To ensure a smooth transition, please opt-in by #{@cutoff_date.to_s(:long_ordinal)}. 
         | Have other questions? We've included some more 
         a<>[href="https://www.askzeta.com/help/upgrade"] background info and FAQs here 
-        | or feel free to reach out to 
+        | including why we chose our new partner, Piermont Bank. 
+        | As always, feel free to reach out to 
         | your Zeta Concierge (within the app) for assistance with any of your needs as you upgrade. 
       
 
