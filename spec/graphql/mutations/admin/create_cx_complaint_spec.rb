@@ -101,6 +101,107 @@ describe Mutations::Admin::CreateCxComplaint do
           cx_lead: complaint.cx_lead
         )
       end
+
+      context 'with invalid arguments it returns the error' do
+        it 'users could not be found' do
+          expect(
+            subject.resolve(
+              user_ids: [nil, secondary_user.id],
+              creator_id: params.creator_id,
+              creator_type: params.creator_type,
+              conversation_id: params.conversation_id,
+              date_of_complaint: params.date_of_complaint,
+              description: params.description,
+              resolution: params.resolution,
+              tag: params.tag,
+              sub_tag: params.sub_tag,
+              status: params.status,
+              cx_lead: params.cx_lead
+            )
+          ).to eq OpenStruct.new(
+               cx_complaint: nil,
+               errors: [
+                 path: %w[attributes users],
+                 message: 'could not be found'
+               ]
+             )
+        end
+
+        it 'conversation could not be found' do
+          expect(
+            subject.resolve(
+              user_ids: params.user_ids,
+              creator_id: params.creator_id,
+              creator_type: params.creator_type,
+              conversation_id: 983_928,
+              date_of_complaint: params.date_of_complaint,
+              description: params.description,
+              resolution: params.resolution,
+              tag: params.tag,
+              sub_tag: params.sub_tag,
+              status: params.status,
+              cx_lead: params.cx_lead
+            )
+          ).to eq OpenStruct.new(
+               cx_complaint: nil,
+               errors: [
+                 path: %w[attributes conversation],
+                 message: 'could not be found'
+               ]
+             )
+        end
+      end
+    end
+  end
+
+  describe 'integration' do
+    let(:query_string) { <<-GRAPHQL }
+        mutation adminCreateCxComplaint($input: CreateCxComplaintInput!) {
+          adminCreateCxComplaint(input: $input) {
+            cxComplaint {
+              id
+              description
+              resolution
+              status
+            }
+            errors {
+              path
+              message
+            }
+          }
+        }
+      GRAPHQL
+
+    context 'adminCreateCxComplaint type' do
+      let(:response) do
+        mutation(
+          query_string,
+          variables: {
+            input: {
+              user_ids: params.user_ids,
+              creator_id: params.creator_id,
+              creator_type: params.creator_type,
+              conversation_id: params.conversation_id,
+              date_of_complaint: params.date_of_complaint,
+              description: params.description,
+              resolution: params.resolution,
+              tag: params.tag,
+              sub_tag: params.sub_tag,
+              status: params.status,
+              cx_lead: params.cx_lead
+            }
+          },
+          context: {
+            current_admin: admin
+          }
+        )
+      end
+
+      it 'should return the expected response' do
+        new_complaint = response.data
+        binding.pry
+        expect(new_complaint['errors']).to eq []
+      end
     end
   end
 end

@@ -40,9 +40,9 @@ module Mutations
           )
         end
 
-        users = [User.find_by(id: user_ids.first)]
+        users = user_ids.map { |id| User.find_by(id: id) }
 
-        unless users
+        if users.include?(nil)
           return(
             OpenStruct.new(
               cx_complaint: nil,
@@ -56,7 +56,7 @@ module Mutations
           return(
             OpenStruct.new(
               cx_complaint: nil,
-              errors: [error_response('conversation_id', 'could not be found')]
+              errors: [error_response('conversation', 'could not be found')]
             )
           )
         end
@@ -92,6 +92,7 @@ module Mutations
             )
           end
         else
+          # complaint.destroy
           return(
             OpenStruct.new(
               cx_complaint: nil,

@@ -102,6 +102,8 @@ class Types::MutationType < Types::BaseObject
   field :admin_create_conversation,
         mutation: Mutations::Admin::AdminCreateConversation
   field :admin_create_cx_email, mutation: Mutations::Admin::CreateCxEmail
+  field :admin_create_cx_complaint,
+        mutation: Mutations::Admin::CreateCxComplaint
   field :admin_create_limit_restriction,
         mutation: Mutations::Admin::CreateLimitRestriction
   field :admin_create_note, mutation: Mutations::Admin::CreateAdminNote
