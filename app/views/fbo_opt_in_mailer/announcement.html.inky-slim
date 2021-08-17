@@ -37,7 +37,7 @@ container{style="background-color: #F8F8F8;"}
               | <img height="16px" width="16px" style="display: inline-block" src="https://zeta-site-assets.s3.us-east-2.amazonaws.com/emoji/right-arrow.png" /> 
               | </span>
               | Opt-into this new account: 
-            | While our zero monthly fees are not changing, you will be issued a new accout number 
+            | While our zero monthly fees are not changing, you will be issued a new account number 
             | so this upgrade does require you to opt in to a new account structure. You can 
             a<[href="#{@cta_url}"] do that today in less than 2 minutes here!
         li 
