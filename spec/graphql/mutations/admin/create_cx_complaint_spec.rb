@@ -23,7 +23,7 @@ describe Mutations::Admin::CreateCxComplaint do
       creator_id: admin.id,
       creator_type: 'Admin',
       conversation_id: user_conversation.id,
-      date_of_complaint: Date.current,
+      date_of_complaint: '2021-06-01',
       description: 'description',
       resolution: 'resolution',
       tag: 'tag',
@@ -160,6 +160,9 @@ describe Mutations::Admin::CreateCxComplaint do
           adminCreateCxComplaint(input: $input) {
             cxComplaint {
               id
+              conversationId
+              creatorId
+              dateOfComplaint
               description
               resolution
               status
@@ -187,8 +190,7 @@ describe Mutations::Admin::CreateCxComplaint do
               resolution: params.resolution,
               tag: params.tag,
               sub_tag: params.sub_tag,
-              status: params.status,
-              cx_lead: params.cx_lead
+              status: params.status
             }
           },
           context: {
@@ -198,9 +200,16 @@ describe Mutations::Admin::CreateCxComplaint do
       end
 
       it 'should return the expected response' do
-        new_complaint = response.data
-        binding.pry
-        expect(new_complaint['errors']).to eq []
+        new_complaint_obj = response.data['adminCreateCxComplaint']
+        expect(new_complaint_obj['errors']).to eq []
+        cx_complaint = new_complaint_obj['cxComplaint']
+        expect(cx_complaint['conversationId']).to eq complaint.conversation_id
+             .to_s
+        expect(cx_complaint['dateOfComplaint'].to_date).to eq complaint
+             .date_of_complaint
+        expect(cx_complaint['resolution']).to eq complaint.resolution
+        expect(cx_complaint['description']).to eq complaint.description
+        expect(cx_complaint['status']).to eq complaint.status
       end
     end
   end
