@@ -59,6 +59,7 @@
 #
 
 class Transfer < ApplicationRecord
+  include PaymentDigestable
   include Transferrable
   include Migratable
 

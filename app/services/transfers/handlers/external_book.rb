@@ -110,8 +110,7 @@ module Transfers
             )
           elsif response.status == 500
             ErrorLog.create(
-              location:
-                'Transfers::Handlers::AccountAndCounterparty#handle_response',
+              location: "#{self.class.name}#handle_response",
               message: 'ACH could not be submitted',
               data: response,
               source: transfer
@@ -121,8 +120,7 @@ module Transfers
                   )
           else
             ErrorLog.create(
-              location:
-                'Transfers::Handlers::AccountAndCounterparty#handle_response',
+              location: "#{self.class.name}#handle_response",
               message: 'ACH could not be submitted - will retry',
               data: response,
               source: transfer

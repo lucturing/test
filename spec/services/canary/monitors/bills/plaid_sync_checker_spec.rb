@@ -40,7 +40,8 @@ RSpec.describe Canary::Monitors::Bills::PlaidSyncChecker do
         er = ErrorLog.last
         expect(er).to have_attributes(
           source: bill,
-          message: 'Liability Bill has not populated a future payment',
+          message:
+            "Liability Bill #{bill.id} has not populated a future payment",
           location: 'Canary::Monitors::Bills::PlaidSyncChecker',
           data: {
             'id' => bill.id
@@ -68,12 +69,12 @@ RSpec.describe Canary::Monitors::Bills::PlaidSyncChecker do
       before do
         bill
         bp = bill.bill_payments.first
+
         bp2 = bp.dup
-        bp2.due_date -= 1.month
-        bp2.save!
+        bp2.update!(source_synced_at: nil, due_date: 1.month.ago)
+
         bp3 = bp2.dup
-        bp3.due_date -= 1.month
-        bp3.save!
+        bp3.update!(source_synced_at: nil, due_date: 2.months.ago)
       end
 
       it 'records an error' do
@@ -81,7 +82,8 @@ RSpec.describe Canary::Monitors::Bills::PlaidSyncChecker do
         er = ErrorLog.last
         expect(er).to have_attributes(
           source: bill,
-          message: 'Liability Bill has too many unsynced bill payments',
+          message:
+            "Liability Bill #{bill.id} has too many unsynced bill payments",
           location: 'Canary::Monitors::Bills::PlaidSyncChecker',
           data: {
             'id' => bill.id
@@ -95,8 +97,9 @@ RSpec.describe Canary::Monitors::Bills::PlaidSyncChecker do
         bill
         bp = bill.bill_payments.first
         bp2 = bp.dup
-        bp2.due_date += 1.week
+        bp2.due_date += 1.day
         bp2.save!
+        bill.reload
       end
 
       it 'records an error' do
@@ -104,7 +107,8 @@ RSpec.describe Canary::Monitors::Bills::PlaidSyncChecker do
         er = ErrorLog.last
         expect(er).to have_attributes(
           source: bill,
-          message: 'Liability Bill has too many payments in the next month',
+          message:
+            "Liability Bill #{bill.id} has too many payments in the next month",
           location: 'Canary::Monitors::Bills::PlaidSyncChecker',
           data: {
             'id' => bill.id

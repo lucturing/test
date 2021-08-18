@@ -117,6 +117,7 @@ class User < ApplicationRecord
            dependent: :destroy
   has_many :user_complaints
   has_many :cx_complaints, through: :user_complaints
+  has_many :payment_digests
 
   %i[
     first_name

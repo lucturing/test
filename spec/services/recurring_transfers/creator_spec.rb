@@ -69,7 +69,7 @@ RSpec.describe RecurringTransfers::Creator do
              {
                field: 'amount_in_cents',
                error:
-                 'This ACH will exceed your $10,000.00 daily limit. Change the send date or lower the amount.'
+                 'This transfer will exceed your $10,000.00 daily limit. Change the send date or lower the amount.'
              }
            ]
       end

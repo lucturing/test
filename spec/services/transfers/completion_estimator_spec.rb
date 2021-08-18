@@ -27,6 +27,12 @@ RSpec.describe Transfers::CompletionEstimator do
       expect(subject.estimate).to eq process_on.beginning_of_day
     end
 
+    it 'returns the day of the process_on if the xfer is outgoing ach' do
+      xfer.from = account
+      xfer.to = counterparty
+      expect(subject.estimate).to eq process_on.beginning_of_day
+    end
+
     context 'when the transfer has an effective_date' do
       let(:xfer) do
         build(

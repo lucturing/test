@@ -63,7 +63,10 @@ FactoryBot.define do
     service { Transfer::DEFAULT_SEC_CODE }
     status { 'hold' }
     process_on { 1.day.from_now }
-    amount_in_cents { rand(1000..10_000) }
+    association(:creator, factory: :user)
+    association(:from, factory: :account)
+    association(:to, factory: :goal)
+    amount_in_cents { rand(100..10_000) }
 
     trait :wire do
       to { create(:counterparty, :wire, account: account) }

@@ -24,6 +24,14 @@ module Transfers
           else
             transfer.vault_client.book_api.get(id: transfer.tp_id)&.data
           end
+        elsif transfer.wire?
+          if HiddenTemple::Client.online?
+            # run this here just to make sure it doesnt error in code
+            transfer.vault_client.wire_api.get(id: transfer.tp_id)
+            OpenStruct.new(HiddenTemple::Wire.new(transfer: transfer).retrieve)
+          else
+            transfer.vault_client.wire_api.get(id: transfer.tp_id)&.data
+          end
         end
     end
 
@@ -35,7 +43,7 @@ module Transfers
       effective_date =
         if transfer.ach?
           data.effective_date
-        elsif transfer.external_book?
+        elsif transfer.external_book? || transfer.wire?
           transfer.created_at.to_date
         end
 

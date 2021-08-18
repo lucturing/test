@@ -177,6 +177,8 @@ module Transactions
           Transfer.find_by(tp_id: data.ach_id)
         elsif data.book_id
           Transfer.find_by(tp_id: data.book_id)
+        elsif data.wire_id
+          Transfer.find_by(tp_id: data.wire_id)
         else
           nil
         end

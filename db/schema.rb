@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_08_13_162927) do
+ActiveRecord::Schema.define(version: 2021_08_10_175508) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1065,6 +1065,26 @@ ActiveRecord::Schema.define(version: 2021_08_13_162927) do
     t.index ["to_id", "to_type"], name: "index_object_migrations_on_to_id_and_to_type", unique: true
   end
 
+  create_table "payment_digest_objects", force: :cascade do |t|
+    t.bigint "payment_digest_id", null: false
+    t.string "payment_type", null: false
+    t.bigint "payment_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["payment_digest_id"], name: "index_payment_digest_objects_on_payment_digest_id"
+    t.index ["payment_id", "payment_type", "payment_digest_id"], name: "index_payment_digest_objects_on_payment_and_digest", unique: true
+  end
+
+  create_table "payment_digests", force: :cascade do |t|
+    t.datetime "delivered_at"
+    t.date "process_date"
+    t.bigint "user_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["process_date", "user_id"], name: "index_payment_digests_on_process_date_and_user_id", unique: true
+    t.index ["user_id"], name: "index_payment_digests_on_user_id"
+  end
+
   create_table "pending_disbursements", force: :cascade do |t|
     t.integer "tran_id", null: false
     t.integer "transfer_id"
@@ -1676,6 +1696,7 @@ ActiveRecord::Schema.define(version: 2021_08_13_162927) do
 
   add_foreign_key "account_teams", "accounts"
   add_foreign_key "account_teams", "teams"
+  add_foreign_key "payment_digests", "users"
   add_foreign_key "team_memberships", "teams"
   add_foreign_key "team_memberships", "users"
   add_foreign_key "teams", "users", column: "creator_id"
