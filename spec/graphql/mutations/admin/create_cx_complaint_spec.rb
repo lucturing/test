@@ -22,7 +22,7 @@ describe Mutations::Admin::CreateCxComplaint do
       user_ids: [primary_user.id, secondary_user.id],
       creator_id: admin.id,
       creator_type: 'Admin',
-      conversation_id: user_conversation.id,
+      conversation_id: convo.id,
       date_of_complaint: '2021-06-01',
       description: 'description',
       resolution: 'resolution',
