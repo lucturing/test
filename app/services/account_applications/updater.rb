@@ -148,6 +148,8 @@ module AccountApplications
           skip_notifications: account_application.skip_notifications?
         )
       end
+      account.issue_virtual_cards
+
       Teams::AccountApplicationHandler.new(account_application, account).assign!
       HiddenTemple::Account.new(account: @account).upsert
       account

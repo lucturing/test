@@ -29,6 +29,11 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
       end
 
       describe 'card issuance' do
+        it 'issues_virtual_cards' do
+          expect(account).to receive(:issue_virtual_cards)
+          subject.process
+        end
+
         context 'automatically_issue_cards is false' do
           it 'does not issue cards' do
             expect { subject.process }.to_not(change { Card.count })

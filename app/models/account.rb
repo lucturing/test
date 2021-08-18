@@ -33,6 +33,7 @@
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
 #  tp_type                        :string
+#  virtual_cards_issued_at        :datetime
 #  created_at                     :datetime
 #  updated_at                     :datetime
 #  account_application_id         :integer          not null
@@ -55,6 +56,9 @@
 #
 
 class Account < ApplicationRecord
+  MISER_ABILITIES = { physical_cards: true, virtual_cards: false, wire: false }
+  FBO_ABILITIES = { physical_cards: true, virtual_cards: true, wire: true }
+
   include Migratable
   MICRODEPOSIT_THRESHOLD = 100
 
@@ -112,6 +116,14 @@ class Account < ApplicationRecord
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
   alias_attribute :external_id, :tp_id
+
+  def has_ability?(ability)
+    if bank_client == Vault::Client::TP_FBO_KEY
+      FBO_ABILITIES[ability] || false
+    else
+      MISER_ABILITIES[ability] || false
+    end
+  end
 
   def generate_bill_info_initial_state
     return true if bill_info.present?
@@ -279,6 +291,7 @@ class Account < ApplicationRecord
   end
 
   def issue_cards(skip_notifications: false)
+    return unless has_ability?(:physical_cards)
     return if cards_issued?
 
     users.map do |user|
@@ -288,7 +301,22 @@ class Account < ApplicationRecord
         skip_notifications: skip_notifications
       ).issue_first_card
     end
-    update(cards_issued_at: Time.now.utc)
+    update(cards_issued_at: Time.current)
+  end
+
+  def issue_virtual_cards
+    return unless has_ability?(:virtual_cards)
+    return if virtual_cards_issued_at.present?
+
+    users.map do |user|
+      Cards::IssuanceRecorder.new(
+        user: user,
+        account: self,
+        skip_notifications: true,
+        card_product: CardProduct.virtual_fbo_card_product
+      ).issue_first_card
+    end
+    update(virtual_cards_issued_at: Time.current)
   end
 
   def bill_reserve_window_end

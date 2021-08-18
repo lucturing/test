@@ -5,6 +5,7 @@
 #  id                   :bigint           not null, primary key
 #  activated_at         :datetime
 #  bank_client          :string           default("miser"), not null
+#  color                :string
 #  demo                 :boolean          default(FALSE), not null
 #  first_transaction_at :datetime
 #  fulfillment_status   :string

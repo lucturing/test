@@ -33,6 +33,7 @@
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
 #  tp_type                        :string
+#  virtual_cards_issued_at        :datetime
 #  created_at                     :datetime
 #  updated_at                     :datetime
 #  account_application_id         :integer          not null
@@ -180,6 +181,51 @@ RSpec.describe Account, type: :model do
       cir = user.reload.card_issue_records.last
       expect(cir.account).to eq account
       expect(account.cards_issued_at).to_not eq nil
+    end
+  end
+
+  describe '#issue_virtual_cards' do
+    let(:user) { account.users.first }
+    let(:partner) { account.users.last }
+    let!(:virtual_card_product) { create(:card_product, modality: 'virtual') }
+
+    before { partner.destroy }
+    context 'miser' do
+      it 'doesnt issue cards' do
+        expect(account.bank_client).to eq Vault::Client::TP_MISER_KEY
+        expect { account.issue_virtual_cards }.to change(
+          CardIssueRecord,
+          :count
+        ).by(0)
+      end
+    end
+
+    context 'fbo' do
+      let(:account) { create(:account, bank_client: Vault::Client::TP_FBO_KEY) }
+      it 'issues the cards' do
+        user
+          .account_ownerships
+          .find_by(account: account)
+          .update(tp_owner_id: '1234')
+        expect(account.cards_issued_at).to eq nil
+        expect(user.cards).to_not be_present
+        issuer = Cards::IssuanceRecorder.new(user: user, account: account)
+        expect(issuer).to receive(:issue_first_card).and_call_original
+        expect(Cards::IssuanceRecorder).to receive(:new).with(
+          user: user,
+          account: account,
+          skip_notifications: true,
+          card_product: virtual_card_product
+        ).and_return issuer
+        expect { account.issue_virtual_cards }.to change(
+          CardIssueRecord,
+          :count
+        ).by(1)
+
+        cir = user.reload.card_issue_records.last
+        expect(cir.account).to eq account
+        expect(account.virtual_cards_issued_at).to_not eq nil
+      end
     end
   end
 end

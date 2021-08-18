@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_08_06_203516) do
+ActiveRecord::Schema.define(version: 2021_08_18_164622) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -114,6 +114,7 @@ ActiveRecord::Schema.define(version: 2021_08_06_203516) do
     t.datetime "first_ach_deposit_available_at"
     t.string "bank_client", default: "miser", null: false
     t.string "product_code", default: "personal_checking", null: false
+    t.datetime "virtual_cards_issued_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
     t.index ["close_requested_at"], name: "index_accounts_on_close_requested_at"
@@ -471,6 +472,7 @@ ActiveRecord::Schema.define(version: 2021_08_06_203516) do
     t.datetime "first_transaction_at"
     t.string "fulfillment_status"
     t.date "shipped_on"
+    t.string "color"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"

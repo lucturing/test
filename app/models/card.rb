@@ -5,6 +5,7 @@
 #  id                   :bigint           not null, primary key
 #  activated_at         :datetime
 #  bank_client          :string           default("miser"), not null
+#  color                :string
 #  demo                 :boolean          default(FALSE), not null
 #  first_transaction_at :datetime
 #  fulfillment_status   :string
@@ -56,6 +57,7 @@ class Card < ApplicationRecord
 
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
+  scope :not_canceled, -> { where.not(status: 'terminated') }
 
   def generate_limit_restriction
     return false unless bank_client == Vault::Client::TP_FBO_KEY
@@ -74,7 +76,7 @@ class Card < ApplicationRecord
       )
     creator.create
   end
-  
+
   def estimated_arrives_on
     shipped_on ? shipped_on + 7.days : created_at.to_date + 10.days
   end

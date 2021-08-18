@@ -4,7 +4,8 @@ RSpec.describe Cards::IssuanceRecorder do
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:owner_id) { 'abc123' }
-
+  let!(:phy_card_product) { create(:card_product, modality: 'physical') }
+  let!(:virtual_card_product) { create(:card_product, modality: 'virtual') }
   let(:subject) { described_class.new(account: account, user: user) }
 
   before do
@@ -16,19 +17,58 @@ RSpec.describe Cards::IssuanceRecorder do
       expect { described_class.new }.to raise_error ArgumentError
       expect { subject }.to_not raise_error
     end
+
+    context 'miser' do
+      it 'sets card product to nil for miser accounts' do
+        expect(account.bank_client).to eq Vault::Client::TP_MISER_KEY
+        expect(subject.card_product).to eq nil
+      end
+    end
+
+    context 'fbo' do
+      let(:account) { create(:account, bank_client: Vault::Client::TP_FBO_KEY) }
+
+      it 'sets card product to the physical card for fbo accounts where product isnt specified' do
+        expect(subject.card_product).to eq phy_card_product
+      end
+
+      it 'sets card product to the one specified' do
+        subj =
+          described_class.new(
+            account: account,
+            user: user,
+            card_product: virtual_card_product
+          )
+        expect(subj.card_product).to eq virtual_card_product
+      end
+    end
   end
 
   describe '#issuance_idempotency_key' do
-    it 'returns an encoded key as expected' do
-      expect(
-        subject.issuance_idempotency_key(owner_id: owner_id, count: 0)
-      ).to eq Base64.encode64('card-issuance-abc123-0')
+    it 'raises an error if the owner id isnt present' do
+      expect(user).to receive(:owner_id_for_account).and_return ''
+      expect {
+        subject.issuance_idempotency_key(count: 0)
+      }.to raise_error MissingRequiredFieldError
     end
 
-    it 'raises an error if the owner id isnt present' do
-      expect {
-        subject.issuance_idempotency_key(owner_id: '', count: 0)
-      }.to raise_error MissingRequiredFieldError
+    context 'for miser' do
+      it 'returns an encoded key as expected' do
+        expect(user).to receive(:owner_id_for_account).and_return owner_id
+        expect(subject.issuance_idempotency_key(count: 0)).to eq Base64
+             .encode64('card-issuance-abc123-0')
+      end
+    end
+
+    context 'for fbo' do
+      let(:account) { create(:account, bank_client: Vault::Client::TP_FBO_KEY) }
+
+      it 'returns a key as expected' do
+        expect(user).to receive(:owner_id_for_account).and_return owner_id
+        expect(
+          subject.issuance_idempotency_key(count: 0)
+        ).to eq "card-issuance-#{phy_card_product.id}-abc123-0"
+      end
     end
   end
 
@@ -45,22 +85,53 @@ RSpec.describe Cards::IssuanceRecorder do
            )
       end
 
-      it 'does nothing if the user is already issued their first card' do
-        expect { subject.issue_first_card }.to change(
-          user.card_issue_records,
-          :count
-        ).by(1)
-        expect { subject.issue_first_card }.to change(
-          user.card_issue_records,
-          :count
-        ).by(0)
+      context 'user with existing physical card' do
+        it 'does nothing if the user is already issued their first card' do
+          expect { subject.issue_first_card }.to change(
+            user.card_issue_records,
+            :count
+          ).by(1)
+          expect { subject.issue_first_card }.to change(
+            user.card_issue_records,
+            :count
+          ).by(0)
+        end
+
+        it 'issues a physical card if a virtual is already issued' do
+          subj =
+            described_class.new(
+              account: account,
+              user: user,
+              card_product: virtual_card_product
+            )
+          expect { subj.issue_first_card }.to change(
+            user.card_issue_records,
+            :count
+          ).by(1)
+        end
+
+        it 'allows a virtual card to be issued alongside a physical' do
+          expect { subject.issue_first_card }.to change(
+            user.card_issue_records,
+            :count
+          ).by(1)
+          subj =
+            described_class.new(
+              account: account,
+              user: user,
+              card_product: virtual_card_product
+            )
+          expect { subj.issue_first_card }.to change(
+            user.card_issue_records,
+            :count
+          ).by(1)
+        end
       end
 
       it 'sets CIR#skip_notifications to false by default' do
         subject.issue_first_card
         expect(CardIssueRecord.last.skip_notifications).to be false
       end
-
       context 'notifications are skipped' do
         let(:subject) do
           described_class.new(
@@ -90,18 +161,16 @@ RSpec.describe Cards::IssuanceRecorder do
         subject.issue_first_card
       end
 
-      it 'notifies slack if it cant be syncd' do
+      it 'notifies SRE if it cant be syncd' do
         sync = Users::OwnerSync.new(account: account, user: user)
         expect(sync).to receive(:process)
         expect(Users::OwnerSync).to receive(:new).with(
           account: account,
           user: user
         ).and_return sync
-        expect(SlackNotifier).to receive(:send).with(
-          "Account ##{account.id} could not issue cards to User ##{
-            user.id
-          } - tp_person_id is nil",
-          eng: true
+        expect(Canary::Escalations::Sre).to receive(:notify).with(
+          'Card Issuing Failed - missing owner_id',
+          { user_id: user.id, account_id: account.id }
         )
         subject.issue_first_card
       end
@@ -150,11 +219,9 @@ RSpec.describe Cards::IssuanceRecorder do
 
     it 'records an error if the user doesnt have an owner id and notifies slack' do
       account.account_ownerships.update_all(tp_owner_id: nil)
-      expect(SlackNotifier).to receive(:send).with(
-        "Account ##{account.id} could not issue cards to User ##{
-          user.id
-        } - tp_person_id is nil",
-        eng: true
+      expect(Canary::Escalations::Sre).to receive(:notify).with(
+        'Card Issuing Failed - missing owner_id',
+        { user_id: user.id, account_id: account.id }
       )
       expect(subject.issue_new_card).to eq false
       expect(subject.errors).to eq [
