@@ -123,6 +123,7 @@ class Types::MutationType < Types::BaseObject
   field :admin_edit_content_update,
         mutation: Mutations::Admin::EditContentUpdate
   field :admin_edit_conversation, mutation: Mutations::Admin::EditConversation
+  field :admin_edit_cx_complaint, mutation: Mutations::Admin::EditCxComplaint
   field :admin_edit_cx_email, mutation: Mutations::Admin::EditCxEmail
   field :admin_edit_transaction,
         mutation: Mutations::Admin::AdminEditTransaction
