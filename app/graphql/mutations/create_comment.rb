@@ -276,8 +276,7 @@ module Mutations
                   creator: creator,
                   conversation: convo,
                   skip_notifications: true,
-                  skip_subscription_update: true,
-                  created_at: Time.current + 1.second
+                  skip_subscription_update: true
                 )
               if send_faq
                 helpdesk_auto_comment_2 =
@@ -287,8 +286,7 @@ module Mutations
                     conversation: convo,
                     skip_notifications: true,
                     link_target: 'https://www.askzeta.com/help',
-                    skip_subscription_update: true,
-                    created_at: Time.current + 1.second
+                    skip_subscription_update: true
                   )
               end
               convo.update(received_helpdesk_autoresponse: Time.now.utc)
@@ -303,7 +301,14 @@ module Mutations
           helpdesk_auto_comment_2
         ].compact
 
-        comments.last.instrument_create
+        convo.user_ids.map do |user_id|
+          next if user_id == current_user.id
+          Notifications::Event.instrument(
+            Notifications::Event::COMMENT_CREATED,
+            id: comments.first.id,
+            user_id: user_id
+          )
+        end
 
         OpenStruct.new(comments: comments, errors: [])
       else
@@ -326,7 +331,14 @@ module Mutations
     def create_comments(conversation)
       @comments =
         conversation.comments.create(
-          [{ body: body, creator: current_user }, link_comment_params].compact
+          [
+            {
+              body: body,
+              creator: current_user,
+              skip_subscription_update: true
+            },
+            link_comment_params
+          ].compact
         )
     end
 
@@ -337,8 +349,7 @@ module Mutations
         body: link_message,
         link_target: link_target,
         creator: current_user,
-        skip_notifications: true,
-        skip_subscription_update: true
+        skip_notifications: true
       }
     end
 
