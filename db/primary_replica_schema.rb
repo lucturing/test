@@ -694,7 +694,7 @@ ActiveRecord::Schema.define(version: 2021_08_13_162927) do
     t.integer "conversation_id", null: false
     t.date "date_of_complaint", null: false
     t.text "description", null: false
-    t.text "resolution", null: false
+    t.text "resolution"
     t.boolean "raised_to_compliance", default: false, null: false
     t.string "status", null: false
     t.string "tag", null: false

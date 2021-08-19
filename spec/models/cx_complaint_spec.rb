@@ -8,7 +8,7 @@
 #  date_of_complaint    :date             not null
 #  description          :text             not null
 #  raised_to_compliance :boolean          default(FALSE), not null
-#  resolution           :text             not null
+#  resolution           :text
 #  status               :string           not null
 #  sub_tag              :string           not null
 #  tag                  :string           not null
