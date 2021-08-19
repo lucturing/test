@@ -13,6 +13,7 @@ module Types
       @object
         .cards
         .not_canceled
+        .physical
         .where(user: current_user)
         .order(created_at: :desc)
         .last

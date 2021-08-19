@@ -61,7 +61,8 @@ class Card < ApplicationRecord
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
   scope :not_canceled, -> { where.not(status: 'terminated') }
 
-  # scope :virtual, -> { where(card_product: )}
+  scope :virtual, -> { where(modality: 'virtual') }
+  scope :physical, -> { where(modality: 'physical') }
 
   def generate_limit_restriction
     return false unless bank_client == Vault::Client::TP_FBO_KEY
