@@ -57,6 +57,9 @@ describe Resolvers::Accounts do
             card {
               id
             }
+            virtualCards {
+              id
+            }
             initiallyFundedAt
             productName
             bankClient

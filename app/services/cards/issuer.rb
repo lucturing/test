@@ -19,7 +19,12 @@ module Cards
       raise MissingUserError.new unless user && owner_id
       raise MissingAccountError.new unless account && account.tp_id
 
-      return true if Card.where(user: user, account: account).exists?
+      if Card
+           .not_canceled
+           .where(user: user, account: account, card_product: card_product)
+           .exists?
+        return true
+      end
 
       begin
         issue
@@ -108,7 +113,8 @@ module Cards
         last_four: data.last4,
         pin_is_set: data.pin_is_set || false,
         status: data.status || 'unactivated',
-        card_product: card_product
+        card_product: card_product,
+        modality: card_product.modality
       )
     end
   end
