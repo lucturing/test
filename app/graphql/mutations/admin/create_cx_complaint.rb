@@ -9,7 +9,7 @@ module Mutations
       argument :creator_type, String, required: true
       argument :date_of_complaint, GraphQL::Types::ISO8601Date, required: true
       argument :description, String, required: true
-      argument :resolution, String, required: true
+      argument :resolution, String, required: false
       argument :status, String, required: true
       argument :tag, String, required: true
       argument :sub_tag, String, required: true
@@ -25,7 +25,7 @@ module Mutations
         creator_type:,
         date_of_complaint:,
         description:,
-        resolution:,
+        resolution: nil,
         tag:,
         sub_tag:,
         status:,
