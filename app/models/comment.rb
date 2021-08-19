@@ -24,7 +24,7 @@ require 'redcarpet'
 require 'redcarpet/render_strip'
 
 class Comment < ApplicationRecord
-  attr_accessor :skip_notifications
+  attr_accessor :skip_notifications, :skip_subscription_update
 
   belongs_to :creator, polymorphic: true, optional: true
   belongs_to :conversation
@@ -37,17 +37,19 @@ class Comment < ApplicationRecord
 
   def store_stripped_body
     self.stripped_body =
-      Redcarpet::Markdown.new(Redcarpet::Render::StripDown).render(body).gsub(
-        "\n",
-        ''
-      )
+      Redcarpet::Markdown
+        .new(Redcarpet::Render::StripDown)
+        .render(body)
+        .gsub("\n", '')
   end
 
   def instrument_create
+    return if skip_subscription_update
     conversation.user_ids.map do |user_id|
       Notifications::Event.instrument(
         Notifications::Event::COMMENT_CREATED,
-        id: id, user_id: user_id
+        id: id,
+        user_id: user_id
       )
     end
   end
@@ -55,24 +57,34 @@ class Comment < ApplicationRecord
   def send_notifications
     return if skip_notifications
     if creator.is_a? Admin
-      User.where(id: (conversation.user_ids.map(&:to_i) - [creator_id]))
+      User
+        .where(id: (conversation.user_ids.map(&:to_i) - [creator_id]))
         .map do |user|
-        ActivityEvent.create(
-          user: user,
-          event: Activity::Conversations::NewAdminComment::EVENT,
-          meta: { id: id, async: true, convo_id: conversation_id }
-        )
-      end
-    else
-      if conversation.chat_enabled || body.to_s.include?('@')
-        User.where(id: (conversation.user_ids.map(&:to_i) - [creator_id]))
-          .map do |user|
           ActivityEvent.create(
             user: user,
-            event: Activity::Conversations::NewComment::EVENT,
-            meta: { id: id, async: true, convo_id: conversation_id }
+            event: Activity::Conversations::NewAdminComment::EVENT,
+            meta: {
+              id: id,
+              async: true,
+              convo_id: conversation_id
+            }
           )
         end
+    else
+      if conversation.chat_enabled || body.to_s.include?('@')
+        User
+          .where(id: (conversation.user_ids.map(&:to_i) - [creator_id]))
+          .map do |user|
+            ActivityEvent.create(
+              user: user,
+              event: Activity::Conversations::NewComment::EVENT,
+              meta: {
+                id: id,
+                async: true,
+                convo_id: conversation_id
+              }
+            )
+          end
       end
     end
   end
