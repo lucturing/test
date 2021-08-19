@@ -4,12 +4,13 @@ module Mutations
       description 'Create a cx complaint'
 
       argument :creator_id, ID, required: true
-      argument :cx_clead, String, required: false
+      argument :cx_lead, String, required: false
       argument :conversation_id, ID, required: false
       argument :creator_type, String, required: true
       argument :date_of_complaint, GraphQL::Types::ISO8601Date, required: true
       argument :description, String, required: true
       argument :resolution, String, required: false
+      argument :requester_id, ID, required: true
       argument :status, String, required: true
       argument :tag, String, required: true
       argument :sub_tag, String, required: true
@@ -26,6 +27,7 @@ module Mutations
         creator_type:,
         date_of_complaint:,
         description:,
+        requester_id:,
         resolution: nil,
         raised_to_compliance: nil,
         tag:,
@@ -73,6 +75,8 @@ module Mutations
             date_of_complaint: date_of_complaint,
             description: description,
             resolution: resolution,
+            requester_id: requester_id,
+            raised_to_compliance: raised_to_compliance,
             tag: tag,
             sub_tag: sub_tag,
             status: status,

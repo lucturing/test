@@ -16,6 +16,7 @@
 #  updated_at           :datetime         not null
 #  conversation_id      :integer
 #  creator_id           :integer          not null
+#  requester_id         :integer
 #
 FactoryBot.define do
   factory :cx_complaint do

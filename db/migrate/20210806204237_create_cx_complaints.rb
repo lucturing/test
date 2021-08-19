@@ -4,6 +4,7 @@ class CreateCxComplaints < ActiveRecord::Migration[6.1]
       t.string :cx_lead
       t.string :creator_type, null: false
       t.integer :creator_id, null: false
+      t.integer :requester_id
       t.integer :conversation_id
       t.date :date_of_complaint, null: false
       t.text :description, null: false

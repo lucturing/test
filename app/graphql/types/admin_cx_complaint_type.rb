@@ -7,6 +7,7 @@ module Types
     field :date_of_complaint, GraphQL::Types::ISO8601Date, null: true
     field :description, String, null: true
     field :raised_to_compliance, Boolean, null: true
+    field :requester, Types::AdminUserType, null: true
     field :resolution, String, null: true
     field :status, String, null: true
     field :tag, String, null: true
