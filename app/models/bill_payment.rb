@@ -51,6 +51,7 @@
 #  index_bill_payments_on_will_deliver                (will_deliver)
 #
 class BillPayment < ApplicationRecord
+  include PaymentDigestable
   ACH_BUFFER_DAYS = 3
   CHECK_BUFFER_DAYS = 10
   CANCELED_STATUS = 'canceled'

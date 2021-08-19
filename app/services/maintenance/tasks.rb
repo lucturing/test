@@ -10,6 +10,7 @@ module Maintenance
     TRANSFER_SAMEDAY_HOUR = 7
     STATUS_UPDATE_HOURS = [0, 4, 8, 12, 16, 20]
     TRANSFER_DIGEST_HOUR = TRANSFER_STANDARD_HOUR + 1
+    PAYMENT_DIGEST_HOUR = TRANSFER_DIGEST_HOUR + 1
 
     PAY_SOMEONE_NOTIF_HOUR = 5
     FEE_REPORT_DAY = 1
@@ -43,6 +44,9 @@ module Maintenance
       end
       if p_time.hour == TRANSFER_DIGEST_HOUR
         Mailers::TransferDigestMailerJob.perform_later
+      end
+      if p_time.hour == PAYMENT_DIGEST_HOUR
+        Mailers::PaymentDigestMailerJob.perform_later
       end
       Mailers::DigestMailerJob.perform_later
       Accounts::BalanceSnapshotJob.perform_later if p_time.hour == SNAPSHOT_HOUR

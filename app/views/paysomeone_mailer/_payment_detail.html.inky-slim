@@ -1,0 +1,28 @@
+p
+  span{style="font-weight:500;"} Amount:
+  span
+    |  #{cents_to_dollars_string payment.amount_in_cents}
+  br
+  span{style="font-weight:500;"} To:
+  span
+    |  #{payment.to_name}
+  br
+  span{style="font-weight:500;"} From:
+  span
+    |  #{payment.from_name}
+  br
+  span{style="font-weight:500;"} Type:
+  span
+    |  #{payment.type}
+  br
+  span{style="font-weight:500;"} Memo:
+  span
+    |  #{payment.memo}
+  br
+  span{style="font-weight:500;"} Send Date:
+  span
+    |  #{payment.send_date&.strftime('%m/%d/%Y')}
+  br
+  span{style="font-weight:500;"} Est arrival date:
+  span
+    |  #{payment.estimated_arrival_dates.to&.strftime('%m/%d/%Y')}—#{payment.estimated_arrival_dates.from&.strftime('%m/%d/%Y')}    
