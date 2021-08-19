@@ -38,6 +38,7 @@
 #
 
 class Card < ApplicationRecord
+  COLORS = %w[B0E6F2 F1E08A FFB9AA]
   USER_EDITABLE_STATUS_CODES = %w[active suspended terminated]
   STATUS_CODES = %w[unactivated active suspended terminated]
   TERMINATION_REASONS = %w[damaged lost stolen]
@@ -63,6 +64,14 @@ class Card < ApplicationRecord
 
   scope :virtual, -> { where(modality: 'virtual') }
   scope :physical, -> { where(modality: 'physical') }
+
+  before_create :set_color
+
+  def set_color
+    return if color.present? && color.in?(COLORS)
+    this_index = user.cards.count - 1
+    self.color = COLORS[this_index]
+  end
 
   def generate_limit_restriction
     return false unless bank_client == Vault::Client::TP_FBO_KEY
