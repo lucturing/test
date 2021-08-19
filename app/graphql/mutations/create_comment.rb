@@ -17,7 +17,8 @@ module Mutations
                'Should be present with sourceId when leaving a comment outside of an existing conversation'
     argument :body,
              String,
-             required: true, description: 'The comment that should be saved.'
+             required: true,
+             description: 'The comment that should be saved.'
     argument :conversation_id,
              ID,
              required: false,
@@ -68,7 +69,8 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            comments: [], errors: [error_response('user', 'must be signed in')]
+            comments: [],
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -207,7 +209,9 @@ module Mutations
 
       if comment.persisted?
         comment.comment_read_receipts.create(
-          user_id: current_user.id, read_at: Time.now.utc, comment: comment
+          user_id: current_user.id,
+          read_at: Time.now.utc,
+          comment: comment
         )
 
         convo.user_conversations.update_all(deleted_at: nil)
@@ -271,7 +275,8 @@ module Mutations
                   body: auto_msg,
                   creator: creator,
                   conversation: convo,
-                  skip_notifications: true
+                  skip_notifications: true,
+                  skip_subscription_update: send_faq
                 )
               if send_faq
                 helpdesk_auto_comment_2 =
