@@ -301,6 +301,8 @@ module Mutations
           helpdesk_auto_comment_2
         ].compact
 
+        # ONLY trigger subscription update for the user thats not the user
+        # leaving the comment, and only do it for 1 of the multiple comments potentially created
         convo.user_ids.map do |user_id|
           next if user_id == current_user.id
           Notifications::Event.instrument(
