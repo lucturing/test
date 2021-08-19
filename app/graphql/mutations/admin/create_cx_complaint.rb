@@ -5,7 +5,7 @@ module Mutations
 
       argument :creator_id, ID, required: true
       argument :cx_clead, String, required: false
-      argument :conversation_id, ID, required: true
+      argument :conversation_id, ID, required: false
       argument :creator_type, String, required: true
       argument :date_of_complaint, GraphQL::Types::ISO8601Date, required: true
       argument :description, String, required: true
@@ -21,7 +21,7 @@ module Mutations
 
       def resolve(
         user_ids:,
-        conversation_id:,
+        conversation_id: nil,
         creator_id:,
         creator_type:,
         date_of_complaint:,
@@ -53,14 +53,16 @@ module Mutations
           )
         end
 
-        conversation = Conversation.find_by(id: conversation_id)
-        if conversation_id && !conversation
-          return(
-            OpenStruct.new(
-              cx_complaint: nil,
-              errors: [error_response('conversation', 'could not be found')]
+        if conversation_id.present?
+          conversation = Conversation.find_by(id: conversation_id)
+          if conversation_id && !conversation
+            return(
+              OpenStruct.new(
+                cx_complaint: nil,
+                errors: [error_response('conversation', 'could not be found')]
+              )
             )
-          )
+          end
         end
 
         complaint =

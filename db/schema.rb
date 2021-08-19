@@ -691,7 +691,7 @@ ActiveRecord::Schema.define(version: 2021_08_13_162927) do
     t.string "cx_lead"
     t.string "creator_type", null: false
     t.integer "creator_id", null: false
-    t.integer "conversation_id", null: false
+    t.integer "conversation_id"
     t.date "date_of_complaint", null: false
     t.text "description", null: false
     t.text "resolution"
