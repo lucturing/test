@@ -44,13 +44,15 @@ module Cards
     end
 
     def issue_first_card
-      if user.cards.exists?(account: account, card_product: card_product) ||
-           CardIssueRecord.exists?(
-             account: account,
-             user: user,
-             card_product: card_product
-           )
-        return false
+      if !card_product || card_product.modality != 'virtual'
+        if user.cards.exists?(account: account, card_product: card_product) ||
+             CardIssueRecord.exists?(
+               account: account,
+               user: user,
+               card_product: card_product
+             )
+          return false
+        end
       end
 
       if owner_id.nil?
@@ -68,23 +70,33 @@ module Cards
     end
 
     def issue_new_card
-      if Card.where(account_id: account.id, user: user).not_canceled.exists?
-        @errors << { user: 'Already has an active card for this account' }
-        return false
-      end
+      if !card_product || card_product.modality != 'virtual'
+        if Card
+             .where(
+               account_id: account.id,
+               user: user,
+               card_product: card_product
+             )
+             .not_canceled
+             .exists?
+          @errors << { user: 'Already has an active card for this account' }
+          return false
+        end
 
-      if CardIssueRecord.where(
-           account_id: account.id,
-           user: user,
-           created_at: REPLACEMENT_THROTTLE_MINUTES.minutes.ago..Time.current
-         ).exists?
-        @errors << {
-          user:
-            "Too many cards issued for this user in the last #{
-              REPLACEMENT_THROTTLE_MINUTES
-            } minutes."
-        }
-        return false
+        if CardIssueRecord.where(
+             account_id: account.id,
+             user: user,
+             created_at: REPLACEMENT_THROTTLE_MINUTES.minutes.ago..Time.current,
+             card_product: card_product
+           ).exists?
+          @errors << {
+            user:
+              "Too many cards issued for this user in the last #{
+                REPLACEMENT_THROTTLE_MINUTES
+              } minutes."
+          }
+          return false
+        end
       end
 
       unless owner_id
