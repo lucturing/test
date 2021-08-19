@@ -14,6 +14,7 @@ module Mutations
       argument :tag, String, required: true
       argument :sub_tag, String, required: true
       argument :user_ids, [ID], required: true
+      argument :raised_to_compliance, Boolean, required: false
 
       field :cx_complaint, Types::AdminCxComplaintType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -26,6 +27,7 @@ module Mutations
         date_of_complaint:,
         description:,
         resolution: nil,
+        raised_to_compliance: nil,
         tag:,
         sub_tag:,
         status:,
