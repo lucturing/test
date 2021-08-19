@@ -2,11 +2,10 @@ module Resolvers
   module Admin
     class CxComplaints < BaseResolver
       argument :search, String, required: false
-      argument :conversation_id, Integer, required: false
 
       type [Types::AdminCxComplaintType], null: true
 
-      def resolve(search: nil, conversation_id: nil)
+      def resolve(search: nil)
         return nil unless current_admin
 
         if search.present?

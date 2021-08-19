@@ -14,6 +14,7 @@ module Types
     field :user_ids, [ID], null: true
     field :conversation_id, ID, null: true
     field :creator_id, ID, null: true
+    field :creator_type, String, null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
     field :updated_at, GraphQL::Types::ISO8601DateTime, null: true
   end
