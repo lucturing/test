@@ -276,7 +276,8 @@ module Mutations
                   creator: creator,
                   conversation: convo,
                   skip_notifications: true,
-                  skip_subscription_update: send_faq
+                  skip_subscription_update: true,
+                  created_at: Time.current + 1.second
                 )
               if send_faq
                 helpdesk_auto_comment_2 =
@@ -285,7 +286,9 @@ module Mutations
                     creator: creator,
                     conversation: convo,
                     skip_notifications: true,
-                    link_target: 'https://www.askzeta.com/help'
+                    link_target: 'https://www.askzeta.com/help',
+                    skip_subscription_update: true,
+                    created_at: Time.current + 1.second
                   )
               end
               convo.update(received_helpdesk_autoresponse: Time.now.utc)
@@ -293,15 +296,16 @@ module Mutations
           end
         end
 
-        OpenStruct.new(
-          comments: [
-            comment,
-            link_comment,
-            helpdesk_auto_comment,
-            helpdesk_auto_comment_2
-          ].compact,
-          errors: []
-        )
+        comments = [
+          comment,
+          link_comment,
+          helpdesk_auto_comment,
+          helpdesk_auto_comment_2
+        ].compact
+
+        comments.last.instrument_create
+
+        OpenStruct.new(comments: comments, errors: [])
       else
         OpenStruct.new(comments: [comment], errors: model_errors(comment))
       end
@@ -333,7 +337,8 @@ module Mutations
         body: link_message,
         link_target: link_target,
         creator: current_user,
-        skip_notifications: true
+        skip_notifications: true,
+        skip_subscription_update: true
       }
     end
 
