@@ -114,7 +114,7 @@ module Cards
         pin_is_set: data.pin_is_set || false,
         status: data.status || 'unactivated',
         card_product: card_product,
-        modality: card_product.modality
+        modality: card_product&.modality
       )
     end
   end

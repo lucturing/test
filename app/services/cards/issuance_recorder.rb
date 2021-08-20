@@ -7,13 +7,15 @@ module Cards
                 :errors,
                 :skip_notifications,
                 :card_issue_record,
-                :card_product
+                :card_product,
+                :skip_auto_enqueue
 
     def initialize(
       user:,
       account:,
       skip_notifications: false,
-      card_product: nil
+      card_product: nil,
+      skip_auto_enqueue: false
     )
       @user = user
       @account = account
@@ -24,6 +26,7 @@ module Cards
           nil
         end
       @skip_notifications = skip_notifications
+      @skip_auto_enqueue = skip_auto_enqueue
       @errors = []
     end
 
@@ -125,6 +128,8 @@ module Cards
           idempotency_key: issuance_idempotency_key(count: count),
           card_product: card_product
         )
+      @card_issue_record.enqueue_issuing unless skip_auto_enqueue
+      @card_issue_record
     end
 
     def sre_escalate

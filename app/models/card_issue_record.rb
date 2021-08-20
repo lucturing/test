@@ -24,8 +24,6 @@ class CardIssueRecord < ApplicationRecord
 
   validates :idempotency_key, presence: true, uniqueness: true
 
-  after_create :enqueue_issuing
-
   def enqueue_issuing
     ::Cards::IssueCardJob.perform_later(id: id)
   end

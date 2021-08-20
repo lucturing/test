@@ -119,9 +119,9 @@ class Account < ApplicationRecord
 
   def has_ability?(ability)
     if bank_client == Vault::Client::TP_FBO_KEY
-      FBO_ABILITIES[ability] || false
+      FBO_ABILITIES[ability.to_sym] || false
     else
-      MISER_ABILITIES[ability] || false
+      MISER_ABILITIES[ability.to_sym] || false
     end
   end
 
