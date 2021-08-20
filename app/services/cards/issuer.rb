@@ -15,7 +15,9 @@ module Cards
 
     def process
       return false unless card_issue_record
-
+      if card_issue_record.reload.disable_processing?
+        raise DoNotProcessError.new
+      end
       raise MissingUserError.new unless user && owner_id
       raise MissingAccountError.new unless account && account.tp_id
 
@@ -98,24 +100,28 @@ module Cards
       r = account.vault_client.card_api.all_for_owner(owner_id: owner_id)
       data = r.to_h.dig(:data, :data) || []
       data.map { |card_info| create_card(OpenStruct.new(card_info)) }
+      # todo - add ability to match up cards with the card issue record
     end
 
     def create_card(data)
       existing = Card.find_by(tp_id: data.id)
       return existing if existing
 
-      Card.create(
-        tp_id: data.id,
-        user: user,
-        account: account,
-        bank_client: account.bank_client,
-        fulfillment_status: (data.fulfillment || {})['status'],
-        last_four: data.last4,
-        pin_is_set: data.pin_is_set || false,
-        status: data.status || 'unactivated',
-        card_product: card_product,
-        modality: card_product&.modality
-      )
+      card =
+        Card.create(
+          tp_id: data.id,
+          user: user,
+          account: account,
+          bank_client: account.bank_client,
+          fulfillment_status: (data.fulfillment || {})['status'],
+          last_four: data.last4,
+          pin_is_set: data.pin_is_set || false,
+          status: data.status || 'unactivated',
+          card_product: card_product,
+          modality: card_product&.modality || Card.new.modality
+        )
+      card_issue_record.update(card_id: card.id) if card.persisted?
+      card
     end
   end
 end
