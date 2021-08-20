@@ -21,6 +21,7 @@
 class CxComplaint < ApplicationRecord
   belongs_to :creator, polymorphic: true
   belongs_to :conversation, optional: true
+  has_many :users, through: :user_complaints
   has_many :user_complaints
 
   def requester
@@ -28,7 +29,6 @@ class CxComplaint < ApplicationRecord
   end
 
   def user_ids
-    complaints = UserComplaint.where(cx_complaint_id: id)
-    user_ids = complaints.map { |complaint| complaint.user_id }
+    user_complaints.distinct(:user_id).pluck(:user_id)
   end
 end

@@ -1,13 +1,18 @@
 module Resolvers
   module Admin
     class CxComplaints < BaseResolver
+      PER_PAGE = 30
       argument :search, String, required: false
+      argument :page, Integer, required: false
 
-      type [Types::AdminCxComplaintType], null: true
+      type Types::AdminCxComplaintPaginationType, null: true
 
-      def resolve(search: nil)
-        return nil unless current_admin
+      def resolve(search: nil, page: 1)
+        unless current_admin
+          return OpenStruct.new(complaints: ::CxComplaint.none, page_count: 1)
+        end
 
+        complaints = ::CxComplaint.none
         if search.present?
           search_param = "%#{search}%"
           pfm_user_ids =
@@ -20,7 +25,9 @@ module Resolvers
               )
               .pluck(:id)
 
-          return ::CxComplaint.all unless pfm_user_ids.count > 0
+          unless pfm_user_ids.count > 0
+            return OpenStruct.new(complaints: ::CxComplaint.none, page_count: 1)
+          end
 
           user_ids =
             Profile
@@ -32,10 +39,22 @@ module Resolvers
               .where(pfm_user_id: pfm_user_ids)
               .or(::User.where(id: user_ids))
 
-          complaints = users.flat_map { |u| u.cx_complaints }
+          unless users.present?
+            return OpenStruct.new(complaints: ::CxComplaint.none, page_count: 1)
+          end
+
+          complaints = ::CxComplaint.where(requester_id: users.map { |u| u.id })
         else
-          ::CxComplaint.all
+          complaints = ::CxComplaint.all
         end
+
+        OpenStruct.new(
+          complaints:
+            complaints
+              .order(updated_at: :desc)
+              .paginate(page: page, per_page: PER_PAGE),
+          page_count: (complaints.count.to_f / PER_PAGE).ceil
+        )
       end
     end
   end

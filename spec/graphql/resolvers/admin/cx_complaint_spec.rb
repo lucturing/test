@@ -45,15 +45,15 @@ describe Resolvers::Admin::CxComplaint do
   let!(:brick_convo) { convo3.user_conversations.create(user: brick) }
 
   let!(:brian_complaint) do
-    create(:cx_complaint, creator_id: admin.id, conversation_id: brian_convo.id)
+    create(:cx_complaint, creator: admin, conversation_id: brian_convo.id)
   end
 
   let!(:linus_complaint) do
-    create(:cx_complaint, creator_id: admin.id, conversation_id: linus_convo.id)
+    create(:cx_complaint, creator: admin, conversation_id: linus_convo.id)
   end
 
   let!(:brick_complaint) do
-    create(:cx_complaint, creator_id: admin.id, conversation_id: brick_convo.id)
+    create(:cx_complaint, creator: admin, conversation_id: brick_convo.id)
   end
 
   let!(:user_complaint1) do

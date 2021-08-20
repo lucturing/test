@@ -20,8 +20,6 @@ describe Mutations::Admin::EditCxComplaint do
   let!(:params) do
     OpenStruct.new(
       user_ids: [primary_user.id, secondary_user.id],
-      creator_id: admin.id,
-      creator_type: 'Admin',
       conversation_id: convo.id,
       date_of_complaint: '2021-06-01',
       description: 'description',
@@ -36,11 +34,8 @@ describe Mutations::Admin::EditCxComplaint do
   let!(:complaint) do
     create(
       :cx_complaint,
-      creator_id: params.admin_id,
-      creator_type: params.creator_type,
+      creator: admin,
       conversation_id: params.conversation_id,
-      creator_id: params.creator_id,
-      creator_type: params.creator_type,
       conversation_id: params.conversation_id,
       date_of_complaint: params.date_of_complaint,
       description: params.description,

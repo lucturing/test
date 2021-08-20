@@ -20,9 +20,8 @@ describe Mutations::Admin::CreateCxComplaint do
   let(:params) do
     OpenStruct.new(
       user_ids: [primary_user.id, secondary_user.id],
-      creator_id: admin.id,
-      creator_type: 'Admin',
       conversation_id: convo.id,
+      requester_id: primary_user.id,
       date_of_complaint: '2021-06-01',
       description: 'description',
       resolution: 'resolution',
@@ -36,9 +35,8 @@ describe Mutations::Admin::CreateCxComplaint do
   let(:resolve) do
     subject.resolve(
       user_ids: params.user_ids,
-      creator_id: params.creator_id,
-      creator_type: params.creator_type,
       conversation_id: params.conversation_id,
+      requester_id: params.requester_id,
       date_of_complaint: params.date_of_complaint,
       description: params.description,
       resolution: params.resolution,
@@ -52,11 +50,9 @@ describe Mutations::Admin::CreateCxComplaint do
   let(:complaint) do
     build(
       :cx_complaint,
-      creator_id: params.admin_id,
-      creator_type: params.creator_type,
       conversation_id: params.conversation_id,
-      creator_id: params.creator_id,
-      creator_type: params.creator_type,
+      creator: admin,
+      requester_id: params.requester_id,
       conversation_id: params.conversation_id,
       date_of_complaint: params.date_of_complaint,
       description: params.description,
@@ -87,11 +83,6 @@ describe Mutations::Admin::CreateCxComplaint do
     context 'with an authenticated admin' do
       it 'returns the newnly created cx complaint' do
         expect(resolve.cx_complaint).to have_attributes(
-          creator_id: complaint.creator_id,
-          conversation_id: complaint.conversation_id,
-          creator_id: complaint.creator_id,
-          creator_type: complaint.creator_type,
-          conversation_id: complaint.conversation_id,
           date_of_complaint: complaint.date_of_complaint,
           description: complaint.description,
           resolution: complaint.resolution,
@@ -106,10 +97,9 @@ describe Mutations::Admin::CreateCxComplaint do
         it 'users could not be found' do
           expect(
             subject.resolve(
-              user_ids: [nil, secondary_user.id],
-              creator_id: params.creator_id,
-              creator_type: params.creator_type,
+              user_ids: [nil, nil],
               conversation_id: params.conversation_id,
+              requester_id: params.requester_id,
               date_of_complaint: params.date_of_complaint,
               description: params.description,
               resolution: params.resolution,
@@ -131,9 +121,8 @@ describe Mutations::Admin::CreateCxComplaint do
           expect(
             subject.resolve(
               user_ids: params.user_ids,
-              creator_id: params.creator_id,
-              creator_type: params.creator_type,
-              conversation_id: 983_928,
+              requester_id: params.requester_id,
+              conversation_id: 0,
               date_of_complaint: params.date_of_complaint,
               description: params.description,
               resolution: params.resolution,
@@ -182,8 +171,7 @@ describe Mutations::Admin::CreateCxComplaint do
           variables: {
             input: {
               user_ids: params.user_ids,
-              creator_id: params.creator_id,
-              creator_type: params.creator_type,
+              requester_id: params.requester_id,
               conversation_id: params.conversation_id,
               date_of_complaint: params.date_of_complaint,
               description: params.description,

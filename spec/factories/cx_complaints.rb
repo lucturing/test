@@ -21,8 +21,8 @@
 FactoryBot.define do
   factory :cx_complaint do
     cx_lead { 'Sam' }
-    creator_id { create(:admin).id }
-    creator_type { 'Admin' }
+    creator { create(:admin) }
+    requester_id { create(:user).id }
     conversation_id { create(:conversation) }
     date_of_complaint { Date.current }
     description { 'Complaint' }

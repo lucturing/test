@@ -3,10 +3,8 @@ module Mutations
     class CreateCxComplaint < BaseMutation
       description 'Create a cx complaint'
 
-      argument :creator_id, ID, required: true
       argument :cx_lead, String, required: false
       argument :conversation_id, ID, required: false
-      argument :creator_type, String, required: true
       argument :date_of_complaint, GraphQL::Types::ISO8601Date, required: true
       argument :description, String, required: true
       argument :resolution, String, required: false
@@ -23,13 +21,11 @@ module Mutations
       def resolve(
         user_ids:,
         conversation_id: nil,
-        creator_id:,
-        creator_type:,
         date_of_complaint:,
         description:,
         requester_id:,
         resolution: nil,
-        raised_to_compliance: nil,
+        raised_to_compliance: false,
         tag:,
         sub_tag:,
         status:,
@@ -44,9 +40,9 @@ module Mutations
           )
         end
 
-        users = user_ids.map { |id| User.find_by(id: id) }
+        users = User.where(id: user_ids)
 
-        if users.include?(nil)
+        unless users.present?
           return(
             OpenStruct.new(
               cx_complaint: nil,
@@ -69,8 +65,7 @@ module Mutations
 
         complaint =
           CxComplaint.create(
-            creator_id: creator_id,
-            creator_type: creator_type,
+            creator: current_admin,
             conversation_id: conversation_id,
             date_of_complaint: date_of_complaint,
             description: description,

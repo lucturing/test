@@ -45,15 +45,30 @@ describe Resolvers::Admin::CxComplaints do
   let!(:brick_convo) { convo3.user_conversations.create(user: brick) }
 
   let!(:brian_complaint) do
-    create(:cx_complaint, creator_id: admin.id, conversation_id: brian_convo.id)
+    create(
+      :cx_complaint,
+      creator: admin,
+      conversation_id: brian_convo.id,
+      requester_id: brian.id
+    )
   end
 
   let!(:linus_complaint) do
-    create(:cx_complaint, creator_id: admin.id, conversation_id: linus_convo.id)
+    create(
+      :cx_complaint,
+      creator: admin,
+      conversation_id: linus_convo.id,
+      requester_id: linus.id
+    )
   end
 
   let!(:brick_complaint) do
-    create(:cx_complaint, creator_id: admin.id, conversation_id: brick_convo.id)
+    create(
+      :cx_complaint,
+      creator: admin,
+      conversation_id: brick_convo.id,
+      requester_id: brick.id
+    )
   end
 
   let!(:user_complaint1) do
@@ -86,36 +101,44 @@ describe Resolvers::Admin::CxComplaints do
     context 'without an authenticated admin' do
       let(:context) { { current_admin: nil } }
       it 'returns an empty response' do
-        expect(subject.resolve).to eq nil
+        expect(subject.resolve).to eq OpenStruct.new(
+             complaints: ::CxComplaint.none,
+             page_count: 1
+           )
       end
     end
 
     context 'with an authenticated admin' do
       it 'returns all cx_complaints with no search filter present' do
-        expect(subject.resolve).to eq CxComplaint.all
+        r = subject.resolve
+        expect(r.complaints.reverse).to eq ::CxComplaint.all
+        expect(r.page_count).to eq 1
       end
 
-      it 'returns all cx_complaints if it cannot find cx_complaints for search criteria' do
-        expect(subject.resolve(search: 'fjeisofrhu')).to eq CxComplaint.all
+      it 'returns an empty array if search critera doesnt match anything' do
+        expect(subject.resolve(search: 'fajrfioserfj')).to eq OpenStruct.new(
+             complaints: ::CxComplaint.none,
+             page_count: 1
+           )
       end
 
       context 'fuzzy search' do
         it 'finds cx_complaints that match by PfmUser#first_name' do
-          expect(
-            subject.resolve(search: 'Brian')
-          ).to contain_exactly brian_complaint
+          r = subject.resolve(search: 'Brian')
+          expect(r.complaints).to contain_exactly brian_complaint
+          expect(r.page_count).to eq 1
         end
 
         it 'finds cx_complaints that match by PfmUser#last_name' do
-          expect(
-            subject.resolve(search: 'linus')
-          ).to contain_exactly linus_complaint
+          r = subject.resolve(search: 'linus')
+          expect(r.complaints).to contain_exactly linus_complaint
+          expect(r.page_count).to eq 1
         end
 
         it 'finds cx_complaints that match by PfmUser#email' do
-          expect(
-            subject.resolve(search: 'brick@channel5news')
-          ).to contain_exactly brick_complaint
+          r = subject.resolve(search: 'brick@channel5news')
+          expect(r.complaints).to contain_exactly brick_complaint
+          expect(r.page_count).to eq 1
         end
       end
     end
