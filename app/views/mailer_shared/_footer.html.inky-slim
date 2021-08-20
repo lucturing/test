@@ -2,10 +2,10 @@ br
 div{style="height: 1px;width:100%;border-bottom: 1px solid #cacaca;"}&nbsp;
 br
 p.footer
-  | The Zeta Joint Card and Joint Account is offered by LendingClub Bank, N.A., Member FDIC. Zeta Help Inc.
-  | is a service provider of the issuing bank. All deposit accounts of the same
-  | ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate,
-  |  up to $500,000. The Zeta Joint Debit Card, provided by Mastercard, may be used
-  | everywhere where Mastercard Debit Cards are accepted.
+  ' The Zeta Joint Card and Joint Account is offered by LendingClub Bank, N.A., or Piermont Bank, Members FDIC.
+  ' Zeta Help Inc. is a service provider of the issuing bank. All deposit accounts of the same
+  ' ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate,
+  ' up to $500,000. The Zeta Joint Debit Card, provided by Mastercard, may be used
+  ' everywhere where Mastercard Debit Cards are accepted.
   br
 
