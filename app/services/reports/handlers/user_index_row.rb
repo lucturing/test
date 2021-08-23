@@ -29,10 +29,7 @@ module Reports
           application_data,
           engagement_data,
           account_data,
-          {
-            'FBO Opted In' =>
-              user.fbo_pending_migration&.opt_in_complete? || false
-          }
+          fbo_opt_in_data
         ].map { |d| h.merge!(d) }
         h
       end
@@ -200,6 +197,14 @@ module Reports
           'Account Closed At' => account&.closed_at&.to_date,
           'Account Closure Reason' => account&.closure_reason
         }
+      end
+
+      def fbo_opt_in_data
+        user_opted_in = user.fbo_pending_migration&.opt_in_complete? || false
+        partner_opted_in =
+          user.partner&.fbo_pending_migration&.opt_in_complete? || false
+
+        { 'FBO Opted In' => user_opted_in && partner_opted_in }
       end
 
       def new_session_count(user:, scope: 'month')
