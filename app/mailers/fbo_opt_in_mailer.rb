@@ -5,7 +5,7 @@ class FboOptInMailer < ApplicationMailer
       "https://#{
         ENV['SERVER_ENV'] == 'production' ? 'card' : 'card-preprod'
       }.askzeta.com/opt-in-reminder"
-    @cutoff_date = Date.parse('2021-09-02')
+    @cutoff_date = Date.parse('2021-09-24')
     if user.persisted? && user.is_a?(User)
       EmailLog.create(
         user: user,
@@ -17,7 +17,7 @@ class FboOptInMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'fbo_announcement'
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Team Zeta <vip@askzeta.com>',
       subject: 'Opt-in today for access'
     )
   end
