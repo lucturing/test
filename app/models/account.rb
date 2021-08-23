@@ -293,15 +293,10 @@ class Account < ApplicationRecord
   def issue_cards(skip_notifications: false)
     return unless has_ability?(:physical_cards)
     return if cards_issued?
-
-    users.map do |user|
-      Cards::IssuanceRecorder.new(
-        user: user,
-        account: self,
-        skip_notifications: skip_notifications
-      ).issue_first_card
-    end
-    update(cards_issued_at: Time.current)
+    Cards::IssuanceRecorderJob.perform_later(
+      account_id: id,
+      skip_notifications: skip_notifications
+    )
   end
 
   def issue_virtual_cards
