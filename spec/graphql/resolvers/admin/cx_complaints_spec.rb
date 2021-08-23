@@ -122,6 +122,13 @@ describe Resolvers::Admin::CxComplaints do
            )
       end
 
+      it 'returns complaints for a given user if user_id present' do
+        expect(subject.resolve(user_id: brick.id)).to eq OpenStruct.new(
+             complaints: brick.cx_complaints,
+             page_count: 1
+           )
+      end
+
       context 'fuzzy search' do
         it 'finds cx_complaints that match by PfmUser#first_name' do
           r = subject.resolve(search: 'Brian')

@@ -4,12 +4,31 @@ module Resolvers
       PER_PAGE = 30
       argument :search, String, required: false
       argument :page, Integer, required: false
+      argument :user_id, ID, required: false
 
       type Types::AdminCxComplaintPaginationType, null: true
 
-      def resolve(search: nil, page: 1)
+      def resolve(search: nil, page: 1, user_id: nil)
         unless current_admin
           return OpenStruct.new(complaints: ::CxComplaint.none, page_count: 1)
+        end
+
+        if user_id.present?
+          user = ::User.find_by(id: user_id)
+          unless user.present?
+            return OpenStruct.new(complaints: ::CxComplaint.none, page_count: 1)
+          end
+
+          complaints = user.cx_complaints
+          return(
+            OpenStruct.new(
+              complaints:
+                complaints
+                  .order(updated_at: :desc)
+                  .paginate(page: page, per_page: PER_PAGE),
+              page_count: (complaints.count.to_f / PER_PAGE).ceil
+            )
+          )
         end
 
         complaints = ::CxComplaint.none
