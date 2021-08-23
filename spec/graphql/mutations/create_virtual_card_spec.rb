@@ -77,11 +77,11 @@ describe Mutations::CreateVirtualCard do
           ).by(1)
         end
 
-        it 'returns the expected response when the issuer can issue well',
-           focus: true do
+        it 'returns the expected response when the issuer can issue well' do
           card = build(:card, user: user, account: account)
           iss = Cards::Issuer.new(card_issue_record: CardIssueRecord.new)
-          expect(iss).to receive(:issue).and_return card
+          expect(iss).to receive(:issue)
+          expect(iss).to receive(:card).at_least(1).times.and_return card
           expect(Cards::Issuer).to receive(:new).and_return iss
           r = subject.resolve(account_id: account.id)
           expect(r.errors).to eq []
@@ -120,10 +120,20 @@ describe Mutations::CreateVirtualCard do
       )
     end
 
+    let(:card) { build(:card, id: 1234) }
+
+    before do
+      user.account_ownerships.first.update(tp_owner_id: 'abc123')
+      expect_any_instance_of(Cards::Issuer).to receive(:issue)
+      expect_any_instance_of(Cards::Issuer).to receive(:card)
+        .at_least(1)
+        .times.and_return card
+    end
+
     it 'should return the expected response' do
       c = response.data.dig('createVirtualCard', 'card')
-      expect(c['id']).to eq card.id.to_s
-      expect(c['status']).to eq 'active'
+      expect(c['id']).to eq '1234'
+      expect(c['status']).to eq 'unactivated'
     end
   end
 end

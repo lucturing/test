@@ -74,11 +74,10 @@ module Mutations
       issuer = Cards::Issuer.new(card_issue_record: cir)
       issuer.issue
       existing_virtual_card_ids = account.cards.virtual.pluck(:id)
-
-      binding.pry
+      card = issuer.card
 
       # if it was a good sync issuing, return the card
-      return OpenStruct.new(card: issuer.card, errors: []) if issuer.card
+      return OpenStruct.new(card: issuer.card, errors: []) if card
 
       # if the issuing returned a 202 for whatever reason, the issuer will
       # sync cards, so we need to know if / which was the new one added
