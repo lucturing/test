@@ -16,7 +16,7 @@ module Cards
       end
 
       owner_ids = account.account_ownerships.pluck(:tp_owner_id)
-      unless account_ownerships.all?(:present?)
+      unless owner_ids.all?(:present?)
         if retry_count > MAX_RETRY
           raise CardIssueError, "Account ##{account_id} is missing owner IDs"
         end
