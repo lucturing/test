@@ -16,8 +16,16 @@ module Cards
       owner_ids = cir.account.account_ownerships.pluck(:tp_owner_id)
       unless account_ownerships.all?(:present?)
         if retry_count > MAX_RETRY
-          raise CardIssueError,
-                "Account ##{cir.account_id} is missing owner IDs"
+          Canary::Escalations::Sre.notify(
+            CardIssueError.new(
+              "Account ##{cir.account_id} is missing owner IDs"
+            ),
+            {
+              account_id: cir.account_id,
+              card_issue_record_id: cir.id,
+              user_ids: account_ownerships.map(&:user_id)
+            }
+          )
         end
         IssueCardJob
           .set(wait_until: 2.minutes.from_now)
@@ -31,8 +39,16 @@ module Cards
       unless issuer.cir.processed_at.present?
         return true if ENV['SERVER_ENV'] != 'production'
         if retry_count > MAX_RETRY
-          raise CardIssueError,
-                "CardIssueRecord ##{cir.id} has not been processed after #{retry_count} tries"
+          Canary::Escalations::Sre.notify(
+            CardIssueError.new(
+              "CardIssueRecord ##{cir.id} has not been processed after #{retry_count} tries"
+            ),
+            {
+              account_id: cir.account_id,
+              card_issue_record_id: cir.id,
+              user_ids: account_ownerships.map(&:user_id)
+            }
+          )
         end
         IssueCardJob
           .set(wait_until: 2.minutes.from_now, retry_count: retry_count + 1)
