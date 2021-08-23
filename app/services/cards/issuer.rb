@@ -118,7 +118,7 @@ module Cards
           pin_is_set: data.pin_is_set || false,
           status: data.status || 'unactivated',
           card_product: card_product,
-          modality: card_product&.modality || Card.new.modality
+          modality: card_product&.modality || Card::DEFAULT_MODALITY
         )
       card_issue_record.update(card_id: card.id) if card.persisted?
       card

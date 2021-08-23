@@ -42,6 +42,7 @@ class Card < ApplicationRecord
   USER_EDITABLE_STATUS_CODES = %w[active suspended terminated]
   STATUS_CODES = %w[unactivated active suspended terminated]
   TERMINATION_REASONS = %w[damaged lost stolen]
+  DEFAULT_MODALITY = 'physical'
 
   AUTOMATED_CARD_LIMIT = 50_000 # $500
 
