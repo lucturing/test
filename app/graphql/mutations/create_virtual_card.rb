@@ -105,27 +105,3 @@ module Mutations
     end
   end
 end
-
-Profile
-  .where(mailing_street_address_1: nil)
-  .map do |profile|
-    u = profile.user
-    next unless u
-    if u.partner && u.partner.profile.mailing_street_address_1
-      profile.update(
-        mailing_street_address_1: u.partner.profile.mailing_street_address_1,
-        mailing_street_address_2: u.partner.profile.mailing_street_address_2,
-        mailing_city: u.partner.profile.mailing_city,
-        mailing_state: u.partner.profile.mailing_state,
-        mailing_zipcode: u.partner.profile.mailing_zipcode
-      )
-    elsif profile.street_address_1
-      profile.update(
-        mailing_street_address_1: profile.street_address_1,
-        mailing_street_address_2: profile.street_address_2,
-        mailing_city: profile.city,
-        mailing_state: profile.state,
-        mailing_zipcode: profile.zipcode
-      )
-    end
-  end
