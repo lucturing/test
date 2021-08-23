@@ -24,7 +24,7 @@ module Cards
         Cards::IssuanceRecorderJob
           .set(wait_until: 2.minutes.from_now)
           .perform_later(
-            id: id,
+            account_id: account_id,
             skip_notifications: skip_notifications,
             retry_count: retry_count + 1
           )
