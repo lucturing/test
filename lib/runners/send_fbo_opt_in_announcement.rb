@@ -1,9 +1,13 @@
 received_emails = []
 Account.not_closed.map do |account|
   account.users.map do |user|
-    FboOptInMailer.announcement(user: user).deliver
-    received_emails << user.email
-    puts "Sent - #{user.id} @ #{user.email}"
+    begin
+      FboOptInMailer.announcement(user: user).deliver
+      received_emails << user.email
+      puts "Sent - #{user.id} @ #{user.email}"
+    rescue Exception
+      next
+    end
   end
 end
 
