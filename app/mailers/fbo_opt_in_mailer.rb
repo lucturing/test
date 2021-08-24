@@ -148,12 +148,7 @@ class FboOptInMailer < ApplicationMailer
     @user = user
     @team_name = team_name
     @cutoff_date = Date.parse('2021-09-02')
-    @vendors = [
-      'Amazon',
-      'Verizon Wireless',
-      'Big Mortgage Company',
-      'PG&E Utilities'
-    ]
+    @vendors = Transactions::RecurringIdentifier.new(user: user).run
 
     if user.persisted? && user.is_a?(User)
       EmailLog.create(
