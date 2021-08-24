@@ -17,7 +17,8 @@ module Cards
 
       owner_ids = account.account_ownerships.pluck(:tp_owner_id)
       unless owner_ids.all?(:present?)
-        if retry_count > MAX_RETRY
+        # notify SRE after 5 tries, but continue trying in BG
+        if retry_count == MAX_RETRY
           Canary::Escalations::Sre.notify(
             "Card Issuing Failed - Account ##{account_id} is missing owner IDs",
             {
