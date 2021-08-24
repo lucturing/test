@@ -29,15 +29,17 @@ module AccountApplications
       end
 
       account_application.update(
-        status: data.status,
         kyc_status: data.bankdata&.fetch('kyc_person_status', {}) || {}
       )
 
       if data.status == Treasury::Utils::REJECTED_STATUS
+        account_application.update(status: data.status)
         handle_rejection
       elsif data.status == Treasury::Utils::MANUAL_REVIEW
+        account_application.update(status: data.status)
         handle_manual_review
       elsif data.account_id
+        # dont update status until account is brought online with ownerships and cards
         handle_approved
       else
         UpdaterJob

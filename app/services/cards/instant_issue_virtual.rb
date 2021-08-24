@@ -42,7 +42,6 @@ module Cards
 
     def issue_to_user
       @cir = recorder.issue_first_card
-
       unless cir
         msg = 'Virtual card issuing failed at issue record creation'
         @errors << { account_id: msg }
@@ -55,7 +54,6 @@ module Cards
       # will enqueue the job async if it fails
       Cards::IssueCardJob.new.perform(id: cir.id)
       @card = cir.reload.card
-
       if !card
         msg = "Card Issue Record #{cir.id} could not instant issue"
         @errors << { account_id: msg }

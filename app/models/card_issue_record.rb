@@ -24,6 +24,7 @@ class CardIssueRecord < ApplicationRecord
   belongs_to :account
   belongs_to :user
   belongs_to :card_product, optional: true
+  belongs_to :card, optional: true
 
   validates :idempotency_key, presence: true, uniqueness: true
 
