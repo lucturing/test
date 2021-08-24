@@ -319,10 +319,10 @@ class Account < ApplicationRecord
       recorder.issue_first_card
       cir = recorder.card_issue_record
       if cir
-        issuer = Cards::Issuer.new(card_issue_record: cir)
-        issuer.issue
+        # will enqueue the job async if it fails
+        Cards::IssueCardJob.new(id: cir.id).perform
+
         if cir.reload.processed_at.nil?
-          cir.enqueue_issuing
           Canary::Escalations::Sre.notify(
             "Card Issue Record #{cir.id} could not instant issue",
             { id: cir.id }
