@@ -3,7 +3,6 @@ module Mutations
     description 'Edit a card the current user owns'
 
     argument :id, ID, required: true
-    argument :name, String, required: false
     argument :status,
              Types::Enum::CardStatusType,
              required: false,
@@ -26,14 +25,7 @@ module Mutations
     field :card, Types::CardType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(
-      id:,
-      name: nil,
-      status: nil,
-      reason: nil,
-      pin: nil,
-      issue_new_card: true
-    )
+    def resolve(id:, status: nil, reason: nil, pin: nil, issue_new_card: true)
       unless current_user
         return(
           OpenStruct.new(
@@ -95,8 +87,6 @@ module Mutations
           )
         )
       end
-
-      card.update(name: name) if name.present?
 
       updater = Cards::Updater.new(card: card, user: current_user)
 
