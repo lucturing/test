@@ -29,6 +29,10 @@ class Types::CounterpartyType < Types::BaseObject
 
   field :balances, Types::CounterpartyBalancesType, null: true
   field :linked, Boolean, null: true
+  field :link_offline, Boolean, null: true
+  def link_offline
+    false
+  end
 
   field :scope, String, null: true
 
