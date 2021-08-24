@@ -1,12 +1,21 @@
 module FboMigration
   class AccountCreatorJob < ActiveJob::Base
     queue_as :low
+    sidekiq_options retry: false
 
     def perform(account_id: nil)
       if account_id.present?
-        FboMigration::Accounts::Creator.new(
-          miser_account: Account.find(account_id)
-        )
+        creator =
+          FboMigration::Accounts::Creator.new(
+            miser_account: Account.find(account_id)
+          )
+        creator.process
+        if creator.errors.present?
+          Canary::Escalations::Sre.notify(
+            "Account #{account_id} could not be migrated to FBO account.",
+            { account_id: account_id, errors: creator.errors }
+          )
+        end
       else
         accounts_to_migrate =
           Account
