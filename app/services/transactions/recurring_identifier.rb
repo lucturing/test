@@ -24,8 +24,7 @@ module Transactions
         v[:transactions]
           .collect { |t| t.category.name }
           .map do |cat|
-            bill_category_inclusion <<
-              Transactions::RecurringFilter::WHITELIST_CATEGORIES.include?(cat)
+            bill_category_inclusion << WHITELIST_CATEGORIES.include?(cat)
           end
 
         if bill_category_inclusion.select { |val| val == true }.length >= 2
