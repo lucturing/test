@@ -1,6 +1,9 @@
 module FboMigration
   class AccountCreatorJob < ActiveJob::Base
     queue_as :low
+
+    # We don't need to retry, the canary the Creator class schedules should tell us if things go wrong
+    # and the job death handler should tell us about unexpected failures
     sidekiq_options retry: false
 
     def perform(account_id: nil)
