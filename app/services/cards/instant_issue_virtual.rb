@@ -53,7 +53,7 @@ module Cards
       end
 
       # will enqueue the job async if it fails
-      Cards::IssueCardJob.new(id: cir.id).perform
+      Cards::IssueCardJob.new.perform(id: cir.id)
       @card = cir.reload.card
 
       if !card
