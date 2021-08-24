@@ -58,6 +58,7 @@ class Types::MutationType < Types::BaseObject
   field :edit_rule, mutation: Mutations::EditRule
   field :edit_rule_from_transaction,
         mutation: Mutations::EditRuleFromTransaction
+  field :edit_team, mutation: Mutations::EditTeam
   field :edit_transaction, mutation: Mutations::EditTransaction
   field :edit_transfer, mutation: Mutations::EditTransfer
   field :edit_user, mutation: Mutations::EditUser
