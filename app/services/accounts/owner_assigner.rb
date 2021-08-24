@@ -1,10 +1,12 @@
 module Accounts
   class OwnerAssigner
-    attr_reader :account, :user
+    attr_reader :account, :user, :async_owner_sync
+    MAX_SYNC_RETRIES = 10
 
-    def initialize(account:, user:)
+    def initialize(account:, user:, async_owner_sync: false)
       @account = account
       @user = user
+      @async_owner_sync = async_owner_sync
     end
 
     def process
@@ -12,12 +14,13 @@ module Accounts
       ao = AccountOwnership.create(account: account, user: user)
       if ao.persisted?
         update_bill_info
-        Users::OwnerSyncJob.perform_later(
-          account_id: account.id, user_id: user.id
-        )
+        sync_owner_id
       else
         ErrorLog.create(
-          data: { account_id: account.id, user_id: user.id },
+          data: {
+            account_id: account.id,
+            user_id: user.id
+          },
           location: self.class.name,
           message: 'Owner could not be assigned to account',
           source: account
@@ -32,6 +35,38 @@ module Accounts
       end
       account.bill_info.ensure_shared_split_is_valid
       account.bill_info.save
+    end
+
+    def sync_owner_id
+      if async_owner_sync
+        Users::OwnerSyncJob.perform_later(
+          account_id: account.id,
+          user_id: user.id
+        )
+        return
+      end
+
+      # attempt immediate owner sync
+      Users::OwnerSync.new(account: account, user: user).process
+
+      retry_count = 0
+      while !ao.reload.tp_owner_id && retry_count < MAX_SYNC_RETRIES
+        sleep(2)
+        Users::OwnerSync.new(account: account, user: user).process
+        retry_count += 1
+      end
+
+      if !ao.tp_owner_id
+        # have to do it async now - cant keep retrying
+        Users::OwnerSyncJob.perform_later(
+          account_id: account.id,
+          user_id: user.id
+        )
+        Canary::Escalations::Sre.notify(
+          "AccountOwnership #{ao.id} did not sync owner id",
+          { account_ownership_id: ao.id }
+        )
+      end
     end
   end
 end

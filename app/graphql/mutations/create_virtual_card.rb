@@ -46,53 +46,12 @@ module Mutations
           )
         )
       end
-      iss_rec =
-        Cards::IssuanceRecorder.new(
-          user: current_user,
-          account: account,
-          card_product: CardProduct.virtual_fbo_card_product,
-          skip_auto_enqueue: true
-        )
-      iss_rec.issue_new_card
-      cir = iss_rec.card_issue_record
+      iiv = Cards::InstantIssueVirtual.new(account: account, user: current_user)
+      card = iiv.process
 
-      unless cir && cir.persisted?
-        errors =
-          if iss_rec.errors
-            iss_rec.errors.map do |err|
-              error_response(err.keys[0].to_s, err.values[0])
-            end
-          else
-            error_response(
-              'account_id',
-              'Could not issue a virtual card. Please contact your concierge.'
-            )
-          end
-        return OpenStruct.new(card: nil, errors: errors)
-      end
+      return OpenStruct.new(card: card, errors: []) if card
 
-      issuer = Cards::Issuer.new(card_issue_record: cir)
-      issuer.issue
-      existing_virtual_card_ids = account.cards.virtual.pluck(:id)
-      card = issuer.card
-
-      # if it was a good sync issuing, return the card
-      return OpenStruct.new(card: issuer.card, errors: []) if card
-
-      # if the issuing returned a 202 for whatever reason, the issuer will
-      # sync cards, so we need to know if / which was the new one added
-      new_card_ids =
-        account.reload.cards.virtual.pluck(:id) - existing_virtual_card_ids
-      if new_card_ids.one?
-        new_card = Card.find_by(id: new_card_ids.first)
-        OpenStruct.new(card: new_card, errors: [])
-      elsif new_card_ids.length > 1
-        new_card = Card.where(id: new_card_ids.first).order(:created_at).last
-        OpenStruct.new(card: new_card, errors: [])
-      else
-        if cir.reload.processed_at.nil?
-          cir.update(disable_processing_set_at: Time.current)
-        end
+      if iiv.errors.present?
         OpenStruct.new(
           card: nil,
           errors:
