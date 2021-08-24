@@ -23,6 +23,7 @@ module FboMigration
         accounts_to_migrate =
           Account
             .miser
+            .not_closed
             .left_outer_joins(:object_migration_to)
             .joins(:fbo_pending_migrations)
             .where.not(fbo_pending_migrations: { completed_at: nil })
