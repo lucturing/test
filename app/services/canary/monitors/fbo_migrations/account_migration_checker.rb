@@ -35,7 +35,7 @@ module Canary
             location: self.class,
             message: message,
             no_notify: true,
-            source: account_application.id
+            source: account_application
           )
 
           Escalations::Sre.notify(message, error_data)
