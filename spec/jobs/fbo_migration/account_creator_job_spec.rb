@@ -50,6 +50,12 @@ RSpec.describe FboMigration::AccountCreatorJob, type: :job do
   end
 
   context 'with an account ID' do
+    it 'calls the creator class' do
+      expect(FboMigration::Accounts::Creator).to receive(:new).with(
+        miser_account: migratable_account
+      )
+      described_class.perform_now(account_id: migratable_account.id)
+    end
   end
 
   after do

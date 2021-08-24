@@ -56,7 +56,8 @@ module FboMigration
 
       def set_ssn_token_on_profile
         users.each do |u|
-          if u.fbo_pending_migration.blank?
+          if u.fbo_pending_migration.blank? ||
+               !u.fbo_pending_migration.opt_in_complete?
             raise MissingOptIn, "User ##{u.id} has not opted in to FBO account"
           end
 
