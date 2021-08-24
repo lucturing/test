@@ -309,12 +309,26 @@ class Account < ApplicationRecord
     return if virtual_cards_issued_at.present?
 
     users.map do |user|
-      Cards::IssuanceRecorder.new(
-        user: user,
-        account: self,
-        skip_notifications: true,
-        card_product: CardProduct.virtual_fbo_card_product
-      ).issue_first_card
+      recorder =
+        Cards::IssuanceRecorder.new(
+          user: user,
+          account: self,
+          skip_notifications: true,
+          card_product: CardProduct.virtual_fbo_card_product
+        )
+      recorder.issue_first_card
+      cir = recorder.card_issue_record
+      if cir
+        issuer = Cards::Issuer.new(card_issue_record: cir)
+        issuer.issue
+        if cir.reload.processed_at.nil?
+          cir.enqueue_issuing
+          Canary::Escalations::Sre.notify(
+            "Card Issue Record #{cir.id} could not instant issue",
+            { id: cir.id }
+          )
+        end
+      end
     end
     update(virtual_cards_issued_at: Time.current)
   end
