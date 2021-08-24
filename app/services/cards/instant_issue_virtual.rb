@@ -42,7 +42,7 @@ module Cards
 
     def issue_to_user
       @cir = recorder.issue_first_card
-      unless cir
+      unless cir && cir.persisted?
         msg = 'Virtual card issuing failed at issue record creation'
         @errors << { account_id: msg }
         Canary::Escalations::Sre.notify(
