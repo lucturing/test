@@ -5,16 +5,18 @@ class AccountApplicationMailer < ApplicationMailer
     @user = user
     @cta_url = move_money_url
     headers['X-MC-Tags'] = 'account-approved'
+    if user.is_a?(User) && user.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: 'AccountApplicationMailer',
+        mailer: 'approved'
+      )
+    end
     mail(
       to: user.delivery_email,
       from: 'Aditi, Zeta CEO <vip@askzeta.com>',
       subject: 'Meet your new Zeta Joint Card & Joint Account'
-    )
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: 'AccountApplicationMailer',
-      mailer: 'approved'
     )
   end
 

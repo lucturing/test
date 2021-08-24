@@ -25,7 +25,9 @@
     br
     br
     h3 Welcome Series
-    = link_to "Welcome pt. 1 (Account Approved)", "/admin/mail-preview?t=approved", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "Welcome pt. 1 (Account Approved - Primary User)", "/admin/mail-preview?t=approved", class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to "Welcome pt. 1 (Account Approved - Partner User)", "/admin/mail-preview?t=approved&userType=partner", class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to "Welcome pt. 2", "/admin/mail-preview?t=welcome_part_two", class: 'btn btn-primary mb-2', target: "_blank"
     br

@@ -13,8 +13,16 @@ container{style="background-color: #F8F8F8;"}
         | Welcome to Zeta!
         br
         br
+        - if @user.user_type == 'primary'
+          ' #{@user.partner&.first_name || 'Your partner'} just joined Team #{@user.team_name} which means you've successfully opened your Zeta Joint Account. This is a big milestone so take a minute to celebrate. 🎉
+        - else
+          ' By joining Team #{@user.team_name} you've successfully opened your Zeta Joint Account. This is a big milstone so take a minute to celebrate. 🎉
+        br
+        br
         | We're thrilled to come aboard as your team's new joint card and bank account! Our goal is to streamline and simplify your financial lives. 
         | Now that we're getting seriously acquainted, here's what you can expect from Zeta Joint Card and Joint Account:
+        br
+        br
       p{style="padding-left:2.5rem;"}
         span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> ZETA JOINT MASTERCARD DEBIT CARD X 2
         br
@@ -23,7 +31,7 @@ container{style="background-color: #F8F8F8;"}
         br
         span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> A NO-FEE JOINT ACCOUNT
         br
-        | Your joint account helps you and #{@user.partner&.first_name || 'your partner'} stay in sync about your money. Automatically fund your account, reserve money for your bills or access cash for free via your local MoneyPass ATM.
+        | Your joint account helps you and #{@user.partner&.first_name || 'your partner'} stay in sync about your money. Automatically fund your account, reserve money for your bills or access cash for free via your local AllPoint ATM.
         br
         br
         span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> YOUR ZETA JOINT CARD APP
