@@ -16,6 +16,7 @@ module Types
     field :estimated_arrives_on, GraphQL::Types::ISO8601Date, null: true
     field :last_four, String, null: true
     field :modality, String, null: true
+    field :name, String, null: true
     field :pin_is_set, Boolean, null: true
     field :status, String, null: true
     field :terminated_at, GraphQL::Types::ISO8601Date, null: true
