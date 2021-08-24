@@ -1,6 +1,6 @@
 module Accounts
   class OwnerAssigner
-    attr_reader :account, :user, :async_owner_sync
+    attr_reader :account, :user, :async_owner_sync, :account_ownership
     MAX_SYNC_RETRIES = 10
 
     def initialize(account:, user:, async_owner_sync: false)
@@ -11,8 +11,8 @@ module Accounts
 
     def process
       return false if AccountOwnership.exists?(account: account, user: user)
-      ao = AccountOwnership.create(account: account, user: user)
-      if ao.persisted?
+      @account_ownership = AccountOwnership.create(account: account, user: user)
+      if account_ownership.persisted?
         update_bill_info
         sync_owner_id
       else
@@ -50,21 +50,22 @@ module Accounts
       Users::OwnerSync.new(account: account, user: user).process
 
       retry_count = 0
-      while !ao.reload.tp_owner_id && retry_count < MAX_SYNC_RETRIES
+      while !account_ownership.reload.tp_owner_id &&
+              retry_count < MAX_SYNC_RETRIES
         sleep(2)
         Users::OwnerSync.new(account: account, user: user).process
         retry_count += 1
       end
 
-      if !ao.tp_owner_id
+      if !account_ownership.tp_owner_id
         # have to do it async now - cant keep retrying
         Users::OwnerSyncJob.perform_later(
           account_id: account.id,
           user_id: user.id
         )
         Canary::Escalations::Sre.notify(
-          "AccountOwnership #{ao.id} did not sync owner id",
-          { account_ownership_id: ao.id }
+          "AccountOwnership #{account_ownership.id} did not sync owner id",
+          { account_ownership_id: account_ownership.id }
         )
       end
     end
