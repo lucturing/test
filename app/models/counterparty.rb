@@ -85,6 +85,12 @@ class Counterparty < ApplicationRecord
 
   alias_attribute :nickname, :name
 
+  enum context: {
+         paysomeone: 'paysomeone',
+         transfer: 'transfer',
+         internal: 'internal'
+       }
+
   validates :payment_method, presence: true, inclusion: PAYMENT_METHODS
 
   def self.for_user(user)
