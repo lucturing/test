@@ -16,7 +16,7 @@ module Transactions
     end
 
     def run
-      clean_name_distribution
+      possible_bills
     end
 
     def possible_bills
