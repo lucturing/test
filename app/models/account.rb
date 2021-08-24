@@ -33,6 +33,7 @@
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
 #  tp_type                        :string
+#  virtual_cards_issued_at        :datetime
 #  created_at                     :datetime
 #  updated_at                     :datetime
 #  account_application_id         :integer          not null
@@ -112,6 +113,42 @@ class Account < ApplicationRecord
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
   alias_attribute :external_id, :tp_id
+
+  def bank_name
+    fbo? ? 'Piermont Bank' : 'LendingClub Bank'
+  end
+
+  def bank_name_full
+    fbo? ? 'Piermont Bank, Member FDIC' : 'LendingClub Bank, N.A., Member FDIC'
+  end
+
+  def bank_street_address
+    fbo? ? '4 Bryant St. 3rd Fl' : '1 Harbor St. Ste 102'
+  end
+
+  def bank_city
+    fbo? ? 'New York' : 'Boston'
+  end
+
+  def bank_state
+    fbo? ? 'NY' : 'MA'
+  end
+
+  def bank_postal_code
+    fbo? ? '10018' : '02210'
+  end
+
+  def account_type
+    'checking'
+  end
+
+  def fbo?
+    bank_client == Vault::Client::TP_FBO_KEY
+  end
+
+  def miser?
+    bank_client == Vault::Client::TP_MISER_KEY
+  end
 
   def generate_bill_info_initial_state
     return true if bill_info.present?
