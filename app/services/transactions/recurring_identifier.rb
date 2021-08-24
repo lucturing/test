@@ -1,6 +1,7 @@
 module Transactions
   class RecurringIdentifier
     attr_accessor :user
+    attr_reader :account
 
     WHITELIST_CATEGORIES = [
       'rent/mortgage',
@@ -9,8 +10,9 @@ module Transactions
       'utilities'
     ]
 
-    def initialize(user)
+    def initialize(user:, account:)
       @user = user
+      @account = account
     end
 
     def run
@@ -43,7 +45,7 @@ module Transactions
       if !@distribution
         @distribution = Hash.new(0)
         transactions.each do |transaction|
-          key = transaction.extracted_name
+          key = transaction.name
           if @distribution.has_key?(key)
             @distribution[key][:count] += 1
             @distribution[key][:transactions] << transaction
@@ -66,7 +68,7 @@ module Transactions
 
     def transactions
       @transactions ||=
-        account.transactions.real.where(occurred_at: range_start..range_end)
+        account.trans.real.where(occurred_at: range_start..range_end)
     end
   end
 end

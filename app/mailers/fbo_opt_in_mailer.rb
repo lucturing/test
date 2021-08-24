@@ -144,11 +144,14 @@ class FboOptInMailer < ApplicationMailer
     )
   end
 
-  def upgrade_checklist(user:, team_name:)
+  def upgrade_checklist(user:, account:, team_name:)
     @user = user
+    @account = account
     @team_name = team_name
     @cutoff_date = Date.parse('2021-09-02')
-    @vendors = Transactions::RecurringIdentifier.new(user: user).run
+    @vendors =
+      Transactions::RecurringIdentifier.new(user: user, account: account)
+        .possible_bills
 
     if user.persisted? && user.is_a?(User)
       EmailLog.create(
