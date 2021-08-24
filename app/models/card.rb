@@ -12,6 +12,7 @@
 #  last_four            :string           not null
 #  last_transaction_at  :datetime
 #  modality             :string           default("physical"), not null
+#  name                 :string
 #  pin_is_set           :boolean          default(FALSE), not null
 #  shipped_on           :date
 #  status               :string           default("unactivated"), not null
@@ -41,7 +42,7 @@ class Card < ApplicationRecord
   COLORS = %w[B0E6F2 F1E08A FFB9AA]
   USER_EDITABLE_STATUS_CODES = %w[active suspended terminated]
   STATUS_CODES = %w[unactivated active suspended terminated]
-  TERMINATION_REASONS = %w[damaged lost stolen]
+  TERMINATION_REASONS = %w[damaged lost stolen other]
   DEFAULT_MODALITY = 'physical'
 
   AUTOMATED_CARD_LIMIT = 50_000 # $500

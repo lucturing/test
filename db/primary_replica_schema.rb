@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_08_23_204455) do
+ActiveRecord::Schema.define(version: 2021_08_24_194453) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -477,6 +477,7 @@ ActiveRecord::Schema.define(version: 2021_08_23_204455) do
     t.date "shipped_on"
     t.string "color"
     t.string "modality", default: "physical", null: false
+    t.string "name"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"
