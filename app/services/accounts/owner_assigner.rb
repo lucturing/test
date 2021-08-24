@@ -1,6 +1,7 @@
 module Accounts
   class OwnerAssigner
     attr_reader :account, :user
+    MAX_SYNC_RETRIES = 10
 
     def initialize(account:, user:)
       @account = account
@@ -16,17 +17,22 @@ module Accounts
         # attempt immediate owner sync
         Users::OwnerSync.new(account: account, user: user).process
 
-        unless user.reload.owner_id_for_account(account).present?
-          # attempt immediate owner sync again
+        retry_count = 0
+        while !ao.reload.tp_owner_id && retry_count < MAX_SYNC_RETRIES
           sleep(2)
           Users::OwnerSync.new(account: account, user: user).process
+          retry_count += 1
         end
 
-        unless user.reload.owner_id_for_account(account).present?
+        if !ao.tp_owner_id
           # have to do it async now - cant keep retrying
           Users::OwnerSyncJob.perform_later(
             account_id: account.id,
             user_id: user.id
+          )
+          Canary::Escalations::Sre.notify(
+            "AccountOwnership #{ao.id} did not sync owner id",
+            { account_ownership_id: ao.id }
           )
         end
       else
