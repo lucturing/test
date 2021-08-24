@@ -125,6 +125,42 @@ class Account < ApplicationRecord
     end
   end
 
+  def bank_name
+    fbo? ? 'Piermont Bank' : 'LendingClub Bank'
+  end
+
+  def bank_name_full
+    fbo? ? 'Piermont Bank, Member FDIC' : 'LendingClub Bank, N.A., Member FDIC'
+  end
+
+  def bank_street_address
+    fbo? ? '4 Bryant St. 3rd Fl' : '1 Harbor St. Ste 102'
+  end
+
+  def bank_city
+    fbo? ? 'New York' : 'Boston'
+  end
+
+  def bank_state
+    fbo? ? 'NY' : 'MA'
+  end
+
+  def bank_postal_code
+    fbo? ? '10018' : '02210'
+  end
+
+  def account_type
+    'checking'
+  end
+
+  def fbo?
+    bank_client == Vault::Client::TP_FBO_KEY
+  end
+
+  def miser?
+    bank_client == Vault::Client::TP_MISER_KEY
+  end
+
   def generate_bill_info_initial_state
     return true if bill_info.present?
     self.bill_info = BillInfo.create(account: self)

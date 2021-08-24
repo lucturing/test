@@ -12,6 +12,11 @@ module BillPayments
 
       bill_payment.bill&.create_upcoming_payments
       bill_payment.update(tp_status: 'sent') unless bill_payment.autopay?
+
+      if bill_payment.autopay? &&
+           bill_payment.context == PaySomeone::Query::BILL_CONTEXT
+        bill_payment.add_to_payment_digest
+      end
     end
   end
 end

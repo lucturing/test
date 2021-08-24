@@ -124,10 +124,7 @@ module AccountApplications
         return false
       end
 
-      account_application.update(
-        account_id: account.id,
-        status: Treasury::Utils::APPROVED_STATUS
-      )
+      account_application.update(account_id: account.id)
       account_application.users.map do |user|
         Accounts::OwnerAssigner
           .new(account: account, user: user)
@@ -152,6 +149,10 @@ module AccountApplications
 
       Teams::AccountApplicationHandler.new(account_application, account).assign!
       HiddenTemple::Account.new(account: @account).upsert
+
+      # This must be done last to not prematurely advance approval signals
+      account_application.update(status: Treasury::Utils::APPROVED_STATUS)
+
       account
     end
 

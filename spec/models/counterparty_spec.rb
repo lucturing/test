@@ -24,6 +24,7 @@
 #  name_on_account               :string           not null
 #  payment_method                :string           default("ach")
 #  plaid_access_token            :string
+#  plaid_client                  :string
 #  plaid_identity_names          :string
 #  plaid_institution_name        :string
 #  plaid_public_token            :string

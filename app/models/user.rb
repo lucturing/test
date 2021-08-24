@@ -115,6 +115,7 @@ class User < ApplicationRecord
            foreign_key: :creator_id,
            class_name: 'Team',
            dependent: :destroy
+  has_many :payment_digests
 
   %i[
     first_name

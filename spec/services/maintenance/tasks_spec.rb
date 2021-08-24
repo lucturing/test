@@ -47,9 +47,25 @@ RSpec.describe Maintenance::Tasks do
 
       ((0..23).to_a - [Maintenance::Tasks::TRANSFER_DIGEST_HOUR]).map do |i|
         it "doesnt enqueue the transfer digest mailer job on the #{i} hour" do
-          expect(Mailers::TransferDigestMailerJob).to_not receive(
-                                                            :perform_later
-                                                          )
+          expect(Mailers::TransferDigestMailerJob).to_not(
+            receive(:perform_later)
+          )
+          Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+        end
+      end
+    end
+
+    context 'Payment Digest Mailer Processing' do
+      it "enqueues the transfer digest mailer job on the #{described_class::PAYMENT_DIGEST_HOUR} hour" do
+        expect(Mailers::PaymentDigestMailerJob).to receive(:perform_later)
+        Timecop.freeze(
+          p_time_start + described_class::PAYMENT_DIGEST_HOUR.hours
+        ) { subject.run_hourly }
+      end
+
+      ((0..23).to_a - [Maintenance::Tasks::PAYMENT_DIGEST_HOUR]).map do |i|
+        it "doesnt enqueue the transfer digest mailer job on the #{i} hour" do
+          expect(Mailers::PaymentDigestMailerJob).to_not receive(:perform_later)
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
         end
       end

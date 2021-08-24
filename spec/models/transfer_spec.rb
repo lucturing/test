@@ -58,6 +58,7 @@
 #
 
 require 'rails_helper'
+require 'support/shared_examples/a_payment_digestable_model'
 
 RSpec.describe Transfer, type: :model do
   let(:account) { create(:account) }
@@ -90,6 +91,11 @@ RSpec.describe Transfer, type: :model do
       account: account
     )
   end
+
+  it_behaves_like(
+    'a payment_digestable model',
+    paysomeone_context: PaySomeone::Query::CONTEXT
+  )
 
   describe '#ensure_provider_is_set' do
     it 'is called on create' do
