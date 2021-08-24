@@ -18,7 +18,14 @@ module Cards
       owner_ids = account.account_ownerships.pluck(:tp_owner_id)
       unless owner_ids.all?(:present?)
         if retry_count > MAX_RETRY
-          raise CardIssueError, "Account ##{account_id} is missing owner IDs"
+          Canary::Escalations::Sre.notify(
+            "Card Issuing Failed - Account ##{account_id} is missing owner IDs",
+            {
+              location: "#{self.described_class}#perform",
+              user_id: user.id,
+              account_id: account.id
+            }
+          )
         end
 
         Cards::IssuanceRecorderJob
