@@ -145,13 +145,15 @@ module Cards
           end
         end
 
-        ActivityEvent.create(
-          user: user,
-          event: "card_#{reason}",
-          meta: {
-            id: card.id
-          }
-        )
+        unless reason == 'other'
+          ActivityEvent.create(
+            user: user,
+            event: "card_#{reason}",
+            meta: {
+              id: card.id
+            }
+          )
+        end
       else
         @errors << {
           status: 'Card could not be canceled. Please try again later.'

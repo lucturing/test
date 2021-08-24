@@ -49,12 +49,14 @@ module Accounts
       # attempt immediate owner sync
       Users::OwnerSync.new(account: account, user: user).process
 
-      retry_count = 0
-      while !account_ownership.reload.tp_owner_id &&
-              retry_count < MAX_SYNC_RETRIES
-        sleep(2)
-        Users::OwnerSync.new(account: account, user: user).process
-        retry_count += 1
+      if ENV['SERVER_ENV'] != 'test'
+        retry_count = 0
+        while !account_ownership.reload.tp_owner_id &&
+                retry_count < MAX_SYNC_RETRIES
+          sleep(2)
+          Users::OwnerSync.new(account: account, user: user).process
+          retry_count += 1
+        end
       end
 
       if !account_ownership.tp_owner_id

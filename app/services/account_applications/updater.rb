@@ -1,6 +1,7 @@
 module AccountApplications
   class Updater
-    attr_reader :account_application, :response, :account
+    attr_reader :account_application, :response
+    attr_accessor :account
 
     delegate :vault_client, to: :account_application
 
@@ -159,6 +160,7 @@ module AccountApplications
     end
 
     def create_account_from_approval
+      return @account if @account
       account_data =
         vault_client.account_api.get(id: response.data.account_id)&.data
       return nil unless account_data&.id
