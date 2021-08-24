@@ -35,7 +35,8 @@ module FboMigration
                 id: nil
               }
             )
-            .distinct
+            .having('COUNT(fbo_pending_migrations.id) > 1')
+            .group('accounts.id')
 
         accounts_to_migrate
           .pluck(:id)
