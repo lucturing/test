@@ -23,7 +23,7 @@ module Mutations
         tag: nil,
         sub_tag: nil,
         cx_lead: nil,
-        raised_to_compliance: false
+        raised_to_compliance: nil
       )
         unless current_admin
           return(
