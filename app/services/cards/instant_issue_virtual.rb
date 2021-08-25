@@ -30,7 +30,15 @@ module Cards
           Card.where(id: new_card_ids.first).order(:created_at).last
         end
 
-      activate if card && auto_activate && card.status == 'unactivated'
+      if card && auto_activate && card.status == 'unactivated'
+        activate
+        Notifications::Event.instrument(
+          Notifications::Event::ACCOUNT_UPDATED,
+          id: account.id,
+          user_id: user.id,
+          card_updated?: true
+        )
+      end
 
       card
     end

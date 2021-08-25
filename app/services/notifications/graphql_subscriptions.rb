@@ -11,7 +11,7 @@ module Notifications
     end
 
     subscribe to: Notifications::Event::ACCOUNT_UPDATED do |payload|
-      if payload.balance_changed?
+      if payload.balance_changed? || payload.card_updated?
         trigger_accounts_update(payload.user_id, payload.id)
       end
     end
