@@ -1,6 +1,7 @@
 module AccountApplications
   class Updater
-    attr_reader :account_application, :response, :account
+    attr_reader :account_application, :response
+    attr_accessor :account
 
     delegate :vault_client, to: :account_application
 
@@ -29,15 +30,17 @@ module AccountApplications
       end
 
       account_application.update(
-        status: data.status,
         kyc_status: data.bankdata&.fetch('kyc_person_status', {}) || {}
       )
 
       if data.status == Treasury::Utils::REJECTED_STATUS
+        account_application.update(status: data.status)
         handle_rejection
       elsif data.status == Treasury::Utils::MANUAL_REVIEW
+        account_application.update(status: data.status)
         handle_manual_review
       elsif data.account_id
+        # dont update status until account is brought online with ownerships and cards
         handle_approved
       else
         UpdaterJob
@@ -124,10 +127,7 @@ module AccountApplications
         return false
       end
 
-      account_application.update(
-        account_id: account.id,
-        status: Treasury::Utils::APPROVED_STATUS
-      )
+      account_application.update(account_id: account.id)
       account_application.users.map do |user|
         Accounts::OwnerAssigner
           .new(account: account, user: user)
@@ -148,12 +148,19 @@ module AccountApplications
           skip_notifications: account_application.skip_notifications?
         )
       end
+      account.issue_virtual_cards
+
       Teams::AccountApplicationHandler.new(account_application, account).assign!
       HiddenTemple::Account.new(account: @account).upsert
+
+      # This must be done last to not prematurely advance approval signals
+      account_application.update(status: Treasury::Utils::APPROVED_STATUS)
+
       account
     end
 
     def create_account_from_approval
+      return @account if @account
       account_data =
         vault_client.account_api.get(id: response.data.account_id)&.data
       return nil unless account_data&.id

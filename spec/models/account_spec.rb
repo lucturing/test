@@ -33,6 +33,7 @@
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
 #  tp_type                        :string
+#  virtual_cards_issued_at        :datetime
 #  created_at                     :datetime
 #  updated_at                     :datetime
 #  account_application_id         :integer          not null
@@ -180,6 +181,42 @@ RSpec.describe Account, type: :model do
       cir = user.reload.card_issue_records.last
       expect(cir.account).to eq account
       expect(account.cards_issued_at).to_not eq nil
+    end
+  end
+
+  describe '#issue_virtual_cards' do
+    let(:user) { account.users.first }
+    let(:partner) { account.users.last }
+    let!(:virtual_card_product) { create(:card_product, modality: 'virtual') }
+
+    before { partner.destroy }
+    context 'miser' do
+      it 'doesnt issue cards' do
+        expect(account.bank_client).to eq Vault::Client::TP_MISER_KEY
+        expect { account.issue_virtual_cards }.to change(
+          CardIssueRecord,
+          :count
+        ).by(0)
+      end
+    end
+
+    context 'fbo' do
+      let(:account) { create(:account, bank_client: Vault::Client::TP_FBO_KEY) }
+
+      it 'issues the cards' do
+        expect(account.virtual_cards_issued_at).to eq nil
+        account.users.map do |u|
+          iiv = Cards::InstantIssueVirtual.new(account: account, user: u)
+          expect(iiv).to receive(:process)
+          expect(Cards::InstantIssueVirtual).to receive(:new).with(
+            account: account,
+            user: u
+          ).and_return iiv
+        end
+
+        account.issue_virtual_cards
+        expect(account.virtual_cards_issued_at).to_not eq nil
+      end
     end
   end
 end

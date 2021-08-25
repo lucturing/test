@@ -9,9 +9,9 @@ describe Mutations::EditPassword do
   context 'without an authenticated user' do
     it 'returns an error response' do
       resp =
-        described_class.new(object: nil, context: {}, field: nil).resolve(
-          password: 'P@ssw0rd', new_password: 'P@ssw0rd!'
-        )
+        described_class
+          .new(object: nil, context: {}, field: nil)
+          .resolve(password: 'P@ssw0rd', new_password: 'P@ssw0rd!')
       expect(resp[:status]).to eq 'error'
       expect(resp[:errors]).to eq [
            { path: %w[attributes user], message: 'must be logged in' }
@@ -72,12 +72,17 @@ describe Mutations::EditPassword do
     it 'sends the user profile changed mailer if the user has an account' do
       account = create(:account)
       account.account_ownerships.destroy
-      Accounts::OwnerAssigner.new(account: account, user: user).process
+      Accounts::OwnerAssigner.new(
+        account: account,
+        user: user,
+        async_owner_sync: true
+      ).process
 
       mailer = UserMailer.profile_changed(user: user, fields: %w[password])
       expect(mailer).to receive(:deliver)
       expect(UserMailer).to receive_message_chain(:profile_changed).with(
-        user: user, fields: %w[password]
+        user: user,
+        fields: %w[password]
       ).and_return mailer
       subject.resolve(password: 'P@ssw0rd', new_password: 'P@ssw0rd1')
     end

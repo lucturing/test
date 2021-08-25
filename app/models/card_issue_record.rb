@@ -2,31 +2,37 @@
 #
 # Table name: card_issue_records
 #
-#  id                 :bigint           not null, primary key
-#  idempotency_key    :string
-#  processed_at       :datetime
-#  skip_notifications :boolean          default(FALSE)
-#  created_at         :datetime         not null
-#  updated_at         :datetime         not null
-#  account_id         :integer
-#  card_product_id    :integer
-#  user_id            :integer
+#  id                        :bigint           not null, primary key
+#  disable_processing_set_at :datetime
+#  idempotency_key           :string
+#  processed_at              :datetime
+#  skip_notifications        :boolean          default(FALSE)
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  account_id                :integer
+#  card_id                   :integer
+#  card_product_id           :integer
+#  user_id                   :integer
 #
 # Indexes
 #
 #  index_card_issue_records_on_account_id_and_user_id  (account_id,user_id)
+#  index_card_issue_records_on_card_id                 (card_id)
 #  index_card_issue_records_on_idempotency_key         (idempotency_key) UNIQUE
 #
 class CardIssueRecord < ApplicationRecord
   belongs_to :account
   belongs_to :user
   belongs_to :card_product, optional: true
+  belongs_to :card, optional: true
 
   validates :idempotency_key, presence: true, uniqueness: true
 
-  after_create :enqueue_issuing
-
   def enqueue_issuing
     ::Cards::IssueCardJob.perform_later(id: id)
+  end
+
+  def disable_processing?
+    disable_processing_set_at.present?
   end
 end

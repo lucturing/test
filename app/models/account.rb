@@ -33,6 +33,7 @@
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
 #  tp_type                        :string
+#  virtual_cards_issued_at        :datetime
 #  created_at                     :datetime
 #  updated_at                     :datetime
 #  account_application_id         :integer          not null
@@ -55,6 +56,9 @@
 #
 
 class Account < ApplicationRecord
+  MISER_ABILITIES = { physical_cards: true, virtual_cards: false, wire: false }
+  FBO_ABILITIES = { physical_cards: true, virtual_cards: true, wire: true }
+
   include Migratable
   MICRODEPOSIT_THRESHOLD = 100
 
@@ -112,6 +116,50 @@ class Account < ApplicationRecord
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
   alias_attribute :external_id, :tp_id
+
+  def has_ability?(ability)
+    if bank_client == Vault::Client::TP_FBO_KEY
+      FBO_ABILITIES[ability.to_sym] || false
+    else
+      MISER_ABILITIES[ability.to_sym] || false
+    end
+  end
+
+  def bank_name
+    fbo? ? 'Piermont Bank' : 'LendingClub Bank'
+  end
+
+  def bank_name_full
+    fbo? ? 'Piermont Bank, Member FDIC' : 'LendingClub Bank, N.A., Member FDIC'
+  end
+
+  def bank_street_address
+    fbo? ? '4 Bryant St. 3rd Fl' : '1 Harbor St. Ste 102'
+  end
+
+  def bank_city
+    fbo? ? 'New York' : 'Boston'
+  end
+
+  def bank_state
+    fbo? ? 'NY' : 'MA'
+  end
+
+  def bank_postal_code
+    fbo? ? '10018' : '02210'
+  end
+
+  def account_type
+    'checking'
+  end
+
+  def fbo?
+    bank_client == Vault::Client::TP_FBO_KEY
+  end
+
+  def miser?
+    bank_client == Vault::Client::TP_MISER_KEY
+  end
 
   def generate_bill_info_initial_state
     return true if bill_info.present?
@@ -279,16 +327,23 @@ class Account < ApplicationRecord
   end
 
   def issue_cards(skip_notifications: false)
+    return unless has_ability?(:physical_cards)
     return if cards_issued?
+    Cards::IssuanceRecorderJob.perform_later(
+      account_id: id,
+      skip_notifications: skip_notifications
+    )
+  end
+
+  def issue_virtual_cards
+    return unless has_ability?(:virtual_cards)
+    return if virtual_cards_issued_at.present?
 
     users.map do |user|
-      Cards::IssuanceRecorder.new(
-        user: user,
-        account: self,
-        skip_notifications: skip_notifications
-      ).issue_first_card
+      Cards::InstantIssueVirtual.new(account: self, user: user).process
     end
-    update(cards_issued_at: Time.now.utc)
+
+    update(virtual_cards_issued_at: Time.current)
   end
 
   def bill_reserve_window_end

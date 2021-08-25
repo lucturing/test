@@ -24,6 +24,7 @@
 #  name_on_account               :string           not null
 #  payment_method                :string           default("ach")
 #  plaid_access_token            :string
+#  plaid_client                  :string
 #  plaid_identity_names          :string
 #  plaid_institution_name        :string
 #  plaid_public_token            :string
@@ -40,7 +41,6 @@
 #  archived_tp_id                :string
 #  creator_id                    :integer          not null
 #  deleted_by_id                 :integer
-#  original_object_id            :integer
 #  plaid_account_id              :string
 #  plaid_institution_id          :string
 #  plaid_webhook_id              :string

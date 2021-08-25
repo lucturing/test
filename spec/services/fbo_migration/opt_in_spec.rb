@@ -297,8 +297,11 @@ RSpec.describe FboMigration::OptIn do
         let!(:miser_account) { create :account, bank_client: 'miser' }
 
         before do
-          Accounts::OwnerAssigner.new(account: miser_account, user: user)
-            .process
+          Accounts::OwnerAssigner.new(
+            account: miser_account,
+            user: user,
+            async_owner_sync: true
+          ).process
 
           user.create_fbo_pending_migration!(account: miser_account)
         end

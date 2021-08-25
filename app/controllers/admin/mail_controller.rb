@@ -36,7 +36,27 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'invalid_id_rejected'
         AccountApplicationMailer.invalid_id_rejected(User.first)
       elsif params[:t] == 'approved'
-        AccountApplicationMailer.approved(User.first)
+        if params[:userType] == 'partner'
+          AccountApplicationMailer.approved(
+            OpenStruct.new(
+              first_name: 'Test',
+              last_name: 'User',
+              team_name: 'Bojangles',
+              user_type: 'partner',
+              partner: OpenStruct.new(first_name: 'Primary')
+            )
+          )
+        else
+          AccountApplicationMailer.approved(
+            OpenStruct.new(
+              first_name: 'Test',
+              last_name: 'User',
+              team_name: 'Bojangles',
+              user_type: 'primary',
+              partner: OpenStruct.new(first_name: 'Partner')
+            )
+          )
+        end
       elsif params[:t] == 'welcome_part_two'
         UserMailer.welcome_part_two(user: User.first)
       elsif params[:t] == 'fund_account'
@@ -216,6 +236,7 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'fbo_upgrade_checklist'
         FboOptInMailer.upgrade_checklist(
           user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio'),
+          account: Account.first,
           team_name: 'Kardashianz'
         )
       elsif params[:t] == 'fbo_card_activation_reminder'
