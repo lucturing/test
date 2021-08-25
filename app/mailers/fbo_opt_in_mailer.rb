@@ -152,6 +152,7 @@ class FboOptInMailer < ApplicationMailer
     @vendors =
       Transactions::RecurringIdentifier.new(user: user, account: account)
         .possible_bills
+    @vendors = %w[Amazon Apple Google Netflix] unless @vendors.present?
 
     if user.persisted? && user.is_a?(User)
       EmailLog.create(

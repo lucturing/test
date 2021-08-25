@@ -15,10 +15,6 @@ module Transactions
       @account = account
     end
 
-    def run
-      possible_bills
-    end
-
     def possible_bills
       possible_bills = []
       frequency_matched_distribution.map do |key, v|
