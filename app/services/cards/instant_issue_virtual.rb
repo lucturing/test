@@ -49,6 +49,7 @@ module Cards
           msg,
           { account_id: account.id, user_id: user.id }
         )
+        return nil
       end
 
       # will enqueue the job async if it fails

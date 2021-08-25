@@ -135,7 +135,7 @@ describe Mutations::Admin::EditCxComplaint do
           query_string,
           variables: {
             input: {
-              id: params.conversation_id,
+              id: complaint.id,
               description: 'a whole new world',
               resolution: 'a new fantastic point of view'
             }

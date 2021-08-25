@@ -46,7 +46,9 @@ module Cards
           skip_notifications: skip_notifications
         ).issue_first_card
       end
-      update(cards_issued_at: Time.current)
+      unless account.cards_issued_at
+        account.update(cards_issued_at: Time.current)
+      end
     end
   end
 end
