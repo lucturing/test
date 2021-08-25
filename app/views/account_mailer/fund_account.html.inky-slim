@@ -16,6 +16,11 @@ container{style="background-color: #F8F8F8;"}
         br
         br
       p{style="padding-left:2.5rem;"}
+        span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> SETUP DIRECT DEPOSIT
+        br
+        | This is the fastest way to get access to your money. You can set it up through your employer or send our pre-filled form to your HR team.
+        br
+        br
         span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> SETUP A RECURRING CONTRIBUTION
         br
         | Want to always have money to pay for your shared expenses? You can (individually or together) set up recurring deposits from any of your accounts. We’re all about the set-it-and-forget-it kinda life!
@@ -36,5 +41,4 @@ container{style="background-color: #F8F8F8;"}
         | PS if you have already set up direct deposit, let us know so we can ship your cards!
       br
       br
-      p
       = render partial: "mailer_shared/footer"
