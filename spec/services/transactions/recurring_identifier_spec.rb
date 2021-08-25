@@ -15,7 +15,7 @@ RSpec.describe Transactions::RecurringIdentifier do
       account: account,
       category_id: category.id,
       name: 'pickles',
-      display_date: Time.now.utc.beginning_of_month + 1.day
+      display_date: 1.month.ago
     )
   end
 
@@ -25,7 +25,7 @@ RSpec.describe Transactions::RecurringIdentifier do
       account: account,
       category_id: category.id,
       name: 'pickles',
-      display_date: Time.now.utc.beginning_of_month + 1.day
+      display_date: 1.month.ago
     )
   end
 
@@ -35,7 +35,7 @@ RSpec.describe Transactions::RecurringIdentifier do
       account: account,
       category_id: category.id,
       name: 'pickles',
-      display_date: Time.now.utc.beginning_of_month + 1.day
+      display_date: 1.month.ago
     )
   end
 
@@ -45,7 +45,7 @@ RSpec.describe Transactions::RecurringIdentifier do
       account: account,
       category_id: category.id,
       name: 'baconcandy',
-      display_date: Time.now.utc.beginning_of_month + 1.day
+      display_date: 1.month.ago
     )
   end
 
@@ -61,10 +61,9 @@ RSpec.describe Transactions::RecurringIdentifier do
     end
   end
 
-  describe '#run' do
+  describe '#possible_bills' do
     it 'returns the possible bills' do
-      expect(subject).to receive(:possible_bills).and_return [tx1, tx2, tx3]
-      subject.run
+      expect(subject.possible_bills.map(&:name)).to eq ['pickles']
     end
   end
 end

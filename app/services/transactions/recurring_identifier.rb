@@ -54,17 +54,12 @@ module Transactions
       @distribution
     end
 
-    def range_start
-      (Time.now.utc.beginning_of_month - 3.months).beginning_of_day
-    end
-
-    def range_end
-      (Time.now.utc.beginning_of_month - 1.day).end_of_day
-    end
-
     def transactions
       @transactions ||=
-        account.trans.real.where(occurred_at: range_start..range_end)
+        account.trans.real.where(
+          display_date:
+            3.months.ago.beginning_of_month..Time.current.beginning_of_month
+        )
     end
   end
 end
