@@ -197,7 +197,8 @@ RSpec.describe Account, type: :model do
           expect(iiv).to receive(:process)
           expect(Cards::InstantIssueVirtual).to receive(:new).with(
             account: account,
-            user: u
+            user: u,
+            auto_activate: true
           ).and_return iiv
         end
 

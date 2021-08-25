@@ -46,7 +46,12 @@ module Mutations
           )
         )
       end
-      iiv = Cards::InstantIssueVirtual.new(account: account, user: current_user)
+      iiv =
+        Cards::InstantIssueVirtual.new(
+          account: account,
+          user: current_user,
+          auto_activate: true
+        )
       card = iiv.process
 
       return OpenStruct.new(card: card, errors: []) if card

@@ -1,10 +1,11 @@
 module Cards
   class InstantIssueVirtual
-    attr_reader :account, :user, :cir, :card, :errors
+    attr_reader :account, :user, :cir, :card, :errors, :auto_activate
 
-    def initialize(account:, user:)
+    def initialize(account:, user:, auto_activate: false)
       @account = account
       @user = user
+      @auto_activate = auto_activate
       @errors = []
     end
 
@@ -14,7 +15,10 @@ module Cards
 
       issue_to_user
 
-      return card if card
+      if card && auto_activate
+        activate
+        return card
+      end
 
       new_card_ids =
         account.reload.cards.virtual.pluck(:id) - existing_virtual_card_ids
@@ -26,7 +30,16 @@ module Cards
           Card.where(id: new_card_ids.first).order(:created_at).last
         end
 
+      activate if card && auto_activate && card.status == 'unactivated'
+
       card
+    end
+
+    def activate
+      Updater
+        .new(card: card, user: card.user)
+        .update_status(new_status: 'active', skip_notification: true)
+      card.reload
     end
 
     def recorder

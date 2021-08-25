@@ -340,7 +340,11 @@ class Account < ApplicationRecord
     return if virtual_cards_issued_at.present?
 
     users.map do |user|
-      Cards::InstantIssueVirtual.new(account: self, user: user).process
+      Cards::InstantIssueVirtual.new(
+        account: self,
+        user: user,
+        auto_activate: true
+      ).process
     end
 
     update(virtual_cards_issued_at: Time.current)
