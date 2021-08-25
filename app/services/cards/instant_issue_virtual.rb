@@ -54,7 +54,7 @@ module Cards
     end
 
     def issue_to_user
-      @cir = recorder.issue_first_card
+      @cir = recorder.issue_new_card
       unless cir && cir.persisted?
         msg = 'Virtual card issuing failed at issue record creation'
         @errors << { account_id: msg }
