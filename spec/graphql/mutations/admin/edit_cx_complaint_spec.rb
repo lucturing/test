@@ -1,0 +1,159 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Mutations::Admin::EditCxComplaint do
+  let(:admin) { create(:admin) }
+  let(:account) { create(:account) }
+  let!(:primary_user) { account.users.first }
+  let(:secondary_user) { account.users.last }
+
+  let!(:convo) { create(:conversation) }
+  let!(:user_conversation) do
+    convo.user_conversations.create(user: primary_user)
+  end
+
+  let(:context) { { current_admin: admin } }
+  let(:subject) do
+    described_class.new(object: nil, context: context, field: nil)
+  end
+
+  let!(:params) do
+    OpenStruct.new(
+      user_ids: [primary_user.id, secondary_user.id],
+      conversation_id: convo.id,
+      date_of_complaint: '2021-06-01',
+      description: 'description',
+      resolution: 'resolution',
+      tag: 'tag',
+      sub_tag: 'sub_tag',
+      status: 'status',
+      cx_lead: 'Sam'
+    )
+  end
+
+  let!(:complaint) do
+    create(
+      :cx_complaint,
+      creator: admin,
+      conversation_id: params.conversation_id,
+      conversation_id: params.conversation_id,
+      date_of_complaint: params.date_of_complaint,
+      description: params.description,
+      resolution: params.resolution,
+      tag: params.tag,
+      sub_tag: params.sub_tag,
+      status: params.status,
+      cx_lead: params.cx_lead
+    )
+  end
+
+  describe '#resolve' do
+    it 'requires a complaint id' do
+      expect { subject.resolve }.to raise_error ArgumentError
+      expect { subject.resolve(id: complaint.id) }.to_not raise_error
+    end
+
+    context 'without an authenticated admin' do
+      let(:context) { { current_admin: nil } }
+      it 'returns an error' do
+        expect(subject.resolve(id: complaint.id)).to eq OpenStruct.new(
+             cx_complaint: nil,
+             errors: [path: %w[attributes admin], message: 'must be signed in']
+           )
+      end
+    end
+
+    context 'with an authenticated admin' do
+      args = %w[description resolution status tag sub_tag cx_lead]
+
+      args.map do |arg|
+        it "updates the #{arg} if present" do
+          expect(complaint[:arg]).to eq params[:arg]
+          r = subject.resolve(id: complaint.id, "#{arg}": 'bologna')
+          expect(r.errors).to eq []
+          complaint.reload
+          expect(r.cx_complaint[:arg]).to eq complaint[:arg]
+        end
+      end
+
+      it 'updates raised to compliance if present' do
+        expect(complaint.raised_to_compliance).to eq false
+        r = subject.resolve(id: complaint.id, raised_to_compliance: true)
+        expect(r.errors).to eq []
+        expect(r.cx_complaint.raised_to_compliance).to eq complaint.reload
+             .raised_to_compliance
+      end
+
+      it 'updates the description, resolution and raised to compliance flag if provided' do
+        updated_complaint_obj =
+          subject.resolve(
+            id: complaint.id,
+            description: 'hehe',
+            resolution: 'join a gym',
+            raised_to_compliance: true
+          )
+        expect(updated_complaint_obj.errors).to eq []
+        updated_complaint = updated_complaint_obj.cx_complaint
+        expect(updated_complaint.description).to eq complaint.reload.description
+        expect(updated_complaint.resolution).to eq complaint.reload.resolution
+        expect(updated_complaint.raised_to_compliance).to eq complaint.reload
+             .raised_to_compliance
+      end
+
+      it 'returns an error if the complaint cannot be found' do
+        expect(subject.resolve(id: 9_383_489)).to eq OpenStruct.new(
+             cx_complaint: nil,
+             errors: [
+               path: %w[attributes complaint],
+               message: 'could not be found'
+             ]
+           )
+      end
+    end
+  end
+
+  describe 'integration' do
+    let(:query_string) { <<-GRAPHQL }
+        mutation adminEditCxComplaint($input: EditCxComplaintInput!) {
+          adminEditCxComplaint(input: $input) {
+            cxComplaint {
+              id
+              description
+              resolution
+            }
+            errors {
+              path
+              message
+            }
+          }
+        }
+      GRAPHQL
+
+    context 'editCxComplaint type' do
+      let(:response) do
+        mutation(
+          query_string,
+          variables: {
+            input: {
+              id: params.conversation_id,
+              description: 'a whole new world',
+              resolution: 'a new fantastic point of view'
+            }
+          },
+          context: {
+            current_admin: admin
+          }
+        )
+      end
+
+      it 'should return the expected response' do
+        updated_complaint = response.data['adminEditCxComplaint']['cxComplaint']
+        expect(response.data['adminEditCxComplaint']['errors']).to eq []
+        expect(updated_complaint['description']).to eq complaint.reload
+             .description
+        expect(updated_complaint['resolution']).to eq complaint.reload
+             .resolution
+      end
+    end
+  end
+end

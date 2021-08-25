@@ -66,6 +66,7 @@ class Conversation < ApplicationRecord
   has_many :users, through: :user_conversations
   has_many :admin_notes, as: :source
   has_many :cx_emails
+  has_many :cx_complaints
   belongs_to :assigned_admin, optional: true, class_name: 'Admin'
 
   scope :for_helpdesk, -> { where(helpdesk: true) }
