@@ -33,6 +33,7 @@
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
 #  tp_type                        :string
+#  virtual_cards_issued_at        :datetime
 #  created_at                     :datetime
 #  updated_at                     :datetime
 #  account_application_id         :integer          not null
@@ -86,7 +87,11 @@ FactoryBot.define do
         .account_application
         .users
         .map do |owner|
-          Accounts::OwnerAssigner.new(account: a, user: owner).process
+          Accounts::OwnerAssigner.new(
+            account: a,
+            user: owner,
+            async_owner_sync: true
+          ).process
         end
       a.reload
     end

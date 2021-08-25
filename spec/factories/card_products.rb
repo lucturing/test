@@ -19,5 +19,9 @@
 #
 FactoryBot.define do
   factory :card_product do
+    status { 'active' }
+    modality { 'physical' }
+    external_id { SecureRandom.hex }
+    bank_client { Vault::Client::TP_FBO_KEY }
   end
 end

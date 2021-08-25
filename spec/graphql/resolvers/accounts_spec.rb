@@ -57,6 +57,9 @@ describe Resolvers::Accounts do
             card {
               id
             }
+            virtualCards {
+              id
+            }
             initiallyFundedAt
             productName
             bankClient
@@ -90,7 +93,8 @@ describe Resolvers::Accounts do
               'card' => nil,
               'initiallyFundedAt' => account.initially_funded_at&.iso8601,
               'productName' => account.account_application.product,
-              'bankClient' => account.bank_client
+              'bankClient' => account.bank_client,
+              'virtualCards' => []
             }
           ]
         )

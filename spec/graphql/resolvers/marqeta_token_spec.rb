@@ -7,7 +7,10 @@ describe Resolvers::MarqetaToken do
   let(:card) do
     create(
       :card,
-      user: user, account: account, tp_id: 'hello', bank_client: 'fbo'
+      user: user,
+      account: account,
+      tp_id: 'hello',
+      bank_client: 'fbo'
     )
   end
   let(:ctx) { { current_user: user } }
@@ -17,9 +20,9 @@ describe Resolvers::MarqetaToken do
     context 'unauthenticated user' do
       it 'returns nil if there is no user' do
         expect(
-          described_class.new(object: nil, context: {}, field: nil).resolve(
-            id: card.id
-          )
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(id: card.id)
         ).to eq nil
       end
     end
@@ -36,34 +39,34 @@ describe Resolvers::MarqetaToken do
 
       it 'returns the ID from vault if queried' do
         expect_any_instance_of(Vault::Interfaces::Treasury::Card).to receive(
-          :get_marqeta_token
-        ).with(id: card.tp_id).and_return(
-          Vault::Responses::TreasuryPrime.new(
-            OpenStruct.new(body: { data: { token: 'it me' } }.to_json)
+            :get_marqeta_token
           )
-        )
+          .with(id: card.tp_id)
+          .and_return(OpenStruct.new(data: OpenStruct.new(token: 'it me')))
         expect(subject.resolve(id: card.id)).to eq 'it me'
       end
 
       it 'returns nil if vault doesnt have a response' do
         expect_any_instance_of(Vault::Interfaces::Treasury::Card).to receive(
-          :get_marqeta_token
-        ).with(id: card.tp_id).and_return(
-          Vault::Responses::TreasuryPrime.new(OpenStruct.new(body: {}.to_json))
-        )
+            :get_marqeta_token
+          )
+          .with(id: card.tp_id)
+          .and_return(
+            Vault::Responses::TreasuryPrime.new(
+              OpenStruct.new(body: {}.to_json)
+            )
+          )
         expect(subject.resolve(id: card.id)).to eq nil
       end
     end
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query marqetaToken($id: ID!) {
           marqetaToken(id: $id)
         }
       GRAPHQL
-    end
 
     context 'resolve' do
       let(:response) do
@@ -72,15 +75,14 @@ describe Resolvers::MarqetaToken do
 
       before do
         expect_any_instance_of(Vault::Interfaces::Treasury::Card).to receive(
-          :get_marqeta_token
-        ).with(id: card.tp_id).and_return(
-          Vault::Responses::TreasuryPrime.new(
-            OpenStruct.new(body: { data: { token: 'it me' } }.to_json)
+            :get_marqeta_token
           )
-        )
+          .with(id: card.tp_id)
+          .and_return(OpenStruct.new(data: OpenStruct.new({ token: 'it me' })))
       end
 
       it 'returns the expected response' do
+        puts response.inspect
         expect(response.data['marqetaToken']).to eq 'it me'
       end
     end

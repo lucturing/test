@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_08_10_175508) do
+ActiveRecord::Schema.define(version: 2021_08_24_194453) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -114,6 +114,7 @@ ActiveRecord::Schema.define(version: 2021_08_10_175508) do
     t.datetime "first_ach_deposit_available_at"
     t.string "bank_client", default: "miser", null: false
     t.string "product_code", default: "personal_checking", null: false
+    t.datetime "virtual_cards_issued_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
     t.index ["close_requested_at"], name: "index_accounts_on_close_requested_at"
@@ -435,7 +436,10 @@ ActiveRecord::Schema.define(version: 2021_08_10_175508) do
     t.datetime "updated_at", precision: 6, null: false
     t.integer "card_product_id"
     t.boolean "skip_notifications", default: false
+    t.datetime "disable_processing_set_at"
+    t.integer "card_id"
     t.index ["account_id", "user_id"], name: "index_card_issue_records_on_account_id_and_user_id"
+    t.index ["card_id"], name: "index_card_issue_records_on_card_id"
     t.index ["idempotency_key"], name: "index_card_issue_records_on_idempotency_key", unique: true
   end
 
@@ -471,11 +475,15 @@ ActiveRecord::Schema.define(version: 2021_08_10_175508) do
     t.datetime "first_transaction_at"
     t.string "fulfillment_status"
     t.date "shipped_on"
+    t.string "color"
+    t.string "modality", default: "physical", null: false
+    t.string "name"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"
     t.index ["demo"], name: "index_cards_on_demo"
     t.index ["last_transaction_at"], name: "index_cards_on_last_transaction_at"
+    t.index ["modality"], name: "index_cards_on_modality"
     t.index ["status"], name: "index_cards_on_status"
     t.index ["tp_id"], name: "index_cards_on_tp_id", unique: true
     t.index ["user_id"], name: "index_cards_on_user_id"
@@ -660,6 +668,7 @@ ActiveRecord::Schema.define(version: 2021_08_10_175508) do
     t.string "bank_city"
     t.string "bank_state"
     t.string "bank_postal_code"
+    t.string "plaid_client"
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
     t.index ["context"], name: "index_counterparties_on_context"

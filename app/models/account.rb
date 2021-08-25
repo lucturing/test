@@ -56,6 +56,9 @@
 #
 
 class Account < ApplicationRecord
+  MISER_ABILITIES = { physical_cards: true, virtual_cards: false, wire: false }
+  FBO_ABILITIES = { physical_cards: true, virtual_cards: true, wire: true }
+
   include Migratable
   MICRODEPOSIT_THRESHOLD = 100
 
@@ -113,6 +116,14 @@ class Account < ApplicationRecord
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
   alias_attribute :external_id, :tp_id
+
+  def has_ability?(ability)
+    if bank_client == Vault::Client::TP_FBO_KEY
+      FBO_ABILITIES[ability.to_sym] || false
+    else
+      MISER_ABILITIES[ability.to_sym] || false
+    end
+  end
 
   def bank_name
     fbo? ? 'Piermont Bank' : 'LendingClub Bank'
@@ -316,6 +327,7 @@ class Account < ApplicationRecord
   end
 
   def issue_cards(skip_notifications: false)
+    return unless has_ability?(:physical_cards)
     return if cards_issued?
 
     users.map do |user|
@@ -325,7 +337,18 @@ class Account < ApplicationRecord
         skip_notifications: skip_notifications
       ).issue_first_card
     end
-    update(cards_issued_at: Time.now.utc)
+    update(cards_issued_at: Time.current)
+  end
+
+  def issue_virtual_cards
+    return unless has_ability?(:virtual_cards)
+    return if virtual_cards_issued_at.present?
+
+    users.map do |user|
+      Cards::InstantIssueVirtual.new(account: self, user: user).process
+    end
+
+    update(virtual_cards_issued_at: Time.current)
   end
 
   def bill_reserve_window_end
