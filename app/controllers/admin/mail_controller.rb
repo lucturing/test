@@ -36,7 +36,27 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'invalid_id_rejected'
         AccountApplicationMailer.invalid_id_rejected(User.first)
       elsif params[:t] == 'approved'
-        AccountApplicationMailer.approved(User.first)
+        if params[:userType] == 'partner'
+          AccountApplicationMailer.approved(
+            OpenStruct.new(
+              first_name: 'Test',
+              last_name: 'User',
+              team_name: 'Bojangles',
+              user_type: 'partner',
+              partner: OpenStruct.new(first_name: 'Primary')
+            )
+          )
+        else
+          AccountApplicationMailer.approved(
+            OpenStruct.new(
+              first_name: 'Test',
+              last_name: 'User',
+              team_name: 'Bojangles',
+              user_type: 'primary',
+              partner: OpenStruct.new(first_name: 'Partner')
+            )
+          )
+        end
       elsif params[:t] == 'welcome_part_two'
         UserMailer.welcome_part_two(user: User.first)
       elsif params[:t] == 'fund_account'
