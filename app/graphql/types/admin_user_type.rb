@@ -40,9 +40,6 @@ module Types
     field :goals, [Types::GoalType], null: true
     field :team_name, String, null: true
     field :teams, [Types::TeamType], null: true
-    def teams
-      @object.teams&.order(:id)
-    end
     field :user_type, String, null: true
 
     field :tp_id,
