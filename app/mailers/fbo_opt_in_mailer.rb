@@ -144,16 +144,15 @@ class FboOptInMailer < ApplicationMailer
     )
   end
 
-  def upgrade_checklist(user:, team_name:)
+  def upgrade_checklist(user:, account:, team_name:)
     @user = user
+    @account = account
     @team_name = team_name
     @cutoff_date = Date.parse('2021-09-02')
-    @vendors = [
-      'Amazon',
-      'Verizon Wireless',
-      'Big Mortgage Company',
-      'PG&E Utilities'
-    ]
+    @vendors =
+      Transactions::RecurringIdentifier.new(user: user, account: account)
+        .possible_bills
+    @vendors = %w[Amazon Apple Google Netflix] unless @vendors.present?
 
     if user.persisted? && user.is_a?(User)
       EmailLog.create(

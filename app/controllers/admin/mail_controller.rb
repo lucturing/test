@@ -236,6 +236,7 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'fbo_upgrade_checklist'
         FboOptInMailer.upgrade_checklist(
           user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio'),
+          account: Account.first,
           team_name: 'Kardashianz'
         )
       elsif params[:t] == 'fbo_card_activation_reminder'
