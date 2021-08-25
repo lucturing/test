@@ -17,7 +17,9 @@ describe Mutations::CreateUser do
           }.to_not raise_error
           expect do
             subject.resolve(
-              email: 'test@test.com', password: 'P@ssw0rd', global_id: '12345'
+              email: 'test@test.com',
+              password: 'P@ssw0rd',
+              global_id: '12345'
             )
           end.to_not raise_error
         end
@@ -66,6 +68,25 @@ describe Mutations::CreateUser do
         let(:email) { build(:user).email }
         let(:password) { 'P@ssw0rd' }
 
+        it 'returns an error if waitlist is on' do
+          expect(ENV).to receive(:fetch).with(
+            'GLOBAL_WAITLIST_ON',
+            false
+          ).and_return 'true'
+          expect(
+            subject.resolve(email: email, password: password)
+          ).to eq OpenStruct.new(
+               user: nil,
+               errors: [
+                 {
+                   path: %w[attributes email],
+                   message: 'Sorry, Zeta Joint Cards is currently invite only'
+                 }
+               ],
+               auth_token: nil
+             )
+        end
+
         it 'creates an authentication user and a local user object' do
           expect(PfmUser.find_by(email: email)).to eq nil
           r = subject.resolve(email: email, password: password)
@@ -85,7 +106,9 @@ describe Mutations::CreateUser do
           expect(evt.name).to eq 'sign-up'
           expect(evt.data).to eq(
             {
-              'pfm_user' => false, 'user_type' => 'primary', 'path' => 'primary'
+              'pfm_user' => false,
+              'user_type' => 'primary',
+              'path' => 'primary'
             }
           )
           expect(evt.source).to eq 'ruby'
@@ -98,7 +121,9 @@ describe Mutations::CreateUser do
           it 'updates an existing unclaimed identity to the new user' do
             expect(identity.source).to eq nil
             subject.resolve(
-              email: email, password: password, global_id: identity.global_id
+              email: email,
+              password: password,
+              global_id: identity.global_id
             )
             user = PfmUser.find_by(email: email)
             expect(identity.reload.source).to eq user
@@ -108,7 +133,9 @@ describe Mutations::CreateUser do
         it 'stores the users device UUID if provided' do
           expect do
             subject.resolve(
-              email: email, password: password, duuid: 'new_duuid'
+              email: email,
+              password: password,
+              duuid: 'new_duuid'
             )
           end.to(
             change do
