@@ -56,7 +56,8 @@ describe Mutations::CreateVirtualCard do
         expect(iss).to receive(:process).and_return card
         expect(Cards::InstantIssueVirtual).to receive(:new).with(
           account: account,
-          user: user
+          user: user,
+          auto_activate: true
         ).and_return iss
         r = subject.resolve(account_id: account.id)
         expect(r.errors).to eq []
