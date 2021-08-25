@@ -68,6 +68,16 @@ class Card < ApplicationRecord
   scope :physical, -> { where(modality: 'physical') }
 
   before_create :set_color
+  after_commit :instrument_update
+
+  def instrument_update
+    Notifications::Event.instrument(
+      Notifications::Event::ACCOUNT_UPDATED,
+      id: account_id,
+      user_id: user_id,
+      card_updated?: true
+    )
+  end
 
   def set_color
     return if color.present? && color.in?(COLORS)

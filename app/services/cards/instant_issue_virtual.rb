@@ -32,12 +32,7 @@ module Cards
 
       if card && auto_activate && card.status == 'unactivated'
         activate
-        Notifications::Event.instrument(
-          Notifications::Event::ACCOUNT_UPDATED,
-          id: account.id,
-          user_id: user.id,
-          card_updated?: true
-        )
+        card.instrument_update
       end
 
       card
