@@ -14,9 +14,13 @@ module Tasks
         account.account_number
         account.routing_number
       end
-      user.counterparties.map do |cp|
-        Counterparties::PlaidBalanceUpdaterJob.perform_later(id: cp.id)
-      end
+      user
+        .counterparties
+        .active
+        .visible
+        .map do |cp|
+          Counterparties::PlaidBalanceUpdaterJob.perform_later(id: cp.id)
+        end
       ExternalAccount
         .not_deleted
         .where(creator_id: [user.id, user.partner&.id])

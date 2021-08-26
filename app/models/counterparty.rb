@@ -101,7 +101,7 @@ class Counterparty < ApplicationRecord
             if: :internal?
 
   def self.for_user(user)
-    all.where(creator_id: user.id)
+    all.visible.where(creator_id: user.id)
   end
 
   PAYMENT_METHODS.map do |m|

@@ -11,17 +11,19 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('user', 'must be signed in')]
+            ok: false,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
 
-      cp = current_user.counterparties.find_by(id: id)
+      cp = current_user.counterparties.visible.find_by(id: id)
 
       unless cp
         return(
           OpenStruct.new(
-            ok: false, errors: [error_response('id', 'could not be found')]
+            ok: false,
+            errors: [error_response('id', 'could not be found')]
           )
         )
       end
@@ -31,7 +33,9 @@ module Mutations
       log_event(
         name: 'counterparty-deleted',
         source: 'Mutations::DeleteCounterparty',
-        data: { id: cp.id }
+        data: {
+          id: cp.id
+        }
       )
       OpenStruct.new(ok: true, errors: [])
     end
