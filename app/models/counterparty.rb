@@ -74,6 +74,7 @@ class Counterparty < ApplicationRecord
           foreign_key: :plaid_id
 
   scope :active, -> { where(deleted_at: nil) }
+  scope :visible, -> { where.not(context: :internal) }
   scope :eligible_for_ach_update,
         -> {
           where(linked: true, plaid_verification_expired_at: nil)

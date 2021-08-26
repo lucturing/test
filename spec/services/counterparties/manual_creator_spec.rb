@@ -135,4 +135,69 @@ RSpec.describe Counterparties::ManualCreator do
       expect(subject.errors).to be_blank
     end
   end
+
+  context 'internal ACH transfer' do
+    let(:params) do
+      {
+        account_id: user.main_account.id,
+        payment_method: 'ach',
+        account_number: '123456789',
+        routing_number: '987654321',
+        name: 'Annas Account',
+        context: 'internal',
+        account_type: 'checking'
+      }
+    end
+
+    before do
+      allow(counterparty_api).to receive(:create_ach)
+        .with(
+          name_on_account: 'Annas Account',
+          account_number: '123456789',
+          routing_number: '987654321',
+          account_type: 'checking'
+        )
+        .and_return(
+          Vault::Responses::TreasuryPrime.new(
+            OpenStruct.new(
+              {
+                status: 200,
+                body: { id: 'a-trez-prime-countahpardee-id' }.to_json
+              }
+            )
+          )
+        )
+    end
+
+    it 'is successful', :aggregate_failures do
+      expect(counterparty_api).to receive(:create_ach).once
+      expect(subject.process).to be true
+      expect(subject.errors).to be_blank
+      expect(user.main_account.internal_counterparty).to have_attributes(
+        name: 'Annas Account',
+        payment_method: 'ach',
+        context: 'internal',
+        mask: '6789',
+        external_keys:
+          a_collection_containing_exactly(
+            an_object_having_attributes(token: 'a-trez-prime-countahpardee-id')
+          )
+      )
+    end
+
+    context 'with multiple accounts on the same client' do
+      let!(:fbo_account_1) do
+        create :account, :fbo, owners: [user, create(:user)]
+      end
+      let!(:fbo_account_2) do
+        create :account, :fbo, owners: [user, create(:user)]
+      end
+
+      it 'is successful', :aggregate_failures do
+        expect(counterparty_api).to receive(:create_ach).twice
+        expect(subject.process).to be true
+        expect(subject.errors).to be_blank
+      end
+    end
+  end
 end

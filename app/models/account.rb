@@ -162,6 +162,31 @@ class Account < ApplicationRecord
     bank_client == Vault::Client::TP_MISER_KEY
   end
 
+  def create_internal_counterparty
+    return internal_counterparty if internal_counterparty.present?
+    creator =
+      Counterparties::ManualCreator.new(
+        params:
+          OpenStruct.new(
+            account_id: id,
+            payment_method: 'ach',
+            account_number: account_number,
+            account_type: account_type,
+            context: Counterparty.contexts[:internal],
+            name: name || tp_data.name,
+            routing_number: routing_number,
+            bank_name: bank_name
+          ),
+        user: primary_user
+      )
+    creator.process
+    reload.internal_counterparty
+  end
+
+  def primary_user
+    @primary_user ||= users.find_by(user_type: 'primary')
+  end
+
   def generate_bill_info_initial_state
     return true if bill_info.present?
     self.bill_info = BillInfo.create(account: self)

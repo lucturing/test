@@ -155,6 +155,14 @@ RSpec.describe Counterparty, type: :model do
     end
   end
 
+  describe '.visible' do
+    it 'returns non-internal counterparties' do
+      internal = create(:counterparty, creator: user, context: :internal)
+      expect(user.counterparties.pluck(:id)).to match_array [cp.id, internal.id]
+      expect(user.counterparties.visible.pluck(:id)).to eq [cp.id]
+    end
+  end
+
   describe '.eligible_for_ach_update' do
     it 'returns unusable but linked counterparties that havent expired' do
       cp.update(linked: true, plaid_access_token: 'abc123')
