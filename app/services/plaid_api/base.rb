@@ -22,7 +22,9 @@ module PlaidApi
     def client
       @client ||=
         ::Plaid::Client.new(
-          env: environment, client_id: client_id, secret: secret
+          env: environment,
+          client_id: client_id,
+          secret: secret
         )
     end
 
@@ -43,8 +45,8 @@ module PlaidApi
       end
     end
 
-    def auth_api
-      client.auth
+    def auth_api(keyset: 'radius')
+      keyset == 'zeta' ? zeta_client.auth : client.auth
     end
 
     def accounts_api(keyset: 'radius')

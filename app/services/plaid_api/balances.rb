@@ -22,7 +22,8 @@ module PlaidApi
       else
         if info[:retry]
           retry_count = 0
-          while info[:retry] == true && retry_count < 6 # allow 5 retries
+          while info[:retry] == true && retry_count < 6
+            # allow 5 retries
             begin
               info = safe_fetch
               retry_count += 1
@@ -40,7 +41,11 @@ module PlaidApi
     end
 
     def safe_fetch
-      { response: accounts_api.get(token), retry: false, success: true }
+      {
+        response: accounts_api(keyset: counterparty.keyset).get(token),
+        retry: false,
+        success: true
+      }
     rescue *RESCUABLE => e
       response_for_plaid_exception(e)
     end
@@ -67,7 +72,9 @@ module PlaidApi
       else
         Raven.capture_message(
           e.message,
-          extra: { counterparty_id: counterparty.id }
+          extra: {
+            counterparty_id: counterparty.id
+          }
         )
       end
 
