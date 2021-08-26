@@ -90,6 +90,7 @@ class Account < ApplicationRecord
   has_one :bill_info
   has_one :account_team
   has_one :team, through: :account_team
+  has_one :internal_counterparty, -> { internal }, class_name: 'Counterparty'
 
   has_paper_trail ignore: %i[
                     updated_at

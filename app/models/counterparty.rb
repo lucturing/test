@@ -92,6 +92,12 @@ class Counterparty < ApplicationRecord
        }
 
   validates :payment_method, presence: true, inclusion: PAYMENT_METHODS
+  validates :context,
+            uniqueness: {
+              scope: :account_id,
+              message: '"internal" counterparty already exists for this account'
+            },
+            if: :internal?
 
   def self.for_user(user)
     all.where(creator_id: user.id)

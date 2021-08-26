@@ -61,6 +61,8 @@ require 'support/shared_examples/a_migratable_model'
 RSpec.describe Account, type: :model do
   let(:account) { create(:account) }
 
+  it { should have_one(:internal_counterparty) }
+
   it_behaves_like 'a migratable model' do
     let(:first_record) { create(:account) }
     let(:second_record) { create(:account) }
