@@ -3,7 +3,8 @@ module ApplicationHelper
     return '' unless time
     f = '%m/%d/%Y %I:%M%P %Z'
     if current_admin && !no_conversion
-      time.in_time_zone(current_admin.time_zone || 'Pacific Time (US & Canada)')
+      time
+        .in_time_zone(current_admin.time_zone || 'Pacific Time (US & Canada)')
         .strftime(f)
     else
       time.strftime(f)
@@ -23,8 +24,10 @@ module ApplicationHelper
     end
   end
 
-  def cents_to_dollars(amt)
-    ('%.2f' % (amt.to_i.to_f / 100)).reverse.gsub(/(\d{3})(?=\d)/, '\\1,')
+  def cents_to_dollars(amt = 0)
+    ('%.2f' % (amt.to_i.to_f / 100))
+      .reverse
+      .gsub(/(\d{3})(?=\d)/, '\\1,')
       .reverse
   end
 
