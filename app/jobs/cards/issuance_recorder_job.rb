@@ -22,8 +22,7 @@ module Cards
           Canary::Escalations::Sre.notify(
             "Card Issuing Failed - Account ##{account_id} is missing owner IDs",
             {
-              location: "#{self}#perform",
-              user_id: user.id,
+              location: "#{self}#perform"
               account_id: account.id
             }
           )
