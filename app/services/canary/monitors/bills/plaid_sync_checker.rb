@@ -24,9 +24,17 @@ module Canary
         def process
           return unless bill.source && bill.source.linked
           return unless bill.active?
+
+          # @todo
+
+          # return if source_has_zero_balance # $0 balance cant create bill payments
           check_that_its_tracking
           check_that_its_syncing
           check_that_theres_not_too_many_payments
+        end
+
+        def source_has_zero_balance
+          ::Bills::CreditCardPaymentUpserter.new(bill: bill).payment_amount == 0
         end
 
         def log(message)
