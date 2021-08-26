@@ -21,10 +21,7 @@ module Cards
         if retry_count == MAX_RETRY
           Canary::Escalations::Sre.notify(
             "Card Issuing Failed - Account ##{account_id} is missing owner IDs",
-            {
-              location: "#{self}#perform"
-              account_id: account.id
-            }
+            { location: "#{self}#perform", account_id: account.id }
           )
         end
 
