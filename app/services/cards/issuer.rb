@@ -24,7 +24,7 @@ module Cards
       if Card
            .not_canceled
            .where(user: user, account: account, card_product: card_product)
-           .exists? && card_product.modality != 'virtual'
+           .exists? && card_product&.modality != 'virtual'
         return true
       end
 
