@@ -22,7 +22,7 @@ module Reports
       def generate_csv_file
         File.open(file_path, 'wb') do |f|
           f << headers.to_csv
-          Account.order(:id).map { |account| @data << row_data(account) }
+          Account.order(:id).map { |account| f << row_data(account) }
         end
       end
 
