@@ -131,7 +131,7 @@ module FboMigration
             creator =
               Teams::Creator.new(
                 members: users,
-                name: users.first.teams.first.name,
+                name: miser_account.team.name,
                 creator: users.first
               )
             creator.create

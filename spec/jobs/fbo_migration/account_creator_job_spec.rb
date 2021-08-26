@@ -21,6 +21,13 @@ RSpec.describe FboMigration::AccountCreatorJob, type: :job do
              build_list(:fbo_pending_migration, 2, :opted_in)
   end
 
+  let!(:miser_team) do
+    create(
+      :team,
+      accounts: [not_opted_in, already_has_migrated_account, migratable_account]
+    )
+  end
+
   before do
     already_has_migrated_account.complete_migration_to!(to: migrated_account)
   end
@@ -51,9 +58,9 @@ RSpec.describe FboMigration::AccountCreatorJob, type: :job do
 
   context 'with an account ID' do
     it 'calls the creator class' do
-      expect(FboMigration::Accounts::Creator).to receive(:new).with(
-        miser_account: migratable_account
-      )
+      expect(FboMigration::Accounts::Creator).to receive(:new)
+        .with(miser_account: migratable_account)
+        .and_call_original
       described_class.perform_now(account_id: migratable_account.id)
     end
   end
