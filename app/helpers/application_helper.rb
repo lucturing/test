@@ -39,4 +39,8 @@ module ApplicationHelper
   def name_as_ownership(name)
     name.last == 's' ? "#{name}'" : "#{name}'s"
   end
+
+  def possessive(str)
+    str + ('s' == str[-1, 1] ? "'" : "'s")
+  end
 end
