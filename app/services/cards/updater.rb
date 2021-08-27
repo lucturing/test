@@ -155,6 +155,14 @@ module Cards
           )
         end
       else
+        ErrorLog.create(
+          data: {
+            response: response
+          },
+          source: card,
+          location: self.class,
+          message: 'Card could not be canceled.'
+        )
         @errors << {
           status: 'Card could not be canceled. Please try again later.'
         }
