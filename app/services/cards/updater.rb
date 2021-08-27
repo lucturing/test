@@ -93,6 +93,7 @@ module Cards
           location: self.class,
           message: 'Card status could not be changed'
         )
+        process # to force a status update
         @errors << {
           status: 'Status could not be changed. Please try again later.'
         }
@@ -171,6 +172,7 @@ module Cards
           location: self.class,
           message: 'Card could not be canceled.'
         )
+        process # to force a status update
         @errors << {
           status: 'Card could not be canceled. Please try again later.'
         }
