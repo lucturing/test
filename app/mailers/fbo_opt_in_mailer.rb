@@ -154,7 +154,6 @@ class FboOptInMailer < ApplicationMailer
         .new(user: user, account: account)
         .possible_bills
         .map(&:name)
-    @vendors = %w[Amazon Apple Google Netflix] unless @vendors.present?
 
     if user.persisted? && user.is_a?(User)
       EmailLog.create(
