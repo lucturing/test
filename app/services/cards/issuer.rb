@@ -121,7 +121,7 @@ module Cards
           card_product: card_product,
           modality: card_product&.modality || Card::DEFAULT_MODALITY,
           name:
-            "#{possessive(user.first_name)} virtual card #{user.cards.virtual.not_canceled.count}"
+            "#{possessive(user.first_name)} virtual card #{user.cards.virtual.not_canceled.count + 1}"
         )
       card_issue_record.update(card_id: card.id) if card.persisted?
       card
