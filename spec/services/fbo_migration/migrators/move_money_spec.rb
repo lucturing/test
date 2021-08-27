@@ -35,119 +35,118 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
       to_account: fbo_account
     )
   end
-  # TODO: @annarankin Determine the best way to do this now that it's no longer a book
 
-  # describe '#process' do
-  #   let(:funding_calculator) do
-  #     instance_double(
-  #       'FboMigration::FundsTransferCalculator',
-  #       total_to_transfer: 1_234_567
-  #     )
-  #   end
+  describe '#process' do
+    let(:funding_calculator) do
+      instance_double(
+        'FboMigration::FundsTransferCalculator',
+        total_to_transfer: 1_234_567
+      )
+    end
 
-  #   context 'when partner has moved their money already' do
-  #     let(:partner_migrator) do
-  #       described_class.new(user: user.partner, from_account: miser_account)
-  #     end
+    context 'when partner has moved their money already' do
+      let(:partner_migrator) do
+        described_class.new(user: user.partner, from_account: miser_account)
+      end
 
-  #     before { partner_migrator.process }
+      before { partner_migrator.process }
 
-  #     it 'does not schedule another book transfer' do
-  #       expect { subject.process }.to_not change { Transfer.book.count }
-  #     end
+      it 'does not schedule another transfer' do
+        expect { subject.process }.to_not change { Transfer.book.count }
+      end
 
-  #     it 'updates the users status accurately' do
-  #       expect { subject.process }.to(
-  #         change { migration.reload.status }
-  #           .from('move_money_started')
-  #           .to('move_money_completed')
-  #       )
-  #     end
+      it 'updates the users status accurately' do
+        expect { subject.process }.to(
+          change { migration.reload.status }
+            .from('move_money_started')
+            .to('move_money_completed')
+        )
+      end
 
-  #     it 'does not change partner status' do
-  #       expect { subject.process }.to_not(
-  #         change { partner_migration.reload.status }
-  #       )
-  #     end
-  #   end
+      it 'does not change partner status' do
+        expect { subject.process }.to_not(
+          change { partner_migration.reload.status }
+        )
+      end
+    end
 
-  #   before do
-  #     allow(FboMigration::FundsTransferCalculator).to receive(:for)
-  #       .with(miser_account)
-  #       .and_return(funding_calculator)
-  #   end
+    before do
+      allow(FboMigration::FundsTransferCalculator).to receive(:for)
+        .with(miser_account)
+        .and_return(funding_calculator)
+    end
 
-  #   it 'moves the correct amount of money to the new account',
-  #      :aggregate_failures do
-  #     expect { subject.process }.to change { Transfer.book.count }.by(1)
-  #     expect(ErrorLog.all).to be_blank
-  #     expect(Transfer.book.last).to have_attributes(
-  #       to: fbo_account,
-  #       from: miser_account,
-  #       amount_in_cents: 1_234_567,
-  #       creator: user
-  #     )
-  #   end
+    it 'moves the correct amount of money to the new account',
+       :aggregate_failures do
+      expect { subject.process }.to change { Transfer.zeta_ach.count }.by(1)
+      expect(ErrorLog.all).to be_blank
+      expect(Transfer.zeta_ach.last).to have_attributes(
+        to: fbo_account,
+        from: miser_account,
+        amount_in_cents: 1_234_567,
+        creator: user
+      )
+    end
 
-  #   it 'records the correct status for user' do
-  #     expect { subject.process }.to(
-  #       change { user.fbo_pending_migration.status }
-  #         .from('move_money_started')
-  #         .to('move_money_completed')
-  #     )
-  #   end
+    it 'records the correct status for user' do
+      expect { subject.process }.to(
+        change { user.fbo_pending_migration.status }
+          .from('move_money_started')
+          .to('move_money_completed')
+      )
+    end
 
-  #   context 'total to transfer is 0' do
-  #     let(:funding_calculator) do
-  #       instance_double(
-  #         'FboMigration::FundsTransferCalculator',
-  #         total_to_transfer: 0
-  #       )
-  #     end
+    context 'total to transfer is 0' do
+      let(:funding_calculator) do
+        instance_double(
+          'FboMigration::FundsTransferCalculator',
+          total_to_transfer: 0
+        )
+      end
 
-  #     it 'does not make a book transfer' do
-  #       expect { subject.process }.to_not change { Transfer.count }
-  #       expect(ErrorLog.all).to be_blank
-  #     end
+      it 'does not make a transfer' do
+        expect { subject.process }.to_not change { Transfer.count }
+        expect(ErrorLog.all).to be_blank
+      end
 
-  #     it 'updates the users status accurately' do
-  #       expect { subject.process }.to(
-  #         change { migration.reload.status }
-  #           .from('move_money_started')
-  #           .to('move_money_completed')
-  #       )
-  #     end
-  #   end
+      it 'updates the users status accurately' do
+        expect { subject.process }.to(
+          change { migration.reload.status }
+            .from('move_money_started')
+            .to('move_money_completed')
+        )
+      end
+    end
 
-  #   context 'book transfer errors' do
-  #     let_it_be(:fbo_account) { create :account }
+    context 'transfer errors' do
+      let_it_be(:fbo_account) { create :account }
 
-  #     it 'records the error', :aggregate_failures do
-  #       expect { subject.process }.to_not change { Transfer.count }
-  #       expect(ErrorLog.last).to have_attributes(
-  #         location: "#{described_class.name}#process",
-  #         message: 'Unable to schedule book transfer for $12,345.67',
-  #         data: {
-  #           user_id: user.id,
-  #           from_account_id: miser_account.id,
-  #           to_account_id: fbo_account.id
-  #         }.stringify_keys,
-  #         source: miser_account
-  #       )
-  #     end
+      it 'records the error', :aggregate_failures do
+        expect { subject.process }.to_not change { Transfer.count }
+        expect(ErrorLog.last).to have_attributes(
+          location: "#{described_class.name}#process",
+          message: 'Unable to schedule transfer for $12,345.67',
+          data: {
+            user_id: user.id,
+            from_account_id: miser_account.id,
+            to_account_id: fbo_account.id
+          }.stringify_keys,
+          source: miser_account
+        )
+      end
 
-  #     it 'records the correct status for both users FBO migration records' do
-  #       expect { subject.process }.to(
-  #         change do
-  #             [
-  #               user.fbo_pending_migration.reload.status,
-  #               user.partner.fbo_pending_migration.reload.status
-  #             ]
-  #           end
-  #           .from(%w[move_money_started partner_funding_completed])
-  #           .to(%w[move_money_error move_money_error])
-  #       )
-  #     end
-  #   end
-  # end
+      it 'records the correct status for both users FBO migration records' do
+        expect { subject.process }.to(
+          change do
+              [
+                user.fbo_pending_migration.reload.status,
+                user.partner.fbo_pending_migration.reload.status
+              ]
+            end
+            .from(%w[move_money_started partner_funding_completed])
+            .to(%w[move_money_error move_money_error])
+        )
+      end
+    end
+  end
 end

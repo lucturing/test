@@ -19,6 +19,7 @@ task generate_miser_account: :environment do
             "- email: #{u.email}",
             "  name: #{u.name}",
             '  password: P@ssw0rd',
+            "  SSN last 4: #{u.profile.ssn_last_4}",
             "  id: #{u.id}"
           ].join("\n")
         end
