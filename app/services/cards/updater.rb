@@ -1,6 +1,6 @@
 module Cards
   class Updater
-    attr_reader :card, :user, :errors
+    attr_reader :card, :user, :errors, :response
 
     def self.enqueue
       Card
