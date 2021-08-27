@@ -85,6 +85,14 @@ module Cards
           )
         end
       else
+        ErrorLog.create(
+          data: {
+            response: response
+          },
+          source: card,
+          location: self.class,
+          message: 'Card status could not be changed'
+        )
         @errors << {
           status: 'Status could not be changed. Please try again later.'
         }
