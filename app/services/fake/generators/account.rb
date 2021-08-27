@@ -163,6 +163,8 @@ module Fake
 
       def create_new_pfm_user(info = get_fake_user_info)
         PfmUser.create!(
+          # id specification to account for local PFM DB being out of sync w/local Wasabi DB
+          id: User.maximum(:pfm_user_id) + 1,
           email: info.email,
           password: DEFAULT_PASSWORD,
           first_name: info.first_name,
