@@ -2,6 +2,7 @@ module Accounts
   class TransferVelocityComparator
     CREDIT_LIMIT_IN_CENTS = 1_000_000 # $10,000
     DEBIT_LIMIT_IN_CENTS = 1_000_000 # $10,000
+    WIRE_LIMIT_IN_CENTS = 1_000_000 # $10,000
 
     attr_reader :account, :schedule, :transfer_type, :obj_to_exclude
 
@@ -27,9 +28,9 @@ module Accounts
 
     def existing_schedule
       @existing_schedule ||=
-        TransferVelocityDeducer.new(
-          account: account, obj_to_exclude: obj_to_exclude
-        ).schedule(range_end: range_end)[
+        TransferVelocityDeducer
+          .new(account: account, obj_to_exclude: obj_to_exclude)
+          .schedule(range_end: range_end)[
           transfer_type
         ]
     end
