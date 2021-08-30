@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_08_24_194453) do
+ActiveRecord::Schema.define(version: 2021_08_27_192434) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -669,6 +669,7 @@ ActiveRecord::Schema.define(version: 2021_08_24_194453) do
     t.string "bank_state"
     t.string "bank_postal_code"
     t.string "plaid_client"
+    t.string "keyset"
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
     t.index ["context"], name: "index_counterparties_on_context"
@@ -1536,6 +1537,7 @@ ActiveRecord::Schema.define(version: 2021_08_24_194453) do
     t.string "source_ownership_overrider_type"
     t.string "source_type"
     t.integer "source_id"
+    t.boolean "bypass_ach_limit", default: false, null: false
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
