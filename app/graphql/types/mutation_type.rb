@@ -89,7 +89,7 @@ class Types::MutationType < Types::BaseObject
   field :subscribe_to_list, mutation: Mutations::SubscribeToList
   field :undelete_conversation, mutation: Mutations::UndeleteConversation
   field :undelete_rule, mutation: Mutations::UndeleteRule
-  field :validate_limit, mutation: Mutaitons::ValidateLimit
+  field :validate_limit, mutation: Mutations::ValidateLimit
   field :verify_user, mutation: Mutations::VerifyUser
   field :verify_password_reset, mutation: Mutations::VerifyPasswordReset
   field :verify_two_factor_code, mutation: Mutations::VerifyTwoFactorCode
