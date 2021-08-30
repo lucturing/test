@@ -13,6 +13,8 @@ RSpec.describe Activity::FboMigration::SecondOptInReminder do
     end
   end
 
+  before { user.update!(features: %w[fbo_opt_in]) }
+
   describe '#process' do
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { "⚠️  Alert: We're upgrading!" }

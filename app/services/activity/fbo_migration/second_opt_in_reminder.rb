@@ -27,7 +27,7 @@ module Activity
       private
 
       def opted_in?
-        fbo_pending_migration&.opt_in_complete? || false
+        !user.requires_fbo_opt_in
       end
 
       def fbo_pending_migration
