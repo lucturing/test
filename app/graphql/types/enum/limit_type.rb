@@ -6,6 +6,7 @@ module Types
 
       value 'wire'
       value 'ach'
+      value 'check_deposit'
     end
   end
 end
