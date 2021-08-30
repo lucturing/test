@@ -24,6 +24,7 @@ class Types::MutationType < Types::BaseObject
   field :create_rule, mutation: Mutations::CreateRule
   field :create_transaction_note, mutation: Mutations::CreateTransactionNote
   field :create_transfer, mutation: Mutations::CreateTransfer
+  field :create_virtual_card, mutation: Mutations::CreateVirtualCard
   field :create_user, mutation: Mutations::CreateUser
   field :delete_bill, mutation: Mutations::DeleteBill
   field :delete_bill_counterparty, mutation: Mutations::DeleteBillCounterparty
@@ -58,6 +59,7 @@ class Types::MutationType < Types::BaseObject
   field :edit_rule, mutation: Mutations::EditRule
   field :edit_rule_from_transaction,
         mutation: Mutations::EditRuleFromTransaction
+  field :edit_team, mutation: Mutations::EditTeam
   field :edit_transaction, mutation: Mutations::EditTransaction
   field :edit_transfer, mutation: Mutations::EditTransfer
   field :edit_user, mutation: Mutations::EditUser
@@ -102,6 +104,8 @@ class Types::MutationType < Types::BaseObject
   field :admin_create_conversation,
         mutation: Mutations::Admin::AdminCreateConversation
   field :admin_create_cx_email, mutation: Mutations::Admin::CreateCxEmail
+  field :admin_create_cx_complaint,
+        mutation: Mutations::Admin::CreateCxComplaint
   field :admin_create_limit_restriction,
         mutation: Mutations::Admin::CreateLimitRestriction
   field :admin_create_note, mutation: Mutations::Admin::CreateAdminNote
@@ -121,6 +125,7 @@ class Types::MutationType < Types::BaseObject
   field :admin_edit_content_update,
         mutation: Mutations::Admin::EditContentUpdate
   field :admin_edit_conversation, mutation: Mutations::Admin::EditConversation
+  field :admin_edit_cx_complaint, mutation: Mutations::Admin::EditCxComplaint
   field :admin_edit_cx_email, mutation: Mutations::Admin::EditCxEmail
   field :admin_edit_transaction,
         mutation: Mutations::Admin::AdminEditTransaction

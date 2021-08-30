@@ -4,6 +4,7 @@
 #
 #  id                              :bigint           not null, primary key
 #  amount_in_cents                 :integer          not null
+#  bypass_ach_limit                :boolean          default(FALSE), not null
 #  canceled_at                     :datetime
 #  canceled_by_user                :boolean          default(FALSE)
 #  completion_estimate             :date

@@ -49,6 +49,12 @@ describe Mutations::EditCard do
            )
       end
 
+      it 'updates the name' do
+        expect(card.name).to eq nil
+        subject.resolve(id: card.id, name: 'Test')
+        expect(card.reload.name).to eq 'Test'
+      end
+
       context 'setting a pin' do
         it 'calls to update the pin' do
           updater = Cards::Updater.new(card: card, user: user)

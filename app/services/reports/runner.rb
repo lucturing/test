@@ -23,6 +23,8 @@ module Reports
         Reports::Handlers::ToplineHealthCheckCsv.new(report: report)
       when 'fees_csv'
         Reports::Handlers::FeesCsv.new(report: report)
+      when 'fraud_research'
+        Reports::Handlers::FraudResearch.new(report: report)
       end
     end
   end

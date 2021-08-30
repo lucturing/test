@@ -1,6 +1,6 @@
 module Cards
   class Updater
-    attr_reader :card, :user, :errors
+    attr_reader :card, :user, :errors, :response
 
     def self.enqueue
       Card
@@ -85,6 +85,15 @@ module Cards
           )
         end
       else
+        ErrorLog.create(
+          data: {
+            response: response
+          },
+          source: card,
+          location: self.class,
+          message: 'Card status could not be changed'
+        )
+        process # to force a status update
         @errors << {
           status: 'Status could not be changed. Please try again later.'
         }
@@ -145,14 +154,25 @@ module Cards
           end
         end
 
-        ActivityEvent.create(
-          user: user,
-          event: "card_#{reason}",
-          meta: {
-            id: card.id
-          }
-        )
+        unless reason == 'other'
+          ActivityEvent.create(
+            user: user,
+            event: "card_#{reason}",
+            meta: {
+              id: card.id
+            }
+          )
+        end
       else
+        ErrorLog.create(
+          data: {
+            response: response
+          },
+          source: card,
+          location: self.class,
+          message: 'Card could not be canceled.'
+        )
+        process # to force a status update
         @errors << {
           status: 'Card could not be canceled. Please try again later.'
         }

@@ -24,12 +24,15 @@ class CardIssueRecord < ApplicationRecord
   belongs_to :account
   belongs_to :user
   belongs_to :card_product, optional: true
+  belongs_to :card, optional: true
 
   validates :idempotency_key, presence: true, uniqueness: true
 
-  after_create :enqueue_issuing
-
   def enqueue_issuing
     ::Cards::IssueCardJob.perform_later(id: id)
+  end
+
+  def disable_processing?
+    disable_processing_set_at.present?
   end
 end

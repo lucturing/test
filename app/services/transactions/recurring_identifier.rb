@@ -1,0 +1,65 @@
+module Transactions
+  class RecurringIdentifier
+    attr_accessor :user
+    attr_reader :account
+
+    WHITELIST_CATEGORIES = [
+      'rent/mortgage',
+      'insurance',
+      'loan payment',
+      'utilities'
+    ]
+
+    def initialize(user:, account:)
+      @user = user
+      @account = account
+    end
+
+    def possible_bills
+      possible_bills = []
+      frequency_matched_distribution.map do |key, v|
+        bill_category_inclusion = []
+        v[:transactions]
+          .collect { |t| t.category.name }
+          .map do |cat|
+            bill_category_inclusion << WHITELIST_CATEGORIES.include?(cat)
+          end
+
+        if bill_category_inclusion.select { |val| val == true }.length >= 2
+          # atleast 2 times it was a bill
+          possible_bills << v[:transactions].sort_by { |t| t.display_date }.last
+        end
+      end
+      possible_bills
+    end
+
+    def frequency_matched_distribution
+      clean_name_distribution.reject { |k, v| v[:count] < 3 }
+    end
+
+    def clean_name_distribution
+      if !@distribution
+        @distribution = Hash.new(0)
+        transactions.each do |transaction|
+          key = transaction.name
+          if @distribution.has_key?(key)
+            @distribution[key][:count] += 1
+            @distribution[key][:transactions] << transaction
+          else
+            @distribution[key] = { count: 1, transactions: [transaction] }
+          end
+        end
+        @distribution = @distribution.sort_by { |k, v| v[:count] }.reverse.to_h
+      end
+      @distribution
+    end
+
+    def transactions
+      @transactions ||=
+        account.trans.real.where(
+          display_date:
+            3.months.ago.beginning_of_month..Time.current.beginning_of_month
+        )
+    end
+  end
+end

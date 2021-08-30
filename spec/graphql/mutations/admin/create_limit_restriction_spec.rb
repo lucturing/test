@@ -95,8 +95,7 @@ describe Mutations::Admin::CreateLimitRestriction do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         mutation adminCreateLimitRestriction($input: CreateLimitRestrictionInput!) {
           adminCreateLimitRestriction(input: $input) {
             limitRestriction {
@@ -116,7 +115,6 @@ describe Mutations::Admin::CreateLimitRestriction do
           }
         }
       GRAPHQL
-    end
 
     context 'adminCreateLimitRestriction type' do
       let(:response) do
@@ -134,7 +132,9 @@ describe Mutations::Admin::CreateLimitRestriction do
               creator_notes: params.creator_notes
             }
           },
-          context: { current_admin: admin }
+          context: {
+            current_admin: admin
+          }
         )
       end
 

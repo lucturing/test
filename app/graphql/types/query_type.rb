@@ -85,6 +85,8 @@ class Types::QueryType < Types::BaseObject
   field :admin_current_admin, resolver: Resolvers::Admin::CurrentAdmin
   field :admin_conversation, resolver: Resolvers::Admin::Conversation
   field :admin_conversations, resolver: Resolvers::Admin::Conversations
+  field :admin_cx_complaint, resolver: Resolvers::Admin::CxComplaint
+  field :admin_cx_complaints, resolver: Resolvers::Admin::CxComplaints
   field :admin_cx_email, resolver: Resolvers::Admin::CxEmail
   field :admin_cx_emails, resolver: Resolvers::Admin::CxEmails
   field :admin_email_logs, resolver: Resolvers::Admin::AdminEmailLogs

@@ -1,0 +1,50 @@
+module Cards
+  class IssuanceRecorderJob < ActiveJob::Base
+    class CardIssueError < StandardError
+    end
+    MAX_RETRY = 5
+
+    queue_as :urgent
+
+    def perform(account_id:, skip_notifications:, retry_count: 0)
+      account = Account.find_by(id: account_id)
+      unless account.present?
+        Cards::IssuanceRecorderJob
+          .set(wait_until: 1.minute.from_now)
+          .perform_later(account_id: account_id)
+        return true
+      end
+
+      owner_ids = account.account_ownerships.pluck(:tp_owner_id)
+      unless owner_ids.all?
+        # notify SRE after 5 tries, but continue trying in BG
+        if retry_count == MAX_RETRY
+          Canary::Escalations::Sre.notify(
+            "Card Issuing Failed - Account ##{account_id} is missing owner IDs",
+            { location: "#{self}#perform", account_id: account.id }
+          )
+        end
+
+        Cards::IssuanceRecorderJob
+          .set(wait_until: 2.minutes.from_now)
+          .perform_later(
+            account_id: account_id,
+            skip_notifications: skip_notifications,
+            retry_count: retry_count + 1
+          )
+        return true
+      end
+
+      account.users.map do |user|
+        Cards::IssuanceRecorder.new(
+          user: user,
+          account: account,
+          skip_notifications: skip_notifications
+        ).issue_first_card
+      end
+      unless account.cards_issued_at
+        account.update(cards_issued_at: Time.current)
+      end
+    end
+  end
+end

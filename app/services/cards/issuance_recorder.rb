@@ -6,28 +6,56 @@ module Cards
                 :account,
                 :errors,
                 :skip_notifications,
-                :card_issue_record
+                :card_issue_record,
+                :card_product,
+                :skip_auto_enqueue
 
-    def initialize(user:, account:, skip_notifications: false)
+    def initialize(
+      user:,
+      account:,
+      skip_notifications: false,
+      card_product: nil,
+      skip_auto_enqueue: false
+    )
       @user = user
       @account = account
+      @card_product =
+        card_product || if account.bank_client == Vault::Client::TP_FBO_KEY
+          CardProduct.physical_fbo_card_product
+        else
+          nil
+        end
       @skip_notifications = skip_notifications
+      @skip_auto_enqueue = skip_auto_enqueue
       @errors = []
     end
 
-    def issuance_idempotency_key(owner_id:, count:)
+    def issuance_idempotency_key(count:)
       unless owner_id.present?
         raise MissingRequiredFieldError.new(
                 'person_id must be a non-empty string'
               )
       end
-      @idempotency_key ||= Base64.encode64("card-issuance-#{owner_id}-#{count}")
+      @idempotency_key ||=
+        if card_product
+          # we dont need to base64 these.
+          "card-issuance-#{card_product.id}-#{owner_id}-#{count}"
+        else
+          # keep this as base64 so we dont interrupt miser idempotency
+          Base64.encode64("card-issuance-#{owner_id}-#{count}")
+        end
     end
 
     def issue_first_card
-      if user.cards.exists?(account: account) ||
-           CardIssueRecord.exists?(account: self, user: user)
-        return false
+      if !card_product || card_product.modality != 'virtual'
+        if user.cards.exists?(account: account, card_product: card_product) ||
+             CardIssueRecord.exists?(
+               account: account,
+               user: user,
+               card_product: card_product
+             )
+          return false
+        end
       end
 
       if owner_id.nil?
@@ -37,7 +65,7 @@ module Cards
       end
 
       unless owner_id.present?
-        notify_slack_of_owner_issue
+        sre_escalate
         return false
       end
 
@@ -45,31 +73,38 @@ module Cards
     end
 
     def issue_new_card
-      if Card
-           .where(account_id: account.id, user: user)
-           .where.not(status: 'terminated')
-           .exists?
-        @errors << { user: 'Already has an active card for this account' }
-        return false
-      end
+      if !card_product || card_product.modality != 'virtual'
+        if Card
+             .where(
+               account_id: account.id,
+               user: user,
+               card_product: card_product
+             )
+             .not_canceled
+             .exists?
+          @errors << { user: 'Already has an active card for this account' }
+          return false
+        end
 
-      if CardIssueRecord.where(
-           account_id: account.id,
-           user: user,
-           created_at: REPLACEMENT_THROTTLE_MINUTES.minutes.ago..Time.current
-         ).exists?
-        @errors << {
-          user:
-            "Too many cards issued for this user in the last #{
-              REPLACEMENT_THROTTLE_MINUTES
-            } minutes."
-        }
-        return false
+        if CardIssueRecord.where(
+             account_id: account.id,
+             user: user,
+             created_at: REPLACEMENT_THROTTLE_MINUTES.minutes.ago..Time.current,
+             card_product: card_product
+           ).exists?
+          @errors << {
+            user:
+              "Too many cards issued for this user in the last #{
+                REPLACEMENT_THROTTLE_MINUTES
+              } minutes."
+          }
+          return false
+        end
       end
 
       unless owner_id
         @errors << { user: 'Does not have a valid owner ID to issue a card to' }
-        notify_slack_of_owner_issue
+        sre_escalate
         return false
       end
 
@@ -90,23 +125,17 @@ module Cards
           account: account,
           user: user,
           skip_notifications: skip_notifications,
-          idempotency_key:
-            issuance_idempotency_key(owner_id: owner_id, count: count),
-          card_product:
-            if account.bank_client == Vault::Client::TP_FBO_KEY
-              CardProduct.default_fbo_card_product
-            else
-              nil
-            end
+          idempotency_key: issuance_idempotency_key(count: count),
+          card_product: card_product
         )
+      @card_issue_record.enqueue_issuing unless skip_auto_enqueue
+      @card_issue_record
     end
 
-    def notify_slack_of_owner_issue
-      SlackNotifier.send(
-        "Account ##{account.id} could not issue cards to User ##{
-          user.id
-        } - tp_person_id is nil",
-        eng: ENV['SERVER_ENV'] != 'production'
+    def sre_escalate
+      Canary::Escalations::Sre.notify(
+        'Card Issuing Failed - missing owner_id',
+        { user_id: user.id, account_id: account.id }
       )
     end
   end

@@ -41,6 +41,20 @@ RSpec.describe Cards::Updater do
          ]
     end
 
+    it 'allows other as a reason' do
+      expect(account.vault_client.card_api).to receive(:update)
+        .with(id: card.tp_id, params: { status: 'terminated' })
+        .and_return(
+          Vault::Responses::TreasuryPrime.new(
+            OpenStruct.new(
+              body: { id: card.tp_id, status: 'terminated' }.to_json
+            )
+          )
+        )
+      expect(subject.terminate(reason: 'other')).to_not eq false
+      expect(subject.errors).to eq []
+    end
+
     context 'for a valid reason' do
       it 'terminates the card and records an activity event' do
         expect(account.vault_client.card_api).to receive(:update)

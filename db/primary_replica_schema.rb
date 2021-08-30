@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_08_23_204455) do
+ActiveRecord::Schema.define(version: 2021_08_27_192434) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -477,6 +477,7 @@ ActiveRecord::Schema.define(version: 2021_08_23_204455) do
     t.date "shipped_on"
     t.string "color"
     t.string "modality", default: "physical", null: false
+    t.string "name"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"
@@ -668,6 +669,7 @@ ActiveRecord::Schema.define(version: 2021_08_23_204455) do
     t.string "bank_state"
     t.string "bank_postal_code"
     t.string "plaid_client"
+    t.string "keyset"
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
     t.index ["context"], name: "index_counterparties_on_context"
@@ -690,6 +692,23 @@ ActiveRecord::Schema.define(version: 2021_08_23_204455) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["admin_id"], name: "index_cx_attachments_on_admin_id"
     t.index ["cx_email_id"], name: "index_cx_attachments_on_cx_email_id"
+  end
+
+  create_table "cx_complaints", force: :cascade do |t|
+    t.string "cx_lead"
+    t.string "creator_type", null: false
+    t.integer "creator_id", null: false
+    t.integer "requester_id"
+    t.integer "conversation_id"
+    t.date "date_of_complaint", null: false
+    t.text "description", null: false
+    t.text "resolution"
+    t.boolean "raised_to_compliance", default: false, null: false
+    t.string "status", null: false
+    t.string "tag", null: false
+    t.string "sub_tag", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
   create_table "cx_emails", force: :cascade do |t|
@@ -1518,6 +1537,7 @@ ActiveRecord::Schema.define(version: 2021_08_23_204455) do
     t.string "source_ownership_overrider_type"
     t.string "source_type"
     t.integer "source_id"
+    t.boolean "bypass_ach_limit", default: false, null: false
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
@@ -1534,6 +1554,15 @@ ActiveRecord::Schema.define(version: 2021_08_23_204455) do
     t.index ["to_id", "to_type"], name: "index_transfers_on_to_id_and_to_type"
     t.index ["tp_id"], name: "index_transfers_on_tp_id"
     t.index ["transaction_appeared_at"], name: "index_transfers_on_transaction_appeared_at"
+  end
+
+  create_table "user_complaints", force: :cascade do |t|
+    t.integer "cx_complaint_id", null: false
+    t.integer "user_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["cx_complaint_id"], name: "index_user_complaints_on_cx_complaint_id"
+    t.index ["user_id"], name: "index_user_complaints_on_user_id"
   end
 
   create_table "user_conversations", force: :cascade do |t|

@@ -39,8 +39,8 @@ RSpec.describe CardIssueRecord, type: :model do
   end
 
   describe '#enqueue_issuing' do
-    it 'is called after create' do
-      expect(subject).to receive(:enqueue_issuing)
+    it 'is not called after create' do
+      expect(subject).to_not receive(:enqueue_issuing)
       subject.save
     end
 

@@ -7,7 +7,8 @@ module Users
       user = account.users.find_by(id: user_id)
 
       if ENV['SERVER_ENV'] != 'production' &&
-           account.created_at <= 5.minutes.ago # just fail out. it keeps retrying
+           account.created_at <= 5.minutes.ago
+        # just fail out. it keeps retrying
         return true
       end
 

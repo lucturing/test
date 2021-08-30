@@ -18,7 +18,7 @@ container{style="background-color: #F8F8F8;"}
       p{style="padding-left:2.5rem;"}
         span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> SETUP DIRECT DEPOSIT
         br
-        | This is the fastest way to get access to your money. You can set it up through your employer or send our pre-filled form to your HR team. You’ll even have access to your direct deposit two days early*!
+        | This is the fastest way to get access to your money. You can set it up through your employer or send our pre-filled form to your HR team.
         br
         br
         span{style="font-weight:500;"}<span style="color:#3EB579;">➜</span> SETUP A RECURRING CONTRIBUTION
@@ -41,6 +41,4 @@ container{style="background-color: #F8F8F8;"}
         | PS if you have already set up direct deposit, let us know so we can ship your cards!
       br
       br
-      p
-        em{style="font-size:12px;"} <em>* Direct deposit and early availability of funds is subject to payer’s support of the feature and timing of their funding. See terms and conditions for more info.</em>
       = render partial: "mailer_shared/footer"

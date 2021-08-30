@@ -12,6 +12,7 @@
 #  last_four            :string           not null
 #  last_transaction_at  :datetime
 #  modality             :string           default("physical"), not null
+#  name                 :string
 #  pin_is_set           :boolean          default(FALSE), not null
 #  shipped_on           :date
 #  status               :string           default("unactivated"), not null

@@ -115,6 +115,8 @@ class User < ApplicationRecord
            foreign_key: :creator_id,
            class_name: 'Team',
            dependent: :destroy
+  has_many :user_complaints
+  has_many :cx_complaints, through: :user_complaints
   has_many :payment_digests
 
   %i[
@@ -430,7 +432,7 @@ class User < ApplicationRecord
   end
 
   def global_id
-    reportable_identity.global_id
+    reportable_identity&.global_id
   end
 
   def team_member?

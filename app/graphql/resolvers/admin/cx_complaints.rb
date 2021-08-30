@@ -1,0 +1,80 @@
+module Resolvers
+  module Admin
+    class CxComplaints < BaseResolver
+      PER_PAGE = 30
+      argument :search, String, required: false
+      argument :page, Integer, required: false
+      argument :user_id, ID, required: false
+
+      type Types::AdminCxComplaintPaginationType, null: true
+
+      def resolve(search: nil, page: 1, user_id: nil)
+        unless current_admin
+          return OpenStruct.new(complaints: ::CxComplaint.none, page_count: 1)
+        end
+
+        if user_id.present?
+          user = ::User.find_by(id: user_id)
+          unless user.present?
+            return OpenStruct.new(complaints: ::CxComplaint.none, page_count: 1)
+          end
+
+          complaints = user.cx_complaints
+          return(
+            OpenStruct.new(
+              complaints:
+                complaints
+                  .order(updated_at: :desc)
+                  .paginate(page: page, per_page: PER_PAGE),
+              page_count: (complaints.count.to_f / PER_PAGE).ceil
+            )
+          )
+        end
+
+        complaints = ::CxComplaint.none
+        if search.present?
+          search_param = "%#{search}%"
+          pfm_user_ids =
+            PfmUser
+              .where(
+                'email ILIKE ? OR first_name ILIKE ? or last_name ILIKE ?',
+                search_param,
+                search_param,
+                search_param
+              )
+              .pluck(:id)
+
+          unless pfm_user_ids.count > 0
+            return OpenStruct.new(complaints: ::CxComplaint.none, page_count: 1)
+          end
+
+          user_ids =
+            Profile
+              .where('legal_first_name ILIKE ?', search_param)
+              .pluck(:user_id)
+
+          users =
+            ::User
+              .where(pfm_user_id: pfm_user_ids)
+              .or(::User.where(id: user_ids))
+
+          unless users.present?
+            return OpenStruct.new(complaints: ::CxComplaint.none, page_count: 1)
+          end
+
+          complaints = ::CxComplaint.where(requester_id: users.map { |u| u.id })
+        else
+          complaints = ::CxComplaint.all
+        end
+
+        OpenStruct.new(
+          complaints:
+            complaints
+              .order(updated_at: :desc)
+              .paginate(page: page, per_page: PER_PAGE),
+          page_count: (complaints.count.to_f / PER_PAGE).ceil
+        )
+      end
+    end
+  end
+end
