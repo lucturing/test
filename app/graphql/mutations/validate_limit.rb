@@ -1,12 +1,23 @@
 module Mutations
   class ValidateLimit < BaseMutation
     description 'Check if an amount for a type is within the users limit'
-    argument :account_id, ID, required: true
-    argument :limit_type, Types::Enum::LimitType, required: true
-    argument :amount_in_cents, Int, required: true
-    argument :date, GraphQL::Types::ISO8601Date, required: false
+    argument :account_id,
+             ID,
+             required: true,
+             description: 'ID of the account to validate'
+    argument :limit_type,
+             Types::Enum::LimitType,
+             required: true,
+             description: 'The type of limit to check, e.g. wire, ach, card'
+    argument :amount_in_cents,
+             Int,
+             required: true,
+             description: 'The amount to validate against the limit'
+    argument :date,
+             GraphQL::Types::ISO8601Date,
+             required: false,
+             description: 'The date to validate the limit for'
 
-    field :ok, Boolean, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(
@@ -17,10 +28,7 @@ module Mutations
     )
       unless current_user
         return(
-          OpenStruct.new(
-            ok: false,
-            errors: [error_response('user', 'must be signed in')]
-          )
+          OpenStruct.new(errors: [error_response('user', 'must be signed in')])
         )
       end
 
@@ -29,7 +37,6 @@ module Mutations
       unless account
         return(
           OpenStruct.new(
-            ok: false,
             errors: [error_response('account_id', 'could not be found')]
           )
         )
@@ -45,7 +52,6 @@ module Mutations
 
       return(
         OpenStruct.new(
-          ok: true,
           errors:
             checker.errors.map do |err|
               error_response(err.keys[0].to_s, err.values[0])
