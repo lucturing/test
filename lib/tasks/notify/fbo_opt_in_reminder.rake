@@ -32,7 +32,7 @@ namespace :notify do
 
     users_ids_active_this_month =
       AnalyticsEvent
-        .where(source: %w[ios android], created_at: 1.month.ago..Time.current)
+        .where(source: %w[ios android])
         .where("data->>'appVersion' = ?", '2.8.8')
         .distinct(:user_id)
         .pluck(:user_id)
