@@ -10,7 +10,7 @@ module Resolvers
 
     type [Types::CounterpartyType], null: true
 
-    def resolve(context: nil, payment_method: 'ach')
+    def resolve(context: nil, account_ids: [], payment_method: 'ach')
       return ::Counterparty.none unless current_user
       if context == ::PaySomeone::Query::CONTEXT
         ::Counterparty.active.visible.where(
