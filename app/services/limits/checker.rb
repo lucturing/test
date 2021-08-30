@@ -77,7 +77,7 @@ module Limits
         @errors << { source: "Sorry, this source can't make transfers." }
       end
 
-      xfers = Transfer.where(provider: 'ach', account: source)
+      xfers = Transfer.where(provider: 'ach', account: source, process_on: date)
       amount = xfers.sum(:amount_in_cents).to_i
       if amount + amount_in_cents >
            Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
