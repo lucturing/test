@@ -72,6 +72,7 @@ module Maintenance
       Predictive::CullJob.perform_later
       Metrics::CaptureJob.perform_later
       Trackers::ProfileSyncJob.perform_later
+      Kyc::UpserterJob.perform_later(from: 6.hours.ago.beginning_of_hour.to_s)
       true
     end
 
@@ -108,6 +109,9 @@ module Maintenance
       Users::HoldPeriodChangedJob.perform_later
       Transfers::DepositNotifierJob.perform_later
       Accounts::FundAccountJob.perform_later
+      if ENV.fetch('AUTOCREATE_FBO_ACCOUNTS_FOR_OPT_IN', false) == 'true'
+        FboMigration::AccountCreatorJob.perform_later
+      end
       canary_daily
       true
     end

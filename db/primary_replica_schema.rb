@@ -669,6 +669,7 @@ ActiveRecord::Schema.define(version: 2021_08_27_192434) do
     t.string "bank_state"
     t.string "bank_postal_code"
     t.string "plaid_client"
+    t.string "keyset"
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
     t.index ["context"], name: "index_counterparties_on_context"

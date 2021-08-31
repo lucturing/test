@@ -29,9 +29,18 @@ module Reports
           application_data,
           engagement_data,
           account_data,
-          fbo_opt_in_data
+          fbo_opt_in_data,
+          version_data
         ].map { |d| h.merge!(d) }
         h
+      end
+
+      def version_data
+        {
+          'user_app_version' => user.last_app_version.to_i.to_s.split.join('.'),
+          'partner_app_version' =>
+            user.partner&.last_app_version.to_i.to_s.split.join('.')
+        }
       end
 
       def contact_data
