@@ -19,7 +19,7 @@ module Counterparties
       return unless should_check?
 
       if counterparty.mask.nil?
-        counterparty.update(linked: true)
+        counterparty.update(linked: true, plaid_link_offline: true)
         return # nothing we can do
       elsif mask_matchers.one?
         counterparty.update(
@@ -33,6 +33,8 @@ module Counterparties
             linked: true
           )
         end
+      else
+        counterparty.update(linked: false, plaid_link_offline: true)
       end
     end
 
