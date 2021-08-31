@@ -6,6 +6,7 @@ module Vault
       POST_READ_TIMEOUT = 15
       GET_TOTAL_TIMEOUT = 12
       POST_TOTAL_TIMEOUT = 25
+
       # Sometimes it takes the proxy up to 10 seconds to warm up;
       # adding this buffer to help prevent timeouts posting to TP
       PROXY_OPEN_TIMEOUT = OPEN_TIMEOUT + 10
@@ -74,7 +75,7 @@ module Vault
             req.body = data.to_json
           end
         )
-      rescue Faraday::ConnectionFailed, Faraday::TimeoutError
+      rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
         ::Vault::Responses::TreasuryPrime.new(
           OpenStruct.new(
             status: 443,
@@ -136,7 +137,9 @@ module Vault
               'Strac-Authorization' =>
                 "#{ENV.fetch('TOKEN_ID_USER')}:#{ENV.fetch('TOKEN_ID_PASS')}"
             },
-            ssl: { ca_file: "#{Rails.root}/config/token_id_cert.pem" }
+            ssl: {
+              ca_file: "#{Rails.root}/config/token_id_cert.pem"
+            }
           ) do |connection|
             connection.adapter Faraday.default_adapter
             connection.basic_auth(key, secret)
