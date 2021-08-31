@@ -27,6 +27,7 @@
 #  plaid_client                  :string
 #  plaid_identity_names          :string
 #  plaid_institution_name        :string
+#  plaid_link_offline            :boolean          default(FALSE), not null
 #  plaid_public_token            :string
 #  plaid_verification_expired_at :datetime
 #  plaid_verification_status     :string
