@@ -103,5 +103,10 @@ module Types
     def close_requested_at
       @object.close_requested_at&.iso8601
     end
+
+    field :abilities,
+          [String],
+          null: true,
+          description: 'Abilities on the account - different by bank client'
   end
 end

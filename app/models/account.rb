@@ -56,8 +56,18 @@
 #
 
 class Account < ApplicationRecord
-  MISER_ABILITIES = { physical_cards: true, virtual_cards: false, wire: false }
-  FBO_ABILITIES = { physical_cards: true, virtual_cards: true, wire: true }
+  MISER_ABILITIES = {
+    physical_cards: true,
+    virtual_cards: false,
+    wire: false,
+    mrdc: true
+  }
+  FBO_ABILITIES = {
+    physical_cards: true,
+    virtual_cards: true,
+    wire: true,
+    mrdc: false
+  }
 
   include Migratable
   MICRODEPOSIT_THRESHOLD = 100
@@ -90,6 +100,7 @@ class Account < ApplicationRecord
   has_one :bill_info
   has_one :account_team
   has_one :team, through: :account_team
+  has_many :fbo_pending_migrations
 
   has_paper_trail ignore: %i[
                     updated_at
@@ -123,6 +134,16 @@ class Account < ApplicationRecord
     else
       MISER_ABILITIES[ability.to_sym] || false
     end
+  end
+
+  def abilities
+    if bank_client == Vault::Client::TP_FBO_KEY
+        FBO_ABILITIES
+      else
+        MISER_ABILITIES
+      end.select { |a, v| v }
+      .keys
+      .map(&:to_s)
   end
 
   def bank_name

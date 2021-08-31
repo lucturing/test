@@ -1,40 +1,41 @@
 class Admin::MailController < AdminController
-  before_action :require_admin
+  before_action :require_admin, except: %i[index preview]
   layout 'mailer', except: :index
 
   def index; end
 
   def preview
+    user = PfmUser.find_by(email: 'demo@askzeta.com')&.user || User.first
     obj =
       if params[:t] == 'invited'
         InvitationMailer.invited(
-          Invitation.new(sender: User.first, email: 'test@test.com')
+          Invitation.new(sender: user, email: 'test@test.com')
         )
       elsif params[:t] == 'invite_reminder'
         InvitationMailer.reminder(
-          Invitation.new(sender: User.first),
+          Invitation.new(sender: user),
           email: 'test@test.com'
         )
       elsif params[:t] == 'birthday'
-        UserMailer.birthday(user: current_admin)
+        UserMailer.birthday(user: user)
       elsif params[:t] == 'anniversary'
         user =
           OpenStruct.new(
-            first_name: current_admin.first_name,
-            email: current_admin.email,
+            first_name: 'Test',
+            email: 'test@askzeta.com',
             partner: OpenStruct.new(first_name: 'Bob')
           )
         UserMailer.anniversary(user: user)
       elsif params[:t] == 'submit_reminder'
-        AccountApplicationMailer.reminder(User.first)
+        AccountApplicationMailer.reminder(user)
       elsif params[:t] == 'first_reminder'
-        AccountApplicationMailer.first_reminder(User.first)
+        AccountApplicationMailer.first_reminder(user)
       elsif params[:t] == 'rejected'
-        AccountApplicationMailer.rejected(User.first)
+        AccountApplicationMailer.rejected(user)
       elsif params[:t] == 'equifax_rejected'
-        AccountApplicationMailer.equifax_rejected(User.first)
+        AccountApplicationMailer.equifax_rejected(user)
       elsif params[:t] == 'invalid_id_rejected'
-        AccountApplicationMailer.invalid_id_rejected(User.first)
+        AccountApplicationMailer.invalid_id_rejected(user)
       elsif params[:t] == 'approved'
         if params[:userType] == 'partner'
           AccountApplicationMailer.approved(
@@ -58,34 +59,31 @@ class Admin::MailController < AdminController
           )
         end
       elsif params[:t] == 'welcome_part_two'
-        UserMailer.welcome_part_two(user: User.first)
+        UserMailer.welcome_part_two(user: user)
       elsif params[:t] == 'fund_account'
-        AccountMailer.fund_account(user: User.first)
+        AccountMailer.fund_account(user: user)
       elsif params[:t] == 'fund_account_reminder'
-        AccountMailer.fund_account_reminder(user: User.first)
+        AccountMailer.fund_account_reminder(user: user)
       elsif params[:t] == 'monthly_statement'
         AccountMailer.monthly_statement(
-          user: User.first,
+          user: user,
           statement:
             Statement.new(date: Date.current, url: 'https://www.askzeta.com')
         )
       elsif params[:t] == 'account_close_warning'
-        AccountMailer.account_close_warning(
-          user: User.first,
-          account: Account.first
-        )
+        AccountMailer.account_close_warning(user: user, account: Account.first)
       elsif params[:t] == 'close_account'
-        AccountMailer.close_account(user: User.first, account: Account.first)
+        AccountMailer.close_account(user: user, account: Account.first)
       elsif params[:t] == 'direct-deposit-form'
-        AccountMailer.direct_deposit(user: User.first, account: Account.first)
+        AccountMailer.direct_deposit(user: user, account: Account.first)
       elsif params[:t] == 'use_card_reminder'
-        CardMailer.use_card_reminder(user: User.first)
+        CardMailer.use_card_reminder(user: user)
       elsif params[:t] == 'card_sent'
-        CardMailer.sent(user: User.first)
+        CardMailer.sent(user: user)
       elsif params[:t] == 'sent_reminder'
-        CardMailer.sent_reminder(user: User.first)
+        CardMailer.sent_reminder(user: user)
       elsif params[:t] == 'partner_claimed'
-        UserMailer.partner_claimed(user: User.first)
+        UserMailer.partner_claimed(user: user)
       elsif params[:t] == 'reset_password'
         UserMailer.reset_password(
           pfm_user:
@@ -96,15 +94,15 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'profile_changed'
         UserMailer.profile_changed(
-          user: User.first,
+          user: user,
           fields: %w[password email address phone_number]
         )
       elsif params[:t] == 'two_factor_code'
-        UserMailer.two_factor_code(user: User.first)
+        UserMailer.two_factor_code(user: user)
       elsif params[:t] == 'new_admin_digest'
         digest =
           OpenStruct.new(
-            user: User.first,
+            user: user,
             comments: [
               Comment.new(body: 'hey there', created_at: 20.minutes.ago),
               Comment.new(body: 'you have new', created_at: 5.minutes.ago),
@@ -118,7 +116,7 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'new_message_digest'
         digest =
           OpenStruct.new(
-            user: User.first,
+            user: user,
             comments: [
               Comment.new(body: 'hey there', created_at: 20.minutes.ago),
               Comment.new(body: 'you have new', created_at: 5.minutes.ago),
@@ -131,7 +129,7 @@ class Admin::MailController < AdminController
         MessageMailer.message_digest(digest: digest)
       elsif params[:t] == 'direct_deposit'
         AccountMailer.direct_deposit(
-          user: User.first,
+          user: user,
           account: nil,
           no_attachment: true
         )
@@ -145,7 +143,7 @@ class Admin::MailController < AdminController
           user:
             User.new(
               pfm_user:
-                PfmUser.new(first_name: 'Admin', email: current_admin.email)
+                PfmUser.new(first_name: 'Admin', email: 'test@askzeta.com')
             )
         )
       elsif params[:t] == 'check_deposit_error'
@@ -158,7 +156,7 @@ class Admin::MailController < AdminController
           user:
             User.new(
               pfm_user:
-                PfmUser.new(first_name: 'Admin', email: current_admin.email)
+                PfmUser.new(first_name: 'Admin', email: 'test@askzeta.com')
             )
         )
       elsif params[:t] == 'transfer_digest'

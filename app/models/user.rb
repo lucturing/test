@@ -404,7 +404,7 @@ class User < ApplicationRecord
 
   def reportable_identity
     return @reportable_identity if @reportable_identity
-    @reportable_identity = pfm_user.identity
+    @reportable_identity = pfm_user&.identity
     @reportable_identity = initialize_identity if !@reportable_identity
     @reportable_identity
   end
@@ -432,7 +432,7 @@ class User < ApplicationRecord
   end
 
   def global_id
-    reportable_identity.global_id
+    reportable_identity&.global_id
   end
 
   def team_member?

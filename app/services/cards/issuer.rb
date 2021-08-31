@@ -1,5 +1,6 @@
 module Cards
   class Issuer
+    include ApplicationHelper
     attr_reader :card_issue_record, :card, :response
 
     delegate :user, :account, :card_product, to: :card_issue_record
@@ -118,7 +119,9 @@ module Cards
           pin_is_set: data.pin_is_set || false,
           status: data.status || 'unactivated',
           card_product: card_product,
-          modality: card_product&.modality || Card::DEFAULT_MODALITY
+          modality: card_product&.modality || Card::DEFAULT_MODALITY,
+          name:
+            "#{possessive(user.first_name)} virtual card #{user.cards.virtual.not_canceled.count + 1}"
         )
       card_issue_record.update(card_id: card.id) if card.persisted?
       card

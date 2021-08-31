@@ -207,6 +207,13 @@ RSpec.describe Maintenance::Tasks do
       expect(Metrics::CaptureJob).to receive(:perform_later)
       subject.run_hourly
     end
+
+    it 'runs the KYC sync every call' do
+      expect(Kyc::UpserterJob).to receive(:perform_later).with(
+        from: 6.hours.ago.beginning_of_hour.to_s
+      )
+      subject.run_hourly
+    end
   end
 
   describe '#run_daily' do

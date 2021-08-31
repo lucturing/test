@@ -97,15 +97,16 @@ module Mutations
       end
 
       card.update(name: name) if name.present?
-
       updater = Cards::Updater.new(card: card, user: current_user)
 
-      if status && status == 'terminated'
-        updater.terminate(reason: reason, issue_new_card: issue_new_card)
-      elsif status
-        updater.update_status(new_status: status)
-      elsif pin.present?
-        updater.set_pin(pin: pin)
+      updater.set_pin(pin: pin) if pin
+
+      if status && card.status != status
+        if status == 'terminated'
+          updater.terminate(reason: reason, issue_new_card: issue_new_card)
+        else
+          updater.update_status(new_status: status)
+        end
       end
 
       if updater.errors.present?
