@@ -1,5 +1,5 @@
 module ExternalAccounts
-  class PlaidCreator < Base
+  class PlaidCreator
     attr_reader :params, :user, :external_account
 
     def initialize(params:, user:)
