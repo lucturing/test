@@ -30,13 +30,6 @@ namespace :notify do
         .where(object_migration_to: { id: nil })
         .group('accounts.id')
 
-    users_ids_active_this_month =
-      AnalyticsEvent
-        .where(source: %w[ios android])
-        .where("data->>'appVersion' = ?", '2.8.8')
-        .distinct(:user_id)
-        .pluck(:user_id)
-
     users_to_notify =
       User
         .joins(:accounts)
@@ -46,6 +39,7 @@ namespace :notify do
           accounts: accounts_pending_opt_in
         )
         .where(fbo_pending_migrations: { completed_at: nil })
+        .where('last_app_version >= ?', 288)
         .group('users.id')
 
     user_counts =
