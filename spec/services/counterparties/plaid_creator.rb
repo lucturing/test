@@ -1,37 +1,37 @@
 require 'rails_helper'
 
-RSpec.describe PlaidApi::LinkCounterpartyHandler do
+RSpec.describe Counterparties::PlaidCreator do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:verification_status) { 'pending_automatic_verification' }
   let(:account_data) do
     {
-      "id": 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
-      "mask": '0000',
-      "name": 'Plaid Checking',
-      "subtype": 'checking',
-      "type": 'depository',
-      "verification_status": verification_status
+      'id': 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
+      'mask': '0000',
+      'name': 'Plaid Checking',
+      'subtype': 'checking',
+      'type': 'depository',
+      'verification_status': verification_status
     }
   end
   let(:params) do
     {
-      "account": {
-        "id": 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
-        "mask": '0000',
-        "name": 'Plaid Checking',
-        "subtype": 'checking',
-        "type": 'depository',
-        "verification_status": 'pending_automatic_verification'
+      'account': {
+        'id': 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
+        'mask': '0000',
+        'name': 'Plaid Checking',
+        'subtype': 'checking',
+        'type': 'depository',
+        'verification_status': 'pending_automatic_verification'
       },
-      "account_id": 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
-      "accounts": [account_data],
-      "institution": {
-        "institution_id": 'ins_109512',
-        "name": 'Houndstooth Bank'
+      'account_id': 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
+      'accounts': [account_data],
+      'institution': {
+        'institution_id': 'ins_109512',
+        'name': 'Houndstooth Bank'
       },
-      "link_session_id": '51c92284-259f-4880-a5b1-2632ad4fbd10',
-      "public_token": 'public-sandbox-940bfab7-29bd-4ac6-9c94-d11e48e9ff40'
+      'link_session_id': '51c92284-259f-4880-a5b1-2632ad4fbd10',
+      'public_token': 'public-sandbox-940bfab7-29bd-4ac6-9c94-d11e48e9ff40'
     }
   end
 
@@ -160,22 +160,22 @@ RSpec.describe PlaidApi::LinkCounterpartyHandler do
   describe '#update' do
     let(:account_data) do
       {
-        "id": 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
-        "mask": '0000',
-        "name": 'Plaid Checking',
-        "subtype": 'checking',
-        "type": 'depository',
-        "verification_status": 'pending_automatic_verification'
+        'id': 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
+        'mask': '0000',
+        'name': 'Plaid Checking',
+        'subtype': 'checking',
+        'type': 'depository',
+        'verification_status': 'pending_automatic_verification'
       }
     end
     let(:update_data) do
       {
-        "id": 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
-        "mask": '0000',
-        "name": 'Plaid Checking',
-        "subtype": 'checking',
-        "type": 'depository',
-        "verification_status": 'manually_verified'
+        'id': 'lEPk9BWmqqhv5ePy1VMVSKrGVwXLZrHZeqlEr',
+        'mask': '0000',
+        'name': 'Plaid Checking',
+        'subtype': 'checking',
+        'type': 'depository',
+        'verification_status': 'manually_verified'
       }
     end
     let(:counterparty) { subject.create(account_data) }

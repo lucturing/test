@@ -1,5 +1,5 @@
-module PlaidApi
-  class RelinkCounterpartyHandler < Base
+module Counterparties
+  class Relinker < Base
     attr_reader :params, :user, :counterparty
 
     alias obj counterparty
@@ -27,13 +27,13 @@ module PlaidApi
     def process
       wr = WebhookRecord.create(source: 'plaid', params: params)
       at =
-        TokenExchanger.new.exchange_public_token(
-          public_token: params.public_token
-        )
+        PlaidApi::TokenExchanger
+          .new(keyset: counterparty.plaid_client)
+          .exchange_public_token(public_token: params.public_token)
       counterparty.update(plaid_access_token: at, linked: true)
 
       unless counterparty.external_keys.present?
-        PlaidApi::LinkCounterpartyHandler
+        Counterparties::PlaidCreator
           .new(params: {}, user: counterparty.creator)
           .update(
             existing: counterparty,

@@ -15,7 +15,6 @@
 #  deleted_at                    :datetime
 #  email                         :string
 #  identity_passed               :boolean          default(FALSE), not null
-#  keyset                        :string
 #  last_available_balance        :integer          default(0), not null
 #  last_balance_updates_at       :datetime
 #  last_current_balance          :integer          default(0), not null

@@ -29,7 +29,7 @@ module Counterparties
     end
 
     def client
-      @client ||= PlaidApi::Balances.new(counterparty: counterparty)
+      @client ||= PlaidUpdater.new(counterparty: counterparty)
     end
 
     def skip?

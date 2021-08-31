@@ -1,5 +1,5 @@
-module PlaidApi
-  class Balances < Base
+module Counterparties
+  class PlaidUpdater
     attr_accessor :counterparty
 
     def initialize(counterparty:)
@@ -42,7 +42,11 @@ module PlaidApi
 
     def safe_fetch
       {
-        response: accounts_api(keyset: counterparty.keyset).get(token),
+        response:
+          PlaidApi::Base
+            .new(keyset: counterparty.plaid_client)
+            .accounts_api
+            .get(token),
         retry: false,
         success: true
       }

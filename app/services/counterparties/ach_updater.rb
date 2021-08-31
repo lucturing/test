@@ -12,12 +12,17 @@ module Counterparties
       counterparty.external_keys.empty? && plaid_access_token.present?
     end
 
+    def ach_data
+      @ach_data ||=
+        PlaidApi::Auth
+          .new(keyset: counterparty.plaid_client)
+          .ach_data_for_counterparty(counterparty: counterparty)
+    end
+
     def process
       return false unless counterparty_eligible?
-      ach =
-        PlaidApi::Auth.new.ach_data_for_counterparty(counterparty: counterparty)
-      if ach['account'].present? && ach['routing'].present?
-        TpEnroller.new(counterparty: counterparty, ach_data: ach).process
+      if ach_data['account'].present? && ach_data['routing'].present?
+        TpEnroller.new(counterparty: counterparty, ach_data: ach_data).process
       else
         false
       end

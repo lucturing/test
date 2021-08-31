@@ -1,5 +1,5 @@
-module PlaidApi
-  class LinkCounterpartyHandler < Base
+module Counterparties
+  class PlaidCreator
     attr_reader :params, :user, :counterparties
 
     def initialize(params:, user:)
@@ -42,7 +42,8 @@ module PlaidApi
           plaid_verification_status: d.verification_status,
           plaid_public_token: access_token.present? ? nil : params.public_token,
           plaid_access_token: access_token,
-          plaid_account_id: d.id
+          plaid_account_id: d.id,
+          plaid_client: Counterparty::DEFAULT_PLAID_CLIENT
         )
       AccessibleCounterparty.create(
         user: user,
@@ -50,7 +51,10 @@ module PlaidApi
         added_by_id: user.id
       )
       response =
-        webhook_api.update(access_token, ENV.fetch('PLAID_CALLBACK_URL'))
+        PlaidApi::Base
+          .new(keyset: cp.plaid_client)
+          .webhook_api
+          .update(access_token, ENV.fetch('PLAID_CALLBACK_URL'))
       cp.update(plaid_webhook_id: response['item']['item_id'])
       if cp.plaid_verification_status.nil?
         # might be authed, try and get creds
@@ -70,10 +74,12 @@ module PlaidApi
       end
 
       update_response =
-        PlaidApi::Auth.new.data_for(
-          access_token: existing.plaid_access_token,
-          account_id: existing.plaid_account_id
-        )
+        PlaidApi::Auth
+          .new(keyset: existing.plaid_client)
+          .data_for(
+            access_token: existing.plaid_access_token,
+            account_id: existing.plaid_account_id
+          )
       if update_response && update_response&.verification_status
         existing.update(
           plaid_verification_status: update_response.verification_status
@@ -86,9 +92,9 @@ module PlaidApi
 
     def access_token
       @access_token ||=
-        TokenExchanger.new.exchange_public_token(
-          public_token: params.public_token
-        )
+        PlaidApi::TokenExchanger
+          .new(keyset: Counterparty::DEFAULT_PLAID_CLIENT)
+          .exchange_public_token(public_token: params.public_token)
     rescue Plaid::InvalidRequestError => e
       if e.error_message != 'public_token must be a non-empty string'
         Raven.capture_message(e.message)
@@ -97,7 +103,10 @@ module PlaidApi
     end
 
     def attempt_treasury_sync(cp)
-      ach_data = PlaidApi::Auth.new.ach_data_for_counterparty(counterparty: cp)
+      ach_data =
+        PlaidApi::Auth
+          .new(keyset: cp.plaid_client)
+          .ach_data_for_counterparty(counterparty: cp)
       return unless ach_data
 
       user.accounts.map do |account|

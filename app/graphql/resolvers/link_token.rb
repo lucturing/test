@@ -20,7 +20,7 @@ module Resolvers
         if obj_type == 'ExternalAccount'
           PlaidApi::Base.new.zeta_client # Zeta keys
         else
-          PlaidApi::Base.new.client # Radius keys
+          Counterparty.default_plaid_client
         end
 
       args = {

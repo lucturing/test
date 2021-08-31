@@ -15,7 +15,6 @@
 #  deleted_at                    :datetime
 #  email                         :string
 #  identity_passed               :boolean          default(FALSE), not null
-#  keyset                        :string
 #  last_available_balance        :integer          default(0), not null
 #  last_balance_updates_at       :datetime
 #  last_current_balance          :integer          default(0), not null
@@ -65,6 +64,8 @@
 class Counterparty < ApplicationRecord
   PAYMENT_METHODS = %w[ach wire]
   MANUAL_VERIFICATION_KEY = 'pending_manual_verification'
+  DEFAULT_PLAID_CLIENT = 'lcb'
+
   belongs_to :creator, class_name: 'User'
   belongs_to :account, optional: true
   has_many :accessible_counterparties
@@ -87,6 +88,10 @@ class Counterparty < ApplicationRecord
   alias_attribute :nickname, :name
 
   validates :payment_method, presence: true, inclusion: PAYMENT_METHODS
+
+  def self.default_plaid_client
+    PlaidApi::Base.new.client
+  end
 
   def self.for_user(user)
     all.where(creator_id: user.id)

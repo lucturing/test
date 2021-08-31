@@ -39,7 +39,7 @@ RSpec.describe Counterparties::AchUpdater do
     it 'requests ach data if eligible and if present calls the enroller' do
       expect(subject).to receive(:counterparty_eligible?).and_return true
       ach_data = { 'account' => '1234', 'routing' => '4321' }
-      auth = PlaidApi::Auth.new
+      auth = PlaidApi::Auth.new(keyset: 'zeta')
       expect(auth).to receive(:ach_data_for_counterparty).with(
         counterparty: counterparty
       ).and_return ach_data

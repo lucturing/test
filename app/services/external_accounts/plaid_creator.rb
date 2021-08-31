@@ -1,5 +1,5 @@
-module PlaidApi
-  class LinkExternalAccountHandler < Base
+module ExternalAccounts
+  class PlaidCreator < Base
     attr_reader :params, :user, :external_account
 
     def initialize(params:, user:)
@@ -42,10 +42,10 @@ module PlaidApi
         )
       if acc.persisted?
         response =
-          webhook_api(keyset: 'zeta').update(
-            access_token,
-            ENV.fetch('PLAID_CALLBACK_URL')
-          )
+          PlaidApi::Base
+            .new(keyset: 'zeta')
+            .webhook_api
+            .update(access_token, ENV.fetch('PLAID_CALLBACK_URL'))
         acc.update(plaid_webhook_id: response['item']['item_id'])
         ExternalAccounts::Updater.new(external_account: acc).update
       end
@@ -54,10 +54,9 @@ module PlaidApi
 
     def access_token
       @access_token ||=
-        TokenExchanger.new.exchange_public_token(
-          public_token: params.public_token,
-          keyset: 'zeta'
-        )
+        PlaidApi::TokenExchanger
+          .new(keyset: 'zeta')
+          .exchange_public_token(public_token: params.public_token)
     rescue Plaid::InvalidRequestError => e
       if e.error_message != 'public_token must be a non-empty string'
         Raven.capture_message(e.message)
