@@ -31,7 +31,7 @@ module PlaidApi
           ::Plaid::Client.new(
             env: ENV.fetch('PLAID_ENV').to_sym,
             client_id: ENV.fetch('PLAID_CLIENT_ID'),
-            secret: ENV.fetch('PLAID_CLIENT_SECRET')
+            secret: ENV.fetch('PLAID_SECRET')
           )
         elsif keyset.to_s == 'zeta'
           ::Plaid::Client.new(
