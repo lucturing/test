@@ -90,7 +90,7 @@ class Counterparty < ApplicationRecord
   validates :payment_method, presence: true, inclusion: PAYMENT_METHODS
 
   def self.default_plaid_client
-    PlaidApi::Base.new.client
+    PlaidApi::Base.new(keyset: DEFAULT_PLAID_CLIENT).client
   end
 
   def self.for_user(user)
