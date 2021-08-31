@@ -116,7 +116,7 @@ class FboOptInMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'Your Zeta Joint Card Upgrade'
+      subject: `Don't forget: Action Required`
     )
   end
 
