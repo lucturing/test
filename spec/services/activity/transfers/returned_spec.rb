@@ -14,13 +14,20 @@ RSpec.describe Activity::Transfers::Returned do
   let(:transfer) do
     create(
       :transfer,
-      from: counterparty, to: account, amount_in_cents: 12_345, creator: user
+      from: counterparty,
+      to: account,
+      amount_in_cents: 12_345,
+      creator: user
     )
   end
 
   let(:event) do
     ActivityEvent.new(
-      user: user, event: 'transfer_returned', meta: { id: transfer.id }
+      user: user,
+      event: 'transfer_returned',
+      meta: {
+        id: transfer.id
+      }
     )
   end
 
@@ -34,7 +41,8 @@ RSpec.describe Activity::Transfers::Returned do
         mailer = TransferMailer.error(transfer: transfer, user: user)
         expect(mailer).to receive(:deliver)
         expect(TransferMailer).to receive(:error).with(
-          transfer: transfer, user: user
+          transfer: transfer,
+          user: user
         ).and_return mailer
 
         subject.process
@@ -42,7 +50,7 @@ RSpec.describe Activity::Transfers::Returned do
 
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { '⚠️ Alert: Transfer returned' }
-        let(:body) { 'Your transfer was returned. Tap here for more info.' }
+        let(:body) { 'Your transfer was returned.' }
         let(:meta) { event.meta.merge(grouping: 'transfers') }
         let(:source) { transfer }
       end
@@ -62,7 +70,8 @@ RSpec.describe Activity::Transfers::Returned do
       it 'creates an ActivityEvent for the partner' do
         expect { subject.process }.to change {
           Alert.where(
-            user: partner, event: Activity::Transfers::PartnerReturned::EVENT
+            user: partner,
+            event: Activity::Transfers::PartnerReturned::EVENT
           ).count
         }
       end

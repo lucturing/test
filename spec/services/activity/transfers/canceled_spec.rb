@@ -51,7 +51,7 @@ RSpec.describe Activity::Transfers::Canceled do
 
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { '⚠️ Alert: Transfer canceled' }
-        let(:body) { 'Your transfer was canceled. Tap here for more info.' }
+        let(:body) { 'Your transfer was canceled.' }
         let(:meta) { event.meta.merge(grouping: 'transfers') }
         let(:source) { transfer }
       end
