@@ -28,28 +28,28 @@ module Canary
             )
           end
         end
-      end
 
-      def notify_sre(message:)
-        ErrorLog.create(
-          data: error_data,
-          location: self.class,
-          message: message,
-          no_notify: true,
-          source: account_application.id
-        )
+        def notify_sre(message:)
+          ErrorLog.create(
+            data: error_data,
+            location: self.class,
+            message: message,
+            no_notify: true,
+            source: account_application
+          )
 
-        Escalations::Sre.notify(message, error_data)
-      end
+          Escalations::Sre.notify(message, error_data)
+        end
 
-      def error_data
-        {
-          id: account_application.id,
-          previous_account_id: previous_account.id,
-          previous_team_id: previous_account.team&.id,
-          account_id: account.id,
-          team_id: team&.id
-        }
+        def error_data
+          {
+            id: account_application.id,
+            previous_account_id: previous_account.id,
+            previous_team_id: previous_account.team&.id,
+            account_id: account.id,
+            team_id: team&.id
+          }
+        end
       end
     end
   end
