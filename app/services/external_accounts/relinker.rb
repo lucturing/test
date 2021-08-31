@@ -1,5 +1,5 @@
 module ExternalAccounts
-  class Relinker < Base
+  class Relinker
     attr_reader :params, :user, :obj
 
     def initialize(params:, user:)

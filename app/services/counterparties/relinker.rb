@@ -1,5 +1,5 @@
 module Counterparties
-  class Relinker < Base
+  class Relinker
     attr_reader :params, :user, :counterparty
 
     alias obj counterparty
