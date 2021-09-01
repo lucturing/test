@@ -665,6 +665,9 @@ ActiveRecord::Schema.define(version: 2021_09_07_203543) do
     t.string "creator_type", null: false
     t.string "link_target"
     t.string "stripped_body"
+    t.string "asset_url"
+    t.string "asset_type"
+    t.string "format", default: "text", null: false
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
     t.index ["creator_type", "creator_id"], name: "index_comments_on_creator_type_and_creator_id"
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"

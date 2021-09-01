@@ -3,9 +3,12 @@
 # Table name: comments
 #
 #  id              :bigint           not null, primary key
+#  asset_type      :string
+#  asset_url       :string
 #  body            :string           not null
 #  creator_type    :string           not null
 #  deleted_at      :datetime
+#  format          :string           default("text"), not null
 #  link_target     :string
 #  stripped_body   :string
 #  created_at      :datetime         not null
