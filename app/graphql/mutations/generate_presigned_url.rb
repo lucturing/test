@@ -3,7 +3,7 @@ module Mutations
     description 'Generate a presigned URL to be used for image uploads'
 
     argument :extension,
-             Types::Enum::ImageType,
+             String,
              required: true,
              description: 'image extension to generate a URL for'
 

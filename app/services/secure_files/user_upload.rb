@@ -21,7 +21,7 @@ module SecureFiles
           Aws::S3::Presigner
             .new(client: client)
             .presigned_request(
-              :put_object,
+              :get_object,
               bucket: ENV['S3_USER_BUCKET'],
               key: filename,
               expires_in: 1.hour.in_seconds
