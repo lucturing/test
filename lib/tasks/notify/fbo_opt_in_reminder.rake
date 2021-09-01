@@ -34,10 +34,7 @@ namespace :notify do
       User
         .joins(:accounts)
         .left_outer_joins(:fbo_pending_migration)
-        .where(
-          id: users_ids_active_this_month,
-          accounts: accounts_pending_opt_in
-        )
+        .where(accounts: accounts_pending_opt_in)
         .where(fbo_pending_migrations: { completed_at: nil })
         .where('last_app_version >= ?', 288)
         .group('users.id')
