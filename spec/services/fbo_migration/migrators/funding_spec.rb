@@ -107,6 +107,26 @@ RSpec.describe FboMigration::Migrators::Funding do
     )
   end
 
+  let_it_be(:disbursement_1) do
+    create(
+      :disbursement,
+      source: unprocessed_xfer_in_2_days,
+      creator: user,
+      effects: [{ to_id: miser_goal.id, to_type: 'Goal', amount_in_cents: 50 }]
+    )
+  end
+
+  let_it_be(:disbursement_1) do
+    create(
+      :disbursement,
+      source: unprocessed_xfer_in_2_days,
+      creator: user,
+      effects: [
+        { to_id: miser_account.id, to_type: 'Account', amount_in_cents: 50 }
+      ]
+    )
+  end
+
   subject { described_class.new(user: user, from_account: miser_account) }
 
   describe '#process', :include_vault_client do
@@ -221,6 +241,30 @@ RSpec.describe FboMigration::Migrators::Funding do
           expect(
             unprocessed_goal_xfer_in_2_days.reload.migrated_to
           ).to have_attributes(to: fbo_goal, from: active_counterparty)
+
+          expect(unprocessed_xfer_in_2_days.migrated_to.reload.disbursements)
+            .to(
+            contain_exactly(
+              an_object_having_attributes(
+                effects: [
+                  {
+                    'to_id' => fbo_goal.id,
+                    'to_type' => 'Goal',
+                    'amount_in_cents' => 50
+                  }
+                ]
+              ),
+              an_object_having_attributes(
+                effects: [
+                  {
+                    'to_id' => fbo_account.id,
+                    'to_type' => 'Account',
+                    'amount_in_cents' => 50
+                  }
+                ]
+              )
+            )
+          )
         end
 
         it 'cancels old recurring transfers correctly' do
