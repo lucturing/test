@@ -10,7 +10,8 @@ describe Resolvers::Conversations do
   let!(:deleted_convo) { create(:conversation) }
   let!(:deleted_user_convo) do
     deleted_convo.user_conversations.create(
-      user: user, deleted_at: Time.now.utc
+      user: user,
+      deleted_at: Time.now.utc
     )
   end
 
@@ -40,8 +41,7 @@ describe Resolvers::Conversations do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query conversations {
           conversations {
             id
@@ -50,18 +50,70 @@ describe Resolvers::Conversations do
             sourceId
             comments {
               id
+              format
+              asset {
+                url
+                type
+              }
             }
           }
         }
       GRAPHQL
-    end
 
     context 'conversation type' do
       let(:response) { query(query_string, variables: {}, context: ctx) }
+      let!(:text_comment) do
+        create :comment, conversation: convo, creator: user, body: 'hi'
+      end
+      let!(:link_comment) do
+        create :comment,
+               conversation: convo,
+               creator: user,
+               body: 'hi',
+               link_target: 'somewhere.com'
+      end
+      let!(:image_comment) do
+        create :comment,
+               conversation: convo,
+               creator: user,
+               asset_type: 'image',
+               asset_url: 'www.wow.com/cool.png'
+      end
 
       it 'should return the expected response' do
         expect(response.data['conversations']).to eq [
-             TypeMutators::Conversation.present(convo)
+             {
+               'id' => convo.id.to_s,
+               'chatEnabled' => convo.chat_enabled,
+               'sourceType' => convo.source_type,
+               'sourceId' => convo.source_id,
+               'comments' => [
+                 {
+                   'asset' => {
+                     'type' => 'image',
+                     'url' => 'www.wow.com/cool.png'
+                   },
+                   'format' => 'asset',
+                   'id' => image_comment.id.to_s
+                 },
+                 {
+                   'asset' => {
+                     'type' => nil,
+                     'url' => nil
+                   },
+                   'format' => 'link',
+                   'id' => link_comment.id.to_s
+                 },
+                 {
+                   'asset' => {
+                     'type' => nil,
+                     'url' => nil
+                   },
+                   'format' => 'text',
+                   'id' => text_comment.id.to_s
+                 }
+               ]
+             }
            ]
       end
     end

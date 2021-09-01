@@ -50,6 +50,10 @@ module Mutations
              String,
              required: false,
              description: 'Copy for an optional link appended to this comment'
+    argument :asset,
+             Types::Input::AssetInputType,
+             required: false,
+             description: 'An image to attach to this comment'
 
     def resolve(
       source_id: nil,
@@ -61,11 +65,14 @@ module Mutations
       chat_enabled: nil,
       subject: nil,
       link_target: nil,
-      link_message: nil
+      link_message: nil,
+      asset: OpenStruct.new
     )
       @body = body
       @link_target = link_target
       @link_message = link_message
+      @asset = asset
+
       unless current_user
         return(
           OpenStruct.new(
@@ -318,7 +325,7 @@ module Mutations
 
     private
 
-    attr_reader :comment, :comments, :body, :link_target, :link_message
+    attr_reader :comment, :comments, :body, :link_target, :link_message, :asset
 
     def comment
       @comment = comments.first
@@ -335,7 +342,9 @@ module Mutations
             {
               body: body,
               creator: current_user,
-              skip_subscription_update: true
+              skip_subscription_update: true,
+              asset_url: asset.url,
+              asset_type: asset.type
             },
             link_comment_params
           ].compact

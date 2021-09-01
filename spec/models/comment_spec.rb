@@ -68,6 +68,55 @@ RSpec.describe Comment, type: :model do
     end
   end
 
+  describe 'format' do
+    context 'with a link target' do
+      let(:comment) do
+        create(
+          :comment,
+          conversation: conversation,
+          creator: user,
+          body: 'lol',
+          link_target: 'zeta:lol'
+        )
+      end
+
+      it 'is "link"' do
+        expect(comment.link?).to be true
+      end
+    end
+
+    context 'an asset url & type' do
+      let(:comment) do
+        create(
+          :comment,
+          conversation: conversation,
+          creator: user,
+          asset_url: 'http://www.cats.com/cat.png',
+          asset_type: 'image'
+        )
+      end
+
+      it 'is "asset"' do
+        expect(comment.asset?).to be true
+      end
+    end
+
+    context 'no link target or asset properties' do
+      let(:comment) do
+        create(
+          :comment,
+          conversation: conversation,
+          creator: user,
+          body: 'Hi there frendo'
+        )
+      end
+
+      it 'is "text"' do
+        expect(comment.text?).to be true
+      end
+    end
+  end
+
   describe '#send_notifications' do
     it 'is called on create' do
       expect(comment).to receive(:send_notifications)
