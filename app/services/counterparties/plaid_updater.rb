@@ -50,7 +50,7 @@ module Counterparties
         retry: false,
         success: true
       }
-    rescue *RESCUABLE => e
+    rescue *PlaidApi::Base::RESCUABLE => e
       response_for_plaid_exception(e)
     end
 
