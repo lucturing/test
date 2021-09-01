@@ -11,7 +11,20 @@ module SecureFiles
               :put_object,
               bucket: ENV['S3_USER_BUCKET'],
               key: filename,
-              expires_in: 300 # 5 mins
+              expires_in: 5.minutes.in_seconds
+            )
+        url
+      end
+
+      def presigned_download_url(filename:)
+        url, _ =
+          Aws::S3::Presigner
+            .new(client: client)
+            .presigned_request(
+              :put_object,
+              bucket: ENV['S3_USER_BUCKET'],
+              key: filename,
+              expires_in: 1.hour.in_seconds
             )
         url
       end
