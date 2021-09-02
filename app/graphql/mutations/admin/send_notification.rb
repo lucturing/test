@@ -1,6 +1,8 @@
 module Mutations
   module Admin
     class SendNotification < BaseMutation
+      graphql_name 'AdminSendNotification'
+
       description 'Send the desired notification to a user or users'
 
       argument :event_name,

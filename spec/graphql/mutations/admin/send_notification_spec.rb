@@ -43,4 +43,38 @@ describe Mutations::Admin::SendNotification do
       )
     end
   end
+
+  describe 'integration' do
+    let(:mutation_string) { <<-GRAPHQL }
+        mutation adminSendNotification($input: AdminSendNotificationInput!) {
+          adminSendNotification(input: $input) {
+            ok
+            errors {
+              path
+              message
+            }
+          }
+        }
+        GRAPHQL
+
+    let(:response) do
+      mutation(
+        mutation_string,
+        variables: {
+          input: {
+            event_name: 'upgrade_app',
+            user_id: user.id
+          }
+        },
+        context: ctx
+      )
+    end
+
+    it 'should return the expected response' do
+      expect(response.data['adminSendNotification']).to eq(
+        'ok' => true,
+        'errors' => []
+      )
+    end
+  end
 end
