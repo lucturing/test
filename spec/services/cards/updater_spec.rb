@@ -294,6 +294,13 @@ RSpec.describe Cards::Updater do
               OpenStruct.new(body: {}.to_json)
             )
           )
+        expect(account.vault_client.card_api).to receive(:get)
+          .with(id: card.tp_id)
+          .and_return(
+            Vault::Responses::TreasuryPrime.new(
+              OpenStruct.new(body: {}.to_json)
+            )
+          )
         expect(ActivityEvent).to_not receive(:create)
         subject.update_status(new_status: 'active')
         expect(subject.errors).to eq [

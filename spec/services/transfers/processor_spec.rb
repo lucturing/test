@@ -259,7 +259,7 @@ RSpec.describe Transfers::Processor do
         create(
           :transfer,
           from: account,
-          to: create(:account),
+          to: create(:account, :fbo),
           creator: user,
           amount_in_cents: 10_000
         )
