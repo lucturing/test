@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_08_31_221907) do
+ActiveRecord::Schema.define(version: 2021_09_02_185017) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -986,6 +986,23 @@ ActiveRecord::Schema.define(version: 2021_08_31_221907) do
     t.string "scope"
     t.index ["range_start", "scope", "range_type"], name: "index_kpi_records_on_range_start_and_scope_and_range_type", unique: true
     t.index ["scope"], name: "index_kpi_records_on_scope"
+  end
+
+  create_table "kyc_data", force: :cascade do |t|
+    t.integer "person_application_id"
+    t.string "object_id"
+    t.jsonb "middesk_full"
+    t.jsonb "middesk"
+    t.string "apply_true"
+    t.datetime "external_updated_at"
+    t.string "external_id"
+    t.jsonb "alloy_full"
+    t.jsonb "alloy"
+    t.datetime "external_created_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["object_id"], name: "index_kyc_data_on_object_id", unique: true
+    t.index ["person_application_id"], name: "index_kyc_data_on_person_application_id"
   end
 
   create_table "ledger_items", force: :cascade do |t|

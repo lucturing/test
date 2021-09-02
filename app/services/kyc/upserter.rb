@@ -8,7 +8,7 @@ module Kyc
     end
 
     def process
-      kyc_data.map { |kd| upsert(kd) }
+      kyc_data.map { |kd| upsert(OpenStruct.new(kd)) }
     end
 
     def kyc_data
@@ -19,8 +19,20 @@ module Kyc
           .all(from: from, to: to)
     end
 
-    def upsert(kd)
-      kd
+    def upsert(data)
+      kd = KycDatum.find_by(data.object_id)
+
+      if kd
+        kd.update(
+          alloy: data.alloy,
+          alloy_full: data.alloy_full,
+          apply_true: data.apply_true,
+          external_created_at: data.created_at,
+          external_updated_at: data.updated_at,
+          middesk: data.middesk,
+          middesk_full: data.middesk_full,
+          external_id: data.id,
+        )
     end
   end
 end
