@@ -3,12 +3,17 @@ module Transferrable
 
   included do
     ZETA_BOOK_KEY = 'zeta_book' unless defined?(ZETA_BOOK_KEY)
+    ZETA_ACH_KEY = 'zeta_ach' unless defined?(ZETA_ACH_KEY)
     BOOK_KEY = 'book' unless defined?(BOOK_KEY)
     ACH_KEY = 'ach' unless defined?(ACH_KEY)
     WIRE_KEY = 'wire' unless defined?(WIRE_KEY)
-    PROVIDERS = [ZETA_BOOK_KEY, BOOK_KEY, ACH_KEY, WIRE_KEY] unless defined?(
-      PROVIDERS
-    )
+    PROVIDERS = [
+      ZETA_BOOK_KEY,
+      ZETA_ACH_KEY,
+      BOOK_KEY,
+      ACH_KEY,
+      WIRE_KEY
+    ] unless defined?(PROVIDERS)
 
     belongs_to :from, polymorphic: true
     belongs_to :to, polymorphic: true
@@ -97,6 +102,11 @@ module Transferrable
     def wire?
       ensure_provider_is_set unless provider
       provider == WIRE_KEY
+    end
+
+    def internal_ach?
+      ensure_provider_is_set unless provider
+      provider == ZETA_ACH_KEY
     end
 
     def for_goal?(id:)

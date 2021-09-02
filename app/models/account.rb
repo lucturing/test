@@ -100,6 +100,7 @@ class Account < ApplicationRecord
   has_one :bill_info
   has_one :account_team
   has_one :team, through: :account_team
+  has_one :internal_counterparty, -> { internal }, class_name: 'Counterparty'
   has_many :fbo_pending_migrations
 
   has_paper_trail ignore: %i[
@@ -180,6 +181,31 @@ class Account < ApplicationRecord
 
   def miser?
     bank_client == Vault::Client::TP_MISER_KEY
+  end
+
+  def create_internal_counterparty
+    return internal_counterparty if internal_counterparty.present?
+    creator =
+      Counterparties::ManualCreator.new(
+        params:
+          OpenStruct.new(
+            account_id: id,
+            payment_method: 'ach',
+            account_number: account_number,
+            account_type: account_type,
+            context: Counterparty.contexts[:internal],
+            name: name || tp_data.name,
+            routing_number: routing_number,
+            bank_name: bank_name
+          ),
+        user: primary_user
+      )
+    creator.process
+    reload.internal_counterparty
+  end
+
+  def primary_user
+    @primary_user ||= users.find_by(user_type: 'primary')
   end
 
   def generate_bill_info_initial_state

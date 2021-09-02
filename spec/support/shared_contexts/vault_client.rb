@@ -13,6 +13,11 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
           create: apply_create_response,
           get: apply_get_response
         ),
+      ach_api:
+        instance_double(
+          'Vault::Interfaces::Treasury::Ach',
+          create: ach_get_response
+        ),
       account_api:
         instance_double(
           'Vault::Interfaces::Treasury::Account',
@@ -41,6 +46,15 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
   let(:pa_create_response) do
     Vault::Responses::TreasuryPrime.new(
       OpenStruct.new({ status: 200, body: { id: SecureRandom.hex }.to_json })
+    )
+  end
+
+  let(:ach_get_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        status: 200,
+        body: { id: 'good_treasury_id', status: 'pending' }.to_json
+      )
     )
   end
 

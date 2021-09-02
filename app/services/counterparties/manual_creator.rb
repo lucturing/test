@@ -11,6 +11,12 @@ module Counterparties
     def counterparty
       @counterparty ||=
         Counterparty.new(
+          account_id:
+            if params.context == Counterparty.contexts[:internal]
+              params.account_id
+            else
+              nil
+            end,
           payment_method: params.payment_method,
           creator: user,
           name: params.name,

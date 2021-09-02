@@ -8,7 +8,9 @@ module FboMigration
 
       def process
         RedisMutex.with_lock(key) do
-          update_fbo_migration { schedule_book unless money_already_moved? }
+          update_fbo_migration do
+            schedule_balance_transfer unless money_already_moved?
+          end
         end
         errors.blank?
       end
@@ -27,21 +29,20 @@ module FboMigration
       end
 
       def error_message(e = nil)
-        "Unable to schedule book transfer for #{cents_to_dollars_string funding_calculator.total_to_transfer}"
+        "Unable to schedule transfer for #{cents_to_dollars_string funding_calculator.total_to_transfer}"
       end
 
-      def schedule_book
-        # TODO: @annarankin Determine the best way to do this now that it's no longer a book
+      def schedule_balance_transfer
         return unless funding_calculator.total_to_transfer > 0
 
-        book_transfer.create
-        if book_transfer.errors.present?
-          raise FboMigration::Error, book_transfer.errors
+        balance_transfer.create
+        if balance_transfer.errors.present?
+          raise FboMigration::Error, balance_transfer.errors
         end
       end
 
-      def book_transfer
-        @book_transfer ||=
+      def balance_transfer
+        @balance_transfer ||=
           ::Transfers::Creator.new(
             data: {
               amount_in_cents: funding_calculator.total_to_transfer,
@@ -50,8 +51,8 @@ module FboMigration
               to_type: to_account.class.name,
               to_id: to_account.id,
               process_on: Date.current,
-              process_now: true,
-              service: Transfer::DEFAULT_SERVICE,
+              bypass_ach_limit: true,
+              service: Transfer::SAMEDAY_SERVICE,
               skip_notifications: true
             },
             user: user

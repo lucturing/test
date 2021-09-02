@@ -69,6 +69,62 @@ RSpec.describe Counterparty, type: :model do
   let(:user) { account.users.first }
   let!(:cp) { create(:counterparty, creator: user) }
 
+  describe 'validations' do
+    describe 'context' do
+      let(:account_2) { create :account }
+      let!(:internal_1) do
+        create :counterparty,
+               account: account,
+               context: 'internal',
+               creator: user
+      end
+      let!(:paysomeone_1) do
+        create :counterparty,
+               account: account,
+               context: 'paysomeone',
+               creator: user
+      end
+      let!(:transfer_1) do
+        create :counterparty,
+               account: account,
+               context: 'transfer',
+               creator: user
+      end
+
+      it 'checks uniqueness if the counterparty is internal',
+         :aggregate_failures do
+        expect(internal_1).to be_valid
+        internal_2 =
+          build :counterparty,
+                account: account,
+                context: 'internal',
+                creator: user
+        expect(internal_2).to_not be_valid
+        expect(internal_2.errors.full_messages).to eq [
+             'Context "internal" counterparty already exists for this account'
+           ]
+      end
+
+      it 'doesnt check uniqueness if the counterparty is not internal',
+         :aggregate_failures do
+        expect([paysomeone_1, transfer_1]).to all(be_valid)
+
+        paysomeone_2 =
+          build :counterparty,
+                account: account,
+                context: 'paysomeone',
+                creator: user
+        transfer_2 =
+          build :counterparty,
+                account: account,
+                context: 'transfer',
+                creator: user
+
+        expect([paysomeone_2, transfer_2]).to all(be_valid)
+      end
+    end
+  end
+
   describe '#after_save' do
     let(:message_handler) { double :message_handler, handle: true }
     let!(:subscriber) do
@@ -97,6 +153,14 @@ RSpec.describe Counterparty, type: :model do
         )
       expect(user.counterparties.pluck(:id)).to match_array [cp.id, deleted.id]
       expect(user.counterparties.active.pluck(:id)).to eq [cp.id]
+    end
+  end
+
+  describe '.visible' do
+    it 'returns non-internal counterparties' do
+      internal = create(:counterparty, creator: user, context: :internal)
+      expect(user.counterparties.pluck(:id)).to match_array [cp.id, internal.id]
+      expect(user.counterparties.visible.pluck(:id)).to eq [cp.id]
     end
   end
 

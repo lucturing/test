@@ -76,6 +76,8 @@ module Transfers
       @handler ||=
         if transfer.internal_book?
           Transfers::Handlers::InternalBook
+        elsif transfer.internal_ach?
+          Transfers::Handlers::InternalAch
         elsif transfer.external_book?
           Transfers::Handlers::ExternalBook
         elsif transfer.wire?

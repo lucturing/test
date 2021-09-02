@@ -6,7 +6,7 @@ module Resolvers
 
     def resolve(id:)
       return nil unless current_user
-      current_user.counterparties.active.find_by(id: id)
+      current_user.counterparties.active.visible.find_by(id: id)
     end
   end
 end
