@@ -24,6 +24,7 @@ module Types
     field :invitations, [Types::InvitationType], null: true
     field :last_name, String, null: true
     field :locked_at, String, null: true
+    field :last_app_version, Integer, null: true
     def locked_at
       @object.locked_at&.iso8601
     end
