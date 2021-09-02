@@ -17,32 +17,27 @@ module SecureFiles
       end
 
       def proxy_download_url(file_key:)
-        key = [ENV['IMGPROXY_KEY']].pack('H*')
-        salt = [ENV['IMGPROXY_SALT']].pack('H*')
-
         url = "s3://#{ENV['S3_USER_BUCKET']}/#{file_key}"
         encoded_url =
-          Base64.urlsafe_encode64(url).tr('=', '').scan(/.{1,16}/).join('/')
-        resize = 'fill'
-        width = 300
-        height = 300
-        gravity = 'no'
-        enlarge = 1
-        extension = 'jpg'
-        path =
-          "/#{resize}/#{width}/#{height}/#{gravity}/#{enlarge}/#{encoded_url}.#{extension}"
-        digest = OpenSSL::Digest.new('sha256')
-        hmac =
-          Base64
-            .urlsafe_encode64(
-              OpenSSL::HMAC.digest(digest, key, "#{salt}#{path}")
-            )
-            .tr('=', '')
-
-        signed_path = "/#{hmac}#{path}"
+          Base64.urlsafe_encode64(url).gsub('=', '').scan(/.{1,16}/).join('/')
+        processing_options =
+          %w[resize:fit:1000:1000 strip_metadata:true].join('/')
+        extension = 'png'
+        path = "/#{processing_options}/#{encoded_url}.#{extension}"
+        signed_path = "/#{signature(path)}#{path}"
+        "#{ENV['IMGPROXY_URL']}#{signed_path}"
       end
 
       private
+
+      def signature(path)
+        key = [ENV['IMGPROXY_KEY']].pack('H*')
+        salt = [ENV['IMGPROXY_SALT']].pack('H*')
+        digest = OpenSSL::Digest.new('sha256')
+        Base64
+          .urlsafe_encode64(OpenSSL::HMAC.digest(digest, key, "#{salt}#{path}"))
+          .gsub('=', '')
+      end
 
       def client
         @client ||=

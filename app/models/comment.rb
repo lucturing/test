@@ -3,8 +3,8 @@
 # Table name: comments
 #
 #  id              :bigint           not null, primary key
+#  asset_key       :string
 #  asset_type      :string
-#  asset_url       :string
 #  body            :string           not null
 #  creator_type    :string           not null
 #  deleted_at      :datetime
@@ -43,6 +43,11 @@ class Comment < ApplicationRecord
   before_validation :derive_format
   after_find :derive_format
 
+  def asset_url
+    return if asset_key.blank?
+    SecureFiles::UserUpload.proxy_download_url(file_key: asset_key)
+  end
+
   def store_stripped_body
     self.stripped_body =
       Redcarpet::Markdown
@@ -56,7 +61,7 @@ class Comment < ApplicationRecord
       format:
         if link_target.present?
           'link'
-        elsif asset_type.present? && asset_url.present?
+        elsif asset_type.present? && asset_key.present?
           'asset'
         else
           'text'

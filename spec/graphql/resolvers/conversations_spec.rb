@@ -77,7 +77,7 @@ describe Resolvers::Conversations do
                conversation: convo,
                creator: user,
                asset_type: 'image',
-               asset_url: 'www.wow.com/cool.png'
+               asset_key: 'cool.png'
       end
 
       it 'should return the expected response' do
@@ -91,7 +91,7 @@ describe Resolvers::Conversations do
                  {
                    'asset' => {
                      'type' => 'image',
-                     'url' => 'www.wow.com/cool.png'
+                     'url' => image_comment.asset_url
                    },
                    'format' => 'asset',
                    'id' => image_comment.id.to_s

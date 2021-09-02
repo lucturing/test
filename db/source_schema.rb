@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_07_203543) do
+ActiveRecord::Schema.define(version: 2021_09_02_174342) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -665,7 +665,7 @@ ActiveRecord::Schema.define(version: 2021_09_07_203543) do
     t.string "creator_type", null: false
     t.string "link_target"
     t.string "stripped_body"
-    t.string "asset_url"
+    t.string "asset_key"
     t.string "asset_type"
     t.string "format", default: "text", null: false
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"

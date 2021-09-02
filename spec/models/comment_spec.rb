@@ -3,8 +3,8 @@
 # Table name: comments
 #
 #  id              :bigint           not null, primary key
+#  asset_key       :string
 #  asset_type      :string
-#  asset_url       :string
 #  body            :string           not null
 #  creator_type    :string           not null
 #  deleted_at      :datetime
@@ -91,7 +91,7 @@ RSpec.describe Comment, type: :model do
           :comment,
           conversation: conversation,
           creator: user,
-          asset_url: 'http://www.cats.com/cat.png',
+          asset_key: 'cat.png',
           asset_type: 'image'
         )
       end
