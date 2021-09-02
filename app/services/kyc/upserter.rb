@@ -51,7 +51,7 @@ module Kyc
       if kd
         kd.update(params)
       else
-        person_app = PersonApplication.find_by(tp_id: data.object_id)
+        person_app = PersonApplication.find_by(external_id: data.object_id)
         kd.create(params.merge(person_application: person_app))
       end
     end
