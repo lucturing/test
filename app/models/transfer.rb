@@ -112,6 +112,7 @@ class Transfer < ApplicationRecord
 
   before_create :estimate_completion
   before_save :set_idempotency_key
+  before_save :disallow_bypass_ach_limit, unless: :internal_ach?
   after_create :ensure_disbursements
   after_create :notify_creator_partner
   after_create :run_predictions
@@ -350,5 +351,9 @@ class Transfer < ApplicationRecord
         true
       end
     end.include?(false) == false
+  end
+
+  def disallow_bypass_ach_limit
+    assign_attributes(bypass_ach_limit: false)
   end
 end

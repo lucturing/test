@@ -18,6 +18,8 @@ module Transfers
         elsif is_ach?
           Transfer::ACH_KEY
         end
+      elsif internal_ach?
+        Transfer::ZETA_ACH_KEY
       elsif cross_account? || internal_adjustment?
         Transfer::BOOK_KEY
       elsif internal_only?
@@ -35,6 +37,11 @@ module Transfers
     def is_ach?
       (from.is_a?(Counterparty) && from.ach?) ||
         (to.is_a?(Counterparty) && to.ach?)
+    end
+
+    def internal_ach?
+      from.is_a?(Account) && to.is_a?(Account) &&
+        from.external_id != to.external_id && from.bank_client != to.bank_client
     end
 
     def internal_adjustment?
