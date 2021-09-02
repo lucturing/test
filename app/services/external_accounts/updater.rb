@@ -80,9 +80,9 @@ module ExternalAccounts
       return @details if @details
       begin
         @details ||=
-          PlaidApi::Liabilities.new.retrieve(
-            access_token: obj.plaid_access_token
-          )
+          PlaidApi::Liabilities
+            .new(keyset: 'zeta')
+            .retrieve(access_token: obj.plaid_access_token)
       rescue Plaid::ItemError, Plaid::InvalidInputError
         obj.flag_unlinked if obj.linked?
         return {}

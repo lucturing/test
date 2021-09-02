@@ -1,5 +1,11 @@
 module PlaidApi
   class Base
+    attr_reader :keyset
+
+    def initialize(keyset:)
+      @keyset = keyset
+    end
+
     RESCUABLE = [
       ::Plaid::ItemError,
       ::Plaid::InvalidInputError,
@@ -21,72 +27,53 @@ module PlaidApi
 
     def client
       @client ||=
-        ::Plaid::Client.new(
-          env: environment, client_id: client_id, secret: secret
-        )
+        if keyset.to_s == 'lcb'
+          ::Plaid::Client.new(
+            env: ENV.fetch('PLAID_ENV').to_sym,
+            client_id: ENV.fetch('PLAID_CLIENT_ID'),
+            secret: ENV.fetch('PLAID_SECRET')
+          )
+        elsif keyset.to_s == 'zeta'
+          ::Plaid::Client.new(
+            env: ENV.fetch('ZETA_PLAID_ENV').to_sym,
+            client_id: ENV.fetch('ZETA_PLAID_CLIENT_ID'),
+            secret: ENV.fetch('ZETA_PLAID_SECRET')
+          )
+        else
+          raise Exception.new("#{keyset} is not a valid Plaid client")
+        end
     end
 
-    def zeta_client
-      @client ||=
-        ::Plaid::Client.new(
-          env: ENV.fetch('ZETA_PLAID_ENV').to_sym,
-          client_id: ENV.fetch('ZETA_PLAID_CLIENT_ID'),
-          secret: ENV.fetch('ZETA_PLAID_SECRET')
-        )
-    end
-
-    def public_token_api(keyset: 'radius')
-      if keyset == 'zeta'
-        zeta_client.item.public_token
-      else
-        client.item.public_token
-      end
+    def public_token_api
+      client.item.public_token
     end
 
     def auth_api
       client.auth
     end
 
-    def accounts_api(keyset: 'radius')
-      keyset == 'zeta' ? zeta_client.accounts : client.accounts
+    def accounts_api
+      client.accounts
     end
 
     def liabilities_api
-      zeta_client.liabilities
+      client.liabilities
     end
 
-    def webhook_api(keyset: 'radius')
-      item_api(keyset: keyset).webhook
+    def webhook_api
+      item_api.webhook
     end
 
-    def item_api(keyset: 'radius')
-      keyset == 'zeta' ? zeta_client.item : client.item
+    def item_api
+      client.item
     end
 
     def identity_api
       client.identity
     end
 
-    def sandbox_item_api(keyset: 'radius')
-      if keyset == 'zeta'
-        zeta_client.sandbox.sandbox_item
-      else
-        client.sandbox.sandbox_item
-      end
-    end
-
-    private
-
-    def environment
-      ENV.fetch('PLAID_ENV').to_sym
-    end
-
-    def client_id
-      ENV.fetch('PLAID_CLIENT_ID')
-    end
-
-    def secret
-      ENV.fetch('PLAID_SECRET')
+    def sandbox_item_api
+      client.sandbox.sandbox_item
     end
   end
 end

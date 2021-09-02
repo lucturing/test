@@ -4,8 +4,8 @@ module PlaidApi
       liabilities_api.get(access_token)
     end
 
-    def reset_sandbox_login(token:)
-      sandbox_item_api(keyset: 'zeta').reset_login(token)
+    def reset_sandbox_login(token:, plaid_client: 'zeta')
+      sandbox_item_api.reset_login(token)
     end
   end
 end

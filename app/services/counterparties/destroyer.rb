@@ -18,24 +18,33 @@ module Counterparties
     private
 
     def delete_in_plaid
-      ::PlaidApi::Auth.new.delete(access_token: counterparty.plaid_access_token)
+      ::PlaidApi::Auth
+        .new(keyset: counterparty.plaid_client)
+        .delete(access_token: counterparty.plaid_access_token)
       counterparty.update(
-        plaid_access_token: nil, linked: false, plaid_public_token: nil
+        plaid_access_token: nil,
+        linked: false,
+        plaid_public_token: nil
       )
     end
 
     def cancel_pending_transfers
-      Transfer.where(from: counterparty).or(Transfer.where(to: counterparty))
-        .unprocessed.map { |xfer| xfer.cancel!(by_user: user) }
+      Transfer
+        .where(from: counterparty)
+        .or(Transfer.where(to: counterparty))
+        .unprocessed
+        .map { |xfer| xfer.cancel!(by_user: user) }
     end
 
     def cancel_recurring_transfers
-      RecurringTransfer.where(from: counterparty).or(
-        RecurringTransfer.where(to: counterparty)
-      ).active.map do |rt|
-        RecurringTransfers::Destroyer.new(recurring_transfer: rt, user: user)
-          .process
-      end
+      RecurringTransfer
+        .where(from: counterparty)
+        .or(RecurringTransfer.where(to: counterparty))
+        .active
+        .map do |rt|
+          RecurringTransfers::Destroyer.new(recurring_transfer: rt, user: user)
+            .process
+        end
     end
   end
 end
