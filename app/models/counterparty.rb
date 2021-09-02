@@ -65,7 +65,7 @@
 class Counterparty < ApplicationRecord
   PAYMENT_METHODS = %w[ach wire]
   MANUAL_VERIFICATION_KEY = 'pending_manual_verification'
-  DEFAULT_PLAID_CLIENT = 'lcb'
+  DEFAULT_PLAID_CLIENT = 'zeta'
 
   belongs_to :creator, class_name: 'User'
   belongs_to :account, optional: true
