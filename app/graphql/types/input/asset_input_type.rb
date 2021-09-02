@@ -1,10 +1,10 @@
 module Types
   module Input
     class AssetInputType < Types::BaseInputObject
-      argument :url,
+      argument :key,
                String,
                required: true,
-               description: 'URL of uploaded asset'
+               description: 'Key used to reference uploaded asset'
       argument :type,
                String,
                required: false,

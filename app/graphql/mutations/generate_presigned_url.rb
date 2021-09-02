@@ -12,6 +12,11 @@ module Mutations
           null: true,
           description: 'The presigned URL to be used for uploading'
 
+    field :key,
+          String,
+          null: true,
+          description: 'The key that should be stored on successful upload'
+
     field :errors, [Types::ErrorType], null: false
 
     def resolve(extension:)
@@ -19,6 +24,7 @@ module Mutations
         return(
           OpenStruct.new(
             url: nil,
+            key: nil,
             errors: [error_response('user', 'must be signed in')]
           )
         )
@@ -29,6 +35,7 @@ module Mutations
       return(
         OpenStruct.new(
           url: SecureFiles::UserUpload.presigned_upload_url(filename: filename),
+          key: filename,
           errors: []
         )
       )

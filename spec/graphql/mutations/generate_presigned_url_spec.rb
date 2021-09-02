@@ -16,6 +16,7 @@ describe Mutations::GeneratePresignedUrl do
     it 'returns a presigned URL' do
       expect(subject.resolve(extension: 'png')).to have_attributes(
         url: "#{user.id}_#{Time.current.to_i}.png",
+        key: "#{user.id}_#{Time.current.to_i}.png",
         errors: []
       )
     end

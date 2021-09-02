@@ -542,7 +542,7 @@ describe Mutations::CreateComment do
               source_type: source.class.to_s,
               body: '',
               asset: {
-                url: 'www.images.com/dog.jpg',
+                key: 'dog.jpg',
                 type: 'image'
               }
             }
@@ -563,7 +563,7 @@ describe Mutations::CreateComment do
         expect(comment['createdAt']).to be_a String
         expect(comment['format']).to eq 'asset'
         expect(comment['asset']).to eq(
-          { 'type' => 'image', 'url' => 'www.images.com/dog.jpg' }
+          { 'type' => 'image', 'url' => 'dog.jpg' } # TODO: img proxy URL
         )
         expect(DateTime.parse(comment['createdAt']).to_date).to eq Date.current
         expect(comment['linkTarget']).to eq nil
