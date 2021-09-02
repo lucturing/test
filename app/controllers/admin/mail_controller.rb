@@ -87,9 +87,9 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'reset_password'
         UserMailer.reset_password(
           pfm_user:
-            User.new(
-              pfm_user: PfmUser.new(email: 'test@test.com'),
-              reset_password_code: rand(100_000..999_999)
+            PfmUser.new(
+              email: 'test@test.com',
+              reset_password_token: rand(100_000..999_999)
             )
         )
       elsif params[:t] == 'profile_changed'
