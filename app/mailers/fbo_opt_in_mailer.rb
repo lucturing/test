@@ -115,7 +115,7 @@ class FboOptInMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'fbo_reminder'
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Team Zeta <vip@askzeta.com>',
       subject: `Don't forget: Action Required`
     )
   end
