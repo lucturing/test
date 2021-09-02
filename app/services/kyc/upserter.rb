@@ -19,12 +19,27 @@ module Kyc
           .all(from: from, to: to)
     end
 
+    def deep_redact(value)
+      if value.is_a?(Hash)
+        value.each do |k, v|
+          if v.is_a?(Hash)
+            value[k] = deep_redact_ssns(v)
+          elsif k.match?(/ssn|tin/i)
+            value[k] = 'REDACTED'
+          else
+            value[k] = v
+          end
+        end
+      end
+      value
+    end
+
     def upsert(data)
       kd = KycDatum.find_by(external_id: data.id)
       params = {
         external_id: data.id,
         alloy: data.alloy,
-        alloy_full: data.alloy_full,
+        alloy_full: deep_redact(data.alloy_full),
         apply_true: data.apply_true,
         external_created_at: data.created_at,
         external_updated_at: data.updated_at,
