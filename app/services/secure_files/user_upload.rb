@@ -16,17 +16,30 @@ module SecureFiles
         url
       end
 
-      def presigned_download_url(filename:)
-        url, _ =
-          Aws::S3::Presigner
-            .new(client: client)
-            .presigned_request(
-              :get_object,
-              bucket: ENV['S3_USER_BUCKET'],
-              key: filename,
-              expires_in: 1.hour.in_seconds
+      def proxy_download_url(file_key:)
+        key = [ENV['IMGPROXY_KEY']].pack('H*')
+        salt = [ENV['IMGPROXY_SALT']].pack('H*')
+
+        url = "s3://#{ENV['S3_USER_BUCKET']}/#{file_key}"
+        encoded_url =
+          Base64.urlsafe_encode64(url).tr('=', '').scan(/.{1,16}/).join('/')
+        resize = 'fill'
+        width = 300
+        height = 300
+        gravity = 'no'
+        enlarge = 1
+        extension = 'jpg'
+        path =
+          "/#{resize}/#{width}/#{height}/#{gravity}/#{enlarge}/#{encoded_url}.#{extension}"
+        digest = OpenSSL::Digest.new('sha256')
+        hmac =
+          Base64
+            .urlsafe_encode64(
+              OpenSSL::HMAC.digest(digest, key, "#{salt}#{path}")
             )
-        url
+            .tr('=', '')
+
+        signed_path = "/#{hmac}#{path}"
       end
 
       private
