@@ -68,7 +68,7 @@ RSpec.describe Account, type: :model do
     let(:second_record) { create(:account) }
   end
 
-  describe '#create_internal_counterparty', :focus, :include_vault_client do
+  describe '#create_internal_counterparty', :include_vault_client do
     let(:account) { create(:account) }
     let!(:routing_number) { '123456789' }
     let!(:account_number) { '012301230' }

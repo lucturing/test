@@ -69,7 +69,7 @@ RSpec.describe Counterparty, type: :model do
   let(:user) { account.users.first }
   let!(:cp) { create(:counterparty, creator: user) }
 
-  describe 'validations', :focus do
+  describe 'validations' do
     describe 'context' do
       let(:account_2) { create :account }
       let!(:internal_1) do

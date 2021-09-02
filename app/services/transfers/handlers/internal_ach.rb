@@ -10,7 +10,7 @@ module Transfers
         validate_permissions
         submit_to_tp
         handle_response
-        submit_to_hidden_temple
+        submit_to_hidden_temple if HiddenTemple::Client.online?
         transfer
       end
 
@@ -57,11 +57,8 @@ module Transfers
       end
 
       def submit_to_hidden_temple
-        ht = HiddenTemple::Ach.new(transfer: transfer)
-        if ht.online?
-          ht.create
-          transfer.update(status: 'sent')
-        end
+        HiddenTemple::Ach.new(transfer: transfer).create
+        transfer.update(status: 'sent')
       end
 
       def submit_to_tp
