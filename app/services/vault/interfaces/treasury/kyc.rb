@@ -2,7 +2,7 @@ module Vault
   module Interfaces
     module Treasury
       class Kyc < Base
-        RESOURCE = '/kyc'
+        RESOURCE = '/apply/kyc'
         PAGE_SIZE = 100
 
         def get(id:)
