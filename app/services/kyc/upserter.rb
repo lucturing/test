@@ -23,7 +23,7 @@ module Kyc
       if value.is_a?(Hash)
         value.each do |k, v|
           if v.is_a?(Hash)
-            value[k] = deep_redact_ssns(v)
+            value[k] = deep_redact(v)
           elsif k.match?(/ssn|tin/i)
             value[k] = 'REDACTED'
           else
