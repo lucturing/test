@@ -20,19 +20,25 @@ module Kyc
     end
 
     def upsert(data)
-      kd = KycDatum.find_by(data.object_id)
+      kd = KycDatum.find_by(external_id: data.id)
+      params = {
+        external_id: data.id,
+        alloy: data.alloy,
+        alloy_full: data.alloy_full,
+        apply_true: data.apply_true,
+        external_created_at: data.created_at,
+        external_updated_at: data.updated_at,
+        middesk: data.middesk,
+        middesk_full: data.middesk_full,
+        object_id: data.object_id
+      }
 
       if kd
-        kd.update(
-          alloy: data.alloy,
-          alloy_full: data.alloy_full,
-          apply_true: data.apply_true,
-          external_created_at: data.created_at,
-          external_updated_at: data.updated_at,
-          middesk: data.middesk,
-          middesk_full: data.middesk_full,
-          external_id: data.id,
-        )
+        kd.update(params)
+      else
+        person_app = PersonApplication.find_by(tp_id: data.object_id)
+        kd.create(params.merge(person_application: person_app))
+      end
     end
   end
 end

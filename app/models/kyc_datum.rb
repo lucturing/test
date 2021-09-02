@@ -18,8 +18,10 @@
 #
 # Indexes
 #
+#  index_kyc_data_on_external_id            (external_id) UNIQUE
 #  index_kyc_data_on_object_id              (object_id) UNIQUE
 #  index_kyc_data_on_person_application_id  (person_application_id)
 #
 class KycDatum < ApplicationRecord
+  belongs_to :person_application, optional: true
 end

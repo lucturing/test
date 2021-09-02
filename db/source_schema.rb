@@ -1001,6 +1001,7 @@ ActiveRecord::Schema.define(version: 2021_09_02_185017) do
     t.datetime "external_created_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.index ["external_id"], name: "index_kyc_data_on_external_id", unique: true
     t.index ["object_id"], name: "index_kyc_data_on_object_id", unique: true
     t.index ["person_application_id"], name: "index_kyc_data_on_person_application_id"
   end

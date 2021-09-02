@@ -17,5 +17,6 @@ class CreateKycData < ActiveRecord::Migration[6.1]
 
     add_index :kyc_data, :person_application_id
     add_index :kyc_data, :object_id, unique: true
+    add_index :kyc_data, :external_id, unique: true
   end
 end
