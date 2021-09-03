@@ -68,7 +68,7 @@ module Resolvers
           else
             nil
           end
-        rescue => exception
+        rescue ActiveRecord::RecordNotFound
           return Tran.none
         end
 
