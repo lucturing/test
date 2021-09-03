@@ -5,11 +5,15 @@
 #  id               :bigint           not null, primary key
 #  city             :string
 #  full_name        :string
+#  mrdc             :boolean          default(FALSE), not null
 #  name             :string
+#  physical_cards   :boolean          default(FALSE), not null
 #  postal_code      :string
 #  state_abbr       :string
 #  street_address_1 :string
 #  street_address_2 :string
+#  virtual_cards    :boolean          default(FALSE), not null
+#  wires            :boolean          default(FALSE), not null
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
 #

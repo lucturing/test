@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_03_175636) do
+ActiveRecord::Schema.define(version: 2021_09_03_182553) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -305,6 +305,10 @@ ActiveRecord::Schema.define(version: 2021_09_03_175636) do
     t.string "postal_code"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.boolean "physical_cards", default: false, null: false
+    t.boolean "virtual_cards", default: false, null: false
+    t.boolean "wires", default: false, null: false
+    t.boolean "mrdc", default: false, null: false
   end
 
   create_table "beta_emails", force: :cascade do |t|

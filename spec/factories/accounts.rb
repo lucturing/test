@@ -68,6 +68,8 @@ FactoryBot.define do
     status { 'submitted' }
     mask { 1111 }
     bank_client { Vault::Client::TP_MISER_KEY }
+    skip_environment_setup { true }
+    association(:bank)
 
     after(:build) do |a, e|
       owners =

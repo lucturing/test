@@ -73,6 +73,7 @@
 #
 
 class Tran < ApplicationRecord
+  MICRODEPOSIT_THRESHOLD = 100
   DEFAULT_CATEGORY = 'other expense'
   DEPOSIT_HEURISTIC = '%zeta ext%'
   attr_accessor :editor

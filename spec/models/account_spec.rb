@@ -94,33 +94,22 @@ RSpec.describe Account, type: :model do
     end
   end
 
-  describe '#generate_bill_info_initial_state' do
-    let(:account) { build(:account) }
+  describe '#setup_environment' do
+    let(:account) { build(:account, skip_environment_setup: false) }
+
     it 'is called on create' do
       expect(account.persisted?).to eq false
-      expect(account).to receive(:generate_bill_info_initial_state)
+      expect(account).to receive(:setup_environment)
       account.save
     end
 
-    it 'creates the correct bill info object with expected attributes' do
+    it 'processes the environment' do
+      es = Accounts::EnvironmentSetup.new(account: account)
+      expect(es).to receive(:process).and_call_original
+      expect(Accounts::EnvironmentSetup).to receive(:new).with(
+        account: account
+      ).and_return es
       account.save
-      expect(account.bill_info).to_not eq nil
-      expect(account.bill_info.data).to eq BillInfo::INITIAL_STATE
-    end
-  end
-
-  describe '#generate_limit_restrictions' do
-    let(:account) { build(:account) }
-    it 'is called on create' do
-      expect(account.persisted?).to eq false
-      expect(account).to receive(:generate_limit_restrictions)
-      account.save
-    end
-
-    it 'safely executes' do
-      account.save
-      expect(account.persisted?).to eq true
-      expect(account.reload.limit_restrictions.count).to eq 3
     end
   end
 
