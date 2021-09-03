@@ -160,6 +160,14 @@ class User < ApplicationRecord
     end
   end
 
+  def enable_feature(feature)
+    update(features: (features + [feature.to_s]).uniq)
+  end
+
+  def disable_feature(feature)
+    update(features: (features - [feature.to_s]).uniq)
+  end
+
   def zeta_onboarding_status
     Users::OnboardingStatusDeriver.new(user: self).status
   end

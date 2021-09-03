@@ -157,9 +157,6 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
 
             perform_enqueued_jobs(only: AccountApplications::UpdaterJob)
 
-            expect(miser_account.team.reload).to have_attributes(
-              feature_limited: true
-            )
             expect(miser_account.reload.migrated_to).to have_attributes(
               class: Account,
               status: 'approved',

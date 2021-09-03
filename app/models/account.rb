@@ -129,6 +129,11 @@ class Account < ApplicationRecord
 
   alias_attribute :external_id, :tp_id
 
+  def prepare_for_migration
+    team.update(feature_limited: true)
+    users.map { |u| u.enable_feature(:fbo_migration) }
+  end
+
   def has_ability?(ability)
     if bank_client == Vault::Client::TP_FBO_KEY
       FBO_ABILITIES[ability.to_sym] || false

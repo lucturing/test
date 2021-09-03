@@ -19,7 +19,6 @@ module FboMigration
                   "Cannot find miser Team to limit for Team #{team.id}"
           end
 
-          old_team.update!(feature_limited: true)
           old_account =
             old_team.accounts.miser.select(&:migration_to_started?).first
           unless old_account.present?
