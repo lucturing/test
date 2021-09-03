@@ -41,16 +41,18 @@ module Transferrable
       if provider && provider == derived_provider
         return true
       elsif provider && provider != derived_provider
-        ErrorLog.create(
-          location: "#{self.class}#ensure_provider_is_set",
-          message: 'Transfer is trying to change providers',
-          data: {
-            id: id,
-            provider: provider,
-            derived_provider: derived_provider
-          },
-          source: self
-        )
+        unless ENV['SERVER_ENV'] == 'preprod'
+          ErrorLog.create(
+            location: "#{self.class}#ensure_provider_is_set",
+            message: "Transfer #{transfer.id} is trying to change providers",
+            data: {
+              id: id,
+              provider: provider,
+              derived_provider: derived_provider
+            },
+            source: self
+          )
+        end
       else
         self.provider = derived_provider
       end
