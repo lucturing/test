@@ -9,8 +9,11 @@ module Accounts
     def process
       setup_bill_info
 
-      # setup_internal_counterparty
+      setup_internal_counterparty
       setup_limit_restrictions
+      unless account.environment_setup_at
+        account.update(environment_setup_at: Time.current)
+      end
     end
 
     def setup_bill_info

@@ -21,16 +21,12 @@ RSpec.describe Transfers::Handlers::InternalAch, :include_vault_client do
   end
 
   let(:subject) { described_class.new(transfer: xfer) }
-  let(:internal_counterparty) do
-    create(:counterparty, context: :internal, account: to)
+  let!(:internal_counterparty) do
+    to.internal_counterparty =
+      create(:counterparty, context: :internal, account: to)
   end
 
-  before do
-    allow(Counterparties::ManualCreator).to receive_message_chain(
-      :new,
-      :process
-    ).and_return internal_counterparty
-  end
+  before { to.reload }
 
   describe 'initialize' do
     it 'expects a transfer argument' do
@@ -42,6 +38,8 @@ RSpec.describe Transfers::Handlers::InternalAch, :include_vault_client do
   describe '#process' do
     context 'a succcessful transfer' do
       it 'creates the ach via vault' do
+        expect(xfer.to.internal_counterparty.persisted?).to eq true
+
         expect(xfer.vault_client.ach_api).to receive(:create).with(
           idempotency_key: xfer.idempotency_key,
           params: {
@@ -95,7 +93,8 @@ RSpec.describe Transfers::Handlers::InternalAch, :include_vault_client do
 
     context 'internal counterparty cannot be created for destination account' do
       before do
-        allow(to).to receive(:create_internal_counterparty).and_return nil
+        to.internal_counterparty.destroy
+        to.reload
       end
 
       it 'raises an error' do

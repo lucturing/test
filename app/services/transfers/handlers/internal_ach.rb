@@ -63,16 +63,17 @@ module Transfers
 
       def submit_to_tp
         transfer.update(status: 'submitting')
+        params = {
+          account_id: from.external_id,
+          amount: amount_in_dollars,
+          counterparty_id: counterparty_token,
+          direction: transfer.direction,
+          sec_code: Transfer::DEFAULT_SEC_CODE,
+          service: 'sameday' # always sameday for now
+        }
         @response =
           transfer.vault_client.ach_api.create(
-            params: {
-              account_id: from.external_id,
-              amount: amount_in_dollars,
-              counterparty_id: counterparty_token,
-              direction: transfer.direction,
-              sec_code: Transfer::DEFAULT_SEC_CODE,
-              service: 'sameday' # always sameday for now
-            },
+            params: params,
             idempotency_key: transfer.idempotency_key
           )
       end
@@ -116,7 +117,7 @@ module Transfers
           )
         end
 
-        if to.create_internal_counterparty.blank?
+        if !to.internal_counterparty
           msg =
             "no internal counterparty exists for destination account #{to.id}"
           cancel!(msg: msg)

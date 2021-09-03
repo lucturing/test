@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_03_190510) do
+ActiveRecord::Schema.define(version: 2021_09_03_195802) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -118,6 +118,7 @@ ActiveRecord::Schema.define(version: 2021_09_03_190510) do
     t.string "nickname", default: "Available to Spend", null: false
     t.integer "bank_id"
     t.string "category", default: "checking", null: false
+    t.datetime "environment_setup_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"

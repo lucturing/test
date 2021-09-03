@@ -15,6 +15,7 @@
 #  closer_type                    :string
 #  closure_reason                 :string
 #  demo                           :boolean          default(FALSE), not null
+#  environment_setup_at           :datetime
 #  first_ach_deposit_available_at :datetime
 #  first_ach_deposit_posted_at    :datetime
 #  first_ach_deposit_processed_at :datetime
@@ -105,6 +106,9 @@ RSpec.describe Account, type: :model do
 
     it 'processes the environment' do
       es = Accounts::EnvironmentSetup.new(account: account)
+      expect_any_instance_of(Accounts::EnvironmentSetup).to receive(
+        :setup_internal_counterparty
+      ).and_return build(:counterparty)
       expect(es).to receive(:process).and_call_original
       expect(Accounts::EnvironmentSetup).to receive(:new).with(
         account: account

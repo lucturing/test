@@ -15,6 +15,7 @@
 #  closer_type                    :string
 #  closure_reason                 :string
 #  demo                           :boolean          default(FALSE), not null
+#  environment_setup_at           :datetime
 #  first_ach_deposit_available_at :datetime
 #  first_ach_deposit_posted_at    :datetime
 #  first_ach_deposit_processed_at :datetime
@@ -104,10 +105,12 @@ FactoryBot.define do
 
     trait :miser do
       bank_client { Vault::Client::TP_MISER_KEY }
+      association(:bank, client_code: 'miser', name: 'LendingClub')
     end
 
     trait :fbo do
       bank_client { Vault::Client::TP_FBO_KEY }
+      association(:bank, client_code: 'fbo', name: 'Piermont')
     end
   end
 end
