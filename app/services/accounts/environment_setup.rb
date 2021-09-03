@@ -7,6 +7,7 @@ module Accounts
     end
 
     def process
+      return false if account.closed? || account.pending_closure?
       setup_bill_info
 
       setup_internal_counterparty
@@ -47,6 +48,11 @@ module Accounts
     def setup_limit_restrictions
       account_limits = %w[ach_credit ach_debit mrdc]
       account_limits.map do |type|
+        period = 'day'
+        if account.limit_restrictions.exists?(limit_type: type, period: period)
+          next
+        end
+
         amount =
           if type == 'ach_credit'
             Accounts::TransferVelocityComparator::CREDIT_LIMIT_IN_CENTS
@@ -63,7 +69,7 @@ module Accounts
               creator_notes: "automated #{type} limit",
               limited_object: account,
               limit_type: type,
-              period: 'day',
+              period: period,
               amount_in_cents: amount,
               activate_on: Time.current
             }

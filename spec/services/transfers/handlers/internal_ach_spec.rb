@@ -38,14 +38,16 @@ RSpec.describe Transfers::Handlers::InternalAch, :include_vault_client do
   describe '#process' do
     context 'a succcessful transfer' do
       it 'creates the ach via vault' do
-        expect(xfer.to.internal_counterparty.persisted?).to eq true
+        expect(
+          internal_counterparty.external_keys.miser.first.token
+        ).to_not eq nil
 
         expect(xfer.vault_client.ach_api).to receive(:create).with(
           idempotency_key: xfer.idempotency_key,
           params: {
             account_id: from.external_id,
             counterparty_id:
-              internal_counterparty.external_keys.fbo.first.token,
+              internal_counterparty.external_keys.miser.first.token,
             amount: '100.00',
             direction: 'credit',
             sec_code: Transfer::DEFAULT_SEC_CODE,

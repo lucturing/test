@@ -79,7 +79,10 @@ module Transfers
       end
 
       def counterparty_token
-        to.internal_counterparty.external_key_for(client: to.bank_client)&.token
+        to
+          .internal_counterparty
+          .external_key_for(client: from.bank_client)
+          &.token
       end
 
       def validate_transfer
