@@ -4,6 +4,7 @@
 #
 #  id               :bigint           not null, primary key
 #  city             :string
+#  client_code      :string
 #  full_name        :string
 #  mrdc             :boolean          default(FALSE), not null
 #  name             :string
@@ -19,6 +20,7 @@
 #
 FactoryBot.define do
   factory :bank do
+    client_code { 'fbo' }
     name { 'Zeta' }
     full_name { 'Zeta Bank' }
     street_address_1 { '123 Something St' }
