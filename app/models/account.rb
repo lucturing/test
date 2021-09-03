@@ -7,6 +7,7 @@
 #  bill_reserve_target_in_cents   :integer          default(0), not null
 #  bill_reserve_window_days       :integer          default(14), not null
 #  cards_issued_at                :datetime
+#  category                       :string           default("checking"), not null
 #  close_requested_at             :datetime
 #  close_requester_type           :string
 #  closed_at                      :datetime
@@ -27,6 +28,7 @@
 #  last_updated_at                :datetime
 #  mask                           :integer
 #  name                           :string
+#  nickname                       :string           default("Available to Spend"), not null
 #  possible_close_date            :date
 #  product_code                   :string           default("personal_checking"), not null
 #  status                         :string           not null
@@ -37,6 +39,7 @@
 #  created_at                     :datetime
 #  updated_at                     :datetime
 #  account_application_id         :integer          not null
+#  bank_id                        :integer
 #  close_requester_id             :integer
 #  closer_id                      :integer
 #  tp_id                          :string           not null
@@ -44,6 +47,7 @@
 # Indexes
 #
 #  index_accounts_on_account_application_id  (account_application_id)
+#  index_accounts_on_bank_id                 (bank_id)
 #  index_accounts_on_cards_issued_at         (cards_issued_at)
 #  index_accounts_on_close_requested_at      (close_requested_at)
 #  index_accounts_on_closed_at               (closed_at)
@@ -75,6 +79,7 @@ class Account < ApplicationRecord
   belongs_to :account_application
   belongs_to :close_requester, polymorphic: true, optional: true
   belongs_to :closer, polymorphic: true, optional: true
+  belongs_to :bank, optional: true
 
   has_many :cards, dependent: :destroy
   has_many :bills
@@ -112,11 +117,10 @@ class Account < ApplicationRecord
                     last_updated_at
                   ]
 
-  after_create :generate_bill_info_initial_state
-  after_create :generate_limit_restrictions
   after_update :instrument_update
   after_update :notify_team, if: :should_notify_team?
   after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
+  after_create :setup_environment
 
   scope :not_demo, -> { where(demo: false) }
   scope :pending_closure,
@@ -128,6 +132,11 @@ class Account < ApplicationRecord
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
   alias_attribute :external_id, :tp_id
+  alias_attribute :account_type, :category
+
+  def setup_environment
+    Accounts::EnvironmentSetup.new(account: self).process
+  end
 
   def has_ability?(ability)
     if bank_client == Vault::Client::TP_FBO_KEY
@@ -147,34 +156,6 @@ class Account < ApplicationRecord
       .map(&:to_s)
   end
 
-  def bank_name
-    fbo? ? 'Piermont Bank' : 'LendingClub Bank'
-  end
-
-  def bank_name_full
-    fbo? ? 'Piermont Bank, Member FDIC' : 'LendingClub Bank, N.A., Member FDIC'
-  end
-
-  def bank_street_address
-    fbo? ? '4 Bryant St. 3rd Fl' : '1 Harbor St. Ste 102'
-  end
-
-  def bank_city
-    fbo? ? 'New York' : 'Boston'
-  end
-
-  def bank_state
-    fbo? ? 'NY' : 'MA'
-  end
-
-  def bank_postal_code
-    fbo? ? '10018' : '02210'
-  end
-
-  def account_type
-    'checking'
-  end
-
   def fbo?
     bank_client == Vault::Client::TP_FBO_KEY
   end
@@ -183,34 +164,8 @@ class Account < ApplicationRecord
     bank_client == Vault::Client::TP_MISER_KEY
   end
 
-  def create_internal_counterparty
-    return internal_counterparty if internal_counterparty.present?
-    creator =
-      Counterparties::ManualCreator.new(
-        params:
-          OpenStruct.new(
-            account_id: id,
-            payment_method: 'ach',
-            account_number: account_number,
-            account_type: account_type,
-            context: Counterparty.contexts[:internal],
-            name: name || tp_data.name,
-            routing_number: routing_number,
-            bank_name: bank_name
-          ),
-        user: primary_user
-      )
-    creator.process
-    reload.internal_counterparty
-  end
-
   def primary_user
     @primary_user ||= users.find_by(user_type: 'primary')
-  end
-
-  def generate_bill_info_initial_state
-    return true if bill_info.present?
-    self.bill_info = BillInfo.create(account: self)
   end
 
   def vault_client
@@ -291,10 +246,6 @@ class Account < ApplicationRecord
 
   def closed?
     closed_at.present?
-  end
-
-  def nickname
-    'Available to Spend'
   end
 
   def routing_number
@@ -440,35 +391,6 @@ class Account < ApplicationRecord
 
   def rules
     @rules ||= Rule.for_account(self)
-  end
-
-  def generate_limit_restrictions
-    account_limits = %w[ach_credit ach_debit mrdc]
-    account_limits.map do |type|
-      amount =
-        if type == 'ach_credit'
-          Accounts::TransferVelocityComparator::CREDIT_LIMIT_IN_CENTS
-        elsif type == 'ach_debit'
-          Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
-        else
-          CheckDeposit::DEPOSIT_LIMIT_IN_CENTS
-        end
-
-      creator =
-        Limits::Creator.new(
-          creator: Admin.system_account,
-          params: {
-            creator_notes: "automated #{type} limit",
-            limited_object_type: self.class.name,
-            limited_object_id: id,
-            limit_type: type,
-            period: 'day',
-            amount_in_cents: amount,
-            activate_on: Time.current
-          }
-        )
-      creator.create
-    end
   end
 
   def mark_first_ach_deposit_processed

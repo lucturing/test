@@ -1,0 +1,71 @@
+module Accounts
+  class EnvironmentSetup
+    attr_reader :account
+
+    def initialize(account:)
+      @account = account
+    end
+
+    def process
+      setup_bill_info
+      setup_internal_counterparty
+      setup_limit_restrictions
+    end
+
+    def setup_bill_info
+      return true if bill_info.present?
+      account.bill_info = BillInfo.create(account: self)
+    end
+
+    def setup_internal_counterparty
+      if account.internal_counterparty.present?
+        return account.internal_counterparty
+      end
+      creator =
+        Counterparties::ManualCreator.new(
+          params:
+            OpenStruct.new(
+              account_id: account.id,
+              payment_method: 'ach',
+              account_number: account.account_number,
+              account_type: account.account_type,
+              context: Counterparty.contexts[:internal],
+              name: account.name || account.tp_data.name,
+              routing_number: account.routing_number,
+              bank_name: account.bank.name
+            ),
+          user: account.primary_user
+        )
+      creator.process
+      account.reload.internal_counterparty
+    end
+  end
+
+  def setup_limit_restrictions
+    account_limits = %w[ach_credit ach_debit mrdc]
+    account_limits.map do |type|
+      amount =
+        if type == 'ach_credit'
+          Accounts::TransferVelocityComparator::CREDIT_LIMIT_IN_CENTS
+        elsif type == 'ach_debit'
+          Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
+        else
+          CheckDeposit::DEPOSIT_LIMIT_IN_CENTS
+        end
+
+      creator =
+        Limits::Creator.new(
+          creator: Admin.system_account,
+          params: {
+            creator_notes: "automated #{type} limit",
+            limited_object: account
+            limit_type: type,
+            period: 'day',
+            amount_in_cents: amount,
+            activate_on: Time.current
+          }
+        )
+      creator.create
+    end
+  end
+end

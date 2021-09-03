@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_02_185017) do
+ActiveRecord::Schema.define(version: 2021_09_03_175636) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -115,7 +115,11 @@ ActiveRecord::Schema.define(version: 2021_09_02_185017) do
     t.string "bank_client", default: "miser", null: false
     t.string "product_code", default: "personal_checking", null: false
     t.datetime "virtual_cards_issued_at"
+    t.string "nickname", default: "Available to Spend", null: false
+    t.integer "bank_id"
+    t.string "category", default: "checking", null: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
+    t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
     t.index ["close_requested_at"], name: "index_accounts_on_close_requested_at"
     t.index ["closed_at"], name: "index_accounts_on_closed_at"
@@ -289,6 +293,18 @@ ActiveRecord::Schema.define(version: 2021_09_02_185017) do
     t.string "obj_type"
     t.index ["obj_id", "recorded_at"], name: "index_balance_snapshots_on_obj_id_and_recorded_at"
     t.index ["obj_type", "obj_id"], name: "index_balance_snapshots_on_obj_type_and_obj_id"
+  end
+
+  create_table "banks", force: :cascade do |t|
+    t.string "name"
+    t.string "full_name"
+    t.string "street_address_1"
+    t.string "street_address_2"
+    t.string "city"
+    t.string "state_abbr"
+    t.string "postal_code"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
   create_table "beta_emails", force: :cascade do |t|
