@@ -121,6 +121,8 @@ class Account < ApplicationRecord
   scope :not_demo, -> { where(demo: false) }
   scope :pending_closure,
         -> { where.not(close_requested_at: nil).where(closed_at: nil) }
+  scope :not_pending_closure,
+        -> { where(close_requested_at: nil, closed_at: nil) }
   scope :closed, -> { where.not(closed_at: nil) }
   scope :not_closed, -> { where(closed_at: nil) }
 
@@ -128,6 +130,14 @@ class Account < ApplicationRecord
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
   alias_attribute :external_id, :tp_id
+
+  def enable_for_migrating
+    unless miser?
+      raise FboMigration::Error.new("Account #{id} cannot be migrated")
+    end
+    team.update(feature_limited: true)
+    users.map { |u| u.enable_feature(:fbo_migration) }
+  end
 
   def has_ability?(ability)
     if bank_client == Vault::Client::TP_FBO_KEY

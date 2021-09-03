@@ -20,13 +20,6 @@ module Canary
               message: "Account ##{account.id} has not been migrated correctly"
             )
           end
-
-          if !previous_account.team&.feature_limited
-            notify_sre(
-              message:
-                "Team ##{previous_account.team.id} has not been feature limited"
-            )
-          end
         end
 
         def notify_sre(message:)
