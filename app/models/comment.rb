@@ -34,7 +34,12 @@ class Comment < ApplicationRecord
   has_many :comment_read_receipts
 
   enum format: { link: 'link', text: 'text', asset: 'asset' }
-  enum asset_type: { image: 'image' }
+  enum asset_type: {
+         image: 'image',
+         upload_in_progress: 'upload_in_progress',
+         upload_failed: 'upload_failed',
+         deleted: 'deleted'
+       }
 
   after_commit :instrument_create, on: :create
   after_commit :touch_conversation
