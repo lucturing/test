@@ -61,6 +61,17 @@ module Resolvers
           nil
         end
 
+      account =
+        begin
+          if args[:account_id].present?
+            current_user.accounts.find(args[:account_id])
+          else
+            nil
+          end
+        rescue => exception
+          return Tran.none
+        end
+
       trans =
         ::Transactions::FilteredQuery.new(
           user: current_user,
@@ -70,6 +81,8 @@ module Resolvers
           ownership: (args[:ownership] || :all),
           search: args[:search]
         ).transactions
+
+      trans = trans.where(account: account) if account.present?
 
       filter = args[:filter] || 'checking'
       if args[:goal_id] && current_user.goals.where(id: args[:goal_id]).exists?

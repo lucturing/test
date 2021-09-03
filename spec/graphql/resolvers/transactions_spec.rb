@@ -73,6 +73,34 @@ describe Resolvers::Transactions do
 
     before { [pending, posted, goal_assigned_tx].map(&:destroy!) }
 
+    context 'filtering by my account ID' do
+      it 'returns only TXes from that account' do
+        expect(
+          subject.resolve(account_id: account.id).map(&:id)
+        ).to contain_exactly(
+          *todays_txs.map(&:id),
+          *yesterdays_txs.map(&:id),
+          *older_txs.map(&:id)
+        )
+      end
+    end
+
+    context 'filtering by someone elses account ID' do
+      it 'returns NUFFIN' do
+        expect(
+          subject.resolve(account_id: other_user_account.id).map(&:id)
+        ).to be_empty
+      end
+    end
+
+    context 'filtering by nonexistent account ID' do
+      it 'returns NUFFIN' do
+        expect(
+          subject.resolve(account_id: Account.last.id + 10).map(&:id)
+        ).to be_empty
+      end
+    end
+
     context 'without per_page' do
       it 'returns all results' do
         expect(subject.resolve.map(&:id)).to contain_exactly(
