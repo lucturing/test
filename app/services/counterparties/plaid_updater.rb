@@ -10,6 +10,10 @@ module Counterparties
       counterparty.plaid_access_token
     end
 
+    def plaid_client
+      @plaid_client ||= PlaidApi::Base.new(keyset: counterparty.plaid_client)
+    end
+
     def fetch
       OpenStruct.new(fetch_with_retries || {})
     end
@@ -42,11 +46,7 @@ module Counterparties
 
     def safe_fetch
       {
-        response:
-          PlaidApi::Base
-            .new(keyset: counterparty.plaid_client)
-            .accounts_api
-            .get(token),
+        response: plaid_client.accounts_api.get(token),
         retry: false,
         success: true
       }
@@ -57,7 +57,7 @@ module Counterparties
     def response_for_plaid_exception(e)
       error = PlaidApi::ApiError.new(error: e)
 
-      if unlink_error_codes.include?(e&.error_code.to_s)
+      if plaid_client.unlink_error_codes.include?(e&.error_code.to_s)
         counterparty.flag_unlinked if counterparty.linked?
       elsif error.not_ready? || error.limited?
         return { response: { 'accounts' => [] }, retry: true, success: false }
