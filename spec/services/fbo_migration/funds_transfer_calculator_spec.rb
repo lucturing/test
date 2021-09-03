@@ -33,6 +33,20 @@ RSpec.describe FboMigration::FundsTransferCalculator do
              bill_counterparty:
                create(:bill_counterparty, account: account, creator: user)
     end
+
+    let!(:paysomeone_scheduled) do
+      create :bill_payment,
+             context: :paysomeone,
+             account: account,
+             creator: user,
+             from: account,
+             tp_status: :sent,
+             send_date: 1.week.from_now,
+             transaction_appeared_at: nil,
+             bill_counterparty:
+               create(:bill_counterparty, account: account, creator: user)
+    end
+
     let!(:partner_paysomeone_uncashed) do
       create :bill_payment,
              context: :paysomeone,
@@ -59,10 +73,11 @@ RSpec.describe FboMigration::FundsTransferCalculator do
                create(:bill_counterparty, account: account, creator: user)
     end
 
-    it 'returns tx-free pending & sent "paysomeone" bill payments on this account' do
+    it 'returns tx-free pending, scheduled, & sent "paysomeone" bill payments on this account' do
       expect(subject.outstanding_paysomeone_checks).to contain_exactly(
         paysomeone_uncashed,
-        partner_paysomeone_uncashed
+        partner_paysomeone_uncashed,
+        paysomeone_scheduled
       )
     end
   end

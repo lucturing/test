@@ -35,11 +35,7 @@ module FboMigration
 
     def outstanding_paysomeone_checks
       @outstanding_paysomeone_checks ||=
-        account
-          .bill_payments
-          .unpaid
-          .where(context: PaySomeone::Query::CONTEXT)
-          .where('send_date <= ?', Date.current)
+        account.bill_payments.unpaid.where(context: PaySomeone::Query::CONTEXT)
     end
 
     def outstanding_paysomeone_ach
