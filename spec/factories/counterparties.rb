@@ -96,13 +96,15 @@ FactoryBot.define do
         user: cp.creator,
         added_by_id: cp.creator_id
       )
-      create(
-        :external_key,
-        token: SecureRandom.hex,
-        client: cp.account&.bank_client || e.bank_client,
-        scope: ExternalKey::DEFAULT_SCOPE,
-        source: cp
-      )
+      %w[fbo miser].map do |bank_client|
+        create(
+          :external_key,
+          token: SecureRandom.hex,
+          client: bank_client,
+          scope: ExternalKey::DEFAULT_SCOPE,
+          source: cp
+        )
+      end
     end
   end
 end
