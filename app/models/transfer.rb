@@ -311,18 +311,6 @@ class Transfer < ApplicationRecord
       confidence_score: 100,
       account: involved_account
     )
-
-    if internal_ach? && creator.accounts.exists?(id: to.id)
-      PredictionItem.create(
-        source: self,
-        amount_in_cents: amount_in_cents,
-        amount_type: 'credit',
-        code: 'transfer',
-        status: 'active',
-        confidence_score: 100,
-        account: to
-      )
-    end
   end
 
   def update_prediction_data
@@ -337,14 +325,9 @@ class Transfer < ApplicationRecord
                (transaction_appeared_at && account_direction == 'debit')
             { expired_at: Time.now.utc }
           else
-            display_amount =
-              if amount_type == 'credit' || pi.account == to
-                amount_in_cents
-              else
-                -amount_in_cents
-              end
             {
-              amount_in_cents: display_amount,
+              amount_in_cents:
+                amount_type == 'credit' ? amount_in_cents : -amount_in_cents,
               display_date: completion_estimate
             }
           end

@@ -44,7 +44,7 @@ module Transferrable
         unless ENV['SERVER_ENV'] == 'preprod'
           ErrorLog.create(
             location: "#{self.class}#ensure_provider_is_set",
-            message: "Transfer #{id} is trying to change providers",
+            message: "Transfer #{transfer.id} is trying to change providers",
             data: {
               id: id,
               provider: provider,
