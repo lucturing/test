@@ -21,6 +21,10 @@
 class Bank < ApplicationRecord
   FEATURES = %i[physical_cards virtual_cards wires mrdc]
 
+  def vault_client
+    @vault_client ||= Vault::Client.new(context: client_code)
+  end
+
   def has_feature?(feature)
     raise Exception.new('Invalid feature') unless feature.in?(FEATURES)
     send(feature)

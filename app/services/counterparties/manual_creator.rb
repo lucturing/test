@@ -68,21 +68,17 @@ module Counterparties
         return false
       end
 
-      user.accounts.map do |account|
+      Bank.all.map do |bank|
         begin
           counterparty
             .external_keys
             .find_or_initialize_by(
               scope: ExternalKey::DEFAULT_SCOPE,
-              client: account.bank_client
+              client: bank.client_code
             ) do |key|
               next if key.token.present?
               response =
-                account
-                  .vault_client
-                  .counterparty_api
-                  .create(params_for_type)
-                  &.data
+                bank.vault_client.counterparty_api.create(params_for_type)&.data
 
               if response&.id.present?
                 key.update!(token: response.id)
