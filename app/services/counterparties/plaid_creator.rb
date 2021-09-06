@@ -132,13 +132,12 @@ module Counterparties
         if response&.id.present?
           cp.external_keys.create(
             scope: ExternalKey::DEFAULT_SCOPE,
-            client: account.bank_client,
+            client: bank.bank_client,
             token: response.id
           )
         end
       end
 
-      user.accounts.map { |account| }
       cp.update(plaid_verification_status: 'verified')
     end
   end
