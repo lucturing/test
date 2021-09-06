@@ -73,12 +73,12 @@ module FboMigration
 
     def funds_transfer
       OpenStruct.new(
-        counterparty_count: unmigrated_counterparty_count,
-        checks: funding_calculator.outstanding_paysomeone_checks,
-        ach: funding_calculator.outstanding_paysomeone_ach,
-        transfers: transfers_to_move,
-        outstanding_partner_transfers: partner_transfers_to_move,
-        moved_partner_transfers: moved_partner_transfers,
+        counterparty_count: unmigrated_counterparties.count,
+        checks: funding_calculator.outstanding_paysomeone_checks.to_a,
+        ach: funding_calculator.outstanding_paysomeone_ach.to_a,
+        transfers: transfers_to_move.to_a,
+        outstanding_partner_transfers: partner_transfers_to_move.to_a,
+        moved_partner_transfers: moved_partner_transfers.to_a,
         available_account_balance: funding_calculator.available_balance,
         checks_total: funding_calculator.paysomeone_check_total,
         payments_total: funding_calculator.paysomeone_ach_total,
@@ -88,17 +88,8 @@ module FboMigration
       )
     end
 
-    def unmigrated_counterparty_count
-      user
-        .counterparties
-        .joins(:external_keys)
-        .having(
-          "COUNT(external_keys.id) FILTER (WHERE client = '#{Vault::Client::TP_FBO_KEY}') < 1"
-        )
-        .group('counterparties.id')
-        .count
-        .values
-        .length
+    def unmigrated_counterparties
+      user.counterparties.select { |cp| cp.external_keys.fbo.empty? }
     end
 
     def funding_calculator
