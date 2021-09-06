@@ -4,7 +4,11 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
   include ActiveJob::TestHelper
   before { ActiveJob::Base.queue_adapter = :test }
   let!(:user) do
-    create :user, :with_partner, :with_account, team_name: 'Awesome sauce'
+    create :user,
+           :with_partner,
+           :with_account,
+           team_name: 'Awesome sauce',
+           account_bank_client: Vault::Client::TP_MISER_KEY
   end
   let(:miser_account) { user.accounts.miser.first }
   let!(:miser_team) do

@@ -1,6 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe AccountApplications::Updater, :include_vault_client do
+  let!(:card_product) { create(:card_product, modality: 'physical') }
   let!(:admin) { create :system_account_admin }
   let(:primary_user) do
     create :user, :with_partner, team_name: 'Amazing Apples'

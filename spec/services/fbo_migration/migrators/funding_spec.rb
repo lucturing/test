@@ -203,6 +203,7 @@ RSpec.describe FboMigration::Migrators::Funding do
         end
 
         it 'moves the users active counterparties' do
+          active_counterparty.external_keys.fbo.destroy_all
           expect { subject.process }.to change {
               active_counterparty.external_keys.fbo.length
             }

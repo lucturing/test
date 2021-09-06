@@ -68,39 +68,7 @@ module Counterparties
         return false
       end
 
-      Bank.all.map do |bank|
-        begin
-          counterparty
-            .external_keys
-            .find_or_initialize_by(
-              scope: ExternalKey::DEFAULT_SCOPE,
-              client: bank.client_code
-            ) do |key|
-              next if key.token.present?
-              response =
-                bank.vault_client.counterparty_api.create(params_for_type)&.data
-
-              if response&.id.present?
-                key.update!(token: response.id)
-              else
-                ErrorLog.create(
-                  source: user,
-                  data: {
-                    user_id: user.id,
-                    response: response
-                  },
-                  location: "#{self.class.name}#process",
-                  message: 'application_creation_failed'
-                )
-                @errors << {
-                  'name' => 'Could not be registered. Please try again later.'
-                }
-              end
-            rescue ActiveRecord::RecordNotUnique
-              retry
-            end
-        end
-      end
+      Bank.all.map { |bank| create_key_for(bank) }
 
       if counterparty.reload.external_keys.present?
         HiddenTemple::Counterparty.new(counterparty: counterparty).upsert
@@ -111,7 +79,39 @@ module Counterparties
       end
     end
 
-    private
+    def create_key_for(bank)
+      begin
+        counterparty
+          .external_keys
+          .find_or_initialize_by(
+            scope: ExternalKey::DEFAULT_SCOPE,
+            client: bank.bank_client
+          ) do |key|
+            next if key.token.present?
+            response =
+              bank.vault_client.counterparty_api.create(params_for_type)&.data
+
+            if response&.id.present?
+              key.update!(token: response.id)
+            else
+              ErrorLog.create(
+                source: user,
+                data: {
+                  user_id: user.id,
+                  response: response
+                },
+                location: "#{self.class.name}#process",
+                message: 'application_creation_failed'
+              )
+              @errors << {
+                'name' => 'Could not be registered. Please try again later.'
+              }
+            end
+          rescue ActiveRecord::RecordNotUnique
+            return #
+          end
+      end
+    end
 
     def params_for_type
       case counterparty.payment_method
@@ -135,6 +135,8 @@ module Counterparties
         }
       end
     end
+
+    private
 
     def bank_address
       return OpenStruct.new unless params.bank_address.present?

@@ -1,7 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe FboMigration::Presenter do
-  let!(:user) { create :user, :with_account, :with_partner }
+  let!(:user) do
+    create :user, :with_account, :with_partner, account_bank_client: 'miser'
+  end
   let(:account) { user.main_account }
   let(:counterparty) do
     create(

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_03_195802) do
+ActiveRecord::Schema.define(version: 2021_09_06_152754) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -310,7 +310,8 @@ ActiveRecord::Schema.define(version: 2021_09_03_195802) do
     t.boolean "virtual_cards", default: false, null: false
     t.boolean "wires", default: false, null: false
     t.boolean "mrdc", default: false, null: false
-    t.string "client_code"
+    t.string "bank_client"
+    t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
   end
 
   create_table "beta_emails", force: :cascade do |t|

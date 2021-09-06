@@ -196,9 +196,11 @@ RSpec.describe Account, type: :model do
     let(:user) { account.users.first }
     let(:partner) { account.users.last }
     let!(:virtual_card_product) { create(:card_product, modality: 'virtual') }
-
     before { partner.destroy }
+
     context 'miser' do
+      before { account.update(bank_client: Vault::Client::TP_MISER_KEY) }
+
       it 'doesnt issue cards' do
         expect(account.bank_client).to eq Vault::Client::TP_MISER_KEY
         expect { account.issue_virtual_cards }.to change(

@@ -3,8 +3,8 @@
 # Table name: banks
 #
 #  id               :bigint           not null, primary key
+#  bank_client      :string
 #  city             :string
-#  client_code      :string
 #  full_name        :string
 #  mrdc             :boolean          default(FALSE), not null
 #  name             :string
@@ -17,6 +17,10 @@
 #  wires            :boolean          default(FALSE), not null
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
+#
+# Indexes
+#
+#  index_banks_on_bank_client  (bank_client) UNIQUE
 #
 require 'rails_helper'
 

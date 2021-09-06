@@ -96,7 +96,10 @@ FactoryBot.define do
         user: cp.creator,
         added_by_id: cp.creator_id
       )
-      %w[fbo miser].map do |bank_client|
+      [
+        Vault::Client::TP_FBO_KEY,
+        Vault::Client::TP_MISER_KEY
+      ].map do |bank_client|
         create(
           :external_key,
           token: SecureRandom.hex,

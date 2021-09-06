@@ -181,7 +181,7 @@ module AccountApplications
             status: account_data.status,
             initially_funded_at: account_data.funded ? Time.current : nil,
             bank_client: account_application.bank_client,
-            bank: Bank.find_by(client_code: account_application.bank_client)
+            bank: Bank.find_by(bank_client: account_application.bank_client)
           )
         @account
       rescue ActiveRecord::RecordNotUnique # its already in flight

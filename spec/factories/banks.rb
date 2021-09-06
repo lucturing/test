@@ -3,8 +3,8 @@
 # Table name: banks
 #
 #  id               :bigint           not null, primary key
+#  bank_client      :string
 #  city             :string
-#  client_code      :string
 #  full_name        :string
 #  mrdc             :boolean          default(FALSE), not null
 #  name             :string
@@ -18,9 +18,13 @@
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
 #
+# Indexes
+#
+#  index_banks_on_bank_client  (bank_client) UNIQUE
+#
 FactoryBot.define do
   factory :bank do
-    client_code { 'fbo' }
+    bank_client { 'fbo' }
     name { 'Zeta' }
     full_name { 'Zeta Bank' }
     street_address_1 { '123 Something St' }

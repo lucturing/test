@@ -68,9 +68,20 @@ FactoryBot.define do
     end
     status { 'submitted' }
     mask { 1111 }
-    bank_client { Vault::Client::TP_MISER_KEY }
+    bank_client { Vault::Client::TP_FBO_KEY }
     skip_environment_setup { true }
-    association(:bank)
+    bank do
+      existing = Bank.find_by(bank_client: Vault::Client::TP_FBO_KEY)
+      if existing
+        existing
+      else
+        create(
+          :bank,
+          bank_client: Vault::Client::TP_FBO_KEY,
+          name: 'Piermont Bank'
+        )
+      end
+    end
 
     after(:build) do |a, e|
       owners =
@@ -105,12 +116,22 @@ FactoryBot.define do
 
     trait :miser do
       bank_client { Vault::Client::TP_MISER_KEY }
-      association(:bank, client_code: 'miser', name: 'LendingClub')
+
+      bank do
+        existing = Bank.find_by(bank_client: Vault::Client::TP_MISER_KEY)
+        if existing
+          existing
+        else
+          create(
+            :bank,
+            bank_client: Vault::Client::TP_MISER_KEY,
+            name: 'LendingClub'
+          )
+        end
+      end
     end
 
     trait :fbo do
-      bank_client { Vault::Client::TP_FBO_KEY }
-      association(:bank, client_code: 'fbo', name: 'Piermont')
     end
   end
 end
