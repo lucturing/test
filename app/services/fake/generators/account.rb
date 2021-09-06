@@ -143,8 +143,8 @@ module Fake
             street_address_1: Faker::Address.street_address,
             street_address_2: Faker::Address.secondary_address,
             city: Faker::Address.city,
-            state: Faker::Address.state_abbr,
-            zipcode: Faker::Address.zip.first(5)
+            state: 'CA',
+            zipcode: '90210'
           )
 
         OpenStruct.new(
@@ -163,6 +163,8 @@ module Fake
 
       def create_new_pfm_user(info = get_fake_user_info)
         PfmUser.create!(
+          # id specification to account for local PFM DB being out of sync w/local Wasabi DB
+          id: User.maximum(:pfm_user_id) + 1,
           email: info.email,
           password: DEFAULT_PASSWORD,
           first_name: info.first_name,

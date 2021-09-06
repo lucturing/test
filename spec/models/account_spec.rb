@@ -7,6 +7,7 @@
 #  bill_reserve_target_in_cents   :integer          default(0), not null
 #  bill_reserve_window_days       :integer          default(14), not null
 #  cards_issued_at                :datetime
+#  category                       :string           default("checking"), not null
 #  close_requested_at             :datetime
 #  close_requester_type           :string
 #  closed_at                      :datetime
@@ -14,6 +15,7 @@
 #  closer_type                    :string
 #  closure_reason                 :string
 #  demo                           :boolean          default(FALSE), not null
+#  environment_setup_at           :datetime
 #  first_ach_deposit_available_at :datetime
 #  first_ach_deposit_posted_at    :datetime
 #  first_ach_deposit_processed_at :datetime
@@ -27,6 +29,7 @@
 #  last_updated_at                :datetime
 #  mask                           :integer
 #  name                           :string
+#  nickname                       :string           default("Available to Spend"), not null
 #  possible_close_date            :date
 #  product_code                   :string           default("personal_checking"), not null
 #  status                         :string           not null
@@ -37,6 +40,7 @@
 #  created_at                     :datetime
 #  updated_at                     :datetime
 #  account_application_id         :integer          not null
+#  bank_id                        :integer
 #  close_requester_id             :integer
 #  closer_id                      :integer
 #  tp_id                          :string           not null
@@ -44,6 +48,7 @@
 # Indexes
 #
 #  index_accounts_on_account_application_id  (account_application_id)
+#  index_accounts_on_bank_id                 (bank_id)
 #  index_accounts_on_cards_issued_at         (cards_issued_at)
 #  index_accounts_on_close_requested_at      (close_requested_at)
 #  index_accounts_on_closed_at               (closed_at)
@@ -61,38 +66,54 @@ require 'support/shared_examples/a_migratable_model'
 RSpec.describe Account, type: :model do
   let(:account) { create(:account) }
 
+  it { should have_one(:internal_counterparty) }
+
   it_behaves_like 'a migratable model' do
     let(:first_record) { create(:account) }
     let(:second_record) { create(:account) }
   end
 
-  describe '#generate_bill_info_initial_state' do
-    let(:account) { build(:account) }
-    it 'is called on create' do
-      expect(account.persisted?).to eq false
-      expect(account).to receive(:generate_bill_info_initial_state)
-      account.save
+  describe '#create_internal_counterparty', :include_vault_client do
+    let(:account) { create(:account) }
+    let!(:routing_number) { '123456789' }
+    let!(:account_number) { '012301230' }
+
+    before do
+      allow(account).to receive(:tp_data).and_return(
+        OpenStruct.new(
+          name: 'im a bank account',
+          routing_number: routing_number,
+          account_number: account_number
+        )
+      )
     end
 
-    it 'creates the correct bill info object with expected attributes' do
-      account.save
-      expect(account.bill_info).to_not eq nil
-      expect(account.bill_info.data).to eq BillInfo::INITIAL_STATE
+    context 'account does not yet have an internal counterparty' do
+      it 'creates the counterparty in TP' do
+        expect(account.create_internal_counterparty).to be_kind_of(Counterparty)
+      end
     end
   end
 
-  describe '#generate_limit_restrictions' do
-    let(:account) { build(:account) }
+  describe '#setup_environment' do
+    let(:account) { build(:account, skip_environment_setup: false) }
+
     it 'is called on create' do
       expect(account.persisted?).to eq false
-      expect(account).to receive(:generate_limit_restrictions)
+      expect(account).to receive(:setup_environment)
       account.save
     end
 
-    it 'safely executes' do
+    it 'processes the environment' do
+      es = Accounts::EnvironmentSetup.new(account: account)
+      expect_any_instance_of(Accounts::EnvironmentSetup).to receive(
+        :setup_internal_counterparty
+      ).and_return build(:counterparty)
+      expect(es).to receive(:process).and_call_original
+      expect(Accounts::EnvironmentSetup).to receive(:new).with(
+        account: account
+      ).and_return es
       account.save
-      expect(account.persisted?).to eq true
-      expect(account.reload.limit_restrictions.count).to eq 3
     end
   end
 
@@ -175,9 +196,11 @@ RSpec.describe Account, type: :model do
     let(:user) { account.users.first }
     let(:partner) { account.users.last }
     let!(:virtual_card_product) { create(:card_product, modality: 'virtual') }
-
     before { partner.destroy }
+
     context 'miser' do
+      before { account.update(bank_client: Vault::Client::TP_MISER_KEY) }
+
       it 'doesnt issue cards' do
         expect(account.bank_client).to eq Vault::Client::TP_MISER_KEY
         expect { account.issue_virtual_cards }.to change(

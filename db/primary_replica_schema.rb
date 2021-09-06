@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_08_24_194453) do
+ActiveRecord::Schema.define(version: 2021_09_06_190617) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -115,7 +115,12 @@ ActiveRecord::Schema.define(version: 2021_08_24_194453) do
     t.string "bank_client", default: "miser", null: false
     t.string "product_code", default: "personal_checking", null: false
     t.datetime "virtual_cards_issued_at"
+    t.string "nickname", default: "Available to Spend", null: false
+    t.integer "bank_id"
+    t.string "category", default: "checking", null: false
+    t.datetime "environment_setup_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
+    t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
     t.index ["close_requested_at"], name: "index_accounts_on_close_requested_at"
     t.index ["closed_at"], name: "index_accounts_on_closed_at"
@@ -289,6 +294,24 @@ ActiveRecord::Schema.define(version: 2021_08_24_194453) do
     t.string "obj_type"
     t.index ["obj_id", "recorded_at"], name: "index_balance_snapshots_on_obj_id_and_recorded_at"
     t.index ["obj_type", "obj_id"], name: "index_balance_snapshots_on_obj_type_and_obj_id"
+  end
+
+  create_table "banks", force: :cascade do |t|
+    t.string "name"
+    t.string "full_name"
+    t.string "street_address_1"
+    t.string "street_address_2"
+    t.string "city"
+    t.string "state_abbr"
+    t.string "postal_code"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.boolean "physical_cards", default: false, null: false
+    t.boolean "virtual_cards", default: false, null: false
+    t.boolean "wires", default: false, null: false
+    t.boolean "mrdc", default: false, null: false
+    t.string "bank_client"
+    t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
   end
 
   create_table "beta_emails", force: :cascade do |t|
@@ -669,6 +692,7 @@ ActiveRecord::Schema.define(version: 2021_08_24_194453) do
     t.string "bank_state"
     t.string "bank_postal_code"
     t.string "plaid_client"
+    t.boolean "plaid_link_offline", default: false, null: false
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
     t.index ["context"], name: "index_counterparties_on_context"
@@ -985,6 +1009,24 @@ ActiveRecord::Schema.define(version: 2021_08_24_194453) do
     t.string "scope"
     t.index ["range_start", "scope", "range_type"], name: "index_kpi_records_on_range_start_and_scope_and_range_type", unique: true
     t.index ["scope"], name: "index_kpi_records_on_scope"
+  end
+
+  create_table "kyc_data", force: :cascade do |t|
+    t.integer "person_application_id"
+    t.string "object_id"
+    t.jsonb "middesk_full"
+    t.jsonb "middesk"
+    t.string "apply_true"
+    t.datetime "external_updated_at"
+    t.string "external_id"
+    t.jsonb "alloy_full"
+    t.jsonb "alloy"
+    t.datetime "external_created_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["external_id"], name: "index_kyc_data_on_external_id", unique: true
+    t.index ["object_id"], name: "index_kyc_data_on_object_id", unique: true
+    t.index ["person_application_id"], name: "index_kyc_data_on_person_application_id"
   end
 
   create_table "ledger_items", force: :cascade do |t|
@@ -1536,6 +1578,7 @@ ActiveRecord::Schema.define(version: 2021_08_24_194453) do
     t.string "source_ownership_overrider_type"
     t.string "source_type"
     t.integer "source_id"
+    t.boolean "bypass_ach_limit", default: false, null: false
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"

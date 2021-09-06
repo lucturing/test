@@ -2,7 +2,13 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::FboMigration do
-  let!(:user) { create(:user, :with_account) }
+  let!(:user) do
+    create(
+      :user,
+      :with_account,
+      account_bank_client: Vault::Client::TP_MISER_KEY
+    )
+  end
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
   let(:valid_status) { FboPendingMigration.statuses[:started] }
@@ -24,15 +30,16 @@ describe Resolvers::FboMigration do
     let(:account) { user.accounts.first }
     let!(:fbo_migration) do
       user.create_fbo_pending_migration(
-        account: account, ssn_last_4: '4321', ssn_token: 'tkn_it5am3mar10'
+        account: account,
+        ssn_last_4: '4321',
+        ssn_token: 'tkn_it5am3mar10'
       )
     end
     let!(:fbo_account) do
       create :account, bank_client: :fbo, owners: account.users
     end
 
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       query fboMigration {
         fboMigration {
           status
@@ -42,12 +49,16 @@ describe Resolvers::FboMigration do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(
         mutation_string,
-        variables: { input: { status: valid_status } }, context: ctx
+        variables: {
+          input: {
+            status: valid_status
+          }
+        },
+        context: ctx
       )
     end
 

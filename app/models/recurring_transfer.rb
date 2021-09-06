@@ -61,6 +61,10 @@ class RecurringTransfer < ApplicationRecord
 
   scope :active, -> { where(deleted_at: nil) }
 
+  def bypass_ach_limit?
+    false
+  end
+
   def transfer_type
     return :book if internal_book?
     return :credit if from_type == 'Counterparty'

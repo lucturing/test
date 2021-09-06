@@ -3,7 +3,7 @@ container{style="background-color: #F8F8F8;"}
   row
     columns
       spacer{size="16"}
-      h1 Activate Debit Cards
+      h1 Activate your new Zeta Limited Edition cards!
       br
 
       p Hello #{@user.first_name},
@@ -16,16 +16,12 @@ container{style="background-color: #F8F8F8;"}
         | (If you haven't received your new card yet, please reach out in the app to your Zeta Concierge.) 
 
 
-      p It's time to go ahead and activate your Limited Edition cards! Follow these instructions to activate in the app:
-      ol
-        li 
-          p Go to settings
-        li 
-          p Click on Physical Card
-        li 
-          p Activate away!
-            
-      p Got it? Awesome :) That was easy!
+      p It's time to go ahead and activate your Limited Edition cards!
+      
+      p Login to the app to get started.
+
+
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Get Started"}
 
       p 
         | 💡 <b>Tip:</b> With a new account number, any bills or subscriptions (Netflix, Hulu, the electric company, 
@@ -41,7 +37,7 @@ container{style="background-color: #F8F8F8;"}
         | Refer to this 
         a<>[href="https://www.askzeta.com/help/upgrade"] FAQ  
         | on what "moving your account" means for you. 
-        | As always, if you have additional questions just reach out to your Zeta Concierce 
+        | As always, if you have additional questions just reach out to your Zeta Concierge 
         | and we'll be more than happy to help walk you through the process.
     
       p — The Zeta Team

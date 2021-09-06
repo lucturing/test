@@ -430,17 +430,17 @@
               </tr>
               <tr>
                 <td><strong>Bank Name:</strong></td>
-                <td><%= @account.bank_name_full %></td>
+                <td><%= @account.bank.full_name %></td>
               </tr>
               <tr>
                 <td><strong>Address:</strong></td>
-                <td><%= "#{@account.bank_street_address} #{@account.bank_city}, #{@account.bank_state} #{@account.bank_postal_code}" %></td>
+                <td><%= "#{@account.bank.street_address_1} #{@account.bank.street_address_2} #{@account.bank.city}, #{@account.bank.state_abbr} #{@account.bank.postal_code}" %></td>
               </tr>
               <tr>
                 <td>
                   <strong>Account Type:</strong>
                 </td>
-                <td><%= @account.account_type.capitalize %></td>
+                <td><%= @account.category.capitalize %></td>
               </tr>
               <tr>
                 <td>
@@ -507,7 +507,7 @@
                         <table>
                           <tbody>
                             <tr>
-                              <td><span class="check-header"><%= @account.bank_name_full %></span></td>
+                              <td><span class="check-header"><%= @account.bank.full_name %></span></td>
                               <td style="text-align:right;"><span class="check-header">143</span></td>
                             </tr>
                             <tr>

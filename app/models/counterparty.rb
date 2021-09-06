@@ -27,6 +27,7 @@
 #  plaid_client                  :string
 #  plaid_identity_names          :string
 #  plaid_institution_name        :string
+#  plaid_link_offline            :boolean          default(FALSE), not null
 #  plaid_public_token            :string
 #  plaid_verification_expired_at :datetime
 #  plaid_verification_status     :string
@@ -64,6 +65,8 @@
 class Counterparty < ApplicationRecord
   PAYMENT_METHODS = %w[ach wire]
   MANUAL_VERIFICATION_KEY = 'pending_manual_verification'
+  DEFAULT_PLAID_CLIENT = 'zeta'
+
   belongs_to :creator, class_name: 'User'
   belongs_to :account, optional: true
   has_many :accessible_counterparties
@@ -74,6 +77,7 @@ class Counterparty < ApplicationRecord
           foreign_key: :plaid_id
 
   scope :active, -> { where(deleted_at: nil) }
+  scope :visible, -> { where.not(context: :internal) }
   scope :eligible_for_ach_update,
         -> {
           where(linked: true, plaid_verification_expired_at: nil)
@@ -85,10 +89,26 @@ class Counterparty < ApplicationRecord
 
   alias_attribute :nickname, :name
 
+  enum context: {
+         paysomeone: 'paysomeone',
+         transfer: 'transfer',
+         internal: 'internal'
+       }
+
   validates :payment_method, presence: true, inclusion: PAYMENT_METHODS
+  validates :context,
+            uniqueness: {
+              scope: :account_id,
+              message: '"internal" counterparty already exists for this account'
+            },
+            if: :internal?
+
+  def self.default_plaid_client
+    PlaidApi::Base.new(keyset: DEFAULT_PLAID_CLIENT).client
+  end
 
   def self.for_user(user)
-    all.where(creator_id: user.id)
+    all.visible.where(creator_id: user.id)
   end
 
   PAYMENT_METHODS.map do |m|

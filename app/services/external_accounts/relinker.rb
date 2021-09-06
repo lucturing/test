@@ -1,5 +1,5 @@
-module PlaidApi
-  class RelinkExternalAccountHandler < Base
+module ExternalAccounts
+  class Relinker
     attr_reader :params, :user, :obj
 
     def initialize(params:, user:)
@@ -22,7 +22,8 @@ module PlaidApi
       wr = WebhookRecord.create(source: 'plaid', params: params)
       at =
         TokenExchanger.new.exchange_public_token(
-          public_token: params.public_token, keyset: 'zeta'
+          public_token: params.public_token,
+          plaid_client: 'zeta'
         )
       obj.update(plaid_access_token: at, linked: true)
       obj

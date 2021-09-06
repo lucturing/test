@@ -4,7 +4,8 @@ module Mutations
 
     argument :obj_id,
              ID,
-             required: true, description: 'The id of the object being relinked'
+             required: true,
+             description: 'The id of the object being relinked'
     argument :obj_type,
              String,
              required: true,
@@ -18,16 +19,19 @@ module Mutations
 
     field :obj,
           Types::Union::LinkableItemType,
-          null: true, description: 'The object that was relinked'
+          null: true,
+          description: 'The object that was relinked'
     field :errors,
           [Types::ErrorType],
-          null: true, description: 'An errors that have occurred'
+          null: true,
+          description: 'An errors that have occurred'
 
     def resolve(metadata_json:, obj_id:, obj_type:)
       unless current_user
         return(
           OpenStruct.new(
-            obj: nil, errors: [error_response('user', 'must be signed in')]
+            obj: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -36,9 +40,9 @@ module Mutations
 
       handler =
         if obj_type == 'Counterparty'
-          PlaidApi::RelinkCounterpartyHandler
+          Counterparties::Relinker
         elsif obj_type == 'ExternalAccount'
-          PlaidApi::RelinkExternalAccountHandler
+          ExternalAccounts::Relinker
         end&.new(params: data, user: current_user)
 
       if handler

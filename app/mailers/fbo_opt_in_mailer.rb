@@ -42,7 +42,8 @@ class FboOptInMailer < ApplicationMailer
 
   def card_activation_reminder(user:)
     @user = user
-    @cutoff_date = Date.parse('2021-09-02')
+    @cutoff_date = Date.parse('2021-09-24')
+    @cta_url = overview_url
     if user.persisted? && user.is_a?(User)
       EmailLog.create(
         user: user,
@@ -61,7 +62,7 @@ class FboOptInMailer < ApplicationMailer
 
   def direct_deposit_reminder(user:)
     @user = user
-    @cutoff_date = Date.parse('2021-09-02')
+    @cutoff_date = Date.parse('2021-09-24')
     if user.persisted? && user.is_a?(User)
       EmailLog.create(
         user: user,
@@ -102,7 +103,6 @@ class FboOptInMailer < ApplicationMailer
       "https://#{
         ENV['SERVER_ENV'] == 'production' ? 'card' : 'card-preprod'
       }.askzeta.com/opt-in-reminder"
-    @cutoff_date = Date.parse('2021-09-02')
 
     if user.persisted? && user.is_a?(User)
       EmailLog.create(
@@ -115,8 +115,8 @@ class FboOptInMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'fbo_reminder'
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'Your Zeta Joint Card Upgrade'
+      from: 'Team Zeta <vip@askzeta.com>',
+      subject: `Don't forget: Action Required`
     )
   end
 
@@ -126,7 +126,7 @@ class FboOptInMailer < ApplicationMailer
       "https://#{
         ENV['SERVER_ENV'] == 'production' ? 'card' : 'card-preprod'
       }.askzeta.com/opt-in-reminder"
-    @cutoff_date = Date.parse('2021-09-02')
+    @cutoff_date = Date.parse('2021-09-24')
 
     if user.persisted? && user.is_a?(User)
       EmailLog.create(
@@ -148,7 +148,7 @@ class FboOptInMailer < ApplicationMailer
     @user = user
     @account = account
     @team_name = team_name
-    @cutoff_date = Date.parse('2021-09-02')
+    @cutoff_date = Date.parse('2021-09-24')
     @vendors =
       Transactions::RecurringIdentifier
         .new(user: user, account: account)

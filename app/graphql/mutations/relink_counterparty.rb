@@ -19,10 +19,7 @@ module Mutations
       end
       data = JSON.parse(metadata_json)
       data['counterparty_id'] = id
-      handler =
-        PlaidApi::RelinkCounterpartyHandler.new(
-          params: data, user: current_user
-        )
+      handler = Counterparties::Relinker.new(params: data, user: current_user)
       handler.process
       OpenStruct.new(counterparty: handler.counterparty, errors: [])
     end

@@ -97,10 +97,31 @@ module Cards
       end
     end
 
+    def all_user_card_data
+      @all_user_card_data ||=
+        if account.miser?
+          account
+            .vault_client
+            .card_api
+            .all_for_owner(owner_id: owner_id)
+            .to_h
+            .dig(:data, :data) || []
+        else
+          data =
+            account
+              .vault_client
+              .card_api
+              .all_for_account(account_id: account.tp_id)
+              .to_h
+              .dig(:data, :data) || []
+          data.select { |d| d['person_id'] == owner_id }
+        end
+    end
+
     def sync_cards
-      r = account.vault_client.card_api.all_for_owner(owner_id: owner_id)
-      data = r.to_h.dig(:data, :data) || []
-      data.map { |card_info| create_card(OpenStruct.new(card_info)) }
+      all_user_card_data.map do |card_info|
+        create_card(OpenStruct.new(card_info))
+      end
       # todo - add ability to match up cards with the card issue record
     end
 

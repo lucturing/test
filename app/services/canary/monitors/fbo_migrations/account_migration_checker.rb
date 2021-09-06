@@ -20,36 +20,29 @@ module Canary
               message: "Account ##{account.id} has not been migrated correctly"
             )
           end
-
-          if !previous_account.team&.feature_limited
-            notify_sre(
-              message:
-                "Team ##{previous_account.team.id} has not been feature limited"
-            )
-          end
         end
-      end
 
-      def notify_sre(message:)
-        ErrorLog.create(
-          data: error_data,
-          location: self.class,
-          message: message,
-          no_notify: true,
-          source: account_application.id
-        )
+        def notify_sre(message:)
+          ErrorLog.create(
+            data: error_data,
+            location: self.class,
+            message: message,
+            no_notify: true,
+            source: account_application
+          )
 
-        Escalations::Sre.notify(message, error_data)
-      end
+          Escalations::Sre.notify(message, error_data)
+        end
 
-      def error_data
-        {
-          id: account_application.id,
-          previous_account_id: previous_account.id,
-          previous_team_id: previous_account.team&.id,
-          account_id: account.id,
-          team_id: team&.id
-        }
+        def error_data
+          {
+            id: account_application.id,
+            previous_account_id: previous_account.id,
+            previous_team_id: previous_account.team&.id,
+            account_id: account.id,
+            team_id: team&.id
+          }
+        end
       end
     end
   end

@@ -27,6 +27,7 @@
 #  plaid_client                  :string
 #  plaid_identity_names          :string
 #  plaid_institution_name        :string
+#  plaid_link_offline            :boolean          default(FALSE), not null
 #  plaid_public_token            :string
 #  plaid_verification_expired_at :datetime
 #  plaid_verification_status     :string
@@ -95,13 +96,18 @@ FactoryBot.define do
         user: cp.creator,
         added_by_id: cp.creator_id
       )
-      create(
-        :external_key,
-        token: SecureRandom.hex,
-        client: cp.account&.bank_client || e.bank_client,
-        scope: ExternalKey::DEFAULT_SCOPE,
-        source: cp
-      )
+      [
+        Vault::Client::TP_FBO_KEY,
+        Vault::Client::TP_MISER_KEY
+      ].map do |bank_client|
+        create(
+          :external_key,
+          token: SecureRandom.hex,
+          client: bank_client,
+          scope: ExternalKey::DEFAULT_SCOPE,
+          source: cp
+        )
+      end
     end
   end
 end

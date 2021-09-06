@@ -160,6 +160,14 @@ class User < ApplicationRecord
     end
   end
 
+  def enable_feature(feature)
+    update(features: (features + [feature.to_s]).uniq)
+  end
+
+  def disable_feature(feature)
+    update(features: (features - [feature.to_s]).uniq)
+  end
+
   def zeta_onboarding_status
     Users::OnboardingStatusDeriver.new(user: self).status
   end
@@ -404,7 +412,7 @@ class User < ApplicationRecord
 
   def reportable_identity
     return @reportable_identity if @reportable_identity
-    @reportable_identity = pfm_user.identity
+    @reportable_identity = pfm_user&.identity
     @reportable_identity = initialize_identity if !@reportable_identity
     @reportable_identity
   end

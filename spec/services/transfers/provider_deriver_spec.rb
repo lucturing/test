@@ -1,9 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::ProviderDeriver do
-  let(:account) { create(:account, tp_id: 'account_1') }
+  let(:account) { create(:account, :miser, tp_id: 'account_1') }
   let(:user) { account.users.first }
-  let(:account_2) { create(:account, tp_id: 'account_2') }
+  let(:account_2) { create(:account, :miser, tp_id: 'account_2') }
   let(:goal) do
     create(:goal, account: account, user_ids: account.user_ids, creator: user)
   end
@@ -18,6 +18,7 @@ RSpec.describe Transfers::ProviderDeriver do
       creator: account_2.users.first
     )
   end
+  let(:account_3) { create(:account, :fbo, tp_id: 'account_2') }
 
   let(:cp) { create(:counterparty, :ach, creator: user) }
   let(:wire_cp) { create(:counterparty, :wire, creator: user) }
@@ -132,6 +133,12 @@ RSpec.describe Transfers::ProviderDeriver do
       xfer.from = account
       xfer.to = wire_cp
       expect(subject.determination).to eq 'wire'
+    end
+
+    it 'returns zeta_ach when from is an account and to is an account on a different bank client' do
+      xfer.from = account
+      xfer.to = account_3
+      expect(subject.determination).to eq 'zeta_ach'
     end
   end
 end

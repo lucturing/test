@@ -49,7 +49,7 @@ class Subaccount < ApplicationRecord
   scope :active, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
 
-  after_save :update_funding_options
+  after_commit :update_funding_options
 
   def primary_account
     creator.accounts.last

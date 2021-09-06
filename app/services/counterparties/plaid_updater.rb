@@ -1,5 +1,5 @@
-module PlaidApi
-  class Balances < Base
+module Counterparties
+  class PlaidUpdater
     attr_accessor :counterparty
 
     def initialize(counterparty:)
@@ -8,6 +8,10 @@ module PlaidApi
 
     def token
       counterparty.plaid_access_token
+    end
+
+    def plaid_client
+      @plaid_client ||= PlaidApi::Base.new(keyset: counterparty.plaid_client)
     end
 
     def fetch
@@ -22,7 +26,8 @@ module PlaidApi
       else
         if info[:retry]
           retry_count = 0
-          while info[:retry] == true && retry_count < 6 # allow 5 retries
+          while info[:retry] == true && retry_count < 6
+            # allow 5 retries
             begin
               info = safe_fetch
               retry_count += 1
@@ -40,15 +45,19 @@ module PlaidApi
     end
 
     def safe_fetch
-      { response: accounts_api.get(token), retry: false, success: true }
-    rescue *RESCUABLE => e
+      {
+        response: plaid_client.accounts_api.get(token),
+        retry: false,
+        success: true
+      }
+    rescue *PlaidApi::Base::RESCUABLE => e
       response_for_plaid_exception(e)
     end
 
     def response_for_plaid_exception(e)
       error = PlaidApi::ApiError.new(error: e)
 
-      if unlink_error_codes.include?(e&.error_code.to_s)
+      if plaid_client.unlink_error_codes.include?(e&.error_code.to_s)
         counterparty.flag_unlinked if counterparty.linked?
       elsif error.not_ready? || error.limited?
         return { response: { 'accounts' => [] }, retry: true, success: false }
@@ -67,7 +76,9 @@ module PlaidApi
       else
         Raven.capture_message(
           e.message,
-          extra: { counterparty_id: counterparty.id }
+          extra: {
+            counterparty_id: counterparty.id
+          }
         )
       end
 
