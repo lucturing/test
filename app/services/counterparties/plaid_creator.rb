@@ -109,35 +109,38 @@ module Counterparties
           .ach_data_for_counterparty(counterparty: cp)
       return unless ach_data
 
-      user.accounts.map do |account|
-        if cp.external_key_for(
-             scope: ExternalKey::DEFAULT_SCOPE,
-             client: account.bank_client
-           ).present?
-          next
-        end
-        response =
-          account
-            .vault_client
-            .counterparty_api
-            .create(
-              payment_method: cp.payment_method,
-              name_on_account: user.full_name,
-              account_number: ach_data['account'],
-              routing_number: ach_data['routing'],
-              account_type: cp.account_type
-            )
-            &.data
-
-        if response && response.id
-          cp.external_keys.create(
-            scope: ExternalKey::DEFAULT_SCOPE,
-            client: account.bank_client,
-            token: response.id
-          )
-        end
-      end
+      Bank.all.map { |bank| create_key_for(bank) }
+      user.accounts.map { |account| }
       cp.update(plaid_verification_status: 'verified')
+    end
+
+    def create_key_for(bank)
+      if cp.external_key_for(
+           scope: ExternalKey::DEFAULT_SCOPE,
+           client: account.bank_client
+         ).present?
+        return
+      end
+      response =
+        bank
+          .vault_client
+          .counterparty_api
+          .create(
+            payment_method: cp.payment_method,
+            name_on_account: user.full_name,
+            account_number: ach_data['account'],
+            routing_number: ach_data['routing'],
+            account_type: cp.account_type
+          )
+          &.data
+
+      if response && response.id
+        cp.external_keys.create(
+          scope: ExternalKey::DEFAULT_SCOPE,
+          client: account.bank_client,
+          token: response.id
+        )
+      end
     end
   end
 end
