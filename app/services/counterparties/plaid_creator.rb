@@ -109,12 +109,12 @@ module Counterparties
           .ach_data_for_counterparty(counterparty: cp)
       return unless ach_data
 
-      Bank.all.map { |bank| create_key_for(bank) }
+      Bank.all.map { |bank| create_key_for(cp, bank) }
       user.accounts.map { |account| }
       cp.update(plaid_verification_status: 'verified')
     end
 
-    def create_key_for(bank)
+    def create_key_for(cp, bank)
       if cp.external_key_for(
            scope: ExternalKey::DEFAULT_SCOPE,
            client: account.bank_client
