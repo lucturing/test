@@ -116,7 +116,7 @@ class FboOptInMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Team Zeta <vip@askzeta.com>',
-      subject: `Don't forget: Action Required`
+      subject: "Don't forget: Action Required"
     )
   end
 
