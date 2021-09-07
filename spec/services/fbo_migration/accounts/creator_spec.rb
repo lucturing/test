@@ -229,6 +229,12 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
           ).to_s
         )
       end
+
+      it 'rolls back the team & migration objects' do
+        expect { subject.process }.to_not(change { Team.count })
+        expect(miser_account.team.reload.migrated_to).to be nil
+        expect(miser_account.reload.migrated_to).to be nil
+      end
     end
 
     context 'with a failure for PersonApplication' do
@@ -247,6 +253,12 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
             })"
           ).to_s
         )
+      end
+
+      it 'rolls back the team & migration objects' do
+        expect { subject.process }.to_not(change { Team.count })
+        expect(miser_account.team.reload.migrated_to).to be nil
+        expect(miser_account.reload.migrated_to).to be nil
       end
     end
 

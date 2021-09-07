@@ -19,7 +19,7 @@ module FboMigration
       end
 
       def process
-        ActiveRecord::Base.transaction do
+        ActiveRecord::Base.transaction(requires_new: true) do
           # If we encounter an error before account application submittal, we can retry without consequence
           mark_migrations_started
           set_ssn_token_on_profile
@@ -34,6 +34,7 @@ module FboMigration
              ApplicationSubmitFailed,
              Migratable::InvalidMigration => e
         errors << e
+        miser_account.fbo_pending_migrations.each(&:account_creation_error!)
         false
       end
 
@@ -89,11 +90,21 @@ module FboMigration
                 })"
         end
         @person_applications = pa_submitters.map(&:pa)
-      rescue ::Treasury::Errors::PersonApplicationError => e
-        raise ApplicationSubmitFailed,
-              "Person Application submission failed for users (#{
-                users.pluck(:id).join(', ')
-              }): #{e}"
+      rescue ::Treasury::Errors::PersonApplicationError,
+             ApplicationSubmitFailed => e
+        rollback_team_and_account_creation
+
+        case e
+        when ApplicationSubmitFailed
+          raise e
+        else
+          raise(
+            ApplicationSubmitFailed,
+            "Person Application submission failed for users (#{
+              users.pluck(:id).join(', ')
+            }): #{e}"
+          )
+        end
       end
 
       def submit_account_application
@@ -162,6 +173,12 @@ module FboMigration
                 )
             )
           end
+      end
+
+      def rollback_team_and_account_creation
+        miser_account.object_migration_to.destroy!
+        miser_account.team.migrated_to.destroy!
+        miser_account.team.object_migration_to.destroy!
       end
     end
   end
