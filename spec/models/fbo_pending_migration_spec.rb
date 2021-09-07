@@ -37,6 +37,7 @@ RSpec.describe FboPendingMigration, type: :model do
              .with_values(
                unstarted: 'unstarted',
                started: 'started',
+               account_creation_error: 'account_creation_error',
                card_activated: 'card_activated',
                settings_started: 'settings_started',
                settings_completed: 'settings_completed',
