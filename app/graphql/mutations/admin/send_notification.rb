@@ -1,24 +1,27 @@
 module Mutations
   module Admin
     class SendNotification < BaseMutation
+      class MissingAppVersion < StandardError
+      end
       graphql_name 'AdminSendNotification'
 
-      description 'Send the desired notification to a user or users'
+      description 'Send an "upgrade app" notification to a user or users'
 
-      argument :event_name,
-               String,
-               required: true,
-               description: 'The name of the event to trigger an alert for'
+      argument :target_app_version,
+               Integer,
+               required: false,
+               description:
+                 'Notify all user whose last app version is lower than this one'
 
       argument :user_id,
                ID,
-               required: true,
+               required: false,
                description: 'The user to trigger alert for'
 
       field :ok, Boolean, null: false
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(event_name:, user_id:)
+      def resolve(user_id: nil, target_app_version: nil)
         unless current_admin
           return(
             OpenStruct.new(
@@ -28,33 +31,41 @@ module Mutations
           )
         end
 
-        user = User.find_by(id: user_id)
+        users =
+          begin
+            if user_id.present?
+              [User.find(user_id)]
+            else
+              if target_app_version.present?
+                User.where('last_app_version < ?', target_app_version)
+              else
+                raise MissingAppVersion
+              end
+            end
+          end
 
-        if user.blank?
-          return(
-            OpenStruct.new(
-              ok: false,
-              errors: [error_response('user', 'could not be found')]
-            )
-          )
-        end
-
-        case event_name
-        when 'upgrade_app'
-          ActivityEvent.create!(
-            user: user,
-            event: Activity::Users::UpgradeApp::EVENT
-          )
-        else
-          return(
-            OpenStruct.new(
-              ok: false,
-              errors: [error_response('event', 'is not supported')]
-            )
-          )
-        end
+        ActivityEvent.create!(
+          users.map do |user|
+            { user: user, event: Activity::Users::UpgradeApp::EVENT }
+          end
+        )
 
         OpenStruct.new(ok: true, errors: [])
+      rescue ActiveRecord::RecordNotFound
+        OpenStruct.new(
+          ok: false,
+          errors: [error_response('user', 'could not be found')]
+        )
+      rescue MissingAppVersion
+        OpenStruct.new(
+          ok: false,
+          errors: [
+            error_response(
+              'target_app_version',
+              'must be specified when userId is blank'
+            )
+          ]
+        )
       end
     end
   end
