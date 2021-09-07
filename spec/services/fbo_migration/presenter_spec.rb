@@ -15,6 +15,11 @@ RSpec.describe FboMigration::Presenter do
   end
   subject { described_class.present(user) }
 
+  before do
+    # counterparty finding is time based
+    account.update(created_at: 10.minutes.ago)
+  end
+
   context 'unstarted migration with no opt-in' do
     it 'presents an empty state' do
       expect(subject).to have_attributes(

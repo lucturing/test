@@ -88,8 +88,10 @@ module FboMigration
       )
     end
 
+    # all the counterparties have already migrated, we're going to use
+    # the counterparties the user added
     def unmigrated_counterparties
-      user.counterparties.select { |cp| cp.external_keys.fbo.empty? }
+      user.counterparties
     end
 
     def funding_calculator
