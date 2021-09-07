@@ -43,4 +43,8 @@ module ApplicationHelper
   def possessive(str)
     str + ('s' == str[-1, 1] ? "'" : "'s")
   end
+
+  def dollars_to_cents_int(amt)
+    (BigDecimal(amt) * 100).to_i
+  end
 end
