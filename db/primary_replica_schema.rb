@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_07_190842) do
+ActiveRecord::Schema.define(version: 2021_09_07_203543) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -511,6 +511,7 @@ ActiveRecord::Schema.define(version: 2021_09_07_190842) do
     t.index ["card_id"], name: "index_card_events_on_card_id"
     t.index ["external_id"], name: "index_card_events_on_external_id", unique: true
     t.index ["merchant_id"], name: "index_card_events_on_merchant_id"
+    t.index ["trace_id"], name: "index_card_events_on_trace_id"
   end
 
   create_table "card_issue_records", force: :cascade do |t|
@@ -1576,9 +1577,14 @@ ActiveRecord::Schema.define(version: 2021_09_07_190842) do
     t.date "release_hold_on"
     t.datetime "archived_at"
     t.string "archived_reason"
+    t.string "external_trace_id"
+    t.string "extended_timestamp"
+    t.text "related_transfer_ids", default: [], null: false, array: true
+    t.integer "card_event_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
+    t.index ["card_event_id"], name: "index_trans_on_card_event_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
     t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
     t.index ["code"], name: "index_trans_on_code"

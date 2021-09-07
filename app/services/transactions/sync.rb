@@ -12,10 +12,12 @@ module Transactions
 
     # allow nil sync so we dont force a blockage on treasury query for non-inclusive end date
     def process(from:, to: nil)
-      api_client.fetch(from: from, to: to).map do |t_data|
-        t = Transactions::Upserter.new(account: account, data: t_data).process
-        @transactions << t if t.persisted?
-      end
+      api_client
+        .fetch(from: from, to: to)
+        .map do |t_data|
+          t = Transactions::Upserter.new(account: account, data: t_data).process
+          @transactions << t if t.persisted?
+        end
       if transactions.present?
         Processor.new(transactions: transactions, account: account).process
       end

@@ -159,7 +159,10 @@ module Transactions
           tp_wire_id: data.wire_id,
           tp_id: data.id,
           wire: data.wire,
-          type_source: data.type_source
+          type_source: data.type_source,
+          external_trace_id: data.trace_id,
+          extended_timestamp: data.extended_timestamp,
+          related_transfer_ids: data.related_transfer_ids
         }
     end
 

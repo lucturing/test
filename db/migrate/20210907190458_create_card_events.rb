@@ -23,5 +23,6 @@ class CreateCardEvents < ActiveRecord::Migration[6.1]
     add_index :card_events, :card_id
     add_index :card_events, :merchant_id
     add_index :card_events, :external_id, unique: true
+    add_index :card_events, :trace_id
   end
 end

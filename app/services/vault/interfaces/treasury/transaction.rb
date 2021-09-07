@@ -15,7 +15,7 @@ module Vault
               from.strftime('%Y-%m-%d')
             }"
           url += "&to_date=#{to.strftime('%Y-%m-%d')}" if to
-
+          Rails.logger.debug url
           response = client.get(resource: url)
           transactions = []
           if response.data&.data && response.data.data != []
@@ -23,6 +23,7 @@ module Vault
           end
           while response.data&.page_next.present?
             url = response.data.page_next.split('treasuryprime.com')[1]
+            Rails.logger.debug url
             response = client.get(resource: url)
             if response.data&.data && response.data.data != []
               (transactions << response.data.data).flatten!
