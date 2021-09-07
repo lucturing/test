@@ -47,6 +47,7 @@ class FboPendingMigration < ApplicationRecord
   attribute :status, :string, default: 'unstarted'
   enum status: {
          unstarted: 'unstarted',
+         account_creation_error: 'account_creation_error',
          started: 'started',
          card_activated: 'card_activated',
          settings_started: 'settings_started',
