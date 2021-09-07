@@ -8,14 +8,16 @@ module Accounts
       @account = account
     end
 
-    def fetch(from:, to: Time.now.utc)
+    def fetch(from:, to: nil)
       if HiddenTemple::Client.online?
-        HiddenTemple::Transaction.new(id: account.tp_id).retrieve(
-          from: from, to: to
-        )
+        HiddenTemple::Transaction
+          .new(id: account.tp_id)
+          .retrieve(from: from, to: to)
       else
         account.vault_client.transaction_api.get(
-          account_id: account.tp_id, from: from, to: to
+          account_id: account.tp_id,
+          from: from,
+          to: to
         )
       end
     end
