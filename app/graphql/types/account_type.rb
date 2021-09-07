@@ -3,6 +3,11 @@ module Types
     description 'An account record'
     implements Types::Interface::Model
 
+    field :apy, String, null: true
+    def apy
+      '0.10'
+    end
+
     field :mask, Int, null: true
     field :bill_reserve_window_days,
           Int,
