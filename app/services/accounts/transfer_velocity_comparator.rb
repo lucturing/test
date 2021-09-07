@@ -1,9 +1,5 @@
 module Accounts
   class TransferVelocityComparator
-    CREDIT_LIMIT_IN_CENTS = 1_000_000 # $10,000
-    DEBIT_LIMIT_IN_CENTS = 1_000_000 # $10,000
-    WIRE_LIMIT_IN_CENTS = 1_000_000 # $10,000
-
     attr_reader :account, :schedule, :transfer_type, :obj_to_exclude
 
     def initialize(account:, schedule:, transfer_type:, obj_to_exclude: nil)
@@ -38,6 +34,10 @@ module Accounts
     def limit
       @limit ||=
         transfer_type == :credit ? CREDIT_LIMIT_IN_CENTS : DEBIT_LIMIT_IN_CENTS
+    end
+
+    def limit_type
+      transfer_type == :credit ? 'ach_credit' : 
     end
 
     def has_conflicts?

@@ -27,10 +27,10 @@ module Accounts
 
     def recurring_transfers(type:)
       base =
-        if type.to_s == 'debit'
-          RecurringTransfer.where(from: account, to_type: 'Counterparty')
+        if type.to_s == 'ach_debit'
+          RecurringTransfer.where(from_type: 'Counterparty', account: account)
         elsif type.to_s == 'credit'
-          RecurringTransfer.where(to: account, from_type: 'Counterparty')
+          RecurringTransfer.where(to_type: 'Coutnerparty', account: account)
         else
           RecurringTransfer.none
         end.active

@@ -68,27 +68,13 @@ module Mutations
             )
           end
 
-          # Validate the Transfer amount change
-          xfer.amount_in_cents = amount_in_cents
-          checker = Accounts::TransferConflictChecker.new(obj: xfer)
-
-          unless checker.valid?
-            return(
-              OpenStruct.new(
-                transfer: nil,
-                errors: [
-                  error_response(
-                    'amount_in_cents',
-                    checker.error_message_for_response
-                  )
-                ]
-              )
-            )
-          end
-
           # Validate the Recurring Transfer amount change if present
           if xfer.recurring_transfer
             xfer.recurring_transfer.amount_in_cents = amount_in_cents
+            checker =
+              Accounts::TransferConflictChecker.new(
+                obj: xfer.recurring_transfer
+              )
             unless recurring_transfer_checker(xfer.recurring_transfer).valid?
               return(
                 OpenStruct.new(
@@ -115,10 +101,6 @@ module Mutations
       end
 
       OpenStruct.new(transfer: xfer, errors: [])
-    end
-
-    def recurring_transfer_checker(obj)
-      @checker ||= Accounts::TransferConflictChecker.new(obj: obj)
     end
   end
 end
