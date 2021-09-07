@@ -8,20 +8,23 @@ container{style="background-color: #F8F8F8;"}
       p 
         ' Here's a gentle reminder that you have two weeks left to opt-into your new super-charged account (ICYMI --
         a [href="https://www.askzeta.com/help/upgrade"] you can read more about your Zeta Upgrade here
-        ' .). You must opt in by September 24th to continue using your Zeta Account
-      
+        ' ). 
+        b You must opt in by September 24th to continue using your Zeta Account.
+
+      br  
       p
         ' Want more details? You're not alone. Since we've gotten a few common questions about the 
         ' upgrade, we thought we'd answer them below.
 
+      br
       h5 Will we have access to both our new account and our old account at the same time?
-      p
-        ' Absolutely! We're not asking you to shut down any accounts before the new ones are ready. 
-        ' We actually co-designed a migration process for our customers in partnership with our
-        ' Customer Advisory Board. We will try to minimize the work on your side to all extents possible 
-        ' and we certainly won't ask you to move any accounts over without ample time for you to prep
-        ' on your side.
 
+      p
+        ' Absolutely! To make the transition to your upgraded account easier, you will retain access to both accounts. 
+        ' We co-designed a helpful migration process for you in partnership with our Customer Advisory Board.
+        ' We've minimized the work on your side as much as possible and we certainly won't ask you to move any accounts over without ample time for you to prep on your side.
+
+      br
       h5 What happens if I click "yes" to opt-ing in?
       p Here's a quick TLDR:
       ul
@@ -30,6 +33,7 @@ container{style="background-color: #F8F8F8;"}
         li You will retain access to both accounts (for 30-60 days) and we’ll help make the transition seamless for you (see more below on that).
         li Closing the old accounts: Once you're ready, we'll close out your old accounts and disable your old Zeta cards.
 
+      br
       h5 How will you help us transition from our old account to our new one?
       p Worry not, we're here to help you with every step of the move.
       ul
@@ -38,23 +42,26 @@ container{style="background-color: #F8F8F8;"}
         li We’ll send you a new direct deposit form to make it easy for your employer to update your bank information.
         li We’ll pre-ship you brand-spanking-new Zeta Joint Cards so you’ll have cards in hand when your new accounts are ready.
         li Lastly, we’ll help you plan for any recurring payments or outstanding checks.
-
+      
+      br
       h5 What if we don't opt-into the new accounts?
       p
         ' Unfortunately, we can only support these new accounts moving forward. You can either opt-in
         ' your new accounts or we’ll need to close out your old Zeta accounts. Again, we’ll work with 
         ' you to figure this out if that’s what you want to do as a team.
 
+      br
       h5 What if I need extra help or have special circumstances?
       p
         ' Hit us with your best shot! Our Concierges will be available 1:1 for anything that you need 
         ' specific help with. Want more time or want us to move specific funds? Feel free to always 
         ' reach out in the app!
       
+      br    
       p Have more questions? Just reply to this email.
-
+      br
      
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Get Started"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Opt In"}
       p — The Zeta Team
 
       spacer{size="16"}
