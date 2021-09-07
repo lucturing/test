@@ -41,6 +41,7 @@ module Transfers
               source_ownership_overrider: source_ownership_overrider
             )
         )
+      @obj.ensure_provider_and_limit
       @obj.account = @obj.involved_account
     end
 

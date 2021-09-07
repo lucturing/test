@@ -30,9 +30,7 @@ module Accounts
       return nil if valid?
       "Because of your upcoming transfer on #{
         Time.parse(conflicts[0].to_s).strftime('%B %e')
-      } it exceeds your daily transfer limit of $#{
-        cents_to_dollars obj.daily_transfer_limit
-      }. Either edit the amount or move it to another day."
+      } it exceeds your transfer limit. Either edit the amount or move it to another day."
     end
 
     def account

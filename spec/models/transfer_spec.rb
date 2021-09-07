@@ -15,6 +15,7 @@
 #  error_message                   :string
 #  from_type                       :string           not null
 #  idempotency_key                 :string           not null
+#  limit_type                      :string
 #  notes                           :text
 #  process_now                     :boolean          default(FALSE), not null
 #  process_on                      :date
@@ -30,6 +31,7 @@
 #  created_at                      :datetime         not null
 #  updated_at                      :datetime         not null
 #  account_id                      :integer
+#  batch_tracker_id                :integer
 #  creator_id                      :integer          not null
 #  from_id                         :integer          not null
 #  recurring_transfer_id           :integer
@@ -47,6 +49,7 @@
 #  index_transfers_on_creator_id_and_creator_type  (creator_id,creator_type)
 #  index_transfers_on_from_id_and_from_type        (from_id,from_type)
 #  index_transfers_on_idempotency_key              (idempotency_key) UNIQUE
+#  index_transfers_on_limit_type                   (limit_type)
 #  index_transfers_on_process_on                   (process_on)
 #  index_transfers_on_processed_at                 (processed_at)
 #  index_transfers_on_provider                     (provider)
@@ -98,7 +101,7 @@ RSpec.describe Transfer, type: :model do
     paysomeone_context: PaySomeone::Query::CONTEXT
   )
 
-  describe '#ensure_provider_is_set' do
+  describe '#ensure_provider_and_limit' do
     it 'is called on create' do
       xfer =
         build(
@@ -111,18 +114,18 @@ RSpec.describe Transfer, type: :model do
           service: Transfer::DEFAULT_SERVICE,
           account: account
         )
-      expect(xfer).to receive(:ensure_provider_is_set)
+      expect(xfer).to receive(:ensure_provider_and_limit)
       xfer.save
     end
 
     it 'is called on future saves' do
-      expect(subject).to receive(:ensure_provider_is_set)
+      expect(subject).to receive(:ensure_provider_and_limit)
       subject.update(process_on: 1.day.from_now)
     end
 
     it 'does nothing if the provider is set and is valid' do
       expect(subject.provider).to eq 'zeta_book'
-      expect { subject.ensure_provider_is_set }.to_not change(
+      expect { subject.ensure_provider_and_limit }.to_not change(
                       subject,
                       :provider
                     )
@@ -131,7 +134,7 @@ RSpec.describe Transfer, type: :model do
     it 'records an error if the transfer tries to change providers' do
       expect { subject.update(from: cp) }.to change(ErrorLog, :count).by(1)
       error = ErrorLog.find_by(source: subject)
-      expect(error.location).to eq 'Transfer#ensure_provider_is_set'
+      expect(error.location).to eq 'Transfer#ensure_provider_and_limit'
       expect(
         error.message
       ).to eq "Transfer #{subject.id} is trying to change providers"
@@ -142,6 +145,55 @@ RSpec.describe Transfer, type: :model do
           'derived_provider' => 'ach'
         }
       )
+    end
+
+    context 'limit type' do
+      let(:account2) { create(:account) }
+      let(:xfer) do
+        build(
+          :transfer,
+          from: goal,
+          to: account,
+          creator: user,
+          amount_in_cents: 10_000,
+          process_on: Date.current,
+          service: Transfer::DEFAULT_SERVICE,
+          account: account
+        )
+      end
+
+      it 'doesnt set a value for a book' do
+        xfer.ensure_provider_and_limit
+        expect(xfer.limit_type).to eq nil
+      end
+
+      it 'sets the limit_type for an ach_credit' do
+        xfer.from = account
+        xfer.to = cp
+        xfer.ensure_provider_and_limit
+        expect(xfer.limit_type).to eq 'ach_credit'
+      end
+
+      it 'sets the limit_type for an ach_debit from a counterparty to account' do
+        xfer.from = cp
+        xfer.to = account
+        xfer.ensure_provider_and_limit
+        expect(xfer.limit_type).to eq 'ach_debit'
+      end
+
+      it 'sets the limit_type for an ach_debit from a counterparty to goal' do
+        xfer.from = cp
+        xfer.to = goal
+        xfer.ensure_provider_and_limit
+        expect(xfer.limit_type).to eq 'ach_debit'
+      end
+
+      it 'doesnt set the limit_type for from account to account' do
+        xfer.from = account
+        xfer.to = account2
+        xfer.ensure_provider_and_limit
+        expect(xfer.limit_type).to eq nil
+      end
     end
   end
 

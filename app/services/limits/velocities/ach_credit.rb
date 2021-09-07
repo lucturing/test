@@ -1,0 +1,23 @@
+module Limits
+  module Velocities
+    # ACH credit is when we are crediting the 'to' party - money is coming out of Zeta
+    class AchCredit < Base
+      TYPE_KEY = 'ach_credit'
+
+      def validate_amount(amount_in_cents:, process_on:)
+        internal_validate_amount(
+          amount_in_cents: amount_in_cents,
+          process_on: process_on,
+          limit_type: TYPE_KEY
+        )
+      end
+
+      def records(range:)
+        Transfer
+          .where(account: account, process_on: range, limit_type: TYPE_KEY)
+          .not_canceled
+          .not_errored
+      end
+    end
+  end
+end

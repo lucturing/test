@@ -55,13 +55,19 @@ module TransferrableValidations
         error: 'must be a positive integer'
       }
     elsif subject_to_transfer_limit?
-      if amount_in_cents > obj.daily_transfer_limit
+      limit_results =
+        Limits::Checker.new(
+          from: @obj.from,
+          to: @obj.to,
+          limit_type: @obj.limit_type,
+          amount_in_cents: @obj.amount_in_cents,
+          date: @obj.process_on
+        )
+      if limit_results.errors.present?
         @errors << {
           field: 'amount_in_cents',
           error:
-            "This transfer will exceed your $#{
-              cents_to_dollars obj.daily_transfer_limit
-            } daily limit. Change the send date or lower the amount."
+            'This transfer will exceed your limit. Change the send date or lower the amount.'
         }
       end
     end

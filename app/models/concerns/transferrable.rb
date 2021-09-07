@@ -30,46 +30,56 @@ module Transferrable
     validates :amount_in_cents, numericality: { greater_than_or_equal_to: 0 }
 
     before_create :ensure_account_id_is_set
-    before_validation :ensure_provider_is_set
+    before_validation :ensure_provider_and_limit
 
     PROVIDERS.map do |provider|
       scope provider.to_sym, -> { where(provider: provider) }
     end
 
-    def ensure_provider_is_set
+    def ensure_provider_and_limit
       derived_provider = Transfers::ProviderDeriver.which_for(self)
       if provider && provider == derived_provider
-        return true
+        # continue
       elsif provider && provider != derived_provider
         unless ENV['SERVER_ENV'] == 'preprod'
-          ErrorLog.create(
-            location: "#{self.class}#ensure_provider_is_set",
-            message: "Transfer #{id} is trying to change providers",
-            data: {
-              id: id,
-              provider: provider,
-              derived_provider: derived_provider
-            },
-            source: self
-          )
+          if persisted?
+            ErrorLog.create(
+              location: "#{self.class}#ensure_provider_and_limit",
+              message: "Transfer #{id} is trying to change providers",
+              data: {
+                id: id,
+                provider: provider,
+                derived_provider: derived_provider
+              },
+              source: self
+            )
+          end
         end
       else
         self.provider = derived_provider
+      end
+
+      if provider.in?(%w[wire ach])
+        if provider == 'wire'
+          self.limit_type = 'wire'
+          return
+        end
+        self.limit_type =
+          if to_type == 'Counterparty'
+            'ach_credit'
+          elsif from_type == 'Counterparty'
+            'ach_debit'
+          elsif to_type == 'Account' && from_type == 'Account'
+            nil
+          else
+            nil
+          end
       end
     end
 
     def ensure_account_id_is_set
       return if account_id
       self.account_id = involved_account.id
-    end
-
-    def daily_transfer_limit
-      return nil if internal_book?
-      if from_type == 'Counterparty'
-        Accounts::TransferVelocityComparator::CREDIT_LIMIT_IN_CENTS
-      else
-        Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
-      end
     end
 
     def involved_account
@@ -87,27 +97,27 @@ module Transferrable
     end
 
     def internal_book?
-      ensure_provider_is_set unless provider
+      ensure_provider_and_limit unless provider
       provider == ZETA_BOOK_KEY
     end
 
     def external_book?
-      ensure_provider_is_set unless provider
+      ensure_provider_and_limit unless provider
       provider == BOOK_KEY
     end
 
     def ach?
-      ensure_provider_is_set unless provider
+      ensure_provider_and_limit unless provider
       provider == ACH_KEY
     end
 
     def wire?
-      ensure_provider_is_set unless provider
+      ensure_provider_and_limit unless provider
       provider == WIRE_KEY
     end
 
     def internal_ach?
-      ensure_provider_is_set unless provider
+      ensure_provider_and_limit unless provider
       provider == ZETA_ACH_KEY
     end
 

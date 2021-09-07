@@ -46,16 +46,22 @@ module Mutations
         end
 
         unless xfer.internal_book?
-          if amount_in_cents > xfer.daily_transfer_limit
+          checker =
+            Limits::Checker.new(
+              from: xfer.from,
+              to: xfer.to,
+              limit_type: xfer.limit_type,
+              date: xfer.process_on,
+              amount_in_cents: amount_in_cents
+            )
+          if checker.errors.present?
             return(
               OpenStruct.new(
                 transfer: nil,
                 errors: [
                   error_response(
                     'amount_in_cents',
-                    "This transfer will exceed your $#{
-                      cents_to_dollars xfer.daily_transfer_limit
-                    } daily limit. Change the send date or lower the amount."
+                    'This transfer will exceed your limit. Change the send date or lower the amount.'
                   )
                 ]
               )

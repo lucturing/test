@@ -1,11 +1,11 @@
 module Mutations
   class ValidateLimit < BaseMutation
     description 'Check if an amount for a type is within the users limit'
-    argument :source_id,
+    argument :from_id,
              ID,
              required: true,
              description: "ID of the 'source' object to validate"
-    argument :source_type,
+    argument :from_type,
              String,
              required: true,
              description: "The type of the 'source' object to validate"
@@ -35,8 +35,8 @@ module Mutations
     field :errors, [Types::ErrorType], null: true
 
     def resolve(
-      source_id:,
-      source_type:,
+      from_id:,
+      from_type:,
       limit_type:,
       date: Date.current.iso8601,
       amount_in_cents:,
@@ -50,16 +50,16 @@ module Mutations
       end
 
       source =
-        if source_type == 'Counterparty'
-          current_user.counterparties.find_by(id: source_id)
-        elsif source_type == 'Account'
-          current_user.accounts.find_by(id: source_id)
+        if from_type == 'Counterparty'
+          current_user.counterparties.find_by(id: from_id)
+        elsif from_type == 'Account'
+          current_user.accounts.find_by(id: from_id)
         end
 
       unless source
         return(
           OpenStruct.new(
-            errors: [error_response('source_id', 'could not be found')]
+            errors: [error_response('from_id', 'could not be found')]
           )
         )
       end
@@ -116,12 +116,26 @@ module Mutations
 
       checker =
         Limits::Checker.new(
-          source: source,
+          from: from,
           to: to,
           limit_type: real_limit_type,
           date: Date.parse(date),
           amount_in_cents: amount_in_cents
         )
+
+      log_event(
+        name: 'user-initiated-limit-check',
+        source: self.class,
+        data: {
+          from_id: from_id,
+          from_type: from_type,
+          limit_type: limit_type,
+          date: date,
+          amount_in_cents: amount_in_cents,
+          to_id: to_id,
+          to_type: to_type
+        }
+      )
 
       return(
         OpenStruct.new(

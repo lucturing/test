@@ -1,0 +1,18 @@
+# == Schema Information
+#
+# Table name: batch_trackers
+#
+#  id            :bigint           not null, primary key
+#  batch         :string
+#  completed_at  :datetime
+#  schedule_date :date             not null
+#  started_at    :datetime
+#  created_at    :datetime         not null
+#  updated_at    :datetime         not null
+#
+# Indexes
+#
+#  index_batch_trackers_on_schedule_date  (schedule_date)
+#
+class BatchTracker < ApplicationRecord
+end

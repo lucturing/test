@@ -19,6 +19,8 @@ RSpec.describe Transfers::Creator do
   end
   let(:subject) { described_class.new(user: user, data: data) }
 
+  before { Accounts::LimitsSetup.new(account: account).process }
+
   describe '#new' do
     it 'expects arguments for user and data' do
       expect { described_class.new }.to raise_error ArgumentError
@@ -89,7 +91,7 @@ RSpec.describe Transfers::Creator do
              {
                field: 'amount_in_cents',
                error:
-                 'This transfer will exceed your $10,000.00 daily limit. Change the send date or lower the amount.'
+                 'This transfer will exceed your limit. Change the send date or lower the amount.'
              }
            ]
       end

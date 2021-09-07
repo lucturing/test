@@ -44,15 +44,17 @@ class LimitRestriction < ApplicationRecord
                         :period
 
   validates :amount_in_cents,
-            numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+            numericality: {
+              only_integer: true,
+              greater_than_or_equal_to: 0
+            }
 
   has_paper_trail on: %i[update destroy], ignore: %i[created_at updated_at]
 
   scope :not_deactivated, -> { where(deactivated_at: nil) }
-  scope :active,
-        -> { not_deactivated.where('activated_at >= ?', Time.current.utc) }
+  scope :active, -> { not_deactivated.where('activated_at <= ?', Time.current) }
 
-  VALID_PERIODS = %w[day week month year]
+  VALID_PERIODS = %w[day week month]
 
   def activate!
     return false if activate_on > Date.current

@@ -23,7 +23,9 @@ describe Mutations::EditTransfer do
 
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+
   before do
+    Accounts::LimitsSetup.new(account: to).process
     allow_any_instance_of(Account).to receive(:issue_cards).and_return true
   end
 
@@ -67,14 +69,14 @@ describe Mutations::EditTransfer do
 
       it 'returns an error if the amount_in_cents provided is over the limit' do
         expect(
-          subject.resolve(id: xfer.id, amount_in_cents: 1_500_000)
+          subject.resolve(id: xfer.id, amount_in_cents: 1_500_0000)
         ).to eq OpenStruct.new(
              transfer: nil,
              errors: [
                {
                  path: %w[attributes amountInCents],
                  message:
-                   'This transfer will exceed your $10,000.00 daily limit. Change the send date or lower the amount.'
+                   'This transfer will exceed your limit. Change the send date or lower the amount.'
                }
              ]
            )
@@ -99,7 +101,7 @@ describe Mutations::EditTransfer do
                  message:
                    "Because of your upcoming transfer on #{
                      conflict_time.strftime('%B %e')
-                   } it exceeds your daily transfer limit of $10,000.00. Either edit the amount or move it to another day."
+                   } it exceeds your transfer limit. Either edit the amount or move it to another day."
                }
              ]
            )
@@ -132,7 +134,7 @@ describe Mutations::EditTransfer do
                  message:
                    "Because of your upcoming transfer on #{
                      conflict_time.strftime('%B %e')
-                   } it exceeds your daily transfer limit of $10,000.00. Either edit the amount or move it to another day."
+                   } it exceeds your transfer limit. Either edit the amount or move it to another day."
                }
              ]
            )

@@ -34,7 +34,8 @@ module Limits
 
     def create
       Limits::Activator.new(
-        params: params, limit_restriction: limit_restriction
+        params: params,
+        limit_restriction: limit_restriction
       ).process
     end
 
@@ -66,8 +67,10 @@ module Limits
         end
 
       if deactivation_date && deactivation_date <= activation_date
-        @errors <<
-          { field: 'deactivate_on', error: 'must occur after deactivate_on' }
+        @errors << {
+          field: 'deactivate_on',
+          error: 'must occur after deactivate_on'
+        }
       end
 
       limit_types = %w[ach_credit ach_debit card mrdc]
@@ -77,23 +80,26 @@ module Limits
       end
 
       if params.amount_in_cents <= 0
-        @errors <<
-          { field: 'amount_in_cents', error: ' must be greater than 0' }
+        @errors << {
+          field: 'amount_in_cents',
+          error: ' must be greater than 0'
+        }
       end
 
       unless params.limited_object.is_a?(::Card) ||
                params.limited_object.is_a?(::Account)
-        @errors <<
-          {
-            field: 'limited_object',
-            error:
-              'Limited Object is not an acceptable type, must be card or account'
-          }
+        @errors << {
+          field: 'limited_object',
+          error:
+            'Limited Object is not an acceptable type, must be card or account'
+        }
       end
 
       unless LimitRestriction::VALID_PERIODS.include? params.period
-        @errors <<
-          { field: 'period', error: 'must be day, week, month or year' }
+        @errors << {
+          field: 'period',
+          error: 'must be day, week, month or year'
+        }
       end
     end
   end

@@ -41,7 +41,8 @@ module Limits
       @active_existing_limits_for_object ||=
         LimitRestriction.where(
           limited_object: limited_object,
-          limit_type: params.limit_type
+          limit_type: params.limit_type,
+          period: params.period
         ).active
     end
 
