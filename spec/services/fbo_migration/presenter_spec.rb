@@ -459,7 +459,7 @@ RSpec.describe FboMigration::Presenter do
 
         it 'only includes partner transfers that have been moved to the new account' do
           expect(subject.funds_transfer).to have_attributes(
-            counterparty_count: 1,
+            counterparty_count: 2,
             checks: [],
             ach: [],
             transfers: [],
