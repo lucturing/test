@@ -55,6 +55,10 @@ class ExternalAccount < ApplicationRecord
 
   scope :not_deleted, -> { where(deleted_at: nil) }
 
+  def plaid_client
+    'zeta'
+  end
+
   def logo_base64
     pfm_institution&.logo_base64
   end

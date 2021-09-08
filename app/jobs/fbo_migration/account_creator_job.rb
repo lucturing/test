@@ -8,14 +8,25 @@ module FboMigration
 
     def perform(account_id: nil)
       if account_id.present?
-        creator =
-          FboMigration::Accounts::Creator.new(
-            miser_account: Account.find(account_id)
-          )
+        account = Account.find(account_id)
+        creator = FboMigration::Accounts::Creator.new(miser_account: account)
         creator.process
         if creator.errors.present?
+          message =
+            "Account #{account_id} could not be migrated to FBO account."
+          ErrorLog.create(
+            no_notify: true, # using SRE escalation directly below
+            location: "#{self.class}#perform",
+            source: account,
+            message: message,
+            data: {
+              account_id: account_id,
+              errors: creator.errors
+            }
+          )
+
           Canary::Escalations::Sre.notify(
-            "Account #{account_id} could not be migrated to FBO account.",
+            message,
             { account_id: account_id, errors: creator.errors }
           )
         end
