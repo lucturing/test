@@ -8,7 +8,7 @@ module Accounts
 
     def fetch(from:, to: nil)
       if HiddenTemple::Client.online?
-        HiddenTemple::CardEvents
+        HiddenTemple::CardEvent
           .new(id: account.tp_id)
           .retrieve(from: from, to: to)
       else

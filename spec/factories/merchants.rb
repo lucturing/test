@@ -20,12 +20,12 @@
 #
 FactoryBot.define do
   factory :merchant do
-    external_id { "MyString" }
-    name { "MyString" }
-    mcc { "MyString" }
-    city { "MyString" }
-    state { "MyString" }
-    postal_code { "MyString" }
-    country { "MyString" }
+    external_id { SecureRandom.hex }
+    name { 'MyString' }
+    mcc { rand(1000..9999) }
+    city { 'Happytown' }
+    state { 'VA' }
+    postal_code { '22963' }
+    country { 'US' }
   end
 end

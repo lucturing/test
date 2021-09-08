@@ -89,6 +89,8 @@ class Tran < ApplicationRecord
   belongs_to :bill_payment, optional: true
   belongs_to :spend_from_editor, optional: true, class_name: 'User'
   belongs_to :parent, optional: true, class_name: 'Tran'
+  belongs_to :card_event, optional: true
+
   has_many :children, class_name: 'Tran', foreign_key: :parent_id
 
   has_one :conversation, as: :source
