@@ -22,7 +22,7 @@ module CardEvents
         card_event.send("external_#{k}=", data.send(k))
       end
 
-      card_event.amount_in_cents = dollars_to_cents_int(data.amont)
+      card_event.amount_in_cents = dollars_to_cents_int(data.amount)
       card_event.merchant = merchant unless card_event.merchant
       card_event.card = card unless card_event.card
 
