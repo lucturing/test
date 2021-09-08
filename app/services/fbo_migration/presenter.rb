@@ -115,7 +115,7 @@ module FboMigration
       Transfer
         .where(creator: user, account: miser_account)
         .where.not(context: PaySomeone::Query::CONTEXT)
-        .where('process_on >= ?', Date.current + 1.day)
+        .where('process_on >= ?', 1.day.from_now)
         .not_canceled
     end
 
@@ -123,7 +123,7 @@ module FboMigration
       Transfer
         .where(creator: user.partner, account: miser_account)
         .where.not(context: PaySomeone::Query::CONTEXT)
-        .where('process_on >= ?', Date.current + 1.day)
+        .where('process_on >= ?', 1.day.from_now)
         .not_canceled
     end
 
