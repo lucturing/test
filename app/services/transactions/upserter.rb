@@ -182,7 +182,7 @@ module Transactions
     end
 
     def matched_card_event
-      @matched_card_event ||= CardEvent.find_by(external_id: data.trace_id)
+      @matched_card_event ||= CardEvent.find_by(trace_id: data.trace_id)
     end
 
     def matched_transfer
