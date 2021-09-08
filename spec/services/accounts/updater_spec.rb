@@ -35,6 +35,7 @@ RSpec.describe Accounts::Updater do
         :process
       ).and_return true
       allow_any_instance_of(Accounts::Holds).to receive(:refresh)
+      allow_any_instance_of(CardEvents::Sync).to receive(:process)
       balance_data = OpenStruct.new(available_balance: 100.00)
       treasury = Accounts::Balance.new(account: account)
       expect(treasury).to receive(:fetch).and_return balance_data
@@ -44,11 +45,13 @@ RSpec.describe Accounts::Updater do
       subject.process(force_refresh: false)
     end
 
-    it 'refreshes holds on the account' do
+    it 'refreshes holds on a miser account' do
+      account.update(bank_client: 'miser')
       allow_any_instance_of(Accounts::Balance).to receive(:fetch)
       allow_any_instance_of(Transactions::Sync).to receive(
         :process
       ).and_return true
+      allow_any_instance_of(CardEvents::Sync).to receive(:process)
       holder = Accounts::Holds.new(account: account)
       expect(holder).to receive(:refresh)
       expect(Accounts::Holds).to receive(:new).with(
@@ -60,6 +63,7 @@ RSpec.describe Accounts::Updater do
     it 'syncs transactions with the correct day if trans have never syncd' do
       allow_any_instance_of(Accounts::Holds).to receive(:refresh)
       allow_any_instance_of(Accounts::Balance).to receive(:fetch)
+      allow_any_instance_of(CardEvents::Sync).to receive(:process)
       sync = Transactions::Sync.new(account: account)
       expect(sync).to receive(:process).with(
         from: account.created_at.beginning_of_day - 5.days
@@ -76,6 +80,7 @@ RSpec.describe Accounts::Updater do
       allow_any_instance_of(Transactions::Sync).to receive(
         :process
       ).and_return true
+      allow_any_instance_of(CardEvents::Sync).to receive(:process)
       expect(Accounts::Closer).to_not receive(:new)
       subject.process(force_refresh: false)
     end
@@ -87,6 +92,7 @@ RSpec.describe Accounts::Updater do
           :process
         ).and_return true
         allow_any_instance_of(Accounts::Balance).to receive(:fetch)
+        allow_any_instance_of(CardEvents::Sync).to receive(:process)
         expect(account).to receive(:pending_close?).and_return true
       end
 
