@@ -346,7 +346,19 @@ RSpec.describe FboMigration::Presenter do
                  to: counterparty,
                  account: account,
                  from: account,
-                 status: :pending,
+                 status: :hold,
+                 transaction_appeared_at: nil
+        end
+        let!(:upcoming_incoming_unprocessed) do
+          create :transfer,
+                 process_on: 2.days.from_now,
+                 amount_in_cents: 100_000,
+                 creator: user,
+                 context: :transfer,
+                 from: counterparty,
+                 account: account,
+                 to: account,
+                 status: :hold,
                  transaction_appeared_at: nil
         end
         let!(:partner_upcoming_unprocessed) do
@@ -358,7 +370,7 @@ RSpec.describe FboMigration::Presenter do
                  to: counterparty,
                  account: account,
                  from: account,
-                 status: :pending,
+                 status: :hold,
                  transaction_appeared_at: nil
         end
         let!(:will_process_today) do
@@ -370,7 +382,7 @@ RSpec.describe FboMigration::Presenter do
                  to: counterparty,
                  account: account,
                  from: account,
-                 status: :sent,
+                 status: :hold,
                  transaction_appeared_at: nil
         end
         before { counterparty.external_keys.fbo.destroy_all }
@@ -380,7 +392,7 @@ RSpec.describe FboMigration::Presenter do
             counterparty_count: 1,
             checks: [],
             ach: [paysomeone_processed],
-            transfers: [upcoming_unprocessed],
+            transfers: [upcoming_unprocessed, upcoming_incoming_unprocessed],
             outstanding_partner_transfers: [partner_upcoming_unprocessed],
             moved_partner_transfers: [],
             available_account_balance: 0,
@@ -421,12 +433,7 @@ RSpec.describe FboMigration::Presenter do
                  process_on: 2.days.from_now,
                  amount_in_cents: 100_000,
                  creator: user.partner,
-                 to:
-                   create(
-                     :counterparty,
-                     creator: user.partner,
-                     account: fbo_account
-                   ),
+                 to: create(:counterparty, creator: user.partner),
                  context: :transfer,
                  account: fbo_account,
                  from: fbo_account,
@@ -441,12 +448,7 @@ RSpec.describe FboMigration::Presenter do
                  process_on: 2.days.from_now,
                  amount_in_cents: 100_000,
                  creator: user.partner,
-                 to:
-                   create(
-                     :counterparty,
-                     creator: user.partner,
-                     account: fbo_account
-                   ),
+                 to: create(:counterparty, creator: user.partner),
                  context: :transfer,
                  account: fbo_account,
                  migrated_from: nil,
