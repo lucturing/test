@@ -30,4 +30,5 @@
 #
 class CardEvent < ApplicationRecord
   has_many :trans
+  belongs_to :merchant, optional: true
 end
