@@ -12,6 +12,7 @@
 #  description                :string
 #  direct_deposit             :boolean          default(FALSE), not null
 #  display_date               :date
+#  extended_timestamp         :string
 #  fingerprint                :string
 #  hold_released_at           :datetime
 #  merchant_hold_expires_at   :datetime
@@ -23,6 +24,7 @@
 #  pending                    :boolean          default(FALSE)
 #  processed_data_at          :datetime
 #  processed_notifications_at :datetime
+#  related_transfer_ids       :text             default([]), not null, is an Array
 #  release_hold_on            :date
 #  tp_type                    :string           default("purchase"), not null
 #  type_source                :string
@@ -31,9 +33,11 @@
 #  updated_at                 :datetime         not null
 #  account_id                 :integer          not null
 #  bill_payment_id            :integer
+#  card_event_id              :integer
 #  category_editor_id         :integer
 #  category_id                :integer
 #  check_deposit_id           :integer
+#  external_trace_id          :string
 #  goal_id                    :integer
 #  name_editor_id             :integer
 #  parent_id                  :integer
@@ -52,6 +56,7 @@
 #  index_trans_on_account_id                   (account_id)
 #  index_trans_on_archived_at                  (archived_at)
 #  index_trans_on_bill_payment_id              (bill_payment_id)
+#  index_trans_on_card_event_id                (card_event_id)
 #  index_trans_on_category_id                  (category_id)
 #  index_trans_on_check_deposit_id             (check_deposit_id)
 #  index_trans_on_code                         (code)
@@ -84,6 +89,8 @@ class Tran < ApplicationRecord
   belongs_to :bill_payment, optional: true
   belongs_to :spend_from_editor, optional: true, class_name: 'User'
   belongs_to :parent, optional: true, class_name: 'Tran'
+  belongs_to :card_event, optional: true
+
   has_many :children, class_name: 'Tran', foreign_key: :parent_id
 
   has_one :conversation, as: :source

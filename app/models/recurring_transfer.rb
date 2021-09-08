@@ -9,6 +9,7 @@
 #  deleted_at      :datetime
 #  frequency       :string           not null
 #  from_type       :string           not null
+#  limit_type      :string
 #  month_one       :integer
 #  month_two       :integer
 #  provider        :string

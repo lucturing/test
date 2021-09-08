@@ -15,6 +15,7 @@
 #  error_message                   :string
 #  from_type                       :string           not null
 #  idempotency_key                 :string           not null
+#  limit_type                      :string
 #  notes                           :text
 #  process_now                     :boolean          default(FALSE), not null
 #  process_on                      :date
@@ -30,6 +31,7 @@
 #  created_at                      :datetime         not null
 #  updated_at                      :datetime         not null
 #  account_id                      :integer
+#  batch_tracker_id                :integer
 #  creator_id                      :integer          not null
 #  from_id                         :integer          not null
 #  recurring_transfer_id           :integer
@@ -47,6 +49,7 @@
 #  index_transfers_on_creator_id_and_creator_type  (creator_id,creator_type)
 #  index_transfers_on_from_id_and_from_type        (from_id,from_type)
 #  index_transfers_on_idempotency_key              (idempotency_key) UNIQUE
+#  index_transfers_on_limit_type                   (limit_type)
 #  index_transfers_on_process_on                   (process_on)
 #  index_transfers_on_processed_at                 (processed_at)
 #  index_transfers_on_provider                     (provider)

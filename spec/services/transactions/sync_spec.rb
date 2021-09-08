@@ -31,7 +31,8 @@ RSpec.describe Transactions::Sync do
     it 'asks the api client for transactions in the range provided' do
       Timecop.freeze do
         expect(subject.api_client).to receive(:fetch).with(
-          from: 1.day.ago, to: 1.day.from_now
+          from: 1.day.ago,
+          to: 1.day.from_now
         ).and_return []
         subject.process(from: 1.day.ago, to: 1.day.from_now)
       end
@@ -40,7 +41,8 @@ RSpec.describe Transactions::Sync do
     it 'defaults the to arg as nil' do
       Timecop.freeze do
         expect(subject.api_client).to receive(:fetch).with(
-          from: 1.day.ago, to: nil
+          from: 1.day.ago,
+          to: nil
         ).and_return []
         subject.process(from: 1.day.ago)
       end
@@ -53,10 +55,11 @@ RSpec.describe Transactions::Sync do
 
   describe '#api_client' do
     it 'initializes and memoizes the treasury client' do
-      expect(Accounts::Transactions).to receive(:new).with(account: account)
+      expect(Accounts::TransactionsFetcher).to receive(:new)
+        .with(account: account)
         .and_call_original
       subject.api_client
-      expect(Accounts::Transactions).to_not receive(:new)
+      expect(Accounts::TransactionsFetcher).to_not receive(:new)
       subject.api_client
     end
   end

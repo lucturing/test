@@ -116,6 +116,8 @@ module Transactions
       create_params[:goal_id] = goal&.id
       create_params[:check_deposit_id] = matched_check&.id
       create_params[:bill_payment_id] = matched_bill_payment&.id
+      create_params[:card_event_id] = matched_card_event&.id
+
       begin
         tx = Tran.create(create_params)
       rescue ActiveRecord::RecordNotUnique
@@ -159,7 +161,10 @@ module Transactions
           tp_wire_id: data.wire_id,
           tp_id: data.id,
           wire: data.wire,
-          type_source: data.type_source
+          type_source: data.type_source,
+          external_trace_id: data.trace_id,
+          extended_timestamp: data.extended_timestamp,
+          related_transfer_ids: data.related_transfer_ids
         }
     end
 
@@ -169,6 +174,10 @@ module Transactions
         message: msg,
         location: "#{self.class.name}#process"
       )
+    end
+
+    def matched_card_event
+      @matched_card_event ||= CardEvent.find_by(external_id: data.trace_id)
     end
 
     def matched_transfer
