@@ -13,7 +13,7 @@ module CardEvents
     def process(from:, to: nil)
       upstream_data(from: from, to: to).map do |data|
         ce = CardEvents::Upserter.new(account: account, data: data).process
-        @card_events << ce if t.persisted?
+        @card_events << ce if ce.persisted?
       end
 
       if card_events.present?
