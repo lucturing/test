@@ -27,8 +27,9 @@ module CardEvents
       card_event.card = card unless card_event.card
 
       card_event.save
-
       card_event
+    rescue ActiveRecord::RecordNotUnique
+      CardEvent.find_by(external_id: data.id)
     end
 
     def card
