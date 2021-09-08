@@ -98,6 +98,11 @@ module Transactions
         update_params = update_params.except(:name)
       end
 
+      # dont need to do the lookup every time
+      if !tx.card_event_id
+        update_params[:card_event_id] = matched_card_event&.id
+      end
+
       tx.update(update_params)
 
       if run_transfer_disbursements
