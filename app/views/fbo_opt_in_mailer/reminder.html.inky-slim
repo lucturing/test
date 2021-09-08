@@ -9,7 +9,7 @@ container{style="background-color: #F8F8F8;"}
         ' Here's a gentle reminder that you have two weeks left to opt-into your new super-charged account (ICYMI --
         a [href="https://www.askzeta.com/help/upgrade"] you can read more about your Zeta Upgrade here
         ' ). 
-        b You must opt in by September 24th to continue using your Zeta Account.
+        span {style="font-weight:500;"}You must opt in by September 24th to continue using your Zeta Account.
 
       br  
       p
