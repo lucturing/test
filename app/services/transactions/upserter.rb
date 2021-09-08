@@ -164,7 +164,7 @@ module Transactions
           type_source: data.type_source,
           external_trace_id: data.trace_id,
           extended_timestamp: data.extended_timestamp,
-          related_transfer_ids: data.related_transfer_ids
+          related_transfer_ids: data.related_transfer_ids || []
         }
     end
 

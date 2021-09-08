@@ -63,7 +63,10 @@ RSpec.describe Transactions::Upserter do
           tp_id: 'mtx_113333abcd',
           tp_billpay_payment_id: 'bp-123',
           type_source: 'ach',
-          tp_book_id: nil
+          tp_book_id: nil,
+          extended_timestamp: nil,
+          external_trace_id: nil,
+          related_transfer_ids: []
         }
       )
     end
