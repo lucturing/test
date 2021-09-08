@@ -60,10 +60,12 @@ RSpec.describe Accounts::Updater do
     it 'syncs transactions with the correct day if trans have never syncd' do
       allow_any_instance_of(Accounts::Holds).to receive(:refresh)
       allow_any_instance_of(Accounts::Balance).to receive(:fetch)
-      sync = Transactions::Sync.new(account: account)
-      expect(sync).to receive(:process).with(
-        from: account.created_at.beginning_of_day - 5.days
-      )
+      sync =
+        Transactions::Sync.new(
+          account: account,
+          from: account.created_at.beginning_of_day - 5.days
+        )
+      expect(sync).to receive(:process)
       expect(Transactions::Sync).to receive(:new).with(
         account: account
       ).and_return sync

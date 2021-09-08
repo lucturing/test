@@ -1,0 +1,52 @@
+module TranEvents
+  module Processors
+    class Clearance
+      attr_reader :tran_event, :data
+
+      def initialize(tran_event:, data:)
+        @tran_event = tran_event
+      end
+
+      def tx
+        @tx ||= Tran.pending.find_by(external_trace_id: tran_event.trace_id)
+      end
+
+      def process
+        return nil if tran_event.processed_at.present?
+        return nil unless tx
+
+        tx.update(
+          tp_id: tran_event.external_id
+          tp_type: tran_event.external_type
+          pending: false
+        )
+
+        update_tx_amount if tran_event.amount_in_cents != tx.amount_in_cents
+
+        tran_event.update(processed_at: Time.current, tran: tx)
+
+        tx
+      end
+
+      def update_tx_amount
+        if tx.goal && tx.goal.active?
+          # the tx has been applied to a goal, and the goal is still active
+          # we need to make the ledger whole for the amount difference
+          adjuster = Transactions::GoalAdjuster.new(tx: tx, goal: tx.goal)
+          adjuster.revert(allow_credit: true)
+
+          tx.update(amount_in_cents: tran_event.amount_in_cents)
+
+          adjuster.apply(allow_credit: true)
+        elsif tx.bill_payment
+          # the tx has been applied to a bill payment
+          # Right now this doesnt need to do anything, but in future
+          # states where reserve is a subaccount, this will need to
+          # do a subaccount adjustment like we do for goals
+        else
+          tx.update(amount_in_cents: tran_event.amount_in_cents)
+        end
+      end
+    end
+  end
+end

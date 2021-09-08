@@ -9,7 +9,9 @@ RSpec.describe Transactions::Sync do
   end
   let!(:card) { create(:card, account: account, status: 'active') }
 
-  let(:subject) { described_class.new(account: account) }
+  let(:subject) do
+    described_class.new(account: account, from: 1.day.ago, to: nil)
+  end
 
   before do
     user.update(push_new_charges: true)
@@ -30,11 +32,17 @@ RSpec.describe Transactions::Sync do
   describe '#process' do
     it 'asks the api client for transactions in the range provided' do
       Timecop.freeze do
-        expect(subject.api_client).to receive(:fetch).with(
+        obj =
+          described_class.new(
+            account: account,
+            from: 1.day.ago,
+            to: 1.day.from_now
+          )
+        expect(obj.api_client).to receive(:fetch).with(
           from: 1.day.ago,
           to: 1.day.from_now
         ).and_return []
-        subject.process(from: 1.day.ago, to: 1.day.from_now)
+        obj.process
       end
     end
 
@@ -44,7 +52,7 @@ RSpec.describe Transactions::Sync do
           from: 1.day.ago,
           to: nil
         ).and_return []
-        subject.process(from: 1.day.ago)
+        subject.process
       end
     end
 
