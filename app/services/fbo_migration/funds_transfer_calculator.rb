@@ -35,7 +35,7 @@ module FboMigration
 
     def outstanding_paysomeone_checks
       @outstanding_paysomeone_checks ||=
-        account.bill_payments.unpaid.where(
+        account.bill_payments.unpaid.not_canceled.where(
           context: PaySomeone::Query::BILL_CONTEXT
         )
     end
