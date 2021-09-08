@@ -28,4 +28,8 @@ class CardProduct < ApplicationRecord
   def self.virtual_fbo_card_product
     all.active.fbo.find_by(modality: 'virtual')
   end
+
+  def virtual?
+    modality == 'virtual'
+  end
 end
