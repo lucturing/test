@@ -29,4 +29,5 @@
 #  index_card_events_on_trace_id     (trace_id)
 #
 class CardEvent < ApplicationRecord
+  has_many :trans
 end

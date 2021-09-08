@@ -51,7 +51,7 @@ module Vault
     end
 
     def card_event_api
-      @card_api ||= Interfaces::Treasury::Card.new(client: adapter)
+      @card_api ||= Interfaces::Treasury::CardEvent.new(client: adapter)
     end
 
     def card_product_api

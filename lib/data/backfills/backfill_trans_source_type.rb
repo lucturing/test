@@ -1,6 +1,6 @@
 Account.all.map do |a|
   t_data =
-    Accounts::Transactions
+    Accounts::TransactionsFetcher
       .new(account: a)
       .fetch(from: 2.months.ago.beginning_of_month, to: Date.current)
   t_data.map do |info|

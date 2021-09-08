@@ -10,7 +10,7 @@ module CardEvents
     end
 
     def card_event
-      @card_event ||= CardEvent.find_or_initialize_by(external_id: data['id'])
+      @card_event ||= CardEvent.find_or_initialize_by(external_id: data.id)
     end
 
     def process
@@ -22,8 +22,8 @@ module CardEvents
         card_event.send("external_#{k}=", data.send(k))
       end
 
-      card_event.amount_in_cents = dollars_to_cents_int(data.amount_in_cents)
-      card_event.merchant = merchant unless card_event.card
+      card_event.amount_in_cents = dollars_to_cents_int(data.amont)
+      card_event.merchant = merchant unless card_event.merchant
       card_event.card = card unless card_event.card
 
       card_event.save
@@ -36,21 +36,13 @@ module CardEvents
     end
 
     def merchant
-      return @merchant if @merchant
-      mdata = OpenStruct.new(data.merchant)
-
-      @merchant =
-        Merchant.find_or_initialize_by(external_id: mdata.mid, mcc: mdata.mcc)
-
-      @merchant.name = mdata.name
-      addr = mdata.address || {}
-      @merchant.city = addr['city']
-      @merchant.state = addr['state']
-      @merchant.postal_code = addr['postal_code']
-      @merchant.country = addr['country']
-
-      @merchant.save
-      @merchant
+      @merchant ||=
+        Merchants::Upserter.new(
+          name: mdata['name'],
+          external_id: mdata['mid'],
+          mcc: mdata['mcc'],
+          address: mdata['address']
+        ).process
     end
   end
 end

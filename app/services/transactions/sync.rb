@@ -24,7 +24,7 @@ module Transactions
     end
 
     def api_client
-      @api_client ||= Accounts::Transactions.new(account: account)
+      @api_client ||= Accounts::TransactionsFetcher.new(account: account)
     end
   end
 end
