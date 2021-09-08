@@ -7,7 +7,10 @@ module Accounts
     end
 
     def process
-      return false if account.closed? || account.pending_close?
+      if account.closed? || account.pending_close? ||
+           account.skip_environment_setup
+        return false
+      end
       setup_bill_info
 
       setup_internal_counterparty

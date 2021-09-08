@@ -71,15 +71,8 @@ FactoryBot.define do
     bank_client { Vault::Client::TP_FBO_KEY }
     skip_environment_setup { true }
     bank do
-      existing = Bank.find_by(bank_client: Vault::Client::TP_FBO_KEY)
-      if existing
-        existing
-      else
-        create(
-          :bank,
-          bank_client: Vault::Client::TP_FBO_KEY,
-          name: 'Piermont Bank'
-        )
+      Bank.find_or_initialize_by(bank_client: Vault::Client::TP_FBO_KEY) do |b|
+        b.update(name: 'Piermont Bank') unless b.persisted?
       end
     end
 
@@ -118,16 +111,9 @@ FactoryBot.define do
       bank_client { Vault::Client::TP_MISER_KEY }
 
       bank do
-        existing = Bank.find_by(bank_client: Vault::Client::TP_MISER_KEY)
-        if existing
-          existing
-        else
-          create(
-            :bank,
-            bank_client: Vault::Client::TP_MISER_KEY,
-            name: 'LendingClub'
-          )
-        end
+        Bank.find_or_initialize_by(
+          bank_client: Vault::Client::TP_MISER_KEY
+        ) { |b| b.update(name: 'LendingClub Bank') unless b.persisted? }
       end
     end
 
