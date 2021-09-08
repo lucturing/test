@@ -36,6 +36,7 @@ module CardEvents
     end
 
     def merchant
+      mdata = OpenStruct.new(data.merchant)
       @merchant ||=
         Merchants::Upserter.new(
           name: mdata['name'],
