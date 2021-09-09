@@ -43,7 +43,8 @@ module FboMigration
         when LIMIT_OLD_TEAM
           FboMigration::Migrators::EnsureTeamLimited.new(
             user: user,
-            from_account: miser_account
+            from_account: miser_account,
+            status: status
           )
         end
       migrator.process
