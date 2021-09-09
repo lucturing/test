@@ -5,6 +5,7 @@ module TranEvents
 
       def initialize(tran_event:, data:)
         @tran_event = tran_event
+        @data = OpenStruct.new(data)
       end
 
       def process
@@ -13,6 +14,7 @@ module TranEvents
 
         @tx =
           Transactions::Upserter.new(account: tran_event.account, data: data)
+            .process
 
         if tx && tx.persisted?
           tx.update(pending: true)

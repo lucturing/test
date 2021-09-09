@@ -55,7 +55,6 @@ module TranEvents
       # new creation of this tran event. The following options
       # should _only_ be performed once, especially the clerance
       # routine as the amounts can change
-
       if tran_event.external_type == TranEvent::HOLD_KEY
         # Funds are currently under hold. Generate a pending transaction
         @tx = Processors::Hold.new(tran_event: tran_event, data: data).process
@@ -66,6 +65,7 @@ module TranEvents
         @tx =
           Processors::Clearance.new(tran_event: tran_event, data: data).process
       end
+      tx
     end
 
     def pending; end

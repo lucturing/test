@@ -24,9 +24,9 @@ module Transactions
     end
 
     def type_order
-      return @type_order if type_order
-      type_order = [TranEvent::HOLD_KEY, TranEvent::RELEASE_KEY]
-      type_order += grouped_sets.keys - type_order
+      return @type_order if @type_order
+      @type_order = [TranEvent::HOLD_KEY, TranEvent::RELEASE_KEY]
+      @type_order += grouped_sets.keys - type_order
       @type_order
     end
 
@@ -45,17 +45,19 @@ module Transactions
     end
 
     def upsert_set(tx_type)
-      grouped_sets[tx_type].map do |tx_data|
-        processor =
-          if account.miser?
-            Transactions::Upserter
-          else
-            tx_data['trace_id'] ? TranEvents::Upserter : Transactions::Upserter
-          end
+      (grouped_sets[tx_type] || []).map { |td| upsert(td) }
+    end
 
-        tx = processor.new(account: account, data: tx_data).process
-        @transactions << tx if tx.persisted?
-      end
+    def upsert(td)
+      processor =
+        if account.miser?
+          Transactions::Upserter
+        else
+          td['trace_id'] ? TranEvents::Upserter : Transactions::Upserter
+        end
+
+      tx = processor.new(account: account, data: td).process
+      @transactions << tx if tx.persisted?
     end
   end
 end
