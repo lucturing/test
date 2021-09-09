@@ -20,6 +20,7 @@ module Merchants
         postal_code: address.postal_code,
         country: address.country
       )
+      merchant
     rescue ActiveRecord::RecordNotUnique
       @merchant = Merchant.find_by(external_id: external_id, mcc: mcc)
     end

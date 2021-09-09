@@ -24,8 +24,8 @@ describe Mutations::CreateVirtualCard do
     end
 
     context 'with an authenticated user' do
-      it 'returns an error if the account is from miser' do
-        account.update(bank_client: 'miser')
+      it 'returns an error if the bank doesnt support virtual cards' do
+        account.bank.update(virtual_cards: false)
         expect(subject.resolve(account_id: account.id)).to eq OpenStruct.new(
              card: nil,
              errors: [

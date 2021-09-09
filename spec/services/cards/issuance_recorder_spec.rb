@@ -19,6 +19,8 @@ RSpec.describe Cards::IssuanceRecorder do
     end
 
     context 'miser' do
+      let(:account) { create(:account, :miser) }
+
       it 'sets card product to nil for miser accounts' do
         expect(account.bank_client).to eq Vault::Client::TP_MISER_KEY
         expect(subject.card_product).to eq nil
@@ -26,7 +28,7 @@ RSpec.describe Cards::IssuanceRecorder do
     end
 
     context 'fbo' do
-      let(:account) { create(:account, bank_client: Vault::Client::TP_FBO_KEY) }
+      let(:account) { create(:account, :fbo) }
 
       it 'sets card product to the physical card for fbo accounts where product isnt specified' do
         expect(subject.card_product).to eq phy_card_product
@@ -53,6 +55,8 @@ RSpec.describe Cards::IssuanceRecorder do
     end
 
     context 'for miser' do
+      let(:account) { create(:account, :miser) }
+
       it 'returns an encoded key as expected' do
         expect(user).to receive(:owner_id_for_account).and_return owner_id
         expect(subject.issuance_idempotency_key(count: 0)).to eq Base64
@@ -61,8 +65,6 @@ RSpec.describe Cards::IssuanceRecorder do
     end
 
     context 'for fbo' do
-      let(:account) { create(:account, bank_client: Vault::Client::TP_FBO_KEY) }
-
       it 'returns a key as expected' do
         expect(user).to receive(:owner_id_for_account).and_return owner_id
         expect(
@@ -74,6 +76,8 @@ RSpec.describe Cards::IssuanceRecorder do
 
   describe '#issue_first_card' do
     context 'when the user has an owner id stored' do
+      let(:account) { create(:account, :miser) }
+
       it 'creates a card issue record with the appropriate idem key' do
         expect { subject.issue_first_card }.to change(CardIssueRecord, :count)
           .by(1)
@@ -179,6 +183,8 @@ RSpec.describe Cards::IssuanceRecorder do
 
   describe '#issue_new_card' do
     context 'physical cards' do
+      let(:account) { create(:account, :miser) }
+
       it 'records an error if the user doesnt have an owner id and notifies slack' do
         account.account_ownerships.update_all(tp_owner_id: nil)
         expect(Canary::Escalations::Sre).to receive(:notify).with(

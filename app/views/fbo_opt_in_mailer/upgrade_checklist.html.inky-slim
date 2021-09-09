@@ -6,7 +6,7 @@ container{style="background-color: #F8F8F8;"}
       h1 Upgrade checklist
       br
 
-      p Hey, team #{@team_name}
+      p Hey team #{@team_name},
 
       p
         | Thanks for upgrading! To help you setup your new account, here's a nifty checklist  

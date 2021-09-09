@@ -114,7 +114,8 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
         {
           account_id: '321cba',
           amount: '100.00',
-          counterparty_id: cp.external_keys.last.token,
+          counterparty_id:
+            cp.external_keys.find_by(client: account.bank_client).token,
           direction: 'credit',
           sec_code: Transfer::DEFAULT_SEC_CODE,
           service: 'standard'
@@ -128,7 +129,8 @@ RSpec.describe Transfers::Handlers::AccountAndCounterparty do
         {
           account_id: '321cba',
           amount: '100.00',
-          counterparty_id: cp.external_keys.last.token,
+          counterparty_id:
+            cp.external_keys.find_by(client: account.bank_client).token,
           direction: 'debit',
           sec_code: Transfer::DEFAULT_SEC_CODE,
           service: 'standard'

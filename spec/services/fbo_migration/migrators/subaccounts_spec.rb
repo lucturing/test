@@ -2,7 +2,11 @@ require 'rails_helper'
 
 RSpec.describe FboMigration::Migrators::Subaccounts do
   let!(:user) do
-    create :user, :with_partner, :with_account, team_name: 'Awesome sauce'
+    create :user,
+           :with_partner,
+           :with_account,
+           team_name: 'Awesome sauce',
+           account_bank_client: Vault::Client::TP_MISER_KEY
   end
   let(:miser) { user.accounts.miser.first }
   let(:fbo) { create(:account, owners: [user]) }

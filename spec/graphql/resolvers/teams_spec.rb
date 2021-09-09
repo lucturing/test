@@ -14,7 +14,12 @@ describe Resolvers::Teams do
     end
 
     context 'with an authenticated user' do
-      let!(:user) { create :user, :with_account, :with_partner }
+      let!(:user) do
+        create :user,
+               :with_account,
+               :with_partner,
+               account_bank_client: Vault::Client::TP_MISER_KEY
+      end
       let(:ctx) { { current_user: user } }
       let!(:team) do
         create :team, members: user.main_account.users, accounts: user.accounts
@@ -41,7 +46,12 @@ describe Resolvers::Teams do
 
   describe 'integration' do
     let(:fbo_account) { create :account, bank_client: 'fbo', owners: [user] }
-    let!(:user) { create :user, :with_account, :with_partner }
+    let!(:user) do
+      create :user,
+             :with_account,
+             :with_partner,
+             account_bank_client: Vault::Client::TP_MISER_KEY
+    end
     let(:ctx) { { current_user: user } }
     let!(:team) do
       create :team, members: [user, user.partner], accounts: [fbo_account]
@@ -53,8 +63,7 @@ describe Resolvers::Teams do
              accounts: user.accounts.miser
     end
 
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
       query teams {
         teams {
           id
@@ -70,7 +79,6 @@ describe Resolvers::Teams do
         }
       }
       GRAPHQL
-    end
 
     let(:response) { query(query_string, variables: {}, context: ctx) }
 

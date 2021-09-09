@@ -22,13 +22,14 @@ module CardEvents
         card_event.send("external_#{k}=", data.send(k))
       end
 
-      card_event.amount_in_cents = dollars_to_cents_int(data.amont)
+      card_event.amount_in_cents = dollars_to_cents_int(data.amount)
       card_event.merchant = merchant unless card_event.merchant
       card_event.card = card unless card_event.card
 
       card_event.save
-
       card_event
+    rescue ActiveRecord::RecordNotUnique
+      CardEvent.find_by(external_id: data.id)
     end
 
     def card
@@ -36,6 +37,7 @@ module CardEvents
     end
 
     def merchant
+      mdata = OpenStruct.new(data.merchant)
       @merchant ||=
         Merchants::Upserter.new(
           name: mdata['name'],

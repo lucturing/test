@@ -97,33 +97,25 @@ RSpec.describe Account, type: :model do
     end
   end
 
-  describe '#generate_bill_info_initial_state' do
-    let(:account) { build(:account) }
+  describe '#setup_environment' do
+    let(:account) { build(:account, skip_environment_setup: false) }
+
     it 'is called on create' do
       expect(account.persisted?).to eq false
-      expect(account).to receive(:generate_bill_info_initial_state)
+      expect(account).to receive(:setup_environment)
       account.save
     end
 
-    it 'creates the correct bill info object with expected attributes' do
+    it 'processes the environment' do
+      es = Accounts::EnvironmentSetup.new(account: account)
+      expect_any_instance_of(Accounts::EnvironmentSetup).to receive(
+        :setup_internal_counterparty
+      ).and_return build(:counterparty)
+      expect(es).to receive(:process).and_call_original
+      expect(Accounts::EnvironmentSetup).to receive(:new).with(
+        account: account
+      ).and_return es
       account.save
-      expect(account.bill_info).to_not eq nil
-      expect(account.bill_info.data).to eq BillInfo::INITIAL_STATE
-    end
-  end
-
-  describe '#generate_limit_restrictions' do
-    let(:account) { build(:account) }
-    it 'is called on create' do
-      expect(account.persisted?).to eq false
-      expect(account).to receive(:generate_limit_restrictions)
-      account.save
-    end
-
-    it 'safely executes' do
-      account.save
-      expect(account.persisted?).to eq true
-      expect(account.reload.limit_restrictions.count).to eq 3
     end
   end
 
@@ -191,7 +183,10 @@ RSpec.describe Account, type: :model do
     let(:user) { account.users.first }
     let(:partner) { account.users.last }
 
-    before { partner.destroy }
+    before do
+      partner.destroy
+      account.bank.update(physical_cards: true, virtual_cards: true)
+    end
 
     it 'issues the cards' do
       expect(Cards::IssuanceRecorderJob).to receive(:perform_later).with(
@@ -206,9 +201,11 @@ RSpec.describe Account, type: :model do
     let(:user) { account.users.first }
     let(:partner) { account.users.last }
     let!(:virtual_card_product) { create(:card_product, modality: 'virtual') }
-
     before { partner.destroy }
+
     context 'miser' do
+      before { account.update(bank_client: Vault::Client::TP_MISER_KEY) }
+
       it 'doesnt issue cards' do
         expect(account.bank_client).to eq Vault::Client::TP_MISER_KEY
         expect { account.issue_virtual_cards }.to change(
@@ -220,6 +217,8 @@ RSpec.describe Account, type: :model do
 
     context 'fbo' do
       let(:account) { create(:account, bank_client: Vault::Client::TP_FBO_KEY) }
+
+      before { account.bank.update(physical_cards: true, virtual_cards: true) }
 
       it 'issues the cards' do
         expect(account.virtual_cards_issued_at).to eq nil

@@ -23,12 +23,6 @@ RSpec.describe BillInfo, type: :model do
   let(:account) { create(:account) }
   let(:subject) { described_class.new(account: account) }
 
-  before do
-    allow_any_instance_of(Account).to receive(
-      :generate_bill_info_initial_state
-    ).and_return true
-  end
-
   describe 'INITIAL_STATE' do
     it 'has the expected value' do
       expect(BillInfo::INITIAL_STATE).to eq(
