@@ -137,19 +137,21 @@ describe Resolvers::PaySomeone do
     end
 
     it 'should return the expected response' do
-      expect(response.data['paySomeone']).to match_array [
-                    {
-                      'id' => xfer.id.to_s,
-                      'from' => {
-                        'id' => xfer.from.id.to_s
-                      },
-                      'to' => {
-                        'id' => xfer.to.id.to_s
-                      },
-                      'amountInCents' => xfer.amount_in_cents,
-                      'objectType' => 'Transfer'
-                    }
-                  ]
+      expect(response.data['paySomeone']).to match_array(
+        [
+          {
+            'id' => xfer.id.to_s,
+            'from' => {
+              'id' => xfer.from.id.to_s
+            },
+            'to' => {
+              'id' => xfer.to.id.to_s
+            },
+            'amountInCents' => xfer.amount_in_cents,
+            'objectType' => 'Transfer'
+          }
+        ]
+      )
     end
   end
 end
