@@ -10,7 +10,7 @@ RSpec.describe FboMigration::FundsTransferCalculator do
   describe '#outstanding_paysomeone_checks' do
     let!(:paysomeone_cashed) do
       create :bill_payment,
-             context: :paysomeone,
+             context: PaySomeone::Query::BILL_CONTEXT,
              account: account,
              creator: user,
              from: account,
@@ -23,7 +23,7 @@ RSpec.describe FboMigration::FundsTransferCalculator do
 
     let!(:paysomeone_uncashed) do
       create :bill_payment,
-             context: :paysomeone,
+             context: PaySomeone::Query::BILL_CONTEXT,
              account: account,
              creator: user,
              from: account,
@@ -36,7 +36,7 @@ RSpec.describe FboMigration::FundsTransferCalculator do
 
     let!(:paysomeone_scheduled) do
       create :bill_payment,
-             context: :paysomeone,
+             context: PaySomeone::Query::BILL_CONTEXT,
              account: account,
              creator: user,
              from: account,
@@ -49,7 +49,7 @@ RSpec.describe FboMigration::FundsTransferCalculator do
 
     let!(:partner_paysomeone_uncashed) do
       create :bill_payment,
-             context: :paysomeone,
+             context: PaySomeone::Query::BILL_CONTEXT,
              account: account,
              creator: user,
              from: account,
@@ -104,7 +104,7 @@ RSpec.describe FboMigration::FundsTransferCalculator do
              account: account,
              from: account,
              status: :pending,
-             process_on: 1.day.from_now,
+             process_on: 2.days.from_now,
              transaction_appeared_at: nil
     end
     let!(:incomplete_paysomeone) do
@@ -278,7 +278,7 @@ RSpec.describe FboMigration::FundsTransferCalculator do
       let!(:paysomeone_uncashed) do
         create :bill_payment,
                amount_in_cents: 20_000,
-               context: :paysomeone,
+               context: PaySomeone::Query::BILL_CONTEXT,
                account: account,
                creator: user,
                from: account,
@@ -296,7 +296,7 @@ RSpec.describe FboMigration::FundsTransferCalculator do
                to: counterparty,
                account: account,
                from: account,
-               process_on: Date.current,
+               process_on: 1.day.from_now,
                status: :sent,
                transaction_appeared_at: nil
       end

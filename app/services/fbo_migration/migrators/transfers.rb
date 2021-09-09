@@ -13,6 +13,7 @@ module FboMigration
           Transfer
             .where(creator: user, recurring_transfer_id: nil)
             .where('process_on >= ?', Date.current + 1.day)
+            .where(transaction_appeared_at: nil)
             .not_canceled
       end
 

@@ -53,6 +53,7 @@ module FboMigration
         @balance_transfer ||=
           ::Transfers::Creator.new(
             data: {
+              account: from_account,
               amount_in_cents: funding_calculator.total_to_transfer,
               from_type: from_account.class.name,
               from_id: from_account.id,

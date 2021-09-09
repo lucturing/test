@@ -63,7 +63,7 @@ module FboMigration
         account
           .transfers_from
           .where(transaction_appeared_at: nil)
-          .where('process_on <= ?', Date.current)
+          .where('process_on <= ?', 1.day.from_now)
           .where.not(status: Transfer::FAILED_STATUSES)
     end
 
