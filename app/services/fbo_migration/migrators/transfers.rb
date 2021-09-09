@@ -59,6 +59,7 @@ module FboMigration
           skip_notifications: true,
           from: new_from,
           to: new_to,
+          account: xfer.account.migrated_to,
           idempotency_key: SecureRandom.hex
         )
 
