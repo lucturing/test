@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Types::QueryType < Types::BaseObject
+  field :account, resolver: Resolvers::Account
   field :accounts, resolver: Resolvers::Accounts
   field :account_application, resolver: Resolvers::AccountApplication
   field :alerts, resolver: Resolvers::Alerts
