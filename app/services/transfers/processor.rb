@@ -164,7 +164,7 @@ module Transfers
 
       if transfer.external_deposit? && transfer.status.in?(%w[pending sent]) &&
            transfer.tp_id.present? &&
-           transfer.amount_in_cents > Account::MICRODEPOSIT_THRESHOLD
+           transfer.amount_in_cents > Tran::MICRODEPOSIT_THRESHOLD
         transfer.involved_account.mark_first_ach_deposit_processed
       end
 

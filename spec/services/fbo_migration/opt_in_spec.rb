@@ -22,7 +22,7 @@ RSpec.describe FboMigration::OptIn do
       }
     end
 
-    let(:account) { create :account }
+    let(:account) { create(:account, :miser) }
     let(:user) { account.users.first }
     let(:partner) { account.users.last }
 

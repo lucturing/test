@@ -1,11 +1,15 @@
 require 'rails_helper'
 
 RSpec.describe Cards::Issuer, :include_vault_client do
+  let!(:virtual_card_product) { create(:card_product, modality: 'virtual') }
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:owner_id) { 'abc123' }
   let(:card_issue_record) do
-    create :card_issue_record, account: account, user: user
+    create :card_issue_record,
+           account: account,
+           user: user,
+           card_product: virtual_card_product
   end
 
   let(:subject) { described_class.new(card_issue_record: card_issue_record) }
@@ -34,6 +38,7 @@ RSpec.describe Cards::Issuer, :include_vault_client do
           create :card_issue_record,
                  account: account,
                  user: user,
+                 card_product: virtual_card_product,
                  skip_notifications: true
         end
 

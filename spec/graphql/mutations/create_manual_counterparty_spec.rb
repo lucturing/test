@@ -29,14 +29,14 @@ describe Mutations::CreateManualCounterparty do
   end
 
   let(:treasury_success) do
-    allow_any_instance_of(Account).to receive_message_chain(
+    allow_any_instance_of(Bank).to receive_message_chain(
       :vault_client,
       :counterparty_api,
       :create
     ).and_return(OpenStruct.new(data: OpenStruct.new(id: 'cp_123')))
   end
   let(:treasury_failure) do
-    allow_any_instance_of(Account).to receive_message_chain(
+    allow_any_instance_of(Bank).to receive_message_chain(
       :vault_client,
       :counterparty_api,
       :create
@@ -175,7 +175,7 @@ describe Mutations::CreateManualCounterparty do
           external_keys:
             a_collection_containing_exactly(
               an_object_having_attributes(
-                client: account.bank_client,
+                client: account.bank.bank_client,
                 token: 'cp_123'
               )
             ),

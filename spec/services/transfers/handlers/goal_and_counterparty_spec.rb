@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Handlers::GoalAndCounterparty do
-  let(:account) { create(:account, tp_id: '321cba', bank_client: 'fbo') }
+  let(:account) { create(:account, tp_id: '321cba') }
   let(:user) { account.users.first }
   let(:goal) { create(:goal, account: account, creator: user) }
   let(:cp) { create(:counterparty, creator: user) }
@@ -86,7 +86,8 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
         {
           account_id: '321cba',
           amount: '100.00',
-          counterparty_id: cp.external_keys.last.token,
+          counterparty_id:
+            cp.external_keys.find_by(client: account.bank_client).token,
           direction: 'credit',
           sec_code: Transfer::DEFAULT_SEC_CODE,
           service: 'standard'
@@ -100,7 +101,8 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
         {
           account_id: '321cba',
           amount: '100.00',
-          counterparty_id: cp.external_keys.last.token,
+          counterparty_id:
+            cp.external_keys.find_by(client: account.bank_client).token,
           direction: 'debit',
           sec_code: Transfer::DEFAULT_SEC_CODE,
           service: 'standard'
