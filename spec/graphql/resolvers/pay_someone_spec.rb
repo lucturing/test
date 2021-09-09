@@ -4,6 +4,8 @@ include GraphQL::TestHelpers
 describe Resolvers::PaySomeone do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
+  let(:other_account) { create(:account, owners: [user]) }
+
   let(:cp) { create(:counterparty, creator_id: user.id) }
   let!(:xfer) do
     create(
@@ -17,9 +19,25 @@ describe Resolvers::PaySomeone do
     ).reload
   end
 
+  let!(:other_xfer) do
+    create(
+      :transfer,
+      from: cp,
+      to: other_account,
+      creator: user,
+      amount_in_cents: 10_000,
+      completion_estimate: 5.days.from_now,
+      context: PaySomeone::Query::CONTEXT
+    ).reload
+  end
+
   let(:subject) do
     described_class.new(
-      object: nil, context: { current_user: user }, field: nil
+      object: nil,
+      context: {
+        current_user: user
+      },
+      field: nil
     )
   end
 
@@ -37,7 +55,9 @@ describe Resolvers::PaySomeone do
         q = PaySomeone::Query.new(user: user, filter: 'upcoming')
         expect(q).to receive(:results).and_return [xfer]
         expect(PaySomeone::Query).to receive(:new).with(
-          user: user, filter: 'upcoming'
+          user: user,
+          account: user.main_account,
+          filter: 'upcoming'
         ).and_return q
         expect(subject.resolve).to match_array [xfer]
       end
@@ -46,16 +66,35 @@ describe Resolvers::PaySomeone do
         q = PaySomeone::Query.new(user: user, filter: 'historical')
         expect(q).to receive(:results).and_return [xfer]
         expect(PaySomeone::Query).to receive(:new).with(
-          user: user, filter: 'historical'
+          user: user,
+          account: user.main_account,
+          filter: 'historical'
         ).and_return q
         expect(subject.resolve(filter: 'historical')).to match_array [xfer]
+      end
+
+      it 'returns the filtered results of the pay someone query when account ID is provided' do
+        q =
+          PaySomeone::Query.new(
+            user: user,
+            account: other_account,
+            filter: 'upcoming'
+          )
+        expect(q).to receive(:results).and_return [other_xfer]
+        expect(PaySomeone::Query).to receive(:new).with(
+          user: user,
+          account: other_account,
+          filter: 'upcoming'
+        ).and_return q
+        expect(subject.resolve(account_id: other_account.id)).to(
+          match_array [other_xfer]
+        )
       end
     end
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query paySomeone($filter: String) {
           paySomeone(filter: $filter) {
             ... on Transfer {
@@ -92,7 +131,6 @@ describe Resolvers::PaySomeone do
           }
         }
       GRAPHQL
-    end
 
     let(:response) do
       query(query_string, variables: {}, context: { current_user: user })
@@ -102,8 +140,12 @@ describe Resolvers::PaySomeone do
       expect(response.data['paySomeone']).to match_array [
                     {
                       'id' => xfer.id.to_s,
-                      'from' => { 'id' => xfer.from.id.to_s },
-                      'to' => { 'id' => xfer.to.id.to_s },
+                      'from' => {
+                        'id' => xfer.from.id.to_s
+                      },
+                      'to' => {
+                        'id' => xfer.to.id.to_s
+                      },
                       'amountInCents' => xfer.amount_in_cents,
                       'objectType' => 'Transfer'
                     }
