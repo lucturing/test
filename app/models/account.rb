@@ -331,7 +331,6 @@ class Account < ApplicationRecord
     unless miser?
       raise FboMigration::Error.new("Account #{id} cannot be migrated")
     end
-    team.update(feature_limited: true)
     users.map { |u| u.enable_feature(:fbo_migration) }
   end
 

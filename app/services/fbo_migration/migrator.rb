@@ -4,6 +4,7 @@ module FboMigration
     MIGRATE_SETTINGS = 'migrate_settings'
     MIGRATE_FUNDING = 'migrate_funding'
     MOVE_MONEY = 'move_money'
+    LIMIT_OLD_TEAM = 'limit_old_team'
 
     attr_reader :errors
     delegate :statuses, to: FboPendingMigration
@@ -39,6 +40,11 @@ module FboMigration
             user: user,
             from_account: miser_account
           )
+        when LIMIT_OLD_TEAM
+          FboMigration::Migrators::EnsureTeamLimited.new(
+            user: user,
+            from_account: miser_account
+          )
         end
       migrator.process
       @errors += migrator.errors
@@ -64,6 +70,10 @@ module FboMigration
         MIGRATE_FUNDING
       when statuses[:move_money_started]
         MOVE_MONEY
+      when *statuses.values_at(
+             *%i[move_money_completed completed partner_completed]
+           )
+        LIMIT_OLD_TEAM
       else
         UPDATE_STATUS
       end
