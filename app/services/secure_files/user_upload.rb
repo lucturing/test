@@ -21,7 +21,7 @@ module SecureFiles
         encoded_url =
           Base64.urlsafe_encode64(url).gsub('=', '').scan(/.{1,16}/).join('/')
         processing_options =
-          %w[resize:fit:1000:1000 strip_metadata:true].join('/')
+          %w[resize:fit:200:300 strip_metadata:true].join('/')
         extension = 'png'
         path = "/#{processing_options}/#{encoded_url}.#{extension}"
         signed_path = "/#{signature(path)}#{path}"
