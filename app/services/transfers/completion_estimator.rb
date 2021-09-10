@@ -14,7 +14,7 @@ module Transfers
 
     def estimate
       return nil unless transfer.process_on && account
-      return transfer.process_on if transfer.immediate?
+      return transfer.process_on if immediate?
 
       BankingDaysFrom.new(
         from: processed? ? transfer.effective_date : transfer.process_on,
@@ -24,6 +24,11 @@ module Transfers
     end
 
     private
+
+    def immediate?
+      transfer.internal_book? || transfer.external_book? ||
+        transfer.to_type == 'Counterparty'
+    end
 
     def processing_days
       return 0 if processed?

@@ -133,10 +133,6 @@ class Transfer < ApplicationRecord
     source && source.is_a?(InternalAdjustment)
   end
 
-  def immediate?
-    internal_book? || external_book? || to_type == 'Counterparty'
-  end
-
   def valid_provider?
     provider.in?(PROVIDERS)
   end
