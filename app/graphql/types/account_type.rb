@@ -4,8 +4,9 @@ module Types
     implements Types::Interface::Model
 
     field :apy, String, null: true
+
     def apy
-      @object.miser? '0.14' : '0.10'
+      @object.miser? ? '0.14' : '0.10'
     end
 
     field :mask, Int, null: true
