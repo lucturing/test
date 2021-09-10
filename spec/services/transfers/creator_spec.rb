@@ -17,7 +17,14 @@ RSpec.describe Transfers::Creator do
       notes: 'This is for my conscience'
     }
   end
+  let(:account_balance) { 100_000 }
   let(:subject) { described_class.new(user: user, data: data) }
+
+  before do
+    allow(Accounts::BalancePresenter).to receive(:new)
+      .with(account: account)
+      .and_return(OpenStruct.new(available_checking_balance: account_balance))
+  end
 
   describe '#new' do
     it 'expects arguments for user and data' do
@@ -95,7 +102,7 @@ RSpec.describe Transfers::Creator do
       end
     end
 
-    context 'book transfer' do
+    context 'internal book transfer' do
       let(:data) do
         {
           from_id: account.id,
@@ -233,6 +240,21 @@ RSpec.describe Transfers::Creator do
           expect(Transfers::Processor).to receive(:new).and_return pr
           expect(subject.create.persisted?).to eq true
         end
+
+        context 'with insufficient funds for the transfer' do
+          let(:account_balance) { 250 }
+
+          it 'does not create the transfer' do
+            expect { subject.create }.to_not change { Transfer.count }
+            expect(subject.errors).to eq [
+                 {
+                   error:
+                     'Available to Spend balance is $2.50, and not enough for this transfer.',
+                   field: 'amount_in_cents'
+                 }
+               ]
+          end
+        end
       end
 
       context 'book transfers without process now set' do
@@ -252,6 +274,20 @@ RSpec.describe Transfers::Creator do
         it 'processes the transfer' do
           expect(Transfers::Processor).to_not receive(:new)
           expect(subject.create.persisted?).to eq true
+        end
+
+        context 'with currently insufficient funds for the transfer' do
+          let(:account_balance) { 250 }
+
+          it 'creates the transfer' do
+            expect { subject.create }.to change { Transfer.count }.by(1)
+            expect(subject.errors).to eq []
+          end
+
+          it 'processes the transfer' do
+            expect(Transfers::Processor).to_not receive(:new)
+            expect(subject.create.persisted?).to eq true
+          end
         end
       end
     end

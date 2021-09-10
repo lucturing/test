@@ -65,6 +65,15 @@ module TransferrableValidations
         }
       end
     end
+    if try(:process_now) && amount_in_cents > from_balance_in_cents
+      @errors << {
+        field: 'amount_in_cents',
+        error:
+          "#{from.nickname} balance is #{
+            cents_to_dollars_string(from_balance_in_cents)
+          }, and not enough for this transfer."
+      }
+    end
   end
 
   def validate_process_on
@@ -85,5 +94,20 @@ module TransferrableValidations
     return false if obj.bypass_ach_limit? && obj.internal_ach?
 
     !obj.internal_book?
+  end
+
+  def from_balance_in_cents
+    @from_balance_in_cents ||=
+      if from.is_a?(Account)
+        Accounts::BalancePresenter.new(account: from).available_checking_balance
+      elsif from.is_a?(Subaccount)
+        from.balance_in_cents
+      else
+        0
+      end
+  end
+
+  def from
+    from_type.constantize.find_by(id: from_id)
   end
 end
