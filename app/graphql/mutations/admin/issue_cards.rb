@@ -18,13 +18,15 @@ module Mutations
 
         AdminLog.create(
           action: self.class.name,
-          params: { id: account_id },
+          params: {
+            id: account_id
+          },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser)
         )
 
-        account = Account.find_by(id: account_id)
+        account = ::Account.find_by(id: account_id)
 
         unless account.present?
           return(

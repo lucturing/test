@@ -96,7 +96,7 @@ describe Resolvers::Transactions do
     context 'filtering by nonexistent account ID' do
       it 'returns NUFFIN' do
         expect(
-          subject.resolve(account_id: Account.last.id + 10).map(&:id)
+          subject.resolve(account_id: ::Account.last.id + 10).map(&:id)
         ).to be_empty
       end
     end

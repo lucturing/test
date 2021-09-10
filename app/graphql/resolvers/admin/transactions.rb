@@ -9,11 +9,13 @@ module Resolvers
 
       argument :search,
                String,
-               required: false, description: 'Keyword to search the name by'
+               required: false,
+               description: 'Keyword to search the name by'
 
       argument :goal_id,
                ID,
-               required: false, description: 'Goal ID to filter transactions by'
+               required: false,
+               description: 'Goal ID to filter transactions by'
 
       type Types::AdminTransactionsPaginationType, null: true
 
@@ -41,7 +43,7 @@ module Resolvers
             nil
           end
 
-        account = Account.find(args[:account_id])
+        account = ::Account.find(args[:account_id])
         AdminLog.create(
           action: 'Resolvers::Admin::Transactions',
           params: args,
@@ -79,9 +81,9 @@ module Resolvers
 
         OpenStruct.new(
           transactions:
-            trans.order(display_date: :desc).paginate(
-              page: args[:page] || 1, per_page: PER_PAGE
-            ),
+            trans
+              .order(display_date: :desc)
+              .paginate(page: args[:page] || 1, per_page: PER_PAGE),
           page_count: (trans.count.to_f / PER_PAGE).ceil
         )
       end

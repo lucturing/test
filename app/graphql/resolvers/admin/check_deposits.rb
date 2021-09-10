@@ -15,17 +15,19 @@ module Resolvers
         end
         AdminLog.create(
           action: 'Resolvers::Admin::CheckDeposits',
-          params: { id: account_id },
+          params: {
+            id: account_id
+          },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser),
           conversation_id: context.dig(:log_params, :conversation_id)
         )
-        account = Account.find(account_id)
+        account = ::Account.find(account_id)
         check_deposits =
-          ::CheckDeposit.where(to: account).or(
-            ::CheckDeposit.where(to: account.goals)
-          )
+          ::CheckDeposit
+            .where(to: account)
+            .or(::CheckDeposit.where(to: account.goals))
 
         OpenStruct.new(
           check_deposits:

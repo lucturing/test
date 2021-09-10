@@ -20,7 +20,7 @@ module Resolvers
           )
         end
 
-        account = Account.find_by(tp_id: tp_id)
+        account = ::Account.find_by(tp_id: tp_id)
         client =
           Vault::Client.new(
             context: account&.bank_client || Vault::Client::TP_MISER_KEY
