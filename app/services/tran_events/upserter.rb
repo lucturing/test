@@ -15,12 +15,6 @@ module TranEvents
     end
 
     def process
-      unless account.tp_id == data.account_id
-        raise UpserterError.new(
-                "Provided account #{account.tp_id} doesnt match data account #{data.account_id}"
-              )
-      end
-
       # no need to do an update on it, data should be immutable
       return tran_event.tran if tran_event.persisted?
 
@@ -55,19 +49,22 @@ module TranEvents
       # new creation of this tran event. The following options
       # should _only_ be performed once, especially the clerance
       # routine as the amounts can change
-      if tran_event.external_type == TranEvent::HOLD_KEY
-        # Funds are currently under hold. Generate a pending transaction
-        @tx = Processors::Hold.new(tran_event: tran_event, data: data).process
-      elsif tran_event.external_type == TranEvent::RELEASE_KEY
-        # ignore this state. it does nothing pertitnent for us
-      else
-        # this is for release state. typical type is 'withdrawal' but it potentially could be others
-        @tx =
-          Processors::Clearance.new(tran_event: tran_event, data: data).process
-      end
-      tx
+
+      # the type processor should always return the transaction result
+      type_processor.new(tran_event: tran_event, data: data).process
     end
 
-    def pending; end
+    def type_processor
+      if tran_event.external_type == TranEvent::HOLD_KEY
+        # Funds are currently under hold. Generate a pending transaction
+        Processors::Hold
+      elsif tran_event.external_type == TranEvent::RELEASE_KEY
+        # Funds are being released. just connect the tran event to the existing transaction
+        Processors::HoldRelease
+      else
+        # this is for release state. typical type is 'withdrawal' but it potentially could be others
+        Processors::Clearance
+      end
+    end
   end
 end

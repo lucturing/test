@@ -16,8 +16,8 @@ module TranEvents
         return nil unless tx
 
         tx.update(
-          tp_id: tran_event.external_id
-          tp_type: tran_event.external_type
+          tp_id: tran_event.external_id,
+          tp_type: tran_event.external_type,
           pending: false
         )
 

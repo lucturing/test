@@ -13,7 +13,7 @@
 #  fingerprint              :string
 #  processed_at             :datetime
 #  related_transfer_ids     :text             default([]), not null, is an Array
-#  summary                  :string           not null
+#  summary                  :string
 #  type_source              :string
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
@@ -36,21 +36,16 @@
 #
 FactoryBot.define do
   factory :tran_event do
-    account_id { 1 }
-    account_balance_in_cents { 1 }
-    check_number { "MyString" }
-    desc { "MyString" }
-    fingerprint { "MyString" }
-    summary { "MyString" }
-    trace_id { "MyString" }
-    extended_timestamp { "2021-09-08 16:56:01" }
-    ach_id { "MyString" }
-    book_id { "MyString" }
-    billpay_payment_id { "MyString" }
-    check_id { "MyString" }
-    external_type { "MyString" }
-    wire_id { "MyString" }
-    external_id { "MyString" }
-    type_source { "MyString" }
+    account { create(:account) }
+    account_balance_in_cents { 10_000 }
+    amount_in_cents { 100 }
+    desc { 'some event' }
+    fingerprint { SecureRandom.hex }
+    summary { 'some event' }
+    trace_id { SecureRandom.hex }
+    extended_timestamp { Time.current }
+    external_type { 'hold' }
+    external_id { SecureRandom.hex }
+    date { Date.current }
   end
 end

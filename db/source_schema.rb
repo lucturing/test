@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_08_213142) do
+ActiveRecord::Schema.define(version: 2021_09_09_180433) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1543,7 +1543,7 @@ ActiveRecord::Schema.define(version: 2021_09_08_213142) do
     t.string "check_number"
     t.string "desc"
     t.string "fingerprint"
-    t.string "summary", null: false
+    t.string "summary"
     t.string "ach_id"
     t.string "book_id"
     t.string "billpay_payment_id"
