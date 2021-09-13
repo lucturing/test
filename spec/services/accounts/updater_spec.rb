@@ -64,12 +64,15 @@ RSpec.describe Accounts::Updater do
       allow_any_instance_of(Accounts::Holds).to receive(:refresh)
       allow_any_instance_of(Accounts::Balance).to receive(:fetch)
       allow_any_instance_of(CardEvents::Sync).to receive(:process)
-      sync = Transactions::Sync.new(account: account)
-      expect(sync).to receive(:process).with(
-        from: account.created_at.beginning_of_day - 5.days
-      )
+      sync =
+        Transactions::Sync.new(
+          account: account,
+          from: account.created_at.beginning_of_day - 5.days
+        )
+      expect(sync).to receive(:process)
       expect(Transactions::Sync).to receive(:new).with(
-        account: account
+        account: account,
+        from: subject.trans_sync_range_start
       ).and_return sync
       subject.process(force_refresh: false)
     end

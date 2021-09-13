@@ -77,6 +77,31 @@ RSpec.describe Transactions::Upserter do
       expect { subject.process }.to change(Tran, :count).by(1)
     end
 
+    it 'doesnt create a transaction if the amount is for 0.00' do
+      expect {
+        described_class.new(
+          data: {
+            ach_id: 'ach_1234567',
+            amount: '0.00',
+            balance: '256147.27',
+            check_id: 'ck-123',
+            check_number: '123',
+            date: '2017-11-27',
+            desc: 'EXT-XFER Sq. Nbr.: 123456',
+            fingerprint: '2k7vxetham4i1v3ceb5vs6',
+            id: 'mtx_113333abcd',
+            summary: 'ACME CORP VENDOR PMT',
+            type: 'charge',
+            wire: 'standard',
+            wire_id: 'wr-123',
+            billpay_payment_id: 'bp-123',
+            type_source: 'ach'
+          },
+          account: account
+        ).process
+      }.to_not change(Tran, :count)
+    end
+
     it 'updates the existing one if one is found with the same id except the name' do
       t = subject.process
       t.update(
