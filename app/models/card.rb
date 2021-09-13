@@ -70,6 +70,10 @@ class Card < ApplicationRecord
   before_create :set_color
   after_commit :instrument_update
 
+  def activated?
+    status == 'active'
+  end
+
   def instrument_update
     Notifications::Event.instrument(
       Notifications::Event::ACCOUNT_UPDATED,
