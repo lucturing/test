@@ -135,7 +135,9 @@ RSpec.describe Transfer, type: :model do
       expect { subject.update(from: cp) }.to change(ErrorLog, :count).by(1)
       error = ErrorLog.find_by(source: subject)
       expect(error.location).to eq 'Transfer#ensure_provider_is_set'
-      expect(error.message).to eq 'Transfer is trying to change providers'
+      expect(
+        error.message
+      ).to eq "Transfer #{subject.id} is trying to change providers"
       expect(error.data).to eq(
         {
           'id' => subject.id,

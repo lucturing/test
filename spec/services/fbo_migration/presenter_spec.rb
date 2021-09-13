@@ -188,7 +188,7 @@ RSpec.describe FboMigration::Presenter do
       context 'account has outstanding checks' do
         let!(:paysomeone_cashed) do
           create :bill_payment,
-                 context: :paysomeone,
+                 context: PaySomeone::Query::BILL_CONTEXT,
                  account: account,
                  creator: user,
                  from: account,
@@ -202,7 +202,7 @@ RSpec.describe FboMigration::Presenter do
         let!(:paysomeone_uncashed) do
           create :bill_payment,
                  amount_in_cents: 90_000,
-                 context: :paysomeone,
+                 context: PaySomeone::Query::BILL_CONTEXT,
                  account: account,
                  creator: user,
                  from: account,
@@ -481,7 +481,7 @@ RSpec.describe FboMigration::Presenter do
         let!(:paysomeone_uncashed) do
           create :bill_payment,
                  amount_in_cents: 20_000,
-                 context: :paysomeone,
+                 context: PaySomeone::Query::BILL_CONTEXT,
                  account: account,
                  creator: user,
                  from: account,
