@@ -553,6 +553,12 @@ describe Mutations::CreateComment do
         )
       end
 
+      before do
+        allow(SecureFiles::UserUpload).to receive(
+          :proxy_download_url
+        ) { |file_key:| "proxy/#{file_key}" }
+      end
+
       it 'should return the expected response', :aggregate_failures do
         expect { response }.to change(Comment, :count).by(1)
         expect(response.data['errors']).to eq nil
@@ -563,7 +569,7 @@ describe Mutations::CreateComment do
         expect(comment['createdAt']).to be_a String
         expect(comment['format']).to eq 'asset'
         expect(comment['asset']).to eq(
-          { 'type' => 'image', 'url' => 'dog.jpg' } # TODO: img proxy URL
+          { 'type' => 'image', 'url' => 'proxy/dog.jpg' }
         )
         expect(DateTime.parse(comment['createdAt']).to_date).to eq Date.current
         expect(comment['linkTarget']).to eq nil
