@@ -10,6 +10,7 @@ module FboMigration
         RedisMutex.with_lock(key) do
           update_fbo_migration do
             schedule_balance_transfer unless money_already_moved?
+            ensure_team_limited
           end
         end
         errors.blank?
@@ -26,6 +27,13 @@ module FboMigration
         false
       rescue ActiveRecord::RecordNotUnique
         true
+      end
+
+      def ensure_team_limited
+        FboMigration::Migrators::EnsureTeamLimited.new(
+          user: user,
+          from_account: from_account
+        ).process
       end
 
       def error_message(e = nil)
@@ -45,6 +53,7 @@ module FboMigration
         @balance_transfer ||=
           ::Transfers::Creator.new(
             data: {
+              account: from_account,
               amount_in_cents: funding_calculator.total_to_transfer,
               from_type: from_account.class.name,
               from_id: from_account.id,

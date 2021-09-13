@@ -21,12 +21,13 @@ module Mutations
           )
         end
 
-        account = Account.find_by(id: id)
+        account = ::Account.find_by(id: id)
 
         unless account
           return(
             OpenStruct.new(
-              account: nil, errors: [error_response('id', 'could not be found')]
+              account: nil,
+              errors: [error_response('id', 'could not be found')]
             )
           )
         end
@@ -37,7 +38,9 @@ module Mutations
 
         AdminLog.create(
           action: 'Mutations::Admin::MarkAccountClosed',
-          params: { id: id },
+          params: {
+            id: id
+          },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser)

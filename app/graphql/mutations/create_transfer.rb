@@ -4,7 +4,8 @@ module Mutations
 
     argument :amount_in_cents,
              Integer,
-             required: true, description: 'The amount of the transfer in cents'
+             required: true,
+             description: 'The amount of the transfer in cents'
     argument :from_type,
              Types::Enum::TransferrableTypesType,
              required: true,
@@ -79,7 +80,8 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            transfer: nil, errors: [error_response('user', 'must be signed in')]
+            transfer: nil,
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -115,7 +117,9 @@ module Mutations
         log_event(
           name: 'transfer-created',
           source: 'Mutations::CreateTransfer',
-          data: { id: xfer.id }
+          data: {
+            id: xfer.id
+          }
         )
         OpenStruct.new(transfer: xfer.reload, errors: [])
       else
@@ -127,14 +131,18 @@ module Mutations
         log_event(
           name: 'transfer-created-but-canceled',
           source: 'Mutations::CreateTransfer',
-          data: { id: xfer.id, errors: creator.errors.flatten }
+          data: {
+            id: xfer.id,
+            errors: creator.errors.flatten
+          }
         )
         OpenStruct.new(
           transfer: xfer.persisted? ? xfer.reload : xfer,
           errors:
-            creator.errors.flatten.map do |e|
-              error_response(e[:field], e[:error])
-            end
+            creator
+              .errors
+              .flatten
+              .map { |e| error_response(e[:field], e[:error]) }
         )
       end
     end

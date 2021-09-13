@@ -41,7 +41,7 @@ module Transfers
               source_ownership_overrider: source_ownership_overrider
             )
         )
-      @obj.account = @obj.involved_account
+      @obj.account = @obj.account || @obj.involved_account
     end
 
     def format_date(date)

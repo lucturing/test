@@ -24,7 +24,10 @@ module Mutations
       field :errors, [Types::ErrorType], null: true
 
       def resolve(
-        id:, possible_close_date: nil, closure_reason:, conversation_id: nil
+        id:,
+        possible_close_date: nil,
+        closure_reason:,
+        conversation_id: nil
       )
         unless current_admin
           return(
@@ -47,12 +50,13 @@ module Mutations
           browser: context.dig(:log_params, :browser)
         )
 
-        account = Account.find_by(id: id)
+        account = ::Account.find_by(id: id)
 
         unless account
           return(
             OpenStruct.new(
-              account: nil, errors: [error_response('id', 'could not be found')]
+              account: nil,
+              errors: [error_response('id', 'could not be found')]
             )
           )
         end
@@ -80,19 +84,25 @@ module Mutations
           end
         end
 
-        Accounts::Closer.new(
-          account: account,
-          by:
-            if conversation_id
-              Conversation.find(conversation_id).comments.order(:created_at)
-                .first.creator
-            else
-              current_admin
-            end
-        ).mark_pending_closure(
-          possible_close_date: possible_close_date,
-          closure_reason: closure_reason
-        )
+        Accounts::Closer
+          .new(
+            account: account,
+            by:
+              if conversation_id
+                Conversation
+                  .find(conversation_id)
+                  .comments
+                  .order(:created_at)
+                  .first
+                  .creator
+              else
+                current_admin
+              end
+          )
+          .mark_pending_closure(
+            possible_close_date: possible_close_date,
+            closure_reason: closure_reason
+          )
 
         OpenStruct.new(account: account.reload, errors: [])
       end

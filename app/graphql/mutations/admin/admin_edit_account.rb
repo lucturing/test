@@ -21,19 +21,22 @@ module Mutations
 
         AdminLog.create(
           action: self.class.name,
-          params: { id: id },
+          params: {
+            id: id
+          },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser),
           conversation_id: context.dig(:log_params, :conversation_id)
         )
 
-        account = Account.find_by(id: id)
+        account = ::Account.find_by(id: id)
 
         unless account.present?
           return(
             OpenStruct.new(
-              account: nil, errors: [error_response('id', 'could not be found')]
+              account: nil,
+              errors: [error_response('id', 'could not be found')]
             )
           )
         end
