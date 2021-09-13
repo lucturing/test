@@ -3,7 +3,15 @@ module Activity
     class CardOnItsWay < Activity::Base
       EVENT = 'account_card_on_its_way'
 
+      def account
+        @account ||= Account.find_by(id: meta['id'])
+      end
+
       def process
+        !account || account&.miser? ? handle_miser : handle_other
+      end
+
+      def handle_miser
         alert =
           Alert.create(
             user: user,
@@ -25,6 +33,10 @@ module Activity
         end
 
         CardMailer.sent(user: user).deliver
+      end
+
+      def handle_other
+        FboOptInMailer.account_open(user: user).deliver
       end
 
       def process_async

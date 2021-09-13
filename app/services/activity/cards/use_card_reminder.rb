@@ -3,7 +3,15 @@ module Activity
     class UseCardReminder < Activity::Base
       EVENT = 'use_card_reminder'
 
+      def card
+        @card ||= Card.find_by(id: meta['id'])
+      end
+
       def process
+        !card || card&.account&.miser? ? handle_miser : handle_other
+      end
+
+      def handle_miser
         title = 'Give your Zeta card some love 💚'
         body =
           'Using your Zeta 💳 is an easy way to simplify your joint expenses'
@@ -24,8 +32,15 @@ module Activity
           meta: meta.merge(grouping: 'overview', alert_id: alert.id),
           event: EVENT
         ).create
+
         # add the email to use their card
         CardMailer.use_card_reminder(user: user).deliver
+      end
+
+      def handle_other
+        unless card.activated?
+          FboOptInMailer.card_activation_reminder(user: user).deliver
+        end
       end
 
       def process_async

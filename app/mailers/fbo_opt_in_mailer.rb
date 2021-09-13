@@ -32,7 +32,7 @@ class FboOptInMailer < ApplicationMailer
         mailer: 'account_open'
       )
     end
-    headers['X-MC-Tags'] = 'fbo_account_open'
+    headers['X-MC-Tags'] = 'fbo_card_issued'
     mail(
       to: user.delivery_email,
       from: 'Team Zeta <no-reply@askzeta.com>',

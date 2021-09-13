@@ -73,7 +73,8 @@ module Cards
               user: user,
               event: 'account_card_on_its_way',
               meta: {
-                id: cir.account_id
+                id: cir.account_id,
+                card_id: @card.id
               }
             )
           end
