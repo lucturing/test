@@ -321,7 +321,7 @@ describe Mutations::CreateTransfer do
       it 'should return errors with no transactions' do
         xfer = response.data.dig('createTransfer', 'transfer')
         errors = response.data.dig('createTransfer', 'errors')
-        expect(xfer['id']).to_not eq nil
+        expect(xfer['id']).to eq nil
         expect(xfer['status']).to eq 'canceled'
         expect(xfer['transactions']).to be_empty
         expect(errors).to eq [
