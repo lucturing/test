@@ -17,7 +17,11 @@ module Resolvers
           current_user.main_account
         end
 
-      ::PaySomeone::Query.new(user: current_user, filter: filter).results
+      ::PaySomeone::Query.new(
+        user: current_user,
+        account: account,
+        filter: filter
+      ).results
     end
   end
 end

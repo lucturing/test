@@ -7,7 +7,7 @@ module Resolvers
 
       def resolve(account_id:)
         return Rule.none unless current_admin
-        account = Account.find_by(id: account_id)
+        account = ::Account.find_by(id: account_id)
 
         return Rule.none unless account
 

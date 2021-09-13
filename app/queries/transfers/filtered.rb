@@ -1,10 +1,11 @@
 module Transfers
   class Filtered
-    attr_reader :user, :filter
+    attr_reader :user, :filter, :account
 
-    def initialize(user:, filter:)
+    def initialize(user:, filter:, account: nil)
       @user = user
       @filter = filter
+      @account = account || user.accounts
     end
 
     def transfers
@@ -24,31 +25,39 @@ module Transfers
     end
 
     def unprocessed_future_xfers
-      Transfer.where(creator_id: user_ids, status: %w[hold pending processing])
+      Transfer.where(
+        account: account,
+        creator_id: user_ids,
+        status: %w[hold pending processing]
+      )
     end
 
     def incomplete_xfers
-      Transfer.where(creator_id: user_ids, status: 'sent').where(
-        transaction_appeared_at: nil
-      )
+      Transfer
+        .where(account: account, creator_id: user_ids, status: 'sent')
+        .where(transaction_appeared_at: nil)
     end
 
     def bank_hold_xfers
-      Transfer.where(creator_id: user_ids, status: 'sent').where(
-        'completion_estimate >= ?',
-        Time.now.utc
-      ).where.not(transaction_appeared_at: nil)
+      Transfer
+        .where(account: account, creator_id: user_ids, status: 'sent')
+        .where('completion_estimate >= ?', Time.now.utc)
+        .where.not(transaction_appeared_at: nil)
     end
 
     def completed_transfers
-      ::Transfer.where(
-        creator_id: user_ids, status: %w[canceled returned error]
-      ).or(
-        ::Transfer.where(creator_id: user_ids, status: 'sent').where(
-          'completion_estimate <= ?',
-          Time.now.utc
-        ).where.not(transaction_appeared_at: nil)
-      )
+      ::Transfer
+        .where(
+          account: account,
+          creator_id: user_ids,
+          status: %w[canceled returned error]
+        )
+        .or(
+          ::Transfer
+            .where(creator_id: user_ids, account: account, status: 'sent')
+            .where('completion_estimate <= ?', Time.now.utc)
+            .where.not(transaction_appeared_at: nil)
+        )
     end
 
     def current_and_future

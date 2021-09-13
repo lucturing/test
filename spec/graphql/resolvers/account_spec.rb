@@ -1,0 +1,100 @@
+require 'rails_helper'
+include GraphQL::TestHelpers
+
+describe Resolvers::Account do
+  let!(:account) { create(:account) }
+  let!(:user) { account.users.first }
+  let(:context) { { current_user: user } }
+  let(:subject) do
+    described_class.new(object: nil, context: context, field: nil)
+  end
+
+  describe '#resolve' do
+    context 'without an authenticated user' do
+      it 'returns an empty response' do
+        expect(
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(id: account.id)
+        ).to eq nil
+      end
+    end
+
+    context 'with an authenticated user' do
+      it 'returns the account if a user has access' do
+        expect(subject.resolve(id: account.id)).to eq account
+      end
+
+      it 'updates the balance on force refresh' do
+        expect_any_instance_of(Accounts::Updater).to receive(:process).with(
+          force_refresh: true,
+          balance_only: true
+        )
+        expect(Accounts::UpdaterJob).to receive(:perform_later).with(
+          account_id: account.id
+        )
+        subject.resolve(id: account.id, force_refresh: true)
+      end
+    end
+  end
+
+  describe 'integration' do
+    let(:query_string) { <<-GRAPHQL }
+        query account($id: ID!) {
+          account(id: $id) {
+            id
+            mask
+            balances {
+              totalBalance
+              savingsBalance
+              checkingBalance
+              availableCheckingBalance
+              billReserveTargetBalance
+              billReserveBalance
+            }
+            card {
+              id
+            }
+            virtualCards {
+              id
+            }
+            initiallyFundedAt
+            productName
+            bankClient
+          }
+        }
+      GRAPHQL
+
+    context 'account type' do
+      before do
+        allow_any_instance_of(Accounts::Balance).to receive(:fetch).and_return(
+          OpenStruct.new(available_balance: 0)
+        )
+      end
+
+      let(:response) do
+        query(query_string, variables: { id: account.id }, context: context)
+      end
+
+      it 'should return the expected response' do
+        expect(response.data['account']).to eq(
+          'id' => account.id.to_s,
+          'mask' => account.mask,
+          'balances' => {
+            'totalBalance' => 0,
+            'savingsBalance' => 0,
+            'checkingBalance' => 0,
+            'availableCheckingBalance' => 0,
+            'billReserveTargetBalance' => 0,
+            'billReserveBalance' => 0
+          },
+          'card' => nil,
+          'initiallyFundedAt' => account.initially_funded_at&.iso8601,
+          'productName' => account.account_application.product,
+          'bankClient' => account.bank_client,
+          'virtualCards' => []
+        )
+      end
+    end
+  end
+end

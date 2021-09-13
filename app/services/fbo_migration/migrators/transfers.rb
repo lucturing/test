@@ -12,7 +12,8 @@ module FboMigration
         @transfers ||=
           Transfer
             .where(creator: user, recurring_transfer_id: nil)
-            .where('process_on > ?', Date.current + 1.day)
+            .where('process_on >= ?', Date.current + 1.day)
+            .where(transaction_appeared_at: nil)
             .not_canceled
       end
 
@@ -59,6 +60,7 @@ module FboMigration
           skip_notifications: true,
           from: new_from,
           to: new_to,
+          account: xfer.account.migrated_to,
           idempotency_key: SecureRandom.hex
         )
 
