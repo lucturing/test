@@ -147,6 +147,13 @@ module Transactions
 
     def params
       name = data.summary.present? ? data.summary : data.desc
+      usable_type =
+        if account.miser?
+          data.type || 'purchase'
+        else
+          data.type == 'hold' ? 'card' : data.type || 'purchase'
+        end
+
       @params ||=
         {
           account: account,
@@ -164,7 +171,7 @@ module Transactions
           tp_book_id: data.book_id,
           tp_billpay_payment_id: data.billpay_payment_id,
           tp_check_id: data.check_id,
-          tp_type: data.type || 'purchase',
+          tp_type: usable_type,
           tp_wire_id: data.wire_id,
           tp_id: data.id,
           wire: data.wire,

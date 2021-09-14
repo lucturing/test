@@ -350,6 +350,7 @@ class Account < ApplicationRecord
       self.tp_locked = tp_data.locked if tp_data.locked != nil
       self.save
     end
+    Accounts::Updater.new(account: self).process(force_refresh: true)
   end
 
   def mark_first_transaction(transaction:)

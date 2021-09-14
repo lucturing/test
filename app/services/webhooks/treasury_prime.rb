@@ -38,6 +38,8 @@ module Webhooks
           # nothing atm
         elsif event == 'check.update'
           # nothing atm
+        elsif event == 'card_event.create'
+          Card.find_by(tp_id: obj_id).account
         elsif event == 'check_deposit.update'
           CheckDeposit.find_by(tp_id: obj_id)
         elsif event == 'counterparty.update'

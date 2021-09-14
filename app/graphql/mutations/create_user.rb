@@ -55,8 +55,9 @@ module Mutations
         existing_pfm = false
       end
 
-      pfm_user.sourced_from_specify = source_location unless pfm_user
-        .sourced_from_specify.present?
+      unless pfm_user.sourced_from_specify.present?
+        pfm_user.sourced_from_specify = source_location
+      end
 
       if pfm_user.save
         user = User.create(pfm_user_id: pfm_user.id)
