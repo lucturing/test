@@ -21,10 +21,9 @@ module ExternalAccounts
     def process
       wr = WebhookRecord.create(source: 'plaid', params: params)
       at =
-        PlaidApi::TokenExchanger.new.exchange_public_token(
-          public_token: params.public_token,
-          plaid_client: 'zeta'
-        )
+        PlaidApi::TokenExchanger
+          .new(keyset: 'zeta')
+          .exchange_public_token(public_token: params.public_token)
       obj.update(plaid_access_token: at, linked: true)
       obj
     end

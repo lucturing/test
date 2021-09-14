@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_14_182134) do
+ActiveRecord::Schema.define(version: 2021_09_09_180433) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1499,6 +1499,36 @@ ActiveRecord::Schema.define(version: 2021_09_14_182134) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["creator_id"], name: "index_teams_on_creator_id"
+  end
+
+  create_table "tran_events", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "trace_id"
+    t.date "date", null: false
+    t.datetime "extended_timestamp"
+    t.integer "account_balance_in_cents"
+    t.integer "amount_in_cents", null: false
+    t.string "check_number"
+    t.string "desc"
+    t.string "fingerprint"
+    t.string "summary"
+    t.string "ach_id"
+    t.string "book_id"
+    t.string "billpay_payment_id"
+    t.string "check_id"
+    t.string "external_type", null: false
+    t.string "wire_id"
+    t.string "external_id", null: false
+    t.string "type_source"
+    t.integer "tran_id"
+    t.text "related_transfer_ids", default: [], null: false, array: true
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "processed_at"
+    t.index ["account_id"], name: "index_tran_events_on_account_id"
+    t.index ["external_id"], name: "index_tran_events_on_external_id", unique: true
+    t.index ["trace_id"], name: "index_tran_events_on_trace_id"
+    t.index ["tran_id"], name: "index_tran_events_on_tran_id"
   end
 
   create_table "trans", force: :cascade do |t|

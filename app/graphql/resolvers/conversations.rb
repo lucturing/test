@@ -14,13 +14,21 @@ module Resolvers
       end
 
       if include_deleted
-        current_user.conversations.includes(:comments).order(
-          'comments.created_at DESC'
-        )
+        current_user
+          .conversations
+          .includes(:comments)
+          .order('comments.created_at DESC')
       else
-        ::Conversation.joins(:user_conversations).where(
-          user_conversations: { user_id: current_user.id, deleted_at: nil }
-        ).includes(:comments).order('comments.created_at DESC')
+        ::Conversation
+          .joins(:user_conversations)
+          .where(
+            user_conversations: {
+              user_id: current_user.id,
+              deleted_at: nil
+            }
+          )
+          .includes(:comments)
+          .order('comments.created_at DESC')
       end
     end
   end

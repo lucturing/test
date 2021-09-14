@@ -11,7 +11,8 @@ module Resolvers
 
       if source_type && source_id
         current_user.conversations.find_by(
-          source_type: source_type, source_id: source_id
+          source_type: source_type,
+          source_id: source_id
         )
       else
         current_user.conversations.find_by(id: id)

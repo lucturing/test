@@ -9,6 +9,8 @@ module Transactions
 
     # When changing, please update https://docs.google.com/drawings/d/1JixJl1VKCXUhvY-nptV4laYbiCno0_Bnl4JHR-9VVfw/edit
     def process
+      return if params[:amount_in_cents] == 0
+
       tx = Tran.find_by(account: account, tp_id: data.id)
       tx = tx ? update_existing(tx) : create
 

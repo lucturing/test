@@ -33,10 +33,25 @@ class Comment < ApplicationRecord
   belongs_to :conversation
   has_many :comment_read_receipts
 
+  enum format: { link: 'link', text: 'text', asset: 'asset' }
+  enum asset_type: {
+         image: 'image',
+         upload_in_progress: 'upload_in_progress',
+         upload_failed: 'upload_failed',
+         deleted: 'deleted'
+       }
+
   after_commit :instrument_create, on: :create
   after_commit :touch_conversation
   after_create :send_notifications
   before_save :store_stripped_body
+  before_validation :derive_format
+  after_find :derive_format
+
+  def asset_url
+    return if asset_key.blank?
+    SecureFiles::UserUpload.proxy_download_url(file_key: asset_key)
+  end
 
   def store_stripped_body
     self.stripped_body =
@@ -44,6 +59,19 @@ class Comment < ApplicationRecord
         .new(Redcarpet::Render::StripDown)
         .render(body)
         .gsub("\n", '')
+  end
+
+  def derive_format
+    assign_attributes(
+      format:
+        if link_target.present?
+          'link'
+        elsif asset_type.present? && asset_key.present?
+          'asset'
+        else
+          'text'
+        end
+    )
   end
 
   def instrument_create

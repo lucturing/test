@@ -58,9 +58,8 @@ module Accounts
     end
 
     def update_trans_data
-      ::Transactions::Sync
-        .new(account: account)
-        .process(from: trans_sync_range_start)
+      ::Transactions::Sync.new(account: account, from: trans_sync_range_start)
+        .process
     end
 
     def update_card_events
