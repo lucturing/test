@@ -24,6 +24,8 @@ module Transactions
 
       # handle card event matchup
       # figure out pending to posted conversion
+      # Detect funding transfer incoming
+
       update_account_timestamps
       trigger_webhooks
       handle_notifications

@@ -107,6 +107,26 @@ RSpec.describe FboMigration::SubaccountBalanceReplenisher do
     end
   end
 
+  describe '#unreplenished_subaccounts', :include_vault_client do
+    context 'account balance is sufficient to replenish all goals' do
+      it 'is empty' do
+        subject.process
+        expect(subject.unreplenished_subaccounts).to be_empty
+      end
+    end
+
+    context 'account balance is insufficient to replenish all goals' do
+      let(:tp_account_balance) { '425.00' }
+
+      it 'includes subaccounts that were not replenished' do
+        subject.process
+        expect(subject.unreplenished_subaccounts.map(&:nickname)).to eq(
+          ['Barn Remodel', 'Ringo Snacks', 'Bunny Food']
+        )
+      end
+    end
+  end
+
   describe '#process', :include_vault_client do
     context 'account balance is sufficient to replenish all goals' do
       it 'is successful' do

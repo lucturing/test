@@ -1,11 +1,11 @@
 module FboMigration
   class SubaccountBalanceReplenisher
-    attr_reader :account, :errors, :transfers
+    attr_reader :account, :errors, :replenished_subaccounts
 
     def initialize(account:)
       @account = account
       @errors = []
-      @transfers = []
+      @replenished_subaccounts = []
     end
 
     def process
@@ -14,14 +14,17 @@ module FboMigration
     end
 
     def all_subaccounts_replenished?
-      (transfers || []).count == subaccounts.count
+      replenished_subaccounts.count == subaccounts.count
+    end
+
+    def unreplenished_subaccounts
+      subaccounts - replenished_subaccounts
     end
 
     private
 
     def create_transfers_for_subaccounts
-      @transfers =
-        subaccounts.map { |sa| break unless create_replenishment_book_xfer(sa) }
+      subaccounts.map { |sa| break unless create_replenishment_book_xfer(sa) }
     end
 
     def subaccounts
@@ -58,7 +61,11 @@ module FboMigration
         )
         .tap do |creator|
           creator.create
-          errors << creator.errors.first if creator.errors.present?
+          if creator.errors.present?
+            errors << creator.errors.first
+          else
+            replenished_subaccounts << subaccount
+          end
         end
     end
   end
