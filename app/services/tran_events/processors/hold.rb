@@ -13,8 +13,10 @@ module TranEvents
         return tx if tx
 
         @tx =
-          Transactions::Upserter.new(account: tran_event.account, data: data)
-            .process
+          Transactions::Upserter.new(
+            account: tran_event.account,
+            data: data.merge
+          ).process
 
         if tx && tx.persisted?
           tx.update(pending: true)
