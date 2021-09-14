@@ -5,7 +5,7 @@
 #  id              :bigint           not null, primary key
 #  archived_at     :datetime
 #  content         :text             not null
-#  context         :string
+#  context         :string           not null
 #  delivered_at    :datetime
 #  direction       :string           not null
 #  from            :string           not null

@@ -6,6 +6,7 @@ module Mutations
       argument :to, ID, required: false
       argument :subject, String, required: true
       argument :content, String, required: true
+      argument :context, String, required: true
       argument :conversation_id, ID, required: false
       argument :include_chat_history, Boolean, required: false
       argument :include_sender, Boolean, required: false
@@ -19,12 +20,12 @@ module Mutations
         to: CxEmail::DEFAULT_TO,
         subject:,
         content:,
+        context:,
         conversation_id: nil,
         include_chat_history: false,
         include_sender: true,
         root_email_id: nil,
-        attachments: [],
-        context: nil,
+        attachments: []
       )
         unless current_admin
           return(
@@ -65,10 +66,11 @@ module Mutations
 
         email =
           CxEmail.create(
-            to: to,
+            to: CxEmail::DEFAULT_TO,
             from: CxEmail::DEFAULT_FROM,
             subject: subject,
             content: sendable_content,
+            context: context,
             conversation_id: conversation&.id,
             sender: current_admin,
             direction: 'outbound',
@@ -79,7 +81,9 @@ module Mutations
         if email.persisted?
           attachments.map do |attachment|
             SecureFiles::CxUploader.new(
-              file: attachment, creator: current_admin, cx_email: email
+              file: attachment,
+              creator: current_admin,
+              cx_email: email
             ).process
           end
           email.reload
@@ -87,7 +91,10 @@ module Mutations
 
           AdminLog.create(
             action: 'Mutations::Admin::CreateCxEmail',
-            params: { to: to, cx_email_id: email.id },
+            params: {
+              to: to,
+              cx_email_id: email.id
+            },
             admin: current_admin,
             ip_address: context.dig(:log_params, :ip_address),
             browser: context.dig(:log_params, :browser),
