@@ -16,7 +16,7 @@ RSpec.describe SecureFiles::UserUpload do
     end
     let(:encoded_s3_url) { 'czM6Ly9idWNrZXQv/ZG9nLnBuZw' }
     let(:path) do
-      "resize:fit:1000:1000/strip_metadata:true/#{encoded_s3_url}.png"
+      "resize:fit:200:300/strip_metadata:true/#{encoded_s3_url}.png"
     end
     let(:signature) do
       Base64
