@@ -117,7 +117,8 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
             account_id: 'tp-account-id',
             account_number: '12345678910',
             name: 'Bananas McClane',
-            available_balance: 0,
+            available_balance:
+              defined?(tp_account_balance) ? tp_account_balance : 0,
             funded: false,
             locked: false,
             account_type: 'joint-checking',

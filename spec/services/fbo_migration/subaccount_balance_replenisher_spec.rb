@@ -21,6 +21,13 @@ RSpec.describe FboMigration::SubaccountBalanceReplenisher do
       ),
       create(
         :goal,
+        nickname: 'Ringo Snacks',
+        account: miser_account,
+        archived_at: 2.days.ago,
+        balance_in_cents_at_close: 75_00
+      ),
+      create(
+        :goal,
         nickname: 'Bunny Food',
         account: miser_account,
         archived_at: 2.days.ago,
@@ -58,9 +65,15 @@ RSpec.describe FboMigration::SubaccountBalanceReplenisher do
       ),
       create(
         :goal,
-        nickname: 'Bunny Food',
+        nickname: 'Ringo Snacks',
         account: fbo_account,
         migrated_from: old_goals.third
+      ),
+      create(
+        :goal,
+        nickname: 'Bunny Food',
+        account: fbo_account,
+        migrated_from: old_goals.fourth
       )
     ]
   end
@@ -72,30 +85,95 @@ RSpec.describe FboMigration::SubaccountBalanceReplenisher do
            migrated_from: miser_account
   end
 
-  let(:account_balance) { 100_000 }
+  let(:tp_account_balance) { '1000.00' }
 
   subject { described_class.new(account: fbo_account) }
-  before do
-    allow(Accounts::BalancePresenter).to receive(:new)
-      .with(account: fbo_account)
-      .and_return(double(available_checking_balance: account_balance))
+
+  describe '#all_subaccounts_replenished?', :include_vault_client do
+    context 'account balance is sufficient to replenish all goals' do
+      it 'is true' do
+        subject.process
+        expect(subject.all_subaccounts_replenished?).to be true
+      end
+    end
+
+    context 'account balance is insufficient to replenish all goals' do
+      let(:tp_account_balance) { '100.00' }
+
+      it 'is false' do
+        subject.process
+        expect(subject.all_subaccounts_replenished?).to be false
+      end
+    end
   end
 
-  describe '#process' do
+  describe '#process', :include_vault_client do
     context 'account balance is sufficient to replenish all goals' do
       it 'is successful' do
         expect(subject.process).to be true
       end
 
       it 'creates a book transfer from the account to each goal' do
-        binding.pry
-        expect { subject.process }.to(change { Transfer.zeta_book.count }.by(3))
+        expect { subject.process }.to(change { Transfer.zeta_book.count }.by(4))
       end
-      it 'does not attempt to replenish deactivated goals'
+
+      it 'does not attempt to replenish new goals' do
+        subject.process
+        balances =
+          new_goals.each_with_object({}) do |g, memo|
+            memo[g.nickname] = g.balance_in_cents
+          end
+
+        expect(balances).to eq(
+          'I Want a Pony' => 400_00,
+          'Barn Remodel' => 200_00,
+          'Ringo Snacks' => 75_00,
+          'Bunny Food' => 50_00,
+          'Saddle' => 0
+        )
+      end
     end
 
-    context 'account balance is not sufficient to replenish all goals'
-    context 'account does not have a migrated_from record'
-    context 'account does not have subaccounts'
+    context 'account balance is not sufficient balance to replenish all goals' do
+      let(:tp_account_balance) { '650.00' }
+
+      it 'creates a book transfer from the account to each goal that can be funded' do
+        expect { subject.process }.to(change { Transfer.zeta_book.count }.by(2))
+      end
+
+      it 'replenishes goals with highest former balance first' do
+        subject.process
+        balances =
+          new_goals.each_with_object({}) do |g, memo|
+            memo[g.nickname] = g.balance_in_cents
+          end
+
+        expect(balances).to eq(
+          'I Want a Pony' => 400_00,
+          'Barn Remodel' => 200_00,
+          'Ringo Snacks' => 0,
+          'Bunny Food' => 0,
+          'Saddle' => 0
+        )
+      end
+    end
+
+    context 'account does not have a migrated_from record' do
+      let(:old_goals) { [] }
+      let!(:miser_account) { nil }
+
+      it 'does not change subaccount balances' do
+        expect { subject.process }.to_not(
+          change { new_goals.map(&:balance_in_cents) }
+        )
+      end
+    end
+
+    context 'account does not have subaccounts' do
+      let(:new_goals) { [] }
+      it 'does not make transfers' do
+        expect { subject.process }.to_not(change { Transfer.count })
+      end
+    end
   end
 end
