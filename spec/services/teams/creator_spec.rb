@@ -28,6 +28,23 @@ RSpec.describe Teams::Creator do
       expect(subject.result.members).to contain_exactly(*account.users)
     end
 
+    it 'adds default team IDs to users if blank' do
+      subject.create
+      expect(subject.result.members.map(&:preferences)).to contain_exactly(
+        { 'defaultTeamId' => subject.result.id },
+        { 'defaultTeamId' => subject.result.id }
+      )
+    end
+
+    it 'does not add default team IDs to users if existing' do
+      user.update!(preferences: { 'defaultTeamId' => 100 })
+      subject.create
+      expect(subject.result.members.map(&:preferences)).to contain_exactly(
+        { 'defaultTeamId' => 100 },
+        { 'defaultTeamId' => subject.result.id }
+      )
+    end
+
     it 'adds accounts to team' do
       subject.create
       expect(subject.result.accounts).to contain_exactly(account)
