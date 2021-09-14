@@ -23,7 +23,8 @@ module Mutations
         include_chat_history: false,
         include_sender: true,
         root_email_id: nil,
-        attachments: []
+        attachments: [],
+        context: nil,
       )
         unless current_admin
           return(
@@ -64,7 +65,7 @@ module Mutations
 
         email =
           CxEmail.create(
-            to: CxEmail::DEFAULT_TO,
+            to: to,
             from: CxEmail::DEFAULT_FROM,
             subject: subject,
             content: sendable_content,
