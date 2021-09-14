@@ -49,15 +49,15 @@ class Conversation < ApplicationRecord
   LOCKED_SUBJECT = 'LOCKED ACCOUNT'
 
   enum status: {
-         read: 'read',
-         unread: 'unread',
+         :read => 'read',
+         :unread => 'unread',
          'in progress unread' => 'in progress unread',
          'waiting on cx' => 'waiting on cx',
          'waiting on plaid' => 'waiting on plaid',
          'waiting on prod' => 'waiting on prod',
          'waiting on user' => 'waiting on user',
          'waiting on lendingclub' => 'waiting on lendingclub',
-         closed: 'closed'
+         :closed => 'closed'
        }
 
   belongs_to :source, polymorphic: true, optional: true
@@ -90,11 +90,14 @@ class Conversation < ApplicationRecord
   end
 
   def stringified_chat_log
-    comments.order(created_at: :asc).map do |comment|
-      "#{
-        comment.created_at.in_time_zone(RADIUS_TZ).strftime('%m/%d/%Y %r %z')
-      }\n#{comment.creator.full_name}: #{comment.body}"
-    end.join("\n\n")
+    comments
+      .order(created_at: :asc)
+      .map do |comment|
+        "#{
+          comment.created_at.in_time_zone(RADIUS_TZ).strftime('%m/%d/%Y %r %z')
+        }\n#{comment.creator.full_name}: #{comment.body}"
+      end
+      .join("\n\n")
   end
 
   def first_email
