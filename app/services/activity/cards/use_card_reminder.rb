@@ -22,7 +22,8 @@ module Activity
             title: title,
             subtitle: body,
             event: EVENT,
-            meta: meta.merge(grouping: 'overview')
+            meta: meta.merge(grouping: 'overview'),
+            team: card.account&.team
           )
 
         PushNotifications::Creator.new(

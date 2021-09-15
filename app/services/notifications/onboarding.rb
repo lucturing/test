@@ -9,7 +9,10 @@ module Notifications
           ActivityEvent.create(
             user: user,
             event: Activity::Users::PartnerClaimed::EVENT,
-            meta: { async: true }
+            meta: {
+              async: true,
+              id: account.id
+            }
           )
         end
       end
@@ -18,7 +21,10 @@ module Notifications
         ActivityEvent.create(
           event: Activity::Accounts::Approved::EVENT,
           user: user,
-          meta: { async: true }
+          meta: {
+            async: true,
+            id: account.id
+          }
         )
       end
 
@@ -26,25 +32,38 @@ module Notifications
         ActivityEvent.create(
           user: user,
           event: Activity::Goals::CreateFirstGoal::EVENT,
-          meta: { async: true }
+          meta: {
+            async: true,
+            id: account.id
+          }
         )
       end
 
-      Activity::ScheduleJob.set(wait: 1.day).perform_later(
-        event_name: Activity::Accounts::SetBillReserveReminder::EVENT,
-        user_id: user.id
-      )
+      Activity::ScheduleJob
+        .set(wait: 1.day)
+        .perform_later(
+          event_name: Activity::Accounts::SetBillReserveReminder::EVENT,
+          user_id: user.id,
+          meta: {
+            id: account.id
+          }
+        )
     end
 
     subscribe to: Notifications::Event::FIRST_DEPOSIT_PROCESSED do |payload|
       user = payload.user
+      account = payload.account
 
       unless has_been_notified?(
                user,
                Activity::Transfers::FirstDepositProcessed::EVENT
              )
         ActivityEvent.create(
-          event: Activity::Transfers::FirstDepositProcessed::EVENT, user: user
+          event: Activity::Transfers::FirstDepositProcessed::EVENT,
+          user: user,
+          meta: {
+            id: account.id
+          }
         )
       end
     end

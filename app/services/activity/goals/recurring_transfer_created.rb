@@ -26,7 +26,8 @@ module Activity
               } goal.",
             event: EVENT,
             meta: meta.merge(grouping: 'goals'),
-            source: goal
+            source: goal,
+            team: goal.account.team
           )
         if user.push_partner_alerts
           title = "#{rt.creator.first_name} set up an auto-save 🏦"

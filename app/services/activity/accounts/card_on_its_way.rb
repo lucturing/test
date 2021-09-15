@@ -18,7 +18,8 @@ module Activity
             title: title,
             subtitle: body,
             event: EVENT,
-            expires_at: 5.days.from_now
+            expires_at: 5.days.from_now,
+            team: account&.team
           )
 
         if user.device_tokens.active.present?

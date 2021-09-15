@@ -16,7 +16,8 @@ module Activity
             subtitle:
               "We'll let both of you know when it arrives (usually around 3 business days)",
             event: EVENT,
-            expires_at: 5.days.from_now
+            expires_at: 5.days.from_now,
+            team: deposit.account.team
           )
 
         if user.push_partner_alerts

@@ -71,7 +71,7 @@ module Cards
           unless cir.skip_notifications?
             ActivityEvent.create(
               user: user,
-              event: 'account_card_on_its_way',
+              event: Activity::Accounts::CardOnItsWay::EVENT,
               meta: {
                 id: cir.account_id,
                 card_id: @card.id

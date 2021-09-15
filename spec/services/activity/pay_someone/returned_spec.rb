@@ -2,11 +2,20 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::PaySomeone::Returned do
-  let(:user) { create :user, :with_account, :with_partner }
-  let(:account) { user.accounts.first }
+  let(:user_team) { create(:team) }
+  let(:account) { create(:account, :miser) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
+  let!(:user) { account.users.first }
+  let!(:rel) do
+    Relationship.create_couple(user: user, partner: account.users.last)
+  end
   let(:event) do
     create :activity_event,
-           user: user, meta: event_meta, event: described_class::EVENT
+           user: user,
+           meta: event_meta,
+           event: described_class::EVENT
   end
   let(:subject) { described_class.new(activity_event: event) }
 
@@ -16,7 +25,9 @@ RSpec.describe Activity::PaySomeone::Returned do
     context 'payment was sent via check' do
       let(:bill_counterparty) do
         create :bill_counterparty,
-               account: account, creator: user, name: 'Shrimp Shoppe'
+               account: account,
+               creator: user,
+               name: 'Shrimp Shoppe'
       end
 
       let(:bill_payment) do
@@ -35,6 +46,7 @@ RSpec.describe Activity::PaySomeone::Returned do
         let(:body) { 'The payment you sent was returned.' }
         let(:meta) { event.meta.merge(grouping: 'move_money') }
         let(:source) { bill_payment }
+        let(:team) { user_team }
       end
 
       it_behaves_like 'an activity that creates a push notification' do
@@ -67,6 +79,7 @@ RSpec.describe Activity::PaySomeone::Returned do
         let(:body) { 'The payment you sent was returned.' }
         let(:meta) { event.meta.merge(grouping: 'move_money') }
         let(:source) { transfer }
+        let(:team) { user_team }
       end
 
       it_behaves_like 'an activity that creates a push notification' do

@@ -2,7 +2,11 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Transfers::FirstDepositPosted do
+  let(:user_team) { create(:team) }
   let(:account) { create(:account) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
   let!(:user) { account.users.first }
   let!(:transfer) do
     create :transfer,
@@ -14,7 +18,11 @@ RSpec.describe Activity::Transfers::FirstDepositPosted do
 
   let(:event) do
     ActivityEvent.new(
-      user: user, event: described_class::EVENT, meta: { id: transfer.id }
+      user: user,
+      event: described_class::EVENT,
+      meta: {
+        id: transfer.id
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -34,6 +42,7 @@ RSpec.describe Activity::Transfers::FirstDepositPosted do
       end
       let(:source) { transfer }
       let(:meta) { event.meta }
+      let(:team) { user_team }
     end
 
     it_behaves_like 'an activity that creates a push notification' do

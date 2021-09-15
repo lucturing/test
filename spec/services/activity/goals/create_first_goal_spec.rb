@@ -4,10 +4,20 @@ require 'support/shared_examples/an_activity'
 RSpec.describe Activity::Goals::CreateFirstGoal do
   include ActiveJob::TestHelper
 
-  let(:user) { create :user, :with_account, team_name: 'Aardvark' }
+  let(:user_team) { create(:team, name: 'Aardvark') }
+  let(:account) { create(:account, :miser) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
+  let!(:user) { account.users.first }
 
   let(:event) do
-    build :activity_event, user: user, event: described_class::EVENT
+    build :activity_event,
+          user: user,
+          event: described_class::EVENT,
+          meta: {
+            id: account.id
+          }
   end
 
   let(:subject) { described_class.new(activity_event: event) }
@@ -39,7 +49,8 @@ RSpec.describe Activity::Goals::CreateFirstGoal do
 
     context 'if the user doesnt have a matching alert for this goal already' do
       it_behaves_like 'an activity that creates an alert' do
-        let(:meta) { { grouping: 'transaction' } }
+        let(:meta) { { :grouping => 'transaction', 'id' => account.id } }
+        let(:team) { user_team }
       end
 
       it_behaves_like 'an activity that schedules a push notification' do

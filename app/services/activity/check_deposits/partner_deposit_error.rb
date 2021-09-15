@@ -17,7 +17,8 @@ module Activity
             subtitle: body,
             event: EVENT,
             source: deposit,
-            meta: meta.merge(grouping: 'check_deposit')
+            meta: meta.merge(grouping: 'check_deposit'),
+            team: deposit.account.team
           )
 
         PushNotifications::Creator.new(

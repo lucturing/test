@@ -1,15 +1,20 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Accounts::LowBalanceUpdate do
-  let(:account) { create(:account) }
+  let(:user_team) { create(:team) }
+  let(:account) { create(:account, :miser) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
   let!(:user) { account.users.first }
   let(:event) do
     ActivityEvent.new(
       user: user,
       event: 'low_balance_update',
       meta: {
-        account_id: account.id,
-        balance: -120
+        id: account.id,
+        balance: -120,
+        id: account.id
       }
     )
   end
@@ -49,7 +54,7 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
         body: expected_body,
         event: described_class::EVENT,
         meta: {
-          'account_id' => account.id,
+          'id' => account.id,
           'balance' => -120,
           :grouping => 'move_money',
           :alert_id => alert.id
@@ -64,7 +69,8 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
         user: user,
         title: expected_title,
         subtitle: expected_body,
-        event: described_class::EVENT
+        event: described_class::EVENT,
+        team: user_team
       ).and_return alert
       expect(PushNotifications::Creator).to receive(:new).and_return creator
       subject.process

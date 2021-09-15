@@ -2,8 +2,12 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Goals::TargetReached do
-  let(:account) { create(:account) }
-  let(:user) { account.users.first }
+  let(:user_team) { create(:team) }
+  let(:account) { create(:account, :miser) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
+  let!(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let!(:goal) do
@@ -27,7 +31,9 @@ RSpec.describe Activity::Goals::TargetReached do
   let(:tx) do
     create(
       :tran,
-      account: account, amount_in_cents: 24_000, transfer_id: transfer.id
+      account: account,
+      amount_in_cents: 24_000,
+      transfer_id: transfer.id
     )
   end
   let!(:li) do
@@ -41,7 +47,11 @@ RSpec.describe Activity::Goals::TargetReached do
   end
   let(:event) do
     ActivityEvent.new(
-      user: user, event: 'goal_target_reached', meta: { id: goal.id }
+      user: user,
+      event: 'goal_target_reached',
+      meta: {
+        id: goal.id
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -56,6 +66,7 @@ RSpec.describe Activity::Goals::TargetReached do
       it_behaves_like 'an activity that creates an alert' do
         let(:meta) { event.meta }
         let(:source) { goal }
+        let(:team) { user_team }
       end
     end
 
@@ -68,13 +79,14 @@ RSpec.describe Activity::Goals::TargetReached do
         let(:body) do
           "You deposited $240.00 to Save Cash which means you've reached your goal!"
         end
+        let(:team) { user_team }
       end
     end
 
     it_behaves_like 'an activity that creates a push notification' do
       let(:body) { "You and #{user.partner&.first_name} reached your goal!" }
       let(:meta) do
-        event.meta.merge('grouping' => 'goal_complete', alert_id: alert.id)
+        event.meta.merge('grouping' => 'goal_complete', :alert_id => alert.id)
       end
       let(:priority) { 'high' }
     end
@@ -96,6 +108,7 @@ RSpec.describe Activity::Goals::TargetReached do
         let(:meta) { event.meta }
         let(:source) { goal }
         let(:body) { 'You and Kevin have reached your Save Cash goal!' }
+        let(:team) { user_team }
       end
     end
 
@@ -106,6 +119,7 @@ RSpec.describe Activity::Goals::TargetReached do
         let(:body) do
           "You deposited $240.00 to Save Cash which means you've reached your goal!"
         end
+        let(:team) { user_team }
       end
     end
 
@@ -118,6 +132,7 @@ RSpec.describe Activity::Goals::TargetReached do
         let(:body) do
           "Kevin deposited $240.00 to Save Cash which means you've reached your goal!"
         end
+        let(:team) { user_team }
       end
     end
   end
