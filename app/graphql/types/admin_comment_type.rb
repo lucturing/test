@@ -13,4 +13,9 @@ class Types::AdminCommentType < Types::BaseObject
   field :source_type, String, null: true
   field :conversation, Types::ConversationType, null: true
   field :comment_read_receipts, [Types::CommentReadReceiptType], null: true
+
+  field :asset, Asset, null: true
+  def asset
+    OpenStruct.new(url: @object&.asset_url, type: @object&.asset_type)
+  end
 end
