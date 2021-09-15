@@ -1,4 +1,4 @@
-module Mailers
+module Users
   class FboDirectDepositReminderJob < ActiveJob::Base
     queue_as :low
 
