@@ -241,6 +241,10 @@ class Admin::MailController < AdminController
         FboOptInMailer.card_activation_reminder(
           user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio')
         )
+      elsif params[:t] == 'fbo_last_chance_notice'
+        FboOptInMailer.last_chance_notice(
+          user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio')
+        )
       elsif params[:t] == 'payment_digest'
         PaysomeoneMailer.digest(
           digest:

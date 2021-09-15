@@ -170,4 +170,27 @@ class FboOptInMailer < ApplicationMailer
       subject: 'Zeta Joint Cards Upgrade Checklist'
     )
   end
+
+  def last_chance_notice(user:)
+    @user = user
+    @cta_url =
+      "https://#{
+        ENV['SERVER_ENV'] == 'production' ? 'card' : 'card-preprod'
+      }.askzeta.com/opt-in-reminder"
+
+    if user.persisted? && user.is_a?(User)
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: 'last_chance'
+      )
+    end
+    headers['X-MC-Tags'] = 'fbo_last_chance_notice'
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <no-reply@askzeta.com>',
+      subject: 'Last Chance Notice: Account Opt In Required'
+    )
+  end
 end
