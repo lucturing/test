@@ -52,6 +52,7 @@ module Notifications
 
     subscribe to: Notifications::Event::FIRST_DEPOSIT_PROCESSED do |payload|
       user = payload.user
+      account = payload.account
 
       unless has_been_notified?(
                user,

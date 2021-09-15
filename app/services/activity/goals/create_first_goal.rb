@@ -14,7 +14,7 @@ module Activity
 
         title = 'Better Together ❤️'
         body =
-          "You can set up your first Team #{account.team&.name} shared goal now."
+          "You can set up your first Team #{account&.team&.name} shared goal now."
 
         alert =
           Alert.create(
