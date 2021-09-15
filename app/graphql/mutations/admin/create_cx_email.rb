@@ -66,7 +66,7 @@ module Mutations
 
         email =
           CxEmail.create(
-            to: CxEmail::DEFAULT_TO,
+            to: to,
             from: CxEmail::DEFAULT_FROM,
             subject: subject,
             content: sendable_content,
