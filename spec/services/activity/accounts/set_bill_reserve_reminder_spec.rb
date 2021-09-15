@@ -2,10 +2,21 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Accounts::SetBillReserveReminder do
-  let(:account) { create(:account) }
-  let(:user) { account.users.first }
+  let(:user_team) { create(:team) }
+  let(:account) { create(:account, :miser) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
+  let!(:user) { account.users.first }
+
   let(:event) do
-    ActivityEvent.new(user: user, event: 'set_bill_reserve_reminder')
+    ActivityEvent.new(
+      user: user,
+      event: 'set_bill_reserve_reminder',
+      meta: {
+        id: account.id
+      }
+    )
   end
   let(:subject) { described_class.new(activity_event: event) }
 
@@ -19,14 +30,21 @@ RSpec.describe Activity::Accounts::SetBillReserveReminder do
     it_behaves_like 'an activity that creates an alert' do
       let(:title) { '💡 Zeta Insider Tip: Let’s Prep' }
       let(:body) { 'Get ahead of the game and set up your Bill Reserve now' }
-      let(:meta) { { grouping: 'bill_reserve' } }
+      let(:meta) { { :grouping => 'bill_reserve', 'id' => account.id } }
+      let(:team) { user_team }
     end
 
     context 'presents a different greeting depending on the day' do
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { '💡 Zeta Insider Tip: Let’s Prep' }
         let(:body) { 'Get ahead of the game and set up your Bill Reserve now' }
-        let(:meta) { { grouping: 'bill_reserve', alert_id: alert.id } }
+        let(:meta) do
+          {
+            :grouping => 'bill_reserve',
+            :alert_id => alert.id,
+            'id' => account.id
+          }
+        end
       end
     end
   end

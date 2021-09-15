@@ -29,16 +29,22 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
           user: user,
           title: 'Fund your account',
           subtitle: 'Tap here to get started funding your Zeta account',
-          event: 'account_not_yet_funded'
+          event: 'account_not_yet_funded',
+          team: nil
         ).and_return alert
 
-        expect(PushNotifications::Creator).to receive(:new).with(
-          user: user,
-          title: 'Fund your account',
-          body: 'Tap here to get started funding your Zeta account',
-          event: 'account_not_yet_funded',
-          meta: { grouping: 'overview', alert_id: alert.id }
-        ).and_return(push_creator)
+        expect(PushNotifications::Creator).to receive(:new)
+          .with(
+            user: user,
+            title: 'Fund your account',
+            body: 'Tap here to get started funding your Zeta account',
+            event: 'account_not_yet_funded',
+            meta: {
+              grouping: 'overview',
+              alert_id: alert.id
+            }
+          )
+          .and_return(push_creator)
 
         expect(push_creator).to receive(:create)
         subject.process
@@ -53,16 +59,22 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
           user: user,
           title: 'Ready To Take the Plunge Together? 💚',
           subtitle: 'Fund your Zeta account to get your Joint Cards.',
-          event: 'account_not_yet_funded'
+          event: 'account_not_yet_funded',
+          team: nil
         ).and_return alert
 
-        expect(PushNotifications::Creator).to receive(:new).with(
-          user: user,
-          title: 'Ready To Take the Plunge Together? 💚',
-          body: 'Fund your Zeta account to get your Joint Cards.',
-          event: 'account_not_yet_funded',
-          meta: { grouping: 'overview', alert_id: alert.id }
-        ).and_return(push_creator)
+        expect(PushNotifications::Creator).to receive(:new)
+          .with(
+            user: user,
+            title: 'Ready To Take the Plunge Together? 💚',
+            body: 'Fund your Zeta account to get your Joint Cards.',
+            event: 'account_not_yet_funded',
+            meta: {
+              grouping: 'overview',
+              alert_id: alert.id
+            }
+          )
+          .and_return(push_creator)
 
         expect(push_creator).to receive(:create)
         subject.process
@@ -77,16 +89,22 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
           user: user,
           title: 'You’re almost there...',
           subtitle: 'Tap to fund your Zeta Joint account',
-          event: 'account_not_yet_funded'
+          event: 'account_not_yet_funded',
+          team: nil
         ).and_return alert
 
-        expect(PushNotifications::Creator).to receive(:new).with(
-          user: user,
-          title: 'You’re almost there...',
-          body: 'Tap to fund your Zeta Joint account',
-          event: 'account_not_yet_funded',
-          meta: { grouping: 'overview', alert_id: alert.id }
-        ).and_return(push_creator)
+        expect(PushNotifications::Creator).to receive(:new)
+          .with(
+            user: user,
+            title: 'You’re almost there...',
+            body: 'Tap to fund your Zeta Joint account',
+            event: 'account_not_yet_funded',
+            meta: {
+              grouping: 'overview',
+              alert_id: alert.id
+            }
+          )
+          .and_return(push_creator)
 
         expect(push_creator).to receive(:create)
         subject.process
@@ -101,16 +119,22 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
           user: user,
           title: 'Don’t miss out on the full experience:',
           subtitle: 'Fund your account and get your Zeta Joint Cards',
-          event: 'account_not_yet_funded'
+          event: 'account_not_yet_funded',
+          team: nil
         ).and_return alert
 
-        expect(PushNotifications::Creator).to receive(:new).with(
-          user: user,
-          title: 'Don’t miss out on the full experience:',
-          body: 'Fund your account and get your Zeta Joint Cards',
-          event: 'account_not_yet_funded',
-          meta: { grouping: 'overview', alert_id: alert.id }
-        ).and_return(push_creator)
+        expect(PushNotifications::Creator).to receive(:new)
+          .with(
+            user: user,
+            title: 'Don’t miss out on the full experience:',
+            body: 'Fund your account and get your Zeta Joint Cards',
+            event: 'account_not_yet_funded',
+            meta: {
+              grouping: 'overview',
+              alert_id: alert.id
+            }
+          )
+          .and_return(push_creator)
 
         expect(push_creator).to receive(:create)
         subject.process

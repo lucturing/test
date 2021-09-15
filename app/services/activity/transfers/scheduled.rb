@@ -27,7 +27,8 @@ module Activity
             subtitle: body,
             event: event,
             source: transfer,
-            meta: meta.merge(grouping: 'transfers')
+            meta: meta.merge(grouping: 'transfers'),
+            team: transfer.account.team
           )
 
         PushNotifications::Creator.new(

@@ -5,6 +5,10 @@ module Activity
       include ApplicationHelper
       include Activity::Concerns::LimitedSend
 
+      def account
+        @account ||= user.accounts.find_by(id: meta['id'])
+      end
+
       def process
         limit_send do
           alert =
@@ -12,7 +16,8 @@ module Activity
               user: user,
               title: title,
               subtitle: body,
-              event: EVENT
+              event: EVENT,
+              team: account&.team
             ) unless has_undismissed_alert?
 
           if user&.push_balance_updates

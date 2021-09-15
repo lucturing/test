@@ -2,7 +2,11 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Cards::UseCardReminder do
+  let(:user_team) { create(:team) }
   let(:account) { create(:account, :miser) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
   let!(:user) { account.users.first }
   let(:card) { create(:card, account: account) }
   let(:event) do
@@ -30,6 +34,7 @@ RSpec.describe Activity::Cards::UseCardReminder do
           'Using your Zeta 💳 is an easy way to simplify your joint expenses'
         end
         let(:meta) { event.meta.merge(grouping: 'overview') }
+        let(:team) { user_team }
       end
 
       it_behaves_like 'an activity that creates a push notification' do

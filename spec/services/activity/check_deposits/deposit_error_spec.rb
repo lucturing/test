@@ -2,7 +2,11 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::CheckDeposits::DepositError do
+  let(:user_team) { create(:team) }
   let(:account) { create(:account) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
@@ -21,7 +25,11 @@ RSpec.describe Activity::CheckDeposits::DepositError do
   end
   let(:event) do
     ActivityEvent.new(
-      user: user, event: 'check_deposit_error', meta: { id: check_deposit.id }
+      user: user,
+      event: 'check_deposit_error',
+      meta: {
+        id: check_deposit.id
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -37,6 +45,7 @@ RSpec.describe Activity::CheckDeposits::DepositError do
         end
         let(:meta) { event.meta.merge(grouping: 'check_deposit') }
         let(:source) { check_deposit }
+        let(:team) { user_team }
       end
 
       it_behaves_like 'an activity that creates a push notification' do

@@ -5,6 +5,10 @@ module Activity
 
       EVENT = 'direct_deposit_reminder'
 
+      def account
+        @account ||= user.accounts.find_by(id: meta['id'])
+      end
+
       def process
         return if has_direct_deposit?
 
@@ -15,7 +19,8 @@ module Activity
             subtitle:
               'Link direct deposit to Zeta so your card is always ready to go.',
             event: EVENT,
-            meta: meta.merge(grouping: 'direct_deposit')
+            meta: meta.merge(grouping: 'direct_deposit'),
+            team: account&.team
           )
 
         if user.push_tokens.present?

@@ -40,7 +40,8 @@ module Activity
               }.",
             event: EVENT,
             meta: meta.merge(grouping: 'bill_reserve'),
-            expires_at: 10.days.from_now
+            expires_at: 10.days.from_now,
+            team: user.accounts.not_closed.last.team
           )
 
         if user.push_partner_alerts?

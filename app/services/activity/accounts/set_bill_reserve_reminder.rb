@@ -5,6 +5,10 @@ module Activity
 
       EVENT = 'set_bill_reserve_reminder'
 
+      def account
+        @account ||= user.accounts.find_by(id: meta['id'])
+      end
+
       def process
         return if user.accounts.flat_map(&:bill_ids).present?
 
@@ -14,7 +18,8 @@ module Activity
             title: title,
             subtitle: body,
             event: EVENT,
-            meta: { grouping: 'bill_reserve' }
+            team: account&.team,
+            meta: meta.merge(grouping: 'bill_reserve')
           )
 
         if user.push_balance_updates

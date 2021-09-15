@@ -2,18 +2,28 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Bills::Stopped do
-  let(:account) { create(:account) }
-  let(:user) { account.users.first }
+  let(:user_team) { create(:team) }
+  let(:account) { create(:account, :miser) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
+  let!(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:relationship) do
     Relationship.create_couple(user: user, partner: partner)
   end
 
-  let(:bill) { create(:bill, creator: user, name: 'Anti-Chocolate') }
+  let(:bill) do
+    create(:bill, creator: user, name: 'Anti-Chocolate', account: account)
+  end
 
   let(:event) do
     ActivityEvent.new(
-      user: user, event: described_class::EVENT, meta: { id: bill.id }
+      user: user,
+      event: described_class::EVENT,
+      meta: {
+        id: bill.id
+      }
     )
   end
 
@@ -30,6 +40,7 @@ RSpec.describe Activity::Bills::Stopped do
       let(:body) { 'Brett stopped all future Anti-Chocolate bills.' }
       let(:meta) { event.meta.merge(grouping: 'bills') }
       let(:source) { bill }
+      let(:team) { user_team }
     end
   end
 end

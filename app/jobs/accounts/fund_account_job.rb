@@ -21,7 +21,7 @@ module Accounts
           next if Transfer.where(creator_id: account.user_ids).exists?
           account.users.map do |user|
             ActivityEvent.create(
-              event: 'account_not_yet_funded',
+              event: Activity::Accounts::AccountNotYetFunded::EVENT,
               user: user,
               meta: {
                 id: account.id,

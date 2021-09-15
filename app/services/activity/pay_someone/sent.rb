@@ -28,7 +28,8 @@ module Activity
             subtitle: alert_body,
             event: EVENT,
             source: payment,
-            meta: meta.merge(grouping: 'move_money')
+            meta: meta.merge(grouping: 'move_money'),
+            team: payment.account.team
           )
       end
 

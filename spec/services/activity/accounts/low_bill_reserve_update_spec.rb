@@ -1,8 +1,12 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Accounts::LowBillReserveUpdate do
-  let(:account) { create(:account) }
-  let(:user) { account.users.first }
+  let(:user_team) { create(:team) }
+  let(:account) { create(:account, :miser) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
+  let!(:user) { account.users.first }
   let(:event) do
     ActivityEvent.new(
       user: user,
@@ -64,7 +68,8 @@ RSpec.describe Activity::Accounts::LowBillReserveUpdate do
         user: user,
         title: expected_title,
         subtitle: expected_body,
-        event: described_class::EVENT
+        event: described_class::EVENT,
+        team: user_team
       ).and_return alert
       expect(PushNotifications::Creator).to receive(:new).and_return creator
       subject.process
