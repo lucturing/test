@@ -8,7 +8,9 @@ RSpec.describe AlertsPresenter do
     create :alert,
            :actionable,
            :deleted,
-           user: user, title: 'deleted', source: account
+           user: user,
+           title: 'deleted',
+           source: account
   end
   let!(:dismissed_alert) do
     create :alert,
@@ -42,13 +44,15 @@ RSpec.describe AlertsPresenter do
     create :alert,
            :informative,
            :expired,
-           user: user, title: 'expired_informative'
+           user: user,
+           title: 'expired_informative'
   end
   let!(:deleted_informative_alert) do
     create :alert,
            :informative,
            :deleted,
-           user: user, title: 'deleted_informative'
+           user: user,
+           title: 'deleted_informative'
   end
 
   let!(:other_user) { create :user, :with_partner }
@@ -120,7 +124,8 @@ RSpec.describe AlertsPresenter do
           ids: [alert.id],
           source: alert.source,
           cta: ::Alerts::Todo.cta_for(alert),
-          alert_context: alert.todo? ? 'todo' : 'fyi'
+          alert_context: alert.todo? ? 'todo' : 'fyi',
+          team_id: nil
         }
       end
     end
@@ -131,11 +136,13 @@ RSpec.describe AlertsPresenter do
       it 'returns all undeleted, unexpired, undismissed, unactioned alerts for the user' do
         expected =
           [
-            alert,
-            read_alert,
-            informative_alert,
-            read_informative_alert
-          ].sort_by(&:updated_at).reverse.map { |a| expected_presentation[a] }
+              alert,
+              read_alert,
+              informative_alert,
+              read_informative_alert
+            ].sort_by(&:updated_at)
+            .reverse
+            .map { |a| expected_presentation[a] }
 
         expect(presenter.present).to eq(expected)
       end
@@ -147,13 +154,15 @@ RSpec.describe AlertsPresenter do
       it 'returns all undeleted, unexpired alerts for the user' do
         expected =
           [
-            alert,
-            read_alert,
-            informative_alert,
-            read_informative_alert,
-            dismissed_alert,
-            actioned_alert
-          ].sort_by(&:updated_at).reverse.map { |a| expected_presentation[a] }
+              alert,
+              read_alert,
+              informative_alert,
+              read_informative_alert,
+              dismissed_alert,
+              actioned_alert
+            ].sort_by(&:updated_at)
+            .reverse
+            .map { |a| expected_presentation[a] }
 
         expect(presenter.present).to eq(expected)
       end
