@@ -343,8 +343,8 @@ module Mutations
               body: body,
               creator: current_user,
               skip_subscription_update: true,
-              asset_key: asset.key,
-              asset_type: asset.type
+              asset_key: asset&.key,
+              asset_type: asset&.type
             },
             link_comment_params
           ].compact
