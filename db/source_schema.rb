@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_09_180433) do
+ActiveRecord::Schema.define(version: 2021_09_15_141156) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -215,12 +215,14 @@ ActiveRecord::Schema.define(version: 2021_09_09_180433) do
     t.string "context", default: "informative"
     t.datetime "deleted_at"
     t.datetime "read_at"
+    t.integer "team_id"
     t.index ["actioned_at"], name: "index_alerts_on_actioned_at"
     t.index ["dismissed_at"], name: "index_alerts_on_dismissed_at"
     t.index ["event"], name: "index_alerts_on_event"
     t.index ["expired_at"], name: "index_alerts_on_expired_at"
     t.index ["expires_at"], name: "index_alerts_on_expires_at"
     t.index ["source_id", "source_type"], name: "index_alerts_on_source_id_and_source_type"
+    t.index ["user_id", "team_id"], name: "index_alerts_on_user_id_and_team_id"
     t.index ["user_id"], name: "index_alerts_on_user_id"
   end
 
@@ -1494,6 +1496,7 @@ ActiveRecord::Schema.define(version: 2021_09_09_180433) do
     t.integer "account_id", null: false
     t.string "type"
     t.integer "balance_in_cents_at_close"
+    t.jsonb "positions", default: {}, null: false
     t.index ["account_id"], name: "index_subaccounts_on_account_id"
     t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
     t.index ["target_date"], name: "index_subaccounts_on_target_date"
