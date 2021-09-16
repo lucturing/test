@@ -9,10 +9,7 @@ class MailgunClient
     mb = Mailgun::MessageBuilder.new
     mb.from(from)
     mb.add_recipient(:to, to)
-    if ENV['RAILS_ENV'] == 'preprod'
-      mb.add_recipient(:cc, 'secure-support@cx.askzeta.com')
-    end
-    if ENV['RAILS_ENV'] == 'production'
+    if ENV['SERVER_ENV'] == 'production'
       mb.add_recipient(:cc, 'secure-support@cx.askzeta.com')
       if to.include? 'lendingclub'
         mb.add_recipient(:cc, 'cshortall@lendingclub.com')

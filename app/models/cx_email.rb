@@ -32,6 +32,8 @@ class CxEmail < ApplicationRecord
   DEFAULT_TO =
     if ENV.fetch('SERVER_ENV', '') == 'production'
       ENV.fetch('RADIUS_CX_EMAIL')
+    elsif ENV['SERVER_ENV'] == 'preprod'
+      'engineering+preprod@askzeta.com'
     else
       "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
     end
@@ -46,7 +48,9 @@ class CxEmail < ApplicationRecord
   belongs_to :sender, optional: true, polymorphic: true
   belongs_to :root_email, class_name: 'CxEmail', optional: true
   belongs_to :archiver,
-             class_name: 'Admin', foreign_key: :archived_by_id, optional: true
+             class_name: 'Admin',
+             foreign_key: :archived_by_id,
+             optional: true
   has_many :replies, class_name: 'CxEmail', foreign_key: :root_email_id
   has_many :cx_attachments
 
