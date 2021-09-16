@@ -118,6 +118,50 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
         end
       end
 
+      describe 'bill reserve window' do
+        let(:new_team) { create :team }
+        let!(:old_team) do
+          create :team, migrated_to: new_team, accounts: [old_account]
+        end
+        let(:old_account) do
+          create :account,
+                 :miser,
+                 owners: [primary_user, partner],
+                 bill_reserve_window_days: 33
+        end
+
+        before { old_account.start_migration_to! }
+
+        context 'migration from old account recorded' do
+          let!(:account_application) do
+            create :account_application,
+                   bank_client: :fbo,
+                   tp_id: 'tp123',
+                   user_ids: [primary_user.id, partner.id],
+                   team_id: new_team.id
+          end
+          it 'changes bill reserve window days' do
+            subject.process
+            expect(account.reload.bill_reserve_window_days).to eq 33
+          end
+        end
+
+        context 'no migration from old account recorded' do
+          let!(:account_application) do
+            create :account_application,
+                   bank_client: :fbo,
+                   tp_id: 'tp123',
+                   user_ids: [primary_user.id, partner.id],
+                   team_id: nil
+          end
+
+          it 'does not change bill reserve window days' do
+            subject.process
+            expect(account.reload.bill_reserve_window_days).to eq 14
+          end
+        end
+      end
+
       describe 'notifications' do
         context 'notifications skipped' do
           let(:account_application) do
