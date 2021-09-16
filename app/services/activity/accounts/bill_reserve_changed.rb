@@ -27,7 +27,8 @@ module Activity
               title: 'Your money just got smarter 💡',
               subtitle: body,
               event: EVENT,
-              expires_at: 5.days.from_now
+              expires_at: 5.days.from_now,
+              team: account&.team
             )
 
           PushNotifications::Creator.new(

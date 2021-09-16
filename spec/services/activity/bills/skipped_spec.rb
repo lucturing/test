@@ -2,7 +2,11 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Bills::Skipped do
-  let(:account) { create(:account) }
+  let(:user_team) { create(:team) }
+  let(:account) { create(:account, :miser) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:relationship) do
@@ -23,7 +27,11 @@ RSpec.describe Activity::Bills::Skipped do
 
   let(:event) do
     ActivityEvent.new(
-      user: user, event: described_class::EVENT, meta: { id: bill_payment.id }
+      user: user,
+      event: described_class::EVENT,
+      meta: {
+        id: bill_payment.id
+      }
     )
   end
 
@@ -40,6 +48,7 @@ RSpec.describe Activity::Bills::Skipped do
       let(:body) { 'Dennis skipped your Cheese Emporium bill due on May 26th.' }
       let(:meta) { event.meta.merge(grouping: 'bills') }
       let(:source) { bill }
+      let(:team) { user_team }
     end
   end
 end

@@ -23,7 +23,8 @@ module Activity
             subtitle: alert_body,
             event: EVENT,
             source: transfer,
-            meta: meta
+            meta: meta,
+            team: transfer.account.team
           )
 
         if user.push_new_charges
@@ -32,7 +33,10 @@ module Activity
             title: title,
             body: 'Your first Zeta deposit has arrived.',
             event: EVENT,
-            meta: { grouping: 'transaction', alert_id: alert.id },
+            meta: {
+              grouping: 'transaction',
+              alert_id: alert.id
+            },
             no_rollup: true,
             priority: 'high'
           ).create

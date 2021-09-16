@@ -5,9 +5,19 @@ module Activity
 
       EVENT = 'account_not_yet_funded'
 
+      def account
+        @account ||= user.accounts.find_by(id: meta['id'])
+      end
+
       def process
         alert =
-          Alert.create(user: user, title: title, subtitle: body, event: EVENT)
+          Alert.create(
+            user: user,
+            title: title,
+            subtitle: body,
+            event: EVENT,
+            team: account&.team
+          )
 
         if user.push_tokens.present?
           PushNotifications::Creator.new(
@@ -16,15 +26,16 @@ module Activity
             body: body,
             event: EVENT,
             meta:
-              meta.except('days_since_open').merge(
-                grouping: 'overview', alert_id: alert.id
-              )
+              meta
+                .except('days_since_open')
+                .merge(grouping: 'overview', alert_id: alert.id)
           ).create
         else
           already_received =
-            user.email_logs.where(
-              mailer_class: 'AccountMailer', mailer: 'fund_account'
-            ).exists?
+            user
+              .email_logs
+              .where(mailer_class: 'AccountMailer', mailer: 'fund_account')
+              .exists?
           AccountMailer.fund_account(user: user).deliver unless already_received
         end
       end

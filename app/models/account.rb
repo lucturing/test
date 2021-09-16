@@ -392,7 +392,8 @@ class Account < ApplicationRecord
     users.each do |u|
       Notifications::Event.instrument(
         Notifications::Event::FIRST_DEPOSIT_PROCESSED,
-        user: u
+        user: u,
+        account: self
       )
     end
   end

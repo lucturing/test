@@ -2,17 +2,19 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::PaySomeone::Sent do
-  let(:user) { create :user, :with_account, :with_partner }
-  let(:account) { user.accounts.first }
-  let(:partner) { user.partner }
+  let(:user_team) { create(:team) }
+  let(:account) { create(:account, :miser) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
+  let!(:user) { account.users.first }
+  let(:partner) { account.users.last }
+  let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let(:event) do
     build :activity_event,
           user: user,
           meta: event_meta,
           event: described_class::EVENT
-  end
-  let!(:partner_acc) do
-    create :account_ownership, user: partner, account: account
   end
   let(:subject) { described_class.new(activity_event: event) }
 
@@ -43,6 +45,7 @@ RSpec.describe Activity::PaySomeone::Sent do
         let(:body) { 'Your check payment to Shrimp Shoppe was sent.' }
         let(:meta) { event.meta.merge(grouping: 'move_money') }
         let(:source) { bill_payment }
+        let(:team) { user_team }
       end
     end
 
@@ -66,6 +69,7 @@ RSpec.describe Activity::PaySomeone::Sent do
         let(:body) { 'Your ACH payment to Fish Store was sent.' }
         let(:meta) { event.meta.merge(grouping: 'move_money') }
         let(:source) { transfer }
+        let(:team) { user_team }
       end
 
       context 'for the partner' do
@@ -102,6 +106,7 @@ RSpec.describe Activity::PaySomeone::Sent do
         let(:body) { 'Your wire payment to Fish Store LLC was sent.' }
         let(:meta) { event.meta.merge(grouping: 'move_money') }
         let(:source) { transfer }
+        let(:team) { user_team }
       end
 
       context 'for the partner' do
