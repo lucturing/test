@@ -559,11 +559,11 @@ class User < ApplicationRecord
   end
 
   def default_team_id
-    fbo_team =
+    miser_team =
       teams
         .joins(:accounts)
-        .find_by(accounts: { bank_client: Vault::Client::TP_FBO_KEY })
-    (fbo_team || teams.first)&.id
+        .find_by(accounts: { bank_client: Vault::Client::TP_MISER_KEY })
+    (miser_team || teams.first)&.id
   end
 
   def zeta_anniversary
