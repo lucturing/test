@@ -1,14 +1,23 @@
 class MailgunClient
   def send(
-    from: 'support@cx.askzeta.com', to:, subject:, content:, attachments: []
+    from: 'support@cx.askzeta.com',
+    to:,
+    subject:,
+    content:,
+    attachments: []
   )
     mb = Mailgun::MessageBuilder.new
     mb.from(from)
     mb.add_recipient(:to, to)
+    if ENV['RAILS_ENV'] == 'preprod'
+      mb.add_recipient(:cc, 'secure-support@cx.askzeta.com')
+    end
     if ENV['RAILS_ENV'] == 'production'
       mb.add_recipient(:cc, 'secure-support@cx.askzeta.com')
-      mb.add_recipient(:cc, 'cshortall@lendingclub.com')
-      mb.add_recipient(:cc, 'ltejada@lendingclub.com')
+      if to.include? 'lendingclub'
+        mb.add_recipient(:cc, 'cshortall@lendingclub.com')
+        mb.add_recipient(:cc, 'ltejada@lendingclub.com')
+      end
     end
     mb.subject(subject)
     mb.body_text(content)
