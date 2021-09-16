@@ -171,6 +171,15 @@ RSpec.describe Transactions::Processor do
 
     context 'FBO migration funding TX' do
       let(:old_account) { create :account, :miser, owners: [user] }
+      let!(:migration) do
+        create :fbo_pending_migration,
+               :opted_in,
+               user: user,
+               account: old_account,
+               funding_transfer_id: funding_xfer.id,
+               funding_transfer_initiated: true,
+               funding_transfer_completed: false
+      end
       let(:xfer_amount) { 12345_67 }
       let(:er) do
         instance_double(
@@ -180,6 +189,7 @@ RSpec.describe Transactions::Processor do
           process: true
         )
       end
+
       let!(:funding_xfer) do
         create :transfer,
                to: account,
@@ -194,23 +204,34 @@ RSpec.describe Transactions::Processor do
         account.update!(migrated_from: old_account)
       end
 
-      context 'when a TX is a match', :focus do
+      context 'when a TX is a match' do
         let(:transactions) { [credit_tx] }
         let!(:credit_tx) do
           create(:tran, account: account, amount_in_cents: xfer_amount)
         end
 
         it 'triggers goal replenishment' do
-          # expect(FboMigration::FundsTransferCompletionHandler).to receive(:new)
-          #   .and_call_original
+          expect(FboMigration::FundsTransferCompletionHandler).to receive(:new)
+            .and_call_original
           expect(FboMigration::SubaccountBalanceReplenisher).to receive(:new)
-            .with(account: an_object_having_attributes(id: account.id))
+            .with(account: account)
             .once
+            .and_call_original
           subject.process
         end
       end
 
       context 'when no TX matches but a deposit comes through' do
+        let(:transactions) { [t1, t2] }
+
+        it 'does not trigger goal replenishment' do
+          expect(FboMigration::FundsTransferCompletionHandler).to receive(:new)
+            .and_call_original
+          expect(FboMigration::SubaccountBalanceReplenisher).to_not(
+            receive(:new)
+          )
+          subject.process
+        end
       end
     end
 

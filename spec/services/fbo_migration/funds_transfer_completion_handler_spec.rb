@@ -18,6 +18,19 @@ RSpec.describe FboMigration::FundsTransferCompletionHandler do
            from: miser_account,
            amount_in_cents: 1000
   end
+  let!(:migrations) do
+    miser_account.users.map do |u|
+      create :fbo_pending_migration,
+             :opted_in,
+             user: user,
+             account: miser_account,
+             funding_transfer_id: funding_transfer&.id,
+             funding_transfer_initiated: funding_transfer_initiated,
+             funding_transfer_completed: funding_transfer_completed
+    end
+  end
+  let(:funding_transfer_initiated) { true }
+  let(:funding_transfer_completed) { false }
 
   subject { described_class.new(tx: tx) }
 
@@ -32,7 +45,7 @@ RSpec.describe FboMigration::FundsTransferCompletionHandler do
     end
 
     context 'account has already been funded' do
-      before { fbo_account.update(initially_funded_at: 1.day.ago) }
+      let(:funding_transfer_completed) { true }
 
       it 'does not call the subaccount replenisher service' do
         expect(FboMigration::SubaccountBalanceReplenisher).to_not receive(:new)
@@ -51,6 +64,7 @@ RSpec.describe FboMigration::FundsTransferCompletionHandler do
 
     context 'internal ACH from the old account to this one does not exist' do
       let(:funding_transfer) { nil }
+      let(:funding_transfer_initiated) { false }
 
       it 'does not call the subaccount replenisher service' do
         expect(FboMigration::SubaccountBalanceReplenisher).to_not receive(:new)
@@ -71,14 +85,11 @@ RSpec.describe FboMigration::FundsTransferCompletionHandler do
       let(:subaccount_replenisher) do
         instance_double(
           'FboMigration::SubaccountBalanceReplenisher',
-          process: true
+          process: true,
+          all_subaccounts_replenished?: all_subaccounts_replenished
         )
       end
-
-      before do
-        allow(subaccount_replenisher).to receive(:all_subaccounts_replenished?)
-          .and_return(true)
-      end
+      let(:all_subaccounts_replenished) { true }
 
       it 'calls the subaccount replenisher service' do
         expect(FboMigration::SubaccountBalanceReplenisher).to receive(:new)
@@ -91,14 +102,24 @@ RSpec.describe FboMigration::FundsTransferCompletionHandler do
         it 'alerts the user to the outcome' do
           expect { subject.process }.to(change { Alert.count }.by(2))
         end
+
+        it 'marks all account fbo pending migrations as complete' do
+          expect { subject.process }.to(
+            change do
+                miser_account.fbo_pending_migrations.pluck(
+                  :funding_transfer_completed
+                )
+              end
+              .from([false, false])
+              .to([true, true])
+          )
+        end
       end
 
       context 'replenisher did not fund all subaccounts' do
-        before do
-          allow(subaccount_replenisher).to receive(
-            :all_subaccounts_replenished?
-          ).and_return(false)
+        let(:all_subaccounts_replenished) { false }
 
+        before do
           allow(subaccount_replenisher).to receive(:unreplenished_subaccounts)
             .and_return([OpenStruct.new(nickname: 'lol')])
         end
