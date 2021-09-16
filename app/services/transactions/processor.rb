@@ -24,8 +24,6 @@ module Transactions
 
       # handle card event matchup
       # figure out pending to posted conversion
-      # Detect funding transfer incoming
-
       update_account_timestamps
       trigger_webhooks
       handle_notifications
@@ -51,6 +49,8 @@ module Transactions
       if account.initially_funded_at.nil? && transactions.credit.count > 0
         account.update(initially_funded_at: Time.now.utc)
         issue_cards unless cards_issued?
+        handle_fbo_migration_funding_transfer
+
         users.map do |user|
           AnalyticsEvent.create(
             pfm_identity: user.reportable_identity,
@@ -67,6 +67,14 @@ module Transactions
 
       if first_debited_at.nil? && transactions.debit.count > 0
         account.update(first_debited_at: Time.now.utc)
+      end
+    end
+
+    def handle_fbo_migration_funding_transfer
+      return unless account.migrated_from.present?
+
+      transactions.credit.each do |tx|
+        FboMigration::FundsTransferCompletionHandler.new(tx: tx).process
       end
     end
 

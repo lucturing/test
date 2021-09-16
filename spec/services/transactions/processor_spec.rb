@@ -169,6 +169,51 @@ RSpec.describe Transactions::Processor do
       )
     end
 
+    context 'FBO migration funding TX' do
+      let(:old_account) { create :account, :miser, owners: [user] }
+      let(:xfer_amount) { 12345_67 }
+      let(:er) do
+        instance_double(
+          'Transactions::Enricher',
+          transactions: [],
+          account: account,
+          process: true
+        )
+      end
+      let!(:funding_xfer) do
+        create :transfer,
+               to: account,
+               from: old_account,
+               account: account,
+               amount_in_cents: xfer_amount,
+               creator: user
+      end
+
+      before do
+        expect(Transactions::Enricher).to receive(:new).and_return er
+        account.update!(migrated_from: old_account)
+      end
+
+      context 'when a TX is a match', :focus do
+        let(:transactions) { [credit_tx] }
+        let!(:credit_tx) do
+          create(:tran, account: account, amount_in_cents: xfer_amount)
+        end
+
+        it 'triggers goal replenishment' do
+          # expect(FboMigration::FundsTransferCompletionHandler).to receive(:new)
+          #   .and_call_original
+          expect(FboMigration::SubaccountBalanceReplenisher).to receive(:new)
+            .with(account: an_object_having_attributes(id: account.id))
+            .once
+          subject.process
+        end
+      end
+
+      context 'when no TX matches but a deposit comes through' do
+      end
+    end
+
     context 'deposit transactions' do
       let(:transactions) do
         [t1, t2, t3, merchant_hold, purchase, potential_transfer_tx]

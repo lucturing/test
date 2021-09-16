@@ -7,9 +7,9 @@ module FboMigration
     end
 
     def process
-      return unless tx.credit? && !account.funded?
+      binding.pry
+      return unless tx.credit?
       return unless transaction_matches_migration_transfer
-
       replenishment_service =
         FboMigration::SubaccountBalanceReplenisher.new(account: account)
       replenishment_service.process
