@@ -46,6 +46,11 @@ module FboMigration
             from_account: miser_account,
             status: status
           )
+          FboOptInMailer.upgrade_checklist(
+            user: user,
+            account: miser_account,
+            team_name: user.teams.first.name
+          ).deliver
         end
       migrator.process
       @errors += migrator.errors
