@@ -14,7 +14,7 @@ module Teams
     end
 
     def create
-      create_team
+      create_team.tap { |success| assign_default_team_ids if success }
     end
 
     def result
@@ -46,6 +46,19 @@ module Teams
       else
         errors << team.errors.messages
         false
+      end
+    end
+
+    def assign_default_team_ids
+      team.members.each do |user|
+        if user.preferences['defaultTeamId'].blank?
+          User
+            .where(id: user.id)
+            .update_all(
+              "preferences = jsonb_set(preferences, '{defaultTeamId}', '#{team.id}')"
+            )
+          user.reload
+        end
       end
     end
   end

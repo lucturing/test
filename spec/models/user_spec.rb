@@ -488,8 +488,8 @@ RSpec.describe User, type: :model do
       end
       let!(:fbo_team) { create :team, members: [user], accounts: [fbo_account] }
 
-      it 'returns the fbo teams id' do
-        expect(user.default_team_id).to eq fbo_team.id
+      it 'returns the miser teams id' do
+        expect(user.default_team_id).to eq miser_team.id
       end
     end
   end
