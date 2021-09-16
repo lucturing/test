@@ -47,10 +47,7 @@ module FboMigration
         if balance_transfer.errors.present?
           raise FboMigration::Error, balance_transfer.errors
         else
-          from_account.fbo_pending_migrations.update_all(
-            funding_transfer_id: xfer_record.id,
-            funding_transfer_initiated: true
-          )
+          to_account.update!(funding_transfer_id: xfer_record.id)
         end
       end
 

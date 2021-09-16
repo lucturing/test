@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_20_193821) do
+ActiveRecord::Schema.define(version: 2021_09_16_213711) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -120,6 +120,8 @@ ActiveRecord::Schema.define(version: 2021_09_20_193821) do
     t.string "category", default: "checking", null: false
     t.datetime "environment_setup_at"
     t.string "risk_score", default: "standard", null: false
+    t.integer "funding_transfer_id"
+    t.boolean "funding_transfer_completed", default: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -1000,9 +1002,6 @@ ActiveRecord::Schema.define(version: 2021_09_20_193821) do
     t.integer "account_id"
     t.datetime "completed_at"
     t.string "status", default: "unstarted", null: false
-    t.integer "funding_transfer_id"
-    t.boolean "funding_transfer_initiated", default: false
-    t.boolean "funding_transfer_completed", default: false
     t.index ["user_id"], name: "index_fbo_pending_migrations_on_user_id"
   end
 

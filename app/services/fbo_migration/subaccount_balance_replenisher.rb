@@ -9,7 +9,8 @@ module FboMigration
     end
 
     def process
-      create_transfers_for_subaccounts
+      ikey.present? ? create_transfers_for_subaccounts : false
+
       errors.empty?
     end
 
@@ -37,6 +38,17 @@ module FboMigration
               !sa.migrated_from.balance_in_cents_at_close.zero?
           end
           .sort_by { |sa| -sa.migrated_from.balance_in_cents_at_close }
+    end
+
+    def ikey
+      begin
+        IdempotencyKey.create(
+          key: "goal-replenishment-#{account.id}",
+          location: self.class.name
+        )
+      rescue ActiveRecord::RecordNotUnique
+        nil
+      end
     end
 
     def create_replenishment_book_xfer(subaccount)

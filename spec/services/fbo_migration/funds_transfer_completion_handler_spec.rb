@@ -7,7 +7,8 @@ RSpec.describe FboMigration::FundsTransferCompletionHandler do
     create :account,
            :fbo,
            owners: [user, user.partner],
-           migrated_from: miser_account
+           migrated_from: miser_account,
+           funding_transfer_completed: funding_transfer_completed
   end
   let(:tx) { create(:tran, account: fbo_account, amount_in_cents: 1000) }
   let!(:funding_transfer) do
@@ -18,19 +19,9 @@ RSpec.describe FboMigration::FundsTransferCompletionHandler do
            from: miser_account,
            amount_in_cents: 1000
   end
-  let!(:migrations) do
-    miser_account.users.map do |u|
-      create :fbo_pending_migration,
-             :opted_in,
-             user: user,
-             account: miser_account,
-             funding_transfer_id: funding_transfer&.id,
-             funding_transfer_initiated: funding_transfer_initiated,
-             funding_transfer_completed: funding_transfer_completed
-    end
-  end
-  let(:funding_transfer_initiated) { true }
   let(:funding_transfer_completed) { false }
+
+  before { fbo_account.update!(funding_transfer_id: funding_transfer&.id) }
 
   subject { described_class.new(tx: tx) }
 
@@ -105,13 +96,9 @@ RSpec.describe FboMigration::FundsTransferCompletionHandler do
 
         it 'marks all account fbo pending migrations as complete' do
           expect { subject.process }.to(
-            change do
-                miser_account.fbo_pending_migrations.pluck(
-                  :funding_transfer_completed
-                )
-              end
-              .from([false, false])
-              .to([true, true])
+            change { fbo_account.funding_transfer_completed }
+              .from(false)
+              .to(true)
           )
         end
       end

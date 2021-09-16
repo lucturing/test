@@ -39,9 +39,7 @@ module FboMigration
     private
 
     def funding_transfer_complete?
-      old_account&.fbo_pending_migrations&.any? do |m|
-        m.funding_transfer_completed?
-      end
+      account&.funding_transfer_completed?
     end
 
     def transaction_matches_migration_transfer?
@@ -52,23 +50,17 @@ module FboMigration
     end
 
     def mark_migrations_funding_complete
-      old_account.fbo_pending_migrations.update_all(
-        funding_transfer_completed: true
-      )
+      old_account.update(funding_transfer_completed: true)
+      account.update(funding_transfer_completed: true)
     end
 
     def migration_transfer
       @migration_transfer ||=
-        if migration_transfer_id.present?
-          Transfer.zeta_ach.find_by(id: migration_transfer_id)
+        if account.funding_transfer_id.present?
+          Transfer.zeta_ach.find_by(id: account.funding_transfer_id)
         else
           nil
         end
-    end
-
-    def migration_transfer_id
-      @migration_transfer_id ||=
-        old_account&.fbo_pending_migrations&.first&.funding_transfer_id
     end
 
     def old_account
