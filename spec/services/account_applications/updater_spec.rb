@@ -59,9 +59,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
           end
 
           it 'issues cards' do
-            expect(account).to receive(:issue_cards).with(
-              skip_notifications: false
-            )
+            expect(account).to receive(:issue_cards)
             subject.account = account
             subject.process
           end
@@ -70,9 +68,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
             before { account_application.update!(skip_notifications: true) }
 
             it 'sets skip_notifications correctly on card issue record' do
-              expect(account).to receive(:issue_cards).with(
-                skip_notifications: true
-              )
+              expect(account).to receive(:issue_cards)
               subject.account = account
               subject.process
             end
@@ -140,6 +136,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
                    user_ids: [primary_user.id, partner.id],
                    team_id: new_team.id
           end
+
           it 'changes bill reserve window days' do
             subject.process
             expect(account.reload.bill_reserve_window_days).to eq 33
