@@ -13,26 +13,29 @@ module Resolvers
       user_ids = [current_user.id, current_user.partner&.id].compact
 
       base =
-        ::Transfer.where(
-          creator_id: user_ids,
-          from_type: %w[Counterparty Account],
-          to_type: 'Goal',
-          to_id: goal_id
-        ).or(
-          ::Transfer.where(
+        ::Transfer
+          .where(
             creator_id: user_ids,
-            to_type: %w[Counterparty Account],
-            from_type: 'Goal',
-            from_id: goal_id
+            from_type: %w[Counterparty Account],
+            to_type: 'Goal',
+            to_id: goal_id
           )
-        )
+          .or(
+            ::Transfer.where(
+              creator_id: user_ids,
+              to_type: %w[Counterparty Account],
+              from_type: 'Goal',
+              from_id: goal_id
+            )
+          )
       base = base.where.not(recurring_transfer_id: nil)
 
       base =
-        base.unprocessed.where('process_on >= ?', 1.week.ago).includes(
-          :disbursements,
-          :trans
-        ).to_a
+        base
+          .unprocessed
+          .where('process_on >= ?', 1.week.ago)
+          .includes(:disbursements, :trans)
+          .to_a
 
       base =
         base.select do |xfer|
@@ -41,13 +44,17 @@ module Resolvers
         end
 
       base <<
-        ::Transfer.unprocessed.where('process_on >= ?', 1.week.ago).where(
-          creator_id: user_ids,
-          from_type: 'Counterparty',
-          to: current_user.main_account.id
-        ).select do |xfer|
-          xfer.disbursements.empty? ? false : xfer.for_goal?(id: goal_id)
-        end
+        ::Transfer
+          .unprocessed
+          .where('process_on >= ?', 1.week.ago)
+          .where(
+            creator_id: user_ids,
+            from_type: 'Counterparty',
+            to: goal.account.id
+          )
+          .select do |xfer|
+            xfer.disbursements.empty? ? false : xfer.for_goal?(id: goal_id)
+          end
 
       base.flatten
     end
