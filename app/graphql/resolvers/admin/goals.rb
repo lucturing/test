@@ -13,19 +13,22 @@ module Resolvers
 
         AdminLog.create(
           action: 'Resolvers::Admin::Goals',
-          params: { account_id: account_id },
+          params: {
+            account_id: account_id
+          },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser),
           conversation_id: context.dig(:log_params, :conversation_id)
         )
 
-        account = Account.find(account_id)
+        account = ::Account.find(account_id)
         OpenStruct.new(
           goals:
-            account.goals.order(created_at: :desc).paginate(
-              page: page, per_page: PER_PAGE
-            ),
+            account
+              .goals
+              .order(created_at: :desc)
+              .paginate(page: page, per_page: PER_PAGE),
           page_count: (account.goals.count.to_f / PER_PAGE).ceil
         )
       end

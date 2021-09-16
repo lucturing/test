@@ -16,7 +16,6 @@ module Resolvers
     def resolve(filter: 'current_and_future', version: 1, account_id: nil)
       return ::Transfer.none unless current_user
 
-      # @todo - update this to filter by account when capable
       account =
         if account_id
           current_user.accounts.find_by(id: account_id)
@@ -24,28 +23,41 @@ module Resolvers
           current_user.main_account
         end
 
+      return Transfer.none if account.blank?
+
       if version == 2
         return(
-          ::Transfers::Filtered.new(user: current_user, filter: filter)
-            .transfers.where(context: 'transfer')
+          ::Transfers::Filtered
+            .new(user: current_user, account: account, filter: filter)
+            .transfers
+            .where(context: 'transfer')
         )
       end
 
       user_ids = [current_user.id, current_user.partner&.id].compact
       ids =
-        ::Transfer.where(
-          creator_id: user_ids, status: %w[hold pending processing sent]
-        ).where('process_on >= ?', 1.week.ago).includes(:trans)
-          .map { |transfer| transfer.trans.empty? ? transfer.id : nil }.compact
+        ::Transfer
+          .where(creator_id: user_ids, status: %w[hold pending processing sent])
+          .where('process_on >= ?', 1.week.ago)
+          .includes(:trans)
+          .map { |transfer| transfer.trans.empty? ? transfer.id : nil }
+          .compact
 
       ids <<
-        ::Transfer.where(creator_id: user_ids, status: %w[error returned])
-          .where('processed_at >= ?', 10.days.ago).pluck(:id)
+        ::Transfer
+          .where(creator_id: user_ids, status: %w[error returned])
+          .where('processed_at >= ?', 10.days.ago)
+          .pluck(:id)
 
       ids <<
-        ::Transfer.where(
-          creator_id: user_ids, status: %w[canceled], canceled_by_user: false
-        ).where('processed_at >= ?', 10.days.ago).pluck(:id)
+        ::Transfer
+          .where(
+            creator_id: user_ids,
+            status: %w[canceled],
+            canceled_by_user: false
+          )
+          .where('processed_at >= ?', 10.days.ago)
+          .pluck(:id)
 
       ::Transfer.where(id: ids.flatten, context: 'transfer')
     end

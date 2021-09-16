@@ -2,8 +2,12 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Transfers::PartnerErrored do
+  let(:user_team) { create(:team) }
   let(:account) { create(:account) }
-  let(:shelby) { account.users.first }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
+  let!(:shelby) { account.users.first }
   let(:user) { account.users.last }
   let!(:relationship) do
     Relationship.create_couple(user: user, partner: shelby)
@@ -45,6 +49,7 @@ RSpec.describe Activity::Transfers::PartnerErrored do
         let(:body) { "Shelby's $123.45 transfer was canceled." }
         let(:meta) { event.meta.merge(grouping: 'transfers') }
         let(:source) { transfer }
+        let(:team) { user_team }
       end
 
       it_behaves_like 'an activity that creates a push notification' do
@@ -82,6 +87,7 @@ RSpec.describe Activity::Transfers::PartnerErrored do
         let(:body) { "Shelby's semi monthly $123.45 transfer was canceled." }
         let(:meta) { event.meta.merge(grouping: 'transfers') }
         let(:source) { transfer }
+        let(:team) { user_team }
       end
 
       it_behaves_like 'an activity that creates a push notification' do

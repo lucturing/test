@@ -72,6 +72,7 @@ module Activity
       transfer_canceled: Activity::Transfers::Canceled,
       transfer_errored: Activity::Transfers::Errored,
       transfer_returned: Activity::Transfers::Returned,
+      upgrade_app: Activity::Users::UpgradeApp,
       use_card_reminder: Activity::Cards::UseCardReminder,
       user_account_locked: Activity::Users::AccountLocked,
       user_account_unlocked: Activity::Users::AccountUnlocked,

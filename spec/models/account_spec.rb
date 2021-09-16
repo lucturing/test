@@ -183,7 +183,10 @@ RSpec.describe Account, type: :model do
     let(:user) { account.users.first }
     let(:partner) { account.users.last }
 
-    before { partner.destroy }
+    before do
+      partner.destroy
+      account.bank.update(physical_cards: true, virtual_cards: true)
+    end
 
     it 'issues the cards' do
       expect(Cards::IssuanceRecorderJob).to receive(:perform_later).with(
@@ -214,6 +217,8 @@ RSpec.describe Account, type: :model do
 
     context 'fbo' do
       let(:account) { create(:account, bank_client: Vault::Client::TP_FBO_KEY) }
+
+      before { account.bank.update(physical_cards: true, virtual_cards: true) }
 
       it 'issues the cards' do
         expect(account.virtual_cards_issued_at).to eq nil

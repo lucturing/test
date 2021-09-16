@@ -88,8 +88,10 @@ module FboMigration
       )
     end
 
+    # all the counterparties have already migrated, we're going to use
+    # the counterparties the user added
     def unmigrated_counterparties
-      user.counterparties.select { |cp| cp.external_keys.fbo.empty? }
+      user.counterparties
     end
 
     def funding_calculator
@@ -110,20 +112,19 @@ module FboMigration
     end
 
     def transfers_to_move
-      miser_account
-        .transfers_from
+      Transfer
+        .where(creator: user, account: miser_account)
         .where.not(context: PaySomeone::Query::CONTEXT)
-        .where('process_on > ?', Date.current)
-        .where(creator: user)
+        .where('process_on >= ?', 1.day.from_now)
+        .not_canceled
     end
 
     def partner_transfers_to_move
-      miser_account
-        .transfers_from
-        .not_canceled
+      Transfer
+        .where(creator: user.partner, account: miser_account)
         .where.not(context: PaySomeone::Query::CONTEXT)
-        .where('process_on > ?', Date.current)
-        .where(creator: user.partner)
+        .where('process_on >= ?', 1.day.from_now)
+        .not_canceled
     end
 
     def moved_partner_transfers

@@ -2,7 +2,11 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::CheckDeposits::ReturnedError do
-  let(:account) { create(:account) }
+  let(:user_team) { create(:team) }
+  let(:account) { create(:account, :miser) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
@@ -23,7 +27,9 @@ RSpec.describe Activity::CheckDeposits::ReturnedError do
     ActivityEvent.new(
       user: user,
       event: 'check_deposit_returned',
-      meta: { id: check_deposit.id }
+      meta: {
+        id: check_deposit.id
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -39,6 +45,7 @@ RSpec.describe Activity::CheckDeposits::ReturnedError do
         end
         let(:meta) { event.meta.merge(grouping: 'check_deposit') }
         let(:source) { check_deposit }
+        let(:team) { user_team }
       end
 
       it_behaves_like 'an activity that creates a push notification' do
@@ -56,7 +63,8 @@ RSpec.describe Activity::CheckDeposits::ReturnedError do
           CheckDepositMailer.error(check_deposit: check_deposit, user: user)
         expect(mailer).to receive(:deliver)
         expect(CheckDepositMailer).to receive(:error).with(
-          check_deposit: check_deposit, user: user
+          check_deposit: check_deposit,
+          user: user
         ).and_return mailer
 
         subject.process

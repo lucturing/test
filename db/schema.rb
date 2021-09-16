@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_06_213935) do
+ActiveRecord::Schema.define(version: 2021_09_15_141156) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -215,12 +215,14 @@ ActiveRecord::Schema.define(version: 2021_09_06_213935) do
     t.string "context", default: "informative"
     t.datetime "deleted_at"
     t.datetime "read_at"
+    t.integer "team_id"
     t.index ["actioned_at"], name: "index_alerts_on_actioned_at"
     t.index ["dismissed_at"], name: "index_alerts_on_dismissed_at"
     t.index ["event"], name: "index_alerts_on_event"
     t.index ["expired_at"], name: "index_alerts_on_expired_at"
     t.index ["expires_at"], name: "index_alerts_on_expires_at"
     t.index ["source_id", "source_type"], name: "index_alerts_on_source_id_and_source_type"
+    t.index ["user_id", "team_id"], name: "index_alerts_on_user_id_and_team_id"
     t.index ["user_id"], name: "index_alerts_on_user_id"
   end
 
@@ -490,6 +492,30 @@ ActiveRecord::Schema.define(version: 2021_09_06_213935) do
     t.index ["reviewer_id", "reviewer_type"], name: "index_canary_ignores_on_reviewer_id_and_reviewer_type"
   end
 
+  create_table "card_events", force: :cascade do |t|
+    t.bigint "merchant_id", null: false
+    t.string "external_id", null: false
+    t.string "trace_id"
+    t.string "external_card_id", null: false
+    t.bigint "card_id", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "message_type", null: false
+    t.string "currency"
+    t.string "status", null: false
+    t.string "network"
+    t.string "processor"
+    t.string "external_bank_id"
+    t.string "external_org_id"
+    t.datetime "external_created_at"
+    t.datetime "external_updated_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["card_id"], name: "index_card_events_on_card_id"
+    t.index ["external_id"], name: "index_card_events_on_external_id", unique: true
+    t.index ["merchant_id"], name: "index_card_events_on_merchant_id"
+    t.index ["trace_id"], name: "index_card_events_on_trace_id"
+  end
+
   create_table "card_issue_records", force: :cascade do |t|
     t.integer "account_id"
     t.integer "user_id"
@@ -641,6 +667,9 @@ ActiveRecord::Schema.define(version: 2021_09_06_213935) do
     t.string "creator_type", null: false
     t.string "link_target"
     t.string "stripped_body"
+    t.string "asset_key"
+    t.string "asset_type"
+    t.string "format", default: "text", null: false
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
     t.index ["creator_type", "creator_id"], name: "index_comments_on_creator_type_and_creator_id"
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"
@@ -1116,6 +1145,20 @@ ActiveRecord::Schema.define(version: 2021_09_06_213935) do
     t.index ["user_id"], name: "index_link_logs_on_user_id"
   end
 
+  create_table "merchants", force: :cascade do |t|
+    t.string "external_id", null: false
+    t.string "name", null: false
+    t.string "mcc", null: false
+    t.string "city"
+    t.string "state"
+    t.string "postal_code"
+    t.string "country"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["external_id", "mcc"], name: "index_merchants_on_external_id_and_mcc", unique: true
+    t.index ["mcc"], name: "index_merchants_on_mcc"
+  end
+
   create_table "message_digests", force: :cascade do |t|
     t.integer "user_id", null: false
     t.text "comment_ids", default: [], null: false, array: true
@@ -1453,6 +1496,7 @@ ActiveRecord::Schema.define(version: 2021_09_06_213935) do
     t.integer "account_id", null: false
     t.string "type"
     t.integer "balance_in_cents_at_close"
+    t.jsonb "positions", default: {}, null: false
     t.index ["account_id"], name: "index_subaccounts_on_account_id"
     t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
     t.index ["target_date"], name: "index_subaccounts_on_target_date"
@@ -1493,6 +1537,36 @@ ActiveRecord::Schema.define(version: 2021_09_06_213935) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["creator_id"], name: "index_teams_on_creator_id"
+  end
+
+  create_table "tran_events", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "trace_id"
+    t.date "date", null: false
+    t.datetime "extended_timestamp"
+    t.integer "account_balance_in_cents"
+    t.integer "amount_in_cents", null: false
+    t.string "check_number"
+    t.string "desc"
+    t.string "fingerprint"
+    t.string "summary"
+    t.string "ach_id"
+    t.string "book_id"
+    t.string "billpay_payment_id"
+    t.string "check_id"
+    t.string "external_type", null: false
+    t.string "wire_id"
+    t.string "external_id", null: false
+    t.string "type_source"
+    t.integer "tran_id"
+    t.text "related_transfer_ids", default: [], null: false, array: true
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "processed_at"
+    t.index ["account_id"], name: "index_tran_events_on_account_id"
+    t.index ["external_id"], name: "index_tran_events_on_external_id", unique: true
+    t.index ["trace_id"], name: "index_tran_events_on_trace_id"
+    t.index ["tran_id"], name: "index_tran_events_on_tran_id"
   end
 
   create_table "trans", force: :cascade do |t|
@@ -1539,9 +1613,14 @@ ActiveRecord::Schema.define(version: 2021_09_06_213935) do
     t.date "release_hold_on"
     t.datetime "archived_at"
     t.string "archived_reason"
+    t.string "external_trace_id"
+    t.string "extended_timestamp"
+    t.text "related_transfer_ids", default: [], null: false, array: true
+    t.integer "card_event_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
+    t.index ["card_event_id"], name: "index_trans_on_card_event_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
     t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
     t.index ["code"], name: "index_trans_on_code"

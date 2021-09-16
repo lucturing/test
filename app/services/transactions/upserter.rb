@@ -9,6 +9,8 @@ module Transactions
 
     # When changing, please update https://docs.google.com/drawings/d/1JixJl1VKCXUhvY-nptV4laYbiCno0_Bnl4JHR-9VVfw/edit
     def process
+      return if params[:amount_in_cents] == 0
+
       tx = Tran.find_by(account: account, tp_id: data.id)
       tx = tx ? update_existing(tx) : create
 
@@ -98,6 +100,11 @@ module Transactions
         update_params = update_params.except(:name)
       end
 
+      # dont need to do the lookup every time
+      if !tx.card_event_id
+        update_params[:card_event_id] = matched_card_event&.id
+      end
+
       tx.update(update_params)
 
       if run_transfer_disbursements
@@ -116,6 +123,8 @@ module Transactions
       create_params[:goal_id] = goal&.id
       create_params[:check_deposit_id] = matched_check&.id
       create_params[:bill_payment_id] = matched_bill_payment&.id
+      create_params[:card_event_id] = matched_card_event&.id
+
       begin
         tx = Tran.create(create_params)
       rescue ActiveRecord::RecordNotUnique
@@ -138,6 +147,13 @@ module Transactions
 
     def params
       name = data.summary.present? ? data.summary : data.desc
+      usable_type =
+        if account.miser?
+          data.type || 'purchase'
+        else
+          data.type == 'hold' ? 'card' : data.type || 'purchase'
+        end
+
       @params ||=
         {
           account: account,
@@ -155,11 +171,14 @@ module Transactions
           tp_book_id: data.book_id,
           tp_billpay_payment_id: data.billpay_payment_id,
           tp_check_id: data.check_id,
-          tp_type: data.type || 'purchase',
+          tp_type: usable_type,
           tp_wire_id: data.wire_id,
           tp_id: data.id,
           wire: data.wire,
-          type_source: data.type_source
+          type_source: data.type_source,
+          external_trace_id: data.trace_id,
+          extended_timestamp: data.extended_timestamp,
+          related_transfer_ids: data.related_transfer_ids || []
         }
     end
 
@@ -169,6 +188,10 @@ module Transactions
         message: msg,
         location: "#{self.class.name}#process"
       )
+    end
+
+    def matched_card_event
+      @matched_card_event ||= CardEvent.find_by(trace_id: data.trace_id)
     end
 
     def matched_transfer

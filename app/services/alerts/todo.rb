@@ -30,7 +30,8 @@ module Alerts
       transfer_canceled_nsf: 'Try again',
       transfer_canceled: 'View transfer',
       transfer_errored: 'View transfer',
-      transfer_returned: 'View transfer'
+      transfer_returned: 'View transfer',
+      upgrade_app: 'Upgrade'
     }.with_indifferent_access.freeze
 
     def self.is_todo?(alert)

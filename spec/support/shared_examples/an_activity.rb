@@ -8,6 +8,7 @@ RSpec.shared_examples 'an activity that creates an alert' do
   let(:expires_at) { nil }
   let(:meta) { nil }
   let(:source) { nil }
+  let(:team) { nil }
 
   it 'creates an alert for the user' do
     Timecop.freeze(Time.current.beginning_of_minute) do
@@ -19,7 +20,8 @@ RSpec.shared_examples 'an activity that creates an alert' do
           event: described_class::EVENT,
           expires_at: expires_at,
           meta: meta,
-          source: source
+          source: source,
+          team: team
         }.compact
       ).and_return alert
 
@@ -84,18 +86,21 @@ RSpec.shared_examples 'an activity that schedules a push notification' do
       allow(Alert).to receive(:create).and_return alert
 
       expect { subject.process }.to have_enqueued_job(
-        PushNotifications::ScheduleJob
-      ).with(
-        {
-          activity_class_name: described_class.name,
-          user_id: user.id,
-          title: title,
-          body: body,
-          meta: meta,
-          priority: priority,
-          no_rollup: no_rollup
-        }.compact
-      ).at(schedule_date).on_queue(queue_name)
+          PushNotifications::ScheduleJob
+        )
+        .with(
+          {
+            activity_class_name: described_class.name,
+            user_id: user.id,
+            title: title,
+            body: body,
+            meta: meta,
+            priority: priority,
+            no_rollup: no_rollup
+          }.compact
+        )
+        .at(schedule_date)
+        .on_queue(queue_name)
     end
   end
 

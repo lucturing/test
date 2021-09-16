@@ -21,7 +21,8 @@ module Activity
             subtitle: alert_body,
             meta: meta,
             event: EVENT,
-            source: goal
+            source: goal,
+            team: goal.account.team
           )
         PushNotifications::Creator.new(
           user: user,

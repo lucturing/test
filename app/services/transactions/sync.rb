@@ -1,28 +1,63 @@
 module Transactions
   class Sync
-    BUFFER_DAYS = 5
-    attr_reader :account, :activity_events
-    attr_accessor :transactions # accessor for ease of testing
+    BUFFER_DAYS = 2
+    attr_reader :account, :from, :to
+    attr_accessor :transactions
 
-    def initialize(account:)
+    def initialize(account:, from:, to: nil)
       @account = account
       @transactions = []
-      @activity_events = []
+      @from = from
+      @to = to
     end
 
-    # allow nil sync so we dont force a blockage on treasury query for non-inclusive end date
-    def process(from:, to: nil)
-      api_client.fetch(from: from, to: to).map do |t_data|
-        t = Transactions::Upserter.new(account: account, data: t_data).process
-        @transactions << t if t.persisted?
-      end
+    def api_client
+      @api_client ||= Accounts::TransactionsFetcher.new(account: account)
+    end
+
+    def tx_data
+      @tx_data ||= api_client.fetch(from: from, to: to)
+    end
+
+    def grouped_sets
+      @grouped_tx_data = tx_data.group_by { |td| td['type'] }
+    end
+
+    def type_order
+      return @type_order if @type_order
+      @type_order = [TranEvent::HOLD_KEY, TranEvent::RELEASE_KEY]
+      @type_order += grouped_sets.keys - type_order
+      @type_order
+    end
+
+    def process
+      return unless tx_data.present?
+
+      upsert_sets
+
       if transactions.present?
         Processor.new(transactions: transactions, account: account).process
       end
     end
 
-    def api_client
-      @api_client ||= Accounts::Transactions.new(account: account)
+    def upsert_sets
+      type_order.map { |value| upsert_set(value) }
+    end
+
+    def upsert_set(tx_type)
+      (grouped_sets[tx_type] || []).map { |td| upsert(td) }
+    end
+
+    def upsert(td)
+      processor =
+        if account.miser?
+          Transactions::Upserter
+        else
+          td['trace_id'] ? TranEvents::Upserter : Transactions::Upserter
+        end
+
+      tx = processor.new(account: account, data: td).process
+      @transactions << tx if tx && tx.persisted?
     end
   end
 end

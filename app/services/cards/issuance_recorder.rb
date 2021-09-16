@@ -69,7 +69,7 @@ module Cards
         return false
       end
 
-      create_card_issue_record
+      create_card_issue_record(count: 0)
     end
 
     def issue_new_card
@@ -109,7 +109,12 @@ module Cards
       end
 
       create_card_issue_record(
-        count: CardIssueRecord.where(account: account, user: user).count
+        count:
+          CardIssueRecord.where(
+            account: account,
+            user: user,
+            card_product: card_product
+          ).count
       )
     end
 

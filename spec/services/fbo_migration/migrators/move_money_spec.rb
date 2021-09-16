@@ -9,7 +9,8 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
     create :account,
            :miser,
            owners: [user, user.partner],
-           migrated_to: fbo_account
+           migrated_to: fbo_account,
+           team: create(:team)
   end
   let_it_be(:migration) do
     user.create_fbo_pending_migration!(
@@ -94,6 +95,14 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
           .from('move_money_started')
           .to('move_money_completed')
       )
+    end
+
+    it 'sets the old team to limited' do
+      expect { subject.process }.to change {
+          miser_account.team.feature_limited
+        }
+        .from(false)
+        .to(true)
     end
 
     context 'total to transfer is 0' do

@@ -3,10 +3,11 @@ module PaySomeone
     CONTEXT = 'paysomeone'
     BILL_CONTEXT = 'checkbook'
 
-    attr_reader :user, :filter
+    attr_reader :user, :filter, :account
 
-    def initialize(user:, filter: 'upcoming')
+    def initialize(user:, account: user.accounts, filter: 'upcoming')
       @user = user
+      @account = account
       @filter = filter
     end
 
@@ -18,14 +19,15 @@ module PaySomeone
       Transfers::Filtered
         .new(
           user: user,
-          filter: filter == 'upcoming' ? 'current_and_future' : filter
+          filter: filter == 'upcoming' ? 'current_and_future' : filter,
+          account: account
         )
         .transfers
         .where(context: CONTEXT)
     end
 
     def bill_payments
-      base = BillPayment.where(account: user.accounts, context: BILL_CONTEXT)
+      base = BillPayment.where(account: account, context: BILL_CONTEXT)
 
       if filter == 'upcoming'
         base

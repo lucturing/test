@@ -33,7 +33,8 @@ RSpec.describe FboMigration::Migrators::Funding do
       creator: user,
       amount_in_cents: 100,
       from: active_counterparty,
-      to: miser_account
+      to: miser_account,
+      account: miser_account
     )
   end
 
@@ -44,7 +45,8 @@ RSpec.describe FboMigration::Migrators::Funding do
       creator: user,
       amount_in_cents: 100,
       from: active_counterparty,
-      to: miser_account
+      to: miser_account,
+      account: miser_account
     )
   end
 
@@ -55,7 +57,8 @@ RSpec.describe FboMigration::Migrators::Funding do
       creator: user.partner,
       amount_in_cents: 100,
       from: active_counterparty,
-      to: miser_account
+      to: miser_account,
+      account: miser_account
     )
   end
 
@@ -66,7 +69,8 @@ RSpec.describe FboMigration::Migrators::Funding do
       creator: user,
       amount_in_cents: 100,
       from: active_counterparty,
-      to: miser_goal
+      to: miser_goal,
+      account: miser_account
     )
   end
 
@@ -79,7 +83,8 @@ RSpec.describe FboMigration::Migrators::Funding do
       from: miser_account,
       to: active_counterparty,
       creator: user,
-      starts_at: 2.weeks.ago
+      starts_at: 2.weeks.ago,
+      account: miser_account
     )
   end
 
@@ -238,10 +243,18 @@ RSpec.describe FboMigration::Migrators::Funding do
           expect(unprocessed_xfer_today.migrated_to).to be_blank
           expect(
             unprocessed_xfer_in_2_days.reload.migrated_to
-          ).to have_attributes(to: fbo_account, from: active_counterparty)
+          ).to have_attributes(
+            to: fbo_account,
+            from: active_counterparty,
+            account: fbo_account
+          )
           expect(
             unprocessed_goal_xfer_in_2_days.reload.migrated_to
-          ).to have_attributes(to: fbo_goal, from: active_counterparty)
+          ).to have_attributes(
+            to: fbo_goal,
+            from: active_counterparty,
+            account: fbo_account
+          )
 
           expect(unprocessed_xfer_in_2_days.migrated_to.reload.disbursements)
             .to(
@@ -286,15 +299,18 @@ RSpec.describe FboMigration::Migrators::Funding do
           subject.process
           expect(rt_from_account.migrated_to).to have_attributes(
             to: active_counterparty,
-            from: fbo_account
+            from: fbo_account,
+            account: fbo_account
           )
           expect(rt_from_account_to_goal.migrated_to).to have_attributes(
             to: fbo_goal,
-            from: fbo_account
+            from: fbo_account,
+            account: fbo_account
           )
           expect(rt_from_goal_to_counterparty.migrated_to).to have_attributes(
             to: active_counterparty,
-            from: fbo_goal
+            from: fbo_goal,
+            account: fbo_account
           )
         end
       end

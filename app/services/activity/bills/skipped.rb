@@ -28,7 +28,8 @@ module Activity
             subtitle: alert_body,
             event: EVENT,
             source: bill_payment&.bill,
-            meta: meta.merge(grouping: 'bills')
+            meta: meta.merge(grouping: 'bills'),
+            team: bill_payment&.account&.team
           )
       end
 

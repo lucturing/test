@@ -21,6 +21,9 @@ module Transactions
     def process
       Enricher.new(transactions: transactions.not_hold, account: account)
         .process
+
+      # handle card event matchup
+      # figure out pending to posted conversion
       update_account_timestamps
       trigger_webhooks
       handle_notifications

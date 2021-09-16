@@ -2,12 +2,20 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Cards::UseCardReminder do
-  let(:account) { create(:account) }
+  let(:user_team) { create(:team) }
+  let(:account) { create(:account, :miser) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
   let!(:user) { account.users.first }
   let(:card) { create(:card, account: account) }
   let(:event) do
     ActivityEvent.new(
-      user: user, event: 'card_activated', meta: { card_id: card.id }
+      user: user,
+      event: 'card_activated',
+      meta: {
+        id: card.id
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -19,29 +27,47 @@ RSpec.describe Activity::Cards::UseCardReminder do
   end
 
   describe '#process' do
-    it_behaves_like 'an activity that creates an alert' do
-      let(:title) { 'Give your Zeta card some love 💚' }
-      let(:body) do
-        'Using your Zeta 💳 is an easy way to simplify your joint expenses'
+    context 'miser' do
+      it_behaves_like 'an activity that creates an alert' do
+        let(:title) { 'Give your Zeta card some love 💚' }
+        let(:body) do
+          'Using your Zeta 💳 is an easy way to simplify your joint expenses'
+        end
+        let(:meta) { event.meta.merge(grouping: 'overview') }
+        let(:team) { user_team }
       end
-      let(:meta) { event.meta.merge(grouping: 'overview') }
+
+      it_behaves_like 'an activity that creates a push notification' do
+        let(:title) { 'Give your Zeta card some love 💚' }
+        let(:body) do
+          'Using your Zeta 💳 is an easy way to simplify your joint expenses'
+        end
+        let(:meta) do
+          event.meta.merge(alert_id: alert.id, grouping: 'overview')
+        end
+      end
+
+      it 'sends them the reminder to use card email' do
+        mail_obj = CardMailer.use_card_reminder(user: user)
+        expect(mail_obj).to receive(:deliver)
+        expect(CardMailer).to receive(:use_card_reminder).with(
+          user: user
+        ).and_return mail_obj
+        subject.process
+      end
     end
 
-    it_behaves_like 'an activity that creates a push notification' do
-      let(:title) { 'Give your Zeta card some love 💚' }
-      let(:body) do
-        'Using your Zeta 💳 is an easy way to simplify your joint expenses'
-      end
-      let(:meta) { event.meta.merge(alert_id: alert.id, grouping: 'overview') }
-    end
+    context 'fbo account' do
+      let!(:account) { create(:account, :fbo) }
 
-    it 'sends them the reminder to use card email' do
-      mail_obj = CardMailer.use_card_reminder(user: user)
-      expect(mail_obj).to receive(:deliver)
-      expect(CardMailer).to receive(:use_card_reminder).with(
-        user: user
-      ).and_return mail_obj
-      subject.process
+      it 'sends the fbo specific mailer' do
+        mailer = FboOptInMailer.card_activation_reminder(user: user)
+        expect(mailer).to receive(:deliver)
+        expect(FboOptInMailer).to receive(:card_activation_reminder).with(
+          user: user
+        ).and_return mailer
+        subject.process
+      end
     end
   end
 

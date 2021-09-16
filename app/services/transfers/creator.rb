@@ -42,7 +42,7 @@ module Transfers
             )
         )
       @obj.ensure_provider_and_limit
-      @obj.account = @obj.involved_account
+      @obj.account = @obj.account || @obj.involved_account
     end
 
     def format_date(date)

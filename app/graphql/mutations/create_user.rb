@@ -7,6 +7,7 @@ module Mutations
     argument :global_id, String, required: false
     argument :duuid, String, required: false
     argument :platform, String, required: false
+    argument :source_location, String, required: false
 
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -17,7 +18,8 @@ module Mutations
       password:,
       global_id: nil,
       duuid: nil,
-      platform: 'mobile'
+      platform: 'mobile',
+      source_location: nil
     )
       errors = []
 
@@ -51,6 +53,10 @@ module Mutations
       if !pfm_user
         pfm_user = PfmUser.new(email: email, password: password)
         existing_pfm = false
+      end
+
+      unless pfm_user.sourced_from_specify.present?
+        pfm_user.sourced_from_specify = source_location
       end
 
       if pfm_user.save

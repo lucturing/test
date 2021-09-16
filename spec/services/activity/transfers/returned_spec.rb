@@ -2,8 +2,12 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Transfers::Returned do
+  let(:user_team) { create(:team) }
   let(:account) { create(:account) }
-  let(:user) { account.users.first }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
+  let!(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:relationship) do
     Relationship.create_couple(user: user, partner: partner)
@@ -53,6 +57,7 @@ RSpec.describe Activity::Transfers::Returned do
         let(:body) { 'Your transfer was returned.' }
         let(:meta) { event.meta.merge(grouping: 'transfers') }
         let(:source) { transfer }
+        let(:team) { user_team }
       end
 
       it_behaves_like 'an activity that creates a push notification' do

@@ -512,6 +512,11 @@ describe Mutations::CreateComment do
               body
               createdAt
               strippedBody
+              format
+              asset {
+                url
+                type
+              }
               conversation {
                 id
                 sourceId
@@ -527,7 +532,53 @@ describe Mutations::CreateComment do
         }
       GRAPHQL
 
-    context 'transaction type' do
+    context 'image comment' do
+      let(:response) do
+        mutation(
+          query_string,
+          variables: {
+            input: {
+              source_id: source.id,
+              source_type: source.class.to_s,
+              body: '',
+              asset: {
+                key: 'dog.jpg',
+                type: 'image'
+              }
+            }
+          },
+          context: {
+            current_user: user
+          }
+        )
+      end
+
+      before do
+        allow(SecureFiles::UserUpload).to receive(
+          :proxy_download_url
+        ) { |file_key:| "proxy/#{file_key}" }
+      end
+
+      it 'should return the expected response', :aggregate_failures do
+        expect { response }.to change(Comment, :count).by(1)
+        expect(response.data['errors']).to eq nil
+        comment = response.data['createComment']['comments'][0]
+        expect(comment['id']).to_not eq nil
+        expect(comment['body']).to eq ''
+        expect(comment['strippedBody']).to eq ''
+        expect(comment['createdAt']).to be_a String
+        expect(comment['format']).to eq 'asset'
+        expect(comment['asset']).to eq(
+          { 'type' => 'image', 'url' => 'proxy/dog.jpg' }
+        )
+        expect(DateTime.parse(comment['createdAt']).to_date).to eq Date.current
+        expect(comment['linkTarget']).to eq nil
+        expect(comment['conversation']['sourceId']).to eq source.id.to_s
+        expect(comment['conversation']['sourceType']).to eq source.class.to_s
+      end
+    end
+
+    context 'text comment' do
       let(:response) do
         mutation(
           query_string,
@@ -552,6 +603,8 @@ describe Mutations::CreateComment do
         expect(comment['body']).to eq 'new name'
         expect(comment['strippedBody']).to eq 'new name'
         expect(comment['createdAt']).to be_a String
+        expect(comment['format']).to eq 'text'
+        expect(comment['asset']).to eq({ 'type' => nil, 'url' => nil })
         expect(DateTime.parse(comment['createdAt']).to_date).to eq Date.current
         expect(comment['linkTarget']).to eq nil
         expect(comment['conversation']['sourceId']).to eq source.id.to_s

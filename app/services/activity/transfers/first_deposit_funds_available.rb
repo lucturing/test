@@ -26,7 +26,8 @@ module Activity
             subtitle: body,
             event: EVENT,
             source: transfer,
-            meta: meta.merge(grouping: 'transfers')
+            meta: meta.merge(grouping: 'transfers'),
+            team: transfer.account.team
           )
 
         if user.push_new_charges

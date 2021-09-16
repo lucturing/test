@@ -3,9 +3,12 @@
 # Table name: comments
 #
 #  id              :bigint           not null, primary key
+#  asset_key       :string
+#  asset_type      :string
 #  body            :string           not null
 #  creator_type    :string           not null
 #  deleted_at      :datetime
+#  format          :string           default("text"), not null
 #  link_target     :string
 #  stripped_body   :string
 #  created_at      :datetime         not null
@@ -62,6 +65,55 @@ RSpec.describe Comment, type: :model do
       #   id: comment.id, user_id: partner.id
       # ).once
       # Notifications::Event.unsubscribe(subscriber)
+    end
+  end
+
+  describe 'format' do
+    context 'with a link target' do
+      let(:comment) do
+        create(
+          :comment,
+          conversation: conversation,
+          creator: user,
+          body: 'lol',
+          link_target: 'zeta:lol'
+        )
+      end
+
+      it 'is "link"' do
+        expect(comment.link?).to be true
+      end
+    end
+
+    context 'an asset url & type' do
+      let(:comment) do
+        create(
+          :comment,
+          conversation: conversation,
+          creator: user,
+          asset_key: 'cat.png',
+          asset_type: 'image'
+        )
+      end
+
+      it 'is "asset"' do
+        expect(comment.asset?).to be true
+      end
+    end
+
+    context 'no link target or asset properties' do
+      let(:comment) do
+        create(
+          :comment,
+          conversation: conversation,
+          creator: user,
+          body: 'Hi there frendo'
+        )
+      end
+
+      it 'is "text"' do
+        expect(comment.text?).to be true
+      end
     end
   end
 

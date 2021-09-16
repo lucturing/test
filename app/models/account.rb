@@ -341,7 +341,6 @@ class Account < ApplicationRecord
     unless miser?
       raise FboMigration::Error.new("Account #{id} cannot be migrated")
     end
-    team.update(feature_limited: true)
     users.map { |u| u.enable_feature(:fbo_migration) }
   end
 
@@ -363,6 +362,7 @@ class Account < ApplicationRecord
       self.tp_locked = tp_data.locked if tp_data.locked != nil
       self.save
     end
+    Accounts::Updater.new(account: self).process(force_refresh: true)
   end
 
   def mark_first_transaction(transaction:)
@@ -404,7 +404,8 @@ class Account < ApplicationRecord
     users.each do |u|
       Notifications::Event.instrument(
         Notifications::Event::FIRST_DEPOSIT_PROCESSED,
-        user: u
+        user: u,
+        account: self
       )
     end
   end

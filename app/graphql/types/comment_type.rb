@@ -11,4 +11,9 @@ class Types::CommentType < Types::BaseObject
   field :source_id, ID, null: true
   field :source_type, String, null: true
   field :stripped_body, String, null: true
+  field :format, String, null: true
+  field :asset, Types::AssetType, null: true
+  def asset
+    OpenStruct.new(url: @object&.asset_url, type: @object&.asset_type)
+  end
 end

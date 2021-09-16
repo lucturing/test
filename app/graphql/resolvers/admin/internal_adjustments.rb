@@ -27,7 +27,7 @@ module Resolvers
           browser: context.dig(:log_params, :browser)
         )
 
-        account = Account.find(account_id) if account_id
+        account = ::Account.find(account_id) if account_id
         ias =
           if account
             InternalAdjustment

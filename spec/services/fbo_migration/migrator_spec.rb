@@ -2,9 +2,15 @@ require 'rails_helper'
 
 RSpec.describe FboMigration::Migrator do
   let(:user) { create :user }
-  let(:fbo_account) { create :account, :fbo, owners: [user] }
+  let(:fbo_account) do
+    create :account, :fbo, owners: [user], team: create(:team)
+  end
   let!(:miser_account) do
-    create :account, :miser, owners: [user], migrated_to: fbo_account
+    create :account,
+           :miser,
+           owners: [user],
+           migrated_to: fbo_account,
+           team: create(:team)
   end
 
   subject { described_class.new(user: user, status: status) }
@@ -84,6 +90,18 @@ RSpec.describe FboMigration::Migrator do
         ).and_call_original
 
         subject.process
+      end
+    end
+
+    describe 'limiting old team' do
+      let(:status) { FboPendingMigration.statuses[:move_money_completed] }
+
+      it 'sets the old team to limited' do
+        expect { subject.process }.to change {
+            miser_account.team.feature_limited
+          }
+          .from(false)
+          .to(true)
       end
     end
 
