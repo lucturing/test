@@ -1,4 +1,13 @@
 received_emails = []
+accounts_pending_opt_in =
+  Account
+    .not_closed
+    .miser
+    .joins(:users)
+    .left_outer_joins(:object_migration_to)
+    .where(object_migration_to: { id: nil })
+    .group('accounts.id')
+
 users_to_notify =
   User
     .joins(:accounts)
