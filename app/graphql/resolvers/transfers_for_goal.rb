@@ -42,7 +42,7 @@ module Resolvers
           return false if xfer.trans.present?
           xfer.disbursements.present? ? xfer.for_goal?(id: goal_id) : true
         end
-
+      goal = current_user.goals.find_by(id: goal_id)
       base <<
         ::Transfer
           .unprocessed
