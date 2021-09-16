@@ -2,10 +2,11 @@ module Users
   class FboDirectDepositReminderJob < ActiveJob::Base
     queue_as :low
 
-    def perform(id:)
-      cir = CardIssueRecord.find_by(id: id)
-      return unless cir && cir.activated_at == Date.yesterday
-      FboOptInMailer.DirectDepositReminder(user: cir.user).deliver
+    def perform
+      cards = Card.where(activated_at: Date.yesterday)
+      cards.map do |card|
+        FboOptInMailer.DirectDepositReminder(user: card.user).deliver
+      end
     end
   end
 end
