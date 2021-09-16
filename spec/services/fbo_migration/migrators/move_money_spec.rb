@@ -97,6 +97,43 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
       )
     end
 
+    it 'records the funding transfer started for both users' do
+      expect { subject.process }.to(
+        change do
+            miser_account
+              .fbo_pending_migrations
+              .reload
+              .map do |m|
+                m.slice(:funding_transfer_id, :funding_transfer_initiated)
+              end
+          end
+          .from(
+            [
+              {
+                'funding_transfer_id' => nil,
+                'funding_transfer_initiated' => false
+              },
+              {
+                'funding_transfer_id' => nil,
+                'funding_transfer_initiated' => false
+              }
+            ]
+          )
+          .to(
+            [
+              {
+                'funding_transfer_id' => a_kind_of(Integer),
+                'funding_transfer_initiated' => true
+              },
+              {
+                'funding_transfer_id' => a_kind_of(Integer),
+                'funding_transfer_initiated' => true
+              }
+            ]
+          )
+      )
+    end
+
     it 'sets the old team to limited' do
       expect { subject.process }.to change {
           miser_account.team.feature_limited
@@ -154,6 +191,30 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
             end
             .from(%w[move_money_started partner_funding_completed])
             .to(%w[move_money_error move_money_error])
+        )
+      end
+
+      it 'does not change funding transfer fields' do
+        expect { subject.process }.to_not(
+          change do
+            miser_account
+              .fbo_pending_migrations
+              .reload
+              .map do |m|
+                m.slice(:funding_transfer_id, :funding_transfer_initiated)
+              end
+          end.from(
+            [
+              {
+                'funding_transfer_id' => nil,
+                'funding_transfer_initiated' => false
+              },
+              {
+                'funding_transfer_id' => nil,
+                'funding_transfer_initiated' => false
+              }
+            ]
+          )
         )
       end
     end

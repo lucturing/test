@@ -1000,6 +1000,9 @@ ActiveRecord::Schema.define(version: 2021_09_20_193821) do
     t.integer "account_id"
     t.datetime "completed_at"
     t.string "status", default: "unstarted", null: false
+    t.integer "funding_transfer_id"
+    t.boolean "funding_transfer_initiated", default: false
+    t.boolean "funding_transfer_completed", default: false
     t.index ["user_id"], name: "index_fbo_pending_migrations_on_user_id"
   end
 
