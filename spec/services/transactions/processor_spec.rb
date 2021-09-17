@@ -169,7 +169,9 @@ RSpec.describe Transactions::Processor do
       )
     end
 
-    context 'FBO migration funding TX' do
+    context 'FBO migration funding TX', :include_vault_client do
+      include ActiveJob::TestHelper
+
       let(:old_account) { create :account, :miser, owners: [user] }
       let(:xfer_amount) { 12345_67 }
       let(:er) do
@@ -197,6 +199,7 @@ RSpec.describe Transactions::Processor do
           funding_transfer_id: funding_xfer.id
         )
       end
+      let(:tp_account_balance) { xfer_amount }
 
       context 'when a TX is a match' do
         let(:transactions) { [credit_tx, t1, t2] }
@@ -211,7 +214,9 @@ RSpec.describe Transactions::Processor do
             .with(account: account)
             .once
             .and_call_original
+
           subject.process
+          perform_enqueued_jobs(only: FboMigration::SubaccountReplenishmentJob)
         end
       end
 
@@ -225,6 +230,7 @@ RSpec.describe Transactions::Processor do
             receive(:new)
           )
           subject.process
+          perform_enqueued_jobs(only: FboMigration::SubaccountReplenishmentJob)
         end
       end
     end

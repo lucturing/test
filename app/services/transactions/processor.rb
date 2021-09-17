@@ -76,7 +76,7 @@ module Transactions
 
       transactions.credit.each do |tx|
         break if account.reload.funding_transfer_completed?
-        FboMigration::FundsTransferCompletionHandler.new(tx: tx).process
+        FboMigration::SubaccountReplenishmentJob.perform_later(tx_id: tx.id)
       end
     end
 
