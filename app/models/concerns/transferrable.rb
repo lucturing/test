@@ -73,7 +73,9 @@ module Transferrable
     end
 
     def involved_account
-      if to_type == 'Account'
+      if from_type == 'Account' && to_type == 'Account'
+        from # this goes first - we always push from one account to another to avoid holds
+      elsif to_type == 'Account'
         to
       elsif from_type == 'Account'
         from
