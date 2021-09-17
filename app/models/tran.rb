@@ -81,6 +81,7 @@ class Tran < ApplicationRecord
   MICRODEPOSIT_THRESHOLD = 100
   DEFAULT_CATEGORY = 'other expense'
   DEPOSIT_HEURISTIC = '%zeta ext%'
+  FBO_DEPOSIT_HEURISTIC = /^ACH IN \[\d+\]\[WEB\]$/.freeze
   attr_accessor :editor
 
   belongs_to :account

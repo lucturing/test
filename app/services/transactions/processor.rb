@@ -75,6 +75,7 @@ module Transactions
       return unless account.migrated_from.present?
 
       transactions.credit.each do |tx|
+        next unless tx.original_name.match? Tran::FBO_DEPOSIT_HEURISTIC
         break if account.reload.funding_transfer_completed?
         FboMigration::SubaccountReplenishmentJob.perform_later(tx_id: tx.id)
       end

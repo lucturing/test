@@ -204,7 +204,12 @@ RSpec.describe Transactions::Processor do
       context 'when a TX is a match' do
         let(:transactions) { [credit_tx, t1, t2] }
         let!(:credit_tx) do
-          create(:tran, account: account, amount_in_cents: xfer_amount)
+          create(
+            :tran,
+            original_name: 'ACH IN [1234][WEB]',
+            account: account,
+            amount_in_cents: xfer_amount
+          )
         end
 
         it 'triggers goal replenishment' do
@@ -224,8 +229,9 @@ RSpec.describe Transactions::Processor do
         let(:transactions) { [t1, t2] }
 
         it 'does not trigger goal replenishment' do
-          expect(FboMigration::FundsTransferCompletionHandler).to receive(:new)
-            .and_call_original
+          expect(FboMigration::FundsTransferCompletionHandler).to_not(
+            receive(:new)
+          )
           expect(FboMigration::SubaccountBalanceReplenisher).to_not(
             receive(:new)
           )
