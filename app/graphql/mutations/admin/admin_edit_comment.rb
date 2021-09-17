@@ -1,6 +1,6 @@
 module Mutations
   module Admin
-    class EditComment < BaseMutation
+    class AdminEditComment < BaseMutation
       description 'Edit a comment'
 
       argument :id, ID, required: true
