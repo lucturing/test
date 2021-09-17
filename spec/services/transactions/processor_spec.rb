@@ -171,15 +171,6 @@ RSpec.describe Transactions::Processor do
 
     context 'FBO migration funding TX' do
       let(:old_account) { create :account, :miser, owners: [user] }
-      let!(:migration) do
-        create :fbo_pending_migration,
-               :opted_in,
-               user: user,
-               account: old_account,
-               funding_transfer_id: funding_xfer.id,
-               funding_transfer_initiated: true,
-               funding_transfer_completed: false
-      end
       let(:xfer_amount) { 12345_67 }
       let(:er) do
         instance_double(
@@ -201,11 +192,14 @@ RSpec.describe Transactions::Processor do
 
       before do
         expect(Transactions::Enricher).to receive(:new).and_return er
-        account.update!(migrated_from: old_account)
+        account.update!(
+          migrated_from: old_account,
+          funding_transfer_id: funding_xfer.id
+        )
       end
 
       context 'when a TX is a match' do
-        let(:transactions) { [credit_tx] }
+        let(:transactions) { [credit_tx, t1, t2] }
         let!(:credit_tx) do
           create(:tran, account: account, amount_in_cents: xfer_amount)
         end

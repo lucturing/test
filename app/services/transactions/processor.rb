@@ -71,9 +71,11 @@ module Transactions
     end
 
     def handle_fbo_migration_funding_transfer
+      return if account.funding_transfer_completed?
       return unless account.migrated_from.present?
 
       transactions.credit.each do |tx|
+        break if account.reload.funding_transfer_completed?
         FboMigration::FundsTransferCompletionHandler.new(tx: tx).process
       end
     end
