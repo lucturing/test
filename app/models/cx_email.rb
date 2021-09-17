@@ -32,8 +32,6 @@ class CxEmail < ApplicationRecord
   DEFAULT_TO =
     if ENV.fetch('SERVER_ENV', '') == 'production'
       ENV.fetch('RADIUS_CX_EMAIL')
-    elsif ENV['SERVER_ENV'] == 'preprod'
-      'engineering+preprod@askzeta.com'
     else
       "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
     end
@@ -58,7 +56,7 @@ class CxEmail < ApplicationRecord
     response =
       MailgunClient.new.send(
         from: from,
-        to: to,
+        to: delivery_email,
         subject: subject,
         content: content,
         attachments: cx_attachments
@@ -67,6 +65,10 @@ class CxEmail < ApplicationRecord
       status_code: response.code,
       delivered_at: response.code.to_s.in?(%w[200 201 202]) ? Time.now.utc : nil
     )
+  end
+
+  def delivery_email
+    ENV['SERVER_ENV'] == 'production' ? to : 'engineering+preprod@askzeta.com'
   end
 
   def inbox_url
