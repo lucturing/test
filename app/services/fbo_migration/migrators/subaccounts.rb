@@ -59,12 +59,6 @@ module FboMigration
             )
           ::Transfers::Processor.new(transfer: xfer).process
         end
-
-        # Mark goal archived, but dont use archiver because the transfers will need to still be active for
-        # future migration steps
-        subaccount.tap do |sa|
-          sa.update(archived_at: Time.current, archiver: subaccount.creator)
-        end
       end
 
       def subaccounts

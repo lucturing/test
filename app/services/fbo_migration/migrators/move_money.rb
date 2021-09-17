@@ -10,6 +10,7 @@ module FboMigration
         RedisMutex.with_lock(key) do
           update_fbo_migration do
             schedule_balance_transfer unless money_already_moved?
+            archive_old_subaccounts
             ensure_team_limited
           end
         end
@@ -27,6 +28,16 @@ module FboMigration
         false
       rescue ActiveRecord::RecordNotUnique
         true
+      end
+
+      def archive_old_subaccounts
+        from_account
+          .goals
+          .joins(:object_migration_to)
+          .active
+          .map do |goal|
+            goal.update!(archived_at: Time.current, archiver: goal.creator)
+          end
       end
 
       def ensure_team_limited
