@@ -3,9 +3,13 @@ module Users
     queue_as :low
 
     def perform
-      cards = Card.where(activated_at: Date.yesterday)
+      cards =
+        Card.where(
+          activated_at:
+            Date.yesterday.beginning_of_day..Date.yesterday.end - of_day
+        )
       cards.map do |card|
-        FboOptInMailer.DirectDepositReminder(user: card.user).deliver
+        FboOptInMailer.direct_deposit_reminder(user: card.user).deliver
       end
     end
   end
