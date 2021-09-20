@@ -46,20 +46,9 @@ module FboMigration
             from_account: miser_account,
             status: status
           )
-          # hi anna
-          # user
-          #   .teams
-          #   .first
-          #   .users
-          #   .map do |user|
-          #     FboOptInMailer.upgrade_checklist(
-          #       user: user,
-          #       account: miser_account,
-          #       team_name: user.teams.first.name
-          #     ).deliver
-          #   end
         end
       migrator.process
+      send_checklist_emails
       @errors += migrator.errors
     end
 
@@ -100,6 +89,37 @@ module FboMigration
       if miser_account.blank?
         raise FboMigration::Error,
               "Cannot locate migrated miser account for user #{user.id}"
+      end
+    end
+
+    def send_checklist_emails
+      new_team = miser_account.team.migrated_to
+      return if new_team.blank?
+
+      new_team.members.map do |user|
+        return unless should_send_checklist_email?(user: user, team: new_team)
+
+        FboOptInMailer.upgrade_checklist(
+          user: user,
+          account: miser_account,
+          team_name: new_team.name
+        ).deliver
+      end
+    end
+
+    def should_send_checklist_email?(user:, team:)
+      migration.reload
+      eligible_to_send = migration.completed? || migration.partner_completed?
+      return false unless eligible_to_send
+
+      begin
+        IdempotencyKey.create(
+          key: "fbo-migration-checklist-email-#{team.id}-#{user.id}",
+          location: self.class.name,
+          user_id: user.id
+        )
+      rescue ActiveRecord::RecordNotUnique
+        false
       end
     end
   end
