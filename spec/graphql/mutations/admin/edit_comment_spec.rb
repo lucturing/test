@@ -44,6 +44,13 @@ describe Mutations::Admin::AdminEditComment do
          )
     end
 
+    it 'returns an error if asset type was not provided' do
+      expect(subject.resolve(id: comment.id)).to eq OpenStruct.new(
+           comment: nil,
+           errors: [path: %w[attributes assetType], message: 'was not provided']
+         )
+    end
+
     it 'updates the asset type with valid args provided' do
       res = subject.resolve(args)
       expect(res.comment.asset_type).to_not eq comment.asset_type
