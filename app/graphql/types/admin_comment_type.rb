@@ -14,7 +14,7 @@ class Types::AdminCommentType < Types::BaseObject
   field :conversation, Types::ConversationType, null: true
   field :comment_read_receipts, [Types::CommentReadReceiptType], null: true
 
-  field :asset, Types::AssetType, null: true
+  field :asset, Types::AdminAssetType, null: true
   def asset
     OpenStruct.new(url: @object&.asset_url, type: @object&.asset_type)
   end
