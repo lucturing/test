@@ -39,12 +39,15 @@ module Accounts
     end
 
     def routing_number
-      return account.routing_number if Rails.env.production?
-
-      # Hacky horrible workaround for a flaw in Piermont's staging data (they send us
-      # all 0's for routing numbers, which are, surprise, not valid or accepted by TP)
-      return account.routing_number if account.routing_number != '000000000'
-      '021000021'
+      # Workaround for a flaw in Piermont's staging data (they send us all 0's
+      # for routing numbers, which are, surprise, not valid or accepted by TP)
+      if ENV['SERVER_ENV'] == 'production'
+        account.routing_number
+      elsif account.routing_number.to_s.uniq == '0'
+        '021000021'
+      else
+        account.routing_number
+      end
     end
 
     def log_blank_account_error
