@@ -6,7 +6,7 @@ module Accounts
     sidekiq_options retry: 5
 
     def perform(id:)
-      account = Account.find(id: id)
+      account = Account.find_by(id: id)
       raise SafeJobRetryError unless account.present?
 
       Accounts::CreateInternalCounterparty.new(account: account).process

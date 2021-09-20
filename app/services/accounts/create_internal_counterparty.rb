@@ -6,16 +6,26 @@ module Accounts
     end
 
     def create
-      return log_blank_account_error if account.id.blank?
+      unless account.persisted?
+        reschedule_creation
+        return log_blank_error(:account)
+      end
+
+      unless account.primary_user&.persisted?
+        reschedule_creation
+        return log_blank_error(:primary_user)
+      end
 
       creator.process
-      reschedule_creation if creator.errors.present?
+      if creator.errors.present?
+        log_creator_errors
+        reschedule_creation
+      end
     end
 
     private
 
     def reschedule_creation
-      log_creator_errors
       Accounts::CreateInternalCounterpartyJob.perform_later(id: account.id)
       true
     end
@@ -50,14 +60,14 @@ module Accounts
       end
     end
 
-    def log_blank_account_error
+    def log_blank_error(entity)
       ErrorLog.create(
         source: account,
         message: 'Internal Counterparty registration encountered errors',
         location: "#{self.class}#create",
         data: {
           errors:
-            'Cannot create internal counterparty before account is persisted'
+            "Cannot create internal counterparty before #{entity} is persisted"
         }
       )
     end
