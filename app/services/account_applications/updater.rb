@@ -180,6 +180,8 @@ module AccountApplications
             bank_client: account_application.bank_client,
             bank: Bank.find_by(bank_client: account_application.bank_client)
           )
+        @account.set_routing_number(account_data.routing_number)
+        @account.set_account_number(account_data.account_number)
         @account
       rescue ActiveRecord::RecordNotUnique # its already in flight
         return nil

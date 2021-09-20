@@ -45,6 +45,16 @@ module Accounts
           user: account.primary_user
         )
       creator.process
+      if creator.errors.present?
+        ErrorLog.create(
+          source: account,
+          message: 'Internal Counterparty registration encountered errors',
+          location: "#{self.class}#setup_internal_counterparty",
+          data: {
+            errors: creator.errors
+          }
+        )
+      end
       account.reload.internal_counterparty
     end
 
