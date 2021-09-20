@@ -106,6 +106,7 @@ module Maintenance
       Reports::DailyToplineJob.perform_later
       Reports::MonthlyFeeJob.perform_later if p_time.day == FEE_REPORT_DAY
       Users::DirectDepositReminderJob.perform_later
+      Users::FboDirectDepositReminderJob.perform_later
       Users::HoldPeriodChangedJob.perform_later
       Transfers::DepositNotifierJob.perform_later
       Accounts::FundAccountJob.perform_later

@@ -14,34 +14,39 @@ container{style="background-color: #F8F8F8;"}
         a<>[href="https://www.askzeta.com/help/upgrade"] click here 
         | to access our Upgrade FAQs!
 
-      spacer{size="16"}
+      spacer{size="32"}
 
       h4 Direct Deposit
       p Let your employers know your new account information.
-      ul 
-        li
-          p Gusto Payroll
-        li
-          p Enterprise Enterprises
+      - if @dirdep_names.present?
+        ul
+          - @dirdep_names.map do |name| 
+          li
+            p= name
+      spacer{size="32"}
 
 
+      h4 Recurring Payments
       - if @vendors.present?
-        h4 Recurring Payments
         p Update these vendors with your new account or card number.
         ul 
           - @vendors.map do |vendor|
             li 
               p #{vendor}
+      - else
+        p Update any where you use your card for recurring payments like Apple, Google Play, Netflix, etc.
+      spacer{size="32"}
 
       h4 Payment Apps
-      p Update these vendors with your new account or card number.
-      ul
-        li 
-          p Venmo
-        li 
-          p Paypal
-        li 
-          p Square Cash
+      - if @service_names.present?
+        p Update these vendors with your new account or card number.
+        ul
+          - @service_names.map do |name|
+          li 
+            p= name
+      - else
+        p Update any payment apps you use like Paypal, Venmo, Zelle, etc.
+      spacer{size="32"}
 
       p If you need help with any of this, please reach out to your Zeta Concierge.
 
