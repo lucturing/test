@@ -31,11 +31,20 @@ module Accounts
               account_type: account.account_type,
               context: Counterparty.contexts[:internal],
               name: account.name || account.tp_data.name,
-              routing_number: account.routing_number,
+              routing_number: routing_number,
               bank_name: account.bank.name
             ),
           user: account.primary_user
         )
+    end
+
+    def routing_number
+      return account.routing_number if Rails.env.production?
+
+      # Hacky horrible workaround for a flaw in Piermont's staging data (they send us
+      # all 0's for routing numbers, which are, surprise, not valid or accepted by TP)
+      return account.routing_number if account.routing_number != '000000000'
+      '021000021'
     end
 
     def log_blank_account_error

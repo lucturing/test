@@ -7,6 +7,8 @@ module Accounts
 
     def perform(id:)
       account = Account.find(id: id)
+      raise SafeJobRetryError unless account.present?
+
       Accounts::CreateInternalCounterparty.new(account: account).process
     end
   end
