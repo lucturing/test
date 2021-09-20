@@ -6,10 +6,7 @@ module Accounts
     end
 
     def create
-      unless account.persisted?
-        reschedule_creation
-        return log_blank_error(:account)
-      end
+      return log_blank_error(:account) unless account.persisted?
 
       unless account.primary_user&.persisted?
         reschedule_creation

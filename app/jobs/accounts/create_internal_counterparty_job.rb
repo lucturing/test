@@ -9,7 +9,7 @@ module Accounts
       account = Account.find_by(id: id)
       raise SafeJobRetryError unless account.present?
 
-      Accounts::CreateInternalCounterparty.new(account: account).process
+      Accounts::CreateInternalCounterparty.new(account: account).create
     end
   end
 end
