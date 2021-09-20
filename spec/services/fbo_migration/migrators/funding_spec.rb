@@ -224,15 +224,17 @@ RSpec.describe FboMigration::Migrators::Funding do
 
         it 'cancels old accounts upcoming unprocessed transfers for user',
            :aggregate_failures do
-          expect { subject.process }.to_not(
+          expect { subject.process }.to(
             change do
-              [
-                unprocessed_xfer_today.reload.status, # unchanging
-                unprocessed_partner_xfer_in_2_days.reload.status, # unchanging
-                unprocessed_xfer_in_2_days.reload.status,
-                unprocessed_goal_xfer_in_2_days.reload.status
-              ]
-            end.from(%w[hold hold hold hold])
+                [
+                  unprocessed_xfer_today.reload.status, # unchanging
+                  unprocessed_partner_xfer_in_2_days.reload.status, # unchanging
+                  unprocessed_xfer_in_2_days.reload.status,
+                  unprocessed_goal_xfer_in_2_days.reload.status
+                ]
+              end
+              .from(%w[hold hold hold hold])
+              .to(%w[hold hold canceled canceled])
           )
         end
 
@@ -279,15 +281,17 @@ RSpec.describe FboMigration::Migrators::Funding do
           )
         end
 
-        it 'does not cancel old recurring transfers' do
-          expect { subject.process }.to_not(
+        it 'cancels old recurring transfers correctly' do
+          expect { subject.process }.to(
             change do
-              [
-                rt_from_account.reload.active?,
-                rt_from_account_to_goal.reload.active?,
-                rt_from_goal_to_counterparty.reload.active?
-              ]
-            end.from([true, true, true])
+                [
+                  rt_from_account.reload.active?,
+                  rt_from_account_to_goal.reload.active?,
+                  rt_from_goal_to_counterparty.reload.active?
+                ]
+              end
+              .from([true, true, true])
+              .to([false, false, false])
           )
         end
 

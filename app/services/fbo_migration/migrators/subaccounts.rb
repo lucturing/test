@@ -24,7 +24,7 @@ module FboMigration
       attr_reader :source, :data
 
       def migrate_subaccount(subaccount)
-        return true if subaccount.migrated_to.present?
+        return true if subaccount.reload.migrated_to.present?
 
         # Create new goal only copying metadata (no ledger)
         new_obj = subaccount.dup
@@ -59,6 +59,7 @@ module FboMigration
             )
           ::Transfers::Processor.new(transfer: xfer).process
         end
+        true
       end
 
       def subaccounts

@@ -29,6 +29,11 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
     )
   end
 
+  let!(:old_bills) { create_list :bill, 3, account: miser_account }
+  let!(:new_bills) do
+    old_bills.map { |ob| create :bill, account: fbo_account, migrated_from: ob }
+  end
+
   let!(:old_goals) do
     [
       create(
@@ -71,6 +76,10 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
   before do
     old_goals.each_with_index do |og, i|
       og.complete_migration_to!(to: new_goals[i])
+    end
+
+    old_bills.each_with_index do |ob, i|
+      ob.complete_migration_to!(to: new_bills[i])
     end
   end
 
@@ -159,6 +168,14 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
     it 'archives any goals that have been migrated to the new account' do
       expect { subject.process }.to(
         change { old_goals.map { |g| g.reload.active? } }
+          .from([true, true, true])
+          .to([false, false, false])
+      )
+    end
+
+    it 'archives any bills that have been migrated to the new account' do
+      expect { subject.process }.to(
+        change { old_bills.map { |b| b.reload.active? } }
           .from([true, true, true])
           .to([false, false, false])
       )
