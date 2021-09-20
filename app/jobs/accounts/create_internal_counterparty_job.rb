@@ -1,0 +1,13 @@
+module Accounts
+  class CreateInternalCounterpartyJob < ActiveJob::Base
+    queue_as :low
+
+    # It really shouldn't take too long
+    sidekiq_options retry: 5
+
+    def perform(id:)
+      account = Account.find(id: id)
+      Accounts::CreateInternalCounterparty.new(account: account).process
+    end
+  end
+end
