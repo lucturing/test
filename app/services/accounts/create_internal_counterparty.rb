@@ -43,7 +43,7 @@ module Accounts
       # for routing numbers, which are, surprise, not valid or accepted by TP)
       if ENV['SERVER_ENV'] == 'production'
         account.routing_number
-      elsif account.routing_number.to_s.uniq == '0'
+      elsif account.routing_number.match? /^00+0$/
         '021000021'
       else
         account.routing_number
