@@ -365,12 +365,17 @@ describe Mutations::CreateTransfer do
         expect(xfer['id']).to eq nil
         expect(xfer['status']).to eq 'canceled'
         expect(xfer['transactions']).to be_empty
-        expect(errors).to eq [
-             {
-               'message' => 'could not be found',
-               'path' => %w[attributes fromId]
-             }
-           ]
+        expect(errors).to match_array [
+                      {
+                        'message' => 'could not be found',
+                        'path' => %w[attributes fromId]
+                      },
+                      {
+                        'message' =>
+                          "Sorry, currently you can't transfer from this goal to that account. Please transfer to the goal's team account first.",
+                        'path' => %w[attributes fromId]
+                      }
+                    ]
       end
 
       # it 'should return the failed transfer error if the ledger item isnt persisted' do

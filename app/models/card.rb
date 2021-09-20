@@ -85,7 +85,12 @@ class Card < ApplicationRecord
 
   def set_color
     return if color.present? && color.in?(COLORS)
-    self.color = COLORS[(user.cards.not_canceled.count) % COLORS.length]
+    self.color =
+      COLORS[
+        (
+          user.cards.not_canceled.where(card_product_id: card_product_id).count
+        ) % COLORS.length
+      ]
   end
 
   def generate_limit_restriction
