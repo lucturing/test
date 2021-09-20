@@ -74,7 +74,7 @@ class PossibleTran < ApplicationRecord
   def ensure_category
     return if category_id
     default_category =
-      primary_user.categories.find_by(name: Tran::DEFAULT_CATEGORY)
+      primary_user&.categories&.find_by(name: Tran::DEFAULT_CATEGORY)
     self.category_id = default_category&.id
   end
 

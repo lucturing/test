@@ -28,7 +28,8 @@ module Resolvers
         account.present? ? account.goals.active : current_user.goals.active
 
       accounts =
-        if current_user.fbo_pending_migration.completed?
+        if !current_user.fbo_pending_migration ||
+             current_user.fbo_pending_migration.completed?
           current_user.accounts.to_a
         else
           current_user
