@@ -46,18 +46,18 @@ module FboMigration
             from_account: miser_account,
             status: status
           )
-
-          user
-            .teams
-            .first
-            .users
-            .map do |user|
-              FboOptInMailer.upgrade_checklist(
-                user: user,
-                account: miser_account,
-                team_name: user.teams.first.name
-              ).deliver
-            end
+          # hi anna
+          # user
+          #   .teams
+          #   .first
+          #   .users
+          #   .map do |user|
+          #     FboOptInMailer.upgrade_checklist(
+          #       user: user,
+          #       account: miser_account,
+          #       team_name: user.teams.first.name
+          #     ).deliver
+          #   end
         end
       migrator.process
       @errors += migrator.errors
