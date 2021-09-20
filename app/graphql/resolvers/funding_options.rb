@@ -29,7 +29,7 @@ module Resolvers
 
       accounts =
         if !current_user.fbo_pending_migration ||
-             current_user.fbo_pending_migration.completed?
+             current_user.fbo_pending_migration.fully_completed?
           current_user.accounts.to_a
         else
           current_user
