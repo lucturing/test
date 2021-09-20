@@ -6,7 +6,7 @@ module Mutations
       argument :to, ID, required: false
       argument :subject, String, required: true
       argument :content, String, required: true
-      argument :context, String, required: true
+      argument :zeta_context, String, required: true
       argument :conversation_id, ID, required: false
       argument :include_chat_history, Boolean, required: false
       argument :include_sender, Boolean, required: false
@@ -20,7 +20,7 @@ module Mutations
         to: CxEmail::DEFAULT_TO,
         subject:,
         content:,
-        context:,
+        zeta_context:,
         conversation_id: nil,
         include_chat_history: false,
         include_sender: true,
@@ -70,7 +70,7 @@ module Mutations
             from: CxEmail::DEFAULT_FROM,
             subject: subject,
             content: sendable_content,
-            context: context,
+            context: zeta_context,
             conversation_id: conversation&.id,
             sender: current_admin,
             direction: 'outbound',
