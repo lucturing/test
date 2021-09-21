@@ -55,10 +55,14 @@ class Comment < ApplicationRecord
 
   def store_stripped_body
     self.stripped_body =
-      Redcarpet::Markdown
-        .new(Redcarpet::Render::StripDown)
-        .render(body)
-        .gsub("\n", '')
+      if asset_key.present?
+        'uploaded file'
+      else
+        Redcarpet::Markdown
+          .new(Redcarpet::Render::StripDown)
+          .render(body)
+          .gsub("\n", '')
+      end
   end
 
   def derive_format
