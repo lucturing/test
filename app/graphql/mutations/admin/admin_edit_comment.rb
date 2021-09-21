@@ -23,17 +23,16 @@ module Mutations
           )
         end
 
-        if asset_type.present?
-          if comment.update(asset_type: asset_type)
+        if asset_type.present? && asset_type == 'deleted'
+          if comment.update(
+               asset_type: asset_type,
+               asset_deleted_by_id: current_admin.id,
+               asset_deleted_at: Time.now.utc
+             )
             OpenStruct.new(comment: comment, errors: [])
           else
             OpenStruct.new(comment: comment, errors: model_errors(comment))
           end
-        else
-          OpenStruct.new(
-            comment: nil,
-            errors: [error_response('asset_type', 'was not provided')]
-          )
         end
       end
     end

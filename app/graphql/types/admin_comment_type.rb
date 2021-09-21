@@ -13,6 +13,9 @@ class Types::AdminCommentType < Types::BaseObject
   field :conversation, Types::ConversationType, null: true
   field :comment_read_receipts, [Types::CommentReadReceiptType], null: true
 
+  field :asset_deleted_at, GraphQL::Types::ISO8601DateTime, null: true
+  field :asset_deleter, Types::AdminType, null: true, method: :asset_deleted_by
+
   field :asset, Types::AdminAssetType, null: true
   def asset
     OpenStruct.new(url: @object&.asset_url, type: @object&.asset_type)

@@ -133,4 +133,8 @@ class Comment < ApplicationRecord
   def touch_conversation
     conversation&.touch
   end
+
+  def asset_deleted_by
+    Admin.find(id: asset_deleted_by_id)
+  end
 end
