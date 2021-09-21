@@ -99,38 +99,9 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
 
     it 'records the funding transfer started for both users' do
       expect { subject.process }.to(
-        change do
-            miser_account
-              .fbo_pending_migrations
-              .reload
-              .map do |m|
-                m.slice(:funding_transfer_id, :funding_transfer_initiated)
-              end
-          end
-          .from(
-            [
-              {
-                'funding_transfer_id' => nil,
-                'funding_transfer_initiated' => false
-              },
-              {
-                'funding_transfer_id' => nil,
-                'funding_transfer_initiated' => false
-              }
-            ]
-          )
-          .to(
-            [
-              {
-                'funding_transfer_id' => a_kind_of(Integer),
-                'funding_transfer_initiated' => true
-              },
-              {
-                'funding_transfer_id' => a_kind_of(Integer),
-                'funding_transfer_initiated' => true
-              }
-            ]
-          )
+        change { fbo_account.reload.funding_transfer_id }
+          .from(nil)
+          .to(a_kind_of(Integer))
       )
     end
 
@@ -196,25 +167,7 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
 
       it 'does not change funding transfer fields' do
         expect { subject.process }.to_not(
-          change do
-            miser_account
-              .fbo_pending_migrations
-              .reload
-              .map do |m|
-                m.slice(:funding_transfer_id, :funding_transfer_initiated)
-              end
-          end.from(
-            [
-              {
-                'funding_transfer_id' => nil,
-                'funding_transfer_initiated' => false
-              },
-              {
-                'funding_transfer_id' => nil,
-                'funding_transfer_initiated' => false
-              }
-            ]
-          )
+          change { fbo_account.reload.funding_transfer_id }.from(nil)
         )
       end
     end
