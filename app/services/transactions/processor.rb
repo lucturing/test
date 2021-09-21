@@ -46,10 +46,11 @@ module Transactions
         )
       end
 
+      handle_fbo_migration_funding_transfer
+
       if account.initially_funded_at.nil? && transactions.credit.count > 0
         account.update(initially_funded_at: Time.now.utc)
         issue_cards unless cards_issued?
-        handle_fbo_migration_funding_transfer
 
         users.map do |user|
           AnalyticsEvent.create(
