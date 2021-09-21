@@ -21,6 +21,7 @@
 #  first_ach_deposit_processed_at :datetime
 #  first_debited_at               :datetime
 #  first_transaction_at           :datetime
+#  funding_transfer_completed     :boolean          default(FALSE)
 #  initially_funded_at            :datetime
 #  last_available_balance         :integer          default(0), not null
 #  last_balance_updates_at        :datetime
@@ -43,6 +44,7 @@
 #  bank_id                        :integer
 #  close_requester_id             :integer
 #  closer_id                      :integer
+#  funding_transfer_id            :integer
 #  tp_id                          :string           not null
 #
 # Indexes
