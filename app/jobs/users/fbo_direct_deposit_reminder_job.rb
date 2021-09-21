@@ -6,7 +6,7 @@ module Users
       cards =
         Card.where(
           activated_at:
-            Date.yesterday.beginning_of_day..Date.yesterday.end - of_day
+            Date.yesterday.beginning_of_day..Date.yesterday.end_of_day
         )
       cards.map do |card|
         FboOptInMailer.direct_deposit_reminder(user: card.user).deliver
