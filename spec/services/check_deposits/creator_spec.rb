@@ -90,7 +90,8 @@ RSpec.describe CheckDeposits::Creator do
       expect(creator.depository_account.vault_client.file_api).to receive(
         :create
       ).with(
-        file: front_image, content_type: 'image/jpeg'
+        file: front_image,
+        content_type: 'image/jpeg'
       ).and_return OpenStruct.new(data: OpenStruct.new('id' => '123'))
       expect(creator.treasury_front_upload).to eq OpenStruct.new(
            data: OpenStruct.new('id' => '123')
@@ -135,7 +136,8 @@ RSpec.describe CheckDeposits::Creator do
       expect(creator.secure_front_uploader).to receive(
         :process
       ).and_return OpenStruct.new(response: { status: 200 })
-      expect(creator).to receive(:treasury_front_upload).at_least(1)
+      expect(creator).to receive(:treasury_front_upload)
+        .at_least(1)
         .times.and_return OpenStruct.new(data: { 'id' => nil })
       creator.handle_front_image
       expect(creator.errors).to eq [
@@ -152,7 +154,8 @@ RSpec.describe CheckDeposits::Creator do
       expect(creator.secure_front_uploader).to receive(
         :file_name
       ).and_return 'abc123.jpg'
-      expect(creator).to receive(:treasury_front_upload).at_least(1)
+      expect(creator).to receive(:treasury_front_upload)
+        .at_least(1)
         .times.and_return OpenStruct.new(data: { 'id' => '123' })
       creator.handle_front_image
       expect(creator.errors).to eq []
@@ -179,7 +182,8 @@ RSpec.describe CheckDeposits::Creator do
       expect(creator.secure_back_uploader).to receive(
         :process
       ).and_return OpenStruct.new(response: { status: 200 })
-      expect(creator).to receive(:treasury_back_upload).at_least(1)
+      expect(creator).to receive(:treasury_back_upload)
+        .at_least(1)
         .times.and_return OpenStruct.new(data: { 'id' => nil })
       creator.handle_back_image
       expect(creator.errors).to eq [
@@ -194,7 +198,8 @@ RSpec.describe CheckDeposits::Creator do
       expect(creator.secure_back_uploader).to receive(
         :file_name
       ).and_return 'abc123.jpg'
-      expect(creator).to receive(:treasury_back_upload).at_least(1)
+      expect(creator).to receive(:treasury_back_upload)
+        .at_least(1)
         .times.and_return OpenStruct.new(data: { 'id' => '123' })
       creator.handle_back_image
       expect(creator.errors).to eq []
@@ -217,11 +222,25 @@ RSpec.describe CheckDeposits::Creator do
   end
 
   describe '#process' do
+    before { Bank.all.update(mrdc: true) }
+
     it 'returns an error if the to_obj is nil' do
       args[:to_type] = 'Fake'
       expect(creator.process).to eq nil
       expect(creator.obj.persisted?).to eq false
       expect(creator.errors).to eq [{ to_id: 'does not belong to this user' }]
+    end
+
+    it 'returns an error if the to obj is not eligible for mrdc' do
+      account.bank.update(mrdc: false)
+      expect(creator.process).to eq nil
+      expect(creator.obj.persisted?).to eq false
+      expect(creator.errors).to eq [
+           {
+             to_id:
+               'This account is not enrolled in mobile check deposit. Please try another account.'
+           }
+         ]
     end
 
     it 'stops execution and records errors if the front image handling fails' do

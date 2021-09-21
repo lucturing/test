@@ -5,6 +5,7 @@ class Types::AdminCxEmailType < Types::BaseObject
   field :subject, String, null: true
   field :direction, String, null: true
   field :content, String, null: true
+  field :zeta_context, String, null: true, method: :context
   field :created_at, String, null: true
   def created_at
     @object.created_at&.iso8601

@@ -4,6 +4,8 @@
 #
 #  id                               :bigint           not null, primary key
 #  bank_client                      :string
+#  billpay_ach                      :boolean          default(FALSE), not null
+#  billpay_check                    :boolean          default(FALSE), not null
 #  city                             :string
 #  full_name                        :string
 #  min_day_ach_credit_limit         :integer
@@ -51,7 +53,14 @@
 #  index_banks_on_bank_client  (bank_client) UNIQUE
 #
 class Bank < ApplicationRecord
-  FEATURES = %i[physical_cards virtual_cards wires mrdc]
+  FEATURES = %i[
+    physical_cards
+    virtual_cards
+    wires
+    mrdc
+    billpay_check
+    billpay_ach
+  ]
 
   def self.default_bank
     if ENV.fetch('MISER_ON', 'true') == 'true'

@@ -40,6 +40,45 @@ module TransferrableValidations
     end
   end
 
+  def validate_crossbank
+    return if from_type == 'Counterparty' || to_type == 'Counterparty'
+
+    return if from_type == 'Account' && to_type == 'Account'
+    xfer_type =
+      if from_type == 'Account' && to_type.in?(%w[Goal Subaccount])
+        :a_to_g
+      elsif from_type.in?(%w[Goal Subaccount]) && to_type == 'Account'
+        :g_to_a
+      elsif from_type.in?(%w[Goal Subaccount]) &&
+            to_type.in?(%w[Goal Subaccount])
+        :g_to_g
+      end
+
+    if xfer_type == :a_to_g
+      return if from.id == to.account_id # allow account to its goals
+      @errors << {
+        field: 'from_id',
+        error:
+          "Sorry, currently you can't transfer from this account to that goal. Please transfer from account to account first."
+      }
+    elsif xfer_type == :g_to_a
+      return if from.account_id == to.id # allow goal to its parent account
+      @errors << {
+        field: 'from_id',
+        error:
+          "Sorry, currently you can't transfer from this goal to that account. Please transfer to the goal's team account first."
+      }
+    elsif xfer_type == :g_to_g
+      return if from.account_id == to.account_id # allow goal to goal on same account
+      return if from.account.bank_client == to.account.bank_client # allow same-bank
+      @errors << {
+        field: 'from_id',
+        error:
+          "Sorry, currently you can't transfer between these goals. Please transfer to the goal's team account first."
+      }
+    end
+  end
+
   def valid_type(type:)
     type.in? ::RecurringTransfer::VALID_RELATIONSHIP_CLASSES
   end
@@ -115,5 +154,9 @@ module TransferrableValidations
 
   def from
     from_type.constantize.find_by(id: from_id)
+  end
+
+  def to
+    to_type.constantize.find_by(id: to_id)
   end
 end

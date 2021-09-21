@@ -149,6 +149,27 @@ class FboOptInMailer < ApplicationMailer
     @account = account
     @team_name = team_name
     @cutoff_date = Date.parse('2021-09-24')
+    @dirdep_names = account.trans.direct_deposit.distinct(:name).pluck(:name)
+    @service_names = []
+    [
+      'Paypal',
+      'Venmo',
+      'Zelle',
+      'Cash App',
+      'Cashapp',
+      'Square Cash'
+    ].map do |n|
+      if account
+           .trans
+           .not_hold
+           .real
+           .debit
+           .where('name ilike ?', "%#{n.downcase}%")
+           .exists?
+        @service_names << n
+      end
+    end
+
     @vendors =
       Transactions::RecurringIdentifier
         .new(user: user, account: account)
@@ -168,6 +189,29 @@ class FboOptInMailer < ApplicationMailer
       to: user.delivery_email,
       from: 'Zeta Concierge <no-reply@askzeta.com>',
       subject: 'Zeta Joint Cards Upgrade Checklist'
+    )
+  end
+
+  def last_chance_notice(user:)
+    @user = user
+    @cta_url =
+      "https://#{
+        ENV['SERVER_ENV'] == 'production' ? 'card' : 'card-preprod'
+      }.askzeta.com/opt-in-reminder"
+
+    if user.persisted? && user.is_a?(User)
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: 'last_chance'
+      )
+    end
+    headers['X-MC-Tags'] = 'fbo_last_chance_notice'
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <no-reply@askzeta.com>',
+      subject: 'Last Chance Notice: Account Opt In Required'
     )
   end
 end

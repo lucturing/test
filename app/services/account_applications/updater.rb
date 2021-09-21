@@ -143,14 +143,11 @@ module AccountApplications
           end
       end
 
-      if account_application.automatically_issue_cards?
-        account.issue_cards(
-          skip_notifications: account_application.skip_notifications?
-        )
-      end
+      account.issue_cards if account_application.automatically_issue_cards?
       account.issue_virtual_cards
 
       Teams::AccountApplicationHandler.new(account_application, account).assign!
+      carry_over_bill_reserve(account) if account.migrated_from.present?
       HiddenTemple::Account.new(account: @account).upsert
 
       # This must be done last to not prematurely advance approval signals
@@ -183,10 +180,19 @@ module AccountApplications
             bank_client: account_application.bank_client,
             bank: Bank.find_by(bank_client: account_application.bank_client)
           )
+        @account.set_routing_number(account_data.routing_number)
+        @account.set_account_number(account_data.account_number)
         @account
       rescue ActiveRecord::RecordNotUnique # its already in flight
         return nil
       end
+    end
+
+    def carry_over_bill_reserve(account)
+      old_account = account.migrated_from
+      account.update_bill_reserve_window(
+        days: old_account.bill_reserve_window_days
+      )
     end
   end
 end

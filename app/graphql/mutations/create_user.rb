@@ -29,6 +29,10 @@ module Mutations
         errors << error_response('password', 'must be present')
       end
 
+      if email.include?('@qq.com')
+        errors << error_response('email', 'Is disallowed from Zeta')
+      end
+
       if waitlist_enabled && !email.include?('@askzeta.com')
         errors <<
           error_response(

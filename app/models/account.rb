@@ -200,18 +200,34 @@ class Account < ApplicationRecord
       )
   end
 
+  def routing_cache_key
+    "account-#{id}-RN"
+  end
+
+  def account_number_cache_key
+    "account-#{id}-AN"
+  end
+
+  def set_routing_number(n)
+    return unless n && n.present?
+    Rails.cache.write(routing_cache_key, n, expires_in: 2.hours)
+  end
+
+  def set_account_number(n)
+    return unless n && n.present?
+    Rails.cache.write(account_number_cache_key, n, expires_in: 2.hours)
+  end
+
   def routing_number
     Rails
       .cache
-      .fetch("account-#{id}-RN", expires_in: 15.minutes) do
-        tp_data.routing_number
-      end
+      .fetch(routing_cache_key, expires_in: 2.hours) { tp_data.routing_number }
   end
 
   def account_number
     Rails
       .cache
-      .fetch("account-#{id}-AN", expires_in: 15.minutes) do
+      .fetch(account_number_cache_key, expires_in: 2.hours) do
         tp_data.account_number
       end
   end
@@ -256,6 +272,10 @@ class Account < ApplicationRecord
 
   def should_notify_team?
     saved_change_to_status? || saved_change_to_tp_locked?
+  end
+
+  def features
+    bank.active_features
   end
 
   def has_ability?(ability)

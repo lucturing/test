@@ -8,7 +8,7 @@ module Transfers
 
     def treasury_data
       @treasury_data ||=
-        if transfer.ach?
+        if transfer.ach? || transfer.internal_ach?
           if HiddenTemple::Client.online?
             # run this here just to make sure it doesnt error in code
             transfer.vault_client.ach_api.get(id: transfer.tp_id)

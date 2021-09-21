@@ -9,6 +9,11 @@ module Types
       @object.miser? ? '0.14' : '0.10'
     end
 
+    field :features,
+          [String],
+          null: true,
+          description: 'The features enabled for an account'
+
     field :mask, Int, null: true
     field :bill_reserve_window_days,
           Int,

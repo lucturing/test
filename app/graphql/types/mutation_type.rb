@@ -124,6 +124,7 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::Admin::EditAccountLockStatus
   field :admin_edit_card, mutation: Mutations::Admin::AdminEditCard
   field :admin_edit_cohort, mutation: Mutations::Admin::EditCohort
+  field :admin_edit_comment, mutation: Mutations::Admin::AdminEditComment
   field :admin_edit_content_update,
         mutation: Mutations::Admin::EditContentUpdate
   field :admin_edit_conversation, mutation: Mutations::Admin::EditConversation

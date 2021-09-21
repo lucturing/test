@@ -53,6 +53,11 @@ module Webhooks
         end
       return unless obj
 
+      if obj.is_a?(Account) && obj.last_updated_at &&
+           obj.last_updated_at >= 5.minutes.ago
+        return true
+      end
+
       if obj.respond_to?(:update_from_tp)
         obj.update_from_tp
       elsif obj.respond_to?(:update_from_source)
