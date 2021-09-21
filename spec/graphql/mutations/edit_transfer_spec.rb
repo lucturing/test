@@ -109,37 +109,34 @@ describe Mutations::EditTransfer do
       end
 
       it 'returns an error if the updated xfer is valid but theres a conflict with the recurring' do
-        rt = RecurringTransfer.new(from: xfer.from, to: xfer.to)
-        expect_any_instance_of(Transfer).to receive(:recurring_transfer)
-          .at_least(1)
-          .time.and_return rt
-
-        conflict_time = Time.now.utc
-        checker = Accounts::TransferConflictChecker.new(obj: xfer)
-        expect(checker).to receive(:conflicts).at_least(1).time.and_return [
-                      conflict_time
-                    ]
-        expect(subject).to receive(:recurring_transfer_checker)
-          .with(rt)
-          .at_least(1)
-          .time.and_return checker
-
+        rt =
+          RecurringTransfer.create(
+            from: xfer.from,
+            to: xfer.to,
+            frequency: 'monthly',
+            amount_in_cents: 999_999,
+            day_one: xfer.process_on.day,
+            creator: user,
+            account: to,
+            provider: 'ach',
+            limit_type: 'ach_debit'
+          )
+        xfer.update(process_on: xfer.process_on + 1.month)
         expect(
-          subject.resolve(id: xfer.id, amount_in_cents: 50_000)
+          subject.resolve(id: xfer.id, amount_in_cents: 100)
         ).to eq OpenStruct.new(
              transfer: nil,
              errors: [
                {
                  path: %w[attributes amountInCents],
                  message:
-                   "Because of your upcoming transfer on #{
-                     conflict_time.strftime('%B %e')
-                   } it exceeds your transfer limit. Either edit the amount or move it to another day."
+                   "This transfer will exceed your limit for #{
+                     xfer.process_on.strftime('%B %e')
+                   }. Either edit the amount or move it to another day."
                }
              ]
            )
-        expect(xfer.reload.amount_in_cents).to_not eq 50_000
-        expect(rt.persisted?).to eq false
+        expect(xfer.reload.amount_in_cents).to_not eq 100
       end
     end
   end

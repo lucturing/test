@@ -14,7 +14,12 @@ module Limits
 
       def records(range:)
         Transfer
-          .where(account: account, process_on: range, limit_type: TYPE_KEY)
+          .where(
+            account: account,
+            process_on: range,
+            limit_type: TYPE_KEY,
+            bypass_ach_limit: false
+          )
           .not_canceled
           .not_errored
       end

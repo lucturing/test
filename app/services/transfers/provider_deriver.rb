@@ -31,12 +31,17 @@ module Transfers
 
     # wires ONLY go from our account out to the wire network, not inbound
     def is_wire?
-      from.is_a?(Account) && to.is_a?(Counterparty) && to.wire?
+      to.is_a?(Counterparty) && to.wire?
     end
 
     def is_ach?
-      (from.is_a?(Counterparty) && from.ach?) ||
-        (to.is_a?(Counterparty) && to.ach?)
+      if from.is_a?(Counterparty)
+        from.ach?
+      elsif to.is_a?(Counterparty)
+        to.ach?
+      else
+        false
+      end
     end
 
     def internal_ach?

@@ -52,6 +52,10 @@ class Subaccount < ApplicationRecord
 
   after_commit :update_funding_options
 
+  def bank_client
+    account.bank_client
+  end
+
   def primary_account
     creator.accounts.last
   end

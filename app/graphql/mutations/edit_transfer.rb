@@ -61,7 +61,7 @@ module Mutations
                 errors: [
                   error_response(
                     'amount_in_cents',
-                    'This transfer will exceed your limit. Change the send date or lower the amount.'
+                    "This transfer will exceed your limit for #{xfer.process_on.strftime('%B %e')}. Either edit the amount or move it to another day."
                   )
                 ]
               )
@@ -83,7 +83,9 @@ module Mutations
                     error_response(
                       'amount_in_cents',
                       recurring_transfer_checker(xfer.recurring_transfer)
-                        .error_message_for_response
+                        .conflicts
+                        .values
+                        .first
                     )
                   ]
                 )

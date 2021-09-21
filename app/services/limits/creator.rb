@@ -25,7 +25,7 @@ module Limits
           limited_object_id: params.limited_object_id,
           limited_object_type: params.limited_object_type,
           limit_type: params.limit_type,
-          amount_in_cents: params.amount_in_cents,
+          amount_in_cents: params.amount_in_cents.to_i.abs,
           period: params.period,
           activate_on: activation_date,
           deactivate_on: deactivation_date
@@ -79,7 +79,7 @@ module Limits
         @errors << { field: 'limit_type', error: 'Invalid limit type' }
       end
 
-      if params.amount_in_cents <= 0
+      if params.amount_in_cents.to_i.abs < 0
         @errors << {
           field: 'amount_in_cents',
           error: ' must be greater than 0'

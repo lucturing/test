@@ -82,7 +82,13 @@ FactoryBot.define do
             physical_cards: true,
             virtual_cards: true,
             mrdc: false,
-            wires: true
+            wires: true,
+            standard_day_ach_debit_limit: 1_000_000,
+            standard_day_ach_credit_limit: 1_000_000,
+            standard_week_ach_debit_limit: 1_000_000,
+            standard_week_ach_credit_limit: 1_000_000,
+            standard_month_ach_debit_limit: 1_000_000,
+            standard_month_ach_credit_limit: 1_000_000
           )
         end
       end
@@ -132,7 +138,13 @@ FactoryBot.define do
               physical_cards: true,
               virtual_cards: false,
               mrdc: true,
-              wires: false
+              wires: false,
+              standard_day_ach_debit_limit: 1_000_000,
+              standard_day_ach_credit_limit: 1_000_000,
+              standard_week_ach_debit_limit: 1_000_000,
+              standard_week_ach_credit_limit: 1_000_000,
+              standard_month_ach_debit_limit: 1_000_000,
+              standard_month_ach_credit_limit: 1_000_000
             )
           end
         end

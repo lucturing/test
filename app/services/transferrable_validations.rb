@@ -106,7 +106,7 @@ module TransferrableValidations
         @errors << {
           field: 'amount_in_cents',
           error:
-            'This transfer will exceed your limit. Change the send date or lower the amount.'
+            "This transfer will exceed your limit for #{@obj.process_on.strftime('%B %e')}. Either edit the amount or move it to another day."
         }
       end
     end
@@ -126,13 +126,12 @@ module TransferrableValidations
   end
 
   def validate_conflicts
+    obj.ensure_provider_and_limit unless obj.provider
+    return unless obj.limit_type
     checker = Accounts::TransferConflictChecker.new(obj: obj)
     return true if checker.valid?
     first_conflict = checker.conflicts[0]
-    @errors << {
-      field: 'amount_in_cents',
-      error: checker.error_message_for_response
-    }
+    @errors << { field: 'amount_in_cents', error: checker.conflicts.keys.first }
   end
 
   def subject_to_transfer_limit?
