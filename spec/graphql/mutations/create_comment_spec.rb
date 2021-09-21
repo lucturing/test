@@ -565,7 +565,7 @@ describe Mutations::CreateComment do
         comment = response.data['createComment']['comments'][0]
         expect(comment['id']).to_not eq nil
         expect(comment['body']).to eq ''
-        expect(comment['strippedBody']).to eq ''
+        expect(comment['strippedBody']).to eq 'uploaded file'
         expect(comment['createdAt']).to be_a String
         expect(comment['format']).to eq 'asset'
         expect(comment['asset']).to eq(
