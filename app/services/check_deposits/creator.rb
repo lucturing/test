@@ -54,6 +54,19 @@ module CheckDeposits
         @errors << { to_id: 'does not belong to this user' }
         return
       end
+      if to_obj.is_a?(Account) && !to_obj.has_ability?(:mrdc)
+        @errors << {
+          to_id:
+            'This account is not enrolled in mobile check deposit. Please try another account.'
+        }
+      elsif to_obj.is_a?(Subaccount) && !to_obj.account.has_ability?(:mrdc)
+        @errors << {
+          to_id:
+            "This goal's account is not enrolled in mobile check deposit. Please try another account."
+        }
+      end
+      return if errors.present?
+
       handle_front_image
       return if errors.present?
       handle_back_image

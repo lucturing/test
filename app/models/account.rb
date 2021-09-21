@@ -33,6 +33,7 @@
 #  nickname                       :string           default("Available to Spend"), not null
 #  possible_close_date            :date
 #  product_code                   :string           default("personal_checking"), not null
+#  risk_score                     :string           default("standard"), not null
 #  status                         :string           not null
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
@@ -59,6 +60,7 @@
 #  index_accounts_on_first_debited_at        (first_debited_at)
 #  index_accounts_on_first_transaction_at    (first_transaction_at)
 #  index_accounts_on_last_updated_at         (last_updated_at)
+#  index_accounts_on_risk_score              (risk_score)
 #  index_accounts_on_tp_id                   (tp_id) UNIQUE
 #
 
@@ -262,6 +264,10 @@ class Account < ApplicationRecord
 
   def should_notify_team?
     saved_change_to_status? || saved_change_to_tp_locked?
+  end
+
+  def features
+    bank.active_features
   end
 
   def has_ability?(ability)

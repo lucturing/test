@@ -27,8 +27,17 @@ module Resolvers
       goals =
         account.present? ? account.goals.active : current_user.goals.active
 
+      accounts =
+        if !current_user.fbo_pending_migration
+          current_user.accounts.to_a
+        elsif current_user.fbo_pending_migration.fully_complete?
+          current_user.accounts.to_a
+        else
+          current_user.accounts.to_a
+        end
+
       OpenStruct.new(
-        accounts: account ? [account] : current_user.accounts.to_a,
+        accounts: accounts,
         counterparties: counterparties.to_a,
         goals: goals.to_a,
         teams: current_user.teams.order(:id).to_a,

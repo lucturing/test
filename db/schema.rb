@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_20_201139) do
+ActiveRecord::Schema.define(version: 2021_09_20_193821) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -343,6 +343,8 @@ ActiveRecord::Schema.define(version: 2021_09_20_201139) do
     t.integer "min_month_mrdc_limit"
     t.integer "min_day_physical_card_limit"
     t.integer "min_day_virtual_card_limit"
+    t.boolean "billpay_check", default: false, null: false
+    t.boolean "billpay_ach", default: false, null: false
     t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
   end
 
