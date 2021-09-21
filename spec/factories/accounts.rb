@@ -125,6 +125,13 @@ FactoryBot.define do
       a.reload
     end
 
+    trait :with_limits do
+      after(:create) do |a|
+        Accounts::LimitsSetup.new(account: a).process
+        a.reload
+      end
+    end
+
     trait :miser do
       bank_client { Vault::Client::TP_MISER_KEY }
 

@@ -85,15 +85,15 @@ module Transferrable
     end
 
     def involved_account
-      if from_type == 'Account' && to_type == 'Account'
+      if from.is_a?(Account) && to.is_a?(Account)
         from # this goes first - we always push from one account to another to avoid holds
-      elsif to_type == 'Account'
+      elsif to.is_a?(Account)
         to
-      elsif from_type == 'Account'
+      elsif from.is_a?(Account)
         from
-      elsif to.is_a? Subaccount
+      elsif to.is_a?(Subaccount)
         to.account
-      elsif from.is_a? Subaccount
+      elsif from.is_a?(Subaccount)
         from.account
       else
         nil

@@ -29,6 +29,7 @@ module Accounts
     end
 
     def check_for_conflicts
+      return if @obj.internal_book? || @obj.external_book?
       period = 'day'
       lre =
         account.limit_restrictions.active.find_by(
@@ -69,9 +70,12 @@ module Accounts
 
     def validate
       unless account
-        raise Exception.new(
-                "#{obj.class} ##{obj.id} doesnt have an account as from or to"
-              )
+        @obj.ensure_account_id_is_set
+        unless account
+          raise Exception.new(
+                  "#{obj.class} ##{obj.id} doesnt have an account as from or to"
+                )
+        end
       end
     end
 

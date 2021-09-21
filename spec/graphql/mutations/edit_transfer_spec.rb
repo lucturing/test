@@ -2,7 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::EditTransfer do
-  let(:to) { create(:account) }
+  let(:to) { create(:account, :with_limits) }
   let!(:user) { to.users.first }
   let!(:from) { create(:counterparty, creator: user) }
   let(:args) do
@@ -76,36 +76,24 @@ describe Mutations::EditTransfer do
                {
                  path: %w[attributes amountInCents],
                  message:
-                   'This transfer will exceed your limit. Change the send date or lower the amount.'
+                   "This transfer will exceed your limit for #{xfer.process_on.strftime('%B %e')}. Either edit the amount or move it to another day."
                }
              ]
            )
       end
 
       it 'returns an error if there is a velocity conflict' do
-        checker = Accounts::TransferConflictChecker.new(obj: xfer)
-        conflict_time = Time.now.utc
-        expect(checker).to receive(:conflicts).at_least(2).times.and_return [
-                      conflict_time
-                    ]
-        expect(Accounts::TransferConflictChecker).to receive(:new).with(
-          obj: xfer
-        ).and_return checker
+        msg =
+          "This transfer will exceed your limit for #{
+            xfer.process_on.strftime('%B %e')
+          }. Either edit the amount or move it to another day."
         expect(
-          subject.resolve(id: xfer.id, amount_in_cents: 50_000)
+          subject.resolve(id: xfer.id, amount_in_cents: 15_000_000)
         ).to eq OpenStruct.new(
              transfer: nil,
-             errors: [
-               {
-                 path: %w[attributes amountInCents],
-                 message:
-                   "Because of your upcoming transfer on #{
-                     conflict_time.strftime('%B %e')
-                   } it exceeds your transfer limit. Either edit the amount or move it to another day."
-               }
-             ]
+             errors: [{ path: %w[attributes amountInCents], message: msg }]
            )
-        expect(xfer.reload.amount_in_cents).to_not eq 50_000
+        expect(xfer.reload.amount_in_cents).to_not eq 15_000_000
       end
 
       it 'returns an error if the updated xfer is valid but theres a conflict with the recurring' do

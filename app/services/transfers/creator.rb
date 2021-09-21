@@ -56,6 +56,7 @@ module Transfers
       validate_from unless source_ownership_overrider.is_a?(Admin)
       validate_to unless source_ownership_overrider.is_a?(Admin)
       validate_crossbank
+      return if errors.present?
       validate_process_on
       validate_amount
       validate_conflicts unless obj.internal_book?

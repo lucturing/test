@@ -162,9 +162,9 @@ RSpec.describe Transfer, type: :model do
         )
       end
 
-      it 'doesnt set a value for a book' do
+      it 'sets the limit type for a zeta book' do
         xfer.ensure_provider_and_limit
-        expect(xfer.limit_type).to eq nil
+        expect(xfer.limit_type).to eq 'zeta_book'
       end
 
       it 'sets the limit_type for an ach_credit' do
@@ -188,11 +188,11 @@ RSpec.describe Transfer, type: :model do
         expect(xfer.limit_type).to eq 'ach_debit'
       end
 
-      it 'doesnt set the limit_type for from account to account' do
+      it 'sets the limit type for from account to account' do
         xfer.from = account
         xfer.to = account2
         xfer.ensure_provider_and_limit
-        expect(xfer.limit_type).to eq nil
+        expect(xfer.limit_type).to eq 'book'
       end
     end
   end

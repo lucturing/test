@@ -75,17 +75,14 @@ module Mutations
               Accounts::TransferConflictChecker.new(
                 obj: xfer.recurring_transfer
               )
-            unless recurring_transfer_checker(xfer.recurring_transfer).valid?
+            if checker.conflicts.present?
               return(
                 OpenStruct.new(
                   transfer: nil,
                   errors: [
                     error_response(
                       'amount_in_cents',
-                      recurring_transfer_checker(xfer.recurring_transfer)
-                        .conflicts
-                        .values
-                        .first
+                      checker.conflicts.values.first
                     )
                   ]
                 )

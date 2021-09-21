@@ -2,7 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::CreateTransfer do
-  let(:to) { create(:account) }
+  let(:to) { create(:account, :with_limits) }
   let!(:user) { to.users.first }
   let!(:from) { create(:counterparty, creator: user) }
   let(:ctx) { { current_user: user } }
@@ -337,9 +337,11 @@ describe Mutations::CreateTransfer do
     end
 
     context 'with a book transfer where the from and to cant be transferred between each other' do
-      let(:to) { create(:account) }
+      let(:to) { create(:account, :with_limits) }
       let!(:user) { to.users.first }
-      let!(:from) { create(:goal, account: create(:account), creator: user) }
+      let!(:from) do
+        create(:goal, account: create(:account, :with_limits), creator: user)
+      end
       let!(:goal_adjustment) do
         from.ledger_items.create(
           credit_amount_in_cents: 500_000,
@@ -365,17 +367,14 @@ describe Mutations::CreateTransfer do
         expect(xfer['id']).to eq nil
         expect(xfer['status']).to eq 'canceled'
         expect(xfer['transactions']).to be_empty
-        expect(errors).to match_array [
-                      {
-                        'message' => 'could not be found',
-                        'path' => %w[attributes fromId]
-                      },
-                      {
-                        'message' =>
-                          "Sorry, currently you can't transfer from this goal to that account. Please transfer to the goal's team account first.",
-                        'path' => %w[attributes fromId]
-                      }
-                    ]
+        expected = [
+          {
+            'message' =>
+              "Sorry, currently you can't transfer from this goal to that account. Please transfer to the goal's team account first.",
+            'path' => %w[attributes fromId]
+          }
+        ]
+        expect(errors).to match_array expected
       end
 
       # it 'should return the failed transfer error if the ledger item isnt persisted' do
