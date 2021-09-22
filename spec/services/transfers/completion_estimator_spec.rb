@@ -3,10 +3,16 @@ require 'rails_helper'
 RSpec.describe Transfers::CompletionEstimator do
   let(:goal) { build(:goal) }
   let(:counterparty) { build(:counterparty) }
-  let(:account) { create(:account) }
+  let(:account) { create(:account, :miser) }
 
   let(:xfer) do
-    build(:transfer, process_on: process_on, to: account, from: counterparty)
+    build(
+      :transfer,
+      process_on: process_on,
+      to: account,
+      from: counterparty,
+      account: account
+    )
   end
   let(:process_on) { Date.current }
   let(:subject) { described_class.new(transfer: xfer) }

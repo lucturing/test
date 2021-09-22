@@ -116,6 +116,7 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
             status: 'approved',
             account_id: 'tp-account-id',
             account_number: '12345678910',
+            routing_number: '021000021',
             name: 'Bananas McClane',
             available_balance:
               defined?(tp_account_balance) ? tp_account_balance : 0,
