@@ -5,6 +5,7 @@ module TranEvents
 
       def initialize(tran_event:, data:)
         @tran_event = tran_event
+        @data = data
       end
 
       def tx
