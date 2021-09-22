@@ -91,7 +91,9 @@ module Mutations
         log_event(
           name: 'account-app-submitted',
           source: 'Mutations::SubmitAccountApplication',
-          data: { id: account_app.id }
+          data: {
+            id: account_app.id
+          }
         )
         user.update(
           completed_onboarding_at: Time.now.utc,
@@ -101,6 +103,11 @@ module Mutations
           completed_onboarding_at:
             current_user.partner.completed_onboarding_at || Time.now.utc,
           onboarding_status: User::ONBOARDING_STATUSES[:completed]
+        )
+        Analytics::Branch.track_custom(
+          global_id: user.global_id,
+          event: 'ApplicationSubmitted',
+          ip: user.analytics_events.where.not(ip_address: nil).last.ip_address
         )
         return(
           OpenStruct.new(
@@ -112,7 +119,8 @@ module Mutations
       else
         # the application didnt save
         user.update(
-          completed_onboarding_at: Time.now.utc, onboarding_status: 'error'
+          completed_onboarding_at: Time.now.utc,
+          onboarding_status: 'error'
         )
         partner.update(
           completed_onboarding_at:
@@ -122,7 +130,9 @@ module Mutations
         log_event(
           name: 'account-app-submission-failed',
           source: 'Mutations::SubmitAccountApplication',
-          data: { errors: [error_response('response', account_app.response)] }
+          data: {
+            errors: [error_response('response', account_app.response)]
+          }
         )
         return(
           OpenStruct.new(

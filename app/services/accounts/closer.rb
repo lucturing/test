@@ -48,6 +48,19 @@ module Accounts
         .map { |bp| bp.mark_canceled(canceler: bp.creator) }
 
       account.update(closed_at: Time.now.utc, closer: by)
+      initial_user = account.users.order(:created_at).first
+      if initial_user
+        Analytics::Branch.track_custom(
+          global_id: initial_user.global_id,
+          event: 'Closed_Account',
+          ip:
+            initial_user
+              .analytics_events
+              .where.not(ip_address: nil)
+              .last
+              .ip_address
+        )
+      end
     end
 
     def reverse_closure

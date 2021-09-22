@@ -13,7 +13,10 @@ module Mutations
     field :temp_pass, String, null: true
 
     def resolve(
-      claim_token:, verification_code:, duuid: nil, platform: 'mobile'
+      claim_token:,
+      verification_code:,
+      duuid: nil,
+      platform: 'mobile'
     )
       invitation = Invitation.find_by(claim_token: claim_token)
 
@@ -135,7 +138,9 @@ module Mutations
           pfm_identity: user.reportable_identity,
           name: 'sign-up',
           data: {
-            pfm_user: existing_pfm, user_type: 'partner', path: 'invite'
+            pfm_user: existing_pfm,
+            user_type: 'partner',
+            path: 'invite'
           },
           source: 'ruby',
           target: 'mixpanel'
@@ -185,6 +190,11 @@ module Mutations
 
         AppMetric.today.increment(metric: :new_user_count, amount: 1)
         AppMetric.today.increment(metric: :new_relationship_count, amount: 1)
+        Analytics::Branch.track_custom(
+          global_id: user.global_id,
+          event: 'P2_Claimed',
+          ip: user.analytics_events.where.not(ip_address: nil).last.ip_address
+        )
 
         OpenStruct.new(
           errors: [],
@@ -194,7 +204,10 @@ module Mutations
         )
       else
         OpenStruct.new(
-          errors: model_errors(user), user: nil, auth_token: nil, temp_pass: nil
+          errors: model_errors(user),
+          user: nil,
+          auth_token: nil,
+          temp_pass: nil
         )
       end
     end

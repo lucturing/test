@@ -11,14 +11,16 @@ module Mutations
 
     field :partner,
           Types::UserType,
-          null: true, description: 'The newly created partner'
+          null: true,
+          description: 'The newly created partner'
     field :temp_pass,
           String,
           null: true,
           description: 'The temp pass needed to set a password for the new user'
     field :errors,
           [Types::ErrorType],
-          null: true, description: 'Any errors that occur during initiation'
+          null: true,
+          description: 'Any errors that occur during initiation'
     field :existing_pfm,
           Boolean,
           null: true,
@@ -123,7 +125,9 @@ module Mutations
           pfm_identity: partner.reportable_identity,
           name: 'sign-up',
           data: {
-            pfm_user: existing_pfm, user_type: 'partner', path: 'pass-the-phone'
+            pfm_user: existing_pfm,
+            user_type: 'partner',
+            path: 'pass-the-phone'
           },
           source: 'ruby',
           target: 'mixpanel'
@@ -172,6 +176,12 @@ module Mutations
         SlackNotifier.send(notif_msg, user_activity: true)
         AppMetric.today.increment(metric: :new_user_count, amount: 1)
         AppMetric.today.increment(metric: :new_relationship_count, amount: 1)
+
+        Analytics::Branch.track_custom(
+          global_id: user.global_id,
+          event: 'P2_Claimed',
+          ip: user.analytics_events.where.not(ip_address: nil).last.ip_address
+        )
 
         OpenStruct.new(
           errors: [],
