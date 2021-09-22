@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe CheckDeposits::Creator do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, :with_limits) }
   let!(:user) { account.users.first }
   let(:goal) do
     create(:goal, account: account, user_ids: [user.id], creator: user)
@@ -239,6 +239,21 @@ RSpec.describe CheckDeposits::Creator do
            {
              to_id:
                'This account is not enrolled in mobile check deposit. Please try another account.'
+           }
+         ]
+    end
+
+    it 'returns an error if the check is over the limit' do
+      account
+        .limit_restrictions
+        .where(limit_type: 'mrdc')
+        .update_all(amount_in_cents: 10)
+      expect(creator.process).to eq nil
+      expect(creator.obj.persisted?).to eq false
+      expect(creator.errors).to eq [
+           {
+             amount_in_cents:
+               "Sorry, this is over your check deposit limit for #{Date.current.strftime('%m/%d/%Y')}."
            }
          ]
     end

@@ -49,6 +49,24 @@ module CheckDeposits
         )
     end
 
+    def validate_limit
+      if amount_in_cents <= 0
+        @errors << { amount_in_cents: 'The amount of a check cannot be $0' }
+      end
+
+      checker =
+        Limits::Checker.new(
+          from: depository_account,
+          limit_type: 'mrdc',
+          date: Date.current,
+          amount_in_cents: amount_in_cents
+        )
+
+      if checker.errors.present?
+        @errors << { amount_in_cents: checker.errors.first.values.first }
+      end
+    end
+
     def process
       unless to_obj
         @errors << { to_id: 'does not belong to this user' }
@@ -65,6 +83,9 @@ module CheckDeposits
             "This goal's account is not enrolled in mobile check deposit. Please try another account."
         }
       end
+      return if errors.present?
+
+      validate_limit
       return if errors.present?
 
       handle_front_image

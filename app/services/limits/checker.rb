@@ -32,7 +32,11 @@ module Limits
         @fake.ensure_provider_and_limit
       elsif limit_type == 'mrdc'
         @fake =
-          CheckDeposit.new(account: from, amount_in_cents: amount_in_cents)
+          CheckDeposit.new(
+            account: from,
+            amount_in_cents: amount_in_cents,
+            created_at: date
+          )
       end
       @fake
     end
@@ -56,20 +60,23 @@ module Limits
       if issues.present?
         @errors << {
           amount_in_cents:
-            "Sorry, this is over your wire limit for #{nice_date}"
+            "Sorry, this is over your wire limit for #{nice_date}."
         }
       end
     end
 
-    def validate_check
+    def validate_mrdc
       issues =
         Velocities::Mrdc
           .new(account: fake.account)
-          .validate_amount(amount_in_cents: fake.amount_in_cents)
+          .validate_amount(
+            amount_in_cents: fake.amount_in_cents,
+            process_on: fake.created_at.to_date
+          )
       if issues.present?
         @errors << {
           amount_in_cents:
-            "Sorry, this is over your check deposit limit for #{nice_date}"
+            "Sorry, this is over your check deposit limit for #{nice_date}."
         }
       end
     end
@@ -85,7 +92,7 @@ module Limits
       if issues.present?
         @errors << {
           amount_in_cents:
-            "Sorry, this is over your outgoing transfer limit for #{nice_date}"
+            "Sorry, this is over your outgoing transfer limit for #{nice_date}."
         }
       end
     end
@@ -101,7 +108,7 @@ module Limits
       if issues.present?
         @errors << {
           amount_in_cents:
-            "Sorry, this is over your incoming transfer limit for #{nice_date}"
+            "Sorry, this is over your incoming transfer limit for #{nice_date}."
         }
       end
     end

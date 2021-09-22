@@ -110,6 +110,8 @@ module Mutations
       real_limit_type =
         if limit_type == 'ach'
           source.is_a?(Account) ? 'ach_credit' : 'ach_debit'
+        elsif limit_type == 'check_deposit'
+          'mrdc'
         else
           limit_type
         end
