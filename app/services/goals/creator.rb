@@ -29,7 +29,7 @@ module Goals
 
     def goal_source_account
       if data_obj.account_id
-        user.accounts.find_by(id: account_id) || user.accounts.first
+        user.accounts.find_by(id: data_obj.account_id) || user.accounts.first
       else
         user.accounts.first
       end

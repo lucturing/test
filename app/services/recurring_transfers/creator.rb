@@ -32,6 +32,7 @@ module RecurringTransfers
       validate_from
       validate_to
       validate_schedule
+      validate_crossbank
       validate_amount
 
       if errors.empty?
