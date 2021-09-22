@@ -10,6 +10,8 @@ module FboMigration
         RedisMutex.with_lock(key) do
           update_fbo_migration do
             schedule_balance_transfer unless money_already_moved?
+            archive_old_bills
+            archive_old_subaccounts
             ensure_team_limited
           end
         end
@@ -29,11 +31,36 @@ module FboMigration
         true
       end
 
+      def archive_old_bills
+        from_account
+          .bills
+          .active
+          .joins(:object_migration_to)
+          .find_each do |bill|
+            ::Bills::Destroyer
+              .new(bill: bill, user: user)
+              .process(destroy_external_account: false)
+
+            bill.bill_counterparty&.mark_deleted(deleter: user)
+          end
+      end
+
+      def archive_old_subaccounts
+        from_account
+          .goals
+          .joins(:object_migration_to)
+          .active
+          .map do |goal|
+            goal.update!(archived_at: Time.current, archiver: goal.creator)
+          end
+      end
+
       def ensure_team_limited
         FboMigration::Migrators::EnsureTeamLimited.new(
           user: user,
           from_account: from_account
         ).process
+        from_account.team.update!(name: 'Old Account')
       end
 
       def error_message(e = nil)

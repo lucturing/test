@@ -10,6 +10,7 @@ module FboMigration
             .bills
             .active
             .each do |bill|
+              next if bill.migrated_to.present?
               if bill.bill_counterparty.present?
                 migrate_bcp(bill.bill_counterparty)
               end
@@ -36,10 +37,6 @@ module FboMigration
         new_bill.assign_attributes(account: to_account)
         if new_bill.save
           bill.complete_migration_to!(to: new_bill)
-
-          ::Bills::Destroyer
-            .new(bill: bill, user: user)
-            .process(destroy_external_account: false)
         else
           log_error(bill, 'Could not save newly created bill.')
         end
@@ -57,7 +54,6 @@ module FboMigration
           )
 
         if new_bcp.persisted?
-          bill_counterparty.mark_deleted(deleter: user)
           bill_counterparty.complete_migration_to!(to: new_bcp)
         else
           log_error(bill_counterparty, 'Could not migrate bill counterparty.')

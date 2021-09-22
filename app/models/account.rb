@@ -453,6 +453,14 @@ class Account < ApplicationRecord
             saved_change_to_last_current_balance? ||
             saved_change_to_bill_reserve_window_days?
       )
+      if saved_change_to_last_available_balance? ||
+           saved_change_to_last_current_balance?
+        Notifications::Event.instrument(
+          Notifications::Event::FUNDING_OPTIONS_UPDATED,
+          account_id: id,
+          user_id: user.id
+        )
+      end
     end
   end
 

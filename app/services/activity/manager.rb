@@ -68,6 +68,7 @@ module Activity
       pmf_survey_triggered: Activity::Users::PmfSurveyTriggered,
       second_opt_in_reminder: Activity::FboMigration::SecondOptInReminder,
       set_bill_reserve_reminder: Activity::Accounts::SetBillReserveReminder,
+      third_opt_in_reminder: Activity::FboMigration::ThirdOptInReminder,
       transfer_canceled_nsf: Activity::Transfers::CanceledNsf,
       transfer_canceled: Activity::Transfers::Canceled,
       transfer_errored: Activity::Transfers::Errored,
