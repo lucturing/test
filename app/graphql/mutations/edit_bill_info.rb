@@ -28,9 +28,9 @@ module Mutations
           )
         )
       end
-      account = current_user.accounts.not_closed.last
-      bill_info = BillInfo.find_by(id: id, account: account)
-      unless bill_info
+      bill_info = BillInfo.find_by(id: id)
+      unless bill_info &&
+               bill_info.account.users.map(&:id).include?(current_user.id)
         return(
           OpenStruct.new(
             bill_info: nil,
@@ -49,10 +49,14 @@ module Mutations
         amounts = updated_data.map { |seg| seg['amountInCents'] }.map(&:to_i)
         bill_target = amounts.sum
         bill_info.update(data: updated_data)
-        account.update(bill_reserve_target_in_cents: bill_target)
+        bill_info.account.update(bill_reserve_target_in_cents: bill_target)
       end
 
-      OpenStruct.new(bill_info: bill_info, account: account, errors: [])
+      OpenStruct.new(
+        bill_info: bill_info,
+        account: bill_info.account,
+        errors: []
+      )
     end
   end
 end
