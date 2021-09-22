@@ -3,14 +3,17 @@ module Types
     class GoalInputType < Types::BaseInputObject
       argument :nickname,
                String,
-               required: true, description: "The goal's nickname"
+               required: true,
+               description: "The goal's nickname"
       argument :emoji, String, required: false, description: "The goal's emoji"
       argument :goal_type,
                Types::Enum::GoalType,
-               required: false, description: "The goal's type"
+               required: false,
+               description: "The goal's type"
       argument :target_amount_in_cents,
                Integer,
-               required: false, description: 'The target amount of the goal'
+               required: false,
+               description: 'The target amount of the goal'
       argument :target_date,
                String,
                required: false,
@@ -32,7 +35,8 @@ module Types
                description: 'The frequency the goal should be auto saved'
       argument :auto_start_date,
                String,
-               required: false, description: 'The date that autosaving starts'
+               required: false,
+               description: 'The date that autosaving starts'
       argument :auto_day_one,
                Integer,
                required: false,
@@ -55,11 +59,16 @@ module Types
                  'The month number for the second day when needed for autosaving. Between 1-12'
       argument :auto_from_id,
                ID,
-               required: false, description: 'The ID of the source of transfers'
+               required: false,
+               description: 'The ID of the source of transfers'
       argument :auto_from_type,
                ID,
                required: false,
                description: 'The class of the source of transfers'
+      argument :account_id,
+               ID,
+               required: false,
+               description: 'The ID of the account the subaccount belongs to'
     end
   end
 end

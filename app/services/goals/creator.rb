@@ -7,14 +7,15 @@ module Goals
                 :skip_autosave_validation_check,
                 :xfer_creator
 
-    def initialize(
-      data:, user:, account: nil, skip_autosave_validation_check: false
-    )
+    def initialize(data:, user:, skip_autosave_validation_check: false)
       @skip_autosave_validation_check = skip_autosave_validation_check
       @data_obj = OpenStruct.new(data.merge(creator_id: user.id))
       @user = user
       @errors = []
-      @goal =
+    end
+
+    def goal
+      @goal ||=
         Goal.new(
           nickname: data_obj.nickname,
           emoji: data_obj.emoji,
@@ -22,15 +23,15 @@ module Goals
           target_amount_in_cents: data_obj.target_amount_in_cents,
           target_date: data_obj.target_date,
           creator: user,
-          account: account || user.main_account
+          account: goal_source_account
         )
     end
 
     def goal_source_account
       if data_obj.account_id
-        user.accounts.find_by(id: account_id) || user.main_account
+        user.accounts.find_by(id: account_id) || user.accounts.first
       else
-        user.main_account
+        user.accounts.first
       end
     end
 
@@ -40,9 +41,12 @@ module Goals
       if errors.empty?
         goal.save
         unless goal.persisted?
-          goal.errors.messages.map do |attr, value|
-            @errors << { field: attr.to_s, error: value.join(', ') }
-          end
+          goal
+            .errors
+            .messages
+            .map do |attr, value|
+              @errors << { field: attr.to_s, error: value.join(', ') }
+            end
         end
 
         setup_autosave if data_obj.autosave
