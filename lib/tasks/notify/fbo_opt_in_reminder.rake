@@ -7,6 +7,8 @@ namespace :notify do
       - Our accounts are getting fancier features! Opt-in before Sept 24 to continue using Zeta.
     2. ⚠️  Alert: We're upgrading! (Scheduled for Sep 8)
       - To continue using Zeta, please opt into your new account by Sept 24. Tap here to get started.
+    3. ⚠️ Last Chance Notice: Action Needed
+      - To keep using Zeta Joint Cards - new account opt-in is required by September 24th.
     MSG
 
     puts message
@@ -16,7 +18,8 @@ namespace :notify do
     activity =
       {
         1 => Activity::FboMigration::FirstOptInReminder,
-        2 => Activity::FboMigration::SecondOptInReminder
+        2 => Activity::FboMigration::SecondOptInReminder,
+        3 => Activity::FboMigration::ThirdOptInReminder
       }[
         n
       ]
@@ -76,10 +79,10 @@ namespace :notify do
     while !n.is_a?(Integer)
       begin
         input = Integer(STDIN.gets.chomp)
-        if input.in?([1, 2])
+        if input.in?([1, 2, 3])
           n = input
         else
-          puts 'Please enter 1 or 2.'
+          puts 'Please enter 1, 2, or 3'
         end
       rescue ArgumentError
         puts "That's not a number."
