@@ -17,7 +17,8 @@ module Accounts
           Transfer.where(account: account, from_type: 'Counterparty')
         else
           Transfer.none
-        end.where(recurring_transfer_id: nil).unprocessed
+        end.where(recurring_transfer_id: nil, bypass_ach_limit: false)
+          .unprocessed
       if obj_to_exclude && obj_to_exclude.is_a?(Transfer)
         base.where.not(id: obj_to_exclude.id)
       else
