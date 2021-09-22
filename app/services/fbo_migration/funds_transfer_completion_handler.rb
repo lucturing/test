@@ -20,7 +20,10 @@ module FboMigration
         account.users.each do |user|
           ActivityEvent.create(
             user: user,
-            event: Activity::FboMigration::GoalReplenishmentSucceeded::EVENT
+            event: Activity::FboMigration::GoalReplenishmentSucceeded::EVENT,
+            meta: {
+              account_id: account.id
+            }
           )
         end
       else
@@ -30,7 +33,8 @@ module FboMigration
             event: Activity::FboMigration::GoalReplenishmentFailed::EVENT,
             meta: {
               unreplenished:
-                replenishment_service.unreplenished_subaccounts.map(&:nickname)
+                replenishment_service.unreplenished_subaccounts.map(&:nickname),
+              account_id: account.id
             }
           )
         end

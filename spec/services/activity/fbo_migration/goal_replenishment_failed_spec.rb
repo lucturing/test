@@ -2,16 +2,18 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::FboMigration::GoalReplenishmentFailed do
-  let(:user) { create :user }
+  let(:user) { create :user, :with_account }
+  let(:account) { user.accounts.first }
   let(:event) do
     ActivityEvent.new(user: user, meta: the_meta, event: described_class::EVENT)
   end
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
-    let(:the_meta) { {} }
+    let(:the_meta) { { account_id: account.id } }
 
     it_behaves_like 'an activity that creates an alert' do
+      let!(:team) { create :team, members: [user], accounts: [account] }
       let(:title) do
         '⚠️  Your goal balances were not moved to your new account.'
       end
@@ -22,8 +24,10 @@ RSpec.describe Activity::FboMigration::GoalReplenishmentFailed do
     end
 
     context 'with 1 goal' do
-      let(:the_meta) { { unreplenished: ['Cat Food'] } }
+      let(:the_meta) { { account_id: account.id, unreplenished: ['Cat Food'] } }
+
       it_behaves_like 'an activity that creates an alert' do
+        let!(:team) { create :team, members: [user], accounts: [account] }
         let(:title) do
           '⚠️  Your goal balances were not moved to your new account.'
         end
@@ -35,8 +39,12 @@ RSpec.describe Activity::FboMigration::GoalReplenishmentFailed do
     end
 
     context 'with 2 goals' do
-      let(:the_meta) { { unreplenished: ['Cat Food', 'Bat Food'] } }
+      let(:the_meta) do
+        { account_id: account.id, unreplenished: ['Cat Food', 'Bat Food'] }
+      end
+
       it_behaves_like 'an activity that creates an alert' do
+        let!(:team) { create :team, members: [user], accounts: [account] }
         let(:title) do
           '⚠️  Your goal balances were not moved to your new account.'
         end
@@ -49,9 +57,14 @@ RSpec.describe Activity::FboMigration::GoalReplenishmentFailed do
 
     context 'with 4 goals' do
       let(:the_meta) do
-        { unreplenished: ['Cat Food', 'Bat Food', 'Rat Food', 'Gnat Food'] }
+        {
+          account_id: account.id,
+          unreplenished: ['Cat Food', 'Bat Food', 'Rat Food', 'Gnat Food']
+        }
       end
+
       it_behaves_like 'an activity that creates an alert' do
+        let!(:team) { create :team, members: [user], accounts: [account] }
         let(:title) do
           '⚠️  Your goal balances were not moved to your new account.'
         end
@@ -64,10 +77,14 @@ RSpec.describe Activity::FboMigration::GoalReplenishmentFailed do
 
     context 'with 23 goals' do
       let(:the_meta) do
-        { unreplenished: 23.times.map { Faker::CryptoCoin.coin_name } }
+        {
+          account_id: account.id,
+          unreplenished: 23.times.map { Faker::CryptoCoin.coin_name }
+        }
       end
 
       it_behaves_like 'an activity that creates an alert' do
+        let!(:team) { create :team, members: [user], accounts: [account] }
         let(:title) do
           '⚠️  Your goal balances were not moved to your new account.'
         end

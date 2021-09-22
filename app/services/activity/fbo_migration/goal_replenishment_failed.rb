@@ -6,6 +6,8 @@ module Activity
       EVENT = 'goal_replenishment_failed'
 
       def process
+        return if account.blank?
+
         alert =
           Alert.create(
             user: user,
@@ -13,7 +15,8 @@ module Activity
             subtitle:
               "There weren't enough funds in your new account to move your #{goal_list}goal balances. Make another deposit to top up your goals!",
             event: EVENT,
-            meta: meta.merge(grouping: 'overview')
+            meta: meta.merge(grouping: 'overview'),
+            team: account.team
           )
       end
 
@@ -27,6 +30,10 @@ module Activity
 
       def process_async
         process
+      end
+
+      def account
+        Account.find_by(id: meta['account_id'])
       end
     end
   end
