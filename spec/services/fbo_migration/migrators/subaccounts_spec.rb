@@ -50,7 +50,7 @@ RSpec.describe FboMigration::Migrators::Subaccounts do
         expect(miser.subaccounts.active.to_a).to eq [goal]
         expect(fbo.subaccounts.active.to_a).to eq []
         subject.process
-        expect(miser.reload.subaccounts.active.to_a).to eq []
+        expect(miser.reload.subaccounts.active.to_a).to eq [goal]
         expect(fbo.reload.subaccounts.active.count).to eq 1
       end
     end

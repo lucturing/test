@@ -55,7 +55,8 @@ RSpec.describe FboMigration::Migrators::Settings do
             .process
         end
 
-        it 'does not attempt to re-migrate shared bills, goals, or rules' do
+        it 'does not attempt to re-migrate shared bills, goals, or rules',
+           :aggregate_failures do
           expect { subject.process }.to_not(
             change do
               [
