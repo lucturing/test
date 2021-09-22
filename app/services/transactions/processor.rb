@@ -46,7 +46,8 @@ module Transactions
         )
       end
 
-      if account.initially_funded_at.nil? && transactions.credit.count > 0
+      if account.initially_funded_at.nil? &&
+           transactions.not_microdeposit.count > 0
         account.update(initially_funded_at: Time.now.utc)
         issue_cards unless cards_issued?
         users.map do |user|
