@@ -89,6 +89,33 @@ RSpec.describe FboMigration::SubaccountBalanceReplenisher do
 
   subject { described_class.new(account: fbo_account) }
 
+  describe '#completed?' do
+    it 'is changed on run' do
+      expect { subject.process }.to change { subject.completed? }
+        .from(false)
+        .to(true)
+    end
+
+    context 'service has not been run' do
+      it 'is false' do
+        expect(subject.completed?).to be false
+      end
+    end
+
+    context 'service has been run' do
+      before do
+        IdempotencyKey.create(
+          key: subject.send(:ikey),
+          location: described_class.name
+        )
+      end
+
+      it 'is true' do
+        expect(subject.completed?).to be true
+      end
+    end
+  end
+
   describe '#all_subaccounts_replenished?', :include_vault_client do
     context 'account balance is sufficient to replenish all goals' do
       it 'is true' do

@@ -35,6 +35,25 @@ RSpec.describe FboMigration::FundsTransferCompletionHandler do
       end
     end
 
+    context 'service has already run' do
+      let(:ikey) do
+        FboMigration::SubaccountBalanceReplenisher
+          .new(account: fbo_account)
+          .send(:ikey)
+      end
+
+      before do
+        IdempotencyKey.create(
+          key: ikey,
+          location: 'FboMigration::SubaccountBalanceReplenisher'
+        )
+      end
+
+      it 'does not re-alert the user' do
+        expect { subject.process }.to_not change { Alert.count }
+      end
+    end
+
     context 'account has already been funded' do
       let(:funding_transfer_completed) { true }
 
@@ -77,9 +96,11 @@ RSpec.describe FboMigration::FundsTransferCompletionHandler do
         instance_double(
           'FboMigration::SubaccountBalanceReplenisher',
           process: true,
-          all_subaccounts_replenished?: all_subaccounts_replenished
+          all_subaccounts_replenished?: all_subaccounts_replenished,
+          completed?: false
         )
       end
+
       let(:all_subaccounts_replenished) { true }
 
       it 'calls the subaccount replenisher service' do

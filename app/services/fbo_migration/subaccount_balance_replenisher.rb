@@ -9,8 +9,9 @@ module FboMigration
     end
 
     def process
-      ikey.present? ? create_transfers_for_subaccounts : false
+      return false if completed?
 
+      create_transfers_for_subaccounts
       errors.empty?
     end
 
@@ -20,6 +21,10 @@ module FboMigration
 
     def unreplenished_subaccounts
       subaccounts - replenished_subaccounts
+    end
+
+    def completed?
+      ikey.blank?
     end
 
     private

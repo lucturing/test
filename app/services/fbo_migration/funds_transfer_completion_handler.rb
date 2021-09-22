@@ -10,10 +10,13 @@ module FboMigration
       return unless tx.credit?
       return if old_account.blank? || funding_transfer_complete?
       return unless transaction_matches_migration_transfer?
+
       replenishment_service =
         FboMigration::SubaccountBalanceReplenisher.new(account: account)
-      replenishment_service.process
-      if replenishment_service.all_subaccounts_replenished?
+      return if replenishment_service.completed?
+
+      if replenishment_service.process &&
+           replenishment_service.all_subaccounts_replenished?
         account.users.each do |user|
           ActivityEvent.create(
             user: user,
