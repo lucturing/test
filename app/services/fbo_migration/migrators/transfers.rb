@@ -11,9 +11,13 @@ module FboMigration
       def transfers
         @transfers ||=
           Transfer
-            .where(creator: user, recurring_transfer_id: nil)
-            .where('process_on >= ?', Date.current + 1.day)
-            .where(transaction_appeared_at: nil)
+            .where(
+              creator: user,
+              recurring_transfer_id: nil,
+              transaction_appeared_at: nil,
+              processed_at: nil
+            )
+            .where('process_on > ?', Date.current + 1.day)
             .not_canceled
       end
 
