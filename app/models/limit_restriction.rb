@@ -30,6 +30,21 @@
 #  limit_restrictions_type_lookup                               (limited_object_type,limited_object_id,limit_type)
 #
 class LimitRestriction < ApplicationRecord
+  ACH_CREDIT_KEY = 'ach_credit'
+  ACH_DEBIT_KEY = 'ach_debit'
+  BOOK_KEY = 'book'
+  MRDC_KEY = 'mrdc'
+  WIRE_KEY = 'wire'
+  ZETA_ACH_KEY = 'zeta_ach'
+  ZETA_BOOK_KEY = 'zeta_book'
+  UNLIMITED_LIMIT_TYPES = [BOOK_KEY, ZETA_ACH_KEY, ZETA_BOOK_KEY]
+
+  LIMITED_LIMIT_TYPES = [ACH_CREDIT_KEY, ACH_DEBIT_KEY, MRDC_KEY, WIRE_KEY]
+
+  ALL_LIMIT_TYPES = (LIMITED_LIMIT_TYPES + UNLIMITED_LIMIT_TYPES).uniq
+
+  VALID_PERIODS = %w[day week month]
+
   belongs_to :limited_object, polymorphic: true
   belongs_to :creator, polymorphic: true
 
@@ -54,7 +69,9 @@ class LimitRestriction < ApplicationRecord
   scope :not_deactivated, -> { where(deactivated_at: nil) }
   scope :active, -> { not_deactivated.where('activated_at <= ?', Time.current) }
 
-  VALID_PERIODS = %w[day week month]
+  def self.limited_limit_type?(lt)
+    LIMITED_LIMIT_TYPES.include?(lt.to_s.downcase)
+  end
 
   def activate!
     return false if activate_on > Date.current

@@ -2,17 +2,22 @@ module Transferrable
   extend ActiveSupport::Concern
 
   included do
-    ZETA_BOOK_KEY = 'zeta_book' unless defined?(ZETA_BOOK_KEY)
-    ZETA_ACH_KEY = 'zeta_ach' unless defined?(ZETA_ACH_KEY)
-    BOOK_KEY = 'book' unless defined?(BOOK_KEY)
     ACH_KEY = 'ach' unless defined?(ACH_KEY)
-    WIRE_KEY = 'wire' unless defined?(WIRE_KEY)
+    BOOK_KEY = Accounts::LimitsSetup::BOOK_KEY unless defined?(BOOK_KEY)
+    WIRE_KEY = Accounts::LimitsSetup::WIRE_KEY unless defined?(WIRE_KEY)
+    ZETA_ACH_KEY = Accounts::LimitsSetup::ZETA_ACH_KEY unless defined?(
+      ZETA_ACH_KEY
+    )
+    ZETA_BOOK_KEY = Accounts::LimitsSetup::ZETA_BOOK_KEY unless defined?(
+      ZETA_BOOK_KEY
+    )
+
     PROVIDERS = [
-      ZETA_BOOK_KEY,
-      ZETA_ACH_KEY,
-      BOOK_KEY,
       ACH_KEY,
-      WIRE_KEY
+      BOOK_KEY,
+      WIRE_KEY,
+      ZETA_BOOK_KEY,
+      ZETA_ACH_KEY
     ] unless defined?(PROVIDERS)
 
     belongs_to :from, polymorphic: true
@@ -59,24 +64,7 @@ module Transferrable
         self.provider = derived_provider
       end
 
-      self.limit_type =
-        if provider == WIRE_KEY
-          'wire'
-        elsif provider == ACH_KEY
-          if to_type == 'Counterparty'
-            'ach_credit'
-          elsif from_type == 'Counterparty'
-            'ach_debit'
-          end
-        elsif provider == ZETA_ACH_KEY
-          'zeta_ach'
-        elsif provider == BOOK_KEY
-          'book'
-        elsif provider == ZETA_BOOK_KEY
-          'zeta_book'
-        else
-          nil
-        end
+      self.limit_type = Transfers::LimitTypeDeriver.which_for(self)
     end
 
     def ensure_account_id_is_set

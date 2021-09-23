@@ -4,29 +4,28 @@ module Transfers
 
     class << self
       def enqueue_sameday_batch
-        batch =
-          BatchTracker.create(
-            batch: 'sameday_transfer',
-            schedule_date: Date.current,
-            started_at: Time.current
-          )
         base =
           Transfer.unprocessed.not_canceled.sameday.where(
             'process_on <= ?',
             Date.current
           )
-        base.update_all(batch_tracker: batch)
 
-        Transfer::PROVIDERS.map do |provider|
-          ready_ids = base.send(provider.to_sym).pluck(:id)
-          ready_ids.map do |xfer_id|
-            Transfers::SubmittalJob.perform_later(transfer_id: xfer_id)
+        # For each account to get processed in this run through
+        base
+          .distinct(:account_id)
+          .pluck(:account_id)
+          .map do |account_id|
+            # Create a batch for the account for this batch type
+            batch =
+              BatchTracker.create(
+                batch_type: 'sameday_transfers',
+                schedule_date: Date.current,
+                started_at: Time.current,
+                account_id: account_id
+              )
+            base.where(account_id: account_id).update_all(batch_tracker: batch)
+            BatchTrackers::ProcessorJob.perform_later(id: batch.id)
           end
-          Canary::Feeder.trigger(
-            'transfers.send_batch_notification',
-            { count: ready_ids.count, provider: provider, service: 'sameday' }
-          )
-        end
       end
 
       def enqueue_standard_batch

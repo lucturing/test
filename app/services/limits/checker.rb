@@ -42,7 +42,7 @@ module Limits
     end
 
     def validate
-      if limit_type.to_s.in?(Accounts::LimitsSetup::DEFAULT_LIMIT_TYPES)
+      if limit_type.to_s.in?(LimitRestriction::LIMITED_LIMIT_TYPES)
         send("validate_#{limit_type}")
       else
         @errors << { limit_type: 'Is not able to be checked' }

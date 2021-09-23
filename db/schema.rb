@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_20_193821) do
+ActiveRecord::Schema.define(version: 2021_09_23_163335) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -351,12 +351,14 @@ ActiveRecord::Schema.define(version: 2021_09_20_193821) do
   end
 
   create_table "batch_trackers", force: :cascade do |t|
-    t.string "batch"
+    t.string "batch_type", null: false
     t.date "schedule_date", null: false
     t.datetime "started_at"
     t.datetime "completed_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "account_id"
+    t.index ["account_id"], name: "index_batch_trackers_on_account_id"
     t.index ["schedule_date"], name: "index_batch_trackers_on_schedule_date"
   end
 

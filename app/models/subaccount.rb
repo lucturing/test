@@ -56,6 +56,10 @@ class Subaccount < ApplicationRecord
     account.bank_client
   end
 
+  def external_id
+    account.external_id
+  end
+
   def primary_account
     creator.accounts.last
   end

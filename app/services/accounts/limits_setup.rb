@@ -1,7 +1,5 @@
 module Accounts
   class LimitsSetup
-    DEFAULT_LIMIT_TYPES = %w[ach_credit ach_debit mrdc wire]
-
     attr_reader :account
 
     delegate :limit_restrictions, to: :account
@@ -11,7 +9,7 @@ module Accounts
     end
 
     def process
-      DEFAULT_LIMIT_TYPES.map do |type|
+      LimitRestriction::LIMITED_LIMIT_TYPES.map do |type|
         LimitRestriction::VALID_PERIODS.map do |period|
           next if limit_restrictions.exists?(limit_type: type, period: period)
 
