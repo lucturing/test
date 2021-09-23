@@ -52,19 +52,46 @@ RSpec.describe Comment, type: :model do
     end
 
     it 'instruments an event for each user in the conversation' do
-      # message_recipient = double(:message_recipient, do_stuff_with: nil)
-      # subscriber =
-      #   Notifications::Event.subscribe(
-      #     Notifications::Event::COMMENT_CREATED
-      #   ) { |payload| message_recipient.do_stuff_with(payload) }
-      # comment.save!
-      # expect(message_recipient).to have_received(:do_stuff_with).with(
-      #   id: comment.id, user_id: user.id
-      # ).once
-      # expect(message_recipient).to have_received(:do_stuff_with).with(
-      #   id: comment.id, user_id: partner.id
-      # ).once
-      # Notifications::Event.unsubscribe(subscriber)
+      expect(Notifications::Event).to receive(:instrument).with(
+        Notifications::Event::COMMENT_CREATED,
+        id: a_kind_of(Integer),
+        user_id: user.id
+      )
+      expect(Notifications::Event).to receive(:instrument).with(
+        Notifications::Event::COMMENT_CREATED,
+        id: a_kind_of(Integer),
+        user_id: partner.id
+      )
+      comment.save!
+    end
+  end
+
+  describe '#instrument_update' do
+    it 'is called on update' do
+      comment.save!
+      expect(comment).to receive(:instrument_update)
+      comment.update!(deleted_at: Time.current + 1.second)
+    end
+
+    it 'is not called on non-update saving' do
+      expect(comment).to receive(:instrument_update).once
+      comment.save!
+      comment.update!(asset_type: 'deleted')
+    end
+
+    it 'instruments an event for each user in the conversation' do
+      comment.save!
+      expect(Notifications::Event).to receive(:instrument).with(
+        Notifications::Event::COMMENT_UPDATED,
+        id: a_kind_of(Integer),
+        user_id: user.id
+      )
+      expect(Notifications::Event).to receive(:instrument).with(
+        Notifications::Event::COMMENT_UPDATED,
+        id: a_kind_of(Integer),
+        user_id: partner.id
+      )
+      comment.update!(body: 'nothing nevermind')
     end
   end
 
