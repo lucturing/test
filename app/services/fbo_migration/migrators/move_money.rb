@@ -70,9 +70,11 @@ module FboMigration
       def schedule_balance_transfer
         return unless funding_calculator.total_to_transfer > 0
 
-        balance_transfer.create
+        xfer_record = balance_transfer.create
         if balance_transfer.errors.present?
           raise FboMigration::Error, balance_transfer.errors
+        else
+          to_account.update!(funding_transfer_id: xfer_record.id)
         end
       end
 

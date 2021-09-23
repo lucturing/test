@@ -169,6 +169,78 @@ RSpec.describe Transactions::Processor do
       )
     end
 
+    context 'FBO migration funding TX', :include_vault_client do
+      include ActiveJob::TestHelper
+
+      let(:old_account) { create :account, :miser, owners: [user] }
+      let(:xfer_amount) { 12345_67 }
+      let(:er) do
+        instance_double(
+          'Transactions::Enricher',
+          transactions: [],
+          account: account,
+          process: true
+        )
+      end
+
+      let!(:funding_xfer) do
+        create :transfer,
+               to: account,
+               from: old_account,
+               account: account,
+               amount_in_cents: xfer_amount,
+               creator: user
+      end
+
+      before do
+        expect(Transactions::Enricher).to receive(:new).and_return er
+        account.update!(
+          migrated_from: old_account,
+          funding_transfer_id: funding_xfer.id
+        )
+      end
+      let(:tp_account_balance) { xfer_amount }
+
+      context 'when a TX is a match' do
+        let(:transactions) { [credit_tx, t1, t2] }
+        let!(:credit_tx) do
+          create(
+            :tran,
+            original_name: 'ACH IN [1234][WEB]',
+            account: account,
+            amount_in_cents: xfer_amount
+          )
+        end
+
+        it 'triggers goal replenishment' do
+          expect(FboMigration::FundsTransferCompletionHandler).to receive(:new)
+            .and_call_original
+          expect(FboMigration::SubaccountBalanceReplenisher).to receive(:new)
+            .with(account: account)
+            .once
+            .and_call_original
+
+          subject.process
+          perform_enqueued_jobs(only: FboMigration::SubaccountReplenishmentJob)
+        end
+      end
+
+      context 'when no TX matches but a deposit comes through' do
+        let(:transactions) { [t1, t2] }
+
+        it 'does not trigger goal replenishment' do
+          expect(FboMigration::FundsTransferCompletionHandler).to_not(
+            receive(:new)
+          )
+          expect(FboMigration::SubaccountBalanceReplenisher).to_not(
+            receive(:new)
+          )
+          subject.process
+          perform_enqueued_jobs(only: FboMigration::SubaccountReplenishmentJob)
+        end
+      end
+    end
+
     context 'deposit transactions' do
       let(:transactions) do
         [t1, t2, t3, merchant_hold, purchase, potential_transfer_tx]
