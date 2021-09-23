@@ -490,6 +490,7 @@ class Account < ApplicationRecord
 
   def trigger_initially_funded
     initial_user = users.order(:created_at).first
+    return unless initial_user
     Analytics::Branch.track_custom(
       global_id: initial_user.global_id,
       event: 'First_Time_Funding',

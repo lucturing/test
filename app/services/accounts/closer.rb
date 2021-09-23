@@ -57,8 +57,8 @@ module Accounts
             initial_user
               .analytics_events
               .where.not(ip_address: nil)
-              .last&
-              .ip_address
+              .last
+              &.ip_address
         )
       end
     end

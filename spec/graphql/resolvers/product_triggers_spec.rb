@@ -26,7 +26,9 @@ describe Resolvers::ProductTriggers do
 
       it 'returns the updates and `false` for show_pmf_survey' do
         expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
-          errors: [], content_updates: [content_update], show_pmf_survey: false
+          errors: [],
+          content_updates: [content_update],
+          show_pmf_survey: false
         )
       end
 
@@ -35,8 +37,11 @@ describe Resolvers::ProductTriggers do
           it 'creates an alert for the user when account meets theshold' do
             account.update!(initially_funded_at: Time.current - 6.months)
             expect { subject.resolve(app_version: '10.0.0') }.to change {
-              Alert.where(user_id: user.id, event: 'pmf_survey_triggered').count
-            }.from(0).to(1)
+                Alert.where(user_id: user.id, event: 'pmf_survey_triggered')
+                  .count
+              }
+              .from(0)
+              .to(1)
           end
 
           it 'does not create an alert for the user when account does not meet threshold' do
@@ -52,7 +57,9 @@ describe Resolvers::ProductTriggers do
       context 'account is not yet funded' do
         it 'returns `false` for show_pmf_survey' do
           expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
-            errors: [], content_updates: [], show_pmf_survey: false
+            errors: [],
+            content_updates: [],
+            show_pmf_survey: false
           )
         end
       end
@@ -62,7 +69,9 @@ describe Resolvers::ProductTriggers do
 
         it 'returns `false` for show_pmf_survey' do
           expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
-            errors: [], content_updates: [], show_pmf_survey: false
+            errors: [],
+            content_updates: [],
+            show_pmf_survey: false
           )
         end
       end
@@ -73,7 +82,9 @@ describe Resolvers::ProductTriggers do
         context 'user has not yet seen PMF survey' do
           it 'returns `true` for show_pmf_survey' do
             expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
-              errors: [], content_updates: [], show_pmf_survey: true
+              errors: [],
+              content_updates: [],
+              show_pmf_survey: true
             )
           end
         end
@@ -82,12 +93,16 @@ describe Resolvers::ProductTriggers do
           let(:last_week) { DateTime.current - 7.days }
           let!(:survey_response) do
             create :survey_response,
-                   dismissed: true, updated_at: last_week, user: user
+                   dismissed: true,
+                   updated_at: last_week,
+                   user: user
           end
 
           it 'returns `false` for show_pmf_survey' do
             expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
-              errors: [], content_updates: [], show_pmf_survey: false
+              errors: [],
+              content_updates: [],
+              show_pmf_survey: false
             )
           end
         end
@@ -97,12 +112,15 @@ describe Resolvers::ProductTriggers do
           let!(:survey_response) do
             create :survey_response,
                    :with_results,
-                   updated_at: last_week, user: user
+                   updated_at: last_week,
+                   user: user
           end
 
           it 'returns `false` for show_pmf_survey' do
             expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
-              errors: [], content_updates: [], show_pmf_survey: false
+              errors: [],
+              content_updates: [],
+              show_pmf_survey: false
             )
           end
         end
@@ -112,12 +130,15 @@ describe Resolvers::ProductTriggers do
           let!(:survey_response) do
             create :survey_response,
                    :with_results,
-                   updated_at: a_while_back, user: user
+                   updated_at: a_while_back,
+                   user: user
           end
 
           it 'returns `true` for show_pmf_survey' do
             expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
-              errors: [], content_updates: [], show_pmf_survey: true
+              errors: [],
+              content_updates: [],
+              show_pmf_survey: true
             )
           end
         end
@@ -126,15 +147,19 @@ describe Resolvers::ProductTriggers do
           context 'a user has not taken the PMF survey or had an alert generated for them' do
             it 'returns `true` for show_pmf_survey' do
               expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
-                errors: [], content_updates: [], show_pmf_survey: true
+                errors: [],
+                content_updates: [],
+                show_pmf_survey: true
               )
             end
 
             it 'creates an alert for the user' do
               expect { subject.resolve(app_version: '10.0.0') }.to change {
-                Alert.where(user_id: user.id, event: 'pmf_survey_triggered')
-                  .count
-              }.from(0).to(1)
+                  Alert.where(user_id: user.id, event: 'pmf_survey_triggered')
+                    .count
+                }
+                .from(0)
+                .to(1)
             end
           end
 
@@ -148,15 +173,19 @@ describe Resolvers::ProductTriggers do
 
             it 'returns `true` for show_pmf_survey' do
               expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
-                errors: [], content_updates: [], show_pmf_survey: true
+                errors: [],
+                content_updates: [],
+                show_pmf_survey: true
               )
             end
 
             it 'creates an alert for the user' do
               expect { subject.resolve(app_version: '10.0.0') }.to change {
-                Alert.where(user_id: user.id, event: 'pmf_survey_triggered')
-                  .count
-              }.from(1).to(2)
+                  Alert.where(user_id: user.id, event: 'pmf_survey_triggered')
+                    .count
+                }
+                .from(1)
+                .to(2)
             end
           end
 
@@ -164,12 +193,15 @@ describe Resolvers::ProductTriggers do
             let!(:dismissed_alert) do
               create :alert,
                      :dismissed,
-                     user: user, event: 'pmf_survey_triggered'
+                     user: user,
+                     event: 'pmf_survey_triggered'
             end
 
             it 'returns `false` for show_pmf_survey' do
               expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
-                errors: [], content_updates: [], show_pmf_survey: false
+                errors: [],
+                content_updates: [],
+                show_pmf_survey: false
               )
             end
 
@@ -184,12 +216,15 @@ describe Resolvers::ProductTriggers do
             let!(:actioned_alert) do
               create :alert,
                      :actioned,
-                     user: user, event: 'pmf_survey_triggered'
+                     user: user,
+                     event: 'pmf_survey_triggered'
             end
 
             it 'returns `false` for show_pmf_survey' do
               expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
-                errors: [], content_updates: [], show_pmf_survey: false
+                errors: [],
+                content_updates: [],
+                show_pmf_survey: false
               )
             end
 
@@ -211,15 +246,19 @@ describe Resolvers::ProductTriggers do
 
             it 'returns `true` for show_pmf_survey' do
               expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
-                errors: [], content_updates: [], show_pmf_survey: true
+                errors: [],
+                content_updates: [],
+                show_pmf_survey: true
               )
             end
 
             it 'creates an alert for the user' do
               expect { subject.resolve(app_version: '10.0.0') }.to change {
-                Alert.where(user_id: user.id, event: 'pmf_survey_triggered')
-                  .count
-              }.from(1).to(2)
+                  Alert.where(user_id: user.id, event: 'pmf_survey_triggered')
+                    .count
+                }
+                .from(1)
+                .to(2)
             end
           end
 
@@ -234,15 +273,19 @@ describe Resolvers::ProductTriggers do
 
             it 'returns `true` for show_pmf_survey' do
               expect(subject.resolve(app_version: '10.0.0')).to have_attributes(
-                errors: [], content_updates: [], show_pmf_survey: true
+                errors: [],
+                content_updates: [],
+                show_pmf_survey: true
               )
             end
 
             it 'creates an alert for the user' do
               expect { subject.resolve(app_version: '10.0.0') }.to change {
-                Alert.where(user_id: user.id, event: 'pmf_survey_triggered')
-                  .count
-              }.from(1).to(2)
+                  Alert.where(user_id: user.id, event: 'pmf_survey_triggered')
+                    .count
+                }
+                .from(1)
+                .to(2)
             end
           end
         end
@@ -251,8 +294,7 @@ describe Resolvers::ProductTriggers do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query productTriggers($appVersion: String!) {
           productTriggers(appVersion: $appVersion) {
             showPmfSurvey
@@ -265,7 +307,6 @@ describe Resolvers::ProductTriggers do
           }
         }
       GRAPHQL
-    end
 
     context 'category trackings view type' do
       let(:response) do
@@ -274,7 +315,8 @@ describe Resolvers::ProductTriggers do
 
       it 'should return the expected response' do
         expect(response.data['productTriggers']).to eq(
-          'showPmfSurvey' => false, 'contentUpdates' => []
+          'showPmfSurvey' => false,
+          'contentUpdates' => []
         )
       end
     end
