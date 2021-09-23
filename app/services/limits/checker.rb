@@ -49,14 +49,25 @@ module Limits
       end
     end
 
+    def velocity_obj
+      case limit_type
+      when 'wire'
+        Velocities::Wire
+      when 'mrdc'
+        Velocities::Mrdc
+      when 'ach_credit'
+        Velocities::AchCredit
+      when 'ach_debit'
+        Velocities::AchDebit
+      end.new(account: fake.account)
+    end
+
     def validate_wire
       issues =
-        Velocities::Wire
-          .new(account: fake.account)
-          .validate_amount(
-            amount_in_cents: fake.amount_in_cents,
-            process_on: fake.process_on
-          )
+        velocity_obj.validate_amount(
+          amount_in_cents: fake.amount_in_cents,
+          process_on: fake.process_on
+        )
       if issues.present?
         @errors << {
           amount_in_cents:
@@ -67,12 +78,10 @@ module Limits
 
     def validate_mrdc
       issues =
-        Velocities::Mrdc
-          .new(account: fake.account)
-          .validate_amount(
-            amount_in_cents: fake.amount_in_cents,
-            process_on: fake.created_at.to_date
-          )
+        velocity_obj.validate_amount(
+          amount_in_cents: fake.amount_in_cents,
+          process_on: fake.created_at.to_date
+        )
       if issues.present?
         @errors << {
           amount_in_cents:
@@ -83,12 +92,10 @@ module Limits
 
     def validate_ach_credit
       issues =
-        Velocities::AchCredit
-          .new(account: fake.account)
-          .validate_amount(
-            amount_in_cents: fake.amount_in_cents,
-            process_on: fake.process_on
-          )
+        velocity_obj.validate_amount(
+          amount_in_cents: fake.amount_in_cents,
+          process_on: fake.process_on
+        )
       if issues.present?
         @errors << {
           amount_in_cents:
@@ -99,12 +106,10 @@ module Limits
 
     def validate_ach_debit
       issues =
-        Velocities::AchDebit
-          .new(account: fake.account)
-          .validate_amount(
-            amount_in_cents: fake.amount_in_cents,
-            process_on: fake.process_on
-          )
+        velocity_obj.validate_amount(
+          amount_in_cents: fake.amount_in_cents,
+          process_on: fake.process_on
+        )
       if issues.present?
         @errors << {
           amount_in_cents:

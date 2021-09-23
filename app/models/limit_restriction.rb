@@ -69,8 +69,20 @@ class LimitRestriction < ApplicationRecord
   scope :not_deactivated, -> { where(deactivated_at: nil) }
   scope :active, -> { not_deactivated.where('activated_at <= ?', Time.current) }
 
-  def self.limited_limit_type?(lt)
-    LIMITED_LIMIT_TYPES.include?(lt.to_s.downcase)
+  class << self
+    def limited_limit_type?(lt)
+      LIMITED_LIMIT_TYPES.include?(lt.to_s.downcase)
+    end
+
+    def range_for(period)
+      if period == 'day'
+        (Date.current - 1.day).beginning_of_day..Date.current.end_of_day
+      elsif period == 'week'
+        (Date.current - 7.day).beginning_of_day..Date.current.end_of_day
+      elsif period == 'month'
+        (Date.current - 30.day).beginning_of_day..Date.current.end_of_day
+      end
+    end
   end
 
   def activate!
