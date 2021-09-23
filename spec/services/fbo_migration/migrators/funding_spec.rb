@@ -38,6 +38,18 @@ RSpec.describe FboMigration::Migrators::Funding do
     )
   end
 
+  let_it_be(:unprocessed_xfer_tomorrow) do
+    create(
+      :transfer,
+      process_on: 1.day.from_now,
+      creator: user,
+      amount_in_cents: 100,
+      from: active_counterparty,
+      to: miser_account,
+      account: miser_account
+    )
+  end
+
   let_it_be(:unprocessed_xfer_in_2_days) do
     create(
       :transfer,
@@ -228,19 +240,22 @@ RSpec.describe FboMigration::Migrators::Funding do
             change do
                 [
                   unprocessed_xfer_today.reload.status, # unchanging
+                  unprocessed_xfer_tomorrow.reload.status, # unchanging
                   unprocessed_partner_xfer_in_2_days.reload.status, # unchanging
                   unprocessed_xfer_in_2_days.reload.status,
                   unprocessed_goal_xfer_in_2_days.reload.status
                 ]
               end
-              .from(%w[hold hold hold hold])
-              .to(%w[hold hold canceled canceled])
+              .from(%w[hold hold hold hold hold])
+              .to(%w[hold hold hold canceled canceled])
           )
         end
 
         it 'migrates transfers correctly', :aggregate_failures do
           subject.process
           expect(unprocessed_xfer_today.migrated_to).to be_blank
+          expect(unprocessed_xfer_tomorrow.migrated_to).to be_blank
+
           expect(
             unprocessed_xfer_in_2_days.reload.migrated_to
           ).to have_attributes(
