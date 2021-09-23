@@ -42,8 +42,8 @@ container{style="background-color: #F8F8F8;"}
         p Update these vendors with your new account or card number.
         ul
           - @service_names.map do |name|
-          li 
-            p= name
+            li 
+              p= name
       - else
         p Update any payment apps you use like Paypal, Venmo, Zelle, etc.
       spacer{size="32"}
