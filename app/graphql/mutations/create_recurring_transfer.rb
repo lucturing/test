@@ -4,7 +4,8 @@ module Mutations
 
     argument :amount_in_cents,
              Integer,
-             required: true, description: 'The amount to be transferred'
+             required: true,
+             description: 'The amount to be transferred'
     argument :frequency,
              Types::Enum::TransferFrequencyType,
              required: true,
@@ -81,27 +82,46 @@ module Mutations
         log_event(
           name: 'recurring-transfer-created',
           source: 'Mutations::CreateRecurringTransfer',
-          data: { id: creator.recurring_transfer.id }
+          data: {
+            id: creator.recurring_transfer.id
+          }
         )
+        rt = creator.recurring_transfer
+        is_first = RecurringTransfer.where(account_id: rt.account_id).count < 2
+        if is_first
+          initial_user = rt.account.users.order(:created_at).first
+          Analytics::Branch.track_custom(
+            global_id: initial_user.global_id,
+            event: 'Auto_Transfer_Created',
+            ip:
+              initial_user
+                .analytics_events
+                .where.not(ip_address: nil)
+                .last
+                &.ip_address
+          )
+        end
         OpenStruct.new(
-          recurring_transfer: creator.recurring_transfer,
-          first_transfer:
-            creator.recurring_transfer.transfers.order(:process_on).first,
+          recurring_transfer: rt,
+          first_transfer: rt.transfers.order(:process_on).first,
           errors: []
         )
       else
         log_event(
           name: 'recurring-transfer-creation-failed',
           source: 'Mutations::CreateRecurringTransfer',
-          data: { errors: creator.errors.flatten }
+          data: {
+            errors: creator.errors.flatten
+          }
         )
         OpenStruct.new(
           recurring_transfer: nil,
           first_transfer: nil,
           errors:
-            creator.errors.flatten.map do |e|
-              error_response(e[:field], e[:error])
-            end
+            creator
+              .errors
+              .flatten
+              .map { |e| error_response(e[:field], e[:error]) }
         )
       end
     end
