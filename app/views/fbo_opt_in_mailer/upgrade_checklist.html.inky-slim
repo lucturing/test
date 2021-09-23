@@ -21,8 +21,8 @@ container{style="background-color: #F8F8F8;"}
       - if @dirdep_names.present?
         ul
           - @dirdep_names.map do |name| 
-          li
-            p= name
+            li
+              p= name
       spacer{size="32"}
 
 
