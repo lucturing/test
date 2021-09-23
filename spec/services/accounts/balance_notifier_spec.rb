@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Accounts::BalanceNotifier do
-  let!(:account) { create(:account, initially_funded_at: Time.now.utc) }
+  let!(:account) { create(:account, initially_funded_at: 1.day.ago) }
   let(:user) { account.users.first }
   let(:subject) { described_class.new(account: account, user: user) }
 
@@ -13,6 +13,12 @@ RSpec.describe Accounts::BalanceNotifier do
   describe '#process' do
     it 'does nothing if the account isnt funded' do
       account.update(initially_funded_at: nil)
+      expect(Accounts::BalancePresenter).to_not receive(:new)
+      expect(subject.process).to eq false
+    end
+
+    it 'does nothing if the account was just funded today' do
+      account.update(initially_funded_at: Time.current)
       expect(Accounts::BalancePresenter).to_not receive(:new)
       expect(subject.process).to eq false
     end

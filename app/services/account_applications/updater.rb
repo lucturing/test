@@ -129,18 +129,7 @@ module AccountApplications
 
       account_application.update(account_id: account.id)
       account_application.users.map do |user|
-        Accounts::OwnerAssigner
-          .new(account: account, user: user)
-          .process
-          .tap do
-            unless account_application.skip_notifications?
-              Notifications::Event.instrument(
-                Notifications::Event::ACCOUNT_APPROVED,
-                account_id: account.id,
-                user_id: user.id
-              )
-            end
-          end
+        Accounts::OwnerAssigner.new(account: account, user: user).process
       end
 
       account.issue_cards if account_application.automatically_issue_cards?
@@ -149,6 +138,16 @@ module AccountApplications
       Teams::AccountApplicationHandler.new(account_application, account).assign!
       carry_over_bill_reserve(account) if account.migrated_from.present?
       HiddenTemple::Account.new(account: @account).upsert
+
+      unless account_application.skip_notifications?
+        account_application.users.map do |user|
+          Notifications::Event.instrument(
+            Notifications::Event::ACCOUNT_APPROVED,
+            account_id: account.id,
+            user_id: user.id
+          )
+        end
+      end
 
       # This must be done last to not prematurely advance approval signals
       account_application.update(status: Treasury::Utils::APPROVED_STATUS)

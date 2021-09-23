@@ -21,7 +21,7 @@ module Resolvers
       base = ::Bill.where(account: accounts).not_deleted
       bills = base
 
-      return ::Bill.none unless bills.present?
+      return ::Bill.none unless accounts.present?
 
       if filter == 'upcoming'
         bills =

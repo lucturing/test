@@ -149,7 +149,7 @@ module Fake
 
         OpenStruct.new(
           email:
-            "demo+#{Faker::Internet.slug(words: "#{first_name} #{last_name.first}", glue: '_')}.#{SecureRandom.hex(1)}@askzeta.com",
+            "test+#{first_name.parameterize}#{last_name.first}#{(SecureRandom.random_number * 100).round}@askzeta.com",
           first_name: first_name,
           last_name: last_name,
           phone_number: Faker::PhoneNumber.cell_phone_in_e164.last(10),
