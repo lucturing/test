@@ -8,6 +8,10 @@ module Vault
           resource = "#{RESOURCE}?id=#{account_id}"
           paginated_get(from: from, to: to, resource: resource)
         end
+
+        def find(id:)
+          client.get(resource: "#{RESOURCE}/#{id}")
+        end
       end
     end
   end

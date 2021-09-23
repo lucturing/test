@@ -123,6 +123,8 @@ class Tran < ApplicationRecord
   scope :direct_deposit, -> { where(direct_deposit: true) }
   scope :from_card, -> { where(type_source: 'card') }
   scope :unprocessed, -> { where(processed_notifications_at: nil) }
+  scope :not_microdeposit,
+        -> { where('amount_in_cents > ?', MICRODEPOSIT_THRESHOLD) }
 
   scope :for_withdrawal_transfers,
         lambda {

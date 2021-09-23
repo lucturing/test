@@ -342,6 +342,44 @@ RSpec.describe Transactions::Processor do
       subject.update_account_timestamps
     end
 
+    context 'there is a microdeposit credit transaction and funded hasnt been set' do
+      let(:transactions) do
+        [
+          create(
+            :tran,
+            account: account,
+            occurred_at: 1.day.ago,
+            amount_in_cents: 99
+          ),
+          create(
+            :tran,
+            account: account,
+            occurred_at: 1.day.ago,
+            amount_in_cents: 15
+          ),
+          create(
+            :tran,
+            account: account,
+            occurred_at: 1.day.ago,
+            amount_in_cents: -6
+          )
+        ]
+      end
+
+      it 'doesnt mark account funded or record an event' do
+        allow(account).to receive(:issue_cards).and_return true
+
+        expect { subject.update_account_timestamps }.to_not(
+          change { account.reload.initially_funded_at }.from(nil)
+        )
+
+        [user.reload, partner.reload].map do |u|
+          expect(u.analytics_events.count).to eq 0
+          expect(u.analytics_events.last).to be_nil
+        end
+      end
+    end
+
     it 'marks the account funded and records an event if there is a credit transaction and funded hasnt been set' do
       allow(account).to receive(:issue_cards).and_return true
       expect(account.initially_funded_at).to eq nil

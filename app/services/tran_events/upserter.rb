@@ -16,7 +16,7 @@ module TranEvents
 
     def process
       # no need to do an update on it, data should be immutable
-      return tran_event.tran if tran_event.persisted?
+      return tran_event.tran if tran_event.persisted? && tran_event.tran
 
       begin
         tran_event.update(
