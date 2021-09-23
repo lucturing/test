@@ -193,7 +193,7 @@ module Mutations
         Analytics::Branch.track_custom(
           global_id: user.global_id,
           event: 'P2_Claimed',
-          ip: user.analytics_events.where.not(ip_address: nil).last.ip_address
+          ip: user.analytics_events.where.not(ip_address: nil).last&.ip_address
         )
 
         OpenStruct.new(
