@@ -136,6 +136,11 @@ module Transferrable
       return 'credit' if to_type == 'Counterparty'
       return 'debit' if from_type == 'Counterparty'
 
+      if from.is_a?(Account) && to.is_a?(Account) &&
+           from.bank_client != to.bank_client
+        return from.id == account.id ? 'debit' : 'credit'
+      end
+
       if from_type == 'Account' && to.is_a?(Subaccount)
         'credit'
       elsif from.is_a?(Subaccount) && to_type == 'Account'

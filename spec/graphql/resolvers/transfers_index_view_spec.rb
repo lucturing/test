@@ -159,12 +159,7 @@ describe Resolvers::TransfersIndexView do
       context 'using version 2' do
         it 'returns all current_and_future transfers for the user' do
           resolved = subject.resolve(filter: 'current_and_future', version: 2)
-          expected = [
-            pending_xfer,
-            pending_book_xfer,
-            processing_xfer,
-            almost_completed_xfer
-          ]
+          expected = [pending_xfer, pending_book_xfer, processing_xfer]
           expect(resolved).to match_array expected
         end
 
@@ -235,12 +230,7 @@ describe Resolvers::TransfersIndexView do
 
     it 'should return the expected response' do
       expected =
-        [
-          pending_xfer,
-          pending_book_xfer,
-          processing_xfer,
-          almost_completed_xfer
-        ].map do |xfer|
+        [pending_xfer, pending_book_xfer, processing_xfer].map do |xfer|
           {
             'id' => xfer.id.to_s,
             'from' => {
