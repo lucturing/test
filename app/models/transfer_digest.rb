@@ -28,7 +28,7 @@ class TransferDigest < ApplicationRecord
   end
 
   def transfers
-    @transfers ||= Transfer.where(id: obj_ids, creator: user)
+    @transfers ||= Transfer.where(id: obj_ids, creator: user).not_canceled
   end
 
   def deliver
