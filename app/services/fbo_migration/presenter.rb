@@ -91,7 +91,7 @@ module FboMigration
     # all the counterparties have already migrated, we're going to use
     # the counterparties the user added
     def unmigrated_counterparties
-      user.counterparties
+      user.counterparties.active.visible.where(context: 'transfer')
     end
 
     def funding_calculator
