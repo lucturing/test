@@ -63,7 +63,7 @@ require 'rails_helper'
 require 'support/shared_examples/a_payment_digestable_model'
 
 RSpec.describe Transfer, type: :model do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, :fbo) }
   let(:user) { account.users.first }
   let(:goal) do
     create(:goal, account: account, user_ids: account.user_ids, creator: user)
@@ -260,6 +260,18 @@ RSpec.describe Transfer, type: :model do
   end
 
   describe '#direction' do
+    it 'returns debit if internal_ach & from == account' do
+      subject.from = account
+      subject.to = build(:account, :miser)
+      expect(subject.direction).to eq 'debit'
+    end
+
+    it 'returns credit if internal_ach & from != account' do
+      subject.from = build(:account, :miser)
+      subject.to = account
+      expect(subject.direction).to eq 'credit'
+    end
+
     it 'returns credit if the to object is a counterparty' do
       subject.from = account
       subject.to = build(:counterparty)
