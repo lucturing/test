@@ -13,7 +13,7 @@ module FboMigration
 
       replenishment_service =
         FboMigration::SubaccountBalanceReplenisher.new(account: account)
-      return if replenishment_service.completed?
+      return unless replenishment_service.completable?
 
       if replenishment_service.process &&
            replenishment_service.all_subaccounts_replenished?

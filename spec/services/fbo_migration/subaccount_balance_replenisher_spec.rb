@@ -89,29 +89,23 @@ RSpec.describe FboMigration::SubaccountBalanceReplenisher do
 
   subject { described_class.new(account: fbo_account) }
 
-  describe '#completed?' do
-    it 'is changed on run' do
-      expect { subject.process }.to change { subject.completed? }
-        .from(false)
-        .to(true)
-    end
-
+  describe '#completable?' do
     context 'service has not been run' do
-      it 'is false' do
-        expect(subject.completed?).to be false
+      it 'is true' do
+        expect(subject.completable?).to be true
       end
     end
 
     context 'service has been run' do
       before do
         IdempotencyKey.create(
-          key: subject.send(:ikey),
+          key: subject.send(:key),
           location: described_class.name
         )
       end
 
-      it 'is true' do
-        expect(subject.completed?).to be true
+      it 'is false' do
+        expect(subject.completable?).to be false
       end
     end
   end

@@ -97,7 +97,7 @@ RSpec.describe FboMigration::FundsTransferCompletionHandler do
           'FboMigration::SubaccountBalanceReplenisher',
           process: true,
           all_subaccounts_replenished?: all_subaccounts_replenished,
-          completed?: false
+          completable?: true
         )
       end
 
