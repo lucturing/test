@@ -45,9 +45,12 @@ module Notifications
     subscribe to: Notifications::Event::POSSIBLE_TRAN_MODIFIED do |payload|
       WasabiSchema.subscriptions.trigger(
         'overviewComingUp',
-        { limit: Resolvers::OverviewComingUp::OVERVIEW_UI_DEFAULT_LIMIT },
+        {
+          limit: Resolvers::OverviewComingUp::OVERVIEW_UI_DEFAULT_LIMIT,
+          account_id: payload.account_id
+        },
         nil,
-        scope: payload[:user_id]
+        scope: payload.user_id
       )
     end
 
