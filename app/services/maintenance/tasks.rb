@@ -1,6 +1,6 @@
 module Maintenance
   class Tasks
-    SNAPSHOT_HOUR = 4
+    SNAPSHOT_HOUR = 0 # run at 12:00a PT
     ENQUEUE_BALANCE_UPDATES_HOUR = 3
     KPI_HOUR = 0
 
@@ -113,6 +113,7 @@ module Maintenance
       if ENV.fetch('AUTOCREATE_FBO_ACCOUNTS_FOR_OPT_IN', false) == 'true'
         FboMigration::AccountCreatorJob.perform_later
       end
+      Accounts::RiskUpdaterJob.perform_later
       canary_daily
       true
     end

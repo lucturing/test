@@ -3,12 +3,10 @@ module Transferrable
 
   included do
     ACH_KEY = 'ach' unless defined?(ACH_KEY)
-    BOOK_KEY = Accounts::LimitsSetup::BOOK_KEY unless defined?(BOOK_KEY)
-    WIRE_KEY = Accounts::LimitsSetup::WIRE_KEY unless defined?(WIRE_KEY)
-    ZETA_ACH_KEY = Accounts::LimitsSetup::ZETA_ACH_KEY unless defined?(
-      ZETA_ACH_KEY
-    )
-    ZETA_BOOK_KEY = Accounts::LimitsSetup::ZETA_BOOK_KEY unless defined?(
+    BOOK_KEY = LimitRestriction::BOOK_KEY unless defined?(BOOK_KEY)
+    WIRE_KEY = LimitRestriction::WIRE_KEY unless defined?(WIRE_KEY)
+    ZETA_ACH_KEY = LimitRestriction::ZETA_ACH_KEY unless defined?(ZETA_ACH_KEY)
+    ZETA_BOOK_KEY = LimitRestriction::ZETA_BOOK_KEY unless defined?(
       ZETA_BOOK_KEY
     )
 
