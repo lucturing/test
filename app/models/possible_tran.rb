@@ -58,7 +58,8 @@ class PossibleTran < ApplicationRecord
       Notifications::Event.instrument(
         Notifications::Event::POSSIBLE_TRAN_MODIFIED,
         id: id,
-        user_id: user_id
+        user_id: user_id,
+        account_id: account.id
       )
     end
   end

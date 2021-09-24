@@ -23,8 +23,8 @@ container{style="background-color: #F8F8F8;"}
       h4 Got it? Let's go!
 
       p 
-        | Remember: You need to complete these actions by #{@cutoff_date.to_s(:long_ordinal)}, 
-        | which is when your original account will close and automatically transfer to your new account.
+        | Remember: You should update your direct deposit information as soon as possible, 
+        | as it can take a few weeks to take effect!
 
       
       p
