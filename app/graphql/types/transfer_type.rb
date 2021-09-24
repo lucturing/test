@@ -56,7 +56,6 @@ module Types
     field :to, Types::Union::TransferrableSource, null: true
     field :to_type, String, null: true
     field :transactions, [Types::TransactionType], null: true, method: :trans
-    field :transaction_appeared_at, GraphQL::Types::ISO8601DateTime, null: true
     field :zeta_context, String, null: true, method: :context
   end
 end
