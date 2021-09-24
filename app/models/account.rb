@@ -81,6 +81,7 @@ class Account < ApplicationRecord
   has_one :account_team
   has_one :team, through: :account_team
   has_one :internal_counterparty, -> { internal }, class_name: 'Counterparty'
+  belongs_to :funding_transfer, class_name: 'Transfer', optional: true
 
   has_many :cards, dependent: :destroy
   has_many :bills

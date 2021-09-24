@@ -46,10 +46,13 @@ module Transactions
         )
       end
 
+      handle_fbo_migration_funding_transfer
+
       if account.initially_funded_at.nil? &&
            transactions.not_microdeposit.count > 0
         account.update(initially_funded_at: Time.now.utc)
         issue_cards unless cards_issued?
+
         users.map do |user|
           AnalyticsEvent.create(
             pfm_identity: user.reportable_identity,
@@ -66,6 +69,17 @@ module Transactions
 
       if first_debited_at.nil? && transactions.debit.count > 0
         account.update(first_debited_at: Time.now.utc)
+      end
+    end
+
+    def handle_fbo_migration_funding_transfer
+      return if account.funding_transfer_completed?
+      return unless account.migrated_from.present?
+
+      transactions.credit.each do |tx|
+        next unless tx.original_name.match? Tran::FBO_DEPOSIT_HEURISTIC
+        break if account.reload.funding_transfer_completed?
+        FboMigration::SubaccountReplenishmentJob.perform_later(tx_id: tx.id)
       end
     end
 

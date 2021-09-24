@@ -8,6 +8,8 @@ module Transfers
 
     attr_accessor :transfer
 
+    delegate :from, :to, to: :transfer
+
     def initialize(transfer:)
       @transfer = transfer
     end
@@ -54,7 +56,13 @@ module Transfers
     end
 
     def credit?
-      transfer.from_type == 'Counterparty'
+      # check crossbank first, its always a push so no holds
+      if from.is_a?(Account) && to.is_a?(Account) &&
+           from.bank_client != to.bank_client
+        return false
+      else
+        transfer.from_type == 'Counterparty'
+      end
     end
 
     def processed?

@@ -151,6 +151,14 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
       )
     end
 
+    it 'records the funding transfer started for both users' do
+      expect { subject.process }.to(
+        change { fbo_account.reload.funding_transfer_id }
+          .from(nil)
+          .to(a_kind_of(Integer))
+      )
+    end
+
     it 'sets the old team to limited' do
       expect { subject.process }.to change {
           miser_account.team.feature_limited
@@ -230,6 +238,12 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
             end
             .from(%w[move_money_started partner_funding_completed])
             .to(%w[move_money_error move_money_error])
+        )
+      end
+
+      it 'does not change funding transfer fields' do
+        expect { subject.process }.to_not(
+          change { fbo_account.reload.funding_transfer_id }.from(nil)
         )
       end
     end

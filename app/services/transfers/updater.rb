@@ -41,7 +41,7 @@ module Transfers
 
       previous_status = transfer.status
       effective_date =
-        if transfer.ach?
+        if transfer.ach? || transfer.zeta_ach?
           data.effective_date
         elsif transfer.external_book? || transfer.wire?
           transfer.created_at.to_date
