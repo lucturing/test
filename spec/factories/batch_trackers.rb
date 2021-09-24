@@ -5,6 +5,7 @@
 #  id            :bigint           not null, primary key
 #  batch_type    :string           not null
 #  completed_at  :datetime
+#  notes         :string
 #  schedule_date :date             not null
 #  started_at    :datetime
 #  created_at    :datetime         not null

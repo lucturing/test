@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_23_163335) do
+ActiveRecord::Schema.define(version: 2021_09_24_174927) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -358,6 +358,7 @@ ActiveRecord::Schema.define(version: 2021_09_23_163335) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.integer "account_id"
+    t.string "notes"
     t.index ["account_id"], name: "index_batch_trackers_on_account_id"
     t.index ["schedule_date"], name: "index_batch_trackers_on_schedule_date"
   end
@@ -912,6 +913,7 @@ ActiveRecord::Schema.define(version: 2021_09_23_163335) do
     t.datetime "updated_at", precision: 6, null: false
     t.jsonb "data", default: {}, null: false
     t.boolean "no_notify", default: false
+    t.string "escalation", default: "none", null: false
     t.index ["reviewed_at"], name: "index_error_logs_on_reviewed_at"
     t.index ["source_id", "source_type"], name: "index_error_logs_on_source_id_and_source_type"
   end
@@ -1525,6 +1527,19 @@ ActiveRecord::Schema.define(version: 2021_09_23_163335) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["feature"], name: "index_system_features_on_feature"
+  end
+
+  create_table "system_logs", force: :cascade do |t|
+    t.string "event", null: false
+    t.bigint "object_id"
+    t.string "object_type"
+    t.string "message"
+    t.jsonb "data", default: {}, null: false
+    t.string "context", default: "info", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["event"], name: "index_system_logs_on_event"
+    t.index ["object_id", "object_type"], name: "index_system_logs_on_object_id_and_object_type"
   end
 
   create_table "team_memberships", force: :cascade do |t|

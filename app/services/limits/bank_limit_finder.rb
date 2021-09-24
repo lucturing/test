@@ -1,12 +1,12 @@
 module Limits
-  class Finder
-    class LimitFinderError < StandardError
+  class BankLimitFinder
+    class LimitNotFoundError < StandardError
     end
 
     class << self
       def amount_for(account:, limit_type:, period:)
         unless account.bank
-          raise LimitFinderError.new(
+          raise LimitNotFoundError.new(
                   "Account ##{account.id} does not have a bank to check"
                 )
         end
@@ -16,7 +16,7 @@ module Limits
         if account.bank.respond_to?(field.to_sym)
           account.bank.send(field)
         else
-          raise LimitFinderError.new(
+          raise LimitNotFoundError.new(
                   "Bank ##{account.bank.id} does not define #{field}"
                 )
         end

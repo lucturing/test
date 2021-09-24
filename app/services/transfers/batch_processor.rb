@@ -29,27 +29,28 @@ module Transfers
       end
 
       def enqueue_standard_batch
-        batch =
-          BatchTracker.create(
-            batch: 'standard_transfer',
-            schedule_date: Date.current,
-            started_at: Time.current
-          )
         base =
           Transfer.unprocessed.not_canceled.standard.where(
             'process_on <= ?',
             Date.current
           )
-        Transfer::PROVIDERS.map do |provider|
-          ready_ids = base.send(provider.to_sym).pluck(:id)
-          ready_ids.map do |xfer_id|
-            Transfers::SubmittalJob.perform_later(transfer_id: xfer_id)
+
+        # For each account to get processed in this run through
+        base
+          .distinct(:account_id)
+          .pluck(:account_id)
+          .map do |account_id|
+            # Create a batch for the account for this batch type
+            batch =
+              BatchTracker.create(
+                batch_type: 'standard_transfers',
+                schedule_date: Date.current,
+                started_at: Time.current,
+                account_id: account_id
+              )
+            base.where(account_id: account_id).update_all(batch_tracker: batch)
+            BatchTrackers::ProcessorJob.perform_later(id: batch.id)
           end
-          Canary::Feeder.trigger(
-            'transfers.send_batch_notification',
-            { count: ready_ids.count, provider: provider, service: 'standard' }
-          )
-        end
         enqueue_canceled_recurring_checks
       end
 

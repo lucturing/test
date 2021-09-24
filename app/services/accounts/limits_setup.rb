@@ -14,7 +14,7 @@ module Accounts
           next if limit_restrictions.exists?(limit_type: type, period: period)
 
           amount =
-            Limits::Finder.amount_for(
+            Limits::BankLimitFinder.amount_for(
               account: account,
               limit_type: type,
               period: period

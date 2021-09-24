@@ -19,7 +19,17 @@ module BatchTrackers
       end
     end
 
+    # Standard generally constitutes standard ach, book, zeta_book
+    def standard_transfers
+      run_transfer_batch
+    end
+
+    # Sameday generally consitiutes sameday ach (including crossbank ach) and wires
     def sameday_transfers
+      run_transfer_batch
+    end
+
+    def run_transfer_batch
       # Get all the transfers in this batch and
       # for each limit type represented in the batch, process that limited set
       limit_types =
@@ -38,6 +48,8 @@ module BatchTrackers
           BatchTrackers::Processors::UnlimitedTransfers
         end.new(batch: batch, limit_type: lt).process
       end
+
+      batch.update(completed_at: Time.current)
     end
   end
 end

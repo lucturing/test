@@ -1,6 +1,8 @@
 module BatchTrackers
   module Processors
-    module LimitedTransfers
+    # Unlimited transfers are transfers for processing that do not need run
+    # through velocity limit controls
+    class UnlimitedTransfers
       attr_reader :batch, :limit_type
 
       delegate :account, to: :batch
@@ -24,6 +26,17 @@ module BatchTrackers
           .map do |xfer_id|
             Transfers::SubmittalJob.perform_later(transfer_id: xfer_id)
           end
+
+        SystemLog.create(
+          context: 'info',
+          event: "#{batch.batch_type}_#{limit_type}_processed",
+          message: 'Batch successfully processed',
+          data: {
+            date: Date.current,
+            batch_id: batch.id
+          },
+          source: account
+        )
       end
     end
   end

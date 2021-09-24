@@ -1,15 +1,13 @@
 module BatchTrackers
   module Processors
-    module LimitedTransfers
+    # Limited transfers are transfers that need velocity controls run in aggregate
+    # across the account to ensure its within limits
+    class LimitedTransfers
       attr_reader :batch, :limit_type
 
       def initialize(batch:, limit_type:)
         @batch = batch
         @limit_type = limit_type
-      end
-
-      def process
-        limit_violations.present? ? handle_limit_violation : run_it
       end
 
       def to_process
@@ -21,43 +19,44 @@ module BatchTrackers
           )
       end
 
-      def velocity_for(period)
-        previously_processed =
-          Transfer.not_canceled.not_errored.where(
-            account: account,
-            processed_on: LimitRestriction.range_for(period)
-          )
-
-        Transfer
-          .where(
-            id: (previously_processed.pluck(:id) + to_process.pluck(:id)).uniq
-          )
-          .sum(:amount_in_cents)
+      def process
+        limit_violations.present? ? handle_limit_violation : send_batch
       end
 
-      def limit_for(period)
-        lre =
-          account.limit_restrictions.active.find_by(
-            period: period,
-            limit_type: lt
-          )
+      def send_batch
+        to_process
+          .pluck(:id)
+          .map do |xfer_id|
+            Transfers::SubmittalJob.perform_later(transfer_id: xfer_id)
+          end
+        SystemLog.create(
+          context: 'info',
+          event: "#{batch.batch_type}_#{limit_type}_processed",
+          message: 'Batch successfully processed',
+          data: {
+            date: Date.current,
+            batch_id: batch.id
+          },
+          source: account
+        )
+      end
 
-        unless lre
-          ErrorLog.create(
-            location: "#{self.class}#validate_amount",
-            message:
-              "Account has no limit restriction for #{period}. Please action now",
-            data: {
-              account_id: account.id,
-              limit_type: limit_type,
-              period: period,
-              batch_id: batch.id
-            },
-            source: account
+      def handle_limit_violation
+        # @todo - for now, we're gonna check the periods for the limit type
+        # and if ANY fail, we cancel the whole batch. This is going to move to a
+        # selective qualifier for which should run and which to cancel later.
+        batch.update(
+          notes:
+            "Account exceeds #{limit_violations.join(', ')} limit(s) - canceling batch transfers"
+        )
+
+        to_process.map do |xfer|
+          xfer.cancel!(by_user: false)
+          xfer.update(
+            error_message:
+              "The account for this transfer has exceeded your account's transfer limit. Please reschedule this transfer for another day or reach out to your Concierge for assistance."
           )
-          return nil
         end
-        lre
       end
 
       def limit_violations
@@ -68,41 +67,55 @@ module BatchTrackers
           limit = limit_for(period)
           velocity = velocity_for(period)
 
-          @limit_violations << period if limit_for.amount_in_cents < velocity
+          if limit_for.amount_in_cents < velocity
+            SystemLog.create(
+              context: 'error',
+              event: "#{lt}_transfer_limit_exceeded",
+              message:
+                "Account exceeds #{lt} limit - transfers for #{Date.current} canceled",
+              data: {
+                limit_type: lt,
+                batch_id: batch.id
+              },
+              source: account
+            )
+            @limit_violations << period
+          end
         end
         @limit_violations
       end
 
-      def run_it
-        to_process
-          .pluck(:id)
-          .map do |xfer_id|
-            Transfers::SubmittalJob.perform_later(transfer_id: xfer_id)
-          end
+      def velocity_for(period)
+        historical =
+          Transfer.not_canceled.not_errored.where(
+            account: account,
+            processed_on: LimitRestriction.range_for(period)
+          )
+
+        Transfer
+          .where(id: (historical.pluck(:id) + to_process.pluck(:id)).uniq)
+          .sum(:amount_in_cents)
       end
 
-      # @todo - for now, we're gonna check the periods for the limit type
-      # and if ANY fail, we cancel the whole batch. This is going to move to a
-      # selective qualifier for which should run and which to cancel later.
-      def handle_limit_violation
-        ErrorLog.create(
-          location: "#{self.class}#process",
-          message: "Account exceeds #{lt} limit - canceling batch transfers",
-          data: {
-            account_id: account.id,
-            limit_type: lt,
-            period: period,
-            batch_id: batch.id
-          },
-          source: account
-        )
-        to_process.map do |xfer|
-          xfer.cancel!(by_user: false)
-          xfer.update(
-            error_message:
-              'The account for this transfer has exceeded its transfer limit. Please reschedule this transfer for another day or reach out to your Concierge for assistance.'
+      def limit_for(period)
+        lre = account.limit_restriction_for(period: period, limit_type: lt)
+
+        unless lre
+          msg =
+            "Account has no limit restriction for #{period}. Please action now"
+          batch.update(notes: msg)
+          Canary::Escalations::Sre.notify(
+            msg,
+            {
+              account_id: account.id,
+              limit_type: limit_type,
+              period: period,
+              batch_id: batch.id
+            }
           )
+          return nil
         end
+        lre
       end
     end
   end
