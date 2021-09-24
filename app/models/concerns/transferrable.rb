@@ -105,7 +105,7 @@ module Transferrable
 
     def zeta_ach?
       ensure_provider_is_set unless provider
-      provider == ACH_KEY
+      provider == ZETA_ACH_KEY
     end
 
     def wire?
