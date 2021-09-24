@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Transactions::Processor do
+  include ActiveJob::TestHelper
+
   let(:account) { create(:account) }
   let!(:user) { account.users.first }
   let!(:partner) { account.users.last }
@@ -170,8 +172,6 @@ RSpec.describe Transactions::Processor do
     end
 
     context 'FBO migration funding TX', :include_vault_client do
-      include ActiveJob::TestHelper
-
       let(:old_account) { create :account, :miser, owners: [user] }
       let(:xfer_amount) { 12345_67 }
       let(:er) do
@@ -481,5 +481,9 @@ RSpec.describe Transactions::Processor do
       expect(AnalyticsEvent.count).to eq orig_count
       expect(account.reload.initially_funded_at).to eq t
     end
+  end
+  after do
+    clear_enqueued_jobs
+    clear_performed_jobs
   end
 end
