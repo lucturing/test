@@ -162,37 +162,13 @@ RSpec.describe Transfer, type: :model do
         )
       end
 
-      it 'sets the limit type for a zeta book' do
-        xfer.ensure_provider_and_limit
-        expect(xfer.limit_type).to eq 'zeta_book'
-      end
-
-      it 'sets the limit_type for an ach_credit' do
-        xfer.from = account
-        xfer.to = cp
-        xfer.ensure_provider_and_limit
-        expect(xfer.limit_type).to eq 'ach_credit'
-      end
-
-      it 'sets the limit_type for an ach_debit from a counterparty to account' do
-        xfer.from = cp
-        xfer.to = account
-        xfer.ensure_provider_and_limit
-        expect(xfer.limit_type).to eq 'ach_debit'
-      end
-
-      it 'sets the limit_type for an ach_debit from a counterparty to goal' do
-        xfer.from = cp
-        xfer.to = goal
-        xfer.ensure_provider_and_limit
-        expect(xfer.limit_type).to eq 'ach_debit'
-      end
-
-      it 'sets the limit type for from account to account' do
-        xfer.from = account
-        xfer.to = account2
-        xfer.ensure_provider_and_limit
-        expect(xfer.limit_type).to eq 'book'
+      it 'sets the limit based on the deriver' do
+        expect(Transfers::LimitTypeDeriver).to receive(:which_for).with(
+          xfer
+        ).and_return 'ach_debit'
+        expect { xfer.ensure_provider_and_limit }.to change(xfer, :limit_type)
+          .from(nil)
+          .to('ach_debit')
       end
     end
   end

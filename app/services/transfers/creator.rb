@@ -42,6 +42,8 @@ module Transfers
             )
         )
       @obj.ensure_provider_and_limit
+      Rails.logger.debug('HERE')
+      Rails.logger.debug(@obj.inspect)
       @obj.account = @obj.account || @obj.involved_account
     end
 

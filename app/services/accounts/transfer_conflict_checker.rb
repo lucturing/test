@@ -10,6 +10,7 @@ module Accounts
              :amount_in_cents,
              :limit_type,
              :account,
+             :process_on,
              to: :obj
 
     def initialize(obj:)
@@ -20,24 +21,21 @@ module Accounts
     end
 
     def velocities
-      @schedule ||=
+      @velocities ||=
         TransferVelocityDeducer
           .new(account: account, obj_to_exclude: obj)
-          .schedule(range_end: schedule.sort.last)[
-          limit_type.to_sym
-        ]
+          .schedule(range_end: schedule.sort.last)
     end
 
     def check_for_conflicts
       return if @obj.internal_book? || @obj.external_book?
       period = 'day'
       lre =
-        account.limit_restrictions.active.find_by(
-          period: period,
-          limit_type: limit_type
-        )
+        account.limit_restriction_for(period: period, limit_type: limit_type)
+
       if lre
-        velocities.map do |d, amt|
+        velocities[limit_type.to_sym].map do |d, amt|
+          next unless d.to_s == process_on.to_s
           if amt + amount_in_cents.abs > lre.amount_in_cents
             msg =
               "Because of your upcoming transfer on #{

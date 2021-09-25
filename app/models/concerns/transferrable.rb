@@ -63,6 +63,16 @@ module Transferrable
       end
 
       self.limit_type = Transfers::LimitTypeDeriver.which_for(self)
+      unless limit_type
+        ErrorLog.create(
+          location: "#{self.class}#ensure_provider_and_limit",
+          message: "Transfer #{id} could not set its limit type",
+          data: {
+            id: id
+          },
+          source: self
+        )
+      end
     end
 
     def ensure_account_id_is_set

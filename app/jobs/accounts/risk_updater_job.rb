@@ -7,7 +7,7 @@ module Accounts
         account = Account.find_by(id: id)
         Accounts::RiskUpdater.new(account: account).process
       else
-        Accounts::RiskUpdater.enqueue_risk_updaters
+        Accounts::RiskUpdater.enqueue
       end
     end
   end

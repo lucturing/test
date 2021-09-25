@@ -12,9 +12,11 @@ module Accounts
     def transfers(type:)
       base =
         if type.to_s == 'ach_debit'
-          Transfer.where(account: account, to_type: 'Counterparty')
-        elsif type.to_s == 'ach_credit'
+          # this is money moving INTO zeta
           Transfer.where(account: account, from_type: 'Counterparty')
+        elsif type.to_s == 'ach_credit'
+          # this is money moving OUT OF zeta
+          Transfer.where(account: account, to_type: 'Counterparty')
         else
           Transfer.none
         end.where(recurring_transfer_id: nil, bypass_ach_limit: false)

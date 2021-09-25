@@ -67,7 +67,7 @@ module BatchTrackers
           limit = limit_for(period)
           velocity = velocity_for(period)
 
-          if limit_for.amount_in_cents < velocity
+          if limit.amount_in_cents < velocity
             SystemLog.create(
               context: 'error',
               event: "#{lt}_transfer_limit_exceeded",

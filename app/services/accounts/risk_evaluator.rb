@@ -23,13 +23,14 @@ module Accounts
       @assessments[:account_maturity_passes] = mature_account?
 
       @assessments[:recent_balance_avg] = recent_balance_avg
-      @assessments[:reecent_balance_passes] = meets_recent_balance?
+      @assessments[:recent_balance_passes] = meets_recent_balance?
 
       @assessments[:dir_dep_sum] = dir_dep_sum
       @assessments[:known_good_transfer_funds_sum] =
         known_good_transfer_funds_sum
       @assessments[:pending_good_transfer_funds_sum] =
         pending_good_transfer_funds_sum
+      @assessments[:known_good_funds_deposit_sum] = known_good_funds_deposit_sum
       @assessments[:min_funding_passes] = meets_min_funding?
 
       @assessments[:risk_score] = derived_risk
@@ -39,9 +40,9 @@ module Accounts
       if [mature_account?, meets_recent_balance?, meets_min_funding?].uniq == [
            true
          ]
-        'min'
+        Accounts::RiskUpdater::LOWEST_RISK
       else
-        'standard'
+        Accounts::RiskUpdater::STANDARD_RISK
       end
     end
 
@@ -54,7 +55,11 @@ module Accounts
     end
 
     def meets_min_funding?
-      (dir_dep_sum + known_good_transfer_funds_sum) >= MIN_FUNDING_DEPOSITS
+      known_good_funds_deposit_sum >= MIN_FUNDING_DEPOSITS
+    end
+
+    def known_good_funds_deposit_sum
+      dir_dep_sum + known_good_transfer_funds_sum
     end
 
     def recent_balance_avg
@@ -97,6 +102,8 @@ module Accounts
         )
         .sum(:amount_in_cents)
     end
+
+    private
 
     def base_xfers_query
       base_xfers_query =

@@ -1,9 +1,12 @@
 module Accounts
   class RiskUpdater
+    LOWEST_RISK = 'min'
+    STANDARD_RISK = 'standard'
+    REASSESSMENT_SCORES = [STANDARD_RISK]
 
     class << self
-      def enqueue_risk_updaters
-        accounts = Account.where(risk_score: 'standard')
+      def enqueue
+        accounts = Account.where(risk_score: REASSESSMENT_SCORES)
         accounts.find_each do |account|
           Accounts::RiskUpdaterJob.perform_later(id: account.id)
         end
@@ -25,17 +28,19 @@ module Accounts
       return if account.risk_score == 'min'
 
       assessment = RiskEvaluator.new(account: account).process
-      return if assessment[:risk_score] == account.risk_score
+      return if assessment[:risk_score].to_s == account.risk_score
 
       old_score = account.risk_score
-      if account.update(risk_score: asessment[:risk_score])
+      if account.update(risk_score: assessment[:risk_score])
         SystemLog.create(
           context: 'info',
           event: 'account_risk_score_updated',
-          message: "Risk changed from #{old_score} to #{asessment[:risk_score]}",
-          data: asessment,
-          source: account
+          message:
+            "Risk changed from #{old_score} to #{assessment[:risk_score]}",
+          data: assessment,
+          object: account
         )
+      end
     end
   end
 end
