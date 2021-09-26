@@ -31,7 +31,7 @@ RSpec.describe Transfers::Creator do
     it 'expects arguments for user and data' do
       expect { described_class.new }.to raise_error ArgumentError
       expect { described_class.new(user: user) }.to raise_error ArgumentError
-      expect { described_class.new(user: user, data: {}) }.to_not raise_error
+      expect { described_class.new(user: user, data: data) }.to_not raise_error
     end
 
     it 'creates an empty array for errors' do

@@ -5,13 +5,14 @@ module Transfers
     end
 
     attr_reader :transfer
-    delegate :account, :from, :to, to: :transfer
+    delegate :account, :from, :to, :from_type, :to_type, to: :transfer
 
     def initialize(transfer:)
       @transfer = transfer
     end
 
     def determination
+      return nil if invalid_from_or_to
       return nil if invalid_wire_configuration
 
       if is_wire?
@@ -27,6 +28,11 @@ module Transfers
       else
         nil
       end
+    end
+
+    def invalid_from_or_to
+      !from_type.in?(Transfer::PROCESSABLE_TYPES) ||
+        !to_type.in?(Transfer::PROCESSABLE_TYPES)
     end
 
     def involves_counterparty?

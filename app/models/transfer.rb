@@ -66,7 +66,6 @@ class Transfer < ApplicationRecord
   include Transferrable
   include Migratable
 
-  PROCESSABLE_TYPES = %w[Subaccount Goal Counterparty Account InternalAccount]
   CANCELED_STATUS = 'canceled'
   ERRORED_STATUS = 'error'
   SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]

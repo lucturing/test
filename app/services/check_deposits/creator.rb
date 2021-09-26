@@ -62,6 +62,8 @@ module CheckDeposits
           amount_in_cents: amount_in_cents
         )
 
+      # binding.pry
+
       if checker.errors.present?
         @errors << { amount_in_cents: checker.errors.first.values.first }
       end

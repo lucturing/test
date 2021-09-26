@@ -80,7 +80,7 @@ describe Mutations::CreateTransfer do
       end
 
       it 'calls to the creator with the correct arguments' do
-        creator = Transfers::Creator.new(data: {}, user: user)
+        creator = Transfers::Creator.new(data: args, user: user)
         expect(creator).to receive(:create)
         expect(Transfers::Creator).to receive(:new).with(
           user: user,
@@ -93,7 +93,7 @@ describe Mutations::CreateTransfer do
         # create the first transfer
         subject.resolve(args)
 
-        creator = Transfers::Creator.new(data: {}, user: user)
+        creator = Transfers::Creator.new(data: args, user: user)
         expect(creator).to receive(:create)
         expect(Transfers::Creator).to receive(:new).with(
           user: user,

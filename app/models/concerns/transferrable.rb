@@ -2,6 +2,13 @@ module Transferrable
   extend ActiveSupport::Concern
 
   included do
+    PROCESSABLE_TYPES = %w[
+      Subaccount
+      Goal
+      Counterparty
+      Account
+      InternalAccount
+    ] unless defined?(PROCESSABLE_TYPES)
     ACH_KEY = 'ach' unless defined?(ACH_KEY)
     BOOK_KEY = LimitRestriction::BOOK_KEY unless defined?(BOOK_KEY)
     WIRE_KEY = LimitRestriction::WIRE_KEY unless defined?(WIRE_KEY)

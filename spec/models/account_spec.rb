@@ -121,18 +121,21 @@ RSpec.describe Account, type: :model do
       account.save
     end
 
-    it 'has the expected limit restrictions' do
+    context 'expected limit restrictions' do
       # Putting this test in here b/c its vital to system functionality.
-      expect { account.save }.to change(LimitRestriction, :count).by(12)
+
+      before { account.save }
 
       %w[ach_debit ach_credit mrdc wire].map do |t|
         %w[day week month].map do |period|
-          expect(
-            account
-              .limit_restrictions
-              .where(period: period, limit_type: t)
-              .count
-          ).to eq 1
+          it "has a limit restriction for #{t} for #{period}" do
+            expect(
+              account
+                .limit_restrictions
+                .where(period: period, limit_type: t)
+                .count
+            ).to eq 1
+          end
         end
       end
     end

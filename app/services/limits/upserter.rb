@@ -31,10 +31,7 @@ module Limits
       ErrorLog.create(
         location: "#{self.class}#process",
         message: "#{limited_object.class} is not supported for limits",
-        data: {
-          limited_object_class: limited_object.class,
-          limited_object_id: limited_object.id
-        }
+        source: limited_object
       )
     end
   end
