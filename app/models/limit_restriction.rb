@@ -104,4 +104,12 @@ class LimitRestriction < ApplicationRecord
     return false if !deactivated_at
     update(deactivated_at: nil)
   end
+
+  def siblings
+    LimitRestriction.where(
+      limited_object: limited_object,
+      limit_type: limit_type,
+      period: period
+    )
+  end
 end

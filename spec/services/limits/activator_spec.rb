@@ -6,24 +6,20 @@ RSpec.describe Limits::Activator do
 
   let(:limited_object) { create(:card, account: account) }
 
-  let(:params) do
-    OpenStruct.new(
-      limit_type: 'card',
+  let(:limit_restriction) do
+    build(
+      :limit_restriction,
+      creator: user,
       limited_object: limited_object,
       period: 'day',
       amount_in_cents: 50_000,
-      activate_on: Time.now,
-      deactivate_on: 12.years.from_now
+      activate_on: Time.current,
+      deactivate_on: 12.years.from_now,
+      limit_type: 'card'
     )
   end
 
-  let(:limit_restriction) do
-    create(:limit_restriction, creator: user, limited_object: limited_object)
-  end
-
-  let(:subject) do
-    described_class.new(params: params, limit_restriction: limit_restriction)
-  end
+  let(:subject) { described_class.new(limit_restriction: limit_restriction) }
 
   describe '#new' do
     it 'requires arguments' do
@@ -41,15 +37,11 @@ RSpec.describe Limits::Activator do
     end
 
     it 'wont activate with bad limit restriction object' do
-      r =
-        described_class.new(
-          params: params,
-          limit_restriction: limit_restriction
-        )
-      limit_restriction.update(limited_object: nil)
+      limit_restriction.limited_object = nil
+      r = described_class.new(limit_restriction: limit_restriction)
 
       r.process
-      expect(r.errors).to_not eq []
+      expect(r.errors).to be_present
       expect(r.limit_restriction.activated_at).to eq nil
     end
 
@@ -60,27 +52,22 @@ RSpec.describe Limits::Activator do
           creator: user,
           limited_object: limited_object,
           amount_in_cents: 6_000_000,
-          activated_at: 2.days.ago,
-          deactivated_at: 1.days.ago
+          activated_at: 2.days.ago
         )
       end
 
       it 'rollsback to previous limit if new limit cannot be activated' do
         limit_restriction.update(deactivated_at: 1.days.ago)
-        r =
-          described_class.new(
-            params: params,
-            limit_restriction: limit_restriction
-          )
+        r = described_class.new(limit_restriction: limit_restriction)
         r.process
         expect(r.errors).to eq [
              {
                field: 'limited_object_id',
-               error:
-                 'limit creation failed and rollback to last limit was successful'
+               error: 'Limit Restriction could not be activated. Rolling back'
              }
            ]
         expect(previous_lr.reload.deactivated_at).to eq nil
+        expect(limit_restriction.persisted?).to eq false
       end
     end
 

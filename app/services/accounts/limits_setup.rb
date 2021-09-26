@@ -11,7 +11,9 @@ module Accounts
     def process
       LimitRestriction::LIMITED_LIMIT_TYPES.map do |type|
         LimitRestriction::VALID_PERIODS.map do |period|
-          next if limit_restrictions.exists?(limit_type: type, period: period)
+          if limit_restrictions.active.exists?(limit_type: type, period: period)
+            next
+          end
 
           amount =
             Limits::BankLimitFinder.amount_for(

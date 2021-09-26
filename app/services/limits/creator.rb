@@ -1,32 +1,49 @@
 module Limits
   class Creator
-    attr_reader :params,
+    attr_reader :limited_object,
+                :notes,
+                :limit_type,
+                :amount_in_cents,
+                :period,
                 :creator,
-                :limit_restriction,
-                :errors,
-                :activation_date,
-                :deactivation_date
-
-    def initialize(params:, creator:)
-      @params = OpenStruct.new(params)
+                :activate_on,
+                :deactivate_on,
+                :errors
+    def initialize(
+      limited_object:,
+      notes:,
+      limit_type:,
+      amount_in_cents:,
+      period:,
+      creator:,
+      activate_on:,
+      deactivate_on:
+    )
+      @limited_object = limited_object
+      @notes = notes
+      @limit_type = limit_type
+      @amount_in_cents = amount_in_cents
+      @period = period
       @creator = creator
+      @activate_on = activate_on
+
       @errors = []
-      build
+      validate_dates
+      validate_limit_type
+      validate_period
+      validate_amount
+      validate_limited_object
     end
 
-    def build
-      validate_params
-
+    def limit_restriction
       @limit_restriction ||=
         LimitRestriction.new(
           creator: creator,
-          creator_notes: params.creator_notes,
+          creator_notes: notes,
           limited_object: limited_object,
-          limited_object_id: params.limited_object_id,
-          limited_object_type: params.limited_object_type,
-          limit_type: params.limit_type,
-          amount_in_cents: params.amount_in_cents.to_i.abs,
-          period: params.period,
+          limit_type: limit_type,
+          amount_in_cents: amount_in_cents.abs,
+          period: period,
           activate_on: activation_date,
           deactivate_on: deactivation_date
         )
@@ -39,66 +56,60 @@ module Limits
       ).process
     end
 
-    def limited_object
-      params.limited_object_type.constantize.find_by(
-        id: params.limited_object_id
-      )
-    rescue NameError
-      nil
+    private
+
+    def activation_date
+      @activation_date ||= Date.parse(activate_on)
     end
 
-    def validate_params
-      @activation_date =
-        if params.activate_on.is_a?(String)
-          Date.parse(params.activate_on)
-        else
-          params.activate_on
-        end
+    def deactivation_date
+      @deactivation_date ||= deactivate_on ? Date.parse(deactivate_on) : nil
+    end
 
-      @deactivation_date =
-        if params.deactivate_on.present?
-          if params.deactivate_on.is_a?(String)
-            Date.parse(params.deactivate_on)
-          else
-            params.deactivate_on
-          end
-        else
-          nil
-        end
-
+    def validate_dates
       if deactivation_date && deactivation_date <= activation_date
         @errors << {
           field: 'deactivate_on',
-          error: 'must occur after deactivate_on'
+          error: 'Activate_on must be after deactivate_on'
         }
       end
+    end
 
+    def validate_limit_type
       limit_types = %w[ach_credit ach_debit card mrdc]
 
-      unless limit_types.include? params.limit_type
-        @errors << { field: 'limit_type', error: 'Invalid limit type' }
-      end
-
-      if params.amount_in_cents.to_i.abs < 0
+      unless LimitRestriction::ALL_LIMIT_TYPES.include?(limit_type)
         @errors << {
-          field: 'amount_in_cents',
-          error: ' must be greater than 0'
+          field: 'limit_type',
+          error: "Invalid limit type '#{limit_type}'"
         }
       end
+    end
 
-      unless params.limited_object.is_a?(::Card) ||
-               params.limited_object.is_a?(::Account)
-        @errors << {
-          field: 'limited_object',
-          error:
-            'Limited Object is not an acceptable type, must be card or account'
-        }
-      end
-
-      unless LimitRestriction::VALID_PERIODS.include? params.period
+    def validate_period
+      unless LimitRestriction::VALID_PERIODS.include?(period)
         @errors << {
           field: 'period',
           error: 'must be day, week, month or year'
+        }
+      end
+    end
+
+    def validate_amount
+      if amount_in_cents.to_i < 0
+        @errors << {
+          field: 'amount_in_cents',
+          error: 'Amount must be greater than 0'
+        }
+      end
+    end
+
+    def validate_limited_object
+      unless limited_object.is_a?(Card) || limited_object.is_a?(Account)
+        @errors << {
+          field: 'limited_object',
+          error:
+            'Limited Object is not an acceptable type, must be a Card or an Account'
         }
       end
     end
