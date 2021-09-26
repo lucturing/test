@@ -67,8 +67,8 @@ RSpec.describe Accounts::RiskUpdater do
       it 'records a system log when it changes' do
         expect_any_instance_of(Accounts::RiskEvaluator).to receive(:process)
           .and_return({ risk_score: 'min' })
-        expect { process }.to change(SystemLog, :count).by 1
-        log = SystemLog.last
+        expect { process }.to change(SystemLog, :count)
+        log = SystemLog.where(event: 'account_risk_score_updated').last
         expect(log).to have_attributes(
           {
             context: 'info',

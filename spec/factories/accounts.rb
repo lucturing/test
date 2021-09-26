@@ -85,6 +85,7 @@ FactoryBot.define do
             wires: true,
             standard_day_ach_debit_limit: 1_000_000,
             standard_day_ach_credit_limit: 1_000_000,
+            standard_day_mrdc_limit: 0,
             standard_week_ach_debit_limit: 1_000_000,
             standard_week_ach_credit_limit: 1_000_000,
             standard_month_ach_debit_limit: 1_000_000,
@@ -130,7 +131,7 @@ FactoryBot.define do
 
     trait :with_limits do
       after(:create) do |a|
-        Accounts::LimitsSetup.new(account: a).process
+        Limits::Upserter.new(limited_object: a).process
         a.reload
       end
     end
@@ -151,10 +152,13 @@ FactoryBot.define do
               wires: false,
               standard_day_ach_debit_limit: 1_000_000,
               standard_day_ach_credit_limit: 1_000_000,
+              standard_day_mrdc_limit: 2_500_000,
               standard_week_ach_debit_limit: 1_000_000,
               standard_week_ach_credit_limit: 1_000_000,
+              standard_week_mrdc_limit: 2_500_000,
               standard_month_ach_debit_limit: 1_000_000,
-              standard_month_ach_credit_limit: 1_000_000
+              standard_month_ach_credit_limit: 1_000_000,
+              standard_month_mrdc_limit: 2_500_000
             )
           end
         end

@@ -25,7 +25,7 @@ describe Mutations::SkipTransfer do
     ).create
   end
 
-  before { Accounts::LimitsSetup.new(account: to).process }
+  before { Limits::Upserter.new(limited_object: to).process }
 
   let(:xfer) { rt.transfers.order(:process_on).first }
 

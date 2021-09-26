@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_24_174927) do
+ActiveRecord::Schema.define(version: 2021_09_26_160119) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1120,26 +1120,29 @@ ActiveRecord::Schema.define(version: 2021_09_24_174927) do
     t.index ["subaccount_id"], name: "index_ledger_items_on_subaccount_id"
   end
 
+  create_table "limit_restriction_changes", force: :cascade do |t|
+    t.bigint "limit_restriction_id"
+    t.integer "amount_in_cents"
+    t.date "process_on"
+    t.datetime "processed_at"
+    t.string "notes"
+    t.string "creator_type"
+    t.integer "creator_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["limit_restriction_id", "processed_at"], name: "by_lre_and_processed_at"
+    t.index ["process_on"], name: "index_limit_restriction_changes_on_process_on"
+    t.index ["processed_at"], name: "index_limit_restriction_changes_on_processed_at"
+  end
+
   create_table "limit_restrictions", force: :cascade do |t|
     t.string "limited_object_type", null: false
     t.integer "limited_object_id", null: false
     t.string "limit_type", null: false
     t.integer "amount_in_cents", null: false
     t.string "period", null: false
-    t.date "activate_on", null: false
-    t.datetime "activated_at"
-    t.date "deactivate_on"
-    t.datetime "deactivated_at"
-    t.string "creator_type", null: false
-    t.integer "creator_id", null: false
-    t.string "creator_notes", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["activate_on"], name: "index_limit_restrictions_on_activate_on"
-    t.index ["activated_at", "deactivated_at"], name: "index_limit_restrictions_on_activated_at_and_deactivated_at"
-    t.index ["activated_at"], name: "index_limit_restrictions_on_activated_at"
-    t.index ["deactivate_on"], name: "index_limit_restrictions_on_deactivate_on"
-    t.index ["deactivated_at"], name: "index_limit_restrictions_on_deactivated_at"
     t.index ["limit_type"], name: "index_limit_restrictions_on_limit_type"
     t.index ["limited_object_type", "limited_object_id", "limit_type"], name: "limit_restrictions_type_lookup"
     t.index ["period"], name: "index_limit_restrictions_on_period"

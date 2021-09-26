@@ -25,6 +25,18 @@ module Accounts
     end
 
     def process
+      if !account.risk_score
+        ErrorLog.create(
+          location: "#{self.class}#process",
+          message: 'Invalid risk score - cannot be nil',
+          data: {
+            risk_score: account.risk_score
+          },
+          escalation: 'sre',
+          source: obj
+        )
+        return
+      end
       return if account.risk_score == 'min'
 
       assessment = RiskEvaluator.new(account: account).process
@@ -40,6 +52,10 @@ module Accounts
           data: assessment,
           object: account
         )
+        Limits::Upserter.new(
+          limited_object: account,
+          context: LimitRestriction::RISK_UPDATED_CONTEXT
+        ).process
       end
     end
   end

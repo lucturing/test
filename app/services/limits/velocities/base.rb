@@ -16,7 +16,7 @@ module Limits
       def internal_validate_amount(amount_in_cents:, process_on:, limit_type:)
         velocities(process_on: process_on).map do |period, amt|
           lre =
-            account.limit_restrictions.active.find_by(
+            account.limit_restrictions.find_by(
               period: period,
               limit_type: limit_type
             )

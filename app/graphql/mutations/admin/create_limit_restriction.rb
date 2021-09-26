@@ -13,11 +13,13 @@ module Mutations
 
       argument :limit_type,
                String,
-               required: true, description: 'The type of limit being applied'
+               required: true,
+               description: 'The type of limit being applied'
 
       argument :amount_in_cents,
                Integer,
-               required: true, description: 'The amount of the limit in cents'
+               required: true,
+               description: 'The amount of the limit in cents'
 
       argument :period,
                String,
@@ -26,7 +28,8 @@ module Mutations
 
       argument :activate_on,
                GraphQL::Types::ISO8601Date,
-               required: true, description: 'Date of activation for the limit'
+               required: true,
+               description: 'Date of activation for the limit'
 
       argument :deactivate_on,
                GraphQL::Types::ISO8601Date,
@@ -35,7 +38,8 @@ module Mutations
 
       argument :creator_notes,
                String,
-               required: false, description: 'Note why this limit exists'
+               required: false,
+               description: 'Note why this limit exists'
 
       field :limit_restriction, Types::LimitRestrictionType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -72,7 +76,7 @@ module Mutations
         end
 
         limit_creator =
-          Limits::Creator.new(
+          Limits::Upserter.new(
             creator: current_admin,
             params: {
               limited_object_id: limited_object_id,
@@ -97,7 +101,8 @@ module Mutations
         end
 
         OpenStruct.new(
-          limit_restriction: limit_creator.limit_restriction, errors: []
+          limit_restriction: limit_creator.limit_restriction,
+          errors: []
         )
       end
     end

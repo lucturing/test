@@ -25,7 +25,7 @@ describe Mutations::EditTransfer do
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
   before do
-    Accounts::LimitsSetup.new(account: to).process
+    Limits::Upserter.new(limited_object: to).process
     allow_any_instance_of(Account).to receive(:issue_cards).and_return true
   end
 

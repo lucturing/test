@@ -8,7 +8,7 @@ module FraudLimitable
       obj = find_lre_for(period: period, limit_type: limit_type)
 
       if !obj && self.is_a?(Account)
-        Accounts::LimitsSetup.new(account: self).process
+        Limits::Upserter.new(limited_object: self).process
         obj = find_lre_for(period: period, limit_type: limit_type)
       end
 
@@ -18,7 +18,7 @@ module FraudLimitable
     private
 
     def find_lre_for(period:, limit_type:)
-      limit_restrictions.active.find_by(period: period, limit_type: limit_type)
+      limit_restrictions.find_by(period: period, limit_type: limit_type)
     end
   end
 end

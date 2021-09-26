@@ -21,7 +21,7 @@ RSpec.describe Transfers::Creator do
   let(:subject) { described_class.new(user: user, data: data) }
 
   before do
-    Accounts::LimitsSetup.new(account: account).process
+    Limits::Upserter.new(limited_object: account).process
     allow(Accounts::BalancePresenter).to receive(:new)
       .with(account: account)
       .and_return(OpenStruct.new(available_checking_balance: account_balance))

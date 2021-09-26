@@ -61,6 +61,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
     end
 
     it 'raises an error if the "to" is nil' do
+      xfer.ensure_provider_and_limit # instantiate first to avoid errors in provider deriver
       xfer.to = nil
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,

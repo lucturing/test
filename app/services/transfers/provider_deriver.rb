@@ -65,9 +65,9 @@ module Transfers
     end
 
     def same_bank_book?
-      return false unless from.bank_client == to.bank_client
-      valid_from = from.is_a?(Account) || from.is_a?(Subaccount)
-      valid_to = to.is_a?(Account) || to.is_a?(Subaccount)
+      return false unless from&.bank_client == to&.bank_client
+      valid_from = from && (from.is_a?(Account) || from.is_a?(Subaccount))
+      valid_to = to && (to.is_a?(Account) || to.is_a?(Subaccount))
       return false unless valid_from && valid_to && from != to
 
       both_are_accounts = from.is_a?(Account) && to.is_a?(Account)

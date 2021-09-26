@@ -14,7 +14,7 @@ module Accounts
       setup_bill_info
 
       setup_internal_counterparty
-      Accounts::LimitsSetup.new(account: account).process
+      Limits::Upserter.new(limited_object: account).process
       unless account.environment_setup_at
         account.update(environment_setup_at: Time.current)
       end

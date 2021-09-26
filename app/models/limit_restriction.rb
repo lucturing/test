@@ -3,31 +3,19 @@
 # Table name: limit_restrictions
 #
 #  id                  :bigint           not null, primary key
-#  activate_on         :date             not null
-#  activated_at        :datetime
 #  amount_in_cents     :integer          not null
-#  creator_notes       :string           not null
-#  creator_type        :string           not null
-#  deactivate_on       :date
-#  deactivated_at      :datetime
 #  limit_type          :string           not null
 #  limited_object_type :string           not null
 #  period              :string           not null
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
-#  creator_id          :integer          not null
 #  limited_object_id   :integer          not null
 #
 # Indexes
 #
-#  index_limit_restrictions_on_activate_on                      (activate_on)
-#  index_limit_restrictions_on_activated_at                     (activated_at)
-#  index_limit_restrictions_on_activated_at_and_deactivated_at  (activated_at,deactivated_at)
-#  index_limit_restrictions_on_deactivate_on                    (deactivate_on)
-#  index_limit_restrictions_on_deactivated_at                   (deactivated_at)
-#  index_limit_restrictions_on_limit_type                       (limit_type)
-#  index_limit_restrictions_on_period                           (period)
-#  limit_restrictions_type_lookup                               (limited_object_type,limited_object_id,limit_type)
+#  index_limit_restrictions_on_limit_type  (limit_type)
+#  index_limit_restrictions_on_period      (period)
+#  limit_restrictions_type_lookup          (limited_object_type,limited_object_id,limit_type)
 #
 class LimitRestriction < ApplicationRecord
   ACH_CREDIT_KEY = 'ach_credit'
@@ -40,19 +28,19 @@ class LimitRestriction < ApplicationRecord
   UNLIMITED_LIMIT_TYPES = [BOOK_KEY, ZETA_ACH_KEY, ZETA_BOOK_KEY]
 
   LIMITED_LIMIT_TYPES = [ACH_CREDIT_KEY, ACH_DEBIT_KEY, MRDC_KEY, WIRE_KEY]
-
   ALL_LIMIT_TYPES = (LIMITED_LIMIT_TYPES + UNLIMITED_LIMIT_TYPES).uniq
 
+  VIRTUAL_CARD_KEY = 'virtual_card'
+  PHYSICAL_CARD_KEY = 'physical_card'
+
+  CARD_VALID_PERIODS = %w[day]
+
   VALID_PERIODS = %w[day week month]
+  RISK_UPDATED_CONTEXT = 'risk_score_updated'
 
   belongs_to :limited_object, polymorphic: true
-  belongs_to :creator, polymorphic: true
 
-  validates_presence_of :activate_on,
-                        :amount_in_cents,
-                        :creator_notes,
-                        :creator_type,
-                        :creator_id,
+  validates_presence_of :amount_in_cents,
                         :limited_object_type,
                         :limited_object_id,
                         :limit_type,
@@ -63,11 +51,6 @@ class LimitRestriction < ApplicationRecord
               only_integer: true,
               greater_than_or_equal_to: 0
             }
-
-  has_paper_trail on: %i[update destroy], ignore: %i[created_at updated_at]
-
-  scope :not_deactivated, -> { where(deactivated_at: nil) }
-  scope :active, -> { not_deactivated.where('activated_at <= ?', Time.current) }
 
   class << self
     def limited_limit_type?(lt)
@@ -86,30 +69,5 @@ class LimitRestriction < ApplicationRecord
         (Date.current - 30.day).beginning_of_day..Date.current.end_of_day
       end
     end
-  end
-
-  def activate!
-    return false if activate_on > Date.current
-    return false if deactivated_at
-    return false if deactivate_on && deactivate_on <= Date.current
-    update(activated_at: activated_at || Time.current)
-  end
-
-  def deactivate!
-    return false if !activated_at
-    update(deactivated_at: deactivated_at || Time.current)
-  end
-
-  def reactivate!
-    return false if !deactivated_at
-    update(deactivated_at: nil)
-  end
-
-  def siblings
-    LimitRestriction.where(
-      limited_object: limited_object,
-      limit_type: limit_type,
-      period: period
-    )
   end
 end
