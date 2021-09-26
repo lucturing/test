@@ -34,6 +34,7 @@
 #  possible_close_date            :date
 #  product_code                   :string           default("personal_checking"), not null
 #  risk_score                     :string           default("standard"), not null
+#  risk_score_admin_override      :boolean          default(FALSE), not null
 #  status                         :string           not null
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean

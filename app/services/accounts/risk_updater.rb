@@ -6,7 +6,11 @@ module Accounts
 
     class << self
       def enqueue
-        accounts = Account.where(risk_score: REASSESSMENT_SCORES)
+        accounts =
+          Account.where(
+            risk_score: REASSESSMENT_SCORES,
+            risk_score_admin_override: false
+          )
         accounts.find_each do |account|
           Accounts::RiskUpdaterJob.perform_later(id: account.id)
         end
@@ -37,7 +41,7 @@ module Accounts
         )
         return
       end
-      return if account.risk_score == 'min'
+      return if account.risk_score == 'min' || account.risk_score_admin_override
 
       assessment = RiskEvaluator.new(account: account).process
       return if assessment[:risk_score].to_s == account.risk_score

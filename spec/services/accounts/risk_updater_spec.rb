@@ -81,6 +81,21 @@ RSpec.describe Accounts::RiskUpdater do
           }
         )
       end
+
+      it 'triggers the limit updates' do
+        account.update(risk_score: 'high')
+        lu =
+          Limits::Upserter.new(
+            limited_object: account,
+            context: LimitRestriction::RISK_UPDATED_CONTEXT
+          )
+        expect(lu).to receive(:process)
+        expect(Limits::Upserter).to receive(:new).with(
+          limited_object: account,
+          context: 'risk_score_updated'
+        ).and_return lu
+        described_class.new(account: account).process
+      end
     end
   end
 end

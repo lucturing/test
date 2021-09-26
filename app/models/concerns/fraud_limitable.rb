@@ -18,7 +18,11 @@ module FraudLimitable
     private
 
     def find_lre_for(period:, limit_type:)
-      limit_restrictions.find_by(period: period, limit_type: limit_type)
+      LimitRestriction.find_by(
+        period: period,
+        limit_type: limit_type,
+        limited_object: self
+      )
     end
   end
 end
