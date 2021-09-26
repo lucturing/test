@@ -172,7 +172,7 @@ class Transfer < ApplicationRecord
   # if money is entering the account, its credit
   # zeta_book operates inversely
   def account_direction
-    if internal_book?
+    if internal_book? || internal_ach?
       direction
     elsif to_type == 'Counterparty'
       'debit'
