@@ -86,19 +86,140 @@ RSpec.describe BatchTrackers::Processors::LimitedTransfers do
     end
 
     describe '#handle_limit_violation' do
-      pending
+      let!(:xfer2) do
+        create(
+          :transfer,
+          from: cp,
+          to: account,
+          creator: account.users.first,
+          amount_in_cents: 20,
+          process_on: Date.current,
+          batch_tracker: batch,
+          limit_type: 'ach_debit'
+        )
+      end
+      it 'updates the batch notes' do
+        expect(subject).to receive(:limit_violations).and_return %w[day week]
+        expect { subject.handle_limit_violation }.to change(batch, :notes)
+          .from(nil)
+          .to('Account exceeds day, week limit(s) - canceling batch transfers')
+      end
+
+      it 'cancels the transfers in the batch' do
+        expect(subject.to_process.to_a).to match_array([xfer, xfer2])
+        expect(xfer.status).to_not eq 'canceled'
+        expect(xfer2.status).to_not eq 'canceled'
+        expect(subject).to receive(:limit_violations).and_return %w[day week]
+        subject.handle_limit_violation
+        expect(xfer.reload.status).to eq 'canceled'
+        expect(
+          xfer.error_message
+        ).to eq 'The account for this transfer has exceeded your transfer limit. Please reschedule this transfer for another day or reach out to your Concierge for assistance.'
+        expect(xfer2.reload.status).to eq 'canceled'
+        expect(
+          xfer2.error_message
+        ).to eq 'The account for this transfer has exceeded your transfer limit. Please reschedule this transfer for another day or reach out to your Concierge for assistance.'
+      end
     end
 
     describe '#limit_violations' do
-      pending
+      let!(:xfer2) do
+        create(
+          :transfer,
+          from: cp,
+          to: account,
+          creator: account.users.first,
+          amount_in_cents: 1_100_000,
+          process_on: Date.current,
+          limit_type: 'ach_debit',
+          batch_tracker: batch
+        )
+      end
+      it 'returns the periods of violation' do
+        expect(subject.limit_violations).to eq ['day']
+      end
     end
 
     describe '#velocity_for' do
-      pending
+      let!(:xfer2) do
+        create(
+          :transfer,
+          from: cp,
+          to: account,
+          creator: account.users.first,
+          amount_in_cents: 100,
+          process_on: 2.days.ago,
+          processed_at: 2.days.ago,
+          limit_type: 'ach_debit'
+        )
+      end
+      let!(:xfer3) do
+        create(
+          :transfer,
+          from: cp,
+          to: account,
+          creator: account.users.first,
+          amount_in_cents: 20,
+          process_on: Date.current,
+          batch_tracker: batch,
+          limit_type: 'ach_debit'
+        )
+      end
+      let!(:xfer4) do
+        create(
+          :transfer,
+          from: account,
+          to: cp,
+          creator: account.users.first,
+          amount_in_cents: 50,
+          process_on: Date.current,
+          batch_tracker: batch,
+          limit_type: 'ach_credit'
+        )
+      end
+
+      it 'returns the expected amount' do
+        expect(subject.velocity_for('day')).to eq 30
+      end
     end
 
     describe '#limit_for' do
-      pending
+      it 'asks the account for its restriction object' do
+        expect(account).to receive(:limit_restriction_for).with(
+          period: 'day',
+          limit_type: subject.limit_type
+        ).and_return build(:limit_restriction)
+        expect(Canary::Escalations::Sre).to_not receive(:notify)
+        subject.limit_for('day')
+      end
+
+      context 'no limit' do
+        before do
+          expect(account).to receive(:limit_restriction_for).with(
+            period: 'day',
+            limit_type: subject.limit_type
+          ).and_return nil
+        end
+
+        it 'updates the batch notes' do
+          expect { subject.limit_for('day') }.to change(batch, :notes)
+            .from(nil)
+            .to('Account has no limit restriction for day. Please action now')
+        end
+
+        it 'notifies SRE if the limit restriction doesnt exist' do
+          expect(Canary::Escalations::Sre).to receive(:notify).with(
+            'Account has no limit restriction for day. Please action now',
+            {
+              account_id: account.id,
+              limit_type: subject.limit_type,
+              period: 'day',
+              batch_id: batch.id
+            }
+          )
+          subject.limit_for('day')
+        end
+      end
     end
   end
 end

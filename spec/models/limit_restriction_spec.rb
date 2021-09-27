@@ -15,7 +15,7 @@
 #
 #  index_limit_restrictions_on_limit_type  (limit_type)
 #  index_limit_restrictions_on_period      (period)
-#  limit_restrictions_type_lookup          (limited_object_type,limited_object_id,limit_type)
+#  unique_limit_restriction_lockout        (limited_object_type,limited_object_id,limit_type,period) UNIQUE
 #
 require 'rails_helper'
 

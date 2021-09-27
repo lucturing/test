@@ -56,7 +56,7 @@ module BatchTrackers
           xfer.cancel!(by_user: false)
           xfer.update(
             error_message:
-              "The account for this transfer has exceeded your account's transfer limit. Please reschedule this transfer for another day or reach out to your Concierge for assistance."
+              'The account for this transfer has exceeded your transfer limit. Please reschedule this transfer for another day or reach out to your Concierge for assistance.'
           )
         end
       end
@@ -91,7 +91,8 @@ module BatchTrackers
         historical =
           Transfer.not_canceled.not_errored.where(
             account: account,
-            processed_at: LimitRestriction.range_for(period)
+            processed_at: LimitRestriction.range_for(period),
+            limit_type: limit_type
           )
 
         Transfer

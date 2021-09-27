@@ -1,5 +1,6 @@
 module Transfers
-  class BatchProcessor
+  class BatchSetup
+    include ApplicationHelper
     SENT_STATUS_CHECK_DAYS_AGO = 14
 
     class << self
@@ -26,6 +27,13 @@ module Transfers
             base.where(account_id: account_id).update_all(batch_tracker: batch)
             BatchTrackers::ProcessorJob.perform_later(id: batch.id)
           end
+        LimitRestriction::ALL_LIMIT_TYPES.map do |limit_type|
+          sum = base.where(limit_type: limit_type).sum(:amount_in_cents)
+          Canary::Escalations::Slack.notify(
+            "Sameday Transfers - #{limit_type} - Sum to process: #{cents_to_dollars_string(sum)}",
+            channel: :cx
+          )
+        end
       end
 
       def enqueue_standard_batch
@@ -51,6 +59,13 @@ module Transfers
             base.where(account_id: account_id).update_all(batch_tracker: batch)
             BatchTrackers::ProcessorJob.perform_later(id: batch.id)
           end
+        LimitRestriction::ALL_LIMIT_TYPES.map do |limit_type|
+          sum = base.where(limit_type: limit_type).sum(:amount_in_cents)
+          Canary::Escalations::Slack.notify(
+            "Standard Transfers - #{limit_type} - Sum to process: #{cents_to_dollars_string(sum)}",
+            channel: :cx
+          )
+        end
         enqueue_canceled_recurring_checks
       end
 

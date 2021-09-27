@@ -15,7 +15,7 @@
 #
 #  index_limit_restrictions_on_limit_type  (limit_type)
 #  index_limit_restrictions_on_period      (period)
-#  limit_restrictions_type_lookup          (limited_object_type,limited_object_id,limit_type)
+#  unique_limit_restriction_lockout        (limited_object_type,limited_object_id,limit_type,period) UNIQUE
 #
 class LimitRestriction < ApplicationRecord
   ACH_CREDIT_KEY = 'ach_credit'
@@ -54,7 +54,7 @@ class LimitRestriction < ApplicationRecord
 
   class << self
     def limited_limit_type?(lt)
-      unless lt.in?(ALL_LIMIT_TYPES)
+      unless lt.in?(LIMITED_LIMIT_TYPES)
         raise Exception.new("#{lt} is not a valid limit type")
       end
       LIMITED_LIMIT_TYPES.include?(lt.to_s.downcase)

@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Transfers::BatchProcessor do
+RSpec.describe Transfers::BatchSetup do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:goal) { create(:goal, creator: user, account: account) }
