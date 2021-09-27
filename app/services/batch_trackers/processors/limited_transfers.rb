@@ -5,6 +5,8 @@ module BatchTrackers
     class LimitedTransfers
       attr_reader :batch, :limit_type
 
+      delegate :account, to: :batch
+
       def initialize(batch:, limit_type:)
         @batch = batch
         @limit_type = limit_type
@@ -14,7 +16,7 @@ module BatchTrackers
         @to_process ||=
           Transfer.unprocessed.not_canceled.not_errored.where(
             account: account,
-            batch: batch,
+            batch_tracker: batch,
             limit_type: limit_type
           )
       end
@@ -37,7 +39,7 @@ module BatchTrackers
             date: Date.current,
             batch_id: batch.id
           },
-          source: account
+          object: account
         )
       end
 
@@ -70,14 +72,14 @@ module BatchTrackers
           if limit.amount_in_cents < velocity
             SystemLog.create(
               context: 'error',
-              event: "#{lt}_transfer_limit_exceeded",
+              event: "#{limit_type}_transfer_limit_exceeded",
               message:
-                "Account exceeds #{lt} limit - transfers for #{Date.current} canceled",
+                "Account exceeds #{limit_type} limit - transfers for #{Date.current} canceled",
               data: {
-                limit_type: lt,
+                limit_type: limit_type,
                 batch_id: batch.id
               },
-              source: account
+              object: account
             )
             @limit_violations << period
           end
@@ -89,7 +91,7 @@ module BatchTrackers
         historical =
           Transfer.not_canceled.not_errored.where(
             account: account,
-            processed_on: LimitRestriction.range_for(period)
+            processed_at: LimitRestriction.range_for(period)
           )
 
         Transfer
@@ -98,7 +100,8 @@ module BatchTrackers
       end
 
       def limit_for(period)
-        lre = account.limit_restriction_for(period: period, limit_type: lt)
+        lre =
+          account.limit_restriction_for(period: period, limit_type: limit_type)
 
         unless lre
           msg =

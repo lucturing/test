@@ -4,7 +4,7 @@ module BatchTrackers
 
     def perform(id:)
       batch = BatchTracker.find_by(id: id)
-      if bp
+      if batch
         BatchTrackers::Processor.new(batch: batch).process
       else
         raise SafeJobRetryError.new

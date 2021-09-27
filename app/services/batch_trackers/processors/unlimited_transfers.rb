@@ -16,7 +16,8 @@ module BatchTrackers
         @to_process ||=
           Transfer.unprocessed.not_canceled.not_errored.where(
             batch_tracker: batch,
-            account: account
+            account: account,
+            limit_type: limit_type
           )
       end
 
@@ -35,7 +36,7 @@ module BatchTrackers
             date: Date.current,
             batch_id: batch.id
           },
-          source: account
+          object: account
         )
       end
     end

@@ -11,6 +11,7 @@ module Accounts
            account.skip_environment_setup
         return false
       end
+
       setup_bill_info
 
       setup_internal_counterparty

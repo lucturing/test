@@ -44,7 +44,8 @@ module Limits
             context: 'info',
             event: "#{obj.class.to_s.downcase}_limit_restriction_setup",
             message:
-              "Limit Restriction for #{type} for #{period} has been created"
+              "Limit Restriction for #{type} for #{period} has been created",
+            object: obj
           )
         rescue ActiveRecord::RecordNotUnique
           if LimitRestriction.exists?(

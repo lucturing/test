@@ -35,4 +35,37 @@ RSpec.describe LimitRestriction, type: :model do
   end
 
   it { should belong_to(:limited_object) }
+
+  describe '.limited_limit_type?' do
+    it 'returns true if the type is in the limited limit types' do
+      expect(
+        described_class.limited_limit_type?(
+          LimitRestriction::LIMITED_LIMIT_TYPES.first
+        )
+      ).to eq true
+    end
+
+    it 'raises an error if the type isnt in the limited set' do
+      expect {
+        described_class.limited_limit_type?('im not here homie')
+      }.to raise_error Exception
+    end
+  end
+
+  describe '.range_for' do
+    it 'returns the expected for day' do
+      expect(described_class.range_for('day')).to eq 1.day.ago
+           .beginning_of_day..Date.current.end_of_day
+    end
+
+    it 'returns the expected for day' do
+      expect(described_class.range_for('week')).to eq 7.days.ago
+           .beginning_of_day..Date.current.end_of_day
+    end
+
+    it 'returns the expected for day' do
+      expect(described_class.range_for('month')).to eq 30.days.ago
+           .beginning_of_day..Date.current.end_of_day
+    end
+  end
 end

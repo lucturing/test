@@ -19,9 +19,7 @@
 #
 FactoryBot.define do
   factory :batch_tracker do
-    batch { "MyString" }
-    schedule_date { "2021-09-06" }
-    started_at { "2021-09-06 16:22:05" }
-    completed_at { "2021-09-06 16:22:05" }
+    batch_type { 'oh_boy_a_batch' }
+    schedule_date { Date.current }
   end
 end
