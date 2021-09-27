@@ -48,7 +48,7 @@ RSpec.describe PersonApplications::Submitter, :include_vault_client do
               tin: user.profile.ssn_token,
               userdata: {
                 user_id: user.id,
-                ip: nil
+                ip_address: nil
               }
             },
             proxy: true
@@ -95,7 +95,7 @@ RSpec.describe PersonApplications::Submitter, :include_vault_client do
                 tin: '123456789',
                 userdata: {
                   user_id: user.id,
-                  ip: nil
+                  ip_address: nil
                 }
               },
               proxy: false

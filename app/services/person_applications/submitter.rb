@@ -67,7 +67,7 @@ module PersonApplications
         tin: tin,
         userdata: {
           user_id: user.id,
-          ip: user.last_ip
+          ip_address: user.last_ip
         }
       }
 
