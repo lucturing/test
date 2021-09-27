@@ -1,10 +1,21 @@
 module Limits
   class RestrictionUpdater
-    attr_reader :limit_restriction, :amount_in_cents, :notes, :creator, :process_on, :errors
+    attr_reader :limit_restriction,
+                :amount_in_cents,
+                :notes,
+                :creator,
+                :process_on,
+                :errors
 
-    def initialize(limit_restriction:, amount_in_cents:, notes:, creator:, process_on:)
+    def initialize(
+      limit_restriction:,
+      amount_in_cents:,
+      notes:,
+      creator:,
+      process_on:
+    )
       @limit_restriction = limit_restriction
-      @amount_in_cents: amount_in_cents
+      @amount_in_cents = amount_in_cents
       @notes = notes
       @creator = creator
       @process_on = process_on
@@ -12,13 +23,14 @@ module Limits
     end
 
     def limit_restriction_change
-      @limit_restriction_change ||= LimitRestrictionChange.new(
-        amount_in_cents: amount_in_cents,
-        notes: notes,
-        creator: creator,
-        limit_restriction: limit_restriction,
-        process_on: process_on
-      )
+      @limit_restriction_change ||=
+        LimitRestrictionChange.new(
+          amount_in_cents: amount_in_cents,
+          notes: notes,
+          creator: creator,
+          limit_restriction: limit_restriction,
+          process_on: process_on
+        )
     end
 
     def process
@@ -37,7 +49,9 @@ module Limits
 
       if limit_restriction_change.process_on <= Date.current
         # immediately put change into effect
-        Limits::LimitChangeProcessor.new(limit_restriction_change: limit_restriction_change).process
+        Limits::LimitChangeProcessor.new(
+          limit_restriction_change: limit_restriction_change
+        ).process
       end
       limit_restriction_change.reload
     end
@@ -46,19 +60,29 @@ module Limits
 
     def validate_process_on
       unless process_on.is_a?(Date) || process_on.is_a?(DateTime)
-        @errors << { field: 'process_on', error: 'process_on must be a Date or DateTime'}
+        @errors << {
+          field: 'process_on',
+          error: 'process_on must be a Date or DateTime'
+        }
       end
     end
 
     def validate_amount
       unless amount_in_cents && amount_in_cents >= 0
-        @errors << { field: 'amount_in_cents', error: 'must be a positive integer'}
+        @errors << {
+          field: 'amount_in_cents',
+          error: 'must be a positive integer'
+        }
       end
     end
 
     def validate_notes
       unless notes && notes.length > 0
-        @errors << { field: 'notes', error: 'You must supply notes as to why this change is occurring.'}
+        @errors << {
+          field: 'notes',
+          error: 'You must supply notes as to why this change is occurring.'
+        }
       end
+    end
   end
 end
