@@ -24,7 +24,9 @@ module Transfers
                 started_at: Time.current,
                 account_id: account_id
               )
-            base.where(account_id: account_id).update_all(batch_tracker: batch)
+            base
+              .where(account_id: account_id)
+              .update_all(batch_tracker_id: batch.id)
             BatchTrackers::ProcessorJob.perform_later(id: batch.id)
           end
         LimitRestriction::ALL_LIMIT_TYPES.map do |limit_type|
@@ -56,7 +58,9 @@ module Transfers
                 started_at: Time.current,
                 account_id: account_id
               )
-            base.where(account_id: account_id).update_all(batch_tracker: batch)
+            base
+              .where(account_id: account_id)
+              .update_all(batch_tracker_id: batch.id)
             BatchTrackers::ProcessorJob.perform_later(id: batch.id)
           end
         LimitRestriction::ALL_LIMIT_TYPES.map do |limit_type|
