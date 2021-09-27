@@ -49,14 +49,14 @@ module Mutations
         )
       end
 
-      source =
+      from =
         if from_type == 'Counterparty'
           current_user.counterparties.find_by(id: from_id)
         elsif from_type == 'Account'
           current_user.accounts.find_by(id: from_id)
         end
 
-      unless source
+      unless from
         return(
           OpenStruct.new(
             errors: [error_response('from_id', 'could not be found')]
