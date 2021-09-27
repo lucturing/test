@@ -54,7 +54,7 @@ class LimitRestriction < ApplicationRecord
 
   class << self
     def limited_limit_type?(lt)
-      unless lt.in?(LIMITED_LIMIT_TYPES)
+      unless lt.in?(ALL_LIMIT_TYPES)
         raise Exception.new("#{lt} is not a valid limit type")
       end
       LIMITED_LIMIT_TYPES.include?(lt.to_s.downcase)
