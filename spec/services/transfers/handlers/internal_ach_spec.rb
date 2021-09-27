@@ -49,7 +49,7 @@ RSpec.describe Transfers::Handlers::InternalAch, :include_vault_client do
             counterparty_id:
               internal_counterparty.external_keys.miser.first.token,
             amount: '100.00',
-            direction: 'credit',
+            direction: 'debit',
             sec_code: Transfer::DEFAULT_SEC_CODE,
             service: 'sameday'
           }

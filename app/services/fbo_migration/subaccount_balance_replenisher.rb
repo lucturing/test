@@ -9,7 +9,7 @@ module FboMigration
     end
 
     def process
-      return false if completed?
+      return false unless completable?
 
       create_transfers_for_subaccounts
       errors.empty?
@@ -23,8 +23,8 @@ module FboMigration
       subaccounts - replenished_subaccounts
     end
 
-    def completed?
-      ikey.blank?
+    def completable?
+      ikey.present?
     end
 
     private
@@ -46,14 +46,16 @@ module FboMigration
     end
 
     def ikey
-      begin
-        IdempotencyKey.create(
-          key: "goal-replenishment-#{account.id}",
-          location: self.class.name
-        )
-      rescue ActiveRecord::RecordNotUnique
-        nil
-      end
+      @ikey ||=
+        begin
+          IdempotencyKey.create(key: key, location: self.class.name)
+        rescue ActiveRecord::RecordNotUnique
+          nil
+        end
+    end
+
+    def key
+      "goal-replenishment-#{account.id}"
     end
 
     def create_replenishment_book_xfer(subaccount)
