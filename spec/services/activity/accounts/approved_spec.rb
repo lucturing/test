@@ -5,12 +5,23 @@ RSpec.describe Activity::Accounts::Approved do
   let!(:user) do
     create(:user, pfm_user: create(:pfm_user, first_name: 'Brian'))
   end
+
   let!(:partner) do
     create(:user, pfm_user: create(:pfm_user, first_name: 'Dave'))
   end
+
+  let!(:team) { create(:team) }
+  let!(:account) { create(:account, team: team) }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
+
   let(:event) do
-    ActivityEvent.new(user: user, event: 'account_created_as_partner')
+    ActivityEvent.new(
+      user: user,
+      event: 'account_created_as_partner',
+      meta: {
+        id: account.id
+      }
+    )
   end
   let(:subject) { described_class.new(activity_event: event) }
 
@@ -44,7 +55,14 @@ RSpec.describe Activity::Accounts::Approved do
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { 'Welcome to Zeta Joint Cards 🎉' }
       let(:body) { 'We can’t wait to make your life a whole lot easier.' }
-      let(:meta) { { alert_id: alert.id, grouping: 'messages' } }
+      let(:meta) do
+        {
+          :alert_id => alert.id,
+          :grouping => 'messages',
+          :team_id => account.team.id,
+          'id' => account.id
+        }
+      end
       let(:no_rollup) { true }
       let(:priority) { 'high' }
     end

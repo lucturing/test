@@ -3,9 +3,11 @@ require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Counterparties::VerificationReminder do
   let!(:user) { create(:user) }
+  let(:account) { create(:account, team: create(:team)) }
   let(:counterparty) do
     create(
       :counterparty,
+      account: account,
       creator: user,
       name: 'Awesome',
       plaid_verification_status: Counterparty::MANUAL_VERIFICATION_KEY,
@@ -46,7 +48,11 @@ RSpec.describe Activity::Counterparties::VerificationReminder do
         "Micro deposits have posted so it's time to verify your linked account."
       end
       let(:meta) do
-        event.meta.merge(alert_id: alert.id, grouping: 'counterparties')
+        event.meta.merge(
+          alert_id: alert.id,
+          grouping: 'counterparties',
+          team_id: account.team.id
+        )
       end
       let(:no_rollup) { true }
       let(:priority) { 'high' }

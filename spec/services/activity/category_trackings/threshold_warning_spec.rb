@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Activity::CategoryTrackings::ThresholdWarning do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, team: create(:team)) }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:relationship) do
@@ -61,7 +61,10 @@ RSpec.describe Activity::CategoryTrackings::ThresholdWarning do
 
       creator =
         PushNotifications::Creator.new(
-          user: user, title: '', body: '', event: ''
+          user: user,
+          title: '',
+          body: '',
+          event: ''
         )
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
@@ -73,9 +76,10 @@ RSpec.describe Activity::CategoryTrackings::ThresholdWarning do
         meta: {
           'perc' => 82,
           'amount_in_cents' => transaction.amount_in_cents,
-          search: category.hashtag,
-          grouping: 'transaction',
-          alert_id: a_kind_of(Integer)
+          :search => category.hashtag,
+          :grouping => 'transaction',
+          :alert_id => a_kind_of(Integer),
+          :team_id => account.team.id
         }
       ).and_return creator
       subject.process

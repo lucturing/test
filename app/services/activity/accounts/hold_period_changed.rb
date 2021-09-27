@@ -26,7 +26,12 @@ module Activity
             title: title,
             body: 'So we gave you a little upgrade.',
             event: EVENT,
-            meta: meta.merge(alert_id: alert.id, grouping: 'alerts')
+            meta:
+              meta.merge(
+                alert_id: alert.id,
+                grouping: 'alerts',
+                team_id: account&.team&.id
+              )
           ).create
         end
       end

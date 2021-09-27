@@ -9,6 +9,10 @@ module Activity
         @transaction ||= Tran.find(meta['id'])
       end
 
+      def account
+        @account ||= Account.find_by(id: meta['account_id'])
+      end
+
       def process
         if user.push_new_charges
           PushNotifications::Creator.new(
@@ -16,7 +20,8 @@ module Activity
             title: title,
             body: body,
             event: EVENT,
-            meta: meta.merge(grouping: 'transaction'),
+            meta:
+              meta.merge(grouping: 'transaction', team_id: account&.team&.id),
             no_rollup: true,
             priority: 'high'
           ).create
@@ -24,7 +29,9 @@ module Activity
 
         if user.push_balance_updates
           ::CategoryTrackings::Tracker.new(
-            user: user, category: transaction.category
+            user: user,
+            account: account,
+            category: transaction.category
           ).process
         end
       end
@@ -32,10 +39,12 @@ module Activity
       def process_async
         if transaction.credit? &&
              transaction.transfer&.completion_estimate.present?
-          Activity::AsyncProcessJob.set(
-            wait_until:
-              transaction.transfer.completion_estimate.beginning_of_day
-          ).perform_later(activity_event_id: id)
+          Activity::AsyncProcessJob
+            .set(
+              wait_until:
+                transaction.transfer.completion_estimate.beginning_of_day
+            )
+            .perform_later(activity_event_id: id)
         else
           process
         end

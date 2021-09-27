@@ -26,6 +26,10 @@ module Activity
         '⚓️ Ahoy'
       ].freeze
 
+      def account
+        @account ||= user.accounts.find_by(id: meta['id'])
+      end
+
       def process
         if user.push_balance_updates
           PushNotifications::Creator.new(
@@ -36,7 +40,7 @@ module Activity
                 cents_to_dollars(meta['balance'])
               }.",
             event: EVENT,
-            meta: meta.merge(grouping: 'overview'),
+            meta: meta.merge(grouping: 'overview', team_id: account.team.id),
             no_rollup: true,
             priority: 'high'
           ).create

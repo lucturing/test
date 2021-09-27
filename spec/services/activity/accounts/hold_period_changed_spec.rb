@@ -32,7 +32,12 @@ RSpec.describe Activity::Accounts::HoldPeriodChanged do
       let(:title) { 'We think you’re special 😍' }
       let(:body) { 'So we gave you a little upgrade.' }
       let(:meta) do
-        { :alert_id => alert.id, :grouping => 'alerts', 'id' => account.id }
+        {
+          :alert_id => alert.id,
+          :grouping => 'alerts',
+          'id' => account.id,
+          :team_id => user_team.id
+        }
       end
     end
 

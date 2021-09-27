@@ -93,7 +93,10 @@ RSpec.describe FboMigration::OptIn do
               )
               .with(
                 event_name: Activity::Accounts::FboReminder::EVENT,
-                user_id: partner.id
+                user_id: partner.id,
+                meta: {
+                  id: account.id
+                }
               )
               .at(1.week.from_now)
           end
@@ -118,7 +121,10 @@ RSpec.describe FboMigration::OptIn do
             expect { subject.process }.to_not(
               have_enqueued_job(Activity::ScheduleJob).with(
                 event_name: Activity::Accounts::FboReminder::EVENT,
-                user_id: partner.id
+                user_id: partner.id,
+                meta: {
+                  id: account.id
+                }
               )
             )
           end

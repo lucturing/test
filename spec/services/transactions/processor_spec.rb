@@ -153,7 +153,10 @@ RSpec.describe Transactions::Processor do
          ]
       expect(subject.activity_events.map(&:user).uniq).to eq [user]
       expect(subject.activity_events.map(&:meta).uniq).to match_array(
-        [{ 'id' => t1.id, 'async' => true }, { 'id' => t2.id, 'async' => true }]
+        [
+          { 'id' => t1.id, 'async' => true, 'account_id' => account.id },
+          { 'id' => t2.id, 'async' => true, 'account_id' => account.id }
+        ]
       )
     end
 
@@ -167,7 +170,10 @@ RSpec.describe Transactions::Processor do
          ]
       expect(subject.activity_events.map(&:user).uniq).to eq [partner]
       expect(subject.activity_events.map(&:meta).uniq).to match_array(
-        [{ 'id' => t1.id, 'async' => true }, { 'id' => t2.id, 'async' => true }]
+        [
+          { 'id' => t1.id, 'async' => true, 'account_id' => account.id },
+          { 'id' => t2.id, 'async' => true, 'account_id' => account.id }
+        ]
       )
     end
 

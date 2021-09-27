@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe CategoryTrackings::Tracker do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, team: create(:team)) }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:relationship) do
@@ -131,6 +131,7 @@ RSpec.describe CategoryTrackings::Tracker do
       expect(subject.week_event.meta).to eq(
         {
           'id' => category_tracking.id,
+          'account_id' => account.id,
           'perc' => desired_perc,
           'amount_in_cents' => trans_amount,
           'scope' => 'week'
@@ -183,6 +184,7 @@ RSpec.describe CategoryTrackings::Tracker do
       expect(subject.month_event.meta).to eq(
         {
           'id' => category_tracking.id,
+          'account_id' => account.id,
           'perc' => desired_perc,
           'amount_in_cents' => trans_amount,
           'scope' => 'month'
@@ -201,21 +203,27 @@ RSpec.describe CategoryTrackings::Tracker do
       ActivityEvent.create(
         user: user,
         event: Activity::CategoryTrackings::ThresholdWarning::EVENT,
-        meta: { scope: 'month' }
+        meta: {
+          scope: 'month'
+        }
       )
     end
     let!(:ae2) do
       ActivityEvent.create(
         user: user,
         event: Activity::CategoryTrackings::ThresholdWarning::EVENT,
-        meta: { scope: 'week' }
+        meta: {
+          scope: 'week'
+        }
       )
     end
     let!(:ae3) do
       ActivityEvent.create(
         user: user,
         event: Activity::CategoryTrackings::ThresholdWarning::EVENT,
-        meta: { scope: 'week' },
+        meta: {
+          scope: 'week'
+        },
         created_at: 1.week.ago
       )
     end

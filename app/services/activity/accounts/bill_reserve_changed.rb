@@ -36,7 +36,12 @@ module Activity
             title: 'Your money just got smarter 💡',
             body: body,
             event: EVENT,
-            meta: meta.merge(grouping: 'bill_reserve', alert_id: alert.id)
+            meta:
+              meta.merge(
+                grouping: 'bill_reserve',
+                alert_id: alert.id,
+                team_id: account&.team&.id
+              )
           ).create
         end
       end

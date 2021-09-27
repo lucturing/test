@@ -3,16 +3,21 @@ require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::ExternalAccounts::Unlinked do
   let!(:user) { create(:user, :with_account) }
+  let(:team) { create(:team, users: [user]) }
   let(:external_account) do
     create :external_account,
-           name: 'Awesome', creator_id: user.id, account: user.main_account
+           name: 'Awesome',
+           creator_id: user.id,
+           account: user.main_account
   end
 
   let(:event) do
     ActivityEvent.new(
       user: user,
       event: described_class::EVENT,
-      meta: { id: external_account.id }
+      meta: {
+        id: external_account.id
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }

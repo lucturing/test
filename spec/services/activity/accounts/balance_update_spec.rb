@@ -2,13 +2,16 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Accounts::BalanceUpdate do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, team: create(:team)) }
   let(:user) { account.users.first }
   let(:event) do
     ActivityEvent.new(
       user: user,
       event: 'balance_update',
-      meta: { id: account.id, balance: 120 }
+      meta: {
+        id: account.id,
+        balance: 120
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -29,7 +32,12 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
       let(:title) { '☀️ Morning Dave' }
       let(:body) { 'Your available to spend balance is $1.20.' }
       let(:meta) do
-        { 'id' => account.id, 'balance' => 120, grouping: 'overview' }
+        {
+          'id' => account.id,
+          'balance' => 120,
+          :grouping => 'overview',
+          :team_id => account.team.id
+        }
       end
       let(:no_rollup) { true }
       let(:priority) { 'high' }
@@ -44,7 +52,12 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
         let(:title) { '👯 Cheers Dave' }
         let(:body) { 'Your available to spend balance is $1.20.' }
         let(:meta) do
-          { 'id' => account.id, 'balance' => 120, grouping: 'overview' }
+          {
+            'id' => account.id,
+            'balance' => 120,
+            :grouping => 'overview',
+            :team_id => account.team.id
+          }
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }
@@ -55,7 +68,12 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
         let(:title) { '🐴 Howdy Dave' }
         let(:body) { 'Your available to spend balance is $1.20.' }
         let(:meta) do
-          { 'id' => account.id, 'balance' => 120, grouping: 'overview' }
+          {
+            'id' => account.id,
+            'balance' => 120,
+            :grouping => 'overview',
+            :team_id => account.team.id
+          }
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }
