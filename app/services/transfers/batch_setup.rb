@@ -1,9 +1,20 @@
 module Transfers
   class BatchSetup
-    include ApplicationHelper
     SENT_STATUS_CHECK_DAYS_AGO = 14
 
     class << self
+      def cents_to_dollars(amt)
+        ('%.2f' % (amt.to_i.to_f / 100))
+          .reverse
+          .gsub(/(\d{3})(?=\d)/, '\\1,')
+          .reverse
+      end
+
+      def cents_to_dollars_string(amt)
+        amount = cents_to_dollars(amt)
+        amt.to_i < 0 ? "- $#{amount.gsub('-', '')}" : "$#{amount}"
+      end
+
       def enqueue_sameday_batch
         base =
           Transfer.unprocessed.not_canceled.sameday.where(
