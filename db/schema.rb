@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_20_193821) do
+ActiveRecord::Schema.define(version: 2021_09_27_184759) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -122,6 +122,7 @@ ActiveRecord::Schema.define(version: 2021_09_20_193821) do
     t.string "risk_score", default: "standard", null: false
     t.integer "funding_transfer_id"
     t.boolean "funding_transfer_completed", default: false
+    t.boolean "risk_score_admin_override", default: false, null: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -351,12 +352,15 @@ ActiveRecord::Schema.define(version: 2021_09_20_193821) do
   end
 
   create_table "batch_trackers", force: :cascade do |t|
-    t.string "batch"
+    t.string "batch_type", null: false
     t.date "schedule_date", null: false
     t.datetime "started_at"
     t.datetime "completed_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "account_id"
+    t.string "notes"
+    t.index ["account_id"], name: "index_batch_trackers_on_account_id"
     t.index ["schedule_date"], name: "index_batch_trackers_on_schedule_date"
   end
 
@@ -910,6 +914,7 @@ ActiveRecord::Schema.define(version: 2021_09_20_193821) do
     t.datetime "updated_at", precision: 6, null: false
     t.jsonb "data", default: {}, null: false
     t.boolean "no_notify", default: false
+    t.string "escalation", default: "none", null: false
     t.index ["reviewed_at"], name: "index_error_logs_on_reviewed_at"
     t.index ["source_id", "source_type"], name: "index_error_logs_on_source_id_and_source_type"
   end
@@ -1116,28 +1121,31 @@ ActiveRecord::Schema.define(version: 2021_09_20_193821) do
     t.index ["subaccount_id"], name: "index_ledger_items_on_subaccount_id"
   end
 
+  create_table "limit_restriction_changes", force: :cascade do |t|
+    t.bigint "limit_restriction_id"
+    t.integer "amount_in_cents"
+    t.date "process_on"
+    t.datetime "processed_at"
+    t.string "notes"
+    t.string "creator_type"
+    t.integer "creator_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["limit_restriction_id", "processed_at"], name: "by_lre_and_processed_at"
+    t.index ["process_on"], name: "index_limit_restriction_changes_on_process_on"
+    t.index ["processed_at"], name: "index_limit_restriction_changes_on_processed_at"
+  end
+
   create_table "limit_restrictions", force: :cascade do |t|
     t.string "limited_object_type", null: false
     t.integer "limited_object_id", null: false
     t.string "limit_type", null: false
     t.integer "amount_in_cents", null: false
     t.string "period", null: false
-    t.date "activate_on", null: false
-    t.datetime "activated_at"
-    t.date "deactivate_on"
-    t.datetime "deactivated_at"
-    t.string "creator_type", null: false
-    t.integer "creator_id", null: false
-    t.string "creator_notes", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["activate_on"], name: "index_limit_restrictions_on_activate_on"
-    t.index ["activated_at", "deactivated_at"], name: "index_limit_restrictions_on_activated_at_and_deactivated_at"
-    t.index ["activated_at"], name: "index_limit_restrictions_on_activated_at"
-    t.index ["deactivate_on"], name: "index_limit_restrictions_on_deactivate_on"
-    t.index ["deactivated_at"], name: "index_limit_restrictions_on_deactivated_at"
     t.index ["limit_type"], name: "index_limit_restrictions_on_limit_type"
-    t.index ["limited_object_type", "limited_object_id", "limit_type"], name: "limit_restrictions_type_lookup"
+    t.index ["limited_object_type", "limited_object_id", "limit_type", "period"], name: "unique_limit_restriction_lockout", unique: true
     t.index ["period"], name: "index_limit_restrictions_on_period"
   end
 
@@ -1525,6 +1533,19 @@ ActiveRecord::Schema.define(version: 2021_09_20_193821) do
     t.index ["feature"], name: "index_system_features_on_feature"
   end
 
+  create_table "system_logs", force: :cascade do |t|
+    t.string "event", null: false
+    t.bigint "object_id"
+    t.string "object_type"
+    t.string "message"
+    t.jsonb "data", default: {}, null: false
+    t.string "context", default: "info", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["event"], name: "index_system_logs_on_event"
+    t.index ["object_id", "object_type"], name: "index_system_logs_on_object_id_and_object_type"
+  end
+
   create_table "team_memberships", force: :cascade do |t|
     t.string "role", null: false
     t.bigint "user_id"
@@ -1808,6 +1829,7 @@ ActiveRecord::Schema.define(version: 2021_09_20_193821) do
     t.string "two_factor_code"
     t.datetime "two_factor_code_issued_at"
     t.integer "failed_two_factor_code_count", default: 0
+    t.string "last_ip"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
