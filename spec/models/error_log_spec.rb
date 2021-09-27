@@ -4,7 +4,6 @@
 #
 #  id          :bigint           not null, primary key
 #  data        :jsonb            not null
-#  escalation  :string           default("none"), not null
 #  location    :string
 #  message     :text             not null
 #  no_notify   :boolean          default(FALSE)
