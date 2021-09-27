@@ -368,13 +368,6 @@ class Account < ApplicationRecord
   end
 
   def update_from_tp
-    if tp_data&.status && tp_data.account_number.present?
-      self.mask = tp_data.account_number.last(4) if tp_data.account_number
-      self.status = tp_data.status if tp_data.status
-      self.tp_funded = tp_data.funded if tp_data.funded != nil
-      self.tp_locked = tp_data.locked if tp_data.locked != nil
-      self.save
-    end
     Accounts::Updater.new(account: self).process(force_refresh: true)
   end
 
