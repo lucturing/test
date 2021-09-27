@@ -39,13 +39,20 @@ module Transfers
 
       def enqueue_sameday_batch
         base =
-          Transfer.unprocessed.not_canceled.sameday.where(
+          Transfer.unprocessed.not_canceled.where(
             'process_on <= ?',
             Date.current
           )
+        sameday = base.sameday
+        wire =
+          base.where(
+            to_type: 'Counterparty',
+            to_id: Counterparty.wire.pluck(:id)
+          )
+        sameday_or_wires = sameday.or(wire)
 
         Transfer::PROVIDERS.map do |provider|
-          ready_ids = base.send(provider.to_sym).pluck(:id)
+          ready_ids = sameday_or_wires.send(provider.to_sym).pluck(:id)
           ready_ids.map do |xfer_id|
             Transfers::SubmittalJob.perform_later(transfer_id: xfer_id)
           end
