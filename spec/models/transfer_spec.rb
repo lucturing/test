@@ -262,15 +262,9 @@ RSpec.describe Transfer, type: :model do
   end
 
   describe '#direction' do
-    it 'returns debit if internal_ach & from == account' do
+    it 'returns credit if internal_ach' do
       subject.from = account
       subject.to = build(:account, :miser)
-      expect(subject.direction).to eq 'debit'
-    end
-
-    it 'returns credit if internal_ach & from != account' do
-      subject.from = build(:account, :miser)
-      subject.to = account
       expect(subject.direction).to eq 'credit'
     end
 
