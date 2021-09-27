@@ -49,6 +49,7 @@
 # Indexes
 #
 #  index_counterparties_on_account_id                     (account_id)
+#  index_counterparties_on_account_id_and_context         (account_id,context) UNIQUE
 #  index_counterparties_on_archived_tp_id                 (archived_tp_id)
 #  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
