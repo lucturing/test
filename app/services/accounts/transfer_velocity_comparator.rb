@@ -37,7 +37,7 @@ module Accounts
     end
 
     def limit_type
-      transfer_type == :credit ? 'ach_credit' : 
+      transfer_type == :credit ? 'ach_credit' : 'ach_debit'
     end
 
     def has_conflicts?
