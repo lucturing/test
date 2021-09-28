@@ -17,10 +17,12 @@ module Transfers
 
       def enqueue_sameday_batch
         base =
-          Transfer.unprocessed.not_canceled.sameday.where(
-            'process_on <= ?',
-            Date.current
-          )
+          Transfer
+            .unprocessed
+            .not_canceled
+            .sameday
+            .where('process_on <= ?', Date.current)
+            .where(batch_tracker_id: nil)
 
         # For each account to get processed in this run through
         base
@@ -51,10 +53,12 @@ module Transfers
 
       def enqueue_standard_batch
         base =
-          Transfer.unprocessed.not_canceled.standard.where(
-            'process_on <= ?',
-            Date.current
-          )
+          Transfer
+            .unprocessed
+            .not_canceled
+            .standard
+            .where('process_on <= ?', Date.current)
+            .where(batch_tracker_id: nil)
 
         # For each account to get processed in this run through
         base

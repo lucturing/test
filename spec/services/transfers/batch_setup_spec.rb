@@ -7,9 +7,7 @@ RSpec.describe Transfers::BatchSetup do
   let(:cp) { create(:counterparty, account: account, creator: user) }
 
   describe '.enqueue_sameday_batch' do
-    let(:wire_cp) do
-      create(:counterparty, :wire, account: account, creator: user)
-    end
+    let(:wire_cp) { create(:counterparty, :wire, creator: user) }
 
     let!(:already_processed) do
       create(
@@ -83,13 +81,26 @@ RSpec.describe Transfers::BatchSetup do
       )
     end
 
-    it 'includes unprocessed uncanceled sameday or wire xfers where process_on is today or earlier' do
-      [unprocessed_ach, unprocessed_wire].each do |xfer|
-        expect(Transfers::SubmittalJob).to receive(:perform_later).with(
-          transfer_id: xfer.id
+    it 'includes unprocessed uncanceled sameday or wire xfers where process_on is today or earlier and puts them in a batch' do
+      Timecop.freeze do
+        expect(BatchTrackers::ProcessorJob).to receive(:perform_later)
+        expect { described_class.enqueue_sameday_batch }.to change(
+          BatchTracker,
+          :count
+        ).by(1)
+        batch = BatchTracker.last
+        expect(batch).to have_attributes(
+          batch_type: 'sameday_transfers',
+          schedule_date: Date.current,
+          started_at: Time.current,
+          account_id: account.id
         )
+        [unprocessed_ach, unprocessed_wire].map do |xfer|
+          expect(xfer.reload.batch_tracker_id).to_not eq nil
+        end
+        expect(unprocessed_ach.batch_tracker_id).to eq unprocessed_wire
+             .batch_tracker_id
       end
-      described_class.enqueue_sameday_batch
     end
   end
 

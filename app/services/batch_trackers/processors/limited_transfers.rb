@@ -92,11 +92,18 @@ module BatchTrackers
           Transfer.not_canceled.not_errored.where(
             account: account,
             processed_at: LimitRestriction.range_for(period),
-            limit_type: limit_type
+            limit_type: limit_type,
+            bypass_ach_limit: false
           )
 
         Transfer
-          .where(id: (historical.pluck(:id) + to_process.pluck(:id)).uniq)
+          .where(
+            id:
+              (
+                historical.pluck(:id) +
+                  to_process.where(bypass_ach_limit: false).pluck(:id)
+              ).uniq
+          )
           .sum(:amount_in_cents)
       end
 

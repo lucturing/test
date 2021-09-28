@@ -45,7 +45,7 @@ module Mutations
           )
         end
 
-        unless xfer.internal_book?
+        unless xfer.internal_book? || xfer.bypass_ach_limit
           checker =
             Limits::Checker.new(
               from: xfer.from,
@@ -54,6 +54,7 @@ module Mutations
               date: xfer.process_on,
               amount_in_cents: amount_in_cents
             )
+
           if checker.errors.present?
             return(
               OpenStruct.new(

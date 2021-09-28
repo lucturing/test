@@ -103,13 +103,13 @@ describe Mutations::EditTransfer do
             to: xfer.to,
             frequency: 'monthly',
             amount_in_cents: 999_999,
-            day_one: xfer.process_on.day,
+            day_one: (xfer.process_on + 1.day).day,
             creator: user,
             account: to,
             provider: 'ach',
             limit_type: 'ach_debit'
           )
-        xfer.update(process_on: xfer.process_on + 1.month)
+        xfer.update(process_on: xfer.process_on + 1.day)
         expect(
           subject.resolve(id: xfer.id, amount_in_cents: 100)
         ).to eq OpenStruct.new(
