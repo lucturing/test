@@ -36,7 +36,12 @@ module Activity
             title: title,
             body: body,
             event: EVENT,
-            meta: meta.merge(grouping: 'transfers', alert_id: alert.id),
+            meta:
+              meta.merge(
+                grouping: 'transfers',
+                alert_id: alert.id,
+                team_id: transfer.account.team.id
+              ),
             no_rollup: true,
             priority: 'high'
           ).create

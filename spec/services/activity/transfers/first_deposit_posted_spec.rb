@@ -48,7 +48,9 @@ RSpec.describe Activity::Transfers::FirstDepositPosted do
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { 'Woo hoo! Here we go 🚛 💰' }
       let(:body) { 'Your first Zeta deposit has arrived.' }
-      let(:meta) { { grouping: 'transaction', alert_id: alert.id } }
+      let(:meta) do
+        { grouping: 'transaction', alert_id: alert.id, team_id: user_team.id }
+      end
       let(:priority) { 'high' }
       let(:no_rollup) { true }
     end

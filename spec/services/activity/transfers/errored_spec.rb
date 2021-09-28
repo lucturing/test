@@ -65,7 +65,11 @@ RSpec.describe Activity::Transfers::Errored do
         let(:title) { '⚠️ Alert: Transfer canceled' }
         let(:body) { 'Tap for more details' }
         let(:meta) do
-          event.meta.merge(alert_id: alert.id, grouping: 'transfers')
+          event.meta.merge(
+            alert_id: alert.id,
+            grouping: 'transfers',
+            team_id: account.team.id
+          )
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }
