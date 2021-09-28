@@ -21,7 +21,7 @@ module Transfers
           status: 'canceled',
           processed_at: transfer.processed_at || Time.now.utc
         )
-        if transfer.creator.is_a?(User)
+        if transfer.creator.is_a?(User) && !transfer.skip_notifications
           ActivityEvent.create(
             user: transfer.creator,
             event: Activity::Transfers::Canceled::EVENT,

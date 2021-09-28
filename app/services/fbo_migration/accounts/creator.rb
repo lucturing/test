@@ -19,6 +19,24 @@ module FboMigration
       end
 
       def process
+        if miser_account.migration_to_started?
+          ErrorLog.create(
+            no_notify: true,
+            location: "#{self.class}#perform",
+            source: account,
+            message:
+              "Account #{
+                miser_account.id
+              } already has a migration in progress.",
+            data: {
+              account_id: account_id,
+              errors: []
+            }
+          )
+
+          return false
+        end
+
         ActiveRecord::Base.transaction(requires_new: true) do
           # If we encounter an error before account application submittal, we can retry without consequence
           mark_migrations_started
@@ -43,14 +61,6 @@ module FboMigration
       attr_reader :miser_account, :users, :person_applications
 
       def mark_migrations_started
-        if miser_account.migration_to_started?
-          raise Migratable::InvalidMigration,
-                "Account #{
-                  miser_account.id
-                } already has a migration in progress."
-        end
-
-        # We have no account yet, so to: is blank
         miser_account.start_migration_to!
         miser_account.team.start_migration_to!(to: fbo_team)
       end
