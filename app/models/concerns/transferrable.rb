@@ -67,6 +67,7 @@ module Transferrable
         end
       else
         self.provider = derived_provider
+        self.service = 'sameday' if provider == 'wire'
       end
 
       self.limit_type = Transfers::LimitTypeDeriver.which_for(self)
