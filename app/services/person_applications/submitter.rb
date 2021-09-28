@@ -11,12 +11,13 @@ module PersonApplications
       citizenship
     ]
 
-    attr_reader :pa, :submission_params
+    attr_reader :pa, :submission_params, :errors
 
     delegate :user, to: :pa
 
     def initialize(person_application:)
       @pa = person_application
+      @errors = []
       build_submission_params
     end
 
@@ -36,16 +37,27 @@ module PersonApplications
         pa.update(submitted_at: Time.current, external_id: response.data.id)
       else
         pa.update(submitted_at: Time.current)
+        errors << "Received Treasury error: #{response.data.to_h.to_json}"
         raise ::Treasury::Errors::PersonApplicationError.new(response.data.to_h)
+      end
+    ensure
+      if errors.present?
+        ErrorLog.create(
+          data: errors,
+          location: "#{self.class}#process",
+          message:
+            "Encountered errors while submitting PersonApplication for User ##{user.id}"
+        )
       end
     end
 
     def valid_for_submission?
-      @errors = []
       REQUIRED_FIELDS.map do |field|
-        @errors << field if submission_params[field].in?([nil, '', {}])
+        if submission_params[field].in?([nil, '', {}])
+          errors << "#{field} must be present"
+        end
       end
-      !@errors.present?
+      !errors.present?
     end
 
     def build_submission_params
