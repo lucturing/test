@@ -68,8 +68,8 @@ module FboMigration
         from_account.team.update!(name: 'Old Account')
       end
 
-      def error_message(e = nil)
-        "Unable to schedule transfer for #{cents_to_dollars_string funding_calculator.total_to_transfer}"
+      def error_message(e)
+        "Unable to schedule transfer for #{cents_to_dollars_string funding_calculator.total_to_transfer}. #{e}"
       end
 
       def schedule_balance_transfer
