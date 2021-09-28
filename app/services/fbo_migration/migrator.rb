@@ -41,6 +41,7 @@ module FboMigration
             from_account: miser_account
           )
         when LIMIT_OLD_TEAM
+          rename_old_team
           FboMigration::Migrators::EnsureTeamLimited.new(
             user: user,
             from_account: miser_account,
@@ -92,8 +93,11 @@ module FboMigration
       end
     end
 
+    def new_team
+      @new_team ||= miser_account.team.migrated_to
+    end
+
     def send_checklist_emails
-      new_team = miser_account.team.migrated_to
       return if new_team.blank?
 
       new_team.members.map do |user|
@@ -121,6 +125,10 @@ module FboMigration
       rescue ActiveRecord::RecordNotUnique
         false
       end
+    end
+
+    def rename_old_team
+      new_team&.update(name: 'Old Account')
     end
   end
 end

@@ -1,10 +1,11 @@
 module Goals
   class Archiver
-    attr_reader :goal, :user, :xfer
+    attr_reader :goal, :user, :xfer, :skip_notifications
 
-    def initialize(goal:, user:)
+    def initialize(goal:, user:, skip_notifications: false)
       @goal = goal
       @user = user
+      @skip_notifications = skip_notifications
     end
 
     def process
@@ -21,22 +22,29 @@ module Goals
     end
 
     def primary_account
-      return @primary_account if @primary_account
-      ids = goal.users.map(&:accounts).flatten.map(&:id).uniq
-      @primary_account = Account.where(id: ids).first
+      @primary_account ||= goal.account
     end
 
     def cancel_pending_transfers
-      Transfer.where(from: goal).or(Transfer.where(to: goal)).unprocessed
-        .map { |xfer| xfer.cancel!(by_user: user) }
+      Transfer
+        .where(from: goal)
+        .or(Transfer.where(to: goal))
+        .unprocessed
+        .map do |xfer|
+          xfer.skip_notifications = skip_notifications
+          xfer.cancel!(by_user: user)
+        end
     end
 
     def cancel_recurring_transfers
-      RecurringTransfer.where(from: goal).or(RecurringTransfer.where(to: goal))
-        .active.map do |rt|
-        RecurringTransfers::Destroyer.new(recurring_transfer: rt, user: user)
-          .process
-      end
+      RecurringTransfer
+        .where(from: goal)
+        .or(RecurringTransfer.where(to: goal))
+        .active
+        .map do |rt|
+          RecurringTransfers::Destroyer.new(recurring_transfer: rt, user: user)
+            .process
+        end
     end
 
     def transfer_funds_to_checking
@@ -47,7 +55,8 @@ module Goals
           creator: user,
           from: goal,
           to: primary_account,
-          service: 'standard'
+          service: 'standard',
+          skip_notifications: skip_notifications
         )
       Transfers::Processor.new(transfer: xfer).process
     end
