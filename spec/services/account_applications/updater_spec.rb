@@ -316,12 +316,12 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
         end
 
         it 'notifies the SRE escalation' do
-          expect(Canary::Escalations::Sre).to receive(:notify).with(
-            "AccountApplication #{
-              account_application.id
-            } in manual review (user notifications are skipped)",
-            { account_application_id: account_application.id }
-          )
+          # expect(Canary::Escalations::Sre).to receive(:notify).with(
+          #   "AccountApplication #{
+          #     account_application.id
+          #   } in manual review (user notifications are skipped)",
+          #   { account_application_id: account_application.id }
+          # )
           subject.process
         end
       end
