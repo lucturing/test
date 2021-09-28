@@ -77,7 +77,8 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
               },
               tin: user.profile.ssn_token,
               userdata: {
-                user_id: user.id
+                user_id: user.id,
+                ip_address: nil
               }
             },
             proxy: true

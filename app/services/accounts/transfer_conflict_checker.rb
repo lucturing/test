@@ -28,7 +28,7 @@ module Accounts
     end
 
     def check_for_conflicts
-      if @obj.internal_book? || @obj.external_book? || @obj.bypass_ach_limit
+      if @obj.internal_book? || @obj.external_book? || @obj.bypass_ach_limit?
         return
       end
       period = 'day'
