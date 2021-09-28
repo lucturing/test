@@ -6,6 +6,93 @@ RSpec.describe Transfers::BatchSetup do
   let(:goal) { create(:goal, creator: user, account: account) }
   let(:cp) { create(:counterparty, account: account, creator: user) }
 
+  describe '.enqueue_sameday_batch' do
+    let(:wire_cp) do
+      create(:counterparty, :wire, account: account, creator: user)
+    end
+
+    let!(:already_processed) do
+      create(
+        :transfer,
+        from: cp,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        service: 'sameday',
+        status: 'processing',
+        process_on: 1.day.ago,
+        processed_at: 1.day.ago
+      )
+    end
+
+    let!(:unprocessed_ach) do
+      create(
+        :transfer,
+        from: cp,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        service: 'sameday',
+        status: 'hold',
+        process_on: Date.current,
+        processed_at: nil
+      )
+    end
+
+    let!(:unprocessed_wire) do
+      create(
+        :transfer,
+        from: account,
+        to: wire_cp,
+        creator: user,
+        amount_in_cents: 10_000,
+        service: 'sameday',
+        status: 'hold',
+        process_on: Date.current,
+        processed_at: nil
+      )
+    end
+
+    let!(:canceled_unprocessed_ach) do
+      create(
+        :transfer,
+        from: cp,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        service: 'sameday',
+        status: 'canceled',
+        process_on: Date.current,
+        processed_at: nil,
+        canceled_at: 1.day.ago
+      )
+    end
+
+    let!(:canceled_unprocessed_wire) do
+      create(
+        :transfer,
+        from: account,
+        to: wire_cp,
+        creator: user,
+        amount_in_cents: 10_000,
+        service: 'sameday',
+        status: 'canceled',
+        process_on: Date.current,
+        processed_at: nil,
+        canceled_at: 1.day.ago
+      )
+    end
+
+    it 'includes unprocessed uncanceled sameday or wire xfers where process_on is today or earlier' do
+      [unprocessed_ach, unprocessed_wire].each do |xfer|
+        expect(Transfers::SubmittalJob).to receive(:perform_later).with(
+          transfer_id: xfer.id
+        )
+      end
+      described_class.enqueue_sameday_batch
+    end
+  end
+
   describe '.enqueue_status_checks' do
     let(:external_xfer) do
       create(

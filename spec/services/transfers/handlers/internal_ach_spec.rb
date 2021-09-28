@@ -16,7 +16,8 @@ RSpec.describe Transfers::Handlers::InternalAch, :include_vault_client do
       to: to,
       creator: user,
       amount_in_cents: 10_000,
-      process_on: Date.current
+      process_on: Date.current,
+      service: 'sameday'
     )
   end
 

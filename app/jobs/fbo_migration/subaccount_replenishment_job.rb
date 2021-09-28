@@ -3,21 +3,18 @@ module FboMigration
     queue_as :low
     sidekiq_options retry: false
 
-    def perform(tx_id:, retry_later: true)
+    def perform(tx_id:, retriable: false)
       @tx = Tran.find(tx_id)
       @account = tx.account
       if account.funding_transfer.blank? || account.funding_transfer_completed?
         return
       end
 
-      if retry_later
+      if retriable
         if account_balance_sufficent_for_replenishment?
           process_tx
         else
-          self
-            .class
-            .set(wait: 5.minutes)
-            .perform_later(tx_id: tx_id, retry_later: false)
+          self.class.set(wait: 5.minutes).perform_later(tx_id: tx_id)
         end
       else
         process_tx

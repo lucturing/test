@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_27_030452) do
+ActiveRecord::Schema.define(version: 2021_09_27_195209) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -770,6 +770,7 @@ ActiveRecord::Schema.define(version: 2021_09_27_030452) do
     t.string "bank_postal_code"
     t.string "plaid_client"
     t.boolean "plaid_link_offline", default: false, null: false
+    t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
     t.index ["context"], name: "index_counterparties_on_context"
@@ -1829,6 +1830,7 @@ ActiveRecord::Schema.define(version: 2021_09_27_030452) do
     t.string "two_factor_code"
     t.datetime "two_factor_code_issued_at"
     t.integer "failed_two_factor_code_count", default: 0
+    t.string "last_ip"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"

@@ -49,13 +49,13 @@ RSpec.describe FboMigration::SubaccountReplenishmentJob,
       subject.perform(tx_id: tx.id)
     end
 
-    context 'retry_later is false' do
+    context 'retriable is false' do
       it 'calls the funds transfer completion handler' do
         expect(FboMigration::FundsTransferCompletionHandler).to receive(:new)
           .with(tx: tx)
           .and_return(handler)
 
-        subject.perform(tx_id: tx.id, retry_later: false)
+        subject.perform(tx_id: tx.id, retriable: false)
       end
     end
   end
@@ -69,26 +69,23 @@ RSpec.describe FboMigration::SubaccountReplenishmentJob,
       expect(described_class).to receive(:set)
         .with(wait: 5.minutes)
         .and_return(job_double)
-      expect(job_double).to receive(:perform_later).with(
-        tx_id: tx.id,
-        retry_later: false
-      )
+      expect(job_double).to receive(:perform_later).with(tx_id: tx.id)
 
-      subject.perform(tx_id: tx.id)
+      subject.perform(tx_id: tx.id, retriable: true)
     end
 
     it 'does not call the funds transfer completion handler' do
       expect(FboMigration::FundsTransferCompletionHandler).to_not receive(:new)
-      subject.perform(tx_id: tx.id)
+      subject.perform(tx_id: tx.id, retriable: true)
     end
 
-    context 'retry_later is false' do
+    context 'retriable is false' do
       it 'calls the funds transfer completion handler' do
         expect(FboMigration::FundsTransferCompletionHandler).to receive(:new)
           .with(tx: tx)
           .and_return(handler)
 
-        subject.perform(tx_id: tx.id, retry_later: false)
+        subject.perform(tx_id: tx.id, retriable: false)
       end
     end
   end
@@ -108,12 +105,12 @@ RSpec.describe FboMigration::SubaccountReplenishmentJob,
       subject.perform(tx_id: tx.id)
     end
 
-    context 'retry_later is false' do
+    context 'retriable is false' do
       it 'does not call the funds transfer completion handler' do
         expect(FboMigration::FundsTransferCompletionHandler).to_not(
           receive(:new)
         )
-        subject.perform(tx_id: tx.id, retry_later: false)
+        subject.perform(tx_id: tx.id, retriable: false)
       end
     end
   end
@@ -134,12 +131,12 @@ RSpec.describe FboMigration::SubaccountReplenishmentJob,
       subject.perform(tx_id: tx.id)
     end
 
-    context 'retry_later is false' do
+    context 'retriable is false' do
       it 'does not call the funds transfer completion handler' do
         expect(FboMigration::FundsTransferCompletionHandler).to_not(
           receive(:new)
         )
-        subject.perform(tx_id: tx.id, retry_later: false)
+        subject.perform(tx_id: tx.id, retriable: false)
       end
     end
   end

@@ -147,13 +147,16 @@ module Transferrable
       is_for
     end
 
+    # 🚨 This is the opposite of what you think!! 🚨
+    # Direction means "what am I doing to the `to` field."
+    # For directions that make sense on UIs and to humans, use Transfer#account_direction
     def direction
       return 'credit' if to_type == 'Counterparty'
       return 'debit' if from_type == 'Counterparty'
 
       if from.is_a?(Account) && to.is_a?(Account) &&
            from.bank_client != to.bank_client
-        return from.id == account.id ? 'debit' : 'credit'
+        return from.id == account.id ? 'credit' : 'debit'
       end
 
       if from_type == 'Account' && to.is_a?(Subaccount)

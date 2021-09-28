@@ -49,6 +49,7 @@
 # Indexes
 #
 #  index_counterparties_on_account_id                     (account_id)
+#  index_counterparties_on_account_id_and_context         (account_id,context) UNIQUE
 #  index_counterparties_on_archived_tp_id                 (archived_tp_id)
 #  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
@@ -84,6 +85,7 @@ class Counterparty < ApplicationRecord
             .where.not(plaid_access_token: nil)
         }
   scope :plaid, -> { where.not(plaid_access_token: nil) }
+  scope :wire, -> { where(payment_method: 'wire') }
   after_save :update_funding_options
   before_save :normalize_email
 
