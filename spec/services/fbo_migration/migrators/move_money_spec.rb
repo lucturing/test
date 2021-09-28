@@ -131,6 +131,11 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
         .and_return(funding_calculator)
     end
 
+    it 'closes out goals' do
+      # Old goals where balance > $0
+      expect { subject.process }.to change { Transfer.zeta_book.count }.by(2)
+    end
+
     it 'moves the correct amount of money to the new account',
        :aggregate_failures do
       expect { subject.process }.to change { Transfer.zeta_ach.count }.by(1)
@@ -197,8 +202,8 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
         )
       end
 
-      it 'does not make a transfer' do
-        expect { subject.process }.to_not change { Transfer.count }
+      it 'does not make an account-to-account transfer' do
+        expect { subject.process }.to_not change { Transfer.zeta_ach.count }
         expect(ErrorLog.all).to be_blank
       end
 
@@ -215,7 +220,7 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
       let_it_be(:fbo_account) { create :account }
 
       it 'records the error', :aggregate_failures do
-        expect { subject.process }.to_not change { Transfer.count }
+        expect { subject.process }.to_not change { Transfer.zeta_ach.count }
         expect(ErrorLog.last).to have_attributes(
           location: "#{described_class.name}#process",
           message: 'Unable to schedule transfer for $12,345.67',

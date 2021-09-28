@@ -9,9 +9,10 @@ module FboMigration
       def process
         RedisMutex.with_lock(key) do
           update_fbo_migration do
-            schedule_balance_transfer unless money_already_moved?
-            archive_old_bills
+            return if money_already_moved?
             archive_old_subaccounts
+            schedule_balance_transfer
+            archive_old_bills
             ensure_team_limited
           end
         end
@@ -51,7 +52,11 @@ module FboMigration
           .joins(:object_migration_to)
           .active
           .map do |goal|
-            goal.update!(archived_at: Time.current, archiver: goal.creator)
+            Goals::Archiver.new(
+              goal: goal,
+              user: goal.creator,
+              skip_notifications: true
+            ).process
           end
       end
 

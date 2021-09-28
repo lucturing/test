@@ -56,7 +56,7 @@ module Transfers
     end
 
     def notify_user_of_cancellation(nsf: false)
-      if transfer.creator.is_a?(User)
+      if transfer.creator.is_a?(User) && !transfer.skip_notifications
         ActivityEvent.create(
           user: transfer.creator,
           event:
