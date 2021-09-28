@@ -52,7 +52,11 @@ RSpec.describe Activity::PaySomeone::Error do
         let(:title) { '⚠️ Alert: Your check payment had an error' }
         let(:body) { 'Tap for more details' }
         let(:meta) do
-          event.meta.merge(alert_id: alert.id, grouping: 'pay_someone')
+          event.meta.merge(
+            alert_id: alert.id,
+            grouping: 'pay_someone',
+            team_id: user_team.id
+          )
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }
@@ -88,7 +92,11 @@ RSpec.describe Activity::PaySomeone::Error do
         let(:title) { '⚠️ Alert: Your ACH payment had an error' }
         let(:body) { 'Tap for more details' }
         let(:meta) do
-          event.meta.merge(alert_id: alert.id, grouping: 'pay_someone')
+          event.meta.merge(
+            alert_id: alert.id,
+            grouping: 'pay_someone',
+            team_id: user_team.id
+          )
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }

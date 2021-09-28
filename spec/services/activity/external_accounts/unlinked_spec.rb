@@ -2,13 +2,14 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::ExternalAccounts::Unlinked do
-  let!(:user) { create(:user, :with_account) }
-  let(:team) { create(:team, users: [user]) }
+  let!(:account) { create(:account, team: create(:team)) }
+  let!(:user) { account.users.first }
+
   let(:external_account) do
     create :external_account,
            name: 'Awesome',
            creator_id: user.id,
-           account: user.main_account
+           account: account
   end
 
   let(:event) do
@@ -40,7 +41,13 @@ RSpec.describe Activity::ExternalAccounts::Unlinked do
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { '⚠️ Alert: Your credit card is unlinked.' }
       let(:body) { 'Tap for more details' }
-      let(:meta) { event.meta.merge(alert_id: alert.id, grouping: 'bills') }
+      let(:meta) do
+        event.meta.merge(
+          alert_id: alert.id,
+          grouping: 'bills',
+          team_id: account.team.id
+        )
+      end
       let(:priority) { 'high' }
       let(:no_rollup) { true }
     end
