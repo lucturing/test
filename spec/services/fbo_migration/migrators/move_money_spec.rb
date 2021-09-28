@@ -223,7 +223,8 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
         expect { subject.process }.to_not change { Transfer.zeta_ach.count }
         expect(ErrorLog.last).to have_attributes(
           location: "#{described_class.name}#process",
-          message: 'Unable to schedule transfer for $12,345.67',
+          message:
+            'Unable to schedule transfer for $12,345.67. [{:field=>"to_id", :error=>"could not be found"}]',
           data: {
             user_id: user.id,
             from_account_id: miser_account.id,
