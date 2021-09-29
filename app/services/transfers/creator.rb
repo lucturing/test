@@ -42,8 +42,10 @@ module Transfers
             )
         )
       @obj.ensure_provider_and_limit
-      Rails.logger.debug('HERE')
-      Rails.logger.debug(@obj.inspect)
+      if @obj.zeta_ach?
+        @obj.bypass_ach_limit = true
+        @obj.service = 'sameday'
+      end
       @obj.account = @obj.account || @obj.involved_account
     end
 
