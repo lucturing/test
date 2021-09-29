@@ -9,10 +9,6 @@ module Activity
         @transaction ||= Tran.find(meta['id'])
       end
 
-      def account
-        @account ||= Account.find_by(id: meta['account_id'])
-      end
-
       def process
         if user.push_new_charges
           PushNotifications::Creator.new(
@@ -21,7 +17,10 @@ module Activity
             body: body,
             event: EVENT,
             meta:
-              meta.merge(grouping: 'transaction', team_id: account&.team&.id),
+              meta.merge(
+                grouping: 'transaction',
+                team_id: transaction.account&.team&.id
+              ),
             no_rollup: true,
             priority: 'high'
           ).create
@@ -30,7 +29,7 @@ module Activity
         if user.push_balance_updates
           ::CategoryTrackings::Tracker.new(
             user: user,
-            account: account,
+            account: transaction.account,
             category: transaction.category
           ).process
         end

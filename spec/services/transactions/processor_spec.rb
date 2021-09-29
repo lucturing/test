@@ -2,8 +2,8 @@ require 'rails_helper'
 
 RSpec.describe Transactions::Processor do
   include ActiveJob::TestHelper
-
-  let(:account) { create(:account) }
+  let(:team) { create(:team) }
+  let(:account) { create(:account, team: team) }
   let!(:user) { account.users.first }
   let!(:partner) { account.users.last }
   let!(:relationship) do

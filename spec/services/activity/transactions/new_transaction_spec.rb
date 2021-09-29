@@ -65,7 +65,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
           'account_id' => account.id,
           'owner' => 'me',
           :grouping => 'transaction',
-          :team_id => account&.team&.id
+          :team_id => account.team.id
         }
       ).and_return creator
       subject.process
