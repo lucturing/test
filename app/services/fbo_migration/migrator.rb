@@ -128,7 +128,7 @@ module FboMigration
     end
 
     def rename_old_team
-      new_team&.update(name: 'Old Account')
+      new_team&.migrated_from&.update(name: 'Old Account')
     end
   end
 end
