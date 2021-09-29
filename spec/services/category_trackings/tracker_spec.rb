@@ -14,7 +14,9 @@ RSpec.describe CategoryTrackings::Tracker do
 
   let(:category) { transaction.category }
 
-  let(:subject) { described_class.new(user: user, category: category) }
+  let(:subject) do
+    described_class.new(user: user, category: category, account: account)
+  end
 
   before { user.update(features: %w[category_threshold_notif]) }
 

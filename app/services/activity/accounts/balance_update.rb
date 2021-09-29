@@ -40,7 +40,7 @@ module Activity
                 cents_to_dollars(meta['balance'])
               }.",
             event: EVENT,
-            meta: meta.merge(grouping: 'overview', team_id: account.team.id),
+            meta: meta.merge(grouping: 'overview', team_id: account.team&.id),
             no_rollup: true,
             priority: 'high'
           ).create

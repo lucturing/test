@@ -10,7 +10,7 @@ module Activity
       end
 
       def account
-        @account ||= user.accounts.find_by(id: meta['id'])
+        @account ||= user.accounts.find_by(id: meta['account_id'])
       end
 
       def process
@@ -37,7 +37,7 @@ module Activity
                   grouping: 'transaction',
                   search: tracking.category.hashtag,
                   alert_id: alert.id,
-                  team_id: account.team.id
+                  team_id: account&.team&.id
                 ),
             no_rollup: true
           ).create

@@ -35,7 +35,8 @@ RSpec.describe Activity::CategoryTrackings::ThresholdWarning do
       meta: {
         id: category_tracking.id,
         perc: 82,
-        amount_in_cents: transaction.amount_in_cents
+        amount_in_cents: transaction.amount_in_cents,
+        account_id: account.id
       }
     )
   end
@@ -76,6 +77,7 @@ RSpec.describe Activity::CategoryTrackings::ThresholdWarning do
         meta: {
           'perc' => 82,
           'amount_in_cents' => transaction.amount_in_cents,
+          'account_id' => account.id,
           :search => category.hashtag,
           :grouping => 'transaction',
           :alert_id => a_kind_of(Integer),
@@ -98,7 +100,8 @@ RSpec.describe Activity::CategoryTrackings::ThresholdWarning do
           'id' => category_tracking.id,
           'perc' => 82,
           'amount_in_cents' => transaction.amount_in_cents,
-          'grouping' => 'overview'
+          'grouping' => 'overview',
+          'account_id' => account.id
         }
       )
       expect(alert.expires_at).to_not eq nil

@@ -62,7 +62,7 @@ module CategoryTrackings
             event: Activity::CategoryTrackings::ThresholdWarning::EVENT,
             meta: {
               id: weekly_tracking.id,
-              account_id: account.id,
+              account_id: account&.id,
               perc: perc, # sign flip again as clients expect debits to be negative
               amount_in_cents: amount * -1,
               scope: weekly_tracking.scope
@@ -96,6 +96,7 @@ module CategoryTrackings
             event: Activity::CategoryTrackings::ThresholdWarning::EVENT,
             meta: {
               id: monthly_tracking.id,
+              account_id: account&.id,
               perc: perc, # sign flip again as clients expect debits to be negative
               amount_in_cents: amount * -1,
               scope: monthly_tracking.scope

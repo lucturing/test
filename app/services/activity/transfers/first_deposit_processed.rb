@@ -31,7 +31,7 @@ module Activity
               meta.merge(
                 grouping: 'transfers',
                 alert_id: alert.id,
-                team_id: account.team.id
+                team_id: account.team&.id
               ),
             no_rollup: true,
             priority: 'high'

@@ -11,7 +11,7 @@ RSpec.describe Activity::Accounts::Approved do
   end
 
   let!(:team) { create(:team) }
-  let!(:account) { create(:account, team: team) }
+  let!(:account) { create(:account, team: team, owners: [user, partner]) }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
 
   let(:event) do
