@@ -25,6 +25,7 @@ module Accounts
     def update_snapshot
       query_upstream_data unless data
       if data && data.to_h.has_key?(:available_balance)
+        # gotta have a safety check against TP/Miser mistakes
         unless data.available_balance != nil && data.current_balance != nil
           return
         end
