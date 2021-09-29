@@ -47,7 +47,8 @@ RSpec.describe PersonApplications::Submitter, :include_vault_client do
               },
               tin: user.profile.ssn_token,
               userdata: {
-                user_id: user.id
+                user_id: user.id,
+                ip_address: nil
               }
             },
             proxy: true
@@ -93,7 +94,8 @@ RSpec.describe PersonApplications::Submitter, :include_vault_client do
                 },
                 tin: '123456789',
                 userdata: {
-                  user_id: user.id
+                  user_id: user.id,
+                  ip_address: nil
                 }
               },
               proxy: false
@@ -107,6 +109,68 @@ RSpec.describe PersonApplications::Submitter, :include_vault_client do
   end
 
   describe '#process' do
-    pending
+    context 'when required fields are missing' do
+      before do
+        profile.update!(
+          date_of_birth: nil,
+          ssn: nil,
+          ssn_token: 'tkn_0hithere123',
+          ssn_last_4: '4321',
+          city: 'Bozzzeman',
+          state: 'Montana',
+          street_address_1: 'Meow St',
+          zipcode: '10101'
+        )
+      end
+
+      it 'does not submit the application' do
+        expect { subject.process }.to_not change { PersonApplication.count }
+      end
+
+      it 'populates errors' do
+        subject.process
+        expect(subject.errors).to eq ['date_of_birth must be present']
+      end
+    end
+  end
+
+  context 'when a TP error is encountered' do
+    before do
+      profile.update!(
+        date_of_birth: '2021-01-01',
+        ssn: nil,
+        ssn_token: 'tkn_0hithere123',
+        ssn_last_4: '4321',
+        city: 'Bozzzeman',
+        state: 'Montana',
+        street_address_1: 'Meow St',
+        zipcode: '10101'
+      )
+    end
+
+    before do
+      expect(vault_client.person_application_api).to receive(:create)
+        .and_return(
+        Vault::Responses::TreasuryPrime.new(
+          OpenStruct.new(
+            status: 500,
+            body: { errors: 'who can say really' }.to_json
+          )
+        )
+      )
+    end
+
+    it 'populates errors' do
+      expect { subject.process }.to raise_error(
+        Treasury::Errors::PersonApplicationError,
+        { errors: 'who can say really' }.to_s
+      )
+      expect(ErrorLog.last).to have_attributes(
+        data: ['Received Treasury error: {"errors":"who can say really"}'],
+        location: "#{described_class}#process",
+        message:
+          "Encountered errors while submitting PersonApplication for User ##{user.id}"
+      )
+    end
   end
 end

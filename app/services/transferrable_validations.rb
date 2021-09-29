@@ -94,13 +94,25 @@ module TransferrableValidations
         error: 'must be a positive integer'
       }
     elsif subject_to_transfer_limit?
-      if amount_in_cents > obj.daily_transfer_limit
+      checkable_date =
+        if @obj.respond_to?(:process_on)
+          @obj.process_on
+        else
+          @obj.schedule_calc.list.first
+        end
+      limit_results =
+        Limits::Checker.new(
+          from: @obj.from,
+          to: @obj.to,
+          limit_type: @obj.limit_type,
+          amount_in_cents: @obj.amount_in_cents,
+          date: checkable_date
+        )
+      if limit_results.errors.present?
         @errors << {
           field: 'amount_in_cents',
           error:
-            "This transfer will exceed your $#{
-              cents_to_dollars obj.daily_transfer_limit
-            } daily limit. Change the send date or lower the amount."
+            'This transfer will exceed your limit. Either edit the amount or move it to another day.'
         }
       end
     end
@@ -120,13 +132,13 @@ module TransferrableValidations
   end
 
   def validate_conflicts
+    return unless subject_to_transfer_limit?
+    obj.ensure_provider_and_limit unless obj.provider
+    return unless obj.limit_type
     checker = Accounts::TransferConflictChecker.new(obj: obj)
     return true if checker.valid?
     first_conflict = checker.conflicts[0]
-    @errors << {
-      field: 'amount_in_cents',
-      error: checker.error_message_for_response
-    }
+    @errors << { field: 'amount_in_cents', error: first_conflict.values.first }
   end
 
   def subject_to_transfer_limit?

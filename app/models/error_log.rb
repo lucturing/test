@@ -4,6 +4,7 @@
 #
 #  id          :bigint           not null, primary key
 #  data        :jsonb            not null
+#  escalation  :string           default("none"), not null
 #  location    :string
 #  message     :text             not null
 #  no_notify   :boolean          default(FALSE)
@@ -19,6 +20,7 @@
 #  index_error_logs_on_source_id_and_source_type  (source_id,source_type)
 #
 class ErrorLog < ApplicationRecord
+  SRE_ESCALATION = 'sre'
   belongs_to :source, polymorphic: true, optional: true
 
   after_create :notify_admin

@@ -34,6 +34,7 @@
 #  possible_close_date            :date
 #  product_code                   :string           default("personal_checking"), not null
 #  risk_score                     :string           default("standard"), not null
+#  risk_score_admin_override      :boolean          default(FALSE), not null
 #  status                         :string           not null
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
@@ -66,6 +67,7 @@
 
 class Account < ApplicationRecord
   include Migratable
+  include FraudLimitable
 
   ######################
   #### ASSOCIATIONS ####
@@ -101,7 +103,6 @@ class Account < ApplicationRecord
   has_many :card_issue_records
   has_many :possible_trans
   has_many :api_client_trackings, as: :source
-  has_many :limit_restrictions, as: :limited_object
   has_many :fbo_pending_migrations
 
   ###################
@@ -162,6 +163,16 @@ class Account < ApplicationRecord
 
   def user_ids
     users.map(&:id)
+  end
+
+  ## Risk ##
+
+  RISK_SCORES = %w[standard low]
+
+  RISK_SCORES.map do |r|
+    define_method "#{r}_risk?" do
+      risk_score == r
+    end
   end
 
   ## Bank Related ##
@@ -368,13 +379,6 @@ class Account < ApplicationRecord
   end
 
   def update_from_tp
-    if tp_data&.status && tp_data.account_number.present?
-      self.mask = tp_data.account_number.last(4) if tp_data.account_number
-      self.status = tp_data.status if tp_data.status
-      self.tp_funded = tp_data.funded if tp_data.funded != nil
-      self.tp_locked = tp_data.locked if tp_data.locked != nil
-      self.save
-    end
     Accounts::Updater.new(account: self).process(force_refresh: true)
   end
 

@@ -2,17 +2,27 @@ module Transferrable
   extend ActiveSupport::Concern
 
   included do
-    ZETA_BOOK_KEY = 'zeta_book' unless defined?(ZETA_BOOK_KEY)
-    ZETA_ACH_KEY = 'zeta_ach' unless defined?(ZETA_ACH_KEY)
-    BOOK_KEY = 'book' unless defined?(BOOK_KEY)
+    PROCESSABLE_TYPES = %w[
+      Subaccount
+      Goal
+      Counterparty
+      Account
+      InternalAccount
+    ] unless defined?(PROCESSABLE_TYPES)
     ACH_KEY = 'ach' unless defined?(ACH_KEY)
-    WIRE_KEY = 'wire' unless defined?(WIRE_KEY)
+    BOOK_KEY = LimitRestriction::BOOK_KEY unless defined?(BOOK_KEY)
+    WIRE_KEY = LimitRestriction::WIRE_KEY unless defined?(WIRE_KEY)
+    ZETA_ACH_KEY = LimitRestriction::ZETA_ACH_KEY unless defined?(ZETA_ACH_KEY)
+    ZETA_BOOK_KEY = LimitRestriction::ZETA_BOOK_KEY unless defined?(
+      ZETA_BOOK_KEY
+    )
+
     PROVIDERS = [
-      ZETA_BOOK_KEY,
-      ZETA_ACH_KEY,
-      BOOK_KEY,
       ACH_KEY,
-      WIRE_KEY
+      BOOK_KEY,
+      WIRE_KEY,
+      ZETA_BOOK_KEY,
+      ZETA_ACH_KEY
     ] unless defined?(PROVIDERS)
 
     belongs_to :from, polymorphic: true
@@ -30,31 +40,69 @@ module Transferrable
     validates :amount_in_cents, numericality: { greater_than_or_equal_to: 0 }
 
     before_create :ensure_account_id_is_set
-    before_validation :ensure_provider_is_set
+    before_validation :ensure_provider_and_limit
 
     PROVIDERS.map do |provider|
       scope provider.to_sym, -> { where(provider: provider) }
     end
 
-    def ensure_provider_is_set
+    def ensure_provider_and_limit
+      set_provider
+      set_limit_type
+    end
+
+    def set_provider
       derived_provider = Transfers::ProviderDeriver.which_for(self)
-      if provider && provider == derived_provider
-        return true
+      if derived_provider == 'unknown'
+        self.provider = derived_provider
+        ErrorLog.create(
+          location: "#{self.class}#ensure_provider_and_limit",
+          message: "Transfer #{id} is cannot determine its provider",
+          data: {
+            id: id,
+            provider: provider,
+            derived_provider: derived_provider,
+            from_id: from_id,
+            from_type: from_type,
+            to_id: to_id,
+            to_type: to_type
+          },
+          source: persisted? ? self : nil
+        )
+      elsif provider && provider == derived_provider
+        # continue
       elsif provider && provider != derived_provider
         unless ENV['SERVER_ENV'] == 'preprod'
-          ErrorLog.create(
-            location: "#{self.class}#ensure_provider_is_set",
-            message: "Transfer #{id} is trying to change providers",
-            data: {
-              id: id,
-              provider: provider,
-              derived_provider: derived_provider
-            },
-            source: self
-          )
+          if persisted?
+            ErrorLog.create(
+              location: "#{self.class}#ensure_provider_and_limit",
+              message: "Transfer #{id} is trying to change providers",
+              data: {
+                id: id,
+                provider: provider,
+                derived_provider: derived_provider
+              },
+              source: self
+            )
+          end
         end
       else
         self.provider = derived_provider
+        self.service = 'sameday' if provider == 'wire' || provider == 'zeta_ach'
+      end
+    end
+
+    def set_limit_type
+      self.limit_type = Transfers::LimitTypeDeriver.which_for(self)
+      unless limit_type
+        ErrorLog.create(
+          location: "#{self.class}#ensure_provider_and_limit",
+          message: "Transfer #{id} could not set its limit type",
+          data: {
+            id: id
+          },
+          source: self
+        )
       end
     end
 
@@ -63,25 +111,16 @@ module Transferrable
       self.account_id = involved_account.id
     end
 
-    def daily_transfer_limit
-      return nil if internal_book?
-      if from_type == 'Counterparty'
-        Accounts::TransferVelocityComparator::CREDIT_LIMIT_IN_CENTS
-      else
-        Accounts::TransferVelocityComparator::DEBIT_LIMIT_IN_CENTS
-      end
-    end
-
     def involved_account
-      if from_type == 'Account' && to_type == 'Account'
+      if from.is_a?(Account) && to.is_a?(Account)
         from # this goes first - we always push from one account to another to avoid holds
-      elsif to_type == 'Account'
+      elsif to.is_a?(Account)
         to
-      elsif from_type == 'Account'
+      elsif from.is_a?(Account)
         from
-      elsif to.is_a? Subaccount
+      elsif to.is_a?(Subaccount)
         to.account
-      elsif from.is_a? Subaccount
+      elsif from.is_a?(Subaccount)
         from.account
       else
         nil
@@ -89,32 +128,32 @@ module Transferrable
     end
 
     def internal_book?
-      ensure_provider_is_set unless provider
+      ensure_provider_and_limit unless provider
       provider == ZETA_BOOK_KEY
     end
 
     def external_book?
-      ensure_provider_is_set unless provider
+      ensure_provider_and_limit unless provider
       provider == BOOK_KEY
     end
 
     def ach?
-      ensure_provider_is_set unless provider
+      ensure_provider_and_limit unless provider
       provider == ACH_KEY
     end
 
     def zeta_ach?
-      ensure_provider_is_set unless provider
+      ensure_provider_and_limit unless provider
       provider == ZETA_ACH_KEY
     end
 
     def wire?
-      ensure_provider_is_set unless provider
+      ensure_provider_and_limit unless provider
       provider == WIRE_KEY
     end
 
     def internal_ach?
-      ensure_provider_is_set unless provider
+      ensure_provider_and_limit unless provider
       provider == ZETA_ACH_KEY
     end
 
@@ -132,13 +171,16 @@ module Transferrable
       is_for
     end
 
+    # 🚨 This is the opposite of what you think!! 🚨
+    # Direction means "what am I doing to the `to` field."
+    # For directions that make sense on UIs and to humans, use Transfer#account_direction
     def direction
       return 'credit' if to_type == 'Counterparty'
       return 'debit' if from_type == 'Counterparty'
 
       if from.is_a?(Account) && to.is_a?(Account) &&
            from.bank_client != to.bank_client
-        return from.id == account.id ? 'debit' : 'credit'
+        return from.id == account.id ? 'credit' : 'debit'
       end
 
       if from_type == 'Account' && to.is_a?(Subaccount)

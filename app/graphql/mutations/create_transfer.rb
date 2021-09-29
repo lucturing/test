@@ -136,13 +136,18 @@ module Mutations
             errors: creator.errors.flatten
           }
         )
+        errors =
+          creator
+            .errors
+            .flatten
+            .reject do |e|
+              msg = e.with_indifferent_access['error']
+              !msg || msg&.include?('could not be found')
+            end
+
         OpenStruct.new(
           transfer: xfer.persisted? ? xfer.reload : xfer,
-          errors:
-            creator
-              .errors
-              .flatten
-              .map { |e| error_response(e[:field], e[:error]) }
+          errors: errors.map { |e| error_response(e[:field], e[:error]) }
         )
       end
     end

@@ -33,6 +33,8 @@
 #  nickname                       :string           default("Available to Spend"), not null
 #  possible_close_date            :date
 #  product_code                   :string           default("personal_checking"), not null
+#  risk_score                     :string           default("standard"), not null
+#  risk_score_admin_override      :boolean          default(FALSE), not null
 #  status                         :string           not null
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
@@ -59,6 +61,7 @@
 #  index_accounts_on_first_debited_at        (first_debited_at)
 #  index_accounts_on_first_transaction_at    (first_transaction_at)
 #  index_accounts_on_last_updated_at         (last_updated_at)
+#  index_accounts_on_risk_score              (risk_score)
 #  index_accounts_on_tp_id                   (tp_id) UNIQUE
 #
 
@@ -117,6 +120,25 @@ RSpec.describe Account, type: :model do
         account: account
       ).and_return es
       account.save
+    end
+
+    context 'expected limit restrictions' do
+      # Putting this test in here b/c its vital to system functionality.
+
+      before { account.save }
+
+      %w[ach_debit ach_credit mrdc wire].map do |t|
+        %w[day week month].map do |period|
+          it "has a limit restriction for #{t} for #{period}" do
+            expect(
+              account
+                .limit_restrictions
+                .where(period: period, limit_type: t)
+                .count
+            ).to eq 1
+          end
+        end
+      end
     end
   end
 

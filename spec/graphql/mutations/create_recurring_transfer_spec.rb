@@ -2,7 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::CreateRecurringTransfer do
-  let(:to) { create(:account) }
+  let(:to) { create(:account, :with_limits) }
   let!(:user) { to.users.first }
   let!(:from) { create(:counterparty, creator: user) }
   let(:ctx) { { current_user: user } }
@@ -43,16 +43,14 @@ describe Mutations::CreateRecurringTransfer do
     context 'with a logged in user' do
       it 'returns the expected recurring transfer if valid and persisted' do
         resp = subject.resolve(args)
+        expect(resp.errors).to be_empty
         expect(resp.recurring_transfer).to_not be_nil
         expect(resp.first_transfer).to eq resp.recurring_transfer.transfers
              .first
-        expect(resp.errors).to be_empty
       end
 
       it 'returns formatted errors if theyre present' do
-        args2 = args
-        args2[:day_one] = 32
-        resp = subject.resolve(args2)
+        resp = subject.resolve(args.merge(day_one: 32))
         expect(resp.recurring_transfer).to eq nil
         expect(resp.first_transfer).to eq nil
         expect(resp.errors).to eq [

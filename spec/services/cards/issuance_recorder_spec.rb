@@ -245,7 +245,7 @@ RSpec.describe Cards::IssuanceRecorder do
         expect(cir.user).to eq user
         expect(cir.account).to eq account
         expect(cir.idempotency_key).to eq Base64.encode64(
-             'card-issuance-abc123-0'
+             'card-issuance-abc123-1'
            )
       end
 
@@ -267,7 +267,7 @@ RSpec.describe Cards::IssuanceRecorder do
         expect(cir.user).to eq user
         expect(cir.account).to eq account
         expect(cir.idempotency_key).to eq Base64.encode64(
-             'card-issuance-abc123-1'
+             'card-issuance-abc123-2'
            )
       end
     end
@@ -302,7 +302,7 @@ RSpec.describe Cards::IssuanceRecorder do
         expect(cir.account).to eq account
         expect(
           cir.idempotency_key
-        ).to eq "card-issuance-#{virtual_card_product.id}-abc123-0"
+        ).to eq "card-issuance-#{virtual_card_product.id}-abc123-1"
       end
 
       it 'issues a new virtual card if the user already has one' do
@@ -321,7 +321,7 @@ RSpec.describe Cards::IssuanceRecorder do
         expect(cir.account).to eq account
         expect(
           cir.idempotency_key
-        ).to eq "card-issuance-#{virtual_card_product.id}-abc123-0"
+        ).to eq "card-issuance-#{virtual_card_product.id}-abc123-1"
       end
 
       it 'issues a new virtual card if the user already has one virtual and one physical' do
@@ -349,7 +349,7 @@ RSpec.describe Cards::IssuanceRecorder do
         expect(cir.account).to eq account
         expect(
           cir.idempotency_key
-        ).to eq "card-issuance-#{virtual_card_product.id}-abc123-0"
+        ).to eq "card-issuance-#{virtual_card_product.id}-abc123-1"
       end
     end
   end

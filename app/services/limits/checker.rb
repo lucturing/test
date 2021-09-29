@@ -1,0 +1,127 @@
+module Limits
+  class Checker
+    attr_reader :from, :to, :limit_type, :date, :amount_in_cents, :errors
+
+    def initialize(
+      from:,
+      to: nil,
+      limit_type:,
+      date: Date.current,
+      amount_in_cents:
+    )
+      @from = from
+      @to = to
+      @limit_type = limit_type
+      @amount_in_cents = amount_in_cents
+      @date = date
+      @errors = []
+      validate
+    end
+
+    def fake
+      return @fake if @fake
+      if limit_type.in?(%w[ach_credit ach_debit wire])
+        @fake =
+          Transfer.new(
+            from: from,
+            to: to,
+            amount_in_cents: amount_in_cents,
+            process_on: date
+          )
+        @fake.ensure_account_id_is_set
+        @fake.ensure_provider_and_limit
+      elsif limit_type == 'mrdc'
+        @fake =
+          CheckDeposit.new(
+            account: from,
+            amount_in_cents: amount_in_cents,
+            created_at: date
+          )
+      end
+      @fake
+    end
+
+    def validate
+      if limit_type.to_s.in?(LimitRestriction::LIMITED_LIMIT_TYPES)
+        send("validate_#{limit_type}")
+      else
+        @errors << { limit_type: 'Is not able to be checked' }
+      end
+    end
+
+    def velocity_obj
+      case limit_type
+      when 'wire'
+        Velocities::Wire
+      when 'mrdc'
+        Velocities::Mrdc
+      when 'ach_credit'
+        Velocities::AchCredit
+      when 'ach_debit'
+        Velocities::AchDebit
+      end.new(account: fake.account)
+    end
+
+    def validate_wire
+      issues =
+        velocity_obj.validate_amount(
+          amount_in_cents: fake.amount_in_cents,
+          process_on: fake.process_on
+        )
+      if issues.present?
+        @errors << {
+          amount_in_cents:
+            "Sorry, this is over your wire limit for #{nice_date}."
+        }
+      end
+    end
+
+    def validate_mrdc
+      issues =
+        velocity_obj.validate_amount(
+          amount_in_cents: fake.amount_in_cents,
+          process_on: fake.created_at.to_date
+        )
+      if issues.present?
+        @errors << {
+          amount_in_cents:
+            "Sorry, this is over your check deposit limit for #{nice_date}."
+        }
+      end
+    end
+
+    def validate_ach_credit
+      issues =
+        velocity_obj.validate_amount(
+          amount_in_cents: fake.amount_in_cents,
+          process_on: fake.process_on
+        )
+      if issues.present?
+        @errors << {
+          amount_in_cents:
+            "Sorry, this is over your outgoing transfer limit for #{nice_date}."
+        }
+      end
+    end
+
+    def validate_ach_debit
+      issues =
+        velocity_obj.validate_amount(
+          amount_in_cents: fake.amount_in_cents,
+          process_on: fake.process_on
+        )
+      if issues.present?
+        @errors << {
+          amount_in_cents:
+            "Sorry, this is over your incoming transfer limit for #{nice_date}."
+        }
+      end
+    end
+
+    private
+
+    def nice_date
+      @nice_date ||= date.strftime('%m/%d/%Y')
+    end
+  end
+end

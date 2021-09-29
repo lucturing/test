@@ -16,7 +16,8 @@ RSpec.describe Transfers::Handlers::InternalAch, :include_vault_client do
       to: to,
       creator: user,
       amount_in_cents: 10_000,
-      process_on: Date.current
+      process_on: Date.current,
+      service: 'sameday'
     )
   end
 
@@ -49,7 +50,7 @@ RSpec.describe Transfers::Handlers::InternalAch, :include_vault_client do
             counterparty_id:
               internal_counterparty.external_keys.miser.first.token,
             amount: '100.00',
-            direction: 'debit',
+            direction: 'credit',
             sec_code: Transfer::DEFAULT_SEC_CODE,
             service: 'sameday'
           }

@@ -28,6 +28,14 @@ module Accounts
     end
 
     def process(force_refresh:, balance_only: false)
+      tp_data = account.tp_data
+      if tp_data&.status && tp_data.account_number.present?
+        account.mask = tp_data.account_number.last(4) if tp_data.account_number
+        account.status = tp_data.status if tp_data.status
+        account.tp_funded = tp_data.funded if tp_data.funded != nil
+        account.tp_locked = tp_data.locked if tp_data.locked != nil
+        account.save
+      end
       update_balances(force_refresh: force_refresh)
 
       unless balance_only

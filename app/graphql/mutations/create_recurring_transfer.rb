@@ -4,7 +4,8 @@ module Mutations
 
     argument :amount_in_cents,
              Integer,
-             required: true, description: 'The amount to be transferred'
+             required: true,
+             description: 'The amount to be transferred'
     argument :frequency,
              Types::Enum::TransferFrequencyType,
              required: true,
@@ -81,7 +82,9 @@ module Mutations
         log_event(
           name: 'recurring-transfer-created',
           source: 'Mutations::CreateRecurringTransfer',
-          data: { id: creator.recurring_transfer.id }
+          data: {
+            id: creator.recurring_transfer.id
+          }
         )
         OpenStruct.new(
           recurring_transfer: creator.recurring_transfer,
@@ -93,15 +96,18 @@ module Mutations
         log_event(
           name: 'recurring-transfer-creation-failed',
           source: 'Mutations::CreateRecurringTransfer',
-          data: { errors: creator.errors.flatten }
+          data: {
+            errors: creator.errors.flatten
+          }
         )
         OpenStruct.new(
           recurring_transfer: nil,
           first_transfer: nil,
           errors:
-            creator.errors.flatten.map do |e|
-              error_response(e[:field], e[:error])
-            end
+            creator
+              .errors
+              .flatten
+              .map { |e| error_response(e[:field], e[:error]) }
         )
       end
     end

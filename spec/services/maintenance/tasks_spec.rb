@@ -240,6 +240,7 @@ RSpec.describe Maintenance::Tasks do
       expect(Users::HoldPeriodChangedJob).to receive(:perform_later)
       expect(Transfers::DepositNotifierJob).to receive(:perform_later)
       expect(Transactions::HoldReleaserJob).to receive(:perform_later)
+      expect(Accounts::RiskUpdaterJob).to receive(:perform_later)
       %w[
         check_deposits.stalled_checker
         check_deposits.failed_submit_checker

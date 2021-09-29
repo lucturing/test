@@ -41,8 +41,8 @@
 require 'rails_helper'
 
 RSpec.describe Card, type: :model do
-  let(:account) { create(:account) }
-  let(:card) { create(:card, account: account) }
+  let(:account) { create(:account, :fbo) }
+  let(:card) { create(:card, account: account, bank_client: 'fbo') }
 
   describe '#generate_limit_restriction' do
     let(:card) { build(:card) }
@@ -70,6 +70,23 @@ RSpec.describe Card, type: :model do
       expect(account).to receive(:instrument_update)
       expect(card).to receive(:instrument_account_update).and_call_original
       card.save
+    end
+  end
+
+  describe '#generate_limit_restriction' do
+    it 'does nothing if the card is from miser' do
+      card.update(bank_client: 'miser')
+      expect(Limits::Upserter).to_not receive(:new)
+      card.generate_limit_restriction
+    end
+
+    it 'calls the limit upserter' do
+      lu = Limits::Upserter.new(limited_object: card)
+      expect(lu).to receive(:process)
+      expect(Limits::Upserter).to receive(:new).with(
+        limited_object: card
+      ).and_return lu
+      card.generate_limit_restriction
     end
   end
 end

@@ -33,6 +33,8 @@
 #  nickname                       :string           default("Available to Spend"), not null
 #  possible_close_date            :date
 #  product_code                   :string           default("personal_checking"), not null
+#  risk_score                     :string           default("standard"), not null
+#  risk_score_admin_override      :boolean          default(FALSE), not null
 #  status                         :string           not null
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
@@ -59,6 +61,7 @@
 #  index_accounts_on_first_debited_at        (first_debited_at)
 #  index_accounts_on_first_transaction_at    (first_transaction_at)
 #  index_accounts_on_last_updated_at         (last_updated_at)
+#  index_accounts_on_risk_score              (risk_score)
 #  index_accounts_on_tp_id                   (tp_id) UNIQUE
 #
 
@@ -80,7 +83,19 @@ FactoryBot.define do
             physical_cards: true,
             virtual_cards: true,
             mrdc: false,
-            wires: true
+            wires: true,
+            standard_day_ach_debit_limit: 1_000_000,
+            standard_day_ach_credit_limit: 1_000_000,
+            standard_day_mrdc_limit: 0,
+            standard_day_wire_limit: 1_000_000,
+            standard_week_ach_debit_limit: 2_000_000,
+            standard_week_ach_credit_limit: 2_000_000,
+            standard_week_mrdc_limit: 0,
+            standard_week_wire_limit: 1_000_000,
+            standard_month_ach_debit_limit: 5_000_000,
+            standard_month_ach_credit_limit: 5_000_000,
+            standard_month_mrdc_limit: 0,
+            standard_month_wire_limit: 1_000_000
           )
         end
       end
@@ -117,6 +132,13 @@ FactoryBot.define do
       a.reload
     end
 
+    trait :with_limits do
+      after(:create) do |a|
+        Limits::Upserter.new(limited_object: a).process
+        a.reload
+      end
+    end
+
     trait :miser do
       bank_client { Vault::Client::TP_MISER_KEY }
 
@@ -130,7 +152,19 @@ FactoryBot.define do
               physical_cards: true,
               virtual_cards: false,
               mrdc: true,
-              wires: false
+              wires: false,
+              standard_day_ach_debit_limit: 1_000_000,
+              standard_day_ach_credit_limit: 1_000_000,
+              standard_day_mrdc_limit: 25_000_000,
+              standard_day_wire_limit: 1_000_000,
+              standard_week_ach_debit_limit: 1_000_000,
+              standard_week_ach_credit_limit: 1_000_000,
+              standard_week_mrdc_limit: 100_000_000,
+              standard_week_wire_limit: 1_000_000,
+              standard_month_ach_debit_limit: 1_000_000,
+              standard_month_ach_credit_limit: 1_000_000,
+              standard_month_mrdc_limit: 100_000_000,
+              standard_month_wire_limit: 1_000_000
             )
           end
         end

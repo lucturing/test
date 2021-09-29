@@ -82,7 +82,6 @@ describe Resolvers::MarqetaToken do
       end
 
       it 'returns the expected response' do
-        puts response.inspect
         expect(response.data['marqetaToken']).to eq 'it me'
       end
     end

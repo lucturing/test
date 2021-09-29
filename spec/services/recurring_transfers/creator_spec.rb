@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe RecurringTransfers::Creator do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, :with_limits) }
   let!(:user) { account.users.first }
   let(:counterparty) { create(:counterparty, creator: user) }
   let(:goal) { create(:goal, creator: user, account: account) }
@@ -27,7 +27,7 @@ RSpec.describe RecurringTransfers::Creator do
     it 'expects two arguments' do
       expect { described_class.new }.to raise_error ArgumentError
       expect { described_class.new(user: user) }.to raise_error ArgumentError
-      expect { described_class.new(user: user, data: {}) }.to_not raise_error
+      expect { described_class.new(user: user, data: data) }.to_not raise_error
     end
 
     it 'instantiates a new recurring transfer with expected attributes' do
@@ -69,7 +69,7 @@ RSpec.describe RecurringTransfers::Creator do
              {
                field: 'amount_in_cents',
                error:
-                 'This transfer will exceed your $10,000.00 daily limit. Change the send date or lower the amount.'
+                 'This transfer will exceed your limit. Either edit the amount or move it to another day.'
              }
            ]
       end
@@ -101,25 +101,25 @@ RSpec.describe RecurringTransfers::Creator do
 
   describe '#validate_conflicts' do
     it 'appends errors to the errors collection if there are conflicts' do
+      allow_any_instance_of(RecurringTransfer).to receive(
+        :involved_account
+      ).and_return account
       checker =
         Accounts::TransferConflictChecker.new(obj: RecurringTransfer.new(data))
       conflict_time = 1.day.from_now
-      expect(checker).to receive(:conflicts).at_least(2).times.and_return [
-                    conflict_time
-                  ]
+      msg =
+        "Because of your upcoming transfer on #{
+          conflict_time.strftime('%B %e')
+        } it exceeds your transfer limit. Either edit the amount or move it to another day."
+      expect(checker).to receive(:conflicts)
+        .at_least(2)
+        .times
+        .and_return([{ conflict_time => msg }])
       expect(Accounts::TransferConflictChecker).to receive(
         :new
       ).and_return checker
       creator.validate_conflicts
-      expect(creator.errors).to eq [
-           {
-             field: 'amount_in_cents',
-             error:
-               "Because of your upcoming transfer on #{
-                 conflict_time.strftime('%B %e')
-               } it exceeds your daily transfer limit of $10,000.00. Either edit the amount or move it to another day."
-           }
-         ]
+      expect(creator.errors).to eq [{ field: 'amount_in_cents', error: msg }]
     end
 
     it 'doesnt append errors if there are no conflicts' do
@@ -387,7 +387,7 @@ RSpec.describe RecurringTransfers::Creator do
 
   describe '#validate_from' do
     it 'returns an error if the from_type isnt valid' do
-      data[:from_type] = 'Woah'
+      data[:from_type] = 'CheckDeposit'
       creator = described_class.new(user: user, data: data)
       creator.validate_from
       expect(creator.errors).to eq [
@@ -397,6 +397,9 @@ RSpec.describe RecurringTransfers::Creator do
 
     RecurringTransfer::VALID_RELATIONSHIP_CLASSES.map do |klass|
       it "doesnt return a type error for #{klass}" do
+        allow_any_instance_of(RecurringTransfer).to receive(
+          :involved_account
+        ).and_return account
         data[:from_type] = klass
         creator = described_class.new(user: user, data: data)
         creator.validate_from
@@ -419,7 +422,10 @@ RSpec.describe RecurringTransfers::Creator do
 
   describe '#validate_to' do
     it 'returns an error if the to_type isnt valid' do
-      data[:to_type] = 'Woah'
+      allow_any_instance_of(RecurringTransfer).to receive(
+        :involved_account
+      ).and_return account
+      data[:to_type] = 'CheckDeposit'
       creator = described_class.new(user: user, data: data)
       creator.validate_to
       expect(creator.errors).to eq [
@@ -429,6 +435,9 @@ RSpec.describe RecurringTransfers::Creator do
 
     RecurringTransfer::VALID_RELATIONSHIP_CLASSES.map do |klass|
       it "doesnt return a type error for #{klass}" do
+        allow_any_instance_of(RecurringTransfer).to receive(
+          :involved_account
+        ).and_return account
         data[:to_type] = klass
         creator = described_class.new(user: user, data: data)
         creator.validate_to
@@ -523,7 +532,15 @@ RSpec.describe RecurringTransfers::Creator do
   describe '#validate_schedule' do
     %w[weekly every_other_week].map do |freq|
       context "#{freq} recurring_transfer day range" do
-        let(:data) { { amount_in_cents: 10_000, frequency: freq, day_one: 1 } }
+        let(:data) do
+          {
+            amount_in_cents: 10_000,
+            frequency: freq,
+            day_one: 1,
+            from: counterparty,
+            to: account
+          }
+        end
 
         it 'records an error if the day is above range' do
           data[:day_one] = 8
@@ -579,7 +596,9 @@ RSpec.describe RecurringTransfers::Creator do
             day_one: 1,
             month_one: 1,
             day_two: 15,
-            month_two: 6
+            month_two: 6,
+            from: counterparty,
+            to: account
           }
         end
 
@@ -612,7 +631,13 @@ RSpec.describe RecurringTransfers::Creator do
 
     context 'semi_monthly recurring_transfer' do
       let(:data) do
-        { amount_in_cents: 10_000, frequency: 'semi_monthly', day_one: 1 }
+        {
+          amount_in_cents: 10_000,
+          frequency: 'semi_monthly',
+          day_one: 1,
+          from: counterparty,
+          to: account
+        }
       end
 
       it 'records an error if day_two is out of bounds' do
@@ -637,7 +662,13 @@ RSpec.describe RecurringTransfers::Creator do
 
     context 'semi_yearly recurring_transfer' do
       let(:data) do
-        { amount_in_cents: 10_000, frequency: 'semi_yearly', day_one: 1 }
+        {
+          amount_in_cents: 10_000,
+          frequency: 'semi_yearly',
+          day_one: 1,
+          from: counterparty,
+          to: account
+        }
       end
 
       it 'records an error if day_two is out of bounds' do
@@ -708,7 +739,13 @@ RSpec.describe RecurringTransfers::Creator do
 
     context 'yearly recurring_transfer' do
       let(:data) do
-        { amount_in_cents: 10_000, frequency: 'yearly', day_one: 1 }
+        {
+          amount_in_cents: 10_000,
+          frequency: 'yearly',
+          day_one: 1,
+          from: counterparty,
+          to: account
+        }
       end
 
       it 'records an error if month_one is out of bounds' do

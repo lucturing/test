@@ -52,6 +52,8 @@ class Subaccount < ApplicationRecord
 
   after_commit :update_funding_options
 
+  delegate :bank_client, :external_id, to: :account
+
   def primary_account
     creator.accounts.last
   end

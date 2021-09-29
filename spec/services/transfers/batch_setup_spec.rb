@@ -1,10 +1,105 @@
 require 'rails_helper'
 
-RSpec.describe Transfers::BatchProcessor do
+RSpec.describe Transfers::BatchSetup do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:goal) { create(:goal, creator: user, account: account) }
   let(:cp) { create(:counterparty, account: account, creator: user) }
+
+  describe '.enqueue_sameday_batch' do
+    let(:wire_cp) { create(:counterparty, :wire, creator: user) }
+
+    let!(:already_processed) do
+      create(
+        :transfer,
+        from: cp,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        service: 'sameday',
+        status: 'processing',
+        process_on: 1.day.ago,
+        processed_at: 1.day.ago
+      )
+    end
+
+    let!(:unprocessed_ach) do
+      create(
+        :transfer,
+        from: cp,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        service: 'sameday',
+        status: 'hold',
+        process_on: Date.current,
+        processed_at: nil
+      )
+    end
+
+    let!(:unprocessed_wire) do
+      create(
+        :transfer,
+        from: account,
+        to: wire_cp,
+        creator: user,
+        amount_in_cents: 10_000,
+        service: 'sameday',
+        status: 'hold',
+        process_on: Date.current,
+        processed_at: nil
+      )
+    end
+
+    let!(:canceled_unprocessed_ach) do
+      create(
+        :transfer,
+        from: cp,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        service: 'sameday',
+        status: 'canceled',
+        process_on: Date.current,
+        processed_at: nil,
+        canceled_at: 1.day.ago
+      )
+    end
+
+    let!(:canceled_unprocessed_wire) do
+      create(
+        :transfer,
+        from: account,
+        to: wire_cp,
+        creator: user,
+        amount_in_cents: 10_000,
+        service: 'sameday',
+        status: 'canceled',
+        process_on: Date.current,
+        processed_at: nil,
+        canceled_at: 1.day.ago
+      )
+    end
+
+    it 'includes unprocessed uncanceled sameday or wire xfers where process_on is today or earlier and puts them in a batch' do
+      expect(BatchTrackers::ProcessorJob).to receive(:perform_later)
+      expect { described_class.enqueue_sameday_batch }.to change(
+        BatchTracker,
+        :count
+      ).by(1)
+      batch = BatchTracker.last
+      expect(batch).to have_attributes(
+        batch_type: 'sameday_transfers',
+        schedule_date: Date.current,
+        account_id: account.id
+      )
+      [unprocessed_ach, unprocessed_wire].map do |xfer|
+        expect(xfer.reload.batch_tracker_id).to_not eq nil
+      end
+      expect(unprocessed_ach.batch_tracker_id).to eq unprocessed_wire
+           .batch_tracker_id
+    end
+  end
 
   describe '.enqueue_status_checks' do
     let(:external_xfer) do
