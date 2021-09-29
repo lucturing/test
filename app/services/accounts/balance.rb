@@ -25,6 +25,9 @@ module Accounts
     def update_snapshot
       query_upstream_data unless data
       if data && data.to_h.has_key?(:available_balance)
+        unless data.available_balance != nil && data.current_balance != nil
+          return
+        end
         new_available = (BigDecimal(data.available_balance) * 100).to_i
         new_current = (BigDecimal(data.current_balance) * 100).to_i
 
