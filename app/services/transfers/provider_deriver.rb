@@ -12,8 +12,8 @@ module Transfers
     end
 
     def determination
-      return nil if invalid_from_or_to
-      return nil if invalid_wire_configuration
+      return 'unknown' if invalid_from_or_to
+      return 'unknown' if invalid_wire_configuration
 
       if is_wire?
         Transfer::WIRE_KEY
@@ -26,7 +26,7 @@ module Transfers
       elsif internal_book?
         Transfer::ZETA_BOOK_KEY
       else
-        nil
+        'unknown'
       end
     end
 

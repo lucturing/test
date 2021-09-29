@@ -33,7 +33,7 @@ module Transfers
       elsif provider == Transfer::ZETA_BOOK_KEY
         LimitRestriction::ZETA_BOOK_KEY
       else
-        nil
+        'unknown'
       end
     end
   end

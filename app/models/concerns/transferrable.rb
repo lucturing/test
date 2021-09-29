@@ -47,8 +47,29 @@ module Transferrable
     end
 
     def ensure_provider_and_limit
+      set_provider
+      set_limit_type
+    end
+
+    def set_provider
       derived_provider = Transfers::ProviderDeriver.which_for(self)
-      if provider && provider == derived_provider
+      if derived_provider == 'unknown'
+        self.provider = derived_provider
+        ErrorLog.create(
+          location: "#{self.class}#ensure_provider_and_limit",
+          message: "Transfer #{id} is cannot determine its provider",
+          data: {
+            id: id,
+            provider: provider,
+            derived_provider: derived_provider,
+            from_id: from_id,
+            from_type: from_type,
+            to_id: to_id,
+            to_type: to_type
+          },
+          source: persisted? ? self : nil
+        )
+      elsif provider && provider == derived_provider
         # continue
       elsif provider && provider != derived_provider
         unless ENV['SERVER_ENV'] == 'preprod'
@@ -67,9 +88,11 @@ module Transferrable
         end
       else
         self.provider = derived_provider
-        self.service = 'sameday' if provider == 'wire'
+        self.service = 'sameday' if provider == 'wire' || provider == 'zeta_ach'
       end
+    end
 
+    def set_limit_type
       self.limit_type = Transfers::LimitTypeDeriver.which_for(self)
       unless limit_type
         ErrorLog.create(
@@ -120,7 +143,7 @@ module Transferrable
     end
 
     def zeta_ach?
-      ensure_provider_is_set unless provider
+      ensure_provider_and_limit unless provider
       provider == ZETA_ACH_KEY
     end
 
