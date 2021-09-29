@@ -30,7 +30,7 @@ module Transfers
 
     def validate_transfer
       unless from.class.to_s.in?(Transfer::PROCESSABLE_TYPES)
-        transfer.update(
+        transfer.update!(
           error_message: 'invalid from_type',
           canceled_at: Time.now.utc,
           canceled_by_user: false

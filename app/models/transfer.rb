@@ -99,7 +99,7 @@ class Transfer < ApplicationRecord
                         :creator_id,
                         :creator_type
 
-  validates :provider, inclusion: PROVIDERS
+  validates :provider, inclusion: PROVIDERS + ['unknown']
 
   scope :unprocessed,
         lambda {
