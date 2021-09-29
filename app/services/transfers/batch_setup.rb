@@ -24,6 +24,14 @@ module Transfers
             .where('process_on <= ?', Date.current)
             .where(batch_tracker_id: nil)
 
+        LimitRestriction::ALL_LIMIT_TYPES.map do |limit_type|
+          sum = base.where(limit_type: limit_type).sum(:amount_in_cents)
+          Canary::Escalations::Slack.notify(
+            "Sameday Transfers - #{limit_type} - Sum to process: #{cents_to_dollars_string(sum)}",
+            channel: :cx
+          )
+        end
+
         # For each account to get processed in this run through
         base
           .distinct(:account_id)
@@ -42,13 +50,6 @@ module Transfers
               .update_all(batch_tracker_id: batch.id)
             BatchTrackers::ProcessorJob.perform_later(id: batch.id)
           end
-        LimitRestriction::ALL_LIMIT_TYPES.map do |limit_type|
-          sum = base.where(limit_type: limit_type).sum(:amount_in_cents)
-          Canary::Escalations::Slack.notify(
-            "Sameday Transfers - #{limit_type} - Sum to process: #{cents_to_dollars_string(sum)}",
-            channel: :cx
-          )
-        end
       end
 
       def enqueue_standard_batch
@@ -59,6 +60,14 @@ module Transfers
             .standard
             .where('process_on <= ?', Date.current)
             .where(batch_tracker_id: nil)
+
+        LimitRestriction::ALL_LIMIT_TYPES.map do |limit_type|
+          sum = base.where(limit_type: limit_type).sum(:amount_in_cents)
+          Canary::Escalations::Slack.notify(
+            "Standard Transfers - #{limit_type} - Sum to process: #{cents_to_dollars_string(sum)}",
+            channel: :cx
+          )
+        end
 
         # For each account to get processed in this run through
         base
@@ -78,13 +87,7 @@ module Transfers
               .update_all(batch_tracker_id: batch.id)
             BatchTrackers::ProcessorJob.perform_later(id: batch.id)
           end
-        LimitRestriction::ALL_LIMIT_TYPES.map do |limit_type|
-          sum = base.where(limit_type: limit_type).sum(:amount_in_cents)
-          Canary::Escalations::Slack.notify(
-            "Standard Transfers - #{limit_type} - Sum to process: #{cents_to_dollars_string(sum)}",
-            channel: :cx
-          )
-        end
+
         enqueue_canceled_recurring_checks
       end
 
