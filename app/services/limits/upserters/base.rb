@@ -22,7 +22,7 @@ module Limits
           notes: "#{obj.class} risk score updated to #{obj.risk_score}",
           creator: Admin.system_account,
           process_on: Date.current
-        )
+        ).process
       end
 
       def create(type, period)

@@ -591,16 +591,19 @@ ActiveRecord::Schema.define(version: 2021_09_27_195209) do
     t.string "hashtag", null: false
     t.string "grouping", default: "spend", null: false
     t.boolean "custom", default: false, null: false
-    t.integer "relationship_id", null: false
+    t.integer "relationship_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "frequently_used", default: false
+    t.integer "team_id"
     t.index ["custom"], name: "index_categories_on_custom"
     t.index ["grouping"], name: "index_categories_on_grouping"
     t.index ["name", "relationship_id"], name: "index_categories_on_name_and_relationship_id", unique: true
     t.index ["name"], name: "index_categories_on_name"
     t.index ["relationship_id", "frequently_used"], name: "index_categories_on_relationship_id_and_frequently_used"
+    t.index ["relationship_id", "name"], name: "index_categories_on_relationship_id_and_name", unique: true
     t.index ["relationship_id"], name: "index_categories_on_relationship_id"
+    t.index ["team_id", "name"], name: "index_categories_on_team_id_and_name", unique: true
   end
 
   create_table "category_trackings", force: :cascade do |t|
@@ -611,7 +614,8 @@ ActiveRecord::Schema.define(version: 2021_09_27_195209) do
     t.integer "last_editor_id", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["category_id", "scope"], name: "index_category_trackings_on_category_id_and_scope", unique: true
+    t.integer "account_id"
+    t.index ["category_id", "scope", "account_id"], name: "index_category_trackings_on_category_id_scope_and_account_id", unique: true
   end
 
   create_table "check_deposits", force: :cascade do |t|

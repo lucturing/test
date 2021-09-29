@@ -132,6 +132,7 @@ module TransferrableValidations
   end
 
   def validate_conflicts
+    return unless subject_to_transfer_limit?
     obj.ensure_provider_and_limit unless obj.provider
     return unless obj.limit_type
     checker = Accounts::TransferConflictChecker.new(obj: obj)
