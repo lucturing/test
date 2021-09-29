@@ -1,4 +1,16 @@
 class Types::AdminAccountType < Types::BaseObject
+  field :apy, String, null: true
+
+  def apy
+    @object.miser? ? '0.14' : '0.10'
+  end
+
+  field :abilities,
+  [String],
+  null: true,
+  description: 'Abilities on the account - different by bank client'
+end
+
   field :id, ID, null: true
   field :mask, Int, null: true
   field :bank_client, String, null: true
@@ -11,6 +23,15 @@ class Types::AdminAccountType < Types::BaseObject
     @object.initially_funded_at&.iso8601
   end
 
+  field :features,
+        [String],
+        null: true,
+        description: 'The features enabled for an account'
+
+  field :bill_reserve_window_days,
+        Int,
+        null: true,
+        description: 'The number of days the bill reserve indexes to'
   field :bill_reserve_target_in_cents, Integer, null: true
   field :cards_issued_at, String, null: true
   def cards_issued_at
@@ -18,6 +39,7 @@ class Types::AdminAccountType < Types::BaseObject
   end
 
   field :cards, [Types::CardType], null: true
+  field :virtual_cards, [Types::CardType], null: true
 
   field :first_debited_at, String, null: true
   def first_debited_at
@@ -41,6 +63,11 @@ class Types::AdminAccountType < Types::BaseObject
   def funded
     @object.initially_funded_at.present? ||
       (@object.users.pluck(:seen_ftes) || []).flatten.include?('funding')
+  end
+
+  field :product_name, String, null: true
+  def product_name
+    @object.account_application&.product
   end
 
   field :status, String, null: true
