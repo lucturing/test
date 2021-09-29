@@ -12,6 +12,7 @@ module BatchTrackers
     end
 
     def process
+      ensure_limit_types
       if respond_to?("process_#{batch_type}")
         send("process_#{batch_type}")
       else
@@ -29,15 +30,23 @@ module BatchTrackers
       run_transfer_batch
     end
 
+    def ensure_limit_types
+      transfers
+        .where(limit_type: nil)
+        .map do |t|
+          t.update(limit_type: Transfers::LimitTypeDeriver.which_for(t))
+        end
+    end
+
+    def transfers
+      Transfer.unprocessed.not_canceled.not_errored.where(
+        batch_tracker: batch,
+        account: account
+      )
+    end
+
     def batch_limit_types
-      @batch_limit_types ||=
-        Transfer
-          .unprocessed
-          .not_canceled
-          .not_errored
-          .where(batch_tracker: batch, account: account)
-          .distinct(:limit_type)
-          .pluck(:limit_type)
+      transfers.distinct(:limit_type).pluck(:limit_type)
     end
 
     def run_transfer_batch

@@ -21,5 +21,5 @@
 #
 class LimitRestrictionChange < ApplicationRecord
   belongs_to :limit_restriction
-  belongs_to :creator
+  belongs_to :creator, polymorphic: true
 end
