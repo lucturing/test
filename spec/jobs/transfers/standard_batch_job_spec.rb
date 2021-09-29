@@ -17,7 +17,7 @@ RSpec.describe Transfers::StandardBatchJob, type: :job do
   end
 
   it 'enqueues standard processors' do
-    expect(Transfers::BatchProcessor).to receive(:enqueue_standard_batch)
+    expect(Transfers::BatchSetup).to receive(:enqueue_standard_batch)
       .and_call_original
     described_class.new.perform
   end

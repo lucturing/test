@@ -1,79 +1,81 @@
 module Accounts
   class TransferConflictChecker
     include ApplicationHelper
-    attr_reader :obj
+    attr_reader :obj, :conflicts
 
-    delegate :from_type, :from, :to_type, :to, :amount_in_cents, to: :obj
+    delegate :from_type,
+             :from,
+             :to_type,
+             :to,
+             :amount_in_cents,
+             :limit_type,
+             :account,
+             :process_on,
+             to: :obj
 
     def initialize(obj:)
       @obj = obj
+      @conflicts = []
       validate
+      check_for_conflicts
     end
 
-    def conflicts
-      return @conflicts if @conflicts
+    def velocities
+      @velocities ||=
+        TransferVelocityDeducer
+          .new(account: account, obj_to_exclude: obj)
+          .schedule(range_end: schedule.sort.last)
+    end
 
-      @conflicts =
-        Accounts::TransferVelocityComparator.new(
-          account: account,
-          schedule: comparable_schedule,
-          transfer_type: transfer_type,
-          obj_to_exclude: obj
-        ).conflicts
+    def check_for_conflicts
+      if @obj.internal_book? || @obj.external_book? || @obj.bypass_ach_limit?
+        return
+      end
+      period = 'day'
+      lre =
+        account.limit_restriction_for(period: period, limit_type: limit_type)
+
+      if lre
+        velocities[limit_type.to_sym].map do |d, amt|
+          next unless d.to_s == process_on.to_s
+          if amt + amount_in_cents.abs > lre.amount_in_cents
+            msg =
+              "Because of your upcoming transfer on #{
+                Time.parse(d.to_s).strftime('%B %e')
+              } it exceeds your transfer limit. Either edit the amount or move it to another day."
+            @conflicts << { d => msg }
+          end
+        end
+      else
+        msg =
+          "Account has no limit restriction for #{period} period for #{limit_type}"
+        ErrorLog.create(
+          location: "#{self.class}#check_for_conflicts",
+          message: msg,
+          data: {
+            account_id: account.id
+          },
+          source: account
+        )
+        @conflicts << {
+          Date.current =>
+            'Please contact your concierge about your recurring transfer limit'
+        }
+      end
     end
 
     def valid?
       conflicts.empty?
     end
 
-    def error_message_for_response
-      return nil if valid?
-      "Because of your upcoming transfer on #{
-        Time.parse(conflicts[0].to_s).strftime('%B %e')
-      } it exceeds your daily transfer limit of $#{
-        cents_to_dollars obj.daily_transfer_limit
-      }. Either edit the amount or move it to another day."
-    end
-
-    def account
-      @account ||=
-        if from.is_a?(Subaccount)
-          from.account
-        elsif to.is_a?(Subaccount)
-          to.account
-        elsif from_type == 'Account' && to_type == 'Counterparty'
-          from
-        elsif to_type == 'Account' && from_type == 'Counterparty'
-          to
-        elsif from_type == 'Account' && to_type == 'Account'
-          from
-        else
-          nil
-        end
-    end
-
-    def transfer_type
-      if from_type.in?(%w[Account Subaccount Goal])
-        :debit
-      elsif to_type.in?(%w[Account Goal Subaccount])
-        :credit
-      else
-        nil
-      end
-    end
-
-    def comparable_schedule
-      @comparable_schedule ||=
-        schedule.map { |d| { d.to_s => amount_in_cents } }
-    end
-
-    private
-
     def validate
       unless account
-        raise Exception.new(
-                "#{obj.class} ##{obj.id} doesnt have an account as from or to"
-              )
+        @obj.ensure_account_id_is_set
+        unless account
+          raise Exception.new(
+                  "#{obj.class} ##{obj.id} doesnt have an account as from or to"
+                )
+        end
       end
     end
 
@@ -82,7 +84,7 @@ module Accounts
         if obj.is_a?(RecurringTransfer)
           RecurringSchedule.new(obj: obj).list
         else
-          [obj.process_on]
+          [obj&.process_on].compact
         end
     end
   end

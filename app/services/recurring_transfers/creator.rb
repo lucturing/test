@@ -26,6 +26,7 @@ module RecurringTransfers
         attrs[:starts_at] ? DateTime.parse(attrs[:starts_at]) : Time.now.utc
       @obj = RecurringTransfer.new(attrs)
       @obj.frequency = obj.frequency&.downcase
+      @obj.ensure_account_id_is_set
     end
 
     def create
@@ -33,10 +34,11 @@ module RecurringTransfers
       validate_to
       validate_schedule
       validate_crossbank
+      return if errors.present?
       validate_amount
 
       if errors.empty?
-        validate_conflicts unless obj.internal_book?
+        validate_conflicts unless obj.internal_book? || obj.external_book?
         return obj unless errors.empty?
 
         obj.save if obj.valid?

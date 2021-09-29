@@ -4,12 +4,8 @@ include GraphQL::TestHelpers
 describe Resolvers::PaymentCompletionEstimate do
   let(:subject) { described_class.new(object: nil, context: {}, field: nil) }
   let!(:account) { create :account }
-  let!(:ach_counterparty) do
-    create :counterparty, payment_method: :ach, account: account
-  end
-  let!(:wire_counterparty) do
-    create :counterparty, payment_method: :wire, account: account
-  end
+  let!(:ach_counterparty) { create :counterparty, payment_method: :ach }
+  let!(:wire_counterparty) { create :counterparty, payment_method: :wire }
   let!(:bill_counterparty) do
     create :bill_counterparty,
            street_address_1: '1 CornBreadison St.',

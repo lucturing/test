@@ -2,7 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::EditTransfer do
-  let(:to) { create(:account) }
+  let(:to) { create(:account, :with_limits) }
   let!(:user) { to.users.first }
   let!(:from) { create(:counterparty, creator: user) }
   let(:args) do
@@ -23,7 +23,9 @@ describe Mutations::EditTransfer do
 
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
+
   before do
+    Limits::Upserter.new(limited_object: to).process
     allow_any_instance_of(Account).to receive(:issue_cards).and_return true
   end
 
@@ -67,77 +69,62 @@ describe Mutations::EditTransfer do
 
       it 'returns an error if the amount_in_cents provided is over the limit' do
         expect(
-          subject.resolve(id: xfer.id, amount_in_cents: 1_500_000)
+          subject.resolve(id: xfer.id, amount_in_cents: 1_500_0000)
         ).to eq OpenStruct.new(
              transfer: nil,
              errors: [
                {
                  path: %w[attributes amountInCents],
                  message:
-                   'This transfer will exceed your $10,000.00 daily limit. Change the send date or lower the amount.'
+                   "This transfer will exceed your limit for #{xfer.process_on.strftime('%B %e')}. Either edit the amount or move it to another day."
                }
              ]
            )
       end
 
       it 'returns an error if there is a velocity conflict' do
-        checker = Accounts::TransferConflictChecker.new(obj: xfer)
-        conflict_time = Time.now.utc
-        expect(checker).to receive(:conflicts).at_least(2).times.and_return [
-                      conflict_time
-                    ]
-        expect(Accounts::TransferConflictChecker).to receive(:new).with(
-          obj: xfer
-        ).and_return checker
+        msg =
+          "This transfer will exceed your limit for #{
+            xfer.process_on.strftime('%B %e')
+          }. Either edit the amount or move it to another day."
         expect(
-          subject.resolve(id: xfer.id, amount_in_cents: 50_000)
+          subject.resolve(id: xfer.id, amount_in_cents: 15_000_000)
         ).to eq OpenStruct.new(
              transfer: nil,
-             errors: [
-               {
-                 path: %w[attributes amountInCents],
-                 message:
-                   "Because of your upcoming transfer on #{
-                     conflict_time.strftime('%B %e')
-                   } it exceeds your daily transfer limit of $10,000.00. Either edit the amount or move it to another day."
-               }
-             ]
+             errors: [{ path: %w[attributes amountInCents], message: msg }]
            )
-        expect(xfer.reload.amount_in_cents).to_not eq 50_000
+        expect(xfer.reload.amount_in_cents).to_not eq 15_000_000
       end
 
       it 'returns an error if the updated xfer is valid but theres a conflict with the recurring' do
-        rt = RecurringTransfer.new(from: xfer.from, to: xfer.to)
-        expect_any_instance_of(Transfer).to receive(:recurring_transfer)
-          .at_least(1)
-          .time.and_return rt
-
-        conflict_time = Time.now.utc
-        checker = Accounts::TransferConflictChecker.new(obj: xfer)
-        expect(checker).to receive(:conflicts).at_least(1).time.and_return [
-                      conflict_time
-                    ]
-        expect(subject).to receive(:recurring_transfer_checker)
-          .with(rt)
-          .at_least(1)
-          .time.and_return checker
-
+        rt =
+          RecurringTransfer.create(
+            from: xfer.from,
+            to: xfer.to,
+            frequency: 'monthly',
+            amount_in_cents: 999_999,
+            day_one: (xfer.process_on + 1.day).day,
+            creator: user,
+            account: to,
+            provider: 'ach',
+            limit_type: 'ach_debit'
+          )
+        xfer.update(process_on: xfer.process_on + 1.day)
         expect(
-          subject.resolve(id: xfer.id, amount_in_cents: 50_000)
+          subject.resolve(id: xfer.id, amount_in_cents: 100)
         ).to eq OpenStruct.new(
              transfer: nil,
              errors: [
                {
                  path: %w[attributes amountInCents],
                  message:
-                   "Because of your upcoming transfer on #{
-                     conflict_time.strftime('%B %e')
-                   } it exceeds your daily transfer limit of $10,000.00. Either edit the amount or move it to another day."
+                   "This transfer will exceed your limit for #{
+                     xfer.process_on.strftime('%B %e')
+                   }. Either edit the amount or move it to another day."
                }
              ]
            )
-        expect(xfer.reload.amount_in_cents).to_not eq 50_000
-        expect(rt.persisted?).to eq false
+        expect(xfer.reload.amount_in_cents).to_not eq 100
       end
     end
   end

@@ -64,11 +64,19 @@ class Card < ApplicationRecord
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
   scope :not_canceled, -> { where.not(status: 'terminated') }
 
-  scope :virtual, -> { where(modality: 'virtual') }
-  scope :physical, -> { where(modality: 'physical') }
+  scope :virtual, -> { where(modality: CardProduct::VIRTUAL_KEY) }
+  scope :physical, -> { where(modality: CardProduct::PHYSICAL_KEY) }
 
   before_create :set_color
   after_commit :instrument_update
+
+  def virtual?
+    modality == CardProduct::VIRTUAL_KEY
+  end
+
+  def physical?
+    modality == CardProduct::PHYSICAL_KEY
+  end
 
   def activated?
     status == 'active'
@@ -95,20 +103,7 @@ class Card < ApplicationRecord
 
   def generate_limit_restriction
     return false unless bank_client == Vault::Client::TP_FBO_KEY
-    creator =
-      Limits::Creator.new(
-        creator: Admin.system_account,
-        params: {
-          creator_notes: 'automated card limit',
-          limited_object_type: self.class.name,
-          limited_object_id: id,
-          limit_type: 'card',
-          period: 'day',
-          amount_in_cents: AUTOMATED_CARD_LIMIT,
-          activate_on: Time.current
-        }
-      )
-    creator.create
+    Limits::Upserter.new(limited_object: self).process
   end
 
   def estimated_arrives_on

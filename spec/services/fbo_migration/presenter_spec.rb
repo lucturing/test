@@ -9,7 +9,6 @@ RSpec.describe FboMigration::Presenter do
     create(
       :counterparty,
       creator: user,
-      account: account,
       bank_client: Vault::Client::TP_MISER_KEY
     )
   end
@@ -152,13 +151,11 @@ RSpec.describe FboMigration::Presenter do
 
         let!(:user_counterparty) do
           create :counterparty,
-                 account: account,
                  creator: user,
                  bank_client: Vault::Client::TP_MISER_KEY
         end
         let!(:partner_counterparty) do
           create :counterparty,
-                 account: account,
                  creator: user.partner,
                  bank_client: Vault::Client::TP_MISER_KEY
         end
