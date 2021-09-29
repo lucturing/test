@@ -36,7 +36,13 @@ module Accounts
       @assessments[:risk_score] = derived_risk
     end
 
+    def is_team_or_cab?
+      cohort_ids = account.users.map(&:cohort_id).uniq
+      cohort_ids.include?(4) || cohort_ids.include?(1)
+    end
+
     def derived_risk
+      return Accounts::RiskUpdater::LOWEST_RISK if is_team_or_cab?
       if [mature_account?, meets_recent_balance?, meets_min_funding?].uniq == [
            true
          ]
