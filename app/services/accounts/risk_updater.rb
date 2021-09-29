@@ -7,10 +7,12 @@ module Accounts
     class << self
       def enqueue
         accounts =
-          Account.where(
-            risk_score: REASSESSMENT_SCORES,
-            risk_score_admin_override: false
-          )
+          Account
+            .where(
+              risk_score: REASSESSMENT_SCORES,
+              risk_score_admin_override: false
+            )
+            .where.not(bank_client: Vault::Client::TP_MISER_KEY)
         accounts.find_each do |account|
           Accounts::RiskUpdaterJob.perform_later(id: account.id)
         end
