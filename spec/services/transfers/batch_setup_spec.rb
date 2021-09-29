@@ -82,25 +82,22 @@ RSpec.describe Transfers::BatchSetup do
     end
 
     it 'includes unprocessed uncanceled sameday or wire xfers where process_on is today or earlier and puts them in a batch' do
-      Timecop.freeze do
-        expect(BatchTrackers::ProcessorJob).to receive(:perform_later)
-        expect { described_class.enqueue_sameday_batch }.to change(
-          BatchTracker,
-          :count
-        ).by(1)
-        batch = BatchTracker.last
-        expect(batch).to have_attributes(
-          batch_type: 'sameday_transfers',
-          schedule_date: Date.current,
-          started_at: Time.current,
-          account_id: account.id
-        )
-        [unprocessed_ach, unprocessed_wire].map do |xfer|
-          expect(xfer.reload.batch_tracker_id).to_not eq nil
-        end
-        expect(unprocessed_ach.batch_tracker_id).to eq unprocessed_wire
-             .batch_tracker_id
+      expect(BatchTrackers::ProcessorJob).to receive(:perform_later)
+      expect { described_class.enqueue_sameday_batch }.to change(
+        BatchTracker,
+        :count
+      ).by(1)
+      batch = BatchTracker.last
+      expect(batch).to have_attributes(
+        batch_type: 'sameday_transfers',
+        schedule_date: Date.current,
+        account_id: account.id
+      )
+      [unprocessed_ach, unprocessed_wire].map do |xfer|
+        expect(xfer.reload.batch_tracker_id).to_not eq nil
       end
+      expect(unprocessed_ach.batch_tracker_id).to eq unprocessed_wire
+           .batch_tracker_id
     end
   end
 
