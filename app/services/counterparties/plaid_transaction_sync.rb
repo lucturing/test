@@ -1,0 +1,53 @@
+module Counterparties
+  class PlaidTransactionSync
+    BUFFER_DAYS = 2
+
+    attr_reader :counterparty
+
+    delegate :plaid_access_token,
+             :plaid_account_id,
+             :plaid_client,
+             to: :counterparty
+
+    def initialize(counterparty:)
+      @counterparty = counterparty
+    end
+
+    def process
+      upstream_transactions.map do |tx_data|
+        ExternalTransactions::Upserter.new(source: counterparty, data: tx_data)
+          .process
+      end
+    end
+
+    def upstream_transactions
+      @upstream_transactions ||=
+        client.get(
+          access_token: plaid_access_token,
+          account_id: plaid_account_id,
+          from: from_time,
+          to: to_time
+        )
+    end
+
+    def from_time
+      @from_time ||=
+        if counterparty.external_transactions.present?
+          (
+            counterparty.external_transactions.order(:date).last.date -
+              BUFFER_DAYS
+          ).beginning_of_day
+        else
+          2.years.ago.beginning_of_day
+        end
+    end
+
+    def to_time
+      Time.current
+    end
+
+    def client
+      @client ||= PlaidApi::Transactions.new(keyset: plaid_client)
+    end
+  end
+end

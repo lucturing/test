@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_27_195209) do
+ActiveRecord::Schema.define(version: 2021_09_29_194607) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -990,6 +990,29 @@ ActiveRecord::Schema.define(version: 2021_09_27_195209) do
     t.index ["deactivated_at"], name: "index_external_keys_on_deactivated_at"
     t.index ["source_id", "source_type", "client", "scope"], name: "ext_keys_source_and_scope", unique: true
     t.index ["token"], name: "index_external_keys_on_token"
+  end
+
+  create_table "external_transactions", force: :cascade do |t|
+    t.string "source_type", null: false
+    t.integer "source_id", null: false
+    t.string "account_id"
+    t.date "date", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "iso_currency_code"
+    t.string "name", null: false
+    t.boolean "pending", default: false, null: false
+    t.string "transaction_type"
+    t.string "transaction_id", null: false
+    t.text "categories", array: true
+    t.jsonb "payment_meta"
+    t.jsonb "location"
+    t.string "payment_channel"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["date"], name: "index_external_transactions_on_date"
+    t.index ["source_type", "source_id", "date"], name: "external_tx_on_source_and_date"
+    t.index ["source_type", "source_id", "transaction_id"], name: "external_tx_on_source_and_tx_id"
+    t.index ["transaction_id"], name: "index_external_transactions_on_transaction_id", unique: true
   end
 
   create_table "fbo_pending_migrations", force: :cascade do |t|
