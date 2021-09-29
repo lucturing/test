@@ -2,26 +2,29 @@ module FboMigration
   module Migrators
     class Rules < Base
       def process
-        from_account.rules.map do |old_rule|
-          next if old_rule.migration_to_completed?
+        from_account
+          .rules
+          .active
+          .map do |old_rule|
+            next if old_rule.migration_to_completed?
 
-          begin
             old_rule.dup.tap do |new_rule|
-              effect = migrated_effect_for(old_rule)
-              if effect.blank?
-                errors << old_rule
-                next
-              end
+              begin
+                effect = migrated_effect_for(old_rule)
+                if effect.blank?
+                  errors << old_rule
+                  next
+                end
 
-              Rule.transaction(requires_new: true) do
-                new_rule.update!(account_ids: [to_account.id], effect: effect)
-                old_rule.complete_migration_to!(to: new_rule)
+                Rule.transaction(requires_new: true) do
+                  new_rule.update!(account_ids: [to_account.id], effect: effect)
+                  old_rule.complete_migration_to!(to: new_rule)
+                end
+              rescue ActiveRecord::RecordInvalid => exception
+                errors << old_rule
               end
             end
-          rescue ActiveRecord::RecordInvalid => exception
-            errors << old_rule
           end
-        end
 
         success?
       end
