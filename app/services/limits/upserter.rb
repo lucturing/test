@@ -4,6 +4,7 @@ module Limits
 
     def initialize(limited_object:, context: nil)
       @limited_object = limited_object
+      @context = context
     end
 
     def process
