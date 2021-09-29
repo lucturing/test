@@ -53,13 +53,6 @@ module FboMigration
         if errors.blank?
           user.fbo_pending_migration.update(status: success_status)
         else
-          ErrorLog.create(
-            location: "#{self.class}#complete_migration_status_change",
-            message: "#{self.class} encountered an error during migration",
-            data: {
-              errors: errors
-            }
-          )
           [user, *user.partners].each do |p|
             p.fbo_pending_migration&.update(status: self.class::ERROR_STATUS)
           end

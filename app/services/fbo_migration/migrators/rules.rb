@@ -39,7 +39,17 @@ module FboMigration
       end
 
       def success?
-        errors.blank?
+        errors.blank?.tap do |success|
+          unless success
+            ErrorLog.create(
+              location: "#{self.class}#complete_migration_status_change",
+              message: "#{self.class} encountered an error during migration",
+              data: {
+                errors: errors
+              }
+            )
+          end
+        end
       end
     end
   end
