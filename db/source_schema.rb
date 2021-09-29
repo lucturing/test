@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_29_194607) do
+ActiveRecord::Schema.define(version: 2021_09_29_202542) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -774,6 +774,8 @@ ActiveRecord::Schema.define(version: 2021_09_29_194607) do
     t.string "bank_postal_code"
     t.string "plaid_client"
     t.boolean "plaid_link_offline", default: false, null: false
+    t.boolean "plaid_transactions_product_ready", default: false
+    t.datetime "plaid_data_first_load_at"
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"

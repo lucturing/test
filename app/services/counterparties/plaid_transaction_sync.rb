@@ -2,11 +2,13 @@ module Counterparties
   class PlaidTransactionSync
     BUFFER_DAYS = 2
 
-    attr_reader :counterparty
+    attr_reader :counterparty, :transactions
 
     delegate :plaid_access_token,
              :plaid_account_id,
              :plaid_client,
+             :plaid_transactions_product_ready,
+             :plaid_data_first_load_at,
              to: :counterparty
 
     def initialize(counterparty:)
@@ -14,11 +16,21 @@ module Counterparties
     end
 
     def process
-      upstream_transactions.map do |tx_data|
-        ExternalTransactions::Upserter.new(source: counterparty, data: tx_data)
-          .process
+      check_if_product_is_ready unless plaid_transactions_product_ready
+
+      @transactions =
+        upstream_transactions.map do |tx_data|
+          ExternalTransactions::Upserter.new(
+            source: counterparty,
+            data: tx_data
+          ).process
+        end
+      if transactions.present? && !plaid_data_first_load_at
+        counterparty.update(plaid_data_first_load_at: Time.current)
       end
     end
+
+    def wait_until_product_ready; end
 
     def upstream_transactions
       @upstream_transactions ||=

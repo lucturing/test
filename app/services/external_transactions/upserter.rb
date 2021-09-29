@@ -13,9 +13,11 @@ module ExternalTransactions
 
     def process
       update
+      tx
     rescue ActiveRecord::RecordNotUnique
       @tx = fresh_find
       update
+      tx
     end
 
     def update

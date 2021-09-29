@@ -56,6 +56,9 @@ module Counterparties
           .webhook_api
           .update(access_token, ENV.fetch('PLAID_CALLBACK_URL'))
       cp.update(plaid_webhook_id: response['item']['item_id'])
+
+      Counterparties::PlaidTransactionSyncJob.perform_later(id: counterparty.id)
+
       if cp.plaid_verification_status.nil?
         # might be authed, try and get creds
         attempt_treasury_sync(cp)
