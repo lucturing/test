@@ -46,6 +46,7 @@ module Transfers
         @obj.bypass_ach_limit = true
         @obj.service = 'sameday'
       end
+
       @obj.account = @obj.account || @obj.involved_account
     end
 
@@ -63,7 +64,7 @@ module Transfers
       return if errors.present?
       validate_process_on
       validate_amount
-      validate_conflicts unless obj.internal_book?
+      validate_conflicts unless obj.internal_book? || obj.bypass_ach_limit?
 
       if errors.empty?
         obj.save if obj.valid?

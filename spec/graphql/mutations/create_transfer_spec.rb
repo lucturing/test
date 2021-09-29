@@ -140,6 +140,34 @@ describe Mutations::CreateTransfer do
           expect(resp.errors).to be_empty
         end
       end
+
+      context 'zeta ach' do
+        let(:account) { create(:account, :with_limits, :miser) }
+        let(:account2) { create(:account, :with_limits, owners: account.users) }
+        let!(:user) { account.users.first }
+
+        it 'allows an internal ach thats over the limit b/c its bypassed' do
+          args2 = {
+            amount_in_cents: 15_000_000,
+            from_id: account.id,
+            from_type: account.class.to_s,
+            to_id: account2.id,
+            to_type: account2.class.to_s,
+            process_on: Date.current.to_s,
+            service: 'standard',
+            process_now: false
+          }
+
+          resp = subject.resolve(args2)
+          xf = resp.transfer
+          expect(xf).to be_a Transfer
+          expect(xf.from).to eq account
+          expect(xf.creator).to eq user
+          expect(xf.service).to eq 'sameday'
+          expect(xf.bypass_ach_limit?).to eq true
+          expect(resp.errors).to be_empty
+        end
+      end
     end
   end
 
