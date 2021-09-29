@@ -36,7 +36,7 @@ module Activity
             meta: {
               grouping: 'transaction',
               alert_id: alert.id,
-              team_id: transfer.account.team.id
+              team_id: transfer.account.team&.id
             },
             no_rollup: true,
             priority: 'high'

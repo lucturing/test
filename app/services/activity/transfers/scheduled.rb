@@ -40,7 +40,7 @@ module Activity
             meta.merge(
               alert_id: alert.id,
               grouping: 'transfers',
-              team_id: transfer.account.team.id
+              team_id: transfer.account.team&.id
             )
         ).create
       end

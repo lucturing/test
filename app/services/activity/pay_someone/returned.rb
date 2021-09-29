@@ -30,7 +30,7 @@ module Activity
             meta.merge(
               grouping: 'pay_someone',
               alert_id: alert.id,
-              team_id: payment.account.team.id
+              team_id: payment.account.team&.id
             ),
           no_rollup: true,
           priority: 'high'

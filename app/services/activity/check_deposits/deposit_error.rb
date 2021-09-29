@@ -45,7 +45,7 @@ module Activity
             meta.merge(
               grouping: 'check_deposit',
               alert_id: alert.id,
-              team_id: deposit.account.team.id
+              team_id: deposit.account.team&.id
             ),
           no_rollup: true,
           priority: 'high'
