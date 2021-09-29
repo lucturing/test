@@ -24,6 +24,8 @@
 #  index_rules_on_source_type_and_source_id  (source_type,source_id)
 #
 class Rule < ApplicationRecord
+  include Migratable
+
   RULE_TYPES = %w[category spend_from_bill spend_from_goal]
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :creator, class_name: 'User'
@@ -45,7 +47,7 @@ class Rule < ApplicationRecord
   end
 
   def effect_is_valid
-    if errors.respond_to?(:keys)
+    if effect.respond_to?(:keys)
       effect.map do |e, val|
         if e.to_s.in?(%w[bill_id goal_id]) && !val.is_a?(Integer)
           errors.add(:effect, "#{e} must be an Integer")

@@ -41,7 +41,7 @@ module Migratable
     end
 
     def migration_to_completed?
-      object_migration_to&.completed? || false
+      object_migration_to&.completed? && migrated_to.present? || false
     end
 
     def migration_to_started?
