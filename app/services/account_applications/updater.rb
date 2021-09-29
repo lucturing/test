@@ -96,12 +96,12 @@ module AccountApplications
 
       # if this is running "silently" from the user perspective, alert SRE
       if account_application.skip_notifications?
-        Canary::Escalations::Sre.notify(
-          "AccountApplication #{
-            account_application.id
-          } in manual review (user notifications are skipped)",
-          { account_application_id: account_application.id }
-        )
+        # Canary::Escalations::Sre.notify(
+        #   "AccountApplication #{
+        #     account_application.id
+        #   } in manual review (user notifications are skipped)",
+        #   { account_application_id: account_application.id }
+        # )
       end
 
       UpdaterJob

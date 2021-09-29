@@ -45,20 +45,6 @@ module FboMigration
         subaccount.update(
           balance_in_cents_at_close: subaccount.balance_in_cents
         )
-
-        # Return funds from goal to ATS for future transfer across accounts
-        if subaccount.balance_in_cents > 0
-          xfer =
-            ::Transfer.create(
-              amount_in_cents: subaccount.balance_in_cents,
-              creator: user,
-              from: subaccount,
-              to: from_account,
-              service: 'standard',
-              skip_notifications: true
-            )
-          ::Transfers::Processor.new(transfer: xfer).process
-        end
         true
       end
 
