@@ -14,7 +14,7 @@ module PlaidApi
     rescue ::Plaid::InvalidInputError
       'offline'
     rescue ::Plaid::ItemError => e
-      return 'not_ready' unless e&.error_code
+      return 'unknown' unless e&.error_code
       result =
         case e&.error_code.to_s
         when 'ITEM_LOGIN_REQUIRED'
