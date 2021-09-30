@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_30_191741) do
+ActiveRecord::Schema.define(version: 2021_09_30_193252) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -777,6 +777,7 @@ ActiveRecord::Schema.define(version: 2021_09_30_191741) do
     t.string "plaid_status"
     t.datetime "plaid_data_first_load_at"
     t.datetime "sardine_synced_at"
+    t.string "sardine_status"
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"

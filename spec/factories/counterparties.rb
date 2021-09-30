@@ -34,6 +34,7 @@
 #  plaid_verification_expired_at :datetime
 #  plaid_verification_status     :string
 #  postal_code                   :string
+#  sardine_status                :string
 #  sardine_synced_at             :datetime
 #  scope                         :string           default("personal")
 #  state                         :string

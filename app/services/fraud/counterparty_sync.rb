@@ -11,11 +11,10 @@ module Fraud
       end
     end
 
-    attr_reader :counterparty, :status
+    attr_reader :counterparty
 
     def initialize(counterparty:)
       @counterparty = counterparty
-      @status = nil
     end
 
     def ach_data
@@ -31,14 +30,14 @@ module Fraud
     end
 
     def process
-      unless counterparty.tp_id
-        @status = 'ach_data_required'
+      unless counterparty.external_keys.present?
+        counterparty.update(sardine_status: 'ach_data_required')
         return false
       end
 
       unless ach_data && ach_data['account_number'] &&
                ach_data['routing_number']
-        @status = 'ach_data_not_available'
+        counterparty.update(sardine_status: 'ach_data_not_available')
         return false
       end
 
@@ -55,7 +54,10 @@ module Fraud
       )
 
       unless counterparty.sardine_synced_at
-        counterparty.update(sardine_synced_at: Time.current)
+        counterparty.update(
+          sardine_synced_at: Time.current,
+          sardine_status: 'complete'
+        )
       end
     end
 
