@@ -187,9 +187,9 @@ RSpec.describe FboMigration::Migrators::Rules do
           ]
         )
       end
-      it 'puts bad rules in errors' do
+      it 'does not put old broken rules in errors' do
         subject.process
-        expect(subject.errors).to eq [rules.third]
+        expect(subject.errors).to eq []
       end
     end
   end
