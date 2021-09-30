@@ -8,7 +8,7 @@ module Vault
           params = OpenStruct.new(params)
 
           client.post(
-            resource: RESOURCE,
+            resource: RESOURCE + '/transactions',
             data: {
               sessionKey: params.session_key,
               bank: {
