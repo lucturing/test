@@ -64,12 +64,27 @@ RSpec.describe RecurringTransfers::Creator do
       end
 
       it 'appends errors if the amount is over the limit' do
+        date =
+          RecurringSchedule
+            .new(
+              obj:
+                RecurringTransfer.new(
+                  frequency: data[:frequency],
+                  day_one: data[:day_one],
+                  month_one: data[:month_one],
+                  day_two: data[:day_two],
+                  month_two: data[:month_two],
+                  starts_at: Date.parse(data[:starts_at])
+                )
+            )
+            .list
+            .first
         creator.validate_amount
         expect(creator.errors).to eq [
              {
                field: 'amount_in_cents',
                error:
-                 'This transfer will exceed your limit. Either edit the amount or move it to another day.'
+                 "This transfer will exceed your limit on #{date.strftime('%B %e')}. Either edit the amount or move it to another day."
              }
            ]
       end

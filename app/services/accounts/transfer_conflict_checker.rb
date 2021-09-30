@@ -34,10 +34,9 @@ module Accounts
       period = 'day'
       lre =
         account.limit_restriction_for(period: period, limit_type: limit_type)
-
       if lre
         velocities[limit_type.to_sym].map do |d, amt|
-          next unless d.to_s == process_on.to_s
+          next unless d.to_s.in?(schedule.map(&:to_s))
           if amt + amount_in_cents.abs > lre.amount_in_cents
             msg =
               "Because of your upcoming transfer on #{

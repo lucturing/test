@@ -25,10 +25,12 @@
 #  payment_method                :string           default("ach")
 #  plaid_access_token            :string
 #  plaid_client                  :string
+#  plaid_data_first_load_at      :datetime
 #  plaid_identity_names          :string
 #  plaid_institution_name        :string
 #  plaid_link_offline            :boolean          default(FALSE), not null
 #  plaid_public_token            :string
+#  plaid_status                  :string
 #  plaid_verification_expired_at :datetime
 #  plaid_verification_status     :string
 #  postal_code                   :string
@@ -73,6 +75,7 @@ class Counterparty < ApplicationRecord
   has_many :accessible_counterparties
   has_many :users, through: :accessible_counterparties
   has_many :external_keys, as: :source
+  has_many :external_transactions, as: :source
   has_one :pfm_institution,
           primary_key: :plaid_institution_id,
           foreign_key: :plaid_id
@@ -85,7 +88,7 @@ class Counterparty < ApplicationRecord
             .where.not(plaid_access_token: nil)
         }
   scope :plaid, -> { where.not(plaid_access_token: nil) }
-  scope :wire, -> { where(payment_method: 'wire') }
+
   after_save :update_funding_options
   before_save :normalize_email
 
