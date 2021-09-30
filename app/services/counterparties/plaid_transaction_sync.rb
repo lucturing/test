@@ -21,12 +21,10 @@ module Counterparties
 
       if plaid_status == 'ready'
         upsert_transactions
-      else
-        if plaid_status.in?(%w[not_ready unknown retry])
-          Counterparties::PlaidTransactionSyncJob
-            .set(wait_until: 2.minutes.from_now)
-            .perform_later(id: id)
-        end
+      elsif plaid_status.in?(%w[not_ready unknown retry])
+        Counterparties::PlaidTransactionSyncJob
+          .set(wait_until: 2.minutes.from_now)
+          .perform_later(id: id)
       end
     end
 
