@@ -1,5 +1,16 @@
 module Fraud
   class CounterpartySync
+    class << self
+      def enqueue_pending
+        Counterparty
+          .plaid
+          .where(sardine_synced_at: nil)
+          .where.not(plaid_data_first_load_at: nil)
+          .pluck(:id)
+          .map { |id| Fraud::CounterpartySyncJob.perform_later(id: id) }
+      end
+    end
+
     attr_reader :counterparty, :status
 
     def initialize(counterparty:)
