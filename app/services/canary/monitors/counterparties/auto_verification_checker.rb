@@ -9,7 +9,7 @@ module Canary
                 plaid_verification_status: 'pending_automatic_verification',
                 created_at: 5.days.ago.beginning_of_day..5.days.ago.end_of_day
               )
-              .where.not(id: CanaryIgnore.counterparties.pluck(:id))
+              .where.not(id: CanaryIgnore.counterparties.pluck(:object_id))
         end
 
         def process
