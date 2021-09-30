@@ -2,7 +2,7 @@ module Counterparties
   class PlaidTransactionSync
     BUFFER_DAYS = 2
 
-    attr_reader :counterparty, :transactions
+    attr_reader :counterparty, :transactions, :full_set
 
     delegate :id,
              :plaid_access_token,
@@ -12,8 +12,9 @@ module Counterparties
              :plaid_data_first_load_at,
              to: :counterparty
 
-    def initialize(counterparty:)
+    def initialize(counterparty:, full_set: false)
       @counterparty = counterparty
+      @full_set = full_set
     end
 
     def process
@@ -62,7 +63,7 @@ module Counterparties
 
     def from_time
       @from_time ||=
-        if counterparty.external_transactions.present?
+        if counterparty.external_transactions.present? && !full_set
           (
             counterparty.external_transactions.order(:date).last.date -
               BUFFER_DAYS
