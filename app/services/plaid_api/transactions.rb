@@ -11,6 +11,8 @@ module PlaidApi
           { offset: 0 }
         )
       'ready'
+    rescue ::Plaid::InvalidInputError
+      'offline'
     rescue ::Plaid::ItemError => e
       return 'not_ready' unless e&.error_code
       result =

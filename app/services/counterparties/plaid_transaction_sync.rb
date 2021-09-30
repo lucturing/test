@@ -22,9 +22,11 @@ module Counterparties
       if plaid_status == 'ready'
         upsert_transactions
       else
-        Counterparties::PlaidTransactionSyncJob
-          .set(wait_until: 2.minutes.from_now)
-          .perform_later(id: id)
+        unless plaid_status == 'offline'
+          Counterparties::PlaidTransactionSyncJob
+            .set(wait_until: 2.minutes.from_now)
+            .perform_later(id: id)
+        end
       end
     end
 
