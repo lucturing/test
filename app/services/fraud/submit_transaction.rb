@@ -38,10 +38,11 @@ module Fraud
         amount_in_cents: tran.amount_in_cents,
         from_account_number: from_info.account_number,
         from_routing_number: from_info.routing_number,
-        from_account_type: transfer.from.account_type,
+        from_account_type:
+          Fraud::AccountTypes.coerce(transfer.from.account_type),
         to_account_number: to_info.account_number,
         to_routing_number: to_info.routing_number,
-        to_account_type: transfer.to.account_type
+        to_account_type: Fraud::AccountTypes.coerce(transfer.to.account_type)
       }
     end
 

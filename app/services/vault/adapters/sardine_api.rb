@@ -95,7 +95,7 @@ module Vault
       end
 
       def read_connection
-        @connection ||=
+        @read_connection ||=
           Faraday.new(url: url) do |connection|
             if ENV['SERVER_ENV'] != 'production'
               connection.response :logger, nil, { headers: true, bodies: true }
@@ -109,7 +109,7 @@ module Vault
       end
 
       def write_connection
-        @connection ||=
+        @write_connection ||=
           Faraday.new(url: url) do |connection|
             if ENV['SERVER_ENV'] != 'production'
               connection.response :logger, nil, { headers: true, bodies: true }
@@ -123,7 +123,7 @@ module Vault
       end
 
       def proxy_connection
-        @connection ||=
+        @proxy_connection ||=
           Faraday.new(
             url: url,
             proxy: ENV.fetch('TOKEN_ID_PROXY'),
