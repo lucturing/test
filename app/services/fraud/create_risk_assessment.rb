@@ -45,7 +45,7 @@ module Fraud
             user_id: user.id.to_s,
             account_number: account_info&.account_number,
             routing_number: account_info&.routing_number,
-            account_type: counterparty.account_type,
+            account_type: Fraud::AccountTypes.coerce(counterparty.account_type),
             transfer_type: 'ACH',
             account_external_id: external_key.token,
             account_external_id_source: external_key.scope,

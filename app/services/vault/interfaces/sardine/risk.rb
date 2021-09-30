@@ -22,20 +22,9 @@ module Vault
               },
               'amount': params.transfer_amount,
               'currencyCode': 'USD',
-              'achExecutionTime': params.transfer_created_at.strftime('%Q')
+              'achExecutionTime': in_milliseconds(params.transfer_created_at)
             }
           )
-          # Expected response
-          # {
-          #   "sessionKey": "5f06c08e-0793-11eb-adc1-0242ac120002",
-          #   "bank": {
-          #     "nsfScore": 80,
-          #     "predictedBalance": 1000,
-          #     "reasonCodes": [
-          #       "UPT"
-          #     ]
-          #   }
-          # }
         end
       end
     end

@@ -13,7 +13,7 @@ module Vault
               checkpoints: %w[aml customer],
               flow: 'onboarding',
               sessionKey: params.session_key,
-              created_at: params.created_at.strftime('%Q'),
+              created_at: in_milliseconds(params.created_at),
               customer: {
                 id: params.user_id.to_s,
                 taxId: params.tin, # we need to proxy this
@@ -48,7 +48,7 @@ module Vault
                 id: params.user_id.to_s
               },
               transaction: {
-                createdAtMillis: params.created_at.strftime('%Q').to_i,
+                createdAtMillis: in_milliseconds(params.created_at),
                 id: params.transaction_id,
                 amount: params.amount_in_cents,
                 actionType: 'withdraw',
