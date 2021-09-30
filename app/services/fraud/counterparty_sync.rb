@@ -41,23 +41,27 @@ module Fraud
         return false
       end
 
-      client.submit_plaid_transaction_data(
-        params: {
-          session_key: counterparty.creator.universal_id,
-          account_number: ach_data['account_number'],
-          routing_number: ach_data['routing_number'],
-          account_type: (ach_data['account_type'] || 'checking'),
-          balanceCurrencyCode: 'USD',
-          id: counterparty.plaid_account_id,
-          transactions: tx_data
-        }
-      )
-
-      unless counterparty.sardine_synced_at
-        counterparty.update(
-          sardine_synced_at: Time.current,
-          sardine_status: 'complete'
+      response =
+        client.submit_plaid_transaction_data(
+          params: {
+            session_key: counterparty.creator.universal_id,
+            id: counterparty.plaid_account_id,
+            balance: counterparty.last_current_balance,
+            account_number: ach_data['account_number'],
+            routing_number: ach_data['routing_number'],
+            account_type: (ach_data['account_type'] || 'checking'),
+            balanceCurrencyCode: 'USD',
+            transactions: tx_data
+          }
         )
+
+      if response&.data&.status == 'Success'
+        unless counterparty.sardine_synced_at
+          counterparty.update(
+            sardine_synced_at: Time.current,
+            sardine_status: 'complete'
+          )
+        end
       end
     end
 

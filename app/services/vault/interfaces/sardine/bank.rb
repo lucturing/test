@@ -16,6 +16,7 @@ module Vault
                 routingNumber: params.routing_number,
                 accountType: params.account_type,
                 balanceCurrencyCode: params.balance_currency_code,
+                balance: params.balance,
                 id: params.id,
                 idSource: 'plaid'
               },
