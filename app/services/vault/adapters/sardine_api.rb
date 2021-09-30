@@ -97,6 +97,9 @@ module Vault
       def read_connection
         @connection ||=
           Faraday.new(url: url) do |connection|
+            if ENV['SERVER_ENV'] != 'production'
+              connection.response :logger, nil, { headers: true, bodies: true }
+            end
             connection.adapter Faraday.default_adapter
             connection.basic_auth(client_id, secret)
             connection.options[:open_timeout] = OPEN_TIMEOUT
@@ -108,6 +111,9 @@ module Vault
       def write_connection
         @connection ||=
           Faraday.new(url: url) do |connection|
+            if ENV['SERVER_ENV'] != 'production'
+              connection.response :logger, nil, { headers: true, bodies: true }
+            end
             connection.adapter Faraday.default_adapter
             connection.basic_auth(client_id, secret)
             connection.options[:open_timeout] = OPEN_TIMEOUT
@@ -129,6 +135,9 @@ module Vault
               ca_file: "#{Rails.root}/config/token_id_cert.pem"
             }
           ) do |connection|
+            if ENV['SERVER_ENV'] != 'production'
+              connection.response :logger, nil, { headers: true, bodies: true }
+            end
             connection.adapter Faraday.default_adapter
             connection.basic_auth(client_id, secret)
             connection.options[:open_timeout] = PROXY_OPEN_TIMEOUT

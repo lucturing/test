@@ -48,7 +48,7 @@ module Vault
                 id: params.user_id.to_s
               },
               transaction: {
-                createdAtMillis: params.created_at.strftime('%Q'),
+                createdAtMillis: params.created_at.strftime('%Q').to_i,
                 id: params.transaction_id,
                 amount: params.amount_in_cents,
                 actionType: 'withdraw',

@@ -7,8 +7,20 @@ module Fraud
 
     def process
       return false unless transfer.present?
+      return false if from_info.nil? || to_info.nil?
+      response = customer_api.submit_transaction_data(params: params)
 
-      customer_api.submit_onboarding_info(params: params)
+      unless response.success?
+        ErrorLog.create!(
+          location: "#{self.class}#process",
+          message: 'Unable to submit transfer data to Sardine API.',
+          source: transfer,
+          data: response.to_h
+        )
+        return false
+      end
+
+      true
     end
 
     private
@@ -26,11 +38,15 @@ module Fraud
         amount_in_cents: tran.amount_in_cents,
         from_account_number: from_info.account_number,
         from_routing_number: from_info.routing_number,
-        from_account_type: from.account_type,
+        from_account_type: transfer.from.account_type,
         to_account_number: to_info.account_number,
         to_routing_number: to_info.routing_number,
-        to_account_type: to.account_type
+        to_account_type: transfer.to.account_type
       }
+    end
+
+    def user
+      @user ||= transfer.creator
     end
 
     def transfer
@@ -51,13 +67,14 @@ module Fraud
           account_number: participant.account_number,
           routing_number: participant.routing_number
         )
-      elsif participant.is_a? Counterparty
+      elsif participant.is_a?(Counterparty)
         tp_data(participant)
       end
     end
 
     def tp_data(counterparty)
-      external_key = counterparty.external_key_for(transfer.account.bank_client)
+      external_key =
+        counterparty.external_key_for(client: transfer.account.bank_client)
       tp_response =
         transfer.vault_client.counterparty_api.get(id: external_key.token)
 
