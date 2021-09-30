@@ -77,7 +77,6 @@ module Fraud
               'iso_currency_code': tx.iso_currency_code,
               'category': tx.categories,
               'category_id': tx.category_id,
-              'check_number': tx.check_number,
               'date': tx.date,
               'location': tx.location,
               'name': tx.name,
