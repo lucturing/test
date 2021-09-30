@@ -60,6 +60,10 @@ module PlaidApi
       client.liabilities
     end
 
+    def transactions_api
+      client.transactions
+    end
+
     def webhook_api
       item_api.webhook
     end

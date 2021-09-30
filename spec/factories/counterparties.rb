@@ -25,10 +25,12 @@
 #  payment_method                :string           default("ach")
 #  plaid_access_token            :string
 #  plaid_client                  :string
+#  plaid_data_first_load_at      :datetime
 #  plaid_identity_names          :string
 #  plaid_institution_name        :string
 #  plaid_link_offline            :boolean          default(FALSE), not null
 #  plaid_public_token            :string
+#  plaid_status                  :string
 #  plaid_verification_expired_at :datetime
 #  plaid_verification_status     :string
 #  postal_code                   :string
