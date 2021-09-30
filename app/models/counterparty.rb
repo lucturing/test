@@ -75,6 +75,7 @@ class Counterparty < ApplicationRecord
   has_many :accessible_counterparties
   has_many :users, through: :accessible_counterparties
   has_many :external_keys, as: :source
+  has_many :external_transactions, as: :source
   has_one :pfm_institution,
           primary_key: :plaid_institution_id,
           foreign_key: :plaid_id
