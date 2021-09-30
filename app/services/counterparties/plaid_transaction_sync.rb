@@ -2,7 +2,7 @@ module Counterparties
   class PlaidTransactionSync
     BUFFER_DAYS = 2
 
-    attr_reader :counterparty, :transactions
+    attr_reader :counterparty, :transactions, :full_set
 
     delegate :id,
              :plaid_access_token,
@@ -12,21 +12,20 @@ module Counterparties
              :plaid_data_first_load_at,
              to: :counterparty
 
-    def initialize(counterparty:)
+    def initialize(counterparty:, full_set: false)
       @counterparty = counterparty
+      @full_set = full_set
     end
 
     def process
-      update_plaid_status unless plaid_status == 'ready'
+      update_plaid_status if plaid_status.in?(%w[not_ready unknown retry])
 
       if plaid_status == 'ready'
         upsert_transactions
-      else
-        if plaid_status.in?(%w[not_ready unknown retry])
-          Counterparties::PlaidTransactionSyncJob
-            .set(wait_until: 2.minutes.from_now)
-            .perform_later(id: id)
-        end
+      elsif plaid_status.in?(%w[not_ready unknown retry])
+        Counterparties::PlaidTransactionSyncJob
+          .set(wait_until: 2.minutes.from_now)
+          .perform_later(id: id)
       end
     end
 
@@ -64,7 +63,7 @@ module Counterparties
 
     def from_time
       @from_time ||=
-        if counterparty.external_transactions.present?
+        if counterparty.external_transactions.present? && !full_set
           (
             counterparty.external_transactions.order(:date).last.date -
               BUFFER_DAYS
