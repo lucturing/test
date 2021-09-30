@@ -70,7 +70,7 @@ module Fraud
         counterparty
           .external_transactions
           .order(date: :desc)
-          .find_each do |tx|
+          .map do |tx|
             {
               'account_id': tx.account_id,
               'amount': (tx.amount_in_cents.to_f / 100),
