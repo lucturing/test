@@ -1,5 +1,5 @@
 module Fraud
-  class SubmitTransactionJob
+  class SubmitTransactionJob < ActiveJob::Base
     def perform(transaction_id:)
       transaction = Tran.find(id: transaction_id)
       raise SafeJobRetryError unless transaction.present?

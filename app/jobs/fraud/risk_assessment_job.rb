@@ -1,5 +1,5 @@
 module Fraud
-  class RiskAssessmentJob
+  class RiskAssessmentJob < ActiveJob::Base
     def perform(transfer_id:)
       transfer = Transfer.find(id: transfer_id)
       raise SafeJobRetryError unless transfer.present?
