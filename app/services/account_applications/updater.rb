@@ -129,6 +129,7 @@ module AccountApplications
 
       account_application.update(account_id: account.id)
       account_application.users.map do |user|
+        Fraud::SubmitOnboardingData.new(user: user).process
         Accounts::OwnerAssigner.new(account: account, user: user).process
       end
 

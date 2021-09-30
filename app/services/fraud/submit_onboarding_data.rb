@@ -1,0 +1,39 @@
+module Fraud
+  class SubmitOnboardingData
+    attr_reader :user
+    def initialize(user:)
+      @user = user
+    end
+
+    def process
+      customer_api.submit_onboarding_info(params: params)
+    end
+
+    private
+
+    def customer_api
+      Vault::Client.new(context: nil).sardine_customer_api
+    end
+
+    def params
+      {
+        session_key: user.universal_id, # 👾
+        created_at: user.created_at,
+        user_id: user.id,
+        tin: user.profile.ssn_token,
+        first_name: user.profile.legal_first_name,
+        last_name: user.last_name,
+        date_of_birth: user.profile.date_of_birth,
+        street1: user.profile.street_address_1,
+        street2: user.profile.street_address_2,
+        city: user.profile.city,
+        state_abbrev: user.profile.state,
+        zipcode: user.profile.zipcode,
+        email_verified?: false,
+        email: user.email,
+        phone_number: "+1#{user.phone_number.gsub(/\D+/i, '')}",
+        phone_verified?: false
+      }
+    end
+  end
+end

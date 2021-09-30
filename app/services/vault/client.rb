@@ -14,10 +14,25 @@ module Vault
       health_check_api.online?
     end
 
+    # rename to tp_adapter? Move sardine out?
     def adapter
       @adapter ||=
         (context == TP_FBO_KEY ? Adapters::Fbo.new : Adapters::Miser.new)
           .adapter
+    end
+
+    def sardine_adapter
+      @sardine_adapter ||= Adapters::SardineApi.adapter
+    end
+
+    def sardine_customer_api
+      @sardine_customer_api ||=
+        Interfaces::Sardine::Customer.new(client: sardine_adapter)
+    end
+
+    def sardine_risk_api
+      @sardine_risk_api ||=
+        Interfaces::Sardine::Risk.new(client: sardine_adapter)
     end
 
     def account_api

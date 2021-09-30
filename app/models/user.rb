@@ -129,6 +129,7 @@ class User < ApplicationRecord
     events
     analytics_events
     temporary_auth_token
+    universal_id
   ].map { |a| delegate a, to: :pfm_user, allow_nil: true }
 
   after_create :initialize_identity

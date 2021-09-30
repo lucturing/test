@@ -73,6 +73,7 @@ module Transfers
 
         if obj.persisted?
           create_disbursements
+          schedule_risk_assessment if obj.ach_pull?
           handle_processing if obj.internal_book? && process_now
 
           if from_type == 'Counterparty'
@@ -93,6 +94,10 @@ module Transfers
         end
       end
       obj
+    end
+
+    def schedule_risk_assessment
+      Fraud::RiskAssessmentJob.perform_later(transfer_id: obj.id)
     end
 
     def handle_processing

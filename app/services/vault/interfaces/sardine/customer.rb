@@ -10,24 +10,70 @@ module Vault
           client.post(
             resource: RESOURCE,
             data: {
+              checkpoints: %w[aml customer],
               flow: 'onboarding',
-              sessionKey: '280CBF35-B4B0-4193-A111', # is this an us value?
+              sessionKey: params.session_key,
+              created_at: params.created_at.strftime('%Q'),
               customer: {
-                id: params.user_id,
-                taxId: params.tin, # do we need to proxy this? Or detokenize?
+                id: params.user_id.to_s,
+                taxId: params.tin, # we need to proxy this
                 firstName: params.first_name,
                 lastName: params.last_name,
                 dateOfBirth: params.date_of_birth,
                 address: {
-                  street1: params.street_address_1,
+                  street1: params.street1,
+                  street2: params.street2,
                   city: params.city,
                   regionCode: params.state_abbrev,
                   postalCode: params.zipcode
                 },
-                isEmailVerified: params.phone_verified?,
+                isEmailVerified: params.email_verified?,
                 emailAddress: params.email,
                 phone: params.phone_number,
                 isPhoneVerified: params.phone_verified?
+              }
+            }
+          )
+        end
+
+        def submit_transaction_data(params:)
+          params = OpenStruct.new(params)
+
+          client.post(
+            resource: RESOURCE,
+            data: {
+              flow: 'new-transaction',
+              sessionKey: params.session_key,
+              customer: {
+                id: params.user_id.to_s
+              },
+              transaction: {
+                createdAtMillis: params.created_at.strftime('%Q'),
+                id: params.transaction_id,
+                amount: params.amount_in_cents,
+                actionType: 'withdraw',
+                currencyCode: 'USD',
+                # the counterparty
+                paymentMethod: {
+                  type: 'bank',
+                  bank: {
+                    accountNumber: params.from_account_number,
+                    routingNumber: params.from_routing_number,
+                    accountType: params.from_account_type
+                  }
+                },
+                # Our user's account data
+                recipient: {
+                  source: 'onboarding',
+                  paymentMethod: {
+                    type: 'bank',
+                    bank: {
+                      accountNumber: params.to_account_number,
+                      routingNumber: params.to_routing_number,
+                      accountType: params.to_account_type
+                    }
+                  }
+                }
               }
             }
           )

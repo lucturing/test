@@ -19,7 +19,7 @@ module Vault
       POST_TOTAL_TIMEOUT = 25
 
       attr_reader :client_id, :secret, :url, :context
-      def initialize(client_id:, secret:, url:, context:)
+      def initialize(client_id:, secret:, url:)
         @client_id = client_id
         @secret = secret
         @url = url
@@ -41,9 +41,6 @@ module Vault
           write_connection.post do |req|
             req.url format_url(resource)
             req.headers['Content-Type'] = content_type
-            if idempotency_key
-              req.headers['X-Idempotency-Key'] = idempotency_key
-            end
             req.body = data.to_json
           end
         )
@@ -79,7 +76,7 @@ module Vault
         @connection ||=
           Faraday.new(url: url) do |connection|
             connection.adapter Faraday.default_adapter
-            connection.basic_auth(key, secret)
+            connection.basic_auth(client_id, secret)
             connection.options[:open_timeout] = OPEN_TIMEOUT
             connection.options[:read_timeout] = GET_READ_TIMEOUT
             connection.options[:timeout] = GET_TOTAL_TIMEOUT
@@ -90,7 +87,7 @@ module Vault
         @connection ||=
           Faraday.new(url: url) do |connection|
             connection.adapter Faraday.default_adapter
-            connection.basic_auth(key, secret)
+            connection.basic_auth(client_id, secret)
             connection.options[:open_timeout] = OPEN_TIMEOUT
             connection.options[:read_timeout] = POST_READ_TIMEOUT
             connection.options[:timeout] = POST_TOTAL_TIMEOUT
