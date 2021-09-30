@@ -27,6 +27,8 @@ module PlaidApi
           'mfa_not_supported'
         when 'PRODUCT_NOT_READY'
           'not_ready'
+        when 'PRODUCTS_NOT_SUPPORTED'
+          'offline'
         else
           'unknown'
         end
