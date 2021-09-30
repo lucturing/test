@@ -1,3 +1,8 @@
 require 'mock_redis'
 
-RedisClassy.redis = Rails.env.test? ? MockRedis.new : Redis.new
+RedisClassy.redis =
+  if Rails.env.test?
+    MockRedis.new
+  else
+    Redis.new(ssl_params: { verify_mode: OpenSSL::SSL::VERIFY_NONE })
+  end

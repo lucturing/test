@@ -4,7 +4,8 @@ class WasabiSchema < GraphQL::Schema
   use GraphQL::Tracing::NewRelicTracing, set_transaction_name: true
   use GraphQL::Execution::Interpreter
   use GraphQL::Analysis::AST
-  use GraphQL::Subscriptions::ActionCableSubscriptions, redis: Redis.new
+  use GraphQL::Subscriptions::ActionCableSubscriptions,
+      redis: Redis.new(ssl_params: { verify_mode: OpenSSL::SSL::VERIFY_NONE })
 
   mutation(Types::MutationType)
   query(Types::QueryType)
