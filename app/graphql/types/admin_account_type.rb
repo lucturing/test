@@ -39,7 +39,6 @@ end
   end
 
   field :cards, [Types::CardType], null: true
-  field :virtual_cards, [Types::CardType], null: true
 
   field :first_debited_at, String, null: true
   def first_debited_at
@@ -63,11 +62,6 @@ end
   def funded
     @object.initially_funded_at.present? ||
       (@object.users.pluck(:seen_ftes) || []).flatten.include?('funding')
-  end
-
-  field :product_name, String, null: true
-  def product_name
-    @object.account_application&.product
   end
 
   field :status, String, null: true
