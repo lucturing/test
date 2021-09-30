@@ -23,14 +23,17 @@ module ExternalTransactions
     def update
       tx.update(
         amount_in_cents: data.amount,
-        categories: data.categories,
+        categories: data.category,
+        category_id: data.category_id,
         date: data.date,
         iso_currency_code: data.iso_currency_code,
         location: data.location.to_h,
         name: data.name,
+        merchant_name: data.merchant_name,
         payment_channel: data.payment_channel,
         payment_meta: data.payment_meta.to_h,
         pending: data.pending,
+        pending_transaction_id: data.pending_transaction_id,
         transaction_type: data.transaction_type,
         account_id: data.account_id
       )

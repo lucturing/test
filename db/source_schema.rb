@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_29_233352) do
+ActiveRecord::Schema.define(version: 2021_09_30_183051) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1011,6 +1011,9 @@ ActiveRecord::Schema.define(version: 2021_09_29_233352) do
     t.string "payment_channel"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "category_id"
+    t.string "merchant_name"
+    t.string "pending_transaction_id"
     t.index ["date"], name: "index_external_transactions_on_date"
     t.index ["source_type", "source_id", "date"], name: "external_tx_on_source_and_date"
     t.index ["source_type", "source_id", "transaction_id"], name: "external_tx_on_source_and_tx_id"

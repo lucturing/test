@@ -40,7 +40,7 @@ module Types
     field :relationships, [Types::AdminRelationshipType], null: true
     field :goals, [Types::GoalType], null: true
     field :team_name, String, null: true
-    field :teams, [Types::TeamType], null: true
+    field :teams, [Types::AdminTeamType], null: true
     field :user_type, String, null: true
 
     field :tp_id,
