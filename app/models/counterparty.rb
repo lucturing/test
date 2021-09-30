@@ -2,51 +2,51 @@
 #
 # Table name: counterparties
 #
-#  id                               :bigint           not null, primary key
-#  account_type                     :string           not null
-#  bank_city                        :string
-#  bank_name                        :string
-#  bank_postal_code                 :string
-#  bank_state                       :string
-#  bank_street_line_1               :string
-#  bank_street_line_2               :string
-#  city                             :string
-#  context                          :string           default("transfer"), not null
-#  deleted_at                       :datetime
-#  email                            :string
-#  identity_passed                  :boolean          default(FALSE), not null
-#  last_available_balance           :integer          default(0), not null
-#  last_balance_updates_at          :datetime
-#  last_current_balance             :integer          default(0), not null
-#  linked                           :boolean          default(TRUE), not null
-#  mask                             :string
-#  name                             :string
-#  name_on_account                  :string           not null
-#  payment_method                   :string           default("ach")
-#  plaid_access_token               :string
-#  plaid_client                     :string
-#  plaid_data_first_load_at         :datetime
-#  plaid_identity_names             :string
-#  plaid_institution_name           :string
-#  plaid_link_offline               :boolean          default(FALSE), not null
-#  plaid_public_token               :string
-#  plaid_transactions_product_ready :boolean          default(FALSE)
-#  plaid_verification_expired_at    :datetime
-#  plaid_verification_status        :string
-#  postal_code                      :string
-#  scope                            :string           default("personal")
-#  state                            :string
-#  street_line_1                    :string
-#  street_line_2                    :string
-#  created_at                       :datetime         not null
-#  updated_at                       :datetime         not null
-#  account_id                       :integer
-#  archived_tp_id                   :string
-#  creator_id                       :integer          not null
-#  deleted_by_id                    :integer
-#  plaid_account_id                 :string
-#  plaid_institution_id             :string
-#  plaid_webhook_id                 :string
+#  id                            :bigint           not null, primary key
+#  account_type                  :string           not null
+#  bank_city                     :string
+#  bank_name                     :string
+#  bank_postal_code              :string
+#  bank_state                    :string
+#  bank_street_line_1            :string
+#  bank_street_line_2            :string
+#  city                          :string
+#  context                       :string           default("transfer"), not null
+#  deleted_at                    :datetime
+#  email                         :string
+#  identity_passed               :boolean          default(FALSE), not null
+#  last_available_balance        :integer          default(0), not null
+#  last_balance_updates_at       :datetime
+#  last_current_balance          :integer          default(0), not null
+#  linked                        :boolean          default(TRUE), not null
+#  mask                          :string
+#  name                          :string
+#  name_on_account               :string           not null
+#  payment_method                :string           default("ach")
+#  plaid_access_token            :string
+#  plaid_client                  :string
+#  plaid_data_first_load_at      :datetime
+#  plaid_identity_names          :string
+#  plaid_institution_name        :string
+#  plaid_link_offline            :boolean          default(FALSE), not null
+#  plaid_public_token            :string
+#  plaid_status                  :string
+#  plaid_verification_expired_at :datetime
+#  plaid_verification_status     :string
+#  postal_code                   :string
+#  scope                         :string           default("personal")
+#  state                         :string
+#  street_line_1                 :string
+#  street_line_2                 :string
+#  created_at                    :datetime         not null
+#  updated_at                    :datetime         not null
+#  account_id                    :integer
+#  archived_tp_id                :string
+#  creator_id                    :integer          not null
+#  deleted_by_id                 :integer
+#  plaid_account_id              :string
+#  plaid_institution_id          :string
+#  plaid_webhook_id              :string
 #
 # Indexes
 #

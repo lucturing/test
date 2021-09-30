@@ -4,10 +4,11 @@ module Counterparties
 
     attr_reader :counterparty, :transactions
 
-    delegate :plaid_access_token,
+    delegate :id,
+             :plaid_access_token,
              :plaid_account_id,
              :plaid_client,
-             :plaid_transactions_product_ready,
+             :plaid_status,
              :plaid_data_first_load_at,
              to: :counterparty
 
@@ -16,8 +17,24 @@ module Counterparties
     end
 
     def process
-      check_if_product_is_ready unless plaid_transactions_product_ready
+      update_plaid_status unless plaid_status == 'ready'
 
+      if plaid_status == 'ready'
+        upsert_transactions
+      else
+        Counterparties::PlaidTransactionSyncJob
+          .set(wait_until: 2.minutes.from_now)
+          .perform_later(id: id)
+      end
+    end
+
+    def update_plaid_status
+      counterparty.update(
+        plaid_status: client.product_status(access_token: plaid_access_token)
+      )
+    end
+
+    def upsert_transactions
       @transactions =
         upstream_transactions.map do |tx_data|
           ExternalTransactions::Upserter.new(
@@ -25,12 +42,13 @@ module Counterparties
             data: tx_data
           ).process
         end
-      if transactions.present? && !plaid_data_first_load_at
-        counterparty.update(plaid_data_first_load_at: Time.current)
-      end
+      update_data_loaded if transactions.present? && !plaid_data_first_load_at
     end
 
-    def wait_until_product_ready; end
+    def update_data_loaded
+      counterparty.update(plaid_data_first_load_at: Time.current)
+      Fraud::CounterpartySyncJob.perform_later(id: id)
+    end
 
     def upstream_transactions
       @upstream_transactions ||=

@@ -2,8 +2,52 @@ module PlaidApi
   class Transactions < Base
     RETRY_LIMIT = 5
 
+    def product_status(access_token:)
+      r =
+        transactions_api.get(
+          access_token,
+          1.month.ago,
+          Time.current,
+          { offset: 0 }
+        )
+      'ready'
+    rescue ::Plaid::ItemError => e
+      return 'not_ready' unless e&.error_code
+      result =
+        case e&.error_code.to_s
+        when 'ITEM_LOGIN_REQUIRED'
+          'login_required'
+        when 'INVALID_REQUEST'
+          'retry'
+        when 'ITEM_NOT_SUPPORTED'
+          'not_supported'
+        when 'MFA_NOT_SUPPORTED'
+          'mfa_not_supported'
+        when 'PRODUCT_NOT_READY'
+          'not_ready'
+        else
+          'unknown'
+        end
+      if result == 'unknown'
+        ErrorLog.create(
+          location: "#{self.class}#product_status",
+          message: 'Plaid Item status not handled',
+          data: {
+            error_code: e&.error_code.to_s,
+            access_token: access_token
+          }
+        )
+      end
+      result
+    end
+
     def get(access_token:, account_id:, from: 2.years.ago, to:)
-      params = [access_token, from, to, { offset: 0, account_ids:  }]
+      params = [
+        access_token,
+        from,
+        to,
+        { offset: 0, account_ids: [account_id] }
+      ]
 
       data = fetch(params)
       transactions = data['transactions'] || []
@@ -13,7 +57,6 @@ module PlaidApi
         data = fetch(params)
         transactions += data['transactions']
       end
-      
 
       transactions
     end
