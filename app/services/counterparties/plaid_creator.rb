@@ -140,6 +140,9 @@ module Counterparties
           )
         end
       end
+      if cp.plaid_data_first_load_at.present? && cp.external_keys.present?
+        Fraud::CounterpartySyncJob.perform_later(id: cp.id)
+      end
 
       cp.update(plaid_verification_status: 'verified')
     end

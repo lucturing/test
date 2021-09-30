@@ -1,13 +1,55 @@
 module Fraud
   class CounterpartySync
-    attr_reader :counterparty
+    attr_reader :counterparty, :status
 
     def initialize(counterparty:)
       @counterparty = counterparty
+      @status = nil
+    end
+
+    def ach_data
+      return @ach_data if @ach_data
+      tp_token = counterparty.external_keys.fbo.last&.token
+      return nil unless tp_token
+      response =
+        Vault::Client
+          .new(context: Vault::Client::TP_FBO_KEY)
+          .counterparty_api
+          .get(id: tp_token)
+      @ach_data = response&.data&.ach
     end
 
     def process
-      true
+      unless counterparty.tp_id
+        @status = 'ach_data_required'
+        return false
+      end
+
+      unless ach_data && ach_data['account_number'] &&
+               ach_data['routing_number']
+        @status = 'ach_data_not_available'
+        return false
+      end
+
+      client.submit_plaid_transaction_data(
+        params: {
+          session_key: counterparty.creator.universal_id,
+          account_number: ach_data['account_number'],
+          routing_number: ach_data['routing_number'],
+          account_type: (ach_data['account_type'] || 'checking'),
+          balanceCurrencyCode: 'USD',
+          id: counterparty.plaid_account_id,
+          transactions: tx_data
+        }
+      )
+
+      unless counterparty.sardine_synced_at
+        counterparty.update(sardine_synced_at: Time.current)
+      end
+    end
+
+    def client
+      Vault::Client.new(context: nil).sardine_bank_api
     end
 
     def tx_data
@@ -20,24 +62,18 @@ module Fraud
               'account_id': tx.account_id,
               'amount': (tx.amount_in_cents.to_f / 100),
               'iso_currency_code': tx.iso_currency_code,
-              'unofficial_currency_code': null,
               'category': tx.categories,
               'category_id': tx.category_id,
               'check_number': tx.check_number,
               'date': tx.date,
-              'datetime': null,
-              'authorized_date': null,
-              'authorized_datetime': null,
               'location': tx.location,
               'name': tx.name,
-              'merchant_name': null,
+              'merchant_name': tx.merchant_name,
               'payment_meta': tx.payment_meta,
               'payment_channel': tx.payment_channel,
               'pending': tx.pending,
               'pending_transaction_id': tx.pending_transaction_id,
-              'account_owner': null,
               'transaction_id': tx.transaction_id,
-              'transaction_code': null,
               'transaction_type': tx.transaction_type
             }
           end

@@ -1,7 +1,7 @@
 module Vault
   module Interfaces
     module Sardine
-      class Customer < Base
+      class Bank < Base
         RESOURCE = '/v1/banks'
 
         def submit_plaid_transaction_data(params:)

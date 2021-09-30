@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_30_183051) do
+ActiveRecord::Schema.define(version: 2021_09_30_191741) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -776,6 +776,7 @@ ActiveRecord::Schema.define(version: 2021_09_30_183051) do
     t.boolean "plaid_link_offline", default: false, null: false
     t.string "plaid_status"
     t.datetime "plaid_data_first_load_at"
+    t.datetime "sardine_synced_at"
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
@@ -789,6 +790,7 @@ ActiveRecord::Schema.define(version: 2021_09_30_183051) do
     t.index ["plaid_access_token"], name: "index_counterparties_on_plaid_access_token"
     t.index ["plaid_account_id"], name: "index_counterparties_on_plaid_account_id"
     t.index ["plaid_verification_expired_at"], name: "index_counterparties_on_plaid_verification_expired_at"
+    t.index ["sardine_synced_at"], name: "index_counterparties_on_sardine_synced_at"
   end
 
   create_table "cx_attachments", force: :cascade do |t|
