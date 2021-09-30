@@ -6,10 +6,9 @@ class Types::AdminAccountType < Types::BaseObject
   end
 
   field :abilities,
-  [String],
-  null: true,
-  description: 'Abilities on the account - different by bank client'
-end
+        [String],
+        null: true,
+        description: 'Abilities on the account - different by bank client'
 
   field :id, ID, null: true
   field :mask, Int, null: true

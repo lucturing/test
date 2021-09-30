@@ -1,23 +1,28 @@
 module Resolvers
-  class Teams < BaseResolver
-    type [Types::AdminTeamType], null: true
+  module Admin
+    class Teams < BaseResolver
+      type [Types::AdminTeamType], null: true
 
-    argument :id, ID, required: true
+      argument :id, ID, required: true
 
-    def resolve(id:)
-      return Team.none unless current_admin
+      def resolve(id:)
+        return ::Team.none unless current_admin
 
-      AdminLog.create(
-        action: 'Resolvers::Admin::Teams',
-        params: {
-          ids: ids
-        },
-        admin: current_admin,
-        ip_address: context.dig(:log_params, :ip_address),
-        browser: context.dig(:log_params, :browser)
-      )
+        AdminLog.create(
+          action: 'Resolvers::Admin::Teams',
+          params: {
+            team_id: id
+          },
+          admin: current_admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser)
+        )
 
-      ::Team.where(id: id)
+        user = ::User.find_by(id: id)
+        return ::Team.none unless user
+
+        user.teams
+      end
     end
   end
 end
