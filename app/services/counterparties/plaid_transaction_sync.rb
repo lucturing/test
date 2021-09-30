@@ -17,7 +17,7 @@ module Counterparties
     end
 
     def process
-      update_plaid_status unless plaid_status == 'ready'
+      update_plaid_status if plaid_status.in?(%w[not_ready unknown retry])
 
       if plaid_status == 'ready'
         upsert_transactions
