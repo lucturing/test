@@ -119,9 +119,9 @@ ActiveRecord::Schema.define(version: 2021_09_29_202542) do
     t.integer "bank_id"
     t.string "category", default: "checking", null: false
     t.datetime "environment_setup_at"
-    t.string "risk_score", default: "standard", null: false
     t.integer "funding_transfer_id"
     t.boolean "funding_transfer_completed", default: false
+    t.string "risk_score", default: "standard", null: false
     t.boolean "risk_score_admin_override", default: false, null: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
@@ -318,6 +318,8 @@ ActiveRecord::Schema.define(version: 2021_09_29_202542) do
     t.boolean "wires", default: false, null: false
     t.boolean "mrdc", default: false, null: false
     t.string "bank_client"
+    t.boolean "billpay_check", default: false, null: false
+    t.boolean "billpay_ach", default: false, null: false
     t.integer "standard_day_ach_credit_limit"
     t.integer "standard_day_ach_debit_limit"
     t.integer "standard_day_wire_limit"
@@ -346,8 +348,6 @@ ActiveRecord::Schema.define(version: 2021_09_29_202542) do
     t.integer "min_month_mrdc_limit"
     t.integer "min_day_physical_card_limit"
     t.integer "min_day_virtual_card_limit"
-    t.boolean "billpay_check", default: false, null: false
-    t.boolean "billpay_ach", default: false, null: false
     t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
   end
 
@@ -394,6 +394,7 @@ ActiveRecord::Schema.define(version: 2021_09_29_202542) do
     t.string "merchant_code"
     t.string "requested_payment_method"
     t.string "email"
+    t.integer "original_object_id"
     t.index ["account_id"], name: "index_bill_counterparties_on_account_id"
     t.index ["deleted_at"], name: "index_bill_counterparties_on_deleted_at"
     t.index ["payment_method"], name: "index_bill_counterparties_on_payment_method"
@@ -480,6 +481,7 @@ ActiveRecord::Schema.define(version: 2021_09_29_202542) do
     t.string "amount_basis"
     t.datetime "autopay_enabled_at"
     t.integer "original_bill_id"
+    t.integer "original_object_id"
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
     t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"
@@ -591,19 +593,16 @@ ActiveRecord::Schema.define(version: 2021_09_29_202542) do
     t.string "hashtag", null: false
     t.string "grouping", default: "spend", null: false
     t.boolean "custom", default: false, null: false
-    t.integer "relationship_id"
+    t.integer "relationship_id", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "frequently_used", default: false
-    t.integer "team_id"
     t.index ["custom"], name: "index_categories_on_custom"
     t.index ["grouping"], name: "index_categories_on_grouping"
     t.index ["name", "relationship_id"], name: "index_categories_on_name_and_relationship_id", unique: true
     t.index ["name"], name: "index_categories_on_name"
     t.index ["relationship_id", "frequently_used"], name: "index_categories_on_relationship_id_and_frequently_used"
-    t.index ["relationship_id", "name"], name: "index_categories_on_relationship_id_and_name", unique: true
     t.index ["relationship_id"], name: "index_categories_on_relationship_id"
-    t.index ["team_id", "name"], name: "index_categories_on_team_id_and_name", unique: true
   end
 
   create_table "category_trackings", force: :cascade do |t|
@@ -614,8 +613,7 @@ ActiveRecord::Schema.define(version: 2021_09_29_202542) do
     t.integer "last_editor_id", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.integer "account_id"
-    t.index ["category_id", "scope", "account_id"], name: "index_category_trackings_on_category_id_scope_and_account_id", unique: true
+    t.index ["category_id", "scope"], name: "index_category_trackings_on_category_id_and_scope", unique: true
   end
 
   create_table "check_deposits", force: :cascade do |t|
@@ -682,6 +680,8 @@ ActiveRecord::Schema.define(version: 2021_09_29_202542) do
     t.string "asset_key"
     t.string "asset_type"
     t.string "format", default: "text", null: false
+    t.integer "asset_deleted_by_id"
+    t.datetime "asset_deleted_at"
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
     t.index ["creator_type", "creator_id"], name: "index_comments_on_creator_type_and_creator_id"
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"
@@ -765,6 +765,7 @@ ActiveRecord::Schema.define(version: 2021_09_29_202542) do
     t.string "email"
     t.string "context", default: "transfer", null: false
     t.integer "account_id"
+    t.integer "original_object_id"
     t.string "payment_method", default: "ach"
     t.string "bank_name"
     t.string "bank_street_line_1"
@@ -958,6 +959,7 @@ ActiveRecord::Schema.define(version: 2021_09_29_202542) do
     t.string "official_name"
     t.datetime "deleted_at"
     t.integer "deleted_by_id"
+    t.integer "original_object_id"
     t.index ["account_id"], name: "index_external_accounts_on_account_id"
     t.index ["account_type"], name: "index_external_accounts_on_account_type"
     t.index ["creator_id"], name: "index_external_accounts_on_creator_id"
@@ -1439,6 +1441,7 @@ ActiveRecord::Schema.define(version: 2021_09_29_202542) do
     t.datetime "starts_at", null: false
     t.integer "account_id"
     t.string "provider"
+    t.integer "original_object_id"
     t.string "limit_type"
     t.index ["account_id"], name: "index_recurring_transfers_on_account_id"
     t.index ["creator_id"], name: "index_recurring_transfers_on_creator_id"
@@ -1539,7 +1542,6 @@ ActiveRecord::Schema.define(version: 2021_09_29_202542) do
     t.integer "account_id", null: false
     t.string "type"
     t.integer "balance_in_cents_at_close"
-    t.jsonb "positions", default: {}, null: false
     t.index ["account_id"], name: "index_subaccounts_on_account_id"
     t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
     t.index ["target_date"], name: "index_subaccounts_on_target_date"
@@ -1663,12 +1665,12 @@ ActiveRecord::Schema.define(version: 2021_09_29_202542) do
     t.boolean "direct_deposit", default: false, null: false
     t.string "type_source"
     t.integer "spend_from_editor_id"
-    t.string "tp_book_id"
     t.integer "parent_id"
     t.datetime "hold_released_at"
     t.date "release_hold_on"
     t.datetime "archived_at"
     t.string "archived_reason"
+    t.string "tp_book_id"
     t.string "external_trace_id"
     t.string "extended_timestamp"
     t.text "related_transfer_ids", default: [], null: false, array: true
@@ -1752,6 +1754,7 @@ ActiveRecord::Schema.define(version: 2021_09_29_202542) do
     t.string "provider", null: false
     t.integer "source_ownership_overrider_id"
     t.string "source_ownership_overrider_type"
+    t.integer "original_object_id"
     t.string "source_type"
     t.integer "source_id"
     t.boolean "bypass_ach_limit", default: false, null: false
