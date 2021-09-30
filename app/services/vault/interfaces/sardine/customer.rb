@@ -7,7 +7,7 @@ module Vault
         def submit_onboarding_info(params: {})
           params = OpenStruct.new(params)
 
-          client.post(
+          client.post_via_proxy(
             resource: RESOURCE,
             data: {
               checkpoints: %w[aml customer],

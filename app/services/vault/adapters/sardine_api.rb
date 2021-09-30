@@ -18,6 +18,12 @@ module Vault
       POST_READ_TIMEOUT = 15
       POST_TOTAL_TIMEOUT = 25
 
+      # Sometimes it takes the proxy up to 10 seconds to warm up;
+      # adding this buffer to help prevent timeouts posting to TP
+      PROXY_OPEN_TIMEOUT = OPEN_TIMEOUT + 10
+      PROXY_POST_READ_TIMEOUT = POST_READ_TIMEOUT + 10
+      PROXY_POST_TOTAL_TIMEOUT = POST_TOTAL_TIMEOUT + 15
+
       attr_reader :client_id, :secret, :url, :context
       def initialize(client_id:, secret:, url:)
         @client_id = client_id
@@ -30,10 +36,31 @@ module Vault
         "#{path[0] == '/' ? path : "/#{path}"}"
       end
 
+      def post_via_proxy(
+        resource:,
+        data: {},
+        content_type: 'application/json',
+        proxy: false
+      )
+        ::Vault::Responses::Sardine.new(
+          proxy_connection.post do |req|
+            req.url format_url(resource)
+            req.headers['Content-Type'] = content_type
+            req.body = data.to_json
+          end
+        )
+      rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
+        ::Vault::Responses::Sardine.new(
+          OpenStruct.new(
+            status: 443,
+            body: { error: "#{e.class.name} : #{e.message}" }.to_json
+          )
+        )
+      end
+
       def post(
         resource:,
         data: {},
-        idempotency_key: nil,
         content_type: 'application/json',
         proxy: false
       )
@@ -53,12 +80,7 @@ module Vault
         )
       end
 
-      def get(
-        resource:,
-        data: {},
-        idempotency_key: nil,
-        content_type: 'application/json'
-      )
+      def get(resource:, data: {}, content_type: 'application/json')
         ::Vault::Responses::Sardine.new(
           read_connection.get do |req|
             req.url format_url(resource)
@@ -91,6 +113,27 @@ module Vault
             connection.options[:open_timeout] = OPEN_TIMEOUT
             connection.options[:read_timeout] = POST_READ_TIMEOUT
             connection.options[:timeout] = POST_TOTAL_TIMEOUT
+          end
+      end
+
+      def proxy_connection
+        @connection ||=
+          Faraday.new(
+            url: url,
+            proxy: ENV.fetch('TOKEN_ID_PROXY'),
+            headers: {
+              'Strac-Authorization' =>
+                "#{ENV.fetch('TOKEN_ID_USER')}:#{ENV.fetch('TOKEN_ID_PASS')}"
+            },
+            ssl: {
+              ca_file: "#{Rails.root}/config/token_id_cert.pem"
+            }
+          ) do |connection|
+            connection.adapter Faraday.default_adapter
+            connection.basic_auth(client_id, secret)
+            connection.options[:open_timeout] = PROXY_OPEN_TIMEOUT
+            connection.options[:read_timeout] = PROXY_POST_READ_TIMEOUT
+            connection.options[:timeout] = PROXY_POST_TOTAL_TIMEOUT
           end
       end
     end
