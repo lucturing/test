@@ -88,7 +88,7 @@ class Counterparty < ApplicationRecord
             .where.not(plaid_access_token: nil)
         }
   scope :plaid, -> { where.not(plaid_access_token: nil) }
-  scope :wire, -> { where(payment_method: 'wire') }
+
   after_save :update_funding_options
   before_save :normalize_email
 

@@ -114,6 +114,9 @@ class Account < ApplicationRecord
   after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
   after_create :setup_environment, unless: :skip_environment_setup
 
+  after_save :trigger_initially_funded,
+             if: :saved_change_to_initially_funded_at?
+
   ################
   #### SCOPES ####
   ################
@@ -398,6 +401,19 @@ class Account < ApplicationRecord
       account_id: id,
       skip_notifications: skip_notifications
     )
+    if created_at >= 24.hours.ago
+      initial_user = users.order(:created_at).first
+      Analytics::Branch.track_custom(
+        global_id: initial_user.global_id,
+        event: 'Funding_24_hours',
+        ip:
+          initial_user
+            .analytics_events
+            .where.not(ip_address: nil)
+            .last
+            &.ip_address
+      )
+    end
   end
 
   def issue_virtual_cards
@@ -477,5 +493,20 @@ class Account < ApplicationRecord
     rescue Exception
       # let this always fall through
     end
+  end
+
+  def trigger_initially_funded
+    initial_user = users.order(:created_at).first
+    return unless initial_user
+    Analytics::Branch.track_custom(
+      global_id: initial_user.global_id,
+      event: 'First_Time_Funding',
+      ip:
+        initial_user
+          .analytics_events
+          .where.not(ip_address: nil)
+          .last
+          &.ip_address
+    )
   end
 end

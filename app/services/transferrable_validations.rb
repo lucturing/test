@@ -112,7 +112,7 @@ module TransferrableValidations
         @errors << {
           field: 'amount_in_cents',
           error:
-            'This transfer will exceed your limit. Either edit the amount or move it to another day.'
+            "This transfer will exceed your limit on #{checkable_date.strftime('%B %e')}. Either edit the amount or move it to another day."
         }
       end
     end

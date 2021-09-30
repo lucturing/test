@@ -4,11 +4,12 @@ module Canary
       class StalledChecker
         def stalled
           @stalled ||=
-            CheckDeposit.where(
-              created_at: 5.days.ago.beginning_of_day..5.days.ago.end_of_day
-            ).where.not(tp_status: %w[sent error]).where.not(
-              id: CanaryIgnore.check_deposits.pluck(:id)
-            )
+            CheckDeposit
+              .where(
+                created_at: 5.days.ago.beginning_of_day..5.days.ago.end_of_day
+              )
+              .where.not(tp_status: %w[sent error])
+              .where.not(id: CanaryIgnore.check_deposits.pluck(:object_id))
         end
 
         def process
@@ -33,11 +34,14 @@ module Canary
           end
 
           Escalations::Email.notify(
-            issue_type: 'Check Deposit Stalled', message: msg
+            issue_type: 'Check Deposit Stalled',
+            message: msg
           )
 
           ErrorLog.create(
-            data: { ids: stalled.pluck(:id) },
+            data: {
+              ids: stalled.pluck(:id)
+            },
             location: self.class.name,
             message: 'Check Deposits status stalled'
           )

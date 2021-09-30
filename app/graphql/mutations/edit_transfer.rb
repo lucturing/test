@@ -83,7 +83,7 @@ module Mutations
                   errors: [
                     error_response(
                       'amount_in_cents',
-                      checker.conflicts.values.first
+                      checker.conflicts.first.values.first
                     )
                   ]
                 )

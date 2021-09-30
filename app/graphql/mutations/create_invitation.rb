@@ -35,7 +35,9 @@ module Mutations
         log_event(
           name: 'invitation-creation-failed',
           source: 'Mutations::CreateInvitation',
-          data: { errors: [error_response('user', 'Already has a partner')] }
+          data: {
+            errors: [error_response('user', 'Already has a partner')]
+          }
         )
         return(
           OpenStruct.new(
@@ -50,7 +52,9 @@ module Mutations
         log_event(
           name: 'invitation-creation-failed',
           source: 'Mutations::CreateInvitation',
-          data: { errors: [error_response('phone_number', 'Is invalid')] }
+          data: {
+            errors: [error_response('phone_number', 'Is invalid')]
+          }
         )
         return(
           OpenStruct.new(
@@ -65,7 +69,9 @@ module Mutations
         log_event(
           name: 'invitation-creation-failed',
           source: 'Mutations::CreateInvitation',
-          data: { errors: [error_response('email', 'Is invalid')] }
+          data: {
+            errors: [error_response('email', 'Is invalid')]
+          }
         )
         return(
           OpenStruct.new(
@@ -191,9 +197,10 @@ module Mutations
         end
       else
         # current user already has an invitation
-        if Invitation.where.not(
-             id: current_user.invitations.unclaimed.pluck(:id)
-           ).where(email: email).present?
+        if Invitation
+             .where.not(id: current_user.invitations.unclaimed.pluck(:id))
+             .where(email: email)
+             .present?
           return(
             log_event(
               name: 'invitation-creation-failed',
@@ -210,12 +217,13 @@ module Mutations
           )
         end
 
-        unless ENV.fetch('SMS_WHITELIST', []).include?(
-                 phone_number.gsub(/\D+/, '')
-               )
-          if Invitation.where.not(
-               id: current_user.invitations.unclaimed.pluck(:id)
-             ).where(phone_number: phone_number).present?
+        unless ENV
+                 .fetch('SMS_WHITELIST', [])
+                 .include?(phone_number.gsub(/\D+/, ''))
+          if Invitation
+               .where.not(id: current_user.invitations.unclaimed.pluck(:id))
+               .where(phone_number: phone_number)
+               .present?
             log_event(
               name: 'invitation-creation-failed',
               source: 'Mutations::CreateInvitation',
@@ -299,7 +307,9 @@ module Mutations
       unless invitation
         invitation =
           Invitation.create(
-            sender: current_user, email: email, phone_number: phone_number
+            sender: current_user,
+            email: email,
+            phone_number: phone_number
           )
       end
 
@@ -307,10 +317,24 @@ module Mutations
         log_event(
           name: 'invitation-created',
           source: 'Mutations::CreateInvitation',
-          data: { id: invitation.id }
+          data: {
+            id: invitation.id
+          }
+        )
+        Analytics::Branch.track_custom(
+          global_id: current_user.global_id,
+          event: 'P2_Invited',
+          ip:
+            current_user
+              .analytics_events
+              .where.not(ip_address: nil)
+              .last
+              &.ip_address
         )
         OpenStruct.new(
-          invitation: invitation, errors: [], pending_invitation_token: nil
+          invitation: invitation,
+          errors: [],
+          pending_invitation_token: nil
         )
       else
         OpenStruct.new(

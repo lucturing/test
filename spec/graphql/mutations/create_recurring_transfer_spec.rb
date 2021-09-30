@@ -60,6 +60,66 @@ describe Mutations::CreateRecurringTransfer do
              }
            ]
       end
+
+      context 'when another xfer exists for conflict checking' do
+        let!(:xfer) do
+          create(
+            :transfer,
+            from: from,
+            to: to,
+            amount_in_cents: 52_500,
+            creator: user,
+            process_on: 1.month.from_now.beginning_of_month
+          )
+        end
+
+        it 'returns the expected recurring transfer if valid and persisted' do
+          resp = subject.resolve(args)
+          expect(resp.errors).to be_empty
+          expect(resp.recurring_transfer).to_not be_nil
+          expect(resp.first_transfer).to eq resp.recurring_transfer.transfers
+               .first
+        end
+      end
+
+      context 'when another xfer exists on the same day that violates the limit' do
+        let(:expected_first_date) do
+          RecurringSchedule
+            .new(
+              obj:
+                RecurringTransfer.new(
+                  frequency: args[:frequency],
+                  day_one: args[:day_one],
+                  starts_at: Date.parse(args[:starts_at])
+                )
+            )
+            .list
+            .first
+        end
+        let!(:xfer) do
+          create(
+            :transfer,
+            from: from,
+            to: to,
+            amount_in_cents: 999_999,
+            creator: user,
+            process_on: expected_first_date
+          )
+        end
+
+        it 'returns the expected error and doesnt safe the recurring transfer',
+           :focus do
+          resp = subject.resolve(args)
+          expect(resp.errors).to eq [
+               {
+                 message:
+                   "This transfer will exceed your limit on #{expected_first_date.strftime('%B %e')}. Either edit the amount or move it to another day.",
+                 path: %w[attributes amountInCents]
+               }
+             ]
+          expect(resp.recurring_transfer).to eq nil
+        end
+      end
     end
   end
 

@@ -86,10 +86,24 @@ module Mutations
             id: creator.recurring_transfer.id
           }
         )
+        rt = creator.recurring_transfer
+        is_first = RecurringTransfer.where(account_id: rt.account_id).count < 2
+        if is_first
+          initial_user = rt.account.users.order(:created_at).first
+          Analytics::Branch.track_custom(
+            global_id: initial_user.global_id,
+            event: 'Auto_Transfer_Created',
+            ip:
+              initial_user
+                .analytics_events
+                .where.not(ip_address: nil)
+                .last
+                &.ip_address
+          )
+        end
         OpenStruct.new(
-          recurring_transfer: creator.recurring_transfer,
-          first_transfer:
-            creator.recurring_transfer.transfers.order(:process_on).first,
+          recurring_transfer: rt,
+          first_transfer: rt.transfers.order(:process_on).first,
           errors: []
         )
       else
