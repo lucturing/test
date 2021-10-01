@@ -43,7 +43,7 @@ module Fraud
       @response ||=
         customer_api.submit_transaction_data(
           params: {
-            session_key: user.universal_id, # 👾
+            session_key: SecureRandom.uuid,
             user_id: user.id,
             created_at: transfer.created_at,
             transaction_id: transfer.id,
