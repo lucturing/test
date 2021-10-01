@@ -12,7 +12,7 @@ module FboMigration
               begin
                 effect = migrated_effect_for(old_rule)
                 if effect.blank?
-                  errors << old_rule
+                  # skip if the effect points to an unmigrated/archived bill or goal
                   next
                 end
 
