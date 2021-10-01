@@ -23,7 +23,7 @@ module FboMigration
           ErrorLog.create(
             no_notify: true,
             location: "#{self.class}#perform",
-            source: account,
+            source: miser_account,
             message:
               "Account #{
                 miser_account.id
