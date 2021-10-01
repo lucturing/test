@@ -76,6 +76,8 @@ module Fraud
     def tp_data(counterparty)
       external_key =
         counterparty.external_key_for(client: transfer.account.bank_client)
+      return unless external_key.present?
+
       tp_response =
         transfer.vault_client.counterparty_api.get(id: external_key.token)
 
