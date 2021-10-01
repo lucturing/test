@@ -40,6 +40,11 @@ module Vault
         Interfaces::Sardine::Risk.new(client: sardine_adapter)
     end
 
+    def sardine_sanctions_api
+      @sardine_sanctions_api ||=
+        Interfaces::Sardine::Sanctions.new(client: sardine_adapter)
+    end
+
     def account_api
       @account_api ||= Interfaces::Treasury::Account.new(client: adapter)
     end

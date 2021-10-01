@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_01_141849) do
+ActiveRecord::Schema.define(version: 2021_10_01_172739) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1514,6 +1514,17 @@ ActiveRecord::Schema.define(version: 2021_10_01_141849) do
     t.index ["deleted_at"], name: "index_rules_on_deleted_at"
     t.index ["rule_type"], name: "index_rules_on_rule_type"
     t.index ["source_type", "source_id"], name: "index_rules_on_source_type_and_source_id"
+  end
+
+  create_table "screening_data", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "code", null: false
+    t.string "level", null: false
+    t.text "reason_codes", default: [], null: false, array: true
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id", "code", "level"], name: "index_screening_data_on_user_id_and_code_and_level", unique: true
+    t.index ["user_id"], name: "index_screening_data_on_user_id"
   end
 
   create_table "sensor_runs", force: :cascade do |t|
