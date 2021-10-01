@@ -19,7 +19,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
   describe '#process' do
     pending
 
-    describe 'success' do
+    describe 'success', :mock_sardine do
       let(:account) { create :account }
       let(:tp_apply_status) { 'approved' }
 
@@ -61,6 +61,15 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
           it 'issues cards' do
             expect(account).to receive(:issue_cards)
             subject.account = account
+            subject.process
+          end
+
+          it 'submits user data to fraud integrations' do
+            expect(Fraud::SubmitOnboardingDataJob).to receive(:perform_later)
+              .with(user_id: primary_user.id)
+            expect(Fraud::SubmitOnboardingDataJob).to receive(:perform_later)
+              .with(user_id: partner.id)
+
             subject.process
           end
 

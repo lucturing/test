@@ -1,0 +1,37 @@
+require 'rails_helper'
+
+RSpec.describe Fraud::SubmitOnboardingDataJob, type: :job do
+  include ActiveJob::TestHelper
+
+  let(:user) { create :user }
+  let(:perform) { described_class.new.perform(user_id: user.id) }
+
+  it 'enqueues the job' do
+    expect { described_class.perform_later(user_id: 1) }.to have_enqueued_job(
+        described_class
+      )
+      .with(user_id: 1)
+      .on_queue(:low)
+  end
+
+  it 'submits onboarding info' do
+    expect(Fraud::SubmitOnboardingData).to receive(:new)
+      .with(user: user)
+      .and_return(double(process: true))
+
+    perform
+  end
+
+  it 'retries if the risk assessment fails' do
+    expect(Fraud::SubmitOnboardingData).to receive(:new)
+      .with(user: user)
+      .and_return(double(process: false))
+
+    expect { perform }.to raise_error(SafeJobRetryError)
+  end
+
+  after do
+    clear_enqueued_jobs
+    clear_performed_jobs
+  end
+end

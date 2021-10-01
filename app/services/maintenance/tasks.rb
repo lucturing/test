@@ -114,6 +114,7 @@ module Maintenance
         FboMigration::AccountCreatorJob.perform_later
       end
       Accounts::RiskUpdaterJob.perform_later
+      Fraud::CounterpartySyncJob.perform_later
       canary_daily
       true
     end

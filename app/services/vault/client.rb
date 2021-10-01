@@ -25,6 +25,11 @@ module Vault
       @sardine_adapter ||= Adapters::SardineApi.adapter
     end
 
+    def sardine_bank_api
+      @sardine_bank_api ||=
+        Interfaces::Sardine::Bank.new(client: sardine_adapter)
+    end
+
     def sardine_customer_api
       @sardine_customer_api ||=
         Interfaces::Sardine::Customer.new(client: sardine_adapter)

@@ -1,0 +1,35 @@
+require 'rails_helper'
+
+RSpec.describe Fraud::RiskAssessmentJob, type: :job do
+  include ActiveJob::TestHelper
+
+  let(:xfer) { create :transfer }
+  let(:perform) { described_class.new.perform(transfer_id: xfer.id) }
+
+  it 'enqueues the job' do
+    expect {
+      described_class.perform_later(transfer_id: 1)
+    }.to have_enqueued_job(described_class).with(transfer_id: 1).on_queue(:low)
+  end
+
+  it 'processes the risk assessment creation' do
+    expect(Fraud::CreateRiskAssessment).to receive(:new)
+      .with(transfer: xfer)
+      .and_return(double(process: true))
+
+    perform
+  end
+
+  it 'retries if the risk assessment fails' do
+    expect(Fraud::CreateRiskAssessment).to receive(:new)
+      .with(transfer: xfer)
+      .and_return(double(process: false))
+
+    expect { perform }.to raise_error(SafeJobRetryError)
+  end
+
+  after do
+    clear_enqueued_jobs
+    clear_performed_jobs
+  end
+end

@@ -4,7 +4,7 @@ module Fraud
       BAC: 'account reported closed',
       BIR: 'invalid routing number',
       BIA: 'invalid or suspicious account number',
-      DIV: 'invalid driver licnese format',
+      DIV: 'invalid driver license format',
       CTL: 'check sequence number is too low',
       OMD: 'dollar amount exceeded max',
       DMI: 'driver license is required but missing',
@@ -69,7 +69,7 @@ module Fraud
       VPH: 'positive history',
       VSH: 'strong positive history',
       VSR: 'strong postive recent history'
-    }.freeze
+    }.with_indifferent_access.freeze
 
     def self.explanation(code)
       CODES[code] || code
