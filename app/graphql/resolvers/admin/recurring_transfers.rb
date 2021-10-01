@@ -8,7 +8,14 @@ module Resolvers
       argument :page, Integer, required: false
 
       def resolve(account_id:, page: 1)
-        return nil unless current_admin
+        unless current_admin
+          return(
+            OpenStruct.new(
+              recurring_transfers: RecurringTransfer.none,
+              page_count: 1
+            )
+          )
+        end
         account = Account.find_by(id: account_id)
 
         unless account
