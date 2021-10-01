@@ -44,6 +44,7 @@ module Resolvers
           if cp
             args[:access_token] = cp.plaid_access_token
             args[:products] = []
+            client = PlaidApi::Base.new(keyset: cp.plaid_client).client
           end
         elsif obj_type == 'ExternalAccount'
           acc = current_user.all_external_accounts.find_by(id: obj_id)
