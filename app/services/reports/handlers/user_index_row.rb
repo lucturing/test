@@ -114,8 +114,7 @@ module Reports
           'Has Bill Reserve' => user.bills.active.present?,
           'Has Goals' => user.goals.active.present?,
           'Has Recurring Credit Xfer' => has_recurring_trans,
-          'Has 3+ Credit Onetime Xfer (90 days)' => has_manual_trans,
-          'Push notifications enabled' => user.device_tokens.active.present?
+          'Has 3+ Credit Onetime Xfer (90 days)' => has_manual_trans
         }
       end
 
@@ -216,7 +215,8 @@ module Reports
       def user_and_partner_data
         {
           'Activated Physical Cards' =>
-            Card.where(user: [user, *user.partners]).physical.activated.count
+            Card.where(user: [user, *user.partners]).physical.activated.count,
+          'Push notifications enabled' => user.device_tokens.active.present?
           # 'User Card Tx Sum (30 days)' => 0,
           # 'Partner Card Tx Sum (30 days)' => 0
         }
