@@ -1,0 +1,32 @@
+module Vault
+  module Interfaces
+    module Sardine
+      class Feedback < Base
+        RESOURCE = '/v1/feedbacks'
+
+        def transfer_posted(params:)
+          params = OpenStruct.new(params)
+
+          client.post(
+            resource: RESOURCE,
+            data: {
+              sessionKey: params.session_key,
+              customer: {
+                id: params.user_id.to_s
+              },
+              transaction: {
+                id: params.transaction_id,
+                createdAtMillis: in_milliseconds(params.created_at)
+              },
+              feedback: {
+                id: params.transaction_id,
+                status: 'approved',
+                timeMillis: in_milliseconds(params.tx_created_at)
+              }
+            }
+          )
+        end
+      end
+    end
+  end
+end

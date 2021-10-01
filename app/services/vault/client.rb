@@ -35,10 +35,15 @@ module Vault
         Interfaces::Sardine::Customer.new(client: sardine_adapter)
     end
 
-    def sardine_risk_api
-      @sardine_risk_api ||=
-        Interfaces::Sardine::Risk.new(client: sardine_adapter)
+    def sardine_feedback_api
+      @sardine_feedback_api ||=
+        Interfaces::Sardine::Feedback.new(client: sardine_adapter)
     end
+
+    # def sardine_risk_api
+    #   @sardine_risk_api ||=
+    #     Interfaces::Sardine::Risk.new(client: sardine_adapter)
+    # end
 
     def sardine_sanctions_api
       @sardine_sanctions_api ||=
