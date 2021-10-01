@@ -11,7 +11,7 @@ module Resolvers
         unless current_admin
           return OpenStruct.new(transfers: Transfer.none, page_count: 1)
         end
-        account = Account.find_by(id: account_id)
+        account = ::Account.find_by(id: account_id)
 
         unless account
           return OpenStruct.new(transfers: Transfer.none, page_count: 1)
