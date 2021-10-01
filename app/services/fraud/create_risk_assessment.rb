@@ -46,7 +46,7 @@ module Fraud
             session_key: user.universal_id, # 👾
             user_id: user.id,
             created_at: transfer.created_at,
-            transaction_id: transfer.tp_id,
+            transaction_id: transfer.id,
             amount_in_cents: transfer.amount_in_cents,
             from_account_number: counterparty_info.account_number,
             from_routing_number: counterparty_info.routing_number,

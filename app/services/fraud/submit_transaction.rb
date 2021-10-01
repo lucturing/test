@@ -38,7 +38,7 @@ module Fraud
       {
         session_key: SecureRandom.uuid,
         user_id: user.id,
-        transaction_id: transfer.tp_id,
+        transaction_id: transfer.id,
         created_at: transfer.created_at,
         tx_created_at: tran.created_at,
         r_code: transfer.tp_error
