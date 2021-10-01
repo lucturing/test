@@ -51,40 +51,44 @@ RSpec.describe Fraud::CreateRiskAssessment, :include_vault_client do
       external_key =
         debit_ach.from.external_key_for(client: account.bank_client)
 
-      expect(vault_client.sardine_risk_api).to receive(:get).with(
-        params: {
-          session_key: debit_ach.creator.universal_id,
-          user_id: debit_ach.creator.id.to_s,
-          account_number: '123456789',
-          routing_number: '987654321',
-          account_type: 'checking',
-          transfer_type: 'ACH',
-          account_external_id: external_key.token,
-          account_external_id_source: external_key.scope,
-          transfer_amount: debit_ach.amount_in_cents,
-          transfer_created_at: debit_ach.created_at
-        }
-      )
+      expect(vault_client.sardine_customer_api).to receive(
+          :submit_transaction_data
+        )
+        .with(
+          params: {
+            session_key: debit_ach.creator.universal_id,
+            user_id: debit_ach.creator.id,
+            created_at: debit_ach.created_at,
+            transaction_id: debit_ach.tp_id,
+            amount_in_cents: debit_ach.amount_in_cents,
+            from_account_number: '123456789',
+            from_routing_number: '987654321',
+            from_account_type: 'checking',
+            to_account_number: account.account_number,
+            to_routing_number: account.routing_number,
+            to_account_type: 'checking'
+          }
+        )
+        .and_return(expected_sardine_customer_response)
       described_class.new(transfer: debit_ach).process
     end
 
     context 'API success', :mock_sardine do
-      it 'creates a risk assessment record for this transfer' do
+      it 'creates a risk datum record for this transfer' do
         expect { described_class.new(transfer: debit_ach).process }.to change {
-          debit_ach.risk_assessments.count
+          debit_ach.risk_datum.count
         }.by(1)
 
-        expect(debit_ach.risk_assessments.last).to have_attributes(
-          nsf_score: 80,
-          reason:
-            'customer has unpaid item(s) with at least one item reported as reserved, auth revoked, not authorized or item ineligible',
-          reason_codes: ['UPT']
+        expect(debit_ach.risk_datum.last).to have_attributes(
+          source: debit_ach,
+          result: expected_sardine_customer_response.to_h.as_json,
+          system: 'sardine'
         )
       end
     end
 
     context 'API failure', :mock_sardine do
-      let(:expected_sardine_risk_response) do
+      let(:expected_sardine_customer_response) do
         Vault::Responses::Sardine.new(
           OpenStruct.new({ status: 500, body: { oh: :no } })
         )

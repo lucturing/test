@@ -13,13 +13,13 @@ module Fraud
         return false
       end
 
-      return false unless account_info.present?
+      return false unless counterparty_info.present?
 
       if response.success?
-        transfer.risk_assessments.create!(
-          nsf_score: response.data[:bank][:nsfScore],
-          reason: reasons.to_sentence,
-          reason_codes: response.data[:bank][:reasonCodes]
+        RiskDatum.create(
+          source: transfer,
+          result: response.to_h,
+          system: 'sardine'
         )
       else
         ErrorLog.create!(
@@ -41,18 +41,20 @@ module Fraud
 
     def response
       @response ||=
-        risk_api.get(
+        customer_api.submit_transaction_data(
           params: {
-            session_key: user.universal_id,
-            user_id: user.id.to_s,
-            account_number: account_info&.account_number,
-            routing_number: account_info&.routing_number,
-            account_type: Fraud::AccountTypes.coerce(counterparty.account_type),
-            transfer_type: 'ACH',
-            account_external_id: external_key.token,
-            account_external_id_source: external_key.scope,
-            transfer_amount: transfer.amount_in_cents,
-            transfer_created_at: transfer.created_at
+            session_key: user.universal_id, # 👾
+            user_id: user.id,
+            created_at: transfer.created_at,
+            transaction_id: transfer.tp_id,
+            amount_in_cents: transfer.amount_in_cents,
+            from_account_number: counterparty_info.account_number,
+            from_routing_number: counterparty_info.routing_number,
+            from_account_type:
+              Fraud::AccountTypes.coerce(counterparty.account_type),
+            to_account_number: account.account_number,
+            to_routing_number: account.routing_number,
+            to_account_type: Fraud::AccountTypes.coerce(account.account_type)
           }
         )
     end
@@ -61,8 +63,12 @@ module Fraud
       @user ||= transfer.creator
     end
 
-    def risk_api
-      Vault::Client.new(context: nil).sardine_risk_api
+    def customer_api
+      Vault::Client.new(context: nil).sardine_customer_api
+    end
+
+    def account
+      @account ||= transfer.account
     end
 
     def counterparty
@@ -74,15 +80,15 @@ module Fraud
         counterparty.external_key_for(client: transfer.account.bank_client)
     end
 
-    def account_info
-      @account_info ||=
+    def counterparty_info
+      @counterparty_info ||=
         begin
           tp_response =
             transfer.vault_client.counterparty_api.get(id: external_key.token)
 
           if tp_response.data&.ach.blank?
             ErrorLog.create!(
-              location: "#{self.class}#account_info",
+              location: "#{self.class}#counterparty_info",
               message:
                 'Unable to retrieve counterparty information from Treasury Prime.',
               source: counterparty,
