@@ -43,13 +43,13 @@ module Resolvers
             current_user.counterparties.find_by(id: obj_id || counterparty_id)
           if cp
             args[:access_token] = cp.plaid_access_token
-            args.delete(:products)
+            args[:products] = []
           end
         elsif obj_type == 'ExternalAccount'
           acc = current_user.all_external_accounts.find_by(id: obj_id)
           if acc
             args[:access_token] = acc.plaid_access_token
-            args.delete(:products)
+            args[:products] = []
           else
             args[:products] = %w[liabilities]
             filters = { credit: { account_subtypes: ['credit card'] } }
