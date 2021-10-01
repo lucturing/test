@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_30_191741) do
+ActiveRecord::Schema.define(version: 2021_10_01_141849) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -777,6 +777,7 @@ ActiveRecord::Schema.define(version: 2021_09_30_191741) do
     t.string "plaid_status"
     t.datetime "plaid_data_first_load_at"
     t.datetime "sardine_synced_at"
+    t.string "sardine_status"
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
@@ -1486,6 +1487,16 @@ ActiveRecord::Schema.define(version: 2021_09_30_191741) do
     t.index ["transfer_id"], name: "index_risk_assessments_on_transfer_id"
   end
 
+  create_table "risk_data", force: :cascade do |t|
+    t.integer "source_id", null: false
+    t.string "source_type", null: false
+    t.jsonb "result", default: {}, null: false
+    t.string "system", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["source_id", "source_type"], name: "index_risk_data_on_source_id_and_source_type"
+  end
+
   create_table "rules", force: :cascade do |t|
     t.text "account_ids", default: [], array: true
     t.integer "creator_id", null: false
@@ -1875,11 +1886,13 @@ ActiveRecord::Schema.define(version: 2021_09_30_191741) do
     t.datetime "two_factor_code_issued_at"
     t.integer "failed_two_factor_code_count", default: 0
     t.string "last_ip"
+    t.datetime "fraud_synced_at"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
     t.index ["features"], name: "index_users_on_features", using: :gin
+    t.index ["fraud_synced_at"], name: "index_users_on_fraud_synced_at"
     t.index ["ivr_key_1"], name: "index_users_on_ivr_key_1"
     t.index ["ivr_key_2"], name: "index_users_on_ivr_key_2"
     t.index ["locked_at"], name: "index_users_on_locked_at"

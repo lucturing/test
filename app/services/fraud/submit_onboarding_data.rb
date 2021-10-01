@@ -6,7 +6,10 @@ module Fraud
     end
 
     def process
-      customer_api.submit_onboarding_info(params: params)
+      response = customer_api.submit_onboarding_info(params: params)&.data
+      user.update(fraud_synced_at: Time.current) if response.status == 'Success'
+
+      RiskDatum.create(source: user, result: response.to_h, system: 'sardine')
     end
 
     private
