@@ -26,6 +26,30 @@ module Vault
             }
           )
         end
+
+        def transfer_chargeback(params:)
+          params = OpenStruct.new(params)
+
+          client.post(
+            resource: RESOURCE,
+            data: {
+              sessionKey: params.session_key,
+              customer: {
+                id: params.user_id.to_s
+              },
+              transaction: {
+                id: params.transaction_id,
+                createdAtMillis: in_milliseconds(params.created_at)
+              },
+              feedback: {
+                id: params.transaction_id,
+                reason: params.r_code,
+                status: 'ach_chargeback',
+                timeMillis: in_milliseconds(params.tx_created_at)
+              }
+            }
+          )
+        end
       end
     end
   end
