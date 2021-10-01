@@ -29,8 +29,9 @@ module Reports
           application_data,
           engagement_data,
           account_data,
+          version_data,
           fbo_opt_in_data,
-          version_data
+          user_and_partner_data
         ].map { |d| h.merge!(d) }
         h
       end
@@ -113,7 +114,8 @@ module Reports
           'Has Bill Reserve' => user.bills.active.present?,
           'Has Goals' => user.goals.active.present?,
           'Has Recurring Credit Xfer' => has_recurring_trans,
-          'Has 3+ Credit Onetime Xfer (90 days)' => has_manual_trans
+          'Has 3+ Credit Onetime Xfer (90 days)' => has_manual_trans,
+          'Push notifications enabled' => user.device_tokens.active.present?
         }
       end
 
@@ -127,17 +129,8 @@ module Reports
       end
 
       def account_data
-        trans_in_range =
-          if account
-            account.trans.not_hold.where(
-              created_at: range_start..generation_date.end_of_day
-            )
-          else
-            Tran.none
-          end.real
-
         has_current_trans =
-          trans_in_range.where.not(name: 'Savings Boost').present?
+          transactions_in_range.where.not(name: 'Savings Boost').present?
         first_funded_amount =
           account&.initial_funding_transaction&.amount_in_cents
 
@@ -149,11 +142,12 @@ module Reports
           else
             nil
           end
-        total_credits = trans_in_range.credit.where.not(name: 'Savings Boost')
+        total_credits =
+          transactions_in_range.credit.where.not(name: 'Savings Boost')
         total_credits_without_interest = total_credits.sum(:amount_in_cents)
-        total_debits = trans_in_range.debit
+        total_debits = transactions_in_range.debit
         sum_of_total_debits = total_debits.sum(:amount_in_cents).abs
-        card_trans = trans_in_range.from_card.not_hold
+        card_trans = transactions_in_range.from_card.not_hold
         card_tx_sum = card_trans.sum(:amount_in_cents).abs
         first_card_tx =
           if account
@@ -185,8 +179,7 @@ module Reports
           'Avg (30 day) Daily Balance' =>
             cents_to_dollars_string(avg_account_balance),
           'First Funded Amount' => cents_to_dollars_string(first_funded_amount),
-          'Current Balance' =>
-            cents_to_dollars_string(account&.last_current_balance),
+          'Current Balance' => cents_to_dollars_string(account_balances),
           'First Credited At' => account&.first_transaction_at&.to_date,
           'First Card Tx At' => first_card_tx&.occurred_at&.to_date,
           'Account Has DirDep' => has_dir_dep,
@@ -213,7 +206,20 @@ module Reports
         partner_opted_in =
           user.partner&.fbo_pending_migration&.opt_in_complete? || false
 
-        { 'FBO Opted In' => user_opted_in && partner_opted_in }
+        {
+          'FBO Opted In' => user_opted_in && partner_opted_in,
+          'FBO Migration Completed' =>
+            user.fbo_pending_migration&.fully_complete? || false
+        }
+      end
+
+      def user_and_partner_data
+        {
+          'Activated Physical Cards' =>
+            Card.where(user: [user, *user.partners]).physical.activated.count
+          # 'User Card Tx Sum (30 days)' => 0,
+          # 'Partner Card Tx Sum (30 days)' => 0
+        }
       end
 
       def new_session_count(user:, scope: 'month')
@@ -234,6 +240,28 @@ module Reports
           .group('DATE(created_at)')
           .pluck('DATE(created_at)')
           .count
+      end
+
+      def account_balances
+        user.accounts.map(&:last_current_balance).compact.sum
+      end
+
+      def transactions_in_range
+        @transactions_in_range ||=
+          if account
+            account.trans.not_hold.where(
+              created_at: range_start..generation_date.end_of_day
+            )
+          else
+            Tran.none
+          end.real
+        # TODO: Account for multiple accounts
+        #   @transactions_in_range ||=
+        #     Tran
+        #       .where(account: user.accounts)
+        #       .not_hold
+        #       .where(created_at: range_start..generation_date.end_of_day)
+        #       .real
       end
     end
   end

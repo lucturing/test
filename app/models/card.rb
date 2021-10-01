@@ -63,6 +63,7 @@ class Card < ApplicationRecord
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
   scope :not_canceled, -> { where.not(status: 'terminated') }
+  scope :activated, -> { where(status: 'active') }
 
   scope :virtual, -> { where(modality: CardProduct::VIRTUAL_KEY) }
   scope :physical, -> { where(modality: CardProduct::PHYSICAL_KEY) }
