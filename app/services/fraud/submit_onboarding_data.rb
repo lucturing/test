@@ -24,7 +24,7 @@ module Fraud
         created_at: user.created_at,
         user_id: user.id,
         tin: user.profile.ssn_token,
-        first_name: user.profile.legal_first_name || user.profile.first_name,
+        first_name: user.profile.legal_first_name || user.first_name,
         last_name: user.last_name,
         date_of_birth: user.profile.date_of_birth,
         street1: user.profile.street_address_1,
