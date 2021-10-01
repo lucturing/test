@@ -364,6 +364,13 @@ RSpec.describe Transfers::Creator do
           }
         end
 
+        it 'submits transfer information to fraud integration' do
+          allow(Fraud::RiskAssessmentJob).to receive(:perform_later)
+          subject.create
+          expect(Fraud::RiskAssessmentJob).to have_received(:perform_later)
+            .with(transfer_id: subject.obj.id)
+        end
+
         it 'calls to issue cards' do
           expect_any_instance_of(Account).to receive(:issue_cards)
           subject.create

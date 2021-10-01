@@ -17,9 +17,9 @@ module Fraud
 
       if response.success?
         transfer.risk_assessments.create!(
-          nsf_score: response.nsf_score,
+          nsf_score: response.data[:bank][:nsfScore],
           reason: reasons.to_sentence,
-          reason_code: response.reasonCodes
+          reason_codes: response.data[:bank][:reasonCodes]
         )
       else
         ErrorLog.create!(
@@ -34,7 +34,9 @@ module Fraud
     private
 
     def reasons
-      response.reasonCodes.map { |code| Fraud::BankCodes.explanation(code) }
+      response.data[:bank][:reasonCodes]&.map do |code|
+        Fraud::BankCodes.explanation(code)
+      end
     end
 
     def response
