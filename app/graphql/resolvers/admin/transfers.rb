@@ -4,30 +4,35 @@ module Resolvers
       PER_PAGE = 50
       type Types::AdminTransfersPaginationType, null: true
 
-      argument :creator_id, ID, required: true
+      argument :account_id, ID, required: true
       argument :page, Integer, required: false
 
-      def resolve(creator_id:, page: 1)
+      def resolve(account_id:, page: 1)
         unless current_admin
-          return OpenStruct.new(transfers: ::Transfer.none, page_count: 1)
+          return OpenStruct.new(transfers: Transfer.none, page_count: 1)
         end
+        account = Account.find_by(id: account_id)
+
+        unless account
+          return OpenStruct.new(transfers: Transfer.none, page_count: 1)
+        end
+
         AdminLog.create(
           action: 'Resolvers::Admin::Transfers',
-          params: { id: creator_id },
+          params: {
+            id: account_id,
+            page: page
+          },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser),
           conversation_id: context.dig(:log_params, :conversation_id)
         )
-        creator = ::User.find_by(id: creator_id)
-        transfers =
-          ::Transfer.where(
-            creator_id: [creator.id, creator.partner&.id].compact
-          ).order(process_on: :desc)
+        xfers = ::Transfer.where(account: account).order(id: :desc)
 
         OpenStruct.new(
-          transfers: transfers.paginate(page: page, per_page: PER_PAGE),
-          page_count: (transfers.count.to_f / PER_PAGE).ceil
+          transfers: xfers.paginate(page: page, per_page: PER_PAGE),
+          page_count: (xfers.count.to_f / PER_PAGE).ceil
         )
       end
     end
