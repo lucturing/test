@@ -86,7 +86,11 @@ RSpec.describe Activity::Goals::TargetReached do
     it_behaves_like 'an activity that creates a push notification' do
       let(:body) { "You and #{user.partner&.first_name} reached your goal!" }
       let(:meta) do
-        event.meta.merge('grouping' => 'goal_complete', :alert_id => alert.id)
+        event.meta.merge(
+          'grouping' => 'goal_complete',
+          :alert_id => alert.id,
+          :team_id => user_team.id
+        )
       end
       let(:priority) { 'high' }
     end

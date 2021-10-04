@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Transfers::BookProcessed do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, team: create(:team)) }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
@@ -80,6 +80,7 @@ RSpec.describe Activity::Transfers::BookProcessed do
             no_rollup: true,
             meta: {
               id: goal.id,
+              team_id: account.team.id,
               grouping: 'goals'
             }
           ).and_return pn
@@ -115,6 +116,7 @@ RSpec.describe Activity::Transfers::BookProcessed do
             no_rollup: true,
             meta: {
               id: goal.id,
+              team_id: account.team.id,
               grouping: 'goals'
             }
           ).and_return pn

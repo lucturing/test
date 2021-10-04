@@ -142,6 +142,10 @@ module Transferrable
       provider == ACH_KEY
     end
 
+    def ach_pull?
+      ach? && direction == 'debit' && from.is_a?(Counterparty)
+    end
+
     def zeta_ach?
       ensure_provider_and_limit unless provider
       provider == ZETA_ACH_KEY

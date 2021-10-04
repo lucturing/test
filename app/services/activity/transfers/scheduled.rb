@@ -36,7 +36,12 @@ module Activity
           title: title,
           body: 'Tap for more details.',
           event: EVENT,
-          meta: meta.merge(alert_id: alert.id, grouping: 'transfers')
+          meta:
+            meta.merge(
+              alert_id: alert.id,
+              grouping: 'transfers',
+              team_id: transfer.account.team&.id
+            )
         ).create
       end
 

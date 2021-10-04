@@ -42,7 +42,8 @@ RSpec.describe Activity::Accounts::SetBillReserveReminder do
           {
             :grouping => 'bill_reserve',
             :alert_id => alert.id,
-            'id' => account.id
+            'id' => account.id,
+            :team_id => user_team.id
           }
         end
       end

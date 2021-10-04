@@ -51,7 +51,9 @@ module Counterparties
 
     def update_data_loaded
       counterparty.update(plaid_data_first_load_at: Time.current)
-      Fraud::CounterpartySyncJob.perform_later(id: id)
+      if counterparty.external_keys.present?
+        Fraud::CounterpartySyncJob.perform_later(id: id)
+      end
     end
 
     def upstream_transactions

@@ -241,6 +241,11 @@ RSpec.describe Maintenance::Tasks do
       expect(Transfers::DepositNotifierJob).to receive(:perform_later)
       expect(Transactions::HoldReleaserJob).to receive(:perform_later)
       expect(Accounts::RiskUpdaterJob).to receive(:perform_later)
+
+      # TODO: Uncomment once the ENV var flags are removed
+      # expect(Fraud::SubmitOnboardingDataJob).to receive(:perform_later)
+      # expect(Fraud::CounterpartySyncJob).to receive(:perform_later)
+      expect(Fraud::ScreeningSyncJob).to receive(:perform_later)
       %w[
         check_deposits.stalled_checker
         check_deposits.failed_submit_checker

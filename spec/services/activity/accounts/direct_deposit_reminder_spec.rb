@@ -52,7 +52,12 @@ RSpec.describe Activity::Accounts::DirectDepositReminder do
           'Link direct deposit to Zeta so your card is always ready to go.'
         end
         let(:meta) do
-          { :alert_id => alert.id, :grouping => 'alerts', 'id' => account.id }
+          {
+            :alert_id => alert.id,
+            :grouping => 'alerts',
+            'id' => account.id,
+            :team_id => user_team.id
+          }
         end
       end
 

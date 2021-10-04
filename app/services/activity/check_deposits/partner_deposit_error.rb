@@ -29,7 +29,12 @@ module Activity
               deposit.creator.first_name.possessive
             } check image needs to be re-sent",
           event: event,
-          meta: meta.merge(grouping: 'check_deposit', alert_id: alert.id)
+          meta:
+            meta.merge(
+              grouping: 'check_deposit',
+              alert_id: alert.id,
+              team_id: deposit&.account&.team&.id
+            )
         ).create
       end
 

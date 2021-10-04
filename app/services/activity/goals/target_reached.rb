@@ -29,7 +29,11 @@ module Activity
           body: "You and #{partner_name} reached your goal!",
           event: EVENT,
           meta:
-            meta.merge('grouping' => 'goal_complete', :alert_id => alert.id),
+            meta.merge(
+              'grouping' => 'goal_complete',
+              :alert_id => alert.id,
+              :team_id => goal&.account&.team&.id
+            ),
           priority: 'high'
         ).create
       end

@@ -2,10 +2,18 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Accounts::FboReminder do
-  let!(:account) { create :account, bank_client: 'miser' }
+  let!(:account) { create :account, bank_client: 'miser', team: create(:team) }
   let(:user) { account.users.first }
   let!(:partner) { account.users.last }
-  let(:event) { ActivityEvent.new(user: user, event: described_class::EVENT) }
+  let(:event) do
+    ActivityEvent.new(
+      user: user,
+      event: described_class::EVENT,
+      meta: {
+        id: account.id
+      }
+    )
+  end
   let(:subject) { described_class.new(activity_event: event) }
 
   describe '#process' do
@@ -38,7 +46,7 @@ RSpec.describe Activity::Accounts::FboReminder do
         let(:body) do
           'Take two minutes to confirm your info and upgrade your account.'
         end
-        let(:meta) { { grouping: 'fbo_migration' } }
+        let(:meta) { { :grouping => 'fbo_migration', 'id' => account.id } }
       end
 
       it_behaves_like 'an activity that creates a push notification' do
@@ -46,7 +54,14 @@ RSpec.describe Activity::Accounts::FboReminder do
         let(:body) do
           'Take two minutes to confirm your info and upgrade your account.'
         end
-        let(:meta) { { alert_id: alert.id, grouping: 'fbo_migration' } }
+        let(:meta) do
+          {
+            :alert_id => alert.id,
+            :grouping => 'fbo_migration',
+            :team_id => account.team.id,
+            'id' => account.id
+          }
+        end
       end
 
       it_behaves_like 'it creates a todo alert' do

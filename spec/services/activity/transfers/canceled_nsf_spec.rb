@@ -67,7 +67,11 @@ RSpec.describe Activity::Transfers::CanceledNsf do
         let(:title) { '⚠️ Alert: Transfer canceled' }
         let(:body) { 'Tap for more details' }
         let(:meta) do
-          event.meta.merge(alert_id: alert.id, grouping: 'transfers')
+          event.meta.merge(
+            alert_id: alert.id,
+            grouping: 'transfers',
+            team_id: user_team.id
+          )
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }
@@ -107,7 +111,11 @@ RSpec.describe Activity::Transfers::CanceledNsf do
         let(:title) { '⚠️ Alert: Transfer canceled' }
         let(:body) { 'Tap for more details' }
         let(:meta) do
-          event.meta.merge(alert_id: alert.id, grouping: 'transfers')
+          event.meta.merge(
+            alert_id: alert.id,
+            grouping: 'transfers',
+            team_id: user_team.id
+          )
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }

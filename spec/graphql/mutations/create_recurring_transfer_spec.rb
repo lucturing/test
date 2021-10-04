@@ -107,8 +107,7 @@ describe Mutations::CreateRecurringTransfer do
           )
         end
 
-        it 'returns the expected error and doesnt safe the recurring transfer',
-           :focus do
+        it 'returns the expected error and doesnt safe the recurring transfer' do
           resp = subject.resolve(args)
           expect(resp.errors).to eq [
                {
