@@ -228,14 +228,32 @@ class Account < ApplicationRecord
   def routing_number
     Rails
       .cache
-      .fetch(routing_cache_key, expires_in: 2.hours) { tp_data.routing_number }
+      .fetch(routing_cache_key, expires_in: 2.hours) do
+        rn = tp_data.routing_number
+        return rn if rn
+        retry_count = 0
+        while !rn && retry_count < 10
+          retry_count += 1
+          @tp_data ||= vault_client.account_api.get(id: tp_id)&.data
+          rn = tp_data.routing_number
+        end
+        rn
+      end
   end
 
   def account_number
     Rails
       .cache
       .fetch(account_number_cache_key, expires_in: 2.hours) do
-        tp_data.account_number
+        an = tp_data.account_number
+        return an if an
+        retry_count = 0
+        while !an && retry_count < 10
+          retry_count += 1
+          @tp_data ||= vault_client.account_api.get(id: tp_id)&.data
+          an = tp_data.account_number
+        end
+        an
       end
   end
 
