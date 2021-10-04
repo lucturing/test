@@ -15,11 +15,15 @@ module Maintenance
     PAY_SOMEONE_NOTIF_HOUR = 5
     FEE_REPORT_DAY = 1
 
+    DAY_ROLLOVER_HOUR = 3 # 3a PT, 12a ET
+
     def p_time
       Time.now.utc.in_time_zone('Pacific Time (US & Canada)')
     end
 
     def run_hourly
+      Tasks::DailyRolloverJob.perform_later if p_time.hour == DAY_ROLLOVER_HOUR
+
       if p_time.hour == TRANSFER_STANDARD_HOUR
         Transfers::StandardBatchJob.perform_later
         Canary::Feeder.trigger(
@@ -83,7 +87,8 @@ module Maintenance
       Cards::SentReminderJob.perform_later
       AccountApplications::ReminderJob.perform_later
       Accounts::StatementSyncJob.perform_later
-      Accounts::AccountCloseWarningJob.perform_later
+
+      # Accounts::AccountCloseWarningJob.perform_later
       Counterparties::ManualVerificationReminderJob.perform_later
       Conversations::StatusUpdaterJob.perform_later
       if Time.now.utc.month == 1 && Time.now.utc.day == 1

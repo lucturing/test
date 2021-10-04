@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_30_183051) do
+ActiveRecord::Schema.define(version: 2021_10_04_200118) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -47,6 +47,7 @@ ActiveRecord::Schema.define(version: 2021_09_30_183051) do
     t.integer "team_id"
     t.boolean "skip_notifications", default: false
     t.boolean "automatically_issue_cards", default: false, null: false
+    t.datetime "cx_notified_at"
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
@@ -348,6 +349,7 @@ ActiveRecord::Schema.define(version: 2021_09_30_183051) do
     t.integer "min_day_virtual_card_limit"
     t.boolean "billpay_check", default: false, null: false
     t.boolean "billpay_ach", default: false, null: false
+    t.boolean "generate_statements"
     t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
   end
 
@@ -776,6 +778,8 @@ ActiveRecord::Schema.define(version: 2021_09_30_183051) do
     t.boolean "plaid_link_offline", default: false, null: false
     t.string "plaid_status"
     t.datetime "plaid_data_first_load_at"
+    t.datetime "sardine_synced_at"
+    t.string "sardine_status"
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
@@ -789,6 +793,7 @@ ActiveRecord::Schema.define(version: 2021_09_30_183051) do
     t.index ["plaid_access_token"], name: "index_counterparties_on_plaid_access_token"
     t.index ["plaid_account_id"], name: "index_counterparties_on_plaid_account_id"
     t.index ["plaid_verification_expired_at"], name: "index_counterparties_on_plaid_verification_expired_at"
+    t.index ["sardine_synced_at"], name: "index_counterparties_on_sardine_synced_at"
   end
 
   create_table "cx_attachments", force: :cascade do |t|
@@ -1484,6 +1489,16 @@ ActiveRecord::Schema.define(version: 2021_09_30_183051) do
     t.index ["transfer_id"], name: "index_risk_assessments_on_transfer_id"
   end
 
+  create_table "risk_data", force: :cascade do |t|
+    t.integer "source_id", null: false
+    t.string "source_type", null: false
+    t.jsonb "result", default: {}, null: false
+    t.string "system", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["source_id", "source_type"], name: "index_risk_data_on_source_id_and_source_type"
+  end
+
   create_table "rules", force: :cascade do |t|
     t.text "account_ids", default: [], array: true
     t.integer "creator_id", null: false
@@ -1501,6 +1516,17 @@ ActiveRecord::Schema.define(version: 2021_09_30_183051) do
     t.index ["deleted_at"], name: "index_rules_on_deleted_at"
     t.index ["rule_type"], name: "index_rules_on_rule_type"
     t.index ["source_type", "source_id"], name: "index_rules_on_source_type_and_source_id"
+  end
+
+  create_table "screening_data", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "code", null: false
+    t.string "level", null: false
+    t.text "reason_codes", default: [], null: false, array: true
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id", "code", "level"], name: "index_screening_data_on_user_id_and_code_and_level", unique: true
+    t.index ["user_id"], name: "index_screening_data_on_user_id"
   end
 
   create_table "sensor_runs", force: :cascade do |t|
@@ -1873,11 +1899,13 @@ ActiveRecord::Schema.define(version: 2021_09_30_183051) do
     t.datetime "two_factor_code_issued_at"
     t.integer "failed_two_factor_code_count", default: 0
     t.string "last_ip"
+    t.datetime "fraud_synced_at"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
     t.index ["features"], name: "index_users_on_features", using: :gin
+    t.index ["fraud_synced_at"], name: "index_users_on_fraud_synced_at"
     t.index ["ivr_key_1"], name: "index_users_on_ivr_key_1"
     t.index ["ivr_key_2"], name: "index_users_on_ivr_key_2"
     t.index ["locked_at"], name: "index_users_on_locked_at"
