@@ -214,6 +214,11 @@ RSpec.describe Maintenance::Tasks do
       )
       subject.run_hourly
     end
+
+    it 'runs the account app updater' do
+      expect(AccountApplications::UpdaterJob).to receive(:perform_later)
+      subject.run_hourly
+    end
   end
 
   describe '#run_daily' do

@@ -292,12 +292,13 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
                  skip_notifications: true
         end
 
-        it 'notifies the SRE escalation' do
-          expect(Canary::Escalations::Sre).to receive(:notify).with(
-            "AccountApplication #{
-              account_application.id
-            } rejected (user notifications are skipped)",
-            { account_application_id: account_application.id }
+        it 'notifies the CX escalation' do
+          expect(Canary::Escalations::Email).to receive(:notify).with(
+            issue_type: 'account application rejected',
+            severity: :low,
+            to: 'brett@askzeta.com',
+            message:
+              "An account application was rejected for users #{primary_user.email} & #{partner.email}"
           )
           subject.process
         end

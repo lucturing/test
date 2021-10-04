@@ -124,6 +124,11 @@ class FboPendingMigration < ApplicationRecord
 
   def mark_opt_in_complete
     update!(completed_at: Time.current)
+    if fully_complete?
+      FboMigration::AccountCreatorJob.perform_later(
+        account_id: user.accounts.miser.first
+      )
+    end
   end
 
   def should_mark_opt_in_complete?
