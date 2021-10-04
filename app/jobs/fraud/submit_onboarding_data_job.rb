@@ -12,6 +12,7 @@ module Fraud
         end
       else
         User
+          .joins(:accounts)
           .where(fraud_synced_at: nil)
           .pluck(:id)
           .each { |user_id| self.class.perform_later(user_id: user_id) }

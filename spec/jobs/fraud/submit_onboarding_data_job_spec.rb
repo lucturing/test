@@ -16,7 +16,9 @@ RSpec.describe Fraud::SubmitOnboardingDataJob, type: :job do
 
   it 'enqueues the job for unsynced users when user ID is not provided' do
     user.update!(fraud_synced_at: Time.current)
-    other_user = create :user
+    accountless_user = create :user
+    other_user = create :user, :with_account
+
     expect { described_class.new.perform }.to have_enqueued_job(described_class)
       .with(user_id: other_user.id)
       .on_queue(:low)
