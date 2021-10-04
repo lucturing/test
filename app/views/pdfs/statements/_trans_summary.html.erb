@@ -1,15 +1,15 @@
-<table>
-  <thead>
-    <tr>
-      <th>Date</th>
-      <th>Description</th>
-      <th>Withdrawal / Debit (-)</th>
-      <th>Desposit / Credit (+)</th>
-      <th>Balance</th>
-    </tr>
-  </thead>
-  <tbody>
-    <% if transactions.present? %>
+<% if transactions.present? %>
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Description</th>
+        <th>Withdrawal / Debit (-)</th>
+        <th>Desposit / Credit (+)</th>
+        <th>Balance</th>
+      </tr>
+    </thead>
+    <tbody>
       <% transactions.map do |tx| %>
       <tr style="text-align:center;">
         <td><%= tx.occurred_at.strftime("%m/%d") %></td>
@@ -19,8 +19,8 @@
         <td><%= cents_to_dollars_string(tx.account_balance_in_cents) %></td>
       </tr>
       <% end %>
-    <% else %>
-      <tr><td><p>There have been no transactions during this statement cycle.</p></td></tr>
-    <% end %>
-  </tbody>
-</table>
+    </tbody>
+  </table>
+<% else %>
+  <p>There have been no transactions during this statement cycle.</p>
+<% end %>
