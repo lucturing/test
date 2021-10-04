@@ -1,6 +1,7 @@
 require 'rails_helper'
 
-RSpec.describe FboMigration::SubaccountBalanceReplenisher do
+RSpec.describe FboMigration::SubaccountBalanceReplenisher,
+               :include_vault_client do
   let!(:user) { create :user, :with_partner }
   let!(:miser_account) { create :account, :miser, owners: [user, user.partner] }
   let(:old_goals) do
@@ -82,7 +83,10 @@ RSpec.describe FboMigration::SubaccountBalanceReplenisher do
     create :account,
            :fbo,
            owners: [user, user.partner],
-           migrated_from: miser_account
+           migrated_from: miser_account,
+           last_current_balance: (tp_account_balance.to_f * 100).round,
+           last_available_balance: (tp_account_balance.to_f * 100).round,
+           last_balance_updates_at: Time.current
   end
 
   let(:tp_account_balance) { '1000.00' }
@@ -110,7 +114,7 @@ RSpec.describe FboMigration::SubaccountBalanceReplenisher do
     end
   end
 
-  describe '#all_subaccounts_replenished?', :include_vault_client do
+  describe '#all_subaccounts_replenished?' do
     context 'account balance is sufficient to replenish all goals' do
       it 'is true' do
         subject.process
@@ -128,7 +132,7 @@ RSpec.describe FboMigration::SubaccountBalanceReplenisher do
     end
   end
 
-  describe '#unreplenished_subaccounts', :include_vault_client do
+  describe '#unreplenished_subaccounts' do
     context 'account balance is sufficient to replenish all goals' do
       it 'is empty' do
         subject.process
@@ -148,7 +152,7 @@ RSpec.describe FboMigration::SubaccountBalanceReplenisher do
     end
   end
 
-  describe '#process', :include_vault_client do
+  describe '#process' do
     context 'account balance is sufficient to replenish all goals' do
       it 'is successful' do
         expect(subject.process).to be true

@@ -16,15 +16,23 @@ RSpec.describe Fraud::SubmitTransactionJob, type: :job do
 
   it 'submits tx info' do
     expect(Fraud::SubmitTransaction).to receive(:new)
-      .with(tran: tx)
+      .with(tran: tx, chargeback: false)
       .and_return(double(process: true))
 
     perform
   end
 
+  it 'passes along chargeback arg' do
+    expect(Fraud::SubmitTransaction).to receive(:new)
+      .with(tran: tx, chargeback: true)
+      .and_return(double(process: true))
+
+    described_class.new.perform(transaction_id: tx.id, chargeback: true)
+  end
+
   it 'retries if the risk assessment fails' do
     expect(Fraud::SubmitTransaction).to receive(:new)
-      .with(tran: tx)
+      .with(tran: tx, chargeback: false)
       .and_return(double(process: false))
 
     expect { perform }.to raise_error(SafeJobRetryError)
