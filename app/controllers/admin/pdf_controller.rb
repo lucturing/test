@@ -39,7 +39,9 @@ class Admin::PdfController < AdminController
 
   def account_statement
     account =
-      if ENV['SERVER_ENV'] == 'production'
+      if params[:account_id]
+        Account.find_by(id: params[:account_id])
+      elsif ENV['SERVER_ENV'] == 'production'
         User.kevin.accounts.fbo.last
       else
         Account.fbo.sample(1).first
