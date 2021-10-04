@@ -39,7 +39,11 @@ RSpec.describe Activity::CheckDeposits::PartnerDepositReturned do
       let(:title) { 'Alert: Check deposit issue' }
       let(:body) { 'Tap for more details.' }
       let(:meta) do
-        event.meta.merge(alert_id: alert.id, grouping: 'check_deposit')
+        event.meta.merge(
+          alert_id: alert.id,
+          grouping: 'check_deposit',
+          team_id: user_team.id
+        )
       end
     end
 

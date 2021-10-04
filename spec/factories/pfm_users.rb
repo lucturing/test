@@ -71,6 +71,7 @@
 #  coach_id                                :integer
 #  referral_link_id                        :integer
 #  stripe_customer_id                      :string
+#  universal_id                            :uuid             not null
 #
 # Indexes
 #

@@ -84,7 +84,13 @@ RSpec.describe Activity::Goals::MilestoneReached do
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { "You and #{partner.first_name} are super savers! 👏" }
       let(:body) { 'Check out your goal progress!' }
-      let(:meta) { event.meta.merge(grouping: 'goals', alert_id: alert.id) }
+      let(:meta) do
+        event.meta.merge(
+          grouping: 'goals',
+          alert_id: alert.id,
+          team_id: user_team.id
+        )
+      end
     end
   end
 

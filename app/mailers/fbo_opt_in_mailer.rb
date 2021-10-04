@@ -62,7 +62,6 @@ class FboOptInMailer < ApplicationMailer
 
   def direct_deposit_reminder(user:)
     @user = user
-    @cutoff_date = Date.parse('2021-09-24')
     if user.persisted? && user.is_a?(User)
       EmailLog.create(
         user: user,

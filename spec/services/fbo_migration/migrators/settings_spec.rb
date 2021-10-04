@@ -12,7 +12,16 @@ RSpec.describe FboMigration::Migrators::Settings do
   let_it_be(:bills) do
     create_list(:bill, 2, creator: user, account: miser_account)
   end
-  let_it_be(:rule) { create(:rule, account_ids: [miser_account.id]) }
+  let_it_be(:rule) do
+    create(
+      :rule,
+      account_ids: [miser_account.id],
+      rule_type: 'spend_from_goal',
+      effect: {
+        goal_id: goals.first.id
+      }
+    )
+  end
 
   subject { described_class.new(user: user, from_account: miser_account) }
 
@@ -55,7 +64,8 @@ RSpec.describe FboMigration::Migrators::Settings do
             .process
         end
 
-        it 'does not attempt to re-migrate shared bills, goals, or rules' do
+        it 'does not attempt to re-migrate shared bills, goals, or rules',
+           :aggregate_failures do
           expect { subject.process }.to_not(
             change do
               [
@@ -63,7 +73,7 @@ RSpec.describe FboMigration::Migrators::Settings do
                 Goal.count,
                 bills.map { |bill| bill.reload.migrated_to },
                 goals.map { |goal| goal.reload.migrated_to },
-                rule.reload.account_ids
+                rule.migrated_to
               ]
             end
           )
@@ -98,10 +108,10 @@ RSpec.describe FboMigration::Migrators::Settings do
       end
 
       it 'migrates all rules' do
-        expect { expect(subject.process).to be true }.to(
-          change { rule.reload.account_ids }
-            .from([miser_account.id.to_s])
-            .to([miser_account.id.to_s, fbo_account.id.to_s])
+        expect { subject.process }.to(
+          change { Rule.where('account_ids @> ?', "{#{fbo_account.id}}").count }
+            .from(0)
+            .to(1)
         )
       end
     end

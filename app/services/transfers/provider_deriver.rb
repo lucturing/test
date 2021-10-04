@@ -5,86 +5,88 @@ module Transfers
     end
 
     attr_reader :transfer
-    delegate :account, :from, :to, :disbursements, to: :transfer
+    delegate :account, :from, :to, :from_type, :to_type, to: :transfer
 
     def initialize(transfer:)
       @transfer = transfer
     end
 
     def determination
-      if involves_counterparty?
-        if is_wire?
-          Transfer::WIRE_KEY
-        elsif is_ach?
-          Transfer::ACH_KEY
-        end
-      elsif internal_ach?
+      return 'unknown' if invalid_from_or_to
+      return 'unknown' if invalid_wire_configuration
+
+      if is_wire?
+        Transfer::WIRE_KEY
+      elsif is_regular_ach?
+        Transfer::ACH_KEY
+      elsif crossbank_ach?
         Transfer::ZETA_ACH_KEY
-      elsif cross_account? || internal_adjustment?
+      elsif same_bank_book? || zeta_external_book?
         Transfer::BOOK_KEY
-      elsif internal_only?
+      elsif internal_book?
         Transfer::ZETA_BOOK_KEY
       else
-        nil
+        'unknown'
       end
     end
 
-    # wires ONLY go from our account out to the wire network, not inbound
-    def is_wire?
-      from.is_a?(Account) && to.is_a?(Counterparty) && to.wire?
-    end
-
-    def is_ach?
-      (from.is_a?(Counterparty) && from.ach?) ||
-        (to.is_a?(Counterparty) && to.ach?)
-    end
-
-    def internal_ach?
-      from.is_a?(Account) && to.is_a?(Account) &&
-        from.external_id != to.external_id && from.bank_client != to.bank_client
-    end
-
-    def internal_adjustment?
-      (from.is_a?(InternalAccount) && to.is_a?(Account)) ||
-        (from.is_a?(Account) && to.is_a?(InternalAccount))
+    def invalid_from_or_to
+      !from_type.in?(Transfer::PROCESSABLE_TYPES) ||
+        !to_type.in?(Transfer::PROCESSABLE_TYPES)
     end
 
     def involves_counterparty?
       from.is_a?(Counterparty) || to.is_a?(Counterparty)
     end
 
-    def cross_account?
-      if from.is_a?(Account) && to.is_a?(Account) &&
-           from.external_id != to.external_id
-        true
-      elsif from.is_a?(Account) && to.is_a?(Subaccount) &&
-            from.external_id != to.account.external_id
-        true
-      elsif from.is_a?(Subaccount) && to.is_a?(Account) &&
-            from.account.external_id != to.external_id
-        true
-      elsif from.is_a?(Subaccount) && to.is_a?(Subaccount) &&
-            from.account.external_id != to.account.external_id
-        true
-      else
-        false
-      end
+    def is_wire?
+      to.is_a?(Counterparty) && to.wire?
     end
 
-    def internal_only?
-      return false if involves_counterparty? || cross_account?
-      if from.is_a?(Subaccount) && to.is_a?(Subaccount) &&
-           from.account.external_id == to.account.external_id
-        true
-      elsif from.is_a?(Subaccount) && to.is_a?(Account) &&
-            from.account.external_id == to.external_id
-        true
-      elsif from.is_a?(Account) && to.is_a?(Subaccount) &&
-            from.external_id == to.account.external_id
-        true
-      else
-        false
-      end
+    # wires ONLY go from our account out to the wire network, not inbound
+    def invalid_wire_configuration
+      from.is_a?(Counterparty) && from.wire?
+    end
+
+    # just a regular straight up ACH transfer
+    def is_regular_ach?
+      if from.is_a?(Counterparty)
+        from
+      elsif to.is_a?(Counterparty)
+        to
+      end&.ach?
+    end
+
+    # This is an ACH but cross-bank accounts
+    # This will need modified to support crossbank subaccount transfers
+    def crossbank_ach?
+      from.is_a?(Account) && to.is_a?(Account) &&
+        from.external_id != to.external_id && from.bank_client != to.bank_client
+    end
+
+    # This is a book transfer within the TP Ledger
+    def zeta_external_book?
+      (from.is_a?(InternalAccount) && to.is_a?(Account)) ||
+        (from.is_a?(Account) && to.is_a?(InternalAccount))
+    end
+
+    def same_bank_book?
+      return false unless from&.bank_client == to&.bank_client
+      valid_from = from && (from.is_a?(Account) || from.is_a?(Subaccount))
+      valid_to = to && (to.is_a?(Account) || to.is_a?(Subaccount))
+      return false unless valid_from && valid_to && from != to
+
+      both_are_accounts = from.is_a?(Account) && to.is_a?(Account)
+      both_are_subaccounts = from.is_a?(Subaccount) && to.is_a?(Subaccount)
+
+      from.external_id != to.external_id
+    end
+
+    # This is a book in our own ledger between account and subaccounts or goals
+    def internal_book?
+      from.class.in?([Account, Subaccount, Goal]) &&
+        to.class.in?([Account, Subaccount, Goal]) &&
+        from.external_id == to.external_id
     end
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_09_20_201139) do
+ActiveRecord::Schema.define(version: 2021_09_30_183051) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -120,6 +120,9 @@ ActiveRecord::Schema.define(version: 2021_09_20_201139) do
     t.string "category", default: "checking", null: false
     t.datetime "environment_setup_at"
     t.string "risk_score", default: "standard", null: false
+    t.integer "funding_transfer_id"
+    t.boolean "funding_transfer_completed", default: false
+    t.boolean "risk_score_admin_override", default: false, null: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -349,12 +352,15 @@ ActiveRecord::Schema.define(version: 2021_09_20_201139) do
   end
 
   create_table "batch_trackers", force: :cascade do |t|
-    t.string "batch"
+    t.string "batch_type", null: false
     t.date "schedule_date", null: false
     t.datetime "started_at"
     t.datetime "completed_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "account_id"
+    t.string "notes"
+    t.index ["account_id"], name: "index_batch_trackers_on_account_id"
     t.index ["schedule_date"], name: "index_batch_trackers_on_schedule_date"
   end
 
@@ -585,16 +591,19 @@ ActiveRecord::Schema.define(version: 2021_09_20_201139) do
     t.string "hashtag", null: false
     t.string "grouping", default: "spend", null: false
     t.boolean "custom", default: false, null: false
-    t.integer "relationship_id", null: false
+    t.integer "relationship_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "frequently_used", default: false
+    t.integer "team_id"
     t.index ["custom"], name: "index_categories_on_custom"
     t.index ["grouping"], name: "index_categories_on_grouping"
     t.index ["name", "relationship_id"], name: "index_categories_on_name_and_relationship_id", unique: true
     t.index ["name"], name: "index_categories_on_name"
     t.index ["relationship_id", "frequently_used"], name: "index_categories_on_relationship_id_and_frequently_used"
+    t.index ["relationship_id", "name"], name: "index_categories_on_relationship_id_and_name", unique: true
     t.index ["relationship_id"], name: "index_categories_on_relationship_id"
+    t.index ["team_id", "name"], name: "index_categories_on_team_id_and_name", unique: true
   end
 
   create_table "category_trackings", force: :cascade do |t|
@@ -605,7 +614,8 @@ ActiveRecord::Schema.define(version: 2021_09_20_201139) do
     t.integer "last_editor_id", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["category_id", "scope"], name: "index_category_trackings_on_category_id_and_scope", unique: true
+    t.integer "account_id"
+    t.index ["category_id", "scope", "account_id"], name: "index_category_trackings_on_category_id_scope_and_account_id", unique: true
   end
 
   create_table "check_deposits", force: :cascade do |t|
@@ -766,6 +776,9 @@ ActiveRecord::Schema.define(version: 2021_09_20_201139) do
     t.string "bank_postal_code"
     t.string "plaid_client"
     t.boolean "plaid_link_offline", default: false, null: false
+    t.string "plaid_status"
+    t.datetime "plaid_data_first_load_at"
+    t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
     t.index ["context"], name: "index_counterparties_on_context"
@@ -909,6 +922,7 @@ ActiveRecord::Schema.define(version: 2021_09_20_201139) do
     t.datetime "updated_at", precision: 6, null: false
     t.jsonb "data", default: {}, null: false
     t.boolean "no_notify", default: false
+    t.string "escalation", default: "none", null: false
     t.index ["reviewed_at"], name: "index_error_logs_on_reviewed_at"
     t.index ["source_id", "source_type"], name: "index_error_logs_on_source_id_and_source_type"
   end
@@ -979,6 +993,32 @@ ActiveRecord::Schema.define(version: 2021_09_20_201139) do
     t.index ["deactivated_at"], name: "index_external_keys_on_deactivated_at"
     t.index ["source_id", "source_type", "client", "scope"], name: "ext_keys_source_and_scope", unique: true
     t.index ["token"], name: "index_external_keys_on_token"
+  end
+
+  create_table "external_transactions", force: :cascade do |t|
+    t.string "source_type", null: false
+    t.integer "source_id", null: false
+    t.string "account_id"
+    t.date "date", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "iso_currency_code"
+    t.string "name", null: false
+    t.boolean "pending", default: false, null: false
+    t.string "transaction_type"
+    t.string "transaction_id", null: false
+    t.text "categories", array: true
+    t.jsonb "payment_meta"
+    t.jsonb "location"
+    t.string "payment_channel"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "category_id"
+    t.string "merchant_name"
+    t.string "pending_transaction_id"
+    t.index ["date"], name: "index_external_transactions_on_date"
+    t.index ["source_type", "source_id", "date"], name: "external_tx_on_source_and_date"
+    t.index ["source_type", "source_id", "transaction_id"], name: "external_tx_on_source_and_tx_id"
+    t.index ["transaction_id"], name: "index_external_transactions_on_transaction_id", unique: true
   end
 
   create_table "fbo_pending_migrations", force: :cascade do |t|
@@ -1115,28 +1155,31 @@ ActiveRecord::Schema.define(version: 2021_09_20_201139) do
     t.index ["subaccount_id"], name: "index_ledger_items_on_subaccount_id"
   end
 
+  create_table "limit_restriction_changes", force: :cascade do |t|
+    t.bigint "limit_restriction_id"
+    t.integer "amount_in_cents"
+    t.date "process_on"
+    t.datetime "processed_at"
+    t.string "notes"
+    t.string "creator_type"
+    t.integer "creator_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["limit_restriction_id", "processed_at"], name: "by_lre_and_processed_at"
+    t.index ["process_on"], name: "index_limit_restriction_changes_on_process_on"
+    t.index ["processed_at"], name: "index_limit_restriction_changes_on_processed_at"
+  end
+
   create_table "limit_restrictions", force: :cascade do |t|
     t.string "limited_object_type", null: false
     t.integer "limited_object_id", null: false
     t.string "limit_type", null: false
     t.integer "amount_in_cents", null: false
     t.string "period", null: false
-    t.date "activate_on", null: false
-    t.datetime "activated_at"
-    t.date "deactivate_on"
-    t.datetime "deactivated_at"
-    t.string "creator_type", null: false
-    t.integer "creator_id", null: false
-    t.string "creator_notes", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["activate_on"], name: "index_limit_restrictions_on_activate_on"
-    t.index ["activated_at", "deactivated_at"], name: "index_limit_restrictions_on_activated_at_and_deactivated_at"
-    t.index ["activated_at"], name: "index_limit_restrictions_on_activated_at"
-    t.index ["deactivate_on"], name: "index_limit_restrictions_on_deactivate_on"
-    t.index ["deactivated_at"], name: "index_limit_restrictions_on_deactivated_at"
     t.index ["limit_type"], name: "index_limit_restrictions_on_limit_type"
-    t.index ["limited_object_type", "limited_object_id", "limit_type"], name: "limit_restrictions_type_lookup"
+    t.index ["limited_object_type", "limited_object_id", "limit_type", "period"], name: "unique_limit_restriction_lockout", unique: true
     t.index ["period"], name: "index_limit_restrictions_on_period"
   end
 
@@ -1432,6 +1475,16 @@ ActiveRecord::Schema.define(version: 2021_09_20_201139) do
     t.index ["generation_date"], name: "index_reports_on_generation_date"
   end
 
+  create_table "risk_assessments", force: :cascade do |t|
+    t.integer "nsf_score"
+    t.text "reason_codes", default: [], array: true
+    t.string "reason"
+    t.bigint "transfer_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["transfer_id"], name: "index_risk_assessments_on_transfer_id"
+  end
+
   create_table "rules", force: :cascade do |t|
     t.text "account_ids", default: [], array: true
     t.integer "creator_id", null: false
@@ -1522,6 +1575,19 @@ ActiveRecord::Schema.define(version: 2021_09_20_201139) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["feature"], name: "index_system_features_on_feature"
+  end
+
+  create_table "system_logs", force: :cascade do |t|
+    t.string "event", null: false
+    t.bigint "object_id"
+    t.string "object_type"
+    t.string "message"
+    t.jsonb "data", default: {}, null: false
+    t.string "context", default: "info", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["event"], name: "index_system_logs_on_event"
+    t.index ["object_id", "object_type"], name: "index_system_logs_on_object_id_and_object_type"
   end
 
   create_table "team_memberships", force: :cascade do |t|
@@ -1807,6 +1873,7 @@ ActiveRecord::Schema.define(version: 2021_09_20_201139) do
     t.string "two_factor_code"
     t.datetime "two_factor_code_issued_at"
     t.integer "failed_two_factor_code_count", default: 0
+    t.string "last_ip"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"

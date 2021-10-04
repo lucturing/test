@@ -25,8 +25,24 @@ module Accounts
     def update_snapshot
       query_upstream_data unless data
       if data && data.to_h.has_key?(:available_balance)
-        new_available = (BigDecimal(data.available_balance || 0) * 100).to_i
-        new_current = (BigDecimal(data.current_balance || 0) * 100).to_i
+        # gotta have a safety check against TP/Miser mistakes
+        if data.available_balance.nil? || data.current_balance.nil?
+          ErrorLog.create(
+            location: "#{self.class}#update_snapshot",
+            message: 'Upstream data is returning nil for balance info',
+            data:
+              data.to_h.except(
+                :account_nmber,
+                :routing_number,
+                :address,
+                :name
+              ),
+            source: account
+          )
+          return
+        end
+        new_available = (BigDecimal(data.available_balance) * 100).to_i
+        new_current = (BigDecimal(data.current_balance) * 100).to_i
 
         # Record differential for auditing
         if new_available != account.last_available_balance
@@ -45,6 +61,22 @@ module Accounts
                 current: new_current
               },
               target: 'system'
+            )
+          end
+          if new_available == 0
+            SystemLog.create(
+              context: 'warn',
+              event: 'account_balance_reached_zero',
+              message:
+                "This account balance moved from #{account.last_available_balance} to #{new_available}.",
+              data:
+                data.to_h.except(
+                  :account_nmber,
+                  :routing_number,
+                  :address,
+                  :name
+                ),
+              object: account
             )
           end
         end

@@ -44,6 +44,7 @@ class Comment < ApplicationRecord
        }
 
   after_commit :instrument_create, on: :create
+  after_commit :instrument_update, on: :update
   after_commit :touch_conversation
   after_create :send_notifications
   before_save :store_stripped_body
@@ -85,6 +86,32 @@ class Comment < ApplicationRecord
     conversation.user_ids.map do |user_id|
       Notifications::Event.instrument(
         Notifications::Event::COMMENT_CREATED,
+        id: id,
+        user_id: user_id
+      )
+    end
+  end
+
+  def instrument_update
+    return if skip_subscription_update
+    unless (
+             saved_changes.keys & %w[
+               asset_key
+               asset_type
+               body
+               deleted_at
+               format
+               link_target
+               stripped_body
+               deleted_by_id
+             ]
+           ).present?
+      return
+    end
+
+    conversation.user_ids.map do |user_id|
+      Notifications::Event.instrument(
+        Notifications::Event::COMMENT_UPDATED,
         id: id,
         user_id: user_id
       )

@@ -1,11 +1,12 @@
 require 'rails_helper'
 
 RSpec.describe FboMigration::Migrators::Bills do
-  let(:user) { create :user }
+  let(:user) { create :user, :with_partner }
+  let(:partner) { user.partner }
   let!(:miser_account) do
-    create :account, :miser, owners: [user], migrated_to: fbo_account
+    create :account, :miser, owners: [user, partner], migrated_to: fbo_account
   end
-  let!(:fbo_account) { create :account, :fbo, owners: [user] }
+  let!(:fbo_account) { create :account, :fbo, owners: [user, partner] }
   let!(:bills) { create_list :bill, 3, account: miser_account }
 
   subject { described_class.new(user: user, from_account: miser_account) }
@@ -15,11 +16,9 @@ RSpec.describe FboMigration::Migrators::Bills do
       expect(subject.process).to be true
     end
 
-    it 'destroys existing bills' do
-      expect { subject.process }.to(
+    it 'does not destroy existing bills' do
+      expect { subject.process }.to_not(
         change { bills.map { |b| b.reload.active? } }
-          .from([true, true, true])
-          .to([false, false, false])
       )
     end
 
@@ -65,12 +64,25 @@ RSpec.describe FboMigration::Migrators::Bills do
         create :bill, account: miser_account, source: external_account
       end
 
-      it 'copies active bills bcps to new account', :aggregate_failures do
-        expect { subject.process }.to(
+      it 'does not delete bills' do
+        expect { subject.process }.to_not(
           change { [bcp_1.reload.active?, bcp_2.reload.active?] }
-            .from([false, true])
-            .to([false, false])
         )
+      end
+
+      it 'copies active bills to the new FBO account' do
+        expect { subject.process }.to(
+          change do
+            [
+              bill_with_bcp.reload.migrated_to,
+              bill_without_bcp.reload.migrated_to
+            ]
+          end
+        )
+      end
+
+      it 'copies active bills bcps to new account', :aggregate_failures do
+        subject.process
 
         expect(fbo_account.reload.bill_counterparties).to contain_exactly(
           an_object_having_attributes(
@@ -86,6 +98,18 @@ RSpec.describe FboMigration::Migrators::Bills do
           change { external_account.reload.persisted? }.from(true)
         )
         expect(bill_without_bcp.source).to eq external_account
+      end
+
+      it 'is idempotent', :aggregate_failures do
+        expect { subject.process }.to change {
+            [Bill.count, BillCounterparty.count]
+          }
+          .from([6, 2])
+          .to([11, 3])
+        expect do
+          described_class.new(user: partner, from_account: miser_account)
+            .process
+        end.to_not(change { [Bill.count, BillCounterparty.count] })
       end
 
       context 'with a TP error registering new BCP' do

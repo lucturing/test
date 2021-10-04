@@ -45,7 +45,7 @@ describe Resolvers::Transfers do
       it 'returns all returns transfers the user can see for include_all' do
         expect(
           subject.resolve(account_id: account.id, include_all: true)
-        ).to eq [xfer, book_xfer]
+        ).to contain_exactly(xfer, book_xfer)
       end
     end
   end

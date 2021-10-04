@@ -3,6 +3,10 @@ module Activity
     class Approved < Activity::Base
       EVENT = 'account_approved'
 
+      def account
+        @account ||= user.accounts.find_by(id: meta['id'])
+      end
+
       def process
         alert =
           Alert.create(user: user, title: title, subtitle: body, event: EVENT)
@@ -13,7 +17,12 @@ module Activity
           body: push_body,
           event: EVENT,
           no_rollup: true,
-          meta: meta.merge(grouping: 'messages', alert_id: alert.id),
+          meta:
+            meta.merge(
+              grouping: 'messages',
+              alert_id: alert.id,
+              team_id: account&.team&.id
+            ),
           priority: 'high'
         ).create
 

@@ -52,7 +52,11 @@ RSpec.describe Activity::PaySomeone::PartnerSent do
         let(:title) { 'Ducky sent a payment' }
         let(:body) { 'A check payment to Shrimp Shoppe was sent.' }
         let(:meta) do
-          event.meta.merge(alert_id: alert.id, grouping: 'pay_someone')
+          event.meta.merge(
+            alert_id: alert.id,
+            grouping: 'pay_someone',
+            team_id: user_team.id
+          )
         end
       end
     end
@@ -83,7 +87,11 @@ RSpec.describe Activity::PaySomeone::PartnerSent do
         let(:title) { 'Ducky sent a payment' }
         let(:body) { 'An ACH payment to Fish Store was sent.' }
         let(:meta) do
-          event.meta.merge(alert_id: alert.id, grouping: 'pay_someone')
+          event.meta.merge(
+            alert_id: alert.id,
+            grouping: 'pay_someone',
+            team_id: user_team.id
+          )
         end
       end
     end

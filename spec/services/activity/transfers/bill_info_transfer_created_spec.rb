@@ -47,7 +47,11 @@ RSpec.describe Activity::Transfers::BillInfoTransferCreated do
       let(:title) { 'Account funded 💰.' }
       let(:body) { "Now it's your turn. Tap to set up your contribution." }
       let(:meta) do
-        event.meta.merge(alert_id: alert.id, grouping: 'bill_reserve')
+        event.meta.merge(
+          alert_id: alert.id,
+          grouping: 'bill_reserve',
+          team_id: user_team.id
+        )
       end
       let(:no_rollup) { true }
     end

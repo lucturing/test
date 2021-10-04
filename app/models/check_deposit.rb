@@ -36,6 +36,8 @@
 #
 class CheckDeposit < ApplicationRecord
   DEPOSIT_LIMIT_IN_CENTS = 25_000_00
+  ERRORED_STATUS = 'error'
+
   belongs_to :creator, class_name: 'User'
   belongs_to :to, polymorphic: true
   belongs_to :account
@@ -54,6 +56,7 @@ class CheckDeposit < ApplicationRecord
             tp_status: %w[pending submitted sent]
           )
         }
+  scope :not_errored, -> { where.not(tp_status: ERRORED_STATUS) }
 
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?

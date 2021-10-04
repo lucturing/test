@@ -30,7 +30,7 @@ module Transfers
 
     def validate_transfer
       unless from.class.to_s.in?(Transfer::PROCESSABLE_TYPES)
-        transfer.update(
+        transfer.update!(
           error_message: 'invalid from_type',
           canceled_at: Time.now.utc,
           canceled_by_user: false
@@ -56,7 +56,7 @@ module Transfers
     end
 
     def notify_user_of_cancellation(nsf: false)
-      if transfer.creator.is_a?(User)
+      if transfer.creator.is_a?(User) && !transfer.skip_notifications
         ActivityEvent.create(
           user: transfer.creator,
           event:

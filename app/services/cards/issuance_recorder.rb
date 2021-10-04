@@ -114,7 +114,7 @@ module Cards
             account: account,
             user: user,
             card_product: card_product
-          ).count
+          ).count + 1
       )
     end
 

@@ -12,6 +12,7 @@
 #  ivr_key_1                     :string
 #  ivr_key_2                     :string
 #  last_app_version              :integer
+#  last_ip                       :string
 #  locked_at                     :datetime
 #  locked_by_type                :string
 #  login_locked_at               :datetime

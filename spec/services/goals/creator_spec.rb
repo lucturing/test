@@ -1,8 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Goals::Creator do
-  let!(:user) { create :user, :with_account }
-  let(:account) { user.accounts.first }
+  let(:account) { create(:account, :with_limits) }
+  let!(:user) { account.users.first }
   let!(:counterparty) { create(:counterparty, creator: user) }
   let(:data) do
     {
@@ -40,7 +40,7 @@ RSpec.describe Goals::Creator do
       expect(g.target_amount_in_cents).to eq data[:target_amount_in_cents]
       expect(g.target_date).to eq data[:target_date]
       expect(g.creator_id).to eq user.id
-      expect(g.user_ids).to eq [user.id]
+      expect(g.user_ids).to match_array account.user_ids
     end
 
     it 'safely handles string dates' do

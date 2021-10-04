@@ -28,7 +28,11 @@ module Activity
             meta:
               meta
                 .except('days_since_open')
-                .merge(grouping: 'overview', alert_id: alert.id)
+                .merge(
+                  grouping: 'overview',
+                  alert_id: alert.id,
+                  team_id: account&.team&.id
+                )
           ).create
         else
           already_received =

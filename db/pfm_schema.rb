@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_03_09_143640) do
+ActiveRecord::Schema.define(version: 2021_09_29_214013) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
@@ -1147,6 +1147,7 @@ ActiveRecord::Schema.define(version: 2021_03_09_143640) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "derived_category"
+    t.integer "jc_id"
     t.index ["plaid_pending_transaction_id"], name: "index_transaction_archives_on_plaid_pending_transaction_id", unique: true
   end
 
@@ -1388,6 +1389,7 @@ ActiveRecord::Schema.define(version: 2021_03_09_143640) do
     t.datetime "delete_after"
     t.string "tfr_setting", default: "default", null: false
     t.boolean "auto_split_shared_personal_transactions", default: false, null: false
+    t.uuid "universal_id", default: -> { "uuid_generate_v4()" }, null: false
     t.index ["activated_on", "referral_link_id"], name: "index_users_on_activated_on_and_referral_link_id"
     t.index ["activated_on"], name: "index_users_on_activated_on"
     t.index ["coach_id"], name: "index_users_on_coach_id"

@@ -6,24 +6,16 @@ describe Resolvers::Admin::LimitRestrictions do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
 
-  let(:limited_object) { create(:card, account: account) }
-
   let(:context) { { current_admin: admin } }
 
-  let(:params) do
-    OpenStruct.new(
-      limit_type: 'card',
-      limited_object_type: 'Card',
-      limited_object_id: limited_object.id,
+  let!(:limit_restriction) do
+    create(
+      :limit_restriction,
+      limited_object: account,
+      limit_type: 'ach_debit',
       period: 'day',
-      amount_in_cents: 120_000,
-      activate_on: '2021-06-01',
-      deactivate_on: '2021-08-01'
+      amount_in_cents: 120_000
     )
-  end
-
-  let(:limit_restriction) do
-    create(:limit_restriction, creator: user, limited_object: limited_object)
   end
 
   let(:subject) do
@@ -34,10 +26,12 @@ describe Resolvers::Admin::LimitRestrictions do
     context 'without an authenticated admin' do
       it 'returns nil' do
         r =
-          described_class.new(object: nil, context: {}, field: nil).resolve(
-            limited_object_id: limited_object.id,
-            limited_object_type: limit_restriction.limited_object_type
-          )
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(
+              limited_object_id: account.id,
+              limited_object_type: account.class.to_s
+            )
         expect(r).to eq nil
       end
     end
@@ -47,8 +41,8 @@ describe Resolvers::Admin::LimitRestrictions do
         expect { described_class.new }.to raise_error ArgumentError
         expect {
           subject.resolve(
-            limited_object_id: limited_object.id,
-            limited_object_type: limit_restriction.limited_object_type
+            limited_object_id: account.id,
+            limited_object_type: account.class.to_s
           )
         }.to_not raise_error
       end
@@ -56,11 +50,11 @@ describe Resolvers::Admin::LimitRestrictions do
       it 'returns the limit restriction with valid params' do
         r =
           subject.resolve(
-            limited_object_id: limited_object.id,
-            limited_object_type: limit_restriction.limited_object_type
+            limited_object_id: account.id,
+            limited_object_type: account.class.to_s
           )
 
-        expect(r.to_a).to eq [limit_restriction]
+        expect(r).to eq [limit_restriction]
       end
     end
   end

@@ -38,7 +38,8 @@ module Mutations
         ip_address: request_ip,
         target: target,
         source: source,
-        pfm_identity: current_user.reportable_identity
+        pfm_identity: current_user.reportable_identity,
+        user: current_user
       )
     end
 

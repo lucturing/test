@@ -56,7 +56,11 @@ RSpec.describe Activity::Transfers::PartnerErrored do
         let(:title) { "⚠️ Alert: Shelby's transfer was canceled." }
         let(:body) { 'Tap for more details' }
         let(:meta) do
-          event.meta.merge(alert_id: alert.id, grouping: 'transfers')
+          event.meta.merge(
+            alert_id: alert.id,
+            grouping: 'transfers',
+            team_id: user_team.id
+          )
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }
@@ -94,7 +98,11 @@ RSpec.describe Activity::Transfers::PartnerErrored do
         let(:title) { "⚠️ Alert: Shelby's transfer was canceled." }
         let(:body) { 'Tap for more details' }
         let(:meta) do
-          event.meta.merge(alert_id: alert.id, grouping: 'transfers')
+          event.meta.merge(
+            alert_id: alert.id,
+            grouping: 'transfers',
+            team_id: user_team.id
+          )
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }

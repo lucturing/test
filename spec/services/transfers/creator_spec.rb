@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Creator do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, :with_limits) }
   let(:user) { account.users.first }
   let(:to) { create(:goal, account: account, creator: user) }
   let(:counterparty) { create(:counterparty, creator: user) }
@@ -21,6 +21,7 @@ RSpec.describe Transfers::Creator do
   let(:subject) { described_class.new(user: user, data: data) }
 
   before do
+    Limits::Upserter.new(limited_object: account).process
     allow(Accounts::BalancePresenter).to receive(:new)
       .with(account: account)
       .and_return(OpenStruct.new(available_checking_balance: account_balance))
@@ -30,7 +31,7 @@ RSpec.describe Transfers::Creator do
     it 'expects arguments for user and data' do
       expect { described_class.new }.to raise_error ArgumentError
       expect { described_class.new(user: user) }.to raise_error ArgumentError
-      expect { described_class.new(user: user, data: {}) }.to_not raise_error
+      expect { described_class.new(user: user, data: data) }.to_not raise_error
     end
 
     it 'creates an empty array for errors' do
@@ -96,7 +97,7 @@ RSpec.describe Transfers::Creator do
              {
                field: 'amount_in_cents',
                error:
-                 'This transfer will exceed your $10,000.00 daily limit. Change the send date or lower the amount.'
+                 "This transfer will exceed your limit on #{Transfers::Processor.next_standard_time.strftime('%B %e')}. Either edit the amount or move it to another day."
              }
            ]
       end
@@ -137,22 +138,18 @@ RSpec.describe Transfers::Creator do
     it 'appends errors to the errors collection if there are conflicts' do
       checker = Accounts::TransferConflictChecker.new(obj: Transfer.new(data))
       conflict_time = 1.day.from_now
+      msg =
+        "Because of your upcoming transfer on #{
+          conflict_time.strftime('%B %e')
+        } it exceeds your daily transfer limit of $10,000.00. Either edit the amount or move it to another day."
       expect(checker).to receive(:conflicts).at_least(2).times.and_return [
-                    conflict_time
+                    { conflict_time => msg }
                   ]
       expect(Accounts::TransferConflictChecker).to receive(
         :new
       ).and_return checker
       subject.validate_conflicts
-      expect(subject.errors).to eq [
-           {
-             field: 'amount_in_cents',
-             error:
-               "Because of your upcoming transfer on #{
-                 conflict_time.strftime('%B %e')
-               } it exceeds your daily transfer limit of $10,000.00. Either edit the amount or move it to another day."
-           }
-         ]
+      expect(subject.errors).to eq [{ field: 'amount_in_cents', error: msg }]
     end
 
     it 'doesnt append errors if there are no conflicts' do

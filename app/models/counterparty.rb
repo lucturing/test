@@ -25,10 +25,12 @@
 #  payment_method                :string           default("ach")
 #  plaid_access_token            :string
 #  plaid_client                  :string
+#  plaid_data_first_load_at      :datetime
 #  plaid_identity_names          :string
 #  plaid_institution_name        :string
 #  plaid_link_offline            :boolean          default(FALSE), not null
 #  plaid_public_token            :string
+#  plaid_status                  :string
 #  plaid_verification_expired_at :datetime
 #  plaid_verification_status     :string
 #  postal_code                   :string
@@ -42,7 +44,6 @@
 #  archived_tp_id                :string
 #  creator_id                    :integer          not null
 #  deleted_by_id                 :integer
-#  original_object_id            :integer
 #  plaid_account_id              :string
 #  plaid_institution_id          :string
 #  plaid_webhook_id              :string
@@ -50,6 +51,7 @@
 # Indexes
 #
 #  index_counterparties_on_account_id                     (account_id)
+#  index_counterparties_on_account_id_and_context         (account_id,context) UNIQUE
 #  index_counterparties_on_archived_tp_id                 (archived_tp_id)
 #  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
@@ -73,6 +75,7 @@ class Counterparty < ApplicationRecord
   has_many :accessible_counterparties
   has_many :users, through: :accessible_counterparties
   has_many :external_keys, as: :source
+  has_many :external_transactions, as: :source
   has_one :pfm_institution,
           primary_key: :plaid_institution_id,
           foreign_key: :plaid_id
@@ -85,6 +88,7 @@ class Counterparty < ApplicationRecord
             .where.not(plaid_access_token: nil)
         }
   scope :plaid, -> { where.not(plaid_access_token: nil) }
+
   after_save :update_funding_options
   before_save :normalize_email
 

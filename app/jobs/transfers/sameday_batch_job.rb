@@ -3,7 +3,7 @@ module Transfers
     queue_as :urgent
 
     def perform
-      BatchProcessor.enqueue_sameday_batch
+      BatchSetup.enqueue_sameday_batch
     end
   end
 end

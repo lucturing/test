@@ -53,7 +53,8 @@ module Mutations
               source: 'Mutations::SubmitPersonApplication',
               data: {
                 errors: [
-                  error_response('application', 'unable to submit application')
+                  error_response('application', 'unable to submit application'),
+                  error_response('submitter_errors', submitter.errors)
                 ]
               }
             )

@@ -59,6 +59,12 @@ module Types
       @object.initially_funded_at&.iso8601
     end
 
+    field :funding_transfer_completed, Boolean, null: true
+    field :has_funding_transfer, Boolean, null: true
+    def has_funding_transfer
+      @object.funding_transfer.present?
+    end
+
     field :counterparties, [Types::CounterpartyType], null: true
     def counterparties
       @object.counterparties.for_user(@context[:current_user])

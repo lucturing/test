@@ -29,6 +29,60 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
     )
   end
 
+  let!(:old_bills) { create_list :bill, 3, account: miser_account }
+  let!(:new_bills) do
+    old_bills.map { |ob| create :bill, account: fbo_account, migrated_from: ob }
+  end
+
+  let!(:old_goals) do
+    [
+      create(
+        :goal,
+        account: miser_account,
+        nickname: 'Cat Food',
+        creator: user
+      ),
+      create(
+        :goal,
+        account: miser_account,
+        nickname: 'Bat Food',
+        creator: user
+      ),
+      create(
+        :goal,
+        account: miser_account,
+        nickname: 'Gnat Food',
+        creator: user
+      )
+    ].tap do |goals|
+      goals.each_with_index do |g, i|
+        create(
+          :ledger_item,
+          subaccount_id: g.id,
+          ending_balance_in_cents: 100_00 * i
+        )
+      end
+    end
+  end
+
+  let!(:new_goals) do
+    [
+      create(:goal, account: fbo_account, nickname: 'Cat Food', creator: user),
+      create(:goal, account: fbo_account, nickname: 'Bat Food', creator: user),
+      create(:goal, account: fbo_account, nickname: 'Gnat Food', creator: user)
+    ]
+  end
+
+  before do
+    old_goals.each_with_index do |og, i|
+      og.complete_migration_to!(to: new_goals[i])
+    end
+
+    old_bills.each_with_index do |ob, i|
+      ob.complete_migration_to!(to: new_bills[i])
+    end
+  end
+
   subject do
     described_class.new(
       user: user,
@@ -77,6 +131,11 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
         .and_return(funding_calculator)
     end
 
+    it 'closes out goals' do
+      # Old goals where balance > $0
+      expect { subject.process }.to change { Transfer.zeta_book.count }.by(2)
+    end
+
     it 'moves the correct amount of money to the new account',
        :aggregate_failures do
       expect { subject.process }.to change { Transfer.zeta_ach.count }.by(1)
@@ -97,12 +156,42 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
       )
     end
 
+    it 'records the funding transfer started for both users' do
+      expect { subject.process }.to(
+        change { fbo_account.reload.funding_transfer_id }
+          .from(nil)
+          .to(a_kind_of(Integer))
+      )
+    end
+
     it 'sets the old team to limited' do
       expect { subject.process }.to change {
           miser_account.team.feature_limited
         }
         .from(false)
         .to(true)
+    end
+
+    it 'changes the old team name to "Old Account"' do
+      expect { subject.process }.to change { miser_account.team.name }.to(
+        'Old Account'
+      )
+    end
+
+    it 'archives any goals that have been migrated to the new account' do
+      expect { subject.process }.to(
+        change { old_goals.map { |g| g.reload.active? } }
+          .from([true, true, true])
+          .to([false, false, false])
+      )
+    end
+
+    it 'archives any bills that have been migrated to the new account' do
+      expect { subject.process }.to(
+        change { old_bills.map { |b| b.reload.active? } }
+          .from([true, true, true])
+          .to([false, false, false])
+      )
     end
 
     context 'total to transfer is 0' do
@@ -113,8 +202,8 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
         )
       end
 
-      it 'does not make a transfer' do
-        expect { subject.process }.to_not change { Transfer.count }
+      it 'does not make an account-to-account transfer' do
+        expect { subject.process }.to_not change { Transfer.zeta_ach.count }
         expect(ErrorLog.all).to be_blank
       end
 
@@ -131,10 +220,11 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
       let_it_be(:fbo_account) { create :account }
 
       it 'records the error', :aggregate_failures do
-        expect { subject.process }.to_not change { Transfer.count }
+        expect { subject.process }.to_not change { Transfer.zeta_ach.count }
         expect(ErrorLog.last).to have_attributes(
           location: "#{described_class.name}#process",
-          message: 'Unable to schedule transfer for $12,345.67',
+          message:
+            'Unable to schedule transfer for $12,345.67. [{:field=>"to_id", :error=>"could not be found"}]',
           data: {
             user_id: user.id,
             from_account_id: miser_account.id,
@@ -154,6 +244,12 @@ RSpec.describe FboMigration::Migrators::MoveMoney do
             end
             .from(%w[move_money_started partner_funding_completed])
             .to(%w[move_money_error move_money_error])
+        )
+      end
+
+      it 'does not change funding transfer fields' do
+        expect { subject.process }.to_not(
+          change { fbo_account.reload.funding_transfer_id }.from(nil)
         )
       end
     end

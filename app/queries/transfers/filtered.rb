@@ -40,9 +40,13 @@ module Transfers
 
     def bank_hold_xfers
       Transfer
-        .where(account: account, creator_id: user_ids, status: 'sent')
+        .where(
+          account: account,
+          creator_id: user_ids,
+          status: 'sent',
+          transaction_appeared_at: nil
+        )
         .where('completion_estimate >= ?', Time.now.utc)
-        .where.not(transaction_appeared_at: nil)
     end
 
     def completed_transfers

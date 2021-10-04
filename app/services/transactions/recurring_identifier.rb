@@ -56,7 +56,7 @@ module Transactions
 
     def transactions
       @transactions ||=
-        account.trans.real.where(
+        account.trans.real.not_hold.where(
           display_date:
             3.months.ago.beginning_of_month..Time.current.beginning_of_month
         )

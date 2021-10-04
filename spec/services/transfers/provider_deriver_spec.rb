@@ -67,11 +67,11 @@ RSpec.describe Transfers::ProviderDeriver do
       expect(subject.determination).to eq 'ach'
     end
 
-    it 'returns nil when a wire counterparty is the from and account as to' do
+    it 'returns unknown when a wire counterparty is the from and account as to' do
       cp.update(payment_method: 'wire')
       xfer.from = cp
       xfer.to = account
-      expect(subject.determination).to eq nil
+      expect(subject.determination).to eq 'unknown'
     end
 
     it 'returns wire when a wire counterparty is the to and account is from' do

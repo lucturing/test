@@ -25,10 +25,12 @@
 #  payment_method                :string           default("ach")
 #  plaid_access_token            :string
 #  plaid_client                  :string
+#  plaid_data_first_load_at      :datetime
 #  plaid_identity_names          :string
 #  plaid_institution_name        :string
 #  plaid_link_offline            :boolean          default(FALSE), not null
 #  plaid_public_token            :string
+#  plaid_status                  :string
 #  plaid_verification_expired_at :datetime
 #  plaid_verification_status     :string
 #  postal_code                   :string
@@ -42,7 +44,6 @@
 #  archived_tp_id                :string
 #  creator_id                    :integer          not null
 #  deleted_by_id                 :integer
-#  original_object_id            :integer
 #  plaid_account_id              :string
 #  plaid_institution_id          :string
 #  plaid_webhook_id              :string
@@ -50,6 +51,7 @@
 # Indexes
 #
 #  index_counterparties_on_account_id                     (account_id)
+#  index_counterparties_on_account_id_and_context         (account_id,context) UNIQUE
 #  index_counterparties_on_archived_tp_id                 (archived_tp_id)
 #  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
@@ -104,24 +106,6 @@ RSpec.describe Counterparty, type: :model do
         expect(internal_2.errors.full_messages).to eq [
              'Context "internal" counterparty already exists for this account'
            ]
-      end
-
-      it 'doesnt check uniqueness if the counterparty is not internal',
-         :aggregate_failures do
-        expect([paysomeone_1, transfer_1]).to all(be_valid)
-
-        paysomeone_2 =
-          build :counterparty,
-                account: account,
-                context: 'paysomeone',
-                creator: user
-        transfer_2 =
-          build :counterparty,
-                account: account,
-                context: 'transfer',
-                creator: user
-
-        expect([paysomeone_2, transfer_2]).to all(be_valid)
       end
     end
   end

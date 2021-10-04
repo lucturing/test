@@ -40,6 +40,10 @@ module Activity
       first_ach_deposit_processed: Activity::Transfers::FirstDepositProcessed,
       goal_recurring_transfer_created:
         Activity::Goals::RecurringTransferCreated,
+      goal_replenishment_failed:
+        Activity::FboMigration::GoalReplenishmentFailed,
+      goal_replenishment_succeeded:
+        Activity::FboMigration::GoalReplenishmentSucceeded,
       goal_milestone_reached: Activity::Goals::MilestoneReached,
       goal_target_reached: Activity::Goals::TargetReached,
       hold_period_changed: Activity::Accounts::HoldPeriodChanged,

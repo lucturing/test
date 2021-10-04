@@ -14,6 +14,18 @@ module Transfers
         transfer
       end
 
+      def create_params
+        @create_params ||=
+          {
+            account_id: from.external_id,
+            amount: amount_in_dollars,
+            counterparty_id: counterparty_token,
+            direction: transfer.direction,
+            sec_code: Transfer::DEFAULT_SEC_CODE,
+            service: transfer.service
+          }
+      end
+
       private
 
       def handle_response
@@ -63,17 +75,10 @@ module Transfers
 
       def submit_to_tp
         transfer.update(status: 'submitting')
-        params = {
-          account_id: from.external_id,
-          amount: amount_in_dollars,
-          counterparty_id: counterparty_token,
-          direction: transfer.direction,
-          sec_code: Transfer::DEFAULT_SEC_CODE,
-          service: 'sameday' # always sameday for now
-        }
+
         @response =
           transfer.vault_client.ach_api.create(
-            params: params,
+            params: create_params,
             idempotency_key: transfer.idempotency_key
           )
       end

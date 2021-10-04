@@ -26,7 +26,12 @@ module Activity
           title: 'Alert: Check deposit issue',
           body: 'Tap for more details.',
           event: event,
-          meta: meta.merge(grouping: 'check_deposit', alert_id: alert.id)
+          meta:
+            meta.merge(
+              grouping: 'check_deposit',
+              alert_id: alert.id,
+              team_id: deposit&.account&.team&.id
+            )
         ).create
       end
 

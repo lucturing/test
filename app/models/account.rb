@@ -34,6 +34,7 @@
 #  possible_close_date            :date
 #  product_code                   :string           default("personal_checking"), not null
 #  risk_score                     :string           default("standard"), not null
+#  risk_score_admin_override      :boolean          default(FALSE), not null
 #  status                         :string           not null
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
@@ -66,6 +67,7 @@
 
 class Account < ApplicationRecord
   include Migratable
+  include FraudLimitable
 
   ######################
   #### ASSOCIATIONS ####
@@ -80,6 +82,7 @@ class Account < ApplicationRecord
   has_one :account_team
   has_one :team, through: :account_team
   has_one :internal_counterparty, -> { internal }, class_name: 'Counterparty'
+  belongs_to :funding_transfer, class_name: 'Transfer', optional: true
 
   has_many :cards, dependent: :destroy
   has_many :bills
@@ -100,7 +103,6 @@ class Account < ApplicationRecord
   has_many :card_issue_records
   has_many :possible_trans
   has_many :api_client_trackings, as: :source
-  has_many :limit_restrictions, as: :limited_object
   has_many :fbo_pending_migrations
 
   ###################
@@ -111,6 +113,9 @@ class Account < ApplicationRecord
   after_update :notify_team, if: :should_notify_team?
   after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
   after_create :setup_environment, unless: :skip_environment_setup
+
+  after_save :trigger_initially_funded,
+             if: :saved_change_to_initially_funded_at?
 
   ################
   #### SCOPES ####
@@ -161,6 +166,16 @@ class Account < ApplicationRecord
 
   def user_ids
     users.map(&:id)
+  end
+
+  ## Risk ##
+
+  RISK_SCORES = %w[standard low]
+
+  RISK_SCORES.map do |r|
+    define_method "#{r}_risk?" do
+      risk_score == r
+    end
   end
 
   ## Bank Related ##
@@ -367,13 +382,6 @@ class Account < ApplicationRecord
   end
 
   def update_from_tp
-    if tp_data&.status && tp_data.account_number.present?
-      self.mask = tp_data.account_number.last(4) if tp_data.account_number
-      self.status = tp_data.status if tp_data.status
-      self.tp_funded = tp_data.funded if tp_data.funded != nil
-      self.tp_locked = tp_data.locked if tp_data.locked != nil
-      self.save
-    end
     Accounts::Updater.new(account: self).process(force_refresh: true)
   end
 
@@ -393,6 +401,19 @@ class Account < ApplicationRecord
       account_id: id,
       skip_notifications: skip_notifications
     )
+    if created_at >= 24.hours.ago
+      initial_user = users.order(:created_at).first
+      Analytics::Branch.track_custom(
+        global_id: initial_user.global_id,
+        event: 'Funding_24_hours',
+        ip:
+          initial_user
+            .analytics_events
+            .where.not(ip_address: nil)
+            .last
+            &.ip_address
+      )
+    end
   end
 
   def issue_virtual_cards
@@ -443,6 +464,14 @@ class Account < ApplicationRecord
             saved_change_to_last_current_balance? ||
             saved_change_to_bill_reserve_window_days?
       )
+      if saved_change_to_last_available_balance? ||
+           saved_change_to_last_current_balance?
+        Notifications::Event.instrument(
+          Notifications::Event::FUNDING_OPTIONS_UPDATED,
+          account_id: id,
+          user_id: user.id
+        )
+      end
     end
   end
 
@@ -464,5 +493,20 @@ class Account < ApplicationRecord
     rescue Exception
       # let this always fall through
     end
+  end
+
+  def trigger_initially_funded
+    initial_user = users.order(:created_at).first
+    return unless initial_user
+    Analytics::Branch.track_custom(
+      global_id: initial_user.global_id,
+      event: 'First_Time_Funding',
+      ip:
+        initial_user
+          .analytics_events
+          .where.not(ip_address: nil)
+          .last
+          &.ip_address
+    )
   end
 end
