@@ -166,6 +166,7 @@ class Comment < ApplicationRecord
   end
 
   def asset_deleted_by
-    Admin.find(id: asset_deleted_by_id)
+    return nil unless asset_deleted_at
+    Admin.find_by(id: asset_deleted_by_id)
   end
 end
