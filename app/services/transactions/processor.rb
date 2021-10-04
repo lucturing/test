@@ -107,6 +107,7 @@ module Transactions
                     user: user,
                     meta: {
                       id: t.id,
+                      account_id: account.id,
                       async: true
                     }
                   }

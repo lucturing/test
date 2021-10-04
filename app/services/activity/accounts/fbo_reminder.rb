@@ -5,6 +5,10 @@ module Activity
 
       EVENT = 'fbo_reminder'
 
+      def account
+        @account ||= user.accounts.find_by(id: meta['id'])
+      end
+
       def process
         return unless user.requires_fbo_opt_in
 
@@ -24,7 +28,12 @@ module Activity
           title: title,
           body: body,
           event: EVENT,
-          meta: meta.merge(grouping: 'fbo_migration', alert_id: alert.id)
+          meta:
+            meta.merge(
+              grouping: 'fbo_migration',
+              alert_id: alert.id,
+              team_id: account&.team&.id
+            )
         ).create
       end
 

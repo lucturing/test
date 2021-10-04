@@ -24,7 +24,11 @@ module Activity
             }",
           no_rollup: true,
           event: EVENT,
-          meta: meta.merge(grouping: 'transfers')
+          meta:
+            meta.merge(
+              grouping: 'transfers',
+              team_id: transfer.account.team&.id
+            )
         ).create
       end
 

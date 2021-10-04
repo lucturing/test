@@ -26,7 +26,12 @@ module Activity
           title: title,
           body: body,
           event: EVENT,
-          meta: meta.merge(grouping: 'pay_someone', alert_id: alert.id)
+          meta:
+            meta.merge(
+              grouping: 'pay_someone',
+              alert_id: alert.id,
+              team_id: payment&.account&.team&.id
+            )
         ).create
       end
 

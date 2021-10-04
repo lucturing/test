@@ -51,7 +51,12 @@ module Activity
             body: "Now it's your turn. Tap to set up your contribution.",
             event: EVENT,
             no_rollup: true,
-            meta: meta.merge(grouping: 'bill_reserve', alert_id: alert.id)
+            meta:
+              meta.merge(
+                grouping: 'bill_reserve',
+                alert_id: alert.id,
+                team_id: user.accounts.not_closed.last.team.id
+              )
           ).create
         end
       end

@@ -1,12 +1,16 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Cards::RemindToActivate do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, team: create(:team)) }
   let!(:user) { account.users.first }
   let(:card) { create(:card, account: account) }
   let(:event) do
     ActivityEvent.new(
-      user: user, event: 'card_awaiting_activation', meta: { id: card.id }
+      user: user,
+      event: 'card_awaiting_activation',
+      meta: {
+        id: card.id
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -23,7 +27,10 @@ RSpec.describe Activity::Cards::RemindToActivate do
     it 'creates a push notification to the user' do
       creator =
         PushNotifications::Creator.new(
-          user: user, title: '', body: '', event: ''
+          user: user,
+          title: '',
+          body: '',
+          event: ''
         )
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
@@ -32,7 +39,11 @@ RSpec.describe Activity::Cards::RemindToActivate do
         body: "We're here to make your life easier",
         event: Activity::Cards::RemindToActivate::EVENT,
         no_rollup: true,
-        meta: { 'id' => card.id, grouping: 'overview' }
+        meta: {
+          'id' => card.id,
+          :grouping => 'overview',
+          :team_id => account.team.id
+        }
       ).and_return creator
       subject.process
     end
