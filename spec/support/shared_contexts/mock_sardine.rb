@@ -111,13 +111,6 @@ RSpec.shared_context 'mock sardine', shared_context: :metadata do
         submit_transaction_data: expected_sardine_customer_response
       )
     )
-
-    allow(vault_client).to receive(:sardine_risk_api).and_return(
-      instance_double(
-        'Vault::Interfaces::Sardine::Risk',
-        get: expected_sardine_risk_response
-      )
-    )
   end
 end
 

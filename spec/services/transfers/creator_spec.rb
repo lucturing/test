@@ -365,9 +365,9 @@ RSpec.describe Transfers::Creator do
         end
 
         it 'submits transfer information to fraud integration' do
-          allow(Fraud::RiskAssessmentJob).to receive(:perform_later)
+          allow(Fraud::AssessTransferRiskJob).to receive(:perform_later)
           subject.create
-          expect(Fraud::RiskAssessmentJob).to have_received(:perform_later)
+          expect(Fraud::AssessTransferRiskJob).to have_received(:perform_later)
             .with(transfer_id: subject.obj.id)
         end
 

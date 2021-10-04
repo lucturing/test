@@ -97,7 +97,7 @@ module Transfers
     end
 
     def schedule_risk_assessment
-      Fraud::RiskAssessmentJob.perform_later(transfer_id: obj.id)
+      Fraud::AssessTransferRiskJob.perform_later(transfer_id: obj.id)
     end
 
     def handle_processing

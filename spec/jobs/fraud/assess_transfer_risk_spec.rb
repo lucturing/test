@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Fraud::RiskAssessmentJob, type: :job do
+RSpec.describe Fraud::AssessTransferRiskJob, type: :job do
   include ActiveJob::TestHelper
 
   let(:xfer) { create :transfer }
@@ -13,7 +13,7 @@ RSpec.describe Fraud::RiskAssessmentJob, type: :job do
   end
 
   it 'processes the risk assessment creation' do
-    expect(Fraud::CreateRiskAssessment).to receive(:new)
+    expect(Fraud::AssessTransferRisk).to receive(:new)
       .with(transfer: xfer)
       .and_return(double(process: true))
 
@@ -21,7 +21,7 @@ RSpec.describe Fraud::RiskAssessmentJob, type: :job do
   end
 
   it 'retries if the risk assessment fails' do
-    expect(Fraud::CreateRiskAssessment).to receive(:new)
+    expect(Fraud::AssessTransferRisk).to receive(:new)
       .with(transfer: xfer)
       .and_return(double(process: false))
 

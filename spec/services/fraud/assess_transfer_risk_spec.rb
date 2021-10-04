@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Fraud::CreateRiskAssessment, :include_vault_client do
+RSpec.describe Fraud::AssessTransferRisk, :include_vault_client do
   describe '#process' do
     let(:account) { create(:account) }
     let(:credit_ach) do
@@ -56,10 +56,10 @@ RSpec.describe Fraud::CreateRiskAssessment, :include_vault_client do
         )
         .with(
           params: {
-            session_key: debit_ach.creator.universal_id,
+            session_key: a_valid_uuid,
             user_id: debit_ach.creator.id,
             created_at: debit_ach.created_at,
-            transaction_id: debit_ach.tp_id,
+            transaction_id: debit_ach.id,
             amount_in_cents: debit_ach.amount_in_cents,
             from_account_number: '123456789',
             from_routing_number: '987654321',
@@ -97,7 +97,7 @@ RSpec.describe Fraud::CreateRiskAssessment, :include_vault_client do
       it 'creates an error log' do
         expect {
           described_class.new(transfer: debit_ach).process
-        }.to_not change { RiskAssessment.count }
+        }.to_not change { debit_ach.risk_datum.count }
 
         expect(ErrorLog.last).to have_attributes(
           location: "#{described_class}#process",

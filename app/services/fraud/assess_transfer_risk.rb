@@ -1,5 +1,5 @@
 module Fraud
-  class CreateRiskAssessment
+  class AssessTransferRisk
     attr_reader :transfer
 
     def initialize(transfer:)
@@ -32,12 +32,6 @@ module Fraud
     end
 
     private
-
-    def reasons
-      response.data[:bank][:reasonCodes]&.map do |code|
-        Fraud::BankCodes.explanation(code)
-      end
-    end
 
     def response
       @response ||=

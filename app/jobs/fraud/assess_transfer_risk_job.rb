@@ -1,12 +1,12 @@
 module Fraud
-  class RiskAssessmentJob < ActiveJob::Base
+  class AssessTransferRiskJob < ActiveJob::Base
     queue_as :low
 
     def perform(transfer_id:)
       transfer = Transfer.find_by(id: transfer_id)
       raise SafeJobRetryError unless transfer.present?
 
-      unless Fraud::CreateRiskAssessment.new(transfer: transfer).process
+      unless Fraud::AssessTransferRisk.new(transfer: transfer).process
         raise SafeJobRetryError
       end
     end
