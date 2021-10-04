@@ -114,8 +114,12 @@ module Maintenance
         FboMigration::AccountCreatorJob.perform_later
       end
       Accounts::RiskUpdaterJob.perform_later
-      Fraud::CounterpartySyncJob.perform_later
-      Fraud::SubmitOnboardingDataJob.perform_later
+      if ENV['SARDINE_COUNTERPARTY_SYNC_ENABLED'] == 'true'
+        Fraud::CounterpartySyncJob.perform_later
+      end
+      if ENV['SARDINE_USER_SYNC_ENABLED'] == 'true'
+        Fraud::SubmitOnboardingDataJob.perform_later
+      end
       Fraud::ScreeningSyncJob.perform_later
       canary_daily
       true
