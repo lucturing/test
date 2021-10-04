@@ -15,7 +15,13 @@ module Fraud
       else
         User
           .joins(:accounts)
-          .where(fraud_synced_at: nil, accounts: { closed_at: nil })
+          .where(
+            fraud_synced_at: nil,
+            accounts: {
+              closed_at: nil,
+              bank_client: Vault::Client::TP_FBO_KEY
+            }
+          )
           .pluck(:id)
           .each { |user_id| self.class.perform_later(user_id: user_id) }
       end
