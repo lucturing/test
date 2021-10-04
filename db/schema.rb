@@ -682,6 +682,8 @@ ActiveRecord::Schema.define(version: 2021_09_30_183051) do
     t.string "asset_key"
     t.string "asset_type"
     t.string "format", default: "text", null: false
+    t.integer "asset_deleted_by_id"
+    t.datetime "asset_deleted_at"
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
     t.index ["creator_type", "creator_id"], name: "index_comments_on_creator_type_and_creator_id"
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"
@@ -834,7 +836,6 @@ ActiveRecord::Schema.define(version: 2021_09_30_183051) do
     t.integer "archived_by_id"
     t.datetime "archived_at"
     t.integer "root_email_id"
-    t.string "context", null: false
     t.index ["archived_at"], name: "index_cx_emails_on_archived_at"
     t.index ["conversation_id"], name: "index_cx_emails_on_conversation_id"
     t.index ["from"], name: "index_cx_emails_on_from"
