@@ -6,15 +6,18 @@ module SecureFiles
 
     def self.client
       Aws::S3::Resource.new(
-        region: ENV['S3_CX_REGION'],
-        credentials: Aws::Credentials.new(ENV['S3_CX_KEY'], ENV['S3_CX_SECRET'])
+        region: ENV['S3_USER_REGION'],
+        credentials:
+          Aws::Credentials.new(ENV['S3_USER_KEY'], ENV['S3_USER_SECRET'])
       )
     end
 
     def self.get_object_for(key)
-      client.bucket(ENV['S3_CX_BUCKET']).objects.select do |item|
-        item.key == key
-      end.first
+      client
+        .bucket(ENV['S3_USER_BUCKET'])
+        .objects
+        .select { |item| item.key == key }
+        .first
     end
 
     def self.get_url_for(key)
@@ -33,16 +36,23 @@ module SecureFiles
       obj = bucket.object(file_name)
       resp = obj.upload_file(file.tempfile)
       CxAttachment.create!(
-        cx_email: cx_email, file_name: file_name, admin: creator
+        cx_email: cx_email,
+        file_name: file_name,
+        admin: creator
       )
     end
 
     def bucket
-      client.bucket(ENV['S3_CX_BUCKET'])
+      client.bucket(ENV['S3_USER_BUCKET'])
     end
 
     def client
-      @client ||= CxUploader.client
+      @client ||=
+        Aws::S3::Client.new(
+          region: ENV['S3_USER_REGION'],
+          credentials:
+            Aws::Credentials.new(ENV['S3_USER_KEY'], ENV['S3_USER_SECRET'])
+        )
     end
   end
 end

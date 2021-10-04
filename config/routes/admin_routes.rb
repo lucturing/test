@@ -6,6 +6,7 @@ module AdminRoutes
       namespace :admin do
         get '/mail-preview', to: 'mail#preview'
         get '/pdf-preview', to: 'pdf#preview'
+        get '/account-statement-preview', to: 'pdf#account_statement'
         %i[
           admins
           accounts

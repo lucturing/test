@@ -37,7 +37,12 @@ class Statement < ApplicationRecord
     self.access_token = SecureRandom.hex unless access_token
   end
 
+  def needs_proxied?
+    url.to_s.include?('treasuryprime.com')
+  end
+
   def display_url
+    return url unless needs_proxied?
     host = ENV.fetch('HOST')
     unless host.include?('http')
       host = host.include?('localhost') ? "http://#{host}" : "https://#{host}"

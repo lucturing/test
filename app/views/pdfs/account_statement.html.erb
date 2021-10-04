@@ -1,0 +1,74 @@
+<%= render partial: 'styles' %>
+
+<div class="container">
+  <table style="width: 100%;">
+    <tbody>
+      <tr>
+        <td>
+          <%= render partial: 'heading' %>
+        </td>
+      </tr>
+      <tr>
+        <%= render partial: 'subheading' %>
+      </tr>
+      <tr>
+        <td style="padding-top: 18px;">
+          <table>
+            <tbody>
+              <tr style='vertical-align: top;'>
+                <td>
+                  <% account.users.map do |user| %>
+                    <strong><%= user.name %></strong>
+                    <br />
+                    <%= user.profile.street_address_1 %> <%= user.profile.street_address_2 %>
+                    <br />
+                    <%= user.profile.city %>, <%= user.profile.state %> <%= user.profile.zipcode %>
+                    <br /><br />
+                  <% end %>
+                </td>
+                <td style="text-align: right;">
+                  <p>
+                    Statement Begin Date: <%= @start_date.strftime("%m/%d/%Y") %>
+                    <br />
+                    Statement End Date: <%= @end_date.strftime("%m/%d/%Y") %>
+                    <br />
+                    Account Number: <%= account.account_number %>
+                  </p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding-top: 18px;">
+          <div class="section-heading">
+            <h4>All Transactions by Date</h4>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <%= render partial: 'trans_summary' %>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding-top: 18px;">
+          <%= render partial: 'summary' %>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding-top: 18px;">
+          <div class="section-heading">
+            <h4>Summary of Accounts</h4>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <%= render partial: 'summary_of_accounts' %>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

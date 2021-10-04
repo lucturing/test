@@ -1,0 +1,16 @@
+<table>
+  <thead>
+    <tr style="text-align: left;">
+      <th>Type of Account</th>
+      <th>Account</th>
+      <th>Balance</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><%= account.category %></td>
+      <td><%= account.account_number %></td>
+      <td><%= cents_to_dollars_string(account.last_current_balance) %></td>
+    </tr>
+  </tbody>
+</table>

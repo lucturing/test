@@ -36,4 +36,25 @@ class Admin::PdfController < AdminController
       render body: pdf, content_type: 'application/pdf'
     end
   end
+
+  def account_statement
+    account =
+      if ENV['SERVER_ENV'] == 'production'
+        User.kevin.accounts.fbo.last
+      else
+        Account.all.sample(1).first
+      end
+
+    upserter =
+      Statements::Upserter.new(
+        account: account,
+        month: params[:month] || Date.current.month,
+        year: params[:year] || Date.current.year
+      )
+    if params[:raw]
+      render html: upserter.html_data.html_safe
+    else
+      render body: upserter.pdf_data, content_type: 'application/pdf'
+    end
+  end
 end

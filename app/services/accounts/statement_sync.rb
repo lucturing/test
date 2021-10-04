@@ -3,9 +3,10 @@ module Accounts
     attr_reader :account
 
     def self.enqueue_all
-      Account.pluck(:id).map do |id|
-        Accounts::StatementSyncJob.perform_later(account_id: id)
-      end
+      Account
+        .not_closed
+        .pluck(:id)
+        .map { |id| Accounts::StatementSyncJob.perform_later(account_id: id) }
     end
 
     def initialize(account:)
@@ -14,7 +15,8 @@ module Accounts
 
     # current assumes monthly
     def process(
-      from: 1.month.ago.beginning_of_month, to: 1.month.ago.beginning_of_month
+      from: 1.month.ago.beginning_of_month,
+      to: 1.month.ago.beginning_of_month
     )
       get_statements(from: from, to: to).map { |data| upsert(data: data) }
     end
