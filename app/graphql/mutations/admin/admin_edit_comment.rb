@@ -27,7 +27,7 @@ module Mutations
           if comment.update(
                asset_type: asset_type,
                asset_deleted_by_id: current_admin.id,
-               asset_deleted_at: Time.now.utc
+               asset_deleted_at: Time.current
              )
             OpenStruct.new(comment: comment, errors: [])
           else
