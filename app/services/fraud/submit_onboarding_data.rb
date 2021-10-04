@@ -6,6 +6,18 @@ module Fraud
     end
 
     def process
+      if user.profile.ssn_token.blank?
+        ErrorLog.create(
+          location: "#{self.class}#process",
+          source: user,
+          message: 'Cannot submit data to fraud provider without an SSN token',
+          data: {
+            user_id: user.id
+          }
+        )
+        return false
+      end
+
       response = customer_api.submit_onboarding_info(params: params)&.data
       user.update(fraud_synced_at: Time.current) if response.status == 'Success'
 
