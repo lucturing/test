@@ -38,7 +38,13 @@ module Statements
     end
 
     def transactions
-      @transactions ||= account.trans.real.not_hold.order(:occurred_at)
+      @transactions ||=
+        account
+          .trans
+          .real
+          .not_hold
+          .where(occurred_at: start_date..end_date)
+          .order(:occurred_at)
     end
 
     def balance_calc
