@@ -6,6 +6,8 @@ RSpec.describe Fraud::SubmitOnboardingDataJob, type: :job do
   let(:user) { create :user }
   let(:perform) { described_class.new.perform(user_id: user.id) }
 
+  before { user.profile.update!(ssn_token: 'tkn_12345') }
+
   it 'enqueues the job' do
     expect { described_class.perform_later(user_id: 1) }.to have_enqueued_job(
         described_class
@@ -28,6 +30,13 @@ RSpec.describe Fraud::SubmitOnboardingDataJob, type: :job do
     expect(Fraud::SubmitOnboardingData).to receive(:new)
       .with(user: user)
       .and_return(double(process: true))
+
+    perform
+  end
+
+  it 'exits if user has no SSN token' do
+    user.profile.update!(ssn_token: nil)
+    expect(Fraud::SubmitOnboardingData).to_not receive(:new)
 
     perform
   end

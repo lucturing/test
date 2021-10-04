@@ -7,13 +7,15 @@ module Fraud
         user = User.find_by(id: user_id)
         raise SafeJobRetryError unless user.present?
 
+        return if user.profile.ssn_token.blank?
+
         unless Fraud::SubmitOnboardingData.new(user: user).process
           raise SafeJobRetryError
         end
       else
         User
           .joins(:accounts)
-          .where(fraud_synced_at: nil)
+          .where(fraud_synced_at: nil, accounts: { closed_at: nil })
           .pluck(:id)
           .each { |user_id| self.class.perform_later(user_id: user_id) }
       end
