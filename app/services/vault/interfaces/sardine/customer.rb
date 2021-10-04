@@ -50,7 +50,7 @@ module Vault
               transaction: {
                 createdAtMillis: in_milliseconds(params.created_at),
                 id: params.transaction_id,
-                amount: params.amount_in_cents,
+                amount: params.amount_in_cents.to_f / 100,
                 actionType: 'withdraw',
                 currencyCode: 'USD',
                 # the counterparty
