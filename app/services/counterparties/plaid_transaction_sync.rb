@@ -18,6 +18,7 @@ module Counterparties
     end
 
     def process
+      return false unless counterparty.plaid_access_token
       if !plaid_status || plaid_status.in?(%w[not_ready unknown retry])
         update_plaid_status
       end
