@@ -14,7 +14,15 @@ RSpec.describe Fraud::SubmitOnboardingDataJob, type: :job do
       .on_queue(:low)
   end
 
-  it 'submits onboarding info' do
+  it 'enqueues the job for unsynced users when user ID is not provided' do
+    user.update!(fraud_synced_at: Time.current)
+    other_user = create :user
+    expect { described_class.new.perform }.to have_enqueued_job(described_class)
+      .with(user_id: other_user.id)
+      .on_queue(:low)
+  end
+
+  it 'submits onboarding info when user ID provided' do
     expect(Fraud::SubmitOnboardingData).to receive(:new)
       .with(user: user)
       .and_return(double(process: true))

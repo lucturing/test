@@ -87,8 +87,6 @@ class Transfer < ApplicationRecord
 
   has_many :trans
   has_many :risk_datum, as: :source
-
-  # has_many :risk_assessments
   has_many :pending_disbursements, as: :source
   has_many :prediction_items, as: :source, dependent: :destroy
   has_many :internal_adjustments, as: :source

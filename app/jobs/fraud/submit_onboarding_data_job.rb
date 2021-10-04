@@ -2,12 +2,19 @@ module Fraud
   class SubmitOnboardingDataJob < ActiveJob::Base
     queue_as :low
 
-    def perform(user_id:)
-      user = User.find_by(id: user_id)
-      raise SafeJobRetryError unless user.present?
+    def perform(user_id: nil)
+      if user_id.present?
+        user = User.find_by(id: user_id)
+        raise SafeJobRetryError unless user.present?
 
-      unless Fraud::SubmitOnboardingData.new(user: user).process
-        raise SafeJobRetryError
+        unless Fraud::SubmitOnboardingData.new(user: user).process
+          raise SafeJobRetryError
+        end
+      else
+        User
+          .where(fraud_synced_at: nil)
+          .pluck(:id)
+          .each { |user_id| self.class.perform_later(user_id: user_id) }
       end
     end
   end

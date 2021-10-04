@@ -115,6 +115,7 @@ module Maintenance
       end
       Accounts::RiskUpdaterJob.perform_later
       Fraud::CounterpartySyncJob.perform_later
+      Fraud::SubmitOnboardingDataJob.perform_later
       Fraud::ScreeningSyncJob.perform_later
       canary_daily
       true
