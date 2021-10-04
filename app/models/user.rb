@@ -9,6 +9,7 @@
 #  failed_two_factor_code_count  :integer          default(0)
 #  features                      :text             default([]), is an Array
 #  first_recent_failed_login_at  :datetime
+#  fraud_synced_at               :datetime
 #  ivr_key_1                     :string
 #  ivr_key_2                     :string
 #  last_app_version              :integer
@@ -54,6 +55,7 @@
 #  index_users_on_cohort_id              (cohort_id)
 #  index_users_on_concierge_id           (concierge_id)
 #  index_users_on_features               (features) USING gin
+#  index_users_on_fraud_synced_at        (fraud_synced_at)
 #  index_users_on_ivr_key_1              (ivr_key_1)
 #  index_users_on_ivr_key_2              (ivr_key_2)
 #  index_users_on_locked_at              (locked_at)
@@ -119,6 +121,7 @@ class User < ApplicationRecord
   has_many :user_complaints
   has_many :cx_complaints, through: :user_complaints
   has_many :payment_digests
+  has_many :risk_datum, as: :source
 
   %i[
     first_name
@@ -129,6 +132,7 @@ class User < ApplicationRecord
     events
     analytics_events
     temporary_auth_token
+    universal_id
   ].map { |a| delegate a, to: :pfm_user, allow_nil: true }
 
   after_create :initialize_identity

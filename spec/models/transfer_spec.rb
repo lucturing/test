@@ -173,6 +173,37 @@ RSpec.describe Transfer, type: :model do
     end
   end
 
+  describe '#ach_pull?' do
+    subject do
+      create(
+        :transfer,
+        from: cp,
+        to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        process_on: Date.current,
+        processed_at: Time.now.utc,
+        service: Transfer::DEFAULT_SERVICE,
+        completion_estimate: 2.days.from_now,
+        status: 'sent'
+      )
+    end
+    it 'is true for incoming ACH from a counterparty' do
+      expect(subject.ach_pull?).to eq true
+    end
+
+    it 'is false for incoming non-ACH' do
+      subject.from = goal
+      expect(subject.ach_pull?).to eq false
+    end
+
+    it 'is false for outgoing ACH' do
+      subject.from = account
+      subject.to = cp
+      expect(subject.ach_pull?).to eq false
+    end
+  end
+
   describe '#eligible_for_retry?' do
     it 'returns false if sent' do
       subject.status = 'sent'

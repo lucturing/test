@@ -107,7 +107,7 @@ module Vault
       end
 
       def read_connection
-        @connection ||=
+        @read_connection ||=
           Faraday.new(url: url) do |connection|
             connection.adapter Faraday.default_adapter
             connection.basic_auth(key, secret)
@@ -118,7 +118,7 @@ module Vault
       end
 
       def write_connection
-        @connection ||=
+        @write_connection ||=
           Faraday.new(url: url) do |connection|
             connection.adapter Faraday.default_adapter
             connection.basic_auth(key, secret)
@@ -129,7 +129,7 @@ module Vault
       end
 
       def proxy_connection
-        @connection ||=
+        @proxy_connection ||=
           Faraday.new(
             url: url,
             proxy: ENV.fetch('TOKEN_ID_PROXY'),

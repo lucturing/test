@@ -218,6 +218,14 @@ RSpec.describe Transactions::Processor do
           )
         end
 
+        before do
+          account.update!(
+            last_current_balance: (tp_account_balance.to_f * 100).round,
+            last_available_balance: (tp_account_balance.to_f * 100).round,
+            last_balance_updates_at: Time.current
+          )
+        end
+
         it 'triggers goal replenishment' do
           expect(FboMigration::FundsTransferCompletionHandler).to receive(:new)
             .and_call_original

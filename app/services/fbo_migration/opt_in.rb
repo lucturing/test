@@ -11,6 +11,7 @@ module FboMigration
     def process
       migration.save.tap do |success|
         if success
+          carry_over_ssn_token_to_profile
           if account.users.any?(&:requires_fbo_opt_in)
             remind_partners_to_opt_in
           else
@@ -53,6 +54,12 @@ module FboMigration
               }.compact
             )
           end
+    end
+
+    def carry_over_ssn_token_to_profile
+      if args.ssn_token.present? && user.profile.ssn_token.blank?
+        user.profile.update(ssn_token: args.ssn_token)
+      end
     end
 
     def remind_partners_to_opt_in
