@@ -42,7 +42,7 @@ class Admin::PdfController < AdminController
       if ENV['SERVER_ENV'] == 'production'
         User.kevin.accounts.fbo.last
       else
-        Account.all.sample(1).first
+        Account.fbo.sample(1).first
       end
 
     upserter =
