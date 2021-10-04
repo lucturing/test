@@ -20,12 +20,23 @@ module Statements
              )
         return false
       end
-      upload_pdf
+      write_temp_file
+      response = uploader.process
+      if response
+        Statement.create(
+          account: account,
+          date: statement_date,
+          scope: 'monthly_statement',
+          url: file_name
+        )
+      end
     end
 
-    def upload_pdf
-      SecureFiles::UserFilesUploader.new(file: temp_file, file_name: file_name)
-        .process
+    def uploader
+      SecureFiles::UserFilesUploader.new(
+        file: File.open(file_path),
+        file_name: file_name
+      )
     end
 
     def pdf_data
@@ -46,8 +57,8 @@ module Statements
         "#{account.tp_id}-monthly-statement-#{statement_date.month}-#{statement_date.year}-#{Time.current.to_i}.pdf"
     end
 
-    def temp_file
-      @temp_file ||= File.open(file_path, 'wb') { |f| f << pdf_data }
+    def write_temp_file
+      File.open(file_path, 'wb') { |f| f << pdf_data }
     end
 
     def file_path

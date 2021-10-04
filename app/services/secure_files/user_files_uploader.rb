@@ -24,16 +24,16 @@ module SecureFiles
       end
     end
 
-    attr_reader :file, :cx_email, :creator
+    attr_reader :file, :file_name
 
     def initialize(file:, file_name:)
       @file = file
+      @file_name = file_name
     end
 
     def process
-      to_use = "#{Time.current.to_i}-#{file_name}"
-      obj = bucket.object(to_use)
-      resp = obj.upload_file(file.tempfile)
+      obj = bucket.object(file_name)
+      resp = obj.upload_file(file)
     end
 
     def bucket

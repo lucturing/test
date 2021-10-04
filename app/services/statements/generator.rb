@@ -16,11 +16,11 @@ module Statements
         retry_count = 0
         while !tpn && retry_count < 10
           retry_count += 1
-          tpn = account.tp_data(force_refresh: true).tp_data.send(data_attr)
+          tpn = account.tp_data(force_refresh: true).send(data_attr)
         end
         if !tpn
           ErrorLog.create(
-            location: "#{self.cass}#preload_tp_data",
+            location: "#{self.class}#preload_tp_data",
             message: 'Could not load required data from source.',
             data: {
               data_attribute: tpn
