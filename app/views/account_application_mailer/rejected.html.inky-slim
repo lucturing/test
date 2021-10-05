@@ -6,29 +6,28 @@ container{style="background-color: #F8F8F8;"}
       spacer{size="16"}
 
       p
-        | Hi #{@user.first_name},
+        ' Hi #{@user.first_name} and #{@user.partner&.first_name},
         br
         br
-        | Thanks a ton for your interest in Zeta!
+        ' After careful review, we are unable to open a new Zeta Joint Cards account with Piermont Bank. 
+        ' All banks are required to periodically evaluate their products, services and customers and 
+        ' the decision to decline your application is based on our partner bank’s overall evaluated risk.
         br
         br
-        | Unfortunately, we could not open your Zeta Joint Card.
+        ' While this may not be the news you were hoping for, we are committed to helping you find the right 
+        ' financial partner. We are happy to recommend alternative options that might be a good fit for your 
+        ' family including One Financial or Sofi.
+        
         br
         br
-        | If you think we might have made a mistake, feel free to send us an
-        = link_to ' email.', 'mailto:vip@askzeta.com'
-        |  Otherwise, we hope our paths cross again in the future.
+        ' We appreciate your interest in Zeta Joint Cards
         br
         br
-        | We've also sent #{@user.partner&.first_name || 'your partner'} a message so they're in the loop.
+        ' Cheers,
         br
+        ' The Zeta Team
         br
-        | With regrets,
-        br
-        | Team Zeta.
-        br
-        br
-        | PLEASE DO NOT REPLY TO THIS EMAIL WITH YOUR PRIVATE INFORMATION
+
       br
       = render partial: "mailer_shared/footer"
 
