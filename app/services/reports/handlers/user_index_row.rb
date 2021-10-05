@@ -11,7 +11,7 @@ module Reports
       end
 
       def account
-        @account ||= user.main_account
+        @account ||= user.accounts.not_closed.order(created_at: :asc).first
       end
 
       def range_start
