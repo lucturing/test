@@ -63,6 +63,8 @@ class Bank < ApplicationRecord
     billpay_ach
   ]
 
+  has_many :accounts
+
   def self.default_bank
     if ENV.fetch('MISER_ON', 'true') == 'true'
       find_by(bank_client: Vault::Client::TP_MISER_KEY)
