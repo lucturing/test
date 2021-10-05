@@ -6,4 +6,8 @@ class BackfillAccountFeatures < ActiveRecord::Migration[6.1]
       )
     end
   end
+
+  def down
+    # no-op
+  end
 end
