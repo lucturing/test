@@ -15,6 +15,7 @@
 #  closer_type                    :string
 #  closure_reason                 :string
 #  demo                           :boolean          default(FALSE), not null
+#  enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at           :datetime
 #  first_ach_deposit_available_at :datetime
 #  first_ach_deposit_posted_at    :datetime
@@ -101,6 +102,8 @@ FactoryBot.define do
       end
     end
 
+    enabled_bank_features { bank.active_features }
+
     after(:build) do |a, e|
       owners =
         if e.owners.present?
@@ -130,6 +133,10 @@ FactoryBot.define do
           ).process
         end
       a.reload
+    end
+
+    trait :without_features do
+      enabled_bank_features { [] }
     end
 
     trait :with_limits do
@@ -169,9 +176,6 @@ FactoryBot.define do
           end
         end
       end
-    end
-
-    trait :fbo do
     end
   end
 end

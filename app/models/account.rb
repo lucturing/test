@@ -15,6 +15,7 @@
 #  closer_type                    :string
 #  closure_reason                 :string
 #  demo                           :boolean          default(FALSE), not null
+#  enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at           :datetime
 #  first_ach_deposit_available_at :datetime
 #  first_ach_deposit_posted_at    :datetime
@@ -282,15 +283,15 @@ class Account < ApplicationRecord
   end
 
   def features
-    bank.active_features
+    bank.active_features & enabled_bank_features.map(&:to_sym)
   end
 
   def has_ability?(ability)
-    bank.active_features.include?(ability.to_sym)
+    features.include?(ability.to_sym)
   end
 
   def abilities
-    bank.active_features.map(&:to_s)
+    features.map(&:to_s)
   end
 
   def transfer_hold_days
