@@ -27,18 +27,20 @@ module Accounts
       if data && data.to_h.has_key?(:available_balance)
         # gotta have a safety check against TP/Miser mistakes
         if data.available_balance.nil? || data.current_balance.nil?
-          ErrorLog.create(
-            location: "#{self.class}#update_snapshot",
-            message: 'Upstream data is returning nil for balance info',
-            data:
-              data.to_h.except(
-                :account_nmber,
-                :routing_number,
-                :address,
-                :name
-              ),
-            source: account
-          )
+          unless data['status'] == 'closed'
+            ErrorLog.create(
+              location: "#{self.class}#update_snapshot",
+              message: 'Upstream data is returning nil for balance info',
+              data:
+                data.to_h.except(
+                  :account_nmber,
+                  :routing_number,
+                  :address,
+                  :name
+                ),
+              source: account
+            )
+          end # dont notify on closed accounts. we dont care if its nil
           return
         end
         new_available = (BigDecimal(data.available_balance) * 100).to_i
