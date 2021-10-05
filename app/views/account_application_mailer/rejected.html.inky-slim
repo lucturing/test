@@ -22,12 +22,13 @@ container{style="background-color: #F8F8F8;"}
         br
         ' We appreciate your interest in Zeta Joint Cards
         br
+        br
         ' Cheers,
         br
-        ' Team Zeta.
         br
+        ' The Zeta Team
         br
-        ' PLEASE DO NOT REPLY TO THIS EMAIL WITH YOUR PRIVATE INFORMATION
+
       br
       = render partial: "mailer_shared/footer"
 
