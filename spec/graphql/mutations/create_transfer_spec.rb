@@ -142,8 +142,22 @@ describe Mutations::CreateTransfer do
       end
 
       context 'zeta ach' do
-        let(:account) { create(:account, :with_limits, :miser) }
-        let(:account2) { create(:account, :with_limits, owners: account.users) }
+        let(:account) do
+          create(
+            :account,
+            :with_limits,
+            :miser,
+            team: create(:team, name: 'FROM TEAM')
+          )
+        end
+        let(:account2) do
+          create(
+            :account,
+            :with_limits,
+            owners: account.users,
+            team: create(:team, name: 'TO TEAM')
+          )
+        end
         let!(:user) { account.users.first }
 
         it 'allows an internal ach thats over the limit b/c its bypassed' do
@@ -193,7 +207,7 @@ describe Mutations::CreateTransfer do
             expect(resp.errors).to eq [
                  {
                    message:
-                     "Sorry, currently you can't transfer from this goal to that account. Please transfer to the goal's team account first.",
+                     "You can't transfer from FROM TEAM goals to TO TEAM ATS. Please change the account and try again.",
                    path: %w[attributes fromId]
                  }
                ]
@@ -399,10 +413,17 @@ describe Mutations::CreateTransfer do
     end
 
     context 'with a book transfer where the from and to cant be transferred between each other' do
-      let(:to) { create(:account, :with_limits) }
+      let(:to) do
+        create(:account, :with_limits, team: create(:team, name: 'HHHGU'))
+      end
       let!(:user) { to.users.first }
       let!(:from) do
-        create(:goal, account: create(:account, :with_limits), creator: user)
+        create(
+          :goal,
+          account:
+            create(:account, :with_limits, team: create(:team, name: 'UGHHH')),
+          creator: user
+        )
       end
       let!(:goal_adjustment) do
         from.ledger_items.create(
@@ -432,7 +453,7 @@ describe Mutations::CreateTransfer do
         expected = [
           {
             'message' =>
-              "Sorry, currently you can't transfer from this goal to that account. Please transfer to the goal's team account first.",
+              "You can't transfer from UGHHH goals to HHHGU ATS. Please change the account and try again.",
             'path' => %w[attributes fromId]
           }
         ]
