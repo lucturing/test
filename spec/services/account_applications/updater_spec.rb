@@ -20,13 +20,25 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
     pending
 
     describe 'success', :mock_sardine do
-      let(:account) { create :account }
+      let(:account) { create :account, :without_features }
       let(:tp_apply_status) { 'approved' }
 
       before do
         expect(subject).to receive(
           :create_account_from_approval
         ).and_return account
+      end
+
+      describe 'risk-based feature gating' do
+        let(:bank) { account.bank }
+
+        it 'grants the expected features' do
+          expect { subject.process }.to(
+            change { account.reload.enabled_bank_features }
+              .from([])
+              .to(%w[physical_cards virtual_cards])
+          )
+        end
       end
 
       describe 'card issuance' do

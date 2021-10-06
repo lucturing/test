@@ -133,6 +133,16 @@ module AccountApplications
         Accounts::OwnerAssigner.new(account: account, user: user).process
       end
 
+      account
+        .bank
+        .active_features
+        .each do |feature|
+          Accounts::FeatureGate::Updater.new(
+            bank: account.bank,
+            feature: feature
+          ).process
+        end
+
       account.issue_cards if account_application.automatically_issue_cards?
       account.issue_virtual_cards
 

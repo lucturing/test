@@ -22,9 +22,22 @@ module Accounts
             end
             .map(&:id)
 
+        return true if account_ids.blank?
+
         Account.where(id: account_ids).update_all(<<~SQL)
           enabled_bank_features = array_append(enabled_bank_features, '#{feature}')
         SQL
+
+        SystemLog.create(
+          context: 'info',
+          event: 'feature_gate_enabled',
+          object: bank,
+          message:
+            "Feature '#{feature}' enabled for qualified #{bank.name} accounts",
+          data: {
+            account_ids: account_ids
+          }
+        )
       end
     end
   end
