@@ -4,7 +4,7 @@ module Accounts
       DEPOSIT_THRESHOLD = 1000_00
       attr_reader :account
 
-      def initialize(account: account)
+      def initialize(account:)
         @account = account
       end
 

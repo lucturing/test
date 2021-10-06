@@ -3,7 +3,7 @@ module Accounts
     class MobileRemoteDepositCapture
       attr_reader :account
 
-      def initialize(account: account)
+      def initialize(account:)
         @account = account
       end
 

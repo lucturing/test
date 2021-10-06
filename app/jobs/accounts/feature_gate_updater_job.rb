@@ -8,6 +8,7 @@ module Accounts
       if bank.present?
         bank.active_features.each do |feature|
           Accounts::FeatureGate::Updater.new(bank: bank, feature: feature)
+            .process
         end
       else
         Bank.find_each { |b| self.perform_later(bank_id: b.id) }

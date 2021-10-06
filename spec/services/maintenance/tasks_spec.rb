@@ -241,6 +241,7 @@ RSpec.describe Maintenance::Tasks do
       expect(Transfers::DepositNotifierJob).to receive(:perform_later)
       expect(Transactions::HoldReleaserJob).to receive(:perform_later)
       expect(Accounts::RiskUpdaterJob).to receive(:perform_later)
+      expect(Accounts::FeatureGateUpdaterJob).to receive(:perform_later)
 
       # TODO: Uncomment once the ENV var flags are removed
       # expect(Fraud::SubmitOnboardingDataJob).to receive(:perform_later)
