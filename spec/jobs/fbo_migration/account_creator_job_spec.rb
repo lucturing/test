@@ -15,7 +15,7 @@ RSpec.describe FboMigration::AccountCreatorJob, type: :job do
            fbo_pending_migrations:
              build_list(:fbo_pending_migration, 2, :opted_in)
   end
-  let(:migrated_account) { create :account, :fbo }
+  let(:migrated_account) { create :account }
 
   let!(:migratable_account) do
     create :account,

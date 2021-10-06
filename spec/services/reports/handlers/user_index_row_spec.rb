@@ -50,7 +50,7 @@ RSpec.describe Reports::Handlers::UserIndexRow do
       context 'when user has several accounts' do
         let(:user) { create :user }
         let!(:fbo_account) do
-          create :account, :fbo, owners: [user], created_at: 1.day.ago
+          create :account, owners: [user], created_at: 1.day.ago
         end
         let!(:miser_account) do
           create :account, :miser, owners: [user], created_at: 1.year.ago

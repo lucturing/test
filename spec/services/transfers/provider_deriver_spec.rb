@@ -18,7 +18,7 @@ RSpec.describe Transfers::ProviderDeriver do
       creator: account_2.users.first
     )
   end
-  let(:account_3) { create(:account, :fbo, tp_id: 'account_2') }
+  let(:account_3) { create(:account, tp_id: 'account_2') }
 
   let(:cp) { create(:counterparty, :ach, creator: user) }
   let(:wire_cp) { create(:counterparty, :wire, creator: user) }

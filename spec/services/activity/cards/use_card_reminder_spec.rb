@@ -62,7 +62,7 @@ RSpec.describe Activity::Cards::UseCardReminder do
     end
 
     context 'fbo account' do
-      let!(:account) { create(:account, :fbo) }
+      let!(:account) { create(:account) }
 
       it 'sends the fbo specific mailer' do
         mailer = FboOptInMailer.card_activation_reminder(user: user)

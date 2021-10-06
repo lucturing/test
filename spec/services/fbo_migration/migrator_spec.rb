@@ -2,9 +2,7 @@ require 'rails_helper'
 
 RSpec.describe FboMigration::Migrator do
   let(:user) { create :user }
-  let(:fbo_account) do
-    create :account, :fbo, owners: [user], team: create(:team)
-  end
+  let(:fbo_account) { create :account, owners: [user], team: create(:team) }
   let!(:miser_account) do
     create :account,
            :miser,
