@@ -11,7 +11,7 @@ module Accounts
             .process
         end
       else
-        Bank.find_each { |b| self.perform_later(bank_id: b.id) }
+        Bank.find_each { |b| self.class.perform_later(bank_id: b.id) }
       end
     end
   end
