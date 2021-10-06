@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_04_163703) do
+ActiveRecord::Schema.define(version: 2021_10_04_200118) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -47,6 +47,7 @@ ActiveRecord::Schema.define(version: 2021_10_04_163703) do
     t.integer "team_id"
     t.boolean "skip_notifications", default: false
     t.boolean "automatically_issue_cards", default: false, null: false
+    t.datetime "cx_notified_at"
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
@@ -348,6 +349,7 @@ ActiveRecord::Schema.define(version: 2021_10_04_163703) do
     t.integer "min_day_virtual_card_limit"
     t.boolean "billpay_check", default: false, null: false
     t.boolean "billpay_ach", default: false, null: false
+    t.boolean "generate_statements"
     t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
   end
 
