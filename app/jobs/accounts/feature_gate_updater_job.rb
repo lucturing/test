@@ -1,0 +1,17 @@
+module Accounts
+  class FeatureGateUpdaterJob < ActiveJob::Base
+    queue_as :low
+
+    def perform(bank_id: nil)
+      bank = Bank.find_by(id: bank_id)
+
+      if bank.present?
+        bank.active_features.each do |feature|
+          Accounts::FeatureGate::Updater.new(bank: bank, feature: feature)
+        end
+      else
+        Bank.find_each { |b| self.perform_later(bank_id: b.id) }
+      end
+    end
+  end
+end

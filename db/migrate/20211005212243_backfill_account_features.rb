@@ -1,9 +1,7 @@
 class BackfillAccountFeatures < ActiveRecord::Migration[6.1]
   def up
-    Bank.find_each do |bank|
-      bank.accounts.update_all(
-        enabled_bank_features: bank.active_features
-      )
+    Bank.all.pluck(:id) do |id|
+      Accounts::FeatureGateUpdaterJob.perform_later(bank_id: id)
     end
   end
 

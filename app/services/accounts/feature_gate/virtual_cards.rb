@@ -8,7 +8,7 @@ module Accounts
       end
 
       def qualified?
-        false
+        account.bank.has_feature?(:virtual_cards)
       end
     end
   end
