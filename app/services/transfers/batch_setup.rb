@@ -47,7 +47,7 @@ module Transfers
 
     def record_batch_running(batch_type)
       BatchTracker.create(
-        batch_type: BatchTracker::SAMEDAY_TRANSFER_KEY,
+        batch_type: batch_type,
         schedule_date: Date.current,
         started_at: Time.current,
         notes: 'Process has run today'
