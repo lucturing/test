@@ -54,7 +54,9 @@ module Transfers
     end
 
     def adjust_process_on
-      return unless @obj.process_on == Date.today
+      # This only applies to ACH credit and debit. not wires, instant books, internal books
+      return if @obj.internal_book? && @obj.process_now
+      return unless @obj.ach? && @obj.process_on == Date.today
       batch_type =
         if @obj.service == 'sameday'
           BatchTracker::SAMEDAY_TRANSFER_KEY
