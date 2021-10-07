@@ -65,6 +65,16 @@ module Fraud
             sardine_status: 'complete'
           )
         end
+      else
+        ErrorLog.create(
+          location: "#{self.class}#process",
+          source: counterparty,
+          message: 'Received error from Sardine bank/transactions API',
+          data: {
+            error: response.to_h
+          }
+        )
+        counterparty.update(sardine_status: 'failed')
       end
     end
 
