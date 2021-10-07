@@ -42,6 +42,8 @@ class CxEmail < ApplicationRecord
       "test+#{ENV['SERVER_ENV'].downcase}@cx.askzeta.com"
     end
 
+  TREASURY_CX_TO = 'help@treasuryprime.com'
+
   belongs_to :conversation, optional: true
   belongs_to :sender, optional: true, polymorphic: true
   belongs_to :root_email, class_name: 'CxEmail', optional: true

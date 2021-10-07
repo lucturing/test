@@ -30,17 +30,40 @@ module Transfers
           reason = 'Transfer returned for account with the forbidden code'
         end
 
-        SystemLog.create(
-          context: 'warn',
-          event: 'account_auto_locked',
-          message: reason,
-          data: {
-            transfer_id: xfer.id,
-            error_code: tp_error
-          },
-          object: account
-        )
-        lock_account if should_lock
+        if should_lock
+          # @TODO
+          # requirements from cx for content
+
+          sendable_content +=
+            "\n\nThis message was automated from Zeta. | Zeta ID ##{account.id}"
+
+          sender = Admin.system_account
+
+          email =
+            CxEmail.create(
+              to: CxEmail::TREASURY_CX_TO,
+              from: sender,
+              subject: 'Zeta Automated Account Lock',
+              content: sendable_content,
+              context: 'tp',
+              sender: sender,
+              direction: 'outbound'
+            )
+
+          email.deliver
+
+          SystemLog.create(
+            context: 'warn',
+            event: 'account_auto_locked',
+            message: reason,
+            data: {
+              transfer_id: xfer.id,
+              error_code: tp_error
+            },
+            object: account
+          )
+          lock_account
+        end
       end
 
       def first_xfer_failed?
