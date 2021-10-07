@@ -18,5 +18,8 @@
 #  index_batch_trackers_on_schedule_date  (schedule_date)
 #
 class BatchTracker < ApplicationRecord
+  SAMEDAY_TRANSFER_KEY = 'sameday_transfers'
+  STANDARD_TRANSFER_KEY = 'standard_transfers'
+
   belongs_to :account, optional: true
 end

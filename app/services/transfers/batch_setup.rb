@@ -40,7 +40,7 @@ module Transfers
             # Create a batch for the account for this batch type
             batch =
               BatchTracker.create(
-                batch_type: 'sameday_transfers',
+                batch_type: BatchTracker::SAMEDAY_TRANSFER_KEY,
                 schedule_date: Date.current,
                 started_at: Time.current,
                 account_id: account_id
@@ -77,7 +77,7 @@ module Transfers
             # Create a batch for the account for this batch type
             batch =
               BatchTracker.create(
-                batch_type: 'standard_transfers',
+                batch_type: BatchTracker::STANDARD_TRANSFER_KEY,
                 schedule_date: Date.current,
                 started_at: Time.current,
                 account_id: account_id

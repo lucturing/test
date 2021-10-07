@@ -48,7 +48,22 @@ module Transfers
         @obj.service = 'sameday'
       end
 
+      adjust_process_on
+
       @obj.account = @obj.account || @obj.involved_account
+    end
+
+    def adjust_process_on
+      return unless @obj.process_on == Date.today
+      batch_type =
+        if @obj.service == 'sameday'
+          BatchTracker::SAMEDAY_TRANSFER_KEY
+        else
+          BatchTracker::STANDARD_TRANSFER_KEY
+        end
+      already_run_today =
+        BatchTracker.exists?(schedule_date: process_on, batch_type: batch_type)
+      @obj.process_on += 1.day if already_run_today
     end
 
     def format_date(date)
