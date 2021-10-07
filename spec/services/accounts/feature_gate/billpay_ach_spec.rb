@@ -36,14 +36,14 @@ RSpec.describe Accounts::FeatureGate::BillpayAch do
       let!(:tx_1) do
         create :tran,
                transfer: xfer_1,
-               created_at: 60.days.ago,
+               occurred_at: 60.days.ago,
                amount_in_cents: 250_00,
                account: account
       end
       let!(:tx_2) do
         create :tran,
                transfer: xfer_2,
-               created_at: 30.days.ago,
+               occurred_at: 30.days.ago,
                amount_in_cents: 751_00,
                account: account
       end
@@ -71,7 +71,7 @@ RSpec.describe Accounts::FeatureGate::BillpayAch do
       let!(:tx_1) do
         create :tran,
                transfer: old_xfer,
-               created_at: 30.days.ago,
+               occurred_at: 30.days.ago,
                amount_in_cents: 999_99,
                account: account
       end
@@ -79,7 +79,7 @@ RSpec.describe Accounts::FeatureGate::BillpayAch do
       let!(:tx_2) do
         create :tran,
                transfer: new_xfer,
-               created_at: 1.week.ago,
+               occurred_at: 1.week.ago,
                amount_in_cents: 1000_00,
                account: account
       end

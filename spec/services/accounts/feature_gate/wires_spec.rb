@@ -57,7 +57,7 @@ RSpec.describe Accounts::FeatureGate::Wires do
         let!(:tx_1) do
           create :tran,
                  transfer: xfer,
-                 created_at: 30.days.ago,
+                 occurred_at: 30.days.ago,
                  amount_in_cents: 5000_01,
                  account: account
         end

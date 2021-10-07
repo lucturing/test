@@ -31,7 +31,7 @@ module Accounts
         txes
           .joins(:transfer)
           .where(transfer: { from_type: 'Counterparty' })
-          .where('trans.created_at <= ?', 30.days.ago)
+          .where('trans.occurred_at <= ?', 30.days.ago)
           .sum(:amount_in_cents) > DEPOSIT_THRESHOLD
       end
 
