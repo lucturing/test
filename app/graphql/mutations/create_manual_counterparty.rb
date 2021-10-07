@@ -18,7 +18,7 @@ module Mutations
              required: false,
              description:
                'Address of the bank associated with this counterparty'
-    argument :account_address,
+    argument :address,
              Types::Input::AddressInputType,
              required: false,
              description:
@@ -45,7 +45,7 @@ module Mutations
       name:,
       routing_number:,
       account_id: nil,
-      account_address: nil,
+      address: nil,
       bank_address: nil,
       bank_name: nil
     )
@@ -71,7 +71,7 @@ module Mutations
               name: name,
               routing_number: routing_number,
               bank_address: bank_address,
-              account_address: account_address,
+              account_address: address,
               bank_name: bank_name
             )
         )
