@@ -57,14 +57,11 @@ module Transfers
       # This only applies to ACH credit and debit. not wires, instant books, internal books
       return if @obj.internal_book? && @obj.process_now
       return unless @obj.ach? && @obj.process_on == Date.today
-      batch_type =
-        if @obj.service == Transfer::SAMEDAY_SERVICE
-          BatchTracker::SAMEDAY_TRANSFER_KEY
-        else
-          BatchTracker::STANDARD_TRANSFER_KEY
-        end
       already_run_today =
-        BatchTracker.exists?(schedule_date: process_on, batch_type: batch_type)
+        BatchTracker.exists?(
+          schedule_date: process_on,
+          batch_type: BatchTracker.xfer_batch_type_for(@obj.service)
+        )
       @obj.process_on += 1.day if already_run_today
     end
 

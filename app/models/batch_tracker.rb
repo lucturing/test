@@ -22,4 +22,14 @@ class BatchTracker < ApplicationRecord
   STANDARD_TRANSFER_KEY = 'standard_transfers'
 
   belongs_to :account, optional: true
+
+  class << self
+    def xfer_batch_type_for(service)
+      if service == Transfer::SAMEDAY_SERVICE
+        BatchTracker::SAMEDAY_TRANSFER_KEY
+      else
+        BatchTracker::STANDARD_TRANSFER_KEY
+      end
+    end
+  end
 end

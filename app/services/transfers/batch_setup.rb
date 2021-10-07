@@ -55,12 +55,7 @@ module Transfers
     end
 
     def run_xfer_batch(service:)
-      batch_type =
-        if service == Transfer::SAMEDAY_SERVICE
-          BatchTracker::SAMEDAY_TRANSFER_KEY
-        else
-          BatchTracker::STANDARD_TRANSFER_KEY
-        end
+      batch_type = BatchTracker.xfer_batch_type_for(service)
       record_batch_running(batch_type)
 
       base =
