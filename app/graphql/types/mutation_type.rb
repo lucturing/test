@@ -96,8 +96,6 @@ class Types::MutationType < Types::BaseObject
   field :verify_two_factor_code, mutation: Mutations::VerifyTwoFactorCode
 
   # Admin
-  field :admin_toggle_account_lock,
-        mutation: Mutations::Admin::ToggleAccountLock
   field :admin_assign_concierge, mutation: Mutations::Admin::AssignConcierge
   field :admin_archive_rule, mutation: Mutations::Admin::ArchiveRule
 
