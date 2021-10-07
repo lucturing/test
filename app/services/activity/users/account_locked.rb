@@ -9,6 +9,10 @@ module Activity
 
       def process
         user.update(locked_at: Time.now.utc, locked_by: account)
+        user.cards.map do |card|
+          next if card.status == 'suspended'
+          card.update(status: 'suspended', locked_by_account_at: Time.current)
+        end
         SlackNotifier.send(
           "User ##{user.id} with Account ##{
             account.id
@@ -41,7 +45,9 @@ module Activity
           convo.user_conversations.create(user_id: user.id)
 
           Comment.create(
-            body: msg, creator: Admin.system_account, conversation: convo
+            body: msg,
+            creator: Admin.system_account,
+            conversation: convo
           )
         end
       end

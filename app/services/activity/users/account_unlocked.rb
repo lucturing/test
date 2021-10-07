@@ -9,6 +9,10 @@ module Activity
 
       def process
         user.update(locked_at: nil, locked_by: nil)
+        user.cards.map do |card|
+          next unless card.locked_by_account.present?
+          card.update(status: 'active', locked_by_account_at: nil)
+        end
         SlackNotifier.send(
           "User ##{user.id} with Account ##{
             account.id
