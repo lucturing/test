@@ -50,7 +50,7 @@ module Transfers
             }
           )
         end
-        ::AccountLockChecker.new(xfer: xfer).process
+        AccountLockChecker.new(xfer: xfer).process
       end
     end
   end
