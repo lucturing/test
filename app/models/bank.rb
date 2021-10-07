@@ -94,7 +94,7 @@ class Bank < ApplicationRecord
 
   def update_account_feature_gates
     changed_features.each do |f|
-      Accounts::FeatureGate::Updater.new(bank: self, feature: f).process
+      Banks::FeatureGate::Updater.new(bank: self, feature: f).process
     end
   end
 

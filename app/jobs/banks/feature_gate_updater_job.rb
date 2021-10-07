@@ -1,4 +1,4 @@
-module Accounts
+module Banks
   class FeatureGateUpdaterJob < ActiveJob::Base
     queue_as :low
 
@@ -7,8 +7,7 @@ module Accounts
 
       if bank.present?
         bank.active_features.each do |feature|
-          Accounts::FeatureGate::Updater.new(bank: bank, feature: feature)
-            .process
+          Banks::FeatureGate::Updater.new(bank: bank, feature: feature).process
         end
       else
         Bank.find_each { |b| self.class.perform_later(bank_id: b.id) }

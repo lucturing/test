@@ -11,8 +11,6 @@ RSpec.describe Accounts::FeatureGate::Updater do
            billpay_ach: true
   end
 
-  subject { described_class.new(bank: bank, feature: :wires) }
-
   describe '#process' do
     let(:feature) { :wires }
     let!(:already_qualified_account) do
@@ -48,30 +46,41 @@ RSpec.describe Accounts::FeatureGate::Updater do
     end
 
     it 'adds the specified feature to qualifying accounts' do
-      expect { subject.process }.to change {
-          [
-            unqualifiable_account.reload.enabled_bank_features,
-            qualifiable_account.reload.enabled_bank_features,
-            other_qualifiable_account.reload.enabled_bank_features
-          ]
-        }
-        .from([[], [], []])
-        .to([[], %w[wires], %w[wires]])
+      expect do
+        described_class.new(account: unqualifiable_account, feature: :wires)
+          .process
+      end.to_not(change { unqualifiable_account.reload.enabled_bank_features })
+
+      expect do
+        described_class.new(account: qualifiable_account, feature: :wires)
+          .process
+      end.to(
+        change { qualifiable_account.reload.enabled_bank_features }
+          .from([])
+          .to(['wires'])
+      )
+
+      expect do
+        described_class.new(account: other_qualifiable_account, feature: :wires)
+          .process
+      end.to(
+        change { other_qualifiable_account.reload.enabled_bank_features }
+          .from([])
+          .to(['wires'])
+      )
     end
 
     it 'creates a system log' do
-      subject.process
+      described_class.new(account: qualifiable_account, feature: :wires).process
 
       expect(SystemLog.last).to have_attributes(
         context: 'info',
         event: 'feature_gate_enabled',
-        object: bank,
-        message: "Feature 'wires' enabled for qualified #{bank.name} accounts",
+        object: qualifiable_account,
+        message:
+          "Feature 'wires' enabled for account ##{qualifiable_account.id}",
         data: {
-          'account_ids' => [
-            qualifiable_account.id,
-            other_qualifiable_account.id
-          ]
+          'account_ids' => [qualifiable_account.id]
         }
       )
     end

@@ -137,10 +137,8 @@ module AccountApplications
         .bank
         .active_features
         .each do |feature|
-          Accounts::FeatureGate::Updater.new(
-            bank: account.bank,
-            feature: feature
-          ).process
+          Accounts::FeatureGate::Updater.new(account: account, feature: feature)
+            .process
         end
 
       account.issue_cards if account_application.automatically_issue_cards?

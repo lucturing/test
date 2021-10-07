@@ -1,43 +1,38 @@
 module Accounts
   module FeatureGate
     class Updater
-      attr_reader :bank, :feature
+      attr_reader :account, :feature
 
-      def initialize(bank:, feature:)
-        @bank = bank
+      def initialize(account:, feature:)
+        @account = account
         @feature = feature.to_sym
       end
 
       def process
-        return false unless bank.has_feature?(feature)
-        account_ids =
-          bank
-            .accounts
-            .includes(trans: :transfer)
-            .where.not('enabled_bank_features @> ?', "{#{feature}}")
-            .select do |account|
-              Accounts::FeatureGate::Qualifier
-                .new(account: account)
-                .qualified?(feature)
-            end
-            .map(&:id)
+        return false unless account.bank.has_feature?(feature)
+        return true unless qualified?
 
-        return true if account_ids.blank?
-
-        Account.where(id: account_ids).update_all(<<~SQL)
-          enabled_bank_features = array_append(enabled_bank_features, '#{feature}')
-        SQL
+        account.update!(enabled_bank_features: enabled_features)
 
         SystemLog.create(
           context: 'info',
           event: 'feature_gate_enabled',
-          object: bank,
-          message:
-            "Feature '#{feature}' enabled for qualified #{bank.name} accounts",
+          object: account,
+          message: "Feature '#{feature}' enabled for account ##{account.id}",
           data: {
-            account_ids: account_ids
+            account_ids: [account.id]
           }
         )
+      end
+
+      def enabled_features
+        (account.enabled_bank_features + [feature]).uniq
+      end
+
+      def qualified?
+        Accounts::FeatureGate::Qualifier
+          .new(account: account)
+          .qualified?(feature)
       end
     end
   end
