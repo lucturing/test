@@ -86,7 +86,12 @@ RSpec.describe Transfers::BatchSetup do
       expect { described_class.enqueue_sameday_batch }.to change(
         BatchTracker,
         :count
-      ).by(1)
+      ).by(2)
+      run_record = BatchTracker.where(account: nil).first
+      expect(run_record.batch_type).to eq 'sameday_transfers'
+      expect(run_record.notes).to_not be_nil
+      expect(run_record.schedule_date).to eq Date.current
+
       batch = BatchTracker.last
       expect(batch).to have_attributes(
         batch_type: 'sameday_transfers',

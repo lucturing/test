@@ -15,80 +15,21 @@ module Transfers
         amt.to_i < 0 ? "- $#{amount.gsub('-', '')}" : "$#{amount}"
       end
 
+      def record_batch_running(batch_type)
+        BatchTracker.create(
+          batch_type: BatchTracker::SAMEDAY_TRANSFER_KEY,
+          schedule_date: Date.current,
+          started_at: Time.current,
+          notes: 'Process has run today'
+        )
+      end
+
       def enqueue_sameday_batch
-        base =
-          Transfer
-            .unprocessed
-            .not_canceled
-            .sameday
-            .where('process_on <= ?', Date.current)
-            .where(batch_tracker_id: nil)
-
-        LimitRestriction::ALL_LIMIT_TYPES.map do |limit_type|
-          sum = base.where(limit_type: limit_type).sum(:amount_in_cents)
-          Canary::Escalations::Slack.notify(
-            "Sameday Transfers - #{limit_type} - Sum to process: #{cents_to_dollars_string(sum)}",
-            channel: :cx
-          )
-        end
-
-        # For each account to get processed in this run through
-        base
-          .distinct(:account_id)
-          .pluck(:account_id)
-          .map do |account_id|
-            # Create a batch for the account for this batch type
-            batch =
-              BatchTracker.create(
-                batch_type: BatchTracker::SAMEDAY_TRANSFER_KEY,
-                schedule_date: Date.current,
-                started_at: Time.current,
-                account_id: account_id
-              )
-            base
-              .where(account_id: account_id)
-              .update_all(batch_tracker_id: batch.id)
-            BatchTrackers::ProcessorJob.perform_later(id: batch.id)
-          end
+        run_xfer_batch(service: Transfer::SAMEDAY_SERVICE)
       end
 
       def enqueue_standard_batch
-        base =
-          Transfer
-            .unprocessed
-            .not_canceled
-            .standard
-            .where('process_on <= ?', Date.current)
-            .where(batch_tracker_id: nil)
-
-        LimitRestriction::ALL_LIMIT_TYPES.map do |limit_type|
-          sum = base.where(limit_type: limit_type).sum(:amount_in_cents)
-          Canary::Escalations::Slack.notify(
-            "Standard Transfers - #{limit_type} - Sum to process: #{cents_to_dollars_string(sum)}",
-            channel: :cx
-          )
-        end
-
-        # For each account to get processed in this run through
-        base
-          .distinct(:account_id)
-          .pluck(:account_id)
-          .map do |account_id|
-            # Create a batch for the account for this batch type
-            batch =
-              BatchTracker.create(
-                batch_type: BatchTracker::STANDARD_TRANSFER_KEY,
-                schedule_date: Date.current,
-                started_at: Time.current,
-                account_id: account_id
-              )
-            base
-              .where(account_id: account_id)
-              .update_all(batch_tracker_id: batch.id)
-            BatchTrackers::ProcessorJob.perform_later(id: batch.id)
-          end
-
-        enqueue_canceled_recurring_checks
+        run_xfer_batch(service: Transfer::DEFAULT_SERVICE)
       end
 
       def enqueue_status_checks
@@ -121,6 +62,54 @@ module Transfers
             async: true
           }
         )
+      end
+
+      private
+
+      def run_xfer_batch(service:)
+        batch_type =
+          if service == Transfer::SAMEDAY_SERVICE
+            BatchTracker::SAMEDAY_TRANSFER_KEY
+          else
+            BatchTracker::STANDARD_TRANSFER_KEY
+          end
+        record_batch_running(batch_type)
+
+        base =
+          Transfer
+            .unprocessed
+            .not_canceled
+            .send(service.to_sym)
+            .where('process_on <= ?', Date.current)
+            .where(batch_tracker_id: nil)
+
+        LimitRestriction::ALL_LIMIT_TYPES.map do |limit_type|
+          sum = base.where(limit_type: limit_type).sum(:amount_in_cents)
+          Canary::Escalations::Slack.notify(
+            "#{batch_type.split('_').map(&:capitalize).join(' ')} - #{limit_type} - Sum to process: #{cents_to_dollars_string(sum)}",
+            channel: :cx
+          )
+        end
+
+        base
+          .distinct(:account_id)
+          .pluck(:account_id)
+          .map do |account_id|
+            # Create a batch for the account for this batch type
+            batch =
+              BatchTracker.create(
+                batch_type: batch_type,
+                schedule_date: Date.current,
+                started_at: Time.current,
+                account_id: account_id
+              )
+            base
+              .where(account_id: account_id)
+              .update_all(batch_tracker_id: batch.id)
+            BatchTrackers::ProcessorJob.perform_later(id: batch.id)
+          end
+
+        enqueue_canceled_recurring_checks
       end
     end
   end
