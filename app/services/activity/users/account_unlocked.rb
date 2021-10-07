@@ -12,12 +12,21 @@ module Activity
         cards =
           user
             .cards
-            .where(status: 'suspended')
+            .where(account: account, status: 'suspended')
             .where.not(locked_by_account_at: nil)
         cards.map do |card|
+          updater = Cards::Updater.new(card: card, user: user)
           updater.update_status(new_status: 'active')
           card.update(locked_by_account_at: nil)
+
+          SystemLog.create(
+            context: 'info',
+            event: 'card_reactivated',
+            message: 'Card reactivated from account unlock',
+            object: card
+          )
         end
+
         SlackNotifier.send(
           "User ##{user.id} with Account ##{
             account.id

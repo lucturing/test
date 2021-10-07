@@ -8,15 +8,24 @@ module Activity
       end
 
       def process
-        user.update(locked_at: Time.now.utc, locked_by: account)
+        user.update(locked_at: Time.current, locked_by: Admin.system_account)
         user
           .cards
           .activated
+          .where(account: account)
           .map do |card|
             updater = Cards::Updater.new(card: card, user: user)
             updater.update_status(new_status: 'suspended')
             card.update(locked_by_account_at: Time.current)
+
+            SystemLog.create(
+              context: 'warn',
+              event: 'card_suspended',
+              message: 'Card suspended from account lock',
+              object: card
+            )
           end
+
         SlackNotifier.send(
           "User ##{user.id} with Account ##{
             account.id
