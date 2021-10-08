@@ -22,6 +22,7 @@ module Types
     field :status, String, null: true
     field :terminated_at, GraphQL::Types::ISO8601Date, null: true
     field :termination_reason, String, null: true
+    field :tp_id, String, null: true
     field :user, Types::UserType, null: true
   end
 end
