@@ -54,19 +54,23 @@ module TransferrableValidations
         :g_to_g
       end
 
+    fallback_name = "that team's"
+    from_team = from.team&.name || fallback_name
+    to_team = to.team&.name || fallback_name
+
     if xfer_type == :a_to_g
       return if from.id == to.account_id # allow account to its goals
       @errors << {
         field: 'from_id',
         error:
-          "Sorry, currently you can't transfer from this account to that goal. Please transfer from account to account first."
+          "You can't transfer from #{from_team} ATS to #{to_team} goals. Please change the account and try again."
       }
     elsif xfer_type == :g_to_a
       return if from.account_id == to.id # allow goal to its parent account
       @errors << {
         field: 'from_id',
         error:
-          "Sorry, currently you can't transfer from this goal to that account. Please transfer to the goal's team account first."
+          "You can't transfer from #{from_team} goals to #{to_team} ATS. Please change the account and try again."
       }
     elsif xfer_type == :g_to_g
       return if from.account_id == to.account_id # allow goal to goal on same account
@@ -74,7 +78,7 @@ module TransferrableValidations
       @errors << {
         field: 'from_id',
         error:
-          "Sorry, currently you can't transfer between these goals. Please transfer to the goal's team account first."
+          "You can't transfer from #{from_team} goals to #{to_team} goals. Please change the account and try again."
       }
     end
   end
