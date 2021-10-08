@@ -68,6 +68,17 @@ module Counterparties
         return false
       end
 
+      if counterparty.context == 'paysomeone'
+        counterparty.accessible_counterparties.create(
+          user: counterparty.creator,
+          added_by_id: counterparty.creator.id
+        )
+        counterparty.accessible_counterparties.create(
+          user: counterparty.creator.partner,
+          added_by_id: counterparty.creator.id
+        )
+      end
+
       Bank.all.map { |bank| create_key_for(bank) }
 
       if counterparty.reload.external_keys.present?

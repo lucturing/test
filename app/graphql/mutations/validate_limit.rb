@@ -38,7 +38,7 @@ module Mutations
       from_id:,
       from_type:,
       limit_type:,
-      date: Date.current.iso8601,
+      date: Date.current,
       amount_in_cents:,
       to_id: nil,
       to_type: nil
@@ -121,7 +121,7 @@ module Mutations
           from: from,
           to: to,
           limit_type: real_limit_type,
-          date: Date.parse(date),
+          date: date.is_a?(String) ? Date.parse(date) : date,
           amount_in_cents: amount_in_cents
         )
 
