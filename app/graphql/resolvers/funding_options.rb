@@ -22,7 +22,9 @@ module Resolvers
       end
 
       account = current_user.accounts.find_by(id: account_id)
-      counterparties = current_user.counterparties.active.visible
+
+      # do not return paysomeone counterparties
+      counterparties = current_user.counterparties.active.visible.transfer
 
       goals =
         account.present? ? account.goals.active : current_user.goals.active
