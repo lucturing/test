@@ -9,33 +9,10 @@ describe Mutations::Admin::RevokeSsnIdempotency do
   let(:existing_key) { SecureRandom.uuid }
 
   describe '#resolve' do
-    let(:token_id_api) { class_double('Faraday') }
-    let(:first_tokenization_call) { nil }
-    let(:second_tokenization_call) { nil }
-
+    let(:faraday) { class_double('Faraday') }
     before do
-      allow(Faraday).to receive(:new).and_return(token_id_api)
-      allow(token_id_api).to receive(:post)
-        .with(
-          '/tokens',
-          { type: 'ssn', data: ssn }.to_json,
-          { 'Idempotency-Key' => 'system-idempotency-key' }
-        )
-        .and_return(second_tokenization_call)
-
-      allow(token_id_api).to receive(:delete)
-        .with("/tokens/#{token}/idempotency-key/#{existing_key}")
-        .and_return(double(success?: true))
-
-      allow(token_id_api).to receive(:post)
-        .with(
-          '/tokens',
-          { type: 'ssn', data: ssn }.to_json,
-          { 'Idempotency-Key' => existing_key }
-        )
-        .and_return(first_tokenization_call)
+      allow_any_instance_of(TokenId::Ssn).to receive(:api).and_return(faraday)
     end
-
     context 'without an authenticated admin' do
       let(:ctx) { {} }
 
@@ -49,50 +26,14 @@ describe Mutations::Admin::RevokeSsnIdempotency do
       end
     end
 
-    context 'with a restricted ssn' do
-      let(:first_tokenization_call) do
-        double('success', success?: true, body: { id: token }.to_json)
-      end
-      let(:second_tokenization_call) do
-        double(
-          'error',
-          success?: false,
-          body: {
-            error_code: TokenId::Ssn::IDEMPOTENCY_ERROR,
-            existing_idempotency_key: existing_key
-          }.to_json
-        )
-      end
-
-      it 'returns no errors' do
-        expect(subject.resolve(ssn: ssn)).to have_attributes(
-          ok: true,
-          errors: []
-        )
-      end
-    end
-
     context 'with an unrestricted ssn' do
-      let(:first_tokenization_call) do
-        double(
-          'error',
-          success?: false,
-          body: {
-            error_code: TokenId::Ssn::IDEMPOTENCY_ERROR,
-            existing_idempotency_key: existing_key
-          }.to_json
-        )
-      end
-      let(:second_tokenization_call) do
-        double('success', success?: true, body: { id: token }.to_json)
-      end
-
       it 'returns no errors' do
-        expect(token_id_api).to receive(:delete)
-          .with(
-            "/tokens/#{token}/idempotency-key/#{TokenId::Ssn::SYSTEM_IDEMPOTENCY_KEY}"
-          )
-          .and_return(double(success?: true))
+        allow(faraday).to receive(:post).and_return(
+          double('first success', success?: true, body: { id: token }.to_json)
+        )
+        allow(faraday).to receive(:delete).and_return(
+          double('delete', success?: true)
+        )
 
         expect(subject.resolve(ssn: ssn)).to have_attributes(
           ok: true,
@@ -101,27 +42,26 @@ describe Mutations::Admin::RevokeSsnIdempotency do
       end
     end
 
-    context 'with an API error' do
-      # let(:first_tokenization_call) do
-      #   double(
-      #     'success',
-      #     success?: false,
-      #     body: { error_code: 'InternalServerError' }.to_json
-      #   )
-      # end
-      # let(:second_tokenization_call) do
-      #   double(
-      #     'success',
-      #     success?: false,
-      #     body: { error_code: 'InternalServerError' }.to_json
-      #   )
-      # end
-      # it 'returns errors' do
-      #   expect(subject.resolve(ssn: ssn)).to have_attributes(
-      #     ok: true,
-      #     errors: []
-      #   )
-      # end
+    context 'with a restricted ssn' do
+      it 'returns no errors' do
+        allow(faraday).to receive(:post).and_return(
+          double(
+            'first failure',
+            success?: false,
+            body: {
+              error_code: TokenId::Ssn::IDEMPOTENCY_ERROR,
+              existing_idempotency_key: existing_key
+            }.to_json
+          ),
+          double('second success', success?: true, body: { id: token }.to_json)
+        )
+        allow(faraday).to receive(:delete).and_return(double(success?: true))
+
+        expect(subject.resolve(ssn: ssn)).to have_attributes(
+          ok: true,
+          errors: []
+        )
+      end
     end
   end
 end

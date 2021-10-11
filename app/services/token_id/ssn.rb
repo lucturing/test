@@ -40,7 +40,7 @@ module TokenId
       response = api.delete("/tokens/#{token}/idempotency-key/#{key}")
       return response if response.success?
 
-      raise ApiFailure, response
+      raise ApiFailure, response.to_h
     rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
       raise ApiFailure, e
     end
