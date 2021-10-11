@@ -30,33 +30,55 @@ module Transfers
           reason = 'Transfer returned for account with the forbidden code'
         end
 
-        if should_lock
-          message = "Hi CX - account #{account.id} has been locked\n"
-          account.users.map do |user|
-            message +=
-              "\nUser: https://jarvis.askzeta.com/users/show?id=#{user.id}\n"
-          end
+        return unless should_lock
 
-          message += "\n\n Good Luck."
-
-          CanaryMailer.new.notify(
-            subject: 'Zeta Automated Account Lock',
-            message: message,
-            recipient: CxEmail::TREASURY_CX_TO
-          )
-
-          SystemLog.create(
-            context: 'warn',
-            event: 'account_auto_locked',
-            message: reason,
-            data: {
-              transfer_id: xfer.id,
-              error_code: tp_error
-            },
-            object: account
-          )
-          lock_account
+        internal_message = "Hi CX - account #{account.id} has been locked\n"
+        account.users.map do |user|
+          internal_message +=
+            "\nUser: https://jarvis.askzeta.com/users/show?id=#{user.id}\n"
         end
+
+        internal_message += "\n\n Good Luck."
+        CanaryMailer.new.notify(
+          subject: 'Zeta Automated Account Lock',
+          message: internal_message,
+          recipient: CxEmail::TREASURY_CX_TO
+        )
+
+        # @TODO
+        # requirements from cx for content
+        sendable_content +=
+          "\n\nThis message was automated from Zeta. | Zeta ID ##{account.id}"
+
+        email =
+          CxEmail.create(
+            to:
+              if ENV['SERVER_ENV'] == 'production'
+                CxEmail::TREASURY_CX_TO
+              else
+                "test+#{ENV['SERVER_ENV']}@askzeta.com"
+              end,
+            from: CxEmail::DEFAULT_FROM,
+            subject: 'Need account locked',
+            content: sendable_content,
+            context: 'tp',
+            sender: Admin.system_account,
+            direction: 'outbound'
+          )
+
+        email.deliver
+
+        SystemLog.create(
+          context: 'warn',
+          event: 'account_auto_locked',
+          message: reason,
+          data: {
+            transfer_id: xfer.id,
+            error_code: tp_error
+          },
+          object: account
+        )
+        lock_account
       end
 
       def first_xfer_failed?
