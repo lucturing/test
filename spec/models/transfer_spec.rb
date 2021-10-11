@@ -65,7 +65,7 @@ require 'rails_helper'
 require 'support/shared_examples/a_payment_digestable_model'
 
 RSpec.describe Transfer, type: :model do
-  let(:account) { create(:account, :fbo) }
+  let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:goal) do
     create(:goal, account: account, user_ids: account.user_ids, creator: user)

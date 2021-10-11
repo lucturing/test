@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_04_200118) do
+ActiveRecord::Schema.define(version: 2021_10_05_194522) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -124,6 +124,7 @@ ActiveRecord::Schema.define(version: 2021_10_04_200118) do
     t.integer "funding_transfer_id"
     t.boolean "funding_transfer_completed", default: false
     t.boolean "risk_score_admin_override", default: false, null: false
+    t.text "enabled_bank_features", default: [], null: false, array: true
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -1570,7 +1571,6 @@ ActiveRecord::Schema.define(version: 2021_10_04_200118) do
     t.integer "account_id", null: false
     t.string "type"
     t.integer "balance_in_cents_at_close"
-    t.jsonb "positions", default: {}, null: false
     t.index ["account_id"], name: "index_subaccounts_on_account_id"
     t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
     t.index ["target_date"], name: "index_subaccounts_on_target_date"

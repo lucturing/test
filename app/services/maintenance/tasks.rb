@@ -109,6 +109,7 @@ module Maintenance
       Users::FboDirectDepositReminderJob.perform_later
       Transfers::DepositNotifierJob.perform_later
       Accounts::FundAccountJob.perform_later
+      Banks::FeatureGateUpdaterJob.perform_later
       if ENV.fetch('AUTOCREATE_FBO_ACCOUNTS_FOR_OPT_IN', false) == 'true'
         FboMigration::AccountCreatorJob.perform_later
       end

@@ -81,7 +81,6 @@ RSpec.describe FboMigration::SubaccountBalanceReplenisher,
 
   let!(:fbo_account) do
     create :account,
-           :fbo,
            owners: [user, user.partner],
            migrated_from: miser_account,
            last_current_balance: (tp_account_balance.to_f * 100).round,

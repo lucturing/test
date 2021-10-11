@@ -6,7 +6,7 @@ RSpec.describe FboMigration::Migrators::Bills do
   let!(:miser_account) do
     create :account, :miser, owners: [user, partner], migrated_to: fbo_account
   end
-  let!(:fbo_account) { create :account, :fbo, owners: [user, partner] }
+  let!(:fbo_account) { create :account, owners: [user, partner] }
   let!(:bills) { create_list :bill, 3, account: miser_account }
 
   subject { described_class.new(user: user, from_account: miser_account) }
