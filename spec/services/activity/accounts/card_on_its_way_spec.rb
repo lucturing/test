@@ -87,7 +87,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
   end
 
   context 'fbo account' do
-    let!(:account) { create(:account, :fbo) }
+    let!(:account) { create(:account) }
     let(:user) { account.users.first }
     let(:event) do
       ActivityEvent.new(

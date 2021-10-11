@@ -4,9 +4,14 @@ module Vault
       class CardEvent < Base
         RESOURCE = '/card_event'
 
-        def get(account_id:, from:, to: nil)
-          resource = "#{RESOURCE}?id=#{account_id}"
-          paginated_get(from: from, to: to, resource: resource)
+        def get(card_id:, from:, to: nil)
+          resource = "#{RESOURCE}?card_id=#{card_id}"
+          paginated_get(
+            from: from,
+            to: to,
+            resource: resource,
+            includes_params: true
+          )
         end
 
         def find(id:)

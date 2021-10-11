@@ -57,6 +57,45 @@ RSpec.describe FboPendingMigration, type: :model do
              .backed_by_column_of_type(:string)
   end
 
+  describe '#mark_opt_in_complete' do
+    let(:user) { create(:user) }
+    let(:partner) { create(:user) }
+    let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
+    let(:miser) { create(:account, :miser, owners: [user, partner]) }
+
+    it 'doesnt auto-enqueue generation if the users partner hasnt started' do
+      record = described_class.create(account: miser, user: user)
+      expect(FboMigration::AccountCreatorJob).to_not receive(:perform_later)
+      record.mark_opt_in_complete
+      expect(record.completed_at).to_not eq nil
+    end
+
+    it 'doesnt auto-enqueue generation if the users partner has started but not completed' do
+      partner_record = described_class.create(account: miser, user: partner)
+      record = described_class.create(account: miser, user: user)
+      expect(FboMigration::AccountCreatorJob).to_not receive(:perform_later)
+      record.mark_opt_in_complete
+      expect(record.completed_at).to_not eq nil
+    end
+
+    it 'auto-enqueues generation if the users partner has completed' do
+      partner_record =
+        described_class.create(
+          account: miser,
+          user: partner,
+          completed_at: Time.current,
+          status: 'unstarted'
+        )
+      record =
+        described_class.create(account: miser, user: user, status: 'unstarted')
+      expect(FboMigration::AccountCreatorJob).to receive(:perform_later).with(
+        account_id: miser.id
+      )
+      record.mark_opt_in_complete
+      expect(record.completed_at).to_not eq nil
+    end
+  end
+
   describe 'default #status' do
     it 'is "unstarted"' do
       new_record = described_class.new

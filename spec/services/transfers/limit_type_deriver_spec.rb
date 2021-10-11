@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Transfers::LimitTypeDeriver do
   let(:account) { create(:account) }
-  let(:fbo_account) { create(:account, :fbo) }
+  let(:fbo_account) { create(:account) }
   let(:miser_account) { create(:account, :miser, owners: account.users) }
   let(:user) { account.users.first }
   let(:counterparty) do

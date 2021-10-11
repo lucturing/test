@@ -26,6 +26,14 @@ RSpec.describe AccountApplications::UpdaterJob, type: :job do
     perform
   end
 
+  it 'enqueues updates for manual review' do
+    app.update(status: 'manual_review')
+    expect(AccountApplications::UpdaterJob).to receive(:perform_later).with(
+      id: app.id
+    )
+    described_class.new.perform
+  end
+
   after do
     clear_enqueued_jobs
     clear_performed_jobs

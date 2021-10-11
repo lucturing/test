@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_07_162546) do
+ActiveRecord::Schema.define(version: 2021_10_05_212243) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -124,6 +124,7 @@ ActiveRecord::Schema.define(version: 2021_10_07_162546) do
     t.boolean "funding_transfer_completed", default: false
     t.string "risk_score", default: "standard", null: false
     t.boolean "risk_score_admin_override", default: false, null: false
+    t.text "enabled_bank_features", default: [], null: false, array: true
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"

@@ -12,9 +12,7 @@ module Activity
 
         title = 'Woo hoo! Here we go 🚛 💰'
         alert_body =
-          "Your first Zeta deposit has arrived. For your security, for your first 30 days, your transfers will be held for 5 business days. Your funds will be available #{
-            transfer.completion_estimate.to_s(:month_and_day)
-          }."
+          'Your first Zeta deposit has arrived. Your funds are now available.'
 
         alert =
           Alert.create(

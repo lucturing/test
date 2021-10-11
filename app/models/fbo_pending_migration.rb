@@ -90,6 +90,15 @@ class FboPendingMigration < ApplicationRecord
     residential_address_updated? || mailing_address_updated?
   end
 
+  def mark_opt_in_complete
+    update!(completed_at: Time.current)
+    if user.partner&.fbo_pending_migration&.completed_at.present?
+      FboMigration::AccountCreatorJob.perform_later(
+        account_id: user.accounts.miser.first&.id
+      )
+    end
+  end
+
   private
 
   def residential_address
@@ -120,10 +129,6 @@ class FboPendingMigration < ApplicationRecord
     existing = user.profile.attributes.slice(*fields)
     migrated = attributes.slice(*fields)
     migrated.compact.present? && existing != migrated
-  end
-
-  def mark_opt_in_complete
-    update!(completed_at: Time.current)
   end
 
   def should_mark_opt_in_complete?

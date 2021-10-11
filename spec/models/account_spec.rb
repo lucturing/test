@@ -15,6 +15,7 @@
 #  closer_type                    :string
 #  closure_reason                 :string
 #  demo                           :boolean          default(FALSE), not null
+#  enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at           :datetime
 #  first_ach_deposit_available_at :datetime
 #  first_ach_deposit_posted_at    :datetime
@@ -77,6 +78,70 @@ RSpec.describe Account, type: :model do
   it_behaves_like 'a migratable model' do
     let(:first_record) { create(:account) }
     let(:second_record) { create(:account) }
+  end
+
+  describe '#features' do
+    it 'defaults to an empty array' do
+      expect(build(:account, :without_features).features).to eq []
+    end
+
+    context 'when account has no enabled bank features' do
+      let(:account) { create(:account, :without_features, bank: bank) }
+
+      context 'when bank has no active features' do
+        let(:bank) do
+          create :bank,
+                 physical_cards: false,
+                 virtual_cards: false,
+                 wires: false,
+                 mrdc: false,
+                 billpay_check: false,
+                 billpay_ach: false
+        end
+        it 'is empty' do
+          expect(account.features).to eq []
+        end
+      end
+
+      context 'when bank has some active features' do
+        let(:bank) do
+          create :bank,
+                 physical_cards: true,
+                 virtual_cards: false,
+                 wires: true,
+                 mrdc: false,
+                 billpay_check: true,
+                 billpay_ach: false
+        end
+
+        it 'is empty' do
+          expect(account.features).to eq []
+        end
+      end
+    end
+
+    context 'when account has enabled bank features' do
+      let(:account) do
+        create(
+          :account,
+          bank: bank,
+          enabled_bank_features: %i[physical_cards mrdc wires]
+        )
+      end
+      let(:bank) do
+        create :bank,
+               physical_cards: true,
+               virtual_cards: true,
+               wires: false,
+               mrdc: true,
+               billpay_check: true,
+               billpay_ach: false
+      end
+
+      it 'contains only features enabled for for the account & the bank' do
+        expect(account.features).to eq %i[physical_cards mrdc]
+      end
+    end
   end
 
   describe '#create_internal_counterparty', :include_vault_client do

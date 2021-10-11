@@ -20,13 +20,25 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
     pending
 
     describe 'success', :mock_sardine do
-      let(:account) { create :account }
+      let(:account) { create :account, :without_features }
       let(:tp_apply_status) { 'approved' }
 
       before do
         expect(subject).to receive(
           :create_account_from_approval
         ).and_return account
+      end
+
+      describe 'risk-based feature gating' do
+        let(:bank) { account.bank }
+
+        it 'grants the expected features' do
+          expect { subject.process }.to(
+            change { account.reload.enabled_bank_features }
+              .from([])
+              .to(%w[physical_cards virtual_cards])
+          )
+        end
       end
 
       describe 'card issuance' do
@@ -301,12 +313,13 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
                  skip_notifications: true
         end
 
-        it 'notifies the SRE escalation' do
-          expect(Canary::Escalations::Sre).to receive(:notify).with(
-            "AccountApplication #{
-              account_application.id
-            } rejected (user notifications are skipped)",
-            { account_application_id: account_application.id }
+        it 'notifies the CX escalation' do
+          expect(Canary::Escalations::Email).to receive(:notify).with(
+            issue_type: 'account application rejected',
+            severity: :low,
+            to: 'brett@askzeta.com',
+            message:
+              "An account application was rejected for users #{primary_user.email} & #{partner.email}"
           )
           subject.process
         end

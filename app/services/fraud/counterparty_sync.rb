@@ -49,7 +49,10 @@ module Fraud
             balance: counterparty.last_current_balance,
             account_number: ach_data['account_number'],
             routing_number: ach_data['routing_number'],
-            account_type: (ach_data['account_type'] || 'checking'),
+            account_type:
+              Fraud::AccountTypes.coerce(
+                ach_data['account_type'] || 'checking'
+              ),
             balanceCurrencyCode: 'USD',
             transactions: tx_data
           }
@@ -62,6 +65,16 @@ module Fraud
             sardine_status: 'complete'
           )
         end
+      else
+        ErrorLog.create(
+          location: "#{self.class}#process",
+          source: counterparty,
+          message: 'Received error from Sardine bank/transactions API',
+          data: {
+            error: response.to_h
+          }
+        )
+        counterparty.update(sardine_status: 'failed')
       end
     end
 
