@@ -94,7 +94,7 @@ class FboPendingMigration < ApplicationRecord
     update!(completed_at: Time.current)
     if user.partner&.fbo_pending_migration&.completed_at.present?
       FboMigration::AccountCreatorJob.perform_later(
-        account_id: user.accounts.miser.first.id
+        account_id: user.accounts.miser.first&.id
       )
     end
   end
