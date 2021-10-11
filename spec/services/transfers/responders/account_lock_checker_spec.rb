@@ -1,31 +1,16 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Responders::AccountLockChecker do
-  let(:account) { create(:account, bank_client: 'fbo') }
-  let(:user) { account.users.first }
-  let(:counterparty) do
-    create(:counterparty, creator: user, name: 'Bank of Kev')
-  end
+  let!(:account) { create(:account, bank_client: 'fbo') }
+  let!(:user) { account.users.first }
+
   let!(:transfer) do
     create(
       :transfer,
       creator: user,
-      from: counterparty,
       to: account,
       amount_in_cents: 50_000,
       tp_id: 'ach_123'
-    )
-  end
-
-  let!(:transfer2) do
-    create(
-      :transfer,
-      creator: user,
-      from: counterparty,
-      to: account,
-      amount_in_cents: 50_000,
-      tp_id: 'ach_456',
-      tp_error: nil
     )
   end
 
@@ -48,16 +33,24 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
       ).to be_nil
     end
 
-    context 'it calls the accounts locker server' do
+    it 'exits gracefully if the account is miser' do
+      account.update(bank_client: 'miser')
+      subject.process
+      expect(
+        user.activity_events.find_by(
+          event: Activity::Users::AccountLocked::EVENT
+        )
+      ).to be_nil
+    end
+
+    context 'it calls the accounts locker service' do
       it 'if the first transfer is returned with a corresponding r-code' do
-        transfer.update(tp_error: 'R01', status: 'returned')
-        subject.process
-        evt =
-          user.activity_events.find_by(
-            event: Activity::Users::AccountLocked::EVENT
-          )
-        binding.pry
-        expect(evt.meta).to eq({ id: account.id }.stringify_keys)
+        Timecop.freeze do
+          transfer.update(tp_error: 'R01', status: 'returned')
+          allow_any_instance_of(CxEmail).to receive(:deliver).and_return true
+          subject.process
+          expect(user.locked_at).to eq Time.current
+        end
       end
     end
   end

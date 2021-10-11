@@ -12,6 +12,10 @@ module Transfers
       end
 
       def process
+        lock_it_up
+      end
+
+      def lock_it_up
         return unless tp_error.present? && !account.miser?
 
         # @TODO
