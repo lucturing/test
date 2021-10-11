@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_05_194522) do
+ActiveRecord::Schema.define(version: 2021_10_05_212243) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1571,6 +1571,7 @@ ActiveRecord::Schema.define(version: 2021_10_05_194522) do
     t.integer "account_id", null: false
     t.string "type"
     t.integer "balance_in_cents_at_close"
+    t.jsonb "positions", default: {}, null: false
     t.index ["account_id"], name: "index_subaccounts_on_account_id"
     t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
     t.index ["target_date"], name: "index_subaccounts_on_target_date"

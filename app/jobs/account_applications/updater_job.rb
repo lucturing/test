@@ -2,11 +2,18 @@ module AccountApplications
   class UpdaterJob < ActiveJob::Base
     queue_as :low
 
-    def perform(id:)
-      app = AccountApplication.find_by(id: id)
-      raise SafeJobRetryError unless app
+    def perform(id: nil)
+      if id
+        app = AccountApplication.find_by(id: id)
+        raise SafeJobRetryError unless app
 
-      app.update_from_source
+        app.update_from_source
+      else
+        AccountApplication
+          .where(status: 'manual_review')
+          .pluck(:id)
+          .map { |app_id| UpdaterJob.perform_later(id: app_id) }
+      end
     end
   end
 end

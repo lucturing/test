@@ -50,14 +50,16 @@ module AccountApplications
     end
 
     def handle_rejection
-      # if this is running "silently" from the user perspective, alert SRE
+      # if this is running "silently" from the user perspective, alert CX
       if account_application.skip_notifications?
-        Canary::Escalations::Sre.notify(
-          "AccountApplication #{
-            account_application.id
-          } rejected (user notifications are skipped)",
-          { account_application_id: account_application.id }
+        Canary::Escalations::Email.notify(
+          issue_type: 'account application rejected',
+          severity: :low,
+          to: 'brett@askzeta.com',
+          message:
+            "An account application was rejected for users #{account_application.users.map(&:email).to_sentence}"
         )
+        account_application.update(cx_notified_at: Time.current)
       else
         account_application.users.map do |u|
           event_already_exists =
@@ -94,19 +96,18 @@ module AccountApplications
         end
       end
 
-      # if this is running "silently" from the user perspective, alert SRE
-      if account_application.skip_notifications?
-        # Canary::Escalations::Sre.notify(
-        #   "AccountApplication #{
-        #     account_application.id
-        #   } in manual review (user notifications are skipped)",
-        #   { account_application_id: account_application.id }
-        # )
+      # if this is running "silently" from the user perspective, alert CX
+      if account_application.skip_notifications? &&
+           !account_application.cx_notified_at
+        Canary::Escalations::Email.notify(
+          issue_type: 'account application manual review',
+          severity: :low,
+          to: 'brett@askzeta.com',
+          message:
+            "An account application is in manual review for users #{account_application.users.map(&:email).to_sentence}"
+        )
+        account_application.update(cx_notified_at: Time.current)
       end
-
-      UpdaterJob
-        .set(wait_until: 1.hour.from_now)
-        .perform_later(id: account_application.id)
     end
 
     def handle_approved
