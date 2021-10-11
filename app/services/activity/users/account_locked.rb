@@ -9,22 +9,24 @@ module Activity
 
       def process
         user.update(locked_at: Time.current, locked_by: Admin.system_account)
-        user
-          .cards
-          .activated
-          .where(account: account)
-          .map do |card|
-            updater = Cards::Updater.new(card: card, user: user)
-            updater.update_status(new_status: 'suspended')
-            card.update(locked_by_account_at: Time.current)
+        unless account.miser?
+          user
+            .cards
+            .activated
+            .where(account: account)
+            .map do |card|
+              updater = Cards::Updater.new(card: card, user: user)
+              updater.update_status(new_status: 'suspended')
+              card.update(locked_by_account_at: Time.current)
 
-            SystemLog.create(
-              context: 'warn',
-              event: 'card_suspended',
-              message: 'Card suspended from account lock',
-              object: card
-            )
-          end
+              SystemLog.create(
+                context: 'warn',
+                event: 'card_suspended',
+                message: 'Card suspended from account lock',
+                object: card
+              )
+            end
+        end
 
         SlackNotifier.send(
           "User ##{user.id} with Account ##{

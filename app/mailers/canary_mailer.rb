@@ -2,7 +2,11 @@ class CanaryMailer < ApplicationMailer
   NOTIFY_EMAIL = 'engineering@askzeta.com'
   ESCALATE_EMAIL = 'engineering-alerts@askzeta.com'
 
-  def notify(subject: 'An issue needs attention', message:)
+  def notify(
+    subject: 'An issue needs attention',
+    message:,
+    recipient: NOTIFY_EMAIL
+  )
     to =
       if ENV['SERVER_ENV'] == 'production'
         NOTIFY_EMAIL

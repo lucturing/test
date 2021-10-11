@@ -31,26 +31,19 @@ module Transfers
         end
 
         if should_lock
-          # @TODO
-          # requirements from cx for content
+          message = "Hi CX - account #{account.id} has been locked\n"
+          account.users.map do |user|
+            message +=
+              "\nUser: https://jarvis.askzeta.com/users/show?id=#{user.id}\n"
+          end
 
-          sendable_content +=
-            "\n\nThis message was automated from Zeta. | Zeta ID ##{account.id}"
+          message += "\n\n Good Luck."
 
-          sender = Admin.system_account
-
-          email =
-            CxEmail.create(
-              to: CxEmail::TREASURY_CX_TO,
-              from: sender,
-              subject: 'Zeta Automated Account Lock',
-              content: sendable_content,
-              context: 'tp',
-              sender: sender,
-              direction: 'outbound'
-            )
-
-          email.deliver
+          CanaryMailer.new.notify(
+            subject: 'Zeta Automated Account Lock',
+            message: message,
+            recipient: CxEmail::TREASURY_CX_TO
+          )
 
           SystemLog.create(
             context: 'warn',
