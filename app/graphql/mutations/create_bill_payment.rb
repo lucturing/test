@@ -58,24 +58,32 @@ module Mutations
           OpenStruct.new(
             bill_payment: nil,
             send_status: nil,
-            errors: [error_response(field, 'could not be found')]
+            errors: [
+              error_response(
+                field,
+                "aSorry, we're having trouble scheduling this payment. If the problem persists, please reach out to your concierge."
+              )
+            ]
           )
         )
       end
 
       account = from.is_a?(Account) ? from : from&.main_account
-
-      unless bcp =
-               BillCounterparty.find_by(
-                 id: bill_counterparty_id,
-                 account_id: account.id
-               )
+      bcp =
+        BillCounterparty.find_by(
+          id: bill_counterparty_id,
+          creator: account.users
+        )
+      unless bcp
         return(
           OpenStruct.new(
             bill_payment: nil,
             send_status: nil,
             errors: [
-              error_response('bill_counterparty_id', 'could not be found')
+              error_response(
+                'bill_counterparty_id',
+                "Sorry, we're having trouble scheduling this payment. If the problem persists, please reach out to your concierge."
+              )
             ]
           )
         )
