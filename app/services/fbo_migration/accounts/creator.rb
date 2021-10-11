@@ -29,7 +29,7 @@ module FboMigration
                 miser_account.id
               } already has a migration in progress.",
             data: {
-              account_id: miser_account.account_id,
+              account_id: miser_account.id,
               errors: []
             }
           )
