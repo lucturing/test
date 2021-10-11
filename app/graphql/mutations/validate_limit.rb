@@ -51,15 +51,25 @@ module Mutations
 
       from =
         if from_type == 'Counterparty'
-          current_user.counterparties.find_by(id: from_id)
+          current_user.counterparties.find_by(id: from_id) ||
+            Counterparty
+              .where(creator: [current_user, current_user.partner].compact)
+              .find_by(id: from_id)
         elsif from_type == 'Account'
           current_user.accounts.find_by(id: from_id)
+        elsif from_type == 'Goal'
+          current_user.goals.find_by(id: from_id).account
         end
 
       unless from
         return(
           OpenStruct.new(
-            errors: [error_response('from_id', 'could not be found')]
+            errors: [
+              error_response(
+                'from_id',
+                'Sorry, there was a problem checking your limit from that account. Please contact your concierge if the problem persists.'
+              )
+            ]
           )
         )
       end
@@ -71,7 +81,7 @@ module Mutations
               errors: [
                 error_response(
                   'to_id',
-                  'must be present for ach limit checking'
+                  'You must select where the money is going to first.'
                 )
               ]
             )
@@ -84,7 +94,7 @@ module Mutations
               errors: [
                 error_response(
                   'to_type',
-                  'must be present for ach limit checking'
+                  'You must select where the money is going to first.'
                 )
               ]
             )
@@ -93,9 +103,14 @@ module Mutations
 
         to =
           if to_type == 'Counterparty'
-            current_user.counterparties.find_by(id: to_id)
+            current_user.counterparties.find_by(id: to_id) ||
+              Counterparty
+                .where(creator: [current_user, current_user.partner].compact)
+                .find_by(id: from_id)
           elsif to_type == 'Account'
             current_user.accounts.find_by(id: to_id)
+          elsif to_type == 'Goal'
+            current_user.goals.find_by(id: to_id)
           end
 
         unless to
