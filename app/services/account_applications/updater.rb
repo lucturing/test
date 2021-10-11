@@ -57,7 +57,7 @@ module AccountApplications
           severity: :low,
           to: 'brett@askzeta.com',
           message:
-            "An account application was rejected for users #{account_application.users.map(&:email).join(' & ')}"
+            "An account application was rejected for users #{account_application.users.map(&:email).to_sentence}"
         )
         account_application.update(cx_notified_at: Time.current)
       else
@@ -104,7 +104,7 @@ module AccountApplications
           severity: :low,
           to: 'brett@askzeta.com',
           message:
-            "An account application is in manual review for users #{account_application.users.map(&:email).join(' & ')}"
+            "An account application is in manual review for users #{account_application.users.map(&:email).to_sentence}"
         )
         account_application.update(cx_notified_at: Time.current)
       end
