@@ -45,10 +45,12 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
 
     context 'it calls the accounts locker service' do
       it 'if the first transfer is returned with a corresponding r-code' do
+        transfer.update(tp_error: 'R01', status: 'returned')
+        allow_any_instance_of(CxEmail).to receive(:deliver).and_return true
+        allow_any_instance_of(CanaryMailer).to receive(:notify).and_return true
         Timecop.freeze do
-          transfer.update(tp_error: 'R01', status: 'returned')
-          allow_any_instance_of(CxEmail).to receive(:deliver).and_return true
           subject.process
+          user.reload
           expect(user.locked_at).to eq Time.current
         end
       end

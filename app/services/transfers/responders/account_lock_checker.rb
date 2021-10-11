@@ -49,11 +49,6 @@ module Transfers
           recipient: CxEmail::TREASURY_CX_TO
         )
 
-        # @TODO
-        # requirements from cx for content
-        sendable_content +=
-          "\n\nThis message was automated from Zeta. | Zeta ID ##{account.id}"
-
         SystemLog.create(
           context: 'warn',
           event: 'account_auto_locked',
