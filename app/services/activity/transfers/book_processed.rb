@@ -22,6 +22,7 @@ module Activity
           no_rollup: true,
           meta: {
             id: goal.id,
+            team_id: goal.account.team&.id,
             grouping: 'goals'
           }
         ).create

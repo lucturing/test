@@ -8,7 +8,7 @@ RSpec.describe FboMigration::Migrators::Rules do
            owners: [user, user.partner],
            migrated_to: fbo_account
   end
-  let!(:fbo_account) { create :account, :fbo, owners: [user, user.partner] }
+  let!(:fbo_account) { create :account, owners: [user, user.partner] }
 
   let(:categories) { user.relationships.first.categories }
 

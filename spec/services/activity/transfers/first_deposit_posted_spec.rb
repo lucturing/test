@@ -38,7 +38,7 @@ RSpec.describe Activity::Transfers::FirstDepositPosted do
     it_behaves_like 'an activity that creates an alert' do
       let(:title) { 'Woo hoo! Here we go 🚛 💰' }
       let(:body) do
-        'Your first Zeta deposit has arrived. For your security, for your first 30 days, your transfers will be held for 5 business days. Your funds will be available Dec 1st.'
+        'Your first Zeta deposit has arrived. Your funds are now available.'
       end
       let(:source) { transfer }
       let(:meta) { event.meta }
@@ -48,7 +48,9 @@ RSpec.describe Activity::Transfers::FirstDepositPosted do
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { 'Woo hoo! Here we go 🚛 💰' }
       let(:body) { 'Your first Zeta deposit has arrived.' }
-      let(:meta) { { grouping: 'transaction', alert_id: alert.id } }
+      let(:meta) do
+        { grouping: 'transaction', alert_id: alert.id, team_id: user_team.id }
+      end
       let(:priority) { 'high' }
       let(:no_rollup) { true }
     end

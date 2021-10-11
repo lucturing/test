@@ -8,6 +8,7 @@
 #  billpay_check                    :boolean          default(FALSE), not null
 #  city                             :string
 #  full_name                        :string
+#  generate_statements              :boolean
 #  min_day_ach_credit_limit         :integer
 #  min_day_ach_debit_limit          :integer
 #  min_day_mrdc_limit               :integer
@@ -62,6 +63,10 @@ class Bank < ApplicationRecord
     billpay_ach
   ]
 
+  has_many :accounts
+
+  after_commit :update_account_feature_gates, if: :saved_change_to_features?
+
   def self.default_bank
     if ENV.fetch('MISER_ON', 'true') == 'true'
       find_by(bank_client: Vault::Client::TP_MISER_KEY)
@@ -85,5 +90,21 @@ class Bank < ApplicationRecord
 
   def inactive_features
     FEATURES.select { |f| !send(f) }
+  end
+
+  def update_account_feature_gates
+    changed_features.each do |f|
+      Banks::FeatureGate::Updater.new(bank: self, feature: f).process
+    end
+  end
+
+  private
+
+  def saved_change_to_features?
+    changed_features.any?
+  end
+
+  def changed_features
+    FEATURES.select { |f| true if send("saved_change_to_#{f}?") }
   end
 end

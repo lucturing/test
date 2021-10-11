@@ -36,6 +36,8 @@
 #
 
 class Profile < ApplicationRecord
+  MAX_CITY_LENGTH = 18
+
   encrypt_with_public_key :ssn, key_pair: URI.decode(ENV.fetch('SEC_KEY_1'))
   belongs_to :user
   has_many :decryption_logs, as: :source
@@ -45,6 +47,20 @@ class Profile < ApplicationRecord
 
   before_create :set_default_citizenship
 
+  validates :city,
+            length: {
+              maximum: MAX_CITY_LENGTH
+            },
+            allow_blank: true,
+            allow_nil: true
+
+  validates :mailing_city,
+            length: {
+              maximum: MAX_CITY_LENGTH
+            },
+            allow_blank: true,
+            allow_nil: true
+
   def set_default_citizenship
     self.citizenship = 'US'
   end
@@ -52,7 +68,10 @@ class Profile < ApplicationRecord
   def decrypted_ssn(decrypter:, reason: nil)
     log =
       DecryptionLog.new(
-        decrypter: decrypter, source: self, field: 'ssn', notes: reason
+        decrypter: decrypter,
+        source: self,
+        field: 'ssn',
+        notes: reason
       )
     if decryption_authorized(decrypter)
       log.result = 'authorized'

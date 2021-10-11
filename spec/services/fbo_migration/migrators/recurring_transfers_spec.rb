@@ -5,7 +5,7 @@ RSpec.describe FboMigration::Migrators::RecurringTransfers do
   let!(:miser_account) do
     create :account, :miser, owners: [user], migrated_to: fbo_account
   end
-  let!(:fbo_account) { create :account, :fbo, owners: [user] }
+  let!(:fbo_account) { create :account, owners: [user] }
   let!(:rt) do
     create :recurring_transfer,
            creator: user,

@@ -53,7 +53,11 @@ RSpec.describe Activity::PaySomeone::Returned do
         let(:title) { '⚠️ Alert: Your check payment was returned' }
         let(:body) { 'Tap for more details' }
         let(:meta) do
-          event.meta.merge(alert_id: alert.id, grouping: 'pay_someone')
+          event.meta.merge(
+            alert_id: alert.id,
+            grouping: 'pay_someone',
+            team_id: user_team.id
+          )
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }
@@ -86,7 +90,11 @@ RSpec.describe Activity::PaySomeone::Returned do
         let(:title) { '⚠️ Alert: Your ACH payment was returned' }
         let(:body) { 'Tap for more details' }
         let(:meta) do
-          event.meta.merge(alert_id: alert.id, grouping: 'pay_someone')
+          event.meta.merge(
+            alert_id: alert.id,
+            grouping: 'pay_someone',
+            team_id: user_team.id
+          )
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }

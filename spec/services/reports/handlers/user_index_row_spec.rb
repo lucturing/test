@@ -46,6 +46,32 @@ RSpec.describe Reports::Handlers::UserIndexRow do
 
     context 'account_data' do
       it 'includes the correct info...'
+
+      context 'when user has several accounts' do
+        let(:user) { create :user }
+        let!(:fbo_account) do
+          create :account, owners: [user], created_at: 1.day.ago
+        end
+        let!(:miser_account) do
+          create :account, :miser, owners: [user], created_at: 1.year.ago
+        end
+        let!(:closed_account) do
+          create :account,
+                 :miser,
+                 owners: [user, create(:user)],
+                 created_at: 2.years.ago,
+                 closed_at: 1.year.ago
+        end
+
+        it 'chooses the earliest active account to display' do
+          expect(subject.to_h).to include(
+            {
+              'Account Status' => miser_account.status,
+              'Account Created At' => miser_account.created_at.to_date
+            }
+          )
+        end
+      end
     end
 
     context 'fbo opt in data' do

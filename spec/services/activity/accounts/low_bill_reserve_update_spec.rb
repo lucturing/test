@@ -55,7 +55,8 @@ RSpec.describe Activity::Accounts::LowBillReserveUpdate do
           'id' => account.id,
           'balance' => 120,
           :grouping => 'move_money',
-          :alert_id => alert.id
+          :alert_id => alert.id,
+          :team_id => user_team.id
         },
         no_rollup: true,
         priority: 'high'

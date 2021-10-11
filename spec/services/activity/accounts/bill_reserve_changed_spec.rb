@@ -48,7 +48,11 @@ RSpec.describe Activity::Accounts::BillReserveChanged do
       let(:title) { 'Your money just got smarter 💡' }
       let(:body) { "#{partner.first_name} turned on bill reserve." }
       let(:meta) do
-        event.meta.merge(alert_id: alert.id, grouping: 'bill_reserve')
+        event.meta.merge(
+          alert_id: alert.id,
+          grouping: 'bill_reserve',
+          team_id: user_team.id
+        )
       end
     end
   end

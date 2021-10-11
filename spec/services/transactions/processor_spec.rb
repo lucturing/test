@@ -2,8 +2,8 @@ require 'rails_helper'
 
 RSpec.describe Transactions::Processor do
   include ActiveJob::TestHelper
-
-  let(:account) { create(:account) }
+  let(:team) { create(:team) }
+  let(:account) { create(:account, team: team) }
   let!(:user) { account.users.first }
   let!(:partner) { account.users.last }
   let!(:relationship) do
@@ -153,7 +153,10 @@ RSpec.describe Transactions::Processor do
          ]
       expect(subject.activity_events.map(&:user).uniq).to eq [user]
       expect(subject.activity_events.map(&:meta).uniq).to match_array(
-        [{ 'id' => t1.id, 'async' => true }, { 'id' => t2.id, 'async' => true }]
+        [
+          { 'id' => t1.id, 'async' => true, 'account_id' => account.id },
+          { 'id' => t2.id, 'async' => true, 'account_id' => account.id }
+        ]
       )
     end
 
@@ -167,7 +170,10 @@ RSpec.describe Transactions::Processor do
          ]
       expect(subject.activity_events.map(&:user).uniq).to eq [partner]
       expect(subject.activity_events.map(&:meta).uniq).to match_array(
-        [{ 'id' => t1.id, 'async' => true }, { 'id' => t2.id, 'async' => true }]
+        [
+          { 'id' => t1.id, 'async' => true, 'account_id' => account.id },
+          { 'id' => t2.id, 'async' => true, 'account_id' => account.id }
+        ]
       )
     end
 
@@ -209,6 +215,14 @@ RSpec.describe Transactions::Processor do
             original_name: 'ACH IN [1234][WEB]',
             account: account,
             amount_in_cents: xfer_amount
+          )
+        end
+
+        before do
+          account.update!(
+            last_current_balance: (tp_account_balance.to_f * 100).round,
+            last_available_balance: (tp_account_balance.to_f * 100).round,
+            last_balance_updates_at: Time.current
           )
         end
 

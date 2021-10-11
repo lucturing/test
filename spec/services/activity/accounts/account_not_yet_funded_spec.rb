@@ -1,14 +1,15 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Accounts::AccountNotYetFunded do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, team: create(:team)) }
   let!(:user) { account.users.first }
+
   let(:event) do
     ActivityEvent.new(user: user, event: 'account_not_yet_funded', meta: meta)
   end
   let!(:device_token) { create(:device_token, user: user) }
 
-  let(:meta) { {} }
+  let(:meta) { { id: account.id } }
   let(:subject) { described_class.new(activity_event: event) }
 
   describe 'constants' do
@@ -30,7 +31,7 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
           title: 'Fund your account',
           subtitle: 'Tap here to get started funding your Zeta account',
           event: 'account_not_yet_funded',
-          team: nil
+          team: account.team
         ).and_return alert
 
         expect(PushNotifications::Creator).to receive(:new)
@@ -40,8 +41,10 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
             body: 'Tap here to get started funding your Zeta account',
             event: 'account_not_yet_funded',
             meta: {
-              grouping: 'overview',
-              alert_id: alert.id
+              :grouping => 'overview',
+              :alert_id => alert.id,
+              'id' => account.id,
+              :team_id => account.team.id
             }
           )
           .and_return(push_creator)
@@ -52,7 +55,7 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
     end
 
     context '"days_since_open" == 2 in metadata' do
-      let(:meta) { { days_since_open: 2 } }
+      let(:meta) { { days_since_open: 2, id: account.id } }
 
       it 'has the correct copy for alert & push notification' do
         expect(Alert).to receive(:create).with(
@@ -60,7 +63,7 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
           title: 'Ready To Take the Plunge Together? 💚',
           subtitle: 'Fund your Zeta account to get your Joint Cards.',
           event: 'account_not_yet_funded',
-          team: nil
+          team: account.team
         ).and_return alert
 
         expect(PushNotifications::Creator).to receive(:new)
@@ -70,8 +73,10 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
             body: 'Fund your Zeta account to get your Joint Cards.',
             event: 'account_not_yet_funded',
             meta: {
-              grouping: 'overview',
-              alert_id: alert.id
+              :grouping => 'overview',
+              :alert_id => alert.id,
+              'id' => account.id,
+              :team_id => account.team.id
             }
           )
           .and_return(push_creator)
@@ -82,7 +87,7 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
     end
 
     context '"days_since_open" == 5 in metadata' do
-      let(:meta) { { days_since_open: 5 } }
+      let(:meta) { { days_since_open: 5, id: account.id } }
 
       it 'has the correct copy for alert & push notification' do
         expect(Alert).to receive(:create).with(
@@ -90,7 +95,7 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
           title: 'You’re almost there...',
           subtitle: 'Tap to fund your Zeta Joint account',
           event: 'account_not_yet_funded',
-          team: nil
+          team: account.team
         ).and_return alert
 
         expect(PushNotifications::Creator).to receive(:new)
@@ -100,8 +105,10 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
             body: 'Tap to fund your Zeta Joint account',
             event: 'account_not_yet_funded',
             meta: {
-              grouping: 'overview',
-              alert_id: alert.id
+              :grouping => 'overview',
+              :alert_id => alert.id,
+              'id' => account.id,
+              :team_id => account.team.id
             }
           )
           .and_return(push_creator)
@@ -112,7 +119,7 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
     end
 
     context '"days_since_open" == 12 in metadata' do
-      let(:meta) { { days_since_open: 12 } }
+      let(:meta) { { days_since_open: 12, id: account.id } }
 
       it 'has the correct copy for alert & push notification' do
         expect(Alert).to receive(:create).with(
@@ -120,7 +127,7 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
           title: 'Don’t miss out on the full experience:',
           subtitle: 'Fund your account and get your Zeta Joint Cards',
           event: 'account_not_yet_funded',
-          team: nil
+          team: account.team
         ).and_return alert
 
         expect(PushNotifications::Creator).to receive(:new)
@@ -130,8 +137,10 @@ RSpec.describe Activity::Accounts::AccountNotYetFunded do
             body: 'Fund your account and get your Zeta Joint Cards',
             event: 'account_not_yet_funded',
             meta: {
-              grouping: 'overview',
-              alert_id: alert.id
+              :grouping => 'overview',
+              :alert_id => alert.id,
+              'id' => account.id,
+              :team_id => account.team.id
             }
           )
           .and_return(push_creator)

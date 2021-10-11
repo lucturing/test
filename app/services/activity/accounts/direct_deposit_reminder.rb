@@ -30,7 +30,12 @@ module Activity
             body:
               'Link direct deposit to Zeta so your card is always ready to go.',
             event: EVENT,
-            meta: meta.merge(grouping: 'alerts', alert_id: alert.id)
+            meta:
+              meta.merge(
+                grouping: 'alerts',
+                alert_id: alert.id,
+                team_id: account&.team&.id
+              )
           ).create
         end
       end

@@ -41,7 +41,12 @@ module Activity
             title: title,
             body: body,
             event: EVENT,
-            meta: meta.merge(grouping: 'goals', alert_id: alert.id)
+            meta:
+              meta.merge(
+                grouping: 'goals',
+                alert_id: alert.id,
+                team_id: goal&.account&.team&.id
+              )
           ).create
         end
       end

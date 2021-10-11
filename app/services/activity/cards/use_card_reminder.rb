@@ -30,7 +30,12 @@ module Activity
           user: user,
           title: title,
           body: body,
-          meta: meta.merge(grouping: 'overview', alert_id: alert.id),
+          meta:
+            meta.merge(
+              grouping: 'overview',
+              alert_id: alert.id,
+              team_id: card.account&.team&.id
+            ),
           event: EVENT
         ).create
 

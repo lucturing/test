@@ -90,7 +90,8 @@ RSpec.describe Activity::Transfers::Scheduled do
           event.meta.merge(
             'id' => transfer.id,
             :grouping => 'transfers',
-            :alert_id => alert.id
+            :alert_id => alert.id,
+            :team_id => user_team.id
           )
         end
       end
@@ -118,7 +119,8 @@ RSpec.describe Activity::Transfers::Scheduled do
           event.meta.merge(
             'id' => transfer.id,
             :grouping => 'transfers',
-            :alert_id => alert.id
+            :alert_id => alert.id,
+            :team_id => user_team.id
           )
         end
       end
@@ -163,7 +165,8 @@ RSpec.describe Activity::Transfers::Scheduled do
             event.meta.merge(
               'id' => transfer.id,
               :grouping => 'transfers',
-              :alert_id => alert.id
+              :alert_id => alert.id,
+              :team_id => user_team.id
             )
           end
         end
@@ -196,7 +199,8 @@ RSpec.describe Activity::Transfers::Scheduled do
             event.meta.merge(
               'id' => transfer.id,
               :grouping => 'transfers',
-              :alert_id => alert.id
+              :alert_id => alert.id,
+              :team_id => user_team.id
             )
           end
         end

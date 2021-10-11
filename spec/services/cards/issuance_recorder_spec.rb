@@ -28,7 +28,7 @@ RSpec.describe Cards::IssuanceRecorder do
     end
 
     context 'fbo' do
-      let(:account) { create(:account, :fbo) }
+      let(:account) { create(:account) }
 
       it 'sets card product to the physical card for fbo accounts where product isnt specified' do
         expect(subject.card_product).to eq phy_card_product

@@ -31,7 +31,12 @@ module Activity
           title: title,
           body: 'Tap for more details',
           event: EVENT,
-          meta: meta.merge(grouping: 'counterparties', alert_id: alert.id),
+          meta:
+            meta.merge(
+              grouping: 'counterparties',
+              alert_id: alert.id,
+              team_id: counterparty&.account&.team&.id
+            ),
           no_rollup: true,
           priority: 'high'
         ).create

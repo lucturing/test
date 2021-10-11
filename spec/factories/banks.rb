@@ -8,6 +8,7 @@
 #  billpay_check                    :boolean          default(FALSE), not null
 #  city                             :string
 #  full_name                        :string
+#  generate_statements              :boolean
 #  min_day_ach_credit_limit         :integer
 #  min_day_ach_debit_limit          :integer
 #  min_day_mrdc_limit               :integer

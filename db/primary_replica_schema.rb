@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_04_142322) do
+ActiveRecord::Schema.define(version: 2021_10_05_212243) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -124,6 +124,7 @@ ActiveRecord::Schema.define(version: 2021_10_04_142322) do
     t.integer "funding_transfer_id"
     t.boolean "funding_transfer_completed", default: false
     t.boolean "risk_score_admin_override", default: false, null: false
+    t.text "enabled_bank_features", default: [], null: false, array: true
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -349,6 +350,7 @@ ActiveRecord::Schema.define(version: 2021_10_04_142322) do
     t.integer "min_day_virtual_card_limit"
     t.boolean "billpay_check", default: false, null: false
     t.boolean "billpay_ach", default: false, null: false
+    t.boolean "generate_statements"
     t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
   end
 
@@ -683,6 +685,8 @@ ActiveRecord::Schema.define(version: 2021_10_04_142322) do
     t.string "asset_key"
     t.string "asset_type"
     t.string "format", default: "text", null: false
+    t.integer "asset_deleted_by_id"
+    t.datetime "asset_deleted_at"
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
     t.index ["creator_type", "creator_id"], name: "index_comments_on_creator_type_and_creator_id"
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"
@@ -1476,16 +1480,6 @@ ActiveRecord::Schema.define(version: 2021_10_04_142322) do
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "generation_date"
     t.index ["generation_date"], name: "index_reports_on_generation_date"
-  end
-
-  create_table "risk_assessments", force: :cascade do |t|
-    t.integer "nsf_score"
-    t.text "reason_codes", default: [], array: true
-    t.string "reason"
-    t.bigint "transfer_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["transfer_id"], name: "index_risk_assessments_on_transfer_id"
   end
 
   create_table "risk_data", force: :cascade do |t|

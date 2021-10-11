@@ -81,6 +81,7 @@ module Transactions
           Processors::Transfer.new(tx: tx, category: transfer_category).process
         elsif check_deposit_detected?(tx)
           Processors::CheckDeposit.new(tx: tx, category: other_income_category)
+            .process
         end
       end
     end

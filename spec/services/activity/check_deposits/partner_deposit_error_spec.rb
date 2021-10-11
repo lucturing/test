@@ -43,7 +43,11 @@ RSpec.describe Activity::CheckDeposits::PartnerDepositError do
         "#{sansa.first_name.possessive} check image needs to be re-sent"
       end
       let(:meta) do
-        event.meta.merge(alert_id: alert.id, grouping: 'check_deposit')
+        event.meta.merge(
+          alert_id: alert.id,
+          grouping: 'check_deposit',
+          team_id: user_team.id
+        )
       end
     end
 

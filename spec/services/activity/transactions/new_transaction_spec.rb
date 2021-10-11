@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Transactions::NewTransaction do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, team: create(:team)) }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:relationship) do
@@ -21,7 +21,11 @@ RSpec.describe Activity::Transactions::NewTransaction do
     ActivityEvent.new(
       user: user,
       event: 'new_transaction',
-      meta: { id: transaction.id, owner: 'me' }
+      meta: {
+        id: transaction.id,
+        account_id: account.id,
+        owner: 'me'
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -43,7 +47,10 @@ RSpec.describe Activity::Transactions::NewTransaction do
     it 'creates a push notification to the user' do
       creator =
         PushNotifications::Creator.new(
-          user: user, title: '', body: '', event: ''
+          user: user,
+          title: '',
+          body: '',
+          event: ''
         )
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
@@ -54,17 +61,28 @@ RSpec.describe Activity::Transactions::NewTransaction do
         no_rollup: true,
         priority: 'high',
         meta: {
-          'id' => transaction.id, 'owner' => 'me', grouping: 'transaction'
+          'id' => transaction.id,
+          'account_id' => account.id,
+          'owner' => 'me',
+          :grouping => 'transaction',
+          :team_id => account.team.id
         }
       ).and_return creator
       subject.process
     end
 
     it 'triggers the category tracking tracker' do
-      tr = CategoryTrackings::Tracker.new(user: user, category: category)
+      tr =
+        CategoryTrackings::Tracker.new(
+          user: user,
+          category: category,
+          account: account
+        )
       expect(tr).to receive(:process)
       expect(CategoryTrackings::Tracker).to receive(:new).with(
-        user: user, category: category
+        user: user,
+        category: category,
+        account: account
       ).and_return tr
       subject.process
     end

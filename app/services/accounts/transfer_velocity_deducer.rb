@@ -5,7 +5,7 @@ module Accounts
     def initialize(account:, obj_to_exclude: nil)
       @account = account
       @obj_to_exclude = obj_to_exclude
-      @load_dates = { ach_credit: {}, ach_debit: {} }
+      @load_dates = { ach_credit: {}, ach_debit: {}, wire: {} }
     end
 
     # Dont include instances of a recurring as that will be included in the recurring calculations.
@@ -17,6 +17,8 @@ module Accounts
         elsif type.to_s == 'ach_credit'
           # this is money moving OUT OF zeta
           Transfer.where(account: account, to_type: 'Counterparty')
+        elsif type.to_s == 'wire'
+          Transfer.where(account: account, provider: 'wire')
         else
           Transfer.none
         end.where(recurring_transfer_id: nil, bypass_ach_limit: false)
@@ -46,7 +48,7 @@ module Accounts
     end
 
     def schedule(range_end: 1.year.from_now)
-      %i[ach_credit ach_debit].map do |segment|
+      %i[ach_credit ach_debit wire].map do |segment|
         transfers(type: segment).map do |xfer|
           next unless xfer.process_on
           record(
@@ -73,6 +75,8 @@ module Accounts
         load_dates[:ach_credit].sort_by { |k, v| Time.parse(k) }.to_h
       load_dates[:ach_debit] =
         load_dates[:ach_debit].sort_by { |k, v| Time.parse(k) }.to_h
+      load_dates[:wire] =
+        load_dates[:wire].sort_by { |k, v| Time.parse(k) }.to_h
       load_dates
     end
 

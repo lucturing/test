@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe FboMigration::Migrators::Funding do
   let_it_be(:user) { create :user, :with_partner }
-  let_it_be(:fbo_account) { create :account, :fbo, owners: [user] }
+  let_it_be(:fbo_account) { create :account, owners: [user] }
   let_it_be(:miser_account) do
     create :account, :miser, owners: [user], migrated_to: fbo_account
   end

@@ -130,8 +130,17 @@ module AccountApplications
 
       account_application.update(account_id: account.id)
       account_application.users.map do |user|
+        Fraud::SubmitOnboardingDataJob.perform_later(user_id: user.id)
         Accounts::OwnerAssigner.new(account: account, user: user).process
       end
+
+      account
+        .bank
+        .active_features
+        .each do |feature|
+          Accounts::FeatureGate::Updater.new(account: account, feature: feature)
+            .process
+        end
 
       account.issue_cards if account_application.automatically_issue_cards?
       account.issue_virtual_cards

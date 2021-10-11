@@ -21,7 +21,11 @@ module Activity
               Date.current.to_s(:month_and_day)
             }",
           event: EVENT,
-          meta: meta.merge(grouping: 'transfers'),
+          meta:
+            meta.merge(
+              grouping: 'transfers',
+              team_id: transfer&.account&.team&.id
+            ),
           no_rollup: true
         ).create
       end

@@ -18,6 +18,7 @@ module Counterparties
     end
 
     def process
+      return false unless counterparty.plaid_access_token
       if !plaid_status || plaid_status.in?(%w[not_ready unknown retry])
         update_plaid_status
       end
@@ -50,7 +51,9 @@ module Counterparties
 
     def update_data_loaded
       counterparty.update(plaid_data_first_load_at: Time.current)
-      Fraud::CounterpartySyncJob.perform_later(id: id)
+      if counterparty.external_keys.present?
+        Fraud::CounterpartySyncJob.perform_later(id: id)
+      end
     end
 
     def upstream_transactions

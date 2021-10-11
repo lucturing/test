@@ -24,7 +24,7 @@ RSpec.describe Team, type: :model do
   let!(:user) { create :user, :with_partner }
   let!(:partner) { user.partner }
   let!(:account_1) { create :account, :miser, owners: [user, partner] }
-  let!(:account_2) { create :account, :fbo, owners: [user, partner] }
+  let!(:account_2) { create :account, owners: [user, partner] }
   let!(:team) do
     build :team, accounts: [account_1, account_2], members: account_1.users
   end

@@ -42,6 +42,19 @@ module Transfers
               )
       end
 
+      if from.is_a?(Counterparty) && from.context != 'transfer'
+        transfer.update!(
+          error_message: 'invalid from context',
+          canceled_at: Time.now.utc,
+          canceled_by_user: false
+        )
+        notify_user_of_cancellation
+
+        raise Transfers::ProcessingError.new(
+                "'from' cannot be a paysomeone object"
+              )
+      end
+
       unless to.class.to_s.in?(Transfer::PROCESSABLE_TYPES)
         transfer.update(
           error_message: 'invalid to_type',
