@@ -28,6 +28,12 @@ module TransferrableValidations
     else
       @errors << OBJ_TYPE_ERRORS[:from_type]
     end
+    if from_type == 'Counterparty' && from&.context == 'paysomeone'
+      @errors << {
+        field: 'from_type',
+        error: "Sorry, you can't pull funds from that account"
+      }
+    end
   end
 
   def validate_to
