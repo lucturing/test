@@ -16,6 +16,10 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
 
   let(:subject) { described_class.new(xfer: transfer) }
 
+  let(:account_locked_event) do
+    ActivityEvent.where(event: Activity::Users::AccountLocked::EVENT)
+  end
+
   describe '#new' do
     it 'requires the transfer' do
       expect { described_class.new }.to raise_error ArgumentError
@@ -44,15 +48,29 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
     end
 
     context 'it calls the accounts locker service' do
-      it 'if the first transfer is returned with a corresponding r-code' do
-        transfer.update(tp_error: 'R01', status: 'returned')
+      before do
         allow_any_instance_of(CxEmail).to receive(:deliver).and_return true
         allow_any_instance_of(CanaryMailer).to receive(:notify).and_return true
-        Timecop.freeze do
-          subject.process
-          user.reload
-          expect(user.locked_at).to eq Time.current
-        end
+      end
+      it 'when the first transfer is returned with a corresponding r-code' do
+        transfer.update(tp_error: 'R01', status: 'returned')
+        expect(subject.process).to eq account_locked_event
+      end
+
+      it 'when it puts the balance in the negative' do
+        transfer.update(tp_error: 'R01', status: 'returned')
+        account.update(last_current_balance: -1)
+        expect(subject.process).to eq account_locked_event
+      end
+
+      it 'when the tp_error is R10' do
+        transfer.update(tp_error: 'R10', status: 'returned')
+        expect(subject.process).to eq account_locked_event
+      end
+
+      it 'when the tp_error is R16' do
+        transfer.update(tp_error: 'R16', status: 'returned')
+        expect(subject.process).to eq account_locked_event
       end
     end
   end
