@@ -44,7 +44,7 @@ module Transfers
         CanaryMailer.new.notify(
           subject: 'Zeta Automated Account Lock',
           message: internal_message,
-          to: CxEmail::TREASURY_CX_TO
+          to: CxEmail::INTERNAL_TEAM
         )
 
         SystemLog.create(
