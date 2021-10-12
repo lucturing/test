@@ -17,9 +17,7 @@ module Transfers
 
       def lock_it_up
         return unless tp_error.present? && !account.miser?
-
-        # @TODO
-        # return if account.locked?
+        return if account.lock_type == 'hard' # already mega locked
 
         reason = nil
         should_lock = false
@@ -46,7 +44,7 @@ module Transfers
         CanaryMailer.new.notify(
           subject: 'Zeta Automated Account Lock',
           message: internal_message,
-          recipient: CxEmail::TREASURY_CX_TO
+          to: CxEmail::TREASURY_CX_TO
         )
 
         SystemLog.create(

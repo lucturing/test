@@ -29,12 +29,21 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
 
   describe '#process' do
     it 'does nothing if there is no tp error present' do
+      expect(subject).to_not receive(:first_xfer_failed?)
       subject.process
-      expect(
-        user.activity_events.find_by(
-          event: Activity::Users::AccountLocked::EVENT
-        )
-      ).to be_nil
+    end
+
+    it 'does nothing if the account is already hard locked' do
+      account.update(lock_type: 'hard')
+      expect(subject).to_not receive(:first_xfer_failed?)
+      subject.process
+    end
+
+    it 'continues if the account is already soft locked' do
+      transfer.update(tp_error: 'R01', status: 'returned')
+      account.update(lock_type: 'soft')
+      expect(subject).to receive(:first_xfer_failed?)
+      subject.process
     end
 
     it 'exits gracefully if the account is miser' do
