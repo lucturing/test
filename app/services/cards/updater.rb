@@ -140,7 +140,11 @@ module Cards
 
         if issue_new_card
           issuer =
-            Cards::IssuanceRecorder.new(user: user, account: card.account)
+            Cards::IssuanceRecorder.new(
+              user: user,
+              account: card.account,
+              card_product: card.card_product
+            )
           cir = issuer.issue_new_card
           if issuer.errors.present?
             @errors = issuer.errors
