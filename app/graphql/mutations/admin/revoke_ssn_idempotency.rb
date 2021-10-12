@@ -26,6 +26,30 @@ module Mutations
         success = TokenId::Ssn.new(ssn: ssn).revoke_idempotency
 
         return OpenStruct.new(ok: success, errors: [])
+      rescue TokenId::Ssn::ValidationFailure
+        return(
+          OpenStruct.new(
+            ok: false,
+            errors: [
+              error_response(
+                'ssn',
+                'Provided value was not a valid SSN, please try again.'
+              )
+            ]
+          )
+        )
+      rescue TokenId::Ssn::ApiFailure
+        return(
+          OpenStruct.new(
+            ok: false,
+            errors: [
+              error_response(
+                'ssn',
+                'API request to release SSN failed, try again later.'
+              )
+            ]
+          )
+        )
       end
     end
   end

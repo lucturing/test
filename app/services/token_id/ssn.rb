@@ -1,11 +1,15 @@
 module TokenId
   class Ssn
     IDEMPOTENCY_ERROR = 'TokenAlreadyExists'
+    DATA_ERROR = 'InvalidData'
+
     SYSTEM_IDEMPOTENCY_KEY = 'system-idempotency-key'
 
+    class ApiFailure < StandardError
+    end
     class IdempotencyFailure < StandardError
     end
-    class ApiFailure < StandardError
+    class ValidationFailure < StandardError
     end
 
     def self.tokenize(ssn, idempotency_key: nil)
@@ -28,7 +32,11 @@ module TokenId
       body = OpenStruct.new(JSON.parse(response.body))
       return body if response.success? || body.error_code == IDEMPOTENCY_ERROR
 
-      raise ApiFailure, response
+      if body.error_code == DATA_ERROR
+        raise ApiFailure, 'Invalid data'
+      else
+        raise ValidationFailure, { status: response.status, body: body }
+      end
     rescue JSON::ParserError,
            Faraday::ConnectionFailed,
            Faraday::TimeoutError => e
