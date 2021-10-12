@@ -45,10 +45,24 @@ module Transfers
       @obj.ensure_provider_and_limit
       if @obj.zeta_ach?
         @obj.bypass_ach_limit = true
-        @obj.service = 'sameday'
+        @obj.service = Transfer::SAMEDAY_SERVICE
       end
 
+      adjust_process_on
+
       @obj.account = @obj.account || @obj.involved_account
+    end
+
+    def adjust_process_on
+      # This only applies to ACH credit and debit. not wires, instant books, internal books
+      return if @obj.internal_book? && @obj.process_now
+      return unless @obj.ach? && @obj.process_on == Date.today
+      already_run_today =
+        BatchTracker.exists?(
+          schedule_date: process_on,
+          batch_type: BatchTracker.xfer_batch_type_for(@obj.service)
+        )
+      @obj.process_on += 1.day if already_run_today
     end
 
     def format_date(date)
