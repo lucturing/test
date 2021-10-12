@@ -34,7 +34,8 @@ module Transfers
 
         return unless should_lock
 
-        internal_message = "Hi CX - account #{account.id} has been locked\n"
+        internal_message =
+          "Hi CX - account #{account.id} has been locked because #{reason} from Transfer ##{id}\n"
         account.users.map do |user|
           internal_message +=
             "\nUser: https://jarvis.askzeta.com/users/show?id=#{user.id}\n"
