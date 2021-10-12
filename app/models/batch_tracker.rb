@@ -18,5 +18,18 @@
 #  index_batch_trackers_on_schedule_date  (schedule_date)
 #
 class BatchTracker < ApplicationRecord
+  SAMEDAY_TRANSFER_KEY = 'sameday_transfers'
+  STANDARD_TRANSFER_KEY = 'standard_transfers'
+
   belongs_to :account, optional: true
+
+  class << self
+    def xfer_batch_type_for(service)
+      if service == Transfer::SAMEDAY_SERVICE
+        BatchTracker::SAMEDAY_TRANSFER_KEY
+      else
+        BatchTracker::STANDARD_TRANSFER_KEY
+      end
+    end
+  end
 end
