@@ -8,34 +8,11 @@ module Activity
       end
 
       def process
-        user.update(locked_at: Time.current, locked_by: Admin.system_account)
-        unless account.miser?
-          user
-            .cards
-            .activated
-            .where(account: account)
-            .map do |card|
-              updater = Cards::Updater.new(card: card, user: user)
-              updater.update_status(new_status: 'suspended')
-              card.update(locked_by_account_at: Time.current)
+        notify_team
+        notify_user
+      end
 
-              SystemLog.create(
-                context: 'warn',
-                event: 'card_suspended',
-                message: 'Card suspended from account lock',
-                object: card
-              )
-            end
-        end
-
-        SlackNotifier.send(
-          "User ##{user.id} with Account ##{
-            account.id
-          } has just been locked. https://jarvis.askzeta.com/users/show?id=#{
-            user.id
-          }",
-          eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
-        )
+      def notify_user
         existing_locked_convo =
           user.conversations.find_by(code: Conversation::LOCKED_CODE)
 
@@ -65,6 +42,17 @@ module Activity
             conversation: convo
           )
         end
+      end
+
+      def notify_team
+        SlackNotifier.send(
+          "User ##{user.id} with Account ##{
+            account.id
+          } has just been locked. https://jarvis.askzeta.com/users/show?id=#{
+            user.id
+          }",
+          eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
+        )
       end
 
       def process_async

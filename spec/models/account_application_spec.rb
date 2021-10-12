@@ -6,6 +6,7 @@
 #  archived_at               :datetime
 #  automatically_issue_cards :boolean          default(FALSE), not null
 #  bank_client               :string           default("miser"), not null
+#  cx_notified_at            :datetime
 #  demo                      :boolean          default(FALSE), not null
 #  idempotency_key           :string           not null
 #  kyc_status                :jsonb            not null
