@@ -116,4 +116,5 @@ class Types::QueryType < Types::BaseObject
   field :admin_recurring_transfer, resolver: Resolvers::Admin::RecurringTransfer
   field :admin_recurring_transfer_schedule,
         resolver: Resolvers::Admin::RecurringTransferSchedule
+  field :admin_system_logs, resolver: Resolvers::Admin::SystemLogs
 end

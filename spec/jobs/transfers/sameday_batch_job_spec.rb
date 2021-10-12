@@ -17,8 +17,9 @@ RSpec.describe Transfers::SamedayBatchJob, type: :job do
   end
 
   it 'enqueues sameday processors' do
-    expect(Transfers::BatchSetup).to receive(:enqueue_sameday_batch)
-      .and_call_original
+    expect_any_instance_of(Transfers::BatchSetup).to receive(
+      :enqueue_sameday_batch
+    ).and_call_original
     described_class.new.perform
   end
 

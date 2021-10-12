@@ -47,7 +47,6 @@ module Mutations
         elsif !locked
           Accounts::Locker.new(account: account).unlock
         end
-
         OpenStruct.new(account: account.reload, errors: [])
       end
     end

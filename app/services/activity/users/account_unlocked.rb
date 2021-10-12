@@ -8,7 +8,6 @@ module Activity
       end
 
       def process
-        user.update(locked_at: nil, locked_by: nil)
         SlackNotifier.send(
           "User ##{user.id} with Account ##{
             account.id
