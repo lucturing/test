@@ -201,6 +201,10 @@ class Account < ApplicationRecord
     @tp_data ||= vault_client.account_api.get(id: tp_id)&.data
   end
 
+  def locked?
+    tp_locked || zeta_locked_at.present?
+  end
+
   def balances
     Accounts::BalancePresenter.new(account: self).present
   end
@@ -381,12 +385,21 @@ class Account < ApplicationRecord
   end
 
   def lock_or_unlock_account
-    if tp_locked
-      Accounts::Locker.new(account: self).lock
-    else
-      if beyond_account_open_notification_window? && id != 149
-        Accounts::Locker.new(account: self).unlock
+    if miser?
+      if tp_locked
+        Accounts::Locker.new(account: self).lock
+      else
+        if beyond_account_open_notification_window? && id != 149
+          Accounts::Locker.new(account: self).unlock
+        end
       end
+    else
+      ErrorLog.create(
+        location: "#{self.class}#lock_or_unlock_account",
+        message:
+          "A #{bank_client} account is showing locked upstream, but not locked in Zeta",
+        source: self
+      )
     end
   end
 
