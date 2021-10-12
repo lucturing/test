@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_05_212243) do
+ActiveRecord::Schema.define(version: 2021_10_12_154938) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -125,6 +125,8 @@ ActiveRecord::Schema.define(version: 2021_10_05_212243) do
     t.boolean "funding_transfer_completed", default: false
     t.boolean "risk_score_admin_override", default: false, null: false
     t.text "enabled_bank_features", default: [], null: false, array: true
+    t.datetime "zeta_locked_at"
+    t.string "lock_type"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -135,8 +137,10 @@ ActiveRecord::Schema.define(version: 2021_10_05_212243) do
     t.index ["first_debited_at"], name: "index_accounts_on_first_debited_at"
     t.index ["first_transaction_at"], name: "index_accounts_on_first_transaction_at"
     t.index ["last_updated_at"], name: "index_accounts_on_last_updated_at"
+    t.index ["lock_type"], name: "index_accounts_on_lock_type"
     t.index ["risk_score"], name: "index_accounts_on_risk_score"
     t.index ["tp_id"], name: "index_accounts_on_tp_id", unique: true
+    t.index ["zeta_locked_at"], name: "index_accounts_on_zeta_locked_at"
   end
 
   create_table "activity_events", force: :cascade do |t|
@@ -578,6 +582,7 @@ ActiveRecord::Schema.define(version: 2021_10_05_212243) do
     t.string "color"
     t.string "modality", default: "physical", null: false
     t.string "name"
+    t.datetime "locked_by_account_at"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"

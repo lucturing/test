@@ -29,6 +29,7 @@
 #  last_current_balance           :integer          default(0), not null
 #  last_transaction_posted_at     :datetime
 #  last_updated_at                :datetime
+#  lock_type                      :string
 #  mask                           :integer
 #  name                           :string
 #  nickname                       :string           default("Available to Spend"), not null
@@ -41,6 +42,7 @@
 #  tp_locked                      :boolean
 #  tp_type                        :string
 #  virtual_cards_issued_at        :datetime
+#  zeta_locked_at                 :datetime
 #  created_at                     :datetime
 #  updated_at                     :datetime
 #  account_application_id         :integer          not null
@@ -62,8 +64,10 @@
 #  index_accounts_on_first_debited_at        (first_debited_at)
 #  index_accounts_on_first_transaction_at    (first_transaction_at)
 #  index_accounts_on_last_updated_at         (last_updated_at)
+#  index_accounts_on_lock_type               (lock_type)
 #  index_accounts_on_risk_score              (risk_score)
 #  index_accounts_on_tp_id                   (tp_id) UNIQUE
+#  index_accounts_on_zeta_locked_at          (zeta_locked_at)
 #
 
 require 'rails_helper'
