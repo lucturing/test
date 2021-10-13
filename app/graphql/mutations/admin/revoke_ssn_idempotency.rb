@@ -25,6 +25,17 @@ module Mutations
 
         success = TokenId::Ssn.new(ssn: ssn).revoke_idempotency
 
+        SystemLog.create(
+          context: 'info',
+          event: 'ssn_released',
+          message:
+            'Released idempotency restriction due to Profile#ssn_token update',
+          data: {
+            ssn_last_4: ssn.last(4),
+            admin_id: current_admin.id
+          }
+        )
+
         return OpenStruct.new(ok: success, errors: [])
       rescue TokenId::Ssn::ValidationFailure
         return(
