@@ -11,6 +11,10 @@ module TokenId
     class ValidationFailure < StandardError
     end
 
+    def self.delete_idempotency(token:, idempotency_key:)
+      new(ssn: nil).delete_idempotency(token: token, key: idempotency_key)
+    end
+
     def self.tokenize(ssn, idempotency_key: nil)
       new(ssn: ssn, idempotency_key: idempotency_key).tokenize
     end

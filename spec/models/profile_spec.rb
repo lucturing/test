@@ -43,6 +43,48 @@ RSpec.describe Profile, type: :model do
 
   it { should validate_presence_of(:user_id) }
 
+  describe 'ssn_token change' do
+    context 'on create' do
+      it 'does not call TokenId::Ssn.delete_idempotency' do
+        expect(TokenId::Ssn).to_not receive(:delete_idempotency)
+        profile.ssn_token = 'tkn_wow'
+        profile.save!
+      end
+    end
+
+    context 'on setting SSN token from nil' do
+      it 'does not call TokenId::Ssn.delete_idempotency' do
+        profile.save
+        expect(TokenId::Ssn).to_not receive(:delete_idempotency)
+        profile.update!(ssn_token: 'tkn_new_and_shiny')
+      end
+    end
+
+    context 'on setting SSN token to nil from value' do
+      it 'calls TokenId::Ssn.delete_idempotency' do
+        profile.ssn_token = 'tkn_lol'
+        profile.save
+        expect(TokenId::Ssn).to receive(:delete_idempotency).with(
+          token: 'tkn_lol',
+          idempotency_key: user.universal_id
+        )
+        profile.update!(ssn_token: nil)
+      end
+    end
+
+    context 'on setting SSN token to value from other value' do
+      it 'calls TokenId::Ssn.delete_idempotency' do
+        profile.ssn_token = 'tkn_lol'
+        profile.save
+        expect(TokenId::Ssn).to receive(:delete_idempotency).with(
+          token: 'tkn_lol',
+          idempotency_key: user.universal_id
+        )
+        profile.update!(ssn_token: 'tkn_new_and_shiny')
+      end
+    end
+  end
+
   describe '#decrypted_ssn' do
     context 'no ssn is set' do
       it 'returns nil if no ssn is set' do
@@ -51,9 +93,7 @@ RSpec.describe Profile, type: :model do
     end
 
     context 'ssn is set' do
-      before do
-        profile.update(ssn: '111-11-1111')
-      end
+      before { profile.update(ssn: '111-11-1111') }
 
       context 'for an authorized decrypter' do
         it 'returns the decrypted field value if the requester can decrypt it' do
@@ -63,10 +103,7 @@ RSpec.describe Profile, type: :model do
 
         it 'logs the decryption request if the requester can decrypt it' do
           expect do
-            profile.decrypted_ssn(
-              decrypter: user,
-              reason: 'for create account'
-            )
+            profile.decrypted_ssn(decrypter: user, reason: 'for create account')
           end.to change(DecryptionLog, :count).by(1)
           log = profile.decryption_logs.last
           expect(log.decrypter).to eq user
@@ -82,7 +119,9 @@ RSpec.describe Profile, type: :model do
 
         it 'returns nil ' do
           expect(profile.ssn).to be_a Strongbox::Lock
-          expect{ profile.decrypted_ssn(decrypter: user2) }.to raise_error UnauthorizedDecryptionAttempt
+          expect {
+            profile.decrypted_ssn(decrypter: user2)
+          }.to raise_error UnauthorizedDecryptionAttempt
         end
 
         it 'logs the decryption unauthorization' do

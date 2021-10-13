@@ -41,12 +41,12 @@ FactoryBot.define do
     street_address_1 { Faker::Address.street_address }
     street_address_2 { Faker::Address.secondary_address }
     zipcode { Faker::Address.zip }
-    city { Faker::Address.city }
+    city { Faker::Address.city.first(18) }
     state { Faker::Address.state }
-    individual_annual_income { "75,000" }
-    occupation { "Software Developer" }
-    source_of_income { "Paycheck" }
-    pay_frequency { "semi-monthly" }
+    individual_annual_income { '75,000' }
+    occupation { 'Software Developer' }
+    source_of_income { 'Paycheck' }
+    pay_frequency { 'semi-monthly' }
   end
 
   factory :empty_profile do
