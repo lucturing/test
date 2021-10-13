@@ -42,7 +42,11 @@ describe Mutations::ValidateLimit do
           )
         ).to eq OpenStruct.new(
              errors: [
-               { path: %w[attributes fromId], message: 'could not be found' }
+               {
+                 path: %w[attributes fromId],
+                 message:
+                   'Sorry, there was a problem checking your limit from that account. Please contact your concierge if the problem persists.'
+               }
              ]
            )
       end
