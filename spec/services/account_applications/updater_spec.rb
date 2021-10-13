@@ -319,7 +319,7 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
             severity: :low,
             to: 'brett@askzeta.com',
             message:
-              "An account application was rejected for users #{primary_user.email} & #{partner.email}"
+              "An account application was rejected for users #{primary_user.email} and #{partner.email}"
           )
           subject.process
         end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_12_154938) do
+ActiveRecord::Schema.define(version: 2021_10_13_181830) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -48,10 +48,13 @@ ActiveRecord::Schema.define(version: 2021_10_12_154938) do
     t.boolean "skip_notifications", default: false
     t.boolean "automatically_issue_cards", default: false, null: false
     t.datetime "cx_notified_at"
+    t.string "original_status"
+    t.datetime "final_decisioned_at"
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
     t.index ["idempotency_key"], name: "index_account_applications_on_idempotency_key", unique: true
+    t.index ["original_status"], name: "index_account_applications_on_original_status"
     t.index ["person_application_ids"], name: "index_account_applications_on_person_application_ids", using: :gin
     t.index ["product"], name: "index_account_applications_on_product"
     t.index ["status"], name: "index_account_applications_on_status"
