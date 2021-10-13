@@ -15,6 +15,7 @@
 #  closer_type                    :string
 #  closure_reason                 :string
 #  demo                           :boolean          default(FALSE), not null
+#  enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at           :datetime
 #  first_ach_deposit_available_at :datetime
 #  first_ach_deposit_posted_at    :datetime
@@ -28,6 +29,7 @@
 #  last_current_balance           :integer          default(0), not null
 #  last_transaction_posted_at     :datetime
 #  last_updated_at                :datetime
+#  lock_type                      :string
 #  mask                           :integer
 #  name                           :string
 #  nickname                       :string           default("Available to Spend"), not null
@@ -40,6 +42,7 @@
 #  tp_locked                      :boolean
 #  tp_type                        :string
 #  virtual_cards_issued_at        :datetime
+#  zeta_locked_at                 :datetime
 #  created_at                     :datetime
 #  updated_at                     :datetime
 #  account_application_id         :integer          not null
@@ -61,8 +64,10 @@
 #  index_accounts_on_first_debited_at        (first_debited_at)
 #  index_accounts_on_first_transaction_at    (first_transaction_at)
 #  index_accounts_on_last_updated_at         (last_updated_at)
+#  index_accounts_on_lock_type               (lock_type)
 #  index_accounts_on_risk_score              (risk_score)
 #  index_accounts_on_tp_id                   (tp_id) UNIQUE
+#  index_accounts_on_zeta_locked_at          (zeta_locked_at)
 #
 
 class Account < ApplicationRecord
@@ -200,6 +205,10 @@ class Account < ApplicationRecord
     end
   end
 
+  def locked?
+    tp_locked || zeta_locked_at.present?
+  end
+
   def balances
     Accounts::BalancePresenter.new(account: self).present
   end
@@ -286,22 +295,26 @@ class Account < ApplicationRecord
   end
 
   def features
-    bank.active_features
+    bank.active_features & enabled_bank_features.map(&:to_sym)
   end
 
   def has_ability?(ability)
-    bank.active_features.include?(ability.to_sym)
+    features.include?(ability.to_sym)
   end
 
   def abilities
-    bank.active_features.map(&:to_s)
+    features.map(&:to_s)
   end
 
   def transfer_hold_days
-    if over_age_threshold?
-      Transfers::CompletionEstimator::NORMAL_HOLD_DAYS
+    if miser?
+      if over_age_threshold?
+        Transfers::CompletionEstimator::NORMAL_HOLD_DAYS
+      else
+        Transfers::CompletionEstimator::NEW_HOLD_DAYS
+      end
     else
-      Transfers::CompletionEstimator::NEW_HOLD_DAYS
+      Transfers::CompletionEstimator::NORMAL_HOLD_DAYS
     end
   end
 
@@ -376,12 +389,21 @@ class Account < ApplicationRecord
   end
 
   def lock_or_unlock_account
-    if tp_locked
-      Accounts::Locker.new(account: self).lock
-    else
-      if beyond_account_open_notification_window? && id != 149
-        Accounts::Locker.new(account: self).unlock
+    if miser?
+      if tp_locked
+        Accounts::Locker.new(account: self).lock
+      else
+        if beyond_account_open_notification_window? && id != 149
+          Accounts::Locker.new(account: self).unlock
+        end
       end
+    else
+      ErrorLog.create(
+        location: "#{self.class}#lock_or_unlock_account",
+        message:
+          "A #{bank_client} account is showing locked upstream, but not locked in Zeta",
+        source: self
+      )
     end
   end
 

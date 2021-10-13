@@ -18,6 +18,9 @@ module Transactions
                  category
           return false
         end
+
+        Fraud::SubmitTransactionJob.perform_later(transaction_id: tx.id)
+
         tx.update(
           category: tx.category_editor_id.present? ? tx.category : category,
           original_category: tx.category.name,

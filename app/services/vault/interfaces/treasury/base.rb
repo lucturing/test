@@ -11,9 +11,15 @@ module Vault
         end
 
         # to date is non-inclusive. if you provide 12/31 it only includes <= 12/30
-        def paginated_get(from:, to: nil, resource:, page_size: 100)
+        def paginated_get(
+          from:,
+          to: nil,
+          resource:,
+          page_size: 100,
+          includes_params: false
+        )
           url =
-            "#{resource}?page_size=#{PAGE_SIZE}&from_date=#{
+            "#{resource}#{includes_params ? '&' : '?'}page_size=#{PAGE_SIZE}&from_date=#{
               from.strftime('%Y-%m-%d')
             }"
           url += "&to_date=#{to.strftime('%Y-%m-%d')}" if to

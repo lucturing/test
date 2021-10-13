@@ -43,7 +43,11 @@ RSpec.describe Activity::Cards::UseCardReminder do
           'Using your Zeta 💳 is an easy way to simplify your joint expenses'
         end
         let(:meta) do
-          event.meta.merge(alert_id: alert.id, grouping: 'overview')
+          event.meta.merge(
+            alert_id: alert.id,
+            grouping: 'overview',
+            team_id: user_team.id
+          )
         end
       end
 
@@ -58,7 +62,7 @@ RSpec.describe Activity::Cards::UseCardReminder do
     end
 
     context 'fbo account' do
-      let!(:account) { create(:account, :fbo) }
+      let!(:account) { create(:account) }
 
       it 'sends the fbo specific mailer' do
         mailer = FboOptInMailer.card_activation_reminder(user: user)

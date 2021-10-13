@@ -18,7 +18,7 @@ describe Mutations::CreateManualCounterparty do
       account_number: an,
       account_id: account.id,
       bank_name: 'CatCoin Bank',
-      account_address: {
+      address: {
         street_line_1: '456 Wow St.',
         street_line_2: 'Floor 1',
         city: 'Alabamer',
@@ -151,7 +151,7 @@ describe Mutations::CreateManualCounterparty do
           state: 'IL',
           postal_code: '60652'
         },
-        account_address: {
+        address: {
           street_line_1: '456 Wow St.',
           street_line_2: 'Floor 1',
           city: 'Alabamer',

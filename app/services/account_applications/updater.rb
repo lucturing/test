@@ -33,6 +33,10 @@ module AccountApplications
         kyc_status: data.bankdata&.fetch('kyc_person_status', {}) || {}
       )
 
+      unless account_application.original_status
+        account_application.update(original_status: data.status)
+      end
+
       if data.status == Treasury::Utils::REJECTED_STATUS
         account_application.update(status: data.status)
         handle_rejection
@@ -50,14 +54,16 @@ module AccountApplications
     end
 
     def handle_rejection
-      # if this is running "silently" from the user perspective, alert SRE
+      # if this is running "silently" from the user perspective, alert CX
       if account_application.skip_notifications?
-        Canary::Escalations::Sre.notify(
-          "AccountApplication #{
-            account_application.id
-          } rejected (user notifications are skipped)",
-          { account_application_id: account_application.id }
+        Canary::Escalations::Email.notify(
+          issue_type: 'account application rejected',
+          severity: :low,
+          to: 'brett@askzeta.com',
+          message:
+            "An account application was rejected for users #{account_application.users.map(&:email).to_sentence}"
         )
+        account_application.update(cx_notified_at: Time.current)
       else
         account_application.users.map do |u|
           event_already_exists =
@@ -74,6 +80,9 @@ module AccountApplications
               id: account_application.id
             }
           )
+        end
+        unless account_application.final_decisioned_at
+          account_application.update(final_decisioned_at: Time.current)
         end
       end
     end
@@ -94,19 +103,18 @@ module AccountApplications
         end
       end
 
-      # if this is running "silently" from the user perspective, alert SRE
-      if account_application.skip_notifications?
-        # Canary::Escalations::Sre.notify(
-        #   "AccountApplication #{
-        #     account_application.id
-        #   } in manual review (user notifications are skipped)",
-        #   { account_application_id: account_application.id }
-        # )
+      # if this is running "silently" from the user perspective, alert CX
+      if account_application.skip_notifications? &&
+           !account_application.cx_notified_at
+        Canary::Escalations::Email.notify(
+          issue_type: 'account application manual review',
+          severity: :low,
+          to: 'brett@askzeta.com',
+          message:
+            "An account application is in manual review for users #{account_application.users.map(&:email).to_sentence}"
+        )
+        account_application.update(cx_notified_at: Time.current)
       end
-
-      UpdaterJob
-        .set(wait_until: 1.hour.from_now)
-        .perform_later(id: account_application.id)
     end
 
     def handle_approved
@@ -129,8 +137,17 @@ module AccountApplications
 
       account_application.update(account_id: account.id)
       account_application.users.map do |user|
+        Fraud::SubmitOnboardingDataJob.perform_later(user_id: user.id)
         Accounts::OwnerAssigner.new(account: account, user: user).process
       end
+
+      account
+        .bank
+        .active_features
+        .each do |feature|
+          Accounts::FeatureGate::Updater.new(account: account, feature: feature)
+            .process
+        end
 
       account.issue_cards if account_application.automatically_issue_cards?
       account.issue_virtual_cards
@@ -149,9 +166,13 @@ module AccountApplications
         end
       end
 
-      # This must be done last to not prematurely advance approval signals
-      account_application.update(status: Treasury::Utils::APPROVED_STATUS)
+      params = { status: Treasury::Utils::APPROVED_STATUS }
+      unless account_application.final_decisioned_at
+        params[:final_decisioned_at] = Time.current
+      end
 
+      # This must be done last to not prematurely advance approval signals
+      account_application.update(params)
       account
     end
 

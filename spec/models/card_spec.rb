@@ -11,6 +11,7 @@
 #  fulfillment_status   :string
 #  last_four            :string           not null
 #  last_transaction_at  :datetime
+#  locked_by_account_at :datetime
 #  modality             :string           default("physical"), not null
 #  name                 :string
 #  pin_is_set           :boolean          default(FALSE), not null
@@ -41,7 +42,7 @@
 require 'rails_helper'
 
 RSpec.describe Card, type: :model do
-  let(:account) { create(:account, :fbo) }
+  let(:account) { create(:account) }
   let(:card) { create(:card, account: account, bank_client: 'fbo') }
 
   describe '#generate_limit_restriction' do

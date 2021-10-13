@@ -41,7 +41,12 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
     it_behaves_like 'an activity that creates a push notification' do
       let(:body) { 'Get excited! We’re preparing your Zeta cards now.' }
       let(:meta) do
-        { :alert_id => alert.id, :grouping => 'overview', 'id' => account.id }
+        {
+          :alert_id => alert.id,
+          :grouping => 'overview',
+          'id' => account.id,
+          :team_id => user_team.id
+        }
       end
       let(:no_rollup) { true }
       let(:priority) { nil }
@@ -69,7 +74,12 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
     it_behaves_like 'an activity that creates a push notification' do
       let(:body) { 'Get excited! We’re preparing your Zeta cards now.' }
       let(:meta) do
-        { :alert_id => alert.id, :grouping => 'overview', 'id' => account.id }
+        {
+          :alert_id => alert.id,
+          :grouping => 'overview',
+          'id' => account.id,
+          :team_id => user_team.id
+        }
       end
       let(:no_rollup) { true }
       let(:priority) { nil }
@@ -77,7 +87,7 @@ RSpec.describe Activity::Accounts::CardOnItsWay do
   end
 
   context 'fbo account' do
-    let!(:account) { create(:account, :fbo) }
+    let!(:account) { create(:account) }
     let(:user) { account.users.first }
     let(:event) do
       ActivityEvent.new(

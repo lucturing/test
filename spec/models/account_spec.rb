@@ -15,6 +15,7 @@
 #  closer_type                    :string
 #  closure_reason                 :string
 #  demo                           :boolean          default(FALSE), not null
+#  enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at           :datetime
 #  first_ach_deposit_available_at :datetime
 #  first_ach_deposit_posted_at    :datetime
@@ -28,6 +29,7 @@
 #  last_current_balance           :integer          default(0), not null
 #  last_transaction_posted_at     :datetime
 #  last_updated_at                :datetime
+#  lock_type                      :string
 #  mask                           :integer
 #  name                           :string
 #  nickname                       :string           default("Available to Spend"), not null
@@ -40,6 +42,7 @@
 #  tp_locked                      :boolean
 #  tp_type                        :string
 #  virtual_cards_issued_at        :datetime
+#  zeta_locked_at                 :datetime
 #  created_at                     :datetime
 #  updated_at                     :datetime
 #  account_application_id         :integer          not null
@@ -61,8 +64,10 @@
 #  index_accounts_on_first_debited_at        (first_debited_at)
 #  index_accounts_on_first_transaction_at    (first_transaction_at)
 #  index_accounts_on_last_updated_at         (last_updated_at)
+#  index_accounts_on_lock_type               (lock_type)
 #  index_accounts_on_risk_score              (risk_score)
 #  index_accounts_on_tp_id                   (tp_id) UNIQUE
+#  index_accounts_on_zeta_locked_at          (zeta_locked_at)
 #
 
 require 'rails_helper'
@@ -77,6 +82,70 @@ RSpec.describe Account, type: :model do
   it_behaves_like 'a migratable model' do
     let(:first_record) { create(:account) }
     let(:second_record) { create(:account) }
+  end
+
+  describe '#features' do
+    it 'defaults to an empty array' do
+      expect(build(:account, :without_features).features).to eq []
+    end
+
+    context 'when account has no enabled bank features' do
+      let(:account) { create(:account, :without_features, bank: bank) }
+
+      context 'when bank has no active features' do
+        let(:bank) do
+          create :bank,
+                 physical_cards: false,
+                 virtual_cards: false,
+                 wires: false,
+                 mrdc: false,
+                 billpay_check: false,
+                 billpay_ach: false
+        end
+        it 'is empty' do
+          expect(account.features).to eq []
+        end
+      end
+
+      context 'when bank has some active features' do
+        let(:bank) do
+          create :bank,
+                 physical_cards: true,
+                 virtual_cards: false,
+                 wires: true,
+                 mrdc: false,
+                 billpay_check: true,
+                 billpay_ach: false
+        end
+
+        it 'is empty' do
+          expect(account.features).to eq []
+        end
+      end
+    end
+
+    context 'when account has enabled bank features' do
+      let(:account) do
+        create(
+          :account,
+          bank: bank,
+          enabled_bank_features: %i[physical_cards mrdc wires]
+        )
+      end
+      let(:bank) do
+        create :bank,
+               physical_cards: true,
+               virtual_cards: true,
+               wires: false,
+               mrdc: true,
+               billpay_check: true,
+               billpay_ach: false
+      end
+
+      it 'contains only features enabled for for the account & the bank' do
+        expect(account.features).to eq %i[physical_cards mrdc]
+      end
+    end
   end
 
   describe '#create_internal_counterparty', :include_vault_client do

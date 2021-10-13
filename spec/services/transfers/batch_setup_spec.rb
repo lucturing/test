@@ -6,7 +6,7 @@ RSpec.describe Transfers::BatchSetup do
   let(:goal) { create(:goal, creator: user, account: account) }
   let(:cp) { create(:counterparty, account: account, creator: user) }
 
-  describe '.enqueue_sameday_batch' do
+  describe '#enqueue_sameday_batch' do
     let(:wire_cp) { create(:counterparty, :wire, creator: user) }
 
     let!(:already_processed) do
@@ -83,10 +83,15 @@ RSpec.describe Transfers::BatchSetup do
 
     it 'includes unprocessed uncanceled sameday or wire xfers where process_on is today or earlier and puts them in a batch' do
       expect(BatchTrackers::ProcessorJob).to receive(:perform_later)
-      expect { described_class.enqueue_sameday_batch }.to change(
+      expect { described_class.new.enqueue_sameday_batch }.to change(
         BatchTracker,
         :count
-      ).by(1)
+      ).by(2)
+      run_record = BatchTracker.where(account: nil).first
+      expect(run_record.batch_type).to eq 'sameday_transfers'
+      expect(run_record.notes).to_not be_nil
+      expect(run_record.schedule_date).to eq Date.current
+
       batch = BatchTracker.last
       expect(batch).to have_attributes(
         batch_type: 'sameday_transfers',
@@ -101,7 +106,7 @@ RSpec.describe Transfers::BatchSetup do
     end
   end
 
-  describe '.enqueue_status_checks' do
+  describe '#enqueue_status_checks' do
     let(:external_xfer) do
       create(
         :transfer,
@@ -126,7 +131,7 @@ RSpec.describe Transfers::BatchSetup do
       expect(xfer.persisted?).to eq true
       expect(xfer.processed_at).to eq nil
       expect(Transfers::UpdaterJob).to_not receive(:perform_later)
-      described_class.enqueue_status_checks
+      described_class.new.enqueue_status_checks
     end
 
     it 'doesnt enqueue a job for an processed book transfer' do
@@ -142,14 +147,14 @@ RSpec.describe Transfers::BatchSetup do
         )
       expect(xfer.persisted?).to eq true
       expect(Transfers::UpdaterJob).to_not receive(:perform_later)
-      described_class.enqueue_status_checks
+      described_class.new.enqueue_status_checks
     end
 
     it 'doesnt enqueue a job for an unprocessed external transfer' do
       external_xfer.update(processed_at: nil, status: 'hold')
       expect(external_xfer.persisted?).to eq true
       expect(Transfers::UpdaterJob).to_not receive(:perform_later)
-      described_class.enqueue_status_checks
+      described_class.new.enqueue_status_checks
     end
 
     it 'enqueues a job for a processing external transfer' do
@@ -158,14 +163,14 @@ RSpec.describe Transfers::BatchSetup do
       expect(Transfers::UpdaterJob).to receive(:perform_later).with(
         transfer_id: external_xfer.id
       )
-      described_class.enqueue_status_checks
+      described_class.new.enqueue_status_checks
     end
 
     it 'doesnt enqueue a job for an sent external transfer from 11 days ago' do
       external_xfer.update(processed_at: 11.days.ago)
       expect(external_xfer.persisted?).to eq true
       expect(Transfers::UpdaterJob).to receive(:perform_later)
-      described_class.enqueue_status_checks
+      described_class.new.enqueue_status_checks
     end
 
     it 'enqueues a job for an sent external transfer from 9 days ago' do
@@ -174,21 +179,21 @@ RSpec.describe Transfers::BatchSetup do
       expect(Transfers::UpdaterJob).to receive(:perform_later).with(
         transfer_id: external_xfer.id
       )
-      described_class.enqueue_status_checks
+      described_class.new.enqueue_status_checks
     end
 
     it 'doesnt enqueue a job for an canceled external transfer from 10 days ago' do
       external_xfer.update(status: 'canceled')
       expect(external_xfer.persisted?).to eq true
       expect(Transfers::UpdaterJob).to_not receive(:perform_later)
-      described_class.enqueue_status_checks
+      described_class.new.enqueue_status_checks
     end
 
     it 'doesnt enqueue a job for a returned external transfer from 10 days ago' do
       external_xfer.update(status: 'returned')
       expect(external_xfer.persisted?).to eq true
       expect(Transfers::UpdaterJob).to_not receive(:perform_later)
-      described_class.enqueue_status_checks
+      described_class.new.enqueue_status_checks
     end
   end
 end

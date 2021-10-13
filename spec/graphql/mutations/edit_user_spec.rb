@@ -477,10 +477,6 @@ describe Mutations::EditUser do
           state: 'CA',
           zipcode: '94350',
           date_of_birth: Date.current.to_s,
-          occupation: 'dev',
-          source_of_income: 'paycheck',
-          individual_annual_income: '10,000',
-          pay_frequency: 'bi-weekly',
           ssn: '111-11-1111'
         )
 
@@ -491,10 +487,6 @@ describe Mutations::EditUser do
           state: nil,
           zipcode: nil,
           date_of_birth: nil,
-          occupation: nil,
-          source_of_income: nil,
-          individual_annual_income: nil,
-          pay_frequency: nil,
           ssn: nil
         }
 
@@ -508,6 +500,26 @@ describe Mutations::EditUser do
       end
 
       context 'address verification' do
+        it 'returns an error if the city is too long' do
+          expect(
+            subject.resolve(
+              args.merge(
+                for_fbo_opt_in: false,
+                city: 'this is one long city that is longer than the limit'
+              )
+            )
+          ).to eq OpenStruct.new(
+               user: user,
+               errors: [
+                 {
+                   path: %w[attributes city],
+                   message:
+                     'City names must be 18 characters or less. Please use the shortened version.'
+                 }
+               ]
+             )
+        end
+
         it 'doesnt try to verify if all address fields are not present' do
           expect(Address::Verifier).to_not receive(:new)
           expect(subject).to receive(:args_includes_address?).and_return false

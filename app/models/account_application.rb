@@ -8,8 +8,10 @@
 #  bank_client               :string           default("miser"), not null
 #  cx_notified_at            :datetime
 #  demo                      :boolean          default(FALSE), not null
+#  final_decisioned_at       :datetime
 #  idempotency_key           :string           not null
 #  kyc_status                :jsonb            not null
+#  original_status           :string
 #  person_application_ids    :text             default([]), not null, is an Array
 #  product                   :string           not null
 #  response                  :string
@@ -31,6 +33,7 @@
 #  index_account_applications_on_archived_at             (archived_at)
 #  index_account_applications_on_demo                    (demo)
 #  index_account_applications_on_idempotency_key         (idempotency_key) UNIQUE
+#  index_account_applications_on_original_status         (original_status)
 #  index_account_applications_on_person_application_ids  (person_application_ids) USING gin
 #  index_account_applications_on_product                 (product)
 #  index_account_applications_on_status                  (status)

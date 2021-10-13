@@ -3,8 +3,15 @@ require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Counterparties::Unlinked do
   let!(:user) { create(:user) }
+  let(:account) { create(:account, team: create(:team)) }
   let(:counterparty) do
-    create(:counterparty, creator: user, name: 'Awesome', linked: false)
+    create(
+      :counterparty,
+      creator: user,
+      name: 'Awesome',
+      linked: false,
+      account: account
+    )
   end
   let(:event) do
     ActivityEvent.new(
@@ -36,7 +43,11 @@ RSpec.describe Activity::Counterparties::Unlinked do
       let(:title) { '⚠️ Alert: Your Awesome account is unlinked.' }
       let(:body) { 'Tap for more details' }
       let(:meta) do
-        event.meta.merge(alert_id: alert.id, grouping: 'counterparties')
+        event.meta.merge(
+          alert_id: alert.id,
+          grouping: 'counterparties',
+          team_id: account.team.id
+        )
       end
       let(:priority) { 'high' }
       let(:no_rollup) { true }

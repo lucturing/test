@@ -121,6 +121,7 @@ class User < ApplicationRecord
   has_many :user_complaints
   has_many :cx_complaints, through: :user_complaints
   has_many :payment_digests
+  has_many :risk_datum, as: :source
 
   %i[
     first_name
@@ -131,6 +132,7 @@ class User < ApplicationRecord
     events
     analytics_events
     temporary_auth_token
+    universal_id
   ].map { |a| delegate a, to: :pfm_user, allow_nil: true }
 
   after_create :initialize_identity

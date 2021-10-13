@@ -5,9 +5,7 @@ RSpec.describe Transfers::Handlers::InternalAch, :include_vault_client do
   let(:from) do
     create(:account, :miser, name: 'DDA', tp_id: 'acct_1', owners: [user])
   end
-  let(:to) do
-    create(:account, :fbo, name: 'FBO', tp_id: 'acct_2', owners: [user])
-  end
+  let(:to) { create(:account, name: 'FBO', tp_id: 'acct_2', owners: [user]) }
 
   let(:xfer) do
     create(

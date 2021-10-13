@@ -47,7 +47,7 @@ class Admin < ApplicationRecord
 
   {
     kevin: 'kevin@askzeta.com',
-    onex: 'onex@askzeta.com',
+    emily: 'emily@askzeta.com',
     aditi: 'aditi@askzeta.com',
     jess: 'jessica@askzeta.com'
   }.map do |m, e|

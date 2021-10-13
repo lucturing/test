@@ -77,6 +77,7 @@ module Maintenance
       Metrics::CaptureJob.perform_later
       Trackers::ProfileSyncJob.perform_later
       Kyc::UpserterJob.perform_later(from: 6.hours.ago.beginning_of_hour.to_s)
+      AccountApplications::UpdaterJob.perform_later
       true
     end
 
@@ -112,13 +113,20 @@ module Maintenance
       Reports::MonthlyFeeJob.perform_later if p_time.day == FEE_REPORT_DAY
       Users::DirectDepositReminderJob.perform_later
       Users::FboDirectDepositReminderJob.perform_later
-      Users::HoldPeriodChangedJob.perform_later
       Transfers::DepositNotifierJob.perform_later
       Accounts::FundAccountJob.perform_later
+      Banks::FeatureGateUpdaterJob.perform_later
       if ENV.fetch('AUTOCREATE_FBO_ACCOUNTS_FOR_OPT_IN', false) == 'true'
         FboMigration::AccountCreatorJob.perform_later
       end
       Accounts::RiskUpdaterJob.perform_later
+      if ENV['SARDINE_COUNTERPARTY_SYNC_ENABLED'] == 'true'
+        Fraud::CounterpartySyncJob.perform_later
+      end
+      if ENV['SARDINE_USER_SYNC_ENABLED'] == 'true'
+        Fraud::SubmitOnboardingDataJob.perform_later
+      end
+      Fraud::ScreeningSyncJob.perform_later
       canary_daily
       true
     end

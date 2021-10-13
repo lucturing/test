@@ -40,7 +40,12 @@ module Activity
           title: title,
           body: 'Tap for more details',
           event: event,
-          meta: meta.merge(grouping: 'check_deposit', alert_id: alert.id),
+          meta:
+            meta.merge(
+              grouping: 'check_deposit',
+              alert_id: alert.id,
+              team_id: deposit&.account&.team&.id
+            ),
           no_rollup: true,
           priority: 'high'
         ).create

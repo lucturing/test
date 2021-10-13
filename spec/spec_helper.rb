@@ -47,3 +47,21 @@ RSpec.configure do |config|
   # as the one that triggered the failure.
   Kernel.srand config.seed
 end
+
+RSpec::Matchers.define :be_a_valid_uuid do
+  match do |string|
+    string.match? /\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i
+  end
+
+  failure_message do |string|
+    "expected #{string} to be a valid UUID, but it is invalid"
+  end
+
+  failure_message_when_negated do |string|
+    "expected #{string} not to be a valid UUID, but it is valid"
+  end
+
+  description { 'a valid v4 UUID' }
+end
+
+RSpec::Matchers.alias_matcher :a_valid_uuid, :be_a_valid_uuid

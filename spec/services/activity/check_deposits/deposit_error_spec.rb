@@ -52,7 +52,11 @@ RSpec.describe Activity::CheckDeposits::DepositError do
         let(:title) { '⚠️ Action Required' }
         let(:body) { 'Your check image had an error' }
         let(:meta) do
-          event.meta.merge(alert_id: alert.id, grouping: 'check_deposit')
+          event.meta.merge(
+            alert_id: alert.id,
+            grouping: 'check_deposit',
+            team_id: user_team.id
+          )
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }

@@ -3,15 +3,23 @@ module Activity
     class NegativeBalanceTriggered < Activity::Base
       EVENT = 'negative_balance_triggered'
 
+      def account
+        user.accounts.find_by(id: meta['id'])
+      end
+
       def process
-        user.goals.select { |g| g.balance_in_cents > 0 }.map do |goal|
-          goal.ledger_items.create!(
-            credit_amount_in_cents: 0,
-            debit_amount_in_cents: goal.balance_in_cents.abs,
-            ending_balance_in_cents: 0,
-            source: activity_event
-          )
-        end
+        return unless account
+        account
+          .goals
+          .select { |g| g.balance_in_cents > 0 }
+          .map do |goal|
+            goal.ledger_items.create!(
+              credit_amount_in_cents: 0,
+              debit_amount_in_cents: goal.balance_in_cents.abs,
+              ending_balance_in_cents: 0,
+              source: activity_event
+            )
+          end
       end
 
       def process_async

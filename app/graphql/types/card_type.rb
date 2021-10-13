@@ -5,7 +5,7 @@ module Types
     field :id, ID, null: true
     field :account, Types::AccountType, null: true
     field :account_id, ID, null: true
-    field :activated_at, GraphQL::Types::ISO8601Date, null: true
+    field :activated_at, GraphQL::Types::ISO8601DateTime, null: true
     field :bank_client, String, null: true
     field :card_product_id, ID, null: true
     field :color,
@@ -22,6 +22,7 @@ module Types
     field :status, String, null: true
     field :terminated_at, GraphQL::Types::ISO8601Date, null: true
     field :termination_reason, String, null: true
+    field :tp_id, String, null: true
     field :user, Types::UserType, null: true
   end
 end

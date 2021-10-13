@@ -29,7 +29,12 @@ module Activity
             body: push_body,
             event: EVENT,
             no_rollup: true,
-            meta: meta.merge(grouping: 'overview', alert_id: alert.id)
+            meta:
+              meta.merge(
+                grouping: 'overview',
+                alert_id: alert.id,
+                team_id: account&.team&.id
+              )
           ).create
         end
 

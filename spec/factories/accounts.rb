@@ -15,6 +15,7 @@
 #  closer_type                    :string
 #  closure_reason                 :string
 #  demo                           :boolean          default(FALSE), not null
+#  enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at           :datetime
 #  first_ach_deposit_available_at :datetime
 #  first_ach_deposit_posted_at    :datetime
@@ -28,6 +29,7 @@
 #  last_current_balance           :integer          default(0), not null
 #  last_transaction_posted_at     :datetime
 #  last_updated_at                :datetime
+#  lock_type                      :string
 #  mask                           :integer
 #  name                           :string
 #  nickname                       :string           default("Available to Spend"), not null
@@ -40,6 +42,7 @@
 #  tp_locked                      :boolean
 #  tp_type                        :string
 #  virtual_cards_issued_at        :datetime
+#  zeta_locked_at                 :datetime
 #  created_at                     :datetime
 #  updated_at                     :datetime
 #  account_application_id         :integer          not null
@@ -61,8 +64,10 @@
 #  index_accounts_on_first_debited_at        (first_debited_at)
 #  index_accounts_on_first_transaction_at    (first_transaction_at)
 #  index_accounts_on_last_updated_at         (last_updated_at)
+#  index_accounts_on_lock_type               (lock_type)
 #  index_accounts_on_risk_score              (risk_score)
 #  index_accounts_on_tp_id                   (tp_id) UNIQUE
+#  index_accounts_on_zeta_locked_at          (zeta_locked_at)
 #
 
 FactoryBot.define do
@@ -101,6 +106,8 @@ FactoryBot.define do
       end
     end
 
+    enabled_bank_features { bank.active_features }
+
     after(:build) do |a, e|
       owners =
         if e.owners.present?
@@ -130,6 +137,10 @@ FactoryBot.define do
           ).process
         end
       a.reload
+    end
+
+    trait :without_features do
+      enabled_bank_features { [] }
     end
 
     trait :with_limits do
@@ -169,9 +180,6 @@ FactoryBot.define do
           end
         end
       end
-    end
-
-    trait :fbo do
     end
   end
 end

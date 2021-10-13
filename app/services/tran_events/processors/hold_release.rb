@@ -12,6 +12,8 @@ module TranEvents
         @tx = Tran.find_by(external_trace_id: tran_event.trace_id)
 
         if tx && tx.persisted?
+          tx.update(pending: false)
+
           tran_event.update(processed_at: Time.current, tran: tx)
         end
 

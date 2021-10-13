@@ -86,34 +86,41 @@ module Rules
       return unless goal && goal.active?
       li = nil
 
-      if tx.amount_in_cents < 0
-        return false if tx.amount_in_cents.abs > goal.balance_in_cents
-        li =
-          goal.ledger_items.create(
-            source: tx,
-            credit_amount_in_cents: 0,
-            debit_amount_in_cents: tx.amount_in_cents.abs,
-            ending_balance_in_cents:
-              goal.reload.balance_in_cents - tx.amount_in_cents.abs
-          )
-      else
-        li =
-          goal.ledger_items.create(
-            source: tx,
-            credit_amount_in_cents: tx.amount_in_cents.abs,
-            debit_amount_in_cents: 0,
-            ending_balance_in_cents:
-              goal.reload.balance_in_cents + tx.amount_in_cents.abs
-          )
-      end
-      if li.persisted?
-        tx.update(
-          goal_id: goal.id,
-          applied_rule_ids:
-            (tx.applied_rule_ids.map(&:to_i) + [rule.id]).uniq.compact
-        )
-      else
-        false
+      ActiveRecord::Base.transaction do
+        if tx.amount_in_cents < 0
+          return false if tx.amount_in_cents.abs > goal.balance_in_cents
+          li =
+            goal.ledger_items.create(
+              source: tx,
+              credit_amount_in_cents: 0,
+              debit_amount_in_cents: tx.amount_in_cents.abs,
+              ending_balance_in_cents:
+                goal.reload.balance_in_cents - tx.amount_in_cents.abs
+            )
+        else
+          li =
+            goal.ledger_items.create(
+              source: tx,
+              credit_amount_in_cents: tx.amount_in_cents.abs,
+              debit_amount_in_cents: 0,
+              ending_balance_in_cents:
+                goal.reload.balance_in_cents + tx.amount_in_cents.abs
+            )
+        end
+
+        if li.persisted?
+          begin
+            tx.update(
+              goal_id: goal.id,
+              applied_rule_ids:
+                (tx.applied_rule_ids.map(&:to_i) + [rule.id]).uniq.compact
+            )
+          rescue ActiveRecord::RecordNotUnique
+            li.destroy
+          end
+        else
+          false
+        end
       end
     end
   end

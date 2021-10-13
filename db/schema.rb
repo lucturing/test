@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_04_200118) do
+ActiveRecord::Schema.define(version: 2021_10_13_181830) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -48,10 +48,13 @@ ActiveRecord::Schema.define(version: 2021_10_04_200118) do
     t.boolean "skip_notifications", default: false
     t.boolean "automatically_issue_cards", default: false, null: false
     t.datetime "cx_notified_at"
+    t.string "original_status"
+    t.datetime "final_decisioned_at"
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
     t.index ["idempotency_key"], name: "index_account_applications_on_idempotency_key", unique: true
+    t.index ["original_status"], name: "index_account_applications_on_original_status"
     t.index ["person_application_ids"], name: "index_account_applications_on_person_application_ids", using: :gin
     t.index ["product"], name: "index_account_applications_on_product"
     t.index ["status"], name: "index_account_applications_on_status"
@@ -124,6 +127,9 @@ ActiveRecord::Schema.define(version: 2021_10_04_200118) do
     t.integer "funding_transfer_id"
     t.boolean "funding_transfer_completed", default: false
     t.boolean "risk_score_admin_override", default: false, null: false
+    t.text "enabled_bank_features", default: [], null: false, array: true
+    t.datetime "zeta_locked_at"
+    t.string "lock_type"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -134,8 +140,10 @@ ActiveRecord::Schema.define(version: 2021_10_04_200118) do
     t.index ["first_debited_at"], name: "index_accounts_on_first_debited_at"
     t.index ["first_transaction_at"], name: "index_accounts_on_first_transaction_at"
     t.index ["last_updated_at"], name: "index_accounts_on_last_updated_at"
+    t.index ["lock_type"], name: "index_accounts_on_lock_type"
     t.index ["risk_score"], name: "index_accounts_on_risk_score"
     t.index ["tp_id"], name: "index_accounts_on_tp_id", unique: true
+    t.index ["zeta_locked_at"], name: "index_accounts_on_zeta_locked_at"
   end
 
   create_table "activity_events", force: :cascade do |t|
@@ -577,6 +585,7 @@ ActiveRecord::Schema.define(version: 2021_10_04_200118) do
     t.string "color"
     t.string "modality", default: "physical", null: false
     t.string "name"
+    t.datetime "locked_by_account_at"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"
@@ -684,6 +693,8 @@ ActiveRecord::Schema.define(version: 2021_10_04_200118) do
     t.string "asset_key"
     t.string "asset_type"
     t.string "format", default: "text", null: false
+    t.integer "asset_deleted_by_id"
+    t.datetime "asset_deleted_at"
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
     t.index ["creator_type", "creator_id"], name: "index_comments_on_creator_type_and_creator_id"
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"
@@ -1477,16 +1488,6 @@ ActiveRecord::Schema.define(version: 2021_10_04_200118) do
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "generation_date"
     t.index ["generation_date"], name: "index_reports_on_generation_date"
-  end
-
-  create_table "risk_assessments", force: :cascade do |t|
-    t.integer "nsf_score"
-    t.text "reason_codes", default: [], array: true
-    t.string "reason"
-    t.bigint "transfer_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
-    t.index ["transfer_id"], name: "index_risk_assessments_on_transfer_id"
   end
 
   create_table "risk_data", force: :cascade do |t|

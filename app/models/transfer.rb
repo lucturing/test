@@ -71,6 +71,7 @@ class Transfer < ApplicationRecord
   SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
   DEFAULT_SERVICE = 'standard'
   SAMEDAY_SERVICE = 'sameday'
+  ON_DEMAND_SERVICE = 'on-demand'
   SERVICES = [DEFAULT_SERVICE, SAMEDAY_SERVICE]
 
   DEFAULT_SEC_CODE = 'web'
@@ -86,6 +87,7 @@ class Transfer < ApplicationRecord
   belongs_to :batch_tracker, optional: true
 
   has_many :trans
+  has_many :risk_datum, as: :source
   has_many :pending_disbursements, as: :source
   has_many :prediction_items, as: :source, dependent: :destroy
   has_many :internal_adjustments, as: :source
@@ -118,6 +120,7 @@ class Transfer < ApplicationRecord
   before_create :estimate_completion
   before_save :set_idempotency_key
   before_save :disallow_bypass_ach_limit, unless: :internal_ach?
+  before_commit :set_wire_service
   after_create :ensure_disbursements
   after_create :notify_creator_partner
   after_create :run_predictions
@@ -129,6 +132,10 @@ class Transfer < ApplicationRecord
       .or(Transfer.where(from_type: 'Counterparty', to: account.goals))
       .where(status: %w[pending sent])
       .where('completion_estimate > ?', Date.current)
+  end
+
+  def set_wire_service
+    self.service = ON_DEMAND_SERVICE if wire?
   end
 
   def from_internal_adjustment?

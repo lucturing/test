@@ -30,7 +30,7 @@ describe Resolvers::Admin::Cards do
           described_class
             .new(object: nil, context: {}, field: nil)
             .resolve(user_id: user.id)
-        )
+        ).to eq nil
       end
     end
 

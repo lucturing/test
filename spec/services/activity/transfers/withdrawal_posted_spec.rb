@@ -2,7 +2,7 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Transfers::WithdrawalPosted do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, team: create(:team)) }
   let!(:user) { account.users.first }
   let!(:transfer) do
     create :transfer,
@@ -37,16 +37,25 @@ RSpec.describe Activity::Transfers::WithdrawalPosted do
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { 'Withdrawal from Available to Spend' }
       let(:body) { "-$10.00 \nNov 8th" }
-      let(:meta) { event.meta.merge(grouping: 'transfers') }
+      let(:meta) do
+        event.meta.merge(
+          grouping: 'transfers',
+          team_id: transfer.account.team.id
+        )
+      end
       let(:no_rollup) { true }
     end
 
     context 'when from a goal' do
-      let(:from) { create :goal, creator: user, nickname: 'Vacation' }
+      let(:from) do
+        create :goal, creator: user, nickname: 'Vacation', account: account
+      end
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { 'Withdrawal from Vacation' }
         let(:body) { "-$10.00 \nNov 8th" }
-        let(:meta) { event.meta.merge(grouping: 'transfers') }
+        let(:meta) do
+          event.meta.merge(grouping: 'transfers', team_id: account.team.id)
+        end
         let(:no_rollup) { true }
       end
     end
