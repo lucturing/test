@@ -61,19 +61,17 @@ module Accounts
         .cards
         .activated
         .map do |card|
-          cards.map do |card|
-            Cards::Updater
-              .new(card: card, user: card.user)
-              .update_status(new_status: 'suspended', skip_notification: true)
-            card.update(locked_by_account_at: Time.current)
+          Cards::Updater
+            .new(card: card, user: card.user)
+            .update_status(new_status: 'suspended', skip_notification: true)
+          card.update(locked_by_account_at: Time.current)
 
-            SystemLog.create(
-              context: 'warn',
-              event: 'card_suspended',
-              message: 'Card suspended from account lock',
-              object: card
-            )
-          end
+          SystemLog.create(
+            context: 'warn',
+            event: 'card_suspended',
+            message: 'Card suspended from account lock',
+            object: card
+          )
         end
     end
 
