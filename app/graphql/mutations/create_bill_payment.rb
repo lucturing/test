@@ -61,7 +61,7 @@ module Mutations
             errors: [
               error_response(
                 field,
-                "aSorry, we're having trouble scheduling this payment. If the problem persists, please reach out to your concierge."
+                "Sorry, we're having trouble scheduling this payment. If the problem persists, please reach out to your concierge."
               )
             ]
           )

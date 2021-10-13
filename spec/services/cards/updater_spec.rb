@@ -94,7 +94,8 @@ RSpec.describe Cards::Updater do
         expect(issuer).to receive(:issue_new_card).and_call_original
         expect(Cards::IssuanceRecorder).to receive(:new).with(
           user: user,
-          account: account
+          account: account,
+          card_product: nil
         ).and_return issuer
         expect {
           subject.terminate(reason: 'lost', issue_new_card: true)
@@ -118,7 +119,8 @@ RSpec.describe Cards::Updater do
                                               .new
         expect(Cards::IssuanceRecorder).to receive(:new).with(
           user: user,
-          account: account
+          account: account,
+          card_product: nil
         ).and_return issuer
         expect {
           subject.terminate(reason: 'lost', issue_new_card: true)
