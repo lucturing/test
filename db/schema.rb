@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_13_181830) do
+ActiveRecord::Schema.define(version: 2021_10_13_222628) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1723,6 +1723,7 @@ ActiveRecord::Schema.define(version: 2021_10_13_181830) do
     t.index ["direct_deposit"], name: "index_trans_on_direct_deposit"
     t.index ["display_date", "created_at"], name: "index_trans_on_display_date_and_created_at"
     t.index ["display_date"], name: "index_trans_on_display_date"
+    t.index ["external_trace_id"], name: "index_trans_on_external_trace_id", unique: true
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["parent_id"], name: "index_trans_on_parent_id"

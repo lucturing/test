@@ -1,0 +1,56 @@
+module Transactions
+  module Handlers
+    class Base
+      def log(msg, tx)
+        ErrorLog.create(
+          source: tx,
+          message: msg,
+          location: "#{self.class.name}#process"
+        )
+      end
+
+      def matched_card_event
+        @matched_card_event ||= CardEvent.find_by(trace_id: data.trace_id)
+      end
+
+      def matched_transfer
+        @matched_transfer ||=
+          if data.ach_id
+            Transfer.find_by(tp_id: data.ach_id)
+          elsif data.book_id
+            Transfer.find_by(tp_id: data.book_id)
+          elsif data.wire_id
+            Transfer.find_by(tp_id: data.wire_id)
+          else
+            nil
+          end
+      end
+
+      def matched_check
+        @matched_check ||=
+          data.check_id ? CheckDeposit.find_by(tp_id: data.check_id) : nil
+      end
+
+      def matched_bill_payment
+        @matched_bill_payment ||=
+          if data.billpay_payment_id
+            BillPayment.find_by(tp_id: data.billpay_payment_id)
+          else
+            nil
+          end
+      end
+
+      # don't match Transfers. They all get run through the Disburser, both
+      # direct and multi-disbursement which always spawns a child transaction
+      def goal
+        if matched_bill_payment && matched_bill_payment&.from.is_a?(Subaccount)
+          matched_bill_payment.from
+        elsif matched_check && matched_check.to.is_a?(Subaccount)
+          matched_check.to
+        else
+          nil
+        end
+      end
+    end
+  end
+end
