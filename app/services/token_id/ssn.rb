@@ -2,7 +2,6 @@ module TokenId
   class Ssn
     IDEMPOTENCY_ERROR = 'TokenAlreadyExists'
     DATA_ERROR = 'InvalidData'
-
     SYSTEM_IDEMPOTENCY_KEY = 'system-idempotency-key'
 
     class ApiFailure < StandardError
