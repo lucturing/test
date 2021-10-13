@@ -6,7 +6,9 @@ RSpec.describe Cards::SentReminderJob, type: :job do
   let(:user) { account.users.first }
   let(:cir) do
     CardIssueRecord.create(
-      user: user, account: account, idempotency_key: '1234'
+      user: user,
+      account: account,
+      idempotency_key: '1234'
     )
   end
 
@@ -23,16 +25,18 @@ RSpec.describe Cards::SentReminderJob, type: :job do
     expect(described_class.new.queue_name).to eq('low')
   end
 
-  it 'sends a reminder to each user who has a card issue record from 5 days ago' do
-    cir.update(processed_at: 5.days.ago)
+  it 'sends a reminder to each user who has a card issue record from 12 days ago' do
+    cir.update(processed_at: 12.days.ago)
     mail_obj = CardMailer.sent_reminder(user: user)
     expect(mail_obj).to receive(:deliver).exactly(1).times
-    expect(CardMailer).to receive(:sent_reminder).with(user: user).exactly(1)
+    expect(CardMailer).to receive(:sent_reminder)
+      .with(user: user)
+      .exactly(1)
       .times.and_return mail_obj
     perform
   end
 
-  it 'wont send a reminder if there are no 5 day old card issue record' do
+  it 'wont send a reminder if there are no 12 day old card issue record' do
     expect(CardMailer).to_not receive(:sent_reminder)
     perform
   end
