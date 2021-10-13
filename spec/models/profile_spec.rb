@@ -38,7 +38,9 @@
 require 'rails_helper'
 
 RSpec.describe Profile, type: :model do
-  let!(:user) { create(:user, profile: build(:profile)) }
+  let!(:user) do
+    create(:user, profile: build(:profile, skip_ssn_revocation: false))
+  end
   let!(:profile) { user.profile }
 
   it { should validate_presence_of(:user_id) }

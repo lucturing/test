@@ -37,6 +37,7 @@
 
 FactoryBot.define do
   factory :profile do
+    transient { skip_ssn_revocation { true } }
     date_of_birth { 10.years.ago }
     street_address_1 { Faker::Address.street_address }
     street_address_2 { Faker::Address.secondary_address }
@@ -47,6 +48,14 @@ FactoryBot.define do
     occupation { 'Software Developer' }
     source_of_income { 'Paycheck' }
     pay_frequency { 'semi-monthly' }
+
+    after(:build) do |profile, e|
+      if e.skip_ssn_revocation
+        class << profile
+          def release_last_ssn; end
+        end
+      end
+    end
   end
 
   factory :empty_profile do
