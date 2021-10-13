@@ -85,6 +85,33 @@ RSpec.describe Profile, type: :model do
         profile.update!(ssn_token: 'tkn_new_and_shiny')
       end
     end
+
+    context 'with an API error' do
+      it 'creates an error log' do
+        profile.ssn_token = 'tkn_lol'
+        profile.save
+        expect(TokenId::Ssn).to receive(:delete_idempotency)
+          .with(token: 'tkn_lol', idempotency_key: user.universal_id)
+          .and_raise(TokenId::Ssn::ApiFailure, 'No API for you.')
+
+        expect { profile.update!(ssn_token: 'tkn_new_and_shiny') }.to(
+          change { ErrorLog.last }
+            .from(nil)
+            .to(
+              an_object_having_attributes(
+                source: profile,
+                message: 'Could not release SSN token',
+                location: "#{described_class}#release_last_ssn",
+                data: {
+                  'old_token' => 'tkn_lol',
+                  'error_message' => 'No API for you.',
+                  'error_class' => 'TokenId::Ssn::ApiFailure'
+                }
+              )
+            )
+        )
+      end
+    end
   end
 
   describe '#decrypted_ssn' do

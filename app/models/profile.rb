@@ -108,10 +108,27 @@ class Profile < ApplicationRecord
       token: ssn_token_before_last_save,
       idempotency_key: user.universal_id
     )
-  rescue TokenId::Ssn::ApiFailure
-    TokenId::Ssn.delete_idempotency(
-      token: ssn_token_before_last_save,
-      idempotency_key: user.universal_id
+
+    SystemLog.create(
+      object: self,
+      context: 'info',
+      event: 'ssn_released',
+      message:
+        'Released idempotency restriction due to Profile#ssn_token update',
+      data: {
+        old_token: ssn_token_before_last_save
+      }
+    )
+  rescue TokenId::Ssn::TokenIdError => e
+    ErrorLog.create(
+      source: self,
+      message: 'Could not release SSN token',
+      location: "#{self.class}#release_last_ssn",
+      data: {
+        old_token: ssn_token_before_last_save,
+        error_class: e.class.name,
+        error_message: e.message
+      }
     )
   end
 end
