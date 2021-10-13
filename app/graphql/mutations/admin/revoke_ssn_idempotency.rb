@@ -31,6 +31,7 @@ module Mutations
           message:
             'Released idempotency restriction due to Profile#ssn_token update',
           data: {
+            automatic: false,
             ssn_last_4: ssn.last(4),
             admin_id: current_admin.id
           }

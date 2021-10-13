@@ -116,6 +116,7 @@ class Profile < ApplicationRecord
       message:
         'Released idempotency restriction due to Profile#ssn_token update',
       data: {
+        automatic: true,
         old_token: ssn_token_before_last_save
       }
     )
