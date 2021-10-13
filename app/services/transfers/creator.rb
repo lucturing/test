@@ -13,6 +13,7 @@ module Transfers
              :to_type,
              :amount_in_cents,
              :service,
+             :provider,
              :process_on,
              :process_now,
              to: :data
@@ -25,6 +26,7 @@ module Transfers
       @source_ownership_overrider = source_ownership_overrider
       @errors = []
       build_transfer
+      notify_slack_if_wire
       self
     end
 
@@ -108,6 +110,17 @@ module Transfers
         end
       end
       obj
+    end
+
+    def notify_slack_if_wire
+      return unless provider == 'wire'
+
+      SlackNotifier.send(
+        "User ##{user.id} has just created a wire on Account ##{@obj.account.id} https://jarvis.askzeta.com/wires/show?id=#{
+          @obj.id
+        }",
+        eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
+      )
     end
 
     def schedule_risk_assessment

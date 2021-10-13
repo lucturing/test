@@ -47,7 +47,7 @@ module Mutations
           )
         end
 
-        unless xfer.status == 'hold'
+        unless xfer.status == 'hold' || xfer.wire?
           return(
             OpenStruct.new(
               transfer: nil,
