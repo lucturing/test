@@ -12,9 +12,18 @@ module Resolvers
           return OpenStruct.new(transfers: ::Transfer.none, page_count: 1)
         end
 
+        statuses =
+          if filter == 'sent'
+            ['sent']
+          elsif filter == 'canceled'
+            ::Transfer::FAILED_STATUSES
+          elsif filter == 'pending'
+            ['pending', 'processing', 'hold', nil]
+          end
+
         wires =
-          if filter.present?
-            ::Transfer.where(provider: 'wire', status: filter)
+          if statuses.present?
+            ::Transfer.where(provider: 'wire', status: statuses)
           else
             ::Transfer.where(provider: 'wire')
           end
