@@ -32,7 +32,7 @@ describe Mutations::AttachAsset do
           type
         }
         parent {
-          id  
+          ... on Profile { id }
         }
         errors {
           path
