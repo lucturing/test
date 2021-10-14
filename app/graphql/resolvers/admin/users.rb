@@ -51,7 +51,9 @@ module Resolvers
             )
           elsif search.include?('aact_')
             # account application search
-            ::User.where(id: AccounApplication.find_by(tp_id: search)&.user_ids)
+            ::User.where(
+              id: AccountApplication.find_by(tp_id: search)&.user_ids
+            )
           else
             search_param = "%#{search}%"
             pfm_user_ids =
