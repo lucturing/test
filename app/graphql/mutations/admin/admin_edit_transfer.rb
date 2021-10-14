@@ -5,11 +5,12 @@ module Mutations
 
       argument :tran_id, ID, required: true
       argument :cancel_now, Boolean, required: true
+      argument :error_message, String, required: false
 
       field :errors, [Types::ErrorType], null: true
       field :transfer, Types::TransferType, null: true
 
-      def resolve(tran_id:, cancel_now:)
+      def resolve(tran_id:, cancel_now:, error_message: nil)
         unless current_admin
           return(
             OpenStruct.new(
@@ -20,7 +21,10 @@ module Mutations
 
         AdminLog.create(
           action: 'Mutations::Admin::AdminEditTransfer',
-          params: { id: tran_id, cancel_now: cancel_now },
+          params: {
+            id: tran_id,
+            cancel_now: cancel_now
+          },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser),
@@ -28,7 +32,11 @@ module Mutations
         )
         if cancel_now
           transfer = ::Transfer.find_by(id: tran_id)
-          transfer.cancel!(by_user: false)
+          if error_message.present?
+            transfer.cancel!(by_user: false)
+          else
+            transfer.cancel!(by_user: false, error_message: error_message)
+          end
         end
         OpenStruct.new(errors: [], transfer: transfer)
       end
