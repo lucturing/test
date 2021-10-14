@@ -13,13 +13,23 @@ module TranEvents
         return tx if tx
 
         @tx =
-          Transactions::Upserter.new(account: tran_event.account, data: data)
-            .process
+          begin
+            Transactions::Handlers::Creator.new(
+              data: data,
+              account: tran_event.account
+            ).process
+          rescue ActiveRecord::RecordNotUnique
+            return nil
+          end
 
-        if tx && tx.persisted?
-          tx.update(pending: true)
-          tran_event.update(processed_at: Time.current, tran: tx)
-        end
+        # If the Creator raises a RecordNotUnique exception, then the transaction
+        # has already been created (potentially from out-of-order events in
+        # the workflow) and bypassed this stage. Its data may have changed, and we dont want
+        # to revert it back to pending state as it may have already cleared.
+        return unless tx&.persisted?
+
+        tx.update(pending: true)
+        tran_event.update(processed_at: Time.current, tran: tx)
 
         tx
       end

@@ -63,6 +63,7 @@
 #  index_trans_on_direct_deposit               (direct_deposit)
 #  index_trans_on_display_date                 (display_date)
 #  index_trans_on_display_date_and_created_at  (display_date,created_at)
+#  index_trans_on_external_trace_id            (external_trace_id) UNIQUE
 #  index_trans_on_goal_id                      (goal_id)
 #  index_trans_on_occurred_at                  (occurred_at)
 #  index_trans_on_parent_id                    (parent_id)

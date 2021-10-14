@@ -29,20 +29,39 @@ module TranEvents
         end
 
         unless tx
-          ErrorLog.create(
-            source: tran_event,
-            location: "#{self.class}#process",
-            message: 'Could not handle clearance for TranEvent',
-            data: {
-              tran_event_id: tran_event&.id
-            }
-          )
-          return nil
+          # Some transactions have a trace id, but no holds and hold_release transactions
+          # that came before it. In this case, we create the transaction at this step and
+          # rely on unique index of Tran#external_trace_id to prevent duplicates. The
+          # data at this stage is its final form, and the previous stage processors need
+          # to know to not overwrite the tx information so as to preserve the final stage.
+          @tx =
+            begin
+              Transactions::Handlers::Creator.new(
+                data: data,
+                account: tran_event.account
+              ).process
+            rescue ActiveRecord::RecordNotUnique
+              return nil
+            end
+
+          unless tx
+            ErrorLog.create(
+              source: tran_event,
+              location: "#{self.class}#process",
+              message:
+                'Could not handle clearance for TranEvent - root tx doesnt exist',
+              data: {
+                tran_event_id: tran_event&.id
+              }
+            )
+            return nil
+          end
         end
 
         tx.update(
           tp_id: tran_event.external_id,
           tp_type: tran_event.external_type,
+          account_balance_in_cents: tran_event.account_balance_in_cents,
           pending: false
         )
 

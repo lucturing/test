@@ -120,7 +120,7 @@ RSpec.describe TranEvents::Upserter do
             TranEvents::Processors::HoldRelease
           ).to receive(:process).and_call_original
           expect(subject.process).to eq @existing_tran
-          expect(@existing_tran.reload.pending).to eq true
+          expect(@existing_tran.reload.pending).to eq false
         end
       end
 
