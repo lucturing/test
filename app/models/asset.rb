@@ -1,0 +1,32 @@
+# == Schema Information
+#
+# Table name: assets
+#
+#  id              :bigint           not null, primary key
+#  creator_type    :string
+#  deleted_at      :datetime
+#  deleted_by_type :string
+#  format          :string
+#  key             :string
+#  parent_type     :string
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  creator_id      :integer
+#  deleted_by_id   :integer
+#  parent_id       :integer
+#
+class Asset < ApplicationRecord
+  belongs_to :parent, polymorphic: true
+  belongs_to :creator, polymorphic: true
+  belongs_to :deleted_by, polymorphic: true, optional: true
+  enum format: { image: 'image' }
+
+  def url
+    return if key.blank? || deleted?
+    SecureFiles::UserUpload.proxy_download_url(file_key: key)
+  end
+
+  def deleted?
+    deleted_at.present?
+  end
+end

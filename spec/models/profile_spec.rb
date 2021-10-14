@@ -44,6 +44,7 @@ RSpec.describe Profile, type: :model do
   let!(:profile) { user.profile }
 
   it { should validate_presence_of(:user_id) }
+  it { should have_one(:avatar) }
 
   describe 'ssn_token change' do
     context 'on create' do

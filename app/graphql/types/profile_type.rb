@@ -15,6 +15,7 @@ module Types
       @object.date_of_birth&.iso8601
     end
 
+    field :avatar, Types::AssetType, null: true
     field :individual_annual_income, String, null: true
     field :legal_first_name, String, null: true
     field :occupation, String, null: true
