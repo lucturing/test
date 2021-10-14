@@ -43,15 +43,15 @@ module Resolvers
         if search.present?
           if search.include?('acct_')
             # account search
-            User.where(id: Account.find_by(tp_id: search)&.user_ids)
+            ::User.where(id: Account.find_by(tp_id: search)&.user_ids)
           elsif search.include?('psn_')
             # person search
-            User.where(
+            ::User.where(
               id: AccountOwnership.find_by(tp_owner_id: search)&.user_id
             )
           elsif search.include?('aact_')
             # account application search
-            User.where(id: AccounApplication.find_by(tp_id: search)&.user_ids)
+            ::User.where(id: AccounApplication.find_by(tp_id: search)&.user_ids)
           else
             search_param = "%#{search}%"
             pfm_user_ids =
