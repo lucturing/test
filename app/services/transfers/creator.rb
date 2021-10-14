@@ -48,6 +48,8 @@ module Transfers
       if @obj.zeta_ach?
         @obj.bypass_ach_limit = true
         @obj.service = Transfer::SAMEDAY_SERVICE
+      elsif @obj.wire?
+        @obj.service = Transfer::ON_DEMAND_SERVICE
       end
 
       adjust_process_on

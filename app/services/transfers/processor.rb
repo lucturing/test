@@ -109,6 +109,10 @@ module Transfers
     end
 
     def process(raise_errors: false)
+      if transfer.canceled_at? || transfer.status.in?(%w[canceled error sent])
+        return false
+      end
+
       if transfer.processed_at.present?
         if raise_errors
           raise Transfers::AlreadyProcessedError.new(
