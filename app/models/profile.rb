@@ -67,6 +67,25 @@ class Profile < ApplicationRecord
     self.citizenship = 'US'
   end
 
+  def editable?
+    if user.accounts.not_closed.blank? && user.person_applications.present?
+      return false
+    end
+
+    user
+      .accounts
+      .not_closed
+      .pluck(:bank_id)
+      .uniq
+      .all? do |bank_id|
+        user
+          .accounts
+          .not_closed
+          .where(bank_id: bank_id)
+          .minimum('accounts.created_at') < 30.days.ago
+      end
+  end
+
   def decrypted_ssn(decrypter:, reason: nil)
     log =
       DecryptionLog.new(

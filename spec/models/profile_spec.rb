@@ -115,6 +115,53 @@ RSpec.describe Profile, type: :model do
     end
   end
 
+  describe '#editable?' do
+    context 'when user has no accounts' do
+      it 'returns true' do
+        expect(profile.editable?).to be true
+      end
+    end
+
+    context 'when user has no accounts, but has applied' do
+      let!(:person_application) { create :person_application, user: user }
+
+      it 'returns false' do
+        expect(profile.editable?).to be false
+      end
+    end
+
+    context 'when all banks have at least one user account > 30 days old' do
+      let!(:accounts) do
+        [
+          create(:account, created_at: 31.days.ago, owners: [user]),
+          create(
+            :account,
+            created_at: 1.days.ago,
+            owners: [user, create(:user)]
+          ),
+          create(:account, :miser, created_at: 31.days.ago, owners: [user])
+        ]
+      end
+
+      it 'returns true' do
+        expect(profile.editable?).to be true
+      end
+    end
+
+    context 'when any banks have no user accounts > 30 days old' do
+      let!(:accounts) do
+        [
+          create(:account, created_at: 5.days.ago, owners: [user]),
+          create(:account, :miser, created_at: 31.days.ago, owners: [user])
+        ]
+      end
+
+      it 'returns false' do
+        expect(profile.editable?).to be false
+      end
+    end
+  end
+
   describe '#decrypted_ssn' do
     context 'no ssn is set' do
       it 'returns nil if no ssn is set' do

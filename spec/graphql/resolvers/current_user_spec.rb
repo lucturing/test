@@ -27,8 +27,7 @@ describe Resolvers::CurrentUser do
   describe 'integration' do
     let!(:team) { create :team, members: [user] }
     let(:query_type) { 'currentUser' }
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query currentUser {
           currentUser {
             id
@@ -63,6 +62,7 @@ describe Resolvers::CurrentUser do
               streetAddress1
               streetAddress2
               zipcode
+              editable
             }
             seenFtes
             teamName
@@ -80,10 +80,10 @@ describe Resolvers::CurrentUser do
           }
         }
       GRAPHQL
-    end
 
     context 'account type' do
       let(:response) { query(query_string, variables: {}, context: context) }
+      let(:profile) { user.profile }
 
       it 'should return the expected response' do
         user.update(preferences: { foo: 'bar' })
@@ -107,7 +107,19 @@ describe Resolvers::CurrentUser do
             'pendingRelationshipStatus' => user.pending_relationship_status,
             'phoneNumber' => user.phone_number,
             'preferences' => { foo: 'bar' }.to_json,
-            'profile' => TypeMutators::Profile.present(user.profile),
+            'profile' => {
+              'city' => profile.city,
+              'dateOfBirth' => profile.date_of_birth&.iso8601,
+              'individualAnnualIncome' => profile.individual_annual_income,
+              'occupation' => profile.occupation,
+              'payFrequency' => profile.pay_frequency,
+              'sourceOfIncome' => profile.source_of_income,
+              'state' => profile.state,
+              'streetAddress1' => profile.street_address_1,
+              'streetAddress2' => profile.street_address_2,
+              'zipcode' => profile.zipcode,
+              'editable' => true
+            },
             'userType' => user.user_type,
             'seenFtes' => user.seen_ftes,
             'teamName' => nil,
