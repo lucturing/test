@@ -29,13 +29,7 @@
 #  index_card_events_on_trace_id     (trace_id)
 #
 class CardEvent < ApplicationRecord
-  AUTO_CLEAR_EVENTS = ['auth-clear-request']
-
   has_many :trans
   belongs_to :merchant, optional: true
   belongs_to :card, optional: true
-
-  def auto_clear?
-    message_type.in?(AUTO_CLEAR_EVENTS)
-  end
 end

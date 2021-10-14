@@ -12,21 +12,8 @@ module TranEvents
         @tx ||= Tran.pending.find_by(external_trace_id: tran_event.trace_id)
       end
 
-      def card_event
-        @card_event ||= CardEvent.find_by(trace_id: tran_event.trace_id)
-      end
-
       def process
         return nil if tran_event.processed_at.present?
-        unless tx
-          if card_event&.auto_clear?
-            @tx =
-              Transactions::Upserter.new(
-                account: tran_event.account,
-                data: data
-              ).process
-          end
-        end
 
         unless tx
           # Some transactions have a trace id, but no holds and hold_release transactions
