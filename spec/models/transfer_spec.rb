@@ -101,6 +101,42 @@ RSpec.describe Transfer, type: :model do
     paysomeone_context: PaySomeone::Query::CONTEXT
   )
 
+  describe '#set_wire_service' do
+    it 'is called on create' do
+      xfer =
+        build(
+          :transfer,
+          from: goal,
+          to: account,
+          creator: user,
+          amount_in_cents: 10_000,
+          process_on: Date.current,
+          service: Transfer::DEFAULT_SERVICE,
+          account: account
+        )
+      expect(xfer).to receive(:set_wire_service)
+      xfer.save
+    end
+
+    it 'overwrites the service for wires' do
+      cp.update(payment_method: 'wire')
+      xfer =
+        build(
+          :transfer,
+          from: account,
+          to: cp,
+          creator: user,
+          amount_in_cents: 10_000,
+          process_on: Date.current,
+          service: Transfer::DEFAULT_SERVICE,
+          account: account,
+          service: 'sameday'
+        )
+      xfer.save
+      expect(xfer.service).to eq 'on-demand'
+    end
+  end
+
   describe '#ensure_provider_and_limit' do
     it 'is called on create' do
       xfer =

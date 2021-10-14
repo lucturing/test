@@ -49,7 +49,7 @@ RSpec.describe Accounts::Locker do
 
     context 'is already soft locked' do
       it 'does nothing when trying to re-soft lock' do
-        t = 5.minutes.ago
+        t = 5.minutes.ago.beginning_of_minute
         account.update(zeta_locked_at: t, lock_type: 'soft')
         expect { subject.lock(lock_type: 'soft') }.to_not change(
                         ActivityEvent,

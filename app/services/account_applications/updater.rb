@@ -33,6 +33,10 @@ module AccountApplications
         kyc_status: data.bankdata&.fetch('kyc_person_status', {}) || {}
       )
 
+      unless account_application.original_status
+        account_application.update(original_status: data.status)
+      end
+
       if data.status == Treasury::Utils::REJECTED_STATUS
         account_application.update(status: data.status)
         handle_rejection
@@ -76,6 +80,9 @@ module AccountApplications
               id: account_application.id
             }
           )
+        end
+        unless account_application.final_decisioned_at
+          account_application.update(final_decisioned_at: Time.current)
         end
       end
     end
@@ -159,9 +166,13 @@ module AccountApplications
         end
       end
 
-      # This must be done last to not prematurely advance approval signals
-      account_application.update(status: Treasury::Utils::APPROVED_STATUS)
+      params = { status: Treasury::Utils::APPROVED_STATUS }
+      unless account_application.final_decisioned_at
+        params[:final_decisioned_at] = Time.current
+      end
 
+      # This must be done last to not prematurely advance approval signals
+      account_application.update(params)
       account
     end
 
