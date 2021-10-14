@@ -4,11 +4,17 @@ module TokenId
     DATA_ERROR = 'InvalidData'
     SYSTEM_IDEMPOTENCY_KEY = 'system-idempotency-key'
 
-    class ApiFailure < StandardError
+    class TokenIdError < StandardError
     end
-    class IdempotencyFailure < StandardError
+    class ApiFailure < TokenIdError
     end
-    class ValidationFailure < StandardError
+    class IdempotencyFailure < TokenIdError
+    end
+    class ValidationFailure < TokenIdError
+    end
+
+    def self.delete_idempotency(token:, idempotency_key:)
+      new(ssn: nil).delete_idempotency(token: token, key: idempotency_key)
     end
 
     def self.tokenize(ssn, idempotency_key: nil)

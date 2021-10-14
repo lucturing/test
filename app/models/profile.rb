@@ -46,6 +46,7 @@ class Profile < ApplicationRecord
   has_paper_trail ignore: %i[created_at updated_at ssn ssn_iv ssn_key]
 
   before_create :set_default_citizenship
+  after_commit :release_last_ssn, on: [:update], if: :saved_change_to_ssn_token?
 
   validates :city,
             length: {
@@ -98,5 +99,37 @@ class Profile < ApplicationRecord
   def scrub_sensitive_data
     self[:ssn] = nil # needed to get around strongbox nil protections
     update(ssn_key: nil, ssn_iv: nil)
+  end
+
+  def release_last_ssn
+    return if ssn_token_before_last_save.blank?
+
+    TokenId::Ssn.delete_idempotency(
+      token: ssn_token_before_last_save,
+      idempotency_key: user.universal_id
+    )
+
+    SystemLog.create(
+      object: self,
+      context: 'info',
+      event: 'ssn_released',
+      message:
+        'Released idempotency restriction due to Profile#ssn_token update',
+      data: {
+        automatic: true,
+        old_token: ssn_token_before_last_save
+      }
+    )
+  rescue TokenId::Ssn::TokenIdError => e
+    ErrorLog.create(
+      source: self,
+      message: 'Could not release SSN token',
+      location: "#{self.class}#release_last_ssn",
+      data: {
+        old_token: ssn_token_before_last_save,
+        error_class: e.class.name,
+        error_message: e.message
+      }
+    )
   end
 end

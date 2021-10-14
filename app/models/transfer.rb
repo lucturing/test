@@ -235,7 +235,7 @@ class Transfer < ApplicationRecord
     account.vault_client
   end
 
-  def cancel!(by_user: true)
+  def cancel!(by_user: true, error_message: nil)
     return false if status == 'canceled'
     if tp_id && status != 'sent'
       response = vault_client.ach_api.cancel(id: tp_id)
@@ -243,7 +243,8 @@ class Transfer < ApplicationRecord
         update(
           status: 'canceled',
           canceled_at: Time.now.utc,
-          canceled_by_user: by_user
+          canceled_by_user: by_user,
+          error_message: error_message
         )
       else
         Raven.capture_message(
