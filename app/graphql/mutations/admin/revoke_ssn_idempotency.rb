@@ -25,6 +25,17 @@ module Mutations
 
         success = TokenId::Ssn.new(ssn: ssn).revoke_idempotency
 
+        AdminLog.create(
+          action: self.class.name,
+          params: {
+            ssn: ssn.gsub(/.{5}/, '*****')
+          },
+          admin: current_admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser),
+          conversation_id: context.dig(:log_params, :conversation_id)
+        )
+
         return OpenStruct.new(ok: success, errors: [])
       rescue TokenId::Ssn::ValidationFailure
         return(
