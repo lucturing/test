@@ -119,7 +119,9 @@ module Reports
       end
 
       def application_data
-        account_app = user.account_applications.order(:created_at).last
+        account_app =
+          account.account_application ||
+            user.account_applications.order(:created_at).first
         {
           'Application Status' => account_app&.status,
           'Application Started At' => user.created_at&.to_date,
