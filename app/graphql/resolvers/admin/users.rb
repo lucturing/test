@@ -43,7 +43,7 @@ module Resolvers
         if search.present?
           if search.include?('acct_')
             # account search
-            users = ::User.where(id: Account.find_by(tp_id: search)&.user_ids)
+            users = ::User.where(id: ::Account.find_by(tp_id: search)&.user_ids)
           elsif search.include?('psn_')
             # person search
             users =
