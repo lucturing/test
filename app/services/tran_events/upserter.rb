@@ -46,9 +46,30 @@ module TranEvents
 
       # By design, because we have a unique index required on
       # external_id, we should _only_ get to this phase if this is the
-      # new creation of this tran event. The following options
-      # should _only_ be performed once, especially the clerance
-      # routine as the amounts can change
+      # new creation of this tran event.
+      #
+      # There are several types of transaction workflows:
+      # single message and double message
+      # you can have a hold -> hold_release -> clearance for normal card swipes
+      # but then if that tx gets refunded, youll have a new trace_id but only the cleance stage.
+      # This is the single vs double message. Single is just "auth and clear" or just "clear" all at once
+      #
+      # Additionally, some never go to clearance, you can see a hold -> hold_release and thats the end.
+      # Hulu does this for checking your account has money in it before letting you save that payment method.
+      # the Hold processor creates a pending transaction
+      # the hold release unflags pending on the transaction
+      # clearance updates the final amounts & details
+      # clearance is also intelligent about knowing that if the tx doesnt exist (b/c its the only event in the series)
+      # to attempt a transaction create, but if that fails b/c of unique validations, stop there. If the
+      # create succeeds, its not pending, but the final form.
+      # The hold processor does _not_ do data updates so as to not overwrite data.
+      #
+      # TL;DR facts:
+      # the amount can change between hold and clearance - e.g. leaving a tip at a restaurant
+      # you can have a hold and hold release only w/ no money processed
+      # you can have a full hold, hold_release, and clearing event chain.
+      # you can have a single clearing event chain.
+      # trace ID indicates its card transaction related, but doesnt necessarily have a card event
 
       # the type processor should always return the transaction result
       type_processor.new(tran_event: tran_event, data: data).process
