@@ -16,7 +16,7 @@ module Mutations
           )
         end
 
-        if ENV.fetch('SERVER_ENV', 'production') == 'production'
+        if ENV.fetch('SERVER_ENV', 'production') == 'production' && !xfer.wire?
           return(
             OpenStruct.new(
               transfer: nil,
@@ -47,7 +47,7 @@ module Mutations
           )
         end
 
-        unless xfer.status == 'hold' || xfer.wire?
+        unless xfer.status == 'hold'
           return(
             OpenStruct.new(
               transfer: nil,
