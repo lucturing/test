@@ -115,6 +115,16 @@ RSpec.describe Profile, type: :model do
     end
   end
 
+  describe '#avatar' do
+    let!(:avatar) { create(:asset, creator: user, parent: profile) }
+
+    it 'is nil once deleted' do
+      expect(profile.avatar).to eq(avatar)
+      avatar.update!(deleted_at: Time.current)
+      expect(profile.reload.avatar).to be nil
+    end
+  end
+
   describe '#editable?' do
     context 'when user has no accounts' do
       it 'returns true' do

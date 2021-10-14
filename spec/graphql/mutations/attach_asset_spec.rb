@@ -4,6 +4,24 @@ include GraphQL::TestHelpers
 describe Mutations::AttachAsset do
   let(:user) { create(:user) }
   let(:parent) { user.profile }
+  let(:asset) { OpenStruct.new(key: '1234', type: 'image') }
+  subject { described_class.new(object: nil, context: ctx, field: nil) }
+
+  context 'when parent is a profile' do
+    context 'profile has other attached asset' do
+      before { create(:asset, creator: user, parent: parent) }
+
+      it 'deletes old assets' do
+        expect do
+          subject.resolve(
+            asset: asset,
+            parent_type: Profile.name,
+            parent_id: parent.id
+          )
+        end
+      end
+    end
+  end
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }

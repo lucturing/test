@@ -39,6 +39,17 @@ module Mutations
         )
 
       if asset.save
+        if should_delete_others?(parent_type)
+          Asset
+            .where(parent: parent, deleted_at: nil)
+            .where.not(id: asset.id)
+            .update_all(
+              deleted_at: Time.current,
+              deleted_by_id: current_user.id,
+              deleted_by_type: current_user.class.name
+            )
+        end
+
         return OpenStruct.new(asset: asset, parent: parent.reload, errors: [])
       else
         return(
@@ -55,6 +66,10 @@ module Mutations
           ]
         )
       )
+    end
+
+    def should_delete_others?(parent_type)
+      { Profile.name => true }[parent_type]
     end
   end
 end

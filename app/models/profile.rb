@@ -41,7 +41,10 @@ class Profile < ApplicationRecord
   encrypt_with_public_key :ssn, key_pair: URI.decode(ENV.fetch('SEC_KEY_1'))
   belongs_to :user
   has_many :decryption_logs, as: :source
-  has_one :avatar, class_name: 'Asset', as: :parent
+  has_one :avatar,
+          -> { where(deleted_at: nil) },
+          class_name: 'Asset',
+          as: :parent
 
   validates_presence_of :user_id
   has_paper_trail ignore: %i[created_at updated_at ssn ssn_iv ssn_key]
