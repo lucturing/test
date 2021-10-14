@@ -120,7 +120,7 @@ module Reports
 
       def application_data
         account_app =
-          account.account_application ||
+          account&.account_application ||
             user.account_applications.order(:created_at).first
         {
           'Application Status' => account_app&.status,
