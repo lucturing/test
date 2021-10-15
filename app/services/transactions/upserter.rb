@@ -18,7 +18,8 @@ module Transactions
         begin
           Handlers::Creator.new(account: account, data: data).process
         rescue ActiveRecord::RecordNotUnique
-          Handlers::Updater.new(data: data, account: account).process
+          tx = Tran.find_by(account: account, tp_id: data.id)
+          Handlers::Updater.new(tx: tx, data: data).process
         end
       end
     end
