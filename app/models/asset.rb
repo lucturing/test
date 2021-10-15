@@ -21,6 +21,8 @@ class Asset < ApplicationRecord
   belongs_to :deleted_by, polymorphic: true, optional: true
   enum format: { image: 'image' }
 
+  scope :not_deleted, -> { where(deleted_at: nil) }
+
   def url
     return if key.blank? || deleted?
     SecureFiles::UserUpload.proxy_download_url(file_key: key)

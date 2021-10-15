@@ -5,6 +5,8 @@ describe Mutations::AttachAsset do
   let(:user) { create(:user) }
   let(:parent) { user.profile }
   let(:asset) { OpenStruct.new(key: '1234', type: 'image') }
+  let(:ctx) { { current_user: user } }
+
   subject { described_class.new(object: nil, context: ctx, field: nil) }
 
   context 'when parent is a profile' do
