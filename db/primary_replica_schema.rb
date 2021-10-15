@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_13_222628) do
+ActiveRecord::Schema.define(version: 2021_10_15_154708) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
@@ -1803,6 +1803,8 @@ ActiveRecord::Schema.define(version: 2021_10_13_222628) do
     t.boolean "bypass_ach_limit", default: false, null: false
     t.integer "batch_tracker_id"
     t.string "limit_type"
+    t.integer "approved_by_id"
+    t.text "wire_approval_reason"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"

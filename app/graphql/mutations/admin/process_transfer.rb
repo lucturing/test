@@ -2,11 +2,12 @@ module Mutations
   module Admin
     class ProcessTransfer < BaseMutation
       argument :id, ID, required: true
+      argument :wire_approval_reason, String, required: false
 
       field :transfer, Types::TransferType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:)
+      def resolve(id:, wire_approval_reason: nil)
         unless current_admin.present?
           return(
             OpenStruct.new(
@@ -54,6 +55,13 @@ module Mutations
               transfer: nil,
               errors: [error_response('id', 'Is not in a processable state.')]
             )
+          )
+        end
+
+        if wire_approval_reason.present?
+          xfer.update(
+            wire_approval_reason: wire_approval_reason,
+            approved_by_id: current_admin.id
           )
         end
 

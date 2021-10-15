@@ -28,9 +28,11 @@
 #  to_type                         :string           not null
 #  tp_error                        :string
 #  transaction_appeared_at         :datetime
+#  wire_approval_reason            :text
 #  created_at                      :datetime         not null
 #  updated_at                      :datetime         not null
 #  account_id                      :integer
+#  approved_by_id                  :integer
 #  batch_tracker_id                :integer
 #  creator_id                      :integer          not null
 #  from_id                         :integer          not null
