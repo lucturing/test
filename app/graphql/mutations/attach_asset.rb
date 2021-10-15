@@ -22,8 +22,24 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            pin: nil,
+            asset: nil,
+            parent: nil,
             errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
+
+      unless asset&.key.present? && asset&.type.present?
+        return(
+          OpenStruct.new(
+            asset: nil,
+            parent: nil,
+            errors: [
+              error_response(
+                'asset',
+                'must define values for both key and type'
+              )
+            ]
           )
         )
       end
@@ -32,8 +48,8 @@ module Mutations
 
       asset =
         Asset.new(
-          key: asset&.key,
-          format: asset&.type,
+          key: asset.key,
+          format: asset.type,
           parent: parent,
           creator: current_user
         )

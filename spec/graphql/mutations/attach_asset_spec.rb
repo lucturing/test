@@ -25,6 +25,27 @@ describe Mutations::AttachAsset do
     end
   end
 
+  context 'when asset key or type is null' do
+    it 'returns an error' do
+      expect(
+        subject.resolve(
+          asset: OpenStruct.new,
+          parent_type: Profile.name,
+          parent_id: parent.id
+        )
+      ).to have_attributes(
+        asset: nil,
+        parent: nil,
+        errors: [
+          {
+            path: %w[attributes asset],
+            message: 'must define values for both key and type'
+          }
+        ]
+      )
+    end
+  end
+
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
     mutation attachAsset($input: AttachAssetInput!) {
