@@ -9,7 +9,7 @@ module Transactions
 
       def process
         return false if tx.transfer_id.present?
-        unless tx.name.downcase.include?(
+        unless tx.original_name.downcase.include?(
                  ::Transactions::Enricher::RETURNED_TRANSFER_MATCHER
                )
           return false

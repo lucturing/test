@@ -57,17 +57,17 @@ module Transactions
 
     def transfer_detected?(tx)
       tx.transfer_id.present? && tx.category_editor_id.nil? ||
-        tx.name.downcase.include?(TRANSFER_NAME) ||
-        tx.name.downcase.include?(TRANSFER_NAME_2)
+        tx.original_name.downcase.include?(TRANSFER_NAME) ||
+        tx.original_name.downcase.include?(TRANSFER_NAME_2)
     end
 
     def check_deposit_detected?(tx)
       tx.check_deposit_id.present? && tx.category_editor_id.nil? ||
-        tx.name.downcase.include?(MOBILE_DEPOSIT)
+        tx.original_name.downcase.include?(MOBILE_DEPOSIT)
     end
 
     def returned_transfer_detected?(tx)
-      tx.name.downcase.include?(RETURNED_TRANSFER_MATCHER) &&
+      tx.original_name.downcase.include?(RETURNED_TRANSFER_MATCHER) &&
         tx.transfer_id.nil?
     end
 
