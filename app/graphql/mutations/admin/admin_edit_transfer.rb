@@ -10,12 +10,7 @@ module Mutations
       field :errors, [Types::ErrorType], null: true
       field :transfer, Types::TransferType, null: true
 
-      def resolve(
-        tran_id:,
-        cancel_now:,
-        error_message: nil,
-        approval_message: nil
-      )
+      def resolve(tran_id:, cancel_now:, error_message: nil)
         unless current_admin
           return(
             OpenStruct.new(
