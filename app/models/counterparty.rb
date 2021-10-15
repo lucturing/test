@@ -129,13 +129,23 @@ class Counterparty < ApplicationRecord
   end
 
   def account_number
-    return nil unless tp_data.ach
-    tp_data.ach['account_number']
+    if payment_method == 'wire'
+      return nil unless tp_data.wire
+      tp_data.wire['account_number']
+    elsif payment_method == 'ach'
+      return nil unless tp_data.ach
+      tp_data.ach['account_number']
+    end
   end
 
   def routing_number
-    return nil unless tp_data.ach
-    tp_data.ach['routing_number']
+    if payment_method == 'wire'
+      return nil unless tp_data.wire
+      tp_data.wire['routing_number']
+    elsif payment_method == 'ach'
+      return nil unless tp_data.ach
+      tp_data.ach['routing_number']
+    end
   end
 
   def tp_data
