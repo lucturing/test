@@ -14,7 +14,7 @@ RSpec.describe TranEvents::Processors::Clearance do
       'book_id' => nil,
       'type' => 'withdrawal',
       'incoming_wire' => nil,
-      'summary' => nil,
+      'summary' => 'my name',
       'balance' => '250.00',
       'billpay_payment_id' => nil,
       'id' => 'ttx_11gjz4x2d4gcj2',
@@ -61,6 +61,7 @@ RSpec.describe TranEvents::Processors::Clearance do
       expect(tran_event.reload.processed_at).to_not eq nil
       expect(tran_event.tran.id).to eq tx.id
       expect(tran_event.tran.pending).to eq false
+      expect(tran_event.tran.name).to eq 'my name'
     end
   end
 end

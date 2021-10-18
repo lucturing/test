@@ -47,7 +47,7 @@ module Resolvers
         end
       elsif obj_type == 'ExternalAccount'
         acc =
-          ExternalAccount
+          ::ExternalAccount
             .where(creator: [current_user, current_user&.partner].compact)
             .find_by(id: obj_id)
         if acc
