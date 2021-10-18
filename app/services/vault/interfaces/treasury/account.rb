@@ -7,6 +7,28 @@ module Vault
         def get(id:)
           client.get(resource: "#{RESOURCE}/#{id}")
         end
+
+        def all
+          accounts = []
+          response = client.get(resource: RESOURCE)
+
+          if response.data&.data && response.data.data != []
+            accounts << response.data.data
+            accounts.flatten!
+          end
+
+          while response.data&.page_next.present?
+            url = response.data.page_next.split('treasuryprime.com')[1]
+            response = client.get(resource: url)
+
+            if response.data&.data && response.data.data != []
+              accounts << response.data.data
+              accounts.flatten!
+            end
+          end
+
+          accounts
+        end
       end
     end
   end
