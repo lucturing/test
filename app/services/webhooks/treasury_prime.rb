@@ -14,16 +14,8 @@ module Webhooks
       record.params['event']
     end
 
-    def process
-      # Not a real webhook currently, this drives from HT
-
-      if event == 'transaction.update'
-        a = Account.find_by(tp_id: obj_id)
-        Accounts::UpdaterJob.perform_later(account_id: a.id) if a
-        return true
-      end
-
-      obj =
+    def updatable_object
+      @updatable_object ||=
         if event == 'account.update'
           Account.find_by(tp_id: obj_id)
         elsif event == 'ach.update' || event == 'book.update'
@@ -58,17 +50,28 @@ module Webhooks
         elsif event == 'wire.update'
           Transfer.find_by(tp_id: obj_id)
         end
-      return unless obj
+    end
 
-      if obj.is_a?(Account) && obj.last_updated_at &&
-           obj.last_updated_at >= 5.minutes.ago
+    def process
+      # Not a real webhook currently, this drives from HT
+
+      if event == 'transaction.update'
+        a = Account.find_by(tp_id: obj_id)
+        Accounts::UpdaterJob.perform_later(account_id: a.id) if a
         return true
       end
 
-      if obj.respond_to?(:update_from_tp)
-        obj.update_from_tp
-      elsif obj.respond_to?(:update_from_source)
-        obj.update_from_source
+      return unless updatable_object
+
+      if updatable_object.is_a?(Account) && updatable_object.last_updated_at &&
+           updatable_object.last_updated_at >= 5.minutes.ago
+        return true
+      elsif updatable_object.is_a?(Account)
+        updatable_object.update_from_tp(async: true)
+      elsif updatable_object.respond_to?(:update_from_tp)
+        updatable_object.update_from_tp
+      elsif updatable_object.respond_to?(:update_from_source)
+        updatable_object.update_from_source
       end
     end
   end
