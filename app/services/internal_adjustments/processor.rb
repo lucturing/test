@@ -28,14 +28,36 @@ module InternalAdjustments
         return false
       end
 
-      ia.update(processing_initiated_at: Time.current)
+      begin
+        xfer.save
+      rescue ActiveRecord::RecordNotUnique
+        ErrorLog.create(
+          location: "#{self.class}#process",
+          message: 'Internal Adjustment failed to process',
+          source: ia,
+          escalation: 'ops'
+        )
+      end
 
-      if xfer.save
+      if xfer.persisted?
+        ia.update(processing_initiated_at: Time.current)
         processor = Transfers::Processor.new(transfer: xfer)
         processor.process
 
-        return false unless xfer.processed_at.present?
-        ia.update(processing_completed_at: Time.current)
+        if xfer.processed_at.present?
+          ia.update(processing_completed_at: Time.current)
+        else
+          ErrorLog.create(
+            location: "#{self.class}#process",
+            message: 'Internal Adjustment failed to process transfer',
+            source: xfer,
+            escalation: 'ops',
+            data: {
+              internal_adjustment_id: ia.id
+            }
+          )
+          return false
+        end
       else
         xfer
           .errors

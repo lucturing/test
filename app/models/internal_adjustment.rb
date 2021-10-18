@@ -49,6 +49,8 @@ class InternalAdjustment < ApplicationRecord
   validates :amount_in_cents, numericality: { greater_than_or_equal_to: 0 }
   validates :code, inclusion: LIST
 
+  scope :processable, -> { where(processing_initiated_at: nil) }
+
   def process
     return false if in_processing? || completed_processing?
     InternalAdjustments::Processor.new(ia: self).process
