@@ -133,83 +133,98 @@ module Mutations
 
       user.team_name = sender.team_name
 
-      if user.save
-        AnalyticsEvent.create(
-          pfm_identity: user.reportable_identity,
-          name: 'sign-up',
-          data: {
-            pfm_user: existing_pfm,
-            user_type: 'partner',
-            path: 'invite'
-          },
-          source: 'ruby',
-          target: 'mixpanel'
-        )
-        invitation.update(claimed_at: Time.now.utc)
-        Relationship.create_couple(
-          user: sender,
-          partner: user,
-          status: sender.pending_relationship_status
-        )
-
-        partner_profile = user.partner.profile
-        user.profile.update(
-          street_address_1: partner_profile.street_address_1,
-          street_address_2: partner_profile.street_address_2,
-          city: partner_profile.city,
-          state: partner_profile.state,
-          zipcode: partner_profile.zipcode,
-          date_of_birth: sender.pending_partner_date_of_birth,
-          mailing_street_address_1: partner_profile.mailing_street_address_1,
-          mailing_street_address_2: partner_profile.mailing_street_address_2,
-          mailing_city: partner_profile.mailing_city,
-          mailing_state: partner_profile.mailing_state,
-          mailing_zipcode: partner_profile.mailing_zipcode
-        )
-        if duuid.present?
-          user.device_registrations.find_or_create_by(duuid: duuid)
-        end
-
-        sender.update(
-          pending_partner_first_name: nil,
-          pending_partner_last_name: nil,
-          pending_relationship_status: nil,
-          pending_partner_date_of_birth: nil
-        )
-
-        notif_msg =
-          "[Joint Cards - #{ENV['SERVER_ENV']} - #{platform} - Partner]\n"
-        notif_msg +=
-          "#{user.first_name} (#{user.email}) joined #{sender.first_name} (#{
-            sender.email
-          })\n"
-        notif_msg += "Source: Partner Invite\n"
-        notif_msg += 'Notes: none'
-
-        SlackNotifier.send(notif_msg, user_activity: true)
-
-        AppMetric.today.increment(metric: :new_user_count, amount: 1)
-        AppMetric.today.increment(metric: :new_relationship_count, amount: 1)
-        Analytics::Branch.track_custom(
-          global_id: user.global_id,
-          event: 'P2_Claimed',
-          ip: user.analytics_events.where.not(ip_address: nil).last&.ip_address
-        )
-
-        OpenStruct.new(
-          errors: [],
-          user: user,
-          auth_token: pfm_user.auth_token,
-          temp_pass: temp_pass
-        )
-      else
-        OpenStruct.new(
-          errors: model_errors(user),
-          user: nil,
-          auth_token: nil,
-          temp_pass: nil
+      begin
+        user.save
+      rescue ActiveRecord::RecordNotUnique
+        return(
+          OpenStruct.new(
+            errors: model_errors(user),
+            user: nil,
+            auth_token: nil,
+            temp_pass: nil
+          )
         )
       end
+
+      unless user.persisted?
+        return(
+          OpenStruct.new(
+            errors: model_errors(user),
+            user: nil,
+            auth_token: nil,
+            temp_pass: nil
+          )
+        )
+      end
+
+      AnalyticsEvent.create(
+        pfm_identity: user.reportable_identity,
+        name: 'sign-up',
+        data: {
+          pfm_user: existing_pfm,
+          user_type: 'partner',
+          path: 'invite'
+        },
+        source: 'ruby',
+        target: 'mixpanel'
+      )
+      invitation.update(claimed_at: Time.now.utc)
+      Relationship.create_couple(
+        user: sender,
+        partner: user,
+        status: sender.pending_relationship_status
+      )
+
+      partner_profile = user.partner.profile
+      user.profile.update(
+        street_address_1: partner_profile.street_address_1,
+        street_address_2: partner_profile.street_address_2,
+        city: partner_profile.city,
+        state: partner_profile.state,
+        zipcode: partner_profile.zipcode,
+        date_of_birth: sender.pending_partner_date_of_birth,
+        mailing_street_address_1: partner_profile.mailing_street_address_1,
+        mailing_street_address_2: partner_profile.mailing_street_address_2,
+        mailing_city: partner_profile.mailing_city,
+        mailing_state: partner_profile.mailing_state,
+        mailing_zipcode: partner_profile.mailing_zipcode
+      )
+      if duuid.present?
+        user.device_registrations.find_or_create_by(duuid: duuid)
+      end
+
+      sender.update(
+        pending_partner_first_name: nil,
+        pending_partner_last_name: nil,
+        pending_relationship_status: nil,
+        pending_partner_date_of_birth: nil
+      )
+
+      notif_msg =
+        "[Joint Cards - #{ENV['SERVER_ENV']} - #{platform} - Partner]\n"
+      notif_msg +=
+        "#{user.first_name} (#{user.email}) joined #{sender.first_name} (#{
+          sender.email
+        })\n"
+      notif_msg += "Source: Partner Invite\n"
+      notif_msg += 'Notes: none'
+
+      SlackNotifier.send(notif_msg, user_activity: true)
+
+      AppMetric.today.increment(metric: :new_user_count, amount: 1)
+      AppMetric.today.increment(metric: :new_relationship_count, amount: 1)
+      Analytics::Branch.track_custom(
+        global_id: user.global_id,
+        event: 'P2_Claimed',
+        ip: user.analytics_events.where.not(ip_address: nil).last&.ip_address
+      )
+
+      OpenStruct.new(
+        errors: [],
+        user: user,
+        auth_token: pfm_user.auth_token,
+        temp_pass: temp_pass
+      )
     end
   end
 end
