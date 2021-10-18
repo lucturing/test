@@ -403,8 +403,12 @@ class Account < ApplicationRecord
     end
   end
 
-  def update_from_tp
-    Accounts::Updater.new(account: self).process(force_refresh: true)
+  def update_from_tp(async: false)
+    if async
+      Accounts::UpdaterJob.perform_later(account_id: id)
+    else
+      Accounts::Updater.new(account: self).process(force_refresh: true)
+    end
   end
 
   def mark_first_transaction(transaction:)

@@ -9,7 +9,7 @@ module TranEvents
       end
 
       def tx
-        @tx ||= Tran.pending.find_by(external_trace_id: tran_event.trace_id)
+        @tx ||= Tran.find_by(external_trace_id: tran_event.trace_id)
       end
 
       def process

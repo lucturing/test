@@ -20,11 +20,17 @@ module Transactions
           )
         tx.update(category_id: category.id) if category
         return false unless matched_transfer
-        Fraud::SubmitTransactionJob.perform_later(
-          transaction_id: tx.id,
-          chargeback: true
-        )
-        tx.update(transfer_id: matched_transfer)
+
+        tx
+          .update(transfer_id: matched_transfer)
+          .tap do |success|
+            if success
+              Fraud::SubmitTransactionJob.perform_later(
+                transaction_id: tx.id,
+                chargeback: true
+              )
+            end
+          end
       end
 
       def matched_transfer
