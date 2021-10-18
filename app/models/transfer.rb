@@ -88,6 +88,10 @@ class Transfer < ApplicationRecord
   belongs_to :source_ownership_overrider, optional: true, polymorphic: true
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :batch_tracker, optional: true
+  belongs_to :wire_approved_by,
+             optional: true,
+             foreign_key: :approved_by_id,
+             class_name: 'Admin'
 
   has_many :trans
   has_many :risk_datum, as: :source
@@ -135,10 +139,6 @@ class Transfer < ApplicationRecord
       .or(Transfer.where(from_type: 'Counterparty', to: account.goals))
       .where(status: %w[pending sent])
       .where('completion_estimate > ?', Date.current)
-  end
-
-  def wire_approved_by
-    Admin.find_by(id: approved_by_id) if wire?
   end
 
   def set_wire_service

@@ -14,7 +14,6 @@ class Types::CounterpartyType < Types::BaseObject
 
   field :account_number, String, null: true, method: :account_number
   field :routing_number, String, null: true, method: :routing_number
-  field :tp_data, String, null: true, method: :tp_data
 
   field :bank_name, String, null: true
   field :bank_address, Types::AddressType, null: true

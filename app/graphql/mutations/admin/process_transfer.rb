@@ -58,7 +58,15 @@ module Mutations
           )
         end
 
-        if wire_approval_reason.present?
+        if xfer.wire?
+          unless wire_approval_reason.present?
+            return(
+              OpenStruct.new(
+                transfer: nil,
+                errors: [error_response('reason', 'is not present')]
+              )
+            )
+          end
           xfer.update(
             wire_approval_reason: wire_approval_reason,
             approved_by_id: current_admin.id
