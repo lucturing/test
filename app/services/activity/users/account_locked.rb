@@ -8,15 +8,11 @@ module Activity
       end
 
       def process
-        user.update(locked_at: Time.now.utc, locked_by: account)
-        SlackNotifier.send(
-          "User ##{user.id} with Account ##{
-            account.id
-          } has just been locked. https://jarvis.askzeta.com/users/show?id=#{
-            user.id
-          }",
-          eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
-        )
+        notify_team
+        notify_user
+      end
+
+      def notify_user
         existing_locked_convo =
           user.conversations.find_by(code: Conversation::LOCKED_CODE)
 
@@ -41,9 +37,22 @@ module Activity
           convo.user_conversations.create(user_id: user.id)
 
           Comment.create(
-            body: msg, creator: Admin.system_account, conversation: convo
+            body: msg,
+            creator: Admin.system_account,
+            conversation: convo
           )
         end
+      end
+
+      def notify_team
+        SlackNotifier.send(
+          "User ##{user.id} with Account ##{
+            account.id
+          } has just been locked. https://jarvis.askzeta.com/users/show?id=#{
+            user.id
+          }",
+          eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
+        )
       end
 
       def process_async

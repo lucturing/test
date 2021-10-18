@@ -20,21 +20,87 @@ RSpec.describe Accounts::Locker do
       expect(ActivityEvent).to receive(:create).with(
         event: Activity::Users::AccountLocked::EVENT,
         user: user,
-        meta: { id: account.id }
+        meta: {
+          id: account.id
+        }
       )
       subject.lock
+    end
+
+    context 'account isnt already locked' do
+      it 'updates the expected lock fields for soft' do
+        subject.lock(lock_type: 'soft')
+        expect(account.zeta_locked_at).to_not eq nil
+        expect(account.lock_type).to eq 'soft'
+        expect(
+          account.users.select { |u| u.locked_at.present? }
+        ).to match_array account.users
+      end
+
+      it 'updates the expected lock fields for hard' do
+        subject.lock
+        expect(account.zeta_locked_at).to_not eq nil
+        expect(account.lock_type).to eq 'hard'
+        expect(
+          account.users.select { |u| u.locked_at.present? }
+        ).to match_array account.users
+      end
+    end
+
+    context 'is already soft locked' do
+      it 'does nothing when trying to re-soft lock' do
+        t = 5.minutes.ago.beginning_of_minute
+        account.update(zeta_locked_at: t, lock_type: 'soft')
+        expect { subject.lock(lock_type: 'soft') }.to_not change(
+                        ActivityEvent,
+                        :count
+                      )
+        expect(account.reload.zeta_locked_at).to eq t
+      end
+
+      it 'goes through the hard lock steps when specified' do
+        t = 5.minutes.ago
+        account.update(zeta_locked_at: t, lock_type: 'soft')
+        expect { subject.lock(lock_type: 'hard') }.to change(
+          ActivityEvent,
+          :count
+        ).by(2)
+        expect(account.zeta_locked_at).to_not eq nil
+        expect(account.zeta_locked_at).to_not eq t
+        expect(account.lock_type).to eq 'hard'
+      end
+    end
+
+    it 'suspends cards when hard locked' do
+      expect(subject).to receive(:suspend_cards)
+      subject.lock(lock_type: 'hard')
     end
   end
 
   describe '#unlock' do
-    it 'generates an activity event for lock status' do
-      user.update(locked_at: Time.now.utc)
-      expect(ActivityEvent).to receive(:create).with(
-        event: Activity::Users::AccountUnlocked::EVENT,
-        user: user,
-        meta: { id: account.id }
-      )
-      subject.unlock
+    context 'with a locked account' do
+      before { account.update(lock_type: 'hard', zeta_locked_at: Time.current) }
+
+      it 'generates an activity event for unlock status' do
+        user.update(locked_at: Time.now.utc)
+        expect(ActivityEvent).to receive(:create).with(
+          event: Activity::Users::AccountUnlocked::EVENT,
+          user: user,
+          meta: {
+            id: account.id
+          }
+        )
+        subject.unlock
+      end
+
+      it 'unsets lock fields' do
+        subject.unlock
+        expect(account.zeta_locked_at).to eq nil
+        expect(account.lock_type).to eq nil
+        expect(
+          account.users.select { |u| u.locked_at.nil? }
+        ).to match_array account.users
+      end
     end
   end
 end

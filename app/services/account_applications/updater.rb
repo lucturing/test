@@ -1,6 +1,7 @@
 module AccountApplications
   class Updater
-    attr_reader :account_application, :response, :account
+    attr_reader :account_application, :response
+    attr_accessor :account
 
     delegate :vault_client, to: :account_application
 
@@ -29,15 +30,21 @@ module AccountApplications
       end
 
       account_application.update(
-        status: data.status,
         kyc_status: data.bankdata&.fetch('kyc_person_status', {}) || {}
       )
 
+      unless account_application.original_status
+        account_application.update(original_status: data.status)
+      end
+
       if data.status == Treasury::Utils::REJECTED_STATUS
+        account_application.update(status: data.status)
         handle_rejection
       elsif data.status == Treasury::Utils::MANUAL_REVIEW
+        account_application.update(status: data.status)
         handle_manual_review
       elsif data.account_id
+        # dont update status until account is brought online with ownerships and cards
         handle_approved
       else
         UpdaterJob
@@ -47,14 +54,16 @@ module AccountApplications
     end
 
     def handle_rejection
-      # if this is running "silently" from the user perspective, alert SRE
+      # if this is running "silently" from the user perspective, alert CX
       if account_application.skip_notifications?
-        Canary::Escalations::Sre.notify(
-          "AccountApplication #{
-            account_application.id
-          } rejected (user notifications are skipped)",
-          { account_application_id: account_application.id }
+        Canary::Escalations::Email.notify(
+          issue_type: 'account application rejected',
+          severity: :low,
+          to: 'brett@askzeta.com',
+          message:
+            "An account application was rejected for users #{account_application.users.map(&:email).to_sentence}"
         )
+        account_application.update(cx_notified_at: Time.current)
       else
         account_application.users.map do |u|
           event_already_exists =
@@ -71,6 +80,9 @@ module AccountApplications
               id: account_application.id
             }
           )
+        end
+        unless account_application.final_decisioned_at
+          account_application.update(final_decisioned_at: Time.current)
         end
       end
     end
@@ -91,19 +103,18 @@ module AccountApplications
         end
       end
 
-      # if this is running "silently" from the user perspective, alert SRE
-      if account_application.skip_notifications?
-        Canary::Escalations::Sre.notify(
-          "AccountApplication #{
-            account_application.id
-          } in manual review (user notifications are skipped)",
-          { account_application_id: account_application.id }
+      # if this is running "silently" from the user perspective, alert CX
+      if account_application.skip_notifications? &&
+           !account_application.cx_notified_at
+        Canary::Escalations::Email.notify(
+          issue_type: 'account application manual review',
+          severity: :low,
+          to: 'brett@askzeta.com',
+          message:
+            "An account application is in manual review for users #{account_application.users.map(&:email).to_sentence}"
         )
+        account_application.update(cx_notified_at: Time.current)
       end
-
-      UpdaterJob
-        .set(wait_until: 1.hour.from_now)
-        .perform_later(id: account_application.id)
     end
 
     def handle_approved
@@ -124,36 +135,49 @@ module AccountApplications
         return false
       end
 
-      account_application.update(
-        account_id: account.id,
-        status: Treasury::Utils::APPROVED_STATUS
-      )
+      account_application.update(account_id: account.id)
       account_application.users.map do |user|
-        Accounts::OwnerAssigner
-          .new(account: account, user: user)
-          .process
-          .tap do
-            unless account_application.skip_notifications?
-              Notifications::Event.instrument(
-                Notifications::Event::ACCOUNT_APPROVED,
-                account_id: account.id,
-                user_id: user.id
-              )
-            end
-          end
+        Fraud::SubmitOnboardingDataJob.perform_later(user_id: user.id)
+        Accounts::OwnerAssigner.new(account: account, user: user).process
       end
 
-      if account_application.automatically_issue_cards?
-        account.issue_cards(
-          skip_notifications: account_application.skip_notifications?
-        )
-      end
+      account
+        .bank
+        .active_features
+        .each do |feature|
+          Accounts::FeatureGate::Updater.new(account: account, feature: feature)
+            .process
+        end
+
+      account.issue_cards if account_application.automatically_issue_cards?
+      account.issue_virtual_cards
+
       Teams::AccountApplicationHandler.new(account_application, account).assign!
+      carry_over_bill_reserve(account) if account.migrated_from.present?
+      HiddenTemple::Account.new(account: @account).upsert
 
+      unless account_application.skip_notifications?
+        account_application.users.map do |user|
+          Notifications::Event.instrument(
+            Notifications::Event::ACCOUNT_APPROVED,
+            account_id: account.id,
+            user_id: user.id
+          )
+        end
+      end
+
+      params = { status: Treasury::Utils::APPROVED_STATUS }
+      unless account_application.final_decisioned_at
+        params[:final_decisioned_at] = Time.current
+      end
+
+      # This must be done last to not prematurely advance approval signals
+      account_application.update(params)
       account
     end
 
     def create_account_from_approval
+      return @account if @account
       account_data =
         vault_client.account_api.get(id: response.data.account_id)&.data
       return nil unless account_data&.id
@@ -173,13 +197,22 @@ module AccountApplications
             tp_type: account_data.account_type,
             status: account_data.status,
             initially_funded_at: account_data.funded ? Time.current : nil,
-            bank_client: account_application.bank_client
+            bank_client: account_application.bank_client,
+            bank: Bank.find_by(bank_client: account_application.bank_client)
           )
-        HiddenTemple::Account.new(account: @account).upsert
+        @account.set_routing_number(account_data.routing_number)
+        @account.set_account_number(account_data.account_number)
         @account
       rescue ActiveRecord::RecordNotUnique # its already in flight
         return nil
       end
+    end
+
+    def carry_over_bill_reserve(account)
+      old_account = account.migrated_from
+      account.update_bill_reserve_window(
+        days: old_account.bill_reserve_window_days
+      )
     end
   end
 end

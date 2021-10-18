@@ -30,7 +30,7 @@ module Transfers
 
     def validate_transfer
       unless from.class.to_s.in?(Transfer::PROCESSABLE_TYPES)
-        transfer.update(
+        transfer.update!(
           error_message: 'invalid from_type',
           canceled_at: Time.now.utc,
           canceled_by_user: false
@@ -39,6 +39,19 @@ module Transfers
 
         raise Transfers::ProcessingError.new(
                 "'from' must be an #{Transfer::PROCESSABLE_TYPES.join(', ')}"
+              )
+      end
+
+      if from.is_a?(Counterparty) && from.context != 'transfer'
+        transfer.update!(
+          error_message: 'invalid from context',
+          canceled_at: Time.now.utc,
+          canceled_by_user: false
+        )
+        notify_user_of_cancellation
+
+        raise Transfers::ProcessingError.new(
+                "'from' cannot be a paysomeone object"
               )
       end
 
@@ -56,7 +69,7 @@ module Transfers
     end
 
     def notify_user_of_cancellation(nsf: false)
-      if transfer.creator.is_a?(User)
+      if transfer.creator.is_a?(User) && !transfer.skip_notifications
         ActivityEvent.create(
           user: transfer.creator,
           event:
@@ -76,8 +89,12 @@ module Transfers
       @handler ||=
         if transfer.internal_book?
           Transfers::Handlers::InternalBook
+        elsif transfer.internal_ach?
+          Transfers::Handlers::InternalAch
         elsif transfer.external_book?
           Transfers::Handlers::ExternalBook
+        elsif transfer.wire?
+          Transfers::Handlers::Wire
         elsif from.is_a?(Counterparty) && to.is_a?(Account)
           Transfers::Handlers::AccountAndCounterparty
         elsif from.is_a?(Account) && to.is_a?(Counterparty)
@@ -92,6 +109,10 @@ module Transfers
     end
 
     def process(raise_errors: false)
+      if transfer.canceled_at? || transfer.status.in?(%w[canceled error sent])
+        return false
+      end
+
       if transfer.processed_at.present?
         if raise_errors
           raise Transfers::AlreadyProcessedError.new(
@@ -102,14 +123,14 @@ module Transfers
         end
       end
 
-      if transfer.involved_account.tp_locked
+      if transfer.account.locked?
         transfer.cancel!(by_user: false)
         transfer.update(error_message: 'account is locked')
         notify_user_of_cancellation
         return false
       end
 
-      if transfer.involved_account.closed?
+      if transfer.account.closed?
         transfer.cancel!(by_user: false)
         transfer.update(error_message: 'account is closed')
         return false
@@ -126,6 +147,12 @@ module Transfers
         handler.new(transfer: transfer).process
       rescue FailedTransferError, ProcessingError => e
         notify_user_of_cancellation
+        ErrorLog.create(
+          location: "#{handler&.name || self.class.name}#process",
+          message: e.message,
+          source: transfer,
+          no_notify: true
+        )
         raise e if raise_errors
       rescue InsufficientGoalFundsError => e
         notify_user_of_cancellation(nsf: true)
@@ -154,7 +181,7 @@ module Transfers
 
       if transfer.external_deposit? && transfer.status.in?(%w[pending sent]) &&
            transfer.tp_id.present? &&
-           transfer.amount_in_cents > Account::MICRODEPOSIT_THRESHOLD
+           transfer.amount_in_cents > Tran::MICRODEPOSIT_THRESHOLD
         transfer.involved_account.mark_first_ach_deposit_processed
       end
 

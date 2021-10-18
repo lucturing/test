@@ -17,13 +17,17 @@
     br
     = link_to "Profile Changed", "/admin/mail-preview?t=profile_changed", class: 'btn btn-primary mb-2', target: "_blank"
     br
+    = link_to "Two Factor Code", "/admin/mail-preview?t=two_factor_code", class: 'btn btn-primary mb-2', target: "_blank"
+    br
     = link_to "Birthday", "/admin/mail-preview?t=birthday", class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to "Anniversary", "/admin/mail-preview?t=anniversary", class: 'btn btn-primary mb-2', target: "_blank"
     br
     br
     h3 Welcome Series
-    = link_to "Welcome pt. 1 (Account Approved)", "/admin/mail-preview?t=approved", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "Welcome pt. 1 (Account Approved - Primary User)", "/admin/mail-preview?t=approved", class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to "Welcome pt. 1 (Account Approved - Partner User)", "/admin/mail-preview?t=approved&userType=partner", class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to "Welcome pt. 2", "/admin/mail-preview?t=welcome_part_two", class: 'btn btn-primary mb-2', target: "_blank"
     br
@@ -43,6 +47,8 @@
     = link_to "Monthly Statement", "/admin/mail-preview?t=monthly_statement", class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to "Account Close Warning", "/admin/mail-preview?t=account_close_warning", class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to "Close Account", "/admin/mail-preview?t=close_account", class: 'btn btn-primary mb-2', target: "_blank"
     br
     h3 Cards
     = link_to "Unused Card Reminder", "/admin/mail-preview?t=use_card_reminder", class: 'btn btn-primary mb-2', target: "_blank"
@@ -66,10 +72,19 @@
     h3 Transfers
     = link_to 'Digest', '/admin/mail-preview?t=transfer_digest', class: 'btn btn-primary mb-2', target: "_blank"
     br
-    h3 PDFs
-    = link_to "Direct Deposit Form", "/admin/pdf-preview", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to 'Transfer Error', '/admin/mail-preview?t=transfer_error', class: 'btn btn-primary mb-2', target: "_blank"
     br
-    = link_to "Direct Deposit Form", "/admin/pdf-preview?raw=true", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to 'Transfer Returned', '/admin/mail-preview?t=transfer_returned', class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    h3 PDFs
+    = link_to "Miser DD Form", "/admin/pdf-preview", class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to "Miser DD Form", "/admin/pdf-preview?raw=true", class: 'btn btn-primary mb-2', target: "_blank"
+    = " as raw html"
+    br
+    = link_to "Piermont DD Form", "/admin/pdf-preview?piermont=true", class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to "Piermont DD Form", "/admin/pdf-preview?raw=true&piermont=true", class: 'btn btn-primary mb-2', target: "_blank"
     = " as raw html"
     br
     br
@@ -77,6 +92,8 @@
     = link_to "Check Counterparty Email", '/admin/mail-preview?t=bill_payment_recipient', class: 'btn btn-primary mb-2', target: '_blank'
     br
     = link_to "ACH Counterparty Email", '/admin/mail-preview?t=ach_recipient', class: 'btn btn-primary mb-2', target: '_blank'
+    br
+    = link_to "Payment Digest", '/admin/mail-preview?t=payment_digest', class: 'btn btn-primary mb-2', target: '_blank'
     br
     br
     h3 FBO Opt-In
@@ -95,4 +112,6 @@
     = link_to "Upgrade Checklist", '/admin/mail-preview?t=fbo_upgrade_checklist', class: 'btn btn-primary mb-2', target: '_blank'
     br
     = link_to "Card Activation Reminder", '/admin/mail-preview?t=fbo_card_activation_reminder', class: 'btn btn-primary mb-2', target: '_blank'
+    br
+    = link_to "Last Chance Notice", '/admin/mail-preview?t=fbo_last_chance_notice', class: 'btn btn-primary mb-2', target: '_blank'
     br

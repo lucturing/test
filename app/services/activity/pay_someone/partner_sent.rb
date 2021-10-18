@@ -17,7 +17,8 @@ module Activity
             subtitle: body,
             event: EVENT,
             source: payment,
-            meta: meta.merge(grouping: 'move_money')
+            meta: meta.merge(grouping: 'move_money'),
+            team: payment.account.team
           )
 
         PushNotifications::Creator.new(
@@ -25,12 +26,21 @@ module Activity
           title: title,
           body: body,
           event: EVENT,
-          meta: meta.merge(grouping: 'pay_someone', alert_id: alert.id)
+          meta:
+            meta.merge(
+              grouping: 'pay_someone',
+              alert_id: alert.id,
+              team_id: payment&.account&.team&.id
+            )
         ).create
       end
 
       def payment_type
-        payment.is_a?(Transfer) ? 'An ACH' : 'A check'
+        if payment.is_a?(Transfer)
+          payment.wire? ? 'A wire' : 'An ACH'
+        else
+          'A check'
+        end
       end
     end
   end

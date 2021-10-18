@@ -3,12 +3,11 @@ module Users
     queue_as :low
 
     def perform
-      Profile.where(anniversary: Date.today).map do |profile|
-        ActivityEvent.create(
-          user: profile.user,
-          event: 'anniversary'
-        )
-      end
+      Profile
+        .where(anniversary: Date.current)
+        .map do |profile|
+          ActivityEvent.create(user: profile.user, event: 'anniversary')
+        end
     end
   end
 end

@@ -67,7 +67,8 @@ module Types
     end
     field :tp_id,
           String,
-          null: true, method: :last_person_application_external_id
+          null: true,
+          method: :last_person_application_external_id
 
     # FBO Migration
     field :requires_fbo_opt_in, Boolean, null: true
@@ -78,5 +79,6 @@ module Types
     end
 
     field :zeta_anniversary, GraphQL::Types::ISO8601Date, null: true
+    field :universal_id, String, null: true
   end
 end

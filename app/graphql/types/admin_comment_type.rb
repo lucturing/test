@@ -4,13 +4,20 @@ class Types::AdminCommentType < Types::BaseObject
   field :creator, Types::Union::CommentCreatorType, null: true
   field :creator_type, String, null: true
   field :creator_id, ID, null: true
-  field :created_at, String, null: true
-  def created_at
-    @object.created_at.iso8601
-  end
+
+  field :created_at, GraphQL::Types::ISO8601DateTime, null: true
+  field :updated_at, GraphQL::Types::ISO8601DateTime, null: true
 
   field :source_id, ID, null: true
   field :source_type, String, null: true
   field :conversation, Types::ConversationType, null: true
   field :comment_read_receipts, [Types::CommentReadReceiptType], null: true
+
+  field :asset_deleted_at, GraphQL::Types::ISO8601DateTime, null: true
+  field :asset_deleter, Types::AdminType, null: true, method: :asset_deleted_by
+
+  field :asset, Types::AdminAssetType, null: true
+  def asset
+    OpenStruct.new(url: @object&.asset_url, type: @object&.asset_type)
+  end
 end

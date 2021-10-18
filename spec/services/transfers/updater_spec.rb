@@ -1,0 +1,238 @@
+require 'rails_helper'
+
+RSpec.describe Transfers::Updater do
+  let(:account) { create(:account) }
+  let(:user) { account.users.first }
+  let(:counterparty) do
+    create(:counterparty, creator: user, name: 'Bank of Kev')
+  end
+  let(:transfer) do
+    create(
+      :transfer,
+      creator: user,
+      from: counterparty,
+      to: account,
+      amount_in_cents: 50_000,
+      tp_id: 'ach_123'
+    )
+  end
+
+  let(:subject) { described_class.new(transfer: transfer) }
+
+  describe '#initialize' do
+    it 'requires an argument' do
+      expect { described_class.new }.to raise_error ArgumentError
+      expect { subject }.to_not raise_error
+    end
+  end
+
+  describe '#treasury_data' do
+    context 'for an ach' do
+      it 'asks the ach api for data and returns it' do
+        expect(transfer.vault_client.ach_api).to receive(:get)
+          .with(id: transfer.tp_id)
+          .and_return(
+            OpenStruct.new(
+              data:
+                OpenStruct.new(
+                  id: transfer.tp_id,
+                  effective_date: 3.days.from_now.to_date.iso8601,
+                  status: 'sent',
+                  error: nil
+                )
+            )
+          )
+        expect(subject.treasury_data).to eq OpenStruct.new(
+             id: transfer.tp_id,
+             effective_date: 3.days.from_now.to_date.iso8601,
+             status: 'sent',
+             error: nil
+           )
+      end
+    end
+
+    context 'for a wire' do
+      let(:wire_cp) do
+        create(:counterparty, :wire, creator: account.users.first)
+      end
+      let(:transfer) do
+        create(
+          :transfer,
+          creator: user,
+          from: account,
+          to: wire_cp,
+          amount_in_cents: 50_000,
+          tp_id: 'wire_123'
+        )
+      end
+
+      it 'asks the wire api for data and returns it' do
+        expect(transfer.vault_client.wire_api).to receive(:get)
+          .with(id: transfer.tp_id)
+          .and_return(
+            OpenStruct.new(
+              data:
+                OpenStruct.new(id: transfer.tp_id, status: 'sent', error: nil)
+            )
+          )
+        expect(subject.treasury_data).to eq OpenStruct.new(
+             id: transfer.tp_id,
+             status: 'sent',
+             error: nil
+           )
+      end
+    end
+
+    context 'for an external book' do
+      let(:account2) { create(:account) }
+      let(:transfer) do
+        create(
+          :transfer,
+          creator: user,
+          from: account2,
+          to: account,
+          amount_in_cents: 50_000,
+          tp_id: 'ach_123'
+        )
+      end
+
+      it 'asks the book api for data and returns it' do
+        expect(transfer.vault_client.book_api).to receive(:get)
+          .with(id: transfer.tp_id)
+          .and_return(
+            OpenStruct.new(
+              data:
+                OpenStruct.new(
+                  id: transfer.tp_id,
+                  effective_date: 3.days.from_now.to_date.iso8601,
+                  status: 'sent',
+                  error: nil
+                )
+            )
+          )
+        expect(subject.treasury_data).to eq OpenStruct.new(
+             id: transfer.tp_id,
+             effective_date: 3.days.from_now.to_date.iso8601,
+             status: 'sent',
+             error: nil
+           )
+      end
+    end
+  end
+
+  describe '#process' do
+    context 'when vault doesnt return a response' do
+      before do
+        allow(subject).to receive(:treasury_data).and_return OpenStruct.new
+      end
+
+      it 'doesnt update a transfer and doesnt error' do
+        expect { subject.process }.to_not change(transfer, :status)
+      end
+    end
+
+    context 'when vault returns a response' do
+      before do
+        allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
+                                             id: transfer.tp_id,
+                                             effective_date:
+                                               1.day.from_now.to_date.iso8601,
+                                             status: 'sent',
+                                             error: nil
+                                           )
+      end
+
+      context 'for an ach' do
+        it 'updates the appropriate fields' do
+          expect(transfer.effective_date).to eq nil
+          expect(transfer.status).to eq 'hold'
+          expect(transfer.tp_error).to eq nil
+          subject.process
+          expect(transfer.effective_date).to eq 1.day.from_now.to_date
+          expect(transfer.status).to eq 'sent'
+          expect(transfer.tp_error).to eq nil
+        end
+      end
+
+      context 'for an external book' do
+        let(:account2) { create(:account) }
+        let(:transfer) do
+          create(
+            :transfer,
+            creator: user,
+            from: account2,
+            to: account,
+            amount_in_cents: 50_000,
+            tp_id: 'ach_123'
+          )
+        end
+
+        it 'updates the appropriate fields' do
+          expect(transfer.effective_date).to eq nil
+          expect(transfer.status).to eq 'hold'
+          expect(transfer.tp_error).to eq nil
+          subject.process
+          expect(transfer.effective_date).to eq transfer.created_at.to_date
+          expect(transfer.status).to eq 'sent'
+          expect(transfer.tp_error).to eq nil
+        end
+      end
+
+      it 'triggers the error responder when moving from sent to error' do
+        allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
+                                             status: 'error',
+                                             error: 'R1'
+                                           )
+        responder = Transfers::Responders::Errored.new(xfer: transfer)
+        expect(responder).to receive(:process)
+        expect(Transfers::Responders::Errored).to receive(:new).with(
+          xfer: transfer
+        ).and_return responder
+        transfer.update(status: 'sent')
+        subject.process
+        expect(transfer.reload.status).to eq 'error'
+        expect(transfer.tp_error).to eq 'R1'
+      end
+
+      it 'doesnt triggers the error responder when reupdating an error' do
+        allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
+                                             status: 'error',
+                                             error: 'R1'
+                                           )
+        expect(Transfers::Responders::Errored).to_not receive(:new)
+        transfer.update(status: 'error')
+        subject.process
+        expect(transfer.reload.status).to eq 'error'
+        expect(transfer.tp_error).to eq 'R1'
+      end
+
+      it 'triggers the returned responder when moving from sent to returned' do
+        allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
+                                             status: 'returned',
+                                             error: 'R10'
+                                           )
+        responder = Transfers::Responders::Returned.new(xfer: transfer)
+        expect(responder).to receive(:process)
+        expect(Transfers::Responders::Returned).to receive(:new).with(
+          xfer: transfer
+        ).and_return responder
+        transfer.update(status: 'sent')
+        subject.process
+        expect(transfer.reload.status).to eq 'returned'
+        expect(transfer.tp_error).to eq 'R10'
+      end
+
+      it 'doesnt trigger the returned responder when reupdating an return' do
+        allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
+                                             status: 'returned',
+                                             error: 'R10'
+                                           )
+        expect(Transfers::Responders::Returned).to_not receive(:new)
+        transfer.update(status: 'returned')
+        subject.process
+        expect(transfer.reload.status).to eq 'returned'
+        expect(transfer.tp_error).to eq 'R10'
+      end
+    end
+  end
+end

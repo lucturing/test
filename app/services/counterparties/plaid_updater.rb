@@ -1,0 +1,88 @@
+module Counterparties
+  class PlaidUpdater
+    attr_accessor :counterparty
+
+    def initialize(counterparty:)
+      @counterparty = counterparty
+    end
+
+    def token
+      counterparty.plaid_access_token
+    end
+
+    def plaid_client
+      @plaid_client ||= PlaidApi::Base.new(keyset: counterparty.plaid_client)
+    end
+
+    def fetch
+      OpenStruct.new(fetch_with_retries || {})
+    end
+
+    def fetch_with_retries
+      info = safe_fetch
+
+      if info[:success]
+        info[:response]
+      else
+        if info[:retry]
+          retry_count = 0
+          while info[:retry] == true && retry_count < 6
+            # allow 5 retries
+            begin
+              info = safe_fetch
+              retry_count += 1
+            rescue StandardError
+              retry_count += 1
+              sleep(1) # Yes, actually sleep for a second to wait for throttling to pass
+              info = { retry: true }
+            end
+          end
+          info[:response]
+        else
+          OpenStruct.new('accounts' => [])
+        end
+      end
+    end
+
+    def safe_fetch
+      {
+        response: plaid_client.accounts_api.get(token),
+        retry: false,
+        success: true
+      }
+    rescue *PlaidApi::Base::RESCUABLE => e
+      response_for_plaid_exception(e)
+    end
+
+    def response_for_plaid_exception(e)
+      error = PlaidApi::ApiError.new(error: e)
+
+      if plaid_client.unlink_error_codes.include?(e&.error_code.to_s)
+        counterparty.flag_unlinked if counterparty.linked?
+      elsif error.not_ready? || error.limited?
+        return { response: { 'accounts' => [] }, retry: true, success: false }
+      elsif error.plaid_server_error?
+        SlackNotifier.send(
+          "Plaid API Error for #{account&.institution&.name} for account #{
+            account&.id
+          } in PlaidAdapter::Account"
+        )
+      elsif error.institution_offline?
+        SlackNotifier.send(
+          "Institution Offline - #{account&.institution&.name}"
+        )
+      elsif error.item_removed?
+        counterparty.flag_unlinked if counterparty.linked?
+      else
+        Raven.capture_message(
+          e.message,
+          extra: {
+            counterparty_id: counterparty.id
+          }
+        )
+      end
+
+      { response: OpenStruct.new { 'account' }, retry: false, success: false }
+    end
+  end
+end

@@ -23,22 +23,44 @@ module Accounts
 
     def mark_closed
       return true if account.closed?
-      RecurringTransfer.active.where(creator_id: account.user_ids).map do |rt|
-        RecurringTransfers::Destroyer.new(
-          recurring_transfer: rt, user: rt.creator
-        ).process
-      end
-      Transfer.unprocessed.where(creator_id: account.user_ids).map do |xfer|
-        xfer.cancel!(by_user: true)
-      end
-      Bill.where(account: account).not_deleted.map do |bill|
-        Bills::Destroyer.new(bill: bill, user: bill.creator).process
-      end
-      BillPayment.where('send_date >= ?', Date.today).where(
-        creator_id: account.user_ids
-      ).map { |bp| bp.mark_canceled(canceler: bp.creator) }
+      RecurringTransfer
+        .active
+        .where(creator_id: account.user_ids)
+        .map do |rt|
+          RecurringTransfers::Destroyer.new(
+            recurring_transfer: rt,
+            user: rt.creator
+          ).process
+        end
+      Transfer
+        .unprocessed
+        .where(creator_id: account.user_ids)
+        .map { |xfer| xfer.cancel!(by_user: true) }
+      Bill
+        .where(account: account)
+        .not_deleted
+        .map do |bill|
+          Bills::Destroyer.new(bill: bill, user: bill.creator).process
+        end
+      BillPayment
+        .where('send_date >= ?', Date.current)
+        .where(creator_id: account.user_ids)
+        .map { |bp| bp.mark_canceled(canceler: bp.creator) }
 
       account.update(closed_at: Time.now.utc, closer: by)
+      initial_user = account.users.order(:created_at).first
+      if initial_user
+        Analytics::Branch.track_custom(
+          global_id: initial_user.global_id,
+          event: 'Closed_Account',
+          ip:
+            initial_user
+              .analytics_events
+              .where.not(ip_address: nil)
+              .last
+              &.ip_address
+        )
+      end
     end
 
     def reverse_closure

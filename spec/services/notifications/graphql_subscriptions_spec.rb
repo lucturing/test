@@ -25,6 +25,24 @@ RSpec.describe Notifications::GraphqlSubscriptions do
     end
   end
 
+  describe 'subscription to Notifications::Event::COMMENT_UPDATED' do
+    let(:user_id) { 1 }
+
+    it 'triggers a subscription update on conversations' do
+      expect(subscriptions).to receive(:trigger).with(
+        'conversations',
+        {},
+        nil,
+        scope: user_id
+      )
+
+      Notifications::Event.instrument(
+        Notifications::Event::COMMENT_UPDATED,
+        user_id: user_id
+      )
+    end
+  end
+
   describe 'subscription to Notifications::Event::ACCOUNT_UPDATED' do
     let(:user_id) { 1 }
 
@@ -200,6 +218,10 @@ RSpec.describe Notifications::GraphqlSubscriptions do
   describe '.init' do
     context 'subscription' do
       it 'subscribes to the correct events' do
+        expect(Notifications::Event).to receive(:subscribe).with(
+          Notifications::Event::COMMENT_UPDATED
+        )
+
         expect(Notifications::Event).to receive(:subscribe).with(
           Notifications::Event::COMMENT_CREATED
         )

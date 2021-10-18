@@ -50,7 +50,7 @@ RSpec.describe CheckDeposits::CompletionEstimator do
 
       it 'returns the expected date (Wednesday)' do
         Timecop.freeze(DateTime.parse('2020-12-07 8:00:00 UTC')) do
-          tx.update(occurred_at: Date.today)
+          tx.update(occurred_at: Date.current)
           expected = Date.parse('2020-12-09')
 
           expect(subject.estimate.to_date).to eq expected
@@ -59,7 +59,7 @@ RSpec.describe CheckDeposits::CompletionEstimator do
 
       it 'returns the expected date (falls on a Saturday)' do
         Timecop.freeze(DateTime.parse('2020-12-10 8:00:00 UTC')) do
-          tx.update(occurred_at: Date.today)
+          tx.update(occurred_at: Date.current)
           expected = Date.parse('2020-12-14')
 
           expect(subject.estimate.to_date).to eq expected
@@ -68,7 +68,7 @@ RSpec.describe CheckDeposits::CompletionEstimator do
 
       it 'returns the expected date (falls on a Sunday)' do
         Timecop.freeze(DateTime.parse('2020-12-10 8:00:00 UTC')) do
-          tx.update(occurred_at: Date.today)
+          tx.update(occurred_at: Date.current)
           expected = Date.parse('2020-12-14')
 
           expect(subject.estimate.to_date).to eq expected

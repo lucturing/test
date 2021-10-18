@@ -71,6 +71,7 @@
 #  coach_id                                :integer
 #  referral_link_id                        :integer
 #  stripe_customer_id                      :string
+#  universal_id                            :uuid             not null
 #
 # Indexes
 #
@@ -109,6 +110,6 @@ FactoryBot.define do
     last_name { Faker::Name.last_name }
     email
     phone_number
-    password { "Test1234@" }
+    password { 'Test1234@' }
   end
 end

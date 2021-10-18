@@ -1,7 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Transactions::Processor do
-  let(:account) { create(:account) }
+  include ActiveJob::TestHelper
+  let(:team) { create(:team) }
+  let(:account) { create(:account, team: team) }
   let!(:user) { account.users.first }
   let!(:partner) { account.users.last }
   let!(:relationship) do
@@ -151,7 +153,10 @@ RSpec.describe Transactions::Processor do
          ]
       expect(subject.activity_events.map(&:user).uniq).to eq [user]
       expect(subject.activity_events.map(&:meta).uniq).to match_array(
-        [{ 'id' => t1.id, 'async' => true }, { 'id' => t2.id, 'async' => true }]
+        [
+          { 'id' => t1.id, 'async' => true, 'account_id' => account.id },
+          { 'id' => t2.id, 'async' => true, 'account_id' => account.id }
+        ]
       )
     end
 
@@ -165,8 +170,89 @@ RSpec.describe Transactions::Processor do
          ]
       expect(subject.activity_events.map(&:user).uniq).to eq [partner]
       expect(subject.activity_events.map(&:meta).uniq).to match_array(
-        [{ 'id' => t1.id, 'async' => true }, { 'id' => t2.id, 'async' => true }]
+        [
+          { 'id' => t1.id, 'async' => true, 'account_id' => account.id },
+          { 'id' => t2.id, 'async' => true, 'account_id' => account.id }
+        ]
       )
+    end
+
+    context 'FBO migration funding TX', :include_vault_client do
+      let(:old_account) { create :account, :miser, owners: [user] }
+      let(:xfer_amount) { 12345_67 }
+      let(:er) do
+        instance_double(
+          'Transactions::Enricher',
+          transactions: [],
+          account: account,
+          process: true
+        )
+      end
+
+      let!(:funding_xfer) do
+        create :transfer,
+               to: account,
+               from: old_account,
+               account: account,
+               amount_in_cents: xfer_amount,
+               creator: user
+      end
+
+      before do
+        expect(Transactions::Enricher).to receive(:new).and_return er
+        account.update!(
+          migrated_from: old_account,
+          funding_transfer_id: funding_xfer.id
+        )
+      end
+      let(:tp_account_balance) { xfer_amount }
+
+      context 'when a TX is a match' do
+        let(:transactions) { [credit_tx, t1, t2] }
+        let!(:credit_tx) do
+          create(
+            :tran,
+            original_name: 'ACH IN [1234][WEB]',
+            account: account,
+            amount_in_cents: xfer_amount
+          )
+        end
+
+        before do
+          account.update!(
+            last_current_balance: (tp_account_balance.to_f * 100).round,
+            last_available_balance: (tp_account_balance.to_f * 100).round,
+            last_balance_updates_at: Time.current
+          )
+        end
+
+        it 'triggers goal replenishment' do
+          expect(FboMigration::FundsTransferCompletionHandler).to receive(:new)
+            .and_call_original
+          expect(FboMigration::SubaccountBalanceReplenisher).to receive(:new)
+            .with(account: account)
+            .once
+            .and_call_original
+
+          subject.process
+          perform_enqueued_jobs(only: FboMigration::SubaccountReplenishmentJob)
+        end
+      end
+
+      context 'when no TX matches but a deposit comes through' do
+        let(:transactions) { [t1, t2] }
+
+        it 'does not trigger goal replenishment' do
+          expect(FboMigration::FundsTransferCompletionHandler).to_not(
+            receive(:new)
+          )
+          expect(FboMigration::SubaccountBalanceReplenisher).to_not(
+            receive(:new)
+          )
+          subject.process
+          perform_enqueued_jobs(only: FboMigration::SubaccountReplenishmentJob)
+        end
+      end
     end
 
     context 'deposit transactions' do
@@ -321,7 +407,7 @@ RSpec.describe Transactions::Processor do
       create(
         :tran,
         account: account,
-        occurred_at: Time.now.utc,
+        occurred_at: Time.current.beginning_of_minute,
         amount_in_cents: -10_000
       )
     end
@@ -340,6 +426,44 @@ RSpec.describe Transactions::Processor do
       account.update(first_transaction_at: 1.day.ago)
       expect(account).to_not receive(:mark_first_transaction)
       subject.update_account_timestamps
+    end
+
+    context 'there is a microdeposit credit transaction and funded hasnt been set' do
+      let(:transactions) do
+        [
+          create(
+            :tran,
+            account: account,
+            occurred_at: 1.day.ago,
+            amount_in_cents: 99
+          ),
+          create(
+            :tran,
+            account: account,
+            occurred_at: 1.day.ago,
+            amount_in_cents: 15
+          ),
+          create(
+            :tran,
+            account: account,
+            occurred_at: 1.day.ago,
+            amount_in_cents: -6
+          )
+        ]
+      end
+
+      it 'doesnt mark account funded or record an event' do
+        allow(account).to receive(:issue_cards).and_return true
+
+        expect { subject.update_account_timestamps }.to_not(
+          change { account.reload.initially_funded_at }.from(nil)
+        )
+
+        [user.reload, partner.reload].map do |u|
+          expect(u.analytics_events.count).to eq 0
+          expect(u.analytics_events.last).to be_nil
+        end
+      end
     end
 
     it 'marks the account funded and records an event if there is a credit transaction and funded hasnt been set' do
@@ -364,12 +488,16 @@ RSpec.describe Transactions::Processor do
     end
 
     it 'doesnt change the account funded and event if the account is already funded' do
-      t = Time.now.utc
+      t = Time.current.beginning_of_minute
       account.update(initially_funded_at: t)
       orig_count = AnalyticsEvent.count
       subject.update_account_timestamps
       expect(AnalyticsEvent.count).to eq orig_count
       expect(account.reload.initially_funded_at).to eq t
     end
+  end
+  after do
+    clear_enqueued_jobs
+    clear_performed_jobs
   end
 end

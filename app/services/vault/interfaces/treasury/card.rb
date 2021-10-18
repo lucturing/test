@@ -20,6 +20,10 @@ module Vault
           client.get(resource: "#{FBO_RESOURCE}/#{id}/token")
         end
 
+        def all_for_account(account_id:)
+          client.get(resource: "#{FBO_RESOURCE}?account_id=#{account_id}")
+        end
+
         def all_for_owner(owner_id:)
           client.get(resource: "#{RESOURCE}/#{owner_id}/#{RESOURCE_SUFFIX}")
         end

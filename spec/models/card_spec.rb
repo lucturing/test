@@ -5,11 +5,15 @@
 #  id                   :bigint           not null, primary key
 #  activated_at         :datetime
 #  bank_client          :string           default("miser"), not null
+#  color                :string
 #  demo                 :boolean          default(FALSE), not null
 #  first_transaction_at :datetime
 #  fulfillment_status   :string
 #  last_four            :string           not null
 #  last_transaction_at  :datetime
+#  locked_by_account_at :datetime
+#  modality             :string           default("physical"), not null
+#  name                 :string
 #  pin_is_set           :boolean          default(FALSE), not null
 #  shipped_on           :date
 #  status               :string           default("unactivated"), not null
@@ -29,6 +33,7 @@
 #  index_cards_on_card_product_id      (card_product_id)
 #  index_cards_on_demo                 (demo)
 #  index_cards_on_last_transaction_at  (last_transaction_at)
+#  index_cards_on_modality             (modality)
 #  index_cards_on_status               (status)
 #  index_cards_on_tp_id                (tp_id) UNIQUE
 #  index_cards_on_user_id              (user_id)
@@ -38,7 +43,7 @@ require 'rails_helper'
 
 RSpec.describe Card, type: :model do
   let(:account) { create(:account) }
-  let(:card) { create(:card, account: account) }
+  let(:card) { create(:card, account: account, bank_client: 'fbo') }
 
   describe '#generate_limit_restriction' do
     let(:card) { build(:card) }
@@ -54,7 +59,7 @@ RSpec.describe Card, type: :model do
     end
 
     it 'returns the correct estimate if it has shipped' do
-      card.shipped_on = Date.today
+      card.shipped_on = Date.current
       expect(card.estimated_arrives_on).to eq 7.days.from_now.to_date
     end
   end
@@ -66,6 +71,23 @@ RSpec.describe Card, type: :model do
       expect(account).to receive(:instrument_update)
       expect(card).to receive(:instrument_account_update).and_call_original
       card.save
+    end
+  end
+
+  describe '#generate_limit_restriction' do
+    it 'does nothing if the card is from miser' do
+      card.update(bank_client: 'miser')
+      expect(Limits::Upserter).to_not receive(:new)
+      card.generate_limit_restriction
+    end
+
+    it 'calls the limit upserter' do
+      lu = Limits::Upserter.new(limited_object: card)
+      expect(lu).to receive(:process)
+      expect(Limits::Upserter).to receive(:new).with(
+        limited_object: card
+      ).and_return lu
+      card.generate_limit_restriction
     end
   end
 end

@@ -22,7 +22,7 @@ RSpec.describe FboMigration::OptIn do
       }
     end
 
-    let(:account) { create :account }
+    let(:account) { create(:account, :miser) }
     let(:user) { account.users.first }
     let(:partner) { account.users.last }
 
@@ -93,7 +93,10 @@ RSpec.describe FboMigration::OptIn do
               )
               .with(
                 event_name: Activity::Accounts::FboReminder::EVENT,
-                user_id: partner.id
+                user_id: partner.id,
+                meta: {
+                  id: account.id
+                }
               )
               .at(1.week.from_now)
           end
@@ -118,7 +121,10 @@ RSpec.describe FboMigration::OptIn do
             expect { subject.process }.to_not(
               have_enqueued_job(Activity::ScheduleJob).with(
                 event_name: Activity::Accounts::FboReminder::EVENT,
-                user_id: partner.id
+                user_id: partner.id,
+                meta: {
+                  id: account.id
+                }
               )
             )
           end
@@ -297,8 +303,11 @@ RSpec.describe FboMigration::OptIn do
         let!(:miser_account) { create :account, bank_client: 'miser' }
 
         before do
-          Accounts::OwnerAssigner.new(account: miser_account, user: user)
-            .process
+          Accounts::OwnerAssigner.new(
+            account: miser_account,
+            user: user,
+            async_owner_sync: true
+          ).process
 
           user.create_fbo_pending_migration!(account: miser_account)
         end

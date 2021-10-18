@@ -24,6 +24,7 @@ module Types
     field :invitations, [Types::InvitationType], null: true
     field :last_name, String, null: true
     field :locked_at, String, null: true
+    field :last_app_version, Integer, null: true
     def locked_at
       @object.locked_at&.iso8601
     end
@@ -39,11 +40,13 @@ module Types
     field :relationships, [Types::AdminRelationshipType], null: true
     field :goals, [Types::GoalType], null: true
     field :team_name, String, null: true
+    field :teams, [Types::AdminTeamType], null: true
     field :user_type, String, null: true
 
     field :tp_id,
           String,
-          null: true, method: :last_person_application_external_id
+          null: true,
+          method: :last_person_application_external_id
 
     field :created_at, String, null: true
     def created_at

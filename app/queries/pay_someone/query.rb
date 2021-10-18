@@ -3,10 +3,11 @@ module PaySomeone
     CONTEXT = 'paysomeone'
     BILL_CONTEXT = 'checkbook'
 
-    attr_reader :user, :filter
+    attr_reader :user, :filter, :account
 
-    def initialize(user:, filter: 'upcoming')
+    def initialize(user:, account: user.accounts, filter: 'upcoming')
       @user = user
+      @account = account
       @filter = filter
     end
 
@@ -15,18 +16,23 @@ module PaySomeone
     end
 
     def transfers
-      Transfers::Filtered.new(
-        user: user, filter: filter == 'upcoming' ? 'current_and_future' : filter
-      ).transfers.where(context: CONTEXT)
+      Transfers::Filtered
+        .new(
+          user: user,
+          filter: filter == 'upcoming' ? 'current_and_future' : filter,
+          account: account
+        )
+        .transfers
+        .where(context: CONTEXT)
     end
 
     def bill_payments
-      base = BillPayment.where(account: user.accounts, context: BILL_CONTEXT)
+      base = BillPayment.where(account: account, context: BILL_CONTEXT)
 
       if filter == 'upcoming'
-        base.where(transaction_appeared_at: nil).where(
-          tp_status: [nil, 'pending', 'hold', 'processing', 'sent']
-        )
+        base
+          .where(transaction_appeared_at: nil)
+          .where(tp_status: [nil, 'pending', 'hold', 'processing', 'sent'])
       else
         ids = [base.where.not(transaction_appeared_at: nil).pluck(:id)]
         ids << base.where(tp_status: %w[canceled error]).pluck(:id)

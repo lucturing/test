@@ -35,11 +35,9 @@ module FboMigration
 
     def outstanding_paysomeone_checks
       @outstanding_paysomeone_checks ||=
-        account
-          .bill_payments
-          .unpaid
-          .where(context: PaySomeone::Query::CONTEXT)
-          .where('send_date <= ?', Date.current)
+        account.bill_payments.unpaid.not_canceled.where(
+          context: PaySomeone::Query::BILL_CONTEXT
+        )
     end
 
     def outstanding_paysomeone_ach
@@ -65,7 +63,7 @@ module FboMigration
         account
           .transfers_from
           .where(transaction_appeared_at: nil)
-          .where('process_on <= ?', Date.current)
+          .where('process_on <= ?', 1.day.from_now)
           .where.not(status: Transfer::FAILED_STATUSES)
     end
 

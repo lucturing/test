@@ -36,6 +36,8 @@
 #
 
 class Profile < ApplicationRecord
+  MAX_CITY_LENGTH = 18
+
   encrypt_with_public_key :ssn, key_pair: URI.decode(ENV.fetch('SEC_KEY_1'))
   belongs_to :user
   has_many :decryption_logs, as: :source
@@ -44,6 +46,21 @@ class Profile < ApplicationRecord
   has_paper_trail ignore: %i[created_at updated_at ssn ssn_iv ssn_key]
 
   before_create :set_default_citizenship
+  after_commit :release_last_ssn, on: [:update], if: :saved_change_to_ssn_token?
+
+  validates :city,
+            length: {
+              maximum: MAX_CITY_LENGTH
+            },
+            allow_blank: true,
+            allow_nil: true
+
+  validates :mailing_city,
+            length: {
+              maximum: MAX_CITY_LENGTH
+            },
+            allow_blank: true,
+            allow_nil: true
 
   def set_default_citizenship
     self.citizenship = 'US'
@@ -52,7 +69,10 @@ class Profile < ApplicationRecord
   def decrypted_ssn(decrypter:, reason: nil)
     log =
       DecryptionLog.new(
-        decrypter: decrypter, source: self, field: 'ssn', notes: reason
+        decrypter: decrypter,
+        source: self,
+        field: 'ssn',
+        notes: reason
       )
     if decryption_authorized(decrypter)
       log.result = 'authorized'
@@ -79,5 +99,37 @@ class Profile < ApplicationRecord
   def scrub_sensitive_data
     self[:ssn] = nil # needed to get around strongbox nil protections
     update(ssn_key: nil, ssn_iv: nil)
+  end
+
+  def release_last_ssn
+    return if ssn_token_before_last_save.blank?
+
+    TokenId::Ssn.delete_idempotency(
+      token: ssn_token_before_last_save,
+      idempotency_key: user.universal_id
+    )
+
+    SystemLog.create(
+      object: self,
+      context: 'info',
+      event: 'ssn_released',
+      message:
+        'Released idempotency restriction due to Profile#ssn_token update',
+      data: {
+        automatic: true,
+        old_token: ssn_token_before_last_save
+      }
+    )
+  rescue TokenId::Ssn::TokenIdError => e
+    ErrorLog.create(
+      source: self,
+      message: 'Could not release SSN token',
+      location: "#{self.class}#release_last_ssn",
+      data: {
+        old_token: ssn_token_before_last_save,
+        error_class: e.class.name,
+        error_message: e.message
+      }
+    )
   end
 end

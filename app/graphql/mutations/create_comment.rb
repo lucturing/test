@@ -17,7 +17,8 @@ module Mutations
                'Should be present with sourceId when leaving a comment outside of an existing conversation'
     argument :body,
              String,
-             required: true, description: 'The comment that should be saved.'
+             required: true,
+             description: 'The comment that should be saved.'
     argument :conversation_id,
              ID,
              required: false,
@@ -49,6 +50,10 @@ module Mutations
              String,
              required: false,
              description: 'Copy for an optional link appended to this comment'
+    argument :asset,
+             Types::Input::AssetInputType,
+             required: false,
+             description: 'An image to attach to this comment'
 
     def resolve(
       source_id: nil,
@@ -60,15 +65,19 @@ module Mutations
       chat_enabled: nil,
       subject: nil,
       link_target: nil,
-      link_message: nil
+      link_message: nil,
+      asset: OpenStruct.new
     )
       @body = body
       @link_target = link_target
       @link_message = link_message
+      @asset = asset
+
       unless current_user
         return(
           OpenStruct.new(
-            comments: [], errors: [error_response('user', 'must be signed in')]
+            comments: [],
+            errors: [error_response('user', 'must be signed in')]
           )
         )
       end
@@ -207,7 +216,9 @@ module Mutations
 
       if comment.persisted?
         comment.comment_read_receipts.create(
-          user_id: current_user.id, read_at: Time.now.utc, comment: comment
+          user_id: current_user.id,
+          read_at: Time.now.utc,
+          comment: comment
         )
 
         convo.user_conversations.update_all(deleted_at: nil)
@@ -271,7 +282,8 @@ module Mutations
                   body: auto_msg,
                   creator: creator,
                   conversation: convo,
-                  skip_notifications: true
+                  skip_notifications: true,
+                  skip_subscription_update: true
                 )
               if send_faq
                 helpdesk_auto_comment_2 =
@@ -280,7 +292,8 @@ module Mutations
                     creator: creator,
                     conversation: convo,
                     skip_notifications: true,
-                    link_target: 'https://www.askzeta.com/help'
+                    link_target: 'https://www.askzeta.com/help',
+                    skip_subscription_update: true
                   )
               end
               convo.update(received_helpdesk_autoresponse: Time.now.utc)
@@ -288,15 +301,23 @@ module Mutations
           end
         end
 
-        OpenStruct.new(
-          comments: [
-            comment,
-            link_comment,
-            helpdesk_auto_comment,
-            helpdesk_auto_comment_2
-          ].compact,
-          errors: []
-        )
+        comments = [
+          comment,
+          link_comment,
+          helpdesk_auto_comment,
+          helpdesk_auto_comment_2
+        ].compact
+
+        # ONLY trigger subscription update for 1 of the multiple comments potentially created
+        convo.user_ids.map do |user_id|
+          Notifications::Event.instrument(
+            Notifications::Event::COMMENT_CREATED,
+            id: comments.first.id,
+            user_id: user_id
+          )
+        end
+
+        OpenStruct.new(comments: comments, errors: [])
       else
         OpenStruct.new(comments: [comment], errors: model_errors(comment))
       end
@@ -304,7 +325,7 @@ module Mutations
 
     private
 
-    attr_reader :comment, :comments, :body, :link_target, :link_message
+    attr_reader :comment, :comments, :body, :link_target, :link_message, :asset
 
     def comment
       @comment = comments.first
@@ -317,7 +338,16 @@ module Mutations
     def create_comments(conversation)
       @comments =
         conversation.comments.create(
-          [{ body: body, creator: current_user }, link_comment_params].compact
+          [
+            {
+              body: body,
+              creator: current_user,
+              skip_subscription_update: true,
+              asset_key: asset&.key,
+              asset_type: asset&.type
+            },
+            link_comment_params
+          ].compact
         )
     end
 

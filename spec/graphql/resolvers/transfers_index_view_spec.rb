@@ -4,6 +4,8 @@ include GraphQL::TestHelpers
 describe Resolvers::TransfersIndexView do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
+  let(:other_account) { create(:account, owners: [user]) }
+
   let(:cp) { create(:counterparty, creator_id: user.id) }
   let(:goal) do
     create(:goal, account: account, user_ids: account.user_ids, creator: user)
@@ -35,6 +37,22 @@ describe Resolvers::TransfersIndexView do
         :transfer,
         from: cp,
         to: account,
+        creator: user,
+        amount_in_cents: 10_000,
+        status: 'sent',
+        process_on: 1.days.ago,
+        processed_at: 1.day.ago
+      )
+    xfer.update(completion_estimate: 7.days.from_now)
+    xfer
+  end
+
+  let!(:other_account_xfer) do
+    xfer =
+      create(
+        :transfer,
+        from: cp,
+        to: other_account,
         creator: user,
         amount_in_cents: 10_000,
         status: 'sent',
@@ -131,7 +149,8 @@ describe Resolvers::TransfersIndexView do
             processing_xfer,
             almost_completed_xfer,
             canceled_xfer,
-            returned_xfer
+            returned_xfer,
+            other_account_xfer
           ] # all except the completed success one
           expect(resolved).to match_array expected
         end
@@ -140,12 +159,7 @@ describe Resolvers::TransfersIndexView do
       context 'using version 2' do
         it 'returns all current_and_future transfers for the user' do
           resolved = subject.resolve(filter: 'current_and_future', version: 2)
-          expected = [
-            pending_xfer,
-            pending_book_xfer,
-            processing_xfer,
-            almost_completed_xfer
-          ]
+          expected = [pending_xfer, pending_book_xfer, processing_xfer]
           expect(resolved).to match_array expected
         end
 
@@ -154,13 +168,25 @@ describe Resolvers::TransfersIndexView do
           resolved = subject.resolve(filter: 'history', version: 2)
           expect(resolved).to match_array expected
         end
+
+        context 'account ID is provided' do
+          it 'returns filtered transfers' do
+            expected = [other_account_xfer]
+            resolved =
+              subject.resolve(
+                filter: 'current_and_future',
+                version: 2,
+                account_id: other_account.id
+              )
+            expect(resolved).to match_array expected
+          end
+        end
       end
     end
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query transfersIndexView($filter: String, $version: Int) {
           transfersIndexView(filter: $filter, version: $version) {
             id
@@ -190,28 +216,29 @@ describe Resolvers::TransfersIndexView do
           }
         }
       GRAPHQL
-    end
 
     let(:response) do
       query(
         query_string,
-        variables: { version: 2, filter: 'current_and_future' },
+        variables: {
+          version: 2,
+          filter: 'current_and_future'
+        },
         context: context
       )
     end
 
     it 'should return the expected response' do
       expected =
-        [
-          pending_xfer,
-          pending_book_xfer,
-          processing_xfer,
-          almost_completed_xfer
-        ].map do |xfer|
+        [pending_xfer, pending_book_xfer, processing_xfer].map do |xfer|
           {
             'id' => xfer.id.to_s,
-            'from' => { 'id' => xfer.from.id.to_s },
-            'to' => { 'id' => xfer.to.id.to_s },
+            'from' => {
+              'id' => xfer.from.id.to_s
+            },
+            'to' => {
+              'id' => xfer.to.id.to_s
+            },
             'amountInCents' => xfer.amount_in_cents
           }
         end

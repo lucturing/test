@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Creator do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, :with_limits) }
   let(:user) { account.users.first }
   let(:to) { create(:goal, account: account, creator: user) }
   let(:counterparty) { create(:counterparty, creator: user) }
@@ -13,17 +13,25 @@ RSpec.describe Transfers::Creator do
       to_type: to.class.to_s,
       service: 'standard',
       amount_in_cents: 10_000,
-      process_on: Transfers::Processor.next_standard_time.to_date.iso8601,
+      process_on: Date.today.iso8601,
       notes: 'This is for my conscience'
     }
   end
+  let(:account_balance) { 100_000 }
   let(:subject) { described_class.new(user: user, data: data) }
+
+  before do
+    Limits::Upserter.new(limited_object: account).process
+    allow(Accounts::BalancePresenter).to receive(:new)
+      .with(account: account)
+      .and_return(OpenStruct.new(available_checking_balance: account_balance))
+  end
 
   describe '#new' do
     it 'expects arguments for user and data' do
       expect { described_class.new }.to raise_error ArgumentError
       expect { described_class.new(user: user) }.to raise_error ArgumentError
-      expect { described_class.new(user: user, data: {}) }.to_not raise_error
+      expect { described_class.new(user: user, data: data) }.to_not raise_error
     end
 
     it 'creates an empty array for errors' do
@@ -49,6 +57,71 @@ RSpec.describe Transfers::Creator do
       expect(subject.errors).to eq [
            { field: 'process_on', error: 'must be a valid date' }
          ]
+    end
+
+    context 'an instant book' do
+      let(:data) do
+        {
+          from_id: account.id,
+          from_type: account.class.to_s,
+          to_id: to.id,
+          to_type: to.class.to_s,
+          service: 'standard',
+          amount_in_cents: 10_000,
+          process_on: Date.today.iso8601,
+          process_now: nil,
+          notes: 'This is for my conscience'
+        }
+      end
+
+      it 'parses the process on and keeps it if theres not been a batch today' do
+        expect(subject.transfer.process_on).to eq Date.parse(data[:process_on])
+      end
+
+      it 'moves the process on if todays batch is already run' do
+        BatchTracker.create!(
+          batch_type: 'standard_transfers',
+          schedule_date: Date.today
+        )
+        expect(subject.transfer.process_on).to eq Date.parse(data[:process_on])
+      end
+    end
+
+    context 'an ach' do
+      let(:data) do
+        {
+          from_id: counterparty.id,
+          from_type: counterparty.class.to_s,
+          to_id: to.id,
+          to_type: to.class.to_s,
+          service: 'standard',
+          amount_in_cents: 10_000,
+          process_on: Date.today.iso8601,
+          notes: 'This is for my conscience'
+        }
+      end
+
+      it 'parses the process on and keeps it if theres not been a batch today' do
+        expect(subject.transfer.process_on).to eq Date.parse(data[:process_on])
+      end
+
+      it 'moves the process on if todays batch is already run' do
+        BatchTracker.create!(
+          batch_type: 'standard_transfers',
+          schedule_date: Date.today
+        )
+        expect(subject.transfer.process_on).to eq Date.parse(
+             data[:process_on]
+           ) + 1.day
+      end
+
+      it 'doesnt move the process on if a different batch has already run today' do
+        BatchTracker.create!(
+          batch_type: 'sameday_transfers',
+          schedule_date: Date.today
+        )
+        expect(subject.transfer.process_on).to eq Date.parse(data[:process_on])
+      end
     end
   end
 
@@ -89,13 +162,13 @@ RSpec.describe Transfers::Creator do
              {
                field: 'amount_in_cents',
                error:
-                 'This ACH will exceed your $10,000.00 daily limit. Change the send date or lower the amount.'
+                 "This transfer will exceed your limit on #{Transfers::Processor.next_standard_time.strftime('%B %e')}. Either edit the amount or move it to another day."
              }
            ]
       end
     end
 
-    context 'book transfer' do
+    context 'internal book transfer' do
       let(:data) do
         {
           from_id: account.id,
@@ -130,22 +203,18 @@ RSpec.describe Transfers::Creator do
     it 'appends errors to the errors collection if there are conflicts' do
       checker = Accounts::TransferConflictChecker.new(obj: Transfer.new(data))
       conflict_time = 1.day.from_now
+      msg =
+        "Because of your upcoming transfer on #{
+          conflict_time.strftime('%B %e')
+        } it exceeds your daily transfer limit of $10,000.00. Either edit the amount or move it to another day."
       expect(checker).to receive(:conflicts).at_least(2).times.and_return [
-                    conflict_time
+                    { conflict_time => msg }
                   ]
       expect(Accounts::TransferConflictChecker).to receive(
         :new
       ).and_return checker
       subject.validate_conflicts
-      expect(subject.errors).to eq [
-           {
-             field: 'amount_in_cents',
-             error:
-               "Because of your upcoming transfer on #{
-                 conflict_time.strftime('%B %e')
-               } it exceeds your daily transfer limit of $10,000.00. Either edit the amount or move it to another day."
-           }
-         ]
+      expect(subject.errors).to eq [{ field: 'amount_in_cents', error: msg }]
     end
 
     it 'doesnt append errors if there are no conflicts' do
@@ -233,6 +302,21 @@ RSpec.describe Transfers::Creator do
           expect(Transfers::Processor).to receive(:new).and_return pr
           expect(subject.create.persisted?).to eq true
         end
+
+        context 'with insufficient funds for the transfer' do
+          let(:account_balance) { 250 }
+
+          it 'does not create the transfer' do
+            expect { subject.create }.to_not change { Transfer.count }
+            expect(subject.errors).to eq [
+                 {
+                   error:
+                     'Available to Spend balance is $2.50, and not enough for this transfer.',
+                   field: 'amount_in_cents'
+                 }
+               ]
+          end
+        end
       end
 
       context 'book transfers without process now set' do
@@ -252,6 +336,20 @@ RSpec.describe Transfers::Creator do
         it 'processes the transfer' do
           expect(Transfers::Processor).to_not receive(:new)
           expect(subject.create.persisted?).to eq true
+        end
+
+        context 'with currently insufficient funds for the transfer' do
+          let(:account_balance) { 250 }
+
+          it 'creates the transfer' do
+            expect { subject.create }.to change { Transfer.count }.by(1)
+            expect(subject.errors).to eq []
+          end
+
+          it 'processes the transfer' do
+            expect(Transfers::Processor).to_not receive(:new)
+            expect(subject.create.persisted?).to eq true
+          end
         end
       end
     end
@@ -329,6 +427,13 @@ RSpec.describe Transfers::Creator do
             amount_in_cents: 10_000,
             process_on: Transfers::Processor.next_standard_time.iso8601
           }
+        end
+
+        it 'submits transfer information to fraud integration' do
+          allow(Fraud::AssessTransferRiskJob).to receive(:perform_later)
+          subject.create
+          expect(Fraud::AssessTransferRiskJob).to have_received(:perform_later)
+            .with(transfer_id: subject.obj.id)
         end
 
         it 'calls to issue cards' do

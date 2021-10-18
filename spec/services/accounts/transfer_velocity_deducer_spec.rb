@@ -12,7 +12,9 @@ RSpec.describe Accounts::TransferVelocityDeducer do
     end
 
     it 'initializes the construct for load dates' do
-      expect(subject.load_dates).to eq({ credit: {}, debit: {} })
+      expect(subject.load_dates).to eq(
+        { ach_credit: {}, ach_debit: {}, wire: {} }
+      )
     end
   end
 

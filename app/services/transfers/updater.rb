@@ -8,7 +8,7 @@ module Transfers
 
     def treasury_data
       @treasury_data ||=
-        if transfer.ach?
+        if transfer.ach? || transfer.internal_ach?
           if HiddenTemple::Client.online?
             # run this here just to make sure it doesnt error in code
             transfer.vault_client.ach_api.get(id: transfer.tp_id)
@@ -24,6 +24,14 @@ module Transfers
           else
             transfer.vault_client.book_api.get(id: transfer.tp_id)&.data
           end
+        elsif transfer.wire?
+          if HiddenTemple::Client.online?
+            # run this here just to make sure it doesnt error in code
+            transfer.vault_client.wire_api.get(id: transfer.tp_id)
+            OpenStruct.new(HiddenTemple::Wire.new(transfer: transfer).retrieve)
+          else
+            transfer.vault_client.wire_api.get(id: transfer.tp_id)&.data
+          end
         end
     end
 
@@ -33,9 +41,9 @@ module Transfers
 
       previous_status = transfer.status
       effective_date =
-        if transfer.ach?
+        if transfer.ach? || transfer.zeta_ach?
           data.effective_date
-        elsif transfer.external_book?
+        elsif transfer.external_book? || transfer.wire?
           transfer.created_at.to_date
         end
 
@@ -55,45 +63,9 @@ module Transfers
       return transfer if transfer.status.in?(%w[pending canceled])
 
       if transfer.status == 'error' && previous_status != 'error'
-        case transfer.context
-        when PaySomeone::Query::CONTEXT
-          ActivityEvent.create(
-            user: transfer.creator,
-            event: Activity::PaySomeone::Error::EVENT,
-            meta: {
-              id: transfer.id,
-              source_type: 'transfer'
-            }
-          )
-        else
-          ActivityEvent.create(
-            user: transfer.creator,
-            event: Activity::Transfers::Errored::EVENT,
-            meta: {
-              id: transfer.id
-            }
-          )
-        end
+        Responders::Errored.new(xfer: transfer).process
       elsif transfer.status == 'returned' && previous_status != 'returned'
-        case transfer.context
-        when PaySomeone::Query::CONTEXT
-          ActivityEvent.create(
-            user: transfer.creator,
-            event: Activity::PaySomeone::Returned::EVENT,
-            meta: {
-              id: transfer.id,
-              source_type: 'transfer'
-            }
-          )
-        else
-          ActivityEvent.create(
-            user: transfer.creator,
-            event: Activity::Transfers::Returned::EVENT,
-            meta: {
-              id: transfer.id
-            }
-          )
-        end
+        Responders::Returned.new(xfer: transfer).process
       end
 
       transfer

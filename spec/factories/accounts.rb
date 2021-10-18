@@ -7,6 +7,7 @@
 #  bill_reserve_target_in_cents   :integer          default(0), not null
 #  bill_reserve_window_days       :integer          default(14), not null
 #  cards_issued_at                :datetime
+#  category                       :string           default("checking"), not null
 #  close_requested_at             :datetime
 #  close_requester_type           :string
 #  closed_at                      :datetime
@@ -14,35 +15,47 @@
 #  closer_type                    :string
 #  closure_reason                 :string
 #  demo                           :boolean          default(FALSE), not null
+#  enabled_bank_features          :text             default([]), not null, is an Array
+#  environment_setup_at           :datetime
 #  first_ach_deposit_available_at :datetime
 #  first_ach_deposit_posted_at    :datetime
 #  first_ach_deposit_processed_at :datetime
 #  first_debited_at               :datetime
 #  first_transaction_at           :datetime
+#  funding_transfer_completed     :boolean          default(FALSE)
 #  initially_funded_at            :datetime
 #  last_available_balance         :integer          default(0), not null
 #  last_balance_updates_at        :datetime
 #  last_current_balance           :integer          default(0), not null
 #  last_transaction_posted_at     :datetime
 #  last_updated_at                :datetime
+#  lock_type                      :string
 #  mask                           :integer
 #  name                           :string
+#  nickname                       :string           default("Available to Spend"), not null
 #  possible_close_date            :date
 #  product_code                   :string           default("personal_checking"), not null
+#  risk_score                     :string           default("standard"), not null
+#  risk_score_admin_override      :boolean          default(FALSE), not null
 #  status                         :string           not null
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
 #  tp_type                        :string
+#  virtual_cards_issued_at        :datetime
+#  zeta_locked_at                 :datetime
 #  created_at                     :datetime
 #  updated_at                     :datetime
 #  account_application_id         :integer          not null
+#  bank_id                        :integer
 #  close_requester_id             :integer
 #  closer_id                      :integer
+#  funding_transfer_id            :integer
 #  tp_id                          :string           not null
 #
 # Indexes
 #
 #  index_accounts_on_account_application_id  (account_application_id)
+#  index_accounts_on_bank_id                 (bank_id)
 #  index_accounts_on_cards_issued_at         (cards_issued_at)
 #  index_accounts_on_close_requested_at      (close_requested_at)
 #  index_accounts_on_closed_at               (closed_at)
@@ -51,7 +64,10 @@
 #  index_accounts_on_first_debited_at        (first_debited_at)
 #  index_accounts_on_first_transaction_at    (first_transaction_at)
 #  index_accounts_on_last_updated_at         (last_updated_at)
+#  index_accounts_on_lock_type               (lock_type)
+#  index_accounts_on_risk_score              (risk_score)
 #  index_accounts_on_tp_id                   (tp_id) UNIQUE
+#  index_accounts_on_zeta_locked_at          (zeta_locked_at)
 #
 
 FactoryBot.define do
@@ -62,7 +78,35 @@ FactoryBot.define do
     end
     status { 'submitted' }
     mask { 1111 }
-    bank_client { Vault::Client::TP_MISER_KEY }
+    bank_client { Vault::Client::TP_FBO_KEY }
+    skip_environment_setup { true }
+    bank do
+      Bank.find_or_initialize_by(bank_client: Vault::Client::TP_FBO_KEY) do |b|
+        unless b.persisted?
+          b.update(
+            name: 'Piermont Bank',
+            physical_cards: true,
+            virtual_cards: true,
+            mrdc: false,
+            wires: true,
+            standard_day_ach_debit_limit: 1_000_000,
+            standard_day_ach_credit_limit: 1_000_000,
+            standard_day_mrdc_limit: 0,
+            standard_day_wire_limit: 1_000_000,
+            standard_week_ach_debit_limit: 2_000_000,
+            standard_week_ach_credit_limit: 2_000_000,
+            standard_week_mrdc_limit: 0,
+            standard_week_wire_limit: 1_000_000,
+            standard_month_ach_debit_limit: 5_000_000,
+            standard_month_ach_credit_limit: 5_000_000,
+            standard_month_mrdc_limit: 0,
+            standard_month_wire_limit: 1_000_000
+          )
+        end
+      end
+    end
+
+    enabled_bank_features { bank.active_features }
 
     after(:build) do |a, e|
       owners =
@@ -86,17 +130,56 @@ FactoryBot.define do
         .account_application
         .users
         .map do |owner|
-          Accounts::OwnerAssigner.new(account: a, user: owner).process
+          Accounts::OwnerAssigner.new(
+            account: a,
+            user: owner,
+            async_owner_sync: true
+          ).process
         end
       a.reload
     end
 
-    trait :miser do
-      bank_client { :miser }
+    trait :without_features do
+      enabled_bank_features { [] }
     end
 
-    trait :fbo do
-      bank_client { :fbo }
+    trait :with_limits do
+      after(:create) do |a|
+        Limits::Upserter.new(limited_object: a).process
+        a.reload
+      end
+    end
+
+    trait :miser do
+      bank_client { Vault::Client::TP_MISER_KEY }
+
+      bank do
+        Bank.find_or_initialize_by(
+          bank_client: Vault::Client::TP_MISER_KEY
+        ) do |b|
+          unless b.persisted?
+            b.update(
+              name: 'LendingClub Bank',
+              physical_cards: true,
+              virtual_cards: false,
+              mrdc: true,
+              wires: false,
+              standard_day_ach_debit_limit: 1_000_000,
+              standard_day_ach_credit_limit: 1_000_000,
+              standard_day_mrdc_limit: 25_000_000,
+              standard_day_wire_limit: 1_000_000,
+              standard_week_ach_debit_limit: 1_000_000,
+              standard_week_ach_credit_limit: 1_000_000,
+              standard_week_mrdc_limit: 100_000_000,
+              standard_week_wire_limit: 1_000_000,
+              standard_month_ach_debit_limit: 1_000_000,
+              standard_month_ach_credit_limit: 1_000_000,
+              standard_month_mrdc_limit: 100_000_000,
+              standard_month_wire_limit: 1_000_000
+            )
+          end
+        end
+      end
     end
   end
 end

@@ -24,6 +24,7 @@ class Types::MutationType < Types::BaseObject
   field :create_rule, mutation: Mutations::CreateRule
   field :create_transaction_note, mutation: Mutations::CreateTransactionNote
   field :create_transfer, mutation: Mutations::CreateTransfer
+  field :create_virtual_card, mutation: Mutations::CreateVirtualCard
   field :create_user, mutation: Mutations::CreateUser
   field :delete_bill, mutation: Mutations::DeleteBill
   field :delete_bill_counterparty, mutation: Mutations::DeleteBillCounterparty
@@ -58,9 +59,11 @@ class Types::MutationType < Types::BaseObject
   field :edit_rule, mutation: Mutations::EditRule
   field :edit_rule_from_transaction,
         mutation: Mutations::EditRuleFromTransaction
+  field :edit_team, mutation: Mutations::EditTeam
   field :edit_transaction, mutation: Mutations::EditTransaction
   field :edit_transfer, mutation: Mutations::EditTransfer
   field :edit_user, mutation: Mutations::EditUser
+  field :generate_presigned_url, mutation: Mutations::GeneratePresignedUrl
   field :initiate_pass_phone, mutation: Mutations::InitiatePassPhone
   field :join_waitlist, mutation: Mutations::JoinWaitlist
   field :login, mutation: Mutations::Login
@@ -87,6 +90,7 @@ class Types::MutationType < Types::BaseObject
   field :subscribe_to_list, mutation: Mutations::SubscribeToList
   field :undelete_conversation, mutation: Mutations::UndeleteConversation
   field :undelete_rule, mutation: Mutations::UndeleteRule
+  field :validate_limit, mutation: Mutations::ValidateLimit
   field :verify_user, mutation: Mutations::VerifyUser
   field :verify_password_reset, mutation: Mutations::VerifyPasswordReset
   field :verify_two_factor_code, mutation: Mutations::VerifyTwoFactorCode
@@ -102,6 +106,8 @@ class Types::MutationType < Types::BaseObject
   field :admin_create_conversation,
         mutation: Mutations::Admin::AdminCreateConversation
   field :admin_create_cx_email, mutation: Mutations::Admin::CreateCxEmail
+  field :admin_create_cx_complaint,
+        mutation: Mutations::Admin::CreateCxComplaint
   field :admin_create_limit_restriction,
         mutation: Mutations::Admin::CreateLimitRestriction
   field :admin_create_note, mutation: Mutations::Admin::CreateAdminNote
@@ -118,9 +124,11 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::Admin::EditAccountLockStatus
   field :admin_edit_card, mutation: Mutations::Admin::AdminEditCard
   field :admin_edit_cohort, mutation: Mutations::Admin::EditCohort
+  field :admin_edit_comment, mutation: Mutations::Admin::AdminEditComment
   field :admin_edit_content_update,
         mutation: Mutations::Admin::EditContentUpdate
   field :admin_edit_conversation, mutation: Mutations::Admin::EditConversation
+  field :admin_edit_cx_complaint, mutation: Mutations::Admin::EditCxComplaint
   field :admin_edit_cx_email, mutation: Mutations::Admin::EditCxEmail
   field :admin_edit_transaction,
         mutation: Mutations::Admin::AdminEditTransaction
@@ -139,4 +147,8 @@ class Types::MutationType < Types::BaseObject
 
   field :admin_reverse_account_closure,
         mutation: Mutations::Admin::ReverseAccountClosure
+
+  field :admin_release_ssn, mutation: Mutations::Admin::RevokeSsnIdempotency
+
+  field :admin_send_notification, mutation: Mutations::Admin::SendNotification
 end

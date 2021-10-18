@@ -1,0 +1,99 @@
+# == Schema Information
+#
+# Table name: banks
+#
+#  id                               :bigint           not null, primary key
+#  bank_client                      :string
+#  billpay_ach                      :boolean          default(FALSE), not null
+#  billpay_check                    :boolean          default(FALSE), not null
+#  city                             :string
+#  full_name                        :string
+#  generate_statements              :boolean
+#  min_day_ach_credit_limit         :integer
+#  min_day_ach_debit_limit          :integer
+#  min_day_mrdc_limit               :integer
+#  min_day_physical_card_limit      :integer
+#  min_day_virtual_card_limit       :integer
+#  min_day_wire_limit               :integer
+#  min_month_ach_credit_limit       :integer
+#  min_month_ach_debit_limit        :integer
+#  min_month_mrdc_limit             :integer
+#  min_month_wire_limit             :integer
+#  min_week_ach_credit_limit        :integer
+#  min_week_ach_debit_limit         :integer
+#  min_week_mrdc_limit              :integer
+#  min_week_wire_limit              :integer
+#  mrdc                             :boolean          default(FALSE), not null
+#  name                             :string
+#  physical_cards                   :boolean          default(FALSE), not null
+#  postal_code                      :string
+#  standard_day_ach_credit_limit    :integer
+#  standard_day_ach_debit_limit     :integer
+#  standard_day_mrdc_limit          :integer
+#  standard_day_physical_card_limit :integer
+#  standard_day_virtual_card_limit  :integer
+#  standard_day_wire_limit          :integer
+#  standard_month_ach_credit_limit  :integer
+#  standard_month_ach_debit_limit   :integer
+#  standard_month_mrdc_limit        :integer
+#  standard_month_wire_limit        :integer
+#  standard_week_ach_credit_limit   :integer
+#  standard_week_ach_debit_limit    :integer
+#  standard_week_mrdc_limit         :integer
+#  standard_week_wire_limit         :integer
+#  state_abbr                       :string
+#  street_address_1                 :string
+#  street_address_2                 :string
+#  virtual_cards                    :boolean          default(FALSE), not null
+#  wires                            :boolean          default(FALSE), not null
+#  created_at                       :datetime         not null
+#  updated_at                       :datetime         not null
+#
+# Indexes
+#
+#  index_banks_on_bank_client  (bank_client) UNIQUE
+#
+FactoryBot.define do
+  factory :bank do
+    bank_client { 'fbo' }
+    name { 'Zeta' }
+    full_name { 'Zeta Bank' }
+    street_address_1 { '123 Something St' }
+    street_address_2 { 'Apt 2' }
+    city { 'Somewhere' }
+    state_abbr { 'Las Vegas' }
+    postal_code { '11234' }
+    physical_cards { true }
+    virtual_cards { true }
+    wires { true }
+    mrdc { true }
+    standard_day_ach_credit_limit { 500_000 }
+    standard_day_ach_debit_limit { 500_000 }
+    standard_day_mrdc_limit { 100_000_000 }
+    standard_day_physical_card_limit { 100_000_000 }
+    standard_day_virtual_card_limit { 100_000_000 }
+    standard_day_wire_limit { 500_000 }
+    standard_week_ach_credit_limit { 100_000_000 }
+    standard_week_ach_debit_limit { 1_000_000 }
+    standard_week_mrdc_limit { 100_000_000 }
+    standard_week_wire_limit { 1_000_000 }
+    standard_month_ach_credit_limit { 100_000_000 }
+    standard_month_ach_debit_limit { 2_000_000 }
+    standard_month_wire_limit { 2_000_000 }
+    standard_month_mrdc_limit { 100_000_000 }
+    min_day_ach_credit_limit { 2_000_000 }
+    min_day_ach_debit_limit { 2_000_000 }
+    min_day_wire_limit { 2_500_000 }
+    min_day_mrdc_limit { 100_000_000 }
+    min_week_ach_credit_limit { 4_000_000 }
+    min_week_ach_debit_limit { 4_000_000 }
+    min_week_wire_limit { 5_000_000 }
+    min_week_mrdc_limit { 100_000_000 }
+    min_month_ach_credit_limit { 8_000_000 }
+    min_month_ach_debit_limit { 8_000_000 }
+    min_month_wire_limit { 10_000_000 }
+    min_month_mrdc_limit { 100_000_000 }
+    min_day_physical_card_limit { 100_000_000 }
+    min_day_virtual_card_limit { 100_000_000 }
+  end
+end

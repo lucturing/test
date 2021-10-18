@@ -9,6 +9,7 @@
 #  deleted_at      :datetime
 #  frequency       :string           not null
 #  from_type       :string           not null
+#  limit_type      :string
 #  month_one       :integer
 #  month_two       :integer
 #  provider        :string
@@ -60,6 +61,10 @@ class RecurringTransfer < ApplicationRecord
   after_create :create_next_transfer
 
   scope :active, -> { where(deleted_at: nil) }
+
+  def bypass_ach_limit?
+    false
+  end
 
   def transfer_type
     return :book if internal_book?

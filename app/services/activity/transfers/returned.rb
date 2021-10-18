@@ -12,30 +12,39 @@ module Activity
       def process
         return unless transfer&.creator_id == user.id
 
-        transfer.involved_account.users.where.not(id: user.id)
+        transfer
+          .involved_account
+          .users
+          .where.not(id: user.id)
           .each do |partner|
-          ActivityEvent.create(
-            user: partner,
-            event: Activity::Transfers::PartnerReturned::EVENT,
-            meta: meta.merge(id: transfer.id)
-          )
-        end
+            ActivityEvent.create(
+              user: partner,
+              event: Activity::Transfers::PartnerReturned::EVENT,
+              meta: meta.merge(id: transfer.id)
+            )
+          end
 
         alert =
           Alert.create(
             user: user,
             title: '⚠️ Alert: Transfer returned',
-            subtitle: 'Your transfer was returned. Tap here for more info.',
+            subtitle: 'Your transfer was returned.',
             event: event,
             source: transfer,
-            meta: meta.merge(grouping: 'transfers')
+            meta: meta.merge(grouping: 'transfers'),
+            team: transfer.account.team
           )
         PushNotifications::Creator.new(
           user: user,
           title: '⚠️ Alert: Transfer returned',
           body: 'Tap for more details',
           event: EVENT,
-          meta: meta.merge(grouping: 'transfers', alert_id: alert.id),
+          meta:
+            meta.merge(
+              grouping: 'transfers',
+              alert_id: alert.id,
+              team_id: transfer.account.team&.id
+            ),
           no_rollup: true,
           priority: 'high'
         ).create

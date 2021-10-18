@@ -29,7 +29,8 @@ module Activity
             subtitle: alert_body,
             event: event,
             source: transfer,
-            meta: meta.merge(grouping: 'transfers')
+            meta: meta.merge(grouping: 'transfers'),
+            team: transfer.account.team
           )
         PushNotifications::Creator.new(
           user: user,
@@ -40,7 +41,12 @@ module Activity
           body: 'Tap for more details',
           event: EVENT,
           no_rollup: true,
-          meta: meta.merge(grouping: 'transfers', alert_id: alert.id)
+          meta:
+            meta.merge(
+              grouping: 'transfers',
+              alert_id: alert.id,
+              team_id: transfer.account.team&.id
+            )
         ).create
       end
 

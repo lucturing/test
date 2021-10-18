@@ -10,8 +10,8 @@ container{style="background-color: #F8F8F8;"}
       spacer{size="16"}
 
       p
-        | #{@sender.pending_partner_first_name}, good news! #{@sender.first_name} has signed you both up for Zeta’s Joint Card.
-        | As part of the program, you’ll each receive a Zeta Debit Card and a Zeta Joint Account to use together.
+        | #{@sender.pending_partner_first_name}, good news! #{@sender.first_name} has signed you both up for Zeta’s Joint Card. 
+        | As part of the program, you’ll each receive a Zeta Debit Card and a Zeta Joint Account to use together. 
         | Once you’re onboard, you’ll be able to manage your shared money easily and painlessly.
         br
         br
@@ -26,7 +26,7 @@ container{style="background-color: #F8F8F8;"}
           li Pay bills together: We help you reserve money for your bills so you’re always covered
           li Save as a team: We make it easy to sock away money toward your goals, together
           li Two free debit cards: We make it easy to swipe, pay, and chat about your shared expenses
-          li Safety first: Your deposits are FDIC-insured up to the highest possible amount –  $500,000.
+          li Safety first: Your deposits are FDIC-insured up to the highest possible amount –  $500,000
       p
         br
         | #{@sender.first_name} is waiting! You have 14 days to claim this invite.

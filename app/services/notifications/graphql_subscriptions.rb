@@ -10,8 +10,18 @@ module Notifications
       )
     end
 
+    subscribe to: Notifications::Event::COMMENT_UPDATED do |payload|
+      # Note: this does not push out an update to a single conversation, but to all user conversations.
+      WasabiSchema.subscriptions.trigger(
+        'conversations',
+        {},
+        nil,
+        scope: payload.user_id
+      )
+    end
+
     subscribe to: Notifications::Event::ACCOUNT_UPDATED do |payload|
-      if payload.balance_changed?
+      if payload.balance_changed? || payload.card_updated?
         trigger_accounts_update(payload.user_id, payload.id)
       end
     end
@@ -35,9 +45,12 @@ module Notifications
     subscribe to: Notifications::Event::POSSIBLE_TRAN_MODIFIED do |payload|
       WasabiSchema.subscriptions.trigger(
         'overviewComingUp',
-        { limit: Resolvers::OverviewComingUp::OVERVIEW_UI_DEFAULT_LIMIT },
+        {
+          limit: Resolvers::OverviewComingUp::OVERVIEW_UI_DEFAULT_LIMIT,
+          account_id: payload.account_id
+        },
         nil,
-        scope: payload[:user_id]
+        scope: payload.user_id
       )
     end
 

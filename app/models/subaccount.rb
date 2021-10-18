@@ -12,6 +12,7 @@
 #  funded_quarter_at         :datetime
 #  funded_three_quarters_at  :datetime
 #  nickname                  :string           not null
+#  positions                 :jsonb            not null
 #  purpose                   :string           not null
 #  target_amount_in_cents    :integer
 #  target_date               :date
@@ -49,7 +50,9 @@ class Subaccount < ApplicationRecord
   scope :active, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
 
-  after_save :update_funding_options
+  after_commit :update_funding_options
+
+  delegate :bank_client, :external_id, :team, to: :account
 
   def primary_account
     creator.accounts.last

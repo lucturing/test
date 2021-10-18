@@ -5,6 +5,7 @@
 #  id              :bigint           not null, primary key
 #  archived_at     :datetime
 #  content         :text             not null
+#  context         :string           not null
 #  delivered_at    :datetime
 #  direction       :string           not null
 #  from            :string           not null
@@ -28,6 +29,7 @@
 #  index_cx_emails_on_sender_type_and_sender_id  (sender_type,sender_id)
 #
 class CxEmail < ApplicationRecord
+  INTERNAL_TEAM = 'cx@askzeta.com'
   DEFAULT_TO =
     if ENV.fetch('SERVER_ENV', '') == 'production'
       ENV.fetch('RADIUS_CX_EMAIL')
@@ -41,11 +43,15 @@ class CxEmail < ApplicationRecord
       "test+#{ENV['SERVER_ENV'].downcase}@cx.askzeta.com"
     end
 
+  TREASURY_CX_TO = 'help@treasuryprime.com'
+
   belongs_to :conversation, optional: true
   belongs_to :sender, optional: true, polymorphic: true
   belongs_to :root_email, class_name: 'CxEmail', optional: true
   belongs_to :archiver,
-             class_name: 'Admin', foreign_key: :archived_by_id, optional: true
+             class_name: 'Admin',
+             foreign_key: :archived_by_id,
+             optional: true
   has_many :replies, class_name: 'CxEmail', foreign_key: :root_email_id
   has_many :cx_attachments
 
@@ -53,7 +59,7 @@ class CxEmail < ApplicationRecord
     response =
       MailgunClient.new.send(
         from: from,
-        to: to,
+        to: delivery_email,
         subject: subject,
         content: content,
         attachments: cx_attachments
@@ -62,6 +68,10 @@ class CxEmail < ApplicationRecord
       status_code: response.code,
       delivered_at: response.code.to_s.in?(%w[200 201 202]) ? Time.now.utc : nil
     )
+  end
+
+  def delivery_email
+    ENV['SERVER_ENV'] == 'production' ? to : 'engineering+preprod@askzeta.com'
   end
 
   def inbox_url

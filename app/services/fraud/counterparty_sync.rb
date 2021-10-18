@@ -1,0 +1,111 @@
+module Fraud
+  class CounterpartySync
+    class << self
+      def enqueue_pending
+        Counterparty
+          .plaid
+          .where(sardine_synced_at: nil)
+          .where.not(plaid_data_first_load_at: nil)
+          .pluck(:id)
+          .map { |id| Fraud::CounterpartySyncJob.perform_later(id: id) }
+      end
+    end
+
+    attr_reader :counterparty
+
+    def initialize(counterparty:)
+      @counterparty = counterparty
+    end
+
+    def ach_data
+      return @ach_data if @ach_data
+      tp_token = counterparty.external_keys.fbo.last&.token
+      return nil unless tp_token
+      response =
+        Vault::Client
+          .new(context: Vault::Client::TP_FBO_KEY)
+          .counterparty_api
+          .get(id: tp_token)
+      @ach_data = response&.data&.ach
+    end
+
+    def process
+      unless counterparty.external_keys.present?
+        counterparty.update(sardine_status: 'ach_data_required')
+        return false
+      end
+
+      unless ach_data && ach_data['account_number'] &&
+               ach_data['routing_number']
+        counterparty.update(sardine_status: 'ach_data_not_available')
+        return false
+      end
+
+      response =
+        client.submit_plaid_transaction_data(
+          params: {
+            session_key: counterparty.creator.universal_id,
+            id: counterparty.plaid_account_id,
+            balance: counterparty.last_current_balance,
+            account_number: ach_data['account_number'],
+            routing_number: ach_data['routing_number'],
+            account_type:
+              Fraud::AccountTypes.coerce(
+                ach_data['account_type'] || 'checking'
+              ),
+            balanceCurrencyCode: 'USD',
+            transactions: tx_data
+          }
+        )
+
+      if response&.data&.status == 'Success'
+        unless counterparty.sardine_synced_at
+          counterparty.update(
+            sardine_synced_at: Time.current,
+            sardine_status: 'complete'
+          )
+        end
+      else
+        ErrorLog.create(
+          location: "#{self.class}#process",
+          source: counterparty,
+          message: 'Received error from Sardine bank/transactions API',
+          data: {
+            error: response.to_h
+          }
+        )
+        counterparty.update(sardine_status: 'failed')
+      end
+    end
+
+    def client
+      Vault::Client.new(context: nil).sardine_bank_api
+    end
+
+    def tx_data
+      @tx_data ||=
+        counterparty
+          .external_transactions
+          .order(date: :desc)
+          .map do |tx|
+            {
+              'account_id': tx.account_id,
+              'amount': (tx.amount_in_cents.to_f / 100),
+              'iso_currency_code': tx.iso_currency_code,
+              'category': tx.categories,
+              'category_id': tx.category_id,
+              'date': tx.date,
+              'location': tx.location,
+              'name': tx.name,
+              'merchant_name': tx.merchant_name,
+              'payment_meta': tx.payment_meta,
+              'payment_channel': tx.payment_channel,
+              'pending': tx.pending,
+              'pending_transaction_id': tx.pending_transaction_id,
+              'transaction_id': tx.transaction_id,
+              'transaction_type': tx.transaction_type
+            }
+          end
+    end
+  end
+end

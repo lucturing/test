@@ -9,9 +9,11 @@
 #  failed_two_factor_code_count  :integer          default(0)
 #  features                      :text             default([]), is an Array
 #  first_recent_failed_login_at  :datetime
+#  fraud_synced_at               :datetime
 #  ivr_key_1                     :string
 #  ivr_key_2                     :string
 #  last_app_version              :integer
+#  last_ip                       :string
 #  locked_at                     :datetime
 #  locked_by_type                :string
 #  login_locked_at               :datetime
@@ -53,6 +55,7 @@
 #  index_users_on_cohort_id              (cohort_id)
 #  index_users_on_concierge_id           (concierge_id)
 #  index_users_on_features               (features) USING gin
+#  index_users_on_fraud_synced_at        (fraud_synced_at)
 #  index_users_on_ivr_key_1              (ivr_key_1)
 #  index_users_on_ivr_key_2              (ivr_key_2)
 #  index_users_on_locked_at              (locked_at)
@@ -488,8 +491,8 @@ RSpec.describe User, type: :model do
       end
       let!(:fbo_team) { create :team, members: [user], accounts: [fbo_account] }
 
-      it 'returns the fbo teams id' do
-        expect(user.default_team_id).to eq fbo_team.id
+      it 'returns the miser teams id' do
+        expect(user.default_team_id).to eq miser_team.id
       end
     end
   end

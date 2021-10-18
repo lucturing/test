@@ -2,7 +2,11 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::CheckDeposits::PartnerDepositError do
-  let(:account) { create(:account) }
+  let(:user_team) { create(:team) }
+  let(:account) { create(:account, :miser) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
   let!(:sansa) { account.users.first }
   let(:user) { account.users.last }
   let(:event) do
@@ -30,6 +34,7 @@ RSpec.describe Activity::CheckDeposits::PartnerDepositError do
       end
       let(:source) { check_deposit }
       let(:meta) { event.meta.merge(grouping: 'check_deposit') }
+      let(:team) { user_team }
     end
 
     it_behaves_like 'an activity that creates a push notification' do
@@ -38,7 +43,11 @@ RSpec.describe Activity::CheckDeposits::PartnerDepositError do
         "#{sansa.first_name.possessive} check image needs to be re-sent"
       end
       let(:meta) do
-        event.meta.merge(alert_id: alert.id, grouping: 'check_deposit')
+        event.meta.merge(
+          alert_id: alert.id,
+          grouping: 'check_deposit',
+          team_id: user_team.id
+        )
       end
     end
 

@@ -3,6 +3,10 @@ module Activity
     class FirstDepositProcessed < Activity::Base
       EVENT = 'first_ach_deposit_processed'
 
+      def account
+        @account ||= user.accounts.find_by(id: meta['id'])
+      end
+
       def process
         title = "#{user.first_name} - You’re Making Money Moves"
         body = 'Your first Zeta transfer is in progress 🙌'
@@ -13,7 +17,8 @@ module Activity
             title: title,
             subtitle: body,
             event: EVENT,
-            meta: meta.merge(grouping: 'transfers')
+            meta: meta.merge(grouping: 'transfers'),
+            team: account.team
           )
 
         if user.push_new_charges
@@ -22,7 +27,12 @@ module Activity
             title: title,
             body: body,
             event: EVENT,
-            meta: meta.merge(grouping: 'transfers', alert_id: alert.id),
+            meta:
+              meta.merge(
+                grouping: 'transfers',
+                alert_id: alert.id,
+                team_id: account.team&.id
+              ),
             no_rollup: true,
             priority: 'high'
           ).create

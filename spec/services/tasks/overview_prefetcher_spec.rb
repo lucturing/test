@@ -23,7 +23,11 @@ RSpec.describe Tasks::OverviewPrefetcher do
     it 'triggers each counterparty to update balances' do
       expect(Counterparties::PlaidBalanceUpdaterJob).to receive(:perform_later)
         .with(id: counterparty.id)
-      expect(user).to receive(:counterparties).and_return [counterparty]
+      expect(user).to receive_message_chain(
+        :counterparties,
+        :active,
+        :visible
+      ).and_return [counterparty]
       subject.process
     end
   end

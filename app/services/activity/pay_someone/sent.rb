@@ -7,14 +7,16 @@ module Activity
       def process
         return unless for_pay_someone?
 
-        payment_account.users.where.not(id: payment.creator.id)
+        payment_account
+          .users
+          .where.not(id: payment.creator.id)
           .each_with_index do |partner, i|
-          ActivityEvent.create(
-            user: partner,
-            event: Activity::PaySomeone::PartnerSent::EVENT,
-            meta: meta
-          )
-        end
+            ActivityEvent.create(
+              user: partner,
+              event: Activity::PaySomeone::PartnerSent::EVENT,
+              meta: meta
+            )
+          end
 
         title = 'Your payment was sent'
         alert_body = "Your #{payment_type} payment to #{recipient} was sent."
@@ -26,12 +28,13 @@ module Activity
             subtitle: alert_body,
             event: EVENT,
             source: payment,
-            meta: meta.merge(grouping: 'move_money')
+            meta: meta.merge(grouping: 'move_money'),
+            team: payment.account.team
           )
       end
 
       def payment_account
-        payment.is_a?(Transfer) ? payment.involved_account : payment.account
+        payment.account
       end
     end
   end

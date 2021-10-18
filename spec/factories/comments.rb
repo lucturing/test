@@ -2,17 +2,22 @@
 #
 # Table name: comments
 #
-#  id              :bigint           not null, primary key
-#  body            :string           not null
-#  creator_type    :string           not null
-#  deleted_at      :datetime
-#  link_target     :string
-#  stripped_body   :string
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
-#  conversation_id :integer
-#  creator_id      :integer          not null
-#  deleted_by_id   :datetime
+#  id                  :bigint           not null, primary key
+#  asset_deleted_at    :datetime
+#  asset_key           :string
+#  asset_type          :string
+#  body                :string           not null
+#  creator_type        :string           not null
+#  deleted_at          :datetime
+#  format              :string           default("text"), not null
+#  link_target         :string
+#  stripped_body       :string
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  asset_deleted_by_id :integer
+#  conversation_id     :integer
+#  creator_id          :integer          not null
+#  deleted_by_id       :datetime
 #
 # Indexes
 #

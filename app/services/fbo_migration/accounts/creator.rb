@@ -19,7 +19,25 @@ module FboMigration
       end
 
       def process
-        ActiveRecord::Base.transaction do
+        if miser_account.migration_to_started?
+          ErrorLog.create(
+            no_notify: true,
+            location: "#{self.class}#perform",
+            source: miser_account,
+            message:
+              "Account #{
+                miser_account.id
+              } already has a migration in progress.",
+            data: {
+              account_id: miser_account.id,
+              errors: []
+            }
+          )
+
+          return false
+        end
+
+        ActiveRecord::Base.transaction(requires_new: true) do
           # If we encounter an error before account application submittal, we can retry without consequence
           mark_migrations_started
           set_ssn_token_on_profile
@@ -34,6 +52,7 @@ module FboMigration
              ApplicationSubmitFailed,
              Migratable::InvalidMigration => e
         errors << e
+        miser_account.fbo_pending_migrations.each(&:account_creation_error!)
         false
       end
 
@@ -42,21 +61,14 @@ module FboMigration
       attr_reader :miser_account, :users, :person_applications
 
       def mark_migrations_started
-        if miser_account.migration_to_started?
-          raise Migratable::InvalidMigration,
-                "Account #{
-                  miser_account.id
-                } already has a migration in progress."
-        end
-
-        # We have no account yet, so to: is blank
         miser_account.start_migration_to!
         miser_account.team.start_migration_to!(to: fbo_team)
       end
 
       def set_ssn_token_on_profile
         users.each do |u|
-          if u.fbo_pending_migration.blank?
+          if u.fbo_pending_migration.blank? ||
+               !u.fbo_pending_migration.opt_in_complete?
             raise MissingOptIn, "User ##{u.id} has not opted in to FBO account"
           end
 
@@ -88,11 +100,21 @@ module FboMigration
                 })"
         end
         @person_applications = pa_submitters.map(&:pa)
-      rescue ::Treasury::Errors::PersonApplicationError => e
-        raise ApplicationSubmitFailed,
-              "Person Application submission failed for users (#{
-                users.pluck(:id).join(', ')
-              }): #{e}"
+      rescue ::Treasury::Errors::PersonApplicationError,
+             ApplicationSubmitFailed => e
+        rollback_team_and_account_creation
+
+        case e
+        when ApplicationSubmitFailed
+          raise e
+        else
+          raise(
+            ApplicationSubmitFailed,
+            "Person Application submission failed for users (#{
+              users.pluck(:id).join(', ')
+            }): #{e}"
+          )
+        end
       end
 
       def submit_account_application
@@ -130,7 +152,7 @@ module FboMigration
             creator =
               Teams::Creator.new(
                 members: users,
-                name: users.first.teams.first.name,
+                name: miser_account.team.name,
                 creator: users.first
               )
             creator.create
@@ -161,6 +183,12 @@ module FboMigration
                 )
             )
           end
+      end
+
+      def rollback_team_and_account_creation
+        miser_account.object_migration_to.destroy!
+        miser_account.team.migrated_to.destroy!
+        miser_account.team.object_migration_to.destroy!
       end
     end
   end

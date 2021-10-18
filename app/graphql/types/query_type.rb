@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Types::QueryType < Types::BaseObject
+  field :account, resolver: Resolvers::Account
   field :accounts, resolver: Resolvers::Accounts
   field :account_application, resolver: Resolvers::AccountApplication
   field :alerts, resolver: Resolvers::Alerts
@@ -39,6 +40,9 @@ class Types::QueryType < Types::BaseObject
   field :marqeta_token, resolver: Resolvers::MarqetaToken, null: true
   field :overview_coming_up, resolver: Resolvers::OverviewComingUp, null: true
   field :pay_someone, resolver: Resolvers::PaySomeone, null: true
+  field :payment_completion_estimate,
+        resolver: Resolvers::PaymentCompletionEstimate,
+        null: true
   field :transaction, resolver: Resolvers::Transaction, null: true
   field :transactions, resolver: Resolvers::Transactions, null: true
   field :transfer, resolver: Resolvers::Transfer, null: true
@@ -82,6 +86,8 @@ class Types::QueryType < Types::BaseObject
   field :admin_current_admin, resolver: Resolvers::Admin::CurrentAdmin
   field :admin_conversation, resolver: Resolvers::Admin::Conversation
   field :admin_conversations, resolver: Resolvers::Admin::Conversations
+  field :admin_cx_complaint, resolver: Resolvers::Admin::CxComplaint
+  field :admin_cx_complaints, resolver: Resolvers::Admin::CxComplaints
   field :admin_cx_email, resolver: Resolvers::Admin::CxEmail
   field :admin_cx_emails, resolver: Resolvers::Admin::CxEmails
   field :admin_email_logs, resolver: Resolvers::Admin::AdminEmailLogs
@@ -100,6 +106,7 @@ class Types::QueryType < Types::BaseObject
   field :admin_rules, resolver: Resolvers::Admin::AdminRules
   field :admin_user, resolver: Resolvers::Admin::User
   field :admin_users, resolver: Resolvers::Admin::Users
+  field :admin_teams, resolver: Resolvers::Admin::Teams
   field :admin_transaction, resolver: Resolvers::Admin::Transaction
   field :admin_transactions, resolver: Resolvers::Admin::Transactions
   field :admin_transfers, resolver: Resolvers::Admin::Transfers
@@ -109,4 +116,6 @@ class Types::QueryType < Types::BaseObject
   field :admin_recurring_transfer, resolver: Resolvers::Admin::RecurringTransfer
   field :admin_recurring_transfer_schedule,
         resolver: Resolvers::Admin::RecurringTransferSchedule
+  field :admin_system_logs, resolver: Resolvers::Admin::SystemLogs
+  field :admin_wires, resolver: Resolvers::Admin::Wires
 end

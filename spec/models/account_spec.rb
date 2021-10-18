@@ -7,6 +7,7 @@
 #  bill_reserve_target_in_cents   :integer          default(0), not null
 #  bill_reserve_window_days       :integer          default(14), not null
 #  cards_issued_at                :datetime
+#  category                       :string           default("checking"), not null
 #  close_requested_at             :datetime
 #  close_requester_type           :string
 #  closed_at                      :datetime
@@ -14,35 +15,47 @@
 #  closer_type                    :string
 #  closure_reason                 :string
 #  demo                           :boolean          default(FALSE), not null
+#  enabled_bank_features          :text             default([]), not null, is an Array
+#  environment_setup_at           :datetime
 #  first_ach_deposit_available_at :datetime
 #  first_ach_deposit_posted_at    :datetime
 #  first_ach_deposit_processed_at :datetime
 #  first_debited_at               :datetime
 #  first_transaction_at           :datetime
+#  funding_transfer_completed     :boolean          default(FALSE)
 #  initially_funded_at            :datetime
 #  last_available_balance         :integer          default(0), not null
 #  last_balance_updates_at        :datetime
 #  last_current_balance           :integer          default(0), not null
 #  last_transaction_posted_at     :datetime
 #  last_updated_at                :datetime
+#  lock_type                      :string
 #  mask                           :integer
 #  name                           :string
+#  nickname                       :string           default("Available to Spend"), not null
 #  possible_close_date            :date
 #  product_code                   :string           default("personal_checking"), not null
+#  risk_score                     :string           default("standard"), not null
+#  risk_score_admin_override      :boolean          default(FALSE), not null
 #  status                         :string           not null
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
 #  tp_type                        :string
+#  virtual_cards_issued_at        :datetime
+#  zeta_locked_at                 :datetime
 #  created_at                     :datetime
 #  updated_at                     :datetime
 #  account_application_id         :integer          not null
+#  bank_id                        :integer
 #  close_requester_id             :integer
 #  closer_id                      :integer
+#  funding_transfer_id            :integer
 #  tp_id                          :string           not null
 #
 # Indexes
 #
 #  index_accounts_on_account_application_id  (account_application_id)
+#  index_accounts_on_bank_id                 (bank_id)
 #  index_accounts_on_cards_issued_at         (cards_issued_at)
 #  index_accounts_on_close_requested_at      (close_requested_at)
 #  index_accounts_on_closed_at               (closed_at)
@@ -51,7 +64,10 @@
 #  index_accounts_on_first_debited_at        (first_debited_at)
 #  index_accounts_on_first_transaction_at    (first_transaction_at)
 #  index_accounts_on_last_updated_at         (last_updated_at)
+#  index_accounts_on_lock_type               (lock_type)
+#  index_accounts_on_risk_score              (risk_score)
 #  index_accounts_on_tp_id                   (tp_id) UNIQUE
+#  index_accounts_on_zeta_locked_at          (zeta_locked_at)
 #
 
 require 'rails_helper'
@@ -60,38 +76,138 @@ require 'support/shared_examples/a_migratable_model'
 RSpec.describe Account, type: :model do
   let(:account) { create(:account) }
 
+  it { should have_one(:internal_counterparty) }
+  it { should belong_to(:funding_transfer).optional }
+
   it_behaves_like 'a migratable model' do
     let(:first_record) { create(:account) }
     let(:second_record) { create(:account) }
   end
 
-  describe '#generate_bill_info_initial_state' do
-    let(:account) { build(:account) }
-    it 'is called on create' do
-      expect(account.persisted?).to eq false
-      expect(account).to receive(:generate_bill_info_initial_state)
-      account.save
+  describe '#features' do
+    it 'defaults to an empty array' do
+      expect(build(:account, :without_features).features).to eq []
     end
 
-    it 'creates the correct bill info object with expected attributes' do
-      account.save
-      expect(account.bill_info).to_not eq nil
-      expect(account.bill_info.data).to eq BillInfo::INITIAL_STATE
+    context 'when account has no enabled bank features' do
+      let(:account) { create(:account, :without_features, bank: bank) }
+
+      context 'when bank has no active features' do
+        let(:bank) do
+          create :bank,
+                 physical_cards: false,
+                 virtual_cards: false,
+                 wires: false,
+                 mrdc: false,
+                 billpay_check: false,
+                 billpay_ach: false
+        end
+        it 'is empty' do
+          expect(account.features).to eq []
+        end
+      end
+
+      context 'when bank has some active features' do
+        let(:bank) do
+          create :bank,
+                 physical_cards: true,
+                 virtual_cards: false,
+                 wires: true,
+                 mrdc: false,
+                 billpay_check: true,
+                 billpay_ach: false
+        end
+
+        it 'is empty' do
+          expect(account.features).to eq []
+        end
+      end
+    end
+
+    context 'when account has enabled bank features' do
+      let(:account) do
+        create(
+          :account,
+          bank: bank,
+          enabled_bank_features: %i[physical_cards mrdc wires]
+        )
+      end
+      let(:bank) do
+        create :bank,
+               physical_cards: true,
+               virtual_cards: true,
+               wires: false,
+               mrdc: true,
+               billpay_check: true,
+               billpay_ach: false
+      end
+
+      it 'contains only features enabled for for the account & the bank' do
+        expect(account.features).to eq %i[physical_cards mrdc]
+      end
     end
   end
 
-  describe '#generate_limit_restrictions' do
-    let(:account) { build(:account) }
+  describe '#create_internal_counterparty', :include_vault_client do
+    let(:account) { create(:account) }
+    let!(:routing_number) { '123456789' }
+    let!(:account_number) { '012301230' }
+
+    before do
+      allow(account).to receive(:tp_data).and_return(
+        OpenStruct.new(
+          name: 'im a bank account',
+          routing_number: routing_number,
+          account_number: account_number
+        )
+      )
+    end
+
+    context 'account does not yet have an internal counterparty' do
+      it 'creates the counterparty in TP' do
+        expect(account.create_internal_counterparty).to be_kind_of(Counterparty)
+      end
+    end
+  end
+
+  describe '#setup_environment' do
+    let(:account) { build(:account, skip_environment_setup: false) }
+
     it 'is called on create' do
       expect(account.persisted?).to eq false
-      expect(account).to receive(:generate_limit_restrictions)
+      expect(account).to receive(:setup_environment)
       account.save
     end
 
-    it 'safely executes' do
+    it 'processes the environment' do
+      es = Accounts::EnvironmentSetup.new(account: account)
+      expect_any_instance_of(Accounts::EnvironmentSetup).to receive(
+        :setup_internal_counterparty
+      ).and_return build(:counterparty)
+      expect(es).to receive(:process).and_call_original
+      expect(Accounts::EnvironmentSetup).to receive(:new).with(
+        account: account
+      ).and_return es
       account.save
-      expect(account.persisted?).to eq true
-      expect(account.reload.limit_restrictions.count).to eq 3
+    end
+
+    context 'expected limit restrictions' do
+      # Putting this test in here b/c its vital to system functionality.
+
+      before { account.save }
+
+      %w[ach_debit ach_credit mrdc wire].map do |t|
+        %w[day week month].map do |period|
+          it "has a limit restriction for #{t} for #{period}" do
+            expect(
+              account
+                .limit_restrictions
+                .where(period: period, limit_type: t)
+                .count
+            ).to eq 1
+          end
+        end
+      end
     end
   end
 
@@ -159,27 +275,58 @@ RSpec.describe Account, type: :model do
     let(:user) { account.users.first }
     let(:partner) { account.users.last }
 
-    before { partner.destroy }
+    before do
+      partner.destroy
+      account.bank.update(physical_cards: true, virtual_cards: true)
+    end
 
     it 'issues the cards' do
-      user
-        .account_ownerships
-        .find_by(account: account)
-        .update(tp_owner_id: '1234')
-      expect(account.cards_issued_at).to eq nil
-      expect(user.cards).to_not be_present
-      issuer = Cards::IssuanceRecorder.new(user: user, account: account)
-      expect(issuer).to receive(:issue_first_card).and_call_original
-      expect(Cards::IssuanceRecorder).to receive(:new).with(
-        user: user,
-        account: account,
+      expect(Cards::IssuanceRecorderJob).to receive(:perform_later).with(
+        account_id: account.id,
         skip_notifications: false
-      ).and_return issuer
-      expect { account.issue_cards }.to change(CardIssueRecord, :count).by(1)
+      )
+      account.issue_cards
+    end
+  end
 
-      cir = user.reload.card_issue_records.last
-      expect(cir.account).to eq account
-      expect(account.cards_issued_at).to_not eq nil
+  describe '#issue_virtual_cards' do
+    let(:user) { account.users.first }
+    let(:partner) { account.users.last }
+    let!(:virtual_card_product) { create(:card_product, modality: 'virtual') }
+    before { partner.destroy }
+
+    context 'miser' do
+      before { account.update(bank_client: Vault::Client::TP_MISER_KEY) }
+
+      it 'doesnt issue cards' do
+        expect(account.bank_client).to eq Vault::Client::TP_MISER_KEY
+        expect { account.issue_virtual_cards }.to change(
+          CardIssueRecord,
+          :count
+        ).by(0)
+      end
+    end
+
+    context 'fbo' do
+      let(:account) { create(:account, bank_client: Vault::Client::TP_FBO_KEY) }
+
+      before { account.bank.update(physical_cards: true, virtual_cards: true) }
+
+      it 'issues the cards' do
+        expect(account.virtual_cards_issued_at).to eq nil
+        account.users.map do |u|
+          iiv = Cards::InstantIssueVirtual.new(account: account, user: u)
+          expect(iiv).to receive(:process)
+          expect(Cards::InstantIssueVirtual).to receive(:new).with(
+            account: account,
+            user: u,
+            auto_activate: true
+          ).and_return iiv
+        end
+
+        account.issue_virtual_cards
+        expect(account.virtual_cards_issued_at).to_not eq nil
+      end
     end
   end
 end

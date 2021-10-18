@@ -1,0 +1,37 @@
+module Accounts
+  class EnvironmentSetup
+    attr_reader :account
+
+    def initialize(account:)
+      @account = account
+    end
+
+    def process
+      if account.closed? || account.pending_close? ||
+           account.skip_environment_setup
+        return false
+      end
+
+      setup_bill_info
+
+      setup_internal_counterparty
+      Limits::Upserter.new(limited_object: account).process
+      unless account.environment_setup_at
+        account.update(environment_setup_at: Time.current)
+      end
+    end
+
+    def setup_bill_info
+      return true if account.bill_info.present?
+      account.bill_info = BillInfo.create(account: account)
+    end
+
+    def setup_internal_counterparty
+      if account.internal_counterparty.present?
+        return account.internal_counterparty
+      end
+      Accounts::CreateInternalCounterparty.new(account: account).create
+      account.reload.internal_counterparty
+    end
+  end
+end

@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Goals::RecurringTransferCreated do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, team: create(:team)) }
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:relationship) do
@@ -13,7 +13,9 @@ RSpec.describe Activity::Goals::RecurringTransferCreated do
   let(:goal) do
     create(
       :goal,
-      creator: user, user_ids: account.user_ids, nickname: 'My Goal'
+      creator: user,
+      user_ids: account.user_ids,
+      nickname: 'My Goal'
     )
   end
 
@@ -23,7 +25,10 @@ RSpec.describe Activity::Goals::RecurringTransferCreated do
     ActivityEvent.new(
       user: partner,
       event: 'goal_recurring_transfer_created',
-      meta: { id: goal.id, recurring_transfer_id: rt.id }
+      meta: {
+        id: goal.id,
+        recurring_transfer_id: rt.id
+      }
     )
   end
 
@@ -53,7 +58,11 @@ RSpec.describe Activity::Goals::RecurringTransferCreated do
     it 'sends a push notification with expected args' do
       pn =
         PushNotifications::Creator.new(
-          user: user, title: '', body: '', event: '', meta: {}
+          user: user,
+          title: '',
+          body: '',
+          event: '',
+          meta: {}
         )
       expect(pn).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
@@ -63,9 +72,10 @@ RSpec.describe Activity::Goals::RecurringTransferCreated do
           "#{user.first_name} set up an auto-save for #{goal.nickname} goal.",
         event: 'goal_recurring_transfer_created',
         meta: {
-          alert_id: a_kind_of(Integer),
+          :alert_id => a_kind_of(Integer),
+          :team_id => account.team.id,
           'id' => goal.id,
-          grouping: 'goals',
+          :grouping => 'goals',
           'recurring_transfer_id' => rt.id
         }
       ).and_return pn

@@ -4,6 +4,12 @@
 #
 #  id                            :bigint           not null, primary key
 #  account_type                  :string           not null
+#  bank_city                     :string
+#  bank_name                     :string
+#  bank_postal_code              :string
+#  bank_state                    :string
+#  bank_street_line_1            :string
+#  bank_street_line_2            :string
 #  city                          :string
 #  context                       :string           default("transfer"), not null
 #  deleted_at                    :datetime
@@ -18,12 +24,18 @@
 #  name_on_account               :string           not null
 #  payment_method                :string           default("ach")
 #  plaid_access_token            :string
+#  plaid_client                  :string
+#  plaid_data_first_load_at      :datetime
 #  plaid_identity_names          :string
 #  plaid_institution_name        :string
+#  plaid_link_offline            :boolean          default(FALSE), not null
 #  plaid_public_token            :string
+#  plaid_status                  :string
 #  plaid_verification_expired_at :datetime
 #  plaid_verification_status     :string
 #  postal_code                   :string
+#  sardine_status                :string
+#  sardine_synced_at             :datetime
 #  scope                         :string           default("personal")
 #  state                         :string
 #  street_line_1                 :string
@@ -41,6 +53,7 @@
 # Indexes
 #
 #  index_counterparties_on_account_id                     (account_id)
+#  index_counterparties_on_account_id_and_context         (account_id,context) UNIQUE
 #  index_counterparties_on_archived_tp_id                 (archived_tp_id)
 #  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
@@ -52,6 +65,7 @@
 #  index_counterparties_on_plaid_access_token             (plaid_access_token)
 #  index_counterparties_on_plaid_account_id               (plaid_account_id)
 #  index_counterparties_on_plaid_verification_expired_at  (plaid_verification_expired_at)
+#  index_counterparties_on_sardine_synced_at              (sardine_synced_at)
 #
 
 require 'rails_helper'
@@ -60,6 +74,44 @@ RSpec.describe Counterparty, type: :model do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let!(:cp) { create(:counterparty, creator: user) }
+
+  describe 'validations' do
+    describe 'context' do
+      let(:account_2) { create :account }
+      let!(:internal_1) do
+        create :counterparty,
+               account: account,
+               context: 'internal',
+               creator: user
+      end
+      let!(:paysomeone_1) do
+        create :counterparty,
+               account: account,
+               context: 'paysomeone',
+               creator: user
+      end
+      let!(:transfer_1) do
+        create :counterparty,
+               account: account,
+               context: 'transfer',
+               creator: user
+      end
+
+      it 'checks uniqueness if the counterparty is internal',
+         :aggregate_failures do
+        expect(internal_1).to be_valid
+        internal_2 =
+          build :counterparty,
+                account: account,
+                context: 'internal',
+                creator: user
+        expect(internal_2).to_not be_valid
+        expect(internal_2.errors.full_messages).to eq [
+             'Context "internal" counterparty already exists for this account'
+           ]
+      end
+    end
+  end
 
   describe '#after_save' do
     let(:message_handler) { double :message_handler, handle: true }
@@ -92,6 +144,14 @@ RSpec.describe Counterparty, type: :model do
     end
   end
 
+  describe '.visible' do
+    it 'returns non-internal counterparties' do
+      internal = create(:counterparty, creator: user, context: :internal)
+      expect(user.counterparties.pluck(:id)).to match_array [cp.id, internal.id]
+      expect(user.counterparties.visible.pluck(:id)).to eq [cp.id]
+    end
+  end
+
   describe '.eligible_for_ach_update' do
     it 'returns unusable but linked counterparties that havent expired' do
       cp.update(linked: true, plaid_access_token: 'abc123')
@@ -105,6 +165,82 @@ RSpec.describe Counterparty, type: :model do
         plaid_verification_expired_at: 1.day.ago
       )
       expect(Counterparty.eligible_for_ach_update).to be_empty
+    end
+  end
+
+  describe '#bank_address' do
+    context 'when bank address fields are present' do
+      let(:cp) do
+        create :counterparty,
+               creator: user,
+               bank_city: 'Banktown',
+               bank_postal_code: '12345',
+               bank_state: 'DE',
+               bank_street_line_1: '1 Bank Lane',
+               bank_street_line_2: 'Floor 1'
+      end
+
+      it 'returns an address object w/correct fields' do
+        expect(cp.bank_address).to have_attributes(
+          city: 'Banktown',
+          postal_code: '12345',
+          state: 'DE',
+          street_line_1: '1 Bank Lane',
+          street_line_2: 'Floor 1'
+        )
+      end
+    end
+
+    context 'when bank address fields are not present' do
+      let(:cp) { create :counterparty, creator: user }
+
+      it 'returns an address object w/correct fields' do
+        expect(cp.bank_address).to have_attributes(
+          city: nil,
+          postal_code: nil,
+          state: nil,
+          street_line_1: nil,
+          street_line_2: nil
+        )
+      end
+    end
+  end
+
+  describe '#address' do
+    context 'when address fields are present' do
+      let(:cp) do
+        create :counterparty,
+               creator: user,
+               city: 'Banktown',
+               postal_code: '12345',
+               state: 'DE',
+               street_line_1: '1 Bank Lane',
+               street_line_2: 'Floor 1'
+      end
+
+      it 'returns an address object w/correct fields' do
+        expect(cp.address).to have_attributes(
+          city: 'Banktown',
+          postal_code: '12345',
+          state: 'DE',
+          street_line_1: '1 Bank Lane',
+          street_line_2: 'Floor 1'
+        )
+      end
+    end
+
+    context 'when bank address fields are not present' do
+      let(:cp) { create :counterparty, creator: user }
+
+      it 'returns an address object w/correct fields' do
+        expect(cp.address).to have_attributes(
+          city: nil,
+          postal_code: nil,
+          state: nil,
+          street_line_1: nil,
+          street_line_2: nil
+        )
+      end
     end
   end
 
@@ -260,7 +396,7 @@ RSpec.describe Counterparty, type: :model do
         from: cp,
         to: goal,
         amount_in_cents: 100,
-        process_on: Date.today,
+        process_on: Date.current,
         service: 'standard',
         creator: cp.creator,
         status: 'hold'
@@ -272,7 +408,7 @@ RSpec.describe Counterparty, type: :model do
         from: goal,
         to: cp,
         amount_in_cents: 100,
-        process_on: Date.today,
+        process_on: Date.current,
         service: 'standard',
         creator: cp.creator,
         status: 'hold'
@@ -292,7 +428,7 @@ RSpec.describe Counterparty, type: :model do
         from: cp,
         to: goal,
         amount_in_cents: 100,
-        process_on: Date.today,
+        process_on: Date.current,
         service: 'standard',
         creator: cp.creator,
         status: 'hold'

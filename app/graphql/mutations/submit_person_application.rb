@@ -38,18 +38,12 @@ module Mutations
           Users::ProfileUpdater.new(user: target)
             .copy_physical_address_to_mailing
 
-          bank_client =
-            if current_user.email.include?('@askzeta.com')
-              Vault::Client::TP_FBO_KEY
-            else
-              AccountApplication.default_account_bank_client
-            end
-
-          submitter =
-            PersonApplications::Submitter.new(
-              person_application:
-                target.person_applications.create(bank_client: bank_client)
+          pa =
+            target.person_applications.create(
+              bank_client: Bank.default_bank.bank_client
             )
+
+          submitter = PersonApplications::Submitter.new(person_application: pa)
           submitter.process
 
           # if something goes wrong and the user doesnt get a TP id, return the error
@@ -59,7 +53,8 @@ module Mutations
               source: 'Mutations::SubmitPersonApplication',
               data: {
                 errors: [
-                  error_response('application', 'unable to submit application')
+                  error_response('application', 'unable to submit application'),
+                  error_response('submitter_errors', submitter.errors)
                 ]
               }
             )

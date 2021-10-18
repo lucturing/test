@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Handlers::GoalAndCounterparty do
-  let(:account) { create(:account, tp_id: '321cba', bank_client: 'fbo') }
+  let(:account) { create(:account, tp_id: '321cba') }
   let(:user) { account.users.first }
   let(:goal) { create(:goal, account: account, creator: user) }
   let(:cp) { create(:counterparty, creator: user) }
@@ -12,7 +12,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
       to: cp,
       service: 'standard',
       amount_in_cents: 10_000,
-      process_on: Date.today,
+      process_on: Date.current,
       creator: user,
       idempotency_key: '123',
       account: account
@@ -61,6 +61,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
     end
 
     it 'raises an error if the "to" is nil' do
+      xfer.ensure_provider_and_limit # instantiate first to avoid errors in provider deriver
       xfer.to = nil
       expect { subject.validate_transfer }.to raise_error(
         Transfers::ProcessingError,
@@ -86,7 +87,8 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
         {
           account_id: '321cba',
           amount: '100.00',
-          counterparty_id: cp.external_keys.last.token,
+          counterparty_id:
+            cp.external_keys.find_by(client: account.bank_client).token,
           direction: 'credit',
           sec_code: Transfer::DEFAULT_SEC_CODE,
           service: 'standard'
@@ -100,7 +102,8 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
         {
           account_id: '321cba',
           amount: '100.00',
-          counterparty_id: cp.external_keys.last.token,
+          counterparty_id:
+            cp.external_keys.find_by(client: account.bank_client).token,
           direction: 'debit',
           sec_code: Transfer::DEFAULT_SEC_CODE,
           service: 'standard'

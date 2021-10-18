@@ -64,7 +64,7 @@ FactoryBot.define do
     last_statement_balance_in_cents { 1 }
     last_statement_issue_date { 'MyString' }
     minimum_payment_amount_in_cents { 1 }
-    next_payment_due_date { '2020-12-11' }
+    next_payment_due_date { Date.current + 1.week }
     plaid_webhook_id { 'MyString' }
   end
 end

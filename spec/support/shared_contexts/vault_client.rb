@@ -13,6 +13,11 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
           create: apply_create_response,
           get: apply_get_response
         ),
+      ach_api:
+        instance_double(
+          'Vault::Interfaces::Treasury::Ach',
+          create: ach_get_response
+        ),
       account_api:
         instance_double(
           'Vault::Interfaces::Treasury::Account',
@@ -22,6 +27,18 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
         instance_double(
           'Vault::Interfaces::Treasury::Card',
           create: card_create_response
+        ),
+      bill_counterparty_api:
+        instance_double(
+          'Vault::Interfaces::BillCounterparty',
+          get: bill_counterparty_get_response,
+          create: bill_counterparty_get_response
+        ),
+      counterparty_api:
+        instance_double(
+          'Vault::Interfaces::BillCounterparty',
+          get: counterparty_get_response,
+          create: counterparty_get_response
         )
     )
   end
@@ -29,6 +46,15 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
   let(:pa_create_response) do
     Vault::Responses::TreasuryPrime.new(
       OpenStruct.new({ status: 200, body: { id: SecureRandom.hex }.to_json })
+    )
+  end
+
+  let(:ach_get_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        status: 200,
+        body: { id: 'good_treasury_id', status: 'pending' }.to_json
+      )
     )
   end
 
@@ -90,8 +116,10 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
             status: 'approved',
             account_id: 'tp-account-id',
             account_number: '12345678910',
+            routing_number: '021000021',
             name: 'Bananas McClane',
-            available_balance: 0,
+            available_balance:
+              defined?(tp_account_balance) ? tp_account_balance : 0,
             funded: false,
             locked: false,
             account_type: 'joint-checking',
@@ -113,6 +141,31 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
           status: 'issued',
           last4: '1234',
           pin_is_set: false
+        }.to_json
+      )
+    )
+  end
+
+  let(:bill_counterparty_get_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        status: 200,
+        body: { id: SecureRandom.hex, status: 'submitted' }.to_json
+      )
+    )
+  end
+
+  let!(:counterparty_get_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        status: 200,
+        body: {
+          id: SecureRandom.hex,
+          ach: {
+            account_number: '123456789',
+            routing_number: '987654321',
+            account_type: 'joint_checking'
+          }
         }.to_json
       )
     )

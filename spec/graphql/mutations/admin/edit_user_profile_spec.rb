@@ -28,7 +28,7 @@ describe Mutations::Admin::EditUserProfile do
           city: 'San Francisco',
           state: 'CA',
           zipcode: '94350',
-          date_of_birth: Date.today.to_s,
+          date_of_birth: Date.current.to_s,
           mailing_street_address_1: '456 My Rd',
           mailing_street_address_2: 'Box 213',
           mailing_city: 'San Bernadino',
@@ -38,7 +38,8 @@ describe Mutations::Admin::EditUserProfile do
         args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
 
         expect(subject.resolve(args.merge(id: user.id))).to eq OpenStruct.new(
-             user: user, errors: []
+             user: user,
+             errors: []
            )
 
         user.profile.reload
@@ -68,7 +69,8 @@ describe Mutations::Admin::EditUserProfile do
 
         args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
         expect(subject.resolve(args.merge(id: user.id))).to eq OpenStruct.new(
-             user: user, errors: []
+             user: user,
+             errors: []
            )
         user.profile.reload
         args.map do |k, v|
@@ -85,7 +87,7 @@ describe Mutations::Admin::EditUserProfile do
           city: 'San Francisco',
           state: 'CA',
           zipcode: '94350',
-          date_of_birth: Date.today.to_s,
+          date_of_birth: Date.current.to_s,
           mailing_street_address_1: '456 My Rd',
           mailing_street_address_2: 'Box 213',
           mailing_city: 'San Bernadino',
@@ -109,7 +111,8 @@ describe Mutations::Admin::EditUserProfile do
 
         args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
         expect(subject.resolve(args.merge(id: user.id))).to eq OpenStruct.new(
-             user: user, errors: []
+             user: user,
+             errors: []
            )
         user.profile.reload
         args.map { |k, v| expect(user.profile.send(k)).to_not eq v }

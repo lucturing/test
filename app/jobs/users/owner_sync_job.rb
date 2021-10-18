@@ -4,10 +4,12 @@ module Users
 
     def perform(account_id:, user_id:)
       account = Account.find_by(id: account_id)
+      return true if account.closed?
       user = account.users.find_by(id: user_id)
 
       if ENV['SERVER_ENV'] != 'production' &&
-           account.created_at <= 5.minutes.ago # just fail out. it keeps retrying
+           account.created_at <= 5.minutes.ago
+        # just fail out. it keeps retrying
         return true
       end
 

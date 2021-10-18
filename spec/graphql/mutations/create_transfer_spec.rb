@@ -2,7 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::CreateTransfer do
-  let(:to) { create(:account) }
+  let(:to) { create(:account, :with_limits) }
   let!(:user) { to.users.first }
   let!(:from) { create(:counterparty, creator: user) }
   let(:ctx) { { current_user: user } }
@@ -80,7 +80,7 @@ describe Mutations::CreateTransfer do
       end
 
       it 'calls to the creator with the correct arguments' do
-        creator = Transfers::Creator.new(data: {}, user: user)
+        creator = Transfers::Creator.new(data: args, user: user)
         expect(creator).to receive(:create)
         expect(Transfers::Creator).to receive(:new).with(
           user: user,
@@ -93,7 +93,7 @@ describe Mutations::CreateTransfer do
         # create the first transfer
         subject.resolve(args)
 
-        creator = Transfers::Creator.new(data: {}, user: user)
+        creator = Transfers::Creator.new(data: args, user: user)
         expect(creator).to receive(:create)
         expect(Transfers::Creator).to receive(:new).with(
           user: user,
@@ -138,6 +138,82 @@ describe Mutations::CreateTransfer do
           expect(resp.transfer.from.creator).to eq partner
           expect(resp.transfer.creator).to eq user
           expect(resp.errors).to be_empty
+        end
+      end
+
+      context 'zeta ach' do
+        let(:account) do
+          create(
+            :account,
+            :with_limits,
+            :miser,
+            team: create(:team, name: 'FROM TEAM')
+          )
+        end
+        let(:account2) do
+          create(
+            :account,
+            :with_limits,
+            owners: account.users,
+            team: create(:team, name: 'TO TEAM')
+          )
+        end
+        let!(:user) { account.users.first }
+
+        it 'allows an internal ach thats over the limit b/c its bypassed' do
+          args2 = {
+            amount_in_cents: 15_000_000,
+            from_id: account.id,
+            from_type: account.class.to_s,
+            to_id: account2.id,
+            to_type: account2.class.to_s,
+            process_on: Date.current.to_s,
+            service: 'standard',
+            process_now: false
+          }
+
+          resp = subject.resolve(args2)
+          xf = resp.transfer
+          expect(xf).to be_a Transfer
+          expect(xf.from).to eq account
+          expect(xf.creator).to eq user
+          expect(xf.service).to eq 'sameday'
+          expect(xf.bypass_ach_limit?).to eq true
+          expect(resp.errors).to be_empty
+        end
+
+        context 'from a goal crossbank to an account' do
+          let(:goal) { create(:goal, account: account) }
+          before do
+            goal.ledger_items.create(
+              credit_amount_in_cents: 1_528_200,
+              debit_amount_in_cents: 0,
+              ending_balance_in_cents: 1_528_200
+            )
+          end
+          it 'returns a safe error' do
+            args2 = {
+              amount_in_cents: 15_000_000,
+              from_id: goal.id,
+              from_type: goal.class.to_s,
+              to_id: account2.id,
+              to_type: account2.class.to_s,
+              process_on: Date.current.to_s,
+              service: 'standard',
+              process_now: false
+            }
+
+            resp = subject.resolve(args2)
+            expect(resp.errors).to eq [
+                 {
+                   message:
+                     "You can't transfer from FROM TEAM goals to TO TEAM ATS. Please change the account and try again.",
+                   path: %w[attributes fromId]
+                 }
+               ]
+            expect(resp.transfer).to_not be_nil
+            expect(resp.transfer.id).to eq nil
+          end
         end
       end
     end
@@ -321,7 +397,7 @@ describe Mutations::CreateTransfer do
       it 'should return errors with no transactions' do
         xfer = response.data.dig('createTransfer', 'transfer')
         errors = response.data.dig('createTransfer', 'errors')
-        expect(xfer['id']).to_not eq nil
+        expect(xfer['id']).to eq nil
         expect(xfer['status']).to eq 'canceled'
         expect(xfer['transactions']).to be_empty
         expect(errors).to eq [
@@ -337,9 +413,18 @@ describe Mutations::CreateTransfer do
     end
 
     context 'with a book transfer where the from and to cant be transferred between each other' do
-      let(:to) { create(:account) }
+      let(:to) do
+        create(:account, :with_limits, team: create(:team, name: 'HHHGU'))
+      end
       let!(:user) { to.users.first }
-      let!(:from) { create(:goal, account: create(:account), creator: user) }
+      let!(:from) do
+        create(
+          :goal,
+          account:
+            create(:account, :with_limits, team: create(:team, name: 'UGHHH')),
+          creator: user
+        )
+      end
       let!(:goal_adjustment) do
         from.ledger_items.create(
           credit_amount_in_cents: 500_000,
@@ -365,12 +450,14 @@ describe Mutations::CreateTransfer do
         expect(xfer['id']).to eq nil
         expect(xfer['status']).to eq 'canceled'
         expect(xfer['transactions']).to be_empty
-        expect(errors).to eq [
-             {
-               'message' => 'could not be found',
-               'path' => %w[attributes fromId]
-             }
-           ]
+        expected = [
+          {
+            'message' =>
+              "You can't transfer from UGHHH goals to HHHGU ATS. Please change the account and try again.",
+            'path' => %w[attributes fromId]
+          }
+        ]
+        expect(errors).to match_array expected
       end
 
       # it 'should return the failed transfer error if the ledger item isnt persisted' do

@@ -5,6 +5,10 @@ module Activity
 
       EVENT = 'hold_period_changed'
 
+      def account
+        @account ||= user.accounts.find_by(id: meta['id'])
+      end
+
       def process
         alert =
           Alert.create(
@@ -12,7 +16,8 @@ module Activity
             title: title,
             subtitle:
               'So we gave you a little upgrade. Your transfer and mobile check deposit hold period has been lowered to 2 business days.',
-            event: EVENT
+            event: EVENT,
+            team: account&.team
           )
 
         if user.push_tokens.present?
@@ -21,7 +26,12 @@ module Activity
             title: title,
             body: 'So we gave you a little upgrade.',
             event: EVENT,
-            meta: meta.merge(alert_id: alert.id, grouping: 'alerts')
+            meta:
+              meta.merge(
+                alert_id: alert.id,
+                grouping: 'alerts',
+                team_id: account&.team&.id
+              )
           ).create
         end
       end

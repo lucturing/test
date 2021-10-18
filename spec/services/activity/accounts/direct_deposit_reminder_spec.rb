@@ -2,9 +2,20 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Accounts::DirectDepositReminder do
-  let!(:user) { create :user, :with_account }
+  let(:user_team) { create(:team) }
+  let(:account) { create(:account, :miser) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
+  let!(:user) { account.users.first }
   let(:event) do
-    ActivityEvent.new(user: user, event: 'direct_deposit_reminder')
+    ActivityEvent.new(
+      user: user,
+      event: 'direct_deposit_reminder',
+      meta: {
+        id: account.id
+      }
+    )
   end
   let(:subject) { described_class.new(activity_event: event) }
 
@@ -31,7 +42,8 @@ RSpec.describe Activity::Accounts::DirectDepositReminder do
         let(:body) do
           'Link direct deposit to Zeta so your card is always ready to go.'
         end
-        let(:meta) { { grouping: 'direct_deposit' } }
+        let(:meta) { { :grouping => 'direct_deposit', 'id' => account.id } }
+        let(:team) { user_team }
       end
 
       it_behaves_like 'an activity that creates a push notification' do
@@ -39,7 +51,14 @@ RSpec.describe Activity::Accounts::DirectDepositReminder do
         let(:body) do
           'Link direct deposit to Zeta so your card is always ready to go.'
         end
-        let(:meta) { { alert_id: alert.id, grouping: 'alerts' } }
+        let(:meta) do
+          {
+            :alert_id => alert.id,
+            :grouping => 'alerts',
+            'id' => account.id,
+            :team_id => user_team.id
+          }
+        end
       end
 
       it_behaves_like 'it creates a todo alert' do

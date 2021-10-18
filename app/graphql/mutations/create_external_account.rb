@@ -17,8 +17,9 @@ module Mutations
         )
       end
       handler =
-        PlaidApi::LinkExternalAccountHandler.new(
-          params: JSON.parse(metadata_json), user: current_user
+        ExternalAccounts::PlaidCreator.new(
+          params: JSON.parse(metadata_json),
+          user: current_user
         )
       handler.process
 
@@ -26,7 +27,9 @@ module Mutations
         log_event(
           name: 'external-account-created',
           source: 'Mutations::CreateExternalAccount',
-          data: { id: handler.external_account.id }
+          data: {
+            id: handler.external_account.id
+          }
         )
       end
 

@@ -20,8 +20,7 @@ module Webhooks
       book.create
       book.update
       business.update
-      check.create
-      check.update
+      card_event.create
       check_deposit.create
       check_deposit.update
       check_deposit_person.update
@@ -29,26 +28,10 @@ module Webhooks
       counterparty.update
       file.create
       person.update
-      setting.update
-      token.create
       webhook.create
       webhook.delete
       webhook.update
       wire.create
-      wire.update
-    ]
-    NEEDED_EVENTS = %w[
-      account.update
-      ach.update
-      apply.account-application.update
-      apply.account.update
-      billpay_payment.update
-      billpay_rule.update
-      check.update
-      check_deposit.update
-      counterparty.update
-      person.update
-      setting.update
       wire.update
     ]
 
@@ -57,7 +40,7 @@ module Webhooks
     end
 
     def enroll
-      NEEDED_EVENTS.map do |evt|
+      ALL_EVENTS.map do |evt|
         Rails.logger.debug("Enrolling #{evt}")
         client.post(
           resource: RESOURCE,
@@ -73,7 +56,7 @@ module Webhooks
     end
 
     def client
-      @client ||= Treasury::Client.new
+      @client ||= Vault::Client.new(context: 'fbo').adapter
     end
   end
 end

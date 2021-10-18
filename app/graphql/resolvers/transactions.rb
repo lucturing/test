@@ -10,13 +10,16 @@ module Resolvers
              description: 'The ownership of the transactions to filter by'
     argument :search,
              String,
-             required: false, description: 'Keyword to search the name by'
+             required: false,
+             description: 'Keyword to search the name by'
     argument :amount_type,
              String,
-             required: false, description: 'credit or debit'
+             required: false,
+             description: 'credit or debit'
     argument :goal_id,
              ID,
-             required: false, description: 'Goal ID to filter transactions by'
+             required: false,
+             description: 'Goal ID to filter transactions by'
     argument :starting_after_id,
              ID,
              required: false,
@@ -29,7 +32,8 @@ module Resolvers
                'Number of results to return per request. Leave blank to obtain all results'
     argument :filter,
              String,
-             required: false, description: 'Filter for checking, goal, or all'
+             required: false,
+             description: 'Filter for checking, goal, or all'
 
     type [Types::TransactionType], null: true
 
@@ -57,6 +61,17 @@ module Resolvers
           nil
         end
 
+      account =
+        begin
+          if args[:account_id].present?
+            current_user.accounts.find(args[:account_id])
+          else
+            nil
+          end
+        rescue ActiveRecord::RecordNotFound
+          return Tran.none
+        end
+
       trans =
         ::Transactions::FilteredQuery.new(
           user: current_user,
@@ -67,6 +82,8 @@ module Resolvers
           search: args[:search]
         ).transactions
 
+      trans = trans.where(account: account) if account.present?
+
       filter = args[:filter] || 'checking'
       if args[:goal_id] && current_user.goals.where(id: args[:goal_id]).exists?
         filter = 'goal'
@@ -75,10 +92,14 @@ module Resolvers
       if filter == 'goal'
         trans = trans.where(goal_id: args[:goal_id])
       elsif filter == 'checking'
-        # checking only
+        # Dont include book transactions from ATS to a goal
+        # Dont include subaccount disbursements
         non_checking_trans_ids =
           trans.where(code: 'book').where.not(goal_id: nil).pluck(:id)
-        trans = trans.where.not(id: non_checking_trans_ids)
+        trans =
+          trans
+            .where.not(id: non_checking_trans_ids)
+            .where.not(code: 'subaccount_disbursement')
       else
         trans
       end
@@ -94,12 +115,14 @@ module Resolvers
           SQL
 
           trans =
-            trans.where(
-              query,
-              last_tx.display_date,
-              last_tx.created_at,
-              last_tx.display_date
-            ).limit(args[:per_page])
+            trans
+              .where(
+                query,
+                last_tx.display_date,
+                last_tx.created_at,
+                last_tx.display_date
+              )
+              .limit(args[:per_page])
         else
           trans = trans.limit(args[:per_page])
         end

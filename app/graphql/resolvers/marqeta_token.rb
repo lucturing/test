@@ -17,10 +17,7 @@ module Resolvers
         return nil
       end
 
-      response =
-        card.vault_client.card_api.get_marqeta_token(id: card.tp_id)&.data
-
-      response&.data && response.data['token'] ? response.data['token'] : nil
+      card.vault_client.card_api.get_marqeta_token(id: card.tp_id)&.data&.token
     end
   end
 end

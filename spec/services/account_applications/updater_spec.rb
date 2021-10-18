@@ -1,6 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe AccountApplications::Updater, :include_vault_client do
+  let!(:card_product) { create(:card_product, modality: 'physical') }
   let!(:admin) { create :system_account_admin }
   let(:primary_user) do
     create :user, :with_partner, team_name: 'Amazing Apples'
@@ -18,8 +19,8 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
   describe '#process' do
     pending
 
-    describe 'success' do
-      let(:account) { create :account }
+    describe 'success', :mock_sardine do
+      let(:account) { create :account, :without_features }
       let(:tp_apply_status) { 'approved' }
 
       before do
@@ -28,7 +29,24 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
         ).and_return account
       end
 
+      describe 'risk-based feature gating' do
+        let(:bank) { account.bank }
+
+        it 'grants the expected features' do
+          expect { subject.process }.to(
+            change { account.reload.enabled_bank_features }
+              .from([])
+              .to(%w[physical_cards virtual_cards])
+          )
+        end
+      end
+
       describe 'card issuance' do
+        it 'issues_virtual_cards' do
+          expect(account).to receive(:issue_virtual_cards)
+          subject.process
+        end
+
         context 'automatically_issue_cards is false' do
           it 'does not issue cards' do
             expect { subject.process }.to_not(change { Card.count })
@@ -53,28 +71,27 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
           end
 
           it 'issues cards' do
-            expect { subject.process }.to(
-              change { CardIssueRecord.count }.by(2)
-            )
-          end
-
-          it 'sets skip_notifications correctly on card issue record' do
+            expect(account).to receive(:issue_cards)
+            subject.account = account
             subject.process
-            expect(CardIssueRecord.last(2).pluck(:skip_notifications)).to eq [
-                 false,
-                 false
-               ]
           end
 
-          context 'skip_notifications is false on application' do
+          it 'submits user data to fraud integrations' do
+            expect(Fraud::SubmitOnboardingDataJob).to receive(:perform_later)
+              .with(user_id: primary_user.id)
+            expect(Fraud::SubmitOnboardingDataJob).to receive(:perform_later)
+              .with(user_id: partner.id)
+
+            subject.process
+          end
+
+          context 'skip_notifications is true on application' do
             before { account_application.update!(skip_notifications: true) }
 
             it 'sets skip_notifications correctly on card issue record' do
+              expect(account).to receive(:issue_cards)
+              subject.account = account
               subject.process
-              expect(CardIssueRecord.last(2).pluck(:skip_notifications)).to eq [
-                   true,
-                   true
-                 ]
             end
           end
         end
@@ -114,6 +131,51 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
               subject.process
               expect(account.reload.team).to eq team
             end
+          end
+        end
+      end
+
+      describe 'bill reserve window' do
+        let(:new_team) { create :team }
+        let!(:old_team) do
+          create :team, migrated_to: new_team, accounts: [old_account]
+        end
+        let(:old_account) do
+          create :account,
+                 :miser,
+                 owners: [primary_user, partner],
+                 bill_reserve_window_days: 33
+        end
+
+        before { old_account.start_migration_to! }
+
+        context 'migration from old account recorded' do
+          let!(:account_application) do
+            create :account_application,
+                   bank_client: :fbo,
+                   tp_id: 'tp123',
+                   user_ids: [primary_user.id, partner.id],
+                   team_id: new_team.id
+          end
+
+          it 'changes bill reserve window days' do
+            subject.process
+            expect(account.reload.bill_reserve_window_days).to eq 33
+          end
+        end
+
+        context 'no migration from old account recorded' do
+          let!(:account_application) do
+            create :account_application,
+                   bank_client: :fbo,
+                   tp_id: 'tp123',
+                   user_ids: [primary_user.id, partner.id],
+                   team_id: nil
+          end
+
+          it 'does not change bill reserve window days' do
+            subject.process
+            expect(account.reload.bill_reserve_window_days).to eq 14
           end
         end
       end
@@ -251,12 +313,13 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
                  skip_notifications: true
         end
 
-        it 'notifies the SRE escalation' do
-          expect(Canary::Escalations::Sre).to receive(:notify).with(
-            "AccountApplication #{
-              account_application.id
-            } rejected (user notifications are skipped)",
-            { account_application_id: account_application.id }
+        it 'notifies the CX escalation' do
+          expect(Canary::Escalations::Email).to receive(:notify).with(
+            issue_type: 'account application rejected',
+            severity: :low,
+            to: 'brett@askzeta.com',
+            message:
+              "An account application was rejected for users #{primary_user.email} and #{partner.email}"
           )
           subject.process
         end
@@ -275,12 +338,12 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
         end
 
         it 'notifies the SRE escalation' do
-          expect(Canary::Escalations::Sre).to receive(:notify).with(
-            "AccountApplication #{
-              account_application.id
-            } in manual review (user notifications are skipped)",
-            { account_application_id: account_application.id }
-          )
+          # expect(Canary::Escalations::Sre).to receive(:notify).with(
+          #   "AccountApplication #{
+          #     account_application.id
+          #   } in manual review (user notifications are skipped)",
+          #   { account_application_id: account_application.id }
+          # )
           subject.process
         end
       end

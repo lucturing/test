@@ -33,12 +33,17 @@ module Activity
       deposit_posted: Activity::Transfers::DepositPosted,
       external_account_unlinked: Activity::ExternalAccounts::Unlinked,
       fbo_reminder: Activity::Accounts::FboReminder,
+      first_opt_in_reminder: Activity::FboMigration::FirstOptInReminder,
       first_ach_deposit_funds_available:
         Activity::Transfers::FirstDepositFundsAvailable,
       first_ach_deposit_posted: Activity::Transfers::FirstDepositPosted,
       first_ach_deposit_processed: Activity::Transfers::FirstDepositProcessed,
       goal_recurring_transfer_created:
         Activity::Goals::RecurringTransferCreated,
+      goal_replenishment_failed:
+        Activity::FboMigration::GoalReplenishmentFailed,
+      goal_replenishment_succeeded:
+        Activity::FboMigration::GoalReplenishmentSucceeded,
       goal_milestone_reached: Activity::Goals::MilestoneReached,
       goal_target_reached: Activity::Goals::TargetReached,
       hold_period_changed: Activity::Accounts::HoldPeriodChanged,
@@ -65,11 +70,14 @@ module Activity
       payment_sent: Activity::PaySomeone::Sent,
       payment_returned: Activity::PaySomeone::Returned,
       pmf_survey_triggered: Activity::Users::PmfSurveyTriggered,
+      second_opt_in_reminder: Activity::FboMigration::SecondOptInReminder,
       set_bill_reserve_reminder: Activity::Accounts::SetBillReserveReminder,
+      third_opt_in_reminder: Activity::FboMigration::ThirdOptInReminder,
       transfer_canceled_nsf: Activity::Transfers::CanceledNsf,
       transfer_canceled: Activity::Transfers::Canceled,
       transfer_errored: Activity::Transfers::Errored,
       transfer_returned: Activity::Transfers::Returned,
+      upgrade_app: Activity::Users::UpgradeApp,
       use_card_reminder: Activity::Cards::UseCardReminder,
       user_account_locked: Activity::Users::AccountLocked,
       user_account_unlocked: Activity::Users::AccountUnlocked,
@@ -86,9 +94,9 @@ module Activity
         raise NotImplementedError.new("Handler not implemented for #{event}")
       end
 
-      PROCESSORS[event.to_sym].new(activity_event: activity_event).send(
-        handle_async? && !skip_async ? :process_async : :process
-      )
+      PROCESSORS[event.to_sym]
+        .new(activity_event: activity_event)
+        .send(handle_async? && !skip_async ? :process_async : :process)
     end
   end
 end

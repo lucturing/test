@@ -21,14 +21,20 @@ module Activity
             subtitle: alert_body,
             meta: meta,
             event: EVENT,
-            source: goal
+            source: goal,
+            team: goal.account.team
           )
         PushNotifications::Creator.new(
           user: user,
           title: title,
           body: 'Check out your goal progress!',
           event: EVENT,
-          meta: meta.merge(grouping: 'goals', alert_id: alert.id)
+          meta:
+            meta.merge(
+              grouping: 'goals',
+              alert_id: alert.id,
+              team_id: goal&.account&.team&.id
+            )
         ).create
       end
 

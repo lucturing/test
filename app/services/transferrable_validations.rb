@@ -21,14 +21,18 @@ module TransferrableValidations
   }
 
   def validate_from
-    if if valid_type(type: from_type)
-         unless obj_for_type(type: from_type, id: from_id).present?
-           @errors << OBJ_TYPE_ERRORS[:from_id]
-         end
-       else
-         @errors << OBJ_TYPE_ERRORS[:from_type]
-       end
-      return
+    if valid_type(type: from_type)
+      unless obj_for_type(type: from_type, id: from_id).present?
+        @errors << OBJ_TYPE_ERRORS[:from_id]
+      end
+    else
+      @errors << OBJ_TYPE_ERRORS[:from_type]
+    end
+    if from_type == 'Counterparty' && from&.context == 'paysomeone'
+      @errors << {
+        field: 'from_type',
+        error: "Sorry, you can't pull funds from that account"
+      }
     end
   end
 
@@ -39,6 +43,49 @@ module TransferrableValidations
       end
     else
       @errors << OBJ_TYPE_ERRORS[:to_type]
+    end
+  end
+
+  def validate_crossbank
+    return if from_type == 'Counterparty' || to_type == 'Counterparty'
+
+    return if from_type == 'Account' && to_type == 'Account'
+    xfer_type =
+      if from_type == 'Account' && to_type.in?(%w[Goal Subaccount])
+        :a_to_g
+      elsif from_type.in?(%w[Goal Subaccount]) && to_type == 'Account'
+        :g_to_a
+      elsif from_type.in?(%w[Goal Subaccount]) &&
+            to_type.in?(%w[Goal Subaccount])
+        :g_to_g
+      end
+
+    fallback_name = "that team's"
+    from_team = from.team&.name || fallback_name
+    to_team = to.team&.name || fallback_name
+
+    if xfer_type == :a_to_g
+      return if from.id == to.account_id # allow account to its goals
+      @errors << {
+        field: 'from_id',
+        error:
+          "You can't transfer from #{from_team} ATS to #{to_team} goals. Please change the account and try again."
+      }
+    elsif xfer_type == :g_to_a
+      return if from.account_id == to.id # allow goal to its parent account
+      @errors << {
+        field: 'from_id',
+        error:
+          "You can't transfer from #{from_team} goals to #{to_team} ATS. Please change the account and try again."
+      }
+    elsif xfer_type == :g_to_g
+      return if from.account_id == to.account_id # allow goal to goal on same account
+      return if from.account.bank_client == to.account.bank_client # allow same-bank
+      @errors << {
+        field: 'from_id',
+        error:
+          "You can't transfer from #{from_team} goals to #{to_team} goals. Please change the account and try again."
+      }
     end
   end
 
@@ -56,30 +103,76 @@ module TransferrableValidations
         field: 'amount_in_cents',
         error: 'must be a positive integer'
       }
-    elsif !obj.internal_book?
-      if amount_in_cents > obj.daily_transfer_limit
+    elsif subject_to_transfer_limit?
+      checkable_date =
+        if @obj.respond_to?(:process_on)
+          @obj.process_on
+        else
+          @obj.schedule_calc.list.first
+        end
+      limit_results =
+        Limits::Checker.new(
+          from: @obj.from,
+          to: @obj.to,
+          limit_type: @obj.limit_type,
+          amount_in_cents: @obj.amount_in_cents,
+          date: checkable_date
+        )
+      if limit_results.errors.present?
         @errors << {
           field: 'amount_in_cents',
           error:
-            "This ACH will exceed your $#{
-              cents_to_dollars obj.daily_transfer_limit
-            } daily limit. Change the send date or lower the amount."
+            "This transfer will exceed your limit on #{checkable_date.strftime('%B %e')}. Either edit the amount or move it to another day."
         }
       end
+    end
+    if try(:process_now) && amount_in_cents > from_balance_in_cents
+      @errors << {
+        field: 'amount_in_cents',
+        error:
+          "#{from.nickname} balance is #{
+            cents_to_dollars_string(from_balance_in_cents)
+          }, and not enough for this transfer."
+      }
     end
   end
 
   def validate_process_on
-    @obj.process_on.present? && @obj.process_on >= Date.today
+    @obj.process_on.present? && @obj.process_on >= Date.current
   end
 
   def validate_conflicts
+    return unless subject_to_transfer_limit?
+    obj.ensure_provider_and_limit unless obj.provider
+    return unless obj.limit_type
     checker = Accounts::TransferConflictChecker.new(obj: obj)
     return true if checker.valid?
     first_conflict = checker.conflicts[0]
-    @errors << {
-      field: 'amount_in_cents',
-      error: checker.error_message_for_response
-    }
+    @errors << { field: 'amount_in_cents', error: first_conflict.values.first }
+  end
+
+  def subject_to_transfer_limit?
+    return false if obj.bypass_ach_limit? && obj.internal_ach?
+
+    !obj.internal_book?
+  end
+
+  def from_balance_in_cents
+    @from_balance_in_cents ||=
+      if from.is_a?(Account)
+        Accounts::BalancePresenter.new(account: from).available_checking_balance
+      elsif from.is_a?(Subaccount)
+        from.balance_in_cents
+      else
+        0
+      end
+  end
+
+  def from
+    from_type.constantize.find_by(id: from_id)
+  end
+
+  def to
+    to_type.constantize.find_by(id: to_id)
   end
 end

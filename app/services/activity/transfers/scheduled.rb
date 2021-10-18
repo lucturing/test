@@ -18,12 +18,7 @@ module Activity
           "#{transfer.creator.first_name} setup a #{
             transfer.frequency.humanize.downcase
           } #{cents_to_dollars_string transfer.amount_in_cents} #{adj} "
-        body +=
-          if transfer.to_type == 'Counterparty'
-            "to #{transfer.to.plaid_institution_name || 'your bank'}."
-          else
-            "from #{transfer.from.plaid_institution_name || 'your bank'}."
-          end
+        body += transfer_name_and_direction
 
         alert =
           Alert.create(
@@ -32,7 +27,8 @@ module Activity
             subtitle: body,
             event: event,
             source: transfer,
-            meta: meta.merge(grouping: 'transfers')
+            meta: meta.merge(grouping: 'transfers'),
+            team: transfer.account.team
           )
 
         PushNotifications::Creator.new(
@@ -40,8 +36,23 @@ module Activity
           title: title,
           body: 'Tap for more details.',
           event: EVENT,
-          meta: meta.merge(alert_id: alert.id, grouping: 'transfers')
+          meta:
+            meta.merge(
+              alert_id: alert.id,
+              grouping: 'transfers',
+              team_id: transfer.account.team&.id
+            )
         ).create
+      end
+
+      def transfer_name_and_direction
+        if transfer.to_type == 'Counterparty'
+          "to #{transfer.to.plaid_institution_name || 'your bank'}."
+        elsif transfer.from_type == 'Counterparty'
+          "from #{transfer.from.plaid_institution_name || 'your bank'}."
+        else
+          "to #{transfer.to.name}."
+        end
       end
 
       def process_async

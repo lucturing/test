@@ -12,6 +12,7 @@
 #  description                :string
 #  direct_deposit             :boolean          default(FALSE), not null
 #  display_date               :date
+#  extended_timestamp         :string
 #  fingerprint                :string
 #  hold_released_at           :datetime
 #  merchant_hold_expires_at   :datetime
@@ -23,6 +24,7 @@
 #  pending                    :boolean          default(FALSE)
 #  processed_data_at          :datetime
 #  processed_notifications_at :datetime
+#  related_transfer_ids       :text             default([]), not null, is an Array
 #  release_hold_on            :date
 #  tp_type                    :string           default("purchase"), not null
 #  type_source                :string
@@ -31,9 +33,11 @@
 #  updated_at                 :datetime         not null
 #  account_id                 :integer          not null
 #  bill_payment_id            :integer
+#  card_event_id              :integer
 #  category_editor_id         :integer
 #  category_id                :integer
 #  check_deposit_id           :integer
+#  external_trace_id          :string
 #  goal_id                    :integer
 #  name_editor_id             :integer
 #  parent_id                  :integer
@@ -52,12 +56,14 @@
 #  index_trans_on_account_id                   (account_id)
 #  index_trans_on_archived_at                  (archived_at)
 #  index_trans_on_bill_payment_id              (bill_payment_id)
+#  index_trans_on_card_event_id                (card_event_id)
 #  index_trans_on_category_id                  (category_id)
 #  index_trans_on_check_deposit_id             (check_deposit_id)
 #  index_trans_on_code                         (code)
 #  index_trans_on_direct_deposit               (direct_deposit)
 #  index_trans_on_display_date                 (display_date)
 #  index_trans_on_display_date_and_created_at  (display_date,created_at)
+#  index_trans_on_external_trace_id            (external_trace_id) UNIQUE
 #  index_trans_on_goal_id                      (goal_id)
 #  index_trans_on_occurred_at                  (occurred_at)
 #  index_trans_on_parent_id                    (parent_id)
@@ -73,8 +79,10 @@
 #
 
 class Tran < ApplicationRecord
+  MICRODEPOSIT_THRESHOLD = 100
   DEFAULT_CATEGORY = 'other expense'
   DEPOSIT_HEURISTIC = '%zeta ext%'
+  FBO_DEPOSIT_HEURISTIC = /^ACH IN \[\d+\]\[WEB\]$/.freeze
   attr_accessor :editor
 
   belongs_to :account
@@ -83,6 +91,10 @@ class Tran < ApplicationRecord
   belongs_to :check_deposit, optional: true
   belongs_to :bill_payment, optional: true
   belongs_to :spend_from_editor, optional: true, class_name: 'User'
+  belongs_to :parent, optional: true, class_name: 'Tran'
+  belongs_to :card_event, optional: true
+
+  has_many :children, class_name: 'Tran', foreign_key: :parent_id
 
   has_one :conversation, as: :source
   has_many :originated_bills, as: :source, class_name: 'Bill'
@@ -113,6 +125,8 @@ class Tran < ApplicationRecord
   scope :direct_deposit, -> { where(direct_deposit: true) }
   scope :from_card, -> { where(type_source: 'card') }
   scope :unprocessed, -> { where(processed_notifications_at: nil) }
+  scope :not_microdeposit,
+        -> { where('amount_in_cents > ?', MICRODEPOSIT_THRESHOLD) }
 
   scope :for_withdrawal_transfers,
         lambda {
@@ -122,6 +136,12 @@ class Tran < ApplicationRecord
         lambda {
           credit.joins(:transfer).where(transfer: { from_type: 'Counterparty' })
         }
+
+  scope :not_archived, -> { where(archived_at: nil) }
+  scope :archived, -> { where.not(archived_at: nil) }
+  scope :not_children, -> { where(parent_id: nil) }
+  scope :miser_merchant_holds, -> { where(code: 'miser_merchant_hold') }
+  scope :subaccount_disbursements, -> { where(code: 'subaccount_disbursement') }
 
   before_create :set_display_date
   before_create :ensure_category
@@ -144,7 +164,21 @@ class Tran < ApplicationRecord
   def set_display_date
     return if display_date
     self.display_date =
-      occurred_at.to_date > Date.today ? Date.today : occurred_at.to_date
+      occurred_at.to_date > Date.current ? Date.current : occurred_at.to_date
+  end
+
+  def hold_type
+    if merchant_hold_expires_at
+      'merchant_hold'
+    elsif release_hold_on || transfer_completion_estimate ||
+          check_deposit_completion_estimate
+      'bank_hold'
+    end
+  end
+
+  def hold_release_date
+    merchant_hold_expires_at || release_hold_on ||
+      transfer_completion_estimate || check_deposit_completion_estimate
   end
 
   def category_name
@@ -222,5 +256,9 @@ class Tran < ApplicationRecord
 
   def remove_rule(rule)
     transaction_rules.find_by(rule_id: rule.id).update(deleted_at: Time.current)
+  end
+
+  def archived?
+    archived_at.present?
   end
 end

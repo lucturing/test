@@ -47,10 +47,12 @@ class FboPendingMigration < ApplicationRecord
   attribute :status, :string, default: 'unstarted'
   enum status: {
          unstarted: 'unstarted',
+         account_creation_error: 'account_creation_error',
          started: 'started',
          card_activated: 'card_activated',
          settings_started: 'settings_started',
          settings_completed: 'settings_completed',
+         settings_error: 'settings_error',
          funding_started: 'funding_started',
          funding_completed: 'funding_completed',
          funding_error: 'funding_error',
@@ -88,6 +90,15 @@ class FboPendingMigration < ApplicationRecord
     residential_address_updated? || mailing_address_updated?
   end
 
+  def mark_opt_in_complete
+    update!(completed_at: Time.current)
+    if user.partner&.fbo_pending_migration&.completed_at.present?
+      FboMigration::AccountCreatorJob.perform_later(
+        account_id: user.accounts.miser.first&.id
+      )
+    end
+  end
+
   private
 
   def residential_address
@@ -118,10 +129,6 @@ class FboPendingMigration < ApplicationRecord
     existing = user.profile.attributes.slice(*fields)
     migrated = attributes.slice(*fields)
     migrated.compact.present? && existing != migrated
-  end
-
-  def mark_opt_in_complete
-    update!(completed_at: Time.current)
   end
 
   def should_mark_opt_in_complete?

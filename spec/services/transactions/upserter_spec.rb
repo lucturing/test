@@ -40,38 +40,34 @@ RSpec.describe Transactions::Upserter do
     end
   end
 
-  describe '#params' do
-    it 'returns the expected params hash' do
-      expect(subject.params).to eq(
-        {
-          account_balance_in_cents: 25_614_727,
-          amount_in_cents: 197_500,
-          check_number: '123',
-          description: 'EXT-XFER Sq. Nbr.: 123456',
-          fingerprint: '2k7vxetham4i1v3ceb5vs6',
-          original_name: 'ACME CORP VENDOR PMT',
-          original_description: 'EXT-XFER Sq. Nbr.: 123456',
-          name: 'ACME CORP VENDOR PMT',
-          occurred_at: DateTime.parse('2017-11-27'),
-          pending: false,
-          tp_type: 'charge',
-          wire: 'standard',
-          account: account,
-          tp_ach_id: 'ach_1234567',
-          tp_check_id: 'ck-123',
-          tp_wire_id: 'wr-123',
-          tp_id: 'mtx_113333abcd',
-          tp_billpay_payment_id: 'bp-123',
-          type_source: 'ach',
-          tp_book_id: nil
-        }
-      )
-    end
-  end
-
   describe '#process' do
     it 'creates a new transaction if an existing one isnt found' do
       expect { subject.process }.to change(Tran, :count).by(1)
+    end
+
+    it 'doesnt create a transaction if the amount is for 0.00' do
+      expect {
+        described_class.new(
+          data: {
+            ach_id: 'ach_1234567',
+            amount: '0.00',
+            balance: '256147.27',
+            check_id: 'ck-123',
+            check_number: '123',
+            date: '2017-11-27',
+            desc: 'EXT-XFER Sq. Nbr.: 123456',
+            fingerprint: '2k7vxetham4i1v3ceb5vs6',
+            id: 'mtx_113333abcd',
+            summary: 'ACME CORP VENDOR PMT',
+            type: 'charge',
+            wire: 'standard',
+            wire_id: 'wr-123',
+            billpay_payment_id: 'bp-123',
+            type_source: 'ach'
+          },
+          account: account
+        ).process
+      }.to_not change(Tran, :count)
     end
 
     it 'updates the existing one if one is found with the same id except the name' do
@@ -107,10 +103,58 @@ RSpec.describe Transactions::Upserter do
         )
       end
 
-      it 'stores the transfer and goal id' do
+      it 'stores the transfer but not goal id' do
         tran = subject.process
         expect(tran.transfer_id).to eq xfer.id
-        expect(tran.goal_id).to eq goal.id
+        expect(tran.goal_id).to eq nil
+      end
+
+      it 'runs the transfer disburser' do
+        expect(Transfers::Disburser).to receive(:new).and_call_original
+        expect_any_instance_of(Transfers::Disburser).to receive(:process)
+        subject.process
+      end
+    end
+
+    context 'from a wire transfer' do
+      let(:data) do
+        {
+          ach_id: nil,
+          amount: '1975.00',
+          balance: '256147.27',
+          book_id: nil,
+          check_id: 'ck-123',
+          check_number: '123',
+          date: '2021-05-09',
+          desc: 'its a wire',
+          fingerprint: SecureRandom.hex,
+          id: 'mtx_113333abcd',
+          summary: 'wier',
+          type: 'charge',
+          wire: 'standard',
+          wire_id: 'wr-123',
+          billpay_payment_id: nil,
+          type_source: 'wire'
+        }
+      end
+      let(:wire_cp) do
+        create(:counterparty, :wire, creator: account.users.first)
+      end
+      let!(:xfer) do
+        create(
+          :transfer,
+          from: account,
+          to: wire_cp,
+          amount_in_cents: 197_500,
+          creator: account.users.first,
+          tp_id: data[:wire_id]
+        )
+      end
+
+      it 'stores the transfer association' do
+        tran = subject.process
+        expect(tran.transfer_id).to eq xfer.id
+        expect(tran.goal_id).to eq nil
       end
 
       it 'runs the transfer disburser' do

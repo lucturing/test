@@ -32,6 +32,8 @@
 #  index_bill_counterparties_on_tp_id           (tp_id)
 #
 class BillCounterparty < ApplicationRecord
+  include Migratable
+
   belongs_to :creator, class_name: 'User'
   belongs_to :account
   belongs_to :deleter, polymorphic: true, optional: true
@@ -105,13 +107,14 @@ class BillCounterparty < ApplicationRecord
         bp.set_send_date(force_override: true)
         bp.save
       end
-      bill.bill_payments.where('send_date <= ?', Date.today).update_all(
-        will_deliver: false
-      )
-      upcoming = bill.bill_payments.where('send_date > ?', Date.today)
+      bill
+        .bill_payments
+        .where('send_date <= ?', Date.current)
+        .update_all(will_deliver: false)
+      upcoming = bill.bill_payments.where('send_date > ?', Date.current)
       if upcoming.empty?
         bill.create_upcoming_payments
-        upcoming = bill.bill_payments.where('send_date > ?', Date.today)
+        upcoming = bill.bill_payments.where('send_date > ?', Date.current)
       end
 
       upcoming.map do |bp|

@@ -47,9 +47,25 @@ RSpec.describe Maintenance::Tasks do
 
       ((0..23).to_a - [Maintenance::Tasks::TRANSFER_DIGEST_HOUR]).map do |i|
         it "doesnt enqueue the transfer digest mailer job on the #{i} hour" do
-          expect(Mailers::TransferDigestMailerJob).to_not receive(
-                                                            :perform_later
-                                                          )
+          expect(Mailers::TransferDigestMailerJob).to_not(
+            receive(:perform_later)
+          )
+          Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+        end
+      end
+    end
+
+    context 'Payment Digest Mailer Processing' do
+      it "enqueues the transfer digest mailer job on the #{described_class::PAYMENT_DIGEST_HOUR} hour" do
+        expect(Mailers::PaymentDigestMailerJob).to receive(:perform_later)
+        Timecop.freeze(
+          p_time_start + described_class::PAYMENT_DIGEST_HOUR.hours
+        ) { subject.run_hourly }
+      end
+
+      ((0..23).to_a - [Maintenance::Tasks::PAYMENT_DIGEST_HOUR]).map do |i|
+        it "doesnt enqueue the transfer digest mailer job on the #{i} hour" do
+          expect(Mailers::PaymentDigestMailerJob).to_not receive(:perform_later)
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
         end
       end
@@ -191,6 +207,18 @@ RSpec.describe Maintenance::Tasks do
       expect(Metrics::CaptureJob).to receive(:perform_later)
       subject.run_hourly
     end
+
+    it 'runs the KYC sync every call' do
+      expect(Kyc::UpserterJob).to receive(:perform_later).with(
+        from: 6.hours.ago.beginning_of_hour.to_s
+      )
+      subject.run_hourly
+    end
+
+    it 'runs the account app updater' do
+      expect(AccountApplications::UpdaterJob).to receive(:perform_later)
+      subject.run_hourly
+    end
   end
 
   describe '#run_daily' do
@@ -214,14 +242,22 @@ RSpec.describe Maintenance::Tasks do
       expect(Accounts::AccountCloseWarningJob).to receive(:perform_later)
       expect(Reports::DailyToplineJob).to receive(:perform_later)
       expect(Users::DirectDepositReminderJob).to receive(:perform_later)
-      expect(Users::HoldPeriodChangedJob).to receive(:perform_later)
       expect(Transfers::DepositNotifierJob).to receive(:perform_later)
+      expect(Transactions::HoldReleaserJob).to receive(:perform_later)
+      expect(Accounts::RiskUpdaterJob).to receive(:perform_later)
+      expect(Banks::FeatureGateUpdaterJob).to receive(:perform_later)
+
+      # TODO: Uncomment once the ENV var flags are removed
+      # expect(Fraud::SubmitOnboardingDataJob).to receive(:perform_later)
+      # expect(Fraud::CounterpartySyncJob).to receive(:perform_later)
+      expect(Fraud::ScreeningSyncJob).to receive(:perform_later)
       %w[
         check_deposits.stalled_checker
         check_deposits.failed_submit_checker
         check_deposits.upstream_parity_checker
         counterparties.auto_verification_checker
         transfers.upstream_parity_checker
+        bills.find_out_of_plaid_sync
       ].map do |task|
         expect(Canary::Feeder).to receive(:trigger).with(task, { async: true })
       end

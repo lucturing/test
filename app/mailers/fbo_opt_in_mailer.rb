@@ -5,7 +5,7 @@ class FboOptInMailer < ApplicationMailer
       "https://#{
         ENV['SERVER_ENV'] == 'production' ? 'card' : 'card-preprod'
       }.askzeta.com/opt-in-reminder"
-    @cutoff_date = Date.parse('2021-09-02')
+    @cutoff_date = Date.parse('2021-09-24')
     if user.persisted? && user.is_a?(User)
       EmailLog.create(
         user: user,
@@ -17,7 +17,7 @@ class FboOptInMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'fbo_announcement'
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Team Zeta <vip@askzeta.com>',
       subject: 'Opt-in today for access'
     )
   end
@@ -32,7 +32,7 @@ class FboOptInMailer < ApplicationMailer
         mailer: 'account_open'
       )
     end
-    headers['X-MC-Tags'] = 'fbo_account_open'
+    headers['X-MC-Tags'] = 'fbo_card_issued'
     mail(
       to: user.delivery_email,
       from: 'Team Zeta <no-reply@askzeta.com>',
@@ -42,7 +42,8 @@ class FboOptInMailer < ApplicationMailer
 
   def card_activation_reminder(user:)
     @user = user
-    @cutoff_date = Date.parse('2021-09-02')
+    @cutoff_date = Date.parse('2021-09-24')
+    @cta_url = overview_url
     if user.persisted? && user.is_a?(User)
       EmailLog.create(
         user: user,
@@ -61,7 +62,6 @@ class FboOptInMailer < ApplicationMailer
 
   def direct_deposit_reminder(user:)
     @user = user
-    @cutoff_date = Date.parse('2021-09-02')
     if user.persisted? && user.is_a?(User)
       EmailLog.create(
         user: user,
@@ -102,7 +102,6 @@ class FboOptInMailer < ApplicationMailer
       "https://#{
         ENV['SERVER_ENV'] == 'production' ? 'card' : 'card-preprod'
       }.askzeta.com/opt-in-reminder"
-    @cutoff_date = Date.parse('2021-09-02')
 
     if user.persisted? && user.is_a?(User)
       EmailLog.create(
@@ -115,8 +114,8 @@ class FboOptInMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'fbo_reminder'
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'Your Zeta Joint Card Upgrade'
+      from: 'Team Zeta <vip@askzeta.com>',
+      subject: "Don't forget: Action Required"
     )
   end
 
@@ -126,7 +125,7 @@ class FboOptInMailer < ApplicationMailer
       "https://#{
         ENV['SERVER_ENV'] == 'production' ? 'card' : 'card-preprod'
       }.askzeta.com/opt-in-reminder"
-    @cutoff_date = Date.parse('2021-09-02')
+    @cutoff_date = Date.parse('2021-09-24')
 
     if user.persisted? && user.is_a?(User)
       EmailLog.create(
@@ -144,16 +143,37 @@ class FboOptInMailer < ApplicationMailer
     )
   end
 
-  def upgrade_checklist(user:, team_name:)
+  def upgrade_checklist(user:, account:, team_name:)
     @user = user
+    @account = account
     @team_name = team_name
-    @cutoff_date = Date.parse('2021-09-02')
-    @vendors = [
-      'Amazon',
-      'Verizon Wireless',
-      'Big Mortgage Company',
-      'PG&E Utilities'
-    ]
+    @cutoff_date = Date.parse('2021-09-24')
+    @dirdep_names = account.trans.direct_deposit.distinct(:name).pluck(:name)
+    @service_names = []
+    [
+      'Paypal',
+      'Venmo',
+      'Zelle',
+      'Cash App',
+      'Cashapp',
+      'Square Cash'
+    ].map do |n|
+      if account
+           .trans
+           .not_hold
+           .real
+           .debit
+           .where('name ilike ?', "%#{n.downcase}%")
+           .exists?
+        @service_names << n
+      end
+    end
+
+    @vendors =
+      Transactions::RecurringIdentifier
+        .new(user: user, account: account)
+        .possible_bills
+        .map(&:name)
 
     if user.persisted? && user.is_a?(User)
       EmailLog.create(
@@ -168,6 +188,29 @@ class FboOptInMailer < ApplicationMailer
       to: user.delivery_email,
       from: 'Zeta Concierge <no-reply@askzeta.com>',
       subject: 'Zeta Joint Cards Upgrade Checklist'
+    )
+  end
+
+  def last_chance_notice(user:)
+    @user = user
+    @cta_url =
+      "https://#{
+        ENV['SERVER_ENV'] == 'production' ? 'card' : 'card-preprod'
+      }.askzeta.com/opt-in-reminder"
+
+    if user.persisted? && user.is_a?(User)
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: 'last_chance'
+      )
+    end
+    headers['X-MC-Tags'] = 'fbo_last_chance_notice'
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <no-reply@askzeta.com>',
+      subject: 'Last Chance Notice: Account Opt In Required'
     )
   end
 end

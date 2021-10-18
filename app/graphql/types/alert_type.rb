@@ -20,5 +20,8 @@ module Types
     field :source_id, ID, null: true
     field :source_type, String, null: true
     field :source, Types::Union::AlertSource, null: true
+
+    field :team_id, ID, null: true
+    field :team, Types::TeamType, null: true
   end
 end

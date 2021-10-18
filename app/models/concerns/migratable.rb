@@ -40,8 +40,12 @@ module Migratable
       object_migration_from&.present? || object_migration_to&.present?
     end
 
+    def migration_to_completed?
+      object_migration_to&.completed? && migrated_to.present? || false
+    end
+
     def migration_to_started?
-      existing_migration_to&.started? || false
+      object_migration_to&.started? || false
     end
 
     def start_migration_to!(to: nil)

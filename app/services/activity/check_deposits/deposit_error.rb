@@ -10,13 +10,17 @@ module Activity
 
       def process
         return unless user == deposit.creator
-        deposit.deposit_account.users.where.not(id: user.id).each do |partner|
-          ActivityEvent.create(
-            user: partner,
-            event: Activity::CheckDeposits::PartnerDepositError::EVENT,
-            meta: meta
-          )
-        end
+        deposit
+          .deposit_account
+          .users
+          .where.not(id: user.id)
+          .each do |partner|
+            ActivityEvent.create(
+              user: partner,
+              event: Activity::CheckDeposits::PartnerDepositError::EVENT,
+              meta: meta
+            )
+          end
 
         alert =
           Alert.create(
@@ -28,7 +32,8 @@ module Activity
               } check image. Tap here to take another photo and resend.",
             event: EVENT,
             source: deposit,
-            meta: meta.merge(grouping: 'check_deposit')
+            meta: meta.merge(grouping: 'check_deposit'),
+            team: deposit.account.team
           )
 
         PushNotifications::Creator.new(
@@ -36,7 +41,12 @@ module Activity
           title: title,
           body: 'Your check image had an error',
           event: event,
-          meta: meta.merge(grouping: 'check_deposit', alert_id: alert.id),
+          meta:
+            meta.merge(
+              grouping: 'check_deposit',
+              alert_id: alert.id,
+              team_id: deposit.account.team&.id
+            ),
           no_rollup: true,
           priority: 'high'
         ).create

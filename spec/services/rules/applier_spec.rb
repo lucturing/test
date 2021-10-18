@@ -16,7 +16,9 @@ RSpec.describe Rules::Applier do
       account_ids: [account.id],
       creator: user,
       source: tx,
-      effect: { 'category_id' => category.id },
+      effect: {
+        'category_id' => category.id
+      },
       rule_type: 'category'
     )
   end
@@ -62,7 +64,10 @@ RSpec.describe Rules::Applier do
       let(:goal) { create(:goal, creator: user, account: account) }
       before do
         rule.update(
-          effect: { 'goal_id' => goal.id }, rule_type: 'spend_from_goal'
+          effect: {
+            'goal_id' => goal.id
+          },
+          rule_type: 'spend_from_goal'
         )
       end
       context 'credit tx' do
@@ -112,7 +117,7 @@ RSpec.describe Rules::Applier do
           bill_counterparty: bcp,
           account: account,
           creator: user,
-          starts_on: Date.today,
+          starts_on: Date.current,
           amount_in_cents: 10_000,
           frequency: 'monthly',
           day_one: 1.day.from_now.day
@@ -124,7 +129,10 @@ RSpec.describe Rules::Applier do
 
       before do
         rule.update(
-          effect: { 'bill_id' => bill.id }, rule_type: 'spend_from_bill'
+          effect: {
+            'bill_id' => bill.id
+          },
+          rule_type: 'spend_from_bill'
         )
       end
 

@@ -9,6 +9,10 @@ module Activity
         @tracking ||= CategoryTracking.find_by(id: meta['id'])
       end
 
+      def account
+        @account ||= user.accounts.find_by(id: meta['account_id'])
+      end
+
       def process
         return false unless tracking
         alert =
@@ -27,11 +31,14 @@ module Activity
             body: body,
             event: EVENT,
             meta:
-              meta.except('id').merge(
-                grouping: 'transaction',
-                search: tracking.category.hashtag,
-                alert_id: alert.id
-              ),
+              meta
+                .except('id')
+                .merge(
+                  grouping: 'transaction',
+                  search: tracking.category.hashtag,
+                  alert_id: alert.id,
+                  team_id: account&.team&.id
+                ),
             no_rollup: true
           ).create
         end

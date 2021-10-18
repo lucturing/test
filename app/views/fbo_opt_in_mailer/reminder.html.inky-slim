@@ -3,68 +3,65 @@ container{style="background-color: #F8F8F8;"}
   row
     columns
       spacer{size="16"}
-      h1 Don’t forget! Opt-in today for access to our most requested features!
-      br
-      p Hi #{@user.first_name},
+      h1 Don’t forget: Action Required
       br
       p 
-        | You only have two more weeks to opt into your upgraded Zeta Joint Cards account!
-      h3 So what do you need to do?
-      ol
-        li 
-          p
-            b
-              | <span aria-hidden="true" style="margin: -3px 2px;">
-              | <img height="16px" width="16px" style="display: inline-block" src="https://zeta-site-assets.s3.us-east-2.amazonaws.com/emoji/right-arrow.png" /> 
-              | </span>
-              | Opt-into this new account: 
-            | You can do that today in less than 2 minutes
-            a<[href="#{@cta_url}"] here!
-        li 
-          p 
-            b
-              | <span aria-hidden="true" style="margin: -3px 2px;">
-              | <img height="16px" width="16px" style="display: inline-block;" src="https://zeta-site-assets.s3.us-east-2.amazonaws.com/emoji/credit-card.png" /> 
-              | </span>
-              | Get your new Limited Edition Zeta cards: 
-            | Once the new accounts are available, we’ll drop you a note to let you know, and 
-            | will ship your new Limited Edition cards.
-        li
-          p 
-            b
-              | <span aria-hidden="true" style="margin: -3px 2px;">
-              | <img height="16px" width="16px" style="display: inline-block;" src="https://zeta-site-assets.s3.us-east-2.amazonaws.com/emoji/green-heart.png" /> 
-              | </span>
-              | Live #Zetalife 
-            | Enjoy the new features and functionality and please give us feedback so we can 
-            | improve your Zeta experience. 
+        ' Here's a gentle reminder that you have two weeks left to opt-into your new super-charged account (ICYMI --
+        a [href="https://www.askzeta.com/help/upgrade"] you can read more about your Zeta Upgrade here
+        ' ). 
+        span {style="font-weight:500;"}You must opt in by September 24th to continue using your Zeta Account.
 
-      p 
-        | If you want to keep using Zeta Joint Cards you'll need to opt into the new account by #{@cutoff_date.to_s(:long_ordinal)}, so we want to make 
-        | sure you have all the information you need. Have other questions? We’ve included some more background info and
-        a<>[href="https://www.askzeta.com/help/upgrade"] FAQs here 
-        | or feel free to reach out to your Zeta Concierge within the app and we’ll ensure your transition is a smooth one. 
+      br  
+      p
+        ' Want more details? You're not alone. Since we've gotten a few common questions about the 
+        ' upgrade, we thought we'd answer them below.
+
+      br
+      h5 Will we have access to both our new account and our old account at the same time?
 
       p
-        | As a reminder, we've been listening to all of our users' insightful feedback since launching, and in order to provide the most delightful 
-        | shared banking experience for you we’re making a ton of updates.
+        ' Absolutely! To make the transition to your upgraded account easier, you will retain access to both accounts. 
+        ' We co-designed a helpful migration process for you in partnership with our Customer Advisory Board.
+        ' We've minimized the work on your side as much as possible and we certainly won't ask you to move any accounts over without ample time for you to prep on your side.
 
-      p To take advantage of these features, just take 2 minutes to confirm your info here and opt in to the new account.
-
-      h3 You're not going to want to miss:
+      br
+      h5 What happens if I click "yes" to opt-ing in?
+      p Here's a quick TLDR:
       ul
-        li Real-time transactions and alerts
-        li In-app card controls including activating, locking, and unlocking your card
-        li Virtual cards for instant spending and increased privacy
-        li More details on transactions like whose card was used, ability to edit pending transactions, and more
-        li Faster access to your money when funding your account
-        li 
-          | Fewer fees - you already have zero monthly fees and now we’re getting rid of overdraft and insufficient funds fees 
-          | and lowering any other fees across the board!
-      
+        li Opt In: Note you have until September 24th to opt-into your new accounts. While this is a required step, it is just a pre-approval so we can ship out your new Zeta cards as soon as they’re ready!
+        li We'll send an announcement once the new accounts are live and automatically ship your new cards to you.
+        li You will retain access to both accounts (for 30-60 days) and we’ll help make the transition seamless for you (see more below on that).
+        li Closing the old accounts: Once you're ready, we'll close out your old accounts and disable your old Zeta cards.
 
+      br
+      h5 How will you help us transition from our old account to our new one?
+      p Worry not, we're here to help you with every step of the move.
+      ul
+        li We’ll help you automatically transition all your past information, including Goals, your Bill Reserve, rules, and custom categories into your new account.
+        li We’ll detect any recurring payments and send you a reminder on exactly what needs to be updated.
+        li We’ll send you a new direct deposit form to make it easy for your employer to update your bank information.
+        li We’ll pre-ship you brand-spanking-new Zeta Joint Cards so you’ll have cards in hand when your new accounts are ready.
+        li Lastly, we’ll help you plan for any recurring payments or outstanding checks.
+      
+      br
+      h5 What if we don't opt-into the new accounts?
+      p
+        ' Unfortunately, we can only support these new accounts moving forward. You can either opt-in
+        ' your new accounts or we’ll need to close out your old Zeta accounts. Again, we’ll work with 
+        ' you to figure this out if that’s what you want to do as a team.
+
+      br
+      h5 What if I need extra help or have special circumstances?
+      p
+        ' Hit us with your best shot! Our Concierges will be available 1:1 for anything that you need 
+        ' specific help with. Want more time or want us to move specific funds? Feel free to always 
+        ' reach out in the app!
+      
+      br    
+      p Have more questions? Just reply to this email.
+      br
      
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Get Started"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Opt In"}
       p — The Zeta Team
 
       spacer{size="16"}

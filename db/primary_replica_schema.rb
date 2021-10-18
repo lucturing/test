@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_07_30_190740) do
+ActiveRecord::Schema.define(version: 2021_10_13_222628) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -47,10 +47,14 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.integer "team_id"
     t.boolean "skip_notifications", default: false
     t.boolean "automatically_issue_cards", default: false, null: false
+    t.datetime "cx_notified_at"
+    t.string "original_status"
+    t.datetime "final_decisioned_at"
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
     t.index ["idempotency_key"], name: "index_account_applications_on_idempotency_key", unique: true
+    t.index ["original_status"], name: "index_account_applications_on_original_status"
     t.index ["person_application_ids"], name: "index_account_applications_on_person_application_ids", using: :gin
     t.index ["product"], name: "index_account_applications_on_product"
     t.index ["status"], name: "index_account_applications_on_status"
@@ -114,7 +118,20 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.datetime "first_ach_deposit_available_at"
     t.string "bank_client", default: "miser", null: false
     t.string "product_code", default: "personal_checking", null: false
+    t.datetime "virtual_cards_issued_at"
+    t.string "nickname", default: "Available to Spend", null: false
+    t.integer "bank_id"
+    t.string "category", default: "checking", null: false
+    t.datetime "environment_setup_at"
+    t.string "risk_score", default: "standard", null: false
+    t.integer "funding_transfer_id"
+    t.boolean "funding_transfer_completed", default: false
+    t.boolean "risk_score_admin_override", default: false, null: false
+    t.text "enabled_bank_features", default: [], null: false, array: true
+    t.datetime "zeta_locked_at"
+    t.string "lock_type"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
+    t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
     t.index ["close_requested_at"], name: "index_accounts_on_close_requested_at"
     t.index ["closed_at"], name: "index_accounts_on_closed_at"
@@ -123,7 +140,10 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.index ["first_debited_at"], name: "index_accounts_on_first_debited_at"
     t.index ["first_transaction_at"], name: "index_accounts_on_first_transaction_at"
     t.index ["last_updated_at"], name: "index_accounts_on_last_updated_at"
+    t.index ["lock_type"], name: "index_accounts_on_lock_type"
+    t.index ["risk_score"], name: "index_accounts_on_risk_score"
     t.index ["tp_id"], name: "index_accounts_on_tp_id", unique: true
+    t.index ["zeta_locked_at"], name: "index_accounts_on_zeta_locked_at"
   end
 
   create_table "activity_events", force: :cascade do |t|
@@ -207,12 +227,14 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.string "context", default: "informative"
     t.datetime "deleted_at"
     t.datetime "read_at"
+    t.integer "team_id"
     t.index ["actioned_at"], name: "index_alerts_on_actioned_at"
     t.index ["dismissed_at"], name: "index_alerts_on_dismissed_at"
     t.index ["event"], name: "index_alerts_on_event"
     t.index ["expired_at"], name: "index_alerts_on_expired_at"
     t.index ["expires_at"], name: "index_alerts_on_expires_at"
     t.index ["source_id", "source_type"], name: "index_alerts_on_source_id_and_source_type"
+    t.index ["user_id", "team_id"], name: "index_alerts_on_user_id_and_team_id"
     t.index ["user_id"], name: "index_alerts_on_user_id"
   end
 
@@ -288,6 +310,68 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.string "obj_type"
     t.index ["obj_id", "recorded_at"], name: "index_balance_snapshots_on_obj_id_and_recorded_at"
     t.index ["obj_type", "obj_id"], name: "index_balance_snapshots_on_obj_type_and_obj_id"
+  end
+
+  create_table "banks", force: :cascade do |t|
+    t.string "name"
+    t.string "full_name"
+    t.string "street_address_1"
+    t.string "street_address_2"
+    t.string "city"
+    t.string "state_abbr"
+    t.string "postal_code"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.boolean "physical_cards", default: false, null: false
+    t.boolean "virtual_cards", default: false, null: false
+    t.boolean "wires", default: false, null: false
+    t.boolean "mrdc", default: false, null: false
+    t.string "bank_client"
+    t.integer "standard_day_ach_credit_limit"
+    t.integer "standard_day_ach_debit_limit"
+    t.integer "standard_day_wire_limit"
+    t.integer "standard_day_mrdc_limit"
+    t.integer "standard_week_ach_credit_limit"
+    t.integer "standard_week_ach_debit_limit"
+    t.integer "standard_week_wire_limit"
+    t.integer "standard_week_mrdc_limit"
+    t.integer "standard_month_ach_credit_limit"
+    t.integer "standard_month_ach_debit_limit"
+    t.integer "standard_month_wire_limit"
+    t.integer "standard_month_mrdc_limit"
+    t.integer "standard_day_physical_card_limit"
+    t.integer "standard_day_virtual_card_limit"
+    t.integer "min_day_ach_credit_limit"
+    t.integer "min_day_ach_debit_limit"
+    t.integer "min_day_wire_limit"
+    t.integer "min_day_mrdc_limit"
+    t.integer "min_week_ach_credit_limit"
+    t.integer "min_week_ach_debit_limit"
+    t.integer "min_week_wire_limit"
+    t.integer "min_week_mrdc_limit"
+    t.integer "min_month_ach_credit_limit"
+    t.integer "min_month_ach_debit_limit"
+    t.integer "min_month_wire_limit"
+    t.integer "min_month_mrdc_limit"
+    t.integer "min_day_physical_card_limit"
+    t.integer "min_day_virtual_card_limit"
+    t.boolean "billpay_check", default: false, null: false
+    t.boolean "billpay_ach", default: false, null: false
+    t.boolean "generate_statements"
+    t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
+  end
+
+  create_table "batch_trackers", force: :cascade do |t|
+    t.string "batch_type", null: false
+    t.date "schedule_date", null: false
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.integer "account_id"
+    t.string "notes"
+    t.index ["account_id"], name: "index_batch_trackers_on_account_id"
+    t.index ["schedule_date"], name: "index_batch_trackers_on_schedule_date"
   end
 
   create_table "beta_emails", force: :cascade do |t|
@@ -366,6 +450,7 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.integer "from_id", null: false
     t.string "from_type", null: false
     t.datetime "source_synced_at"
+    t.boolean "user_edited_amount", default: false
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_counterparty_id"], name: "index_bill_payments_on_bill_counterparty_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
@@ -425,6 +510,30 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.index ["reviewer_id", "reviewer_type"], name: "index_canary_ignores_on_reviewer_id_and_reviewer_type"
   end
 
+  create_table "card_events", force: :cascade do |t|
+    t.bigint "merchant_id", null: false
+    t.string "external_id", null: false
+    t.string "trace_id"
+    t.string "external_card_id", null: false
+    t.bigint "card_id", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "message_type", null: false
+    t.string "currency"
+    t.string "status", null: false
+    t.string "network"
+    t.string "processor"
+    t.string "external_bank_id"
+    t.string "external_org_id"
+    t.datetime "external_created_at"
+    t.datetime "external_updated_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["card_id"], name: "index_card_events_on_card_id"
+    t.index ["external_id"], name: "index_card_events_on_external_id", unique: true
+    t.index ["merchant_id"], name: "index_card_events_on_merchant_id"
+    t.index ["trace_id"], name: "index_card_events_on_trace_id"
+  end
+
   create_table "card_issue_records", force: :cascade do |t|
     t.integer "account_id"
     t.integer "user_id"
@@ -434,7 +543,10 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.datetime "updated_at", precision: 6, null: false
     t.integer "card_product_id"
     t.boolean "skip_notifications", default: false
+    t.datetime "disable_processing_set_at"
+    t.integer "card_id"
     t.index ["account_id", "user_id"], name: "index_card_issue_records_on_account_id_and_user_id"
+    t.index ["card_id"], name: "index_card_issue_records_on_card_id"
     t.index ["idempotency_key"], name: "index_card_issue_records_on_idempotency_key", unique: true
   end
 
@@ -470,11 +582,16 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.datetime "first_transaction_at"
     t.string "fulfillment_status"
     t.date "shipped_on"
+    t.string "color"
+    t.string "modality", default: "physical", null: false
+    t.string "name"
+    t.datetime "locked_by_account_at"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"
     t.index ["demo"], name: "index_cards_on_demo"
     t.index ["last_transaction_at"], name: "index_cards_on_last_transaction_at"
+    t.index ["modality"], name: "index_cards_on_modality"
     t.index ["status"], name: "index_cards_on_status"
     t.index ["tp_id"], name: "index_cards_on_tp_id", unique: true
     t.index ["user_id"], name: "index_cards_on_user_id"
@@ -485,16 +602,19 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.string "hashtag", null: false
     t.string "grouping", default: "spend", null: false
     t.boolean "custom", default: false, null: false
-    t.integer "relationship_id", null: false
+    t.integer "relationship_id"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.boolean "frequently_used", default: false
+    t.integer "team_id"
     t.index ["custom"], name: "index_categories_on_custom"
     t.index ["grouping"], name: "index_categories_on_grouping"
     t.index ["name", "relationship_id"], name: "index_categories_on_name_and_relationship_id", unique: true
     t.index ["name"], name: "index_categories_on_name"
     t.index ["relationship_id", "frequently_used"], name: "index_categories_on_relationship_id_and_frequently_used"
+    t.index ["relationship_id", "name"], name: "index_categories_on_relationship_id_and_name", unique: true
     t.index ["relationship_id"], name: "index_categories_on_relationship_id"
+    t.index ["team_id", "name"], name: "index_categories_on_team_id_and_name", unique: true
   end
 
   create_table "category_trackings", force: :cascade do |t|
@@ -505,7 +625,8 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.integer "last_editor_id", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["category_id", "scope"], name: "index_category_trackings_on_category_id_and_scope", unique: true
+    t.integer "account_id"
+    t.index ["category_id", "scope", "account_id"], name: "index_category_trackings_on_category_id_scope_and_account_id", unique: true
   end
 
   create_table "check_deposits", force: :cascade do |t|
@@ -569,6 +690,11 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.string "creator_type", null: false
     t.string "link_target"
     t.string "stripped_body"
+    t.string "asset_key"
+    t.string "asset_type"
+    t.string "format", default: "text", null: false
+    t.integer "asset_deleted_by_id"
+    t.datetime "asset_deleted_at"
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
     t.index ["creator_type", "creator_id"], name: "index_comments_on_creator_type_and_creator_id"
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"
@@ -653,6 +779,19 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.string "context", default: "transfer", null: false
     t.integer "account_id"
     t.string "payment_method", default: "ach"
+    t.string "bank_name"
+    t.string "bank_street_line_1"
+    t.string "bank_street_line_2"
+    t.string "bank_city"
+    t.string "bank_state"
+    t.string "bank_postal_code"
+    t.string "plaid_client"
+    t.boolean "plaid_link_offline", default: false, null: false
+    t.string "plaid_status"
+    t.datetime "plaid_data_first_load_at"
+    t.datetime "sardine_synced_at"
+    t.string "sardine_status"
+    t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
     t.index ["context"], name: "index_counterparties_on_context"
@@ -665,6 +804,7 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.index ["plaid_access_token"], name: "index_counterparties_on_plaid_access_token"
     t.index ["plaid_account_id"], name: "index_counterparties_on_plaid_account_id"
     t.index ["plaid_verification_expired_at"], name: "index_counterparties_on_plaid_verification_expired_at"
+    t.index ["sardine_synced_at"], name: "index_counterparties_on_sardine_synced_at"
   end
 
   create_table "cx_attachments", force: :cascade do |t|
@@ -675,6 +815,23 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["admin_id"], name: "index_cx_attachments_on_admin_id"
     t.index ["cx_email_id"], name: "index_cx_attachments_on_cx_email_id"
+  end
+
+  create_table "cx_complaints", force: :cascade do |t|
+    t.string "cx_lead"
+    t.string "creator_type", null: false
+    t.integer "creator_id", null: false
+    t.integer "requester_id"
+    t.integer "conversation_id"
+    t.date "date_of_complaint", null: false
+    t.text "description", null: false
+    t.text "resolution"
+    t.boolean "raised_to_compliance", default: false, null: false
+    t.string "status", null: false
+    t.string "tag", null: false
+    t.string "sub_tag", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
   create_table "cx_emails", force: :cascade do |t|
@@ -693,6 +850,7 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.integer "archived_by_id"
     t.datetime "archived_at"
     t.integer "root_email_id"
+    t.string "context", null: false
     t.index ["archived_at"], name: "index_cx_emails_on_archived_at"
     t.index ["conversation_id"], name: "index_cx_emails_on_conversation_id"
     t.index ["from"], name: "index_cx_emails_on_from"
@@ -779,6 +937,7 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.datetime "updated_at", precision: 6, null: false
     t.jsonb "data", default: {}, null: false
     t.boolean "no_notify", default: false
+    t.string "escalation", default: "none", null: false
     t.index ["reviewed_at"], name: "index_error_logs_on_reviewed_at"
     t.index ["source_id", "source_type"], name: "index_error_logs_on_source_id_and_source_type"
   end
@@ -849,6 +1008,32 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.index ["deactivated_at"], name: "index_external_keys_on_deactivated_at"
     t.index ["source_id", "source_type", "client", "scope"], name: "ext_keys_source_and_scope", unique: true
     t.index ["token"], name: "index_external_keys_on_token"
+  end
+
+  create_table "external_transactions", force: :cascade do |t|
+    t.string "source_type", null: false
+    t.integer "source_id", null: false
+    t.string "account_id"
+    t.date "date", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "iso_currency_code"
+    t.string "name", null: false
+    t.boolean "pending", default: false, null: false
+    t.string "transaction_type"
+    t.string "transaction_id", null: false
+    t.text "categories", array: true
+    t.jsonb "payment_meta"
+    t.jsonb "location"
+    t.string "payment_channel"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "category_id"
+    t.string "merchant_name"
+    t.string "pending_transaction_id"
+    t.index ["date"], name: "index_external_transactions_on_date"
+    t.index ["source_type", "source_id", "date"], name: "external_tx_on_source_and_date"
+    t.index ["source_type", "source_id", "transaction_id"], name: "external_tx_on_source_and_tx_id"
+    t.index ["transaction_id"], name: "index_external_transactions_on_transaction_id", unique: true
   end
 
   create_table "fbo_pending_migrations", force: :cascade do |t|
@@ -954,6 +1139,24 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.index ["scope"], name: "index_kpi_records_on_scope"
   end
 
+  create_table "kyc_data", force: :cascade do |t|
+    t.integer "person_application_id"
+    t.string "object_id"
+    t.jsonb "middesk_full"
+    t.jsonb "middesk"
+    t.string "apply_true"
+    t.datetime "external_updated_at"
+    t.string "external_id"
+    t.jsonb "alloy_full"
+    t.jsonb "alloy"
+    t.datetime "external_created_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["external_id"], name: "index_kyc_data_on_external_id", unique: true
+    t.index ["object_id"], name: "index_kyc_data_on_object_id", unique: true
+    t.index ["person_application_id"], name: "index_kyc_data_on_person_application_id"
+  end
+
   create_table "ledger_items", force: :cascade do |t|
     t.integer "subaccount_id", null: false
     t.integer "source_id", null: false
@@ -967,28 +1170,31 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.index ["subaccount_id"], name: "index_ledger_items_on_subaccount_id"
   end
 
+  create_table "limit_restriction_changes", force: :cascade do |t|
+    t.bigint "limit_restriction_id"
+    t.integer "amount_in_cents"
+    t.date "process_on"
+    t.datetime "processed_at"
+    t.string "notes"
+    t.string "creator_type"
+    t.integer "creator_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["limit_restriction_id", "processed_at"], name: "by_lre_and_processed_at"
+    t.index ["process_on"], name: "index_limit_restriction_changes_on_process_on"
+    t.index ["processed_at"], name: "index_limit_restriction_changes_on_processed_at"
+  end
+
   create_table "limit_restrictions", force: :cascade do |t|
     t.string "limited_object_type", null: false
     t.integer "limited_object_id", null: false
     t.string "limit_type", null: false
     t.integer "amount_in_cents", null: false
     t.string "period", null: false
-    t.date "activate_on", null: false
-    t.datetime "activated_at"
-    t.date "deactivate_on"
-    t.datetime "deactivated_at"
-    t.string "creator_type", null: false
-    t.integer "creator_id", null: false
-    t.string "creator_notes", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["activate_on"], name: "index_limit_restrictions_on_activate_on"
-    t.index ["activated_at", "deactivated_at"], name: "index_limit_restrictions_on_activated_at_and_deactivated_at"
-    t.index ["activated_at"], name: "index_limit_restrictions_on_activated_at"
-    t.index ["deactivate_on"], name: "index_limit_restrictions_on_deactivate_on"
-    t.index ["deactivated_at"], name: "index_limit_restrictions_on_deactivated_at"
     t.index ["limit_type"], name: "index_limit_restrictions_on_limit_type"
-    t.index ["limited_object_type", "limited_object_id", "limit_type"], name: "limit_restrictions_type_lookup"
+    t.index ["limited_object_type", "limited_object_id", "limit_type", "period"], name: "unique_limit_restriction_lockout", unique: true
     t.index ["period"], name: "index_limit_restrictions_on_period"
   end
 
@@ -999,6 +1205,20 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["user_id"], name: "index_link_logs_on_user_id"
+  end
+
+  create_table "merchants", force: :cascade do |t|
+    t.string "external_id", null: false
+    t.string "name", null: false
+    t.string "mcc", null: false
+    t.string "city"
+    t.string "state"
+    t.string "postal_code"
+    t.string "country"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["external_id", "mcc"], name: "index_merchants_on_external_id_and_mcc", unique: true
+    t.index ["mcc"], name: "index_merchants_on_mcc"
   end
 
   create_table "message_digests", force: :cascade do |t|
@@ -1036,6 +1256,26 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.datetime "updated_at", precision: 6, null: false
     t.index ["from_id", "from_type"], name: "index_object_migrations_on_from_id_and_from_type", unique: true
     t.index ["to_id", "to_type"], name: "index_object_migrations_on_to_id_and_to_type", unique: true
+  end
+
+  create_table "payment_digest_objects", force: :cascade do |t|
+    t.bigint "payment_digest_id", null: false
+    t.string "payment_type", null: false
+    t.bigint "payment_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["payment_digest_id"], name: "index_payment_digest_objects_on_payment_digest_id"
+    t.index ["payment_id", "payment_type", "payment_digest_id"], name: "index_payment_digest_objects_on_payment_and_digest", unique: true
+  end
+
+  create_table "payment_digests", force: :cascade do |t|
+    t.datetime "delivered_at"
+    t.date "process_date"
+    t.bigint "user_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["process_date", "user_id"], name: "index_payment_digests_on_process_date_and_user_id", unique: true
+    t.index ["user_id"], name: "index_payment_digests_on_user_id"
   end
 
   create_table "pending_disbursements", force: :cascade do |t|
@@ -1218,6 +1458,7 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.datetime "starts_at", null: false
     t.integer "account_id"
     t.string "provider"
+    t.string "limit_type"
     t.index ["account_id"], name: "index_recurring_transfers_on_account_id"
     t.index ["creator_id"], name: "index_recurring_transfers_on_creator_id"
     t.index ["frequency"], name: "index_recurring_transfers_on_frequency"
@@ -1249,6 +1490,16 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.index ["generation_date"], name: "index_reports_on_generation_date"
   end
 
+  create_table "risk_data", force: :cascade do |t|
+    t.integer "source_id", null: false
+    t.string "source_type", null: false
+    t.jsonb "result", default: {}, null: false
+    t.string "system", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["source_id", "source_type"], name: "index_risk_data_on_source_id_and_source_type"
+  end
+
   create_table "rules", force: :cascade do |t|
     t.text "account_ids", default: [], array: true
     t.integer "creator_id", null: false
@@ -1266,6 +1517,17 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.index ["deleted_at"], name: "index_rules_on_deleted_at"
     t.index ["rule_type"], name: "index_rules_on_rule_type"
     t.index ["source_type", "source_id"], name: "index_rules_on_source_type_and_source_id"
+  end
+
+  create_table "screening_data", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "code", null: false
+    t.string "level", null: false
+    t.text "reason_codes", default: [], null: false, array: true
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["user_id", "code", "level"], name: "index_screening_data_on_user_id_and_code_and_level", unique: true
+    t.index ["user_id"], name: "index_screening_data_on_user_id"
   end
 
   create_table "sensor_runs", force: :cascade do |t|
@@ -1317,6 +1579,7 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.integer "account_id", null: false
     t.string "type"
     t.integer "balance_in_cents_at_close"
+    t.jsonb "positions", default: {}, null: false
     t.index ["account_id"], name: "index_subaccounts_on_account_id"
     t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
     t.index ["target_date"], name: "index_subaccounts_on_target_date"
@@ -1340,6 +1603,19 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.index ["feature"], name: "index_system_features_on_feature"
   end
 
+  create_table "system_logs", force: :cascade do |t|
+    t.string "event", null: false
+    t.bigint "object_id"
+    t.string "object_type"
+    t.string "message"
+    t.jsonb "data", default: {}, null: false
+    t.string "context", default: "info", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["event"], name: "index_system_logs_on_event"
+    t.index ["object_id", "object_type"], name: "index_system_logs_on_object_id_and_object_type"
+  end
+
   create_table "team_memberships", force: :cascade do |t|
     t.string "role", null: false
     t.bigint "user_id"
@@ -1357,6 +1633,36 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["creator_id"], name: "index_teams_on_creator_id"
+  end
+
+  create_table "tran_events", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.string "trace_id"
+    t.date "date", null: false
+    t.datetime "extended_timestamp"
+    t.integer "account_balance_in_cents"
+    t.integer "amount_in_cents", null: false
+    t.string "check_number"
+    t.string "desc"
+    t.string "fingerprint"
+    t.string "summary"
+    t.string "ach_id"
+    t.string "book_id"
+    t.string "billpay_payment_id"
+    t.string "check_id"
+    t.string "external_type", null: false
+    t.string "wire_id"
+    t.string "external_id", null: false
+    t.string "type_source"
+    t.integer "tran_id"
+    t.text "related_transfer_ids", default: [], null: false, array: true
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "processed_at"
+    t.index ["account_id"], name: "index_tran_events_on_account_id"
+    t.index ["external_id"], name: "index_tran_events_on_external_id", unique: true
+    t.index ["trace_id"], name: "index_tran_events_on_trace_id"
+    t.index ["tran_id"], name: "index_tran_events_on_tran_id"
   end
 
   create_table "trans", force: :cascade do |t|
@@ -1403,15 +1709,21 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.date "release_hold_on"
     t.datetime "archived_at"
     t.string "archived_reason"
+    t.string "external_trace_id"
+    t.string "extended_timestamp"
+    t.text "related_transfer_ids", default: [], null: false, array: true
+    t.integer "card_event_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
+    t.index ["card_event_id"], name: "index_trans_on_card_event_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
     t.index ["check_deposit_id"], name: "index_trans_on_check_deposit_id"
     t.index ["code"], name: "index_trans_on_code"
     t.index ["direct_deposit"], name: "index_trans_on_direct_deposit"
     t.index ["display_date", "created_at"], name: "index_trans_on_display_date_and_created_at"
     t.index ["display_date"], name: "index_trans_on_display_date"
+    t.index ["external_trace_id"], name: "index_trans_on_external_trace_id", unique: true
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["parent_id"], name: "index_trans_on_parent_id"
@@ -1483,6 +1795,9 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.string "source_ownership_overrider_type"
     t.string "source_type"
     t.integer "source_id"
+    t.boolean "bypass_ach_limit", default: false, null: false
+    t.integer "batch_tracker_id"
+    t.string "limit_type"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
@@ -1490,6 +1805,7 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.index ["creator_id", "creator_type"], name: "index_transfers_on_creator_id_and_creator_type"
     t.index ["from_id", "from_type"], name: "index_transfers_on_from_id_and_from_type"
     t.index ["idempotency_key"], name: "index_transfers_on_idempotency_key", unique: true
+    t.index ["limit_type"], name: "index_transfers_on_limit_type"
     t.index ["process_on"], name: "index_transfers_on_process_on"
     t.index ["processed_at"], name: "index_transfers_on_processed_at"
     t.index ["provider"], name: "index_transfers_on_provider"
@@ -1499,6 +1815,15 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.index ["to_id", "to_type"], name: "index_transfers_on_to_id_and_to_type"
     t.index ["tp_id"], name: "index_transfers_on_tp_id"
     t.index ["transaction_appeared_at"], name: "index_transfers_on_transaction_appeared_at"
+  end
+
+  create_table "user_complaints", force: :cascade do |t|
+    t.integer "cx_complaint_id", null: false
+    t.integer "user_id", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["cx_complaint_id"], name: "index_user_complaints_on_cx_complaint_id"
+    t.index ["user_id"], name: "index_user_complaints_on_user_id"
   end
 
   create_table "user_conversations", force: :cascade do |t|
@@ -1575,11 +1900,14 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
     t.string "two_factor_code"
     t.datetime "two_factor_code_issued_at"
     t.integer "failed_two_factor_code_count", default: 0
+    t.string "last_ip"
+    t.datetime "fraud_synced_at"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
     t.index ["features"], name: "index_users_on_features", using: :gin
+    t.index ["fraud_synced_at"], name: "index_users_on_fraud_synced_at"
     t.index ["ivr_key_1"], name: "index_users_on_ivr_key_1"
     t.index ["ivr_key_2"], name: "index_users_on_ivr_key_2"
     t.index ["locked_at"], name: "index_users_on_locked_at"
@@ -1638,6 +1966,7 @@ ActiveRecord::Schema.define(version: 2021_07_30_190740) do
 
   add_foreign_key "account_teams", "accounts"
   add_foreign_key "account_teams", "teams"
+  add_foreign_key "payment_digests", "users"
   add_foreign_key "team_memberships", "teams"
   add_foreign_key "team_memberships", "users"
   add_foreign_key "teams", "users", column: "creator_id"

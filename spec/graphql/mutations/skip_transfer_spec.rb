@@ -2,7 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::SkipTransfer do
-  let(:to) { create(:account, cards_issued_at: Time.now.utc) }
+  let(:to) { create(:account, :with_limits, cards_issued_at: Time.now.utc) }
   let!(:user) { to.users.first }
   let!(:from) { create(:counterparty, creator: user) }
   let(:ctx) { { current_user: user } }
@@ -24,6 +24,8 @@ describe Mutations::SkipTransfer do
       no_notify: true
     ).create
   end
+
+  before { Limits::Upserter.new(limited_object: to).process }
 
   let(:xfer) { rt.transfers.order(:process_on).first }
 

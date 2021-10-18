@@ -17,7 +17,8 @@ module Activity
             subtitle: body,
             event: EVENT,
             source: deposit,
-            meta: meta.merge(grouping: 'check_deposit')
+            meta: meta.merge(grouping: 'check_deposit'),
+            team: deposit.account.team
           )
 
         PushNotifications::Creator.new(
@@ -28,7 +29,12 @@ module Activity
               deposit.creator.first_name.possessive
             } check image needs to be re-sent",
           event: event,
-          meta: meta.merge(grouping: 'check_deposit', alert_id: alert.id)
+          meta:
+            meta.merge(
+              grouping: 'check_deposit',
+              alert_id: alert.id,
+              team_id: deposit&.account&.team&.id
+            )
         ).create
       end
 

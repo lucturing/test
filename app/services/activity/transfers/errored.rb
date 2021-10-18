@@ -15,30 +15,39 @@ module Activity
           return
         end
 
-        transfer.involved_account.users.where.not(id: user.id)
+        transfer
+          .involved_account
+          .users
+          .where.not(id: user.id)
           .each do |partner|
-          ActivityEvent.create(
-            user: partner,
-            event: Activity::Transfers::PartnerErrored::EVENT,
-            meta: meta
-          )
-        end
+            ActivityEvent.create(
+              user: partner,
+              event: Activity::Transfers::PartnerErrored::EVENT,
+              meta: meta
+            )
+          end
 
         alert =
           Alert.create(
             user: user,
             title: '⚠️ Alert: Transfer canceled',
-            subtitle: 'Your transfer was canceled. Tap here for more info.',
+            subtitle: 'Your transfer was canceled.',
             event: event,
             source: transfer,
-            meta: meta.merge(grouping: 'transfers')
+            meta: meta.merge(grouping: 'transfers'),
+            team: transfer.account.team
           )
         PushNotifications::Creator.new(
           user: user,
           title: '⚠️ Alert: Transfer canceled',
           body: 'Tap for more details',
           event: EVENT,
-          meta: meta.merge(grouping: 'transfers', alert_id: alert.id),
+          meta:
+            meta.merge(
+              grouping: 'transfers',
+              alert_id: alert.id,
+              team_id: transfer.account.team&.id
+            ),
           no_rollup: true,
           priority: 'high'
         ).create

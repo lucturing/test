@@ -19,11 +19,12 @@ module Counterparties
       return unless should_check?
 
       if counterparty.mask.nil?
-        counterparty.update(linked: true)
+        counterparty.update(linked: true, plaid_link_offline: true)
         return # nothing we can do
       elsif mask_matchers.one?
         counterparty.update(
-          plaid_account_id: mask_matchers.first['account_id'], linked: true
+          plaid_account_id: mask_matchers.first['account_id'],
+          linked: true
         )
       elsif mask_matchers.count > 1
         if mask_and_name_matchers.one?
@@ -32,6 +33,8 @@ module Counterparties
             linked: true
           )
         end
+      else
+        counterparty.update(linked: false, plaid_link_offline: true)
       end
     end
 
@@ -46,7 +49,7 @@ module Counterparties
 
     def upstream_data
       @upstream_data ||=
-        PlaidApi::Balances.new(counterparty: counterparty).fetch || {}
+        PlaidUpdater.new(counterparty: counterparty).fetch || {}
     end
 
     def mask_matchers

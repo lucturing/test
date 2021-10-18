@@ -1,43 +1,24 @@
 module Accounts
   class Updater
-    def self.ids_to_update
-      # I want every account to update every 4 hours
-      # This job runs every 20 mins
-      if Account.count < 50
-        Account
-          .not_demo
-          .not_closed
-          .where.not(last_updated_at: nil)
-          .select(:id)
-          .pluck(:id)
-      else
-        Account
-          .not_demo
-          .not_closed
-          .where('last_updated_at <= ?', 4.hours.ago)
-          .order(:last_updated_at)
-          .limit((Account.count.to_f / 4 * 60 / 20).ceil)
-          .select(:id)
-          .pluck(:id)
-      end
-    end
-
     def self.enqueue
-      enqueued = []
+      # Update every account that hasnt been updated yet
       Account
         .not_demo
         .not_closed
         .where(last_updated_at: nil)
         .select(:id)
         .pluck(:id)
-        .map do |id|
-          UpdaterJob.perform_later(account_id: id)
-          enqueued << id
-        end
+        .map { |id| UpdaterJob.perform_later(account_id: id) }
 
-      ids_to_update.map do |id|
-        UpdaterJob.perform_later(account_id: id) unless enqueued.include?(id)
-      end
+      # Update every account not updated in last 2 hours
+      Account
+        .not_demo
+        .not_closed
+        .where('last_updated_at <= ?', 2.hours.ago)
+        .order(:last_updated_at)
+        .select(:id)
+        .pluck(:id)
+        .map { |id| UpdaterJob.perform_later(account_id: id) }
     end
 
     attr_accessor :account
@@ -47,33 +28,61 @@ module Accounts
     end
 
     def process(force_refresh:, balance_only: false)
+      update_balances(force_refresh: force_refresh)
+
+      unless balance_only
+        update_miser_holds if account.miser?
+        update_card_events if account.fbo?
+        update_trans_data
+      end
+
+      tp_data = account.tp_data
+      if tp_data&.status && tp_data.account_number.present?
+        account.mask = tp_data.account_number.last(4) if tp_data.account_number
+        account.status = tp_data.status if tp_data.status
+        account.tp_funded = tp_data.funded if tp_data.funded != nil
+        account.tp_locked = tp_data.locked if tp_data.locked != nil
+        account.save
+      end
+
+      check_close_status
+      account.update(last_updated_at: Time.now.utc)
+    end
+
+    def update_balances(force_refresh:)
       Accounts::Balance
         .new(account: account)
         .fetch(force_refresh: force_refresh)
+    end
 
-      unless balance_only
-        ::Accounts::Holds.new(account: account).refresh
+    def update_miser_holds
+      return unless account.miser?
+      ::Accounts::Holds.new(account: account).refresh
+    end
 
-        trans_from_time =
-          if account.last_transaction_posted_at
-            account.last_transaction_posted_at -
-              ::Transactions::Sync::BUFFER_DAYS.days
-          else
-            account.created_at.beginning_of_day
-          end
+    def trans_sync_range_start
+      @trans_sync_range_start ||=
+        (account.last_transaction_posted_at || account.created_at)
+          .beginning_of_day - ::Transactions::Sync::BUFFER_DAYS.days
+    end
 
-        ::Transactions::Sync
-          .new(account: account)
-          .process(from: trans_from_time)
-      end
+    def update_trans_data
+      ::Transactions::Sync.new(account: account, from: trans_sync_range_start)
+        .process
+    end
 
+    def update_card_events
+      CardEvents::Sync
+        .new(account: account)
+        .process(from: trans_sync_range_start)
+    end
+
+    def check_close_status
       if account.reload.pending_close? && account.last_available_balance <= 0 &&
            account.last_current_balance <= 0
         Accounts::Closer.new(account: account, by: Admin.system_account)
           .mark_closed
       end
-
-      account.update(last_updated_at: Time.now.utc)
     end
   end
 end

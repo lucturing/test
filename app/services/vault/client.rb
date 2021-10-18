@@ -14,10 +14,40 @@ module Vault
       health_check_api.online?
     end
 
+    # rename to tp_adapter? Move sardine out?
     def adapter
       @adapter ||=
         (context == TP_FBO_KEY ? Adapters::Fbo.new : Adapters::Miser.new)
           .adapter
+    end
+
+    def sardine_adapter
+      @sardine_adapter ||= Adapters::SardineApi.adapter
+    end
+
+    def sardine_bank_api
+      @sardine_bank_api ||=
+        Interfaces::Sardine::Bank.new(client: sardine_adapter)
+    end
+
+    def sardine_customer_api
+      @sardine_customer_api ||=
+        Interfaces::Sardine::Customer.new(client: sardine_adapter)
+    end
+
+    def sardine_feedback_api
+      @sardine_feedback_api ||=
+        Interfaces::Sardine::Feedback.new(client: sardine_adapter)
+    end
+
+    # def sardine_risk_api
+    #   @sardine_risk_api ||=
+    #     Interfaces::Sardine::Risk.new(client: sardine_adapter)
+    # end
+
+    def sardine_sanctions_api
+      @sardine_sanctions_api ||=
+        Interfaces::Sardine::Sanctions.new(client: sardine_adapter)
     end
 
     def account_api
@@ -50,6 +80,10 @@ module Vault
       @card_api ||= Interfaces::Treasury::Card.new(client: adapter)
     end
 
+    def card_event_api
+      @card_api ||= Interfaces::Treasury::CardEvent.new(client: adapter)
+    end
+
     def card_product_api
       @card_product_api ||=
         Interfaces::Treasury::CardProduct.new(client: adapter)
@@ -72,6 +106,10 @@ module Vault
     def health_check_api
       @uptime_api ||=
         Vault::Interfaces::Treasury::HealthCheck.new(client: adapter)
+    end
+
+    def kyc_api
+      @kyc_api ||= Vault::Interfaces::Treasury::Kyc.new(client: adapter)
     end
 
     def merchant_api
@@ -99,6 +137,10 @@ module Vault
     def transaction_api
       @transaction_api ||=
         Interfaces::Treasury::Transaction.new(client: adapter)
+    end
+
+    def wire_api
+      @wire_api ||= Interfaces::Treasury::Wire.new(client: adapter)
     end
   end
 end

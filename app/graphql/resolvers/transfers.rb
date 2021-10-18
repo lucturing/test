@@ -35,11 +35,16 @@ module Resolvers
           ::Transfer.where(creator_id: user_ids)
         end.not_canceled
 
+      if account_id.present?
+        account = current_user.accounts.find_by(id: account_id)
+        base = base.where(account: account)
+      end
+
       base =
         if include_all
           base
         else
-          base.unprocessed.where('process_on >= ?', Date.today)
+          base.unprocessed.where('process_on >= ?', Date.current)
         end
 
       base =

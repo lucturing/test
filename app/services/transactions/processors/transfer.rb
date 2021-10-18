@@ -7,7 +7,7 @@ module Transactions
         @tx = tx
         @category =
           category ||
-            tx.account.users.first.categories.find_by(
+            tx.account.users.first&.categories&.find_by(
               name: ::Transactions::Enricher::TRANSFER_CAT_NAME
             )
         @transfer = tx.transfer
@@ -18,6 +18,9 @@ module Transactions
                  category
           return false
         end
+
+        Fraud::SubmitTransactionJob.perform_later(transaction_id: tx.id)
+
         tx.update(
           category: tx.category_editor_id.present? ? tx.category : category,
           original_category: tx.category.name,

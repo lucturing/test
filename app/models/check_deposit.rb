@@ -36,6 +36,8 @@
 #
 class CheckDeposit < ApplicationRecord
   DEPOSIT_LIMIT_IN_CENTS = 25_000_00
+  ERRORED_STATUS = 'error'
+
   belongs_to :creator, class_name: 'User'
   belongs_to :to, polymorphic: true
   belongs_to :account
@@ -54,6 +56,7 @@ class CheckDeposit < ApplicationRecord
             tp_status: %w[pending submitted sent]
           )
         }
+  scope :not_errored, -> { where.not(tp_status: ERRORED_STATUS) }
 
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
@@ -66,7 +69,7 @@ class CheckDeposit < ApplicationRecord
     end
 
     def for_account_on_hold(account:)
-      where(account: account).where('completion_estimate > ?', Date.today)
+      where(account: account).where('completion_estimate > ?', Date.current)
     end
   end
 
@@ -120,7 +123,10 @@ class CheckDeposit < ApplicationRecord
       amount: '%.2f' % (amount_in_cents.to_f / 100),
       back_image_file_id: back_tp_file_id,
       front_image_file_id: front_tp_file_id,
-      device: { os_name: os_name, os_version: os_version },
+      device: {
+        os_name: os_name,
+        os_version: os_version
+      },
       person_id: creator.owner_id_for_account(account)
     }
   end

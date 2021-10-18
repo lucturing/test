@@ -3,6 +3,17 @@ module Types
     description 'An account record'
     implements Types::Interface::Model
 
+    field :apy, String, null: true
+
+    def apy
+      @object.miser? ? '0.14' : '0.10'
+    end
+
+    field :features,
+          [String],
+          null: true,
+          description: 'The features enabled for an account'
+
     field :mask, Int, null: true
     field :bill_reserve_window_days,
           Int,
@@ -10,10 +21,33 @@ module Types
           description: 'The number of days the bill reserve indexes to'
     field :card, Types::CardType, null: true
     def card
-      @object.cards.where(user: current_user).order(created_at: :desc).last
+      @object
+        .cards
+        .not_canceled
+        .physical
+        .where(user: current_user)
+        .order(created_at: :desc)
+        .last
     end
 
     field :cards, [Types::CardType], null: true
+    def cards
+      @object.cards.not_canceled
+    end
+
+    field :virtual_cards,
+          [Types::CardType],
+          null: true,
+          description:
+            'Collection of virtual cards the current user has for this account'
+    def virtual_cards
+      @object
+        .cards
+        .not_canceled
+        .virtual
+        .where(user: current_user)
+        .order(created_at: :desc)
+    end
 
     field :created_at, String, null: true
     def created_at
@@ -23,6 +57,12 @@ module Types
     field :initially_funded_at, String, null: true
     def initially_funded_at
       @object.initially_funded_at&.iso8601
+    end
+
+    field :funding_transfer_completed, Boolean, null: true
+    field :has_funding_transfer, Boolean, null: true
+    def has_funding_transfer
+      @object.funding_transfer.present?
     end
 
     field :counterparties, [Types::CounterpartyType], null: true
@@ -52,7 +92,8 @@ module Types
 
     field :bank_client,
           Types::Enum::BankClientType,
-          null: true, description: 'The bank client backing this account'
+          null: true,
+          description: 'The bank client backing this account'
 
     field :transferrable_type, String, null: true
     def transferrable_type
@@ -79,5 +120,10 @@ module Types
     def close_requested_at
       @object.close_requested_at&.iso8601
     end
+
+    field :abilities,
+          [String],
+          null: true,
+          description: 'Abilities on the account - different by bank client'
   end
 end

@@ -42,7 +42,7 @@ RSpec.describe PendingDisbursement, type: :model do
       amount_in_cents: 10_000,
       creator: user,
       process_on: 3.days.ago,
-      completion_estimate: Date.today
+      completion_estimate: Date.current
     )
   end
   let(:tx) { create(:tran, account: account, amount_in_cents: 10_000) }
@@ -59,7 +59,7 @@ RSpec.describe PendingDisbursement, type: :model do
 
   describe '.enqueue_eligible_disbursements' do
     it 'enqueues a job for eligible objects' do
-      pd.update(process_on: Date.today)
+      pd.update(process_on: Date.current)
       expect(PendingDisbursements::ApplyJob).to receive(:perform_later).with(
         target_id: goal.id
       )
@@ -109,7 +109,7 @@ RSpec.describe PendingDisbursement, type: :model do
             target: goal,
             amount_in_cents: 10_000,
             tran: tx,
-            process_on: Date.today
+            process_on: Date.current
           )
         end
 

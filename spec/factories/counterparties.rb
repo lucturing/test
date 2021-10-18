@@ -4,6 +4,12 @@
 #
 #  id                            :bigint           not null, primary key
 #  account_type                  :string           not null
+#  bank_city                     :string
+#  bank_name                     :string
+#  bank_postal_code              :string
+#  bank_state                    :string
+#  bank_street_line_1            :string
+#  bank_street_line_2            :string
 #  city                          :string
 #  context                       :string           default("transfer"), not null
 #  deleted_at                    :datetime
@@ -18,12 +24,18 @@
 #  name_on_account               :string           not null
 #  payment_method                :string           default("ach")
 #  plaid_access_token            :string
+#  plaid_client                  :string
+#  plaid_data_first_load_at      :datetime
 #  plaid_identity_names          :string
 #  plaid_institution_name        :string
+#  plaid_link_offline            :boolean          default(FALSE), not null
 #  plaid_public_token            :string
+#  plaid_status                  :string
 #  plaid_verification_expired_at :datetime
 #  plaid_verification_status     :string
 #  postal_code                   :string
+#  sardine_status                :string
+#  sardine_synced_at             :datetime
 #  scope                         :string           default("personal")
 #  state                         :string
 #  street_line_1                 :string
@@ -41,6 +53,7 @@
 # Indexes
 #
 #  index_counterparties_on_account_id                     (account_id)
+#  index_counterparties_on_account_id_and_context         (account_id,context) UNIQUE
 #  index_counterparties_on_archived_tp_id                 (archived_tp_id)
 #  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
@@ -52,25 +65,55 @@
 #  index_counterparties_on_plaid_access_token             (plaid_access_token)
 #  index_counterparties_on_plaid_account_id               (plaid_account_id)
 #  index_counterparties_on_plaid_verification_expired_at  (plaid_verification_expired_at)
+#  index_counterparties_on_sardine_synced_at              (sardine_synced_at)
 #
 
 FactoryBot.define do
   factory :counterparty do
+    transient { bank_client { Vault::Client::TP_FBO_KEY } }
     name_on_account { 'Fake Name' }
     account_type { 'checking' }
     mask { '1234' }
     creator { create(:user) }
 
-    after(:create) do |cp|
+    trait :ach do
+      payment_method { 'ach' }
+    end
+
+    trait :wire do
+      payment_method { 'wire' }
+      bank_name { Faker::Bank.name }
+
+      bank_street_line_1 { Faker::Address.street_address }
+      bank_street_line_2 { nil }
+      bank_city { Faker::Address.city }
+      bank_state { Faker::Address.state_abbr }
+      bank_postal_code { Faker::Address.zip }
+
+      street_line_1 { Faker::Address.street_address }
+      street_line_2 { nil }
+      city { Faker::Address.city }
+      state { Faker::Address.state_abbr }
+      postal_code { Faker::Address.zip }
+    end
+
+    after(:create) do |cp, e|
       cp.accessible_counterparties.create(
         user: cp.creator,
         added_by_id: cp.creator_id
       )
-      cp.external_keys.create(
-        token: SecureRandom.hex,
-        client: 'fbo',
-        scope: ExternalKey::DEFAULT_SCOPE
-      )
+      [
+        Vault::Client::TP_FBO_KEY,
+        Vault::Client::TP_MISER_KEY
+      ].map do |bank_client|
+        create(
+          :external_key,
+          token: SecureRandom.hex,
+          client: bank_client,
+          scope: ExternalKey::DEFAULT_SCOPE,
+          source: cp
+        )
+      end
     end
   end
 end

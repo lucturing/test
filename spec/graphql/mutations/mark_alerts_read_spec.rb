@@ -28,7 +28,9 @@ describe Mutations::MarkAlertsRead do
       context 'when user owns the alert' do
         it 'returns ok' do
           expect(resolve).to have_attributes(
-            ok: true, alerts: [alert], errors: []
+            ok: true,
+            alerts: [alert],
+            errors: []
           )
         end
 
@@ -68,15 +70,17 @@ describe Mutations::MarkAlertsRead do
         it 'only sets read_at on unread alerts' do
           alerts.first.update(read_at: 2.days.ago)
           expect { resolve }.to(
-            change { alerts.map { |a| a.reload.read_at } }.from(
-              [2.days.ago, nil, nil]
-            ).to([2.days.ago, Time.current, Time.current])
+            change { alerts.map { |a| a.reload.read_at } }
+              .from([2.days.ago, nil, nil])
+              .to([2.days.ago, Time.current, Time.current])
           )
         end
 
         it 'returns ok' do
           expect(resolve).to have_attributes(
-            ok: true, alerts: alerts, errors: []
+            ok: true,
+            alerts: alerts,
+            errors: []
           )
         end
       end
@@ -84,8 +88,7 @@ describe Mutations::MarkAlertsRead do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation markAlertsRead($input: MarkAlertsReadInput!) {
         markAlertsRead(input: $input) {
           ok
@@ -130,14 +133,18 @@ describe Mutations::MarkAlertsRead do
         }
       }
       GRAPHQL
-    end
 
     let!(:alert) { create(:alert, user: user) }
 
     let(:response) do
       mutation(
         mutation_string,
-        variables: { input: { ids: [alert.id] } }, context: ctx
+        variables: {
+          input: {
+            ids: [alert.id]
+          }
+        },
+        context: ctx
       )
     end
 

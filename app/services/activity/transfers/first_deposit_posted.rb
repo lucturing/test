@@ -12,9 +12,7 @@ module Activity
 
         title = 'Woo hoo! Here we go 🚛 💰'
         alert_body =
-          "Your first Zeta deposit has arrived. For your security, for your first 30 days, your transfers will be held for 5 business days. Your funds will be available #{
-            transfer.completion_estimate.to_s(:month_and_day)
-          }."
+          'Your first Zeta deposit has arrived. Your funds are now available.'
 
         alert =
           Alert.create(
@@ -23,7 +21,8 @@ module Activity
             subtitle: alert_body,
             event: EVENT,
             source: transfer,
-            meta: meta
+            meta: meta,
+            team: transfer.account.team
           )
 
         if user.push_new_charges
@@ -32,7 +31,11 @@ module Activity
             title: title,
             body: 'Your first Zeta deposit has arrived.',
             event: EVENT,
-            meta: { grouping: 'transaction', alert_id: alert.id },
+            meta: {
+              grouping: 'transaction',
+              alert_id: alert.id,
+              team_id: transfer.account.team&.id
+            },
             no_rollup: true,
             priority: 'high'
           ).create

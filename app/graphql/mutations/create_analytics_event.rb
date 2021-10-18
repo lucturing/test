@@ -22,6 +22,7 @@ module Mutations
     )
       if current_user
         identity = current_user.reportable_identity
+        current_user.update(last_ip: request_ip)
       elsif global_id.present? || global_id_cookie.present?
         identity =
           PfmIdentity.find_by(global_id: (global_id || global_id_cookie))

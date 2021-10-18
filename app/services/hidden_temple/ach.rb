@@ -14,6 +14,8 @@ module HiddenTemple
     def params
       if transfer.from.is_a?(Subaccount) || transfer.to.is_a?(Subaccount)
         Transfers::Handlers::GoalAndCounterparty
+      elsif transfer.internal_ach?
+        Transfers::Handlers::InternalAch
       else
         Transfers::Handlers::AccountAndCounterparty
       end.new(transfer: transfer).create_params
@@ -22,7 +24,8 @@ module HiddenTemple
     def create
       if online?
         client.post(
-          resource: 'aches', data: params.merge(external_id: transfer.tp_id)
+          resource: 'aches',
+          data: params.merge(external_id: transfer.tp_id)
         )
       else
         true

@@ -11,43 +11,53 @@ module Counterparties
       unless counterparty.name_on_account.present?
         counterparty.update(name_on_account: counterparty.creator.full_name)
       end
-      counterparty
-        .creator
-        .accounts
-        .map do |account|
-          if counterparty.external_key_for(
-               scope: ExternalKey::DEFAULT_SCOPE,
-               client: account.bank_client
-             )
-            next
-          end
-          response =
-            account
-              .vault_client
-              .counterparty_api
-              .create(
-                name_on_account: counterparty.name_on_account,
-                account_number: ach_data['account'],
-                routing_number: ach_data['routing'],
-                account_type: counterparty.account_type
-              )
-              &.data
-
-          if response && response['id'].present?
-            counterparty.external_keys.create!(
-              client: account.bank_client,
-              scope: ExternalKey::DEFAULT_SCOPE,
-              token: response['id'],
-              source: counterparty
-            )
-          else
-            Raven.capture_message(
-              "Counterparty ##{counterparty.id} could not be TP Enrolled",
-              extra: response
-            )
-            return false
-          end
+      Bank.all.map do |bank|
+        if counterparty.external_key_for(
+             scope: ExternalKey::DEFAULT_SCOPE,
+             client: bank.bank_client
+           ).present?
+          next
         end
+
+        response =
+          bank
+            .vault_client
+            .counterparty_api
+            .create(
+              payment_method: counterparty.payment_method,
+              name_on_account: counterparty.name_on_account,
+              account_number: ach_data['account'],
+              routing_number: ach_data['routing'],
+              account_type: counterparty.account_type
+            )
+            &.data
+
+        if response&.id.present?
+          counterparty.external_keys.create!(
+            client: account.bank_client,
+            scope: ExternalKey::DEFAULT_SCOPE,
+            token: response['id'],
+            source: counterparty
+          )
+        else
+          Raven.capture_message(
+            "Counterparty ##{counterparty.id} could not be TP Enrolled",
+            extra: response
+          )
+          return false
+        end
+      end
+
+      if cp.plaid_data_first_load_at.present? && cp.external_keys.present?
+        Fraud::CounterpartySyncJob.perform_later(id: cp.id)
+      end
+
+      unless counterparty.external_keys.count == Bank.count
+        Counterparties::AchUpdaterJob.perform_later(
+          counterparty_id: counterparty.id
+        )
+      end
+
       counterparty.update(plaid_verification_status: 'verified')
       counterparty.process_holds
       return true

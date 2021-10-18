@@ -8,9 +8,11 @@ RSpec.describe Transfers::Processor do
   let(:goal) { create(:goal, creator: user, account: account) }
   let(:goal_2) { create(:goal, creator: user, account: account) }
   let(:cp) { create(:counterparty, creator: user) }
+  let(:wire_cp) { create(:counterparty, :wire, creator: user) }
   let(:xfer) do
     create(
       :transfer,
+      account: account,
       from: goal,
       to: account,
       creator: user,
@@ -170,6 +172,21 @@ RSpec.describe Transfers::Processor do
         ).handler
       ).to eq Transfers::Handlers::GoalAndCounterparty
     end
+
+    it 'returns the correct handler for a wire transfer' do
+      expect(
+        described_class.new(
+          transfer:
+            create(
+              :transfer,
+              from: account,
+              to: wire_cp,
+              creator: user,
+              amount_in_cents: 10_000
+            )
+        ).handler
+      ).to eq Transfers::Handlers::Wire
+    end
   end
 
   describe '#process' do
@@ -193,6 +210,7 @@ RSpec.describe Transfers::Processor do
 
     it 'stops if the involved account has been locked' do
       account.update(tp_locked: true)
+
       expect(subject.handler).to_not receive(:new)
       expect { subject.process }.to_not raise_error
       expect(xfer.status).to eq 'canceled'
@@ -261,7 +279,7 @@ RSpec.describe Transfers::Processor do
           to: account,
           amount_in_cents: 10_000,
           frequency: 'monthly',
-          day_one: Date.today.day
+          day_one: Date.current.day
         )
       xfer.update(recurring_transfer: rt)
       expect(rt).to receive(:create_next_transfer)
@@ -276,7 +294,7 @@ RSpec.describe Transfers::Processor do
           to: account,
           amount_in_cents: 10_000,
           frequency: 'monthly',
-          day_one: Date.today.day
+          day_one: Date.current.day
         )
       xfer.update(recurring_transfer: rt)
       expect(Canary::Feeder).to receive(:trigger)
@@ -296,7 +314,7 @@ RSpec.describe Transfers::Processor do
           to: account,
           amount_in_cents: 10_000,
           frequency: 'monthly',
-          day_one: Date.today.day,
+          day_one: Date.current.day,
           deleted_at: Time.now.utc
         )
       xfer.update(recurring_transfer: rt)
@@ -434,9 +452,17 @@ RSpec.describe Transfers::Processor do
     end
 
     context 'book transfer' do
-      before { xfer.update(from: goal) }
+      let(:xfer) do
+        create(
+          :transfer,
+          from: goal,
+          to: account,
+          creator: user,
+          amount_in_cents: 10_000
+        )
+      end
 
-      it 'does not set the timestamp' do
+      it 'does not set the timestamp', :aggregate_failures do
         expect { subject.process }.to_not(
           change { account.reload.first_ach_deposit_processed_at }
         )

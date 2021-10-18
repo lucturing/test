@@ -1,84 +1,108 @@
 class Admin::MailController < AdminController
-  before_action :require_admin
+  before_action :require_admin, except: %i[index preview]
   layout 'mailer', except: :index
 
   def index; end
 
   def preview
+    user = PfmUser.find_by(email: 'demo@askzeta.com')&.user || User.first
     obj =
       if params[:t] == 'invited'
         InvitationMailer.invited(
-          Invitation.new(sender: User.first, email: 'test@test.com')
+          Invitation.new(sender: user, email: 'test@test.com')
         )
       elsif params[:t] == 'invite_reminder'
         InvitationMailer.reminder(
-          Invitation.new(sender: User.first),
+          Invitation.new(sender: user),
           email: 'test@test.com'
         )
       elsif params[:t] == 'birthday'
-        UserMailer.birthday(user: current_admin)
+        UserMailer.birthday(user: user)
       elsif params[:t] == 'anniversary'
         user =
           OpenStruct.new(
-            first_name: current_admin.first_name,
-            email: current_admin.email,
+            first_name: 'Test',
+            email: 'test@askzeta.com',
             partner: OpenStruct.new(first_name: 'Bob')
           )
         UserMailer.anniversary(user: user)
       elsif params[:t] == 'submit_reminder'
-        AccountApplicationMailer.reminder(User.first)
+        AccountApplicationMailer.reminder(user)
       elsif params[:t] == 'first_reminder'
-        AccountApplicationMailer.first_reminder(User.first)
+        AccountApplicationMailer.first_reminder(user)
       elsif params[:t] == 'rejected'
-        AccountApplicationMailer.rejected(User.first)
+        AccountApplicationMailer.rejected(user)
       elsif params[:t] == 'equifax_rejected'
-        AccountApplicationMailer.equifax_rejected(User.first)
+        AccountApplicationMailer.equifax_rejected(user)
       elsif params[:t] == 'invalid_id_rejected'
-        AccountApplicationMailer.invalid_id_rejected(User.first)
+        AccountApplicationMailer.invalid_id_rejected(user)
       elsif params[:t] == 'approved'
-        AccountApplicationMailer.approved(User.first)
+        if params[:userType] == 'partner'
+          AccountApplicationMailer.approved(
+            OpenStruct.new(
+              first_name: 'Test',
+              last_name: 'User',
+              team_name: 'Bojangles',
+              user_type: 'partner',
+              partner: OpenStruct.new(first_name: 'Primary')
+            )
+          )
+        else
+          AccountApplicationMailer.approved(
+            OpenStruct.new(
+              first_name: 'Test',
+              last_name: 'User',
+              team_name: 'Bojangles',
+              user_type: 'primary',
+              partner: OpenStruct.new(first_name: 'Partner')
+            )
+          )
+        end
       elsif params[:t] == 'welcome_part_two'
-        UserMailer.welcome_part_two(user: User.first)
+        UserMailer.welcome_part_two(user: user)
       elsif params[:t] == 'fund_account'
-        AccountMailer.fund_account(user: User.first)
+        AccountMailer.fund_account(user: user)
       elsif params[:t] == 'fund_account_reminder'
-        AccountMailer.fund_account_reminder(user: User.first)
+        AccountMailer.fund_account_reminder(user: user)
       elsif params[:t] == 'monthly_statement'
         AccountMailer.monthly_statement(
-          user: User.first,
+          user: user,
           statement:
-            Statement.new(date: Date.today, url: 'https://www.askzeta.com')
+            Statement.new(date: Date.current, url: 'https://www.askzeta.com')
         )
       elsif params[:t] == 'account_close_warning'
-        AccountMailer.account_close_warning(
-          user: User.first,
-          account: Account.first
-        )
+        AccountMailer.account_close_warning(user: user, account: Account.first)
+      elsif params[:t] == 'close_account'
+        AccountMailer.close_account(user: user, account: Account.first)
+      elsif params[:t] == 'direct-deposit-form'
+        AccountMailer.direct_deposit(user: user, account: Account.first)
       elsif params[:t] == 'use_card_reminder'
-        CardMailer.use_card_reminder(user: User.first)
+        CardMailer.use_card_reminder(user: user)
       elsif params[:t] == 'card_sent'
-        CardMailer.sent(user: User.first)
+        CardMailer.sent(user: user)
       elsif params[:t] == 'sent_reminder'
-        CardMailer.sent_reminder(user: User.first)
+        CardMailer.sent_reminder(user: user)
       elsif params[:t] == 'partner_claimed'
-        UserMailer.partner_claimed(user: User.first)
+        UserMailer.partner_claimed(user: user)
       elsif params[:t] == 'reset_password'
         UserMailer.reset_password(
-          user:
-            User.new(
-              pfm_user: PfmUser.new(email: 'test@test.com'),
-              reset_password_code: rand(100_000..999_999)
+          pfm_user:
+            PfmUser.new(
+              email: 'test@test.com',
+              reset_password_token: rand(100_000..999_999)
             )
         )
       elsif params[:t] == 'profile_changed'
         UserMailer.profile_changed(
-          user: User.first,
+          user: user,
           fields: %w[password email address phone_number]
         )
+      elsif params[:t] == 'two_factor_code'
+        UserMailer.two_factor_code(user: user)
       elsif params[:t] == 'new_admin_digest'
         digest =
           OpenStruct.new(
-            user: User.first,
+            user: user,
             comments: [
               Comment.new(body: 'hey there', created_at: 20.minutes.ago),
               Comment.new(body: 'you have new', created_at: 5.minutes.ago),
@@ -92,7 +116,7 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'new_message_digest'
         digest =
           OpenStruct.new(
-            user: User.first,
+            user: user,
             comments: [
               Comment.new(body: 'hey there', created_at: 20.minutes.ago),
               Comment.new(body: 'you have new', created_at: 5.minutes.ago),
@@ -105,7 +129,7 @@ class Admin::MailController < AdminController
         MessageMailer.message_digest(digest: digest)
       elsif params[:t] == 'direct_deposit'
         AccountMailer.direct_deposit(
-          user: User.first,
+          user: user,
           account: nil,
           no_attachment: true
         )
@@ -119,7 +143,7 @@ class Admin::MailController < AdminController
           user:
             User.new(
               pfm_user:
-                PfmUser.new(first_name: 'Admin', email: current_admin.email)
+                PfmUser.new(first_name: 'Admin', email: 'test@askzeta.com')
             )
         )
       elsif params[:t] == 'check_deposit_error'
@@ -132,7 +156,7 @@ class Admin::MailController < AdminController
           user:
             User.new(
               pfm_user:
-                PfmUser.new(first_name: 'Admin', email: current_admin.email)
+                PfmUser.new(first_name: 'Admin', email: 'test@askzeta.com')
             )
         )
       elsif params[:t] == 'transfer_digest'
@@ -145,10 +169,31 @@ class Admin::MailController < AdminController
           digest:
             OpenStruct.new(user: user, transfers: Transfer.processed.sample(4))
         )
+      elsif params[:t] == 'transfer_error'
+        user =
+          User.new(
+            pfm_user: PfmUser.new(first_name: 'Person', email: 'test@test.com')
+          )
+        TransferMailer.error(
+          user: user,
+          transfer: Transfer.processed.sample(1).first,
+          admin_preview: true
+        )
+      elsif params[:t] == 'transfer_returned'
+        user =
+          User.new(
+            pfm_user: PfmUser.new(first_name: 'Person', email: 'test@test.com')
+          )
+        TransferMailer.returned(
+          user: user,
+          transfer: Transfer.processed.sample(1).first,
+          admin_preview: true
+        )
       elsif params[:t] == 'bill_payment_recipient'
         BillPaymentMailer.counterparty_notification(
           bill_payment:
-            BillPayment.where.not(deliver_by_date: nil).sample(1).first
+            BillPayment.where.not(deliver_by_date: nil).sample(1).first,
+          admin_preview: true
         )
       elsif params[:t] == 'ach_recipient'
         TransferMailer.counterparty_notification(
@@ -161,10 +206,11 @@ class Admin::MailController < AdminController
                 to: Counterparty.new(name: 'Bob the Builder'),
                 creator: User.new(pfm_user: PfmUser.new(first_name: 'Alice')),
                 amount_in_cents: 12_345
-              )
+              ),
+          admin_preview: true
         )
       elsif params[:t] == 'fbo_whats_next'
-        FboOptInMailer.whats_next(user: current_admin)
+        FboOptInMailer.whats_next(user: User.new)
       elsif params[:t] == 'fbo_reminder'
         FboOptInMailer.reminder(
           user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio')
@@ -188,11 +234,49 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'fbo_upgrade_checklist'
         FboOptInMailer.upgrade_checklist(
           user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio'),
+          account: Account.first,
           team_name: 'Kardashianz'
         )
       elsif params[:t] == 'fbo_card_activation_reminder'
         FboOptInMailer.card_activation_reminder(
           user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio')
+        )
+      elsif params[:t] == 'fbo_last_chance_notice'
+        FboOptInMailer.last_chance_notice(
+          user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio')
+        )
+      elsif params[:t] == 'payment_digest'
+        PaysomeoneMailer.digest(
+          digest:
+            OpenStruct.new(
+              user:
+                OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio'),
+              payments: [
+                OpenStruct.new(
+                  amount_in_cents: 55_000,
+                  to_name: 'Mom',
+                  from_name: 'Available to Spend',
+                  type: 'Wire',
+                  memo: 'Thanks ma',
+                  send_date: Date.current,
+                  estimated_arrival_dates:
+                    OpenStruct.new(from: Date.current, to: Date.current + 1.day)
+                ),
+                OpenStruct.new(
+                  amount_in_cents: 123_00,
+                  to_name: 'My Dog',
+                  from_name: 'Fancy Goal',
+                  type: 'ACH',
+                  memo: 'For tolerating me',
+                  send_date: Date.current,
+                  estimated_arrival_dates:
+                    OpenStruct.new(
+                      from: Date.current + 2.days,
+                      to: Date.current + 3.days
+                    )
+                )
+              ]
+            )
         )
       else
         OpenStruct.new(body: '')

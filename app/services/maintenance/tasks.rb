@@ -1,6 +1,6 @@
 module Maintenance
   class Tasks
-    SNAPSHOT_HOUR = 4
+    SNAPSHOT_HOUR = 0 # run at 12:00a PT
     ENQUEUE_BALANCE_UPDATES_HOUR = 3
     KPI_HOUR = 0
 
@@ -10,6 +10,7 @@ module Maintenance
     TRANSFER_SAMEDAY_HOUR = 7
     STATUS_UPDATE_HOURS = [0, 4, 8, 12, 16, 20]
     TRANSFER_DIGEST_HOUR = TRANSFER_STANDARD_HOUR + 1
+    PAYMENT_DIGEST_HOUR = TRANSFER_DIGEST_HOUR + 1
 
     PAY_SOMEONE_NOTIF_HOUR = 5
     FEE_REPORT_DAY = 1
@@ -44,6 +45,9 @@ module Maintenance
       if p_time.hour == TRANSFER_DIGEST_HOUR
         Mailers::TransferDigestMailerJob.perform_later
       end
+      if p_time.hour == PAYMENT_DIGEST_HOUR
+        Mailers::PaymentDigestMailerJob.perform_later
+      end
       Mailers::DigestMailerJob.perform_later
       Accounts::BalanceSnapshotJob.perform_later if p_time.hour == SNAPSHOT_HOUR
       if p_time.hour == SNAPSHOT_HOUR
@@ -68,6 +72,8 @@ module Maintenance
       Predictive::CullJob.perform_later
       Metrics::CaptureJob.perform_later
       Trackers::ProfileSyncJob.perform_later
+      Kyc::UpserterJob.perform_later(from: 6.hours.ago.beginning_of_hour.to_s)
+      AccountApplications::UpdaterJob.perform_later
       true
     end
 
@@ -96,13 +102,26 @@ module Maintenance
       BillPayments::UpdaterJob.perform_later
       BillPayments::ProcessorJob.perform_later
       PendingDisbursements::ApplyJob.perform_later
+      Transactions::HoldReleaserJob.perform_later
       Counterparties::PlaidBalanceUpdaterJob.perform_later
       Reports::DailyToplineJob.perform_later
       Reports::MonthlyFeeJob.perform_later if p_time.day == FEE_REPORT_DAY
       Users::DirectDepositReminderJob.perform_later
-      Users::HoldPeriodChangedJob.perform_later
+      Users::FboDirectDepositReminderJob.perform_later
       Transfers::DepositNotifierJob.perform_later
       Accounts::FundAccountJob.perform_later
+      Banks::FeatureGateUpdaterJob.perform_later
+      if ENV.fetch('AUTOCREATE_FBO_ACCOUNTS_FOR_OPT_IN', false) == 'true'
+        FboMigration::AccountCreatorJob.perform_later
+      end
+      Accounts::RiskUpdaterJob.perform_later
+      if ENV['SARDINE_COUNTERPARTY_SYNC_ENABLED'] == 'true'
+        Fraud::CounterpartySyncJob.perform_later
+      end
+      if ENV['SARDINE_USER_SYNC_ENABLED'] == 'true'
+        Fraud::SubmitOnboardingDataJob.perform_later
+      end
+      Fraud::ScreeningSyncJob.perform_later
       canary_daily
       true
     end
@@ -114,6 +133,7 @@ module Maintenance
         check_deposits.upstream_parity_checker
         counterparties.auto_verification_checker
         transfers.upstream_parity_checker
+        bills.find_out_of_plaid_sync
       ].map { |task| Canary::Feeder.trigger(task, { async: true }) }
     end
 

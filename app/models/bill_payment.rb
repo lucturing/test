@@ -21,6 +21,7 @@
 #  tp_error                 :string
 #  tp_status                :string
 #  transaction_appeared_at  :date
+#  user_edited_amount       :boolean          default(FALSE)
 #  will_deliver             :boolean          default(TRUE), not null
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
@@ -50,6 +51,7 @@
 #  index_bill_payments_on_will_deliver                (will_deliver)
 #
 class BillPayment < ApplicationRecord
+  include PaymentDigestable
   ACH_BUFFER_DAYS = 3
   CHECK_BUFFER_DAYS = 10
   CANCELED_STATUS = 'canceled'
@@ -81,39 +83,50 @@ class BillPayment < ApplicationRecord
 
   class << self
     def enqueue_eligible_for_update
-      all.where(
-        tp_status: [nil, 'pending', 'processing', 'sent'],
-        created_at: 30.days.ago.beginning_of_day..Time.now.utc
-      ).where.not(tp_id: nil).pluck(:id).map do |id|
-        BillPayments::UpdaterJob.perform_later(id: id)
-      end
+      all
+        .where(
+          tp_status: [nil, 'pending', 'processing', 'sent'],
+          created_at: 30.days.ago.beginning_of_day..Time.now.utc
+        )
+        .where.not(tp_id: nil)
+        .pluck(:id)
+        .map { |id| BillPayments::UpdaterJob.perform_later(id: id) }
     end
 
     def enqueue_eligible_for_processing
-      all.where(send_date: Date.today).pluck(:id).map do |id|
-        BillPayments::ProcessorJob.perform_later(id: id)
-      end
+      all
+        .where(send_date: Date.current)
+        .pluck(:id)
+        .map { |id| BillPayments::ProcessorJob.perform_later(id: id) }
     end
 
     def enqueue_eligible_for_expiry
-      all.where(
-        tp_status: 'canceled', canceler_id: nil, remediation_expired_at: nil
-      ).pluck(:id).map do |id|
-        BillPayments::RemediationExpiryJob.perform_later(id: id)
-      end
+      all
+        .where(
+          tp_status: 'canceled',
+          canceler_id: nil,
+          remediation_expired_at: nil
+        )
+        .pluck(:id)
+        .map { |id| BillPayments::RemediationExpiryJob.perform_later(id: id) }
     end
 
     def enqueue_pay_someone_notifications
-      not_canceled.where(
-        send_date: Date.today,
-        tp_status: 'sent',
-        context: PaySomeone::Query::CONTEXT,
-        counterparty_notified_at: nil
-      ).where.not(tp_id: nil).pluck(:id).map do |id|
-        PaySomeone::NotifyRecipientsJob.perform_later(
-          obj_id: id, obj_type: 'BillPayment'
+      not_canceled
+        .where(
+          send_date: Date.current,
+          tp_status: 'sent',
+          context: PaySomeone::Query::CONTEXT,
+          counterparty_notified_at: nil
         )
-      end
+        .where.not(tp_id: nil)
+        .pluck(:id)
+        .map do |id|
+          PaySomeone::NotifyRecipientsJob.perform_later(
+            obj_id: id,
+            obj_type: 'BillPayment'
+          )
+        end
     end
   end
 
@@ -128,7 +141,7 @@ class BillPayment < ApplicationRecord
 
   def editable?
     return true unless autopay?
-    Date.today < send_date
+    Date.current < send_date
   end
 
   def autopay?
@@ -136,11 +149,11 @@ class BillPayment < ApplicationRecord
   end
 
   def eligible_for_remediation?
-    tp_status == 'canceled' && tp_id.nil?
+    tp_status == 'canceled' && !enrolled?
   end
 
   def derived_send_date(d)
-    # return Date.today unless d
+    # return Date.current unless d
     return d unless bill_counterparty
     if bill_counterparty.payment_method == 'ach'
       d - ACH_BUFFER_DAYS.days
@@ -176,14 +189,17 @@ class BillPayment < ApplicationRecord
 
   def cancel_in_vault
     vault_client.bill_payment_api.update(
-      id: tp_id, params: { status: 'canceled' }
+      id: tp_id,
+      params: {
+        status: 'canceled'
+      }
     )
   end
 
   def mark_canceled(canceler:)
     return true if canceled?
 
-    if tp_id
+    if enrolled?
       return false unless editable?
       response = cancel_in_vault
 
@@ -253,53 +269,40 @@ class BillPayment < ApplicationRecord
     )
   end
 
+  def enrolled?
+    tp_id.present?
+  end
+
   def enroll_in_tp
-    return false if tp_id.present? || tp_status == 'canceled'
+    return false if enrolled? || tp_status == 'canceled'
     return false if bill && !bill.active?
     unless bill_counterparty&.tp_id.present? &&
              bill_counterparty.payment_method != 'tracked'
       return false
     end
-    BillPayments::Registerer.new(payment: self).process(
-      retry_date_errors: send_date >= Date.today
-    )
+    BillPayments::Registerer
+      .new(payment: self)
+      .process(retry_date_errors: send_date >= Date.current)
   end
 
-  def update_external_account_amount_and_reissue(amount_in_cents:)
-    if tp_id
-      return false unless editable?
-      cancelation = cancel_in_vault
-
-      if cancelation.data&.status == 'canceled'
-        update(amount_in_cents: amount_in_cents)
-        if amount_in_cents > 0
-          BillPayments::Registerer.new(payment: self).process(
-            retry_date_errors: true
-          )
-        end
-      else
-        return false
-      end
-    else
-      update(amount_in_cents: amount_in_cents)
-    end
-  end
-
-  def update_amount_and_reissue(amount_in_cents:)
+  def update_amount_and_reissue(amount_in_cents:, user_edited: false)
     return false unless amount_in_cents.to_i > 0
-    if tp_id
+    if enrolled?
       return false unless editable?
       cancelation = cancel_in_vault
       if cancelation.data&.status == 'canceled'
-        update(amount_in_cents: amount_in_cents)
-        BillPayments::Registerer.new(payment: self).process(
-          retry_date_errors: true
+        update(
+          amount_in_cents: amount_in_cents,
+          user_edited_amount: user_edited
         )
+        BillPayments::Registerer
+          .new(payment: self)
+          .process(retry_date_errors: true)
       else
         return false
       end
     else
-      update(amount_in_cents: amount_in_cents)
+      update(amount_in_cents: amount_in_cents, user_edited_amount: user_edited)
     end
   end
 
@@ -339,13 +342,19 @@ class BillPayment < ApplicationRecord
         ActivityEvent.create(
           user: creator,
           event: Activity::PaySomeone::Error::EVENT,
-          meta: { id: id, source_type: 'bill_payment' }
+          meta: {
+            id: id,
+            source_type: 'bill_payment'
+          }
         )
       when 'returned'
         ActivityEvent.create(
           user: creator,
           event: Activity::PaySomeone::Returned::EVENT,
-          meta: { id: id, source_type: 'bill_payment' }
+          meta: {
+            id: id,
+            source_type: 'bill_payment'
+          }
         )
       end
     end

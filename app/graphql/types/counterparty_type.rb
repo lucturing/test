@@ -10,6 +10,11 @@ class Types::CounterpartyType < Types::BaseObject
   def name
     @object.name || 'My Account'
   end
+  field :payment_method, String, null: true
+
+  field :bank_name, String, null: true
+  field :bank_address, Types::AddressType, null: true
+  field :address, Types::AddressType, null: true
 
   field :name_on_account, String, null: true
   field :plaid_verification_status, String, null: true
@@ -24,6 +29,7 @@ class Types::CounterpartyType < Types::BaseObject
 
   field :balances, Types::CounterpartyBalancesType, null: true
   field :linked, Boolean, null: true
+  field :link_offline, Boolean, null: true, method: :plaid_link_offline
 
   field :scope, String, null: true
 

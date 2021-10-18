@@ -52,7 +52,11 @@ describe Mutations::CreateBillPayment do
              bill_payment: nil,
              send_status: nil,
              errors: [
-               { path: %w[attributes accountId], message: 'could not be found' }
+               {
+                 path: %w[attributes accountId],
+                 message:
+                   "Sorry, we're having trouble scheduling this payment. If the problem persists, please reach out to your concierge."
+               }
              ]
            )
       end
@@ -65,8 +69,8 @@ describe Mutations::CreateBillPayment do
              send_status: nil,
              errors: [
                {
-                 path: %w[attributes billCounterpartyId],
-                 message: 'could not be found'
+                 path: %w[attributes billCounterparty],
+                 message: 'Cannot be accessed by the user'
                }
              ]
            )
@@ -134,8 +138,7 @@ describe Mutations::CreateBillPayment do
   end
 
   describe 'integration' do
-    let(:mutation_string) do
-      <<-GRAPHQL
+    let(:mutation_string) { <<-GRAPHQL }
       mutation createBillPayment($input: CreateBillPaymentInput!) {
         createBillPayment(input: $input) {
           billPayment {
@@ -185,7 +188,6 @@ describe Mutations::CreateBillPayment do
         }
       }
       GRAPHQL
-    end
 
     let(:response) do
       mutation(mutation_string, variables: { input: bp_args.dup }, context: ctx)
@@ -230,7 +232,8 @@ describe Mutations::CreateBillPayment do
         mutation(
           mutation_string,
           variables: {
-            input: bp_args.dup.merge(send_date: Date.today.strftime('%Y-%m-%d'))
+            input:
+              bp_args.dup.merge(send_date: Date.current.strftime('%Y-%m-%d'))
           },
           context: ctx
         )

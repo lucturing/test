@@ -9,7 +9,7 @@ module Transactions
 
       def process
         return false if tx.transfer_id.present?
-        unless tx.name.downcase.include?(
+        unless tx.original_name.downcase.include?(
                  ::Transactions::Enricher::RETURNED_TRANSFER_MATCHER
                )
           return false
@@ -20,15 +20,29 @@ module Transactions
           )
         tx.update(category_id: category.id) if category
         return false unless matched_transfer
-        tx.update(transfer_id: matched_transfer)
+
+        tx
+          .update(transfer_id: matched_transfer)
+          .tap do |success|
+            if success
+              Fraud::SubmitTransactionJob.perform_later(
+                transaction_id: tx.id,
+                chargeback: true
+              )
+            end
+          end
       end
 
       def matched_transfer
-        ::Transfer.where(
-          creator_id: tx.account.user_ids,
-          status: 'returned',
-          amount_in_cents: tx.amount_in_cents.abs
-        ).where.not(tp_id: nil).select { |xfer| xfer.trans.length == 1 }.first
+        ::Transfer
+          .where(
+            creator_id: tx.account.user_ids,
+            status: 'returned',
+            amount_in_cents: tx.amount_in_cents.abs
+          )
+          .where.not(tp_id: nil)
+          .select { |xfer| xfer.trans.length == 1 }
+          .first
       end
     end
   end

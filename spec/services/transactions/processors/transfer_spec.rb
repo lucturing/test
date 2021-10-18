@@ -17,8 +17,8 @@ RSpec.describe Transactions::Processors::Transfer do
       from: counterparty,
       to: account,
       amount_in_cents: 10_000,
-      day_one: Date.today.day,
-      starts_at: Date.today,
+      day_one: Date.current.day,
+      starts_at: Date.current,
       creator: user,
       frequency: 'monthly'
     )

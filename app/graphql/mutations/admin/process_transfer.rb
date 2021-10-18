@@ -16,7 +16,18 @@ module Mutations
           )
         end
 
-        if ENV.fetch('SERVER_ENV', 'production') == 'production'
+        xfer = Transfer.find_by(id: id)
+
+        unless xfer.present?
+          return(
+            OpenStruct.new(
+              transfer: nil,
+              errors: [error_response('id', 'could not be found')]
+            )
+          )
+        end
+
+        if ENV.fetch('SERVER_ENV', 'production') == 'production' && !xfer.wire?
           return(
             OpenStruct.new(
               transfer: nil,
@@ -36,16 +47,6 @@ module Mutations
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser)
         )
-        xfer = Transfer.find_by(id: id)
-
-        unless xfer.present?
-          return(
-            OpenStruct.new(
-              transfer: nil,
-              errors: [error_response('id', 'could not be found')]
-            )
-          )
-        end
 
         unless xfer.status == 'hold'
           return(

@@ -58,30 +58,17 @@ module Counterparties
             id: cp.id
           },
           location: "#{self.class.name}#copy_counterparty",
-          message: 'TP didnt respond with ACH data for existing counterparty'
+          message: 'TP didnt respond with data for existing counterparty'
         )
         return false
       end
 
+      #  TODO: Handle wire counterparties as well
       ach_data = OpenStruct.new(data.ach)
 
       (bank_clients - [key_to_query.client]).map do |client|
         new_client = Vault::Client.new(context: client)
-        response =
-          new_client
-            .counterparty_api
-            .create(
-              name_on_account:
-                if cp.name_on_account.present?
-                  cp.name_on_account
-                else
-                  cp.creator.full_name
-                end,
-              account_number: ach_data.account_number,
-              routing_number: ach_data.routing_number,
-              account_type: ach_data.account_type
-            )
-            &.data
+        response = create_counterparty(new_client, cp, ach_data)
         if response && response.id
           cp.external_keys.create!(
             client: client,
@@ -101,6 +88,24 @@ module Counterparties
           )
         end
       end
+    end
+
+    def create_counterparty(client, cp, ach_data)
+      client
+        .counterparty_api
+        .create(
+          payment_method: cp.payment_method,
+          name_on_account:
+            if cp.name_on_account.present?
+              cp.name_on_account
+            else
+              cp.creator.full_name
+            end,
+          account_number: ach_data.account_number,
+          routing_number: ach_data.routing_number,
+          account_type: ach_data.account_type
+        )
+        &.data
     end
   end
 end

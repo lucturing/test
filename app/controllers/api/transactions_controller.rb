@@ -53,17 +53,18 @@ class Api::TransactionsController < Api::BaseController
           )
         end
       else
-        Date.today
+        Date.current
       end
 
     render status: 200,
            json: {
              transactions:
-               TranReplica.not_hold.real.where(
-                 account_id: account.id, pending: false
-               ).where(occurred_at: from..to).map { |tx|
-                 present_transaction(tx)
-               },
+               TranReplica
+                 .not_hold
+                 .real
+                 .where(account_id: account.id, pending: false)
+                 .where(occurred_at: from..to)
+                 .map { |tx| present_transaction(tx) },
              error: nil
            }
   end

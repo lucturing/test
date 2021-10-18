@@ -17,25 +17,27 @@ module Resolvers
         else
           user_account_ids
         end
-      accounts = Account.where(id: account_ids_to_query)
+      accounts = ::Account.where(id: account_ids_to_query)
       base = ::Bill.where(account: accounts).not_deleted
       bills = base
 
-      return ::Bill.none unless bills.present?
+      return ::Bill.none unless accounts.present?
 
       if filter == 'upcoming'
         bills =
-          ::Bill.where(account_id: account_ids_to_query).joins(:bill_payments)
+          ::Bill
+            .where(account_id: account_ids_to_query)
+            .joins(:bill_payments)
             .where(
-            bill_payments: {
-              canceled_at: nil,
-              tp_status: [nil, 'pending', 'processing', 'sent'],
-              transaction_appeared_at: nil,
-              due_date:
-                1.month.ago.to_date..current_user.main_account
-                  .bill_reserve_window_end
-            }
-          ).distinct(:id)
+              bill_payments: {
+                canceled_at: nil,
+                tp_status: [nil, 'pending', 'processing', 'sent'],
+                transaction_appeared_at: nil,
+                due_date:
+                  1.month.ago.to_date..accounts.last.bill_reserve_window_end
+              }
+            )
+            .distinct(:id)
       end
 
       bill_infos = accounts.map(&:bill_info)
@@ -43,13 +45,17 @@ module Resolvers
       existing_ids = bills.pluck(:id)
       bills = bills.to_a
 
-      base.joins(:bill_payments).where(
-        bill_payments: {
-          tp_status: 'canceled', canceler_id: nil, remediation_expired_at: nil
-        }
-      ).distinct(:id).map do |bill|
-        bills << bill unless existing_ids.include?(bill.id)
-      end
+      base
+        .joins(:bill_payments)
+        .where(
+          bill_payments: {
+            tp_status: 'canceled',
+            canceler_id: nil,
+            remediation_expired_at: nil
+          }
+        )
+        .distinct(:id)
+        .map { |bill| bills << bill unless existing_ids.include?(bill.id) }
 
       if bill_infos.present?
         bill_infos.map do |bill_info|

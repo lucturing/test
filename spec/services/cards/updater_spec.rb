@@ -41,6 +41,20 @@ RSpec.describe Cards::Updater do
          ]
     end
 
+    it 'allows other as a reason' do
+      expect(account.vault_client.card_api).to receive(:update)
+        .with(id: card.tp_id, params: { status: 'terminated' })
+        .and_return(
+          Vault::Responses::TreasuryPrime.new(
+            OpenStruct.new(
+              body: { id: card.tp_id, status: 'terminated' }.to_json
+            )
+          )
+        )
+      expect(subject.terminate(reason: 'other')).to_not eq false
+      expect(subject.errors).to eq []
+    end
+
     context 'for a valid reason' do
       it 'terminates the card and records an activity event' do
         expect(account.vault_client.card_api).to receive(:update)
@@ -80,7 +94,8 @@ RSpec.describe Cards::Updater do
         expect(issuer).to receive(:issue_new_card).and_call_original
         expect(Cards::IssuanceRecorder).to receive(:new).with(
           user: user,
-          account: account
+          account: account,
+          card_product: nil
         ).and_return issuer
         expect {
           subject.terminate(reason: 'lost', issue_new_card: true)
@@ -104,7 +119,8 @@ RSpec.describe Cards::Updater do
                                               .new
         expect(Cards::IssuanceRecorder).to receive(:new).with(
           user: user,
-          account: account
+          account: account,
+          card_product: nil
         ).and_return issuer
         expect {
           subject.terminate(reason: 'lost', issue_new_card: true)
@@ -275,6 +291,13 @@ RSpec.describe Cards::Updater do
       it 'records the error and returns' do
         expect(account.vault_client.card_api).to receive(:update)
           .with(id: card.tp_id, params: { status: 'active' })
+          .and_return(
+            Vault::Responses::TreasuryPrime.new(
+              OpenStruct.new(body: {}.to_json)
+            )
+          )
+        expect(account.vault_client.card_api).to receive(:get)
+          .with(id: card.tp_id)
           .and_return(
             Vault::Responses::TreasuryPrime.new(
               OpenStruct.new(body: {}.to_json)

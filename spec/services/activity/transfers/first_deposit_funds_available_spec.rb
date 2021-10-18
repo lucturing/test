@@ -2,7 +2,11 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Transfers::FirstDepositFundsAvailable do
+  let(:user_team) { create(:team) }
   let(:account) { create(:account) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
   let!(:user) { account.users.first }
   let!(:transfer) do
     create :transfer,
@@ -14,7 +18,11 @@ RSpec.describe Activity::Transfers::FirstDepositFundsAvailable do
 
   let(:event) do
     ActivityEvent.new(
-      user: user, event: described_class::EVENT, meta: { id: transfer.id }
+      user: user,
+      event: described_class::EVENT,
+      meta: {
+        id: transfer.id
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -31,12 +39,19 @@ RSpec.describe Activity::Transfers::FirstDepositFundsAvailable do
       let(:body) { 'Your $10.00 deposit will be available tomorrow.' }
       let(:source) { transfer }
       let(:meta) { event.meta.merge(grouping: 'transfers') }
+      let(:team) { user_team }
     end
 
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { 'Something’s Happening 👀' }
       let(:body) { 'Your $10.00 deposit will be available tomorrow.' }
-      let(:meta) { event.meta.merge(alert_id: alert.id, grouping: 'transfers') }
+      let(:meta) do
+        event.meta.merge(
+          alert_id: alert.id,
+          grouping: 'transfers',
+          team_id: user_team.id
+        )
+      end
       let(:priority) { 'high' }
       let(:no_rollup) { true }
     end

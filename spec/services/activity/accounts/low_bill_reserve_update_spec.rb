@@ -1,8 +1,12 @@
 require 'rails_helper'
 
 RSpec.describe Activity::Accounts::LowBillReserveUpdate do
-  let(:account) { create(:account) }
-  let(:user) { account.users.first }
+  let(:user_team) { create(:team) }
+  let(:account) { create(:account, :miser) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
+  let!(:user) { account.users.first }
   let(:event) do
     ActivityEvent.new(
       user: user,
@@ -51,7 +55,8 @@ RSpec.describe Activity::Accounts::LowBillReserveUpdate do
           'id' => account.id,
           'balance' => 120,
           :grouping => 'move_money',
-          :alert_id => alert.id
+          :alert_id => alert.id,
+          :team_id => user_team.id
         },
         no_rollup: true,
         priority: 'high'
@@ -64,7 +69,8 @@ RSpec.describe Activity::Accounts::LowBillReserveUpdate do
         user: user,
         title: expected_title,
         subtitle: expected_body,
-        event: described_class::EVENT
+        event: described_class::EVENT,
+        team: user_team
       ).and_return alert
       expect(PushNotifications::Creator).to receive(:new).and_return creator
       subject.process

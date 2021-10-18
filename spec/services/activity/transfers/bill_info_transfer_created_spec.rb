@@ -2,7 +2,11 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Transfers::BillInfoTransferCreated do
+  let(:user_team) { create(:team) }
   let(:account) { create(:account) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
   let!(:user) { account.users.first }
   let!(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
@@ -36,13 +40,18 @@ RSpec.describe Activity::Transfers::BillInfoTransferCreated do
       end
       let(:expires_at) { 10.days.from_now }
       let(:meta) { event.meta.merge(grouping: 'bill_reserve') }
+      let(:team) { user_team }
     end
 
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { 'Account funded 💰.' }
       let(:body) { "Now it's your turn. Tap to set up your contribution." }
       let(:meta) do
-        event.meta.merge(alert_id: alert.id, grouping: 'bill_reserve')
+        event.meta.merge(
+          alert_id: alert.id,
+          grouping: 'bill_reserve',
+          team_id: user_team.id
+        )
       end
       let(:no_rollup) { true }
     end

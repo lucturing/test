@@ -4,6 +4,7 @@
 #
 #  id                              :bigint           not null, primary key
 #  amount_in_cents                 :integer          not null
+#  bypass_ach_limit                :boolean          default(FALSE), not null
 #  canceled_at                     :datetime
 #  canceled_by_user                :boolean          default(FALSE)
 #  completion_estimate             :date
@@ -14,6 +15,7 @@
 #  error_message                   :string
 #  from_type                       :string           not null
 #  idempotency_key                 :string           not null
+#  limit_type                      :string
 #  notes                           :text
 #  process_now                     :boolean          default(FALSE), not null
 #  process_on                      :date
@@ -29,6 +31,7 @@
 #  created_at                      :datetime         not null
 #  updated_at                      :datetime         not null
 #  account_id                      :integer
+#  batch_tracker_id                :integer
 #  creator_id                      :integer          not null
 #  from_id                         :integer          not null
 #  recurring_transfer_id           :integer
@@ -46,6 +49,7 @@
 #  index_transfers_on_creator_id_and_creator_type  (creator_id,creator_type)
 #  index_transfers_on_from_id_and_from_type        (from_id,from_type)
 #  index_transfers_on_idempotency_key              (idempotency_key) UNIQUE
+#  index_transfers_on_limit_type                   (limit_type)
 #  index_transfers_on_process_on                   (process_on)
 #  index_transfers_on_processed_at                 (processed_at)
 #  index_transfers_on_provider                     (provider)
@@ -58,14 +62,16 @@
 #
 
 class Transfer < ApplicationRecord
+  include PaymentDigestable
   include Transferrable
   include Migratable
 
-  PROCESSABLE_TYPES = %w[Subaccount Goal Counterparty Account InternalAccount]
   CANCELED_STATUS = 'canceled'
+  ERRORED_STATUS = 'error'
   SUBMITTED_STATUSES = %w[pending canceled processing sent returned error]
   DEFAULT_SERVICE = 'standard'
   SAMEDAY_SERVICE = 'sameday'
+  ON_DEMAND_SERVICE = 'on-demand'
   SERVICES = [DEFAULT_SERVICE, SAMEDAY_SERVICE]
 
   DEFAULT_SEC_CODE = 'web'
@@ -78,8 +84,10 @@ class Transfer < ApplicationRecord
   belongs_to :creator, optional: true, polymorphic: true
   belongs_to :source_ownership_overrider, optional: true, polymorphic: true
   belongs_to :source, polymorphic: true, optional: true
+  belongs_to :batch_tracker, optional: true
 
   has_many :trans
+  has_many :risk_datum, as: :source
   has_many :pending_disbursements, as: :source
   has_many :prediction_items, as: :source, dependent: :destroy
   has_many :internal_adjustments, as: :source
@@ -93,7 +101,7 @@ class Transfer < ApplicationRecord
                         :creator_id,
                         :creator_type
 
-  validates :provider, inclusion: PROVIDERS
+  validates :provider, inclusion: PROVIDERS + ['unknown']
 
   scope :unprocessed,
         lambda {
@@ -103,6 +111,7 @@ class Transfer < ApplicationRecord
   scope :processed, -> { where.not(processed_at: nil) }
   scope :not_completed, -> { where.not(status: COMPLETED_STATUSES) }
   scope :not_canceled, -> { where.not(status: CANCELED_STATUS) }
+  scope :not_errored, -> { where.not(status: ERRORED_STATUS) }
   scope :standard, -> { where(service: DEFAULT_SERVICE) }
   scope :sameday, -> { where(service: SAMEDAY_SERVICE) }
   scope :canceled, -> { where(status: CANCELED_STATUS) }
@@ -110,6 +119,8 @@ class Transfer < ApplicationRecord
 
   before_create :estimate_completion
   before_save :set_idempotency_key
+  before_save :disallow_bypass_ach_limit, unless: :internal_ach?
+  before_commit :set_wire_service
   after_create :ensure_disbursements
   after_create :notify_creator_partner
   after_create :run_predictions
@@ -120,7 +131,11 @@ class Transfer < ApplicationRecord
       .where(from_type: 'Counterparty', to: account)
       .or(Transfer.where(from_type: 'Counterparty', to: account.goals))
       .where(status: %w[pending sent])
-      .where('completion_estimate > ?', Date.today)
+      .where('completion_estimate > ?', Date.current)
+  end
+
+  def set_wire_service
+    self.service = ON_DEMAND_SERVICE if wire?
   end
 
   def from_internal_adjustment?
@@ -142,7 +157,7 @@ class Transfer < ApplicationRecord
 
   def can_process_now?
     return false unless process_on.present?
-    process_on <= Date.today
+    process_on <= Date.current
   end
 
   def estimate_completion
@@ -166,7 +181,7 @@ class Transfer < ApplicationRecord
   def account_direction
     if internal_book?
       direction
-    elsif to_type == 'Counterparty'
+    elsif internal_ach? || to_type == 'Counterparty'
       'debit'
     elsif from_type == 'Counterparty'
       'credit'
@@ -220,7 +235,7 @@ class Transfer < ApplicationRecord
     account.vault_client
   end
 
-  def cancel!(by_user: true)
+  def cancel!(by_user: true, error_message: nil)
     return false if status == 'canceled'
     if tp_id && status != 'sent'
       response = vault_client.ach_api.cancel(id: tp_id)
@@ -228,7 +243,8 @@ class Transfer < ApplicationRecord
         update(
           status: 'canceled',
           canceled_at: Time.now.utc,
-          canceled_by_user: by_user
+          canceled_by_user: by_user,
+          error_message: error_message
         )
       else
         Raven.capture_message(
@@ -348,5 +364,9 @@ class Transfer < ApplicationRecord
         true
       end
     end.include?(false) == false
+  end
+
+  def disallow_bypass_ach_limit
+    assign_attributes(bypass_ach_limit: false)
   end
 end

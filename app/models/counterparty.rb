@@ -4,6 +4,12 @@
 #
 #  id                            :bigint           not null, primary key
 #  account_type                  :string           not null
+#  bank_city                     :string
+#  bank_name                     :string
+#  bank_postal_code              :string
+#  bank_state                    :string
+#  bank_street_line_1            :string
+#  bank_street_line_2            :string
 #  city                          :string
 #  context                       :string           default("transfer"), not null
 #  deleted_at                    :datetime
@@ -18,12 +24,18 @@
 #  name_on_account               :string           not null
 #  payment_method                :string           default("ach")
 #  plaid_access_token            :string
+#  plaid_client                  :string
+#  plaid_data_first_load_at      :datetime
 #  plaid_identity_names          :string
 #  plaid_institution_name        :string
+#  plaid_link_offline            :boolean          default(FALSE), not null
 #  plaid_public_token            :string
+#  plaid_status                  :string
 #  plaid_verification_expired_at :datetime
 #  plaid_verification_status     :string
 #  postal_code                   :string
+#  sardine_status                :string
+#  sardine_synced_at             :datetime
 #  scope                         :string           default("personal")
 #  state                         :string
 #  street_line_1                 :string
@@ -41,6 +53,7 @@
 # Indexes
 #
 #  index_counterparties_on_account_id                     (account_id)
+#  index_counterparties_on_account_id_and_context         (account_id,context) UNIQUE
 #  index_counterparties_on_archived_tp_id                 (archived_tp_id)
 #  index_counterparties_on_context                        (context)
 #  index_counterparties_on_creator_id                     (creator_id)
@@ -52,36 +65,58 @@
 #  index_counterparties_on_plaid_access_token             (plaid_access_token)
 #  index_counterparties_on_plaid_account_id               (plaid_account_id)
 #  index_counterparties_on_plaid_verification_expired_at  (plaid_verification_expired_at)
+#  index_counterparties_on_sardine_synced_at              (sardine_synced_at)
 #
 
 class Counterparty < ApplicationRecord
   PAYMENT_METHODS = %w[ach wire]
   MANUAL_VERIFICATION_KEY = 'pending_manual_verification'
+  DEFAULT_PLAID_CLIENT = 'zeta'
+
   belongs_to :creator, class_name: 'User'
   belongs_to :account, optional: true
   has_many :accessible_counterparties
   has_many :users, through: :accessible_counterparties
   has_many :external_keys, as: :source
+  has_many :external_transactions, as: :source
   has_one :pfm_institution,
           primary_key: :plaid_institution_id,
           foreign_key: :plaid_id
 
   scope :active, -> { where(deleted_at: nil) }
+  scope :visible, -> { where.not(context: :internal) }
   scope :eligible_for_ach_update,
         -> {
           where(linked: true, plaid_verification_expired_at: nil)
             .where.not(plaid_access_token: nil)
         }
   scope :plaid, -> { where.not(plaid_access_token: nil) }
+
   after_save :update_funding_options
   before_save :normalize_email
 
   alias_attribute :nickname, :name
 
+  enum context: {
+         paysomeone: 'paysomeone',
+         transfer: 'transfer',
+         internal: 'internal'
+       }
+
   validates :payment_method, presence: true, inclusion: PAYMENT_METHODS
+  validates :context,
+            uniqueness: {
+              scope: :account_id,
+              message: '"internal" counterparty already exists for this account'
+            },
+            if: :internal?
+
+  def self.default_plaid_client
+    PlaidApi::Base.new(keyset: DEFAULT_PLAID_CLIENT).client
+  end
 
   def self.for_user(user)
-    all.where(creator_id: user.id)
+    all.visible.where(creator_id: user.id)
   end
 
   PAYMENT_METHODS.map do |m|
@@ -90,6 +125,48 @@ class Counterparty < ApplicationRecord
     end
 
     scope m.to_sym, -> { where(payment_method: m) }
+  end
+
+  def account_number
+    return nil unless tp_data.ach
+    tp_data.ach['account_number']
+  end
+
+  def routing_number
+    return nil unless tp_data.ach
+    tp_data.ach['routing_number']
+  end
+
+  def tp_data
+    return @tp_data if @tp_data
+    key = external_keys.last
+    return OpenStruct.new unless key&.token
+    @tp_data =
+      Vault::Client
+        .new(context: key.client)
+        .counterparty_api
+        .get(id: key.token)
+        .data
+  end
+
+  def bank_address
+    Address::Domestic.new(
+      city: bank_city,
+      postal_code: bank_postal_code,
+      state: bank_state,
+      street_line_1: bank_street_line_1,
+      street_line_2: bank_street_line_2
+    )
+  end
+
+  def address
+    Address::Domestic.new(
+      city: city,
+      postal_code: postal_code,
+      state: state,
+      street_line_1: street_line_1,
+      street_line_2: street_line_2
+    )
   end
 
   def external_key_for(client:, scope: ExternalKey::DEFAULT_SCOPE)

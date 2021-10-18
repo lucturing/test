@@ -29,4 +29,20 @@ class Team < ApplicationRecord
 
   has_many :team_memberships, dependent: :destroy
   has_many :members, through: :team_memberships, source: :user
+
+  after_commit :instrument_update
+
+  def instrument_update
+    if saved_change_to_name?
+      members.each do |user|
+        account_ids.map do |account_id|
+          Notifications::Event.instrument(
+            Notifications::Event::FUNDING_OPTIONS_UPDATED,
+            account_id: account_id,
+            user_id: user.id
+          )
+        end
+      end
+    end
+  end
 end

@@ -8,12 +8,14 @@ module Resolvers
     def resolve(id:)
       return nil unless current_user
 
-      cp = current_user.counterparties.active.find_by(id: id)
+      cp = current_user.counterparties.active.visible.find_by(id: id)
       return nil unless cp
 
       client = PlaidApi::Base.new.client
       args = {
-        user: { client_user_id: current_user.id.to_s },
+        user: {
+          client_user_id: current_user.id.to_s
+        },
         client_name: 'AskZeta',
         products: %w[auth],
         country_codes: %w[US],

@@ -49,25 +49,25 @@ module Transactions
       matchers =
         Predictive::Classifiers::DirectDeposit.extract_from_set(transactions)
       matchers.map do |dirdep|
-        transactions.select { |tx| tx.id == dirdep.id }.map do |matcher|
-          matcher.update(direct_deposit: true)
-        end
+        transactions
+          .select { |tx| tx.id == dirdep.id }
+          .map { |matcher| matcher.update(direct_deposit: true) }
       end
     end
 
     def transfer_detected?(tx)
       tx.transfer_id.present? && tx.category_editor_id.nil? ||
-        tx.name.downcase.include?(TRANSFER_NAME) ||
-        tx.name.downcase.include?(TRANSFER_NAME_2)
+        tx.original_name.downcase.include?(TRANSFER_NAME) ||
+        tx.original_name.downcase.include?(TRANSFER_NAME_2)
     end
 
     def check_deposit_detected?(tx)
       tx.check_deposit_id.present? && tx.category_editor_id.nil? ||
-        tx.name.downcase.include?(MOBILE_DEPOSIT)
+        tx.original_name.downcase.include?(MOBILE_DEPOSIT)
     end
 
     def returned_transfer_detected?(tx)
-      tx.name.downcase.include?(RETURNED_TRANSFER_MATCHER) &&
+      tx.original_name.downcase.include?(RETURNED_TRANSFER_MATCHER) &&
         tx.transfer_id.nil?
     end
 
@@ -81,6 +81,7 @@ module Transactions
           Processors::Transfer.new(tx: tx, category: transfer_category).process
         elsif check_deposit_detected?(tx)
           Processors::CheckDeposit.new(tx: tx, category: other_income_category)
+            .process
         end
       end
     end
@@ -88,11 +89,13 @@ module Transactions
     def create_note_from_memo(tx)
       if tx&.check_deposit&.memo.present?
         tx.notes.find_or_create_by(
-          body: tx.check_deposit.memo, creator: tx.check_deposit.creator
+          body: tx.check_deposit.memo,
+          creator: tx.check_deposit.creator
         )
       elsif tx&.bill_payment&.memo.present?
         tx.notes.find_or_create_by(
-          body: tx.bill_payment.memo, creator: tx.bill_payment.creator
+          body: tx.bill_payment.memo,
+          creator: tx.bill_payment.creator
         )
       end
     end

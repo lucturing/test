@@ -19,7 +19,8 @@ module Activity
             subtitle: alert_body,
             event: EVENT,
             meta: meta,
-            source: goal
+            source: goal,
+            team: goal.account.team
           )
 
         PushNotifications::Creator.new(
@@ -27,7 +28,12 @@ module Activity
           title: 'Congrats, you made it! 🥳!',
           body: "You and #{partner_name} reached your goal!",
           event: EVENT,
-          meta: meta.merge('grouping' => 'goal_complete', alert_id: alert.id),
+          meta:
+            meta.merge(
+              'grouping' => 'goal_complete',
+              :alert_id => alert.id,
+              :team_id => goal&.account&.team&.id
+            ),
           priority: 'high'
         ).create
       end

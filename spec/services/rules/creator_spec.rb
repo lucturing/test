@@ -19,17 +19,19 @@ RSpec.describe Rules::Creator do
   let(:bcp) do
     create(
       :bill_counterparty,
-      name: 'test vendor', creator: user, account: account
+      name: 'test vendor',
+      creator: user,
+      account: account
     )
   end
   let(:bill) do
     create(
       :bill,
       creator: user,
-      day_one: Date.today.day,
+      day_one: Date.current.day,
       frequency: 'monthly',
       bill_counterparty: bcp,
-      starts_on: Date.today,
+      starts_on: Date.current,
       account: account
     )
   end
@@ -83,7 +85,7 @@ RSpec.describe Rules::Creator do
       it 'doesnt record an error if another spend_from_bill rule exists thats inactive for the account' do
         existing =
           described_class.new(tx: tx, rule_type: rule_type, user: user).create
-        t = Time.current
+        t = Time.current.beginning_of_minute
         existing.update(deleted_at: t)
         expect { subject.create }.to change(Rule, :count).by(1)
         expect(subject.errors).to eq []

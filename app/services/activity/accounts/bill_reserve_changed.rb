@@ -27,7 +27,8 @@ module Activity
               title: 'Your money just got smarter 💡',
               subtitle: body,
               event: EVENT,
-              expires_at: 5.days.from_now
+              expires_at: 5.days.from_now,
+              team: account&.team
             )
 
           PushNotifications::Creator.new(
@@ -35,7 +36,12 @@ module Activity
             title: 'Your money just got smarter 💡',
             body: body,
             event: EVENT,
-            meta: meta.merge(grouping: 'bill_reserve', alert_id: alert.id)
+            meta:
+              meta.merge(
+                grouping: 'bill_reserve',
+                alert_id: alert.id,
+                team_id: account&.team&.id
+              )
           ).create
         end
       end

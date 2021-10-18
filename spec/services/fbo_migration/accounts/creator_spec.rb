@@ -4,7 +4,11 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
   include ActiveJob::TestHelper
   before { ActiveJob::Base.queue_adapter = :test }
   let!(:user) do
-    create :user, :with_partner, :with_account, team_name: 'Awesome sauce'
+    create :user,
+           :with_partner,
+           :with_account,
+           team_name: 'Awesome sauce',
+           account_bank_client: Vault::Client::TP_MISER_KEY
   end
   let(:miser_account) { user.accounts.miser.first }
   let!(:miser_team) do
@@ -73,7 +77,8 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
               },
               tin: user.profile.ssn_token,
               userdata: {
-                user_id: user.id
+                user_id: user.id,
+                ip_address: nil
               }
             },
             proxy: true
@@ -99,7 +104,8 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
               },
               tin: partner.profile.ssn_token,
               userdata: {
-                user_id: partner.id
+                user_id: partner.id,
+                ip_address: nil
               }
             },
             proxy: true
@@ -157,9 +163,6 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
 
             perform_enqueued_jobs(only: AccountApplications::UpdaterJob)
 
-            expect(miser_account.team.reload).to have_attributes(
-              feature_limited: true
-            )
             expect(miser_account.reload.migrated_to).to have_attributes(
               class: Account,
               status: 'approved',
@@ -228,6 +231,12 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
           ).to_s
         )
       end
+
+      it 'rolls back the team & migration objects' do
+        expect { subject.process }.to_not(change { Team.count })
+        expect(miser_account.team.reload.migrated_to).to be nil
+        expect(miser_account.reload.migrated_to).to be nil
+      end
     end
 
     context 'with a failure for PersonApplication' do
@@ -246,6 +255,12 @@ RSpec.describe FboMigration::Accounts::Creator, :include_vault_client do
             })"
           ).to_s
         )
+      end
+
+      it 'rolls back the team & migration objects' do
+        expect { subject.process }.to_not(change { Team.count })
+        expect(miser_account.team.reload.migrated_to).to be nil
+        expect(miser_account.reload.migrated_to).to be nil
       end
     end
 

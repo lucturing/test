@@ -2,8 +2,12 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Goals::MilestoneReached do
-  let(:account) { create(:account) }
-  let(:user) { account.users.first }
+  let(:user_team) { create(:team) }
+  let(:account) { create(:account, :miser) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
+  let!(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
   let!(:goal) do
@@ -27,7 +31,9 @@ RSpec.describe Activity::Goals::MilestoneReached do
   let(:tx) do
     create(
       :tran,
-      account: account, amount_in_cents: 24_000, transfer_id: transfer.id
+      account: account,
+      amount_in_cents: 24_000,
+      transfer_id: transfer.id
     )
   end
   let!(:li) do
@@ -41,7 +47,11 @@ RSpec.describe Activity::Goals::MilestoneReached do
   end
   let(:event) do
     ActivityEvent.new(
-      user: user, event: 'goal_milestone_reached', meta: { id: goal.id }
+      user: user,
+      event: 'goal_milestone_reached',
+      meta: {
+        id: goal.id
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -55,6 +65,7 @@ RSpec.describe Activity::Goals::MilestoneReached do
       it_behaves_like 'an activity that creates an alert' do
         let(:meta) { event.meta }
         let(:source) { goal }
+        let(:team) { user_team }
       end
     end
 
@@ -66,13 +77,20 @@ RSpec.describe Activity::Goals::MilestoneReached do
       it_behaves_like 'an activity that creates an alert' do
         let(:meta) { event.meta }
         let(:source) { goal }
+        let(:team) { user_team }
       end
     end
 
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { "You and #{partner.first_name} are super savers! 👏" }
       let(:body) { 'Check out your goal progress!' }
-      let(:meta) { event.meta.merge(grouping: 'goals', alert_id: alert.id) }
+      let(:meta) do
+        event.meta.merge(
+          grouping: 'goals',
+          alert_id: alert.id,
+          team_id: user_team.id
+        )
+      end
     end
   end
 
@@ -96,6 +114,7 @@ RSpec.describe Activity::Goals::MilestoneReached do
         let(:body) do
           "You deposited $240.00 to Save Cash which means you've saved 25% of your goal 🎉."
         end
+        let(:team) { user_team }
       end
     end
 
@@ -108,6 +127,7 @@ RSpec.describe Activity::Goals::MilestoneReached do
         let(:body) do
           "Kevin deposited $240.00 to Save Cash which means you've saved 25% of your goal 🎉."
         end
+        let(:team) { user_team }
       end
     end
   end

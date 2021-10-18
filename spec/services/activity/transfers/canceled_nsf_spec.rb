@@ -2,8 +2,12 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Transfers::CanceledNsf do
-  let(:account) { create(:account) }
-  let(:user) { account.users.first }
+  let(:user_team) { create(:team) }
+  let(:account) { create(:account, :miser) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
+  let!(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:relationship) do
     Relationship.create_couple(user: user, partner: partner)
@@ -18,13 +22,17 @@ RSpec.describe Activity::Transfers::CanceledNsf do
       to: account,
       amount_in_cents: 12_345,
       creator: user,
-      process_on: Date.today
+      process_on: Date.current
     )
   end
 
   let(:event) do
     ActivityEvent.new(
-      user: user, event: 'transfer_canceled_nsf', meta: { id: transfer.id }
+      user: user,
+      event: 'transfer_canceled_nsf',
+      meta: {
+        id: transfer.id
+      }
     )
   end
 
@@ -35,7 +43,8 @@ RSpec.describe Activity::Transfers::CanceledNsf do
       mailer = TransferMailer.error(transfer: transfer, user: user)
       expect(mailer).to receive(:deliver)
       expect(TransferMailer).to receive(:error).with(
-        transfer: transfer, user: user
+        transfer: transfer,
+        user: user
       ).and_return mailer
 
       subject.process
@@ -51,13 +60,18 @@ RSpec.describe Activity::Transfers::CanceledNsf do
         end
         let(:meta) { event.meta.merge(grouping: 'transfers') }
         let(:source) { transfer }
+        let(:team) { user_team }
       end
 
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { '⚠️ Alert: Transfer canceled' }
         let(:body) { 'Tap for more details' }
         let(:meta) do
-          event.meta.merge(alert_id: alert.id, grouping: 'transfers')
+          event.meta.merge(
+            alert_id: alert.id,
+            grouping: 'transfers',
+            team_id: user_team.id
+          )
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }
@@ -90,13 +104,18 @@ RSpec.describe Activity::Transfers::CanceledNsf do
         end
         let(:meta) { event.meta.merge(grouping: 'transfers') }
         let(:source) { transfer }
+        let(:team) { user_team }
       end
 
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { '⚠️ Alert: Transfer canceled' }
         let(:body) { 'Tap for more details' }
         let(:meta) do
-          event.meta.merge(alert_id: alert.id, grouping: 'transfers')
+          event.meta.merge(
+            alert_id: alert.id,
+            grouping: 'transfers',
+            team_id: user_team.id
+          )
         end
         let(:no_rollup) { true }
         let(:priority) { 'high' }
@@ -107,7 +126,8 @@ RSpec.describe Activity::Transfers::CanceledNsf do
       it 'creates an ActivityEvent for the partner' do
         expect { subject.process }.to change {
           Alert.where(
-            user: partner, event: Activity::Transfers::PartnerErrored::EVENT
+            user: partner,
+            event: Activity::Transfers::PartnerErrored::EVENT
           ).count
         }
       end

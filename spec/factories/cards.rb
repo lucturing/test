@@ -5,11 +5,15 @@
 #  id                   :bigint           not null, primary key
 #  activated_at         :datetime
 #  bank_client          :string           default("miser"), not null
+#  color                :string
 #  demo                 :boolean          default(FALSE), not null
 #  first_transaction_at :datetime
 #  fulfillment_status   :string
 #  last_four            :string           not null
 #  last_transaction_at  :datetime
+#  locked_by_account_at :datetime
+#  modality             :string           default("physical"), not null
+#  name                 :string
 #  pin_is_set           :boolean          default(FALSE), not null
 #  shipped_on           :date
 #  status               :string           default("unactivated"), not null
@@ -29,6 +33,7 @@
 #  index_cards_on_card_product_id      (card_product_id)
 #  index_cards_on_demo                 (demo)
 #  index_cards_on_last_transaction_at  (last_transaction_at)
+#  index_cards_on_modality             (modality)
 #  index_cards_on_status               (status)
 #  index_cards_on_tp_id                (tp_id) UNIQUE
 #  index_cards_on_user_id              (user_id)
@@ -43,6 +48,6 @@ FactoryBot.define do
     account { create(:account) }
     sequence :tp_id
 
-    after(:build) { |c| c.user = c.account.users.first }
+    after(:build) { |c| c.user ||= c.account.users.first }
   end
 end

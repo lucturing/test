@@ -2,18 +2,20 @@ module FboMigration
   class Presenter
     REQUIRES_OPT_IN = 'requires_opt_in'
 
-    def self.present(user)
-      new(user: user).present
+    def self.present(user, errors: [])
+      new(user: user, errors: errors).present
     end
 
-    def initialize(user:)
+    def initialize(user:, errors: [])
       @user = user
+      @errors = errors
     end
 
     def present
       if migration&.opt_in_complete? && fbo_account.present?
         OpenStruct.new(
           user: user,
+          errors: formatted_errors,
           status: migration.status,
           settings: settings,
           funds_transfer: funds_transfer
@@ -21,6 +23,7 @@ module FboMigration
       else
         OpenStruct.new(
           user: user,
+          errors: formatted_errors,
           status:
             migration&.opt_in_complete? ? migration.status : REQUIRES_OPT_IN,
           settings:
@@ -49,7 +52,15 @@ module FboMigration
 
     private
 
-    attr_reader :user
+    attr_reader :user, :errors
+
+    def formatted_errors
+      errors.map { |message| error_response(message) }
+    end
+
+    def error_response(message)
+      { path: %w[attributes migration], message: message }
+    end
 
     def settings
       OpenStruct.new(
@@ -62,12 +73,12 @@ module FboMigration
 
     def funds_transfer
       OpenStruct.new(
-        counterparty_count: user.counterparties.count,
-        checks: funding_calculator.outstanding_paysomeone_checks,
-        ach: funding_calculator.outstanding_paysomeone_ach,
-        transfers: transfers_to_move,
-        outstanding_partner_transfers: partner_transfers_to_move,
-        moved_partner_transfers: moved_partner_transfers,
+        counterparty_count: unmigrated_counterparties.count,
+        checks: funding_calculator.outstanding_paysomeone_checks.to_a,
+        ach: funding_calculator.outstanding_paysomeone_ach.to_a,
+        transfers: transfers_to_move.to_a,
+        outstanding_partner_transfers: partner_transfers_to_move.to_a,
+        moved_partner_transfers: moved_partner_transfers.to_a,
         available_account_balance: funding_calculator.available_balance,
         checks_total: funding_calculator.paysomeone_check_total,
         payments_total: funding_calculator.paysomeone_ach_total,
@@ -75,6 +86,12 @@ module FboMigration
         bank_hold_total: funding_calculator.bank_hold_total,
         total: funding_calculator.total_to_transfer
       )
+    end
+
+    # all the counterparties have already migrated, we're going to use
+    # the counterparties the user added
+    def unmigrated_counterparties
+      user.counterparties.active.visible.where(context: 'transfer')
     end
 
     def funding_calculator
@@ -95,20 +112,19 @@ module FboMigration
     end
 
     def transfers_to_move
-      miser_account
-        .transfers_from
+      Transfer
+        .where(creator: user, account: miser_account)
         .where.not(context: PaySomeone::Query::CONTEXT)
-        .where('process_on > ?', Date.current)
-        .where(creator: user)
+        .where('process_on >= ?', 1.day.from_now)
+        .not_canceled
     end
 
     def partner_transfers_to_move
-      miser_account
-        .transfers_from
-        .not_canceled
+      Transfer
+        .where(creator: user.partner, account: miser_account)
         .where.not(context: PaySomeone::Query::CONTEXT)
-        .where('process_on > ?', Date.current)
-        .where(creator: user.partner)
+        .where('process_on >= ?', 1.day.from_now)
+        .not_canceled
     end
 
     def moved_partner_transfers

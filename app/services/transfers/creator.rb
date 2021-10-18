@@ -13,6 +13,7 @@ module Transfers
              :to_type,
              :amount_in_cents,
              :service,
+             :provider,
              :process_on,
              :process_now,
              to: :data
@@ -25,6 +26,7 @@ module Transfers
       @source_ownership_overrider = source_ownership_overrider
       @errors = []
       build_transfer
+      notify_slack_if_wire
       self
     end
 
@@ -41,7 +43,30 @@ module Transfers
               source_ownership_overrider: source_ownership_overrider
             )
         )
-      @obj.account = @obj.involved_account
+
+      @obj.ensure_provider_and_limit
+      if @obj.zeta_ach?
+        @obj.bypass_ach_limit = true
+        @obj.service = Transfer::SAMEDAY_SERVICE
+      elsif @obj.wire?
+        @obj.service = Transfer::ON_DEMAND_SERVICE
+      end
+
+      adjust_process_on
+
+      @obj.account = @obj.account || @obj.involved_account
+    end
+
+    def adjust_process_on
+      # This only applies to ACH credit and debit. not wires, instant books, internal books
+      return if @obj.internal_book? && @obj.process_now
+      return unless @obj.ach? && @obj.process_on == Date.today
+      already_run_today =
+        BatchTracker.exists?(
+          schedule_date: process_on,
+          batch_type: BatchTracker.xfer_batch_type_for(@obj.service)
+        )
+      @obj.process_on += 1.day if already_run_today
     end
 
     def format_date(date)
@@ -54,15 +79,19 @@ module Transfers
     def create
       validate_from unless source_ownership_overrider.is_a?(Admin)
       validate_to unless source_ownership_overrider.is_a?(Admin)
+
+      validate_crossbank
+      return if errors.present?
       validate_process_on
       validate_amount
-      validate_conflicts unless obj.internal_book?
+      validate_conflicts unless obj.internal_book? || obj.bypass_ach_limit?
 
       if errors.empty?
         obj.save if obj.valid?
 
         if obj.persisted?
           create_disbursements
+          schedule_risk_assessment if obj.ach_pull?
           handle_processing if obj.internal_book? && process_now
 
           if from_type == 'Counterparty'
@@ -83,6 +112,21 @@ module Transfers
         end
       end
       obj
+    end
+
+    def notify_slack_if_wire
+      return unless provider == 'wire'
+
+      SlackNotifier.send(
+        "User ##{user.id} has just created a wire on Account ##{@obj.account.id} https://jarvis.askzeta.com/wires/show?id=#{
+          @obj.id
+        }",
+        eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
+      )
+    end
+
+    def schedule_risk_assessment
+      Fraud::AssessTransferRiskJob.perform_later(transfer_id: obj.id)
     end
 
     def handle_processing

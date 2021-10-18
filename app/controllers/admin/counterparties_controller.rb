@@ -6,7 +6,7 @@ class Admin::CounterpartiesController < AdminController
     unless @user
       return redirect_to admin_users_path, alert: 'That user could not be found'
     end
-    @counterparties = @user.counterparties
+    @counterparties = @user.counterparties.visible
   end
 
   def show

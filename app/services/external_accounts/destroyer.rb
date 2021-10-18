@@ -16,11 +16,13 @@ module ExternalAccounts
     private
 
     def delete_in_plaid
-      ::PlaidApi::Auth.new.delete(
-        access_token: external_account.plaid_access_token
-      )
+      ::PlaidApi::Auth
+        .new(keyset: external_account.plaid_client)
+        .delete(access_token: external_account.plaid_access_token)
       external_account.update(
-        plaid_access_token: nil, linked: false, plaid_public_token: nil
+        plaid_access_token: nil,
+        linked: false,
+        plaid_public_token: nil
       )
     end
   end

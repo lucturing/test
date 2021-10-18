@@ -7,19 +7,38 @@ module Mutations
     argument :global_id, String, required: false
     argument :duuid, String, required: false
     argument :platform, String, required: false
+    argument :source_location, String, required: false
 
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
     field :auth_token, String, null: true
 
     def resolve(
-      email:, password:, global_id: nil, duuid: nil, platform: 'mobile'
+      email:,
+      password:,
+      global_id: nil,
+      duuid: nil,
+      platform: 'mobile',
+      source_location: nil
     )
       errors = []
+
       # errors << error_response('user', 'cannot be currently signed in') if current_user
       errors << error_response('email', 'must be present') unless email.present?
       unless password.present?
         errors << error_response('password', 'must be present')
+      end
+
+      if email.include?('@qq.com')
+        errors << error_response('email', 'Is disallowed from Zeta')
+      end
+
+      if waitlist_enabled && !email.include?('@askzeta.com')
+        errors <<
+          error_response(
+            'email',
+            'Sorry, Zeta Joint Cards is currently invite only'
+          )
       end
 
       # stop initial validation of email existence here as a protection mechanism to keep from errors
@@ -40,6 +59,10 @@ module Mutations
         existing_pfm = false
       end
 
+      unless pfm_user.sourced_from_specify.present?
+        pfm_user.sourced_from_specify = source_location
+      end
+
       if pfm_user.save
         user = User.create(pfm_user_id: pfm_user.id)
         identity = PfmIdentity.find_by(global_id: global_id)
@@ -54,7 +77,9 @@ module Mutations
           pfm_identity: user.reportable_identity,
           name: 'sign-up',
           data: {
-            pfm_user: existing_pfm, user_type: 'primary', path: 'primary'
+            pfm_user: existing_pfm,
+            user_type: 'primary',
+            path: 'primary'
           },
           source: 'ruby',
           target: 'mixpanel'
@@ -69,7 +94,9 @@ module Mutations
         OpenStruct.new(user: user, errors: [], auth_token: pfm_user.auth_token)
       else
         OpenStruct.new(
-          user: nil, errors: model_errors(pfm_user), auth_token: nil
+          user: nil,
+          errors: model_errors(pfm_user),
+          auth_token: nil
         )
       end
     end

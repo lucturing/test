@@ -2,10 +2,22 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Transfers::FirstDepositProcessed do
+  let(:user_team) { create(:team) }
   let(:account) { create(:account) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
   let!(:user) { account.users.first }
 
-  let(:event) { ActivityEvent.new(user: user, event: described_class::EVENT) }
+  let(:event) do
+    ActivityEvent.new(
+      user: user,
+      event: described_class::EVENT,
+      meta: {
+        id: account.id
+      }
+    )
+  end
   let(:subject) { described_class.new(activity_event: event) }
 
   describe 'constants' do
@@ -19,12 +31,19 @@ RSpec.describe Activity::Transfers::FirstDepositProcessed do
       let(:title) { "#{user.first_name} - You’re Making Money Moves" }
       let(:body) { 'Your first Zeta transfer is in progress 🙌' }
       let(:meta) { event.meta.merge(grouping: 'transfers') }
+      let(:team) { user_team }
     end
 
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { "#{user.first_name} - You’re Making Money Moves" }
       let(:body) { 'Your first Zeta transfer is in progress 🙌' }
-      let(:meta) { event.meta.merge(alert_id: alert.id, grouping: 'transfers') }
+      let(:meta) do
+        event.meta.merge(
+          alert_id: alert.id,
+          grouping: 'transfers',
+          team_id: user_team.id
+        )
+      end
       let(:priority) { 'high' }
       let(:no_rollup) { true }
     end

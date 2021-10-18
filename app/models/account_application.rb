@@ -6,9 +6,12 @@
 #  archived_at               :datetime
 #  automatically_issue_cards :boolean          default(FALSE), not null
 #  bank_client               :string           default("miser"), not null
+#  cx_notified_at            :datetime
 #  demo                      :boolean          default(FALSE), not null
+#  final_decisioned_at       :datetime
 #  idempotency_key           :string           not null
 #  kyc_status                :jsonb            not null
+#  original_status           :string
 #  person_application_ids    :text             default([]), not null, is an Array
 #  product                   :string           not null
 #  response                  :string
@@ -30,6 +33,7 @@
 #  index_account_applications_on_archived_at             (archived_at)
 #  index_account_applications_on_demo                    (demo)
 #  index_account_applications_on_idempotency_key         (idempotency_key) UNIQUE
+#  index_account_applications_on_original_status         (original_status)
 #  index_account_applications_on_person_application_ids  (person_application_ids) USING gin
 #  index_account_applications_on_product                 (product)
 #  index_account_applications_on_status                  (status)
@@ -51,14 +55,6 @@ class AccountApplication < ApplicationRecord
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
   before_create :set_idempotency_key
-
-  def self.default_account_bank_client
-    if ENV.fetch('MISER_ON', 'true') == 'true'
-      Vault::Client::TP_MISER_KEY
-    else
-      Vault::Client::TP_FBO_KEY
-    end
-  end
 
   def archive(by:)
     return false if archived_at

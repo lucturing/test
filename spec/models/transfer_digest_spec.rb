@@ -20,7 +20,7 @@ require 'rails_helper'
 RSpec.describe TransferDigest, type: :model do
   let(:user) { create(:user, :with_account) }
   let!(:digest) do
-    create(:transfer_digest, user: user, process_date: Date.today)
+    create(:transfer_digest, user: user, process_date: Date.current)
   end
 
   describe '.undelivered' do
@@ -39,17 +39,28 @@ RSpec.describe TransferDigest, type: :model do
   end
 
   describe '#transfers' do
-    it 'returns transfers that are for the digest by the creator' do
+    it 'returns uncancelled transfers that are for the digest by the creator' do
       transfer =
         create(
           :transfer,
           from: create(:counterparty, creator: user),
           to: user.main_account,
           amount_in_cents: 10,
-          process_on: Date.today,
+          process_on: Date.current,
           creator: user
         )
-      digest.update(obj_ids: [transfer.id])
+
+      cancelled_transfer =
+        create(
+          :transfer,
+          from: create(:counterparty, creator: user),
+          to: user.main_account,
+          amount_in_cents: 11,
+          status: Transfer::CANCELED_STATUS,
+          process_on: Date.current,
+          creator: user
+        )
+      digest.update(obj_ids: [transfer.id, cancelled_transfer.id])
       expect(digest.transfers.to_a).to eq [transfer]
     end
   end

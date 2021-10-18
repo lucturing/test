@@ -18,10 +18,25 @@
 #  index_card_products_on_status       (status)
 #
 class CardProduct < ApplicationRecord
+  PHYSICAL_KEY = 'physical'
+  VIRTUAL_KEY = 'virtual'
+
   scope :active, -> { where(status: 'active') }
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
 
-  def self.default_fbo_card_product
+  def self.physical_fbo_card_product
     all.active.fbo.find_by(modality: 'physical')
+  end
+
+  def self.virtual_fbo_card_product
+    all.active.fbo.find_by(modality: 'virtual')
+  end
+
+  def virtual?
+    modality == VIRTUAL_KEY
+  end
+
+  def physical?
+    modality == PHYSICAL_KEY
   end
 end

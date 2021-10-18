@@ -50,14 +50,16 @@ class PossibleTran < ApplicationRecord
   scope :not_expired, -> { where(expired_at: nil) }
 
   def self.expired_predictions
-    where(expired_at: nil).where('occurred_at <= ?', Date.today)
+    where(expired_at: nil).where('occurred_at <= ?', Date.current)
   end
 
   def instrument_upsert
     account.user_ids.map do |user_id|
       Notifications::Event.instrument(
         Notifications::Event::POSSIBLE_TRAN_MODIFIED,
-        id: id, user_id: user_id
+        id: id,
+        user_id: user_id,
+        account_id: account.id
       )
     end
   end
@@ -73,7 +75,7 @@ class PossibleTran < ApplicationRecord
   def ensure_category
     return if category_id
     default_category =
-      primary_user.categories.find_by(name: Tran::DEFAULT_CATEGORY)
+      primary_user&.categories&.find_by(name: Tran::DEFAULT_CATEGORY)
     self.category_id = default_category&.id
   end
 

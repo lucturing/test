@@ -89,21 +89,26 @@ module Mutations
         log_event(
           name: 'bill-counterparty-created',
           source: 'Mutations::CreateBillCounterparty',
-          data: { id: bcp.id }
+          data: {
+            id: bcp.id
+          }
         )
         OpenStruct.new(bill_counterparty: bcp, errors: [])
       else
         log_event(
           name: 'bill-counterparty-creation-failed',
           source: 'Mutations::CreateBillCounterparty',
-          data: { errors: creator.errors.flatten }
+          data: {
+            errors: creator.errors.flatten
+          }
         )
         OpenStruct.new(
           bill_counterparty: nil,
           errors:
-            creator.errors.flatten.map do |e|
-              error_response(e[:field], e[:error])
-            end
+            creator
+              .errors
+              .flatten
+              .map { |e| error_response(e[:field], e[:error]) }
         )
       end
     end

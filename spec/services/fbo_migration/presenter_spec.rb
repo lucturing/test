@@ -1,10 +1,23 @@
 require 'rails_helper'
 
 RSpec.describe FboMigration::Presenter do
-  let!(:user) { create :user, :with_account, :with_partner }
+  let!(:user) do
+    create :user, :with_account, :with_partner, account_bank_client: 'miser'
+  end
   let(:account) { user.main_account }
-  let(:counterparty) { create(:counterparty, creator: user, account: account) }
+  let(:counterparty) do
+    create(
+      :counterparty,
+      creator: user,
+      bank_client: Vault::Client::TP_MISER_KEY
+    )
+  end
   subject { described_class.present(user) }
+
+  before do
+    # counterparty finding is time based
+    account.update(created_at: 10.minutes.ago)
+  end
 
   context 'unstarted migration with no opt-in' do
     it 'presents an empty state' do
@@ -57,29 +70,27 @@ RSpec.describe FboMigration::Presenter do
     end
 
     it 'presents an empty state' do
+      expected_ft =
+        OpenStruct.new(
+          counterparty_count: 0,
+          checks: [],
+          ach: [],
+          transfers: [],
+          outstanding_partner_transfers: [],
+          moved_partner_transfers: [],
+          available_account_balance: 0,
+          checks_total: 0,
+          payments_total: 0,
+          bank_hold_total: 0,
+          transfer_total: 0,
+          total: 0
+        )
       expect(subject).to have_attributes(
         user: user,
         status: FboPendingMigration.statuses[:unstarted],
         settings:
-          an_object_having_attributes(
-            goal_count: 0,
-            bill_count: 0,
-            has_custom_rules: false
-          ),
-        funds_transfer:
-          an_object_having_attributes(
-            counterparty_count: 0,
-            checks: [],
-            ach: [],
-            transfers: [],
-            outstanding_partner_transfers: [],
-            moved_partner_transfers: [],
-            available_account_balance: 0,
-            checks_total: 0,
-            payments_total: 0,
-            bank_hold_total: 0,
-            total: 0
-          )
+          OpenStruct.new(goal_count: 0, bill_count: 0, has_custom_rules: false),
+        funds_transfer: expected_ft
       )
     end
 
@@ -139,10 +150,19 @@ RSpec.describe FboMigration::Presenter do
         end
 
         let!(:user_counterparty) do
-          create :counterparty, account: account, creator: user
+          create :counterparty,
+                 creator: user,
+                 bank_client: Vault::Client::TP_MISER_KEY
         end
         let!(:partner_counterparty) do
-          create :counterparty, account: account, creator: user.partner
+          create :counterparty,
+                 creator: user.partner,
+                 bank_client: Vault::Client::TP_MISER_KEY
+        end
+
+        before do
+          user_counterparty.external_keys.fbo.destroy_all
+          partner_counterparty.external_keys.fbo.destroy_all
         end
 
         it 'only includes non-BCP in the count' do
@@ -165,7 +185,7 @@ RSpec.describe FboMigration::Presenter do
       context 'account has outstanding checks' do
         let!(:paysomeone_cashed) do
           create :bill_payment,
-                 context: :paysomeone,
+                 context: PaySomeone::Query::BILL_CONTEXT,
                  account: account,
                  creator: user,
                  from: account,
@@ -179,7 +199,7 @@ RSpec.describe FboMigration::Presenter do
         let!(:paysomeone_uncashed) do
           create :bill_payment,
                  amount_in_cents: 90_000,
-                 context: :paysomeone,
+                 context: PaySomeone::Query::BILL_CONTEXT,
                  account: account,
                  creator: user,
                  from: account,
@@ -270,6 +290,8 @@ RSpec.describe FboMigration::Presenter do
                  transaction_appeared_at: nil
         end
 
+        before { counterparty.external_keys.fbo.destroy_all }
+
         it 'only includes incomplete paysomeone transfers the user created' do
           expect(subject.funds_transfer).to have_attributes(
             counterparty_count: 1,
@@ -321,7 +343,19 @@ RSpec.describe FboMigration::Presenter do
                  to: counterparty,
                  account: account,
                  from: account,
-                 status: :pending,
+                 status: :hold,
+                 transaction_appeared_at: nil
+        end
+        let!(:upcoming_incoming_unprocessed) do
+          create :transfer,
+                 process_on: 2.days.from_now,
+                 amount_in_cents: 100_000,
+                 creator: user,
+                 context: :transfer,
+                 from: counterparty,
+                 account: account,
+                 to: account,
+                 status: :hold,
                  transaction_appeared_at: nil
         end
         let!(:partner_upcoming_unprocessed) do
@@ -333,7 +367,7 @@ RSpec.describe FboMigration::Presenter do
                  to: counterparty,
                  account: account,
                  from: account,
-                 status: :pending,
+                 status: :hold,
                  transaction_appeared_at: nil
         end
         let!(:will_process_today) do
@@ -345,16 +379,17 @@ RSpec.describe FboMigration::Presenter do
                  to: counterparty,
                  account: account,
                  from: account,
-                 status: :sent,
+                 status: :hold,
                  transaction_appeared_at: nil
         end
+        before { counterparty.external_keys.fbo.destroy_all }
 
         it 'only includes unprocessed non-paysomeone transfers the user created' do
           expect(subject.funds_transfer).to have_attributes(
             counterparty_count: 1,
             checks: [],
             ach: [paysomeone_processed],
-            transfers: [upcoming_unprocessed],
+            transfers: [upcoming_unprocessed, upcoming_incoming_unprocessed],
             outstanding_partner_transfers: [partner_upcoming_unprocessed],
             moved_partner_transfers: [],
             available_account_balance: 0,
@@ -373,7 +408,13 @@ RSpec.describe FboMigration::Presenter do
                  process_on: 2.days.from_now,
                  amount_in_cents: 100_000,
                  creator: user.partner,
-                 to: create(:counterparty, creator: user, account: account),
+                 to:
+                   create(
+                     :counterparty,
+                     creator: user,
+                     account: account,
+                     bank_client: Vault::Client::TP_MISER_KEY
+                   ),
                  status: Transfer::CANCELED_STATUS,
                  canceled_by_user: true,
                  canceled_at: 1.day.ago,
@@ -389,12 +430,7 @@ RSpec.describe FboMigration::Presenter do
                  process_on: 2.days.from_now,
                  amount_in_cents: 100_000,
                  creator: user.partner,
-                 to:
-                   create(
-                     :counterparty,
-                     creator: user.partner,
-                     account: fbo_account
-                   ),
+                 to: create(:counterparty, creator: user.partner),
                  context: :transfer,
                  account: fbo_account,
                  from: fbo_account,
@@ -409,12 +445,7 @@ RSpec.describe FboMigration::Presenter do
                  process_on: 2.days.from_now,
                  amount_in_cents: 100_000,
                  creator: user.partner,
-                 to:
-                   create(
-                     :counterparty,
-                     creator: user.partner,
-                     account: fbo_account
-                   ),
+                 to: create(:counterparty, creator: user.partner),
                  context: :transfer,
                  account: fbo_account,
                  migrated_from: nil,
@@ -423,9 +454,11 @@ RSpec.describe FboMigration::Presenter do
                  transaction_appeared_at: nil
         end
 
+        before { counterparty.external_keys.fbo.destroy_all }
+
         it 'only includes partner transfers that have been moved to the new account' do
           expect(subject.funds_transfer).to have_attributes(
-            counterparty_count: 1,
+            counterparty_count: 2,
             checks: [],
             ach: [],
             transfers: [],
@@ -445,7 +478,7 @@ RSpec.describe FboMigration::Presenter do
         let!(:paysomeone_uncashed) do
           create :bill_payment,
                  amount_in_cents: 20_000,
-                 context: :paysomeone,
+                 context: PaySomeone::Query::BILL_CONTEXT,
                  account: account,
                  creator: user,
                  from: account,
@@ -478,6 +511,8 @@ RSpec.describe FboMigration::Presenter do
                  process_on: 1.day.ago,
                  transaction_appeared_at: nil
         end
+
+        before { counterparty.external_keys.fbo.destroy_all }
 
         it 'presents balance correctly' do
           expect(subject.funds_transfer).to have_attributes(

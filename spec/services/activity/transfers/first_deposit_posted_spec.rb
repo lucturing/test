@@ -2,7 +2,11 @@ require 'rails_helper'
 require 'support/shared_examples/an_activity'
 
 RSpec.describe Activity::Transfers::FirstDepositPosted do
+  let(:user_team) { create(:team) }
   let(:account) { create(:account) }
+  let!(:team_account) do
+    create(:account_team, account: account, team: user_team)
+  end
   let!(:user) { account.users.first }
   let!(:transfer) do
     create :transfer,
@@ -14,7 +18,11 @@ RSpec.describe Activity::Transfers::FirstDepositPosted do
 
   let(:event) do
     ActivityEvent.new(
-      user: user, event: described_class::EVENT, meta: { id: transfer.id }
+      user: user,
+      event: described_class::EVENT,
+      meta: {
+        id: transfer.id
+      }
     )
   end
   let(:subject) { described_class.new(activity_event: event) }
@@ -30,16 +38,19 @@ RSpec.describe Activity::Transfers::FirstDepositPosted do
     it_behaves_like 'an activity that creates an alert' do
       let(:title) { 'Woo hoo! Here we go 🚛 💰' }
       let(:body) do
-        'Your first Zeta deposit has arrived. For your security, for your first 30 days, your transfers will be held for 5 business days. Your funds will be available Dec 1st.'
+        'Your first Zeta deposit has arrived. Your funds are now available.'
       end
       let(:source) { transfer }
       let(:meta) { event.meta }
+      let(:team) { user_team }
     end
 
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { 'Woo hoo! Here we go 🚛 💰' }
       let(:body) { 'Your first Zeta deposit has arrived.' }
-      let(:meta) { { grouping: 'transaction', alert_id: alert.id } }
+      let(:meta) do
+        { grouping: 'transaction', alert_id: alert.id, team_id: user_team.id }
+      end
       let(:priority) { 'high' }
       let(:no_rollup) { true }
     end

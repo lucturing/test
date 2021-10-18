@@ -18,6 +18,7 @@
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
 #  source_id    :integer
+#  team_id      :integer
 #  user_id      :integer          not null
 #
 # Indexes
@@ -29,11 +30,13 @@
 #  index_alerts_on_expires_at                 (expires_at)
 #  index_alerts_on_source_id_and_source_type  (source_id,source_type)
 #  index_alerts_on_user_id                    (user_id)
+#  index_alerts_on_user_id_and_team_id        (user_id,team_id)
 #
 
 class Alert < ApplicationRecord
   belongs_to :user
   belongs_to :source, polymorphic: true, optional: true
+  belongs_to :team, optional: true
 
   enum context: { informative: 'informative', actionable: 'actionable' }
 

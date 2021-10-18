@@ -41,7 +41,8 @@ module Webhooks
         delivered_at: Time.now.utc,
         subject: data.subject,
         content: content,
-        direction: 'inbound'
+        direction: 'inbound',
+        context: data.from.include?('treasuryprime') ? 'tp' : 'lcb'
       }
     end
 
@@ -49,7 +50,8 @@ module Webhooks
       @log =
         CxEmail.create(
           base_create_params.merge(
-            conversation_id: convo.id, root_email_id: convo.first_email&.id
+            conversation_id: convo.id,
+            root_email_id: convo.first_email&.id
           )
         )
       @log.notify_zeta_of_convo_update

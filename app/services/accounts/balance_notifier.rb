@@ -24,6 +24,7 @@ module Accounts
 
     def process
       return false unless account&.funded?
+      return false unless account.initially_funded_at < Date.current
       return false unless user.push_balance_updates
 
       unless low_account_balance? || low_bill_reserve?

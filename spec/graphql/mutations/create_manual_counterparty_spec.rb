@@ -12,21 +12,32 @@ describe Mutations::CreateManualCounterparty do
 
   let(:params) do
     {
+      payment_method: 'wire',
       name: 'Bojangles',
       routing_number: rn,
       account_number: an,
-      account_id: account.id
+      account_id: account.id,
+      bank_name: 'CatCoin Bank',
+      address: {
+        street_line_1: '456 Wow St.',
+        street_line_2: 'Floor 1',
+        city: 'Alabamer',
+        state: 'AK',
+        postal_code: '09876'
+      }
     }
   end
 
   let(:treasury_success) do
-    allow_any_instance_of(Vault::Client).to receive_message_chain(
+    allow_any_instance_of(Bank).to receive_message_chain(
+      :vault_client,
       :counterparty_api,
       :create
-    ).and_return OpenStruct.new(data: OpenStruct.new(id: 'cp_123'))
+    ).and_return(OpenStruct.new(data: OpenStruct.new(id: 'cp_123')))
   end
   let(:treasury_failure) do
-    allow_any_instance_of(Vault::Client).to receive_message_chain(
+    allow_any_instance_of(Bank).to receive_message_chain(
+      :vault_client,
       :counterparty_api,
       :create
     ).and_return OpenStruct.new(data: OpenStruct.new(id: ''))
@@ -92,6 +103,64 @@ describe Mutations::CreateManualCounterparty do
          ]
     end
 
+    context 'ach' do
+      context 'with a valid response from Treasury' do
+        before { treasury_success }
+
+        it 'returns the counterparties with expected attributes' do
+          response = subject.resolve(params)
+          expect(response.errors).to eq []
+          c = response.counterparty
+          expect(c.persisted?).to be true
+          expect(c.mask).to eq an.last(4)
+          expect(c.external_keys.last.token).to eq 'cp_123'
+          expect(c.name).to eq params[:name]
+          expect(c.context).to eq PaySomeone::Query::CONTEXT
+          expect(c.account_type).to eq 'checking'
+        end
+      end
+
+      context 'with an invalid response from Treasury' do
+        before { treasury_failure }
+
+        it 'returns the eror' do
+          response = subject.resolve(params)
+          expect(response.counterparty).to eq nil
+          expect(response.errors).to eq [
+               {
+                 path: %w[attributes name],
+                 message: 'Could not be registered. Please try again later.'
+               }
+             ]
+        end
+      end
+    end
+  end
+
+  context 'wire' do
+    let(:params) do
+      {
+        payment_method: 'wire',
+        name: 'Bojangles',
+        routing_number: rn,
+        account_number: an,
+        account_id: account.id,
+        bank_address: {
+          street_line_1: '123 Finance St.',
+          city: 'Chicago',
+          state: 'IL',
+          postal_code: '60652'
+        },
+        address: {
+          street_line_1: '456 Wow St.',
+          street_line_2: 'Floor 1',
+          city: 'Alabamer',
+          state: 'AK',
+          postal_code: '09876'
+        }
+      }
+    end
+
     context 'with a valid response from Treasury' do
       before { treasury_success }
 
@@ -99,19 +168,28 @@ describe Mutations::CreateManualCounterparty do
         response = subject.resolve(params)
         expect(response.errors).to eq []
         c = response.counterparty
-        expect(c.persisted?).to be true
-        expect(c.mask).to eq an.last(4)
-        expect(c.external_keys.last.token).to eq 'cp_123'
-        expect(c.name).to eq params[:name]
-        expect(c.context).to eq PaySomeone::Query::CONTEXT
-        expect(c.account_type).to eq 'checking'
+
+        expect(c).to have_attributes(
+          persisted?: true,
+          mask: an.last(4),
+          external_keys:
+            a_collection_containing_exactly(
+              an_object_having_attributes(
+                client: account.bank.bank_client,
+                token: 'cp_123'
+              )
+            ),
+          name: params[:name],
+          context: PaySomeone::Query::CONTEXT,
+          account_type: 'checking'
+        )
       end
     end
 
     context 'with an invalid response from Treasury' do
       before { treasury_failure }
 
-      it 'returns the eror' do
+      it 'returns the error' do
         response = subject.resolve(params)
         expect(response.counterparty).to eq nil
         expect(response.errors).to eq [
@@ -139,6 +217,21 @@ describe Mutations::CreateManualCounterparty do
             mask
             name
             usable
+            bankName
+             address {
+              streetLine1
+              streetLine2
+              city
+              state
+              postalCode
+            }
+            bankAddress {
+              streetLine1
+              streetLine2
+              city
+              state
+              postalCode
+            }
           }
         }
       }
@@ -158,6 +251,21 @@ describe Mutations::CreateManualCounterparty do
       expect(cp['mask']).to eq an.last(4)
       expect(cp['creator']['id']).to eq user.id.to_s
       expect(cp['usable']).to eq true
+      expect(cp['bankName']).to eq 'CatCoin Bank'
+      expect(cp['address']).to eq(
+        'city' => 'Alabamer',
+        'postalCode' => '09876',
+        'state' => 'AK',
+        'streetLine1' => '456 Wow St.',
+        'streetLine2' => 'Floor 1'
+      )
+      expect(cp['bankAddress']).to eq(
+        'streetLine1' => nil,
+        'streetLine2' => nil,
+        'city' => nil,
+        'state' => nil,
+        'postalCode' => nil
+      )
       expect(cp['zetaContext']).to eq PaySomeone::Query::CONTEXT
     end
   end

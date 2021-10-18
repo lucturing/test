@@ -21,5 +21,60 @@
 require 'rails_helper'
 
 RSpec.describe Team, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let!(:user) { create :user, :with_partner }
+  let!(:partner) { user.partner }
+  let!(:account_1) { create :account, :miser, owners: [user, partner] }
+  let!(:account_2) { create :account, owners: [user, partner] }
+  let!(:team) do
+    build :team, accounts: [account_1, account_2], members: account_1.users
+  end
+
+  describe '#instrument_update' do
+    it 'is called on save' do
+      expect(team).to receive(:instrument_update)
+      team.save!
+    end
+
+    it 'is called on update' do
+      team.save!
+      expect(team).to receive(:instrument_update)
+      team.update!(name: 'Cool Cats & Kittens')
+    end
+
+    it 'instruments an event for each user + account in the conversation' do
+      expect(Notifications::Event).to receive(:instrument).with(
+        Notifications::Event::FUNDING_OPTIONS_UPDATED,
+        account_id: account_1.id,
+        user_id: user.id
+      )
+      expect(Notifications::Event).to receive(:instrument).with(
+        Notifications::Event::FUNDING_OPTIONS_UPDATED,
+        account_id: account_1.id,
+        user_id: partner.id
+      )
+      expect(Notifications::Event).to receive(:instrument).with(
+        Notifications::Event::FUNDING_OPTIONS_UPDATED,
+        account_id: account_2.id,
+        user_id: user.id
+      )
+      expect(Notifications::Event).to receive(:instrument).with(
+        Notifications::Event::FUNDING_OPTIONS_UPDATED,
+        account_id: account_2.id,
+        user_id: partner.id
+      )
+      team.update!(name: 'The Nothingness')
+    end
+
+    it 'does not instrument an event for non-name changes' do
+      team.save!
+      expect(Notifications::Event).to_not(
+        receive(:instrument).with(
+          Notifications::Event::FUNDING_OPTIONS_UPDATED,
+          account_id: account_1.id,
+          user_id: user.id
+        )
+      )
+      team.update!(group_type: 'engaged')
+    end
+  end
 end
