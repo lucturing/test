@@ -9,7 +9,8 @@ module Counterparties
     end
 
     def counterparty_eligible?
-      counterparty.external_keys.empty? && plaid_access_token.present?
+      counterparty.external_keys.count == Bank.all.count &&
+        plaid_access_token.present?
     end
 
     def ach_data

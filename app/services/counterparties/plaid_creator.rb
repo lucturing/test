@@ -112,39 +112,8 @@ module Counterparties
           .ach_data_for_counterparty(counterparty: cp)
       return unless ach_data
 
-      Bank.all.map do |bank|
-        if cp.external_key_for(
-             scope: ExternalKey::DEFAULT_SCOPE,
-             client: bank.bank_client
-           ).present?
-          next
-        end
-        response =
-          bank
-            .vault_client
-            .counterparty_api
-            .create(
-              payment_method: cp.payment_method,
-              name_on_account: user.full_name,
-              account_number: ach_data['account'],
-              routing_number: ach_data['routing'],
-              account_type: cp.account_type
-            )
-            &.data
-
-        if response&.id.present?
-          cp.external_keys.create(
-            scope: ExternalKey::DEFAULT_SCOPE,
-            client: bank.bank_client,
-            token: response.id
-          )
-        end
-      end
-      if cp.plaid_data_first_load_at.present? && cp.external_keys.present?
-        Fraud::CounterpartySyncJob.perform_later(id: cp.id)
-      end
-
-      cp.update(plaid_verification_status: 'verified')
+      Counterparties::TpEnroller.new(counterparty: cp, ach_data: ach_data)
+        .process
     end
   end
 end
