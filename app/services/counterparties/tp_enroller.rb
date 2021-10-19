@@ -48,8 +48,9 @@ module Counterparties
         end
       end
 
-      if cp.plaid_data_first_load_at.present? && cp.external_keys.present?
-        Fraud::CounterpartySyncJob.perform_later(id: cp.id)
+      if counterparty.plaid_data_first_load_at.present? &&
+           counterparty.external_keys.present?
+        Fraud::CounterpartySyncJob.perform_later(id: counterparty.id)
       end
 
       unless counterparty.external_keys.count == Bank.count

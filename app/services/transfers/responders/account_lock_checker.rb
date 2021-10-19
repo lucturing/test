@@ -42,7 +42,7 @@ module Transfers
         end
 
         internal_message += "\n\n Good Luck."
-        CanaryMailer.new.notify(
+        CanaryMailer.notify(
           subject: 'Zeta Automated Account Lock',
           message: internal_message,
           to: CxEmail::INTERNAL_TEAM
