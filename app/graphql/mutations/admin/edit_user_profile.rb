@@ -26,7 +26,8 @@ module Mutations
         unless current_admin
           return(
             OpenStruct.new(
-              user: nil, errors: [error_response('admin', 'must be signed in')]
+              user: nil,
+              errors: [error_response('admin', 'must be signed in')]
             )
           )
         end
@@ -34,17 +35,20 @@ module Mutations
         unless args[:id].present?
           return(
             OpenStruct.new(
-              user: nil, errors: [error_response('id', 'must be provided')]
+              user: nil,
+              errors: [error_response('id', 'must be provided')]
             )
           )
         end
 
         user = User.find_by(id: args[:id])
+        profile = user&.profile
 
         unless user
           return(
             OpenStruct.new(
-              user: nil, errors: [error_response('id', 'could not be found')]
+              user: nil,
+              errors: [error_response('id', 'could not be found')]
             )
           )
         end
@@ -104,7 +108,12 @@ module Mutations
           to_update[:mailing_zipcode] = args[:mailing_zipcode]
         end
 
-        if to_update.keys.size > 0 && user.profile.update(to_update)
+        if to_update.keys.size > 0 && profile.update(to_update)
+          if profile.saved_change_to_address? ||
+               profile.saved_change_to_mailing_address?
+            Users::UpdateTpAddressJob.perform_later(user_id: user.id)
+          end
+
           AdminLog.create(
             action: 'Mutations::Admin::EditUserProfile',
             params: args,
