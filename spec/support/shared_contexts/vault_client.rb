@@ -7,6 +7,7 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
           'Vault::Interfaces::Treasury::PersonApplication',
           create: pa_create_response
         ),
+      person_api: instance_double('Vault::Interfaces::Treasury::Person'),
       apply_api:
         instance_double(
           'Vault::Interfaces::Treasury::Apply',

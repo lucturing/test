@@ -89,6 +89,19 @@ class Profile < ApplicationRecord
       end
   end
 
+  def saved_change_to_address?
+    saved_change_to_city? || saved_change_to_state? ||
+      saved_change_to_street_address_1? || saved_change_to_street_address_2? ||
+      saved_change_to_zipcode?
+  end
+
+  def saved_change_to_mailing_address?
+    saved_change_to_mailing_city? || saved_change_to_mailing_state? ||
+      saved_change_to_mailing_street_address_1? ||
+      saved_change_to_mailing_street_address_2? ||
+      saved_change_to_mailing_zipcode?
+  end
+
   def decrypted_ssn(decrypter:, reason: nil)
     log =
       DecryptionLog.new(
