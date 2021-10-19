@@ -1,0 +1,21 @@
+# == Schema Information
+#
+# Table name: assets
+#
+#  id              :bigint           not null, primary key
+#  creator_type    :string
+#  deleted_at      :datetime
+#  deleted_by_type :string
+#  format          :string
+#  key             :string
+#  parent_type     :string
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  creator_id      :integer
+#  deleted_by_id   :integer
+#  parent_id       :integer
+#
+FactoryBot.define do
+  factory :asset do
+  end
+end

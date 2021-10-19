@@ -44,6 +44,7 @@ RSpec.describe Profile, type: :model do
   let!(:profile) { user.profile }
 
   it { should validate_presence_of(:user_id) }
+  it { should have_one(:avatar) }
 
   describe 'ssn_token change' do
     context 'on create' do
@@ -110,6 +111,63 @@ RSpec.describe Profile, type: :model do
               )
             )
         )
+      end
+    end
+  end
+
+  describe '#avatar' do
+    let!(:avatar) { create(:asset, creator: user, parent: profile) }
+
+    it 'is nil once deleted' do
+      expect(profile.avatar).to eq(avatar)
+      avatar.update!(deleted_at: Time.current)
+      expect(profile.reload.avatar).to be nil
+    end
+  end
+
+  describe '#editable?' do
+    context 'when user has no accounts' do
+      it 'returns true' do
+        expect(profile.editable?).to be true
+      end
+    end
+
+    context 'when user has no accounts, but has applied' do
+      let!(:person_application) { create :person_application, user: user }
+
+      it 'returns false' do
+        expect(profile.editable?).to be false
+      end
+    end
+
+    context 'when all banks have at least one user account > 30 days old' do
+      let!(:accounts) do
+        [
+          create(:account, created_at: 31.days.ago, owners: [user]),
+          create(
+            :account,
+            created_at: 1.days.ago,
+            owners: [user, create(:user)]
+          ),
+          create(:account, :miser, created_at: 31.days.ago, owners: [user])
+        ]
+      end
+
+      it 'returns true' do
+        expect(profile.editable?).to be true
+      end
+    end
+
+    context 'when any banks have no user accounts > 30 days old' do
+      let!(:accounts) do
+        [
+          create(:account, created_at: 5.days.ago, owners: [user]),
+          create(:account, :miser, created_at: 31.days.ago, owners: [user])
+        ]
+      end
+
+      it 'returns false' do
+        expect(profile.editable?).to be false
       end
     end
   end

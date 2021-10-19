@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_13_222628) do
+ActiveRecord::Schema.define(version: 2021_10_14_161740) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -298,6 +298,20 @@ ActiveRecord::Schema.define(version: 2021_10_13_222628) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["range", "starts_at", "ends_at"], name: "index_app_metrics_on_range_and_starts_at_and_ends_at"
+  end
+
+  create_table "assets", force: :cascade do |t|
+    t.string "key"
+    t.string "format"
+    t.integer "parent_id"
+    t.string "parent_type"
+    t.integer "creator_id"
+    t.string "creator_type"
+    t.datetime "deleted_at"
+    t.integer "deleted_by_id"
+    t.string "deleted_by_type"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
   create_table "balance_snapshots", force: :cascade do |t|

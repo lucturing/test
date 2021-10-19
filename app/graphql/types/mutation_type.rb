@@ -1,5 +1,6 @@
 class Types::MutationType < Types::BaseObject
   field :abandon_pass_phone, mutation: Mutations::AbandonPassPhone
+  field :attach_asset, mutation: Mutations::AttachAsset
   field :claim_invitation, mutation: Mutations::ClaimInvitation
   field :create_analytics_event, mutation: Mutations::CreateAnalyticsEvent
   field :create_bill, mutation: Mutations::CreateBill
@@ -72,6 +73,7 @@ class Types::MutationType < Types::BaseObject
   field :relink_counterparty, mutation: Mutations::RelinkCounterparty
   field :relink_plaid_item, mutation: Mutations::RelinkPlaidItem
   field :remediate_bill_payment, mutation: Mutations::RemediateBillPayment
+  field :remove_asset, mutation: Mutations::RemoveAsset
   field :reset_forgot_password, mutation: Mutations::ResetForgotPassword
   field :reset_partner_pass_device, mutation: Mutations::ResetPartnerPassDevice
   field :send_invitation_code, mutation: Mutations::SendInvitationCode
