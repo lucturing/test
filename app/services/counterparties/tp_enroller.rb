@@ -34,7 +34,7 @@ module Counterparties
 
         if response&.id.present?
           counterparty.external_keys.create!(
-            client: account.bank_client,
+            client: bank.bank_client,
             scope: ExternalKey::DEFAULT_SCOPE,
             token: response['id'],
             source: counterparty
