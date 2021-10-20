@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_20_154733) do
+ActiveRecord::Schema.define(version: 2021_10_20_170440) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1728,6 +1728,7 @@ ActiveRecord::Schema.define(version: 2021_10_20_154733) do
     t.text "related_transfer_ids", default: [], null: false, array: true
     t.integer "card_event_id"
     t.bigint "owner_id"
+    t.string "recurring_transfer_frequency"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"

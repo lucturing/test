@@ -27,7 +27,8 @@ module Transactions
           name: tx.name_editor_id.present? ? tx.name : name,
           original_name: tx.name,
           description: description,
-          original_description: tx.description
+          original_description: tx.description,
+          recurring_transfer_frequency: recurring_transfer_frequency
         )
       end
 
@@ -86,6 +87,8 @@ module Transactions
           transfer.to.nickname
         end
       end
+
+      def recurring_transfer_frequency; end
     end
   end
 end

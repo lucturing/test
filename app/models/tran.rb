@@ -2,55 +2,56 @@
 #
 # Table name: trans
 #
-#  id                         :bigint           not null, primary key
-#  account_balance_in_cents   :bigint
-#  amount_in_cents            :bigint           not null
-#  archived_at                :datetime
-#  archived_reason            :string
-#  check_number               :string
-#  code                       :string           default("other")
-#  description                :string
-#  direct_deposit             :boolean          default(FALSE), not null
-#  display_date               :date
-#  extended_timestamp         :string
-#  fingerprint                :string
-#  hold_released_at           :datetime
-#  merchant_hold_expires_at   :datetime
-#  name                       :string           not null
-#  occurred_at                :datetime
-#  original_category          :string           default("other expense"), not null
-#  original_description       :string
-#  original_name              :string
-#  pending                    :boolean          default(FALSE)
-#  processed_data_at          :datetime
-#  processed_notifications_at :datetime
-#  related_transfer_ids       :text             default([]), not null, is an Array
-#  release_hold_on            :date
-#  tp_type                    :string           default("purchase"), not null
-#  type_source                :string
-#  wire                       :string
-#  created_at                 :datetime         not null
-#  updated_at                 :datetime         not null
-#  account_id                 :integer          not null
-#  bill_payment_id            :integer
-#  card_event_id              :integer
-#  category_editor_id         :integer
-#  category_id                :integer
-#  check_deposit_id           :integer
-#  external_trace_id          :string
-#  goal_id                    :integer
-#  name_editor_id             :integer
-#  owner_id                   :bigint
-#  parent_id                  :integer
-#  spend_from_editor_id       :integer
-#  tp_ach_id                  :string
-#  tp_billpay_payment_id      :string
-#  tp_book_id                 :string
-#  tp_check_id                :string
-#  tp_id                      :string
-#  tp_wire_id                 :string
-#  transfer_id                :integer
-#  vendor_matcher_id          :integer
+#  id                           :bigint           not null, primary key
+#  account_balance_in_cents     :bigint
+#  amount_in_cents              :bigint           not null
+#  archived_at                  :datetime
+#  archived_reason              :string
+#  check_number                 :string
+#  code                         :string           default("other")
+#  description                  :string
+#  direct_deposit               :boolean          default(FALSE), not null
+#  display_date                 :date
+#  extended_timestamp           :string
+#  fingerprint                  :string
+#  hold_released_at             :datetime
+#  merchant_hold_expires_at     :datetime
+#  name                         :string           not null
+#  occurred_at                  :datetime
+#  original_category            :string           default("other expense"), not null
+#  original_description         :string
+#  original_name                :string
+#  pending                      :boolean          default(FALSE)
+#  processed_data_at            :datetime
+#  processed_notifications_at   :datetime
+#  recurring_transfer_frequency :string
+#  related_transfer_ids         :text             default([]), not null, is an Array
+#  release_hold_on              :date
+#  tp_type                      :string           default("purchase"), not null
+#  type_source                  :string
+#  wire                         :string
+#  created_at                   :datetime         not null
+#  updated_at                   :datetime         not null
+#  account_id                   :integer          not null
+#  bill_payment_id              :integer
+#  card_event_id                :integer
+#  category_editor_id           :integer
+#  category_id                  :integer
+#  check_deposit_id             :integer
+#  external_trace_id            :string
+#  goal_id                      :integer
+#  name_editor_id               :integer
+#  owner_id                     :bigint
+#  parent_id                    :integer
+#  spend_from_editor_id         :integer
+#  tp_ach_id                    :string
+#  tp_billpay_payment_id        :string
+#  tp_book_id                   :string
+#  tp_check_id                  :string
+#  tp_id                        :string
+#  tp_wire_id                   :string
+#  transfer_id                  :integer
+#  vendor_matcher_id            :integer
 #
 # Indexes
 #
