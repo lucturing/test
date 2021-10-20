@@ -12,6 +12,9 @@ class Types::CounterpartyType < Types::BaseObject
   end
   field :payment_method, String, null: true
 
+  field :account_number, String, null: true, method: :account_number
+  field :routing_number, String, null: true, method: :routing_number
+
   field :bank_name, String, null: true
   field :bank_address, Types::AddressType, null: true
   field :address, Types::AddressType, null: true

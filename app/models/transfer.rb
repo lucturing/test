@@ -28,9 +28,11 @@
 #  to_type                         :string           not null
 #  tp_error                        :string
 #  transaction_appeared_at         :datetime
+#  wire_approval_reason            :text
 #  created_at                      :datetime         not null
 #  updated_at                      :datetime         not null
 #  account_id                      :integer
+#  approved_by_id                  :integer
 #  batch_tracker_id                :integer
 #  creator_id                      :integer          not null
 #  from_id                         :integer          not null
@@ -85,6 +87,10 @@ class Transfer < ApplicationRecord
   belongs_to :source_ownership_overrider, optional: true, polymorphic: true
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :batch_tracker, optional: true
+  belongs_to :wire_approved_by,
+             optional: true,
+             foreign_key: :approved_by_id,
+             class_name: 'Admin'
 
   has_many :trans
   has_many :risk_datum, as: :source

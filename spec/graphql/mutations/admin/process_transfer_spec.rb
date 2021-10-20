@@ -34,6 +34,30 @@ describe Mutations::Admin::ProcessTransfer do
     end
 
     context 'with an authenticated admin' do
+      context 'if the xfer is a wire' do
+        it 'returns an error without a reason' do
+          xfer.update(provider: 'wire')
+          expect(subject.resolve(id: xfer.id)).to eq OpenStruct.new(
+               transfer: nil,
+               errors: [
+                 { path: %w[attributes reason], message: 'is not present' }
+               ]
+             )
+        end
+
+        it 'processes the wire successfully with a valid reason' do
+          xfer.update(provider: 'wire')
+          pr = Transfers::Processor.new(transfer: xfer)
+          expect(pr).to receive(:process)
+          expect(Transfers::Processor).to receive(:new).with(
+            transfer: xfer
+          ).and_return pr
+          r = subject.resolve(id: xfer.id, wire_approval_reason: 'for frodo')
+          expect(r).to eq OpenStruct.new(transfer: xfer.reload, errors: [])
+          expect(r.transfer['approved_by_id']).to eq admin.id
+        end
+      end
+
       it 'raises a big fat error if its production' do
         expect(ENV).to receive(:fetch).with(
           'SERVER_ENV',
