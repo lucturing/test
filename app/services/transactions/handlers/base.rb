@@ -40,6 +40,16 @@ module Transactions
           end
       end
 
+      def owner_id
+        if matched_transfer.present?
+          matched_transfer.creator_id
+        elsif matched_card_event.present?
+          matched_card_event.user&.id
+        elsif matched_check.present?
+          matched_check.creator_id
+        end
+      end
+
       # don't match Transfers. They all get run through the Disburser, both
       # direct and multi-disbursement which always spawns a child transaction
       def goal

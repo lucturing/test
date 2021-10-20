@@ -19,7 +19,8 @@ module Transactions
               goal_id: goal&.id,
               check_deposit_id: matched_check&.id,
               bill_payment_id: matched_bill_payment&.id,
-              card_event_id: matched_card_event&.id
+              card_event_id: matched_card_event&.id,
+              owner_id: owner_id
             )
       end
 

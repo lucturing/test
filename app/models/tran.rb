@@ -40,6 +40,7 @@
 #  external_trace_id          :string
 #  goal_id                    :integer
 #  name_editor_id             :integer
+#  owner_id                   :bigint
 #  parent_id                  :integer
 #  spend_from_editor_id       :integer
 #  tp_ach_id                  :string
@@ -66,6 +67,7 @@
 #  index_trans_on_external_trace_id            (external_trace_id) UNIQUE
 #  index_trans_on_goal_id                      (goal_id)
 #  index_trans_on_occurred_at                  (occurred_at)
+#  index_trans_on_owner_id                     (owner_id)
 #  index_trans_on_parent_id                    (parent_id)
 #  index_trans_on_pending                      (pending)
 #  index_trans_on_processed_data_at            (processed_data_at)
@@ -93,6 +95,7 @@ class Tran < ApplicationRecord
   belongs_to :spend_from_editor, optional: true, class_name: 'User'
   belongs_to :parent, optional: true, class_name: 'Tran'
   belongs_to :card_event, optional: true
+  belongs_to :owner, optional: true, class_name: 'User', foreign_key: :owner_id
 
   has_many :children, class_name: 'Tran', foreign_key: :parent_id
 
