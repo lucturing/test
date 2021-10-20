@@ -112,6 +112,33 @@ RSpec.describe Transactions::Processors::Transfer do
       expect(tx.name).to eq 'Hi'
       expect(tx.description).to eq 'Kev'
     end
+
+    context 'for recurring xfers' do
+      it 'updates the recurring transfer frequency' do
+        expect { subject.process }.to(
+          change { tx.recurring_transfer_frequency }.from(nil).to('monthly')
+        )
+      end
+    end
+
+    context 'for one-time xfers' do
+      let(:xfer) do
+        create(
+          :transfer,
+          from: counterparty,
+          to: account,
+          creator: user,
+          amount_in_cents: 10_000,
+          recurring_transfer_id: nil
+        )
+      end
+
+      it 'leaves the recurring transfer frequency as nil' do
+        expect { subject.process }.to_not(
+          change { tx.recurring_transfer_frequency }.from(nil)
+        )
+      end
+    end
   end
 
   describe '#name' do
