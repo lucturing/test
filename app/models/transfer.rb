@@ -67,6 +67,7 @@ class Transfer < ApplicationRecord
   include PaymentDigestable
   include Transferrable
   include Migratable
+  include AmountInDollars
 
   CANCELED_STATUS = 'canceled'
   ERRORED_STATUS = 'error'

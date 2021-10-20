@@ -150,21 +150,21 @@ RSpec.describe Transactions::Processors::Transfer do
           name: 'Larry Landlord'
         )
         xfer.update(context: 'paysomeone', from: account, to: counterparty)
-        expect(subject.name).to eq 'Larry Landlord'
+        expect(subject.name).to eq 'sent funds to Larry Landlord'
       end
     end
 
     context 'ach' do
       context 'for a credit transfer' do
         it 'returns the correct name' do
-          expect(subject.name).to eq 'Deposit to Available to Spend'
+          expect(subject.name).to eq 'added funds to Available to Spend'
         end
       end
 
       context 'for a debit transfer' do
         it 'returns the correct name' do
           xfer.update(from: account, to: counterparty)
-          expect(subject.name).to eq 'Withdrawal from Available to Spend'
+          expect(subject.name).to eq 'sent funds to Bank'
         end
       end
     end
