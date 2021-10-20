@@ -45,11 +45,23 @@ module TranEvents
           end
         end
 
+        create_params =
+          Transactions::Presenters::BaseParamsFromTp.new.format(
+            data: data,
+            bank_client: tx.account.bank_client
+          )
         tx.update(
           tp_id: tran_event.external_id,
           tp_type: tran_event.external_type,
           account_balance_in_cents: tran_event.account_balance_in_cents,
-          pending: false
+          pending: false,
+          name:
+            if tx.name_editor_id || tx.vendor_matcher_id
+              tx.name
+            else
+              create_params[:name]
+            end,
+          description: create_params[:description]
         )
 
         update_tx_amount if tran_event.amount_in_cents != tx.amount_in_cents

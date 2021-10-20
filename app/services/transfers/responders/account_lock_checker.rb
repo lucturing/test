@@ -3,6 +3,7 @@ module Transfers
     class AccountLockChecker
       FIRST_LOCK_CODES = %w[R01 R02 R03 R04 R20]
       HARD_LOCK_CODES = %w[R10 R16]
+      ELIGIBLE_TYPES = %w[ach_credit ach_debit]
 
       attr_reader :xfer
       delegate :id, :tp_error, :account, to: :xfer
@@ -18,7 +19,7 @@ module Transfers
       def lock_it_up
         return unless tp_error.present? && !account.miser?
         return if account.lock_type == 'hard' # already mega locked
-
+        return unless xfer.limit_type.in?(ELIGIBLE_TYPES)
         reason = nil
         should_lock = false
         if first_xfer_failed?
@@ -42,7 +43,7 @@ module Transfers
         end
 
         internal_message += "\n\n Good Luck."
-        CanaryMailer.new.notify(
+        CanaryMailer.notify(
           subject: 'Zeta Automated Account Lock',
           message: internal_message,
           to: CxEmail::INTERNAL_TEAM
