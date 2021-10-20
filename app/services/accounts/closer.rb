@@ -23,6 +23,7 @@ module Accounts
 
     def mark_closed
       return true if account.closed?
+
       RecurringTransfer
         .active
         .where(creator_id: account.user_ids)
