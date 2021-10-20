@@ -21,6 +21,12 @@ module AccountApplications
       handle_success if response.success?
     end
 
+    def store_original_status
+      unless account_application.original_status
+        account_application.update(original_status: response.data&.status)
+      end
+    end
+
     def handle_success
       data = response.data
 
@@ -33,18 +39,17 @@ module AccountApplications
         kyc_status: data.bankdata&.fetch('kyc_person_status', {}) || {}
       )
 
-      unless account_application.original_status
-        account_application.update(original_status: data.status)
-      end
-
       if data.status == Treasury::Utils::REJECTED_STATUS
         account_application.update(status: data.status)
+        store_original_status
         handle_rejection
       elsif data.status == Treasury::Utils::MANUAL_REVIEW
         account_application.update(status: data.status)
+        store_original_status
         handle_manual_review
       elsif data.account_id
         # dont update status until account is brought online with ownerships and cards
+        store_original_status
         handle_approved
       else
         UpdaterJob
