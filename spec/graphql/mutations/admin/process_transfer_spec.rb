@@ -52,9 +52,9 @@ describe Mutations::Admin::ProcessTransfer do
           expect(Transfers::Processor).to receive(:new).with(
             transfer: xfer
           ).and_return pr
-          expect(
-            subject.resolve(id: xfer.id, wire_approval_reason: 'for frodo')
-          ).to eq OpenStruct.new(transfer: xfer.reload, errors: [])
+          r = subject.resolve(id: xfer.id, wire_approval_reason: 'for frodo')
+          expect(r).to eq OpenStruct.new(transfer: xfer.reload, errors: [])
+          expect(r.transfer['approved_by_id']).to eq admin.id
         end
       end
 
