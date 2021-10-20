@@ -33,15 +33,7 @@ module Transactions
       end
 
       def name
-        if transfer.to_type == 'Counterparty'
-          "sent funds to #{to_name}"
-        elsif transfer.from_type == 'Counterparty'
-          "added funds to #{to_name}"
-        elsif transfer.internal_book?
-          "moved #{transfer.amount_in_dollars_string} to #{to_name}"
-        else
-          "moved funds from #{from_name}"
-        end
+        transfer.derived_transaction_name
       end
 
       def description

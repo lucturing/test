@@ -9,7 +9,12 @@ RSpec.describe Transactions::Processors::Transfer do
     create(:goal, account: account, creator: user, user_ids: account.user_ids)
   end
   let(:counterparty) do
-    create(:counterparty, creator: user, plaid_institution_name: 'Bank')
+    create(
+      :counterparty,
+      creator: user,
+      name: 'Bank',
+      plaid_institution_name: 'Bank'
+    )
   end
   let(:recurring_xfer) do
     create(
