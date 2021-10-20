@@ -16,7 +16,8 @@ module Transactions
           :comments,
           :notes,
           :bill_payment,
-          :originated_bills
+          :originated_bills,
+          :owner
         )
         .map do |t|
           OpenStruct.new(
@@ -54,7 +55,9 @@ module Transactions
             check_deposit_completion_estimate:
               t.check_deposit_completion_estimate,
             source_type: t.source_type,
-            source_id: t.source_id
+            source_id: t.source_id,
+            owner: t.owner,
+            recurring_transfer_frequency: t.recurring_transfer_frequency
           )
         end
     end

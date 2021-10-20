@@ -17,7 +17,7 @@ describe Resolvers::Transactions do
     )
   end
   let!(:pending) { create(:pending_tran, account: account) }
-  let!(:posted) { create(:posted_tran, account: account) }
+  let!(:posted) { create(:posted_tran, account: account, owner: user) }
   let!(:other_user_account) { create(:account) }
   let!(:other_user) { other_user_account.users.first }
   let!(:other_posted) { create(:posted_tran, account: other_user_account) }
@@ -206,6 +206,7 @@ describe Resolvers::Transactions do
             checkDepositCompletionEstimate
             sourceId
             sourceType
+            owner { id }
           }
         }
       GRAPHQL
@@ -246,6 +247,8 @@ describe Resolvers::Transactions do
         expect(t.originatedBills[0]['id']).to eq bill.id.to_s
         expect(t.sourceType).to eq 'BillPayment'
         expect(t.sourceId).to_not eq nil
+        expect(t.recurringTransferFrequency).to eq nil
+        expect(t.owner['id']).to eq user.id.to_s
       end
     end
   end

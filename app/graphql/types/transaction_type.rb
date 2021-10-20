@@ -179,5 +179,15 @@ module Types
           null: true,
           description:
             'The associated object ID thats the source of why this transaction exists. If nil, its from a card or external transaction we didnt originate'
+    field :owner,
+          Types::UserType,
+          null: true,
+          description:
+            'The person who originated this transaction. If nil, ownership is shared or indeterminate'
+    field :recurring_transfer_frequency,
+          String,
+          null: true,
+          description:
+            'How often this transfer recurs. If nil, transfer is not recurring'
   end
 end
