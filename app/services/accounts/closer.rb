@@ -7,13 +7,19 @@ module Accounts
       @by = by
     end
 
-    def mark_pending_closure(possible_close_date: nil, closure_reason:)
+    def mark_pending_closure(
+      possible_close_date: nil,
+      closure_reason:,
+      initiated_by: nil
+    )
       account.update(
         close_requester: by,
         close_requested_at: Time.now.utc,
         possible_close_date: possible_close_date,
         closure_reason: closure_reason
+        closure_initiated_by: initiated_by
       )
+      archive_transfers_and_bills if account.bank_client == 'fbo'
       if by.is_a?(User)
         account.users.map do |user|
           AccountMailer.close_account(user: user, account: account).deliver
@@ -23,7 +29,25 @@ module Accounts
 
     def mark_closed
       return true if account.closed?
+      archive_transfers_and_bills
 
+      account.update(closed_at: Time.now.utc, closer: by)
+      initial_user = account.users.order(:created_at).first
+      if initial_user
+        Analytics::Branch.track_custom(
+          global_id: initial_user.global_id,
+          event: 'Closed_Account',
+          ip:
+            initial_user
+              .analytics_events
+              .where.not(ip_address: nil)
+              .last
+              &.ip_address
+        )
+      end
+    end
+
+    def archive_transfers_and_bills
       RecurringTransfer
         .active
         .where(creator_id: account.user_ids)
@@ -47,21 +71,6 @@ module Accounts
         .where('send_date >= ?', Date.current)
         .where(creator_id: account.user_ids)
         .map { |bp| bp.mark_canceled(canceler: bp.creator) }
-
-      account.update(closed_at: Time.now.utc, closer: by)
-      initial_user = account.users.order(:created_at).first
-      if initial_user
-        Analytics::Branch.track_custom(
-          global_id: initial_user.global_id,
-          event: 'Closed_Account',
-          ip:
-            initial_user
-              .analytics_events
-              .where.not(ip_address: nil)
-              .last
-              &.ip_address
-        )
-      end
     end
 
     def reverse_closure
