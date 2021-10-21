@@ -47,6 +47,8 @@ module Transactions
           matched_card_event.user&.id
         elsif matched_check.present?
           matched_check.creator_id
+        elsif matched_bill_payment.present?
+          matched_bill_payment.creator_id
         end
       end
 

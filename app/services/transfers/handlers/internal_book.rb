@@ -116,6 +116,7 @@ module Transfers
           code: 'book',
           name: name,
           description: name,
+          owner: transfer.creator,
           account: from.is_a?(Account) ? from : to,
           amount_in_cents: amount_in_cents * -1,
           original_category: 'transfer',

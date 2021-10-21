@@ -385,6 +385,7 @@ RSpec.describe Transfers::Handlers::InternalBook do
           expect(f.transfer).to eq g_to_g
           expect(f.code).to eq 'book'
           expect(f.account).to eq account
+          expect(f.owner).to eq g_to_g.creator
           expect(f.name).to eq 'moved $100.00 to House'
           expect(f.description).to eq 'moved $100.00 to House'
           expect(f.goal).to eq goal
@@ -395,6 +396,7 @@ RSpec.describe Transfers::Handlers::InternalBook do
           expect(t.transfer).to eq g_to_g
           expect(t.code).to eq 'book'
           expect(t.account).to eq account
+          expect(f.owner).to eq g_to_g.creator
           expect(t.name).to eq 'moved $100.00 to House'
           expect(t.description).to eq 'moved $100.00 to House'
           expect(t.goal).to eq goal2
@@ -415,6 +417,7 @@ RSpec.describe Transfers::Handlers::InternalBook do
           expect(f.transfer).to eq a_to_g
           expect(f.code).to eq 'book'
           expect(f.account).to eq account
+          expect(f.owner).to eq a_to_g.creator
           expect(f.name).to eq 'moved $100.00 to Cave'
           expect(f.description).to eq 'moved $100.00 to Cave'
           expect(f.goal).to eq nil
@@ -425,6 +428,7 @@ RSpec.describe Transfers::Handlers::InternalBook do
           expect(t.transfer).to eq a_to_g
           expect(t.code).to eq 'book'
           expect(t.account).to eq account
+          expect(f.owner).to eq a_to_g.creator
           expect(t.name).to eq 'moved $100.00 to Cave'
           expect(t.description).to eq 'moved $100.00 to Cave'
           expect(t.goal).to eq goal
@@ -445,6 +449,7 @@ RSpec.describe Transfers::Handlers::InternalBook do
           expect(f.transfer).to eq g_to_a
           expect(f.code).to eq 'book'
           expect(f.account).to eq account
+          expect(f.owner).to eq g_to_a.creator
           expect(f.name).to eq 'moved $100.00 to Available to Spend'
           expect(f.description).to eq 'moved $100.00 to Available to Spend'
           expect(f.goal).to eq goal
@@ -455,6 +460,7 @@ RSpec.describe Transfers::Handlers::InternalBook do
           expect(t.transfer).to eq g_to_a
           expect(t.code).to eq 'book'
           expect(t.account).to eq account
+          expect(f.owner).to eq g_to_a.creator
           expect(t.name).to eq 'moved $100.00 to Available to Spend'
           expect(t.description).to eq 'moved $100.00 to Available to Spend'
           expect(t.goal).to eq nil
