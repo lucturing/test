@@ -19,6 +19,10 @@ module Mutations
                ID,
                required: false,
                description: 'The id of the conversation that requested closure'
+      argument :initiated_by,
+               String,
+               required: false,
+               description: 'The party that requested the closure'
 
       field :account, Types::AdminAccountType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -27,7 +31,8 @@ module Mutations
         id:,
         possible_close_date: nil,
         closure_reason:,
-        conversation_id: nil
+        conversation_id: nil,
+        initiated_by: nil
       )
         unless current_admin
           return(
@@ -43,7 +48,8 @@ module Mutations
           params: {
             id: id,
             possible_close_date: possible_close_date,
-            closure_reason: closure_reason
+            closure_reason: closure_reason,
+            initiated_by: initiated_by
           },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
@@ -101,7 +107,8 @@ module Mutations
           )
           .mark_pending_closure(
             possible_close_date: possible_close_date,
-            closure_reason: closure_reason
+            closure_reason: closure_reason,
+            initiated_by: initiated_by
           )
 
         OpenStruct.new(account: account.reload, errors: [])

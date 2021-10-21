@@ -16,7 +16,7 @@ module Accounts
         close_requester: by,
         close_requested_at: Time.now.utc,
         possible_close_date: possible_close_date,
-        closure_reason: closure_reason
+        closure_reason: closure_reason,
         closure_initiated_by: initiated_by
       )
       archive_transfers_and_bills if account.bank_client == 'fbo'
