@@ -73,6 +73,32 @@ module Accounts
         .map { |bp| bp.mark_canceled(canceler: bp.creator) }
     end
 
+    def request_closure_from_tp
+      names = account.users.map(&:full_name)
+      emails = account.users.map(&:email)
+      subject =
+        "#{names} | Jarvis Conversation #{conversation&.id} | Account Close Request"
+
+      body =
+        "Request: Zero Balance Account Closure
+        \nNames on account: #{names}
+        \nEmails on account: #{emails}
+        \nAccount number: #{account.account_number}
+        #{account.tp_id}
+        "
+
+      email =
+        CxEmail.create(
+          to: CxEmail::TREASURY_CX_TO,
+          from: CxEmail::DEFAULT_FROM,
+          subject: subject,
+          content: body,
+          conversation_id: conversation&.id,
+          sender: current_admin,
+          direction: 'outbound'
+        )
+    end
+
     def reverse_closure
       account.update(
         close_requester: nil,
