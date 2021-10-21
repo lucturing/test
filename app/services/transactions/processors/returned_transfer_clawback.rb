@@ -22,7 +22,7 @@ module Transactions
         return false unless matched_transfer
 
         tx
-          .update(transfer_id: matched_transfer)
+          .update(transfer_id: matched_transfer&.id)
           .tap do |success|
             if success
               Fraud::SubmitTransactionJob.perform_later(
