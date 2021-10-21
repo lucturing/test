@@ -92,7 +92,7 @@ module Transfers
           create_disbursements
           schedule_risk_assessment if obj.ach_pull?
           handle_processing if obj.internal_book? && process_now
-          notify_slack_if_wire
+          send_wire_notifications if obj.wire?
 
           if from_type == 'Counterparty'
             if to_type == 'Account'
@@ -114,8 +114,10 @@ module Transfers
       obj
     end
 
-    def notify_slack_if_wire
+    def send_wire_notifications
       return unless provider == 'wire'
+
+      Mailers::WireCreatedMailerJob.perform_later(transfer: obj)
 
       SlackNotifier.send(
         "User ##{user.id} has just created a wire on Account ##{@obj.account.id} https://jarvis.askzeta.com/wires/show?id=#{
