@@ -8,25 +8,21 @@ module Mailers
       @event = event
       raise SafeJobRetryError unless transfer.present?
 
-      transfer
-        .account
-        .users
-        .each do |user|
-          begin
-            record_send!(user)
-            WireMailer.send(event, user: user, transfer: transfer).deliver
-          rescue ActiveRecord::RecordNotUnique
-            # already sent, ignore
-            next
-          end
-        end
+      return false unless transfer.wire?
+
+      record_send!
+      WireMailer.send(event, user: transfer.creator, transfer: transfer).deliver
+    rescue ActiveRecord::RecordNotUnique
+      # already sent, ignore
+      nil
     end
 
-    def record_send!(user)
+    def record_send!
       IdempotencyKey.create(
-        key: "#{self.class.name}.#{user.id}.#{transfer.id}.#{event}",
+        key:
+          "#{self.class.name}.#{transfer.creator_id}.#{transfer.id}.#{event}",
         location: self.class.name,
-        user_id: user.id
+        user_id: transfer.creator_id
       )
     end
   end

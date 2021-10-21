@@ -127,7 +127,14 @@ class Tran < ApplicationRecord
   scope :unprocessed, -> { where(processed_notifications_at: nil) }
   scope :not_microdeposit,
         -> { where('amount_in_cents > ?', MICRODEPOSIT_THRESHOLD) }
-
+  scope :from_wire,
+        -> {
+          joins(:transfer).where(
+            transfer: {
+              provider: Transferrable::WIRE_KEY
+            }
+          )
+        }
   scope :for_withdrawal_transfers,
         lambda {
           debit.joins(:transfer).where(transfer: { to_type: 'Counterparty' })

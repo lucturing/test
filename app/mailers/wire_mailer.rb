@@ -6,12 +6,14 @@ class WireMailer < ApplicationMailer
     @transfer = transfer
     @cta_url = show_transfer_url(transfer)
     headers['X-MC-Tags'] = 'wire-created'
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: self.class.name,
-      mailer: __callee__
-    )
+    if user.is_a? User
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: __callee__
+      )
+    end
     mail(
       to: user.delivery_email,
       from: 'Zeta Concierge <vip@askzeta.com>',
@@ -24,16 +26,18 @@ class WireMailer < ApplicationMailer
     @transfer = transfer
     @cta_url = show_transfer_url(transfer)
     headers['X-MC-Tags'] = 'wire-processed'
-    EmailLog.create(
-      user: user,
-      email: user.email,
-      mailer_class: self.class.name,
-      mailer: __callee__
-    )
+    if user.is_a? User
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: __callee__
+      )
+    end
     mail(
       to: user.delivery_email,
       from: 'Zeta Concierge <vip@askzeta.com>',
-      subject: 'LOOK MA A WIRE IS PROCESSED'
+      subject: 'Your wire is on the way'
     )
   end
 end

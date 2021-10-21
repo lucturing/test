@@ -117,7 +117,10 @@ module Transfers
     def send_wire_notifications
       return unless provider == 'wire'
 
-      Mailers::WireCreatedMailerJob.perform_later(transfer: obj)
+      Mailers::WireMailerJob.perform_later(
+        transfer_id: obj.id,
+        event: :wire_created
+      )
 
       SlackNotifier.send(
         "User ##{user.id} has just created a wire on Account ##{@obj.account.id} https://jarvis.askzeta.com/wires/show?id=#{

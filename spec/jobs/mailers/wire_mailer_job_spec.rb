@@ -20,21 +20,13 @@ RSpec.describe Mailers::WireMailerJob, type: :job do
   context 'wire creation' do
     let(:event) { :wire_created }
 
-    it 'delivers the right email to all account users' do
-      expect { perform }.to change { EmailLog.count }.by(2)
-      expect(EmailLog.last(2)).to contain_exactly(
-        an_object_having_attributes(
-          user: user,
-          email: user.email,
-          mailer_class: WireMailer.name,
-          mailer: 'wire_created'
-        ),
-        an_object_having_attributes(
-          user: user.partner,
-          email: user.partner.email,
-          mailer_class: WireMailer.name,
-          mailer: 'wire_created'
-        )
+    it 'delivers the right email to wire creator' do
+      expect { perform }.to change { EmailLog.count }.by(1)
+      expect(EmailLog.last).to have_attributes(
+        user: user,
+        email: user.email,
+        mailer_class: WireMailer.name,
+        mailer: 'wire_created'
       )
     end
     it 'does not deliver the same email twice' do
@@ -43,28 +35,20 @@ RSpec.describe Mailers::WireMailerJob, type: :job do
         perform
         perform
         perform
-      }.to change { EmailLog.count }.by(2)
+      }.to change { EmailLog.count }.by(1)
     end
   end
 
   context 'wire processed' do
     let(:event) { :wire_processed }
 
-    it 'delivers the right email to all account users' do
-      expect { perform }.to change { EmailLog.count }.by(2)
-      expect(EmailLog.last(2)).to contain_exactly(
-        an_object_having_attributes(
-          user: user,
-          email: user.email,
-          mailer_class: WireMailer.name,
-          mailer: 'wire_processed'
-        ),
-        an_object_having_attributes(
-          user: user.partner,
-          email: user.partner.email,
-          mailer_class: WireMailer.name,
-          mailer: 'wire_processed'
-        )
+    it 'delivers the right email to wire creator' do
+      expect { perform }.to change { EmailLog.count }.by(1)
+      expect(EmailLog.last).to have_attributes(
+        user: user,
+        email: user.email,
+        mailer_class: WireMailer.name,
+        mailer: 'wire_processed'
       )
     end
     it 'does not deliver the same email twice' do
@@ -73,7 +57,7 @@ RSpec.describe Mailers::WireMailerJob, type: :job do
         perform
         perform
         perform
-      }.to change { EmailLog.count }.by(2)
+      }.to change { EmailLog.count }.by(1)
     end
   end
 

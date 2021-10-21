@@ -278,6 +278,25 @@ class Admin::MailController < AdminController
               ]
             )
         )
+      elsif params[:t].in?(%w[wire_created wire_processed])
+        WireMailer.send(
+          params[:t],
+          user:
+            OpenStruct.new(
+              email: 'admin@askzeta.com',
+              first_name: 'Party Parrot'
+            ),
+          transfer:
+            OpenStruct.new(
+              id: 1,
+              account: OpenStruct.new(mask: 1234),
+              notes: 'Buy me a pony',
+              amount_in_cents: 123_00,
+              to: OpenStruct.new(nickname: 'Mom'),
+              from: OpenStruct.new(nickname: 'Available to Spend'),
+              processed_at: Date.current
+            )
+        )
       else
         OpenStruct.new(body: '')
       end

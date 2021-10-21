@@ -2,12 +2,24 @@ container{style="background-color: #F8F8F8;"}
   = render partial: 'mailer_shared/logo_header'
   row
     columns
+      p Hi #{@user.first_name},
+      br
+      br
+      p Your wire was approved and is on the way. The receiving bank may have its own review process, which could delay delivery.
+      br
       p
-        ' Hi #{@user.first_name},
-        br
-        br
-        ' A wire transfer has been processed wow so cool'
-      pre #{JSON.pretty_generate(@transfer.attributes)}
+        span{style="font-weight:500;"} Amount:
+        span< #{cents_to_dollars_string @transfer.amount_in_cents}
+      p
+        span{style="font-weight:500;"} From:
+        span< #{@transfer.from.nickname}
+      p
+        span{style="font-weight:500;"} To:
+        span< #{@transfer.to.nickname}
+      p
+        span{style="font-weight:500;"} Wire sent on:
+        span< #{@transfer.processed_at&.strftime('%m/%d/%Y')}        
+      p To view your account balance, log in by clicking below.
 
       spacer{size="16"}
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Wire"}
