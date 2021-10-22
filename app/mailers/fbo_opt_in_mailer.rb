@@ -216,13 +216,15 @@ class FboOptInMailer < ApplicationMailer
 
   def account_closure_non_opted_in(user:)
     @user = user
-
     if user.persisted? && user.is_a?(User)
+      if user.email_logs.where(mailer: 'account_closure_non_opted_in').exists?
+        return
+      end
       EmailLog.create(
         user: user,
         email: user.email,
         mailer_class: self.class.name,
-        mailer: 'last_chance'
+        mailer: 'account_closure_non_opted_in'
       )
     end
     headers['X-MC-Tags'] = "fbo_#{__callee__}"
@@ -237,11 +239,17 @@ class FboOptInMailer < ApplicationMailer
     @user = user
 
     if user.persisted? && user.is_a?(User)
+      if user
+           .email_logs
+           .where(mailer: 'account_closure_opted_in_not_migrated')
+           .exists?
+        return
+      end
       EmailLog.create(
         user: user,
         email: user.email,
         mailer_class: self.class.name,
-        mailer: 'last_chance'
+        mailer: 'account_closure_opted_in_not_migrated'
       )
     end
     headers['X-MC-Tags'] = "fbo_#{__callee__}"
@@ -256,11 +264,17 @@ class FboOptInMailer < ApplicationMailer
     @user = user
 
     if user.persisted? && user.is_a?(User)
+      if user
+           .email_logs
+           .where(mailer: 'account_closure_migration_complete')
+           .exists?
+        return
+      end
       EmailLog.create(
         user: user,
         email: user.email,
         mailer_class: self.class.name,
-        mailer: 'last_chance'
+        mailer: 'account_closure_migration_complete'
       )
     end
     headers['X-MC-Tags'] = "fbo_#{__callee__}"

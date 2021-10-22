@@ -5,7 +5,6 @@ container{style="background-color: #F8F8F8;"}
       spacer{size="16"}
       p Hi there #{@user.first_name},
       br
-      br
       p 
         | Thank you very much for migrating over to your new upgraded account! This is just a reminder that your old account will close on
         span{style="font-weight:500;"} 10/31/2021.
