@@ -1,7 +1,12 @@
 module FboMigration
   class Comms
     def send_close_warnings
-      Account.miser.not_closed.map { |account| account.users.map { |user| } }
+      Account
+        .miser
+        .not_closed
+        .map do |account|
+          account.users.map { |user| send_warning_for_user(user) }
+        end
     end
 
     def send_warning_for_user(user)
