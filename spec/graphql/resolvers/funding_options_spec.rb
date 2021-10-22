@@ -35,14 +35,6 @@ describe Resolvers::FundingOptions do
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
-  before do
-    Accounts::OwnerAssigner.new(
-      account: other_account,
-      user: user,
-      async_owner_sync: true
-    ).process
-  end
-
   context 'user is not signed in' do
     let(:ctx) { { current_user: nil } }
 
@@ -75,7 +67,7 @@ describe Resolvers::FundingOptions do
       expect(result).to eq OpenStruct.new(
            accounts: [account],
            counterparties: [counterparty],
-           goals: [goal, other_goal],
+           goals: [goal],
            teams: [team],
            errors: []
          )

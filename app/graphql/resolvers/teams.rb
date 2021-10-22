@@ -5,7 +5,7 @@ module Resolvers
     def resolve
       return Team.none unless current_user
 
-      current_user.teams.order(:id)
+      current_user.teams.active.order(:id)
     end
   end
 end
