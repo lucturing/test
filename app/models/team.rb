@@ -26,7 +26,9 @@ class Team < ApplicationRecord
   include Migratable
 
   attribute :group_type, :string, default: 'couple'
+
   belongs_to :creator, class_name: 'User', foreign_key: :creator_id
+  belongs_to :archiver, polymorphic: true, optional: true
 
   has_many :account_teams, dependent: :destroy
   has_many :accounts, through: :account_teams
