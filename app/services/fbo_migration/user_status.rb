@@ -1,4 +1,4 @@
-class FboMigration
+module FboMigration
   class UserStatus
     attr_reader :user
 
@@ -33,6 +33,7 @@ class FboMigration
     end
 
     def status
+      return 'skipped' unless user.accounts.miser.present?
       if user.id.in?(user_ids_who_need_to_retain_access) ||
            user.partner.id.in?(user_ids_who_need_to_retain_access)
         'skipped'
