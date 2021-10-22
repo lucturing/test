@@ -17,7 +17,7 @@ class WireMailer < ApplicationMailer
     mail(
       to: user.delivery_email,
       from: 'Zeta Concierge <vip@askzeta.com>',
-      subject: 'LOOK MA A WIRE IS CREATED'
+      subject: 'Your wire is under review'
     )
   end
 

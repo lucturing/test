@@ -11,7 +11,8 @@ module Mailers
       return false unless transfer.wire?
 
       record_send!
-      WireMailer.send(event, user: transfer.creator, transfer: transfer).deliver
+      WireMailer.send(event, user: transfer.creator, transfer: transfer)
+        .deliver_now
     rescue ActiveRecord::RecordNotUnique
       # already sent, ignore
       nil
