@@ -217,7 +217,8 @@ class FboOptInMailer < ApplicationMailer
   def account_closure_non_opted_in(user:)
     @user = user
     if user.persisted? && user.is_a?(User)
-      if user.email_logs.where(mailer: 'account_closure_non_opted_in').exists?
+      if EmailLog.where(user: user, mailer: 'account_closure_non_opted_in')
+           .exists?
         return
       end
       EmailLog.create(
@@ -240,10 +241,10 @@ class FboOptInMailer < ApplicationMailer
     @user = user
 
     if user.persisted? && user.is_a?(User)
-      if user
-           .email_logs
-           .where(mailer: 'account_closure_opted_in_not_migrated')
-           .exists?
+      if EmailLog.where(
+           user: user,
+           mailer: 'account_closure_opted_in_not_migrated'
+         ).exists?
         return
       end
       EmailLog.create(
@@ -265,10 +266,10 @@ class FboOptInMailer < ApplicationMailer
     @user = user
 
     if user.persisted? && user.is_a?(User)
-      if user
-           .email_logs
-           .where(mailer: 'account_closure_migration_complete')
-           .exists?
+      if EmailLog.where(
+           user: user,
+           mailer: 'account_closure_migration_complete'
+         ).exists?
         return
       end
       EmailLog.create(
