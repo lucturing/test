@@ -10,14 +10,15 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
       creator: user,
       to: account,
       amount_in_cents: 50_000,
-      tp_id: 'ach_123'
+      tp_id: 'ach_123',
+      limit_type: 'ach_debit'
     )
   end
 
   let(:subject) { described_class.new(xfer: transfer) }
 
   let(:account_locked_event) do
-    ActivityEvent.where(event: Activity::Users::AccountLocked::EVENT)
+    user.activity_events.find_by(event: Activity::Users::AccountLocked::EVENT)
   end
 
   describe '#new' do
@@ -34,26 +35,16 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
     end
 
     it 'does nothing if the account is already hard locked' do
+      transfer.update(tp_error: 'R01')
       account.update(lock_type: 'hard')
       expect(subject).to_not receive(:first_xfer_failed?)
-      subject.process
-    end
-
-    it 'continues if the account is already soft locked' do
-      transfer.update(tp_error: 'R01', status: 'returned')
-      account.update(lock_type: 'soft')
-      expect(subject).to receive(:first_xfer_failed?)
       subject.process
     end
 
     it 'exits gracefully if the account is miser' do
       account.update(bank_client: 'miser')
       subject.process
-      expect(
-        user.activity_events.find_by(
-          event: Activity::Users::AccountLocked::EVENT
-        )
-      ).to be_nil
+      expect(account_locked_event).to be_nil
     end
 
     context 'it calls the accounts locker service' do
@@ -61,6 +52,13 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
         allow_any_instance_of(CxEmail).to receive(:deliver).and_return true
         allow_any_instance_of(CanaryMailer).to receive(:notify).and_return true
       end
+
+      it 'continues if the account is already soft locked' do
+        transfer.update(tp_error: 'R01')
+        account.update(lock_type: 'soft')
+        expect(subject.process).to eq account_locked_event
+      end
+
       it 'when the first transfer is returned with a corresponding r-code' do
         transfer.update(tp_error: 'R01', status: 'returned')
         expect(subject.process).to eq account_locked_event
