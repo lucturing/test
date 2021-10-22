@@ -33,7 +33,9 @@ module FboMigration
     end
 
     def status
-      return 'skipped' unless user.accounts.miser.present?
+      unless user.accounts.miser.present? && user.partner.present?
+        return 'skipped'
+      end
       if user.id.in?(user_ids_who_need_to_retain_access) ||
            user.partner.id.in?(user_ids_who_need_to_retain_access)
         'skipped'
