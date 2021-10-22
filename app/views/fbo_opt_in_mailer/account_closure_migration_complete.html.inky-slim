@@ -7,7 +7,7 @@ container{style="background-color: #F8F8F8;"}
       br
       p 
         | Thank you very much for migrating over to your new upgraded account! This is just a reminder that your old account will close on
-        span{style="font-weight:500;"} 10/31/2021.
+        span{style="font-weight:500;"}  10/31/2021.
       p If you have any questions or concerns, simply respond to this email or reach out to your concierge via the app!
       br
       spacer{size="16"}

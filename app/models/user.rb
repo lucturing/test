@@ -351,7 +351,7 @@ class User < ApplicationRecord
   end
 
   def delivery_email
-    if ENV['SERVER_ENV'] == 'production' || team_member?
+    if ENV['SERVER_ENV'] == 'production'
       email
     else
       "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"

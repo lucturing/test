@@ -230,8 +230,9 @@ class FboOptInMailer < ApplicationMailer
     headers['X-MC-Tags'] = "fbo_#{__callee__}"
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'Opt in before your Zeta Joint Cards account closes on 10/31/21'
+      from: 'Team Zeta <vip@askzeta.com>',
+      subject:
+        'Opt in before your Zeta Joint Cards account closes on 10/31/2021'
     )
   end
 
@@ -255,8 +256,8 @@ class FboOptInMailer < ApplicationMailer
     headers['X-MC-Tags'] = "fbo_#{__callee__}"
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'Your Old Zeta Joint Cards account will close on 10/31/21'
+      from: 'Team Zeta <vip@askzeta.com>',
+      subject: 'Your Old Zeta Joint Cards account will close on 10/31/2021'
     )
   end
 
@@ -280,8 +281,8 @@ class FboOptInMailer < ApplicationMailer
     headers['X-MC-Tags'] = "fbo_#{__callee__}"
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'Your Old Zeta Joint Cards account will close on 10/31/21'
+      from: 'Team Zeta <vip@askzeta.com>',
+      subject: 'Your Old Zeta Joint Cards account will close on 10/31/2021'
     )
   end
 end

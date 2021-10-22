@@ -246,11 +246,11 @@ class Admin::MailController < AdminController
           user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Fabio')
         )
       elsif params[:t] == 'account_closure_non_opted_in'
-        FboOptInMailer.account_closure_opted_in_not_migrated(
+        FboOptInMailer.account_closure_non_opted_in(
           user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Slowbo')
         )
       elsif params[:t] == 'account_closure_opted_in_not_migrated'
-        FboOptInMailer.account_closure_non_opted_in(
+        FboOptInMailer.account_closure_opted_in_not_migrated(
           user: OpenStruct.new(email: 'admin@askzeta.com', first_name: 'Slowbo')
         )
       elsif params[:t] == 'account_closure_migration_complete'
