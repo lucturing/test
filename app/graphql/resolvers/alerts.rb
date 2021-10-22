@@ -6,7 +6,7 @@ module Resolvers
 
     def resolve(team_id: nil)
       return Alert.none unless current_user
-      team = current_user.teams.find_by(id: team_id)
+      team = current_user.teams.active.find_by(id: team_id)
 
       ::AlertsPresenter.new(
         user: current_user,

@@ -15,14 +15,6 @@ describe Subscriptions::FundingOptions do
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
-  before do
-    Accounts::OwnerAssigner.new(
-      account: other_account,
-      user: user,
-      async_owner_sync: true
-    ).process
-  end
-
   describe '.subscribe' do
     context 'with an authenticated user' do
       let(:ctx) { { current_user: user } }
