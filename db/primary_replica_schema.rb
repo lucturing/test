@@ -130,6 +130,7 @@ ActiveRecord::Schema.define(version: 2021_10_22_180716) do
     t.text "enabled_bank_features", default: [], null: false, array: true
     t.datetime "zeta_locked_at"
     t.string "lock_type"
+    t.string "closure_initiated_by"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -1731,8 +1732,6 @@ ActiveRecord::Schema.define(version: 2021_10_22_180716) do
     t.string "extended_timestamp"
     t.text "related_transfer_ids", default: [], null: false, array: true
     t.integer "card_event_id"
-    t.bigint "owner_id"
-    t.string "recurring_transfer_frequency"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
@@ -1746,7 +1745,6 @@ ActiveRecord::Schema.define(version: 2021_10_22_180716) do
     t.index ["external_trace_id"], name: "index_trans_on_external_trace_id", unique: true
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
-    t.index ["owner_id"], name: "index_trans_on_owner_id"
     t.index ["parent_id"], name: "index_trans_on_parent_id"
     t.index ["pending"], name: "index_trans_on_pending"
     t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"
