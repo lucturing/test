@@ -35,7 +35,7 @@ RSpec.describe Fraud::SubmitOnboardingDataJob, type: :job do
   end
 
   it 'exits if user has no SSN token' do
-    user.profile.update!(ssn_token: nil)
+    user.profile.update_columns(ssn_token: nil)
     expect(Fraud::SubmitOnboardingData).to_not receive(:new)
 
     perform

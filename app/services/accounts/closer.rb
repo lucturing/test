@@ -51,7 +51,7 @@ module Accounts
     def archive_transfers_and_bills
       RecurringTransfer
         .active
-        .where(creator_id: account.user_ids)
+        .where(account: account)
         .map do |rt|
           RecurringTransfers::Destroyer.new(
             recurring_transfer: rt,
@@ -60,7 +60,7 @@ module Accounts
         end
       Transfer
         .unprocessed
-        .where(creator_id: account.user_ids)
+        .where(account: account)
         .map { |xfer| xfer.cancel!(by_user: true) }
       Bill
         .where(account: account)
@@ -70,8 +70,26 @@ module Accounts
         end
       BillPayment
         .where('send_date >= ?', Date.current)
-        .where(creator_id: account.user_ids)
+        .where(account: account)
         .map { |bp| bp.mark_canceled(canceler: bp.creator) }
+
+      account.update(closed_at: Time.current, closer: by)
+      unless account.team.archived_at
+        account.team&.update(archived_at: Time.current, archiver: by)
+      end
+      initial_user = account.users.order(:created_at).first
+      if initial_user
+        Analytics::Branch.track_custom(
+          global_id: initial_user.global_id,
+          event: 'Closed_Account',
+          ip:
+            initial_user
+              .analytics_events
+              .where.not(ip_address: nil)
+              .last
+              &.ip_address
+        )
+      end
     end
 
     def request_closure_from_tp

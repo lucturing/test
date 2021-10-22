@@ -49,6 +49,7 @@ module Transfers
           to: CxEmail::INTERNAL_TEAM
         )
 
+        lock_account
         SystemLog.create(
           context: 'warn',
           event: 'account_auto_locked',
@@ -59,7 +60,6 @@ module Transfers
           },
           object: account
         )
-        lock_account
       end
 
       def first_xfer_failed?

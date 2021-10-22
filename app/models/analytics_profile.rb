@@ -24,7 +24,7 @@ class AnalyticsProfile < ApplicationRecord
   after_create :sync_async
 
   def sync
-    Analytics::Mixpanel.new(profile: self).sync if sync_target == 'mixpanel'
+    return true
   end
 
   def sync_async

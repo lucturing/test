@@ -8,10 +8,11 @@ module FboMigration
       class ApplicationSubmitFailed < StandardError
       end
 
-      attr_reader :errors, :account_application
+      attr_reader :errors, :account_application, :override_app_ikey
 
-      def initialize(miser_account:)
+      def initialize(miser_account:, override_app_ikey: false)
         @miser_account = miser_account
+        @override_app_ikey = override_app_ikey
         @users = miser_account.users
         @errors = []
         @person_applications = []
@@ -142,7 +143,8 @@ module FboMigration
             partner_application: person_applications.last,
             team_id: fbo_team.id,
             skip_notifications: true,
-            automatically_issue_cards: true
+            automatically_issue_cards: true,
+            override_ikey: override_app_ikey
           )
       end
 
