@@ -47,7 +47,8 @@ module Accounts
         .where(account: account)
         .map { |bp| bp.mark_canceled(canceler: bp.creator) }
 
-      account.update(closed_at: Time.now.utc, closer: by)
+      account.update(closed_at: Time.current, closer: by)
+      account.team&.update(archived_at: Time.current, archiver: by)
       initial_user = account.users.order(:created_at).first
       if initial_user
         Analytics::Branch.track_custom(
