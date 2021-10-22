@@ -72,12 +72,10 @@ module FboMigration
     end
 
     def application_rejected?
-      !new_account_open? &&
-        !user
-          .account_applications
-          .where(bank_client: 'fbo')
-          .pluck(:status)
-          .include?('approved')
+      return false if new_account_open?
+      apps = user.account_applications.where(bank_client: 'fbo')
+      return false if apps.empty?
+      apps.pluck(:status).include?('approved')
     end
 
     def new_account_open?
