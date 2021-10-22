@@ -92,7 +92,7 @@ module Transfers
           create_disbursements
           schedule_risk_assessment if obj.ach_pull?
           handle_processing if obj.internal_book? && process_now
-          send_wire_notifications if obj.wire?
+          send_wire_notifications
 
           if from_type == 'Counterparty'
             if to_type == 'Account'
