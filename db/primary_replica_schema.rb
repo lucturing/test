@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_22_180716) do
+ActiveRecord::Schema.define(version: 2021_10_15_154708) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -130,7 +130,6 @@ ActiveRecord::Schema.define(version: 2021_10_22_180716) do
     t.text "enabled_bank_features", default: [], null: false, array: true
     t.datetime "zeta_locked_at"
     t.string "lock_type"
-    t.string "closure_initiated_by"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -1647,10 +1646,6 @@ ActiveRecord::Schema.define(version: 2021_10_22_180716) do
     t.boolean "feature_limited", default: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.datetime "archived_at"
-    t.integer "archiver_id"
-    t.string "archiver_type"
-    t.index ["archived_at"], name: "index_teams_on_archived_at"
     t.index ["creator_id"], name: "index_teams_on_creator_id"
   end
 
