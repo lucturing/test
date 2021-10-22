@@ -13,7 +13,6 @@ module Transfers
              :to_type,
              :amount_in_cents,
              :service,
-             :provider,
              :process_on,
              :process_now,
              to: :data
@@ -92,7 +91,7 @@ module Transfers
           create_disbursements
           schedule_risk_assessment if obj.ach_pull?
           handle_processing if obj.internal_book? && process_now
-          send_wire_notifications
+          send_wire_notifications if obj.wire?
 
           if from_type == 'Counterparty'
             if to_type == 'Account'
@@ -115,8 +114,6 @@ module Transfers
     end
 
     def send_wire_notifications
-      return unless provider == 'wire'
-
       Mailers::WireMailerJob.perform_later(
         transfer_id: obj.id,
         event: :wire_created
