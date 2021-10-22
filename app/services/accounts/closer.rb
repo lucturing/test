@@ -12,6 +12,7 @@ module Accounts
       closure_reason:,
       initiated_by: nil
     )
+      return true if account.close_requested_at?
       account.update(
         close_requester: by,
         close_requested_at: Time.now.utc,
