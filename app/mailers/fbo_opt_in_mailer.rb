@@ -217,7 +217,8 @@ class FboOptInMailer < ApplicationMailer
   def account_closure_non_opted_in(user:)
     @user = user
     if user.persisted? && user.is_a?(User)
-      if user.email_logs.where(mailer: 'account_closure_non_opted_in').exists?
+      if EmailLog.where(user: user, mailer: 'account_closure_non_opted_in')
+           .exists?
         return
       end
       EmailLog.create(
@@ -230,8 +231,9 @@ class FboOptInMailer < ApplicationMailer
     headers['X-MC-Tags'] = "fbo_#{__callee__}"
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'Opt in before your Zeta Joint Cards account closes on 10/31/21'
+      from: 'Team Zeta <vip@askzeta.com>',
+      subject:
+        'Opt in before your Zeta Joint Cards account closes on 10/31/2021'
     )
   end
 
@@ -239,10 +241,10 @@ class FboOptInMailer < ApplicationMailer
     @user = user
 
     if user.persisted? && user.is_a?(User)
-      if user
-           .email_logs
-           .where(mailer: 'account_closure_opted_in_not_migrated')
-           .exists?
+      if EmailLog.where(
+           user: user,
+           mailer: 'account_closure_opted_in_not_migrated'
+         ).exists?
         return
       end
       EmailLog.create(
@@ -255,8 +257,8 @@ class FboOptInMailer < ApplicationMailer
     headers['X-MC-Tags'] = "fbo_#{__callee__}"
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'Your Old Zeta Joint Cards account will close on 10/31/21'
+      from: 'Team Zeta <vip@askzeta.com>',
+      subject: 'Your Old Zeta Joint Cards account will close on 10/31/2021'
     )
   end
 
@@ -264,10 +266,10 @@ class FboOptInMailer < ApplicationMailer
     @user = user
 
     if user.persisted? && user.is_a?(User)
-      if user
-           .email_logs
-           .where(mailer: 'account_closure_migration_complete')
-           .exists?
+      if EmailLog.where(
+           user: user,
+           mailer: 'account_closure_migration_complete'
+         ).exists?
         return
       end
       EmailLog.create(
@@ -280,8 +282,8 @@ class FboOptInMailer < ApplicationMailer
     headers['X-MC-Tags'] = "fbo_#{__callee__}"
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
-      subject: 'Your Old Zeta Joint Cards account will close on 10/31/21'
+      from: 'Team Zeta <vip@askzeta.com>',
+      subject: 'Your Old Zeta Joint Cards account will close on 10/31/2021'
     )
   end
 end

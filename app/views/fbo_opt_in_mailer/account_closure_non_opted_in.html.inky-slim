@@ -6,9 +6,12 @@ container{style="background-color: #F8F8F8;"}
       p Hi there #{@user.first_name},
       br
       p 
-        | As you may have seen, there are about to be a few changes on Zeta Joint Cards. Based on user feedback, we are upgrading your account and require 
-        span{style="font-weight:500;"} both you and your partner to opt in if you wish to keep using Zeta Joint Cards. 
-        | #{link_to 'If you both do not log on separately', 'https://card.askzeta.com/overview'} and opt in, your account will be closed on 10/31/2021.
+        | As you may have seen, there are about to be a few changes on Zeta Joint Cards. We are upgrading our accounts.
+        span{style="font-weight:500;"}
+          '  Both you and your partner must opt-in if you wish to keep using Zeta Joint Cards. 
+        br
+        br
+        | You and your partner must log on separately and opt-in before your account closes on 10/31/2021.
       br
       p If you have any questions or concerns, simply respond to this email or reach out to your concierge via the app!
       br
