@@ -82,6 +82,13 @@ class BillPayment < ApplicationRecord
   after_commit :instrument_save
 
   class << self
+    def cull_extended_unpaid
+      all
+        .where(tp_status: [nil, 'pending'])
+        .where('due_date <= ?', 4.months.ago)
+        .update_all(tp_status: 'canceled')
+    end
+
     def enqueue_eligible_for_update
       all
         .where(
@@ -153,7 +160,6 @@ class BillPayment < ApplicationRecord
   end
 
   def derived_send_date(d)
-    # return Date.current unless d
     return d unless bill_counterparty
     if bill_counterparty.payment_method == 'ach'
       d - ACH_BUFFER_DAYS.days

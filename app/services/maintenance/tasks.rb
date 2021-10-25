@@ -79,42 +79,59 @@ module Maintenance
 
     # When updating, please update https://docs.google.com/document/d/19q53LHu4mtrN-kWd90zuvpozVMyV9teh3WkmQP_1FqA/edit#
     def run_daily
-      Alerter::ExpireJob.perform_later
-      Cards::UsageReminderJob.perform_later
-      Cards::SentReminderJob.perform_later
-      AccountApplications::ReminderJob.perform_later
-      Accounts::StatementSyncJob.perform_later
-      Accounts::AccountCloseWarningJob.perform_later
-      Counterparties::ManualVerificationReminderJob.perform_later
-      Conversations::StatusUpdaterJob.perform_later
       if Time.now.utc.month == 1 && Time.now.utc.day == 1
         Holidays::NewYearsJob.perform_later
       end
       if Time.now.utc.month == 2 && Time.now.utc.day == 14
         Holidays::ValentinesDayJob.perform_later
       end
+
+      Alerter::ExpireJob.perform_later
+
+      Banks::FeatureGateUpdaterJob.perform_later
+
+      Cards::UsageReminderJob.perform_later
+      Cards::SentReminderJob.perform_later
+
+      AccountApplications::ReminderJob.perform_later
+
+      Accounts::StatementSyncJob.perform_later
+      Accounts::AccountCloseWarningJob.perform_later
+      Accounts::FundAccountJob.perform_later
+      Accounts::RiskUpdaterJob.perform_later
+
+      Counterparties::ManualVerificationReminderJob.perform_later
+      Counterparties::PlaidBalanceUpdaterJob.perform_later
+
+      Conversations::StatusUpdaterJob.perform_later
+
       Users::BirthdayJob.perform_later
+      Users::DirectDepositReminderJob.perform_later
+      Users::FboDirectDepositReminderJob.perform_later
+
       Categories::FrequentlyUsedUpdaterJob.perform_later
       System::MetricsNotifierJob.perform_later
 
       # DataSync::PreprodSyncJob.perform_later if ENV['SERVER_ENV'] == 'preprod'
       ExternalAccounts::UpdateJob.perform_later
+
       BillPayments::UpdaterJob.perform_later
       BillPayments::ProcessorJob.perform_later
+      BillPayments::CullJob.perform_later
+
       PendingDisbursements::ApplyJob.perform_later
+
       Transactions::HoldReleaserJob.perform_later
-      Counterparties::PlaidBalanceUpdaterJob.perform_later
+
+      Transfers::DepositNotifierJob.perform_later
+
       Reports::DailyToplineJob.perform_later
       Reports::MonthlyFeeJob.perform_later if p_time.day == FEE_REPORT_DAY
-      Users::DirectDepositReminderJob.perform_later
-      Users::FboDirectDepositReminderJob.perform_later
-      Transfers::DepositNotifierJob.perform_later
-      Accounts::FundAccountJob.perform_later
-      Banks::FeatureGateUpdaterJob.perform_later
+
       if ENV.fetch('AUTOCREATE_FBO_ACCOUNTS_FOR_OPT_IN', false) == 'true'
         FboMigration::AccountCreatorJob.perform_later
       end
-      Accounts::RiskUpdaterJob.perform_later
+
       if ENV['SARDINE_COUNTERPARTY_SYNC_ENABLED'] == 'true'
         Fraud::CounterpartySyncJob.perform_later
       end
@@ -122,6 +139,7 @@ module Maintenance
         Fraud::SubmitOnboardingDataJob.perform_later
       end
       Fraud::ScreeningSyncJob.perform_later
+
       canary_daily
       true
     end
