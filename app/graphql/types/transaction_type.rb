@@ -139,6 +139,11 @@ module Types
       current_user.id == @object.owner_id ? 'personal' : 'partner'
     end
 
+    field :owner_avatar_url,
+          String,
+          null: true,
+          description: 'The image url of the owner avatar if there is an owner'
+
     field :parent,
           Types::TransactionType,
           null: true,

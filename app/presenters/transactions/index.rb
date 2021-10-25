@@ -57,6 +57,7 @@ module Transactions
             source_id: t.source_id,
             owner: t.owner,
             owner_id: t.owner_id,
+            owner_avatar_url: t.owner_avatar_url,
             recurring_transfer_frequency: t.recurring_transfer_frequency
           )
         end

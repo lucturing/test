@@ -23,9 +23,13 @@ class Asset < ApplicationRecord
 
   scope :not_deleted, -> { where(deleted_at: nil) }
 
-  def url
+  def url(width: 700, height: 700)
     return if key.blank? || deleted?
-    SecureFiles::UserUpload.proxy_download_url(file_key: key)
+    SecureFiles::UserUpload.proxy_download_url(
+      file_key: key,
+      width: width,
+      height: height
+    )
   end
 
   def deleted?

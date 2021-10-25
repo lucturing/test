@@ -261,4 +261,8 @@ class Tran < ApplicationRecord
   def archived?
     archived_at.present?
   end
+
+  def owner_avatar_url
+    owner ? owner.profile&.avatar&.url(width: 60, height: 60) : nil
+  end
 end
