@@ -1,7 +1,7 @@
 module HiddenTemple
   class Card < Base
     RESOURCE = '/cards'
-    attr_reader :counterparty
+    attr_reader :card
 
     def initialize(card:)
       @card = card
@@ -14,7 +14,7 @@ module HiddenTemple
           data: {
             account_id: card.account.tp_id,
             external_id: card.tp_id,
-            mask: card.mask
+            mask: card.last_four
           }
         )
       else
