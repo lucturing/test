@@ -5,7 +5,8 @@ describe Resolvers::Transaction do
   let(:account) { create(:account) }
   let!(:rel) do
     Relationship.create_couple(
-      user: account.users.first, partner: account.users.last
+      user: account.users.first,
+      partner: account.users.last
     )
   end
   let(:user) { account.users.first }
@@ -21,9 +22,9 @@ describe Resolvers::Transaction do
     context 'without an authenticated user' do
       it 'returns an empty response' do
         expect(
-          described_class.new(object: nil, context: {}, field: nil).resolve(
-            id: posted.id
-          )
+          described_class
+            .new(object: nil, context: {}, field: nil)
+            .resolve(id: posted.id)
         ).to eq Tran.none
       end
     end
@@ -48,8 +49,7 @@ describe Resolvers::Transaction do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query transaction($id: ID!) {
           transaction(id: $id) {
             id
@@ -81,7 +81,6 @@ describe Resolvers::Transaction do
           }
         }
       GRAPHQL
-    end
 
     let(:response) do
       query(query_string, variables: { id: posted.id }, context: context)
@@ -102,7 +101,7 @@ describe Resolvers::Transaction do
       expect(t.goal).to eq nil
       expect(t.name).to eq posted.name
       expect(t.occurredAt).to eq posted.occurred_at.to_date.iso8601
-      expect(t.ownership).to eq posted.ownership
+      expect(t.ownership).to eq 'shared'
       expect(t.pending).to eq false
       expect(t.transfer).to eq nil
       expect(t.transferCompletionEstimate).to eq nil

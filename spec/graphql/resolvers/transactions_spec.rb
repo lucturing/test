@@ -238,7 +238,7 @@ describe Resolvers::Transactions do
         expect(t.merchantHoldExpiresAt).to eq nil
         expect(t.name).to eq posted.name
         expect(t.occurredAt).to eq posted.occurred_at.to_date.iso8601
-        expect(t.ownership).to eq posted.ownership
+        expect(t.ownership).to eq 'shared'
         expect(t.pending).to eq false
         expect(t.transfer).to eq nil
         expect(t.transferCompletionEstimate).to eq nil

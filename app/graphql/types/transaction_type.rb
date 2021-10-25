@@ -134,6 +134,10 @@ module Types
           String,
           null: true,
           description: 'If the ownership is personal or partner'
+    def ownership
+      return 'shared' unless @object.owner_id
+      current_user.id == @object.owner_id ? 'personal' : 'partner'
+    end
 
     field :parent,
           Types::TransactionType,

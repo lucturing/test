@@ -45,7 +45,6 @@ module Transactions
             originated_bills: t.originated_bills.not_deleted,
             original_category: t.original_category,
             original_name: t.original_name,
-            ownership: t.ownership,
             parent: t.parent,
             pending: t.pending,
             transfer: t.transfer,

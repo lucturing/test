@@ -205,10 +205,6 @@ class Tran < ApplicationRecord
     name
   end
 
-  def ownership
-    'shared'
-  end
-
   def transfer_completion_estimate
     return nil unless transfer_id
     transfer&.completion_estimate&.to_date&.iso8601
