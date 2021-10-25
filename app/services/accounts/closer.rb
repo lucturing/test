@@ -15,7 +15,7 @@ module Accounts
       return true if account.close_requested_at?
       account.update(
         close_requester: by,
-        close_requested_at: Time.now.utc,
+        close_requested_at: Time.current,
         possible_close_date: possible_close_date,
         closure_reason: closure_reason,
         closure_initiated_by: initiated_by
@@ -74,7 +74,7 @@ module Accounts
         .map { |bp| bp.mark_canceled(canceler: bp.creator) }
 
       account.update(closed_at: Time.current, closer: by)
-      unless account.team.archived_at
+      unless account.team&.archived_at
         account.team&.update(archived_at: Time.current, archiver: by)
       end
       initial_user = account.users.order(:created_at).first

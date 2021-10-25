@@ -2,18 +2,41 @@ require 'rails_helper'
 
 RSpec.describe Accounts::Closer do
   let!(:system_account) { create(:system_account_admin) }
-  let!(:account) { create(:account, bank_client: 'fbo') }
+  let!(:account) do
+    create(
+      :account,
+      bank_client: 'miser',
+      close_requested_at: nil,
+      closed_at: nil
+    )
+  end
   let(:user) { account.users.first }
   let(:subject) { described_class.new(account: account, by: system_account) }
 
+  let(:closure_reason) { 'bibbity boppity give me the zoppity' }
+  let(:initiated_by) { 'zeta' }
+
   let(:mark_pending_closure) do
     subject.mark_pending_closure(
-      closure_reason: 'bibbity boppity give me the zoppity',
-      initiated_by: 'zeta'
+      closure_reason: closure_reason,
+      initiated_by: initiated_by
     )
   end
 
-  let!(:pending_transfer) do
+  let(:now) { Time.current }
+
+  let(:bcp) do
+    create(
+      :bill_counterparty,
+      account: account,
+      creator: user,
+      payment_method: 'check',
+      street_address_1: '10 Something St',
+      tp_id: 'bcp_123'
+    )
+  end
+
+  let!(:xfer) do
     create(
       :transfer,
       creator: user,
@@ -27,14 +50,15 @@ RSpec.describe Accounts::Closer do
     )
   end
 
-  let(:bcp) do
+  let!(:recurring_xfer) do
     create(
-      :bill_counterparty,
-      account: account,
+      :recurring_transfer,
       creator: user,
-      payment_method: 'check',
-      street_address_1: '10 Something St',
-      tp_id: 'bcp_123'
+      account: account,
+      amount_in_cents: 15_000,
+      from: account,
+      to: create(:counterparty, creator: user),
+      frequency: 'monthly'
     )
   end
 
@@ -48,6 +72,19 @@ RSpec.describe Accounts::Closer do
       creator: user,
       due_date: 2.days.from_now,
       bill_counterparty: bcp
+    )
+  end
+
+  let!(:bill) do
+    create(
+      :bill,
+      creator: user,
+      account: account,
+      frequency: 'monthly',
+      day_one: 5,
+      amount_in_cents: 12_345,
+      source: create(:account),
+      starts_on: Date.current
     )
   end
 
@@ -69,8 +106,56 @@ RSpec.describe Accounts::Closer do
       expect(mark_pending_closure).to eq true
     end
 
-    it 'cancels any pending transfers, bills, recurring transfers' do
-      mark_pending_closure
+    it 'updates the account accordingly' do
+      Timecop.freeze do
+        mark_pending_closure
+        expect(account).to have_attributes(
+          close_requester: system_account,
+          close_requested_at: now,
+          closure_reason: closure_reason,
+          closure_initiated_by: initiated_by
+        )
+        expect(xfer.reload.status).to eq 'hold'
+      end
+    end
+
+    context 'with an fbo account' do
+      let(:account) { create(:account, bank_client: 'fbo') }
+
+      it 'updates the account and cancels any outstanding xfers, bills, recurring xfers, bill payments' do
+        Timecop.freeze do
+          mark_pending_closure
+          expect(account).to have_attributes(
+            close_requester: system_account,
+            close_requested_at: now,
+            closure_reason: closure_reason,
+            closure_initiated_by: initiated_by
+          )
+          canceled_xfer = xfer.reload
+          expect(canceled_xfer.status).to eq 'canceled'
+          expect(canceled_xfer.canceled_at).to eq now
+          expect(recurring_xfer.reload.deleted_at).to eq now
+          expect(payment.reload.canceled_at).to eq now
+          expect(bill.reload.deleted_at).to eq now
+        end
+      end
+    end
+  end
+
+  describe '#mark_closed' do
+    it 'marks account closed and cancels any outstanding xfers, bills, recurring xfers, bill payments' do
+      Timecop.freeze do
+        subject.mark_closed
+        canceled_xfer = xfer.reload
+        expect(canceled_xfer.status).to eq 'canceled'
+        expect(canceled_xfer.canceled_at).to eq now
+        expect(recurring_xfer.reload.deleted_at).to eq now
+        expect(payment.reload.canceled_at).to eq now
+        expect(bill.reload.deleted_at).to eq now
+
+        expect(account.closed_at).to eq now
+        expect(account.closer).to eq system_account
+      end
     end
   end
 end
