@@ -101,6 +101,10 @@ class PossibleTran < ApplicationRecord
     Bill.none
   end
 
+  def owner_id
+    nil
+  end
+
   def ownership
     'shared'
   end

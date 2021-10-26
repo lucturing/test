@@ -20,17 +20,13 @@ module Counterparties
         end
 
         response =
-          bank
-            .vault_client
-            .counterparty_api
-            .create(
-              payment_method: counterparty.payment_method,
-              name_on_account: counterparty.name_on_account,
-              account_number: ach_data['account'],
-              routing_number: ach_data['routing'],
-              account_type: counterparty.account_type
-            )
-            &.data
+          bank.vault_client.counterparty_api.create(
+            payment_method: counterparty.payment_method,
+            name_on_account: counterparty.name_on_account,
+            account_number: ach_data['account'],
+            routing_number: ach_data['routing'],
+            account_type: counterparty.account_type
+          )
 
         if response&.id.present?
           counterparty.external_keys.create!(
@@ -44,7 +40,7 @@ module Counterparties
             "Counterparty ##{counterparty.id} could not be TP Enrolled",
             extra: response
           )
-          return false
+          next
         end
       end
 
