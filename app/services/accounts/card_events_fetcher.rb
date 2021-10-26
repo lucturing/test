@@ -7,13 +7,14 @@ module Accounts
     end
 
     def fetch(from:, to: nil)
-      if HiddenTemple::Client.online?
-        HiddenTemple::CardEvent
-          .new(id: account.tp_id)
-          .retrieve(from: from, to: to)
-      else
-        data = []
-        account.cards.map do |card|
+      data = []
+      account.cards.map do |card|
+        if HiddenTemple::Client.online?
+          data <<
+            HiddenTemple::CardEvent
+              .new(card_id: card.tp_id)
+              .retrieve(from: from, to: to)
+        else
           data <<
             account.vault_client.card_event_api.get(
               card_id: card.tp_id,
@@ -21,8 +22,8 @@ module Accounts
               to: to
             )
         end
-        data.flatten
       end
+      data.flatten
     end
   end
 end
