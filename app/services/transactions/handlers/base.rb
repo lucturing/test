@@ -10,6 +10,7 @@ module Transactions
       end
 
       def matched_card_event
+        return nil unless data.trace_id
         @matched_card_event ||= CardEvent.find_by(trace_id: data.trace_id)
       end
 
@@ -27,11 +28,13 @@ module Transactions
       end
 
       def matched_check
+        return nil unless data.check_id
         @matched_check ||=
           data.check_id ? CheckDeposit.find_by(tp_id: data.check_id) : nil
       end
 
       def matched_bill_payment
+        return nil unless data.billpay_payment_id
         @matched_bill_payment ||=
           if data.billpay_payment_id
             BillPayment.find_by(tp_id: data.billpay_payment_id)
