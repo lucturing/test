@@ -5,11 +5,13 @@ module Mutations
 
       argument :id, ID, required: true
       argument :locked, Boolean, required: true
+      argument :lock_type, String, required: false
+      argument :reason, String, required: false
 
       field :account, Types::AdminAccountType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, locked:)
+      def resolve(id:, locked:, reason: nil, lock_type: nil)
         unless current_admin
           return(
             OpenStruct.new(
