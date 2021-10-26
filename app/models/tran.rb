@@ -96,6 +96,7 @@ class Tran < ApplicationRecord
   belongs_to :spend_from_editor, optional: true, class_name: 'User'
   belongs_to :parent, optional: true, class_name: 'Tran'
   belongs_to :card_event, optional: true
+  belongs_to :owner, optional: true, class_name: 'User', foreign_key: :owner_id
 
   has_many :children, class_name: 'Tran', foreign_key: :parent_id
 
@@ -204,10 +205,6 @@ class Tran < ApplicationRecord
     name
   end
 
-  def ownership
-    'shared'
-  end
-
   def transfer_completion_estimate
     return nil unless transfer_id
     transfer&.completion_estimate&.to_date&.iso8601
@@ -263,5 +260,9 @@ class Tran < ApplicationRecord
 
   def archived?
     archived_at.present?
+  end
+
+  def owner_avatar_url
+    owner ? owner.profile&.avatar&.url(width: 60, height: 60) : nil
   end
 end

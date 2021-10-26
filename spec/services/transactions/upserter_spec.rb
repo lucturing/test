@@ -109,6 +109,11 @@ RSpec.describe Transactions::Upserter do
         expect(tran.goal_id).to eq nil
       end
 
+      it 'stores the transfer creator as owner' do
+        tran = subject.process
+        expect(tran.owner).to eq xfer.creator
+      end
+
       it 'runs the transfer disburser' do
         expect(Transfers::Disburser).to receive(:new).and_call_original
         expect_any_instance_of(Transfers::Disburser).to receive(:process)
@@ -157,6 +162,11 @@ RSpec.describe Transactions::Upserter do
         expect(tran.goal_id).to eq nil
       end
 
+      it 'stores the transfer creator as owner' do
+        tran = subject.process
+        expect(tran.owner).to eq xfer.creator
+      end
+
       it 'runs the transfer disburser' do
         expect(Transfers::Disburser).to receive(:new).and_call_original
         expect_any_instance_of(Transfers::Disburser).to receive(:process)
@@ -203,6 +213,11 @@ RSpec.describe Transactions::Upserter do
         expect(tran.goal_id).to eq nil
       end
 
+      it 'stores the transfer creator as owner' do
+        tran = subject.process
+        expect(tran.owner).to eq xfer.creator
+      end
+
       it 'runs the transfer disburser' do
         expect(Transfers::Disburser).to receive(:new).and_call_original
         expect_any_instance_of(Transfers::Disburser).to receive(:process)
@@ -227,19 +242,57 @@ RSpec.describe Transactions::Upserter do
           type_source: 'ach'
         }
       end
+
+      let!(:check_deposit) do
+        create(
+          :check_deposit,
+          tp_id: 'ck-123',
+          to: account,
+          creator: account.users.first,
+          amount_in_cents: 1234,
+          account: account
+        )
+      end
+
       it 'runs the check deposit disburser' do
-        check_deposit =
-          create(
-            :check_deposit,
-            tp_id: 'ck-123',
-            to: account,
-            creator: account.users.first,
-            amount_in_cents: 1234,
-            account: account
-          )
         expect(CheckDeposits::Disburser).to receive(:new).and_call_original
         expect_any_instance_of(CheckDeposits::Disburser).to receive(:process)
         subject.process
+      end
+
+      it 'stores the check creator as owner' do
+        tran = subject.process
+        expect(tran.owner).to eq check_deposit.creator
+      end
+    end
+
+    context 'from a card event' do
+      let(:data) do
+        {
+          amount: '1975.00',
+          balance: '256147.27',
+          date: '2017-11-27',
+          desc: 'SHELL GASOLINE WOW',
+          fingerprint: '2k7vxetham4i1v3ceb5vs6',
+          trace_id: 'trace-id',
+          id: 'mtx_113333abcd',
+          summary: 'ACME CORP VENDOR PMT',
+          type: 'charge',
+          type_source: 'ach'
+        }
+      end
+
+      let!(:card_event) do
+        create(
+          :card_event,
+          card: create(:card, user: account.users.first),
+          trace_id: 'trace-id'
+        )
+      end
+
+      it 'stores the card owner as owner' do
+        tran = subject.process
+        expect(tran.owner).to eq account.users.first
       end
     end
   end

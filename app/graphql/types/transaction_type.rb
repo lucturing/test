@@ -134,6 +134,15 @@ module Types
           String,
           null: true,
           description: 'If the ownership is personal or partner'
+    def ownership
+      return 'shared' unless @object.owner_id
+      current_user.id == @object.owner_id ? 'personal' : 'partner'
+    end
+
+    field :owner_avatar_url,
+          String,
+          null: true,
+          description: 'The image url of the owner avatar if there is an owner'
 
     field :parent,
           Types::TransactionType,
@@ -179,5 +188,15 @@ module Types
           null: true,
           description:
             'The associated object ID thats the source of why this transaction exists. If nil, its from a card or external transaction we didnt originate'
+    field :owner,
+          Types::UserType,
+          null: true,
+          description:
+            'The person who originated this transaction. If nil, ownership is shared or indeterminate'
+    field :recurring_transfer_frequency,
+          String,
+          null: true,
+          description:
+            'How often this transfer recurs. If nil, transfer is not recurring'
   end
 end

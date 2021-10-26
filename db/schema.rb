@@ -130,6 +130,7 @@ ActiveRecord::Schema.define(version: 2021_10_22_180716) do
     t.text "enabled_bank_features", default: [], null: false, array: true
     t.datetime "zeta_locked_at"
     t.string "lock_type"
+    t.string "closure_initiated_by"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
