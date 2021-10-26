@@ -1,7 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Accounts::BalanceNotifier do
-  let!(:account) { create(:account, initially_funded_at: 1.day.ago) }
+  let!(:account) do
+    create(:account, initially_funded_at: 1.day.ago, team: create(:team))
+  end
   let(:user) { account.users.first }
   let(:subject) { described_class.new(account: account, user: user) }
 
@@ -36,6 +38,31 @@ RSpec.describe Accounts::BalanceNotifier do
       expect { subject.process }.to change(ActivityEvent, :count).by(1)
       evt = ActivityEvent.last
       expect(evt.event).to eq 'low_balance_update'
+      expect(evt.user).to eq user
+      expect(evt.meta).to eq(
+        {
+          'id' => account.id,
+          'balance' => 3999,
+          'transfers_on_hold' => false,
+          'check_deposits_on_hold' => false
+        }
+      )
+    end
+
+    it 'triggers a regular balance update when the total account balance is less than $40 but team is feature limited' do
+      account.team.update(feature_limited: true)
+      expect_any_instance_of(Accounts::BalancePresenter).to receive(:present)
+        .and_return(
+        OpenStruct.new(
+          available_checking_balance: 3999,
+          total_balance: 3999,
+          bill_reserve_balance: 0,
+          bill_reserve_target_balance: 0
+        )
+      )
+      expect { subject.process }.to change(ActivityEvent, :count).by(1)
+      evt = ActivityEvent.last
+      expect(evt.event).to eq Activity::Accounts::BalanceUpdate::EVENT
       expect(evt.user).to eq user
       expect(evt.meta).to eq(
         {

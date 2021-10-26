@@ -13,6 +13,7 @@
 #  closed_at                      :datetime
 #  closed_for_fraud               :boolean          default(FALSE), not null
 #  closer_type                    :string
+#  closure_initiated_by           :string
 #  closure_reason                 :string
 #  demo                           :boolean          default(FALSE), not null
 #  enabled_bank_features          :text             default([]), not null, is an Array

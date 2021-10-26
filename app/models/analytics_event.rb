@@ -46,10 +46,5 @@ class AnalyticsEvent < ApplicationRecord
 
   def syndicate
     return false unless user
-    if target == 'mixpanel'
-      Analytics::Mixpanel
-        .new(profile: user.analytics_profile)
-        .record_event(event: self)
-    end
   end
 end

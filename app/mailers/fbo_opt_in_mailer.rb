@@ -213,4 +213,77 @@ class FboOptInMailer < ApplicationMailer
       subject: 'Last Chance Notice: Account Opt In Required'
     )
   end
+
+  def account_closure_non_opted_in(user:)
+    @user = user
+    if user.persisted? && user.is_a?(User)
+      if EmailLog.where(user: user, mailer: 'account_closure_non_opted_in')
+           .exists?
+        return
+      end
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: 'account_closure_non_opted_in'
+      )
+    end
+    headers['X-MC-Tags'] = "fbo_#{__callee__}"
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <vip@askzeta.com>',
+      subject:
+        'Opt in before your Zeta Joint Cards account closes on 10/31/2021'
+    )
+  end
+
+  def account_closure_opted_in_not_migrated(user:)
+    @user = user
+
+    if user.persisted? && user.is_a?(User)
+      if EmailLog.where(
+           user: user,
+           mailer: 'account_closure_opted_in_not_migrated'
+         ).exists?
+        return
+      end
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: 'account_closure_opted_in_not_migrated'
+      )
+    end
+    headers['X-MC-Tags'] = "fbo_#{__callee__}"
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <vip@askzeta.com>',
+      subject: 'Your Old Zeta Joint Cards account will close on 10/31/2021'
+    )
+  end
+
+  def account_closure_migration_complete(user:)
+    @user = user
+
+    if user.persisted? && user.is_a?(User)
+      if EmailLog.where(
+           user: user,
+           mailer: 'account_closure_migration_complete'
+         ).exists?
+        return
+      end
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: 'account_closure_migration_complete'
+      )
+    end
+    headers['X-MC-Tags'] = "fbo_#{__callee__}"
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <vip@askzeta.com>',
+      subject: 'Your Old Zeta Joint Cards account will close on 10/31/2021'
+    )
+  end
 end
