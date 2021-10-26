@@ -7,13 +7,16 @@ module Tasks
     end
 
     def process
-      user.accounts.map do |account|
-        Accounts::Updater.new(account: account).process(force_refresh: true)
+      user
+        .accounts
+        .not_closed
+        .map do |account|
+          Accounts::Updater.new(account: account).process(force_refresh: true)
 
-        # warm cache
-        account.account_number
-        account.routing_number
-      end
+          # warm cache
+          account.account_number
+          account.routing_number
+        end
       user
         .counterparties
         .active
