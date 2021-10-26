@@ -1,5 +1,5 @@
 module Transactions
-  class HoldReleaserJob < ActiveJob::Base
+  class EnricherJob < ActiveJob::Base
     queue_as :urgent
 
     def perform(id:)
