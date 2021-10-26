@@ -46,6 +46,7 @@ module Mutations
 
         if locked
           Accounts::Locker.new(account: account).lock
+          account.update(lock_reason: reason)
         elsif !locked
           Accounts::Locker.new(account: account).unlock
         end

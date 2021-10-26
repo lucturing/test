@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_26_182433) do
+ActiveRecord::Schema.define(version: 2021_10_26_185940) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -133,6 +133,7 @@ ActiveRecord::Schema.define(version: 2021_10_26_182433) do
     t.string "closure_initiated_by"
     t.datetime "first_direct_deposit_at"
     t.datetime "first_transfer_scheduled_at"
+    t.text "lock_reason"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"

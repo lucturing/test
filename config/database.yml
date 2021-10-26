@@ -33,12 +33,12 @@ development:
 test:
   primary:
     <<: *default
-    database: <%= ENV.fetch('TEST_DB_NAME', 'wasabi_test') %>
+    database: <%= ENV.fetch('TEST_DB_NAME') %>
     username: <%= ENV.fetch('TEST_DB_USERNAME', 'root') %>
     password: <%= ENV.fetch('TEST_DB_PASSWORD', '') %>
   primary_replica:
     <<: *default
-    database: <%= ENV.fetch('TEST_DB_NAME', 'wasabi_test') %>
+    database: <%= ENV.fetch('TEST_DB_NAME') %>
     username: <%= ENV.fetch('TEST_DB_USERNAME', 'root') %>
     password: <%= ENV.fetch('TEST_DB_PASSWORD', '') %>
   pfm:
@@ -49,7 +49,7 @@ test:
     migrations_paths: db/pfm_migrate
   source:
     <<: *default
-    database: <%= ENV.fetch('TEST_DB_NAME', 'wasabi_test') %>
+    database: <%= ENV.fetch('TEST_DB_NAME') %>
     username: <%= ENV.fetch('TEST_DB_USERNAME', 'root') %>
     password: <%= ENV.fetch('TEST_DB_PASSWORD', '') %>
 
