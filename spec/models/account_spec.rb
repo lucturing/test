@@ -22,7 +22,9 @@
 #  first_ach_deposit_posted_at    :datetime
 #  first_ach_deposit_processed_at :datetime
 #  first_debited_at               :datetime
+#  first_direct_deposit_at        :datetime
 #  first_transaction_at           :datetime
+#  first_transfer_scheduled_at    :datetime
 #  funding_transfer_completed     :boolean          default(FALSE)
 #  initially_funded_at            :datetime
 #  last_available_balance         :integer          default(0), not null
