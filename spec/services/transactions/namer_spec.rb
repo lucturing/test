@@ -76,6 +76,17 @@ RSpec.describe Transactions::Namer do
           )
         ).to eq 'sent funds to Bank of Kev'
       end
+
+      it 'returns the expected name for account to account' do
+        expect(
+          described_class.name_from_transfer(
+            direction: :internal,
+            amount_in_cents: 1000,
+            from: account,
+            to: account
+          )
+        ).to eq 'moved $10.00 to Zeta'
+      end
     end
   end
 end
