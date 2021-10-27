@@ -68,4 +68,8 @@ class InternalAdjustment < ApplicationRecord
   def completed_processing?
     processing_completed_at.present?
   end
+
+  def derived_transaction_name
+    code == 'interest_disbursement' ? 'Zeta Savings Boost' : 'Zeta Payment'
+  end
 end
