@@ -1,9 +1,10 @@
 module InternalAdjustments
   class Processor
-    attr_reader :ia, :errors, :xfer
+    attr_reader :ia, :errors, :xfer, :book_only
 
-    def initialize(ia:)
+    def initialize(ia:, book_only: true)
       @ia = ia
+      @book_only = book_only
       @errors = []
     end
 
@@ -16,7 +17,7 @@ module InternalAdjustments
           process_on: Date.current,
           creator: ia.creator,
           source_ownership_overrider: ia.creator,
-          service: Transfer::DEFAULT_SERVICE,
+          service: Transfer::ON_DEMAND_SERVICE,
           idempotency_key: ia.idempotency_key + '-processing',
           source: ia
         )
@@ -25,7 +26,17 @@ module InternalAdjustments
     def process
       if ia.in_processing? || ia.completed_processing?
         @errors << { ia: 'Has already been processed' }
-        return false
+        return nil
+      end
+
+      if book_only
+        provider = Transfers::ProviderDeriver.which_for(xfer)
+        if provider != Transfer::BOOK_KEY
+          @errors << {
+            ia: "This adjustment cannot be processed for #{provider} provider"
+          }
+          return nil
+        end
       end
 
       begin
@@ -56,7 +67,7 @@ module InternalAdjustments
               internal_adjustment_id: ia.id
             }
           )
-          return false
+          return nil
         end
       else
         xfer
@@ -65,7 +76,7 @@ module InternalAdjustments
           .map do |attr, value|
             @errors << { field: attr.to_s, error: value.join(', ') }
           end
-        return false
+        return nil
       end
     end
   end

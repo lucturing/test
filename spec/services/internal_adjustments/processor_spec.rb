@@ -24,7 +24,7 @@ RSpec.describe InternalAdjustments::Processor do
   describe '#process' do
     it 'does nothing if the ia is already processing' do
       ia.update(processing_initiated_at: Time.current)
-      expect(subject.process).to eq false
+      expect(subject.process).to eq nil
       expect(subject.errors).to eq [{ ia: 'Has already been processed' }]
     end
 
@@ -33,7 +33,7 @@ RSpec.describe InternalAdjustments::Processor do
         processing_initiated_at: Time.current,
         processing_completed_at: Time.current
       )
-      expect(subject.process).to eq false
+      expect(subject.process).to eq nil
       expect(subject.errors).to eq [{ ia: 'Has already been processed' }]
     end
 
@@ -53,7 +53,7 @@ RSpec.describe InternalAdjustments::Processor do
           process_on: Date.current,
           creator: ia.creator,
           source_ownership_overrider: ia.creator,
-          service: 'standard',
+          service: 'on-demand',
           source: ia,
           idempotency_key: "#{ia.idempotency_key}-processing"
         }
@@ -73,7 +73,7 @@ RSpec.describe InternalAdjustments::Processor do
       expect(Transfers::Processor).to receive_message_chain(
         :new,
         :process
-      ).and_return false
+      ).and_return nil
       expect { subject.process }.to_not change(ia, :processing_completed_at)
     end
 
