@@ -46,7 +46,6 @@ module Activity
         Activity::FboMigration::GoalReplenishmentSucceeded,
       goal_milestone_reached: Activity::Goals::MilestoneReached,
       goal_target_reached: Activity::Goals::TargetReached,
-      hold_period_changed: Activity::Accounts::HoldPeriodChanged,
       holiday_new_years_day: Activity::Holidays::NewYearsDay,
       holiday_valentines_day: Activity::Holidays::ValentinesDay,
       link_micro_deposits: Activity::Counterparties::VerificationReminder,
