@@ -38,15 +38,32 @@ module Transfers
 
     # For transfers without multiple disbursement locations
     def handle_direct
-      return unless to_type == 'Goal' || from_type == 'Goal'
-      direction = from_type == 'Goal' ? 'from' : 'to'
-      target = direction == 'to' ? to : from
+      return unless [to_type, from_type].include? 'Goal'
+      direction =
+        if from_type == 'Goal'
+          Transactions::Namer::DIRECTIONS[:outgoing]
+        else
+          Transactions::Namer::DIRECTIONS[:incoming]
+        end
+      target =
+        direction == Transactions::Namer::DIRECTIONS[:incoming] ? to : from
       return unless account.subaccounts.active.find_by(id: target.id).present?
 
-      amt = direction == 'to' ? amount_in_cents : -amount_in_cents
+      amt =
+        if direction == Transactions::Namer::DIRECTIONS[:incoming]
+          amount_in_cents
+        else
+          -amount_in_cents
+        end
 
       return if tx.children.where(account: target).exists?
-      name = Transactions::Namer.name_from_transfer(from: from, to: to)
+      name =
+        Transactions::Namer.name_from_transfer(
+          from: from,
+          to: to,
+          direction: direction,
+          amount_in_cents: amount_in_cents
+        )
       child =
         Tran.create(
           child_base_attributes.merge(
@@ -76,7 +93,12 @@ module Transfers
         next unless subaccount
 
         name =
-          Transactions::Namer.name_from_transfer(from: from, to: subaccount)
+          Transactions::Namer.name_from_transfer(
+            from: from,
+            to: subaccount,
+            direction: Transactions::Namer::DIRECTIONS[:internal],
+            amount_in_cents: amount_in_cents
+          )
 
         child =
           Tran.create(

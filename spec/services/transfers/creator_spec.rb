@@ -27,6 +27,14 @@ RSpec.describe Transfers::Creator do
       .and_return(OpenStruct.new(available_checking_balance: account_balance))
   end
 
+  describe '#notify_slack_if_wire' do
+    it 'creates a slack notification if the queued transfer is a wire' do
+      data.update(provider: 'wire')
+      expect(SlackNotifier).to receive(:send).exactly(1).times
+      subject.create
+    end
+  end
+
   describe '#new' do
     it 'expects arguments for user and data' do
       expect { described_class.new }.to raise_error ArgumentError

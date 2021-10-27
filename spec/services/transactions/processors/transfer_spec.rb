@@ -9,7 +9,12 @@ RSpec.describe Transactions::Processors::Transfer do
     create(:goal, account: account, creator: user, user_ids: account.user_ids)
   end
   let(:counterparty) do
-    create(:counterparty, creator: user, plaid_institution_name: 'Bank')
+    create(
+      :counterparty,
+      creator: user,
+      name: 'Bank',
+      plaid_institution_name: 'Bank'
+    )
   end
   let(:recurring_xfer) do
     create(
@@ -112,6 +117,33 @@ RSpec.describe Transactions::Processors::Transfer do
       expect(tx.name).to eq 'Hi'
       expect(tx.description).to eq 'Kev'
     end
+
+    context 'for recurring xfers' do
+      it 'updates the recurring transfer frequency' do
+        expect { subject.process }.to(
+          change { tx.recurring_transfer_frequency }.from(nil).to('monthly')
+        )
+      end
+    end
+
+    context 'for one-time xfers' do
+      let(:xfer) do
+        create(
+          :transfer,
+          from: counterparty,
+          to: account,
+          creator: user,
+          amount_in_cents: 10_000,
+          recurring_transfer_id: nil
+        )
+      end
+
+      it 'leaves the recurring transfer frequency as nil' do
+        expect { subject.process }.to_not(
+          change { tx.recurring_transfer_frequency }.from(nil)
+        )
+      end
+    end
   end
 
   describe '#name' do
@@ -123,21 +155,21 @@ RSpec.describe Transactions::Processors::Transfer do
           name: 'Larry Landlord'
         )
         xfer.update(context: 'paysomeone', from: account, to: counterparty)
-        expect(subject.name).to eq 'Larry Landlord'
+        expect(subject.name).to eq 'sent funds to Larry Landlord'
       end
     end
 
     context 'ach' do
       context 'for a credit transfer' do
         it 'returns the correct name' do
-          expect(subject.name).to eq 'Deposit to Available to Spend'
+          expect(subject.name).to eq 'added funds to Available to Spend'
         end
       end
 
       context 'for a debit transfer' do
         it 'returns the correct name' do
           xfer.update(from: account, to: counterparty)
-          expect(subject.name).to eq 'Withdrawal from Available to Spend'
+          expect(subject.name).to eq 'sent funds to Bank'
         end
       end
     end

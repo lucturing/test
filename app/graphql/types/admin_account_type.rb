@@ -55,6 +55,9 @@ class Types::AdminAccountType < Types::BaseObject
   end
 
   field :tp_locked, Boolean, null: true
+  field :lock_type, String, null: true
+  field :zeta_locked_at, GraphQL::Types::ISO8601DateTime, null: true
+
   field :tp_id, String, null: true
 
   field :funded, Boolean, null: true

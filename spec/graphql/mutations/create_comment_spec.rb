@@ -384,6 +384,26 @@ describe Mutations::CreateComment do
         expect(user.reload.activity_events.count).to eq 0
       end
 
+      it 'creates an auto reply with the correct message for a legal name change request' do
+        response =
+          subject.resolve(
+            { body: 'hi', helpdesk: true, subject: 'Legal Name Change' }
+          )
+
+        expect(response.comments.count).to eq 2
+        cmt = response.comments.last
+        expect(cmt.body).to eq <<~MSG
+        Hi #{user.first_name}, for your security, we’ll need more information to change your legal name. **Please send us a photo of one of the following docs:**
+        * Marriage certificate
+        * Divorce papers
+        * Court-issued name change document
+        * Valid government ID
+        MSG
+        expect(cmt.creator).to eq Admin.system_account
+        expect(cmt.conversation).to eq response.comments.first.conversation
+        expect(cmt.link_target).to eq nil
+      end
+
       it 'creates an auto reply with the correct message for an account closure request' do
         response =
           subject.resolve(

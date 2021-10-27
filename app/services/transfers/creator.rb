@@ -26,7 +26,6 @@ module Transfers
       @source_ownership_overrider = source_ownership_overrider
       @errors = []
       build_transfer
-      notify_slack_if_wire
       self
     end
 
@@ -93,13 +92,13 @@ module Transfers
           create_disbursements
           schedule_risk_assessment if obj.ach_pull?
           handle_processing if obj.internal_book? && process_now
+          notify_slack_if_wire
 
           if from_type == 'Counterparty'
-            if to_type == 'Account'
-              obj.to.issue_cards unless obj.to.cards_issued?
-            elsif obj.to.is_a? Subaccount
-              account = obj.to.account
-              account.issue_cards unless account.cards_issued?
+            account = obj.account
+            account.issue_cards unless account.cards_issued?
+            unless account.first_transfer_scheduled_at
+              account.update(first_transfer_scheduled_at: Time.current)
             end
           end
         else

@@ -18,7 +18,7 @@ module Mutations
         )
       end
 
-      team = current_user.teams.find_by(id: id)
+      team = current_user.teams.active.find_by(id: id)
 
       unless team
         return(

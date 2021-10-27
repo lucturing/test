@@ -47,7 +47,7 @@ module Accounts
 
     def event
       if transfers_on_hold? || check_deposits_on_hold? ||
-           credit_transfer_expected?
+           credit_transfer_expected? || team_feature_limited?
         return Activity::Accounts::BalanceUpdate::EVENT
       end
 
@@ -97,6 +97,10 @@ module Accounts
           .where('process_on <= ?', Date.current)
           .where(transaction_appeared_at: nil)
           .exists?
+    end
+
+    def team_feature_limited?
+      @team_feature_limited ||= account.team&.feature_limited?
     end
 
     def reset_low_balance_counters

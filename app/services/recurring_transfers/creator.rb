@@ -61,11 +61,10 @@ module RecurringTransfers
 
           # issue cards
           if from_type == 'Counterparty'
-            if to_type == 'Account'
-              obj.to.issue_cards unless obj.to.cards_issued?
-            elsif to_type == 'Goal'
-              account = obj.creator.accounts.last
-              account.issue_cards unless account.cards_issued?
+            account = obj.account
+            account.issue_cards unless account.cards_issued?
+            unless account.first_transfer_scheduled_at
+              account.update(first_transfer_scheduled_at: Time.current)
             end
           end
 

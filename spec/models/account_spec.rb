@@ -13,6 +13,7 @@
 #  closed_at                      :datetime
 #  closed_for_fraud               :boolean          default(FALSE), not null
 #  closer_type                    :string
+#  closure_initiated_by           :string
 #  closure_reason                 :string
 #  demo                           :boolean          default(FALSE), not null
 #  enabled_bank_features          :text             default([]), not null, is an Array
@@ -21,7 +22,9 @@
 #  first_ach_deposit_posted_at    :datetime
 #  first_ach_deposit_processed_at :datetime
 #  first_debited_at               :datetime
+#  first_direct_deposit_at        :datetime
 #  first_transaction_at           :datetime
+#  first_transfer_scheduled_at    :datetime
 #  funding_transfer_completed     :boolean          default(FALSE)
 #  initially_funded_at            :datetime
 #  last_available_balance         :integer          default(0), not null

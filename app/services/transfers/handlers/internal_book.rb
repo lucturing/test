@@ -108,10 +108,7 @@ module Transfers
       end
 
       def create_trans
-        name =
-          "From #{from.respond_to?(:nickname) ? from.nickname : from.name} > #{
-            to.respond_to?(:nickname) ? to.nickname : to.name
-          }"
+        name = transfer.derived_transaction_name
         from_args = {
           occurred_at: Time.now.utc,
           processed_data_at: Time.now.utc,
@@ -119,6 +116,7 @@ module Transfers
           code: 'book',
           name: name,
           description: name,
+          owner: transfer.creator,
           account: from.is_a?(Account) ? from : to,
           amount_in_cents: amount_in_cents * -1,
           original_category: 'transfer',

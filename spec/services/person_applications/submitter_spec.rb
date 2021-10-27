@@ -62,11 +62,10 @@ RSpec.describe PersonApplications::Submitter, :include_vault_client do
         let!(:system_account) { create(:system_account_admin) }
 
         before do
+          profile.update_columns(ssn_token: nil, ssn_last_4: nil)
           profile.update!(
             date_of_birth: '1999-12-31',
             ssn: '123456789',
-            ssn_token: nil,
-            ssn_last_4: nil,
             city: 'Bozzzeman',
             state: 'Montana',
             street_address_1: 'Meow St',

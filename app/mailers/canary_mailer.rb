@@ -10,6 +10,7 @@ class CanaryMailer < ApplicationMailer
         to || "test+canary+#{ENV['SERVER_ENV'].downcase}@askzeta.com"
       end
     @message = message
+
     mail(
       to: deliver_to,
       from: 'JC Canary <canary@askzeta.com>',
