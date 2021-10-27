@@ -42,4 +42,8 @@ class InternalAccount < ApplicationRecord
       HiddenTemple::Account.new(account: self).upsert
     end
   end
+
+  def demo?
+    false
+  end
 end
