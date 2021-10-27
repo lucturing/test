@@ -162,7 +162,7 @@ class Account < ApplicationRecord
                   ]
 
   def notify_branch_of_dir_dep
-    return unless primary_user.global_id
+    return unless primary_user&.global_id
     Analytics::Branch.track_custom(
       global_id: primary_user.global_id,
       event: 'First_DD',
