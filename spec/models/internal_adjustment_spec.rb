@@ -47,6 +47,7 @@ RSpec.describe InternalAdjustment, type: :model do
            wire_fee
            wire_return
            account_close_charge_off
+           interest_disbursement
          ]
     end
   end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_13_181830) do
+ActiveRecord::Schema.define(version: 2021_10_27_182755) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -130,6 +130,9 @@ ActiveRecord::Schema.define(version: 2021_10_13_181830) do
     t.text "enabled_bank_features", default: [], null: false, array: true
     t.datetime "zeta_locked_at"
     t.string "lock_type"
+    t.string "closure_initiated_by"
+    t.datetime "first_direct_deposit_at"
+    t.datetime "first_transfer_scheduled_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -298,6 +301,20 @@ ActiveRecord::Schema.define(version: 2021_10_13_181830) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["range", "starts_at", "ends_at"], name: "index_app_metrics_on_range_and_starts_at_and_ends_at"
+  end
+
+  create_table "assets", force: :cascade do |t|
+    t.string "key"
+    t.string "format"
+    t.integer "parent_id"
+    t.string "parent_type"
+    t.integer "creator_id"
+    t.string "creator_type"
+    t.datetime "deleted_at"
+    t.integer "deleted_by_id"
+    t.string "deleted_by_type"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
   create_table "balance_snapshots", force: :cascade do |t|
@@ -1632,6 +1649,10 @@ ActiveRecord::Schema.define(version: 2021_10_13_181830) do
     t.boolean "feature_limited", default: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.datetime "archived_at"
+    t.integer "archiver_id"
+    t.string "archiver_type"
+    t.index ["archived_at"], name: "index_teams_on_archived_at"
     t.index ["creator_id"], name: "index_teams_on_creator_id"
   end
 
@@ -1713,6 +1734,8 @@ ActiveRecord::Schema.define(version: 2021_10_13_181830) do
     t.string "extended_timestamp"
     t.text "related_transfer_ids", default: [], null: false, array: true
     t.integer "card_event_id"
+    t.bigint "owner_id"
+    t.string "recurring_transfer_frequency"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
@@ -1723,8 +1746,10 @@ ActiveRecord::Schema.define(version: 2021_10_13_181830) do
     t.index ["direct_deposit"], name: "index_trans_on_direct_deposit"
     t.index ["display_date", "created_at"], name: "index_trans_on_display_date_and_created_at"
     t.index ["display_date"], name: "index_trans_on_display_date"
+    t.index ["external_trace_id"], name: "index_trans_on_external_trace_id", unique: true
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
+    t.index ["owner_id"], name: "index_trans_on_owner_id"
     t.index ["parent_id"], name: "index_trans_on_parent_id"
     t.index ["pending"], name: "index_trans_on_pending"
     t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"
@@ -1797,6 +1822,9 @@ ActiveRecord::Schema.define(version: 2021_10_13_181830) do
     t.boolean "bypass_ach_limit", default: false, null: false
     t.integer "batch_tracker_id"
     t.string "limit_type"
+    t.integer "approved_by_id"
+    t.text "wire_approval_reason"
+    t.integer "root_adjustment_id"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
@@ -1809,6 +1837,7 @@ ActiveRecord::Schema.define(version: 2021_10_13_181830) do
     t.index ["processed_at"], name: "index_transfers_on_processed_at"
     t.index ["provider"], name: "index_transfers_on_provider"
     t.index ["recurring_transfer_id"], name: "index_transfers_on_recurring_transfer_id"
+    t.index ["root_adjustment_id"], name: "index_transfers_on_root_adjustment_id", unique: true
     t.index ["source_type", "source_id"], name: "index_transfers_on_source_type_and_source_id"
     t.index ["status"], name: "index_transfers_on_status"
     t.index ["to_id", "to_type"], name: "index_transfers_on_to_id_and_to_type"

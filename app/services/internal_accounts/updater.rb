@@ -18,9 +18,10 @@ module InternalAccounts
     end
 
     def process
-      if upstream_data && upstream_data.to_h.has_key?(:available_balance)
-        new_available = (BigDecimal(data.available_balance || 0) * 100).to_i
-        new_current = (BigDecimal(data.current_balance || 0) * 100).to_i
+      if upstream_data && upstream_data.to_h.has_key?(:available_balance) &&
+           upstream_data.available_balance != nil
+        new_available = (BigDecimal(data.available_balance) * 100).to_i
+        new_current = (BigDecimal(data.current_balance) * 100).to_i
 
         account.update(
           last_available_balance_in_cents: new_available,

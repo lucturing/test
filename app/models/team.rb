@@ -3,16 +3,20 @@
 # Table name: teams
 #
 #  id              :bigint           not null, primary key
+#  archived_at     :datetime
+#  archiver_type   :string
 #  feature_limited :boolean          default(FALSE)
 #  group_type      :string
 #  name            :string           not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
+#  archiver_id     :integer
 #  creator_id      :bigint
 #
 # Indexes
 #
-#  index_teams_on_creator_id  (creator_id)
+#  index_teams_on_archived_at  (archived_at)
+#  index_teams_on_creator_id   (creator_id)
 #
 # Foreign Keys
 #
@@ -22,7 +26,9 @@ class Team < ApplicationRecord
   include Migratable
 
   attribute :group_type, :string, default: 'couple'
+
   belongs_to :creator, class_name: 'User', foreign_key: :creator_id
+  belongs_to :archiver, polymorphic: true, optional: true
 
   has_many :account_teams, dependent: :destroy
   has_many :accounts, through: :account_teams
@@ -31,6 +37,9 @@ class Team < ApplicationRecord
   has_many :members, through: :team_memberships, source: :user
 
   after_commit :instrument_update
+
+  scope :active, -> { where(archived_at: nil) }
+  scope :inactive, -> { where.not(archived_at: nil) }
 
   def instrument_update
     if saved_change_to_name?

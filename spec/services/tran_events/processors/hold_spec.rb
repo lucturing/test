@@ -46,12 +46,13 @@ RSpec.describe TranEvents::Processors::Hold do
 
   describe '#process' do
     it 'creates a transaction by proxying the data to the upserter' do
-      up = Transactions::Upserter.new(account: account, data: data)
-      expect(up).to receive(:process).and_call_original
-      expect(Transactions::Upserter).to receive(:new).with(
+      creator =
+        Transactions::Handlers::Creator.new(account: account, data: data)
+      expect(creator).to receive(:process).and_call_original
+      expect(Transactions::Handlers::Creator).to receive(:new).with(
         account: account,
         data: OpenStruct.new(data)
-      ).and_return up
+      ).and_return creator
       expect(subject.process.is_a?(Tran)).to eq true
       expect(tran_event.reload.processed_at).to_not eq nil
       expect(tran_event.tran).to_not eq nil

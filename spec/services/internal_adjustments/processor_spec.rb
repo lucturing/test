@@ -24,7 +24,7 @@ RSpec.describe InternalAdjustments::Processor do
   describe '#process' do
     it 'does nothing if the ia is already processing' do
       ia.update(processing_initiated_at: Time.current)
-      expect(subject.process).to eq false
+      expect(subject.process).to eq nil
       expect(subject.errors).to eq [{ ia: 'Has already been processed' }]
     end
 
@@ -33,17 +33,19 @@ RSpec.describe InternalAdjustments::Processor do
         processing_initiated_at: Time.current,
         processing_completed_at: Time.current
       )
-      expect(subject.process).to eq false
+      expect(subject.process).to eq nil
       expect(subject.errors).to eq [{ ia: 'Has already been processed' }]
     end
 
     it 'sets the processing initiated time' do
+      allow(Transfers::Processor).to receive_message_chain(:new, :process)
       expect(ia.processing_initiated_at).to eq nil
       subject.process
       expect(ia.processing_initiated_at).to_not eq nil
     end
 
     it 'creates a book transfer with the expected attributes' do
+      allow(Transfers::Processor).to receive_message_chain(:new, :process)
       expect { subject.process }.to change(Transfer, :count).by(1)
       expect(subject.xfer).to have_attributes(
         {
@@ -53,7 +55,7 @@ RSpec.describe InternalAdjustments::Processor do
           process_on: Date.current,
           creator: ia.creator,
           source_ownership_overrider: ia.creator,
-          service: 'standard',
+          service: 'on-demand',
           source: ia,
           idempotency_key: "#{ia.idempotency_key}-processing"
         }
@@ -65,15 +67,11 @@ RSpec.describe InternalAdjustments::Processor do
       subject.process
     end
 
-    it 'marks processing completed on the IA when the book submits' do
-      expect { subject.process }.to change(ia, :processing_completed_at)
-    end
-
     it 'doesnt mark the IA as processed if something goes wrong with the processing' do
       expect(Transfers::Processor).to receive_message_chain(
         :new,
         :process
-      ).and_return false
+      ).and_return nil
       expect { subject.process }.to_not change(ia, :processing_completed_at)
     end
 

@@ -219,6 +219,11 @@ RSpec.describe Maintenance::Tasks do
       expect(AccountApplications::UpdaterJob).to receive(:perform_later)
       subject.run_hourly
     end
+
+    it 'runs the internal account updater' do
+      expect(InternalAccounts::UpdaterJob).to receive(:perform_later)
+      subject.run_hourly
+    end
   end
 
   describe '#run_daily' do

@@ -44,11 +44,13 @@ RSpec.describe Webhooks::TreasuryPrime do
       end
 
       context 'a found object' do
-        let(:obj) { create(:account, tp_id: 'abc123') }
+        let(:obj) do
+          create(:account, tp_id: 'abc123', last_updated_at: 10.minutes.ago)
+        end
         let(:obj_id) { obj.tp_id }
 
         it 'updates it' do
-          expect(obj).to receive(:update_from_tp)
+          expect(obj).to receive(:update_from_tp).with(async: true)
           expect(Account).to receive(:find_by).with(
             tp_id: 'abc123'
           ).and_return obj

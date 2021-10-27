@@ -13,6 +13,7 @@
 #  closed_at                      :datetime
 #  closed_for_fraud               :boolean          default(FALSE), not null
 #  closer_type                    :string
+#  closure_initiated_by           :string
 #  closure_reason                 :string
 #  demo                           :boolean          default(FALSE), not null
 #  enabled_bank_features          :text             default([]), not null, is an Array
@@ -21,7 +22,9 @@
 #  first_ach_deposit_posted_at    :datetime
 #  first_ach_deposit_processed_at :datetime
 #  first_debited_at               :datetime
+#  first_direct_deposit_at        :datetime
 #  first_transaction_at           :datetime
+#  first_transfer_scheduled_at    :datetime
 #  funding_transfer_completed     :boolean          default(FALSE)
 #  initially_funded_at            :datetime
 #  last_available_balance         :integer          default(0), not null
@@ -122,6 +125,9 @@ class Account < ApplicationRecord
   after_save :trigger_initially_funded,
              if: :saved_change_to_initially_funded_at?
 
+  after_save :notify_branch_of_dir_dep,
+             if: :saved_change_to_first_direct_deposit_at?
+
   ################
   #### SCOPES ####
   ################
@@ -154,6 +160,19 @@ class Account < ApplicationRecord
                     last_transaction_posted_at
                     last_updated_at
                   ]
+
+  def notify_branch_of_dir_dep
+    Analytics::Branch.track_custom(
+      global_id: primary_user.global_id,
+      event: 'First_DD',
+      ip:
+        primary_user
+          .analytics_events
+          .where.not(ip_address: nil)
+          .last
+          &.ip_address
+    )
+  end
 
   #############
   #### DSL ####
@@ -407,8 +426,12 @@ class Account < ApplicationRecord
     end
   end
 
-  def update_from_tp
-    Accounts::Updater.new(account: self).process(force_refresh: true)
+  def update_from_tp(async: false)
+    if async
+      Accounts::UpdaterJob.perform_later(account_id: id)
+    else
+      Accounts::Updater.new(account: self).process(force_refresh: true)
+    end
   end
 
   def mark_first_transaction(transaction:)

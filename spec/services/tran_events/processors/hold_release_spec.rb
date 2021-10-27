@@ -56,11 +56,11 @@ RSpec.describe TranEvents::Processors::HoldRelease do
   let(:subject) { described_class.new(data: data, tran_event: tran_event) }
 
   describe '#process' do
-    it 'gets the existing transaction and just associates the tran event' do
+    it 'gets the existing transaction and just associates the tran event and makes it no longer pending' do
       expect(subject.process.id).to eq tx.id
       expect(tran_event.reload.processed_at).to_not eq nil
       expect(tran_event.tran.id).to eq tx.id
-      expect(tran_event.tran.pending).to eq true
+      expect(tran_event.tran.pending).to eq false
     end
   end
 end

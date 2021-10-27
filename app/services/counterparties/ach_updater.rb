@@ -8,10 +8,6 @@ module Counterparties
       @counterparty = counterparty
     end
 
-    def counterparty_eligible?
-      counterparty.external_keys.empty? && plaid_access_token.present?
-    end
-
     def ach_data
       @ach_data ||=
         PlaidApi::Auth
@@ -20,7 +16,7 @@ module Counterparties
     end
 
     def process
-      return false unless counterparty_eligible?
+      return false unless plaid_access_token.present?
       if ach_data['account'].present? && ach_data['routing'].present?
         TpEnroller.new(counterparty: counterparty, ach_data: ach_data).process
       else

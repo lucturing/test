@@ -127,6 +127,42 @@ class Counterparty < ApplicationRecord
     scope m.to_sym, -> { where(payment_method: m) }
   end
 
+  def tp_payment_data
+    payment_info =
+      case payment_method
+      when 'wire'
+        tp_data.wire
+      when 'ach'
+        tp_data.ach
+      else
+        nil
+      end
+
+    payment_info.blank? ? nil : payment_info
+  end
+
+  def account_number
+    return if tp_payment_data.blank?
+    tp_payment_data['account_number']
+  end
+
+  def routing_number
+    return if tp_payment_data.blank?
+    tp_payment_data['routing_number']
+  end
+
+  def tp_data
+    return @tp_data if @tp_data
+    key = external_keys.last
+    return OpenStruct.new unless key&.token
+    @tp_data =
+      Vault::Client
+        .new(context: key.client)
+        .counterparty_api
+        .get(id: key.token)
+        .data
+  end
+
   def bank_address
     Address::Domestic.new(
       city: bank_city,

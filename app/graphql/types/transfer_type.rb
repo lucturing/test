@@ -41,6 +41,12 @@ module Types
       'Transfer'
     end
 
+    field :wire_approved_by,
+          Types::AdminType,
+          null: true,
+          method: :wire_approved_by
+    field :wire_approval_reason, String, null: true
+
     field :tp_id, String, null: true
     field :process_at,
           GraphQL::Types::ISO8601Date,

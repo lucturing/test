@@ -40,38 +40,6 @@ RSpec.describe Transactions::Upserter do
     end
   end
 
-  describe '#params' do
-    it 'returns the expected params hash' do
-      expect(subject.params).to eq(
-        {
-          account_balance_in_cents: 25_614_727,
-          amount_in_cents: 197_500,
-          check_number: '123',
-          description: 'EXT-XFER Sq. Nbr.: 123456',
-          fingerprint: '2k7vxetham4i1v3ceb5vs6',
-          original_name: 'ACME CORP VENDOR PMT',
-          original_description: 'EXT-XFER Sq. Nbr.: 123456',
-          name: 'ACME CORP VENDOR PMT',
-          occurred_at: DateTime.parse('2017-11-27'),
-          pending: false,
-          tp_type: 'charge',
-          wire: 'standard',
-          account: account,
-          tp_ach_id: 'ach_1234567',
-          tp_check_id: 'ck-123',
-          tp_wire_id: 'wr-123',
-          tp_id: 'mtx_113333abcd',
-          tp_billpay_payment_id: 'bp-123',
-          type_source: 'ach',
-          tp_book_id: nil,
-          extended_timestamp: nil,
-          external_trace_id: nil,
-          related_transfer_ids: []
-        }
-      )
-    end
-  end
-
   describe '#process' do
     it 'creates a new transaction if an existing one isnt found' do
       expect { subject.process }.to change(Tran, :count).by(1)
@@ -141,6 +109,11 @@ RSpec.describe Transactions::Upserter do
         expect(tran.goal_id).to eq nil
       end
 
+      it 'stores the transfer creator as owner' do
+        tran = subject.process
+        expect(tran.owner).to eq xfer.creator
+      end
+
       it 'runs the transfer disburser' do
         expect(Transfers::Disburser).to receive(:new).and_call_original
         expect_any_instance_of(Transfers::Disburser).to receive(:process)
@@ -189,6 +162,11 @@ RSpec.describe Transactions::Upserter do
         expect(tran.goal_id).to eq nil
       end
 
+      it 'stores the transfer creator as owner' do
+        tran = subject.process
+        expect(tran.owner).to eq xfer.creator
+      end
+
       it 'runs the transfer disburser' do
         expect(Transfers::Disburser).to receive(:new).and_call_original
         expect_any_instance_of(Transfers::Disburser).to receive(:process)
@@ -235,6 +213,11 @@ RSpec.describe Transactions::Upserter do
         expect(tran.goal_id).to eq nil
       end
 
+      it 'stores the transfer creator as owner' do
+        tran = subject.process
+        expect(tran.owner).to eq xfer.creator
+      end
+
       it 'runs the transfer disburser' do
         expect(Transfers::Disburser).to receive(:new).and_call_original
         expect_any_instance_of(Transfers::Disburser).to receive(:process)
@@ -259,19 +242,57 @@ RSpec.describe Transactions::Upserter do
           type_source: 'ach'
         }
       end
+
+      let!(:check_deposit) do
+        create(
+          :check_deposit,
+          tp_id: 'ck-123',
+          to: account,
+          creator: account.users.first,
+          amount_in_cents: 1234,
+          account: account
+        )
+      end
+
       it 'runs the check deposit disburser' do
-        check_deposit =
-          create(
-            :check_deposit,
-            tp_id: 'ck-123',
-            to: account,
-            creator: account.users.first,
-            amount_in_cents: 1234,
-            account: account
-          )
         expect(CheckDeposits::Disburser).to receive(:new).and_call_original
         expect_any_instance_of(CheckDeposits::Disburser).to receive(:process)
         subject.process
+      end
+
+      it 'stores the check creator as owner' do
+        tran = subject.process
+        expect(tran.owner).to eq check_deposit.creator
+      end
+    end
+
+    context 'from a card event' do
+      let(:data) do
+        {
+          amount: '1975.00',
+          balance: '256147.27',
+          date: '2017-11-27',
+          desc: 'SHELL GASOLINE WOW',
+          fingerprint: '2k7vxetham4i1v3ceb5vs6',
+          trace_id: 'trace-id',
+          id: 'mtx_113333abcd',
+          summary: 'ACME CORP VENDOR PMT',
+          type: 'charge',
+          type_source: 'ach'
+        }
+      end
+
+      let!(:card_event) do
+        create(
+          :card_event,
+          card: create(:card, user: account.users.first),
+          trace_id: 'trace-id'
+        )
+      end
+
+      it 'stores the card owner as owner' do
+        tran = subject.process
+        expect(tran.owner).to eq account.users.first
       end
     end
   end

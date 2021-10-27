@@ -25,7 +25,7 @@ module Accounts
       return true if account.closed?
       RecurringTransfer
         .active
-        .where(creator_id: account.user_ids)
+        .where(account: account)
         .map do |rt|
           RecurringTransfers::Destroyer.new(
             recurring_transfer: rt,
@@ -34,7 +34,7 @@ module Accounts
         end
       Transfer
         .unprocessed
-        .where(creator_id: account.user_ids)
+        .where(account: account)
         .map { |xfer| xfer.cancel!(by_user: true) }
       Bill
         .where(account: account)
@@ -44,10 +44,13 @@ module Accounts
         end
       BillPayment
         .where('send_date >= ?', Date.current)
-        .where(creator_id: account.user_ids)
+        .where(account: account)
         .map { |bp| bp.mark_canceled(canceler: bp.creator) }
 
-      account.update(closed_at: Time.now.utc, closer: by)
+      account.update(closed_at: Time.current, closer: by)
+      unless account.team&.archived_at
+        account.team&.update(archived_at: Time.current, archiver: by)
+      end
       initial_user = account.users.order(:created_at).first
       if initial_user
         Analytics::Branch.track_custom(

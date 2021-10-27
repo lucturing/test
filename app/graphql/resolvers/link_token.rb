@@ -36,40 +36,33 @@ module Resolvers
 
       args[:redirect_uri] = oauth_redirect_uri if oauth_redirect_uri
 
-      if obj_type
-        # new flow
-        if obj_type == 'Counterparty'
-          cp =
-            current_user.counterparties.find_by(id: obj_id || counterparty_id)
-          if cp
-            args[:access_token] = cp.plaid_access_token
-            args[:products] = []
-            client = PlaidApi::Base.new(keyset: cp.plaid_client).client
-          end
-        elsif obj_type == 'ExternalAccount'
-          acc = current_user.all_external_accounts.find_by(id: obj_id)
-          if acc
-            args[:access_token] = acc.plaid_access_token
-            args[:products] = []
-          else
-            args[:products] = %w[liabilities]
-            filters = { credit: { account_subtypes: ['credit card'] } }
+      return nil unless obj_type
 
-            if current_user.features.include?('extended_liablities')
-              filters[:loan] = { account_subtypes: %w[mortgage student] }
-            end
-
-            args[:account_filters] = filters
-          end
+      if obj_type == 'Counterparty'
+        cp = current_user.counterparties.find_by(id: obj_id || counterparty_id)
+        if cp
+          args[:access_token] = cp.plaid_access_token
+          args[:products] = []
+          client = PlaidApi::Base.new(keyset: cp.plaid_client).client
         end
-      else
-        # old flow - assume a counterparty
-        if counterparty_id
-          cp = ::Counterparty.find_by(id: counterparty_id)
-          if cp
-            args[:access_token] = cp.plaid_access_token
-            args[:products] = []
+      elsif obj_type == 'ExternalAccount'
+        acc =
+          ::ExternalAccount
+            .where(creator: [current_user, current_user&.partner].compact)
+            .find_by(id: obj_id)
+        if acc
+          return nil unless acc.plaid_access_token
+          args[:access_token] = acc.plaid_access_token
+          args[:products] = []
+        else
+          args[:products] = %w[liabilities]
+          filters = { credit: { account_subtypes: ['credit card'] } }
+
+          if current_user.features.include?('extended_liablities')
+            filters[:loan] = { account_subtypes: %w[mortgage student] }
           end
+
+          args[:account_filters] = filters
         end
       end
 

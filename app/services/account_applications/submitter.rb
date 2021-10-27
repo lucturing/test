@@ -7,13 +7,15 @@ module AccountApplications
       partner_application:,
       team_id: nil,
       skip_notifications: false,
-      automatically_issue_cards: false
+      automatically_issue_cards: false,
+      override_ikey: false
     )
       @user_application = user_application
       @partner_application = partner_application
       @team_id = team_id
       @skip_notifications = skip_notifications
       @automatically_issue_cards = automatically_issue_cards
+      @override_ikey = override_ikey
       @errors = []
     end
 
@@ -43,6 +45,11 @@ module AccountApplications
       success?
     end
 
+    def ikey_override
+      return nil unless @override_ikey
+      SecureRandom.hex
+    end
+
     def account_application
       @account_application ||=
         AccountApplication.new(
@@ -53,7 +60,8 @@ module AccountApplications
           person_application_ids: [user_application.id, partner_application.id],
           skip_notifications: skip_notifications,
           team_id: team_id,
-          automatically_issue_cards: automatically_issue_cards
+          automatically_issue_cards: automatically_issue_cards,
+          idempotency_key: ikey_override
         )
     end
 

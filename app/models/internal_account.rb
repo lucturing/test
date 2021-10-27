@@ -24,7 +24,7 @@
 #
 class InternalAccount < ApplicationRecord
   def self.fees_account
-    find_by(key: 'zeta_fees')
+    find_by(key: 'funding-book-mirror')
   end
 
   after_create :sync_ht
@@ -41,5 +41,9 @@ class InternalAccount < ApplicationRecord
     if HiddenTemple::Client.online?
       HiddenTemple::Account.new(account: self).upsert
     end
+  end
+
+  def demo?
+    false
   end
 end

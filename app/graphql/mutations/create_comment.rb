@@ -259,24 +259,31 @@ module Mutations
           creator = ::Admin.system_account
 
           if creator && !convo.received_helpdesk_autoresponse
-            not_close_account =
-              !convo.subject.downcase.include?(
-                'close our zeta joint card account'
-              )
+            legal_name_change = convo.subject.match? /legal name change/i
+            close_account =
+              convo.subject.match? /close our zeta joint card account/i
 
             auto_msg =
-              if not_close_account
+              if legal_name_change
+                <<~MSG
+                Hi #{current_user.first_name}, for your security, we’ll need more information to change your legal name. **Please send us a photo of one of the following docs:**
+                * Marriage certificate
+                * Divorce papers
+                * Court-issued name change document
+                * Valid government ID
+                MSG
+              elsif close_account
+                "We're sorry to see you go. I'll get back to you within a business day to get the process started."
+              else
                 "Thanks for your message #{
                   current_user.first_name
                 }! I'll get back to you within a business day or less. Meanwhile, you might find a quick answer in our frequently asked questions."
-              else
-                "We're sorry to see you go. I'll get back to you within a business day to get the process started."
               end
             should_skip_autoresponder =
               convo.comments.order(:created_at).first&.creator_type ==
                 'Admin' && convo.created_at > 24.hours.ago
             unless should_skip_autoresponder
-              send_faq = not_close_account
+              send_faq = !close_account && !legal_name_change
               helpdesk_auto_comment =
                 Comment.create(
                   body: auto_msg,

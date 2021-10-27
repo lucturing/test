@@ -9,6 +9,7 @@ RSpec.describe Counterparties::AchUpdater do
       linked: false
     )
   end
+  let!(:bank) { create(:bank) }
   let(:subject) { described_class.new(counterparty: counterparty) }
 
   describe '#new' do
@@ -18,26 +19,14 @@ RSpec.describe Counterparties::AchUpdater do
     end
   end
 
-  describe '#counterparty_eligible?' do
-    it 'returns true if totally eligible' do
-      counterparty.external_keys.destroy_all
-      expect(subject.counterparty_eligible?).to eq true
-    end
-
-    it 'returns false if it already has a treasury prime id' do
-      expect(subject.counterparty_eligible?).to eq false
-    end
-  end
-
   describe '#process' do
     it 'doesnt check ach data if its not eligible' do
-      expect(subject).to receive(:counterparty_eligible?).and_return false
+      expect(subject).to receive(:plaid_access_token).and_return nil
       expect(PlaidApi::Auth).to_not receive(:new)
       subject.process
     end
 
     it 'requests ach data if eligible and if present calls the enroller' do
-      expect(subject).to receive(:counterparty_eligible?).and_return true
       ach_data = { 'account' => '1234', 'routing' => '4321' }
       auth = PlaidApi::Auth.new(keyset: 'zeta')
       expect(auth).to receive(:ach_data_for_counterparty).with(

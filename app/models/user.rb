@@ -327,8 +327,7 @@ class User < ApplicationRecord
   end
 
   def fully_closed?
-    return false unless accounts.present?
-    accounts.closed.count == accounts.count
+    accounts.not_closed.empty?
   end
 
   def set_cohort
@@ -351,7 +350,7 @@ class User < ApplicationRecord
   end
 
   def delivery_email
-    if ENV['SERVER_ENV'] == 'production' || team_member?
+    if ENV['SERVER_ENV'] == 'production'
       email
     else
       "test+#{ENV['SERVER_ENV'].downcase}@askzeta.com"

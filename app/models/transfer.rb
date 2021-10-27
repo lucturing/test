@@ -28,13 +28,16 @@
 #  to_type                         :string           not null
 #  tp_error                        :string
 #  transaction_appeared_at         :datetime
+#  wire_approval_reason            :text
 #  created_at                      :datetime         not null
 #  updated_at                      :datetime         not null
 #  account_id                      :integer
+#  approved_by_id                  :integer
 #  batch_tracker_id                :integer
 #  creator_id                      :integer          not null
 #  from_id                         :integer          not null
 #  recurring_transfer_id           :integer
+#  root_adjustment_id              :integer
 #  source_id                       :integer
 #  source_ownership_overrider_id   :integer
 #  to_id                           :integer          not null
@@ -54,6 +57,7 @@
 #  index_transfers_on_processed_at                 (processed_at)
 #  index_transfers_on_provider                     (provider)
 #  index_transfers_on_recurring_transfer_id        (recurring_transfer_id)
+#  index_transfers_on_root_adjustment_id           (root_adjustment_id) UNIQUE
 #  index_transfers_on_source_type_and_source_id    (source_type,source_id)
 #  index_transfers_on_status                       (status)
 #  index_transfers_on_to_id_and_to_type            (to_id,to_type)
@@ -85,12 +89,17 @@ class Transfer < ApplicationRecord
   belongs_to :source_ownership_overrider, optional: true, polymorphic: true
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :batch_tracker, optional: true
+  belongs_to :root_adjustment, optional: true, class_name: 'InternalAdjustment'
+  belongs_to :wire_approved_by,
+             optional: true,
+             foreign_key: :approved_by_id,
+             class_name: 'Admin'
 
   has_many :trans
   has_many :risk_datum, as: :source
   has_many :pending_disbursements, as: :source
   has_many :prediction_items, as: :source, dependent: :destroy
-  has_many :internal_adjustments, as: :source
+  has_many :fee_adjustments, class_name: 'InternalAdjustment', as: :source
 
   validates_presence_of :from_id,
                         :from_type,
@@ -175,6 +184,25 @@ class Transfer < ApplicationRecord
     self
   end
 
+  def derived_transaction_name
+    Transactions::Namer.name_from_transfer(
+      to: to,
+      from: from,
+      direction: transaction_naming_direction,
+      amount_in_cents: amount_in_cents
+    )
+  end
+
+  def transaction_naming_direction
+    if internal_book?
+      Transactions::Namer::DIRECTIONS[:internal]
+    elsif account_direction == 'debit'
+      Transactions::Namer::DIRECTIONS[:outgoing]
+    elsif account_direction == 'credit'
+      Transactions::Namer::DIRECTIONS[:incoming]
+    end
+  end
+
   # If money is leaving the account, its debit
   # if money is entering the account, its credit
   # zeta_book operates inversely
@@ -235,7 +263,7 @@ class Transfer < ApplicationRecord
     account.vault_client
   end
 
-  def cancel!(by_user: true)
+  def cancel!(by_user: true, error_message: nil)
     return false if status == 'canceled'
     if tp_id && status != 'sent'
       response = vault_client.ach_api.cancel(id: tp_id)
@@ -243,7 +271,8 @@ class Transfer < ApplicationRecord
         update(
           status: 'canceled',
           canceled_at: Time.now.utc,
-          canceled_by_user: by_user
+          canceled_by_user: by_user,
+          error_message: error_message
         )
       else
         Raven.capture_message(

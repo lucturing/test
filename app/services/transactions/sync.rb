@@ -57,6 +57,8 @@ module Transactions
         end
 
       tx = processor.new(account: account, data: td).process
+
+      # dont use &. cuz it may be `false`
       @transactions << tx if tx && tx.persisted?
     end
   end

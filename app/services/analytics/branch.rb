@@ -1,5 +1,10 @@
 module Analytics
   class Branch
+    OPEN_TIMEOUT = 4
+    GET_READ_TIMEOUT = 12
+    POST_READ_TIMEOUT = 15
+    GET_TOTAL_TIMEOUT = 12
+    POST_TOTAL_TIMEOUT = 20
     API_BASE = 'https://api.branch.io'
 
     class << self
@@ -12,6 +17,8 @@ module Analytics
           '/v2/event/standard',
           { name: event, user_data: { developer_identity: global_id, ip: ip } }
         )
+      rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
+        return false
       end
 
       def track_custom(global_id:, event:, ip: nil)
@@ -19,10 +26,17 @@ module Analytics
           '/v2/event/custom',
           { name: event, user_data: { developer_identity: global_id, ip: ip } }
         )
+      rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
+        return false
       end
 
       def connection
-        Faraday.new(url: API_BASE)
+        Faraday.new(url: API_BASE) do |connection|
+          connection.adapter Faraday.default_adapter
+          connection.options[:open_timeout] = OPEN_TIMEOUT
+          connection.options[:read_timeout] = POST_READ_TIMEOUT
+          connection.options[:timeout] = POST_TOTAL_TIMEOUT
+        end
       end
 
       def track(url, data)

@@ -8,14 +8,17 @@ module TranEvents
         @data = OpenStruct.new(data)
       end
 
+      # We should never have a hold_release without a prior hold. If the tx
+      # cannot be found, do nothing, it will be reprocessed later.
       def process
         @tx = Tran.find_by(external_trace_id: tran_event.trace_id)
 
-        if tx && tx.persisted?
-          tx.update(pending: false)
+        return unless tx&.persisted?
 
-          tran_event.update(processed_at: Time.current, tran: tx)
-        end
+        # At the hold_release stage, the funds are about to clear and the tx
+        # should no longer be 'pending'.
+        tx.update(pending: false)
+        tran_event.update(processed_at: Time.current, tran: tx)
 
         tx
       end

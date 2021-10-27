@@ -1,9 +1,31 @@
 module Transfers
   class Updater
-    attr_reader :transfer
+    attr_reader :transfer, :previous_status
 
     def initialize(transfer:)
       @transfer = transfer
+      @previous_status = transfer.status
+    end
+
+    def process
+      return unless treasury_data && treasury_data.status
+
+      transfer.update(
+        effective_date: effective_date,
+        status: treasury_data.status,
+        tp_error: treasury_data.error
+      )
+      after_processing
+
+      transfer
+    end
+
+    def effective_date
+      if transfer.ach? || transfer.zeta_ach?
+        treasury_data.effective_date
+      elsif transfer.external_book? || transfer.wire?
+        transfer.created_at.to_date
+      end
     end
 
     def treasury_data
@@ -35,40 +57,32 @@ module Transfers
         end
     end
 
-    def process
-      data = treasury_data
-      return unless data && data.status
+    private
 
-      previous_status = transfer.status
-      effective_date =
-        if transfer.ach? || transfer.zeta_ach?
-          data.effective_date
-        elsif transfer.external_book? || transfer.wire?
-          transfer.created_at.to_date
-        end
-
-      transfer.update(
-        effective_date: effective_date,
-        status: data.status,
-        tp_error: data.error
-      )
-
-      if transfer.external_book? &&
-           !transfer.status.in?(%w[sent error canceled])
+    def after_processing
+      unless transfer.status.in?(Transfer::COMPLETED_STATUSES)
         UpdaterJob
           .set(wait_until: 30.seconds.from_now)
           .perform_later(transfer_id: transfer.id)
+        return
       end
 
-      return transfer if transfer.status.in?(%w[pending canceled])
+      after_external_book_processing if transfer.external_book?
+      respond_to_bad_statuses if transfer.status.in?(%w[error returned])
+    end
 
+    def respond_to_bad_statuses
       if transfer.status == 'error' && previous_status != 'error'
         Responders::Errored.new(xfer: transfer).process
       elsif transfer.status == 'returned' && previous_status != 'returned'
         Responders::Returned.new(xfer: transfer).process
       end
+    end
 
-      transfer
+    def after_external_book_processing
+      if transfer.fee_adjustments.processable.present?
+        transfer.fee_adjustments.processable.map(&:process)
+      end
     end
   end
 end

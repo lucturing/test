@@ -27,21 +27,22 @@ module Transactions
           name: tx.name_editor_id.present? ? tx.name : name,
           original_name: tx.name,
           description: description,
-          original_description: tx.description
+          original_description: tx.description,
+          recurring_transfer_frequency: recurring_transfer_frequency
         )
       end
 
       def name
-        if transfer.context == 'paysomeone'
-          "#{to_name}"
-        elsif transfer.from_type == 'Counterparty'
-          "Deposit to #{to_name}"
+        if transfer.root_adjustment
+          transfer.root_adjustment.derived_transaction_name
         else
-          "Withdrawal from #{from_name}"
+          transfer.derived_transaction_name
         end
       end
 
       def description
+        return '' if transfer.root_adjustment
+
         str =
           if transfer.creator.first_name.last == 's'
             "#{transfer.creator.first_name}'"
@@ -49,9 +50,7 @@ module Transactions
             "#{transfer.creator.first_name}'s"
           end
 
-        if transfer.recurring_transfer
-          str += " #{transfer.frequency.humanize.downcase}"
-        end
+        str += " #{recurring_transfer_frequency}" if transfer.recurring_transfer
 
         str += " transfer from #{from_name} to #{to_name}"
         str
@@ -84,6 +83,12 @@ module Transactions
             return 'Zeta'
           end
           transfer.to.nickname
+        end
+      end
+
+      def recurring_transfer_frequency
+        if transfer.recurring_transfer.present?
+          transfer.frequency.humanize.downcase
         end
       end
     end

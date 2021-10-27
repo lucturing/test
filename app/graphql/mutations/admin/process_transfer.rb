@@ -2,11 +2,12 @@ module Mutations
   module Admin
     class ProcessTransfer < BaseMutation
       argument :id, ID, required: true
+      argument :wire_approval_reason, String, required: false
 
       field :transfer, Types::TransferType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:)
+      def resolve(id:, wire_approval_reason: nil)
         unless current_admin.present?
           return(
             OpenStruct.new(
@@ -16,7 +17,18 @@ module Mutations
           )
         end
 
-        if ENV.fetch('SERVER_ENV', 'production') == 'production'
+        xfer = Transfer.find_by(id: id)
+
+        unless xfer.present?
+          return(
+            OpenStruct.new(
+              transfer: nil,
+              errors: [error_response('id', 'could not be found')]
+            )
+          )
+        end
+
+        if ENV.fetch('SERVER_ENV', 'production') == 'production' && !xfer.wire?
           return(
             OpenStruct.new(
               transfer: nil,
@@ -36,16 +48,6 @@ module Mutations
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser)
         )
-        xfer = Transfer.find_by(id: id)
-
-        unless xfer.present?
-          return(
-            OpenStruct.new(
-              transfer: nil,
-              errors: [error_response('id', 'could not be found')]
-            )
-          )
-        end
 
         unless xfer.status == 'hold'
           return(
@@ -53,6 +55,21 @@ module Mutations
               transfer: nil,
               errors: [error_response('id', 'Is not in a processable state.')]
             )
+          )
+        end
+
+        if xfer.wire?
+          unless wire_approval_reason.present?
+            return(
+              OpenStruct.new(
+                transfer: nil,
+                errors: [error_response('reason', 'is not present')]
+              )
+            )
+          end
+          xfer.update(
+            wire_approval_reason: wire_approval_reason,
+            approved_by_id: current_admin.id
           )
         end
 
