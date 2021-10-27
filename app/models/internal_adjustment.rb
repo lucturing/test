@@ -29,7 +29,10 @@
 #  index_internal_adjustments_on_to_type_and_to_id            (to_type,to_id)
 #
 class InternalAdjustment < ApplicationRecord
-  LIST = %w[wire_fee wire_return account_close_charge_off].map(&:freeze)
+  LIST =
+    %w[wire_fee wire_return account_close_charge_off interest_disbursement].map(
+      &:freeze
+    )
 
   belongs_to :creator, polymorphic: true
   belongs_to :from, polymorphic: true
