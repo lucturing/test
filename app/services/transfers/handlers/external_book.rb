@@ -22,16 +22,18 @@ module Transfers
                 )
         end
 
-        unless from.class.to_s.in?(%w[Subaccount Account])
+        unless from.class.to_s.in?(%w[Subaccount Account InternalAccount])
           cancel!(msg: 'invalid from_type')
           raise Transfers::ProcessingError.new(
-                  "'from' must be an Account or a Subaccount"
+                  "'from' must be an Account or a Subaccount or a InternalAccount"
                 )
         end
 
-        unless to.class.to_s.in?(%w[Account Subaccount])
+        unless to.class.to_s.in?(%w[Account Subaccount InternalAccount])
           cancel!(msg: 'invalid to_type')
-          raise Transfers::ProcessingError.new("'to' must be an Account")
+          raise Transfers::ProcessingError.new(
+                  "'to' must be an Account or a Subaccount or a InternalAccount"
+                )
         end
 
         if from.demo? || to.demo?
