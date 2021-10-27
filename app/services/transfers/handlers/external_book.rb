@@ -2,11 +2,19 @@ module Transfers
   module Handlers
     class ExternalBook < Base
       def from_account_id
-        from.is_a?(Account) ? from.external_id : from.account.external_id
+        if from.is_a?(Account) || from.is_a?(InternalAccount)
+          from.external_id
+        else
+          from.account.external_id
+        end
       end
 
       def to_account_id
-        to.is_a?(Account) ? to.external_id : to.account.external_id
+        if to.is_a?(Account) || to.is_a?(InternalAccount)
+          to.external_id
+        else
+          to.account.external_id
+        end
       end
 
       def validate_transfer
