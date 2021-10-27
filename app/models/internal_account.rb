@@ -24,7 +24,7 @@
 #
 class InternalAccount < ApplicationRecord
   def self.fees_account
-    find_by(key: 'zeta_fees')
+    find_by(key: 'funding-book-mirror')
   end
 
   after_create :sync_ht
