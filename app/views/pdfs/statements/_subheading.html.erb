@@ -4,7 +4,7 @@
       <td style="vertical-align: top;">
         <h3 style="color: #000;font-weight:300;padding-bottom:0;margin-bottom:0;">ZETA ACCOUNT STATEMENT</h3>
         <h1 style="margin: 0; padding: 0;"><%= @start_date.strftime("%B") %> <%= @start_date.year %></h1>
-        <em>Statement published date: <%= Date.current.strftime("%m/%d") %></em>
+        <em>Statement published <%= Date.current.strftime("%m/%d") %></em>
       </td>
       <td style="width: 20rem;vertical-align: top;text-align: right;">
         <p>Zeta Accounts are provided in<br />partnership with <%= account.bank.name %></p>

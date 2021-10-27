@@ -1,16 +1,27 @@
 <table>
-  <thead>
-    <tr style="text-align: left;">
-      <th>Type of Account</th>
-      <th>Account</th>
-      <th>Balance</th>
-    </tr>
-  </thead>
   <tbody>
     <tr>
-      <td><%= account.category %></td>
-      <td><%= account.account_number %></td>
-      <td><%= cents_to_dollars_string(account.last_current_balance) %></td>
+      <td>
+        <p>
+          <strong>Opening Balance on <%= @start_date.strftime("%B %d, %Y") %>:</strong>
+          <br />
+          <span><%= cents_to_dollars_string balance_calc.opening_current_balance_in_cents %></span>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>
+          <strong>Ending Balance on <%= @end_date.strftime("%B %d, %Y") %>:</strong>
+          <br />
+          <span><%= cents_to_dollars_string balance_calc.ending_current_balance_in_cents %></span>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <div style="width: 150px; border-bottom: 4px solid #195F53;"></div>
+      </td>
     </tr>
   </tbody>
 </table>

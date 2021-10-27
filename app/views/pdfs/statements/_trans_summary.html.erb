@@ -10,13 +10,14 @@
       </tr>
     </thead>
     <tbody>
+      <tr><td style="height: 10px;"></td></tr>
       <% transactions.map do |tx| %>
       <tr style="text-align:center;">
-        <td><%= tx.occurred_at.strftime("%m/%d") %></td>
-        <td><%= tx.name %></td>
-        <td><%= tx.debit? ? cents_to_dollars_string(tx.amount_in_cents.abs) : '' %></td>
-        <td><%= tx.credit? ? cents_to_dollars_string(tx.amount_in_cents.abs) : '' %></td>
-        <td><%= cents_to_dollars_string(tx.account_balance_in_cents) %></td>
+        <td><span><%= tx.occurred_at.strftime("%m/%d") %></span></td>
+        <td><span><%= tx.name %></span></td>
+        <td><span><%= tx.debit? ? cents_to_dollars_string(tx.amount_in_cents.abs) : '' %></span></td>
+        <td><span style="color: #3EB579;"><%= tx.credit? ? "+ #{cents_to_dollars_string(tx.amount_in_cents.abs)}" : '' %></span></td>
+        <td><span><%= cents_to_dollars_string(tx.account_balance_in_cents) %></span></td>
       </tr>
       <% end %>
     </tbody>

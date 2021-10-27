@@ -9,7 +9,7 @@
         </td>
       </tr>
       <tr>
-        <td style="padding-top: 18px;">
+        <td style="padding-top: 60px;">
           <%= render partial: 'subheading' %>
         </td>
       </tr>
@@ -20,38 +20,29 @@
       </tr>
       <tr>
         <td style="padding-top: 18px;">
-          <table>
-            <tbody>
-              <tr style='vertical-align: top;'>
-                <td>
-                  <% account.users.map do |user| %>
-                    <strong><%= user.name %></strong>
-                    <br />
-                    <%= user.profile.street_address_1 %> <%= user.profile.street_address_2 %>
-                    <br />
-                    <%= user.profile.city %>, <%= user.profile.state %> <%= user.profile.zipcode %>
-                    <br /><br />
-                  <% end %>
-                </td>
-                <td style="text-align: right;">
-                  <p>
-                    Statement Begin Date: <%= @start_date.strftime("%m/%d/%Y") %>
-                    <br />
-                    Statement End Date: <%= @end_date.strftime("%m/%d/%Y") %>
-                    <br />
-                    Account Number: <%= account.account_number %>
-                  </p>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <%= render partial: 'user_info' %>
+        </td>
+      </tr>
+      <tr>
+        <td class="bottom-border">
+          <hr />
         </td>
       </tr>
       <tr>
         <td style="padding-top: 18px;">
-          <div class="section-heading">
-            <h4>All Transactions by Date</h4>
-          </div>
+          <h3 style="margin-bottom:0;">ACCOUNT SUMMARY</h3>
+          <span style="font-style:italic;"><%= account.category.capitalize %> <%= account.account_number %></span>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <%= render partial: 'summary_of_accounts' %>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding-top: 18px;">
+          <h3 style="margin-bottom:0;">TRANSACTIONS SUMMARY</h3>
+          <span style="font-style:italic;">By Date</span>
         </td>
       </tr>
       <tr>
@@ -61,24 +52,7 @@
       </tr>
       <tr>
         <td style="padding-top: 18px;">
-          <%= render partial: 'summary' %>
-        </td>
-      </tr>
-      <tr>
-        <td style="padding-top: 18px;">
-          <div class="section-heading">
-            <h4>Summary of Accounts</h4>
-          </div>
-        </td>
-      </tr>
-      <tr>
-        <td>
-          <%= render partial: 'summary_of_accounts' %>
-        </td>
-      </tr>
-      <tr>
-        <td style="padding-top: 18px;font-size:12px;color:#787878">
-          <span>
+          <span style="font-size:12px;color:#787878">
             The Zeta Joint Card and Joint Account is offered by Piermont Bank, Members FDIC. Zeta Help Inc. is a service provider of the issuing bank. All deposit accounts of the same ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate, up to $500,000. The Zeta Joint Debit Card, provided by MasterCard, may be used everywhere where MasterCard Debit Cards are accepted.
           </span>
         </td>
