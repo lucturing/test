@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_26_182433) do
+ActiveRecord::Schema.define(version: 2021_10_27_182755) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1824,6 +1824,7 @@ ActiveRecord::Schema.define(version: 2021_10_26_182433) do
     t.string "limit_type"
     t.integer "approved_by_id"
     t.text "wire_approval_reason"
+    t.integer "root_adjustment_id"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
@@ -1836,6 +1837,7 @@ ActiveRecord::Schema.define(version: 2021_10_26_182433) do
     t.index ["processed_at"], name: "index_transfers_on_processed_at"
     t.index ["provider"], name: "index_transfers_on_provider"
     t.index ["recurring_transfer_id"], name: "index_transfers_on_recurring_transfer_id"
+    t.index ["root_adjustment_id"], name: "index_transfers_on_root_adjustment_id", unique: true
     t.index ["source_type", "source_id"], name: "index_transfers_on_source_type_and_source_id"
     t.index ["status"], name: "index_transfers_on_status"
     t.index ["to_id", "to_type"], name: "index_transfers_on_to_id_and_to_type"

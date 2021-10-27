@@ -37,6 +37,7 @@
 #  creator_id                      :integer          not null
 #  from_id                         :integer          not null
 #  recurring_transfer_id           :integer
+#  root_adjustment_id              :integer
 #  source_id                       :integer
 #  source_ownership_overrider_id   :integer
 #  to_id                           :integer          not null
@@ -56,6 +57,7 @@
 #  index_transfers_on_processed_at                 (processed_at)
 #  index_transfers_on_provider                     (provider)
 #  index_transfers_on_recurring_transfer_id        (recurring_transfer_id)
+#  index_transfers_on_root_adjustment_id           (root_adjustment_id) UNIQUE
 #  index_transfers_on_source_type_and_source_id    (source_type,source_id)
 #  index_transfers_on_status                       (status)
 #  index_transfers_on_to_id_and_to_type            (to_id,to_type)
@@ -87,6 +89,7 @@ class Transfer < ApplicationRecord
   belongs_to :source_ownership_overrider, optional: true, polymorphic: true
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :batch_tracker, optional: true
+  belongs_to :root_adjustment, optional: true, class_name: 'InternalAdjustment'
   belongs_to :wire_approved_by,
              optional: true,
              foreign_key: :approved_by_id,
@@ -96,7 +99,7 @@ class Transfer < ApplicationRecord
   has_many :risk_datum, as: :source
   has_many :pending_disbursements, as: :source
   has_many :prediction_items, as: :source, dependent: :destroy
-  has_many :internal_adjustments, as: :source
+  has_many :fee_adjustments, class_name: 'InternalAdjustment', as: :source
 
   validates_presence_of :from_id,
                         :from_type,

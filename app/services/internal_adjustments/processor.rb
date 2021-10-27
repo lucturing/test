@@ -19,6 +19,7 @@ module InternalAdjustments
           source_ownership_overrider: ia.creator,
           service: Transfer::ON_DEMAND_SERVICE,
           idempotency_key: ia.idempotency_key + '-processing',
+          root_adjustment_id: ia.id,
           source: ia
         )
     end

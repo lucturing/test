@@ -80,8 +80,8 @@ module Transfers
     end
 
     def after_external_book_processing
-      if transfer.internal_adjustments.processable.present?
-        transfer.internal_adjustments.processable.map(&:process)
+      if transfer.fee_adjustments.processable.present?
+        transfer.fee_adjustments.processable.map(&:process)
       end
     end
   end

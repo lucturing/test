@@ -39,6 +39,8 @@ class InternalAdjustment < ApplicationRecord
   belongs_to :to, polymorphic: true
   belongs_to :source, polymorphic: true, optional: true
 
+  has_many :transfers
+
   validates_presence_of :amount_in_cents,
                         :code,
                         :creator_type,

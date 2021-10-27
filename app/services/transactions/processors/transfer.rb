@@ -33,10 +33,16 @@ module Transactions
       end
 
       def name
-        transfer.derived_transaction_name
+        if transfer.root_adjustment
+          transfer.root_adjustment.derived_transaction_name
+        else
+          transfer.derived_transaction_name
+        end
       end
 
       def description
+        return '' if transfer.root_adjustment
+
         str =
           if transfer.creator.first_name.last == 's'
             "#{transfer.creator.first_name}'"
