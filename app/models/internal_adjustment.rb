@@ -29,7 +29,10 @@
 #  index_internal_adjustments_on_to_type_and_to_id            (to_type,to_id)
 #
 class InternalAdjustment < ApplicationRecord
-  LIST = %w[wire_fee wire_return account_close_charge_off].map(&:freeze)
+  LIST =
+    %w[wire_fee wire_return account_close_charge_off interest_disbursement].map(
+      &:freeze
+    )
 
   belongs_to :creator, polymorphic: true
   belongs_to :from, polymorphic: true
@@ -48,6 +51,8 @@ class InternalAdjustment < ApplicationRecord
 
   validates :amount_in_cents, numericality: { greater_than_or_equal_to: 0 }
   validates :code, inclusion: LIST
+
+  scope :processable, -> { where(processing_initiated_at: nil) }
 
   def process
     return false if in_processing? || completed_processing?
