@@ -3,7 +3,7 @@
     <tr>
       <td>
         <p>
-          <strong>Opening Balance on <%= @start_date.strftime("%B %d, %Y") %>:</strong>
+          <strong>Opening Balance on <%= account.created_at <= @start_date ? @start_date.strftime("%B %d, %Y") : account.created_at.strftime("%B %d, %Y") %>:</strong>
           <br />
           <span><%= cents_to_dollars_string balance_calc.opening_current_balance_in_cents %></span>
         </p>
