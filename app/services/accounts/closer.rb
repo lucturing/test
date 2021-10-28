@@ -81,35 +81,20 @@ module Accounts
         .where('send_date >= ?', Date.current)
         .where(account: account)
         .map { |bp| bp.mark_canceled(canceler: bp.creator) }
-
-      initial_user = account.users.order(:created_at).first
-      if initial_user
-        Analytics::Branch.track_custom(
-          global_id: initial_user.global_id,
-          event: 'Closed_Account',
-          ip:
-            initial_user
-              .analytics_events
-              .where.not(ip_address: nil)
-              .last
-              &.ip_address
-        )
-      end
     end
 
     def request_closure_from_tp
-      names = account.users.map(&:full_name)
-      emails = account.users.map(&:email)
-      subject =
-        "#{names} | Jarvis Conversation #{conversation_id} | Account Close Request"
+      names = account.users.map(&:full_name).to_sentence
+      emails = account.users.map(&:email).to_sentence
+      subject = "#{names} | Account Close Request"
 
       body =
         "Request: Zero Balance Account Closure
-        \nNames on account: #{names.to_sentence}
-        \nEmails on account: #{emails.to_sentence}
+        \nNames on account: #{names}
+        \nEmails on account: #{emails}
         \nAccount number: #{account.account_number}
-        #{account.tp_id}
-        "
+        \n#{account.tp_id}
+        \n\nThis message was automated from Zeta. | Zeta ID ##{conversation.id}"
 
       CxEmail.create(
         to: CxEmail::TREASURY_CX_TO,

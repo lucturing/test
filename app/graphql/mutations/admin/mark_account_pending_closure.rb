@@ -94,16 +94,28 @@ module Mutations
           .new(
             account: account,
             by:
-              if conversation_id
-                Conversation
-                  .find(conversation_id)
-                  .comments
-                  .order(:created_at)
-                  .first
-                  .creator
-              else
-                current_admin
-              end,
+              by =
+                if conversation_id
+                  convo = Conversation.find_by(id: conversation_id)
+                  first_user_comment =
+                    if convo
+                      convo
+                        .comments
+                        .where(creator_type: 'User')
+                        .order(:created_at)
+                        .first
+                        &.creator
+                    else
+                      nil
+                    end
+                  if first_user_comment
+                    first_user_comment.creator
+                  else
+                    current_admin
+                  end
+                else
+                  current_admin
+                end,
             conversation_id: conversation_id,
             cx_admin: current_admin
           )
