@@ -1,8 +1,14 @@
 <style>
+  @import '<%= "#{Rails.root}/app/views/pdfs/fonts/opensans/OpenSans-VariableFont_wdth,wght.ttf" %>';
+
   body {
     background-color: #EBF7F1;
     font-size: 12px;
+    margin: 0;
+    font-family: 'Open Sans';
+    padding: 12px;
   }
+
   table {
     width: 100%;
   }
@@ -13,17 +19,13 @@
   h4,
   h5,
   h6,
-  span,
-  p,
-  strong,
-  li,
-  td {
-    font-family: Helvetica, Arial, open-sans;
+  strong {
+    font-weight: 700;
   }
 
   h1 {
     font-size: 30px;
-    font-weight: 600;
+    /* font-weight: 700; */
     color: #195F53;
   }
 

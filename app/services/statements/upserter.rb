@@ -40,7 +40,17 @@ module Statements
     end
 
     def pdf_data
-      @pdf ||= WickedPdf.new.pdf_from_string(html_data)
+      @pdf ||=
+        WickedPdf.new.pdf_from_string(
+          html_data,
+          margin: {
+            top: 0,
+            bottom: 0,
+            left: 0,
+            right: 0
+          },
+          background: true
+        )
     end
 
     def html_data

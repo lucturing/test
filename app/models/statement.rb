@@ -42,7 +42,7 @@ class Statement < ApplicationRecord
   end
 
   def display_url
-    return url unless needs_proxied?
+    return SecureFiles::UserFilesUploader.get_url_for(url) unless needs_proxied?
     host = ENV.fetch('HOST')
     unless host.include?('http')
       host = host.include?('localhost') ? "http://#{host}" : "https://#{host}"
