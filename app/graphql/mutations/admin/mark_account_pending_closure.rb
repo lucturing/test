@@ -100,11 +100,10 @@ module Mutations
                   .where(creator_type: 'User')
                   .order(:created_at)
                   .first
-                  &.creator
               else
                 nil
               end
-            first_user_comment ? first_user_comment.creator : current_admin
+            first_user_comment ? first_user_comment&.creator : current_admin
           else
             current_admin
           end
