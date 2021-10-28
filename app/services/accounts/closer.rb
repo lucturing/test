@@ -32,6 +32,10 @@ module Accounts
       return true if account.closed?
       archive_transfers_and_bills
 
+      unless account.team&.archived_at
+        account.team&.update(archived_at: Time.current, archiver: by)
+      end
+
       account.update(closed_at: Time.now.utc, closer: by)
       initial_user = account.users.order(:created_at).first
       if initial_user
@@ -73,10 +77,6 @@ module Accounts
         .where(account: account)
         .map { |bp| bp.mark_canceled(canceler: bp.creator) }
 
-      account.update(closed_at: Time.current, closer: by)
-      unless account.team&.archived_at
-        account.team&.update(archived_at: Time.current, archiver: by)
-      end
       initial_user = account.users.order(:created_at).first
       if initial_user
         Analytics::Branch.track_custom(
