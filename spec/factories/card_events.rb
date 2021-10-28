@@ -30,20 +30,13 @@
 #
 FactoryBot.define do
   factory :card_event do
+    trace_id { 'MyString' }
+    amount_in_cents { rand(1000...100_00) }
+    message_type { 'auth-request' }
+    status { 'approved' }
+    association(:card)
+    external_card_id { "card_#{SecureRandom.hex}" }
+    external_id { "cnm_#{SecureRandom.hex}" }
     merchant_id { 1 }
-    external_id { "MyString" }
-    trace_id { "MyString" }
-    card_external_id { "MyString" }
-    card_id { 1 }
-    amount_in_cents { 1 }
-    message_type { "MyString" }
-    bank_external_id { "MyString" }
-    org_external_id { "MyString" }
-    currency { "MyString" }
-    status { "MyString" }
-    network { "MyString" }
-    processor { "MyString" }
-    external_created_at { "2021-09-07 15:04:58" }
-    external_updated_at { "2021-09-07 15:04:58" }
   end
 end

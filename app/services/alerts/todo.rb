@@ -14,7 +14,6 @@ module Alerts
       fbo_reminder: 'Opt-in',
       first_ach_deposit_posted: 'Got it',
       goal_target_reached: 'Celebrate with {{partner}}. 🥂',
-      hold_period_changed: 'Make a deposit',
       holiday_valentines_day: 'Send love note',
       link_micro_deposits: 'Verify account',
       low_balance_update: 'Add funds',

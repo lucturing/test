@@ -2,11 +2,19 @@ module Transfers
   module Handlers
     class ExternalBook < Base
       def from_account_id
-        from.is_a?(Account) ? from.external_id : from.account.external_id
+        if from.is_a?(Account) || from.is_a?(InternalAccount)
+          from.external_id
+        else
+          from.account.external_id
+        end
       end
 
       def to_account_id
-        to.is_a?(Account) ? to.external_id : to.account.external_id
+        if to.is_a?(Account) || to.is_a?(InternalAccount)
+          to.external_id
+        else
+          to.account.external_id
+        end
       end
 
       def validate_transfer
@@ -22,16 +30,18 @@ module Transfers
                 )
         end
 
-        unless from.class.to_s.in?(%w[Subaccount Account])
+        unless from.class.to_s.in?(%w[Subaccount Account InternalAccount])
           cancel!(msg: 'invalid from_type')
           raise Transfers::ProcessingError.new(
-                  "'from' must be an Account or a Subaccount"
+                  "'from' must be an Account or a Subaccount or a InternalAccount"
                 )
         end
 
-        unless to.class.to_s.in?(%w[Account Subaccount])
+        unless to.class.to_s.in?(%w[Account Subaccount InternalAccount])
           cancel!(msg: 'invalid to_type')
-          raise Transfers::ProcessingError.new("'to' must be an Account")
+          raise Transfers::ProcessingError.new(
+                  "'to' must be an Account or a Subaccount or a InternalAccount"
+                )
         end
 
         if from.demo? || to.demo?

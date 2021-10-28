@@ -44,7 +44,7 @@ module Counterparties
             "Counterparty ##{counterparty.id} could not be TP Enrolled",
             extra: response
           )
-          return false
+          next
         end
       end
 

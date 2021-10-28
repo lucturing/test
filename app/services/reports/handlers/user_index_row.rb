@@ -11,7 +11,7 @@ module Reports
       end
 
       def account
-        @account ||= user.accounts.not_closed.order(created_at: :asc).first
+        @account ||= user.accounts.order(created_at: :asc).first
       end
 
       def range_start
@@ -31,9 +31,26 @@ module Reports
           account_data,
           version_data,
           fbo_opt_in_data,
-          user_and_partner_data
+          user_and_partner_data,
+          transfer_data
         ].map { |d| h.merge!(d) }
         h
+      end
+
+      def transfer_data
+        first_transfer_at =
+          if account
+            account&.first_transfer_scheduled_at&.to_date ||
+              Transfer
+                .where(account: account, from_type: 'Counterparty')
+                .order(:created_at)
+                .first
+                &.created_at
+          else
+            nil
+          end
+
+        { 'First Funding Transfer At' => first_transfer_at }
       end
 
       def version_data

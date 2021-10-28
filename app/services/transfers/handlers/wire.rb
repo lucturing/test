@@ -93,6 +93,7 @@ module Transfers
             tp_id: response.data.id,
             processed_at: Time.current
           )
+          charge_fee
           update_in_hidden_temple
         elsif response.status == 202
           SlackNotifier.send(
@@ -140,6 +141,16 @@ module Transfers
       def external_key
         @external_key ||=
           to.external_key_for(client: transfer.account.bank_client)&.token
+      end
+
+      def charge_fee
+        charger =
+          InternalAdjustments::ChargeCreator.new(
+            source: transfer,
+            creator: Admin.system_account
+          )
+        charger.process
+        ErrorLog.create if charger.errors.present?
       end
     end
   end

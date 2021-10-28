@@ -9,42 +9,83 @@ RSpec.describe Transactions::Namer do
     context 'from a counterparty' do
       it 'returns the expected name for cp to goal' do
         expect(
-          described_class.name_from_transfer(from: cp, to: goal)
-        ).to eq 'From Bank of Kev > Mattress Fund'
+          described_class.name_from_transfer(
+            direction: :incoming,
+            amount_in_cents: 1000,
+            from: cp,
+            to: goal
+          )
+        ).to eq 'added funds to Mattress Fund'
       end
 
       it 'returns the expected name for cp to account' do
         expect(
-          described_class.name_from_transfer(from: cp, to: account)
-        ).to eq 'From Bank of Kev > Available to Spend'
+          described_class.name_from_transfer(
+            direction: :incoming,
+            amount_in_cents: 1000,
+            from: cp,
+            to: account
+          )
+        ).to eq 'added funds to Available to Spend'
       end
     end
 
     context 'from a goal' do
       it 'returns the expected name for goal to cp' do
         expect(
-          described_class.name_from_transfer(from: goal, to: cp)
-        ).to eq 'From Mattress Fund > Bank of Kev'
+          described_class.name_from_transfer(
+            direction: :outgoing,
+            amount_in_cents: 1000,
+            from: goal,
+            to: cp
+          )
+        ).to eq 'sent funds to Bank of Kev'
       end
 
       it 'returns the expected name for goal to account' do
         expect(
-          described_class.name_from_transfer(from: goal, to: account)
-        ).to eq 'From Mattress Fund > Available to Spend'
+          described_class.name_from_transfer(
+            direction: :internal,
+            amount_in_cents: 1000,
+            from: goal,
+            to: account
+          )
+        ).to eq 'moved $10.00 to Available to Spend'
       end
     end
 
     context 'from an account' do
       it 'returns the expected name for account to goal' do
         expect(
-          described_class.name_from_transfer(from: account, to: goal)
-        ).to eq 'From Available to Spend > Mattress Fund'
+          described_class.name_from_transfer(
+            direction: :internal,
+            amount_in_cents: 1000,
+            from: account,
+            to: goal
+          )
+        ).to eq 'moved $10.00 to Mattress Fund'
       end
 
       it 'returns the expected name for account to cp' do
         expect(
-          described_class.name_from_transfer(from: account, to: cp)
-        ).to eq 'From Available to Spend > Bank of Kev'
+          described_class.name_from_transfer(
+            direction: :outgoing,
+            amount_in_cents: 1000,
+            from: account,
+            to: cp
+          )
+        ).to eq 'sent funds to Bank of Kev'
+      end
+
+      it 'returns the expected name for account to account' do
+        expect(
+          described_class.name_from_transfer(
+            direction: :internal,
+            amount_in_cents: 1000,
+            from: account,
+            to: account
+          )
+        ).to eq 'moved $10.00 to Zeta'
       end
     end
   end

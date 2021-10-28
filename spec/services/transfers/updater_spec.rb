@@ -132,17 +132,17 @@ RSpec.describe Transfers::Updater do
     end
 
     context 'when vault returns a response' do
-      before do
-        allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
-                                             id: transfer.tp_id,
-                                             effective_date:
-                                               1.day.from_now.to_date.iso8601,
-                                             status: 'sent',
-                                             error: nil
-                                           )
-      end
-
       context 'for an ach' do
+        before do
+          allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
+                                               id: transfer.tp_id,
+                                               effective_date:
+                                                 1.day.from_now.to_date.iso8601,
+                                               status: 'sent',
+                                               error: nil
+                                             )
+        end
+
         it 'updates the appropriate fields' do
           expect(transfer.effective_date).to eq nil
           expect(transfer.status).to eq 'hold'
@@ -155,6 +155,15 @@ RSpec.describe Transfers::Updater do
       end
 
       context 'for an external book' do
+        before do
+          allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
+                                               id: transfer.tp_id,
+                                               effective_date:
+                                                 1.day.from_now.to_date.iso8601,
+                                               status: 'sent',
+                                               error: nil
+                                             )
+        end
         let(:account2) { create(:account) }
         let(:transfer) do
           create(
@@ -177,8 +186,11 @@ RSpec.describe Transfers::Updater do
           expect(transfer.tp_error).to eq nil
         end
       end
+    end
 
+    context 'for everything' do
       it 'triggers the error responder when moving from sent to error' do
+        transfer.update(status: 'sent')
         allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
                                              status: 'error',
                                              error: 'R1'
@@ -188,25 +200,25 @@ RSpec.describe Transfers::Updater do
         expect(Transfers::Responders::Errored).to receive(:new).with(
           xfer: transfer
         ).and_return responder
-        transfer.update(status: 'sent')
         subject.process
         expect(transfer.reload.status).to eq 'error'
         expect(transfer.tp_error).to eq 'R1'
       end
 
       it 'doesnt triggers the error responder when reupdating an error' do
+        transfer.update(status: 'error')
         allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
                                              status: 'error',
                                              error: 'R1'
                                            )
         expect(Transfers::Responders::Errored).to_not receive(:new)
-        transfer.update(status: 'error')
         subject.process
         expect(transfer.reload.status).to eq 'error'
         expect(transfer.tp_error).to eq 'R1'
       end
 
       it 'triggers the returned responder when moving from sent to returned' do
+        transfer.update(status: 'sent')
         allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
                                              status: 'returned',
                                              error: 'R10'
@@ -216,19 +228,20 @@ RSpec.describe Transfers::Updater do
         expect(Transfers::Responders::Returned).to receive(:new).with(
           xfer: transfer
         ).and_return responder
-        transfer.update(status: 'sent')
+
         subject.process
         expect(transfer.reload.status).to eq 'returned'
         expect(transfer.tp_error).to eq 'R10'
       end
 
       it 'doesnt trigger the returned responder when reupdating an return' do
+        transfer.update(status: 'returned')
         allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
                                              status: 'returned',
                                              error: 'R10'
                                            )
         expect(Transfers::Responders::Returned).to_not receive(:new)
-        transfer.update(status: 'returned')
+
         subject.process
         expect(transfer.reload.status).to eq 'returned'
         expect(transfer.tp_error).to eq 'R10'

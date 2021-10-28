@@ -16,12 +16,11 @@ module SecureFiles
         url
       end
 
-      def proxy_download_url(file_key:)
+      def proxy_download_url(file_key:, width: 700, height: 700)
         url = "s3://#{ENV['S3_USER_BUCKET']}/#{file_key}"
         encoded_url =
           Base64.urlsafe_encode64(url).gsub('=', '').scan(/.{1,16}/).join('/')
-        processing_options =
-          %w[resize:fit:700:700 strip_metadata:true].join('/')
+        processing_options = "resize:fit:#{width}:#{height}/strip_metadata:true"
         extension = 'png'
         path = "/#{processing_options}/#{encoded_url}.#{extension}"
         signed_path = "/#{signature(path)}#{path}"

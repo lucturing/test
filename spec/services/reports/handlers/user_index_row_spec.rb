@@ -63,11 +63,11 @@ RSpec.describe Reports::Handlers::UserIndexRow do
                  closed_at: 1.year.ago
         end
 
-        it 'chooses the earliest active account to display' do
+        it 'chooses the earliest account to display' do
           expect(subject.to_h).to include(
             {
-              'Account Status' => miser_account.status,
-              'Account Created At' => miser_account.created_at.to_date
+              'Account Status' => closed_account.status,
+              'Account Created At' => closed_account.created_at.to_date
             }
           )
         end

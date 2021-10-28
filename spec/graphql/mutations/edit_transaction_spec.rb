@@ -555,7 +555,7 @@ describe Mutations::EditTransaction do
         expect(t.goal).to eq nil
         expect(t.name).to eq 'integration name'
         expect(t.occurredAt).to eq tx.occurred_at.to_date.iso8601
-        expect(t.ownership).to eq tx.ownership
+        expect(t.ownership).to eq 'shared'
         expect(t.pending).to eq false
         expect(t.transfer).to eq nil
         expect(t.transferCompletionEstimate).to eq nil

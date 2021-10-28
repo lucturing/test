@@ -8,13 +8,12 @@ module InternalAdjustments
       @source = source
       @creator = creator || Admin.system_account
       @errors = []
-      build
     end
 
     def process
-      unless ia.from.present?
+      unless ia.to.present?
         @errors << {
-          field: 'from',
+          field: 'to',
           error: 'Zeta operational account is not configured'
         }
       end
@@ -47,12 +46,12 @@ module InternalAdjustments
 
     private
 
-    def build
-      @ia =
+    def ia
+      @ia ||=
         InternalAdjustment.new(
           source: source,
-          from: InternalAccount.fees_account,
-          to: source.account,
+          from: source.fees_account,
+          to: InternalAccount.fees_account,
           amount_in_cents: chargable_amount,
           creator: creator,
           code: type_code,
