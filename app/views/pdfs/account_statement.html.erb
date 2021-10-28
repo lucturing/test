@@ -1,83 +1,76 @@
-<!DOCTYPE html>
-<html>
-  <head>
-  </head>
-  <body style="background-color: #EBF7F1;">
-    <%= render partial: 'styles' %>
-    <div class="container">
-      <table style="width: 100%;">
-        <tbody>
-          <tr>
-            <td>
-              <%= render partial: 'heading' %>
-            </td>
-          </tr>
-          <tr>
-            <td class="small-section-spacer">
-              <div />
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <%= render partial: 'subheading' %>
-            </td>
-          </tr>
-          <tr>
-            <td class="section-spacer">
-              <div class="bottom-border" />
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <%= render partial: 'user_info' %>
-            </td>
-          </tr>
-          <tr>
-            <td class="section-spacer">
-              <div class="bottom-border" />
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <h3 style="margin-bottom:0;">ACCOUNT SUMMARY</h3>
-              <span style="font-style:italic;"><%= account.category.capitalize %> <%= account.account_number %></span>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <%= render partial: 'summary_of_accounts' %>
-            </td>
-          </tr>
-          <tr>
-            <td class="small-section-spacer">
-              <div />
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <h3 style="margin-bottom:0;">TRANSACTIONS SUMMARY</h3>
-              <span style="font-style:italic;">Ordered By Date</span>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding-top: 18px;">
-              <%= render partial: 'trans_summary' %>
-            </td>
-          </tr>
-          <tr>
-            <td class="small-section-spacer">
-              <div />
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <span style="font-size:12px;color:#787878">
-                The Zeta Joint Card and Joint Account is provided by Piermont Bank, Member FDIC. Zeta Help Inc. is a service provider of the issuing bank. All deposit accounts of the same ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate, up to $500,000. The Zeta Joint Debit Card, provided by MasterCard, may be used everywhere where MasterCard Debit Cards are accepted.
-              </span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </body>
-</html>
+<%= render partial: 'styles' %>
+<div class="container">
+  <table style="width: 100%;">
+    <tbody>
+      <tr>
+        <td>
+          <%= render partial: 'heading' %>
+        </td>
+      </tr>
+      <tr>
+        <td class="small-section-spacer">
+          <div />
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <%= render partial: 'subheading' %>
+        </td>
+      </tr>
+      <tr>
+        <td class="section-spacer">
+          <div class="bottom-border" />
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <%= render partial: 'user_info' %>
+        </td>
+      </tr>
+      <tr>
+        <td class="section-spacer">
+          <div class="bottom-border" />
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <h3 style="margin-bottom:0;">ACCOUNT SUMMARY</h3>
+          <span style="font-style:italic;"><%= account.category.capitalize %> <%= account.account_number %></span>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <%= render partial: 'summary_of_accounts' %>
+        </td>
+      </tr>
+      <tr>
+        <td class="small-section-spacer">
+          <div />
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <h3 style="margin-bottom:0;">TRANSACTIONS SUMMARY</h3>
+          <span style="font-style:italic;">Ordered By Date</span>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding-top: 18px;">
+          <%= render partial: 'trans_summary' %>
+        </td>
+      </tr>
+      <tr>
+        <td class="small-section-spacer">
+          <div />
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <span style="font-size:12px;color:#787878">
+            The Zeta Joint Card and Joint Account is provided by Piermont Bank, Member FDIC. Zeta Help Inc. is a service provider of the issuing bank. All deposit accounts of the same ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate, up to $500,000. The Zeta Joint Debit Card, provided by MasterCard, may be used everywhere where MasterCard Debit Cards are accepted.
+          </span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
