@@ -84,6 +84,12 @@ module Accounts
     end
 
     def request_closure_from_tp
+      unless conversation_id.present?
+        Raven.capture_message(
+          "No conversation_id found, aborting account closure request for account ##{account.id}"
+        )
+      end
+
       names = account.users.map(&:full_name).to_sentence
       emails = account.users.map(&:email).to_sentence
       subject = "#{names} | Account Close Request"
@@ -94,7 +100,7 @@ module Accounts
         \nEmails on account: #{emails}
         \nAccount number: #{account.account_number}
         \n#{account.tp_id}
-        \n\nThis message was automated from Zeta. | Zeta ID ##{conversation.id}"
+        \n\nThis message was automated from Zeta. | Zeta ID ##{conversation_id}"
 
       CxEmail.create(
         to: CxEmail::TREASURY_CX_TO,
