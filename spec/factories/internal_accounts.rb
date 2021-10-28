@@ -25,7 +25,7 @@
 FactoryBot.define do
   factory :internal_account do
     bank_client { 'fbo' }
-    key { 'zeta_fees' }
+    key { 'funding-book-mirror' }
     purpose { 'To charge fees' }
     mask { '0100' }
     active { true }

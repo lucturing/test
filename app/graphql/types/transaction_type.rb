@@ -135,7 +135,7 @@ module Types
           null: true,
           description: 'If the ownership is personal or partner'
     def ownership
-      return 'shared' unless @object.owner_id
+      return 'shared' unless @object&.owner_id && current_user&.id
       current_user.id == @object.owner_id ? 'personal' : 'partner'
     end
 

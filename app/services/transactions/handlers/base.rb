@@ -44,13 +44,13 @@ module Transactions
       end
 
       def owner_id
-        if matched_transfer.present?
+        if matched_transfer.present? && matched_transfer.creator.is_a?(User)
           matched_transfer.creator_id
         elsif matched_card_event.present?
           matched_card_event.user&.id
         elsif matched_check.present?
           matched_check.creator_id
-        elsif matched_bill_payment.present?
+        elsif matched_bill_payment.present? && matched_bill_payment.enrolled?
           matched_bill_payment.creator_id
         end
       end

@@ -29,12 +29,17 @@
 #  index_internal_adjustments_on_to_type_and_to_id            (to_type,to_id)
 #
 class InternalAdjustment < ApplicationRecord
-  LIST = %w[wire_fee wire_return account_close_charge_off].map(&:freeze)
+  LIST =
+    %w[wire_fee wire_return account_close_charge_off interest_disbursement].map(
+      &:freeze
+    )
 
   belongs_to :creator, polymorphic: true
   belongs_to :from, polymorphic: true
   belongs_to :to, polymorphic: true
   belongs_to :source, polymorphic: true, optional: true
+
+  has_many :transfers
 
   validates_presence_of :amount_in_cents,
                         :code,
@@ -49,6 +54,8 @@ class InternalAdjustment < ApplicationRecord
   validates :amount_in_cents, numericality: { greater_than_or_equal_to: 0 }
   validates :code, inclusion: LIST
 
+  scope :processable, -> { where(processing_initiated_at: nil) }
+
   def process
     return false if in_processing? || completed_processing?
     InternalAdjustments::Processor.new(ia: self).process
@@ -60,5 +67,9 @@ class InternalAdjustment < ApplicationRecord
 
   def completed_processing?
     processing_completed_at.present?
+  end
+
+  def derived_transaction_name
+    code == 'interest_disbursement' ? 'Zeta Savings Boost' : 'Zeta Payment'
   end
 end

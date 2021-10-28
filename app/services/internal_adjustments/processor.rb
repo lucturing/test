@@ -1,15 +1,15 @@
 module InternalAdjustments
   class Processor
-    attr_reader :ia, :errors, :xfer
+    attr_reader :ia, :errors, :xfer, :book_only
 
-    def initialize(ia:)
+    def initialize(ia:, book_only: true)
       @ia = ia
+      @book_only = book_only
       @errors = []
-      build
     end
 
-    def build
-      @xfer =
+    def xfer
+      @xfer ||=
         Transfer.new(
           from: ia.from,
           to: ia.to,
@@ -17,8 +17,9 @@ module InternalAdjustments
           process_on: Date.current,
           creator: ia.creator,
           source_ownership_overrider: ia.creator,
-          service: Transfer::DEFAULT_SERVICE,
+          service: Transfer::ON_DEMAND_SERVICE,
           idempotency_key: ia.idempotency_key + '-processing',
+          root_adjustment_id: ia.id,
           source: ia
         )
     end
@@ -26,17 +27,49 @@ module InternalAdjustments
     def process
       if ia.in_processing? || ia.completed_processing?
         @errors << { ia: 'Has already been processed' }
-        return false
+        return nil
       end
 
-      ia.update(processing_initiated_at: Time.current)
+      if book_only
+        provider = Transfers::ProviderDeriver.which_for(xfer)
+        if provider != Transfer::BOOK_KEY
+          @errors << {
+            ia: "This adjustment cannot be processed for #{provider} provider"
+          }
+          return nil
+        end
+      end
 
-      if xfer.save
+      begin
+        xfer.save
+      rescue ActiveRecord::RecordNotUnique
+        ErrorLog.create(
+          location: "#{self.class}#process",
+          message: 'Internal Adjustment failed to process',
+          source: ia,
+          escalation: 'ops'
+        )
+      end
+
+      if xfer.persisted?
+        ia.update(processing_initiated_at: Time.current)
         processor = Transfers::Processor.new(transfer: xfer)
         processor.process
 
-        return false unless xfer.processed_at.present?
-        ia.update(processing_completed_at: Time.current)
+        if xfer.processed_at.present?
+          ia.update(processing_completed_at: Time.current)
+        else
+          ErrorLog.create(
+            location: "#{self.class}#process",
+            message: 'Internal Adjustment failed to process transfer',
+            source: xfer,
+            escalation: 'ops',
+            data: {
+              internal_adjustment_id: ia.id
+            }
+          )
+          return nil
+        end
       else
         xfer
           .errors
@@ -44,7 +77,7 @@ module InternalAdjustments
           .map do |attr, value|
             @errors << { field: attr.to_s, error: value.join(', ') }
           end
-        return false
+        return nil
       end
     end
   end

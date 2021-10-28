@@ -74,6 +74,7 @@ module Maintenance
       Trackers::ProfileSyncJob.perform_later
       Kyc::UpserterJob.perform_later(from: 6.hours.ago.beginning_of_hour.to_s)
       AccountApplications::UpdaterJob.perform_later
+      InternalAccounts::UpdaterJob.perform_later
       true
     end
 
