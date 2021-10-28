@@ -273,7 +273,15 @@ module Mutations
                 * Valid government ID
                 MSG
               elsif close_account
-                "We're sorry to see you go. I'll get back to you within a business day to get the process started."
+                <<~MSG
+                We're sorry to see you go. Be on the lookout here for next steps from us to help you close the account. Your concierge will reach out to assist within 1 business day.
+                \nIn the meantime, here are some tips and suggestions to help make the account closure process go smoothly:
+                    \n- To close the account, the balance must be at $0. If there are any funds still in the account, please transfer them out. 
+                    We will not be able to close the account until the balance has been brought to $0.
+                    \n- Please let us know about your experience with us and why you’ve decided to close your account. 
+                If there’s anything we can do to help you achieve your financial goals, we are all ears! We love receiving feedback - many of the features you have seen on your Joint Cards account came directly from our users.
+                \nAgain, please keep the app installed and be on the look out for additional follow up from your Concierge here with next steps to close the account. Thanks! :)
+                MSG
               else
                 "Thanks for your message #{
                   current_user.first_name
