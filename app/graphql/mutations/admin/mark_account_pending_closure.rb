@@ -103,7 +103,9 @@ module Mutations
                   .creator
               else
                 current_admin
-              end
+              end,
+            conversation_id: conversation_id,
+            cx_admin: current_admin
           )
           .mark_pending_closure(
             possible_close_date: possible_close_date,

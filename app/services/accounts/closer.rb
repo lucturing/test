@@ -1,10 +1,12 @@
 module Accounts
   class Closer
-    attr_reader :account, :by
+    attr_reader :account, :by, :conversation_id, :cx_admin
 
-    def initialize(account:, by:)
+    def initialize(account:, by:, conversation_id: nil, cx_admin: nil)
       @account = account
       @by = by
+      @conversation_id = conversation_id
+      @cx_admin = cx_admin
     end
 
     def mark_pending_closure(
@@ -20,7 +22,10 @@ module Accounts
         closure_reason: closure_reason,
         closure_initiated_by: initiated_by
       )
-      archive_transfers_and_bills if account.bank_client == 'fbo'
+      if account.bank_client == 'fbo'
+        archive_transfers_and_bills
+        request_closure_from_tp
+      end
       if by.is_a?(User)
         account.users.map do |user|
           AccountMailer.close_account(user: user, account: account).deliver
@@ -96,26 +101,26 @@ module Accounts
       names = account.users.map(&:full_name)
       emails = account.users.map(&:email)
       subject =
-        "#{names} | Jarvis Conversation #{conversation&.id} | Account Close Request"
+        "#{names} | Jarvis Conversation #{conversation_id} | Account Close Request"
 
       body =
         "Request: Zero Balance Account Closure
-        \nNames on account: #{names}
-        \nEmails on account: #{emails}
+        \nNames on account: #{names.to_sentence}
+        \nEmails on account: #{emails.to_sentence}
         \nAccount number: #{account.account_number}
         #{account.tp_id}
         "
 
-      email =
-        CxEmail.create(
-          to: CxEmail::TREASURY_CX_TO,
-          from: CxEmail::DEFAULT_FROM,
-          subject: subject,
-          content: body,
-          conversation_id: conversation&.id,
-          sender: current_admin,
-          direction: 'outbound'
-        )
+      CxEmail.create(
+        to: CxEmail::TREASURY_CX_TO,
+        from: CxEmail::DEFAULT_FROM,
+        subject: subject,
+        content: body,
+        context: 'tp',
+        conversation_id: conversation_id,
+        sender: cx_admin,
+        direction: 'outbound'
+      ).deliver
     end
 
     def reverse_closure

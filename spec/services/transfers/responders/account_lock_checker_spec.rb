@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Responders::AccountLockChecker do
-  let!(:account) { create(:account, bank_client: 'fbo') }
+  let!(:account) { create(:account) }
   let!(:user) { account.users.first }
   let(:from) do
     create(:counterparty, creator: account.users.first, payment_method: 'ach')
@@ -32,7 +32,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
   end
 
   describe '#process' do
-    let(:account) { create(:account, bank_client: 'fbo', lock_type: 'hard') }
+    let(:account) { create(:account, lock_type: 'hard') }
 
     it 'does nothing if there is no tp error present' do
       account.update(lock_type: nil)
@@ -54,7 +54,7 @@ RSpec.describe Transfers::Responders::AccountLockChecker do
     end
 
     context 'it calls the accounts locker service' do
-      let(:account) { create(:account, bank_client: 'fbo', lock_type: 'soft') }
+      let(:account) { create(:account, lock_type: 'soft') }
 
       before do
         allow_any_instance_of(CxEmail).to receive(:deliver).and_return true

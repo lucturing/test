@@ -120,9 +120,18 @@ RSpec.describe Accounts::Closer do
     end
 
     context 'with an fbo account' do
-      let(:account) { create(:account, bank_client: 'fbo') }
+      before do
+        allow_any_instance_of(CxEmail).to receive(:deliver).and_return true
+        allow(account).to receive(:tp_data).and_return OpenStruct.new(
+                                       account_number: '01234',
+                                       routing_number: '12345',
+                                       available_balance: '0.00',
+                                       current_balance: '0.00'
+                                     )
+      end
 
       it 'updates the account and cancels any outstanding xfers, bills, recurring xfers, bill payments' do
+        account.update(bank_client: 'fbo')
         Timecop.freeze do
           mark_pending_closure
           expect(account).to have_attributes(
