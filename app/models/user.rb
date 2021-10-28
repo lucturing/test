@@ -327,7 +327,8 @@ class User < ApplicationRecord
   end
 
   def fully_closed?
-    accounts.not_closed.empty?
+    return false unless accounts.present?
+    accounts.closed.count == accounts.count
   end
 
   def set_cohort
