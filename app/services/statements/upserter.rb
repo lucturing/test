@@ -64,7 +64,7 @@ module Statements
 
     def file_name
       @file_name ||=
-        "#{account.tp_id}-monthly-statement-#{statement_date.month}-#{statement_date.year}-#{Time.current.to_i}.pdf"
+        "#{SecureRandom.hex}-monthly-statement-#{statement_date.month}-#{statement_date.year}-#{Time.current.to_i}.pdf"
     end
 
     def write_temp_file
