@@ -29,7 +29,13 @@
 #  index_cx_emails_on_sender_type_and_sender_id  (sender_type,sender_id)
 #
 class CxEmail < ApplicationRecord
-  INTERNAL_TEAM = 'cx@askzeta.com'
+  INTERNAL_TEAM =
+    if ENV.fetch('SERVER_ENV', '') == 'production'
+      'cx@askzeta.com'
+    else
+      "test+TP.#{ENV['SERVER_ENV'].downcase}@cx.askzeta.com"
+    end
+
   DEFAULT_TO =
     if ENV.fetch('SERVER_ENV', '') == 'production'
       ENV.fetch('RADIUS_CX_EMAIL')
@@ -43,7 +49,12 @@ class CxEmail < ApplicationRecord
       "test+#{ENV['SERVER_ENV'].downcase}@cx.askzeta.com"
     end
 
-  TREASURY_CX_TO = 'help@treasuryprime.com'
+  TREASURY_CX_TO =
+    if ENV.fetch('SERVER_ENV', '') == 'production'
+      'help@treasuryprime.com'
+    else
+      "test+TP.#{ENV['SERVER_ENV'].downcase}@cx.askzeta.com"
+    end
 
   belongs_to :conversation, optional: true
   belongs_to :sender, optional: true, polymorphic: true

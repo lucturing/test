@@ -9,13 +9,20 @@ container{style="background-color: #F8F8F8;"}
         | Thanks for trusting us with your financial lives.
         br
         br
-        | Per #{@closer_name} request, your Zeta Joint Account is in the process of being closed. <span style="font-weight:600;">For us to move forward with the account closure, you'll need to transfer out the remaining balance in the account within the next 30 days. We are unable to close the account until it's at a $0.00 balance.</span>
-        br
-        br
-        | Once the balance is $0 the account will be closed, and you will no longer be able to access the Zeta Joint Card app. That said, we are required to keep your name and email on file for regulatory reasons.
-        br
-        br
-        | If you have any questions, or would like to stop your account from closing, you can contact us via the Zeta Joint Card app.
+        - if @account.last_available_balance != 0
+          | Per #{@closer_name} request, your Zeta Joint Account is in the process of being closed. <span style="font-weight:600;">For us to move forward with the account closure, you'll need to transfer out the remaining balance in the account within the next 30 days. We are unable to close the account until it's at a $0.00 balance.</span>
+          br
+          br
+          | Once the balance is $0 the account will be closed, and you will no longer be able to access the Zeta Joint Card app. That said, we are required to keep your name and email on file for regulatory reasons.
+          br
+          br
+          | If you have any questions, or would like to stop your account from closing, you can contact us via the Zeta Joint Card app.
+        - elsif @account.last_available_balance == 0
+          | Per #{@closer_name} request, your Zeta Joint Account is in the process of being closed.
+          br
+          br
+          | Your account will officially close within two business days and you will no longer be able to access the Zeta Joint Card app. 
+          | Also, we are required to keep your name and email on file for regulatory reasons.
 
       p
         | Cheers,
