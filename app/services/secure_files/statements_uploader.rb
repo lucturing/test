@@ -5,7 +5,7 @@ module SecureFiles
     class << self
       def client
         Aws::S3::Resource.new(
-          region: ENV['S3_USER_REGION'],
+          region: ENV['S3_STATEMENTS_REGION'],
           credentials:
             Aws::Credentials.new(ENV['S3_USER_KEY'], ENV['S3_USER_SECRET'])
         )
