@@ -32,7 +32,6 @@
 #  last_current_balance           :integer          default(0), not null
 #  last_transaction_posted_at     :datetime
 #  last_updated_at                :datetime
-#  lock_reason                    :text
 #  lock_type                      :string
 #  mask                           :integer
 #  name                           :string
