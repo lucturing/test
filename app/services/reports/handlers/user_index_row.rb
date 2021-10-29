@@ -267,20 +267,14 @@ module Reports
 
       def transactions_in_range
         @transactions_in_range ||=
-          if account
-            account.trans.not_hold.where(
-              created_at: range_start..generation_date.end_of_day
-            )
+          if user.accounts.present?
+            Tran
+              .where(account: user.accounts)
+              .not_hold
+              .where(created_at: range_start..generation_date.end_of_day)
           else
             Tran.none
           end.real
-        # TODO: Account for multiple accounts
-        #   @transactions_in_range ||=
-        #     Tran
-        #       .where(account: user.accounts)
-        #       .not_hold
-        #       .where(created_at: range_start..generation_date.end_of_day)
-        #       .real
       end
     end
   end

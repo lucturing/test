@@ -91,6 +91,11 @@
     = link_to "Piermont DD Form", "/admin/pdf-preview?raw=true&piermont=true", class: 'btn btn-primary mb-2', target: "_blank"
     = " as raw html"
     br
+    = link_to "Account Monthly Statement", "/admin/account-statement-preview", class: 'btn btn-primary mb-2', target: '_blank'
+    br
+    = link_to "Account Monthly Statement", "/admin/account-statement-preview?raw=true", class: 'btn btn-primary mb-2', target: '_blank'
+    = ' as raw html'
+    br
     br
     h3 Pay Someone
     = link_to "Check Counterparty Email", '/admin/mail-preview?t=bill_payment_recipient', class: 'btn btn-primary mb-2', target: '_blank'

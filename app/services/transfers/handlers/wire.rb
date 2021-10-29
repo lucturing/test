@@ -150,7 +150,14 @@ module Transfers
             creator: Admin.system_account
           )
         charger.process
-        ErrorLog.create if charger.errors.present?
+        if charger.errors.present?
+          ErrorLog.create(
+            location: "#{self.class.name}#charge_fee",
+            message: 'Wire failed to charge fee',
+            data: charger.errors,
+            source: transfer
+          )
+        end
       end
     end
   end

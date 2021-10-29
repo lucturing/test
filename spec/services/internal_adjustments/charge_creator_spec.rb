@@ -34,10 +34,7 @@ RSpec.describe InternalAdjustments::ChargeCreator do
       InternalAccount.destroy_all
       expect { subject.process }.to_not change(InternalAdjustment, :count)
       expect(subject.errors).to eq [
-           {
-             field: 'from',
-             error: 'Zeta operational account is not configured'
-           }
+           { field: 'to', error: 'Zeta operational account is not configured' }
          ]
     end
 
@@ -53,8 +50,8 @@ RSpec.describe InternalAdjustments::ChargeCreator do
       expect { subject.process }.to change(InternalAdjustment, :count).by(1)
       expect(subject.ia).to have_attributes(
         source: source,
-        from: internal_account,
-        to: account,
+        from: account,
+        to: internal_account,
         amount_in_cents: 3000,
         creator: Admin.system_account,
         code: 'wire_fee',

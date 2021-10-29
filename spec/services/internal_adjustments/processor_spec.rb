@@ -38,12 +38,14 @@ RSpec.describe InternalAdjustments::Processor do
     end
 
     it 'sets the processing initiated time' do
+      allow(Transfers::Processor).to receive_message_chain(:new, :process)
       expect(ia.processing_initiated_at).to eq nil
       subject.process
       expect(ia.processing_initiated_at).to_not eq nil
     end
 
     it 'creates a book transfer with the expected attributes' do
+      allow(Transfers::Processor).to receive_message_chain(:new, :process)
       expect { subject.process }.to change(Transfer, :count).by(1)
       expect(subject.xfer).to have_attributes(
         {
@@ -63,10 +65,6 @@ RSpec.describe InternalAdjustments::Processor do
     it 'processes the transfer thats being created, as this is the charging cycle' do
       expect(Transfers::Processor).to receive_message_chain(:new, :process)
       subject.process
-    end
-
-    it 'marks processing completed on the IA when the book submits' do
-      expect { subject.process }.to change(ia, :processing_completed_at)
     end
 
     it 'doesnt mark the IA as processed if something goes wrong with the processing' do

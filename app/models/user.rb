@@ -440,6 +440,10 @@ class User < ApplicationRecord
     )
   end
 
+  def legal_name
+    "#{profile.legal_first_name.present? ? profile.legal_first_name : first_name} #{last_name}"
+  end
+
   def name
     [first_name, last_name].join(' ')
   end

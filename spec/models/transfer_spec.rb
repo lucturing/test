@@ -133,7 +133,6 @@ RSpec.describe Transfer, type: :model do
           creator: user,
           amount_in_cents: 10_000,
           process_on: Date.current,
-          service: Transfer::DEFAULT_SERVICE,
           account: account,
           service: 'sameday'
         )

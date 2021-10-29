@@ -7,15 +7,15 @@ module Resolvers
 
     def resolve(scope: 'all', account_id: nil)
       return ::Statement.none unless current_user
-      account =
+      accounts =
         if account_id
-          current_user.accounts.find_by(id: account_id)
+          current_user.accounts.where(id: account_id)
         else
-          current_user.main_account
+          current_user.accounts
         end
-      return ::Statement.none unless account
+      return ::Statement.none unless accounts.present?
 
-      Statement.where(account: account).send(scope)
+      Statement.where(account: accounts).send(scope)
     end
   end
 end

@@ -12,9 +12,11 @@ module SecureFiles
     end
 
     def self.get_object_for(key)
-      client.bucket(ENV['S3_CX_BUCKET']).objects.select do |item|
-        item.key == key
-      end.first
+      client
+        .bucket(ENV['S3_CX_BUCKET'])
+        .objects
+        .select { |item| item.key == key }
+        .first
     end
 
     def self.get_url_for(key)
@@ -33,7 +35,9 @@ module SecureFiles
       obj = bucket.object(file_name)
       resp = obj.upload_file(file.tempfile)
       CxAttachment.create!(
-        cx_email: cx_email, file_name: file_name, admin: creator
+        cx_email: cx_email,
+        file_name: file_name,
+        admin: creator
       )
     end
 
