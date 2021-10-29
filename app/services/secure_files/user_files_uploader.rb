@@ -5,15 +5,15 @@ module SecureFiles
     class << self
       def client
         Aws::S3::Resource.new(
-          region: ENV['S3_CX_REGION'],
+          region: ENV['S3_USER_REGION'],
           credentials:
-            Aws::Credentials.new(ENV['S3_CX_KEY'], ENV['S3_CX_SECRET'])
+            Aws::Credentials.new(ENV['S3_USER_KEY'], ENV['S3_USER_SECRET'])
         )
       end
 
       def get_object_for(key)
         client
-          .bucket(ENV['S3_CX_BUCKET'])
+          .bucket(ENV['S3_USER_BUCKET'])
           .objects
           .select { |item| item.key == key }
           .first
@@ -37,11 +37,11 @@ module SecureFiles
     end
 
     def bucket
-      client.bucket(ENV['S3_CX_BUCKET'])
+      client.bucket(ENV['S3_USER_BUCKET'])
     end
 
     def client
-      @client ||= CxUploader.client
+      @client ||= UserFilesUploader.client
     end
   end
 end
