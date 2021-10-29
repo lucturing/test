@@ -44,13 +44,11 @@ module InternalAdjustments
       @type_code ||= source.is_a?(Transfer) && source.wire? ? :wire_fee : nil
     end
 
-    private
-
     def ia
       @ia ||=
         InternalAdjustment.new(
           source: source,
-          from: source.fees_account,
+          from: source.account,
           to: InternalAccount.fees_account,
           amount_in_cents: chargable_amount,
           creator: creator,

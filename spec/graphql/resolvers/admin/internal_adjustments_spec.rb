@@ -26,7 +26,7 @@ describe Resolvers::Admin::InternalAdjustments do
     context 'without an authenticated admin' do
       it 'returns an empty response' do
         r = described_class.new(object: nil, context: {}, field: nil).resolve
-        expect(r.fee_adjustments).to eq ::InternalAdjustment.none
+        expect(r.internal_adjustments).to eq ::InternalAdjustment.none
         expect(r.page_count).to eq 1
       end
     end
@@ -34,7 +34,7 @@ describe Resolvers::Admin::InternalAdjustments do
     context 'with an authenticated admin' do
       it 'returns the payments for the account with valid arguments' do
         r = subject.resolve(account_id: account.id)
-        expect(r.fee_adjustments.to_a).to eq [adj]
+        expect(r.internal_adjustments.to_a).to eq [adj]
         expect(r.page_count).to eq 1
       end
     end

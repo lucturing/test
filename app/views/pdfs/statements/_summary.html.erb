@@ -1,0 +1,20 @@
+<table>
+  <tbody>
+    <tr>
+      <td>
+        <h4>Account Summary</h4>
+        <p>
+          Previous Statement Date: <%= (@start_date - 1.month).end_of_month.strftime("%m/%d/%Y") %>
+          <br />
+          Statement From: <%= @start_date.strftime("%m/%d/%Y") %> through <%= @end_date.strftime("%m/%d/%Y") %>
+          <br />
+          Opening Statement Balance: <%= cents_to_dollars_string(balance_calc.opening_current_balance_in_cents) %>
+          <br />
+          Closing Statement Balance: <%= cents_to_dollars_string(balance_calc.ending_current_balance_in_cents) %>
+          <br />
+          Average Statement Balance: <%= cents_to_dollars_string(balance_calc.average_statement_current_balance_in_cents) %>
+        </p>
+      </td>
+    </tr>
+  </tbody>
+</table>

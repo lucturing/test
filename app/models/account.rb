@@ -217,8 +217,12 @@ class Account < ApplicationRecord
     bank_client == Vault::Client::TP_MISER_KEY
   end
 
-  def tp_data
-    @tp_data ||= vault_client.account_api.get(id: tp_id)&.data
+  def tp_data(force_refresh: false)
+    if force_refresh
+      @tp_data = vault_client.account_api.get(id: tp_id)&.data
+    else
+      @tp_data ||= vault_client.account_api.get(id: tp_id)&.data
+    end
   end
 
   def locked?

@@ -1,0 +1,29 @@
+<table>
+  <tbody>
+    <tr>
+      <td style="width: 50%;vertical-align: top;">
+        <h3 style="margin: 0; padding: 0;">TEAM <%= account.team&.name&.upcase %></h3>
+        <div style="margin-right: -10px;display:inline-block;background-color: #B0E6F2; border: 1px solid #ffffff; border-radius: 50%; width: 32px; height: 32px; text-align: center;">
+          <strong style="line-height: 32px;"><%= account.users.first.first_name.first.capitalize %></strong>
+        </div>
+        <div style="display: inline-block;;background-color: #F1E08A; border: 1px solid #ffffff; border-radius: 50%; width: 32px; height: 32px; text-align: center;">
+          <strong style="line-height: 32px;"><%= account.users.last.first_name.first.capitalize %></strong>
+        </div>
+      </td>
+      <td style="text-align: right;">
+        <p>
+          <% account.users.each_with_index do |user, idx| %>
+          <strong><%= user.name %></strong>
+          <br />
+          <%= user.profile.street_address_1 %> <%= user.profile.street_address_2 %>
+          <br />
+          <%= user.profile.city %>, <%= user.profile.state %> <%= user.profile.zipcode %>
+          <% unless idx == account.users.count - 1 %>
+            <br /><br />
+          <% end %>
+        <% end %>
+        </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
