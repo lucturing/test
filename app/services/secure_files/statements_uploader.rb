@@ -1,7 +1,7 @@
 require 'aws-sdk-s3'
 
 module SecureFiles
-  class UserFilesUploader
+  class StatementsUploader
     class << self
       def client
         Aws::S3::Resource.new(
@@ -13,7 +13,7 @@ module SecureFiles
 
       def get_object_for(key)
         client
-          .bucket(ENV['S3_USER_BUCKET'])
+          .bucket(ENV['S3_STATEMENTS_BUCKET'])
           .objects
           .select { |item| item.key == key }
           .first
@@ -37,11 +37,11 @@ module SecureFiles
     end
 
     def bucket
-      client.bucket(ENV['S3_USER_BUCKET'])
+      client.bucket(ENV['S3_STATEMENTS_BUCKET'])
     end
 
     def client
-      @client ||= UserFilesUploader.client
+      @client ||= StatementsUploader.client
     end
   end
 end

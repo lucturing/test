@@ -33,7 +33,7 @@ module Statements
     end
 
     def uploader
-      SecureFiles::UserFilesUploader.new(
+      SecureFiles::StatementsUploader.new(
         file: File.open(file_path),
         file_name: file_name
       )
