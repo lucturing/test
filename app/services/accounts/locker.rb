@@ -30,6 +30,7 @@ module Accounts
             id: account.id
           }
         )
+        Mailers::AccountMailer.locked(user: user).deliver
       end
     end
 
@@ -53,6 +54,7 @@ module Accounts
             id: account.id
           }
         )
+        Mailers::AccountMailer.unlocked(user: user).deliver
       end
     end
 
