@@ -4,7 +4,8 @@ module Transactions
       def enqueue_hold_releases
         ids =
           Tran
-            .where(release_hold_on: Date.today, hold_released_at: nil)
+            .where(hold_released_at: nil)
+            .where('release_hold_on <= ?', Date.current)
             .pluck(:id)
 
         ids.map { |id| HoldReleaserJob.perform_later(id: id) }
