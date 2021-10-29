@@ -6,7 +6,7 @@
         <th style="text-align: left;padding-left: 48px;">Description</th>
         <th>Withdrawal / Debit (-)</th>
         <th>Deposit / Credit (+)</th>
-        <th>Balance</th>
+        <!-- <th>Balance</th> -->
       </tr>
     </thead>
     <tbody>
@@ -17,7 +17,7 @@
         <td style="text-align: left;padding-left: 48px;"><span><%= tx.name %></span></td>
         <td><span><%= tx.debit? ? cents_to_dollars_string(tx.amount_in_cents.abs) : '' %></span></td>
         <td><span style="color: #3EB579;"><%= tx.credit? ? "+ #{cents_to_dollars_string(tx.amount_in_cents.abs)}" : '' %></span></td>
-        <td><span><%= cents_to_dollars_string(tx.account_balance_in_cents) %></span></td>
+        <!-- <td><span><%= cents_to_dollars_string(tx.account_balance_in_cents) %></span></td> -->
       </tr>
       <% end %>
     </tbody>
