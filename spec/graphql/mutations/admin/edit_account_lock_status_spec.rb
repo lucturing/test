@@ -40,7 +40,12 @@ describe Mutations::Admin::EditAccountLockStatus do
             id: account.id
           }
         )
-        subject.resolve(id: account.id, locked: true, lock_type: 'soft')
+        subject.resolve(
+          id: account.id,
+          locked: true,
+          lock_type: 'soft',
+          reason: 'spaghetti'
+        )
       end
     end
   end

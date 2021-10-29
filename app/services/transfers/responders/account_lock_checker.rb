@@ -49,7 +49,7 @@ module Transfers
           to: CxEmail::INTERNAL_TEAM
         )
 
-        lock_account
+        lock_account(reason: reason)
         SystemLog.create(
           context: 'warn',
           event: 'account_auto_locked',
@@ -75,8 +75,12 @@ module Transfers
         tp_error.in?(HARD_LOCK_CODES)
       end
 
-      def lock_account
-        Accounts::Locker.new(account: account).lock
+      def lock_account(reason: nil)
+        Accounts::Locker.new(
+          account: account,
+          lock_type: 'hard',
+          reason: reason
+        ).lock
       end
     end
   end

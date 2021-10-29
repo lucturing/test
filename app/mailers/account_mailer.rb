@@ -154,7 +154,7 @@ class AccountMailer < ApplicationMailer
     )
     mail(
       to: user.delivery_email,
-      from: 'Zeta Concierge <no-reply@askzeta.com>',
+      from: 'Zeta Concierge  <vip@askzeta.com>',
       subject: 'Your Zeta Joint Cards Account Requires Attention'
     )
   end

@@ -32,6 +32,7 @@
 #  last_current_balance           :integer          default(0), not null
 #  last_transaction_posted_at     :datetime
 #  last_updated_at                :datetime
+#  lock_reason                    :text
 #  lock_type                      :string
 #  mask                           :integer
 #  name                           :string
@@ -407,7 +408,7 @@ class Account < ApplicationRecord
   def lock_or_unlock_account
     if miser?
       if tp_locked
-        Accounts::Locker.new(account: self).lock
+        Accounts::Locker.new(account: self, lock_type: 'hard').lock
       else
         if beyond_account_open_notification_window? && id != 149
           Accounts::Locker.new(account: self).unlock
