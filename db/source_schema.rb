@@ -13,7 +13,6 @@
 ActiveRecord::Schema.define(version: 2021_10_27_182755) do
 
   # These are extensions that must be enabled in order to support this database
-  enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
   enable_extension "uuid-ossp"
@@ -134,7 +133,6 @@ ActiveRecord::Schema.define(version: 2021_10_27_182755) do
     t.string "closure_initiated_by"
     t.datetime "first_direct_deposit_at"
     t.datetime "first_transfer_scheduled_at"
-    t.text "lock_reason"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -1651,10 +1649,6 @@ ActiveRecord::Schema.define(version: 2021_10_27_182755) do
     t.boolean "feature_limited", default: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.datetime "archived_at"
-    t.integer "archiver_id"
-    t.string "archiver_type"
-    t.index ["archived_at"], name: "index_teams_on_archived_at"
     t.index ["creator_id"], name: "index_teams_on_creator_id"
   end
 
@@ -1736,8 +1730,6 @@ ActiveRecord::Schema.define(version: 2021_10_27_182755) do
     t.string "extended_timestamp"
     t.text "related_transfer_ids", default: [], null: false, array: true
     t.integer "card_event_id"
-    t.bigint "owner_id"
-    t.string "recurring_transfer_frequency"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
@@ -1751,7 +1743,6 @@ ActiveRecord::Schema.define(version: 2021_10_27_182755) do
     t.index ["external_trace_id"], name: "index_trans_on_external_trace_id", unique: true
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
-    t.index ["owner_id"], name: "index_trans_on_owner_id"
     t.index ["parent_id"], name: "index_trans_on_parent_id"
     t.index ["pending"], name: "index_trans_on_pending"
     t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"
