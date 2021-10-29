@@ -28,8 +28,7 @@ describe Resolvers::Statements do
   end
 
   describe 'integration' do
-    let(:query_string) do
-      <<-GRAPHQL
+    let(:query_string) { <<-GRAPHQL }
         query statements {
           statements {
             id
@@ -39,15 +38,17 @@ describe Resolvers::Statements do
           }
         }
       GRAPHQL
-    end
 
     context 'statement type' do
       let(:response) { query(query_string, variables: {}, context: context) }
 
       it 'should return the expected response' do
+        expect_any_instance_of(Statement).to receive(
+          :display_url
+        ).and_return 'url'
         s = OpenStruct.new(response.data['statements'][0])
         expect(s.id).to eq statement.id.to_s
-        expect(s.url).to eq statement.display_url
+        expect(s.url).to eq 'url'
         expect(s.date).to eq statement.date.strftime('%Y-%m-%d')
         expect(s.scope).to eq statement.scope
       end
