@@ -65,13 +65,12 @@ class Hal::UsersController < Hal::BaseController
     render status: 200, json: { ivr_key_2: u.ivr_key_2 }
   end
 
-  def has_only_miser
-    only_miser = false
-    if current_user.accounts.count == 1 &&
-         current_user.main_account.bank_client == 'miser'
-      only_miser = true
+  def has_miser_account
+    has_miser = false
+    current_user.accounts.map do |account|
+      has_miser = true if account.bank_client == 'miser'
     end
 
-    render status: 200, json: { only_miser: only_miser }
+    render status: 200, json: { has_miser: has_miser }
   end
 end

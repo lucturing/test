@@ -7,7 +7,9 @@ class Hal::BaseController < ApplicationController
     unless current_user
       return(
         render status: 403,
-               json: { error: 'Phone number must be present and valid' }
+               json: {
+                 error: 'Phone number must be present and valid'
+               }
       )
     end
   end
@@ -29,7 +31,9 @@ class Hal::BaseController < ApplicationController
              )
       return(
         render status: 403,
-               json: { error: 'Phone number must be present and valid' }
+               json: {
+                 error: 'Phone number must be present and valid'
+               }
       )
     end
   end
