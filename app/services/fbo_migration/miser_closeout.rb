@@ -81,7 +81,7 @@ module FboMigration
       end
 
       @transfer =
-        Transfer::Creator.new(
+        Transfers::Creator.new(
           user: account.users.first,
           amount_in_cents: account.last_available_balance,
           from_type: 'Account',
