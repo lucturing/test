@@ -12,6 +12,16 @@ class Hal::UsersController < Hal::BaseController
     render status: 200, json: { ok: true }
   end
 
+  def team_name
+    primary_team = {}
+
+    current_user.teams.map do |team|
+      primary_team = team if team.accounts.first.bank_client == 'fbo'
+    end
+
+    render status: 200, json: { team_name: primary_team.name }
+  end
+
   def birthdate_auth
     unless params[:birthdate].present? && params[:birthdate].length == 8
       return(
