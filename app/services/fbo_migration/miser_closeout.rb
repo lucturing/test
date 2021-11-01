@@ -14,7 +14,6 @@ module FboMigration
     def initialize(account:)
       @account = account
       @errors = []
-      validate
     end
 
     def error_log(message, data = {})
@@ -27,21 +26,18 @@ module FboMigration
       )
     end
 
-    def validate
+    def process
       if account.users.first.id.in?(UserStatus::EXCLUDED_USER_IDS) ||
            account.users.last.id.in?(UserStatus::EXCLUDED_USER_IDS)
-        error_log(
-          'Account could not be auto-closed from migration - user in exclusion list'
-        )
+        return false
       end
+
       unless account.tp_data(force_refresh: true)&.id.present?
         error_log(
           'Account could not be auto-closed from migration - tp response empty'
         )
       end
-    end
 
-    def process
       return false if account.closed? || errors.present?
 
       if account.available_balance == 0 && account.current_balance == 0
@@ -59,6 +55,7 @@ module FboMigration
     end
 
     def needs_interest_sweep?
+      return false if account.last_current_balance == 0
       last_interest =
         account
           .trans
@@ -68,8 +65,22 @@ module FboMigration
             name: 'Savings Boost'
           )
           .last
-      last_interest &&
-        account.available_balance == last_interest.amount_in_cents
+
+      if last_interest
+        if account.available_balance == last_interest.amount_in_cents
+          return true
+        end
+        Transfer
+          .where(
+            account: account,
+            amount_in_cents: last_interest.amount_in_cents,
+            from: account
+          )
+          .where('process_on >= ?', Date.parse('10-31-2021'))
+          .empty?
+      else
+        false
+      end
     end
 
     def transfer_funds
