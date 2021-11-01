@@ -22,10 +22,13 @@ module Accounts
         closure_reason: closure_reason,
         closure_initiated_by: initiated_by
       )
-      if account.bank_client == 'fbo'
+      if account.miser?
+        request_closure_from_lcb
+      else
         archive_transfers_and_bills
         request_closure_from_tp
       end
+
       if by.is_a?(User)
         account.users.map do |user|
           AccountMailer.close_account(user: user, account: account).deliver
@@ -112,6 +115,10 @@ module Accounts
         sender: cx_admin,
         direction: 'outbound'
       ).deliver
+    end
+
+    def request_closure_from_lcb
+      account.vault_client.account_api.request_close(id: account.tp_id)
     end
 
     def reverse_closure
