@@ -261,14 +261,14 @@ class Account < ApplicationRecord
   def routing_number
     Rails
       .cache
-      .fetch(routing_cache_key, expires_in: 2.hours) { tp_data.routing_number }
+      .fetch(routing_cache_key, expires_in: 2.hours) { tp_data&.routing_number }
   end
 
   def account_number
     Rails
       .cache
       .fetch(account_number_cache_key, expires_in: 2.hours) do
-        tp_data.account_number
+        tp_data&.account_number
       end
   end
 

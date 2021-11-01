@@ -30,6 +30,10 @@ RSpec.describe Transfers::Creator do
   describe '#notify_slack_if_wire' do
     it 'creates a slack notification if the queued transfer is a wire' do
       data.update(provider: 'wire')
+      expect(Mailers::WireMailerJob).to receive(:perform_later).with(
+        transfer_id: a_kind_of(Integer),
+        event: :wire_created
+      )
       expect(SlackNotifier).to receive(:send).exactly(1).times
       subject.create
     end
