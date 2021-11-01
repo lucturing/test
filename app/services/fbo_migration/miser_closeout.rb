@@ -9,13 +9,15 @@ module FboMigration
         .map { |id| MiserCloseoutJob.perform_later(id: id) }
     end
 
-    attr_reader :account
+    attr_reader :account, :transfer, :errors
 
     def initialize(account:)
       @account = account
+      @errors = []
     end
 
     def error_log(message, data)
+      @errors << message
       ErrorLog.create(
         location: "#{self.class}#process",
         message: message,
@@ -38,26 +40,63 @@ module FboMigration
         )
       end
 
-      unless account.available_balance == 0 && account.current_balance == 0
+      if account.available_balance == 0 && account.current_balance == 0
+        request_close
+      else
+        if needs_interest_sweep?
+          # last trans is interest. transfer balance and will close later
+          transfer_funds
+        else
+          error_log(
+            'Account could not be auto-closed from migration - balance is not $0'
+          )
+        end
+      end
+    end
+
+    def needs_interest_sweep?
+      last_interest =
+        account
+          .trans
+          .where(
+            created_at:
+              1.month.ago.beginning_of_month..1.month.ago.end_of_month,
+            name: 'Savings Boost'
+          )
+          .last
+      last_interest &&
+        account.available_balance == last_interest.amount_in_cents
+    end
+
+    def transfer_funds
+      fbo_account = account.migrated_to
+      unless fbo_account
         error_log(
           'Account could not be auto-closed from migration - balance is not $0'
         )
       end
 
-      response =
-        account
-          .vault_client
-          .account_api
-          .update(id: account.tp_id, params: { status: 'closed' })
-          &.data
-
-      unless response&.id
-        error_log(
-          'Account could not be auto-closed from migration - TP response to close was bad',
-          response
+      @transfer =
+        Transfer::Creator.new(
+          user: account.users.first,
+          amount_in_cents: account.last_available_balance,
+          from_type: 'Account',
+          from_id: account.id,
+          to_type: 'Account',
+          to_id: fbo_account.id,
+          process_on: Date.current,
+          bypass_ach_limit: true,
+          service: Transfer::ON_DEMAND_SERVICE,
+          skip_notifications: true
         )
-      end
 
+      if transfer && transfer.persisted?
+        Transfers::Processors.new(transfer: transfer).process
+      end
+    end
+
+    def request_close
+      return true
       Accounts::Closer
         .new(account: account, by: Admin.system_account)
         .mark_pending_closure(
