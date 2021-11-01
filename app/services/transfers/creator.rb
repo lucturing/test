@@ -13,7 +13,6 @@ module Transfers
              :to_type,
              :amount_in_cents,
              :service,
-             :provider,
              :process_on,
              :process_now,
              to: :data
@@ -92,7 +91,7 @@ module Transfers
           create_disbursements
           schedule_risk_assessment if obj.ach_pull?
           handle_processing if obj.internal_book? && process_now
-          notify_slack_if_wire
+          send_wire_notifications if obj.wire?
 
           if from_type == 'Counterparty'
             account = obj.account
@@ -113,8 +112,11 @@ module Transfers
       obj
     end
 
-    def notify_slack_if_wire
-      return unless provider == 'wire'
+    def send_wire_notifications
+      Mailers::WireMailerJob.perform_later(
+        transfer_id: obj.id,
+        event: :wire_created
+      )
 
       SlackNotifier.send(
         "User ##{user.id} has just created a wire on Account ##{@obj.account.id} https://jarvis.askzeta.com/wires/show?id=#{

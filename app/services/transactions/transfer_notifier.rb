@@ -16,7 +16,9 @@ module Transactions
             ActivityEvent.create(
               event: Activity::Transfers::WithdrawalPosted::EVENT,
               user: user,
-              meta: { id: t.transfer.id }
+              meta: {
+                id: t.transfer.id
+              }
             )
         elsif t.transfer.external_deposit?
           if first_ach_deposit_posted_alert_sent?(t.transfer.involved_account)
@@ -24,7 +26,9 @@ module Transactions
               ActivityEvent.create(
                 event: Activity::Transfers::DepositPosted::EVENT,
                 user: user,
-                meta: { id: t.transfer.id }
+                meta: {
+                  id: t.transfer.id
+                }
               )
           else
             t.account.mark_first_ach_deposit_posted
@@ -32,7 +36,9 @@ module Transactions
               ActivityEvent.create(
                 event: Activity::Transfers::FirstDepositPosted::EVENT,
                 user: user,
-                meta: { id: t.transfer.id }
+                meta: {
+                  id: t.transfer.id
+                }
               )
           end
         end
@@ -49,7 +55,8 @@ module Transactions
       return true if account.first_ach_deposit_posted_at.present?
 
       Alert.where(
-        user: user, event: Activity::Transfers::FirstDepositPosted::EVENT
+        user: user,
+        event: Activity::Transfers::FirstDepositPosted::EVENT
       ).exists?
     end
   end

@@ -91,6 +91,7 @@ module Transactions
         unprocessed_txs = transactions.unprocessed.not_hold
         new_deposit_txs = unprocessed_txs.for_deposit_transfers
         new_withdrawal_txs = unprocessed_txs.for_withdrawal_transfers
+        wire_txs = unprocessed_txs.from_wire
         other_new_txs =
           unprocessed_txs
             .where.not(id: new_deposit_txs.pluck(:id))
@@ -98,6 +99,12 @@ module Transactions
             .where('original_name NOT ILIKE ?', Tran::DEPOSIT_HEURISTIC)
 
         users.map do |user|
+          wire_txs.each do |tx|
+            Mailers::WireMailerJob.perform_later(
+              transfer_id: tx.transfer_id,
+              event: :wire_processed
+            )
+          end
           if user.push_new_charges
             @activity_events +=
               ActivityEvent.create(
