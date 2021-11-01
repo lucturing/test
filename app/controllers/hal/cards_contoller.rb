@@ -8,8 +8,10 @@ class Hal::CardsController < Hal::BaseController
                }
       )
     end
+
     user =
       User.find_by(ivr_key_1: params[:ivr_key_1], ivr_key_2: params[:ivr_key_2])
+
     unless user
       return(
         render status: 403,
