@@ -14,6 +14,8 @@ module ApiRoutes
         get '/birthdate_auth', to: 'users#birthdate_auth'
         get '/validate_ssn', to: 'users#validate_ssn'
         get '/balances/show', to: 'balances#current_balance'
+        get '/has_miser_account', to: 'users#has_miser_account'
+        get '/card_freeze', to: 'cards#freeze'
       end
 
       namespace :api do
