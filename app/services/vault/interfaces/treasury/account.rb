@@ -20,7 +20,7 @@ module Vault
           client.patch(
             resource: "#{RESOURCE}/#{id}",
             data: {
-              status: 'close-pending'
+              status: 'close_pending'
             }
           )
         end
