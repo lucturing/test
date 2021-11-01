@@ -39,7 +39,12 @@ class Hal::CardsController < Hal::BaseController
       end
 
       updater.update_status(new_status: 'suspended')
-      render status: 200, json: { ok: true }
+
+      if updater.errors.present?
+        return render status: 400, json: { ok: false }
+      else
+        render status: 200, json: { ok: true }
+      end
     end
   end
 end
