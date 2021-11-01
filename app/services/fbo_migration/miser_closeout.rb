@@ -17,7 +17,7 @@ module FboMigration
       validate
     end
 
-    def error_log(message, data)
+    def error_log(message, data = nil)
       @errors << message
       ErrorLog.create(
         location: "#{self.class}#process",
