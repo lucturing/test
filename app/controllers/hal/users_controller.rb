@@ -16,20 +16,26 @@ class Hal::UsersController < Hal::BaseController
     unless params[:birthdate].present? && params[:birthdate].length == 8
       return(
         render status: 403,
-               json: { error: 'Birthdate must be present and valid' }
+               json: {
+                 error: 'Birthdate must be present and valid'
+               }
       )
     end
+
     # wrap with rescue to handle date parse errors
 
     d = Date.strptime(params[:birthdate], '%m%d%Y')
     unless d == current_user.profile.date_of_birth
       return(
         render status: 403,
-               json: { error: 'Birthdate must be present and valid' }
+               json: {
+                 error: 'Birthdate must be present and valid'
+               }
       )
     end
     current_user.update(
-      ivr_key_1: SecureRandom.hex, rotate_ivr_keys_at: 30.minutes.from_now
+      ivr_key_1: SecureRandom.hex,
+      rotate_ivr_keys_at: 30.minutes.from_now
     )
     render status: 200, json: { ivr_key_1: current_user.ivr_key_1 }
   end
@@ -53,8 +59,18 @@ class Hal::UsersController < Hal::BaseController
       )
     end
     u.update(
-      ivr_key_2: SecureRandom.hex, rotate_ivr_keys_at: 30.minutes.from_now
+      ivr_key_2: SecureRandom.hex,
+      rotate_ivr_keys_at: 30.minutes.from_now
     )
     render status: 200, json: { ivr_key_2: u.ivr_key_2 }
+  end
+
+  def has_miser_account
+    has_miser = false
+    current_user.teams.map do |team|
+      has_miser = true if team.accounts.first.bank_client == 'miser'
+    end
+
+    render status: 200, json: { has_miser: has_miser }
   end
 end
