@@ -25,7 +25,6 @@ class Hal::BaseController < ApplicationController
   helper_method :current_user
 
   def require_phone_number
-    Raven.capture_message('in HAL', extra: { phone: params[:phone_number] })
     unless params[:phone_number] &&
              valid_phone(
                params[:phone_number].to_s.gsub('+1', '').gsub(' 1', '')
