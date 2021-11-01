@@ -108,6 +108,8 @@ RSpec.describe Accounts::Closer do
 
     it 'updates the account accordingly' do
       Timecop.freeze do
+        expect(account.vault_client.account_api).to receive(:request_close)
+          .with(id: account.tp_id).and_return true
         mark_pending_closure
         expect(account).to have_attributes(
           close_requester: system_account,
