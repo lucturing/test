@@ -55,7 +55,7 @@ module FboMigration
     end
 
     def needs_interest_sweep?
-      return false if account.last_current_balance == 0
+      return false if account.available_balance == 0
       last_interest =
         account
           .trans
@@ -68,16 +68,17 @@ module FboMigration
 
       if last_interest
         if account.available_balance == last_interest.amount_in_cents
-          return true
+          Transfer
+            .where(
+              account: account,
+              amount_in_cents: last_interest.amount_in_cents,
+              from: account
+            )
+            .where('process_on >= ?', Date.parse('31-10-2021'))
+            .empty?
+        else
+          false
         end
-        Transfer
-          .where(
-            account: account,
-            amount_in_cents: last_interest.amount_in_cents,
-            from: account
-          )
-          .where('process_on >= ?', Date.parse('31-10-2021'))
-          .empty?
       else
         false
       end
