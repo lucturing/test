@@ -83,15 +83,17 @@ module FboMigration
       @transfer =
         Transfers::Creator.new(
           user: account.users.first,
-          amount_in_cents: account.last_available_balance,
-          from_type: 'Account',
-          from_id: account.id,
-          to_type: 'Account',
-          to_id: fbo_account.id,
-          process_on: Date.current,
-          bypass_ach_limit: true,
-          service: Transfer::ON_DEMAND_SERVICE,
-          skip_notifications: true
+          data: {
+            amount_in_cents: account.last_available_balance,
+            from_type: 'Account',
+            from_id: account.id,
+            to_type: 'Account',
+            to_id: fbo_account.id,
+            process_on: Date.current,
+            bypass_ach_limit: true,
+            service: Transfer::ON_DEMAND_SERVICE,
+            skip_notifications: true
+          }
         )
 
       if transfer && transfer.persisted?
