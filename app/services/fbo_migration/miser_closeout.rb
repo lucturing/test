@@ -76,7 +76,7 @@ module FboMigration
             amount_in_cents: last_interest.amount_in_cents,
             from: account
           )
-          .where('process_on >= ?', Date.parse('10-31-2021'))
+          .where('process_on >= ?', Date.parse('31-10-2021'))
           .empty?
       else
         false
