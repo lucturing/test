@@ -94,7 +94,7 @@ module Reports
                     .credit
                     .where.not(transfer_id: nil)
                     .where(
-                      account_id: account.id,
+                      account: user.accounts.not_closed,
                       occurred_at: range_start..range_end
                     )
                     .pluck(:transfer_id)
@@ -108,7 +108,7 @@ module Reports
         has_manual_trans =
           if account
             Transfer.where(
-              creator_id: account.user_ids,
+              account: user.accounts.not_closed,
               from_type: 'Counterparty',
               status: 'sent',
               recurring_transfer_id: nil,
@@ -165,7 +165,10 @@ module Reports
         total_credits_without_interest = total_credits.sum(:amount_in_cents)
         total_debits = transactions_in_range.debit
         sum_of_total_debits = total_debits.sum(:amount_in_cents).abs
-        card_trans = transactions_in_range.from_card.not_hold
+        card_trans =
+          transactions_in_range.from_card.not_hold.or(
+            transactions_in_range.not_hold.where.not(card_event_id: nil)
+          )
         card_tx_sum = card_trans.sum(:amount_in_cents).abs
         first_card_tx =
           if account
