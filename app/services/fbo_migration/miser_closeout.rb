@@ -102,7 +102,7 @@ module FboMigration
     end
 
     def request_close
-      Accounts::Closer
+      ::Accounts::Closer
         .new(account: account, by: Admin.system_account)
         .mark_pending_closure(
           possible_close_date: Date.today,
