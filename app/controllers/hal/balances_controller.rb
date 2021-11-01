@@ -20,7 +20,7 @@ class Hal::BalancesController < Hal::BaseController
                }
       )
     end
-    account = user.accounts.first
+    account = user.accounts.where(bank_client: 'fbo')
     balances = Accounts::BalancePresenter.new(account: account).present
     render status: 200,
            json: {
