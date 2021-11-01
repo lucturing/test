@@ -3,7 +3,6 @@ class Hal::UsersController < Hal::BaseController
   before_action :require_current_user, except: :validate_ssn
 
   def first_name
-    Raven.capture_message('in HAL', extra: params)
     render status: 200, json: { first_name: current_user.first_name }
   end
 
