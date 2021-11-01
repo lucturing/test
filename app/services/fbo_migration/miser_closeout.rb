@@ -39,16 +39,10 @@ module FboMigration
           'Account could not be auto-closed from migration - tp response empty'
         )
       end
-
-      unless account.migrated_to.present?
-        error_log(
-          'Account could not be auto-closed from migration - no migrated object'
-        )
-      end
     end
 
     def process
-      return false if account.tp_status == 'closed' || errors.present?
+      return false if account.closed? || errors.present?
 
       if account.available_balance == 0 && account.current_balance == 0
         request_close
@@ -106,7 +100,6 @@ module FboMigration
     end
 
     def request_close
-      return true # @todo - disable this when im ready to run for real
       Accounts::Closer
         .new(account: account, by: Admin.system_account)
         .mark_pending_closure(
