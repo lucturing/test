@@ -97,7 +97,7 @@ module FboMigration
         ).create
 
       if transfer && transfer.persisted?
-        Transfers::Processors.new(transfer: transfer).process
+        Transfers::Processor.new(transfer: transfer).process
       end
     end
 
