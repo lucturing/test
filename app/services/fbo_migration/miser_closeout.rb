@@ -94,7 +94,7 @@ module FboMigration
             service: Transfer::ON_DEMAND_SERVICE,
             skip_notifications: true
           }
-        )
+        ).create
 
       if transfer && transfer.persisted?
         Transfers::Processors.new(transfer: transfer).process
