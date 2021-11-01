@@ -1,5 +1,73 @@
 module FboMigration
   class UserStatus
+    EXCLUDED_USER_IDS = [
+      7,
+      112,
+      168,
+      187,
+      217,
+      240,
+      243,
+      277,
+      278,
+      331,
+      333,
+      432,
+      440,
+      464,
+      578,
+      583,
+      690,
+      694,
+      777,
+      784,
+      846,
+      859,
+      860,
+      873,
+      931,
+      1015,
+      1028,
+      1036,
+      1039,
+      1049,
+      1169,
+      1213,
+      1302,
+      1475,
+      1482,
+      1490,
+      1514,
+      1559,
+      1565,
+      1571,
+      1578,
+      1579,
+      1670,
+      1676,
+      1719,
+      1772,
+      2180,
+      2460,
+      2509,
+      2575,
+      2582,
+      2618,
+      2770,
+      2803,
+      2890,
+      2970,
+      2988,
+      3007,
+      3008,
+      3092,
+      3199,
+      3251,
+      3642,
+      3816,
+      4185,
+      4643
+    ]
     attr_reader :user
 
     def initialize(user:)
@@ -10,8 +78,8 @@ module FboMigration
       unless user.accounts.miser.present? && user.partner.present?
         return 'skipped'
       end
-      if user.id.in?(user_ids_who_need_to_retain_access) ||
-           user.partner.id.in?(user_ids_who_need_to_retain_access)
+      if user.id.in?(EXCLUDED_USER_IDS) ||
+           user.partner.id.in?(EXCLUDED_USER_IDS)
         'skipped'
       elsif has_opted_in? && new_account_open? && completed_migration?
         'completed'
@@ -51,77 +119,6 @@ module FboMigration
 
     def fbo_account
       @fbo_account ||= user.accounts.fbo.last
-    end
-
-    def user_ids_who_need_to_retain_access
-      [
-        7,
-        112,
-        168,
-        187,
-        217,
-        240,
-        243,
-        277,
-        278,
-        331,
-        333,
-        432,
-        440,
-        464,
-        578,
-        583,
-        690,
-        694,
-        777,
-        784,
-        846,
-        859,
-        860,
-        873,
-        931,
-        1015,
-        1028,
-        1036,
-        1039,
-        1049,
-        1169,
-        1213,
-        1302,
-        1475,
-        1482,
-        1490,
-        1514,
-        1559,
-        1565,
-        1571,
-        1578,
-        1579,
-        1670,
-        1676,
-        1719,
-        1772,
-        2180,
-        2460,
-        2509,
-        2575,
-        2582,
-        2618,
-        2770,
-        2803,
-        2890,
-        2970,
-        2988,
-        3007,
-        3008,
-        3092,
-        3199,
-        3251,
-        3642,
-        3816,
-        4185,
-        4643
-      ]
     end
   end
 end

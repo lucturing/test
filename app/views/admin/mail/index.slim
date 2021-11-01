@@ -120,9 +120,7 @@
     br
     = link_to "Last Chance Notice", '/admin/mail-preview?t=fbo_last_chance_notice', class: 'btn btn-primary mb-2', target: '_blank'
     br
-    = link_to "Closure: Non-Opted In", '/admin/mail-preview?t=account_closure_non_opted_in', class: 'btn btn-primary mb-2', target: '_blank'
+    = link_to "Closure: Not-Opted In", '/admin/mail-preview?t=fbo_account_closed&close_type=no_opt_in', class: 'btn btn-primary mb-2', target: '_blank'
     br
-    = link_to "Closure: Non-Migrated", '/admin/mail-preview?t=account_closure_opted_in_not_migrated', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    = link_to "Closure: Opted-In and Migrated", '/admin/mail-preview?t=account_closure_migration_complete', class: 'btn btn-primary mb-2', target: '_blank'
+    = link_to "Closure: Opted-In and Migrated", '/admin/mail-preview?t=fbo_account_closed&close_type=migrated', class: 'btn btn-primary mb-2', target: '_blank'
     br

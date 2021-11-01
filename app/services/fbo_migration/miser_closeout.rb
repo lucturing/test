@@ -14,6 +14,7 @@ module FboMigration
     def initialize(account:)
       @account = account
       @errors = []
+      validate
     end
 
     def error_log(message, data)
@@ -26,19 +27,28 @@ module FboMigration
       )
     end
 
-    def process
+    def validate
+      if account.users.first.id.in?(UserStatus::EXCLUDED_USER_IDS) ||
+           account.users.last.id.in?(UserStatus::EXCLUDED_USER_IDS)
+        error_log(
+          'Account could not be auto-closed from migration - user in exclusion list'
+        )
+      end
+      unless account.tp_data(force_refresh: true)&.id.present?
+        error_log(
+          'Account could not be auto-closed from migration - tp response empty'
+        )
+      end
+
       unless account.migrated_to.present?
         error_log(
           'Account could not be auto-closed from migration - no migrated object'
         )
       end
+    end
 
-      account.tp_data(force_refresh: true)
-      unless account.tp_data&.id.present?
-        error_log(
-          'Account could not be auto-closed from migration - tp response empty'
-        )
-      end
+    def process
+      return false if account.tp_status == 'closed' || errors.present?
 
       if account.available_balance == 0 && account.current_balance == 0
         request_close
@@ -96,7 +106,7 @@ module FboMigration
     end
 
     def request_close
-      return true
+      return true # @todo - disable this when im ready to run for real
       Accounts::Closer
         .new(account: account, by: Admin.system_account)
         .mark_pending_closure(

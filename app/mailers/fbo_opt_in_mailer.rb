@@ -286,4 +286,36 @@ class FboOptInMailer < ApplicationMailer
       subject: 'Your Old Zeta Joint Cards account will close on 10/31/2021'
     )
   end
+
+  def account_closed(close_type:, user:, closed_account:, fbo_account:)
+    @close_type = close_type
+    @user = user
+    @closed_account = closed_account
+    @fbo_account = fbo_account
+
+    if user.persisted? && user.is_a?(User)
+      if EmailLog.where(user: user, mailer: 'fbo_migration_account_closed')
+           .exists?
+        return
+      end
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: 'fbo_migration_account_closed'
+      )
+    end
+
+    headers['X-MC-Tags'] = 'fbo_migration_account_closed'
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <vip@askzeta.com>',
+      subject:
+        if close_type == 'migrated'
+          'Zeta Joint Cards: Account Update'
+        else
+          'Thank you for trying Zeta Joint Cards'
+        end
+    )
+  end
 end

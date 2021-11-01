@@ -309,6 +309,18 @@ class Admin::MailController < AdminController
               processed_at: Date.current
             )
         )
+      elsif params[:t] == 'fbo_account_closed'
+        FboOptInMailer.account_closed(
+          close_type: params[:close_type] || 'migrated',
+          closed_account: OpenStruct.new(mask: '0x0x'),
+          fbo_account: OpenStruct.new(mask: 'x1x1'),
+          user:
+            OpenStruct.new(
+              email: 'test@test.com',
+              first_name: 'Testy',
+              partner: OpenStruct.new(first_name: 'Dave')
+            )
+        )
       else
         OpenStruct.new(body: '')
       end
