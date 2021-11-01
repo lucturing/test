@@ -55,6 +55,7 @@ module FboMigration
     end
 
     def needs_interest_sweep?
+      return false unless account.migrated_to.present?
       return false if account.available_balance == 0
       last_interest =
         account
