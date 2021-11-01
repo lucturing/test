@@ -53,7 +53,6 @@ class Conversation < ApplicationRecord
          :unread => 'unread',
          'in progress unread' => 'in progress unread',
          'waiting on cx' => 'waiting on cx',
-         'waiting on prod' => 'waiting on prod',
          'waiting on eng' => 'waiting on eng',
          'waiting on prod' => 'waiting on prod',
          'waiting on lendingclub' => 'waiting on lendingclub',
