@@ -12,6 +12,12 @@ class Hal::UsersController < Hal::BaseController
     render status: 200, json: { ok: true }
   end
 
+  def team_name
+    team = current_user.accounts.fbo.not_closed.first&.team
+
+    render status: 200, json: { team_name: team.name }
+  end
+
   def birthdate_auth
     unless params[:birthdate].present? && params[:birthdate].length == 8
       return(
@@ -63,5 +69,11 @@ class Hal::UsersController < Hal::BaseController
       rotate_ivr_keys_at: 30.minutes.from_now
     )
     render status: 200, json: { ivr_key_2: u.ivr_key_2 }
+  end
+
+  def has_miser_account
+    has_miser = current_user.accounts.miser.not_closed.present?
+
+    render status: 200, json: { has_miser: has_miser }
   end
 end
