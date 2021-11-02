@@ -20,33 +20,14 @@ class Hal::CardsController < Hal::BaseController
                }
       )
 
-      unless params[:card_modality].present?
-        return(
-          render status: 403,
-                 json: {
-                   error: 'missing required argument card modality'
-                 }
-        )
+      user.cards.map do |card|
+        updater = Cards::Updater.new(card: card, user: user)
+        next unless card.status == 'active'
+        updater.update_status(new_status: 'suspended')
+        render status: 400, json: { ok: false } if updater.errors.present?
       end
 
-      card = user.cards.where(modality: card_modality)
-      updater = Cards::Updater.new(card: card, user: user)
-      unless card.status == 'active'
-        return(
-          render status: 403,
-                 json: {
-                   error: 'card cannot be frozen unless it is already active'
-                 }
-        )
-      end
-
-      updater.update_status(new_status: 'suspended')
-
-      if updater.errors.present?
-        return render status: 400, json: { ok: false }
-      else
-        render status: 200, json: { ok: true }
-      end
+      render status: 200, json: { ok: true }
     end
   end
 end
