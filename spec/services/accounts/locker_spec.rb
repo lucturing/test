@@ -4,7 +4,14 @@ RSpec.describe Accounts::Locker do
   let!(:system_account) { create(:system_account_admin) }
   let!(:account) { create(:account) }
   let(:user) { account.users.first }
-  let(:subject) { described_class.new(account: account) }
+  let(:lock_type) { 'hard' }
+  let(:subject) do
+    described_class.new(
+      account: account,
+      lock_type: lock_type,
+      reason: 'bananas'
+    )
+  end
 
   before { account.users.last.destroy }
 
@@ -29,9 +36,14 @@ RSpec.describe Accounts::Locker do
 
     context 'account isnt already locked' do
       it 'updates the expected lock fields for soft' do
-        subject.lock(lock_type: 'soft')
+        described_class.new(
+          account: account,
+          lock_type: 'soft',
+          reason: 'spaghetti'
+        ).lock
         expect(account.zeta_locked_at).to_not eq nil
         expect(account.lock_type).to eq 'soft'
+        expect(account.lock_reason).to eq 'spaghetti'
         expect(
           account.users.select { |u| u.locked_at.present? }
         ).to match_array account.users
@@ -41,6 +53,7 @@ RSpec.describe Accounts::Locker do
         subject.lock
         expect(account.zeta_locked_at).to_not eq nil
         expect(account.lock_type).to eq 'hard'
+        expect(account.lock_reason).to eq 'bananas'
         expect(
           account.users.select { |u| u.locked_at.present? }
         ).to match_array account.users
@@ -49,31 +62,31 @@ RSpec.describe Accounts::Locker do
 
     context 'is already soft locked' do
       it 'does nothing when trying to re-soft lock' do
-        t = 5.minutes.ago.beginning_of_minute
-        account.update(zeta_locked_at: t, lock_type: 'soft')
-        expect { subject.lock(lock_type: 'soft') }.to_not change(
-                        ActivityEvent,
-                        :count
-                      )
-        expect(account.reload.zeta_locked_at).to eq t
+        Timecop.freeze do
+          t = Time.current
+          account.update(zeta_locked_at: t, lock_type: 'soft')
+          subject =
+            described_class.new(account: account, lock_type: 'soft').lock
+
+          expect { subject }.to_not change(ActivityEvent, :count)
+          expect(account.zeta_locked_at).to eq t
+        end
       end
 
       it 'goes through the hard lock steps when specified' do
         t = 5.minutes.ago
         account.update(zeta_locked_at: t, lock_type: 'soft')
-        expect { subject.lock(lock_type: 'hard') }.to change(
-          ActivityEvent,
-          :count
-        ).by(2)
+        expect { subject.lock }.to change(ActivityEvent, :count).by(2)
         expect(account.zeta_locked_at).to_not eq nil
         expect(account.zeta_locked_at).to_not eq t
         expect(account.lock_type).to eq 'hard'
+        expect(account.lock_reason).to eq 'bananas'
       end
     end
 
     it 'suspends cards when hard locked' do
       expect(subject).to receive(:suspend_cards)
-      subject.lock(lock_type: 'hard')
+      subject.lock
     end
   end
 
@@ -97,6 +110,7 @@ RSpec.describe Accounts::Locker do
         subject.unlock
         expect(account.zeta_locked_at).to eq nil
         expect(account.lock_type).to eq nil
+        expect(account.lock_reason).to eq nil
         expect(
           account.users.select { |u| u.locked_at.nil? }
         ).to match_array account.users

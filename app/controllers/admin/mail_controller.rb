@@ -76,6 +76,10 @@ class Admin::MailController < AdminController
         AccountMailer.close_account(user: user, account: Account.first)
       elsif params[:t] == 'direct-deposit-form'
         AccountMailer.direct_deposit(user: user, account: Account.first)
+      elsif params[:t] == 'account_locked'
+        AccountMailer.locked(user: user)
+      elsif params[:t] == 'account_unlocked'
+        AccountMailer.unlocked(user: user)
       elsif params[:t] == 'use_card_reminder'
         CardMailer.use_card_reminder(user: user)
       elsif params[:t] == 'card_sent'

@@ -1,22 +1,29 @@
 module Accounts
   class Locker
-    attr_accessor :account
+    attr_accessor :account, :lock_type, :reason
 
-    def initialize(account:)
+    def initialize(account:, lock_type: nil, reason: nil)
       @account = account
+      @lock_type = lock_type
+      @reason = reason
     end
 
-    def lock(lock_type: 'hard')
+    def lock
       return false if lock_type == account.lock_type
 
-      account.update(zeta_locked_at: Time.current, lock_type: lock_type)
+      account.update(
+        zeta_locked_at: Time.current,
+        lock_type: lock_type,
+        lock_reason: reason
+      )
       SystemLog.create(
         context: 'warn',
         event: 'account_locked',
         message: 'Account has been locked',
         object: account,
         data: {
-          lock_type: lock_type
+          lock_type: lock_type,
+          lock_reason: reason
         }
       )
       account.users.map do |user|
@@ -30,12 +37,13 @@ module Accounts
             id: account.id
           }
         )
+        AccountMailer.locked(user: user).deliver
       end
     end
 
     def unlock
       return false unless account.zeta_locked_at.present?
-      account.update(zeta_locked_at: nil, lock_type: nil)
+      account.update(zeta_locked_at: nil, lock_type: nil, lock_reason: nil)
       SystemLog.create(
         context: 'warn',
         event: 'account_unlocked',
@@ -53,6 +61,7 @@ module Accounts
             id: account.id
           }
         )
+        AccountMailer.unlocked(user: user).deliver
       end
     end
 
