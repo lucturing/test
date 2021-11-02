@@ -20,12 +20,14 @@ class Hal::CardsController < Hal::BaseController
                }
       )
 
-      user.cards.map do |card|
-        updater = Cards::Updater.new(card: card, user: user)
-        next unless card.status == 'active'
-        updater.update_status(new_status: 'suspended')
-        render status: 400, json: { ok: false } if updater.errors.present?
-      end
+      user
+        .cards
+        .active
+        .map do |card|
+          updater = Cards::Updater.new(card: card, user: user)
+          updater.update_status(new_status: 'suspended')
+          render status: 400, json: { ok: false } if updater.errors.present?
+        end
 
       render status: 200, json: { ok: true }
     end
