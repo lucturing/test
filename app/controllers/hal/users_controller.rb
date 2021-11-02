@@ -13,13 +13,9 @@ class Hal::UsersController < Hal::BaseController
   end
 
   def team_name
-    primary_team = {}
+    team = current_user.accounts.fbo.not_closed.first&.team
 
-    current_user.teams.map do |team|
-      primary_team = team if team.accounts.first.bank_client == 'fbo'
-    end
-
-    render status: 200, json: { team_name: primary_team.name }
+    render status: 200, json: { team_name: team.name }
   end
 
   def birthdate_auth
@@ -76,10 +72,7 @@ class Hal::UsersController < Hal::BaseController
   end
 
   def has_miser_account
-    has_miser = false
-    current_user.accounts.map do |account|
-      has_miser = true if account.bank_client == 'miser'
-    end
+    has_miser = current_user.accounts.miser.not_closed.present?
 
     render status: 200, json: { has_miser: has_miser }
   end
