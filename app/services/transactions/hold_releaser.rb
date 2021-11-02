@@ -57,6 +57,22 @@ module Transactions
         if goal && goal.active?
           @ledger_item =
             tx.credit? ? adjuster.apply_credit : adjuster.apply_debit
+        else
+          tx.update(
+            archived_at: Time.current,
+            archived_reason:
+              'Target subaccount archived before hold was released'
+          )
+          ErrorLog.create(
+            source: tx,
+            location: "#{self.class}#process",
+            data: {
+              id: tx.id,
+              goal_id: goal.id
+            },
+            message:
+              'Subaccount Held transaction due for hold release but goal is nil or inactive'
+          )
         end
       end
 
