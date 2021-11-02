@@ -97,6 +97,11 @@ module Types
           description:
             'When any hold on this transaction is released, dictated by merchant, zeta, transfer completion, check deposit completion'
 
+    field :memories,
+          [Types::AssetType],
+          null: true,
+          description: 'Memory uploads for this transaction'
+
     field :name,
           String,
           null: true,
