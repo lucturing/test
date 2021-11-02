@@ -23,6 +23,8 @@ class Asset < ApplicationRecord
 
   scope :not_deleted, -> { where(deleted_at: nil) }
 
+  after_create :handle_memory, if: :memory?
+
   def url(width: 700, height: 700)
     return if key.blank? || deleted?
     SecureFiles::UserUpload.proxy_download_url(
@@ -30,6 +32,10 @@ class Asset < ApplicationRecord
       width: width,
       height: height
     )
+  end
+
+  def memory?
+    parent && parent_type == 'Tran'
   end
 
   def deleted?
@@ -43,5 +49,9 @@ class Asset < ApplicationRecord
     return false unless parent
 
     parent.is_a?(Tran) ? parent.account.user_ids.include?(user.id) : false
+  end
+
+  def handle_memory
+    Assets::MemoryCreator.new(asset: self).process
   end
 end
