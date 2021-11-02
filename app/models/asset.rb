@@ -35,4 +35,13 @@ class Asset < ApplicationRecord
   def deleted?
     deleted_at.present?
   end
+
+  def can_be_deleted_by?(user)
+    if creator.is_a?(User) && user.is_a?(User) && creator_id == user.id
+      return true
+    end
+    return false unless parent
+
+    parent.is_a?(Tran) ? parent.account.user_ids.include?(user.id) : false
+  end
 end

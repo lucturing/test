@@ -5,6 +5,7 @@ module Types
       description 'A type of object that can have an asset attached to it'
 
       value 'Profile'
+      value 'Transaction'
     end
   end
 end
