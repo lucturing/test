@@ -62,6 +62,11 @@ module Types
           null: true,
           description: 'The internal code of the transaction'
 
+    field :conversation,
+          Types::ConversationType,
+          null: true,
+          description: 'The root conversation about this transaction.'
+
     field :comments,
           [Types::CommentType],
           null: true,
