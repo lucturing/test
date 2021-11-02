@@ -15,6 +15,7 @@ module ApiRoutes
         get '/validate_ssn', to: 'users#validate_ssn'
         get '/balances/show', to: 'balances#current_balance'
         get '/has_only_miser', to: 'users#has_only_miser'
+        get '/team_name', to: 'users#team_name'
         get '/freeze_card', to: 'cards#freeze'
       end
 
