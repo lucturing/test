@@ -8,6 +8,8 @@ module Accounts
     end
 
     def refresh
+      return unless account.miser?
+
       # delete all previous holds
       account.trans.pending.miser_merchant_holds.destroy_all
 
