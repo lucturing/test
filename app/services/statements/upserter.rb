@@ -1,11 +1,12 @@
 module Statements
   class Upserter
-    attr_reader :account, :month, :year
+    attr_reader :account, :month, :year, :skip_notifications
 
-    def initialize(account:, month:, year:)
+    def initialize(account:, month:, year:, skip_notifications: false)
       @account = account
       @month = month
       @year = year
+      @skip_notifications = skip_notifications
     end
 
     def statement_date
@@ -29,6 +30,9 @@ module Statements
           scope: 'monthly_statement',
           url: file_name
         )
+        unless skip_notifications
+          statement.notify_owners if statement.persisted?
+        end
       end
     end
 
