@@ -1,6 +1,5 @@
 module Maintenance
   class Tasks
-    SNAPSHOT_HOUR = 0 # run at 12:00a PT
     ENQUEUE_BALANCE_UPDATES_HOUR = 3
     KPI_HOUR = 0
 
@@ -15,7 +14,7 @@ module Maintenance
     PAY_SOMEONE_NOTIF_HOUR = 5
     FEE_REPORT_DAY = 1
 
-    DAY_ROLLOVER_HOUR = 3 # 3a PT, 12a ET
+    DAY_ROLLOVER_HOUR = 0 # 3a PT, 12a ET
 
     def p_time
       Time.now.utc.in_time_zone('Pacific Time (US & Canada)')
@@ -55,10 +54,7 @@ module Maintenance
         Mailers::PaymentDigestMailerJob.perform_later
       end
       Mailers::DigestMailerJob.perform_later
-      Accounts::BalanceSnapshotJob.perform_later if p_time.hour == SNAPSHOT_HOUR
-      if p_time.hour == SNAPSHOT_HOUR
-        ExternalAccounts::BalanceSnapshotJob.perform_later
-      end
+
       if p_time.hour == ENQUEUE_BALANCE_UPDATES_HOUR
         Accounts::BalanceNotificationJob.perform_later
       end

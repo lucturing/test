@@ -3,11 +3,9 @@ module Tasks
     queue_as :urgent
 
     def perform
-      # Account
-      #   .where(bank: Bank.where(generate_statements: true))
-      #   .pluck(:id)
-      #   .map { |id| }
-      # OverviewPrefetcher.new(user: user).process if user
+      Accounts::MonthRolloverJob.perform_later if Date.current.day == 1
+      Accounts::BalanceSnapshotJob.perform_later
+      ExternalAccounts::BalanceSnapshotJob.perform_later
     end
   end
 end

@@ -32,6 +32,7 @@
 #  last_current_balance           :integer          default(0), not null
 #  last_transaction_posted_at     :datetime
 #  last_updated_at                :datetime
+#  lock_reason                    :text
 #  lock_type                      :string
 #  mask                           :integer
 #  name                           :string
@@ -112,6 +113,7 @@ class Account < ApplicationRecord
   has_many :possible_trans
   has_many :api_client_trackings, as: :source
   has_many :fbo_pending_migrations
+  has_many :monthly_account_snapshots
 
   ###################
   #### CALLBACKS ####
