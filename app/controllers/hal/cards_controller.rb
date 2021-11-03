@@ -20,6 +20,8 @@ class Hal::CardsController < Hal::BaseController
                }
       )
 
+      ok = false
+
       user
         .cards
         .active
@@ -33,10 +35,12 @@ class Hal::CardsController < Hal::BaseController
                 card_id: card.id
               }
             )
+          else
+            ok = true
           end
         end
 
-      render status: 200, json: { ok: true }
+      render status: 200, json: { ok: ok }
     end
   end
 end
