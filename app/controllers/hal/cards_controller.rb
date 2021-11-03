@@ -21,26 +21,26 @@ class Hal::CardsController < Hal::BaseController
       )
 
       ok = false
-
-      user
-        .cards
-        .active
-        .map do |card|
-          updater = Cards::Updater.new(card: card, user: user)
-          updater.update_status(new_status: 'suspended')
-          if updater.errors.present?
-            Sentry.capture_message(
-              'Card failed to suspend from HAL',
-              extra: {
-                card_id: card.id
-              }
-            )
-          else
-            ok = true
-          end
-        end
-
-      render status: 200, json: { ok: ok }
     end
+
+    user
+      .cards
+      .active
+      .map do |card|
+        updater = Cards::Updater.new(card: card, user: user)
+        updater.update_status(new_status: 'suspended')
+        if updater.errors.present?
+          Sentry.capture_message(
+            'Card failed to suspend from HAL',
+            extra: {
+              card_id: card.id
+            }
+          )
+        else
+          ok = true
+        end
+      end
+
+    render status: 200, json: { ok: ok }
   end
 end
