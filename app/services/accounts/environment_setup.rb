@@ -19,6 +19,7 @@ module Accounts
       unless account.environment_setup_at
         account.update(environment_setup_at: Time.current)
       end
+      Accounts::MonthRollover.new(account: account).process
     end
 
     def setup_bill_info

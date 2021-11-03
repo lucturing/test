@@ -63,7 +63,15 @@ module Accounts
     end
 
     def balance_data
-      @balance_data ||= account.raw_balance_data(force_refresh: true)
+      @balance_data ||=
+        if account.closed?
+          OpenStruct.new(
+            available_balance: account.last_available_balance,
+            current_balance: account.last_current_balance
+          )
+        else
+          account.raw_balance_data(force_refresh: true)
+        end
     end
 
     def process

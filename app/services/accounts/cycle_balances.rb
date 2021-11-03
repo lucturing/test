@@ -8,12 +8,13 @@ module Accounts
       @end_date = end_date
     end
 
-    def snaps
-      @snaps ||=
-        account
-          .balance_snapshots
-          .where(recorded_at: start_date..end_date)
-          .order(:recorded_at)
+    def range_start
+      month_snapshot.starting_recorded_at
+    end
+
+    def range_end
+      month_snapshot.ending_recorded_at ||
+        month_snapshot.starting_recorded_at.end_of_month
     end
 
     def month_snapshot
