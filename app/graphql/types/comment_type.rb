@@ -1,6 +1,7 @@
 class Types::CommentType < Types::BaseObject
   field :id, ID, null: true
   field :body, String, null: true
+  field :comment_type, String, null: true
   field :comment_read_receipts, [Types::CommentReadReceiptType], null: true
   field :conversation, Types::ConversationType, null: true
   field :created_at, GraphQL::Types::ISO8601DateTime, null: true
