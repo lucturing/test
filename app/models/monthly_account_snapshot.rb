@@ -1,0 +1,24 @@
+# == Schema Information
+#
+# Table name: monthly_account_snapshots
+#
+#  id                                  :bigint           not null, primary key
+#  ending_available_balance_in_cents   :integer
+#  ending_current_balance_in_cents     :integer
+#  ending_recorded_at                  :datetime
+#  month                               :integer          not null
+#  starting_available_balance_in_cents :integer
+#  starting_current_balance_in_cents   :integer
+#  starting_recorded_at                :datetime
+#  year                                :integer          not null
+#  created_at                          :datetime         not null
+#  updated_at                          :datetime         not null
+#  account_id                          :integer          not null
+#
+# Indexes
+#
+#  month_snap_uniqueness  (month,year,account_id) UNIQUE
+#
+class MonthlyAccountSnapshot < ApplicationRecord
+  belongs_to :account
+end
