@@ -151,7 +151,7 @@ module Reports
           transactions_in_range.where.not(name: 'Savings Boost').present?
         first_funded_amount =
           account&.initial_funding_transaction&.amount_in_cents
-        all_trans = Tran.where(account: user.accounts).real
+        all_real_trans = Tran.where(account: user.accounts).real
 
         has_dir_dep = account ? all_real_trans.direct_deposit.exists? : false
         last_dir_dep =
