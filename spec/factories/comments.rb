@@ -7,6 +7,7 @@
 #  asset_key           :string
 #  asset_type          :string
 #  body                :string           not null
+#  comment_type        :string
 #  creator_type        :string           not null
 #  deleted_at          :datetime
 #  format              :string           default("text"), not null
@@ -21,6 +22,7 @@
 #
 # Indexes
 #
+#  index_comments_on_comment_type                 (comment_type)
 #  index_comments_on_conversation_id              (conversation_id)
 #  index_comments_on_creator_type_and_creator_id  (creator_type,creator_id)
 #  index_comments_on_deleted_at                   (deleted_at)

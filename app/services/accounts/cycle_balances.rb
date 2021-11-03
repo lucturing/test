@@ -16,19 +16,21 @@ module Accounts
           .order(:recorded_at)
     end
 
+    def month_snapshot
+      @month_snapshot ||=
+        MonthlyAccountSnapshot.find_by(
+          account: account,
+          month: start_date.month,
+          year: start_date.year
+        )
+    end
+
     def opening_current_balance_in_cents
-      return 0 unless snaps.present?
-      snaps.first.current_balance
+      month_snapshot.starting_current_balance_in_cents
     end
 
     def ending_current_balance_in_cents
-      return 0 unless snaps.present?
-      snaps.last.current_balance
-    end
-
-    def average_statement_current_balance_in_cents
-      return 0 unless snaps.present?
-      (snaps.sum(:current_balance).to_f / snaps.count).to_i
+      month_snapshot.ending_current_balance_in_cents
     end
   end
 end

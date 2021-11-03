@@ -10,10 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_27_182755) do
+ActiveRecord::Schema.define(version: 2021_11_03_161837) do
 
   # These are extensions that must be enabled in order to support this database
-  enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
   enable_extension "uuid-ossp"
@@ -714,6 +713,8 @@ ActiveRecord::Schema.define(version: 2021_10_27_182755) do
     t.string "format", default: "text", null: false
     t.integer "asset_deleted_by_id"
     t.datetime "asset_deleted_at"
+    t.string "comment_type"
+    t.index ["comment_type"], name: "index_comments_on_comment_type"
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
     t.index ["creator_type", "creator_id"], name: "index_comments_on_creator_type_and_creator_id"
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"
@@ -1253,6 +1254,21 @@ ActiveRecord::Schema.define(version: 2021_10_27_182755) do
     t.index ["user_id"], name: "index_message_digests_on_user_id"
   end
 
+  create_table "monthly_account_snapshots", force: :cascade do |t|
+    t.integer "month", null: false
+    t.integer "year", null: false
+    t.integer "account_id", null: false
+    t.integer "starting_available_balance_in_cents"
+    t.integer "starting_current_balance_in_cents"
+    t.integer "ending_available_balance_in_cents"
+    t.integer "ending_current_balance_in_cents"
+    t.datetime "starting_recorded_at"
+    t.datetime "ending_recorded_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["month", "year", "account_id"], name: "month_snap_uniqueness", unique: true
+  end
+
   create_table "notes", force: :cascade do |t|
     t.integer "source_id", null: false
     t.string "source_type", null: false
@@ -1736,6 +1752,8 @@ ActiveRecord::Schema.define(version: 2021_10_27_182755) do
     t.string "extended_timestamp"
     t.text "related_transfer_ids", default: [], null: false, array: true
     t.integer "card_event_id"
+    t.bigint "owner_id"
+    t.string "recurring_transfer_frequency"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
@@ -1749,6 +1767,7 @@ ActiveRecord::Schema.define(version: 2021_10_27_182755) do
     t.index ["external_trace_id"], name: "index_trans_on_external_trace_id", unique: true
     t.index ["goal_id"], name: "index_trans_on_goal_id"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
+    t.index ["owner_id"], name: "index_trans_on_owner_id"
     t.index ["parent_id"], name: "index_trans_on_parent_id"
     t.index ["pending"], name: "index_trans_on_pending"
     t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"
