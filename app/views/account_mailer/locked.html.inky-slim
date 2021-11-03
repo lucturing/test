@@ -1,0 +1,24 @@
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      spacer{size="16"}
+
+      p
+        | Hello,
+
+        spacer{size="16"}
+      p
+        | We noticed some recent activity on your account that warranted further review. 
+        | In an effort to protect your funds, we have temporarily locked your account while we conduct our review.
+        br
+        br
+        | Open the Zeta Joint Cards app to message your Concierge. Please note, you will not have access to any banking features in the app, but can still request help and more information. 
+        | Your Concierge will also reach out to you if any supporting documentation is needed.
+        br
+        br
+        | Thanks,
+      p
+        | Zeta Concierge
+
+      = render partial: "mailer_shared/footer"

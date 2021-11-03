@@ -13,6 +13,7 @@
 ActiveRecord::Schema.define(version: 2021_10_27_182755) do
 
   # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
   enable_extension "uuid-ossp"
@@ -1650,6 +1651,10 @@ ActiveRecord::Schema.define(version: 2021_10_27_182755) do
     t.boolean "feature_limited", default: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.datetime "archived_at"
+    t.integer "archiver_id"
+    t.string "archiver_type"
+    t.index ["archived_at"], name: "index_teams_on_archived_at"
     t.index ["creator_id"], name: "index_teams_on_creator_id"
   end
 
