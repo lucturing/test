@@ -57,7 +57,6 @@ module Mutations
 
       parent = parent_type.constantize.find(parent_id)
 
-      allowed = false
       allowed =
         if parent.is_a?(Profile) && parent.user_id == current_user.id
           true
