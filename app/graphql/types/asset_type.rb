@@ -1,4 +1,5 @@
 class Types::AssetType < ::Types::BaseObject
+  field :id, ID, null: true
   field :url, String, null: true
   field :deleted, Boolean, null: true
   field :type, String, null: true
