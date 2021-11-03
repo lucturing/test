@@ -14,11 +14,11 @@ module Statements
     end
 
     def process
-      unless Statement.where(
-               account: account,
-               date: statement_date,
-               scope: 'monthly_statement'
-             )
+      if Statement.exists?(
+           account: account,
+           date: statement_date,
+           scope: 'monthly_statement'
+         )
         return false
       end
       write_temp_file
