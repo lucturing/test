@@ -32,7 +32,7 @@ module Mutations
 
       if asset.can_be_deleted_by?(current_user)
         asset.update(deleted_at: Time.current, deleted_by: current_user)
-        return OpenStruct.new(parent: asset.parent, errors: [], ok: true)
+        return OpenStruct.new(parent: asset.parent.reload, errors: [], ok: true)
       else
         return(
           OpenStruct.new(
