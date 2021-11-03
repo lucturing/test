@@ -14,7 +14,7 @@ module Statements
         month: month,
         year: year,
         skip_notifications: skip_notifications
-      )
+      ).process
     end
   end
 end
