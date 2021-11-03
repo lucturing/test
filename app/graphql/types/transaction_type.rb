@@ -106,6 +106,9 @@ module Types
           [Types::AssetType],
           null: true,
           description: 'Memory uploads for this transaction'
+    def memories
+      @object.memories.not_deleted
+    end
 
     field :name,
           String,
