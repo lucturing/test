@@ -43,7 +43,45 @@ module Mutations
         )
       end
 
+      unless parent_type.in?(Asset::VALID_PARENT_TYPES)
+        return(
+          OpenStruct.new(
+            asset: nil,
+            parent: nil,
+            errors: [
+              error_response(:parent_type, "Invalid parent_type #{parent_type}")
+            ]
+          )
+        )
+      end
+
       parent = parent_type.constantize.find(parent_id)
+
+      allowed = false
+      allowed =
+        if parent.is_a?(Profile) && parent.user_id == current_user.id
+          true
+        elsif parent.is_a?(Tran) &&
+              parent.account.user_ids.include?(current_user.id)
+          true
+        else
+          false
+        end
+
+      unless allowed
+        return(
+          OpenStruct.new(
+            asset: nil,
+            parent: nil,
+            errors: [
+              error_response(
+                :parent_id,
+                "Sorry, you aren't allowed to do that."
+              )
+            ]
+          )
+        )
+      end
 
       asset =
         Asset.new(
@@ -71,16 +109,6 @@ module Mutations
           OpenStruct.new(asset: nil, parent: nil, errors: model_errors(asset))
         )
       end
-    rescue NoMethodError
-      return(
-        OpenStruct.new(
-          asset: nil,
-          parent: nil,
-          errors: [
-            error_response(:parent_type, "Invalid parent_type #{parent_type}")
-          ]
-        )
-      )
     end
 
     def should_delete_others?(parent_type)
