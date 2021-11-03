@@ -42,7 +42,7 @@ module Counterparties
         else
           Raven.capture_message(
             "Counterparty ##{counterparty.id} could not be TP Enrolled",
-            extra: response
+            extra: response.to_h
           )
           next
         end
