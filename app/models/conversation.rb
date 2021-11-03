@@ -55,6 +55,7 @@ class Conversation < ApplicationRecord
          'waiting on cx' => 'waiting on cx',
          'waiting on eng' => 'waiting on eng',
          'waiting on prod' => 'waiting on prod',
+         'waiting on user' => 'waiting on user',
          'waiting on lendingclub' => 'waiting on lendingclub',
          'waiting on treasury prime' => 'waiting on treasury prime',
          'waiting on piermont' => 'waiting on piermont',
