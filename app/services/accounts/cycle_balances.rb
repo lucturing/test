@@ -17,8 +17,10 @@ module Accounts
     end
 
     def opening_current_balance_in_cents
-      return 0 unless snaps.present?
-      snaps.first.current_balance
+      previous_month_close_snap =
+        account.balance_snapshots.find_by(recorded_at: start_date - 1.day)
+      return 0 unless previous_month_close_snap.present?
+      previous_month_close_snap.current_balance
     end
 
     def ending_current_balance_in_cents
