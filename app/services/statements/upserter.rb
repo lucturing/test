@@ -24,12 +24,13 @@ module Statements
       write_temp_file
       response = uploader.process
       if response
-        Statement.create(
-          account: account,
-          date: statement_date,
-          scope: 'monthly_statement',
-          url: file_name
-        )
+        statement =
+          Statement.create(
+            account: account,
+            date: statement_date,
+            scope: 'monthly_statement',
+            url: file_name
+          )
         unless skip_notifications
           statement.notify_owners if statement.persisted?
         end
