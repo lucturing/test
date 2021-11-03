@@ -50,7 +50,7 @@ module Assets
         creator: asset.creator,
         conversation: convo,
         asset_key: asset&.key,
-        asset_type: asset&.type,
+        asset_type: asset&.format,
         comment_type: 'memory'
       )
     end
