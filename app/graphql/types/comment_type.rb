@@ -22,7 +22,8 @@ class Types::CommentType < Types::BaseObject
         url: @object&.asset_url,
         type: @object&.asset_type,
         id: SecureRandom.hex,
-        note: nil
+        note: nil,
+        cdn_url: nil
       )
     end
   end
