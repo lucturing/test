@@ -133,7 +133,8 @@ module Mutations
           source: 'Mutations::CreateTransfer',
           data: {
             id: xfer.id,
-            errors: creator.errors.flatten
+            errors: creator.errors.flatten,
+            amount_in_cents: amount_in_cents
           }
         )
         errors =
