@@ -15,6 +15,10 @@ class Types::CommentType < Types::BaseObject
   field :format, String, null: true
   field :asset, Types::AssetType, null: true
   def asset
-    OpenStruct.new(url: @object&.asset_url, type: @object&.asset_type)
+    if @object.asset
+      @object.asset
+    else
+      OpenStruct.new(url: @object&.asset_url, type: @object&.asset_type)
+    end
   end
 end
