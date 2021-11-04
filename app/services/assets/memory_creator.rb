@@ -45,14 +45,20 @@ module Assets
           end
         end
 
-      convo.comments.create(
-        body: '',
-        creator: asset.creator,
-        conversation: convo,
-        asset_key: asset&.key,
-        asset_type: asset&.format,
-        comment_type: 'memory',
-        asset: asset
+      comment =
+        convo.comments.create(
+          body: '',
+          creator: asset.creator,
+          conversation: convo,
+          asset_key: asset&.key,
+          asset_type: asset&.format,
+          comment_type: 'memory',
+          asset: asset
+        )
+
+      comment.comment_read_receipts.create(
+        user_id: asset.creator.id,
+        read_at: Time.current
       )
     end
   end
