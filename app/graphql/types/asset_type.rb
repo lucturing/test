@@ -5,6 +5,11 @@ class Types::AssetType < ::Types::BaseObject
   def asset_url
     @object.url
   end
+  field :cdn_url, String, null: true
+  def cdn_url
+    @object.url(cdn: true)
+  end
+
   field :deleted, Boolean, null: true
   field :type, String, null: true
   def type

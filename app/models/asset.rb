@@ -30,12 +30,13 @@ class Asset < ApplicationRecord
 
   after_create :handle_memory, if: :memory?
 
-  def url(width: 700, height: 700)
+  def url(width: 700, height: 700, cdn: false)
     return if key.blank? || deleted?
     SecureFiles::UserUpload.proxy_download_url(
       file_key: key,
       width: width,
-      height: height
+      height: height,
+      cdn: cdn
     )
   end
 
