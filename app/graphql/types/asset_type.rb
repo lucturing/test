@@ -8,6 +8,8 @@ class Types::AssetType < ::Types::BaseObject
   field :cdn_url, String, null: true
   def cdn_url
     @object.url(cdn: true)
+  rescue ArgumentError
+    @object.url
   end
 
   field :deleted, Boolean, null: true
