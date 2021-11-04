@@ -53,6 +53,9 @@ module Mutations
           sendable_content +=
             "\n\nThanks!\n\n - #{current_admin.full_name} @ Zeta"
         end
+        sendable_subject = subject
+        sendable_subject += " | Zeta ID ##{conversation.id}" unless subject
+          .downcase.include?("zeta id ##{conversation.id}")
 
         sendable_content +=
           "\n\nThis message was automated from Zeta. | Zeta ID ##{
@@ -68,7 +71,7 @@ module Mutations
           CxEmail.create(
             to: to,
             from: CxEmail::DEFAULT_FROM,
-            subject: subject,
+            subject: sendable_subject,
             content: sendable_content,
             context: zeta_context,
             conversation_id: conversation&.id,

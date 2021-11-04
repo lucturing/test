@@ -68,7 +68,7 @@ module Mutations
         if args[:city].present? && to_update[:city] = args[:city]
         end
         to_update[:state] = args[:state] if args[:state].present?
-        to_update[:zipcode] = args[:zipcode].to_i if args[:zipcode].present?
+        to_update[:zipcode] = args[:zipcode] if args[:zipcode].present?
 
         if args[:date_of_birth].present?
           if (

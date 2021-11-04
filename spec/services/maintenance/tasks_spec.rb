@@ -72,22 +72,16 @@ RSpec.describe Maintenance::Tasks do
     end
 
     context 'Balance Snapshots' do
-      [Maintenance::Tasks::SNAPSHOT_HOUR].map do |i|
+      [Maintenance::Tasks::DAY_ROLLOVER_HOUR].map do |i|
         it "enqueues the snapshot job on the #{i} hour" do
-          expect(Accounts::BalanceSnapshotJob).to receive(:perform_later)
-          expect(ExternalAccounts::BalanceSnapshotJob).to receive(
-            :perform_later
-          )
+          expect(Tasks::DailyRolloverJob).to receive(:perform_later)
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
         end
       end
 
-      ((0..23).to_a - [Maintenance::Tasks::SNAPSHOT_HOUR]).map do |i|
+      ((0..23).to_a - [Maintenance::Tasks::DAY_ROLLOVER_HOUR]).map do |i|
         it "doesnt enqueue the snapshot job on the #{i} hour" do
-          expect(Accounts::BalanceSnapshotJob).to_not receive(:perform_later)
-          expect(ExternalAccounts::BalanceSnapshotJob).to_not receive(
-                                                                :perform_later
-                                                              )
+          expect(Tasks::DailyRolloverJob).to_not receive(:perform_later)
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
         end
       end

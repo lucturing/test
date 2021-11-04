@@ -124,7 +124,7 @@ module Mutations
 
       real_limit_type =
         if limit_type == 'ach'
-          source.is_a?(Account) ? 'ach_credit' : 'ach_debit'
+          from.is_a?(Counterparty) ? 'ach_debit' : 'ach_credit'
         elsif limit_type == 'check_deposit'
           'mrdc'
         else

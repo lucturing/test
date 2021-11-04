@@ -151,15 +151,11 @@ module Reports
           transactions_in_range.where.not(name: 'Savings Boost').present?
         first_funded_amount =
           account&.initial_funding_transaction&.amount_in_cents
+        all_real_trans = Tran.where(account: user.accounts).real
 
-        has_dir_dep =
-          account ? account.trans.real.direct_deposit.exists? : false
+        has_dir_dep = account ? all_real_trans.direct_deposit.exists? : false
         last_dir_dep =
-          if account
-            account.trans.real.direct_deposit.order(:occurred_at).last
-          else
-            nil
-          end
+          account ? all_real_trans.direct_deposit.order(:occurred_at).last : nil
         total_credits =
           transactions_in_range.credit.where.not(name: 'Savings Boost')
         total_credits_without_interest = total_credits.sum(:amount_in_cents)
@@ -172,7 +168,7 @@ module Reports
         card_tx_sum = card_trans.sum(:amount_in_cents).abs
         first_card_tx =
           if account
-            account.trans.real.from_card.not_hold.order(:occurred_at).first
+            all_real_trans.from_card.not_hold.order(:occurred_at).first
           else
             nil
           end

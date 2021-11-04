@@ -66,7 +66,7 @@ module Statements
           .trans
           .real
           .not_hold
-          .where(occurred_at: start_date..end_date)
+          .where(occurred_at: balance_calc.range_start..balance_calc.range_end)
           .order(:occurred_at, :created_at) # order by a time so we have a timeseries rather than just by date
     end
 

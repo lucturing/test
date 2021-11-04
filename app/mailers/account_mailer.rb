@@ -128,4 +128,34 @@ class AccountMailer < ApplicationMailer
       subject: 'Are you still interested in the Zeta Joint Card?'
     )
   end
+
+  def locked(user:)
+    headers['X-MC-Tags'] = 'account-locked'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountMailer',
+      mailer: 'account_locked'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Zeta Concierge <vip@askzeta.com>',
+      subject: 'Your Zeta Joint Cards Account Requires Attention'
+    )
+  end
+
+  def unlocked(user:)
+    headers['X-MC-Tags'] = 'account-unlocked'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountMailer',
+      mailer: 'account_unlocked'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Zeta Concierge  <vip@askzeta.com>',
+      subject: 'Your Zeta Joint Cards Account Requires Attention'
+    )
+  end
 end

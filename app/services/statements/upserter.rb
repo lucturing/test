@@ -1,11 +1,12 @@
 module Statements
   class Upserter
-    attr_reader :account, :month, :year
+    attr_reader :account, :month, :year, :skip_notifications
 
-    def initialize(account:, month:, year:)
+    def initialize(account:, month:, year:, skip_notifications: false)
       @account = account
       @month = month
       @year = year
+      @skip_notifications = skip_notifications
     end
 
     def statement_date
@@ -13,22 +14,26 @@ module Statements
     end
 
     def process
-      unless Statement.where(
-               account: account,
-               date: statement_date,
-               scope: 'monthly_statement'
-             )
+      if Statement.exists?(
+           account: account,
+           date: statement_date,
+           scope: 'monthly_statement'
+         )
         return false
       end
       write_temp_file
       response = uploader.process
       if response
-        Statement.create(
-          account: account,
-          date: statement_date,
-          scope: 'monthly_statement',
-          url: file_name
-        )
+        statement =
+          Statement.create(
+            account: account,
+            date: statement_date,
+            scope: 'monthly_statement',
+            url: file_name
+          )
+        unless skip_notifications
+          statement.notify_owners if statement.persisted?
+        end
       end
     end
 

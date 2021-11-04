@@ -113,6 +113,7 @@ class Account < ApplicationRecord
   has_many :possible_trans
   has_many :api_client_trackings, as: :source
   has_many :fbo_pending_migrations
+  has_many :monthly_account_snapshots
 
   ###################
   #### CALLBACKS ####
@@ -412,7 +413,7 @@ class Account < ApplicationRecord
   def lock_or_unlock_account
     if miser?
       if tp_locked
-        Accounts::Locker.new(account: self).lock
+        Accounts::Locker.new(account: self, lock_type: 'hard').lock
       else
         if beyond_account_open_notification_window? && id != 149
           Accounts::Locker.new(account: self).unlock
