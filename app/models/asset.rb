@@ -3,6 +3,7 @@
 # Table name: assets
 #
 #  id              :bigint           not null, primary key
+#  cdn_short_url   :string
 #  creator_type    :string
 #  deleted_at      :datetime
 #  deleted_by_type :string

@@ -60,7 +60,14 @@ module Assets
         user_id: asset.creator.id,
         read_at: Time.current
       )
-      get_short_url
+      set_short_url
+    end
+
+    def set_short_url
+      cdn_url = asset.cdn_url(width: 1000, height: 1000)
+      asset.update(
+        cdn_short_url: ShortIo::Shortener.new(url: cdn_url).short_url
+      )
     end
   end
 end

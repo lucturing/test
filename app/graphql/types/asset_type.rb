@@ -6,6 +6,9 @@ class Types::AssetType < ::Types::BaseObject
     @object.url
   end
   field :cdn_url, String, null: true
+  def cdn_url
+    @object.try(:cdn_short_url) || @object.cdn_url
+  end
 
   field :deleted, Boolean, null: true
   field :type, String, null: true

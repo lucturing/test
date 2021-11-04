@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_11_04_034432) do
+ActiveRecord::Schema.define(version: 2021_11_04_210517) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -317,6 +317,7 @@ ActiveRecord::Schema.define(version: 2021_11_04_034432) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "note"
+    t.string "cdn_short_url"
   end
 
   create_table "balance_snapshots", force: :cascade do |t|
