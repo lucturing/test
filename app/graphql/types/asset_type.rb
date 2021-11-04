@@ -6,11 +6,6 @@ class Types::AssetType < ::Types::BaseObject
     @object.url
   end
   field :cdn_url, String, null: true
-  def cdn_url
-    @object.url(cdn: true)
-  rescue ArgumentError
-    @object.url
-  end
 
   field :deleted, Boolean, null: true
   field :type, String, null: true

@@ -40,6 +40,10 @@ class Asset < ApplicationRecord
     )
   end
 
+  def cdn_url(width: 700, height: 700)
+    url(width: width, height: height, cdn: true)
+  end
+
   def memory?
     parent && parent_type == 'Tran'
   end
