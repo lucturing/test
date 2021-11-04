@@ -60,6 +60,7 @@ module Assets
         user_id: asset.creator.id,
         read_at: Time.current
       )
+      get_short_url
     end
   end
 end
