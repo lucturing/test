@@ -8,6 +8,7 @@
 #  deleted_by_type :string
 #  format          :string
 #  key             :string
+#  note            :string
 #  parent_type     :string
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null

@@ -32,15 +32,8 @@ module Mutations
 
       if asset.can_be_deleted_by?(current_user)
         asset.update(deleted_at: Time.current, deleted_by: current_user)
-        if asset.parent && asset.parent.is_a?(Tran)
-          Conversation
-            .where(source: asset.parent)
-            .map do |convo|
-              convo
-                .comments
-                .where(asset_key: asset.key)
-                .update_all(asset_type: 'deleted')
-            end
+        if asset.comments.present?
+          asset.comments.update_all(asset_type: 'deleted')
         end
 
         return OpenStruct.new(parent: asset.parent.reload, errors: [], ok: true)

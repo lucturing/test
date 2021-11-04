@@ -51,7 +51,8 @@ module Assets
         conversation: convo,
         asset_key: asset&.key,
         asset_type: asset&.format,
-        comment_type: 'memory'
+        comment_type: 'memory',
+        asset: asset
       )
     end
   end

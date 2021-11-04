@@ -8,6 +8,7 @@
 #  deleted_by_type :string
 #  format          :string
 #  key             :string
+#  note            :string
 #  parent_type     :string
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
@@ -21,6 +22,8 @@ class Asset < ApplicationRecord
   belongs_to :parent, polymorphic: true
   belongs_to :creator, polymorphic: true
   belongs_to :deleted_by, polymorphic: true, optional: true
+  has_many :comments
+
   enum format: { image: 'image' }
 
   scope :not_deleted, -> { where(deleted_at: nil) }

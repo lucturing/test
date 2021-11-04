@@ -6,4 +6,5 @@ class Types::AssetType < ::Types::BaseObject
   def type
     @object.try(:type) || @object.format
   end
+  field :note, String, null: true
 end

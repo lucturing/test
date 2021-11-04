@@ -12,12 +12,16 @@ module Mutations
              ID,
              required: true,
              description: 'The ID of the parent object to attach asset to'
+    argument :note,
+             String,
+             required: false,
+             description: 'A note to attach to the asset, e.g. a memory tagline'
 
     field :parent, Types::Union::AssetParent, null: true
     field :asset, Types::AssetType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(asset:, parent_type:, parent_id:)
+    def resolve(asset:, parent_type:, parent_id:, note: nil)
       unless current_user
         return(
           OpenStruct.new(
@@ -87,7 +91,8 @@ module Mutations
           key: asset.key,
           format: asset.type,
           parent: parent,
-          creator: current_user
+          creator: current_user,
+          note: note ? note.truncate(254) : note
         )
 
       if asset.save
