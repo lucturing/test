@@ -18,7 +18,12 @@ class Types::CommentType < Types::BaseObject
     if @object.asset
       @object.asset
     else
-      OpenStruct.new(url: @object&.asset_url, type: @object&.asset_type)
+      OpenStruct.new(
+        url: @object&.asset_url,
+        type: @object&.asset_type,
+        id: SecureRandom.hex,
+        note: nil
+      )
     end
   end
 end
