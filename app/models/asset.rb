@@ -24,7 +24,7 @@ class Asset < ApplicationRecord
   belongs_to :deleted_by, polymorphic: true, optional: true
   has_many :comments
 
-  enum format: { image: 'image' }
+  enum format: { image: 'image', deleted: 'deleted' }
 
   scope :not_deleted, -> { where(deleted_at: nil) }
 
