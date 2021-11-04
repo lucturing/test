@@ -303,7 +303,7 @@ module Mutations
               if send_faq
                 helpdesk_auto_comment_2 =
                   Comment.create(
-                    body: 'See our FAQs',
+                    body: '',
                     creator: creator,
                     conversation: convo,
                     skip_notifications: true,
