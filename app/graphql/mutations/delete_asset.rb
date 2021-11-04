@@ -31,7 +31,11 @@ module Mutations
       end
 
       if asset.can_be_deleted_by?(current_user)
-        asset.update(deleted_at: Time.current, deleted_by: current_user)
+        asset.update(
+          deleted_at: Time.current,
+          deleted_by: current_user,
+          format: 'deleted'
+        )
         if asset.comments.present?
           asset.comments.update_all(asset_type: 'deleted')
         end
