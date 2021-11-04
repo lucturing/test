@@ -35,9 +35,12 @@ module Mutations
         if asset.parent && asset.parent.is_a?(Tran)
           Conversation
             .where(source: asset.parent)
-            .comments
-            .where(asset_key: asset.key)
-            .update_all(asset_type: 'deleted')
+            .map do |convo|
+              convo
+                .comments
+                .where(asset_key: asset.key)
+                .update_all(asset_type: 'deleted')
+            end
         end
 
         return OpenStruct.new(parent: asset.parent.reload, errors: [], ok: true)
