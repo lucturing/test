@@ -16,7 +16,7 @@ module SecureFiles
         url
       end
 
-      def proxy_download_url(file_key:, width: 700, height: 700)
+      def proxy_download_url(file_key:, width: 700, height: 700, cdn: false)
         url = "s3://#{ENV['S3_USER_BUCKET']}/#{file_key}"
         encoded_url =
           Base64.urlsafe_encode64(url).gsub('=', '').scan(/.{1,16}/).join('/')
@@ -24,7 +24,11 @@ module SecureFiles
         extension = 'png'
         path = "/#{processing_options}/#{encoded_url}.#{extension}"
         signed_path = "/#{signature(path)}#{path}"
-        "#{ENV['IMGPROXY_URL']}#{signed_path}"
+        if cdn
+          "#{ENV['IMGPROXY_CDN_URL']}#{signed_path}"
+        else
+          "#{ENV['IMGPROXY_URL']}#{signed_path}"
+        end
       end
 
       private

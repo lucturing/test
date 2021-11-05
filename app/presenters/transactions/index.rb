@@ -17,7 +17,8 @@ module Transactions
           :notes,
           :bill_payment,
           :originated_bills,
-          :owner
+          :owner,
+          :memories
         )
         .map do |t|
           OpenStruct.new(
@@ -39,6 +40,7 @@ module Transactions
             merchant_hold_expires_at: t.merchant_hold_expires_at,
             hold_type: t.hold_type,
             hold_release_date: t.hold_release_date,
+            memories: t.memories,
             name: t.name,
             notes: t.notes,
             occurred_at: t.occurred_at,

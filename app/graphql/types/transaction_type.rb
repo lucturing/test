@@ -62,6 +62,11 @@ module Types
           null: true,
           description: 'The internal code of the transaction'
 
+    field :conversation,
+          Types::ConversationType,
+          null: true,
+          description: 'The root conversation about this transaction.'
+
     field :comments,
           [Types::CommentType],
           null: true,
@@ -96,6 +101,14 @@ module Types
           null: true,
           description:
             'When any hold on this transaction is released, dictated by merchant, zeta, transfer completion, check deposit completion'
+
+    field :memories,
+          [Types::AssetType],
+          null: true,
+          description: 'Memory uploads for this transaction'
+    def memories
+      @object.memories.not_deleted
+    end
 
     field :name,
           String,

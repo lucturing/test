@@ -113,6 +113,10 @@ class Tran < ApplicationRecord
            -> { active },
            through: :transaction_rules,
            source: :rule
+  has_many :memories,
+           -> { where(deleted_at: nil) },
+           class_name: 'Asset',
+           as: :parent
 
   validates_presence_of :account_id, :amount_in_cents, :name
 

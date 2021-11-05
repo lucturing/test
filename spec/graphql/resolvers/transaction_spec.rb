@@ -70,6 +70,10 @@ describe Resolvers::Transaction do
             goal {
               id
             }
+            memories {
+              url
+              type
+            }
             name
             occurredAt
             ownership
@@ -105,6 +109,7 @@ describe Resolvers::Transaction do
       expect(t.pending).to eq false
       expect(t.transfer).to eq nil
       expect(t.transferCompletionEstimate).to eq nil
+      expect(t.memories).to eq []
     end
   end
 end
