@@ -75,7 +75,7 @@ module Types
     field :requires_fbo_migration, Boolean, null: true
     field :fbo_opt_in_status, String, null: true
     def fbo_opt_in_status
-      if @object.accounts.miser.not_closed.present?
+      if @object.accounts.miser.not_pending_closure.present?
         @object.fbo_pending_migration&.status
       end
     end
