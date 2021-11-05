@@ -8,6 +8,7 @@
 #  archived_at                  :datetime
 #  archived_reason              :string
 #  check_number                 :string
+#  clearance_processed_at       :datetime
 #  code                         :string           default("other")
 #  description                  :string
 #  direct_deposit               :boolean          default(FALSE), not null
