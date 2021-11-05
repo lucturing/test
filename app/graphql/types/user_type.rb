@@ -75,7 +75,9 @@ module Types
     field :requires_fbo_migration, Boolean, null: true
     field :fbo_opt_in_status, String, null: true
     def fbo_opt_in_status
-      @object.fbo_pending_migration&.status
+      if @object.accounts.miser.not_pending_closure.present?
+        @object.fbo_pending_migration&.status
+      end
     end
 
     field :zeta_anniversary, GraphQL::Types::ISO8601Date, null: true
