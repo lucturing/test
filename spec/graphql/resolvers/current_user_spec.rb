@@ -18,7 +18,7 @@ describe Resolvers::CurrentUser do
     end
 
     context 'with an authenticated user' do
-      it 'returns accounts a user has' do
+      it 'returns the user' do
         expect(subject.resolve).to eq user
       end
     end
@@ -80,9 +80,33 @@ describe Resolvers::CurrentUser do
           }
         }
       GRAPHQL
+    let(:response) { query(query_string, variables: {}, context: context) }
+
+    context 'with a complete FBO migration' do
+      let(:old_account) { create :account, :miser, owners: [user] }
+      let(:new_account) { create :account, owners: [user] }
+      let!(:migration) do
+        create :fbo_pending_migration, account: old_account, user: user
+      end
+
+      context 'with open miser account' do
+        it 'returns the correct status' do
+          expect(response.data['currentUser']['fboOptInStatus']).to eq(
+            'unstarted'
+          )
+        end
+      end
+
+      context 'with a closed miser account' do
+        before { old_account.update!(closed_at: Time.current) }
+
+        it 'returns nil' do
+          expect(response.data['currentUser']['fboOptInStatus']).to be nil
+        end
+      end
+    end
 
     context 'account type' do
-      let(:response) { query(query_string, variables: {}, context: context) }
       let(:profile) { user.profile }
 
       it 'should return the expected response' do
