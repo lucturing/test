@@ -141,6 +141,7 @@ class Account < ApplicationRecord
         -> { where(close_requested_at: nil, closed_at: nil) }
   scope :closed, -> { where.not(closed_at: nil) }
   scope :not_closed, -> { where(closed_at: nil) }
+  scope :open, -> { where(status: 'open') }
 
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }

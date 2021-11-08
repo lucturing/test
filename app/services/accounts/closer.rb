@@ -24,6 +24,14 @@ module Accounts
       )
       if account.miser?
         request_closure_from_lcb
+        account.users.map do |user|
+          Alert.create(
+            user: user,
+            title: 'Your upgrade is complete ✅',
+            subtitle:
+              "Your old account is now closed. We're excited to share new features with you as we continue to support Team"
+          )
+        end
       else
         archive_transfers_and_bills
         request_closure_from_tp
