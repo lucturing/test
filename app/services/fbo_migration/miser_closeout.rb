@@ -1,12 +1,24 @@
 module FboMigration
   class MiserCloseout
-    def self.enqueue_eligible_accounts
+    def self.closure_ready_accounts
       Account
         .miser
-        .not_closed
+        .open
         .where(last_available_balance: 0, possible_close_date: nil)
-        .pluck(:id)
-        .map { |id| MiserCloseoutJob.perform_later(id: id) }
+        .select do |a|
+          CheckDeposit.for_account_on_hold(account: a).empty? &&
+            Transfer
+              .where(account: a, provider: 'ach_debit')
+              .where('processed_at <= ?', Time.current)
+              .where(transaction_appeared_at: nil)
+              .empty?
+        end
+    end
+
+    def self.enqueue_eligible_accounts
+      closure_ready_accounts.map do |a|
+        MiserCloseoutJob.perform_later(id: a.id)
+      end
     end
 
     attr_reader :account, :transfer, :errors
