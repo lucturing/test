@@ -173,6 +173,6 @@ class Profile < ApplicationRecord
   def ssn_token_format_is_valid
     return if ssn_token.nil?
     return if ssn_token.match? /^tkn_\w+$/
-    errors.add(:ssn_token, 'nope')
+    errors.add(:ssn_token, 'has invalid format')
   end
 end
