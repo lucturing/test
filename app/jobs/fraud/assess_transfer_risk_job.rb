@@ -5,10 +5,15 @@ module Fraud
     def perform(transfer_id:)
       transfer = Transfer.find_by(id: transfer_id)
       raise SafeJobRetryError unless transfer.present?
+      processor = Fraud::AssessTransferRisk.new(transfer: transfer)
 
-      unless Fraud::AssessTransferRisk.new(transfer: transfer).process
-        raise SafeJobRetryError
+      unless processor.external_key
+        AssessTransferRiskJob
+          .set(wait_until: 5.minutes.from_now)
+          .perform_later(transfer_id: transfer_id)
       end
+
+      raise SafeJobRetryError unless processor.process
     end
   end
 end
