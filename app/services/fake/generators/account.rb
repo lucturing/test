@@ -116,7 +116,7 @@ module Fake
                 ssn = Faker::IDNumber.valid.gsub(/^./, '1').gsub('-', '')
                 u.profile.update!(
                   legal_first_name: info.first_name,
-                  ssn_token: TokenId::Ssn.tokenize(ssn),
+                  ssn_token: TokenId::Ssn.tokenize(ssn).id,
                   ssn_last_4: ssn.last(4),
                   date_of_birth: 18.years.ago - 1.day,
                   street_address_1: info.street_address_1,
