@@ -61,6 +61,8 @@ RSpec.describe TranEvents::Processors::HoldRelease do
       expect(tran_event.reload.processed_at).to_not eq nil
       expect(tran_event.tran.id).to eq tx.id
       expect(tran_event.tran.pending).to eq false
+      expect(tran_event.tran.archived_at).to_not eq nil
+      expect(tran_event.tran.archived_reason).to eq 'hold released'
     end
   end
 end

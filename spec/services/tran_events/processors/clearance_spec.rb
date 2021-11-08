@@ -32,7 +32,9 @@ RSpec.describe TranEvents::Processors::Clearance do
       :tran,
       account: account,
       pending: true,
-      external_trace_id: data['trace_id']
+      external_trace_id: data['trace_id'],
+      archived_at: Time.current,
+      archived_reason: 'hold release'
     )
   end
 
@@ -62,6 +64,8 @@ RSpec.describe TranEvents::Processors::Clearance do
       expect(tran_event.tran.id).to eq tx.id
       expect(tran_event.tran.pending).to eq false
       expect(tran_event.tran.name).to eq 'my name'
+      expect(tran_event.tran.archived_at).to eq nil
+      expect(tran_event.tran.archived_reason).to eq nil
     end
   end
 end

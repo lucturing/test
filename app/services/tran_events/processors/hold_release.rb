@@ -17,7 +17,14 @@ module TranEvents
 
         # At the hold_release stage, the funds are about to clear and the tx
         # should no longer be 'pending'.
-        tx.update(pending: false)
+        update_args = { pending: false }
+
+        unless tx.clearance_processed_at
+          update_args[:archived_at] = Time.current
+          update_args[:archived_reason] = 'hold released'
+        end
+
+        tx.update(update_args)
         tran_event.update(processed_at: Time.current, tran: tx)
 
         tx

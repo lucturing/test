@@ -50,19 +50,29 @@ module TranEvents
             data: data,
             bank_client: tx.account.bank_client
           )
-        tx.update(
+
+        update_args = {
           tp_id: tran_event.external_id,
           tp_type: tran_event.external_type,
           account_balance_in_cents: tran_event.account_balance_in_cents,
           pending: false,
-          name:
-            if tx.name_editor_id || tx.vendor_matcher_id
-              tx.name
-            else
-              create_params[:name]
-            end,
-          description: create_params[:description]
-        )
+          description: create_params[:description],
+          archived_at: nil,
+          archived_reason: nil
+        }
+
+        update_args[:name] =
+          if tx.name_editor_id || tx.vendor_matcher_id
+            tx.name
+          else
+            create_params[:name]
+          end
+
+        unless tx.clearance_processed_at
+          update_args[:clearance_processed_at] = Time.current
+        end
+
+        tx.update(update_args)
 
         update_tx_amount if tran_event.amount_in_cents != tx.amount_in_cents
 
