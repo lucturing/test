@@ -47,6 +47,7 @@ class Profile < ApplicationRecord
           as: :parent
 
   validates_presence_of :user_id
+  validate :ssn_token_format_is_valid
   has_paper_trail ignore: %i[created_at updated_at ssn ssn_iv ssn_key]
 
   before_create :set_default_citizenship
@@ -167,5 +168,11 @@ class Profile < ApplicationRecord
         error_message: e.message
       }
     )
+  end
+
+  def ssn_token_format_is_valid
+    return if ssn_token.nil?
+    return if ssn_token.match? /^tkn_\w+$/
+    errors.add(:ssn_token, 'nope')
   end
 end

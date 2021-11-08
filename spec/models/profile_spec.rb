@@ -46,6 +46,23 @@ RSpec.describe Profile, type: :model do
   it { should validate_presence_of(:user_id) }
   it { should have_one(:avatar) }
 
+  describe '#ssn_token_format_is_valid' do
+    it 'is valid with nil' do
+      profile.ssn_token = nil
+      expect(profile).to be_valid
+    end
+
+    it 'is valid with a valid string' do
+      profile.ssn_token = 'tkn_12345wowcool'
+      expect(profile).to be_valid
+    end
+
+    it 'is invalid with an invalid string' do
+      profile.ssn_token = OpenStruct.new(id: 'tkn_12345wowcool')
+      expect(profile).to_not be_valid
+    end
+  end
+
   describe 'ssn_token change' do
     context 'on create' do
       it 'does not call TokenId::Ssn.delete_idempotency' do
