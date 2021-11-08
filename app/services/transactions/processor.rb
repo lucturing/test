@@ -19,8 +19,7 @@ module Transactions
 
     # When changing, please update https://docs.google.com/drawings/d/1rvlVQ8Ciaxckg3doyWbp7MKRa6Vs7UNq-05JGekl_3s/edit
     def process
-      Enricher.new(transactions: transactions.not_hold, account: account)
-        .process
+      Enricher.new(transactions: transactions, account: account).process
 
       # handle card event matchup
       # figure out pending to posted conversion
