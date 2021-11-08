@@ -30,7 +30,7 @@ module Accounts
             event: 'fbo_closure',
             title: 'Your upgrade is complete ✅',
             subtitle:
-              "Your old account is now closed. We're excited to share new features with you as we continue to support Team"
+              "Your old account is now closed. We're excited to share new features with you as we continue to support Team #{user.teams.order(:created_at).last&.name}"
           )
         end
       else
