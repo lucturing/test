@@ -163,16 +163,16 @@ class Tran < ApplicationRecord
   before_create :ensure_category
   before_save :ensure_category
 
-  has_paper_trail ignore: %i[
-                    processed_notifications_at
-                    processed_data_at
-                    created_at
-                    updated_at
+  has_paper_trail only: %i[
+                    amount_in_cents
                     name
-                    description
-                    original_name
-                    original_description
-                    original_category
+                    category
+                    transfer_id
+                    tp_ach_id
+                    tp_book_id
+                    tp_check_id
+                    tp_billpay_payment_id
+                    tp_wire_id
                   ],
                   on: %i[update destroy],
                   editor: proc { |tran| tran.editor&.full_name }
