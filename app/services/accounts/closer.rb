@@ -27,6 +27,7 @@ module Accounts
         account.users.map do |user|
           Alert.create(
             user: user,
+            event: 'fbo_closure',
             title: 'Your upgrade is complete ✅',
             subtitle:
               "Your old account is now closed. We're excited to share new features with you as we continue to support Team"

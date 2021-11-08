@@ -39,6 +39,8 @@ module FboMigration
     end
 
     def process
+      return false if account.status.in?(%w[closed close_pending])
+
       if account.users.first.id.in?(UserStatus::EXCLUDED_USER_IDS) ||
            account.users.last.id.in?(UserStatus::EXCLUDED_USER_IDS)
         return false
@@ -55,14 +57,14 @@ module FboMigration
       if account.available_balance == 0 && account.current_balance == 0
         request_close
       else
-        if needs_interest_sweep?
-          # last trans is interest. transfer balance and will close later
-          transfer_funds
-        else
-          error_log(
-            'Account could not be auto-closed from migration - balance is not $0'
-          )
-        end
+        # if needs_interest_sweep?
+        # last trans is interest. transfer balance and will close later
+        # transfer_funds
+        # else
+        error_log(
+          'Account could not be auto-closed from migration - balance is not $0'
+        )
+        # end
       end
     end
 
