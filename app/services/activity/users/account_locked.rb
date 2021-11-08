@@ -18,9 +18,6 @@ module Activity
             u.conversations.find_by(code: Conversation::LOCKED_CODE)
           end
 
-        primary = account.users.first
-        parnter = primary.partner
-
         msg =
           "Hi #{
             user.first_name
