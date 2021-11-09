@@ -25,7 +25,7 @@ describe Resolvers::Transaction do
           described_class
             .new(object: nil, context: {}, field: nil)
             .resolve(id: posted.id)
-        ).to eq Tran.none
+        ).to eq nil
       end
     end
 
