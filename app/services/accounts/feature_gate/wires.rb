@@ -18,7 +18,7 @@ module Accounts
       def account_is_old_enough?
         account
           .users
-          .map { |u| u.accounts.not_closed }
+          .map(&:accounts)
           .flatten
           .select { |a| a.created_at.to_date < 90.days.ago }
           .present?
