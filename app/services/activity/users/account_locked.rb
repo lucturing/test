@@ -14,9 +14,12 @@ module Activity
 
       def notify_user
         existing_locked_convo =
-          account.users.map do |u|
-            u.conversations.find_by(code: Conversation::LOCKED_CODE)
-          end
+          account
+            .users
+            .map do |u|
+              u.conversations.find_by(code: Conversation::LOCKED_CODE)
+            end
+            .first
 
         msg =
           "Hi #{

@@ -30,15 +30,16 @@ module Accounts
         next if user.locked?
         user.update(locked_at: Time.current, locked_by: Admin.system_account)
         suspend_cards if lock_type == 'hard'
-        ActivityEvent.create(
-          event: Activity::Users::AccountLocked::EVENT,
-          user: user,
-          meta: {
-            id: account.id
-          }
-        )
         AccountMailer.locked(user: user).deliver
       end
+
+      ActivityEvent.create(
+        event: Activity::Users::AccountLocked::EVENT,
+        user: account.users.first,
+        meta: {
+          id: account.id
+        }
+      )
     end
 
     def unlock
@@ -50,19 +51,21 @@ module Accounts
         message: 'Account has been unlocked',
         object: account
       )
+
       account.users.map do |user|
         next unless user.locked?
         user.update(locked_at: nil, locked_by: nil)
         unsuspend_cards
-        ActivityEvent.create(
-          event: Activity::Users::AccountUnlocked::EVENT,
-          user: user,
-          meta: {
-            id: account.id
-          }
-        )
         AccountMailer.unlocked(user: user).deliver
       end
+
+      ActivityEvent.create(
+        event: Activity::Users::AccountUnlocked::EVENT,
+        user: account.user.first,
+        meta: {
+          id: account.id
+        }
+      )
     end
 
     def suspend_cards
