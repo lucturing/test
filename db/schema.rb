@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_11_09_212034) do
+ActiveRecord::Schema.define(version: 2021_11_09_220500) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -939,6 +939,21 @@ ActiveRecord::Schema.define(version: 2021_11_09_212034) do
     t.index ["creator_id"], name: "index_disbursements_on_creator_id"
     t.index ["processed_at"], name: "index_disbursements_on_processed_at"
     t.index ["source_id", "source_type"], name: "index_disbursements_on_source_id_and_source_type"
+  end
+
+  create_table "documentation_requests", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "source_type"
+    t.bigint "source_id"
+    t.string "file_request_link"
+    t.text "requested_documents", default: [], array: true
+    t.string "internal_note"
+    t.datetime "sent_at"
+    t.datetime "completed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["source_type", "source_id"], name: "index_documentation_requests_on_source"
+    t.index ["user_id"], name: "index_documentation_requests_on_user_id"
   end
 
   create_table "email_logs", force: :cascade do |t|

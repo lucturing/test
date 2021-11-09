@@ -1,6 +1,8 @@
 module Kyc
   class Processor
     attr_reader :kyc_datum
+    delegate :person_application, to: :kyc_datum
+    delegate :user, to: :person_application
 
     def initialize(kyc_datum)
       @kyc_datum = kyc_datum
@@ -13,7 +15,66 @@ module Kyc
     private
 
     def handle_manual_review
-      kyc_datum.person_application.update(awaiting_documentation: true)
+      RedisMutex.with_lock(
+        "#{self.class.name}.handle_manual_review.#{kyc_datum.id}"
+      ) do
+        if !request.save
+          SystemLog.create(
+            object: kyc_datum,
+            context: 'error',
+            event: 'kyc_data_processor_failed',
+            message: 'Failed to process KycData',
+            data: {
+              kyc_datum_id: kyc_datum.id,
+              person_application_id: person_application.id,
+              object_id: kyc_datum.object_id,
+              outcome: kyc_datum.outcome
+            }
+          )
+          return false
+        end
+
+        return true if request.sent_at.present?
+
+        DocumentationRequestMailer.application_manual_review(
+          user: user,
+          doc_req: request
+        ).deliver
+
+        request.update(sent_at: Time.current)
+        person_application.update(awaiting_documentation: true)
+      end
+      SystemLog.create(
+        object: kyc_datum,
+        context: 'info',
+        event: 'kyc_data_processed',
+        message: 'Successfully processed KycData',
+        data: {
+          kyc_datum_id: kyc_datum.id,
+          person_application_id: person_application.id,
+          object_id: kyc_datum.object_id,
+          outcome: kyc_datum.outcome
+        }
+      )
+    rescue RedisMutex::LockError
+      SystemLog.create(
+        object: kyc_datum,
+        context: 'warn',
+        message:
+          "Attempted to process KycDatum ##{kyc_datum.id}, but could not obtain a lock within 1 second"
+      )
+    end
+
+    def request
+      @request ||=
+        DocumentationRequest.new(
+          user: person_application.user,
+          source: person_application,
+          file_request_link: 'coming soon',
+          requested_documents: kyc_datum.outcome_reasons, # look at these & map to needed docs
+          internal_note:
+            "Automatically triggered by manual review for PersonApplication #{person_application.id}"
+        )
     end
   end
 end

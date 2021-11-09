@@ -56,7 +56,7 @@ module Kyc
         person_app =
           PersonApplication.find_by(external_id: person_application_id)
         params.merge!(person_application: person_app)
-        # trigger a jorb to process this if manual review
+        Kyc::ProcessorJob.perform_later(id: kd.id)
       end
       kd.update(params)
     end

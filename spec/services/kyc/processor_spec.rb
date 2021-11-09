@@ -17,7 +17,33 @@ RSpec.describe Kyc::Processor do
           .to(true)
       end
 
-      it 'creates a documentation request'
+      it 'creates a documentation request' do
+        expect { subject.process }.to(
+          change { DocumentationRequest.count }.by(1)
+        )
+
+        expect(
+          DocumentationRequest.find_by(source: person_app)
+        ).to have_attributes(
+          user: person_app.user,
+          file_request_link: 'coming soon',
+          requested_documents: datum.outcome_reasons,
+          internal_note:
+            "Automatically triggered by manual review for PersonApplication #{person_app.id}"
+        )
+      end
+
+      it 'sends an email for documentation request' do
+        mail_double = double('its a mail', deliver: :true)
+        expect(DocumentationRequestMailer).to receive(
+            :application_manual_review
+          )
+          .with(user: person_app.user, doc_req: a_kind_of(DocumentationRequest))
+          .and_return(mail_double)
+        expect(mail_double).to receive(:deliver)
+
+        subject.process
+      end
     end
   end
 end
