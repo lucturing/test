@@ -8,7 +8,9 @@ module Kyc
     end
 
     def process
-      kyc_data.map { |kd| upsert(OpenStruct.new(kd)) }
+      kyc_data.map do |kd|
+        upsert(OpenStruct.new(kd), person_application_id: kd['object_id'])
+      end
     end
 
     def kyc_data
@@ -34,10 +36,12 @@ module Kyc
       value
     end
 
-    def upsert(data)
-      kd = KycDatum.find_by(external_id: data.id)
+    def upsert(data, person_application_id:)
+      kd = KycDatum.find_or_create_by(external_id: data.id)
       params = {
         external_id: data.id,
+        outcome: data.alloy_full.dig('summary', 'outcome'),
+        outcome_reasons: data.alloy_full.dig('summary', 'outcome_reasons'),
         alloy: data.alloy,
         alloy_full: deep_redact(data.alloy_full),
         apply_true: data.apply_true,
@@ -45,15 +49,15 @@ module Kyc
         external_updated_at: data.updated_at,
         middesk: data.middesk,
         middesk_full: data.middesk_full,
-        object_id: data.object_id
+        object_id: person_application_id
       }
 
-      if kd
-        kd.update(params)
-      else
-        person_app = PersonApplication.find_by(external_id: data.object_id)
-        KycDatum.create(params.merge(person_application: person_app))
+      unless kd.persisted?
+        person_app =
+          PersonApplication.find_by(external_id: person_application_id)
+        params.merge!(person_application: person_app)
       end
+      kd.update(params)
     end
   end
 end
