@@ -289,6 +289,10 @@ class Account < ApplicationRecord
     close_requested_at.present? && closed_at.nil?
   end
 
+  def submitted_for_closure?
+    status == 'close_pending'
+  end
+
   def closed?
     closed_at.present?
   end

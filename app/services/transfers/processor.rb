@@ -130,7 +130,7 @@ module Transfers
         return false
       end
 
-      if transfer.account.closed?
+      if transfer.account.closed? || transfer.account.submitted_for_closure?
         transfer.cancel!(by_user: false)
         transfer.update(error_message: 'account is closed')
         return false
