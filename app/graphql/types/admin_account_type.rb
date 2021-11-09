@@ -15,7 +15,7 @@ class Types::AdminAccountType < Types::BaseObject
   field :bank_client, String, null: true
   field :created_at, GraphQL::Types::ISO8601DateTime, null: true
   field :initially_funded_at, GraphQL::Types::ISO8601DateTime, null: true
-
+  field :enabled_bank_features, [String], null: true
   field :features,
         [String],
         null: true,
