@@ -21,7 +21,7 @@ module Resolvers
         )
       end
 
-      account = current_user.accounts.not_closed.find_by(id: account_id)
+      account = current_user.accounts.open.find_by(id: account_id)
 
       # do not return paysomeone counterparties
       counterparties = current_user.counterparties.active.visible.transfer
@@ -29,7 +29,7 @@ module Resolvers
       goals =
         account.present? ? account.goals.active : current_user.goals.active
 
-      accounts = current_user.accounts.not_closed.to_a
+      accounts = current_user.accounts.open.to_a
 
       OpenStruct.new(
         accounts: accounts,

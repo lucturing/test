@@ -36,7 +36,13 @@ module Accounts
       else
         archive_transfers_and_bills
         request_closure_from_tp
-
+        account.users.map do |user|
+          last_team_id = user.accounts.open.fbo.last&.team&.id
+          if last_team_id
+            user.preferences['defaultTeamId'] = last_team_id.to_s
+            user.save
+          end
+        end
         if by.is_a?(User)
           account.users.map do |user|
             AccountMailer.close_account(user: user, account: account).deliver

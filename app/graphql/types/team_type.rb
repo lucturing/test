@@ -5,6 +5,9 @@ module Types
     field :feature_limited, Boolean, null: true
     field :members, [Types::UserType], null: true
     field :accounts, [Types::AccountType], null: true
+    def accounts
+      @object.accounts.open
+    end
 
     # fbo migration
     field :bank_client,
