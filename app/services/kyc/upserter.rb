@@ -37,7 +37,7 @@ module Kyc
     end
 
     def upsert(data, person_application_id:)
-      kd = KycDatum.find_or_create_by(external_id: data.id)
+      kd = KycDatum.find_or_initialize_by(external_id: data.id)
       params = {
         external_id: data.id,
         outcome: data.alloy_full.dig('summary', 'outcome'),
@@ -52,10 +52,11 @@ module Kyc
         object_id: person_application_id
       }
 
-      unless kd.persisted?
+      if kd.new_record?
         person_app =
           PersonApplication.find_by(external_id: person_application_id)
         params.merge!(person_application: person_app)
+        # trigger a jorb to process this if manual review
       end
       kd.update(params)
     end

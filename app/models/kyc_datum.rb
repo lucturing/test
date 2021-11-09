@@ -26,4 +26,7 @@
 #
 class KycDatum < ApplicationRecord
   belongs_to :person_application, optional: true
+  def manual_review?
+    outcome.present? && outcome.match?(/manual review/i)
+  end
 end

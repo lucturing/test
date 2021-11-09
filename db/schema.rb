@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_11_09_202448) do
+ActiveRecord::Schema.define(version: 2021_11_09_212034) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1348,6 +1348,7 @@ ActiveRecord::Schema.define(version: 2021_11_09_202448) do
     t.string "bank_client", default: "miser", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.boolean "awaiting_documentation", default: false
     t.index ["external_id"], name: "index_person_applications_on_external_id"
     t.index ["user_id"], name: "index_person_applications_on_user_id"
   end

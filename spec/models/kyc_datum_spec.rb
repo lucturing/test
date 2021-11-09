@@ -27,5 +27,18 @@
 require 'rails_helper'
 
 RSpec.describe KycDatum, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:kyc_datum) { create :kyc_datum }
+
+  describe '#manual_review?' do
+    it 'is true if outcome is manual review' do
+      kyc_datum.update(outcome: 'Manual Review')
+      expect(kyc_datum.manual_review?).to be true
+    end
+
+    it 'is false if outcome is not manual review' do
+      expect(kyc_datum.manual_review?).to be false
+      kyc_datum.update(outcome: 'Approved')
+      expect(kyc_datum.manual_review?).to be false
+    end
+  end
 end
