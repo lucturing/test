@@ -1,0 +1,57 @@
+module Kyc
+  module ManualReview
+    class DocumentRequestor
+      TEMPLATE_REQUEST_ID = ENV.fetch('BOX_TEMPLATE_FILE_REQ_ID')
+      PARENT_FOLDER_ID = ENV.fetch('BOX_MANUAL_REVIEW_FOLDER_ID')
+
+      attr_reader :doc_req
+
+      def initialize(doc_req)
+        @doc_req = doc_req
+      end
+
+      def process
+        doc_req.update(
+          folder_id: new_folder.id,
+          file_request_link: file_request.url
+        )
+      end
+
+      private
+
+      def new_folder
+        @new_folder ||=
+          client
+            .box_folder_api
+            .create(
+              params: {
+                folder_name: folder_name,
+                parent_folder_id: PARENT_FOLDER_ID
+              }
+            )
+            .data
+      end
+
+      def file_request
+        @file_request ||=
+          client
+            .box_file_request_api
+            .create_from_template(
+              id: TEMPLATE_REQUEST_ID,
+              params: {
+                folder_id: new_folder.id
+              }
+            )
+            .data
+      end
+
+      def client
+        @client ||= Vault::Client.new(context: nil)
+      end
+
+      def folder_name
+        "#{Time.current.strftime('%Y %b %e')} - #{doc_req.user.name}"
+      end
+    end
+  end
+end

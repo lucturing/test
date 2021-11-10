@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_11_09_220500) do
+ActiveRecord::Schema.define(version: 2021_11_10_191612) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -952,6 +952,7 @@ ActiveRecord::Schema.define(version: 2021_11_09_220500) do
     t.datetime "completed_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "folder_id"
     t.index ["source_type", "source_id"], name: "index_documentation_requests_on_source"
     t.index ["user_id"], name: "index_documentation_requests_on_user_id"
   end

@@ -11,6 +11,7 @@
 #  source_type         :string
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
+#  folder_id           :string
 #  source_id           :bigint
 #  user_id             :bigint           not null
 #

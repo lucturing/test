@@ -18,7 +18,7 @@ module Kyc
       RedisMutex.with_lock(
         "#{self.class.name}.handle_manual_review.#{kyc_datum.id}"
       ) do
-        if !request.save
+        unless request.save
           SystemLog.create(
             object: kyc_datum,
             context: 'error',
@@ -35,6 +35,8 @@ module Kyc
         end
 
         return true if request.sent_at.present?
+
+        Kyc::ManualReview::DocumentRequestor.new(request).process
 
         DocumentationRequestMailer.application_manual_review(
           user: user,
@@ -71,7 +73,9 @@ module Kyc
           user: person_application.user,
           source: person_application,
           file_request_link: 'coming soon',
-          requested_documents: kyc_datum.outcome_reasons, # look at these & map to needed docs
+          requested_documents:
+            Kyc::ManualReview::OutcomeMapper.new(kyc_datum.outcome_reasons)
+              .human_readable,
           internal_note:
             "Automatically triggered by manual review for PersonApplication #{person_application.id}"
         )

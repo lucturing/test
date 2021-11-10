@@ -1,0 +1,27 @@
+# == Schema Information
+#
+# Table name: documentation_requests
+#
+#  id                  :bigint           not null, primary key
+#  completed_at        :datetime
+#  file_request_link   :string
+#  internal_note       :string
+#  requested_documents :text             default([]), is an Array
+#  sent_at             :datetime
+#  source_type         :string
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  folder_id           :string
+#  source_id           :bigint
+#  user_id             :bigint           not null
+#
+# Indexes
+#
+#  index_documentation_requests_on_source   (source_type,source_id)
+#  index_documentation_requests_on_user_id  (user_id)
+#
+FactoryBot.define do
+  factory :documentation_request do
+    association :user
+  end
+end
