@@ -84,7 +84,25 @@ module Mutations
           conversation.update(product_raised: product_raised)
         end
 
-        conversation.update(status: status) if status != nil
+        if status.present?
+          last_status =
+            (
+              conversation
+                .status_change_logs
+                .order(:created_at)
+                .last
+                &.created_at || conversation.created_at
+            ).to_i
+
+          StatusChangeLog.create(
+            current_status: status,
+            previous_status: conversation.status,
+            previous_status_duration: Time.current.to_i - last_status,
+            conversation_id: conversation.id
+          )
+
+          conversation.update(status: status)
+        end
 
         AdminLog.create(
           action: 'Mutations::Admin::EditConversation',
@@ -105,7 +123,8 @@ module Mutations
           OpenStruct.new(conversation: conversation, errors: [])
         else
           OpenStruct.new(
-            conversation: conversation, errors: model_errors(conversation)
+            conversation: conversation,
+            errors: model_errors(conversation)
           )
         end
       end

@@ -1,0 +1,19 @@
+# == Schema Information
+#
+# Table name: status_change_logs
+#
+#  id                       :bigint           not null, primary key
+#  current_status           :string           not null
+#  previous_status          :string           not null
+#  previous_status_duration :integer          not null
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  conversation_id          :integer          not null
+#
+# Indexes
+#
+#  index_status_change_logs_on_previous_status  (previous_status)
+#
+class StatusChangeLog < ApplicationRecord
+  belongs_to :conversation
+end
