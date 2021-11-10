@@ -5,10 +5,10 @@ module Vault
         def adapter
           @adapter ||=
             new(
-              url: ENV.fetch('BOX_URL'),
+              url: ENV.fetch('BOX_API_URL'),
               client_id: ENV.fetch('BOX_CLIENT_ID'),
               secret: ENV.fetch('BOX_CLIENT_SECRET'),
-              token: ENV.fetch('BOX_TOKEN')
+              enterprise_id: ENV.fetch('BOX_ENTERPRISE_ID')
             )
         end
       end
@@ -19,27 +19,25 @@ module Vault
       POST_READ_TIMEOUT = 15
       POST_TOTAL_TIMEOUT = 25
 
-      attr_reader :client_id, :secret, :url, :context, :token
-      def initialize(url:, client_id: nil, secret: nil, token: nil)
+      attr_reader :client_id, :secret, :url, :enterprise_id, :token
+      def initialize(url:, client_id:, secret:, enterprise_id:)
         @client_id = client_id
         @secret = secret
         @url = url
-        @token = token
-        @context = context
-      end
-
-      def format_url(path)
-        "#{path[0] == '/' ? path : "/#{path}"}"
+        @enterprise_id = enterprise_id
       end
 
       def post(
         resource:,
         data: {},
         content_type: 'application/json',
-        proxy: false
+        auth_required: true
       )
         ::Vault::Responses::Sardine.new(
           write_connection.post do |req|
+            if auth_required
+              req.headers['Authorization'] = "Bearer #{get_token}"
+            end
             req.url format_url(resource)
             req.headers['Content-Type'] = content_type
             req.body = data.to_json
@@ -68,6 +66,34 @@ module Vault
         )
       end
 
+      private
+
+      def get_token
+        @token ||=
+          Caching::SimpleValue
+            .new(:box_token, expire_in: 50.minutes)
+            .fetch do
+              post(
+                  auth_required: false,
+                  resource: '/oauth2/token',
+                  data: {
+                    client_id: client_id,
+                    client_secret: secret,
+                    grant_type: 'client_credentials',
+                    box_subject_type: 'enterprise',
+                    box_subject_id: enterprise_id.to_s
+                  }
+                )
+                .data
+                .access_token
+                .presence
+            end
+      end
+
+      def format_url(path)
+        "#{path[0] == '/' ? path : "/#{path}"}"
+      end
+
       def read_connection
         @read_connection ||=
           Faraday.new(url: url) do |connection|
@@ -75,7 +101,7 @@ module Vault
               connection.response :logger, nil, { headers: true, bodies: true }
             end
             connection.adapter Faraday.default_adapter
-            connection.request :authorization, 'Bearer', token
+            connection.request :authorization, 'Bearer', -> { get_token }
             connection.options[:open_timeout] = OPEN_TIMEOUT
             connection.options[:read_timeout] = GET_READ_TIMEOUT
             connection.options[:timeout] = GET_TOTAL_TIMEOUT
@@ -89,7 +115,6 @@ module Vault
               connection.response :logger, nil, { headers: true, bodies: true }
             end
             connection.adapter Faraday.default_adapter
-            connection.request :authorization, 'Bearer', token
             connection.options[:open_timeout] = OPEN_TIMEOUT
             connection.options[:read_timeout] = POST_READ_TIMEOUT
             connection.options[:timeout] = POST_TOTAL_TIMEOUT

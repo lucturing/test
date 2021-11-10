@@ -3,6 +3,7 @@ module Kyc
     class DocumentRequestor
       TEMPLATE_REQUEST_ID = ENV.fetch('BOX_TEMPLATE_FILE_REQ_ID')
       PARENT_FOLDER_ID = ENV.fetch('BOX_MANUAL_REVIEW_FOLDER_ID')
+      FILE_REQUEST_HOST = ENV.fetch('BOX_APP_URL')
 
       attr_reader :doc_req
 
@@ -13,7 +14,7 @@ module Kyc
       def process
         doc_req.update(
           folder_id: new_folder.id,
-          file_request_link: file_request.url
+          file_request_link: "#{FILE_REQUEST_HOST}#{file_request.url}"
         )
       end
 
@@ -50,7 +51,7 @@ module Kyc
       end
 
       def folder_name
-        "#{Time.current.strftime('%Y %b %e')} - #{doc_req.user.name}"
+        "#{Time.current.strftime('%Y %b %e %H:%m:%s')} - #{doc_req.user.name}"
       end
     end
   end
