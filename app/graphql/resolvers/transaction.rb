@@ -5,7 +5,7 @@ module Resolvers
     type Types::TransactionType, null: true
 
     def resolve(id:)
-      return Tran.none unless current_user
+      return nil unless current_user
 
       ::Transactions::FilteredQuery
         .new(user: current_user, status: :all)

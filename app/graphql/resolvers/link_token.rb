@@ -28,7 +28,7 @@ module Resolvers
           client_user_id: current_user.id.to_s
         },
         client_name: 'AskZeta',
-        products: %w[auth transactions],
+        products: %w[auth],
         country_codes: %w[US],
         language: 'en',
         webhook: ENV.fetch('PLAID_CALLBACK_URL')

@@ -99,6 +99,7 @@ RSpec.describe Accounts::Updater do
         allow_any_instance_of(Accounts::Balance).to receive(:fetch)
         allow_any_instance_of(CardEvents::Sync).to receive(:process)
         expect(account).to receive(:pending_close?).and_return true
+        allow(account).to receive(:status).and_return 'closed'
       end
 
       it 'doesnt call the closer if theres still a balance' do

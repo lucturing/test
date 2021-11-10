@@ -50,6 +50,10 @@
     br
     = link_to "Close Account", "/admin/mail-preview?t=close_account", class: 'btn btn-primary mb-2', target: "_blank"
     br
+    = link_to "Account Locked", "/admin/mail-preview?t=account_locked", class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to "Account Unlocked", "/admin/mail-preview?t=account_unlocked", class: 'btn btn-primary mb-2', target: "_blank"
+    br
     h3 Cards
     = link_to "Unused Card Reminder", "/admin/mail-preview?t=use_card_reminder", class: 'btn btn-primary mb-2', target: "_blank"
     br
@@ -87,6 +91,11 @@
     = link_to "Piermont DD Form", "/admin/pdf-preview?raw=true&piermont=true", class: 'btn btn-primary mb-2', target: "_blank"
     = " as raw html"
     br
+    = link_to "Account Monthly Statement", "/admin/account-statement-preview", class: 'btn btn-primary mb-2', target: '_blank'
+    br
+    = link_to "Account Monthly Statement", "/admin/account-statement-preview?raw=true", class: 'btn btn-primary mb-2', target: '_blank'
+    = ' as raw html'
+    br
     br
     h3 Pay Someone
     = link_to "Check Counterparty Email", '/admin/mail-preview?t=bill_payment_recipient', class: 'btn btn-primary mb-2', target: '_blank'
@@ -115,9 +124,7 @@
     br
     = link_to "Last Chance Notice", '/admin/mail-preview?t=fbo_last_chance_notice', class: 'btn btn-primary mb-2', target: '_blank'
     br
-    = link_to "Closure: Non-Opted In", '/admin/mail-preview?t=account_closure_non_opted_in', class: 'btn btn-primary mb-2', target: '_blank'
+    = link_to "Closure: Not-Opted In", '/admin/mail-preview?t=fbo_account_closed&close_type=no_opt_in', class: 'btn btn-primary mb-2', target: '_blank'
     br
-    = link_to "Closure: Non-Migrated", '/admin/mail-preview?t=account_closure_opted_in_not_migrated', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    = link_to "Closure: Opted-In and Migrated", '/admin/mail-preview?t=account_closure_migration_complete', class: 'btn btn-primary mb-2', target: '_blank'
+    = link_to "Closure: Opted-In and Migrated", '/admin/mail-preview?t=fbo_account_closed&close_type=migrated', class: 'btn btn-primary mb-2', target: '_blank'
     br

@@ -27,6 +27,15 @@ describe Mutations::Admin::MarkAccountPendingClosure do
     }
   end
 
+  before do
+    allow_any_instance_of(::MailgunClient).to receive(
+      :send
+    ).and_return OpenStruct.new(code: '200')
+    allow_any_instance_of(::Account).to receive(
+      :account_number
+    ).and_return '01234'
+  end
+
   context 'admin is not signed in' do
     let(:ctx) { { current_admin: nil } }
 

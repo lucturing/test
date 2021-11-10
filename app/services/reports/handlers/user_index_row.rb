@@ -94,7 +94,7 @@ module Reports
                     .credit
                     .where.not(transfer_id: nil)
                     .where(
-                      account_id: account.id,
+                      account: user.accounts.not_closed,
                       occurred_at: range_start..range_end
                     )
                     .pluck(:transfer_id)
@@ -108,7 +108,7 @@ module Reports
         has_manual_trans =
           if account
             Transfer.where(
-              creator_id: account.user_ids,
+              account: user.accounts.not_closed,
               from_type: 'Counterparty',
               status: 'sent',
               recurring_transfer_id: nil,
@@ -151,25 +151,24 @@ module Reports
           transactions_in_range.where.not(name: 'Savings Boost').present?
         first_funded_amount =
           account&.initial_funding_transaction&.amount_in_cents
+        all_real_trans = Tran.where(account: user.accounts).real
 
-        has_dir_dep =
-          account ? account.trans.real.direct_deposit.exists? : false
+        has_dir_dep = account ? all_real_trans.direct_deposit.exists? : false
         last_dir_dep =
-          if account
-            account.trans.real.direct_deposit.order(:occurred_at).last
-          else
-            nil
-          end
+          account ? all_real_trans.direct_deposit.order(:occurred_at).last : nil
         total_credits =
           transactions_in_range.credit.where.not(name: 'Savings Boost')
         total_credits_without_interest = total_credits.sum(:amount_in_cents)
         total_debits = transactions_in_range.debit
         sum_of_total_debits = total_debits.sum(:amount_in_cents).abs
-        card_trans = transactions_in_range.from_card.not_hold
+        card_trans =
+          transactions_in_range.from_card.not_hold.or(
+            transactions_in_range.not_hold.where.not(card_event_id: nil)
+          )
         card_tx_sum = card_trans.sum(:amount_in_cents).abs
         first_card_tx =
           if account
-            account.trans.real.from_card.not_hold.order(:occurred_at).first
+            all_real_trans.from_card.not_hold.order(:occurred_at).first
           else
             nil
           end
@@ -267,20 +266,14 @@ module Reports
 
       def transactions_in_range
         @transactions_in_range ||=
-          if account
-            account.trans.not_hold.where(
-              created_at: range_start..generation_date.end_of_day
-            )
+          if user.accounts.present?
+            Tran
+              .where(account: user.accounts)
+              .not_hold
+              .where(created_at: range_start..generation_date.end_of_day)
           else
             Tran.none
           end.real
-        # TODO: Account for multiple accounts
-        #   @transactions_in_range ||=
-        #     Tran
-        #       .where(account: user.accounts)
-        #       .not_hold
-        #       .where(created_at: range_start..generation_date.end_of_day)
-        #       .real
       end
     end
   end

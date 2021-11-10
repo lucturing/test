@@ -2,6 +2,9 @@ module Fraud
   class AssessTransferRisk
     attr_reader :transfer
 
+    delegate :creator, :account, :from, to: :transfer
+    alias_method :counterparty, :from
+
     def initialize(transfer:)
       @transfer = transfer
     end
@@ -9,11 +12,13 @@ module Fraud
     def process
       unless transfer.direction == 'debit' &&
                transfer.from.is_a?(Counterparty) &&
-               transfer.from.payment_method == 'ach'
+               transfer.from.payment_method == 'ach' &&
+               transfer.status != 'canceled'
         return false
       end
 
       return false unless counterparty_info.present?
+      return false if !external_key && counterparty.plaid_client == 'lcb'
 
       if response.success?
         RiskDatum.create(
@@ -31,14 +36,12 @@ module Fraud
       end
     end
 
-    private
-
     def response
       @response ||=
         customer_api.submit_transaction_data(
           params: {
             session_key: SecureRandom.uuid,
-            user_id: user.id,
+            user_id: creator.id,
             created_at: transfer.created_at,
             transaction_id: transfer.id,
             amount_in_cents: transfer.amount_in_cents,
@@ -53,20 +56,8 @@ module Fraud
         )
     end
 
-    def user
-      @user ||= transfer.creator
-    end
-
     def customer_api
       Vault::Client.new(context: nil).sardine_customer_api
-    end
-
-    def account
-      @account ||= transfer.account
-    end
-
-    def counterparty
-      @counterparty ||= transfer.from
     end
 
     def external_key

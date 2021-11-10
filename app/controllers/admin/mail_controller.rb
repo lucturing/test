@@ -76,6 +76,10 @@ class Admin::MailController < AdminController
         AccountMailer.close_account(user: user, account: Account.first)
       elsif params[:t] == 'direct-deposit-form'
         AccountMailer.direct_deposit(user: user, account: Account.first)
+      elsif params[:t] == 'account_locked'
+        AccountMailer.locked(user: user)
+      elsif params[:t] == 'account_unlocked'
+        AccountMailer.unlocked(user: user)
       elsif params[:t] == 'use_card_reminder'
         CardMailer.use_card_reminder(user: user)
       elsif params[:t] == 'card_sent'
@@ -288,6 +292,37 @@ class Admin::MailController < AdminController
                     )
                 )
               ]
+            )
+        )
+      elsif params[:t].in?(%w[wire_created wire_processed])
+        WireMailer.send(
+          params[:t],
+          user:
+            OpenStruct.new(
+              email: 'admin@askzeta.com',
+              first_name: 'Party Parrot'
+            ),
+          transfer:
+            OpenStruct.new(
+              id: 1,
+              account: OpenStruct.new(mask: 1234),
+              notes: 'Buy me a pony',
+              amount_in_cents: 123_00,
+              to: OpenStruct.new(nickname: 'Mom'),
+              from: OpenStruct.new(nickname: 'Available to Spend'),
+              processed_at: Date.current
+            )
+        )
+      elsif params[:t] == 'fbo_account_closed'
+        FboOptInMailer.account_closed(
+          close_type: params[:close_type] || 'migrated',
+          closed_account: OpenStruct.new(mask: '0x0x'),
+          fbo_account: OpenStruct.new(mask: 'x1x1'),
+          user:
+            OpenStruct.new(
+              email: 'test@test.com',
+              first_name: 'Testy',
+              partner: OpenStruct.new(first_name: 'Dave')
             )
         )
       else

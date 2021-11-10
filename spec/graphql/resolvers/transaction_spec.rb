@@ -25,7 +25,7 @@ describe Resolvers::Transaction do
           described_class
             .new(object: nil, context: {}, field: nil)
             .resolve(id: posted.id)
-        ).to eq Tran.none
+        ).to eq nil
       end
     end
 
@@ -70,6 +70,10 @@ describe Resolvers::Transaction do
             goal {
               id
             }
+            memories {
+              url
+              type
+            }
             name
             occurredAt
             ownership
@@ -105,6 +109,7 @@ describe Resolvers::Transaction do
       expect(t.pending).to eq false
       expect(t.transfer).to eq nil
       expect(t.transferCompletionEstimate).to eq nil
+      expect(t.memories).to eq []
     end
   end
 end

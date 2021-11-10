@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Disburser do
-  let(:account) { create(:account) }
+  let(:account) { create(:account, :miser) }
   let(:user) { account.users.first }
   let(:counterparty) do
     create(:counterparty, creator: user, name: 'Bank of Kev')

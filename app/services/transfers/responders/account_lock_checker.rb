@@ -16,6 +16,19 @@ module Transfers
         lock_it_up
       end
 
+      # Idempotency is locked to the hour
+      def is_idempotent?
+        begin
+          IdempotencyKey.create(
+            key:
+              "account-locker-#{account.id}-#{Time.current.strftime('%m-%d-%Y-%H')}",
+            location: "#{self.class}#lock_it_up"
+          ).persisted?
+        rescue ActiveRecord::RecordNotUnique
+          return false
+        end
+      end
+
       def lock_it_up
         return unless tp_error.present? && !account.miser?
         return if account.lock_type == 'hard' # already mega locked
@@ -33,7 +46,7 @@ module Transfers
           reason = 'Transfer returned for account with the forbidden code'
         end
 
-        return unless should_lock
+        return unless should_lock && is_idempotent?
 
         internal_message =
           "Hi CX - account #{account.id} has been locked because #{reason} from Transfer ##{id}\n"
@@ -49,7 +62,7 @@ module Transfers
           to: CxEmail::INTERNAL_TEAM
         )
 
-        lock_account
+        lock_account(reason: reason)
         SystemLog.create(
           context: 'warn',
           event: 'account_auto_locked',
@@ -75,8 +88,12 @@ module Transfers
         tp_error.in?(HARD_LOCK_CODES)
       end
 
-      def lock_account
-        Accounts::Locker.new(account: account).lock
+      def lock_account(reason: nil)
+        Accounts::Locker.new(
+          account: account,
+          lock_type: 'hard',
+          reason: reason
+        ).lock
       end
     end
   end

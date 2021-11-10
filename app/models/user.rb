@@ -440,6 +440,10 @@ class User < ApplicationRecord
     )
   end
 
+  def legal_name
+    "#{profile.legal_first_name.present? ? profile.legal_first_name : first_name} #{last_name}"
+  end
+
   def name
     [first_name, last_name].join(' ')
   end
@@ -547,7 +551,8 @@ class User < ApplicationRecord
   end
 
   def requires_fbo_opt_in
-    unless features.include?('fbo_opt_in') && accounts.miser.present?
+    unless features.include?('fbo_opt_in') &&
+             accounts.miser.not_pending_closure.present?
       return false
     end
 
@@ -555,7 +560,8 @@ class User < ApplicationRecord
   end
 
   def requires_fbo_migration
-    unless features.include?('fbo_migration') && !accounts.miser.count.zero?
+    unless features.include?('fbo_migration') &&
+             !accounts.miser.not_pending_closure.count.zero?
       return false
     end
 

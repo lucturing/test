@@ -32,6 +32,7 @@
 #  last_current_balance           :integer          default(0), not null
 #  last_transaction_posted_at     :datetime
 #  last_updated_at                :datetime
+#  lock_reason                    :text
 #  lock_type                      :string
 #  mask                           :integer
 #  name                           :string
@@ -112,6 +113,7 @@ class Account < ApplicationRecord
   has_many :possible_trans
   has_many :api_client_trackings, as: :source
   has_many :fbo_pending_migrations
+  has_many :monthly_account_snapshots
 
   ###################
   #### CALLBACKS ####
@@ -139,6 +141,7 @@ class Account < ApplicationRecord
         -> { where(close_requested_at: nil, closed_at: nil) }
   scope :closed, -> { where.not(closed_at: nil) }
   scope :not_closed, -> { where(closed_at: nil) }
+  scope :open, -> { where(status: 'open') }
 
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
@@ -217,8 +220,12 @@ class Account < ApplicationRecord
     bank_client == Vault::Client::TP_MISER_KEY
   end
 
-  def tp_data
-    @tp_data ||= vault_client.account_api.get(id: tp_id)&.data
+  def tp_data(force_refresh: false)
+    if force_refresh
+      @tp_data = vault_client.account_api.get(id: tp_id)&.data
+    else
+      @tp_data ||= vault_client.account_api.get(id: tp_id)&.data
+    end
   end
 
   def locked?
@@ -257,14 +264,14 @@ class Account < ApplicationRecord
   def routing_number
     Rails
       .cache
-      .fetch(routing_cache_key, expires_in: 2.hours) { tp_data.routing_number }
+      .fetch(routing_cache_key, expires_in: 2.hours) { tp_data&.routing_number }
   end
 
   def account_number
     Rails
       .cache
       .fetch(account_number_cache_key, expires_in: 2.hours) do
-        tp_data.account_number
+        tp_data&.account_number
       end
   end
 
@@ -280,6 +287,10 @@ class Account < ApplicationRecord
 
   def pending_close?
     close_requested_at.present? && closed_at.nil?
+  end
+
+  def submitted_for_closure?
+    status == 'close_pending'
   end
 
   def closed?
@@ -407,7 +418,7 @@ class Account < ApplicationRecord
   def lock_or_unlock_account
     if miser?
       if tp_locked
-        Accounts::Locker.new(account: self).lock
+        Accounts::Locker.new(account: self, lock_type: 'hard').lock
       else
         if beyond_account_open_notification_window? && id != 149
           Accounts::Locker.new(account: self).unlock

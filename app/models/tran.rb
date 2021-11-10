@@ -8,6 +8,7 @@
 #  archived_at                  :datetime
 #  archived_reason              :string
 #  check_number                 :string
+#  clearance_processed_at       :datetime
 #  code                         :string           default("other")
 #  description                  :string
 #  direct_deposit               :boolean          default(FALSE), not null
@@ -113,6 +114,10 @@ class Tran < ApplicationRecord
            -> { active },
            through: :transaction_rules,
            source: :rule
+  has_many :memories,
+           -> { where(deleted_at: nil) },
+           class_name: 'Asset',
+           as: :parent
 
   validates_presence_of :account_id, :amount_in_cents, :name
 
@@ -131,7 +136,14 @@ class Tran < ApplicationRecord
   scope :unprocessed, -> { where(processed_notifications_at: nil) }
   scope :not_microdeposit,
         -> { where('amount_in_cents > ?', MICRODEPOSIT_THRESHOLD) }
-
+  scope :from_wire,
+        -> {
+          joins(:transfer).where(
+            transfer: {
+              provider: Transferrable::WIRE_KEY
+            }
+          )
+        }
   scope :for_withdrawal_transfers,
         lambda {
           debit.joins(:transfer).where(transfer: { to_type: 'Counterparty' })
@@ -151,16 +163,16 @@ class Tran < ApplicationRecord
   before_create :ensure_category
   before_save :ensure_category
 
-  has_paper_trail ignore: %i[
-                    processed_notifications_at
-                    processed_data_at
-                    created_at
-                    updated_at
+  has_paper_trail only: %i[
+                    amount_in_cents
                     name
-                    description
-                    original_name
-                    original_description
-                    original_category
+                    category
+                    transfer_id
+                    tp_ach_id
+                    tp_book_id
+                    tp_check_id
+                    tp_billpay_payment_id
+                    tp_wire_id
                   ],
                   on: %i[update destroy],
                   editor: proc { |tran| tran.editor&.full_name }

@@ -92,24 +92,20 @@ module Mutations
             creator_id: [current_user.id, current_user.partner&.id].compact,
             from_type: 'Counterparty'
           ).empty?
-
-      creator =
-        Transfers::Creator.new(
-          data: {
-            amount_in_cents: amount_in_cents,
-            from_type: from_type,
-            from_id: from_id,
-            to_type: to_type,
-            to_id: to_id,
-            process_on: process_on.presence || process_at,
-            process_now: process_now,
-            service: use_sameday ? Transfer::SAMEDAY_SERVICE : service,
-            disbursements: disbursements,
-            context: context,
-            notes: notes
-          },
-          user: current_user
-        )
+      data = {
+        amount_in_cents: amount_in_cents,
+        from_type: from_type,
+        from_id: from_id,
+        to_type: to_type,
+        to_id: to_id,
+        process_on: process_on.presence || process_at,
+        process_now: process_now,
+        service: use_sameday ? Transfer::SAMEDAY_SERVICE : service,
+        disbursements: disbursements,
+        context: context,
+        notes: notes
+      }
+      creator = Transfers::Creator.new(data: data, user: current_user)
       creator.create
       xfer = creator.transfer
 
@@ -133,7 +129,8 @@ module Mutations
           source: 'Mutations::CreateTransfer',
           data: {
             id: xfer.id,
-            errors: creator.errors.flatten
+            errors: creator.errors.flatten,
+            data: data
           }
         )
         errors =

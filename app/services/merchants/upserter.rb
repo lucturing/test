@@ -13,6 +13,7 @@ module Merchants
     end
 
     def process
+      return false unless name
       merchant.update(
         name: name,
         city: address.city,

@@ -1,13 +1,14 @@
 module Cards
   class Issuer
     include ApplicationHelper
-    attr_reader :card_issue_record, :card, :response
+    attr_reader :card_issue_record, :card, :response, :override_active_check
 
     delegate :user, :account, :card_product, to: :card_issue_record
     alias cir card_issue_record
 
-    def initialize(card_issue_record:)
+    def initialize(card_issue_record:, override_active_check: false)
       @card_issue_record = card_issue_record
+      @override_active_check = override_active_check
     end
 
     def owner_id
@@ -22,11 +23,13 @@ module Cards
       raise MissingUserError.new unless user && owner_id
       raise MissingAccountError.new unless account && account.tp_id
 
-      if Card
-           .not_canceled
-           .where(user: user, account: account, card_product: card_product)
-           .exists? && card_product&.modality != 'virtual'
-        return true
+      unless override_active_check
+        if Card
+             .not_canceled
+             .where(user: user, account: account, card_product: card_product)
+             .exists? && card_product&.modality != 'virtual'
+          return true
+        end
       end
 
       begin

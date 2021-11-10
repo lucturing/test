@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_10_27_182755) do
+ActiveRecord::Schema.define(version: 2021_11_05_214905) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -133,6 +133,7 @@ ActiveRecord::Schema.define(version: 2021_10_27_182755) do
     t.string "closure_initiated_by"
     t.datetime "first_direct_deposit_at"
     t.datetime "first_transfer_scheduled_at"
+    t.text "lock_reason"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -315,6 +316,8 @@ ActiveRecord::Schema.define(version: 2021_10_27_182755) do
     t.string "deleted_by_type"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "note"
+    t.string "cdn_short_url"
   end
 
   create_table "balance_snapshots", force: :cascade do |t|
@@ -712,6 +715,10 @@ ActiveRecord::Schema.define(version: 2021_10_27_182755) do
     t.string "format", default: "text", null: false
     t.integer "asset_deleted_by_id"
     t.datetime "asset_deleted_at"
+    t.string "comment_type"
+    t.integer "asset_id"
+    t.index ["asset_id"], name: "index_comments_on_asset_id"
+    t.index ["comment_type"], name: "index_comments_on_comment_type"
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
     t.index ["creator_type", "creator_id"], name: "index_comments_on_creator_type_and_creator_id"
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"
@@ -1251,6 +1258,21 @@ ActiveRecord::Schema.define(version: 2021_10_27_182755) do
     t.index ["user_id"], name: "index_message_digests_on_user_id"
   end
 
+  create_table "monthly_account_snapshots", force: :cascade do |t|
+    t.integer "month", null: false
+    t.integer "year", null: false
+    t.integer "account_id", null: false
+    t.integer "starting_available_balance_in_cents"
+    t.integer "starting_current_balance_in_cents"
+    t.integer "ending_available_balance_in_cents"
+    t.integer "ending_current_balance_in_cents"
+    t.datetime "starting_recorded_at"
+    t.datetime "ending_recorded_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["month", "year", "account_id"], name: "month_snap_uniqueness", unique: true
+  end
+
   create_table "notes", force: :cascade do |t|
     t.integer "source_id", null: false
     t.string "source_type", null: false
@@ -1736,6 +1758,7 @@ ActiveRecord::Schema.define(version: 2021_10_27_182755) do
     t.integer "card_event_id"
     t.bigint "owner_id"
     t.string "recurring_transfer_frequency"
+    t.datetime "clearance_processed_at"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"

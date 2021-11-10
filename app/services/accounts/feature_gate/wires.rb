@@ -16,7 +16,12 @@ module Accounts
       private
 
       def account_is_old_enough?
-        account.created_at.to_date < 90.days.ago
+        account
+          .users
+          .map(&:accounts)
+          .flatten
+          .select { |a| a.created_at.to_date < 90.days.ago }
+          .present?
       end
 
       def meets_deposit_criteria?

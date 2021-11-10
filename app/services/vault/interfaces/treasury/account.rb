@@ -8,6 +8,23 @@ module Vault
           client.get(resource: "#{RESOURCE}/#{id}")
         end
 
+        def request_unlock(id:)
+          client.patch(resource: "#{RESOURCE}/#{id}", data: { locked: false })
+        end
+
+        def request_lock(id:)
+          client.patch(resource: "#{RESOURCE}/#{id}", data: { locked: true })
+        end
+
+        def request_close(id:)
+          client.patch(
+            resource: "#{RESOURCE}/#{id}",
+            data: {
+              status: 'close_pending'
+            }
+          )
+        end
+
         def all
           accounts = []
           response = client.get(resource: RESOURCE)
