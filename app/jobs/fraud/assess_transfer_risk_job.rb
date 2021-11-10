@@ -11,6 +11,7 @@ module Fraud
         AssessTransferRiskJob
           .set(wait_until: 5.minutes.from_now)
           .perform_later(transfer_id: transfer_id)
+        return
       end
 
       raise SafeJobRetryError unless processor.process
