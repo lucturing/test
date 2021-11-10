@@ -61,7 +61,7 @@ module Accounts
 
       ActivityEvent.create(
         event: Activity::Users::AccountUnlocked::EVENT,
-        user: account.user.first,
+        user: account.users.first,
         meta: {
           id: account.id
         }

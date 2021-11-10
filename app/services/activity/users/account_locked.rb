@@ -22,9 +22,9 @@ module Activity
             .first
 
         msg =
-          "Hi #{
-            user.first_name
-          } and #{user.partner.first_name}, your Zeta Joint Card account has been locked and you will no longer be able to use your account and any debit cards for that account."
+          "Hi #{user.first_name} and #{
+            user.partner.first_name
+          }, your Zeta Joint Card account has been locked and you will no longer be able to use your account and any debit cards for that account."
         if existing_locked_convo
           Comment.create(
             body: msg,
