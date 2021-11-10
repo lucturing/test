@@ -7,7 +7,8 @@ module Fraud
       raise SafeJobRetryError unless transfer.present?
       processor = Fraud::AssessTransferRisk.new(transfer: transfer)
 
-      unless processor.external_key
+      unless processor.external_key &&
+               processor.counterparty.plaid_client != 'lcb'
         AssessTransferRiskJob
           .set(wait_until: 5.minutes.from_now)
           .perform_later(transfer_id: transfer_id)

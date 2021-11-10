@@ -18,6 +18,7 @@ module Fraud
       end
 
       return false unless counterparty_info.present?
+      return false if !external_key && counterparty.plaid_client == 'lcb'
 
       if response.success?
         RiskDatum.create(
