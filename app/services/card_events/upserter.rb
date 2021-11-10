@@ -26,6 +26,12 @@ module CardEvents
       card_event.merchant = merchant unless card_event.merchant
       card_event.card = card unless card_event.card
 
+      if atm_data
+        card_event.atm_network = atm_data['network']
+        card_event.atm_network_fee_in_cents =
+          (BigDecimal(atm_data['network_fee'] || 0) * 100).to_i
+      end
+
       card_event.save
       card_event
     rescue ActiveRecord::RecordNotUnique
@@ -34,6 +40,10 @@ module CardEvents
 
     def card
       @card ||= Card.find_by(tp_id: data.card_id)
+    end
+
+    def atm_data
+      data.atm
     end
 
     def merchant
