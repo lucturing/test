@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_11_05_214905) do
+ActiveRecord::Schema.define(version: 2021_11_10_182928) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1597,6 +1597,16 @@ ActiveRecord::Schema.define(version: 2021_11_05_214905) do
     t.string "access_token"
     t.index ["access_token"], name: "index_statements_on_access_token"
     t.index ["account_id", "date", "scope"], name: "index_statements_on_account_id_and_date_and_scope", unique: true
+  end
+
+  create_table "status_change_logs", force: :cascade do |t|
+    t.string "current_status", null: false
+    t.string "previous_status", null: false
+    t.integer "conversation_id", null: false
+    t.integer "previous_status_duration", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["previous_status"], name: "index_status_change_logs_on_previous_status"
   end
 
   create_table "subaccounts", force: :cascade do |t|
