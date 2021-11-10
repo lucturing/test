@@ -108,7 +108,7 @@ module Transfers
         end
     end
 
-    def process(raise_errors: false)
+    def process(raise_errors: false, skip_pending_closure_check: false)
       if transfer.canceled_at? || transfer.status.in?(%w[canceled error sent])
         return false
       end
@@ -130,7 +130,13 @@ module Transfers
         return false
       end
 
-      if transfer.account.closed? || transfer.account.submitted_for_closure?
+      cancel_because_closed =
+        if skip_pending_closure_check
+          false
+        else
+          transfer.account.closed? || transfer.account.submitted_for_closure?
+        end
+      if cancel_because_closed
         transfer.cancel!(by_user: false)
         transfer.update(error_message: 'account is closed')
         return false
