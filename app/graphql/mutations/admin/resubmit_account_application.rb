@@ -1,7 +1,7 @@
 module Mutations
   module Admin
     class ResubmitAccountApplication < BaseMutation
-      description 'Resubmits person applications for both users before resubmitting an account application'
+      description 'Recreates a person application for the queried user, submits person applications for both users before resubmitting account application'
 
       argument :id, ID, required: true
       argument :field, String, required: true
@@ -13,10 +13,7 @@ module Mutations
       def resolve(id:, field:, value:)
         unless current_admin
           return(
-            OpenStruct.new(
-              account_application: nil,
-              errors: [error_response('admin', 'must be signed in')]
-            )
+            resubmittal_failure(error: 'admin', message: 'must be signed in')
           )
         end
 
@@ -24,18 +21,26 @@ module Mutations
 
         unless user
           return(
-            OpenStruct.new(
-              account_application: nil,
-              errors: [error_response('user', 'could not be found')]
-            )
+            resubmittal_failure(error: 'user', message: 'could not be found')
           )
         end
 
         original_app = user.account_applications.last
+
+        unless original_app
+          return(
+            resubmittal_failure(
+              error: 'previous_account_application',
+              message: 'could not be found'
+            )
+          )
+        end
+
         user_app =
           AccountApplications::RekeyPersonApplication
             .new(user: user)
             .process(field: field, value: value)
+
         partner_app =
           user
             .partner
@@ -44,23 +49,32 @@ module Mutations
             .order(:created_at)
             .last
 
+        unless partner_app
+          return(
+            resubmittal_failure(
+              error: 'partner_app',
+              message: 'could not be found'
+            )
+          )
+        end
+
         resubmitter =
           AccountApplications::Resubmit.new(
             original_application: original_app,
             new_user_app: user_app,
             new_partner_app: partner_app
           )
-        if (resubmitter.process)
-          OpenStruct.new(
-            account_application: resubmitter.account_application,
-            errors: []
-          )
-        else
-          OpenStruct.new(
-            account_application: nil,
-            errors: [error_response('user', 'could not be found')]
-          )
-        end
+
+        new_app = resubmitter.process
+
+        OpenStruct.new(account_application: new_app, errors: [])
+      end
+
+      def resubmittal_failure(error:, message:)
+        OpenStruct.new(
+          account_application: nil,
+          errors: [error_response(error, message)]
+        )
       end
     end
   end

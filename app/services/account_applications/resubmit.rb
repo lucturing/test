@@ -32,6 +32,7 @@ module AccountApplications
         )
 
       submitter.process
+      submitter.account_application
     end
   end
 end

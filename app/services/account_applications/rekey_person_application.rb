@@ -25,10 +25,7 @@ module AccountApplications
         raise Exception.new("#{field} is not a valid field to resubmit")
       end
 
-      pa =
-        user.person_applications.create(
-          bank_client: Bank.default_bank.bank_client
-        )
+      pa = user.person_applications.create(bank_client: 'fbo')
       PersonApplications::Submitter.new(person_application: pa).process
 
       pa.reload
