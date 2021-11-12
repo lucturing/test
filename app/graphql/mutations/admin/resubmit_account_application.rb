@@ -33,8 +33,8 @@ module Mutations
 
         original_app = user.account_applications.last
         user_app =
-          AccountApplications
-            .RekeyPersonApplication(user: user)
+          AccountApplications::RekeyPersonApplication
+            .new(user: user)
             .process(field: field, value: value)
         partner_app =
           user
@@ -43,24 +43,24 @@ module Mutations
             .where(bank_client: user_app.bank_client)
             .order(:created_at)
             .last
-      end
 
-      resubmitter =
-        AccountApplications::Resubmit.new(
-          original_application: original_app,
-          new_user_app: user_app,
-          new_partner_app: partner_app
-        )
-      if (resubmitter.process)
-        OpenStruct.new(
-          account_application: resubmitter.account_application,
-          errors: []
-        )
-      else
-        OpenStruct.new(
-          account_application: nil,
-          errors: [error_response('user', 'could not be found')]
-        )
+        resubmitter =
+          AccountApplications::Resubmit.new(
+            original_application: original_app,
+            new_user_app: user_app,
+            new_partner_app: partner_app
+          )
+        if (resubmitter.process)
+          OpenStruct.new(
+            account_application: resubmitter.account_application,
+            errors: []
+          )
+        else
+          OpenStruct.new(
+            account_application: nil,
+            errors: [error_response('user', 'could not be found')]
+          )
+        end
       end
     end
   end
