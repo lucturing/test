@@ -49,6 +49,7 @@ module Rules
     end
 
     def apply_spend_from
+      return false if tx.pending? || tx.archived_at
       effect.map do |attribute, value|
         if attribute == 'bill_id'
           apply_to_bill(bill_id: value)
