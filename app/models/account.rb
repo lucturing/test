@@ -417,6 +417,7 @@ class Account < ApplicationRecord
 
   def lock_or_unlock_account
     if miser?
+      return if closed?
       if tp_locked
         Accounts::Locker.new(account: self, lock_type: 'hard').lock
       else
