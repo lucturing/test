@@ -32,7 +32,8 @@ RSpec.describe Kyc::ManualReview::DocumentRequestor do
         .with(
           resource: '/2.0/folders',
           data: {
-            name: "#{Time.current.strftime('%Y %b %e')} - #{doc_req.user.name}",
+            name:
+              "#{Time.current.in_time_zone('EST').strftime('%Y %b %e %H:%m %Z')} - #{doc_req.user.name}",
             parent: {
               id: manual_review_folder_id
             }
@@ -63,7 +64,8 @@ RSpec.describe Kyc::ManualReview::DocumentRequestor do
         doc_req.slice(:file_request_link, :folder_id)
       }.to(
         {
-          'file_request_link' => 'request_url',
+          'file_request_link' =>
+            "#{described_class::FILE_REQUEST_HOST}/request_url",
           'folder_id' => user_folder_id.to_s
         }
       )

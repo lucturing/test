@@ -14,7 +14,11 @@ module Kyc
       def process
         doc_req.update(
           folder_id: new_folder.id,
-          file_request_link: "#{FILE_REQUEST_HOST}#{file_request.url}"
+          file_request_link:
+            "#{FILE_REQUEST_HOST}/#{file_request.url}".gsub(
+              %r{(https?:\/\/[\w\.]+)\/\/(.+)},
+              '\1/\2'
+            )
         )
       end
 
@@ -51,7 +55,9 @@ module Kyc
       end
 
       def folder_name
-        "#{Time.current.strftime('%Y %b %e %H:%m:%s')} - #{doc_req.user.name}"
+        timestamp =
+          Time.current.in_time_zone('EST').strftime('%Y %b %e %H:%m %Z')
+        "#{timestamp} - #{doc_req.user.name}"
       end
     end
   end
