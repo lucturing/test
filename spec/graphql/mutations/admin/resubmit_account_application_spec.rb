@@ -29,6 +29,7 @@ describe Mutations::Admin::ResubmitAccountApplication do
   let!(:original_app) do
     create(
       :account_application,
+      bank_client: 'fbo',
       user_ids: [user.id, partner.id],
       person_application_ids: [ppa.id, upa.id]
     )
@@ -114,6 +115,13 @@ describe Mutations::Admin::ResubmitAccountApplication do
           expect(
             resolve.account_application.is_a?(AccountApplication)
           ).to eq true
+        end
+
+        it 'archives the old account application' do
+          allow_faraday
+          expect(original_app.archived_at).to eq nil
+          resolve
+          expect(original_app.reload.archived_at).to_not eq nil
         end
       end
     end
