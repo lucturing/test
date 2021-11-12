@@ -56,9 +56,9 @@ module Kyc
         person_app =
           PersonApplication.find_by(external_id: person_application_id)
         params.merge!(person_application: person_app)
-        Kyc::ProcessorJob.perform_later(id: kd.id)
       end
-      kd.update(params)
+
+      Kyc::ProcessorJob.perform_later(id: kd.id) if kd.update(params)
     end
   end
 end
