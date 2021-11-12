@@ -34,9 +34,8 @@ RSpec.describe Kyc::Processor do
           DocumentationRequest.find_by(source: person_app)
         ).to have_attributes(
           user: person_app.user,
-          file_request_link: 'a link!',
+          file_request_link: 'https://app.box.com/a link!',
           requested_documents: [
-            'Driver’s License, State ID, or Passport',
             'Driver’s License, state ID, passport, or birth certificate'
           ],
           internal_note:

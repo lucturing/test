@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Kyc::ManualReview::DocumentRequestor do
+RSpec.describe Kyc::ManualReview::FileRequestGenerator do
   let(:doc_req) { create :documentation_request }
 
   subject { described_class.new(doc_req) }

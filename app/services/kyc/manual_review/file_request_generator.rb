@@ -1,9 +1,9 @@
 module Kyc
   module ManualReview
-    class DocumentRequestor
+    class FileRequestGenerator
       TEMPLATE_REQUEST_ID = ENV.fetch('BOX_TEMPLATE_FILE_REQ_ID')
       PARENT_FOLDER_ID = ENV.fetch('BOX_MANUAL_REVIEW_FOLDER_ID')
-      FILE_REQUEST_HOST = ENV.fetch('BOX_APP_URL')
+      FILE_REQUEST_HOST = ENV.fetch('BOX_APP_URL', 'https://app.box.com')
 
       attr_reader :doc_req
 

@@ -36,7 +36,7 @@ module Kyc
 
         return true if request.sent_at.present?
 
-        Kyc::ManualReview::DocumentRequestor.new(request).process
+        Kyc::ManualReview::FileRequestGenerator.new(request).process
 
         if request.reload.file_request_link.present?
           DocumentationRequestMailer.application_manual_review(

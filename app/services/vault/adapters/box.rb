@@ -33,7 +33,7 @@ module Vault
         content_type: 'application/json',
         auth_required: true
       )
-        ::Vault::Responses::Sardine.new(
+        ::Vault::Responses::Box.new(
           write_connection.post do |req|
             if auth_required
               req.headers['Authorization'] = "Bearer #{get_token}"
@@ -44,7 +44,7 @@ module Vault
           end
         )
       rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
-        ::Vault::Responses::Sardine.new(
+        ::Vault::Responses::Box.new(
           OpenStruct.new(
             status: 443,
             body: { error: "#{e.class.name} : #{e.message}" }.to_json
@@ -53,7 +53,7 @@ module Vault
       end
 
       def get(resource:, data: {}, content_type: 'application/json')
-        ::Vault::Responses::Sardine.new(
+        ::Vault::Responses::Box.new(
           read_connection.get do |req|
             req.url format_url(resource)
             req.headers['Content-Type'] = content_type
@@ -61,7 +61,7 @@ module Vault
           end
         )
       rescue Faraday::ConnectionFailed, Faraday::TimeoutError
-        ::Vault::Responses::Sardine.new(
+        ::Vault::Responses::Box.new(
           OpenStruct.new(status: 443, body: {}.to_json)
         )
       end
