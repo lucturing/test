@@ -111,10 +111,9 @@ describe Mutations::Admin::ResubmitAccountApplication do
 
         it 'returns the newly resubmitted account_application' do
           allow_faraday
-          expect(resolve).to eq OpenStruct.new(
-               account_application: resolve.account_application,
-               errors: []
-             )
+          expect(
+            resolve.account_application.is_a?(AccountApplication)
+          ).to eq true
         end
       end
     end
