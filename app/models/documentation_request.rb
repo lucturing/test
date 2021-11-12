@@ -23,6 +23,4 @@
 class DocumentationRequest < ApplicationRecord
   belongs_to :user
   belongs_to :source, polymorphic: true, optional: true
-
-  def process; end
 end
