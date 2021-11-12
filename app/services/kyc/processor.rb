@@ -76,12 +76,7 @@ module Kyc
         }
       )
     rescue RedisMutex::LockError
-      SystemLog.create(
-        object: kyc_datum,
-        context: 'warn',
-        message:
-          "Attempted to process KycDatum ##{kyc_datum.id}, but could not obtain a lock within 1 second"
-      )
+      nil
     end
 
     def request
