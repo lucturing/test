@@ -1,25 +1,34 @@
 module Kyc
   module ManualReview
     class OutcomeMapper
-      PERSONAL_INFO = [
-        'Driver’s License',
-        'state ID',
-        'passport',
-        'birth certificate'
-      ]
-      ADDRESS_ISSUE = [
-        'Govt-Issued ID with your current address',
-        'bank or credit card statement showing your name and current address',
-        'utility bill showing your name and current address',
-        'tax return showing your name and current address'
-      ]
-      SSN_ISSUE = [
-        'Govt-Issued ID AND one of the following:',
-        'social security card',
-        'Permanent Resident card',
-        'tax return'
-      ]
-      UNKNOWN = ['Driver’s License', 'State ID', 'Passport']
+      PERSONAL_INFO =
+        [
+          'Driver’s License',
+          'state ID',
+          'passport',
+          'birth certificate'
+        ].to_sentence(last_word_connector: ', or ').freeze
+
+      ADDRESS_ISSUE =
+        [
+          'Govt-Issued ID with your current address',
+          'bank or credit card statement showing your name and current address',
+          'utility bill showing your name and current address',
+          'tax return showing your name and current address'
+        ].to_sentence(last_word_connector: ', or ').freeze
+
+      SSN_ISSUE =
+        'Govt-Issued ID AND one of the following: ' +
+          [
+            'Social security card',
+            'Permanent Resident card',
+            'tax return'
+          ].to_sentence(last_word_connector: ', or ').freeze
+
+      UNKNOWN =
+        ['Driver’s License', 'state ID', 'passport'].to_sentence(
+          last_word_connector: ', or '
+        ).freeze
 
       MAPPING =
         Hash
@@ -46,15 +55,14 @@ module Kyc
       end
 
       def human_readable
-        codes.map do |c|
-          reqs = MAPPING[c].dup
-          if reqs == SSN_ISSUE
-            first = reqs.shift
-            "#{first} #{reqs.to_sentence(last_word_connector: ', or ')}"
-          else
-            reqs.to_sentence(last_word_connector: ', or ')
-          end
-        end.uniq
+        raw_mapping = codes.map { |c| MAPPING[c].dup }.uniq
+
+        # Do not include "unknown" reqs if other reqs are present
+        if raw_mapping.length > 1 && raw_mapping.include?(UNKNOWN)
+          raw_mapping -= [UNKNOWN]
+        end
+
+        raw_mapping
       end
     end
   end
