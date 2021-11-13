@@ -50,6 +50,19 @@ module Rules
 
     def apply_spend_from
       return false if tx.pending? || tx.archived_at
+
+      # do an idempotency key check - purpose of which is to ensure that spend from is
+      # only applied once despite race conditions
+      begin
+        ikey =
+          IdempotencyKey.create(
+            key: "tx-#{tx.id}-apply-spend-from",
+            location: "#{self.class}#apply_spend_from"
+          )
+      rescue ActiveRecord::RecordNotUnique
+        return false
+      end
+
       effect.map do |attribute, value|
         if attribute == 'bill_id'
           apply_to_bill(bill_id: value)
