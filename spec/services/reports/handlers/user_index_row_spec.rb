@@ -50,24 +50,29 @@ RSpec.describe Reports::Handlers::UserIndexRow do
       context 'when user has several accounts' do
         let(:user) { create :user }
         let!(:fbo_account) do
-          create :account, owners: [user], created_at: 1.day.ago
+          create :account, status: 'open', owners: [user], created_at: 1.day.ago
         end
         let!(:miser_account) do
-          create :account, :miser, owners: [user], created_at: 1.year.ago
+          create :account,
+                 :miser,
+                 status: 'open',
+                 owners: [user],
+                 created_at: 1.year.ago
         end
         let!(:closed_account) do
           create :account,
                  :miser,
+                 status: 'closed',
                  owners: [user, create(:user)],
-                 created_at: 2.years.ago,
-                 closed_at: 1.year.ago
+                 created_at: 1.month.ago,
+                 closed_at: 1.week.ago
         end
 
         it 'chooses the earliest account to display' do
           expect(subject.to_h).to include(
             {
-              'Account Status' => closed_account.status,
-              'Account Created At' => closed_account.created_at.to_date
+              'Account Status' => 'open',
+              'Account Created At' => miser_account.created_at.to_date
             }
           )
         end

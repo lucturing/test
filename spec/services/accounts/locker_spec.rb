@@ -3,7 +3,11 @@ require 'rails_helper'
 RSpec.describe Accounts::Locker do
   let!(:system_account) { create(:system_account_admin) }
   let!(:account) { create(:account) }
-  let(:user) { account.users.first }
+  let!(:user) { account.users.first }
+  let!(:partner) { create(:user) }
+  let!(:relationship) do
+    Relationship.create_couple(user: user, partner: partner)
+  end
   let(:lock_type) { 'hard' }
   let(:subject) do
     described_class.new(
@@ -26,7 +30,7 @@ RSpec.describe Accounts::Locker do
     it 'generates an activity event for lock status' do
       expect(ActivityEvent).to receive(:create).with(
         event: Activity::Users::AccountLocked::EVENT,
-        user: user,
+        user: account.users.first,
         meta: {
           id: account.id
         }

@@ -14,11 +14,14 @@ module Activity
 
       def notify_user
         existing_locked_convo =
-          user.conversations.find_by(code: Conversation::LOCKED_CODE)
+          account
+            .users
+            .joins(:conversations)
+            .find_by(conversations: { code: Conversation::LOCKED_CODE })
 
         msg =
-          "Hi #{
-            user.first_name
+          "Hi #{user.first_name} and #{
+            user.partner.first_name
           }, your Zeta Joint Card account has been locked and you will no longer be able to use your account and any debit cards for that account."
         if existing_locked_convo
           Comment.create(
@@ -34,7 +37,10 @@ module Activity
               chat_enabled: true,
               code: Conversation::LOCKED_CODE
             )
-          convo.user_conversations.create(user_id: user.id)
+
+          account.users.map do |u|
+            convo.user_conversations.create(user_id: u.id)
+          end
 
           Comment.create(
             body: msg,
@@ -46,7 +52,7 @@ module Activity
 
       def notify_team
         SlackNotifier.send(
-          "User ##{user.id} with Account ##{
+          "Users ##{user.id} and ##{user.partner.id} with Account ##{
             account.id
           } has just been locked. https://jarvis.askzeta.com/users/show?id=#{
             user.id
