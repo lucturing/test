@@ -14,6 +14,22 @@
 #
 FactoryBot.define do
   factory :product_test do
-    
+    variants { %w[a b] }
+    name { Faker::Internet.slug(glue: '_') }
+    description { Faker::Hipster.sentence }
+
+    trait :upcoming do
+      starts_on { 2.days.from_now }
+    end
+
+    trait :active do
+      starts_on { 2.days.ago }
+      ends_on { 1.week.from_now }
+    end
+
+    trait :expired do
+      starts_on { 2.days.ago }
+      ends_on { 1.day.ago }
+    end
   end
 end

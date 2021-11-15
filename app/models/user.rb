@@ -64,6 +64,8 @@
 #
 
 class User < ApplicationRecord
+  include ProductTestable
+
   LOGIN_RETRY_LIMIT = 5
   TWO_FACTOR_EXPIRATION = 5
   TWO_FACTOR_RETRY_LIMIT = 3

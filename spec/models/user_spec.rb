@@ -64,9 +64,14 @@
 #
 
 require 'rails_helper'
+require 'support/shared_examples/a_product_testable_model'
 
 RSpec.describe User, type: :model do
   let(:user) { build(:user) }
+
+  it_behaves_like 'a product testable model', :focus do
+    subject { create :user }
+  end
 
   describe '#requires_fbo_migration' do
     let!(:user) { create(:user) }

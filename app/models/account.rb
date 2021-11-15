@@ -77,6 +77,7 @@
 class Account < ApplicationRecord
   include Migratable
   include FraudLimitable
+  include ProductTestable
 
   ######################
   #### ASSOCIATIONS ####

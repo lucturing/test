@@ -76,6 +76,7 @@
 
 require 'rails_helper'
 require 'support/shared_examples/a_migratable_model'
+require 'support/shared_examples/a_product_testable_model'
 
 RSpec.describe Account, type: :model do
   let(:account) { create(:account) }
@@ -87,6 +88,8 @@ RSpec.describe Account, type: :model do
     let(:first_record) { create(:account) }
     let(:second_record) { create(:account) }
   end
+
+  it_behaves_like 'a product testable model'
 
   describe '#features' do
     it 'defaults to an empty array' do
@@ -174,7 +177,7 @@ RSpec.describe Account, type: :model do
     end
   end
 
-  describe '#setup_environment' do
+  describe '#setup_environment', :include_vault_client do
     let(:account) { build(:account, skip_environment_setup: false) }
 
     it 'is called on create' do
