@@ -16,10 +16,8 @@ module Activity
         existing_locked_convo =
           account
             .users
-            .map do |u|
-              u.conversations.find_by(code: Conversation::LOCKED_CODE)
-            end
-            .first
+            .joins(:conversations)
+            .find_by(conversations: { code: Conversation::LOCKED_CODE })
 
         msg =
           "Hi #{user.first_name} and #{
