@@ -1454,6 +1454,7 @@ ActiveRecord::Schema.define(version: 2021_11_17_185957) do
     t.text "variants", default: [], array: true
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "scope", null: false
     t.index ["name"], name: "index_product_tests_on_name", unique: true
   end
 

@@ -1429,7 +1429,7 @@ ActiveRecord::Schema.define(version: 2021_11_17_185957) do
     t.string "variant", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["participant_type", "participant_id"], name: "index_product_test_assignments_on_participant"
+    t.index ["participant_type", "participant_id"], name: "index_product_test_assignments_on_participant", unique: true
     t.index ["product_test_id"], name: "index_product_test_assignments_on_product_test_id"
   end
 
@@ -1454,6 +1454,8 @@ ActiveRecord::Schema.define(version: 2021_11_17_185957) do
     t.text "variants", default: [], array: true
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "scope", null: false
+    t.index ["name"], name: "index_product_tests_on_name", unique: true
   end
 
   create_table "profiles", force: :cascade do |t|

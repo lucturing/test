@@ -7,6 +7,7 @@
 #  description       :string
 #  ends_on           :date
 #  name              :string
+#  scope             :string           not null
 #  starts_on         :date
 #  variants          :text             default([]), is an Array
 #  created_at        :datetime         not null
