@@ -12,6 +12,10 @@
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
 #
+# Indexes
+#
+#  index_product_tests_on_name  (name) UNIQUE
+#
 FactoryBot.define do
   factory :product_test do
     variants { %w[a b] }

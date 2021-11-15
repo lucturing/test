@@ -12,8 +12,13 @@
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
 #
+# Indexes
+#
+#  index_product_tests_on_name  (name) UNIQUE
+#
 class ProductTest < ApplicationRecord
   enum assignment_method: { even_odd: 'even_odd' }
+  before_save :ensure_variants_unique_in_list
   validate :variant_count_is_valid
 
   has_many :product_test_assignments
@@ -22,9 +27,16 @@ class ProductTest < ApplicationRecord
 
   private
 
+  def ensure_variants_unique_in_list
+    variants = variants.uniq
+  end
+
   def variant_count_is_valid
-    if even_odd? && variants.count != 2
-      errors.add(:variants, 'must have exactly 2 values for even_odd rule')
+    if even_odd? && variants.uniq.count != 2
+      errors.add(
+        :variants,
+        'must have exactly 2 unique values for even_odd rule'
+      )
     end
   end
 end

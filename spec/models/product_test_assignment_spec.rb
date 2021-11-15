@@ -12,7 +12,7 @@
 #
 # Indexes
 #
-#  index_product_test_assignments_on_participant      (participant_type,participant_id)
+#  index_product_test_assignments_on_participant      (participant_type,participant_id) UNIQUE
 #  index_product_test_assignments_on_product_test_id  (product_test_id)
 #
 require 'rails_helper'
