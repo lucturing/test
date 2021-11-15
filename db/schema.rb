@@ -2043,4 +2043,82 @@ ActiveRecord::Schema.define(version: 2021_11_16_145546) do
   add_foreign_key "team_memberships", "teams"
   add_foreign_key "team_memberships", "users"
   add_foreign_key "teams", "users", column: "creator_id"
+
+  create_view "onboarding_to_funding_reports", sql_definition: <<-SQL
+      SELECT u.created_at,
+      u.id AS user_id,
+      t.id AS team_id,
+      app.id AS app_id,
+      a.id AS account_id,
+      app.status AS app_status,
+      (a.closed_at IS NOT NULL) AS account_closed,
+      (a.initially_funded_at IS NOT NULL) AS account_funded,
+      a.first_transfer_scheduled_at,
+      sum(a.last_available_balance) AS account_balances
+     FROM ((((users u
+       LEFT JOIN team_memberships tm ON ((tm.user_id = u.id)))
+       LEFT JOIN teams t ON ((tm.team_id = t.id)))
+       LEFT JOIN account_applications app ON ((app.user_ids @> ARRAY[(u.id)::text])))
+       LEFT JOIN accounts a ON ((a.id = app.account_id)))
+    WHERE (((u.user_type)::text = 'primary'::text) AND (app.archived_at IS NULL))
+    GROUP BY u.id, t.id, app.id, a.id;
+  SQL
+  create_view "hourly_application_metrics", sql_definition: <<-SQL
+      SELECT date_trunc('hour'::text, u_data.created_at) AS "Application Started",
+      count(u_data.user_id) AS "App Starts",
+      count(u_data.app_id) AS "App Submits",
+      count(u_data.account_id) AS "Account opens",
+      count(u_data.account_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at IS NOT NULL) OR (u_data.account_funded IS TRUE))) AS "Initiated Funding",
+      count(u_data.account_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at - u_data.created_at) < 'P2D'::interval)) AS "24 hour Initiated Funding",
+      count(u_data.account_id) FILTER (WHERE (u_data.account_funded IS TRUE)) AS "Funded",
+      round((((count(u_data.app_id))::double precision / (count(u_data.user_id))::double precision) * (100)::double precision)) AS "Registration %",
+          CASE
+              WHEN (count(u_data.app_id) = 0) THEN (0)::double precision
+              ELSE round((((count(u_data.account_id))::double precision / (count(u_data.app_id))::double precision) * (100)::double precision))
+          END AS "Approval %",
+          CASE
+              WHEN (count(u_data.account_id) = 0) THEN (0)::double precision
+              ELSE round((((count(u_data.account_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at IS NOT NULL) OR (u_data.account_funded IS TRUE))))::double precision / (count(u_data.account_id))::double precision) * (100)::double precision))
+          END AS "Expected fund rate %",
+          CASE
+              WHEN (count(u_data.account_id) = 0) THEN (0)::double precision
+              ELSE round((((count(u_data.account_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at - u_data.created_at) < 'P2D'::interval)))::double precision / (count(u_data.account_id))::double precision) * (100)::double precision))
+          END AS "Expected 24 hour fund rate %",
+          CASE
+              WHEN (count(u_data.user_id) = 0) THEN (0)::double precision
+              ELSE round((((count(u_data.account_id))::double precision / (count(u_data.user_id))::double precision) * (100)::double precision))
+          END AS "Start to approved conversion %"
+     FROM onboarding_to_funding_reports u_data
+    GROUP BY (date_trunc('hour'::text, u_data.created_at))
+    ORDER BY (date_trunc('hour'::text, u_data.created_at)) DESC;
+  SQL
+  create_view "daily_application_metrics", sql_definition: <<-SQL
+      SELECT (u_data.created_at)::date AS "Application Started",
+      count(u_data.user_id) AS "App Starts",
+      count(u_data.app_id) AS "App Submits",
+      count(u_data.account_id) AS "Account opens",
+      count(u_data.account_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at IS NOT NULL) OR (u_data.account_funded IS TRUE))) AS "Initiated Funding",
+      count(u_data.account_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at - u_data.created_at) < 'P2D'::interval)) AS "24 hour Initiated Funding",
+      count(u_data.account_id) FILTER (WHERE (u_data.account_funded IS TRUE)) AS "Funded",
+      round((((count(u_data.app_id))::double precision / (count(u_data.user_id))::double precision) * (100)::double precision)) AS "Registration %",
+          CASE
+              WHEN (count(u_data.app_id) = 0) THEN (0)::double precision
+              ELSE round((((count(u_data.account_id))::double precision / (count(u_data.app_id))::double precision) * (100)::double precision))
+          END AS "Approval %",
+          CASE
+              WHEN (count(u_data.account_id) = 0) THEN (0)::double precision
+              ELSE round((((count(u_data.account_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at IS NOT NULL) OR (u_data.account_funded IS TRUE))))::double precision / (count(u_data.account_id))::double precision) * (100)::double precision))
+          END AS "Expected fund rate %",
+          CASE
+              WHEN (count(u_data.account_id) = 0) THEN (0)::double precision
+              ELSE round((((count(u_data.account_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at - u_data.created_at) < 'P2D'::interval)))::double precision / (count(u_data.account_id))::double precision) * (100)::double precision))
+          END AS "Expected 24 hour fund rate %",
+          CASE
+              WHEN (count(u_data.user_id) = 0) THEN (0)::double precision
+              ELSE round((((count(u_data.account_id))::double precision / (count(u_data.user_id))::double precision) * (100)::double precision))
+          END AS "Start to approved conversion %"
+     FROM onboarding_to_funding_reports u_data
+    GROUP BY ((u_data.created_at)::date)
+    ORDER BY ((u_data.created_at)::date) DESC;
+  SQL
 end
