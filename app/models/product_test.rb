@@ -29,11 +29,11 @@ class ProductTest < ApplicationRecord
   private
 
   def ensure_variants_unique_in_list
-    variants = variants.uniq
+    variants = variants&.uniq
   end
 
   def variant_count_is_valid
-    if even_odd? && variants.uniq.count != 2
+    if even_odd? && variants&.uniq&.count != 2
       errors.add(
         :variants,
         'must have exactly 2 unique values for even_odd rule'

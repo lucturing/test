@@ -19,6 +19,7 @@
 #
 FactoryBot.define do
   factory :product_test do
+    scope { %i[user account].sample }
     variants { %w[a b] }
     name { Faker::Internet.slug(glue: '_') }
     description { Faker::Hipster.sentence }
