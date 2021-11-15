@@ -21,6 +21,19 @@ module Vault
           .adapter
     end
 
+    def box_adapter
+      @box_adapter ||= Adapters::Box.adapter
+    end
+
+    def box_folder_api
+      @box_folder_api ||= Interfaces::Box::Folder.new(client: box_adapter)
+    end
+
+    def box_file_request_api
+      @box_file_request_api ||=
+        Interfaces::Box::FileRequest.new(client: box_adapter)
+    end
+
     def sardine_adapter
       @sardine_adapter ||= Adapters::SardineApi.adapter
     end

@@ -1,0 +1,23 @@
+class DocumentationRequestMailer < ApplicationMailer
+  def application_manual_review(user:, doc_req:)
+    @user = user
+    @doc_req = doc_req
+    bcc = ENV['SERVER_ENV'] == 'production' ? 'vip@askzeta.com' : nil
+
+    headers['X-MC-Tags'] = 'documentation-request'
+    if user.is_a?(User) && user.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: __callee__
+      )
+    end
+    mail(
+      to: user.delivery_email,
+      from: 'Team Zeta <vip@askzeta.com>',
+      bcc: bcc,
+      subject: 'Zeta Joint Cards Application Review - Documentation Needed'
+    )
+  end
+end

@@ -14,6 +14,7 @@ module Fake
     )
       cohort =
         Cohort.first || Cohort.create!(name: 'Cohort McCohort', active: true)
+
       # PFM Users
       pfm_user =
         PfmUser.find_by(email: user_email) ||
@@ -104,10 +105,14 @@ module Fake
         )
 
       account.account_ownerships.create(
-        user: user, account: account, tp_owner_id: SecureRandom.hex
+        user: user,
+        account: account,
+        tp_owner_id: SecureRandom.hex
       )
       account.account_ownerships.create(
-        user: partner, account: account, tp_owner_id: SecureRandom.hex
+        user: partner,
+        account: account,
+        tp_owner_id: SecureRandom.hex
       )
 
       Teams::AccountApplicationHandler.new(account_app, account).assign!
@@ -154,12 +159,12 @@ module Fake
         user.create_fbo_pending_migration!(
           account: user.main_account,
           ssn_last_4: '1111',
-          ssn_token: TokenId::Ssn.tokenize('123451111')
+          ssn_token: TokenId::Ssn.tokenize('123451111').id
         )
         partner.create_fbo_pending_migration!(
           account: user.main_account,
           ssn_last_4: '1112',
-          ssn_token: TokenId::Ssn.tokenize('123451112')
+          ssn_token: TokenId::Ssn.tokenize('123451112').id
         )
       end
 

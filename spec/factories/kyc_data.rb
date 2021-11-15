@@ -10,6 +10,8 @@
 #  external_updated_at   :datetime
 #  middesk               :jsonb
 #  middesk_full          :jsonb
+#  outcome               :string
+#  outcome_reasons       :text             default([]), is an Array
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
 #  external_id           :string
@@ -24,15 +26,23 @@
 #
 FactoryBot.define do
   factory :kyc_datum do
-    person_application_id { 1 }
-    object_id { "MyString" }
-    middesk_full { "" }
-    middesk { "" }
-    apply_true { "MyString" }
-    external_updated_at { "2021-09-02 14:50:17" }
-    external_id { "MyString" }
-    alloy_full { "" }
-    alloy { "" }
-    external_created_at { "2021-09-02 14:50:17" }
+    trait :manual_review do
+      outcome { 'Manual Review' }
+      outcome_reasons do
+        [
+          'Denied KYC',
+          ['DOB Not Verified', 'Name Not Verified', 'SSN Not Verified'].shuffle
+            .first
+        ]
+      end
+    end
+
+    trait :approved do
+      outcome { 'Approved' }
+    end
+
+    trait :denied do
+      outcome { 'Denied Fraud' }
+    end
   end
 end
