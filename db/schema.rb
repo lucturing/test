@@ -1422,6 +1422,40 @@ ActiveRecord::Schema.define(version: 2021_11_17_185957) do
     t.index ["status"], name: "index_prediction_items_on_status"
   end
 
+  create_table "product_test_assignments", force: :cascade do |t|
+    t.string "participant_type", null: false
+    t.bigint "participant_id", null: false
+    t.bigint "product_test_id", null: false
+    t.string "variant", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["participant_type", "participant_id"], name: "index_product_test_assignments_on_participant"
+    t.index ["product_test_id"], name: "index_product_test_assignments_on_product_test_id"
+  end
+
+  create_table "product_test_events", force: :cascade do |t|
+    t.bigint "product_test_id", null: false
+    t.bigint "product_test_assignment_id"
+    t.string "variant", null: false
+    t.string "event", null: false
+    t.jsonb "data", default: {}
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["product_test_assignment_id"], name: "index_product_test_events_on_product_test_assignment_id"
+    t.index ["product_test_id"], name: "index_product_test_events_on_product_test_id"
+  end
+
+  create_table "product_tests", force: :cascade do |t|
+    t.string "assignment_method"
+    t.date "starts_on"
+    t.date "ends_on"
+    t.string "name"
+    t.string "description"
+    t.text "variants", default: [], array: true
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
   create_table "profiles", force: :cascade do |t|
     t.integer "user_id", null: false
     t.date "date_of_birth"
