@@ -190,7 +190,8 @@ module Reports
           end
 
         {
-          'Account Status' => account&.status,
+          'Account Status' =>
+            user.accounts.open.present? ? 'open' : account&.status,
           'Account Created At' => account&.created_at&.to_date,
           'Account Funded At' => account&.initially_funded_at&.to_date,
           'Avg (30 day) Daily Balance' =>

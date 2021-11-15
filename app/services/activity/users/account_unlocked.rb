@@ -9,7 +9,7 @@ module Activity
 
       def process
         SlackNotifier.send(
-          "User ##{user.id} with Account ##{
+          "Users ##{user.id} and #{user.partner.id} with Account ##{
             account.id
           } has just been unlocked. https://jarvis.askzeta.com/users/show?id=#{
             user.id
