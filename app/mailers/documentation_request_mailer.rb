@@ -2,6 +2,7 @@ class DocumentationRequestMailer < ApplicationMailer
   def application_manual_review(user:, doc_req:)
     @user = user
     @doc_req = doc_req
+    bcc = ENV['SERVER_ENV'] == 'production' ? 'vip@askzeta.com' : nil
 
     headers['X-MC-Tags'] = 'documentation-request'
     if user.is_a?(User) && user.persisted?
@@ -14,7 +15,8 @@ class DocumentationRequestMailer < ApplicationMailer
     end
     mail(
       to: user.delivery_email,
-      from: 'Team Zeta <no-reply@askzeta.com>',
+      from: 'Team Zeta <vip@askzeta.com>',
+      bcc: bcc,
       subject: 'Zeta Joint Cards Application Review - Documentation Needed'
     )
   end

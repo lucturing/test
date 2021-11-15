@@ -33,7 +33,7 @@ RSpec.describe Kyc::ManualReview::FileRequestGenerator do
           resource: '/2.0/folders',
           data: {
             name:
-              "#{Time.current.in_time_zone('EST').strftime('%Y %b %e %H:%m %Z')} - #{doc_req.user.name}",
+              "#{doc_req.user.name} - #{Time.current.in_time_zone('EST').strftime('%Y %b %e %H:%m %Z')}",
             parent: {
               id: manual_review_folder_id
             }

@@ -57,7 +57,7 @@ module Kyc
       def folder_name
         timestamp =
           Time.current.in_time_zone('EST').strftime('%Y %b %e %H:%m %Z')
-        "#{timestamp} - #{doc_req.user.name}"
+        "#{doc_req.user.name} - #{timestamp}"
       end
     end
   end
