@@ -17,7 +17,7 @@
 #
 FactoryBot.define do
   factory :product_test_assignment do
-    association(:product_test)
+    association(:product_test, :active)
     participant { create :user }
     sequence(:variant) { |n| ('a'..'z').to_a[n % 26] }
   end

@@ -69,7 +69,7 @@ require 'support/shared_examples/a_product_testable_model'
 RSpec.describe User, type: :model do
   let(:user) { build(:user) }
 
-  it_behaves_like 'a product testable model', :focus do
+  it_behaves_like 'a product testable model' do
     subject { create :user }
   end
 

@@ -89,7 +89,9 @@ RSpec.describe Account, type: :model do
     let(:second_record) { create(:account) }
   end
 
-  it_behaves_like 'a product testable model'
+  it_behaves_like 'a product testable model' do
+    subject { create :account }
+  end
 
   describe '#features' do
     it 'defaults to an empty array' do

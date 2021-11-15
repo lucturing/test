@@ -2,7 +2,7 @@ RSpec.shared_examples 'a product testable model' do
   it { should have_many(:product_test_assignments) }
   it { should have_many(:product_tests) }
 
-  describe '#active_product_tests' do
+  describe '#active_product_test_assignments' do
     let(:upcoming_test) { create :product_test, :upcoming }
     let(:active_test) { create :product_test, :active }
     let(:other_active_test) { create :product_test, :active }
@@ -16,9 +16,9 @@ RSpec.shared_examples 'a product testable model' do
     end
 
     it 'only includes tests that are active right now' do
-      expect(subject.active_product_tests).to contain_exactly(
-        active_test,
-        other_active_test
+      expect(subject.active_product_test_assignments).to contain_exactly(
+        assignments.second,
+        assignments.third
       )
     end
   end
