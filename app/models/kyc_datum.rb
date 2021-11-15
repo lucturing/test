@@ -10,6 +10,8 @@
 #  external_updated_at   :datetime
 #  middesk               :jsonb
 #  middesk_full          :jsonb
+#  outcome               :string
+#  outcome_reasons       :text             default([]), is an Array
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
 #  external_id           :string
@@ -24,4 +26,7 @@
 #
 class KycDatum < ApplicationRecord
   belongs_to :person_application, optional: true
+  def manual_review?
+    outcome.present? && outcome.match?(/manual review/i)
+  end
 end

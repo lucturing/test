@@ -80,6 +80,19 @@ class Admin::MailController < AdminController
         AccountMailer.locked(user: user)
       elsif params[:t] == 'account_unlocked'
         AccountMailer.unlocked(user: user)
+      elsif params[:t] == 'doc_request'
+        DocumentationRequestMailer.application_manual_review(
+          user: user,
+          doc_req:
+            OpenStruct.new(
+              file_request_link: 'https://placekitten.com/',
+              requested_documents: [
+                'A picture of your dog',
+                'A d20',
+                'A crumpled receipt'
+              ]
+            )
+        )
       elsif params[:t] == 'use_card_reminder'
         CardMailer.use_card_reminder(user: user)
       elsif params[:t] == 'card_sent'

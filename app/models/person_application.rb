@@ -2,13 +2,14 @@
 #
 # Table name: person_applications
 #
-#  id           :bigint           not null, primary key
-#  bank_client  :string           default("miser"), not null
-#  submitted_at :datetime
-#  created_at   :datetime         not null
-#  updated_at   :datetime         not null
-#  external_id  :string
-#  user_id      :integer          not null
+#  id                     :bigint           not null, primary key
+#  awaiting_documentation :boolean          default(FALSE)
+#  bank_client            :string           default("miser"), not null
+#  submitted_at           :datetime
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  external_id            :string
+#  user_id                :integer          not null
 #
 # Indexes
 #
