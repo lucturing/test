@@ -20,7 +20,7 @@ module Vault
       end
 
       def success?
-        status == 200
+        status.in?([200, 201])
       end
 
       def to_h
