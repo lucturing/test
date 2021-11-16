@@ -54,7 +54,7 @@ module Resolvers
             # account application search
             users =
               ::User.where(
-                id: AccountApplication.find_by(tp_id: search)&.user_ids
+                id: ::AccountApplication.find_by(tp_id: search)&.user_ids
               )
           else
             search_param = "%#{search}%"

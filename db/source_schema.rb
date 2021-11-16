@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_11_05_214905) do
+ActiveRecord::Schema.define(version: 2021_11_16_145546) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -548,6 +548,8 @@ ActiveRecord::Schema.define(version: 2021_11_05_214905) do
     t.datetime "external_updated_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "atm_network"
+    t.integer "atm_network_fee_in_cents"
     t.index ["card_id"], name: "index_card_events_on_card_id"
     t.index ["external_id"], name: "index_card_events_on_external_id", unique: true
     t.index ["merchant_id"], name: "index_card_events_on_merchant_id"
@@ -941,6 +943,22 @@ ActiveRecord::Schema.define(version: 2021_11_05_214905) do
     t.index ["source_id", "source_type"], name: "index_disbursements_on_source_id_and_source_type"
   end
 
+  create_table "documentation_requests", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "source_type"
+    t.bigint "source_id"
+    t.string "file_request_link"
+    t.text "requested_documents", default: [], array: true
+    t.string "internal_note"
+    t.datetime "sent_at"
+    t.datetime "completed_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "folder_id"
+    t.index ["source_type", "source_id"], name: "index_documentation_requests_on_source_type_and_source_id", unique: true
+    t.index ["user_id"], name: "index_documentation_requests_on_user_id"
+  end
+
   create_table "email_logs", force: :cascade do |t|
     t.integer "user_id"
     t.string "email"
@@ -1176,6 +1194,9 @@ ActiveRecord::Schema.define(version: 2021_11_05_214905) do
     t.datetime "external_created_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "outcome"
+    t.text "outcome_reasons", default: [], array: true
+    t.datetime "processed_at"
     t.index ["external_id"], name: "index_kyc_data_on_external_id", unique: true
     t.index ["object_id"], name: "index_kyc_data_on_object_id", unique: true
     t.index ["person_application_id"], name: "index_kyc_data_on_person_application_id"

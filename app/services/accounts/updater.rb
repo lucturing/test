@@ -39,7 +39,9 @@ module Accounts
       tp_data = account.tp_data
       if tp_data&.status && tp_data.account_number.present?
         account.mask = tp_data.account_number.last(4) if tp_data.account_number
-        account.status = tp_data.status if tp_data.status
+        if tp_data.status != account.status && account.status != 'closed'
+          account.status = tp_data.status
+        end
         account.tp_funded = tp_data.funded if tp_data.funded != nil
         account.tp_locked = tp_data.locked if tp_data.locked != nil
         account.save
@@ -78,8 +80,20 @@ module Accounts
     end
 
     def check_close_status
-      if account.reload.pending_close? && account.last_available_balance <= 0 &&
-           account.last_current_balance <= 0 && account.status == 'closed'
+      return true if account.closed?
+      return false unless account.pending_close?
+      closed_condition =
+        if account.tp_data.error.to_s.include?("#{account.tp_id} not found")
+          true
+        elsif account.status == 'closed' &&
+              account.last_available_balance <= 0 &&
+              account.last_current_balance <= 0
+          true
+        else
+          false
+        end
+
+      if closed_condition
         Accounts::Closer.new(account: account, by: Admin.system_account)
           .mark_closed
       end

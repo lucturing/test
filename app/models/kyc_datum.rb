@@ -12,6 +12,7 @@
 #  middesk_full          :jsonb
 #  outcome               :string
 #  outcome_reasons       :text             default([]), is an Array
+#  processed_at          :datetime
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
 #  external_id           :string
@@ -26,7 +27,25 @@
 #
 class KycDatum < ApplicationRecord
   belongs_to :person_application, optional: true
+
   def manual_review?
+    outcome_is_manual_review? && account_app_is_in_manual_review?
+  end
+
+  private
+
+  def outcome_is_manual_review?
     outcome.present? && outcome.match?(/manual review/i)
+  end
+
+  def account_app_is_in_manual_review?
+    return false if person_application.blank?
+
+    account_apps =
+      AccountApplication.not_archived.where(
+        "person_application_ids @> '{?}'",
+        person_application_id
+      )
+    account_apps.any? { |app| app.status == 'manual_review' }
   end
 end

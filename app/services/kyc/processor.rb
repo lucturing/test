@@ -9,7 +9,9 @@ module Kyc
     end
 
     def process
+      return if kyc_datum.processed_at.present?
       handle_manual_review if kyc_datum.manual_review?
+      kyc_datum.update(processed_at: Time.current)
     end
 
     private
@@ -18,6 +20,8 @@ module Kyc
       RedisMutex.with_lock(
         "#{self.class.name}.handle_manual_review.#{kyc_datum.id}"
       ) do
+        return true if request.sent_at.present?
+
         unless request.save
           SystemLog.create(
             object: kyc_datum,
@@ -34,8 +38,6 @@ module Kyc
           return false
         end
 
-        return true if request.sent_at.present?
-
         Kyc::ManualReview::FileRequestGenerator.new(request).process
 
         if request.reload.file_request_link.present?
@@ -43,7 +45,6 @@ module Kyc
             user: user,
             doc_req: request
           ).deliver
-
           request.update(sent_at: Time.current)
         else
           SystemLog.create(
@@ -63,6 +64,7 @@ module Kyc
         end
         person_application.update(awaiting_documentation: true)
       end
+
       SystemLog.create(
         object: kyc_datum,
         context: 'info',
@@ -81,7 +83,7 @@ module Kyc
 
     def request
       @request ||=
-        DocumentationRequest.new(
+        DocumentationRequest.find_or_initialize_by(
           user: person_application.user,
           source: person_application,
           requested_documents:
