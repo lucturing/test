@@ -39,12 +39,11 @@ module Kyc
         Kyc::ManualReview::FileRequestGenerator.new(request).process
 
         if request.reload.file_request_link.present?
-          DocumentationRequestMailer.application_manual_review(
-            user: user,
-            doc_req: request
-          ).deliver
-
-          request.update(sent_at: Time.current)
+          # DocumentationRequestMailer.application_manual_review(
+          #   user: user,
+          #   doc_req: request
+          # ).deliver
+          # request.update(sent_at: Time.current)
         else
           SystemLog.create(
             object: kyc_datum,
