@@ -18,6 +18,8 @@
 #  index_product_tests_on_name  (name) UNIQUE
 #
 class ProductTest < ApplicationRecord
+  ASSIGNERS = { 'even_odd' => ProductTests::Assigners::EvenOdd }
+
   enum assignment_method: { even_odd: 'even_odd' }
   before_save :ensure_variants_unique_in_list
   validate :variant_count_is_valid
@@ -25,6 +27,10 @@ class ProductTest < ApplicationRecord
   has_many :product_test_assignments
   has_many :participants, through: :product_test_assignments
   has_many :product_test_events, through: :product_test_assignments
+
+  def assigner
+    ASSIGNERS[assignment_method]
+  end
 
   private
 
