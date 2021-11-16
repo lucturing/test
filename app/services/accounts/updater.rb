@@ -78,8 +78,20 @@ module Accounts
     end
 
     def check_close_status
-      if account.reload.pending_close? && account.last_available_balance <= 0 &&
-           account.last_current_balance <= 0 && account.status == 'closed'
+      return true if account.closed?
+      return false unless account.pending_close?
+      closed_condition =
+        if account.tp_data.error.to_s.include?("#{account.tp_id} not found")
+          true
+        elsif account.status == 'closed' &&
+              account.last_available_balance <= 0 &&
+              account.last_current_balance <= 0
+          true
+        else
+          false
+        end
+
+      if closed_condition
         Accounts::Closer.new(account: account, by: Admin.system_account)
           .mark_closed
       end
