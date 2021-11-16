@@ -18,9 +18,7 @@
 #
 FactoryBot.define do
   factory :person_application do
-    user_id { 1 }
-    external_id { 1 }
-    submitted_at { "2021-06-01 15:26:12" }
-    bank_client { "MyString" }
+    association(:user)
+    external_id { "apsn_#{SecureRandom.hex}" }
   end
 end

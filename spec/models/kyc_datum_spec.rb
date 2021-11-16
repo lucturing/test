@@ -27,12 +27,25 @@
 require 'rails_helper'
 
 RSpec.describe KycDatum, type: :model do
-  let(:kyc_datum) { create :kyc_datum }
+  let(:kyc_datum) { create :kyc_datum, person_application: person_application }
+  let(:person_application) { create :person_application }
+  let!(:account_application) do
+    create(
+      :account_application,
+      person_application_ids: [person_application.id]
+    )
+  end
 
   describe '#manual_review?' do
-    it 'is true if outcome is manual review' do
+    it 'is true if outcome & account app are in manual review' do
+      account_application.update!(status: 'manual_review')
       kyc_datum.update(outcome: 'Manual Review')
       expect(kyc_datum.manual_review?).to be true
+    end
+
+    it 'is false if outcome is manual review but account app is not' do
+      kyc_datum.update(outcome: 'Manual Review')
+      expect(kyc_datum.manual_review?).to be false
     end
 
     it 'is false if outcome is not manual review' do
