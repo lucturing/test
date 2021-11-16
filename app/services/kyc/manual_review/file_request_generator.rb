@@ -12,6 +12,8 @@ module Kyc
       end
 
       def process
+        return false if new_folder.blank? || file_request.blank?
+
         doc_req.update(
           folder_id: new_folder.id,
           file_request_link:
@@ -26,28 +28,58 @@ module Kyc
 
       def new_folder
         @new_folder ||=
-          client
-            .box_folder_api
-            .create(
-              params: {
-                folder_name: folder_name,
-                parent_folder_id: PARENT_FOLDER_ID
-              }
-            )
-            .data
+          begin
+            resp =
+              client.box_folder_api.create(
+                params: {
+                  folder_name: folder_name,
+                  parent_folder_id: PARENT_FOLDER_ID
+                }
+              )
+
+            if resp.success?
+              resp.data
+            else
+              ErrorLog.create(
+                data: {
+                  operation: 'folder creation',
+                  response: resp.to_h
+                },
+                location: self.class.name,
+                message: 'Box.com API request failure',
+                source: doc_req
+              )
+              nil
+            end
+          end
       end
 
       def file_request
         @file_request ||=
-          client
-            .box_file_request_api
-            .create_from_template(
-              id: TEMPLATE_REQUEST_ID,
-              params: {
-                folder_id: new_folder.id
-              }
-            )
-            .data
+          begin
+            resp =
+              client.box_file_request_api.create_from_template(
+                id: TEMPLATE_REQUEST_ID,
+                params: {
+                  folder_id: new_folder.id
+                }
+              )
+
+            if resp.success?
+              resp.data
+            else
+              ErrorLog.create(
+                data: {
+                  operation: 'file request creation',
+                  response: resp.to_h
+                },
+                location: self.class.name,
+                message: 'Box.com API request failure',
+                source: doc_req
+              )
+              nil
+            end
+          end
       end
 
       def client

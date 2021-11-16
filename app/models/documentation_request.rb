@@ -17,8 +17,8 @@
 #
 # Indexes
 #
-#  index_documentation_requests_on_source   (source_type,source_id)
-#  index_documentation_requests_on_user_id  (user_id)
+#  index_documentation_requests_on_source_type_and_source_id  (source_type,source_id) UNIQUE
+#  index_documentation_requests_on_user_id                    (user_id)
 #
 class DocumentationRequest < ApplicationRecord
   belongs_to :user

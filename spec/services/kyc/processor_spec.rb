@@ -2,6 +2,11 @@ require 'rails_helper'
 
 RSpec.describe Kyc::Processor do
   let(:person_app) { create :person_application, user: create(:user) }
+  let!(:account_app) do
+    create :account_application,
+           status: 'manual_review',
+           person_application_ids: [person_app.id]
+  end
   let(:datum) do
     create :kyc_datum,
            :manual_review,
@@ -53,6 +58,39 @@ RSpec.describe Kyc::Processor do
         expect(mail_double).to receive(:deliver)
 
         subject.process
+      end
+
+      context 'datum has already been processed' do
+        before { datum.update!(processed_at: Time.current) }
+
+        it 'does not create a documentation request' do
+          expect { subject.process }.to_not(
+            change { DocumentationRequest.count }
+          )
+        end
+      end
+
+      context 'request has already been sent' do
+        let!(:existing_req) do
+          create :documentation_request,
+                 sent_at: 1.minutes.ago,
+                 user: person_app.user,
+                 source: person_app,
+                 requested_documents:
+                   Kyc::ManualReview::OutcomeMapper.new(datum.outcome_reasons)
+                     .human_readable,
+                 internal_note:
+                   "Automatically triggered by manual review for PersonApplication #{person_app.id}"
+        end
+
+        it 'does not create a documentation request' do
+          expect(DocumentationRequestMailer).to_not(
+            receive(:application_manual_review)
+          )
+          expect { subject.process }.to_not(
+            change { DocumentationRequest.count }
+          )
+        end
       end
     end
   end
