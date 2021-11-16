@@ -88,7 +88,7 @@ module Mutations
               if root_email_id
                 root_email_id
               else
-                conversation&.first_email(email: root_email).id
+                conversation&.first_email(email: root_email)&.id
               end
           )
 
