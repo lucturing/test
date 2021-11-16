@@ -534,6 +534,7 @@ class Account < ApplicationRecord
   end
 
   def notify_team
+    return unless users.present?
     msg =
       if saved_change_to_status? && beyond_account_open_notification_window?
         "Account ##{id} changed status to #{

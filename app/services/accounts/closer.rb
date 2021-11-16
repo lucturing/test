@@ -59,7 +59,10 @@ module Accounts
         account.team&.update(archived_at: Time.current, archiver: by)
       end
 
-      account.update(closed_at: Time.now.utc, closer: by)
+      update_params = { closed_at: Time.now.utc, closer: by }
+      update_params[:status] = 'closed' if account.fbo?
+
+      account.update(update_params)
 
       # At this point, all miser accounts would have needed to go through opt-in.
       # If they havent and theyre being closed, that means theyre one of two migration paths -

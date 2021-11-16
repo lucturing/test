@@ -6,7 +6,6 @@ module Accounts
     sidekiq_options retry: 5
 
     def perform(id:)
-      return true if id.in?([1704, 1705])
       account = Account.find_by(id: id)
       raise SafeJobRetryError unless account.present?
 

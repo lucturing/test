@@ -10,7 +10,7 @@ module Accounts
           BalanceNotifier.new(account: account, user: user).process
         end
       else
-        Account.find_each do |a|
+        Account.not_pending_closure.find_each do |a|
           a
             .users
             .where(push_balance_updates: true)

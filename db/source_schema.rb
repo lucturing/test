@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_11_10_191612) do
+ActiveRecord::Schema.define(version: 2021_11_16_145546) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -955,7 +955,7 @@ ActiveRecord::Schema.define(version: 2021_11_10_191612) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "folder_id"
-    t.index ["source_type", "source_id"], name: "index_documentation_requests_on_source"
+    t.index ["source_type", "source_id"], name: "index_documentation_requests_on_source_type_and_source_id", unique: true
     t.index ["user_id"], name: "index_documentation_requests_on_user_id"
   end
 
@@ -1196,6 +1196,7 @@ ActiveRecord::Schema.define(version: 2021_11_10_191612) do
     t.datetime "updated_at", precision: 6, null: false
     t.string "outcome"
     t.text "outcome_reasons", default: [], array: true
+    t.datetime "processed_at"
     t.index ["external_id"], name: "index_kyc_data_on_external_id", unique: true
     t.index ["object_id"], name: "index_kyc_data_on_object_id", unique: true
     t.index ["person_application_id"], name: "index_kyc_data_on_person_application_id"

@@ -8,6 +8,8 @@ module Kyc
         raise SafeJobRetryError, "KycDatum with id ##{id} not yet found"
       end
 
+      return if datum.processed_at.present?
+
       if datum.person_application.blank?
         SystemLog.create(
           object: datum,

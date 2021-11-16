@@ -27,6 +27,21 @@ RSpec.describe Kyc::ManualReview::FileRequestGenerator do
       )
     end
 
+    context 'api failure for folder creation' do
+      let(:folder_resp) { build :box_api_response, status: 400, body: '' }
+
+      it 'creates an error log' do
+        expect { subject.process }.to(change { ErrorLog.count }.by(1))
+      end
+    end
+
+    context 'api failure for file request creation' do
+      let(:file_req_resp) { build :box_api_response, status: 400, body: '' }
+
+      it 'creates an error log' do
+        expect { subject.process }.to(change { ErrorLog.count }.by(1))
+      end
+    end
     it 'creates a new folder, named correctly under the correct parent' do
       expect_any_instance_of(Vault::Adapters::Box).to receive(:post)
         .with(
