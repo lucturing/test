@@ -67,6 +67,13 @@ module Mutations
             "\n\nChat Log:\n\n #{conversation.stringified_chat_log}"
         end
 
+        root_email =
+          conversation
+            .cx_emails
+            .where(context: zeta_context)
+            .order(:created_at)
+            .first
+
         email =
           CxEmail.create(
             to: to,
@@ -78,7 +85,11 @@ module Mutations
             sender: current_admin,
             direction: 'outbound',
             root_email_id:
-              root_email_id ? root_email_id : conversation&.first_email&.id
+              if root_email_id
+                root_email_id
+              else
+                conversation&.first_email(email: root_email).id
+              end
           )
 
         if email.persisted?
