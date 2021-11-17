@@ -56,6 +56,7 @@ module Types
     field :relationships, [Types::RelationshipType], null: true
     field :seen_ftes, [String], null: true
     field :sent_love_note_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :showable_special_event, String, null: true
     field :team_name, String, null: true
     field :temporary_auth_token, String, null: true
     field :timezone, String, null: true

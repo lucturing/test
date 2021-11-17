@@ -45,6 +45,9 @@ module Mutations
     argument :ssn_token, String, required: false
     argument :ssn_last_4, String, required: false
 
+    # Special Events
+    argument :seen_special_event, String, required: false
+
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
 
@@ -56,6 +59,10 @@ module Mutations
             errors: [error_response('user', 'must be signed in')]
           )
         )
+      end
+
+      if args[:seen_special_event]
+        current_user.set_seen_special_event(args[:seen_special_event])
       end
 
       if args[:for_fbo_opt_in] == true
