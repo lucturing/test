@@ -501,4 +501,37 @@ RSpec.describe User, type: :model do
       end
     end
   end
+
+  describe '#active_product_tests' do
+    let(:user) { create :user }
+    let(:account) { create :account, owners: [user] }
+    let!(:active_account_test) do
+      create :product_test, :active, scope: :account
+    end
+    let!(:inactive_account_test) do
+      create :product_test, :upcoming, scope: :account
+    end
+    let!(:active_user_test) { create :product_test, :active, scope: :user }
+    let!(:inactive_user_test) { create :product_test, :expired, scope: :user }
+
+    let!(:account_assignments) do
+      [active_account_test, inactive_account_test].map do |test|
+        create :product_test_assignment,
+               participant: account,
+               product_test: test
+      end
+    end
+    let!(:user_assignments) do
+      [active_user_test, inactive_user_test].map do |test|
+        create :product_test_assignment, participant: user, product_test: test
+      end
+    end
+
+    it 'includes active user level and account level tests' do
+      expect(user.active_product_tests.pluck(:id)).to contain_exactly(
+        account_assignments.first.id,
+        user_assignments.first.id
+      )
+    end
+  end
 end

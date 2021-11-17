@@ -442,6 +442,11 @@ class User < ApplicationRecord
     )
   end
 
+  def active_product_tests
+    active_product_test_assignments +
+      accounts.flat_map(&:active_product_test_assignments)
+  end
+
   def legal_name
     "#{profile.legal_first_name.present? ? profile.legal_first_name : first_name} #{last_name}"
   end

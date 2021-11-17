@@ -82,9 +82,6 @@ module Types
 
     field :zeta_anniversary, GraphQL::Types::ISO8601Date, null: true
     field :universal_id, String, null: true
-    field :active_product_tests,
-          [Types::ProductTestAssignmentType],
-          null: true,
-          method: :active_product_test_assignments
+    field :active_product_tests, [Types::ProductTestAssignmentType], null: true
   end
 end
