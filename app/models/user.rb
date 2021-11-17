@@ -604,18 +604,19 @@ class User < ApplicationRecord
   end
 
   def current_special_event
-    @current_special_event == if Date.current == zeta_anniversary
-      'zeta_anniversary'
-    elsif profile.date_of_birth == Date.current
-      'birthday'
-    elsif profile.anniversary == Date.current
-      'anniversary'
-    elsif Date.current.month == 2 && Date.current.day == 14
-      'valentines_day'
-    elsif Date.current.month == 1 && Date.current.day == 1
-      'new_years_day'
-    else
-      nil
-    end
+    @current_special_event =
+      if Date.current == zeta_anniversary
+        'zeta_anniversary'
+      elsif profile.date_of_birth == Date.current
+        'birthday'
+      elsif profile.anniversary == Date.current
+        'anniversary'
+      elsif Date.current.month == 2 && Date.current.day == 14
+        'valentines_day'
+      elsif Date.current.month == 1 && Date.current.day == 1
+        'new_years_day'
+      else
+        nil
+      end
   end
 end
