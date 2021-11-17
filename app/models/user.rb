@@ -589,7 +589,7 @@ class User < ApplicationRecord
     return unless evt&.present?
     Rails.cache.write(
       cache_key_for_special_event(evt),
-      args[:seen_special_event],
+      true,
       expires_in: 24.hours
     )
   end
