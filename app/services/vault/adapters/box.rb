@@ -69,25 +69,24 @@ module Vault
       private
 
       def get_token
-        @token ||=
-          Caching::SimpleValue
-            .new(:box_token, expire_in: 50.minutes)
-            .fetch do
-              post(
-                  auth_required: false,
-                  resource: '/oauth2/token',
-                  data: {
-                    client_id: client_id,
-                    client_secret: secret,
-                    grant_type: 'client_credentials',
-                    box_subject_type: 'enterprise',
-                    box_subject_id: enterprise_id.to_s
-                  }
-                )
-                .data
-                .access_token
-                .presence
-            end
+        Caching::SimpleValue
+          .new(:box_token, expire_in: 50.minutes)
+          .fetch do
+            post(
+                auth_required: false,
+                resource: '/oauth2/token',
+                data: {
+                  client_id: client_id,
+                  client_secret: secret,
+                  grant_type: 'client_credentials',
+                  box_subject_type: 'enterprise',
+                  box_subject_id: enterprise_id.to_s
+                }
+              )
+              .data
+              .access_token
+              .presence
+          end
       end
 
       def format_url(path)
