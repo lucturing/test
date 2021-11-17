@@ -7,10 +7,11 @@ module ProductTests
       @participant = participant
     end
 
-    def assign
+    def process
       ProductTest
+        .active
         .where(scope: scope)
-        .find_each do |test|
+        .each do |test|
           next if test.assigner.blank?
 
           test.assigner.new(test: test, participant: participant).assign

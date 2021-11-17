@@ -6,15 +6,7 @@ module ProductTestable
     has_many :product_tests, through: :product_test_assignments
 
     def active_product_test_assignments
-      product_test_assignments
-        .joins(:product_test)
-        .where(
-          'starts_on <= ? AND (ends_on IS NULL OR ends_on >= ?)',
-          Date.current,
-          Date.current
-        )
+      product_test_assignments.joins(:product_test).merge(ProductTest.active)
     end
-
-    private
   end
 end

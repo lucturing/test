@@ -23,6 +23,7 @@ FactoryBot.define do
     variants { %w[a b] }
     name { Faker::Internet.slug(glue: '_') }
     description { Faker::Hipster.sentence }
+    assignment_method { 'even_odd' }
 
     trait :upcoming do
       starts_on { 2.days.from_now }

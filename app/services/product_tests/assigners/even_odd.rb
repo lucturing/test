@@ -8,7 +8,7 @@ module ProductTests
       end
 
       def assign
-        participant.product_test_assignments.create!(
+        participant.product_test_assignments.create(
           product_test: test,
           variant: variant
         )

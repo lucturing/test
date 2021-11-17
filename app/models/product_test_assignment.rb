@@ -19,4 +19,7 @@ class ProductTestAssignment < ApplicationRecord
   belongs_to :product_test
   belongs_to :participant, polymorphic: true
   has_many :product_test_events
+
+  validates_uniqueness_of :product_test_id,
+                          scope: %i[participant_id participant_type]
 end

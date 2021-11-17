@@ -21,12 +21,22 @@ class ProductTest < ApplicationRecord
   ASSIGNERS = { 'even_odd' => ProductTests::Assigners::EvenOdd }
 
   enum assignment_method: { even_odd: 'even_odd' }
+  enum scope: { account: 'account', user: 'user' }
   before_save :ensure_variants_unique_in_list
   validate :variant_count_is_valid
 
   has_many :product_test_assignments
   has_many :participants, through: :product_test_assignments
   has_many :product_test_events, through: :product_test_assignments
+
+  scope :active,
+        -> {
+          where(
+            'starts_on <= ? AND (ends_on IS NULL OR ends_on >= ?)',
+            Date.current,
+            Date.current
+          )
+        }
 
   def assigner
     ASSIGNERS[assignment_method]
