@@ -26,7 +26,9 @@ class ProductTest < ApplicationRecord
   validate :variant_count_is_valid
 
   has_many :product_test_assignments
-  has_many :participants, through: :product_test_assignments
+  has_many :participants,
+           through: :product_test_assignments,
+           source_type: -> { scope == 'account' ? 'Account' : 'User' }
   has_many :product_test_events, through: :product_test_assignments
 
   scope :active,

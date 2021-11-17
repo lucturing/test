@@ -18,6 +18,9 @@
 #
 class ProductTestEvent < ApplicationRecord
   belongs_to :product_test_assignment
-  has_one :product_test, through: :product_test_assignment
-  has_one :participant, through: :product_test_assignment
+  belongs_to :product_test
+  belongs_to :participant, polymorphic: :true
+
+  validates_presence_of :event
+  validates_presence_of :variant
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_11_17_203157) do
+ActiveRecord::Schema.define(version: 2021_11_17_230248) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1442,6 +1442,9 @@ ActiveRecord::Schema.define(version: 2021_11_17_203157) do
     t.jsonb "data", default: {}
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "participant_type"
+    t.bigint "participant_id"
+    t.index ["participant_type", "participant_id"], name: "index_product_test_events_on_participant"
     t.index ["product_test_assignment_id"], name: "index_product_test_events_on_product_test_assignment_id"
     t.index ["product_test_id"], name: "index_product_test_events_on_product_test_id"
   end
