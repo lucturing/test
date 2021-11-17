@@ -46,7 +46,11 @@ module Mutations
     argument :ssn_last_4, String, required: false
 
     # Special Events
-    argument :seen_special_event, String, required: false
+    argument :seen_special_event,
+             String,
+             required: false,
+             description:
+               'The name of the special event the user has seen and you dont want them to re-see'
 
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
