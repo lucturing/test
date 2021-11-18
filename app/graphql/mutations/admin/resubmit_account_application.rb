@@ -4,8 +4,6 @@ module Mutations
       description 'Recreates a person application for the queried user, submits person applications for both users before resubmitting account application'
 
       argument :id, ID, required: true
-      argument :field, String, required: false
-      argument :value, String, required: false
 
       field :account_application, Types::AccountApplicationType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -17,17 +15,9 @@ module Mutations
           )
         end
 
-        user = User.find_by(id: id)
+        aa = AccountApplication.find_by(id: id)
 
-        unless user
-          return(
-            resubmittal_failure(error: 'user', message: 'could not be found')
-          )
-        end
-
-        original_app = user.account_applications.not_archived.last
-
-        unless original_app
+        unless aa
           return(
             resubmittal_failure(
               error: 'previous_account_application',
@@ -36,44 +26,24 @@ module Mutations
           )
         end
 
-        user_app =
-          if field.present? && value.present?
-            AccountApplications::RekeyPersonApplication
-              .new(user: user)
-              .process(field: field, value: value)
-          else
-            user
-              .person_applications
-              .where(bank_client: user_app.bank_Client)
-              .order(:created_at)
-              .last
-          end
+        new_user_app =
+          aa.users.first.person_applications.create(bank_client: aa.bank_client)
+        PersonApplications::Submitter.new(person_application: new_user_app)
+          .process
 
-        partner_app =
-          user
-            .partner
-            .person_applications
-            .where(bank_client: user_app.bank_client)
-            .order(:created_at)
-            .last
+        new_partner_app =
+          aa.users.last.person_applications.create(bank_client: aa.bank_client)
+        PersonApplications::Submitter.new(person_application: new_user_app)
+          .process
 
-        unless partner_app
-          return(
-            resubmittal_failure(
-              error: 'partner_app',
-              message: 'could not be found'
-            )
-          )
-        end
-
-        resubmitter =
-          AccountApplications::Resubmit.new(
-            original_application: original_app,
-            new_user_app: user_app,
-            new_partner_app: partner_app
+        aa.archive!(by: current_admin)
+        app_submitter =
+          AccountApplications::Submitter.new(
+            user_application: new_user_app,
+            partner_application: new_partner_app
           )
 
-        new_app = resubmitter.process
+        new_app = app_submitter.process
 
         OpenStruct.new(account_application: new_app, errors: [])
       end
