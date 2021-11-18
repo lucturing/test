@@ -14,12 +14,12 @@ module Cards
     end
 
     def result
-      {
+      OpenStruct.new(
         limit_amount_in_cents: card_limit,
         velocity: velocity,
         utilization: utilization,
         remaining_velocity: remaining_velocity
-      }
+      )
     end
 
     def velocity_range

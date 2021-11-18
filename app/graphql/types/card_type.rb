@@ -24,5 +24,10 @@ module Types
     field :termination_reason, String, null: true
     field :tp_id, String, null: true
     field :user, Types::UserType, null: true
+    field :utilization,
+          Types::CardUtilizationType,
+          null: true,
+          description:
+            'Utilization details of the cards spend velocity vs its limiits'
   end
 end
