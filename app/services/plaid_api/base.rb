@@ -53,7 +53,7 @@ module PlaidApi
     end
 
     def accounts_api
-      client.accounts
+      client.accounts.balance
     end
 
     def liabilities_api
