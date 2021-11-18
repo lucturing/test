@@ -16,6 +16,7 @@
 #  index_product_test_assignments_on_product_test_id  (product_test_id)
 #
 class ProductTestAssignment < ApplicationRecord
+  delegate :name, :scope, :starts_on, :ends_on, to: :product_test
   belongs_to :product_test
   belongs_to :participant, polymorphic: true
   has_many :product_test_events
