@@ -38,9 +38,7 @@ describe Mutations::Admin::ResubmitAccountApplication do
   let(:token) { 'tkn_12345' }
   let(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-  let(:resolve) do
-    subject.resolve(id: user.id, field: 'ssn', value: '123456789')
-  end
+  let(:resolve) { subject.resolve(id: original_app.id) }
 
   describe '#resolve' do
     let(:faraday) { class_double('Faraday') }
@@ -68,40 +66,6 @@ describe Mutations::Admin::ResubmitAccountApplication do
       end
 
       context 'with valid args' do
-        it 'safely fails if the user cannot be found' do
-          expect(
-            subject.resolve(id: 1234, field: 'ssn', value: '123456789')
-          ).to eq OpenStruct.new(
-               account_application: nil,
-               errors: [
-                 path: %w[attributes user],
-                 message: 'could not be found'
-               ]
-             )
-        end
-
-        it 'safely fails if the original account_application cannot be found' do
-          original_app.update(user_ids: [1234, 5678])
-          expect(resolve).to eq OpenStruct.new(
-               account_application: nil,
-               errors: [
-                 path: %w[attributes previousAccountApplication],
-                 message: 'could not be found'
-               ]
-             )
-        end
-
-        it 'safely fails if the original partner person_application cannot be found' do
-          ppa.update(user: user)
-          expect(resolve).to eq OpenStruct.new(
-               account_application: nil,
-               errors: [
-                 path: %w[attributes partnerApp],
-                 message: 'could not be found'
-               ]
-             )
-        end
-
         it 'returns the newly resubmitted account_application' do
           expect(
             resolve.account_application.is_a?(AccountApplication)

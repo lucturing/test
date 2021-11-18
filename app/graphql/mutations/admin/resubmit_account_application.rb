@@ -31,21 +31,43 @@ module Mutations
         PersonApplications::Submitter.new(person_application: new_user_app)
           .process
 
+        unless new_user_app
+          return(
+            resubmittal_failure_(
+              error: 'new_user_app',
+              message: 'could not be created'
+            )
+          )
+        end
+
         new_partner_app =
           aa.users.last.person_applications.create(bank_client: aa.bank_client)
         PersonApplications::Submitter.new(person_application: new_user_app)
           .process
 
-        aa.archive!(by: current_admin)
+        unless new_partner_app
+          return(
+            resubmittal_failure_(
+              error: 'new_partner_app',
+              message: 'could not be created'
+            )
+          )
+        end
+
+        aa.archive(by: current_admin)
+
         app_submitter =
           AccountApplications::Submitter.new(
             user_application: new_user_app,
             partner_application: new_partner_app
           )
 
-        new_app = app_submitter.process
+        app_submitter.process
 
-        OpenStruct.new(account_application: new_app, errors: [])
+        OpenStruct.new(
+          account_application: app_submitter.account_application,
+          errors: []
+        )
       end
 
       def resubmittal_failure(error:, message:)
