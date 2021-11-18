@@ -9,45 +9,19 @@ describe Mutations::Admin::ResubmitAccountApplication do
     Relationship.create_couple(user: user, partner: partner)
   end
 
-  let!(:upa) do
-    create(
-      :person_application,
-      bank_client: 'fbo',
-      user: user,
-      external_id: '1234'
-    )
-  end
-  let!(:ppa) do
-    create(
-      :person_application,
-      bank_client: 'fbo',
-      user: partner,
-      external_id: '1235'
-    )
-  end
-
   let!(:original_app) do
     create(
       :account_application,
       bank_client: 'fbo',
-      user_ids: [user.id, partner.id],
-      person_application_ids: [ppa.id, upa.id]
+      user_ids: [user.id, partner.id]
     )
   end
 
-  let(:token) { 'tkn_12345' }
   let(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
   let(:resolve) { subject.resolve(id: original_app.id) }
 
   describe '#resolve' do
-    let(:faraday) { class_double('Faraday') }
-    before do
-      allow(faraday).to receive(:post).and_return(
-        double('first success', success?: true, body: { id: token }.to_json)
-      )
-      allow_any_instance_of(TokenId::Ssn).to receive(:api).and_return(faraday)
-    end
     context 'without an authenticated admin' do
       let(:ctx) { { current_admin: nil } }
 
@@ -74,7 +48,8 @@ describe Mutations::Admin::ResubmitAccountApplication do
 
         it 'archives the old account application' do
           expect(original_app.archived_at).to eq nil
-          resolve
+          r = resolve
+          binding.pry
           expect(original_app.reload.archived_at).to_not eq nil
         end
       end

@@ -17,6 +17,15 @@ module Mutations
 
         aa = AccountApplication.find_by(id: id)
 
+        unless aa.status != 'approved' && aa.account.nil?
+          return(
+            resubmittal_failure(
+              error: 'previous_application',
+              message: 'has status approved'
+            )
+          )
+        end
+
         unless aa
           return(
             resubmittal_failure(
@@ -31,21 +40,21 @@ module Mutations
         PersonApplications::Submitter.new(person_application: new_user_app)
           .process
 
-        unless new_user_app
+        unless new_user_app.reload.external_id
           return(
-            resubmittal_failure_(
+            resubmittal_failure(
               error: 'new_user_app',
-              message: 'could not be created'
+              message: new_user_app.errors
             )
           )
         end
 
         new_partner_app =
           aa.users.last.person_applications.create(bank_client: aa.bank_client)
-        PersonApplications::Submitter.new(person_application: new_user_app)
+        PersonApplications::Submitter.new(person_application: new_partner_app)
           .process
 
-        unless new_partner_app
+        unless new_partner_app.reload.external_id
           return(
             resubmittal_failure_(
               error: 'new_partner_app',
@@ -59,15 +68,23 @@ module Mutations
         app_submitter =
           AccountApplications::Submitter.new(
             user_application: new_user_app,
-            partner_application: new_partner_app
+            partner_application: new_partner_app,
+            skip_notifications: true
           )
 
         app_submitter.process
 
-        OpenStruct.new(
-          account_application: app_submitter.account_application,
-          errors: []
-        )
+        if app_submitter.account_application.tp_id.present?
+          OpenStruct.new(
+            account_application: app_submitter.account_application,
+            errors: []
+          )
+        else
+          resubmittal_failure(
+            error: 'new_account_application',
+            message: 'could not be processed '
+          )
+        end
       end
 
       def resubmittal_failure(error:, message:)
