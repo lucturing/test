@@ -4,13 +4,13 @@ module Mutations
       description 'Recreates a person application for the queried user, submits person applications for both users before resubmitting account application'
 
       argument :id, ID, required: true
-      argument :field, String, required: true
-      argument :value, String, required: true
+      argument :field, String, required: false
+      argument :value, String, required: false
 
       field :account_application, Types::AccountApplicationType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, field:, value:)
+      def resolve(id:, field: nil, value: nil)
         unless current_admin
           return(
             resubmittal_failure(error: 'admin', message: 'must be signed in')
@@ -37,9 +37,17 @@ module Mutations
         end
 
         user_app =
-          AccountApplications::RekeyPersonApplication
-            .new(user: user)
-            .process(field: field, value: value)
+          if field.present? && value.present?
+            AccountApplications::RekeyPersonApplication
+              .new(user: user)
+              .process(field: field, value: value)
+          else
+            user
+              .person_applications
+              .where(bank_client: user_app.bank_Client)
+              .order(:created_at)
+              .last
+          end
 
         partner_app =
           user
