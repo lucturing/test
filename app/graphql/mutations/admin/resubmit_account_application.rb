@@ -25,7 +25,7 @@ module Mutations
           )
         end
 
-        original_app = user.account_applications.last
+        original_app = user.account_applications.not_archived.last
 
         unless original_app
           return(
