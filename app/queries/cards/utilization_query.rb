@@ -27,7 +27,7 @@ module Cards
     end
 
     # sum of posted card transactions + sum of pendings (things currently under hold)
-    def true_velocity
+    def velocity
       card
         .account
         .trans
@@ -40,22 +40,22 @@ module Cards
     end
 
     def remaining_velocity
-      if true_velocity > 0
+      if velocity > 0
         # credit scenario - more refunds than debits
         card_limit
       else
         # debit scenario
-        remainder = card_limit - true_velocity.abs
+        remainder = card_limit - velocity.abs
       end
     end
 
     def utilization
-      if true_velocity > 0
+      if velocity > 0
         # credit scenario
         0
       else
         # debit scenario
-        true_velocity.abs.to_f / card_limit
+        velocity.abs.to_f / card_limit
       end
     end
   end
