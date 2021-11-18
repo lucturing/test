@@ -4,7 +4,7 @@ class ConvertExtendedTimestampToDatetime < ActiveRecord::Migration[6.1]
     add_index :trans, :bank_timestamp
 
     Tran.where.not(extended_timestamp: nil).find_each do |tx|
-      tx.update(bank_timestamp: DateTime.parse(extended_timestamp))
+      tx.update(bank_timestamp: DateTime.parse(tx.extended_timestamp))
     end
   end
 
