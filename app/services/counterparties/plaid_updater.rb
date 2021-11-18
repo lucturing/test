@@ -1,6 +1,8 @@
 module Counterparties
   class PlaidUpdater
-    SPECIAL_SNOWFLAKE_CAP_ONE_ID = 'ins_128026'
+    # https://plaid.com/docs/api/products/#accounts-balance-get-request-options-min-last-updated-datetime
+    # Capital One requires a "min_last_updated_datetime" field to complete balance requests.
+    SPECIAL_SNOWFLAKE_ID = 'ins_128026'
     attr_accessor :counterparty
 
     def initialize(counterparty:)
@@ -52,8 +54,7 @@ module Counterparties
             plaid_client.balances_api.get(
               token,
               options:
-                if counterparty.plaid_institution_id ==
-                     SPECIAL_SNOWFLAKE_CAP_ONE_ID
+                if counterparty.plaid_institution_id == SPECIAL_SNOWFLAKE_ID
                   { min_last_updated_datetime: 2.days.ago.iso8601 }
                 else
                   nil
@@ -67,6 +68,7 @@ module Counterparties
       }
     rescue *PlaidApi::Base::RESCUABLE => e
       if balances_supported && e&.error_code == 'PRODUCTS_NOT_SUPPORTED'
+        counterparty.update(balances_supported: false)
         safe_fetch(balances_supported: false)
       else
         response_for_plaid_exception(e)
