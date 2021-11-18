@@ -8,7 +8,7 @@ module Mutations
       field :account_application, Types::AccountApplicationType, null: true
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, field: nil, value: nil)
+      def resolve(id:)
         unless current_admin
           return(
             resubmittal_failure(error: 'admin', message: 'must be signed in')
