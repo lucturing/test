@@ -44,14 +44,23 @@ module Counterparties
       end
     end
 
-    def safe_fetch
+    def safe_fetch(balances_supported: true)
       {
-        response: plaid_client.accounts_api.get(token),
+        response:
+          if balances_supported
+            plaid_client.balances_api.get(token)
+          else
+            plaid_client.accounts_api.get(token)
+          end,
         retry: false,
         success: true
       }
     rescue *PlaidApi::Base::RESCUABLE => e
-      response_for_plaid_exception(e)
+      if balances_supported && e&.error_code == 'PRODUCTS_NOT_SUPPORTED'
+        safe_fetch(balances_supported: false)
+      else
+        response_for_plaid_exception(e)
+      end
     end
 
     def response_for_plaid_exception(e)
