@@ -37,14 +37,16 @@ module Mutations
 
         new_user_app =
           aa.users.first.person_applications.create(bank_client: aa.bank_client)
-        PersonApplications::Submitter.new(person_application: new_user_app)
-          .process
+        pas =
+          PersonApplications::Submitter.new(person_application: new_user_app)
+
+        pas.process
 
         unless new_user_app.reload.external_id
           return(
             resubmittal_failure(
               error: 'new_user_app',
-              message: new_user_app.errors
+              message: 'could not be created'
             )
           )
         end
@@ -53,10 +55,11 @@ module Mutations
           aa.users.last.person_applications.create(bank_client: aa.bank_client)
         PersonApplications::Submitter.new(person_application: new_partner_app)
           .process
+        binding.pry
 
         unless new_partner_app.reload.external_id
           return(
-            resubmittal_failure_(
+            resubmittal_failure(
               error: 'new_partner_app',
               message: 'could not be created'
             )
