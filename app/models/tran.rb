@@ -277,4 +277,9 @@ class Tran < ApplicationRecord
   def owner_avatar_url
     owner ? owner.profile&.avatar&.url(width: 60, height: 60) : nil
   end
+
+  def is_zeta_interest?
+    name == InternalAdjustment::TX_NAME ||
+      original_name == InternalAdjustment::TX_NAME
+  end
 end
