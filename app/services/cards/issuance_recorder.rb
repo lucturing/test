@@ -8,14 +8,16 @@ module Cards
                 :skip_notifications,
                 :card_issue_record,
                 :card_product,
-                :skip_auto_enqueue
+                :skip_auto_enqueue,
+                :override_active_check
 
     def initialize(
       user:,
       account:,
       skip_notifications: false,
       card_product: nil,
-      skip_auto_enqueue: false
+      skip_auto_enqueue: false,
+      override_active_check: false
     )
       @user = user
       @account = account
@@ -27,6 +29,7 @@ module Cards
         end
       @skip_notifications = skip_notifications
       @skip_auto_enqueue = skip_auto_enqueue
+      @override_active_check = override_active_check
       @errors = []
     end
 
@@ -73,25 +76,26 @@ module Cards
     end
 
     def issue_new_card
-      if !card_product || card_product.modality != 'virtual'
-        if Card
-             .where(
-               account_id: account.id,
-               user: user,
-               card_product: card_product
-             )
-             .not_canceled
-             .exists?
-          @errors << { user: 'Already has an active card for this account' }
-          return false
+      if card_product&.modality != 'virtual'
+        unless override_active_check
+          active_card =
+            Card.where(account: account, user: user, card_product: card_product)
+              .not_canceled
+          if active_card.exists?
+            @errors << { user: 'Already has an active card for this account' }
+            return false
+          end
         end
 
-        if CardIssueRecord.where(
-             account_id: account.id,
-             user: user,
-             created_at: REPLACEMENT_THROTTLE_MINUTES.minutes.ago..Time.current,
-             card_product: card_product
-           ).exists?
+        throttle_gate =
+          CardIssueRecord.where(
+            account_id: account.id,
+            user: user,
+            created_at: REPLACEMENT_THROTTLE_MINUTES.minutes.ago..Time.current,
+            card_product: card_product
+          ).exists?
+
+        if throttle_gate
           @errors << {
             user:
               "Too many cards issued for this user in the last #{
