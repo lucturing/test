@@ -1,5 +1,6 @@
 module Counterparties
   class PlaidUpdater
+    SPECIAL_SNOWFLAKE_CAP_ONE_ID = 'ins_128026'
     attr_accessor :counterparty
 
     def initialize(counterparty:)
@@ -48,7 +49,16 @@ module Counterparties
       {
         response:
           if balances_supported
-            plaid_client.balances_api.get(token)
+            plaid_client.balances_api.get(
+              token,
+              options:
+                if counterparty.plaid_institution_id ==
+                     SPECIAL_SNOWFLAKE_CAP_ONE_ID
+                  { min_last_updated_datetime: 2.days.ago.iso8601 }
+                else
+                  nil
+                end
+            )
           else
             plaid_client.accounts_api.get(token)
           end,
