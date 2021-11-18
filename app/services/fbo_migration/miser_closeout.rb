@@ -10,6 +10,7 @@ module FboMigration
     def self.closure_ready_accounts
       Account
         .miser
+        .not_demo
         .open
         .where(
           last_available_balance: 0,
