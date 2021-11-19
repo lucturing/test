@@ -1,23 +1,10 @@
 module Kyc
   module ManualReview
     class OutcomeMapper
-      PERSONAL_INFO =
-        'Driver’s License, state ID, passport, or birth certificate'.freeze
-
-      ADDRESS_ISSUE =
-        (
-          'Govt-Issued ID with your current address, bank or credit card ' +
-            'statement showing your name and current address, utility bill ' +
-            'showing your name and current address, or tax return showing your name and current address'
-        ).freeze
-
-      SSN_ISSUE =
-        (
-          'Govt-Issued ID AND one of the following: ' +
-            'Social security card, Permanent Resident card, or tax return'
-        ).freeze
-
-      UNKNOWN = 'Driver’s License, state ID, or passport'.freeze
+      PERSONAL_INFO = 'PERSONAL_INFO'
+      ADDRESS_ISSUE = 'ADDRESS_ISSUE'
+      SSN_ISSUE = 'SSN_ISSUE'
+      UNKNOWN = 'UNKNOWN'
 
       MAPPING =
         Hash
@@ -44,6 +31,27 @@ module Kyc
       end
 
       def human_readable
+        case reasons.sort
+        when [ADDRESS_ISSUE]
+          'Address copy'
+        when [PERSONAL_INFO]
+          'Personal info copy'
+        when [SSN_ISSUE]
+          'SSN copy'
+        when [ADDRESS_ISSUE, PERSONAL_INFO]
+          'Address & PI copy'
+        when [ADDRESS_ISSUE, SSN_ISSUE]
+          'Address & SSN copy'
+        when [PERSONAL_INFO, SSN_ISSUE]
+          'PI & SSN copy'
+        when [ADDRESS_ISSUE, PERSONAL_INFO, SSN_ISSUE]
+          'Address, PI, & SSN copy'
+        else
+          'nuffin?'
+        end
+      end
+
+      def reasons
         codes
           .map { |c| MAPPING[c] }
           .uniq
@@ -51,6 +59,7 @@ module Kyc
             # Do not include "unknown" reqs if other reqs are present
             raw_mapping.delete UNKNOWN if raw_mapping.length > 1
           end
+          .presence || [UNKNOWN]
       end
     end
   end

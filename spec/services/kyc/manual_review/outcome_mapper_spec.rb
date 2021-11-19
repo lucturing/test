@@ -7,31 +7,21 @@ RSpec.describe Kyc::ManualReview::OutcomeMapper do
     context 'fraud risk' do
       let(:codes) { ['Name Not Verified', 'Fraud Risk'] }
       it 'spits out the right requirements' do
-        expect(result).to eq(
-          ['Driver’s License, state ID, passport, or birth certificate']
-        )
+        expect(result).to eq('Personal info copy')
       end
     end
 
     context 'address issue' do
       let(:codes) { ['Address Not Verified'] }
       it 'spits out the right requirements' do
-        expect(result).to eq(
-          [
-            'Govt-Issued ID with your current address, bank or credit card statement showing your name and current address, utility bill showing your name and current address, or tax return showing your name and current address'
-          ]
-        )
+        expect(result).to eq('Address copy')
       end
     end
 
     context 'SSN issue' do
       let(:codes) { ['SSN Miskey'] }
       it 'spits out the right requirements' do
-        expect(result).to eq(
-          [
-            'Govt-Issued ID AND one of the following: Social security card, Permanent Resident card, or tax return'
-          ]
-        )
+        expect(result).to eq('SSN copy')
       end
     end
 
@@ -39,7 +29,15 @@ RSpec.describe Kyc::ManualReview::OutcomeMapper do
       let(:codes) { ['Cat owner'] }
 
       it 'spits out the right requirements' do
-        expect(result).to eq(['Driver’s License, state ID, or passport'])
+        expect(result).to eq('nuffin?')
+      end
+    end
+
+    context 'no issue codes' do
+      let(:codes) { [] }
+
+      it 'spits out the right requirements' do
+        expect(result).to eq('nuffin?')
       end
     end
 
@@ -49,11 +47,7 @@ RSpec.describe Kyc::ManualReview::OutcomeMapper do
       end
 
       it 'spits out the right requirements' do
-        expect(result).to contain_exactly(
-          'Driver’s License, state ID, passport, or birth certificate',
-          'Govt-Issued ID with your current address, bank or credit card statement showing your name and current address, utility bill showing your name and current address, or tax return showing your name and current address',
-          'Govt-Issued ID AND one of the following: Social security card, Permanent Resident card, or tax return'
-        )
+        expect(result).to eq('Address, PI, & SSN copy')
       end
     end
 
@@ -69,11 +63,7 @@ RSpec.describe Kyc::ManualReview::OutcomeMapper do
       end
 
       it 'does not include unknown reqs' do
-        expect(result).to contain_exactly(
-          'Driver’s License, state ID, passport, or birth certificate',
-          'Govt-Issued ID with your current address, bank or credit card statement showing your name and current address, utility bill showing your name and current address, or tax return showing your name and current address',
-          'Govt-Issued ID AND one of the following: Social security card, Permanent Resident card, or tax return'
-        )
+        expect(result).to eq('Address, PI, & SSN copy')
       end
     end
   end
