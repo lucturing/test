@@ -84,13 +84,13 @@ module Counterparties
         return { response: { 'accounts' => [] }, retry: true, success: false }
       elsif error.plaid_server_error?
         SlackNotifier.send(
-          "Plaid API Error for #{account&.institution&.name} for account #{
-            account&.id
+          "Plaid API Error for #{counterparty&.pfm_institution&.name} for Counterparty #{
+            counterparty&.id
           } in PlaidAdapter::Account"
         )
       elsif error.institution_offline?
         SlackNotifier.send(
-          "Institution Offline - #{account&.institution&.name}"
+          "Institution Offline - #{counterparty&.pfm_institution&.name}"
         )
       elsif error.item_removed?
         counterparty.flag_unlinked if counterparty.linked?
