@@ -1368,7 +1368,6 @@ ActiveRecord::Schema.define(version: 2021_11_18_232826) do
     t.string "bank_client", default: "miser", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.boolean "awaiting_documentation", default: false
     t.index ["external_id"], name: "index_person_applications_on_external_id"
     t.index ["user_id"], name: "index_person_applications_on_user_id"
   end
