@@ -55,7 +55,6 @@ module Mutations
           aa.users.last.person_applications.create(bank_client: aa.bank_client)
         PersonApplications::Submitter.new(person_application: new_partner_app)
           .process
-        binding.pry
 
         unless new_partner_app.reload.external_id
           return(
