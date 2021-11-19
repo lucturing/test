@@ -65,13 +65,30 @@ module Mutations
           )
         end
 
+        # an account application can only be resubmitted 1 time - this stops 2 admins trying,
+        # and stops an error that causes client retries. Its important b/c the AA::Submitter
+        # is going to override the ikey so TP doesnt ignore us, so we need to keep it idempotent
+        ikey_slug = "admin_resubmit_account_application-#{aa.id}"
+        ikey =
+          begin
+            IdempotencyKey.create(key: ikey_slug, location: self.class.name)
+          rescue ActiveRecord::RecordNotUnique
+            return(
+              resubmittal_failure(
+                error: 'new_account_application',
+                message: 'could not be processed '
+              )
+            )
+          end
+
         aa.archive(by: current_admin)
 
         app_submitter =
           AccountApplications::Submitter.new(
             user_application: new_user_app,
             partner_application: new_partner_app,
-            skip_notifications: true
+            skip_notifications: true,
+            override_ikey: true
           )
 
         app_submitter.process
