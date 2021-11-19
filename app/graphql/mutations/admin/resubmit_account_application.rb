@@ -17,7 +17,7 @@ module Mutations
 
         aa = AccountApplication.find_by(id: id)
 
-        unless aa.status != 'approved' && aa.account.nil?
+        unless aa&.status != 'approved' && aa&.account.nil?
           return(
             resubmittal_failure(
               error: 'previous_application',
