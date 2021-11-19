@@ -101,6 +101,11 @@ module Transactions
           body: tx.bill_payment.memo,
           creator: tx.bill_payment.creator
         )
+      elsif tx&.transfer&.notes.present?
+        tx.notes.find_or_create_by(
+          body: tx.transfer.notes,
+          creator: tx.transfer.creator
+        )
       end
     end
 
