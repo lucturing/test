@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_11_16_145546) do
+ActiveRecord::Schema.define(version: 2021_11_18_225124) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1780,8 +1780,10 @@ ActiveRecord::Schema.define(version: 2021_11_16_145546) do
     t.bigint "owner_id"
     t.string "recurring_transfer_frequency"
     t.datetime "clearance_processed_at"
+    t.datetime "bank_timestamp"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
+    t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["card_event_id"], name: "index_trans_on_card_event_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
@@ -2042,4 +2044,106 @@ ActiveRecord::Schema.define(version: 2021_11_16_145546) do
   add_foreign_key "team_memberships", "teams"
   add_foreign_key "team_memberships", "users"
   add_foreign_key "teams", "users", column: "creator_id"
+
+  create_view "onboarding_to_funding_reports", sql_definition: <<-SQL
+      SELECT (((u.created_at AT TIME ZONE 'UTC'::text) AT TIME ZONE 'EST'::text))::timestamp(6) without time zone AS created_at,
+      u.id AS user_id,
+      (count(app.id) > 0) AS account_app_exists,
+      (count(app.id) FILTER (WHERE ((app.status)::text = 'approved'::text)) > 0) AS app_approved,
+      count(a.id) FILTER (WHERE (a.closed_at IS NOT NULL)) AS account_closed_count,
+      (count(a.id) FILTER (WHERE (a.initially_funded_at IS NOT NULL)) > 0) AS account_funded,
+      min(a.first_transfer_scheduled_at) AS first_transfer_scheduled_at,
+      sum(a.last_available_balance) AS account_balances
+     FROM ((((users u
+       LEFT JOIN team_memberships tm ON ((tm.user_id = u.id)))
+       LEFT JOIN teams t ON ((tm.team_id = t.id)))
+       LEFT JOIN account_applications app ON ((app.user_ids @> ARRAY[(u.id)::text])))
+       LEFT JOIN accounts a ON ((a.id = app.account_id)))
+    WHERE (((u.user_type)::text = 'primary'::text) AND (app.archived_at IS NULL))
+    GROUP BY u.id;
+  SQL
+  create_view "daily_application_metrics", sql_definition: <<-SQL
+      WITH raw_numbers AS (
+           SELECT (u_data.created_at)::date AS "Application Started",
+              count(u_data.user_id) AS "App Starts",
+              count(u_data.user_id) FILTER (WHERE (u_data.account_app_exists IS TRUE)) AS "App Submits",
+              count(u_data.user_id) FILTER (WHERE (u_data.app_approved IS TRUE)) AS "Account opens",
+              sum(u_data.account_closed_count) AS "Accounts closed",
+              count(u_data.user_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at IS NOT NULL) OR u_data.account_funded)) AS "Initiated Funding",
+              count(u_data.user_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at - u_data.created_at) < 'P2D'::interval)) AS "24 hour Initiated Funding",
+              count(u_data.user_id) FILTER (WHERE (u_data.account_funded IS TRUE)) AS "Funded"
+             FROM onboarding_to_funding_reports u_data
+            GROUP BY ((u_data.created_at)::date)
+          )
+   SELECT raw_numbers."Application Started",
+      raw_numbers."App Starts",
+      raw_numbers."App Submits",
+      raw_numbers."Account opens",
+      raw_numbers."Accounts closed",
+      raw_numbers."Initiated Funding",
+      raw_numbers."24 hour Initiated Funding",
+      raw_numbers."Funded",
+      ((raw_numbers."App Submits")::double precision / (raw_numbers."App Starts")::double precision) AS "Registration %",
+          CASE
+              WHEN (raw_numbers."App Submits" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."Account opens")::double precision / (raw_numbers."App Submits")::double precision)
+          END AS "Approval %",
+          CASE
+              WHEN (raw_numbers."Account opens" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."Funded")::double precision / (raw_numbers."Account opens")::double precision)
+          END AS "Funded %",
+          CASE
+              WHEN (raw_numbers."Account opens" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."Initiated Funding")::double precision / (raw_numbers."Account opens")::double precision)
+          END AS "Initiated Fund %",
+          CASE
+              WHEN (raw_numbers."Account opens" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."24 hour Initiated Funding")::double precision / (raw_numbers."Account opens")::double precision)
+          END AS "24 Hours Initiated Fund %",
+      ((raw_numbers."Account opens")::double precision / (raw_numbers."App Starts")::double precision) AS "Start to approved conversion %"
+     FROM raw_numbers
+    ORDER BY raw_numbers."Application Started" DESC;
+  SQL
+  create_view "hourly_application_metrics", sql_definition: <<-SQL
+      WITH raw_numbers AS (
+           SELECT date_trunc('hour'::text, u_data.created_at) AS "Application Started",
+              count(u_data.user_id) AS "App Starts",
+              count(u_data.user_id) FILTER (WHERE (u_data.account_app_exists IS TRUE)) AS "App Submits",
+              count(u_data.user_id) FILTER (WHERE (u_data.app_approved IS TRUE)) AS "Account opens",
+              sum(u_data.account_closed_count) AS "Accounts closed",
+              count(u_data.user_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at IS NOT NULL) OR u_data.account_funded)) AS "Initiated Funding",
+              count(u_data.user_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at - u_data.created_at) < 'P2D'::interval)) AS "24 hour Initiated Funding",
+              count(u_data.user_id) FILTER (WHERE (u_data.account_funded IS TRUE)) AS "Funded"
+             FROM onboarding_to_funding_reports u_data
+            GROUP BY (date_trunc('hour'::text, u_data.created_at))
+          )
+   SELECT raw_numbers."Application Started",
+      raw_numbers."App Starts",
+      raw_numbers."App Submits",
+      raw_numbers."Account opens",
+      raw_numbers."Accounts closed",
+      raw_numbers."Initiated Funding",
+      raw_numbers."24 hour Initiated Funding",
+      raw_numbers."Funded",
+      ((raw_numbers."App Submits")::double precision / (raw_numbers."App Starts")::double precision) AS "Registration %",
+          CASE
+              WHEN (raw_numbers."App Submits" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."Account opens")::double precision / (raw_numbers."App Submits")::double precision)
+          END AS "Approval %",
+          CASE
+              WHEN (raw_numbers."Account opens" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."Funded")::double precision / (raw_numbers."Account opens")::double precision)
+          END AS "Funded %",
+          CASE
+              WHEN (raw_numbers."Account opens" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."Initiated Funding")::double precision / (raw_numbers."Account opens")::double precision)
+          END AS "Initiated Fund %",
+          CASE
+              WHEN (raw_numbers."Account opens" = 0) THEN (0)::double precision
+              ELSE ((raw_numbers."24 hour Initiated Funding")::double precision / (raw_numbers."Account opens")::double precision)
+          END AS "24 Hours Initiated Fund %",
+      ((raw_numbers."Account opens")::double precision / (raw_numbers."App Starts")::double precision) AS "Start to approved conversion %"
+     FROM raw_numbers
+    ORDER BY raw_numbers."Application Started" DESC;
+  SQL
 end

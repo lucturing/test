@@ -1,10 +1,23 @@
 module FboMigration
   class MiserCloseout
+    def self.excluded_account_ids
+      User
+        .where(id: UserStatus::EXCLUDED_USER_IDS)
+        .map { |u| u.accounts.miser.first.id }
+        .uniq
+    end
+
     def self.closure_ready_accounts
       Account
         .miser
+        .not_demo
         .open
-        .where(last_available_balance: 0, possible_close_date: nil)
+        .where(
+          last_available_balance: 0,
+          last_current_balance: 0,
+          possible_close_date: nil
+        )
+        .where.not(id: excluded_account_ids)
         .select do |a|
           CheckDeposit.for_account_on_hold(account: a).empty? &&
             Transfer

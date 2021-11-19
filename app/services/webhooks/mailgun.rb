@@ -18,6 +18,10 @@ module Webhooks
       @content ||= data['stripped-text'] || data['stripped-html']
     end
 
+    def context
+      data.from.include?('treasuryprime') ? 'tp' : 'lcb'
+    end
+
     def process
       convo ? handle_convo_email : handle_orphan_email
       @log.update(archived_at: Time.now.utc) if is_autoresponder?
@@ -42,16 +46,19 @@ module Webhooks
         subject: data.subject,
         content: content,
         direction: 'inbound',
-        context: data.from.include?('treasuryprime') ? 'tp' : 'lcb'
+        context: context
       }
     end
 
     def handle_convo_email
+      root_email =
+        convo.cx_emails.where(context: context).order(:created_at).first
+
       @log =
         CxEmail.create(
           base_create_params.merge(
             conversation_id: convo.id,
-            root_email_id: convo.first_email&.id
+            root_email_id: convo.first_email(email: root_email)
           )
         )
       @log.notify_zeta_of_convo_update

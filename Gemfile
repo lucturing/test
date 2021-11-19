@@ -51,6 +51,7 @@ gem 'will_paginate'
 gem 'redis-mutex'
 gem 'store_base_sti_class'
 gem 'mock_redis'
+gem 'scenic'
 
 group :development, :test do
   gem 'annotate'

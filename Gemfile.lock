@@ -383,6 +383,9 @@ GEM
       sprockets (> 3.0)
       sprockets-rails
       tilt
+    scenic (1.5.4)
+      activerecord (>= 4.0.0)
+      railties (>= 4.0.0)
     sentry-raven (3.0.0)
       faraday (>= 1.0)
     shellany (0.0.1)
@@ -515,6 +518,7 @@ DEPENDENCIES
   rubocop
   rubocop-rspec
   sass-rails
+  scenic
   sentry-raven
   shoulda-matchers
   sidekiq

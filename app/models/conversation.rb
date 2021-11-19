@@ -104,7 +104,13 @@ class Conversation < ApplicationRecord
       .join("\n\n")
   end
 
-  def first_email
-    @first_email ||= cx_emails.order(:created_at).first
+  def first_email(email: nil)
+    @first_email ||=
+      if email
+        cx_emails.where(to: email) ||
+          cx_emails.where(from: email).order(:created_at).first
+      else
+        cx_emails.order(:created_at).first
+      end
   end
 end

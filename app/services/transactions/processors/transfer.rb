@@ -22,7 +22,7 @@ module Transactions
         Fraud::SubmitTransactionJob.perform_later(transaction_id: tx.id)
 
         tx.update(
-          category: tx.category_editor_id.present? ? tx.category : category,
+          category: usable_category,
           original_category: tx.category.name,
           name: tx.name_editor_id.present? ? tx.name : name,
           original_name: tx.name,
@@ -30,6 +30,16 @@ module Transactions
           original_description: tx.description,
           recurring_transfer_frequency: recurring_transfer_frequency
         )
+      end
+
+      def usable_category
+        return tx.category if tx.category_editor_id
+        if tx.is_zeta_interest?
+          tx.account.users.first.categories.find_by(name: 'other income') ||
+            category
+        else
+          category
+        end
       end
 
       def name

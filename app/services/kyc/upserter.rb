@@ -1,10 +1,9 @@
 module Kyc
   class Upserter
-    attr_reader :from, :to
+    attr_reader :from
 
-    def initialize(from:, to: Time.current)
+    def initialize(from:)
       @from = from
-      @to = to
     end
 
     def process
@@ -18,7 +17,7 @@ module Kyc
         Vault::Client
           .new(context: Vault::Client::TP_FBO_KEY)
           .kyc_api
-          .all(from: from, to: to)
+          .all(from: from)
     end
 
     def deep_redact(value)
