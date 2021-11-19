@@ -85,19 +85,15 @@ module Mutations
         end
 
         if status.present?
-          last_status =
-            (
+          last_status_recorded_at =
               conversation
                 .status_change_logs
-                .order(:created_at)
-                .last
-                &.created_at || conversation.created_at
-            ).to_i
+                .maximum(:created_at) || conversation.created_at
 
           StatusChangeLog.create(
             current_status: status,
             previous_status: conversation.status,
-            previous_status_duration: Time.current.to_i - last_status,
+            previous_status_duration: (Time.current - last_status_recorded_at).round,
             conversation_id: conversation.id
           )
 
