@@ -8,7 +8,7 @@ module PlaidApi
 
     def limited?
       error&.error_code.to_s.in?(
-        %w[TRANSACTIONS_LIMIT ACCOUNTS_LIMIT WEBHOOK_UPDATE_LIMIT]
+        %w[TRANSACTIONS_LIMIT ACCOUNTS_LIMIT WEBHOOK_UPDATE_LIMIT BALANCE_LIMIT]
       )
     end
 
