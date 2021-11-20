@@ -86,11 +86,13 @@ module Counterparties
         SlackNotifier.send(
           "Plaid API Error for #{counterparty&.pfm_institution&.name} for Counterparty #{
             counterparty&.id
-          } in PlaidAdapter::Account"
+          } in PlaidAdapter::Account",
+          eng: true
         )
       elsif error.institution_offline?
         SlackNotifier.send(
-          "Institution Offline - #{counterparty&.pfm_institution&.name}"
+          "Institution Offline - #{counterparty&.pfm_institution&.name}",
+          eng: true
         )
       elsif error.item_removed?
         counterparty.flag_unlinked if counterparty.linked?
