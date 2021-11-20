@@ -20,7 +20,7 @@
 #  external_card_id         :string           not null
 #  external_id              :string           not null
 #  external_org_id          :string
-#  merchant_id              :bigint           not null
+#  merchant_id              :integer
 #  trace_id                 :string
 #
 # Indexes

@@ -10,10 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_11_18_232826) do
+ActiveRecord::Schema.define(version: 2021_11_20_132518) do
 
   # These are extensions that must be enabled in order to support this database
-  enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
   enable_extension "uuid-ossp"
@@ -532,7 +531,7 @@ ActiveRecord::Schema.define(version: 2021_11_18_232826) do
   end
 
   create_table "card_events", force: :cascade do |t|
-    t.bigint "merchant_id", null: false
+    t.integer "merchant_id"
     t.string "external_id", null: false
     t.string "trace_id"
     t.string "external_card_id", null: false
@@ -1422,6 +1421,46 @@ ActiveRecord::Schema.define(version: 2021_11_18_232826) do
     t.index ["resolved_at"], name: "index_prediction_items_on_resolved_at"
     t.index ["source_type", "source_id"], name: "index_prediction_items_on_source_type_and_source_id", unique: true
     t.index ["status"], name: "index_prediction_items_on_status"
+  end
+
+  create_table "product_test_assignments", force: :cascade do |t|
+    t.string "participant_type", null: false
+    t.bigint "participant_id", null: false
+    t.bigint "product_test_id", null: false
+    t.string "variant", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["participant_type", "participant_id"], name: "index_product_test_assignments_on_participant"
+    t.index ["product_test_id", "participant_type", "participant_id"], name: "index_product_test_assignments_on_participant_and_test", unique: true
+    t.index ["product_test_id"], name: "index_product_test_assignments_on_product_test_id"
+  end
+
+  create_table "product_test_events", force: :cascade do |t|
+    t.bigint "product_test_id", null: false
+    t.bigint "product_test_assignment_id"
+    t.string "variant", null: false
+    t.string "event", null: false
+    t.jsonb "data", default: {}
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "participant_type"
+    t.bigint "participant_id"
+    t.index ["participant_type", "participant_id"], name: "index_product_test_events_on_participant"
+    t.index ["product_test_assignment_id"], name: "index_product_test_events_on_product_test_assignment_id"
+    t.index ["product_test_id"], name: "index_product_test_events_on_product_test_id"
+  end
+
+  create_table "product_tests", force: :cascade do |t|
+    t.string "assignment_method"
+    t.date "starts_on"
+    t.date "ends_on"
+    t.string "name"
+    t.string "description"
+    t.text "variants", default: [], array: true
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "scope", null: false
+    t.index ["name"], name: "index_product_tests_on_name", unique: true
   end
 
   create_table "profiles", force: :cascade do |t|
