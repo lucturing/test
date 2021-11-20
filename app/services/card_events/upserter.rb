@@ -48,7 +48,7 @@ module CardEvents
 
     def merchant
       mdata = OpenStruct.new(data.merchant)
-      return nill unless mdata['name']
+      return nil unless mdata['name']
       @merchant ||=
         Merchants::Upserter.new(
           name: mdata['name'],
