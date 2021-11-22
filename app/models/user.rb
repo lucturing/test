@@ -588,22 +588,31 @@ class User < ApplicationRecord
     accounts.order(:created_at).first&.created_at&.to_date
   end
 
+  def special_event_cache(evt)
+    @special_event_cache ||=
+      if evt.present?
+        Caching::SimpleValue.new(
+          cache_key_for_special_event(evt),
+          expire_in: 24.hours
+        )
+      else
+        nil
+      end
+  end
+
   def cache_key_for_special_event(evt)
     "user-#{id}-special-event-#{evt}"
   end
 
   def set_seen_special_event(evt)
-    return unless evt&.present?
-    Rails.cache.write(
-      cache_key_for_special_event(evt),
-      true,
-      expires_in: 24.hours
-    )
+    return unless evt.present?
+
+    special_event_cache(evt).set(true)
   end
 
   def showable_special_event
     return nil unless current_special_event
-    if Rails.cache.fetch(cache_key_for_special_event(current_special_event))
+    if special_event_cache(current_special_event).value.present?
       nil
     else
       current_special_event
@@ -611,17 +620,16 @@ class User < ApplicationRecord
   end
 
   def current_special_event
-    @current_special_event ||=
-      if profile.date_of_birth&.change(year: Date.current.year) == Date.current
-        'birthday'
-      elsif profile.anniversary&.change(year: Date.current.year) == Date.current
-        'anniversary'
-      elsif Date.current.month == 2 && Date.current.day == 14
-        'valentines_day'
-      elsif Date.current.month == 1 && Date.current.day == 1
-        'new_years_day'
-      else
-        nil
-      end
+    if profile.date_of_birth&.change(year: Date.current.year) == Date.current
+      'birthday'
+    elsif profile.anniversary&.change(year: Date.current.year) == Date.current
+      'anniversary'
+    elsif Date.current.month == 2 && Date.current.day == 14
+      'valentines_day'
+    elsif Date.current.month == 1 && Date.current.day == 1
+      'new_years_day'
+    else
+      nil
+    end
   end
 end

@@ -10,6 +10,10 @@ module Caching
       cache.read
     end
 
+    def set(val)
+      cache.write(val, expire_in: expire_in)
+    end
+
     def fetch(&blk)
       cache.fetch(expire_in: expire_in) { blk.call }
     end

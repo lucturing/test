@@ -534,4 +534,31 @@ RSpec.describe User, type: :model do
       )
     end
   end
+
+  describe '#showable_special_event' do
+    let(:user) { create :user }
+
+    context 'birthday' do
+      before do
+        user.profile.update!(
+          date_of_birth:
+            Date.parse("1986-#{Date.current.month}-#{Date.current.day}")
+        )
+      end
+
+      context 'user has not seen event' do
+        it 'returns the birthday event' do
+          expect(user.showable_special_event).to eq 'birthday'
+        end
+      end
+
+      context 'user has seen event' do
+        before { user.set_seen_special_event('birthday') }
+
+        it 'returns nothing' do
+          expect(user.showable_special_event).to be nil
+        end
+      end
+    end
+  end
 end
