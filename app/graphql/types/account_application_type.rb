@@ -4,6 +4,7 @@ module Types
 
     field :id, ID, null: true
     field :account_id, ID, null: true
+    field :bank_client, String, null: true
     field :created_at, GraphQL::Types::ISO8601Date, null: true
     field :kyc_status, String, null: true
     def kyc_status
@@ -21,7 +22,9 @@ module Types
          )
         @object.status
       else
-        if Vault::Client.new(context: @object.bank_client).health_check_api
+        if Vault::Client
+             .new(context: @object.bank_client)
+             .health_check_api
              .online?
           @object.status
         else

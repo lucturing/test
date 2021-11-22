@@ -4,6 +4,7 @@
 #
 #  id                            :bigint           not null, primary key
 #  account_type                  :string           not null
+#  balances_supported            :boolean
 #  bank_city                     :string
 #  bank_name                     :string
 #  bank_postal_code              :string

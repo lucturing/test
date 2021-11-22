@@ -10,6 +10,7 @@ module Mutations
       argument :city, String, required: false
       argument :state, String, required: false
       argument :zipcode, String, required: false
+      argument :ssn, String, required: false
 
       # Mailing Address
       argument :mailing_city, String, required: false
@@ -106,6 +107,13 @@ module Mutations
         end
         if args[:mailing_zipcode].present?
           to_update[:mailing_zipcode] = args[:mailing_zipcode]
+        end
+
+        if args[:ssn].present?
+          ssn = args[:ssn]
+          token_id = TokenId::Ssn.tokenize(ssn).id
+          to_update[:ssn_token] = token_id
+          to_update[:ssn_last_4] = ssn.to_s.last(4)
         end
 
         if to_update.keys.size > 0 && profile.update(to_update)

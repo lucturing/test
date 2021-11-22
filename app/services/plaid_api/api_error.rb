@@ -6,30 +6,46 @@ module PlaidApi
       @error = error
     end
 
+    def error_code
+      @error_code ||= error&.error_code.to_s
+    end
+
     def limited?
-      error&.error_code.to_s.in?(
-        %w[TRANSACTIONS_LIMIT ACCOUNTS_LIMIT WEBHOOK_UPDATE_LIMIT]
+      error_code.in?(
+        %w[TRANSACTIONS_LIMIT ACCOUNTS_LIMIT WEBHOOK_UPDATE_LIMIT BALANCE_LIMIT]
       )
     end
 
     def invalid_id?
-      error&.error_code.to_s == 'INVALID_ACCOUNT_ID'
+      error_code == 'INVALID_ACCOUNT_ID'
     end
 
     def not_ready?
-      error&.error_code.to_s == 'PRODUCT_NOT_READY'
+      error_code == 'PRODUCT_NOT_READY'
     end
 
     def plaid_server_error?
-      error&.error_code.to_s == 'INTERNAL_SERVER_ERROR'
+      error_code == 'INTERNAL_SERVER_ERROR'
     end
 
     def institution_offline?
-      error&.error_code.to_s == 'INSTITUTION_NOT_RESPONDING'
+      error_code == 'INSTITUTION_NOT_RESPONDING'
+    end
+
+    def product_not_supported?
+      error_code == 'PRODUCTS_NOT_SUPPORTED'
+    end
+
+    def product_access_not_granted?
+      error_code == 'ACCESS_NOT_GRANTED'
+    end
+
+    def institution_no_longer_supported?
+      error_code == 'INSTITUTION_NO_LONGER_SUPPORTED'
     end
 
     def item_removed?
-      error&.error_code.to_s == 'ITEM_NOT_FOUND'
+      error_code == 'ITEM_NOT_FOUND'
     end
   end
 end

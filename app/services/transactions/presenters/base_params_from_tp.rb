@@ -11,7 +11,16 @@ module Transactions
           else
             d.type == 'hold' ? 'card' : d.type || 'purchase'
           end
-
+        bank_timestamp =
+          if d.extended_timestamp
+            begin
+              DateTime.parse(d.extended_timestamp)
+            rescue StandardError
+              nil
+            end
+          else
+            nil
+          end
         @base_params = {
           account_balance_in_cents: (BigDecimal(d.balance) * 100).to_i,
           amount_in_cents: (BigDecimal(d.amount) * 100).to_i,
@@ -34,6 +43,7 @@ module Transactions
           type_source: d.type_source,
           external_trace_id: d.trace_id,
           extended_timestamp: d.extended_timestamp,
+          bank_timestamp: bank_timestamp,
           related_transfer_ids: d.related_transfer_ids || []
         }
       end

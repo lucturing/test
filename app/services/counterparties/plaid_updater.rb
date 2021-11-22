@@ -1,5 +1,8 @@
 module Counterparties
   class PlaidUpdater
+    # https://plaid.com/docs/api/products/#accounts-balance-get-request-options-min-last-updated-datetime
+    # Capital One requires a "min_last_updated_datetime" field to complete balance requests.
+    SPECIAL_SNOWFLAKE_ID = 'ins_128026'
     attr_accessor :counterparty
 
     def initialize(counterparty:)
@@ -44,32 +47,58 @@ module Counterparties
       end
     end
 
-    def safe_fetch
+    def safe_fetch(balances_supported: true)
       {
-        response: plaid_client.accounts_api.get(token),
+        response:
+          if balances_supported
+            plaid_client.balances_api.get(
+              token,
+              options:
+                if counterparty.plaid_institution_id == SPECIAL_SNOWFLAKE_ID
+                  { min_last_updated_datetime: 2.days.ago.iso8601 }
+                else
+                  nil
+                end
+            )
+          else
+            plaid_client.accounts_api.get(token)
+          end,
         retry: false,
         success: true
       }
     rescue *PlaidApi::Base::RESCUABLE => e
-      response_for_plaid_exception(e)
-    end
-
-    def response_for_plaid_exception(e)
       error = PlaidApi::ApiError.new(error: e)
 
-      if plaid_client.unlink_error_codes.include?(e&.error_code.to_s)
+      # if we see any of these errors, fall back to Account product rather than Balances
+      if balances_supported &&
+           (
+             error.product_not_supported? ||
+               error.product_access_not_granted? ||
+               error.institution_no_longer_supported?
+           )
+        counterparty.update(balances_supported: false)
+        safe_fetch(balances_supported: false)
+      else
+        response_for_plaid_exception(error)
+      end
+    end
+
+    def response_for_plaid_exception(error)
+      if plaid_client.unlink_error_codes.include?(error.error_code)
         counterparty.flag_unlinked if counterparty.linked?
       elsif error.not_ready? || error.limited?
         return { response: { 'accounts' => [] }, retry: true, success: false }
       elsif error.plaid_server_error?
         SlackNotifier.send(
-          "Plaid API Error for #{account&.institution&.name} for account #{
-            account&.id
-          } in PlaidAdapter::Account"
+          "Plaid API Error for #{counterparty&.pfm_institution&.name} for Counterparty #{
+            counterparty&.id
+          } in PlaidAdapter::Account",
+          eng: true
         )
       elsif error.institution_offline?
         SlackNotifier.send(
-          "Institution Offline - #{account&.institution&.name}"
+          "Institution Offline - #{counterparty&.pfm_institution&.name}",
+          eng: true
         )
       elsif error.item_removed?
         counterparty.flag_unlinked if counterparty.linked?

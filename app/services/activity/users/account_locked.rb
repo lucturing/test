@@ -14,10 +14,11 @@ module Activity
 
       def notify_user
         existing_locked_convo =
-          account
-            .users
-            .joins(:conversations)
-            .find_by(conversations: { code: Conversation::LOCKED_CODE })
+          Conversation
+            .joins(:users)
+            .where(users: account.users)
+            .where.not(status: :locked)
+            .find_by(code: Conversation::LOCKED_CODE)
 
         msg =
           "Hi #{user.first_name} and #{

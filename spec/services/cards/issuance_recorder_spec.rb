@@ -183,7 +183,7 @@ RSpec.describe Cards::IssuanceRecorder do
 
   describe '#issue_new_card' do
     context 'physical cards' do
-      let(:account) { create(:account, :miser) }
+      let(:account) { create(:account) }
 
       it 'records an error if the user doesnt have an owner id and notifies slack' do
         account.account_ownerships.update_all(tp_owner_id: nil)
@@ -198,7 +198,13 @@ RSpec.describe Cards::IssuanceRecorder do
       end
 
       it 'records errors if the user already has an active card for this account' do
-        create(:card, user: user, account: account, status: 'active')
+        create(
+          :card,
+          user: user,
+          account: account,
+          status: 'active',
+          card_product: phy_card_product
+        )
         expect(subject.issue_new_card).to eq false
         expect(subject.errors).to eq [
              { user: 'Already has an active card for this account' }
@@ -206,7 +212,13 @@ RSpec.describe Cards::IssuanceRecorder do
       end
 
       it 'records errors if the user already has a suspended card for this account' do
-        create(:card, user: user, account: account, status: 'suspended')
+        create(
+          :card,
+          user: user,
+          account: account,
+          status: 'suspended',
+          card_product: phy_card_product
+        )
         expect(subject.issue_new_card).to eq false
         expect(subject.errors).to eq [
              { user: 'Already has an active card for this account' }
@@ -214,7 +226,13 @@ RSpec.describe Cards::IssuanceRecorder do
       end
 
       it 'records errors if the user already has an unactivated card for this account' do
-        create(:card, user: user, account: account, status: 'unactivated')
+        create(
+          :card,
+          user: user,
+          account: account,
+          status: 'unactivated',
+          card_product: phy_card_product
+        )
         expect(subject.issue_new_card).to eq false
         expect(subject.errors).to eq [
              { user: 'Already has an active card for this account' }
@@ -226,7 +244,8 @@ RSpec.describe Cards::IssuanceRecorder do
           :card_issue_record,
           user: user,
           account: account,
-          idempotency_key: '1234568'
+          idempotency_key: '1234568',
+          card_product: phy_card_product
         )
         expect(subject.issue_new_card).to eq false
         expect(subject.errors).to eq [
@@ -244,9 +263,9 @@ RSpec.describe Cards::IssuanceRecorder do
         cir = CardIssueRecord.last
         expect(cir.user).to eq user
         expect(cir.account).to eq account
-        expect(cir.idempotency_key).to eq Base64.encode64(
-             'card-issuance-abc123-1'
-           )
+        expect(
+          cir.idempotency_key
+        ).to eq "card-issuance-#{phy_card_product.id}-abc123-1"
       end
 
       it 'issues a new card if the users existing card is terminated' do
@@ -256,7 +275,8 @@ RSpec.describe Cards::IssuanceRecorder do
             user: user,
             account: account,
             idempotency_key: 'old',
-            created_at: 10.minutes.ago
+            created_at: 10.minutes.ago,
+            card_product: phy_card_product
           )
         card = create(:card, user: user, account: account, status: 'terminated')
         expect { subject.issue_new_card }.to change(CardIssueRecord, :count).by(
@@ -266,9 +286,9 @@ RSpec.describe Cards::IssuanceRecorder do
         cir = CardIssueRecord.last
         expect(cir.user).to eq user
         expect(cir.account).to eq account
-        expect(cir.idempotency_key).to eq Base64.encode64(
-             'card-issuance-abc123-2'
-           )
+        expect(
+          cir.idempotency_key
+        ).to eq "card-issuance-#{phy_card_product.id}-abc123-2"
       end
     end
 

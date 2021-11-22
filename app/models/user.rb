@@ -587,4 +587,43 @@ class User < ApplicationRecord
   def zeta_anniversary
     accounts.order(:created_at).first&.created_at&.to_date
   end
+
+  def cache_key_for_special_event(evt)
+    "user-#{id}-special-event-#{evt}"
+  end
+
+  def set_seen_special_event(evt)
+    return unless evt&.present?
+    Rails.cache.write(
+      cache_key_for_special_event(evt),
+      true,
+      expires_in: 24.hours
+    )
+  end
+
+  def showable_special_event
+    return nil unless current_special_event
+    if Rails.cache.fetch(cache_key_for_special_event(current_special_event))
+      nil
+    else
+      current_special_event
+    end
+  end
+
+  def current_special_event
+    @current_special_event =
+      if Date.current == zeta_anniversary
+        'zeta_anniversary'
+      elsif profile.date_of_birth == Date.current
+        'birthday'
+      elsif profile.anniversary == Date.current
+        'anniversary'
+      elsif Date.current.month == 2 && Date.current.day == 14
+        'valentines_day'
+      elsif Date.current.month == 1 && Date.current.day == 1
+        'new_years_day'
+      else
+        nil
+      end
+  end
 end

@@ -115,4 +115,8 @@ class Card < ApplicationRecord
   def instrument_account_update
     account.instrument_update
   end
+
+  def utilization
+    @utilization ||= Cards::UtilizationQuery.new(card: self).result
+  end
 end

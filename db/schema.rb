@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_11_17_230248) do
+ActiveRecord::Schema.define(version: 2021_11_20_132518) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -531,7 +531,7 @@ ActiveRecord::Schema.define(version: 2021_11_17_230248) do
   end
 
   create_table "card_events", force: :cascade do |t|
-    t.bigint "merchant_id", null: false
+    t.integer "merchant_id"
     t.string "external_id", null: false
     t.string "trace_id"
     t.string "external_card_id", null: false
@@ -817,6 +817,7 @@ ActiveRecord::Schema.define(version: 2021_11_17_230248) do
     t.datetime "plaid_data_first_load_at"
     t.datetime "sardine_synced_at"
     t.string "sardine_status"
+    t.boolean "balances_supported"
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
@@ -1661,6 +1662,16 @@ ActiveRecord::Schema.define(version: 2021_11_17_230248) do
     t.index ["account_id", "date", "scope"], name: "index_statements_on_account_id_and_date_and_scope", unique: true
   end
 
+  create_table "status_change_logs", force: :cascade do |t|
+    t.string "current_status", null: false
+    t.string "previous_status", null: false
+    t.integer "conversation_id", null: false
+    t.integer "previous_status_duration", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["previous_status"], name: "index_status_change_logs_on_previous_status"
+  end
+
   create_table "subaccounts", force: :cascade do |t|
     t.string "purpose", null: false
     t.string "nickname", null: false
@@ -1821,8 +1832,10 @@ ActiveRecord::Schema.define(version: 2021_11_17_230248) do
     t.bigint "owner_id"
     t.string "recurring_transfer_frequency"
     t.datetime "clearance_processed_at"
+    t.datetime "bank_timestamp"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
+    t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
     t.index ["bill_payment_id"], name: "index_trans_on_bill_payment_id"
     t.index ["card_event_id"], name: "index_trans_on_card_event_id"
     t.index ["category_id"], name: "index_trans_on_category_id"
@@ -2085,7 +2098,7 @@ ActiveRecord::Schema.define(version: 2021_11_17_230248) do
   add_foreign_key "teams", "users", column: "creator_id"
 
   create_view "onboarding_to_funding_reports", sql_definition: <<-SQL
-      SELECT (timezone('EST'::text, timezone('UTC'::text, u.created_at)))::timestamp(6) without time zone AS created_at,
+      SELECT (((u.created_at AT TIME ZONE 'UTC'::text) AT TIME ZONE 'EST'::text))::timestamp(6) without time zone AS created_at,
       u.id AS user_id,
       (count(app.id) > 0) AS account_app_exists,
       (count(app.id) FILTER (WHERE ((app.status)::text = 'approved'::text)) > 0) AS app_approved,

@@ -46,6 +46,12 @@ describe Resolvers::Admin::Cards do
       query adminCards($userId: ID!) {
         adminCards(userId: $userId) {
           id
+          utilization {
+            limitAmountInCents
+            velocity
+            percUtilized
+            remainingVelocity
+          }
         }
       }
     GRAPHQL
@@ -57,7 +63,15 @@ describe Resolvers::Admin::Cards do
 
       it 'should return the expected response' do
         expect(response.data['adminCards'][0]).to eq(
-          { id: card.id.to_s }.stringify_keys
+          {
+            id: card.id.to_s,
+            utilization: {
+              'limitAmountInCents' => 2500_00,
+              'velocity' => 0,
+              'percUtilized' => 0,
+              'remainingVelocity' => 2500_00
+            }
+          }.stringify_keys
         )
       end
     end

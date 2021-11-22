@@ -7,6 +7,7 @@
 #  amount_in_cents              :bigint           not null
 #  archived_at                  :datetime
 #  archived_reason              :string
+#  bank_timestamp               :datetime
 #  check_number                 :string
 #  clearance_processed_at       :datetime
 #  code                         :string           default("other")
@@ -58,6 +59,7 @@
 #
 #  index_trans_on_account_id                   (account_id)
 #  index_trans_on_archived_at                  (archived_at)
+#  index_trans_on_bank_timestamp               (bank_timestamp)
 #  index_trans_on_bill_payment_id              (bill_payment_id)
 #  index_trans_on_card_event_id                (card_event_id)
 #  index_trans_on_category_id                  (category_id)
@@ -276,5 +278,10 @@ class Tran < ApplicationRecord
 
   def owner_avatar_url
     owner ? owner.profile&.avatar&.url(width: 60, height: 60) : nil
+  end
+
+  def is_zeta_interest?
+    name == InternalAdjustment::TX_NAME ||
+      original_name == InternalAdjustment::TX_NAME
   end
 end
