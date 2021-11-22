@@ -589,15 +589,14 @@ class User < ApplicationRecord
   end
 
   def special_event_cache(evt)
-    @special_event_cache ||=
-      if evt.present?
-        Caching::SimpleValue.new(
-          cache_key_for_special_event(evt),
-          expire_in: 24.hours
-        )
-      else
-        nil
-      end
+    if evt.present?
+      Caching::SimpleValue.new(
+        cache_key_for_special_event(evt),
+        expire_in: 24.hours
+      )
+    else
+      nil
+    end
   end
 
   def cache_key_for_special_event(evt)
@@ -619,7 +618,13 @@ class User < ApplicationRecord
     end
   end
 
+  def overridden_special_event
+    special_event_cache('override').value
+  end
+
   def current_special_event
+    return overridden_special_event if overridden_special_event.present?
+
     if profile&.date_of_birth&.change(year: Date.current.year) == Date.current
       'birthday'
     elsif profile&.anniversary&.change(year: Date.current.year) == Date.current

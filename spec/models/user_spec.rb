@@ -559,6 +559,14 @@ RSpec.describe User, type: :model do
           expect(user.showable_special_event).to be nil
         end
       end
+
+      context 'event override' do
+        before { user.special_event_cache('override').set('valentines_day') }
+
+        it 'returns the value of override event' do
+          expect(user.showable_special_event).to eq 'valentines_day'
+        end
+      end
     end
   end
 end
