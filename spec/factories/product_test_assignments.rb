@@ -12,8 +12,9 @@
 #
 # Indexes
 #
-#  index_product_test_assignments_on_participant      (participant_type,participant_id) UNIQUE
-#  index_product_test_assignments_on_product_test_id  (product_test_id)
+#  index_product_test_assignments_on_participant           (participant_type,participant_id)
+#  index_product_test_assignments_on_participant_and_test  (product_test_id,participant_type,participant_id) UNIQUE
+#  index_product_test_assignments_on_product_test_id       (product_test_id)
 #
 FactoryBot.define do
   factory :product_test_assignment do
