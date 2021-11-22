@@ -612,9 +612,9 @@ class User < ApplicationRecord
 
   def current_special_event
     @current_special_event ||=
-      if profile&.date_of_birth == Date.current
+      if profile.date_of_birth.change(year: Date.current.year) == Date.current
         'birthday'
-      elsif profile&.anniversary == Date.current
+      elsif profile.anniversary.change(year: Date.current.year) == Date.current
         'anniversary'
       elsif Date.current.month == 2 && Date.current.day == 14
         'valentines_day'
