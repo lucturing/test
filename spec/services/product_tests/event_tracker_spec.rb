@@ -24,6 +24,33 @@ RSpec.describe ProductTests::EventTracker do
   end
 
   describe '#process' do
+    context 'when interaction data is supplied' do
+      let(:scope) { 'user' }
+      let(:participant) { user }
+
+      subject do
+        described_class.new(
+          product_test_name: test_name,
+          event: event,
+          user: user,
+          interaction: 'soft pats',
+          data: data
+        )
+      end
+
+      it 'creates the expected event' do
+        expect(subject.process).to be true
+        expect(test.reload.product_test_events.first).to have_attributes(
+          product_test: test,
+          variant: assignment.variant,
+          data: data.as_json,
+          participant: user,
+          interaction: 'soft pats',
+          event: event
+        )
+      end
+    end
+
     context 'an active user-level test the user is assigned to' do
       let(:scope) { 'user' }
       let(:participant) { user }
@@ -35,6 +62,7 @@ RSpec.describe ProductTests::EventTracker do
           variant: assignment.variant,
           data: data.as_json,
           participant: user,
+          interaction: nil,
           event: event
         )
       end
@@ -50,6 +78,7 @@ RSpec.describe ProductTests::EventTracker do
           product_test: test,
           variant: assignment.variant,
           data: data.as_json,
+          interaction: nil,
           participant: account,
           event: event
         )
@@ -69,6 +98,7 @@ RSpec.describe ProductTests::EventTracker do
           variant: assignment.variant,
           data: data.as_json,
           participant: user,
+          interaction: nil,
           event: event
         )
       end

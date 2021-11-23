@@ -5,6 +5,7 @@
 #  id                         :bigint           not null, primary key
 #  data                       :jsonb
 #  event                      :string           not null
+#  interaction                :string
 #  participant_type           :string
 #  variant                    :string           not null
 #  created_at                 :datetime         not null

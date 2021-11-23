@@ -58,7 +58,7 @@ describe Mutations::CreateAnalyticsEvent do
               source: 'rspec',
               target: 'mixpanel',
               product_test_name: 'super-test-5000',
-              data: { foo: 'bar' }.to_json
+              data: { foo: 'bar', interaction: 'boop' }.to_json
             )
           end.to(change { ProductTestEvent.count })
 
@@ -68,7 +68,8 @@ describe Mutations::CreateAnalyticsEvent do
             source: 'rspec',
             target: 'mixpanel',
             data: {
-              'foo' => 'bar'
+              'foo' => 'bar',
+              'interaction' => 'boop'
             }
           )
           test_event = ProductTestEvent.last
@@ -77,8 +78,10 @@ describe Mutations::CreateAnalyticsEvent do
             participant: user,
             event: 'event',
             variant: assignment.variant,
+            interaction: 'boop',
             data: {
-              'foo' => 'bar'
+              'foo' => 'bar',
+              'interaction' => 'boop'
             }
           )
         end

@@ -50,6 +50,7 @@ module Mutations
             product_test_name: product_test_name,
             event: name,
             user: current_user,
+            interaction: data[:interaction],
             data: data
           ).process
         end

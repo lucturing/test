@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_11_20_132518) do
+ActiveRecord::Schema.define(version: 2021_11_23_154742) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1445,6 +1445,7 @@ ActiveRecord::Schema.define(version: 2021_11_20_132518) do
     t.datetime "updated_at", precision: 6, null: false
     t.string "participant_type"
     t.bigint "participant_id"
+    t.string "interaction"
     t.index ["participant_type", "participant_id"], name: "index_product_test_events_on_participant"
     t.index ["product_test_assignment_id"], name: "index_product_test_events_on_product_test_assignment_id"
     t.index ["product_test_id"], name: "index_product_test_events_on_product_test_id"

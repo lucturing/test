@@ -1,11 +1,12 @@
 module ProductTests
   class EventTracker
-    attr_reader :product_test_name, :event, :user, :data
+    attr_reader :product_test_name, :event, :user, :interaction, :data
 
-    def initialize(product_test_name:, event:, user:, data:)
+    def initialize(product_test_name:, event:, user:, interaction: nil, data:)
       @product_test_name = product_test_name
       @event = event
       @user = user
+      @interaction = interaction
       @data = data
     end
 
@@ -16,6 +17,7 @@ module ProductTests
           participant: assignment.participant,
           variant: assignment.variant,
           event: event,
+          interaction: interaction,
           data: data
         )
       if event_record&.persisted?
