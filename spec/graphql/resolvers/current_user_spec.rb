@@ -77,10 +77,16 @@ describe Resolvers::CurrentUser do
             requiresFboMigration
             zetaOnboardingStatus
             zetaAnniversary
+            activeProductTests {
+              name
+              variant
+            }
           }
         }
       GRAPHQL
     let(:response) { query(query_string, variables: {}, context: context) }
+    let(:profile) { user.profile }
+    let!(:test) { create :product_test_assignment, participant: user }
 
     context 'with a complete FBO migration' do
       let(:old_account) { create :account, :miser, owners: [user] }
@@ -106,56 +112,55 @@ describe Resolvers::CurrentUser do
       end
     end
 
-    context 'account type' do
-      let(:profile) { user.profile }
-
-      it 'should return the expected response' do
-        user.update(preferences: { foo: 'bar' })
-        expect_any_instance_of(PfmUser).to receive(
-          :temporary_auth_token
-        ).and_return 'abc123'
-        expect(response.data['currentUser']).to eq(
-          {
-            'accountApplications' => [],
-            'completedOnboardingAt' => user.completed_onboarding_at&.iso8601,
-            'email' => user.email,
-            'firstName' => user.first_name,
-            'legalFirstName' => user.profile.legal_first_name,
-            'globalId' => user.global_id,
-            'id' => user.id.to_s,
-            'lastName' => user.last_name,
-            'partner' =>
-              user.partner ? TypeMutators::User.present(user.partner) : nil,
-            'pendingPartnerFirstName' => user.pending_partner_first_name,
-            'pendingPartnerLastName' => user.pending_partner_last_name,
-            'pendingRelationshipStatus' => user.pending_relationship_status,
-            'phoneNumber' => user.phone_number,
-            'preferences' => { foo: 'bar' }.to_json,
-            'profile' => {
-              'city' => profile.city,
-              'dateOfBirth' => profile.date_of_birth&.iso8601,
-              'individualAnnualIncome' => profile.individual_annual_income,
-              'occupation' => profile.occupation,
-              'payFrequency' => profile.pay_frequency,
-              'sourceOfIncome' => profile.source_of_income,
-              'state' => profile.state,
-              'streetAddress1' => profile.street_address_1,
-              'streetAddress2' => profile.street_address_2,
-              'zipcode' => profile.zipcode,
-              'editable' => true
-            },
-            'userType' => user.user_type,
-            'seenFtes' => user.seen_ftes,
-            'teamName' => nil,
-            'temporaryAuthToken' => 'abc123',
-            'fboOptInStatus' => nil,
-            'fboPendingMigration' => nil,
-            'requiresFboMigration' => false,
-            'zetaOnboardingStatus' => 'primary_onboarding_incomplete',
-            'zetaAnniversary' => nil
-          }
-        )
-      end
+    it 'should return the expected response' do
+      user.update(preferences: { foo: 'bar' })
+      expect_any_instance_of(PfmUser).to receive(
+        :temporary_auth_token
+      ).and_return 'abc123'
+      expect(response.data['currentUser']).to eq(
+        {
+          'accountApplications' => [],
+          'completedOnboardingAt' => user.completed_onboarding_at&.iso8601,
+          'email' => user.email,
+          'firstName' => user.first_name,
+          'legalFirstName' => user.profile.legal_first_name,
+          'globalId' => user.global_id,
+          'id' => user.id.to_s,
+          'lastName' => user.last_name,
+          'partner' =>
+            user.partner ? TypeMutators::User.present(user.partner) : nil,
+          'pendingPartnerFirstName' => user.pending_partner_first_name,
+          'pendingPartnerLastName' => user.pending_partner_last_name,
+          'pendingRelationshipStatus' => user.pending_relationship_status,
+          'phoneNumber' => user.phone_number,
+          'preferences' => { foo: 'bar' }.to_json,
+          'profile' => {
+            'city' => profile.city,
+            'dateOfBirth' => profile.date_of_birth&.iso8601,
+            'individualAnnualIncome' => profile.individual_annual_income,
+            'occupation' => profile.occupation,
+            'payFrequency' => profile.pay_frequency,
+            'sourceOfIncome' => profile.source_of_income,
+            'state' => profile.state,
+            'streetAddress1' => profile.street_address_1,
+            'streetAddress2' => profile.street_address_2,
+            'zipcode' => profile.zipcode,
+            'editable' => true
+          },
+          'userType' => user.user_type,
+          'seenFtes' => user.seen_ftes,
+          'teamName' => nil,
+          'temporaryAuthToken' => 'abc123',
+          'fboOptInStatus' => nil,
+          'fboPendingMigration' => nil,
+          'requiresFboMigration' => false,
+          'zetaOnboardingStatus' => 'primary_onboarding_incomplete',
+          'zetaAnniversary' => nil,
+          'activeProductTests' => [
+            { 'name' => test.product_test.name, 'variant' => test.variant }
+          ]
+        }
+      )
     end
   end
 end

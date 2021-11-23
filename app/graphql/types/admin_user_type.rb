@@ -5,6 +5,7 @@ module Types
     field :id, ID, null: true
     field :account_applications, [Types::AccountApplicationType], null: true
     field :accounts, [Types::AdminAccountType], null: true
+    field :active_product_tests, [Types::ProductTestAssignmentType], null: true
     field :card_issue_records, [Types::AdminCardIssueRecordType], null: true
     field :completed_onboarding_at, String, null: true
     def completed_onboarding_at

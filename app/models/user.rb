@@ -64,6 +64,8 @@
 #
 
 class User < ApplicationRecord
+  include ProductTestable
+
   LOGIN_RETRY_LIMIT = 5
   TWO_FACTOR_EXPIRATION = 5
   TWO_FACTOR_RETRY_LIMIT = 3
@@ -440,6 +442,11 @@ class User < ApplicationRecord
     )
   end
 
+  def active_product_tests
+    active_product_test_assignments +
+      accounts.flat_map(&:active_product_test_assignments)
+  end
+
   def legal_name
     "#{profile.legal_first_name.present? ? profile.legal_first_name : first_name} #{last_name}"
   end
@@ -581,42 +588,53 @@ class User < ApplicationRecord
     accounts.order(:created_at).first&.created_at&.to_date
   end
 
+  def special_event_cache(evt)
+    if evt.present?
+      Caching::SimpleValue.new(
+        cache_key_for_special_event(evt),
+        expire_in: 24.hours
+      )
+    else
+      nil
+    end
+  end
+
   def cache_key_for_special_event(evt)
     "user-#{id}-special-event-#{evt}"
   end
 
   def set_seen_special_event(evt)
-    return unless evt&.present?
-    Rails.cache.write(
-      cache_key_for_special_event(evt),
-      true,
-      expires_in: 24.hours
-    )
+    return unless evt.present?
+
+    special_event_cache(evt).set(true)
   end
 
   def showable_special_event
     return nil unless current_special_event
-    if Rails.cache.fetch(cache_key_for_special_event(current_special_event))
+    if special_event_cache(current_special_event).value.present?
       nil
     else
       current_special_event
     end
   end
 
+  def overridden_special_event
+    special_event_cache('override').value
+  end
+
   def current_special_event
-    @current_special_event =
-      if Date.current == zeta_anniversary
-        'zeta_anniversary'
-      elsif profile.date_of_birth == Date.current
-        'birthday'
-      elsif profile.anniversary == Date.current
-        'anniversary'
-      elsif Date.current.month == 2 && Date.current.day == 14
-        'valentines_day'
-      elsif Date.current.month == 1 && Date.current.day == 1
-        'new_years_day'
-      else
-        nil
-      end
+    return overridden_special_event if overridden_special_event.present?
+
+    if profile&.date_of_birth&.change(year: Date.current.year) == Date.current
+      'birthday'
+    elsif profile&.anniversary&.change(year: Date.current.year) == Date.current
+      'anniversary'
+    elsif Date.current.month == 2 && Date.current.day == 14
+      'valentines_day'
+    elsif Date.current.month == 1 && Date.current.day == 1
+      'new_years_day'
+    else
+      nil
+    end
   end
 end
