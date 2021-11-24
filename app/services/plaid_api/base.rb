@@ -57,7 +57,10 @@ module PlaidApi
     end
 
     def balances_api
-      client.accounts.balance
+      # TODO: Adjust to only use this API endpoint in async operations as it is s l o w
+      # client.accounts.balance
+      # Falling back to the accounts endpoint for now as this is causing timeouts.
+      client.accounts
     end
 
     def liabilities_api
