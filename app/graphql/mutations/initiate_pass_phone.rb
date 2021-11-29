@@ -122,6 +122,7 @@ module Mutations
 
       if partner.save
         AnalyticsEvent.create(
+          user: partner,
           pfm_identity: partner.reportable_identity,
           name: 'sign-up',
           data: {

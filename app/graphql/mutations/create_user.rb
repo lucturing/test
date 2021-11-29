@@ -74,6 +74,7 @@ module Mutations
           identity.update(source: pfm_user)
         end
         AnalyticsEvent.create(
+          user: user,
           pfm_identity: user.reportable_identity,
           name: 'sign-up',
           data: {
