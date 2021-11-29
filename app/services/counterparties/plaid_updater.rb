@@ -107,7 +107,7 @@ module Counterparties
           'Counterparty Plaid Error in updater',
           extra: {
             counterparty_id: counterparty.id,
-            error_msg: e&.message
+            error_msg: error.message
           }
         )
       end
