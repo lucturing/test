@@ -145,11 +145,8 @@ module Mutations
       end
 
       to_update = {}
-      if args[:first_name].present? && !args[:preferred_first_name].present?
+      if args[:first_name].present? && args[:preferred_first_name].blank?
         to_update[:first_name] = args[:first_name].strip
-      elsif args[:first_name].present? && args[:preferred_first_name].present?
-        to_update[:first_name] = args[:preferred_first_name].strip
-        to_update[:legal_first_name] = args[:first_name].strip
       end
 
       if args[:last_name].present?
@@ -353,6 +350,12 @@ module Mutations
            current_user.profile.legal_first_name.blank?
         profile_args[:legal_first_name] = args[:first_name].strip
       end
+
+      if args[:first_name].present? && args[:preferred_first_name].present?
+        profile_args[:legal_first_name] = args[:first_name].strip
+        current_user.update(first_name: args[:preferred_first_name])
+      end
+
       updater =
         Users::ProfileUpdater.new(user: current_user, params: profile_args)
       updater.update
