@@ -353,7 +353,9 @@ module Mutations
 
       if args[:first_name].present? && args[:preferred_first_name].present?
         profile_args[:legal_first_name] = args[:first_name].strip
-        current_user.update(first_name: args[:preferred_first_name].strip)
+        current_user.pfm_user.update(
+          first_name: args[:preferred_first_name].strip
+        )
       end
 
       updater =
