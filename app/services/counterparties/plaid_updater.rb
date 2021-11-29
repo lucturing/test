@@ -98,9 +98,10 @@ module Counterparties
         counterparty.flag_unlinked if counterparty.linked?
       else
         Raven.capture_message(
-          e.message,
+          'Counterparty Plaid Error in updater',
           extra: {
-            counterparty_id: counterparty.id
+            counterparty_id: counterparty.id,
+            error_msg: e&.message
           }
         )
       end
