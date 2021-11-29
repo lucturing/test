@@ -346,14 +346,10 @@ module Mutations
       end
 
       profile_args = args
-      if args[:first_name].present? &&
-           current_user.profile.legal_first_name.blank?
-        profile_args[:legal_first_name] = args[:first_name].strip
-      end
-
-      if args[:first_name].present? && args[:legal_first_name].present?
-        profile_args[:legal_first_name] = args[:first_name].strip
-        current_user.pfm_user.update(first_name: args[:legal_first_name].strip)
+      if current_user.profile.legal_first_name.to_s.empty? && args[:first_name]
+        profile_args[:legal_first_name] = args[:first_name]
+      elsif args[:legal_first_name].present?
+        profile_args[:legal_first_name] = args[:legal_first_name]
       end
 
       updater =
