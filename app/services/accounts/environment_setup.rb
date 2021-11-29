@@ -13,8 +13,9 @@ module Accounts
       end
 
       setup_bill_info
-
       setup_internal_counterparty
+      setup_product_test_assignment
+
       Limits::Upserter.new(limited_object: account).process
       unless account.environment_setup_at
         account.update(environment_setup_at: Time.current)
@@ -33,6 +34,10 @@ module Accounts
       end
       Accounts::CreateInternalCounterparty.new(account: account).create
       account.reload.internal_counterparty
+    end
+
+    def setup_product_test_assignment
+      ProductTests::Assigner.new(scope: 'account', participant: account).process
     end
   end
 end

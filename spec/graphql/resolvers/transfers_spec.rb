@@ -55,6 +55,11 @@ describe Resolvers::Transfers do
         query transfers($includeAll: Boolean) {
           transfers(includeAll: $includeAll) {
             id
+            creator {
+              ... on User {
+                id
+              }
+            }
             from {
               ... on Account {
                 id
@@ -88,30 +93,40 @@ describe Resolvers::Transfers do
     end
 
     it 'should return the expected response' do
-      expect(response.data['transfers']).to match_array [
-                    {
-                      'id' => xfer.id.to_s,
-                      'from' => {
-                        'id' => xfer.from.id.to_s
-                      },
-                      'to' => {
-                        'id' => xfer.to.id.to_s
-                      },
-                      'amountInCents' => xfer.amount_in_cents,
-                      'eligibleForRetry' => false
-                    },
-                    {
-                      'id' => book_xfer.id.to_s,
-                      'from' => {
-                        'id' => book_xfer.from.id.to_s
-                      },
-                      'to' => {
-                        'id' => book_xfer.to.id.to_s
-                      },
-                      'amountInCents' => book_xfer.amount_in_cents,
-                      'eligibleForRetry' => false
-                    }
-                  ]
+      expect(response.data['transfers']).to(
+        match_array(
+          [
+            {
+              'id' => xfer.id.to_s,
+              'creator' => {
+                'id' => xfer.creator_id.to_s
+              },
+              'from' => {
+                'id' => xfer.from.id.to_s
+              },
+              'to' => {
+                'id' => xfer.to.id.to_s
+              },
+              'amountInCents' => xfer.amount_in_cents,
+              'eligibleForRetry' => false
+            },
+            {
+              'id' => book_xfer.id.to_s,
+              'creator' => {
+                'id' => xfer.creator_id.to_s
+              },
+              'from' => {
+                'id' => book_xfer.from.id.to_s
+              },
+              'to' => {
+                'id' => book_xfer.to.id.to_s
+              },
+              'amountInCents' => book_xfer.amount_in_cents,
+              'eligibleForRetry' => false
+            }
+          ]
+        )
+      )
     end
   end
 end

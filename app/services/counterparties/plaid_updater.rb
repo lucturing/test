@@ -67,18 +67,24 @@ module Counterparties
         success: true
       }
     rescue *PlaidApi::Base::RESCUABLE => e
-      if balances_supported && e&.error_code == 'PRODUCTS_NOT_SUPPORTED'
+      error = PlaidApi::ApiError.new(error: e)
+
+      # if we see any of these errors, fall back to Account product rather than Balances
+      if balances_supported &&
+           (
+             error.product_not_supported? ||
+               error.product_access_not_granted? ||
+               error.institution_no_longer_supported?
+           )
         counterparty.update(balances_supported: false)
         safe_fetch(balances_supported: false)
       else
-        response_for_plaid_exception(e)
+        response_for_plaid_exception(error)
       end
     end
 
-    def response_for_plaid_exception(e)
-      error = PlaidApi::ApiError.new(error: e)
-
-      if plaid_client.unlink_error_codes.include?(e&.error_code.to_s)
+    def response_for_plaid_exception(error)
+      if plaid_client.unlink_error_codes.include?(error.error_code)
         counterparty.flag_unlinked if counterparty.linked?
       elsif error.not_ready? || error.limited?
         return { response: { 'accounts' => [] }, retry: true, success: false }

@@ -36,5 +36,20 @@ RSpec.describe Accounts::EnvironmentSetup do
           .to(Time.current)
       end
     end
+
+    context 'product testing' do
+      let!(:active_product_test) do
+        create :product_test, :active, scope: 'account'
+      end
+
+      let!(:inactive_product_test) do
+        create :product_test, :expired, scope: 'account'
+      end
+
+      it 'adds the account to active account-level product tests' do
+        subject.process
+        expect(account.product_tests).to contain_exactly active_product_test
+      end
+    end
   end
 end

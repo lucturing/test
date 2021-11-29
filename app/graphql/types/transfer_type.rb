@@ -7,7 +7,7 @@ module Types
     field :completion_estimate, GraphQL::Types::ISO8601Date, null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
     field :creator_id, ID, null: true
-    field :creator, Types::UserType, null: true
+    field :creator, Types::Union::TransferCreatorType, null: true
     field :direction, String, null: true, method: :account_direction
     field :disbursements, [Types::DisbursementType], null: true
     field :editable, Boolean, null: true, method: :editable?

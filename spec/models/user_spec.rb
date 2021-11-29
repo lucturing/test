@@ -64,9 +64,14 @@
 #
 
 require 'rails_helper'
+require 'support/shared_examples/a_product_testable_model'
 
 RSpec.describe User, type: :model do
   let(:user) { build(:user) }
+
+  it_behaves_like 'a product testable model' do
+    subject { create :user }
+  end
 
   describe '#requires_fbo_migration' do
     let!(:user) { create(:user) }
@@ -493,6 +498,74 @@ RSpec.describe User, type: :model do
 
       it 'returns the miser teams id' do
         expect(user.default_team_id).to eq miser_team.id
+      end
+    end
+  end
+
+  describe '#active_product_tests' do
+    let(:user) { create :user }
+    let(:account) { create :account, owners: [user] }
+    let!(:active_account_test) do
+      create :product_test, :active, scope: :account
+    end
+    let!(:inactive_account_test) do
+      create :product_test, :upcoming, scope: :account
+    end
+    let!(:active_user_test) { create :product_test, :active, scope: :user }
+    let!(:inactive_user_test) { create :product_test, :expired, scope: :user }
+
+    let!(:account_assignments) do
+      [active_account_test, inactive_account_test].map do |test|
+        create :product_test_assignment,
+               participant: account,
+               product_test: test
+      end
+    end
+    let!(:user_assignments) do
+      [active_user_test, inactive_user_test].map do |test|
+        create :product_test_assignment, participant: user, product_test: test
+      end
+    end
+
+    it 'includes active user level and account level tests' do
+      expect(user.active_product_tests.pluck(:id)).to contain_exactly(
+        account_assignments.first.id,
+        user_assignments.first.id
+      )
+    end
+  end
+
+  describe '#showable_special_event' do
+    let(:user) { create :user }
+
+    context 'birthday' do
+      before do
+        user.profile.update!(
+          date_of_birth:
+            Date.parse("1986-#{Date.current.month}-#{Date.current.day}")
+        )
+      end
+
+      context 'user has not seen event' do
+        it 'returns the birthday event' do
+          expect(user.showable_special_event).to eq 'birthday'
+        end
+      end
+
+      context 'user has seen event' do
+        before { user.set_seen_special_event('birthday') }
+
+        it 'returns nothing' do
+          expect(user.showable_special_event).to be nil
+        end
+      end
+
+      context 'event override' do
+        before { user.special_event_cache('override').set('valentines_day') }
+
+        it 'returns the value of override event' do
+          expect(user.showable_special_event).to eq 'valentines_day'
+        end
       end
     end
   end
