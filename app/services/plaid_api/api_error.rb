@@ -10,6 +10,10 @@ module PlaidApi
       @error_code ||= error&.error_code.to_s
     end
 
+    def message
+      @message ||= error&.message
+    end
+
     def limited?
       error_code.in?(
         %w[TRANSACTIONS_LIMIT ACCOUNTS_LIMIT WEBHOOK_UPDATE_LIMIT BALANCE_LIMIT]

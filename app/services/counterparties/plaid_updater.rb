@@ -49,20 +49,21 @@ module Counterparties
 
     def safe_fetch(balances_supported: true)
       {
-        response:
-          if balances_supported
-            plaid_client.balances_api.get(
-              token,
-              options:
-                if counterparty.plaid_institution_id == SPECIAL_SNOWFLAKE_ID
-                  { min_last_updated_datetime: 2.days.ago.iso8601 }
-                else
-                  nil
-                end
-            )
-          else
-            plaid_client.accounts_api.get(token)
-          end,
+        # response:
+        #   if balances_supported
+        #     plaid_client.balances_api.get(
+        #       token,
+        #       options:
+        #         if counterparty.plaid_institution_id == SPECIAL_SNOWFLAKE_ID
+        #           { min_last_updated_datetime: 2.days.ago.iso8601 }
+        #         else
+        #           nil
+        #         end
+        #     )
+        #   else
+        #     plaid_client.accounts_api.get(token)
+        #   end,
+        response: plaid_client.accounts_api.get(token),
         retry: false,
         success: true
       }
@@ -104,9 +105,10 @@ module Counterparties
         counterparty.flag_unlinked if counterparty.linked?
       else
         Raven.capture_message(
-          e.message,
+          'Counterparty Plaid Error in updater',
           extra: {
-            counterparty_id: counterparty.id
+            counterparty_id: counterparty.id,
+            error_msg: error.message
           }
         )
       end
