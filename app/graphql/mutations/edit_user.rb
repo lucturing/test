@@ -145,7 +145,7 @@ module Mutations
       end
 
       to_update = {}
-      if args[:first_name].present? && args[:legal_first_name].blank?
+      if args[:first_name].present?
         to_update[:first_name] = args[:first_name].strip
       end
 
@@ -346,9 +346,7 @@ module Mutations
       end
 
       profile_args = args
-      if current_user.profile.legal_first_name.to_s.empty? && args[:first_name]
-        profile_args[:legal_first_name] = args[:first_name]
-      elsif args[:legal_first_name].present?
+      if current_user.profile.legal_first_name.blank? && args[:legal_first_name].present?
         profile_args[:legal_first_name] = args[:legal_first_name]
       end
 
