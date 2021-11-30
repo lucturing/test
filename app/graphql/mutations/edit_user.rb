@@ -145,7 +145,7 @@ module Mutations
       end
 
       to_update = {}
-      if args[:first_name].present? && args[:legal_first_name].blank?
+      if args[:first_name].present?
         to_update[:first_name] = args[:first_name].strip
       end
 
