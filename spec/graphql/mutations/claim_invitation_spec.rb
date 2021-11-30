@@ -34,7 +34,8 @@ describe Mutations::ClaimInvitation do
     it 'returns an error response if no invitation exists for the claim token' do
       expect(
         subject.resolve(
-          claim_token: '1234', verification_code: invitation.verification_code
+          claim_token: '1234',
+          verification_code: invitation.verification_code
         )
       ).to eq OpenStruct.new(
            user: nil,
@@ -49,7 +50,8 @@ describe Mutations::ClaimInvitation do
     it 'returns an error response if the verification code doesnt match the invitation' do
       expect(
         subject.resolve(
-          claim_token: invitation.claim_token, verification_code: '1234'
+          claim_token: invitation.claim_token,
+          verification_code: '1234'
         )
       ).to eq OpenStruct.new(
            user: nil,
@@ -139,6 +141,7 @@ describe Mutations::ClaimInvitation do
         user = resolve[:user]
         expect(user.analytics_events.count).to eq 1
         evt = user.analytics_events.last
+        expect(evt.user).to eq user
         expect(evt.name).to eq 'sign-up'
         expect(evt.data).to eq(
           { 'pfm_user' => true, 'user_type' => 'partner', 'path' => 'invite' }
@@ -194,6 +197,7 @@ describe Mutations::ClaimInvitation do
         user = resolve[:user]
         expect(user.analytics_events.count).to eq 1
         evt = user.analytics_events.last
+        expect(evt.user).to eq user
         expect(evt.name).to eq 'sign-up'
         expect(evt.data).to eq(
           { 'pfm_user' => false, 'user_type' => 'partner', 'path' => 'invite' }
@@ -224,7 +228,8 @@ describe Mutations::ClaimInvitation do
       let!(:pfm_user) do
         create(
           :pfm_user,
-          email: invitation.email, phone_number: invitation.phone_number
+          email: invitation.email,
+          phone_number: invitation.phone_number
         )
       end
 
