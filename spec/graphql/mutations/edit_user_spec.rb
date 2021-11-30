@@ -338,9 +338,23 @@ describe Mutations::EditUser do
       #   expect(user.profile.mailing_zipcode).to eq args[:zipcode]
       # end
 
+      context 'with legal_first_name and first_name' do
+        it 'updates the legal_first_name on the user profile and updates the name on pfm_user' do
+          args = { legal_first_name: 'Jeffrey', first_name: 'Jeff' }
+          expect(
+            subject.resolve(args.merge(skip_address_verify: true))
+          ).to eq OpenStruct.new(user: user, errors: [])
+          expect(user.reload.profile.legal_first_name).to eq args[
+               :legal_first_name
+             ]
+          expect(user.reload.pfm_user.first_name).to eq args[:first_name]
+        end
+      end
+
       it 'updates expected attribute on the user profile' do
         args = {
-          first_name: 'Aimee',
+          legal_first_name: 'Aimee',
+          first_name: 'Aim',
           street_address_1: '123 My Rd',
           street_address_2: 'Apt 2',
           city: 'San Francisco',
@@ -360,6 +374,7 @@ describe Mutations::EditUser do
 
         expect(user.profile).to_not have_attributes(
                                       args.except(
+                                        :legal_first_name,
                                         :first_name,
                                         :pending_partner_date_of_birth,
                                         :pending_partner_first_name,
@@ -382,7 +397,7 @@ describe Mutations::EditUser do
 
         user.profile.reload
 
-        expect(user.profile.legal_first_name).to eq args[:first_name]
+        expect(user.profile.legal_first_name).to eq args[:legal_first_name]
         expect(user.profile.date_of_birth.to_s).to eq args[:date_of_birth]
         expect(user.profile.decrypted_ssn(decrypter: user)).to eq args[:ssn]
         expect(user.profile.ssn_last_4).to eq '1111'

@@ -6,6 +6,7 @@ module Mutations
     argument :date_of_birth, String, required: false
     argument :email, String, required: false
     argument :first_name, String, required: false
+    argument :legal_first_name, String, required: false
     argument :individual_annual_income, String, required: false
     argument :last_name, String, required: false
     argument :occupation, String, required: false
@@ -99,6 +100,22 @@ module Mutations
         end
       end
 
+      if args[:legal_first_name]
+        unless valid_name?(args[:legal_first_name])
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'legal_first_name',
+                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                )
+              ]
+            )
+          )
+        end
+      end
+
       if args[:last_name]
         unless valid_name?(args[:last_name])
           return(
@@ -131,6 +148,7 @@ module Mutations
       if args[:first_name].present?
         to_update[:first_name] = args[:first_name].strip
       end
+
       if args[:last_name].present?
         to_update[:last_name] = args[:last_name].strip
       end
@@ -328,10 +346,10 @@ module Mutations
       end
 
       profile_args = args
-      if args[:first_name].present? &&
-           current_user.profile.legal_first_name.blank?
-        profile_args[:legal_first_name] = args[:first_name].strip
+      if current_user.profile.legal_first_name.blank? && args[:legal_first_name].present?
+        profile_args[:legal_first_name] = args[:legal_first_name]
       end
+
       updater =
         Users::ProfileUpdater.new(user: current_user, params: profile_args)
       updater.update
