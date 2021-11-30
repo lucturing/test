@@ -1,6 +1,6 @@
 module FboMigration
   class UserStatus
-    EXCLUDED_USER_IDS = [2618, 4047, 1573, 1578, 2939, 1106]
+    EXCLUDED_USER_IDS = [2618, 4074, 1573, 1578, 2939, 1106]
 
     attr_reader :user
 
