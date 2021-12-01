@@ -17,10 +17,10 @@ module Mutations
                description:
                  'Indicates if the adjustment should be a debit or credit'
 
-      field :ok,
-            Boolean,
+      field :internal_adjustment,
+            Types::InternalAdjustmentType,
             null: true,
-            description: 'Whether it completed successfully'
+            description: 'The newly created internal adjustment'
       field :errors,
             [Types::ErrorType],
             null: true,
@@ -30,52 +30,56 @@ module Mutations
         unless current_admin
           return(
             OpenStruct.new(
-              ok: false,
+              internal_adjustment: nil,
               errors: [error_response('admin', 'must be signed in')]
             )
           )
         end
 
-        account = Account.find_by(id: id)
+        account = ::Account.find_by(id: id)
         unless account
           return(
             OpenStruct.new(
-              ok: false,
+              internal_adjustment: nil,
               errors: [error_response('account', 'could not be found')]
             )
           )
         end
 
-        internal_account = InteralAccount.fees_account
+        AdminLog.create(
+          action: 'Mutations::Admin::CreateInternalAdjustment',
+          params: {
+            id: account.id,
+            amount_in_cents: amount_in_cents,
+            direction: direction
+          },
+          admin: current_admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser)
+        )
 
-        if direction == 'credit'
-          to = internal_account
-          source = internal_account
-          from = account
-        elsif direction == 'debit'
-          to = account
-          source = account
-          from = internal_account
-        end
+        internal_account = ::InternalAccount.fees_account
 
         ia =
           InternalAdjustment.create(
             creator: current_admin,
-            from: from,
-            to: to,
-            code: 'fee',
+            from: ::InternalAccount.fees_account,
+            to: account,
+            code: 'internal-adjustment',
             amount_in_cents: amount_in_cents,
-            source: source,
+            source: account,
             idempotency_key:
               "internal-adjustment-#{account.id}-#{direction}-#{Date.current}"
           )
 
-        if (ia.process)
-          OpenStruct.new(ok: true, errors: [])
+        ia.process
+
+        if (ia.errors.empty?)
+          OpenStruct.new(internal_adjustment: ia, errors: [])
         else
           OpenStruct.new(
-            ok: false,
-            errors: [error_response('adjustment', 'could not be processed')]
+            internal_adjustment: nil,
+            errors: [error_response('error', ia.errors)]
           )
         end
       end
