@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_11_30_222812) do
+ActiveRecord::Schema.define(version: 2021_12_01_162316) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -265,6 +265,10 @@ ActiveRecord::Schema.define(version: 2021_11_30_222812) do
     t.string "sync_target", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "signup_flow"
+    t.string "signup_modality"
+    t.datetime "invited_partner_at"
+    t.datetime "claimed_invitation_at"
     t.index ["external_id"], name: "index_analytics_profiles_on_external_id", unique: true
     t.index ["user_id", "sync_target"], name: "index_analytics_profiles_on_user_id_and_sync_target", unique: true
     t.index ["user_id"], name: "index_analytics_profiles_on_user_id"

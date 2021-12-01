@@ -28,6 +28,7 @@ class AnalyticsEvent < ApplicationRecord
   after_create :trigger_data_prefetch
 
   belongs_to :user, optional: true
+  has_one :analytics_profile, through: :user
 
   alias identity pfm_identity
 
@@ -42,6 +43,19 @@ class AnalyticsEvent < ApplicationRecord
   def trigger_data_prefetch
     return unless name == 'new-user-session' && user
     Tasks::OverviewPrefetcherJob.perform_later(id: user.id)
+  end
+
+  def update_analytics_profile
+    return unless analytics_profile.present?
+
+    event_data = data&.with_indifferent_access || {}
+    update_params = {
+      signup_flow: name == 'sign-up' ? event_data['path'] : nil,
+      signup_modality: name == 'create-account' ? source : nil,
+      claimed_invitation_at: event_data['path'] == 'invite' ? created_at : nil,
+      invited_partner_at: name == 'partner-invite-sent' ? created_at : nil
+    }
+    analytics_profile.update_if_nil(update_params.compact)
   end
 
   def syndicate

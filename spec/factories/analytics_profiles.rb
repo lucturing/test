@@ -2,13 +2,17 @@
 #
 # Table name: analytics_profiles
 #
-#  id             :bigint           not null, primary key
-#  last_synced_at :datetime
-#  sync_target    :string           not null
-#  created_at     :datetime         not null
-#  updated_at     :datetime         not null
-#  external_id    :string           not null
-#  user_id        :integer          not null
+#  id                    :bigint           not null, primary key
+#  claimed_invitation_at :datetime
+#  invited_partner_at    :datetime
+#  last_synced_at        :datetime
+#  signup_flow           :string
+#  signup_modality       :string
+#  sync_target           :string           not null
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  external_id           :string           not null
+#  user_id               :integer          not null
 #
 # Indexes
 #
