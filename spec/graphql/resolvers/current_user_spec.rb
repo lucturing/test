@@ -89,6 +89,23 @@ describe Resolvers::CurrentUser do
     let(:profile) { user.profile }
     let!(:test) { create :product_test_assignment, participant: user }
 
+    context 'with an account application in manual review' do
+      let!(:pa) do
+        create :person_application, user: user, awaiting_documentation: true
+      end
+      let!(:aa) do
+        create :account_application,
+               person_application_ids: [pa.id],
+               status: Treasury::Utils::MANUAL_REVIEW
+      end
+
+      it 'returns the correct value for awaitingDocumentation' do
+        expect(response.data['currentUser']['awaitingDocumentation']).to eq(
+          true
+        )
+      end
+    end
+
     context 'with a complete FBO migration' do
       let(:old_account) { create :account, :miser, owners: [user] }
       let(:new_account) { create :account, owners: [user] }
