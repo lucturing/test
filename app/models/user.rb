@@ -577,7 +577,8 @@ class User < ApplicationRecord
   end
 
   def awaiting_documentation?
-    last_person_application&.status == Treasury::Utils::MANUAL_REVIEW &&
+    last_person_application&.account_application&.status ==
+      Treasury::Utils::MANUAL_REVIEW &&
       last_person_application.awaiting_documentation?
   end
 
