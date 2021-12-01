@@ -7,8 +7,10 @@ module Trackers
 
       if evt
         evt.syndicate
+        evt.update_analytics_profile
       else
-        Trackers::AnalyticsEventJob.set(wait_until: 5.seconds.from_now)
+        Trackers::AnalyticsEventJob
+          .set(wait_until: 5.seconds.from_now)
           .perform_later(id)
       end
     end

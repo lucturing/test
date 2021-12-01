@@ -2,13 +2,17 @@
 #
 # Table name: analytics_profiles
 #
-#  id             :bigint           not null, primary key
-#  last_synced_at :datetime
-#  sync_target    :string           not null
-#  created_at     :datetime         not null
-#  updated_at     :datetime         not null
-#  external_id    :string           not null
-#  user_id        :integer          not null
+#  id                    :bigint           not null, primary key
+#  claimed_invitation_at :datetime
+#  invited_partner_at    :datetime
+#  last_synced_at        :datetime
+#  signup_flow           :string
+#  signup_modality       :string
+#  sync_target           :string           not null
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  external_id           :string           not null
+#  user_id               :integer          not null
 #
 # Indexes
 #
@@ -29,5 +33,9 @@ class AnalyticsProfile < ApplicationRecord
 
   def sync_async
     Trackers::ProfileSyncJob.perform_later(id: id)
+  end
+
+  def update_if_nil(params)
+    update(params.delete_if { |k, _v| !send(k).nil? })
   end
 end

@@ -42,6 +42,82 @@ RSpec.describe AnalyticsEvent, type: :model do
     end
   end
 
+  describe '#update_analytics_profile' do
+    let(:data) { {} }
+    let(:source) { 'ruby' }
+    let(:event) do
+      create(
+        :analytics_event,
+        name: name,
+        data: data,
+        source: source,
+        target: 'system',
+        pfm_identity: identity,
+        user: user
+      )
+    end
+
+    context 'primary sign-up event' do
+      let(:name) { 'sign-up' }
+      let(:data) { { path: 'primary' } }
+
+      it 'updates the expected fields' do
+        expect { event.update_analytics_profile }.to(
+          change { user.analytics_profile.reload.signup_flow }
+            .from(nil)
+            .to('primary')
+        )
+      end
+    end
+
+    context 'invited sign-up event' do
+      let(:name) { 'sign-up' }
+      let(:data) { { path: 'invite' } }
+
+      it 'updates the expected fields' do
+        Timecop.freeze(Time.current.beginning_of_minute) do
+          expect { event.update_analytics_profile }.to(
+            change do
+                user.analytics_profile.reload.values_at(
+                  :signup_flow,
+                  :claimed_invitation_at
+                )
+              end
+              .from([nil, nil])
+              .to(['invite', Time.current])
+          )
+        end
+      end
+    end
+
+    context 'account creation event' do
+      let(:name) { 'create-account' }
+      let(:source) { 'android' }
+
+      it 'updates the expected fields' do
+        expect { event.update_analytics_profile }.to(
+          change { user.analytics_profile.reload.signup_modality }
+            .from(nil)
+            .to('android')
+        )
+      end
+    end
+
+    context 'invitation send event' do
+      let(:name) { 'partner-invite-sent' }
+
+      it 'updates the expected fields' do
+        Timecop.freeze(Time.current.beginning_of_minute) do
+          expect { event.update_analytics_profile }.to(
+            change { user.analytics_profile.reload.invited_partner_at }
+              .from(nil)
+              .to(Time.current)
+          )
+        end
+      end
+    end
+  end
+
   describe '#user' do
     it 'returns the chained user object' do
       expect(event.user).to eq user
