@@ -34,6 +34,7 @@ describe Resolvers::CurrentUser do
             accountApplications {
               id
             }
+            awaitingDocumentation
             completedOnboardingAt
             email
             firstName
@@ -120,6 +121,7 @@ describe Resolvers::CurrentUser do
       expect(response.data['currentUser']).to eq(
         {
           'accountApplications' => [],
+          'awaitingDocumentation' => false,
           'completedOnboardingAt' => user.completed_onboarding_at&.iso8601,
           'email' => user.email,
           'firstName' => user.first_name,
