@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_11_30_222812) do
+ActiveRecord::Schema.define(version: 2021_12_01_202144) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -265,6 +265,10 @@ ActiveRecord::Schema.define(version: 2021_11_30_222812) do
     t.string "sync_target", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "signup_flow"
+    t.string "signup_modality"
+    t.datetime "invited_partner_at"
+    t.datetime "claimed_invitation_at"
     t.index ["external_id"], name: "index_analytics_profiles_on_external_id", unique: true
     t.index ["user_id", "sync_target"], name: "index_analytics_profiles_on_user_id_and_sync_target", unique: true
     t.index ["user_id"], name: "index_analytics_profiles_on_user_id"
@@ -2107,23 +2111,21 @@ ActiveRecord::Schema.define(version: 2021_11_30_222812) do
       (count(a.id) FILTER (WHERE (a.initially_funded_at IS NOT NULL)) > 0) AS account_funded,
       min(a.first_transfer_scheduled_at) AS first_transfer_scheduled_at,
       sum(a.last_available_balance) AS account_balances,
-      (count(app.id) FILTER (WHERE invite.sent) > 0) AS invite_sent,
-      (count(app.id) FILTER (WHERE invite.claimed) > 0) AS invite_claimed
-     FROM (((((users u
+      (user_ap.invited_partner_at IS NOT NULL) AS invite_sent,
+      (count(partner_ap.id) FILTER (WHERE (partner_ap.claimed_invitation_at IS NOT NULL)) > 0) AS invite_claimed,
+      user_ap.signup_modality,
+      array_to_string(array_agg(partner_ap.signup_flow), ', '::text) AS partner_signup_flow,
+      user_ap.signup_flow
+     FROM (((((((users u
        LEFT JOIN team_memberships tm ON ((tm.user_id = u.id)))
        LEFT JOIN teams t ON ((tm.team_id = t.id)))
+       LEFT JOIN relationships r ON ((r.user_ids @> ARRAY[(u.id)::text])))
        LEFT JOIN account_applications app ON ((app.user_ids @> ARRAY[(u.id)::text])))
        LEFT JOIN accounts a ON ((a.id = app.account_id)))
-       LEFT JOIN ( SELECT u_1.id AS user_id,
-              (count(ae_invited.id) > 0) AS sent,
-              (count(ae_claimed.id) > 0) AS claimed
-             FROM (((users u_1
-               LEFT JOIN relationships r ON ((r.user_ids @> ARRAY[(u_1.id)::text])))
-               LEFT JOIN analytics_events ae_invited ON (((u_1.id = ae_invited.user_id) AND ((ae_invited.name)::text = 'partner-invite-sent'::text))))
-               LEFT JOIN analytics_events ae_claimed ON (((r.user_ids @> ARRAY[(ae_claimed.user_id)::text]) AND ((ae_claimed.name)::text = 'sign-up'::text) AND ((ae_claimed.data ->> 'path'::text) = 'invite'::text))))
-            GROUP BY u_1.id) invite ON ((invite.user_id = u.id)))
+       LEFT JOIN analytics_profiles user_ap ON ((u.id = user_ap.user_id)))
+       LEFT JOIN analytics_profiles partner_ap ON (((r.user_ids @> ARRAY[(partner_ap.user_id)::text]) AND (partner_ap.user_id <> u.id))))
     WHERE (((u.user_type)::text = 'primary'::text) AND (app.archived_at IS NULL))
-    GROUP BY u.id;
+    GROUP BY u.id, user_ap.id;
   SQL
   create_view "daily_application_metrics", sql_definition: <<-SQL
       WITH raw_numbers AS (
@@ -2136,7 +2138,14 @@ ActiveRecord::Schema.define(version: 2021_11_30_222812) do
               count(u_data.user_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at - u_data.created_at) < 'P2D'::interval)) AS "24 hour Initiated Funding",
               count(u_data.user_id) FILTER (WHERE (u_data.account_funded IS TRUE)) AS "Funded",
               count(u_data.user_id) FILTER (WHERE (u_data.invite_sent IS TRUE)) AS "Sent Invite",
-              count(u_data.user_id) FILTER (WHERE (u_data.invite_claimed IS TRUE)) AS "Claimed Invite"
+              count(u_data.user_id) FILTER (WHERE (u_data.invite_claimed IS TRUE)) AS "Claimed Invite",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
+              count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
+              count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
              FROM onboarding_to_funding_reports u_data
             GROUP BY ((u_data.created_at)::date)
           )
@@ -2150,6 +2159,13 @@ ActiveRecord::Schema.define(version: 2021_11_30_222812) do
       raw_numbers."Funded",
       raw_numbers."Sent Invite",
       raw_numbers."Claimed Invite",
+      raw_numbers."Web Signups",
+      raw_numbers."Android Signups",
+      raw_numbers."iOS Signups",
+      raw_numbers."Other Signups",
+      raw_numbers."Pass the Phone Flow",
+      raw_numbers."Invite Flow",
+      raw_numbers."Other Flow",
       ((raw_numbers."App Submits")::double precision / (raw_numbers."App Starts")::double precision) AS "Registration %",
           CASE
               WHEN (raw_numbers."App Submits" = 0) THEN (0)::double precision
@@ -2184,7 +2200,14 @@ ActiveRecord::Schema.define(version: 2021_11_30_222812) do
               count(u_data.user_id) FILTER (WHERE ((u_data.first_transfer_scheduled_at - u_data.created_at) < 'P2D'::interval)) AS "24 hour Initiated Funding",
               count(u_data.user_id) FILTER (WHERE (u_data.account_funded IS TRUE)) AS "Funded",
               count(u_data.user_id) FILTER (WHERE (u_data.invite_sent IS TRUE)) AS "Sent Invite",
-              count(u_data.user_id) FILTER (WHERE (u_data.invite_claimed IS TRUE)) AS "Claimed Invite"
+              count(u_data.user_id) FILTER (WHERE (u_data.invite_claimed IS TRUE)) AS "Claimed Invite",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
+              count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
+              count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
              FROM onboarding_to_funding_reports u_data
             GROUP BY (date_trunc('hour'::text, u_data.created_at))
           )
@@ -2198,6 +2221,13 @@ ActiveRecord::Schema.define(version: 2021_11_30_222812) do
       raw_numbers."Funded",
       raw_numbers."Sent Invite",
       raw_numbers."Claimed Invite",
+      raw_numbers."Web Signups",
+      raw_numbers."Android Signups",
+      raw_numbers."iOS Signups",
+      raw_numbers."Other Signups",
+      raw_numbers."Pass the Phone Flow",
+      raw_numbers."Invite Flow",
+      raw_numbers."Other Flow",
       ((raw_numbers."App Submits")::double precision / (raw_numbers."App Starts")::double precision) AS "Registration %",
           CASE
               WHEN (raw_numbers."App Submits" = 0) THEN (0)::double precision
