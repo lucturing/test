@@ -436,8 +436,19 @@ describe Mutations::EditUser do
         end
       end
 
+      it 'sets the legal first name if not specified' do
+        user.pfm_user.update(first_name: nil)
+        args = { first_name: 'David' }
+        expect(user.first_name).to eq nil
+        expect(user.profile.legal_first_name).to eq nil
+        subject.resolve(args)
+        expect(user.reload.first_name).to eq 'David'
+        expect(user.profile.legal_first_name).to eq 'David'
+      end
+
       it 'wont update the profile with blank values' do
         args = {
+          legal_first_name: '',
           street_address_1: '',
           street_address_2: '',
           city: '',
@@ -473,6 +484,9 @@ describe Mutations::EditUser do
         allow(Trackers::AnalyticsEventJob).to receive(
           :perform_later
         ).and_return true
+        allow(Trackers::ProfileSyncJob).to receive(
+          :perform_later
+        ).and_return true
         expect(ENV).to receive(:[])
           .with('RESTRICTED_SSNS')
           .at_least(1)
@@ -486,6 +500,7 @@ describe Mutations::EditUser do
 
       it 'wont update the profile with null values' do
         user.profile.update(
+          legal_first_name: 'David',
           street_address_1: '123 My Rd',
           street_address_2: 'Apt 2',
           city: 'San Francisco',
@@ -496,6 +511,7 @@ describe Mutations::EditUser do
         )
 
         args = {
+          legal_first_name: nil,
           street_address_1: nil,
           street_address_2: nil,
           city: nil,

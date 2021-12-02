@@ -56,34 +56,7 @@ module Mutations
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(**args)
-      unless current_user
-        return(
-          OpenStruct.new(
-            user: nil,
-            errors: [error_response('user', 'must be signed in')]
-          )
-        )
-      end
-
-      if args[:seen_special_event]
-        current_user.set_seen_special_event(args[:seen_special_event])
-      end
-
-      if args[:for_fbo_opt_in] == true
-        opt_in = FboMigration::OptIn.new(current_user, args)
-        opt_in.process
-        if opt_in.errors.any?
-          errors =
-            opt_in.errors.flat_map do |error_hash|
-              error_hash.map { |k, v| error_response(k, v) }
-            end
-          return OpenStruct.new(user: nil, errors: errors)
-        else
-          return OpenStruct.new(user: current_user.reload, errors: [])
-        end
-      end
-
+    def validation_error(args)
       if args[:first_name]
         unless valid_name?(args[:first_name])
           return(
@@ -100,7 +73,7 @@ module Mutations
         end
       end
 
-      if args[:legal_first_name]
+      if args[:legal_first_name]&.present?
         unless valid_name?(args[:legal_first_name])
           return(
             OpenStruct.new(
@@ -143,6 +116,38 @@ module Mutations
           )
         end
       end
+    end
+
+    def resolve(**args)
+      unless current_user
+        return(
+          OpenStruct.new(
+            user: nil,
+            errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
+
+      if args[:seen_special_event]
+        current_user.set_seen_special_event(args[:seen_special_event])
+      end
+
+      if args[:for_fbo_opt_in] == true
+        opt_in = FboMigration::OptIn.new(current_user, args)
+        opt_in.process
+        if opt_in.errors.any?
+          errors =
+            opt_in.errors.flat_map do |error_hash|
+              error_hash.map { |k, v| error_response(k, v) }
+            end
+          return OpenStruct.new(user: nil, errors: errors)
+        else
+          return OpenStruct.new(user: current_user.reload, errors: [])
+        end
+      end
+
+      error = validation_error(args)
+      return error if error
 
       to_update = {}
       if args[:first_name].present?
@@ -346,8 +351,16 @@ module Mutations
       end
 
       profile_args = args
-      if current_user.profile.legal_first_name.blank? && args[:legal_first_name].present?
-        profile_args[:legal_first_name] = args[:legal_first_name]
+      if args[:legal_first_name]&.strip&.present?
+        profile_args[:legal_first_name] = args[:legal_first_name].strip
+      end
+
+      set_legal_fname =
+        args[:first_name]&.strip&.present? &&
+          current_user.profile.legal_first_name.blank? &&
+          !profile_args[:legal_first_name].present?
+      if set_legal_fname
+        profile_args[:legal_first_name] = args[:first_name].strip
       end
 
       updater =
