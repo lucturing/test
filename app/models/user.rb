@@ -576,6 +576,12 @@ class User < ApplicationRecord
       fbo_pending_migration.incomplete?
   end
 
+  def awaiting_documentation?
+    last_person_application&.account_application&.status ==
+      Treasury::Utils::MANUAL_REVIEW &&
+      last_person_application.awaiting_documentation?
+  end
+
   def default_team_id
     miser_team =
       teams

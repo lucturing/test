@@ -9,6 +9,10 @@ module Types
     end
 
     field :accounts, [Types::AccountType], null: true
+    field :awaiting_documentation,
+          Boolean,
+          null: true,
+          method: :awaiting_documentation?
     field :completed_onboarding_at, GraphQL::Types::ISO8601DateTime, null: true
     field :email, String, null: true
     field :fbo_pending_migration, Types::FboPendingMigrationType, null: true
