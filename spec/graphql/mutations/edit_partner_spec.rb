@@ -25,6 +25,7 @@ describe Mutations::EditPartner do
       let(:pfm_user) { partner.pfm_user }
       let(:args) do
         {
+          legal_first_name: 'David',
           date_of_birth: '1976-06-27',
           ssn_token: 'tkn_12345abcdefg',
           ssn_last_4: '1234',
@@ -176,6 +177,7 @@ describe Mutations::EditPartner do
 
       it 'wont update the profile with blank values' do
         args = {
+          legal_first_name: '',
           street_address_1: '',
           street_address_2: '',
           city: '',
@@ -224,6 +226,7 @@ describe Mutations::EditPartner do
 
       it 'wont update the profile with null values' do
         partner.profile.update(
+          legal_first_name: 'David',
           street_address_1: '123 My Rd',
           street_address_2: 'Apt 2',
           city: 'San Francisco',
@@ -238,6 +241,7 @@ describe Mutations::EditPartner do
         )
 
         args = {
+          legal_first_name: nil,
           street_address_1: nil,
           street_address_2: nil,
           city: nil,

@@ -14,6 +14,10 @@ module Mutations
              String,
              required: false,
              description: "The partner's first name"
+    argument :legal_first_name,
+             String,
+             required: false,
+             description: "The partner's legal first name"
     argument :last_name,
              String,
              required: false,
@@ -61,19 +65,8 @@ module Mutations
     field :user, Types::UserType, null: true, description: 'The updated partner'
     field :errors, [Types::ErrorType], null: true, description: 'Any errors'
 
-    def resolve(**args)
-      unless current_user
-        return(
-          OpenStruct.new(
-            user: nil,
-            errors: [error_response('user', 'must be signed in')]
-          )
-        )
-      end
-
-      partner = current_user.partner
-
-      unless partner
+    def validation_error(args)
+      unless current_user.partner
         return(
           OpenStruct.new(
             user: nil,
@@ -82,7 +75,7 @@ module Mutations
         )
       end
 
-      if partner.last_person_application_external_id
+      if current_user.partner.last_person_application_external_id
         return(
           OpenStruct.new(
             user: nil,
@@ -124,6 +117,22 @@ module Mutations
         end
       end
 
+      if args[:legal_first_name]&.present?
+        unless valid_name?(args[:legal_first_name])
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'legal_first_name',
+                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                )
+              ]
+            )
+          )
+        end
+      end
+
       if args[:ssn] && ENV['RESTRICTED_SSNS'].to_s.present?
         list = ENV['RESTRICTED_SSNS'].to_s.split(',')
         if list.include?(args[:ssn].to_s)
@@ -135,6 +144,22 @@ module Mutations
           )
         end
       end
+    end
+
+    def resolve(**args)
+      unless current_user
+        return(
+          OpenStruct.new(
+            user: nil,
+            errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
+
+      partner = current_user.partner
+
+      error = validation_error(args)
+      return error if error
 
       to_update = {}
       if args[:first_name].present?
@@ -269,7 +294,15 @@ module Mutations
       end
 
       profile_args = args
-      if args[:first_name].present? && partner.profile.legal_first_name.blank?
+      if args[:legal_first_name]&.strip&.present?
+        profile_args[:legal_first_name] = args[:legal_first_name].strip
+      end
+
+      set_legal_fname =
+        args[:first_name]&.strip&.present? &&
+          partner.profile.legal_first_name.blank? &&
+          !profile_args[:legal_first_name].present?
+      if set_legal_fname
         profile_args[:legal_first_name] = args[:first_name].strip
       end
 
