@@ -51,7 +51,8 @@ class AnalyticsEvent < ApplicationRecord
     event_data = data&.with_indifferent_access || {}
     update_params = {
       signup_flow: name == 'sign-up' ? event_data['path'] : nil,
-      signup_modality: name == 'create-account' ? source : nil,
+      signup_modality:
+        name.in?(%w[create-account account-secured]) ? source : nil,
       claimed_invitation_at: event_data['path'] == 'invite' ? created_at : nil,
       invited_partner_at: name == 'partner-invite-sent' ? created_at : nil
     }
