@@ -631,7 +631,8 @@ class User < ApplicationRecord
   def current_special_event
     return overridden_special_event if overridden_special_event.present?
 
-    if profile&.date_of_birth&.change(year: Date.current.year) == Date.current
+    if profile&.date_of_birth&.month == Date.current.month &&
+         profile&.date_of_birth&.day == Date.current.day
       'birthday'
     elsif profile&.anniversary&.change(year: Date.current.year) == Date.current
       'anniversary'
