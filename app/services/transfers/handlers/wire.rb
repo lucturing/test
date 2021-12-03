@@ -25,9 +25,12 @@ module Transfers
           )
         end
 
-        unless from.is_a?(Account)
+        unless from.is_a?(Account) || from.is_a?(Subaccount)
           cancel!(msg: 'invalid from_type')
-          raise(Transfers::ProcessingError, "'from' must be an Account")
+          raise(
+            Transfers::ProcessingError,
+            "'from' must be an Account or Subaccount"
+          )
         end
 
         unless account_balance >= amount_in_cents
@@ -38,7 +41,9 @@ module Transfers
           )
         end
 
-        if from.demo?
+        is_demo = from.is_a?(Account) ? from.demo? : from.account.demo?
+
+        if is_demo
           cancel!(msg: 'demo accounts cannot transfer funds')
           raise(
             Transfers::ProcessingError,
@@ -61,6 +66,14 @@ module Transfers
           raise(
             Transfers::ProcessingError,
             "Cannot send wire Transfer #{transfer.id} to an #{to.payment_method} Counterparty"
+          )
+        end
+
+        unless to.creator_id.in?(transfer.account.user_ids)
+          cancel!(msg: 'invalid destination payment_method')
+          raise(
+            Transfers::ProcessingError,
+            "Cannot send wire Transfer #{transfer.id} to an #{to.payment_method} Counterparty - permissions check"
           )
         end
 
