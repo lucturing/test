@@ -25,9 +25,15 @@ module PersonApplications
       @client ||= Vault::Client.new(context: pa.bank_client)
     end
 
+    def store_legal_first_name
+      return if user.profile.legal_first_name.present?
+      user.profile.update(legal_first_name: user.first_name)
+    end
+
     def process
       return false if pa.external_id
       return false unless valid_for_submission?
+      store_legal_first_name
       response =
         client.person_application_api.create(
           params: submission_params,
