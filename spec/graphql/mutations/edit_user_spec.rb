@@ -436,16 +436,6 @@ describe Mutations::EditUser do
         end
       end
 
-      it 'sets the legal first name if not specified' do
-        user.pfm_user.update(first_name: nil)
-        args = { first_name: 'David' }
-        expect(user.first_name).to eq nil
-        expect(user.profile.legal_first_name).to eq nil
-        subject.resolve(args)
-        expect(user.reload.first_name).to eq 'David'
-        expect(user.profile.legal_first_name).to eq 'David'
-      end
-
       it 'wont update the profile with blank values' do
         args = {
           legal_first_name: '',

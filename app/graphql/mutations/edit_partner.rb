@@ -298,14 +298,6 @@ module Mutations
         profile_args[:legal_first_name] = args[:legal_first_name].strip
       end
 
-      set_legal_fname =
-        args[:first_name]&.strip&.present? &&
-          partner.profile.legal_first_name.blank? &&
-          !profile_args[:legal_first_name].present?
-      if set_legal_fname
-        profile_args[:legal_first_name] = args[:first_name].strip
-      end
-
       updater = Users::ProfileUpdater.new(user: partner, params: profile_args)
       updater.update
       partner.reload
