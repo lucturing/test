@@ -36,11 +36,11 @@ module Kyc
         #{GOVT_ID_COPY}
       COPY
       ADDRESS_AND_SSN_COPY = <<~COPY
-        Social Security Card or W2
-        **AND**
-        #{GOVT_ID_COPY}
-        **If the address on your ID is not what you applied with, please also include one address verification document from the following list:**
-        Bank or credit card statement, utility bill, or tax return showing your name and current address
+        Social Security Card or W2\n
+        **AND**\n
+        #{GOVT_ID_COPY}\n
+        **If the address on your ID is not what you applied with, please also include one address verification document from the following list:**\n
+        Bank or credit card statement, utility bill, or tax return showing your name and current address\n
       COPY
 
       attr_reader :codes
