@@ -23,6 +23,25 @@ module Kyc
             )
           end
           .freeze
+      GOVT_ID_COPY =
+        'Govt-issued ID (Driver’s License, state ID, passport, or birth certificate)'
+      ADDRESS_COPY = <<~COPY
+        #{GOVT_ID_COPY}
+        **If the address on your ID is not what you applied with, please also include one address verification document from the following list:**  
+        Bank or credit card statement, utility bill, or tax return showing your name and current address  
+      COPY
+      SSN_COPY = <<~COPY
+        Social Security Card or W2  
+        **AND**  
+        #{GOVT_ID_COPY}
+      COPY
+      ADDRESS_AND_SSN_COPY = <<~COPY
+        Social Security Card or W2
+        **AND**
+        #{GOVT_ID_COPY}
+        **If the address on your ID is not what you applied with, please also include one address verification document from the following list:**
+        Bank or credit card statement, utility bill, or tax return showing your name and current address
+      COPY
 
       attr_reader :codes
 
@@ -33,21 +52,18 @@ module Kyc
       def human_readable
         case reasons.sort
         when [ADDRESS_ISSUE]
-          'Address copy'
+          ADDRESS_COPY
         when [PERSONAL_INFO]
-          'Personal info copy'
-        when [SSN_ISSUE]
-          'SSN copy'
+          GOVT_ID_COPY
+        when [SSN_ISSUE], [PERSONAL_INFO, SSN_ISSUE]
+          SSN_COPY
         when [ADDRESS_ISSUE, PERSONAL_INFO]
-          'Address & PI copy'
-        when [ADDRESS_ISSUE, SSN_ISSUE]
-          'Address & SSN copy'
-        when [PERSONAL_INFO, SSN_ISSUE]
-          'PI & SSN copy'
-        when [ADDRESS_ISSUE, PERSONAL_INFO, SSN_ISSUE]
-          'Address, PI, & SSN copy'
+          ADDRESS_COPY
+        when [ADDRESS_ISSUE, SSN_ISSUE],
+             [ADDRESS_ISSUE, PERSONAL_INFO, SSN_ISSUE]
+          ADDRESS_AND_SSN_COPY
         else
-          'nuffin?'
+          GOVT_ID_COPY
         end
       end
 
