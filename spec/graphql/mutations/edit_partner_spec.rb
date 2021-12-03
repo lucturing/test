@@ -175,6 +175,17 @@ describe Mutations::EditPartner do
         end
       end
 
+      it 'returns an error for a bad date of birth' do
+        r = subject.resolve(date_of_birth: '2021-02-29')
+        expect(r.user).to eq nil
+        expect(r.errors).to eq [
+             {
+               path: %w[attributes dateOfBirth],
+               message: 'Date of birth must be an actual valid date.'
+             }
+           ]
+      end
+
       it 'wont update the profile with blank values' do
         args = {
           legal_first_name: '',
