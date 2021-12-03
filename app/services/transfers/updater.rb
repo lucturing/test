@@ -67,7 +67,7 @@ module Transfers
         return
       end
 
-      after_external_book_processing if transfer.external_book?
+      after_external_book_processing if processable_fee_adjustments.present?
       respond_to_bad_statuses if transfer.status.in?(%w[error returned])
     end
 
@@ -80,9 +80,13 @@ module Transfers
     end
 
     def after_external_book_processing
-      if transfer.fee_adjustments.processable.present?
-        transfer.fee_adjustments.processable.map(&:process)
+      if processable_fee_adjustments.present?
+        processable_fee_adjustments.map(&:process)
       end
+    end
+
+    def processable_fee_adjustments
+      @processable_fee_adjustments ||= transfer.fee_adjustments.processable
     end
   end
 end

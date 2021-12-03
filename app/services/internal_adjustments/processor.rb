@@ -30,6 +30,17 @@ module InternalAdjustments
         return nil
       end
 
+      ikey =
+        begin
+          IdempotencyKey.create(
+            key: "ia-processor-#{ia.id}",
+            location: self.class.name
+          )
+        rescue ActiveRecord::RecordNotUnique
+          @errors << { ia: 'Has already been processed' }
+          return nil
+        end
+
       if book_only
         provider = Transfers::ProviderDeriver.which_for(xfer)
         if provider != Transfer::BOOK_KEY
