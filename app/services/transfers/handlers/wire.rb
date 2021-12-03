@@ -41,9 +41,7 @@ module Transfers
           )
         end
 
-        is_demo = from.is_a?(Account) ? from.demo? : from.account.demo?
-
-        if is_demo
+        if transfer.account.demo?
           cancel!(msg: 'demo accounts cannot transfer funds')
           raise(
             Transfers::ProcessingError,
