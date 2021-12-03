@@ -65,87 +65,6 @@ module Mutations
     field :user, Types::UserType, null: true, description: 'The updated partner'
     field :errors, [Types::ErrorType], null: true, description: 'Any errors'
 
-    def validation_error(args)
-      unless current_user.partner
-        return(
-          OpenStruct.new(
-            user: nil,
-            errors: [error_response('user', 'must have a partner')]
-          )
-        )
-      end
-
-      if current_user.partner.last_person_application_external_id
-        return(
-          OpenStruct.new(
-            user: nil,
-            errors: [error_response('user', 'cannot do this')]
-          )
-        )
-      end
-
-      if args[:first_name]
-        unless args[:first_name].gsub(/[^A-Za-z\s\&,'-]/, '') ==
-                 args[:first_name]
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'first_name',
-                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
-                )
-              ]
-            )
-          )
-        end
-      end
-
-      if args[:last_name]
-        unless args[:last_name].gsub(/[^A-Za-z\s\&,'-]/, '') == args[:last_name]
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'last_name',
-                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
-                )
-              ]
-            )
-          )
-        end
-      end
-
-      if args[:legal_first_name]&.present?
-        unless valid_name?(args[:legal_first_name])
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'legal_first_name',
-                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
-                )
-              ]
-            )
-          )
-        end
-      end
-
-      if args[:ssn] && ENV['RESTRICTED_SSNS'].to_s.present?
-        list = ENV['RESTRICTED_SSNS'].to_s.split(',')
-        if list.include?(args[:ssn].to_s)
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [error_response('ssn', 'Is not a valid SSN')]
-            )
-          )
-        end
-      end
-    end
-
     def resolve(**args)
       unless current_user
         return(
@@ -317,6 +236,107 @@ module Mutations
           args[:mailing_street_address1].present?
       ) && args[:mailing_city].present? && args[:mailing_state].present? &&
         args[:mailing_zipcode].present?
+    end
+
+    def validation_error(args)
+      unless current_user.partner
+        return(
+          OpenStruct.new(
+            user: nil,
+            errors: [error_response('user', 'must have a partner')]
+          )
+        )
+      end
+
+      if current_user.partner.last_person_application_external_id
+        return(
+          OpenStruct.new(
+            user: nil,
+            errors: [error_response('user', 'cannot do this')]
+          )
+        )
+      end
+
+      if args[:first_name]
+        unless args[:first_name].gsub(/[^A-Za-z\s\&,'-]/, '') ==
+                 args[:first_name]
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'first_name',
+                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                )
+              ]
+            )
+          )
+        end
+      end
+
+      if args[:last_name]
+        unless args[:last_name].gsub(/[^A-Za-z\s\&,'-]/, '') == args[:last_name]
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'last_name',
+                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                )
+              ]
+            )
+          )
+        end
+      end
+
+      if args[:legal_first_name]&.present?
+        unless valid_name?(args[:legal_first_name])
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'legal_first_name',
+                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                )
+              ]
+            )
+          )
+        end
+      end
+
+      %i[date_of_birth].map do |f|
+        if args[f].present?
+          begin
+            Date.parse(args[f])
+          rescue ArgumentError
+            return(
+              OpenStruct.new(
+                user: nil,
+                errors: [
+                  error_response(
+                    f.to_s,
+                    'Date of birth must be an actual valid date.'
+                  )
+                ]
+              )
+            )
+          end
+        end
+      end
+
+      if args[:ssn] && ENV['RESTRICTED_SSNS'].to_s.present?
+        list = ENV['RESTRICTED_SSNS'].to_s.split(',')
+        if list.include?(args[:ssn].to_s)
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [error_response('ssn', 'Is not a valid SSN')]
+            )
+          )
+        end
+      end
     end
   end
 end
