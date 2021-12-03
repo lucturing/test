@@ -6,7 +6,8 @@ User
 
     events = u.analytics_events
     signup_event = events.find_by(name: 'sign-up')
-    account_create_event = events.find_by(name: 'create-account')
+    account_create_event =
+      events.find_by(name: %w[create-account account-secured])
     partner_invite_event = events.find_by(name: 'partner-invite-sent')
 
     a_profile.update_if_nil(
@@ -22,7 +23,8 @@ User
 
       partner_events = partner.analytics_events
       p_signup_event = partner_events.find_by(name: 'sign-up')
-      p_account_create_event = partner_events.find_by(name: 'create-account')
+      p_account_create_event =
+        partner_events.find_by(name: %w[create-account account-secured])
 
       pa_profile.update_if_nil(
         signup_flow: p_signup_event&.data&.fetch('path', nil),
