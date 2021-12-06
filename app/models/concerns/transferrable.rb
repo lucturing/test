@@ -11,6 +11,9 @@ module Transferrable
     ] unless defined?(PROCESSABLE_TYPES)
     ACH_KEY = 'ach' unless defined?(ACH_KEY)
     BOOK_KEY = LimitRestriction::BOOK_KEY unless defined?(BOOK_KEY)
+    CHECK_ISSUE_KEY = LimitRestriction::CHECK_ISSUE_KEY unless defined?(
+      CHECK_ISSUE_KEY
+    )
     WIRE_KEY = LimitRestriction::WIRE_KEY unless defined?(WIRE_KEY)
     ZETA_ACH_KEY = LimitRestriction::ZETA_ACH_KEY unless defined?(ZETA_ACH_KEY)
     ZETA_BOOK_KEY = LimitRestriction::ZETA_BOOK_KEY unless defined?(
@@ -20,6 +23,7 @@ module Transferrable
     PROVIDERS = [
       ACH_KEY,
       BOOK_KEY,
+      CHECK_ISSUE_KEY,
       WIRE_KEY,
       ZETA_BOOK_KEY,
       ZETA_ACH_KEY
@@ -154,6 +158,11 @@ module Transferrable
     def wire?
       ensure_provider_and_limit unless provider
       provider == WIRE_KEY
+    end
+
+    def check?
+      ensure_provider_and_limit unless provider
+      provider == CHECK_ISSUE_KEY
     end
 
     def internal_ach?

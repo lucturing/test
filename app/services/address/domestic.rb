@@ -35,6 +35,10 @@ module Address
       to_hash.compact.blank?
     end
 
+    def usable?
+      [street_line_1, city, state, postal_code].all?(&:present?)
+    end
+
     def inspect
       "#<#{self.class.name} #{to_hash.map { |k, v| "#{k}: #{v.nil? ? 'nil' : v}" }.join(', ')}>"
     end

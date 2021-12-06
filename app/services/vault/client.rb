@@ -102,6 +102,10 @@ module Vault
         Interfaces::Treasury::CardProduct.new(client: adapter)
     end
 
+    def check_api
+      @check_api ||= Interfaces::Treasury::Check.new(client: adapter)
+    end
+
     def check_deposit_api
       @check_deposit_api ||=
         Interfaces::Treasury::CheckDeposit.new(client: adapter)

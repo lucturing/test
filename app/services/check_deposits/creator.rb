@@ -106,7 +106,7 @@ module CheckDeposits
           )
           obj.update_completion_estimate
           if HiddenTemple::Client.online?
-            HiddenTemple::Check
+            HiddenTemple::CheckDeposit
               .new(check_deposit: obj)
               .create(params: obj.deposit_params)
           end

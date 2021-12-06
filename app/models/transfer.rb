@@ -7,6 +7,7 @@
 #  bypass_ach_limit                :boolean          default(FALSE), not null
 #  canceled_at                     :datetime
 #  canceled_by_user                :boolean          default(FALSE)
+#  check_number                    :string
 #  completion_estimate             :date
 #  context                         :string           default("transfer"), not null
 #  counterparty_notified_at        :datetime

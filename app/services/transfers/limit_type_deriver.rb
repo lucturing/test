@@ -26,6 +26,8 @@ module Transfers
         end
       elsif provider == Transfer::WIRE_KEY
         LimitRestriction::WIRE_KEY
+      elsif provider == Transfer::CHECK_ISSUE_KEY
+        LimitRestriction::CHECK_ISSUE_KEY
       elsif provider == Transfer::ZETA_ACH_KEY
         LimitRestriction::ZETA_ACH_KEY
       elsif provider == Transfer::BOOK_KEY

@@ -70,7 +70,7 @@
 #
 
 class Counterparty < ApplicationRecord
-  PAYMENT_METHODS = %w[ach wire]
+  PAYMENT_METHODS = %w[ach wire check]
   MANUAL_VERIFICATION_KEY = 'pending_manual_verification'
   DEFAULT_PLAID_CLIENT = 'zeta'
 
