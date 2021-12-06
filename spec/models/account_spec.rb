@@ -37,6 +37,7 @@
 #  mask                           :integer
 #  name                           :string
 #  nickname                       :string           default("Available to Spend"), not null
+#  pause_source_updates           :boolean          default(FALSE)
 #  possible_close_date            :date
 #  product_code                   :string           default("personal_checking"), not null
 #  risk_score                     :string           default("standard"), not null

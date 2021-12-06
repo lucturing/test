@@ -28,6 +28,7 @@ module Accounts
     end
 
     def process(force_refresh:, balance_only: false)
+      return if account.pause_source_updates
       update_balances(force_refresh: force_refresh)
 
       unless balance_only
