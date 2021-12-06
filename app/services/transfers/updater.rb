@@ -68,7 +68,7 @@ module Transfers
             1.hour.from_now
           end
         UpdaterJob
-          .set(wait_until: 30.seconds.from_now)
+          .set(wait_until: update_at)
           .perform_later(transfer_id: transfer.id)
         return
       end
