@@ -47,7 +47,7 @@ module Vault
           accounts
         end
 
-        # this is the end of day balance per day
+        # this is the end of day balance per day. to_date non-inclusive
         def daily_balance(id:, from_date:, to_date: nil)
           client.get(
             resource: "#{RESOURCE}/#{id}/daily_balance",
