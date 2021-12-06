@@ -77,7 +77,7 @@ module Mutations
             creator: current_admin,
             from: from,
             to: to,
-            code: 'make_it_rain',
+            code: 'other',
             amount_in_cents: amount_in_cents,
             idempotency_key:
               "internal-adjustment-#{account.id}-#{direction}-#{Date.current}"

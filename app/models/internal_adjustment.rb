@@ -36,7 +36,7 @@ class InternalAdjustment < ApplicationRecord
       wire_fee
       wire_return
       atm_return
-      make_it_rain
+      other
       account_close_charge_off
       interest_disbursement
     ].map(&:freeze)
