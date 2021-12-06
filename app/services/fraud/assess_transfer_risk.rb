@@ -15,10 +15,9 @@ module Fraud
     end
 
     def process
-      return false unless eligible?
-
-      return false unless counterparty_info.present?
-      return false if !external_key && counterparty.plaid_client == 'lcb'
+      unless eligible? && counterparty_info.present? && external_key
+        return false
+      end
 
       if response.success?
         RiskDatum.create(
