@@ -6,7 +6,7 @@ module Fraud
       transfer = Transfer.find_by(id: transfer_id)
       raise SafeJobRetryError unless transfer.present?
       processor = Fraud::AssessTransferRisk.new(transfer: transfer)
-
+      return unless process.eligible?
       unless processor.external_key &&
                processor.counterparty.plaid_client != 'lcb'
         AssessTransferRiskJob

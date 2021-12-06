@@ -9,13 +9,13 @@ module Fraud
       @transfer = transfer
     end
 
+    def eligible?
+      transfer.direction == 'debit' && transfer.from.is_a?(Counterparty) &&
+        transfer.from.payment_method == 'ach' && transfer.status != 'canceled'
+    end
+
     def process
-      unless transfer.direction == 'debit' &&
-               transfer.from.is_a?(Counterparty) &&
-               transfer.from.payment_method == 'ach' &&
-               transfer.status != 'canceled'
-        return false
-      end
+      return false unless eligible?
 
       return false unless counterparty_info.present?
       return false if !external_key && counterparty.plaid_client == 'lcb'
