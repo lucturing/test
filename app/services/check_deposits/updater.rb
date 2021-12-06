@@ -9,7 +9,9 @@ module CheckDeposits
     def tp_data
       @tp_data ||=
         if HiddenTemple::Client.online?
-          OpenStruct.new(HiddenTemple::Check.new(check_deposit: obj).retrieve)
+          OpenStruct.new(
+            HiddenTemple::CheckDeposit.new(check_deposit: obj).retrieve
+          )
         else
           obj.vault_client.check_deposit_api.get(id: obj.tp_id).data
         end
@@ -33,13 +35,17 @@ module CheckDeposits
         ActivityEvent.create(
           user: obj.creator,
           event: Activity::CheckDeposits::DepositError::EVENT,
-          meta: { id: obj.id }
+          meta: {
+            id: obj.id
+          }
         )
       elsif previous_status != 'returned' && obj.tp_status == 'returned'
         ActivityEvent.create(
           user: obj.creator,
           event: Activity::CheckDeposits::ReturnedError::EVENT,
-          meta: { id: obj.id }
+          meta: {
+            id: obj.id
+          }
         )
       end
     end
