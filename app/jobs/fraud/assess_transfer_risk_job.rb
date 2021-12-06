@@ -8,14 +8,13 @@ module Fraud
       processor = Fraud::AssessTransferRisk.new(transfer: transfer)
       return unless processor.eligible?
 
-      unless processor.external_key
+      if processor.eligible? && processor.external_key
+        raise SafeJobRetryError unless processor.process
+      elsif processor.eligible?
         AssessTransferRiskJob
           .set(wait_until: 5.minutes.from_now)
           .perform_later(transfer_id: transfer_id)
-        return
       end
-
-      raise SafeJobRetryError unless processor.process
     end
   end
 end
