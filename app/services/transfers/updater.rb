@@ -61,8 +61,15 @@ module Transfers
 
     def after_processing
       unless transfer.status.in?(Transfer::COMPLETED_STATUSES)
+        update_at = if transfer.external_book? || transfer.wire?
+          30.seconds.from_now
+        else
+          1.hour.from_now
+        end
+
+        elsif transfer.external
         UpdaterJob
-          .set(wait_until: 30.seconds.from_now)
+          .set(wait_until: update_at)
           .perform_later(transfer_id: transfer.id)
         return
       end
