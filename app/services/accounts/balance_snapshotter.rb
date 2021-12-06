@@ -6,37 +6,64 @@ module Accounts
       @account = account
     end
 
-    def needs_updated
-      # more than an hour ago
-      account.last_balance_updates_at.to_i < (Time.now.utc - 1.hour).to_i
-    end
-
     def capture
-      account.balances if needs_updated
+      balances = BalancePresenter.new(account: account, force_realtime: true)
+
       existing =
         BalanceSnapshot.find_by(
-          obj: account, recorded_at: Time.now.utc.beginning_of_day
-        )
-      if existing
-        existing.update(
-          available_balance: account.last_available_balance,
-          current_balance: account.last_current_balance
-        )
-      else
-        BalanceSnapshot.create(
           obj: account,
-          recorded_at: Time.now.utc.beginning_of_day,
-          available_balance: account.last_available_balance,
-          current_balance: account.last_current_balance
+          recorded_at: Time.current.beginning_of_day
         )
+      balance_data = {
+        available_balance: balances.total_balance,
+        current_balance: balances.toal_current_balance,
+        savings_balance: balances.savings_balance,
+        bill_reserve_target_balance: balances.bill_reserve_target_balance,
+        bill_reserve_balance: balances.bill_reserve_balance,
+        available_to_spend: balances.available_checking_balance
+      }
+
+      if existing
+        existing.update(balance_data)
+      else
+        begin
+          account.balance_snapshots.create(
+            balance_data.merge(recorded_at: Time.current.beginning_of_day)
+          )
+        rescue ActiveRecord::RecordNotUnique
+          BalanceSnapshot
+            .find_by(obj: account, recorded_at: Time.current.beginning_of_day)
+            .update(balance_data)
+        end
       end
-    rescue ActiveRecord::RecordNotUnique
-      BalanceSnapshot.find_by(
-        obj: account, recorded_at: Time.now.utc.beginning_of_day
-      ).update(
-        available_balance: account.last_available_balance,
-        current_balance: account.last_current_balance
-      )
+      sync_eod_source_balance(from: Date.yesterday)
+    end
+
+    # to is non-inclusive
+    def sync_eod_source_balance(from: Date.yesterday, to: nil)
+      upstream_eod_data(from: from, to: to).map do |data|
+        snap_date = Date.parse(data['date'])
+        BalanceSnapshot
+          .find_by(
+            obj: account,
+            recorded_at: snap_date.beginning_of_day..snap_date.end_of_day
+          )
+          &.update(
+            eod_source_balance_in_cents:
+              (BigDecimal(data['balance']) * 100).to_i
+          )
+      end
+    end
+
+    # to is non-inclusive
+    def upstream_eod_data(from: Date.yesterday, to: nil)
+      @upstream_eod_data ||=
+        account
+          .vault_client
+          .account_api
+          .daily_balance(id: account.tp_id, from_date: from, to_date: to)
+          &.data
+          &.data
     end
   end
 end
