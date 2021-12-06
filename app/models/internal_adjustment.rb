@@ -32,9 +32,14 @@ class InternalAdjustment < ApplicationRecord
   TX_NAME = 'Zeta Savings Boost'
 
   LIST =
-    %w[wire_fee wire_return account_close_charge_off interest_disbursement].map(
-      &:freeze
-    )
+    %w[
+      wire_fee
+      wire_return
+      atm_return
+      make_it_rain
+      account_close_charge_off
+      interest_disbursement
+    ].map(&:freeze)
 
   belongs_to :creator, polymorphic: true
   belongs_to :from, polymorphic: true

@@ -5,7 +5,8 @@ module Mutations
       argument :id,
                ID,
                required: true,
-               description: 'The id of the internal adjustment'
+               description:
+                 'The id of the internal adjustment that needs to be refunded'
 
       field :internal_adjustment,
             Types::InternalAdjustmentType,
@@ -38,6 +39,20 @@ module Mutations
           )
         end
 
+        unless ia.processing_completed_at.present?
+          return(
+            OpenStruct.new(
+              internal_adjustment: nil,
+              errors: [
+                error_response(
+                  'current_adjustment',
+                  'has not completed processing'
+                )
+              ]
+            )
+          )
+        end
+
         AdminLog.create(
           action: 'Mutations::Admin::RefundInternalAdjustment',
           params: {
@@ -48,14 +63,16 @@ module Mutations
           browser: context.dig(:log_params, :browser)
         )
 
-        internal_account = InternalAccount.fees_account
+        internal_account = ::InternalAccount.fees_account
+
+        code = ia.code === 'wire_fee' ? 'wire_return' : 'atm_return'
 
         refund_ia =
           ::InternalAdjustment.create(
             creator: current_admin,
             from: ia.to,
             to: ia.from,
-            source: ia,
+            code: code,
             amount_in_cents: ia.amount_in_cents,
             idempotency_key:
               "refund-internal-adjustment-#{ia.from.id}-#{Date.current}"

@@ -11,6 +11,17 @@ describe Mutations::Admin::CreateInternalAdjustment do
 
   let(:args) { { id: account.id, amount_in_cents: 3000, direction: 'debit' } }
 
+  let(:allow_book_api) do
+    allow(vault_client.book_api).to receive(:create).and_return(
+      Vault::Responses::TreasuryPrime.new(
+        OpenStruct.new(
+          status: 200,
+          body: { id: 'good_treasury_id', status: 'pending' }.to_json
+        )
+      )
+    )
+  end
+
   describe '#resolve', :include_vault_client do
     context 'without an authenticated admin' do
       it 'returns an error' do
@@ -23,16 +34,8 @@ describe Mutations::Admin::CreateInternalAdjustment do
     end
 
     context 'with an authenticated admin' do
-      before do
-        allow(vault_client.book_api).to receive(:create).and_return(
-          Vault::Responses::TreasuryPrime.new(
-            OpenStruct.new(
-              status: 200,
-              body: { id: 'good_treasury_id', status: 'pending' }.to_json
-            )
-          )
-        )
-      end
+      before { allow_book_api }
+
       it 'requires args' do
         expect { subject.resolve }.to raise_error ArgumentError
         expect { subject.resolve(args) }.to_not raise_error
@@ -48,6 +51,46 @@ describe Mutations::Admin::CreateInternalAdjustment do
                message: 'could not be found'
              ]
            )
+      end
+    end
+  end
+
+  describe 'integration', :include_vault_client do
+    let(:query_string) { <<-GRAPHQL }
+    mutation adminCreateInternalAdjustment($input: CreateInternalAdjustmentInput!) {
+      adminCreateInternalAdjustment(input: $input) {
+        internalAdjustment {
+          amountInCents
+        }
+        errors {
+          path
+          message
+        }
+      }
+    }
+  GRAPHQL
+
+    context 'internalAdjustment type' do
+      let(:response) do
+        mutation(
+          query_string,
+          variables: {
+            input: args
+          },
+          context: {
+            current_admin: admin
+          }
+        )
+      end
+
+      it 'should return the expected response' do
+        allow_book_api
+        adj =
+          response.data['adminCreateInternalAdjustment']['internalAdjustment']
+        expect(
+          response.data['adminCreateInternalAdjustment']['errors']
+        ).to eq []
+        expect(adj['amountInCents']).to eq args['amountInCents']
       end
     end
   end

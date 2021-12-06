@@ -59,7 +59,7 @@ module Mutations
           browser: context.dig(:log_params, :browser)
         )
 
-        internal_account = InternalAccount.fees_account
+        internal_account = ::InternalAccount.fees_account
 
         case direction
         when 'debit'
@@ -77,7 +77,7 @@ module Mutations
             creator: current_admin,
             from: from,
             to: to,
-            code: 'internal-adjustment',
+            code: 'make_it_rain',
             amount_in_cents: amount_in_cents,
             idempotency_key:
               "internal-adjustment-#{account.id}-#{direction}-#{Date.current}"
