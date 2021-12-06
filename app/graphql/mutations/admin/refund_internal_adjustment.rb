@@ -1,0 +1,77 @@
+module Mutations
+  module Admin
+    class RefundInternalAdjustment < BaseMutation
+      description 'Allows re-funding of an internal adjustment'
+      argument :id,
+               ID,
+               required: true,
+               description: 'The id of the internal adjustment'
+
+      field :internal_adjustment,
+            Types::InternalAdjustmentType,
+            null: true,
+            description: 'The newly created internal adjustment'
+      field :errors,
+            [Types::ErrorType],
+            null: true,
+            description:
+              'Any errors from attempting to create the internal adjustment'
+
+      def resolve(id:)
+        unless current_admin
+          return(
+            OpenStruct.new(
+              internal_adjustment: nil,
+              errors: [error_response('admin', 'must be signed in')]
+            )
+          )
+        end
+
+        ia = ::InternalAdjustment.find_by(id: id)
+
+        unless ia
+          return(
+            OpenStruct.new(
+              internal_adjustment: nil,
+              errors: [error_response('ia', 'could not be found')]
+            )
+          )
+        end
+
+        AdminLog.create(
+          action: 'Mutations::Admin::RefundInternalAdjustment',
+          params: {
+            internal_adjustment_id: id
+          },
+          admin: current_admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser)
+        )
+
+        internal_account = InternalAccount.fees_account
+
+        refund_ia =
+          ::InternalAdjustment.create(
+            creator: current_admin,
+            from: ia.to,
+            to: ia.from,
+            source: ia,
+            amount_in_cents: ia.amount_in_cents,
+            idempotency_key:
+              "refund-internal-adjustment-#{ia.from.id}-#{Date.current}"
+          )
+
+        refund_ia.process
+
+        if (refund_ia.errors.empty?)
+          OpenStruct.new(internal_adjustment: ia, errors: [])
+        else
+          OpenStruct.new(
+            internal_adjustment: nil,
+            errors: [error_response('refund', 'could not be created')]
+          )
+        end
+      end
+    end
+  end
+end

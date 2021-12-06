@@ -24,7 +24,8 @@ module Mutations
       field :errors,
             [Types::ErrorType],
             null: true,
-            description: 'Any errors from reverting'
+            description:
+              'Any errors from attempting to create the internal adjustment'
 
       def resolve(id:, amount_in_cents:, direction:)
         unless current_admin
@@ -58,16 +59,26 @@ module Mutations
           browser: context.dig(:log_params, :browser)
         )
 
-        internal_account = ::InternalAccount.fees_account
+        internal_account = InternalAccount.fees_account
+
+        case direction
+        when 'debit'
+          to = account
+          from = internal_account
+          source = internal_account
+        when 'credit'
+          to = internal_account
+          from = account
+          source = account
+        end
 
         ia =
-          InternalAdjustment.create(
+          ::InternalAdjustment.create(
             creator: current_admin,
-            from: ::InternalAccount.fees_account,
-            to: account,
+            from: from,
+            to: to,
             code: 'internal-adjustment',
             amount_in_cents: amount_in_cents,
-            source: account,
             idempotency_key:
               "internal-adjustment-#{account.id}-#{direction}-#{Date.current}"
           )

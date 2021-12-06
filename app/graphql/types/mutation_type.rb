@@ -149,7 +149,8 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::Admin::MarkAccountPendingClosure
   field :admin_mark_account_closed,
         mutation: Mutations::Admin::MarkAccountClosed
-
+  field :admin_refund_internal_adjustment,
+        mutation: Mutations::Admin::RefundInternalAdjustment
   field :admin_reverse_account_closure,
         mutation: Mutations::Admin::ReverseAccountClosure
 
