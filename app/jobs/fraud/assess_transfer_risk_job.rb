@@ -5,8 +5,8 @@ module Fraud
     def perform(transfer_id:)
       transfer = Transfer.find_by(id: transfer_id)
       raise SafeJobRetryError unless transfer.present?
+
       processor = Fraud::AssessTransferRisk.new(transfer: transfer)
-      return unless processor.eligible?
 
       if processor.eligible? && processor.external_key
         raise SafeJobRetryError unless processor.process
