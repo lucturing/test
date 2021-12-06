@@ -1,14 +1,15 @@
 module Counterparties
   class Balance
-    attr_reader :counterparty, :data
+    attr_reader :counterparty, :data, :realtime_balances
 
     delegate :plaid_account_id,
              :plaid_access_token,
              :last_balance_updates_at,
              to: :counterparty
 
-    def initialize(counterparty:)
+    def initialize(counterparty:, realtime_balances: false)
       @counterparty = counterparty
+      @realtime_balances = realtime_balances
     end
 
     def fetch
@@ -29,7 +30,11 @@ module Counterparties
     end
 
     def client
-      @client ||= PlaidUpdater.new(counterparty: counterparty)
+      @client ||=
+        PlaidUpdater.new(
+          counterparty: counterparty,
+          realtime_balances: realtime_balances
+        )
     end
 
     def skip?
