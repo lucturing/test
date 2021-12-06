@@ -28,6 +28,17 @@ module Accounts
       @account = account
     end
 
+    def initialize_new_account
+      MonthlyAccountSnapshot.create(
+        account: account,
+        month: 1.month.ago.month,
+        year: 1.month.ago.year,
+        starting_current_balance_in_cents: 0,
+        starting_available_balance_in_cents: 0,
+        starting_recorded_at: Time.current
+      )
+    end
+
     def previous_snapshot
       return @previous_snapshot if @previous_snapshot
       args = {
