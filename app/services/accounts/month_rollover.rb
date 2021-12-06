@@ -39,6 +39,14 @@ module Accounts
       )
     end
 
+    def record_account_closure
+      current_snapshot.update(
+        starting_available_balance_in_cents: balance_data.available_balance,
+        starting_current_balance_in_cents: balance_data.current_balance,
+        starting_recorded_at: Time.current
+      )
+    end
+
     def previous_snapshot
       return @previous_snapshot if @previous_snapshot
       args = {
@@ -86,6 +94,11 @@ module Accounts
     end
 
     def process
+      if account.closed?
+        record_account_closure
+        return true
+      end
+
       unless balance_data.available_balance && balance_data.current_balance
         MonthRolloverJob
           .set(wait_until: 30.seconds.from_now)
