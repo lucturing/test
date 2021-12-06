@@ -23,24 +23,23 @@ module Kyc
             )
           end
           .freeze
-      GOVT_ID_COPY =
-        'Govt-issued ID (Driver’s License, state ID, passport, or birth certificate)'
+      GOVT_ID_COPY = <<~COPY
+          Government-issued ID (Driver’s License, state ID, passport, or birth certificate)
+        COPY
       ADDRESS_COPY = <<~COPY
-        #{GOVT_ID_COPY}
-        **If the address on your ID is not what you applied with, please also include one address verification document from the following list:**  
-        Bank or credit card statement, utility bill, or tax return showing your name and current address  
+        1. #{GOVT_ID_COPY}\n
+        **If the address on your ID is not what you applied with, please also include one address verification document from the following list:**\n
+        1. Bank or credit card statement
+        2. Utility bill
+        3. Tax return showing your name and current address
       COPY
       SSN_COPY = <<~COPY
-        Social Security Card or W2  
-        **AND**  
-        #{GOVT_ID_COPY}
+        1. Social Security Card or W2\n
+        2. #{GOVT_ID_COPY}
       COPY
       ADDRESS_AND_SSN_COPY = <<~COPY
-        Social Security Card or W2\n
-        **AND**\n
-        #{GOVT_ID_COPY}\n
-        **If the address on your ID is not what you applied with, please also include one address verification document from the following list:**\n
-        Bank or credit card statement, utility bill, or tax return showing your name and current address\n
+        1. Social Security Card or W2\n
+        #{ADDRESS_COPY}
       COPY
 
       attr_reader :codes
