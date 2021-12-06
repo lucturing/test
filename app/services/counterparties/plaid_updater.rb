@@ -64,7 +64,6 @@ module Counterparties
           else
             plaid_client.accounts_api.get(token)
           end,
-        response: plaid_client.accounts_api.get(token),
         retry: false,
         success: true
       }
