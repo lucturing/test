@@ -58,7 +58,7 @@ module Accounts
       return @previous_snapshot if @previous_snapshot
       @previous_snapshot =
         begin
-          MonthlyAccountSnapshot.create(args)
+          MonthlyAccountSnapshot.create(args.merge)
         rescue ActiveRecord::RecordNotUnique
           MonthlyAccountSnapshot.find_by(args)
         end

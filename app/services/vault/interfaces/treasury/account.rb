@@ -46,6 +46,33 @@ module Vault
 
           accounts
         end
+
+        def daily_balance(id:, from_date:, to_date:)
+          client.get(
+            resource: "#{RESOURCE}/#{id}/daily_balance",
+            data: {
+              from_date: from_date.iso8601,
+              to_date: to_date.iso8601
+            }
+          )
+        end
+
+        def average_balance(
+          id:,
+          month: Date.current.month,
+          year: Date.current.year
+        )
+          date =
+            Date.parse(
+              "#{year}-#{month.to_s.length == 1 ? "0#{month}" : month}-01"
+            )
+          client.get(
+            resource: "#{RESOURCE}/#{id}/average_balance",
+            data: {
+              month: "#{date.year}-#{date.strftime('%m')}"
+            }
+          )
+        end
       end
     end
   end
