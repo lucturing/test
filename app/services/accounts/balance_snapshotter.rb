@@ -57,7 +57,7 @@ module Accounts
     end
 
     # to is non-inclusive
-    def upstream_eod_data(from: Date.yesterday, to: nil)
+    def upstream_eod_data(from: Date.yesterday, to: Date.tomorrow)
       @upstream_eod_data ||=
         account
           .vault_client

@@ -48,12 +48,12 @@ module Vault
         end
 
         # this is the end of day balance per day. to_date non-inclusive
-        def daily_balance(id:, from_date:, to_date: nil)
+        def daily_balance(id:, from_date:, to_date:)
           client.get(
             resource: "#{RESOURCE}/#{id}/daily_balance",
             data: {
               from_date: from_date.iso8601,
-              to_date: to_date&.iso8601
+              to_date: to_date.iso8601
             }
           )
         end
