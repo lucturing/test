@@ -2,11 +2,12 @@ module Resolvers
   module Admin
     class InternalAdjustments < BaseResolver
       PER_PAGE = 50
-      type Types::AdminInternalAdjustmentsPaginationType, null: true
       argument :account_id, ID, required: false
       argument :page, Integer, required: false
       argument :start_date, String, required: false
       argument :end_date, String, required: false
+
+      type Types::AdminInternalAdjustmentsPaginationType, null: true
 
       def resolve(account_id: nil, page: 1, start_date: nil, end_date: nil)
         unless current_admin
@@ -29,7 +30,7 @@ module Resolvers
           browser: context.dig(:log_params, :browser)
         )
 
-        account = ::Account.find(account_id) if account_id
+        account = ::Account.find_by(id: account_id) if account_id
 
         ias =
           if account
