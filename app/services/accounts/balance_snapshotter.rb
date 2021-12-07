@@ -17,7 +17,7 @@ module Accounts
         )
       balance_data = {
         available_balance: balances.total_balance,
-        current_balance: balances.toal_current_balance,
+        current_balance: balances.total_current_balance,
         savings_balance: balances.savings_balance,
         bill_reserve_target_balance: balances.bill_reserve_target_balance,
         bill_reserve_balance: balances.bill_reserve_balance,
