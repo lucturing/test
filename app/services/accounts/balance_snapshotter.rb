@@ -37,7 +37,7 @@ module Accounts
             .update(balance_data)
         end
       end
-      sync_eod_source_balance(from: Date.yesterday)
+      sync_eod_source_balance(from: Date.yesterday, to: Date.tomorrow)
     end
 
     # to is non-inclusive
@@ -58,12 +58,16 @@ module Accounts
     end
 
     # to is non-inclusive
-    def upstream_eod_data(from: Date.yesterday, to: Date.tomorrow)
+    def upstream_eod_data(from: Date.yesterday, to: nil)
       @upstream_eod_data ||=
         account
           .vault_client
           .account_api
-          .daily_balance(id: account.tp_id, from_date: from, to_date: to)
+          .daily_balance(
+            id: account.tp_id,
+            from_date: from,
+            to_date: to || Date.tomorrow
+          )
           &.data
           &.data
     end
