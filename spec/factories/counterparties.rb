@@ -81,6 +81,15 @@ FactoryBot.define do
       payment_method { 'ach' }
     end
 
+    trait :check do
+      payment_method { 'check' }
+      street_line_1 { Faker::Address.street_address }
+      street_line_2 { nil }
+      city { Faker::Address.city }
+      state { Faker::Address.state_abbr }
+      postal_code { Faker::Address.zip }
+    end
+
     trait :wire do
       payment_method { 'wire' }
       bank_name { Faker::Bank.name }

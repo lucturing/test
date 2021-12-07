@@ -35,6 +35,19 @@ module Address
       to_hash.compact.blank?
     end
 
+    def usable?
+      [street_line_1, city, state, postal_code].all?(&:present?)
+    end
+
+    def valid?
+      Address::Verifier.new(
+        street_address_one: street_line_1,
+        city: city,
+        state: state,
+        zipcode: postal_code
+      ).verified?
+    end
+
     def inspect
       "#<#{self.class.name} #{to_hash.map { |k, v| "#{k}: #{v.nil? ? 'nil' : v}" }.join(', ')}>"
     end

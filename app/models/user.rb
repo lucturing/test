@@ -635,7 +635,7 @@ class User < ApplicationRecord
 
   def is_anniversary?
     profile&.anniversary&.month == Date.current.month &&
-      profile?.anniversary&.year == Date.current.year
+      profile&.anniversary&.year == Date.current.year
   end
 
   def current_special_event

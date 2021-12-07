@@ -4,10 +4,12 @@ module Mutations
 
     field :errors,
           [Types::ErrorType],
-          null: true, description: 'Any errors that occur during initiation'
+          null: true,
+          description: 'Any errors that occur during initiation'
     field :partner,
           Types::UserType,
-          null: true, description: 'The partner object'
+          null: true,
+          description: 'The partner object'
     field :temp_pass,
           String,
           null: true,
@@ -41,7 +43,7 @@ module Mutations
         )
       end
 
-      unless current_user.partner.onboarding_status.include?('pass-device')
+      unless current_user.partner.onboarding_status&.include?('pass-device')
         return(
           OpenStruct.new(
             partner: nil,
@@ -79,7 +81,9 @@ module Mutations
       AnalyticsEvent.create(
         pfm_identity: current_user.partner.reportable_identity,
         name: 'reset-partner-pass-phone',
-        data: { password_reset: temp_pass.present? },
+        data: {
+          password_reset: temp_pass.present?
+        },
         source: 'ruby',
         target: 'mixpanel'
       )

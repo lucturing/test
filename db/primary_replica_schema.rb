@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_12_01_202144) do
+ActiveRecord::Schema.define(version: 2021_12_06_232309) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -134,6 +134,7 @@ ActiveRecord::Schema.define(version: 2021_12_01_202144) do
     t.datetime "first_direct_deposit_at"
     t.datetime "first_transfer_scheduled_at"
     t.text "lock_reason"
+    t.boolean "pause_source_updates", default: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -332,6 +333,11 @@ ActiveRecord::Schema.define(version: 2021_12_01_202144) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "obj_type"
+    t.integer "eod_source_balance_in_cents"
+    t.integer "savings_balance"
+    t.integer "bill_reserve_target_balance"
+    t.integer "bill_reserve_balance"
+    t.integer "available_to_spend"
     t.index ["obj_id", "recorded_at"], name: "index_balance_snapshots_on_obj_id_and_recorded_at"
     t.index ["obj_type", "obj_id"], name: "index_balance_snapshots_on_obj_type_and_obj_id"
   end
@@ -382,6 +388,12 @@ ActiveRecord::Schema.define(version: 2021_12_01_202144) do
     t.boolean "billpay_check", default: false, null: false
     t.boolean "billpay_ach", default: false, null: false
     t.boolean "generate_statements"
+    t.integer "standard_day_check_issue_limit"
+    t.integer "standard_week_check_issue_limit"
+    t.integer "standard_month_check_issue_limit"
+    t.integer "min_day_check_issue_limit"
+    t.integer "min_week_check_issue_limit"
+    t.integer "min_month_check_issue_limit"
     t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
   end
 
@@ -1928,6 +1940,7 @@ ActiveRecord::Schema.define(version: 2021_12_01_202144) do
     t.integer "approved_by_id"
     t.text "wire_approval_reason"
     t.integer "root_adjustment_id"
+    t.string "check_number"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
