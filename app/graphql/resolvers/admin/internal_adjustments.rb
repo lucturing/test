@@ -12,7 +12,7 @@ module Resolvers
         unless current_admin
           return(
             OpenStruct.new(
-              internal_adjustments: InternalAdjustment.none,
+              internal_adjustments: ::InternalAdjustment.none,
               page_count: 1
             )
           )
@@ -33,11 +33,11 @@ module Resolvers
 
         ias =
           if account
-            InternalAdjustment
+            ::InternalAdjustment
               .where(from: account)
-              .or(InternalAdjustment.where(to: account))
+              .or(::InternalAdjustment.where(to: account))
           else
-            InternalAdjustment.all
+            ::InternalAdjustment.all
           end
 
         if start_date.present? && end_date.present?
