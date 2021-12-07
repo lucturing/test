@@ -34,6 +34,7 @@
 #
 
 class RecurringTransfer < ApplicationRecord
+  attr_accessor :service # needed for common interface
   include Migratable
   include Transferrable
 

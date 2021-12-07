@@ -7,7 +7,8 @@ module Accounts
     end
 
     def capture
-      balances = BalancePresenter.new(account: account, force_realtime: true)
+      balances =
+        BalancePresenter.new(account: account, force_realtime: true).present
 
       existing =
         BalanceSnapshot.find_by(
@@ -16,7 +17,7 @@ module Accounts
         )
       balance_data = {
         available_balance: balances.total_balance,
-        current_balance: balances.toal_current_balance,
+        current_balance: balances.total_current_balance,
         savings_balance: balances.savings_balance,
         bill_reserve_target_balance: balances.bill_reserve_target_balance,
         bill_reserve_balance: balances.bill_reserve_balance,
@@ -36,7 +37,7 @@ module Accounts
             .update(balance_data)
         end
       end
-      sync_eod_source_balance(from: Date.yesterday)
+      sync_eod_source_balance(from: Date.yesterday, to: Date.tomorrow)
     end
 
     # to is non-inclusive
@@ -57,12 +58,16 @@ module Accounts
     end
 
     # to is non-inclusive
-    def upstream_eod_data(from: Date.yesterday, to: Date.tomorrow)
+    def upstream_eod_data(from: Date.yesterday, to: nil)
       @upstream_eod_data ||=
         account
           .vault_client
           .account_api
-          .daily_balance(id: account.tp_id, from_date: from, to_date: to)
+          .daily_balance(
+            id: account.tp_id,
+            from_date: from,
+            to_date: to || Date.tomorrow
+          )
           &.data
           &.data
     end
