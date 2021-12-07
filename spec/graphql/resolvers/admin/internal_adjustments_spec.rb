@@ -22,6 +22,18 @@ describe Resolvers::Admin::InternalAdjustments do
     )
   end
 
+  let!(:adj2) do
+    create(
+      :internal_adjustment,
+      from: account,
+      to: internal_account,
+      amount_in_cents: 3000,
+      creator: Admin.system_account,
+      created_at: 1.years.ago,
+      processing_completed_at: 1.years.ago
+    )
+  end
+
   describe '#resolve' do
     context 'without an authenticated admin' do
       it 'returns an empty response' do
@@ -34,8 +46,18 @@ describe Resolvers::Admin::InternalAdjustments do
     context 'with an authenticated admin' do
       it 'returns the payments for the account with valid arguments' do
         r = subject.resolve(account_id: account.id)
-        expect(r.internal_adjustments.to_a).to eq [adj]
+        expect(r.internal_adjustments.to_a).to eq [adj, adj2]
         expect(r.page_count).to eq 1
+      end
+
+      it 'returns ias between a given date range' do
+        r =
+          subject.resolve(
+            account_id: account.id,
+            start_date: 2.years.ago,
+            end_date: 6.months.ago
+          )
+        expect(r.internal_adjustments.to_a).to eq [adj2]
       end
     end
   end
@@ -65,7 +87,7 @@ describe Resolvers::Admin::InternalAdjustments do
       it 'should return the expected response' do
         expect(
           response.data['adminInternalAdjustments']['internalAdjustments']
-        ).to eq([{ 'id' => adj.id.to_s }])
+        ).to eq([{ 'id' => adj.id.to_s }, { 'id' => adj2.id.to_s }])
       end
     end
   end

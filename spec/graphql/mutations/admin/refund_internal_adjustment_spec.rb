@@ -35,7 +35,9 @@ describe Mutations::Admin::RefundInternalAdjustment do
     context 'without an authenticated admin' do
       it 'returns an error' do
         ctx.update(current_admin: nil)
-        expect(subject.resolve(id: adj.id)).to eq OpenStruct.new(
+        expect(
+          subject.resolve(id: adj.id, reason: 'spaghetti')
+        ).to eq OpenStruct.new(
              internal_adjustment: nil,
              errors: [path: %w[attributes admin], message: 'must be signed in']
            )
@@ -45,11 +47,14 @@ describe Mutations::Admin::RefundInternalAdjustment do
     context 'with an authenticated admin' do
       it 'requires args' do
         expect { subject.resolve }.to raise_error ArgumentError
-        expect { subject.resolve(id: adj.id) }.to_not raise_error
+        expect {
+          subject.resolve(id: adj.id, reason: 'spaghetti')
+        }.to_not raise_error
       end
 
       it 'returns an error if the ia does not exist' do
-        expect(subject.resolve(id: 1234)).to eq OpenStruct.new(
+        expect(subject.resolve(id: 1234, reason: 'spaghetti')).to eq OpenStruct
+             .new(
              internal_adjustment: nil,
              errors: [path: %w[attributes ia], message: 'could not be found']
            )
@@ -57,7 +62,9 @@ describe Mutations::Admin::RefundInternalAdjustment do
 
       it 'returns an error if the ia hasnt finished processing yet' do
         adj.update(processing_completed_at: nil)
-        expect(subject.resolve(id: adj.id)).to eq OpenStruct.new(
+        expect(
+          subject.resolve(id: adj.id, reason: 'spaghetti')
+        ).to eq OpenStruct.new(
              internal_adjustment: nil,
              errors: [
                path: %w[attributes currentAdjustment],
@@ -89,7 +96,8 @@ describe Mutations::Admin::RefundInternalAdjustment do
           query_string,
           variables: {
             input: {
-              id: adj.id
+              id: adj.id,
+              reason: 'spaghetti'
             }
           },
           context: {

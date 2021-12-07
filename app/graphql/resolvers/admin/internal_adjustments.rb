@@ -5,8 +5,10 @@ module Resolvers
       type Types::AdminInternalAdjustmentsPaginationType, null: true
       argument :account_id, ID, required: false
       argument :page, Integer, required: false
+      argument :start_date, String, required: false
+      argument :end_date, String, required: false
 
-      def resolve(account_id: nil, page: 1)
+      def resolve(account_id: nil, page: 1, start_date: nil, end_date: nil)
         unless current_admin
           return(
             OpenStruct.new(
@@ -28,6 +30,7 @@ module Resolvers
         )
 
         account = ::Account.find(account_id) if account_id
+
         ias =
           if account
             InternalAdjustment
@@ -36,6 +39,10 @@ module Resolvers
           else
             InternalAdjustment.all
           end
+
+        if start_date.present? && end_date.present?
+          ias = ias.where(created_at: start_date..end_date)
+        end
 
         total = ias.count
 

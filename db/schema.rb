@@ -10,10 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_11_23_154742) do
+ActiveRecord::Schema.define(version: 2021_12_07_165054) do
 
   # These are extensions that must be enabled in order to support this database
-  enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
   enable_extension "uuid-ossp"
@@ -1147,6 +1146,7 @@ ActiveRecord::Schema.define(version: 2021_11_23_154742) do
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "processing_initiated_at"
     t.datetime "processing_completed_at"
+    t.text "reason"
     t.index ["code"], name: "index_internal_adjustments_on_code"
     t.index ["creator_type", "creator_id"], name: "index_internal_adjustments_on_creator_type_and_creator_id"
     t.index ["from_type", "from_id"], name: "index_internal_adjustments_on_from_type_and_from_id"

@@ -7,6 +7,10 @@ module Mutations
                required: true,
                description:
                  'The id of the internal adjustment that needs to be refunded'
+      argument :reason,
+               String,
+               required: true,
+               description: 'Reason for refunding the internal adjustment'
 
       field :internal_adjustment,
             Types::InternalAdjustmentType,
@@ -18,7 +22,7 @@ module Mutations
             description:
               'Any errors from attempting to create the internal adjustment'
 
-      def resolve(id:)
+      def resolve(id:, reason:)
         unless current_admin
           return(
             OpenStruct.new(
@@ -72,6 +76,7 @@ module Mutations
             creator: current_admin,
             from: ia.to,
             to: ia.from,
+            reason: reason,
             code: code,
             amount_in_cents: ia.amount_in_cents,
             idempotency_key:
