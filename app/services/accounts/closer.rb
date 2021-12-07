@@ -64,6 +64,8 @@ module Accounts
 
       account.update(update_params)
 
+      Accounts::MonthRollover.new(account: account).record_account_closure
+
       # At this point, all miser accounts would have needed to go through opt-in.
       # If they havent and theyre being closed, that means theyre one of two migration paths -
       # either completed or not.

@@ -23,3 +23,4 @@
 # At this point, were talking a few dozen accounts needing closure, not the original batch of ~300
 # so i recommend running synchronously so you can investigate any issues. Be wary of the other methods
 # in the MiserCloseout class - they can be dangerous.
+# accounts.map { |a| FboMigration::MiserCloseout.new(account: a).process }

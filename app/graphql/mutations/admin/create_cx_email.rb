@@ -84,12 +84,7 @@ module Mutations
             conversation_id: conversation&.id,
             sender: current_admin,
             direction: 'outbound',
-            root_email_id:
-              if root_email_id
-                root_email_id
-              else
-                conversation&.first_email(email: root_email)&.id
-              end
+            root_email_id: root_email_id ? root_email_id : root_email
           )
 
         if email.persisted?

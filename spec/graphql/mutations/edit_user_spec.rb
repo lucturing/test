@@ -520,6 +520,17 @@ describe Mutations::EditUser do
         args.map { |k, v| expect(user.profile.send(k)).to_not eq v }
       end
 
+      it 'returns an error for a bad date of birth' do
+        r = subject.resolve(date_of_birth: '2021-02-29')
+        expect(r.user).to eq nil
+        expect(r.errors).to eq [
+             {
+               path: %w[attributes dateOfBirth],
+               message: 'Date of birth must be an actual valid date.'
+             }
+           ]
+      end
+
       context 'address verification' do
         it 'returns an error if the city is too long' do
           expect(

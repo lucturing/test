@@ -306,6 +306,26 @@ module Mutations
         end
       end
 
+      %i[date_of_birth].map do |f|
+        if args[f].present?
+          begin
+            Date.parse(args[f])
+          rescue ArgumentError
+            return(
+              OpenStruct.new(
+                user: nil,
+                errors: [
+                  error_response(
+                    f.to_s,
+                    'Date of birth must be an actual valid date.'
+                  )
+                ]
+              )
+            )
+          end
+        end
+      end
+
       if args[:ssn] && ENV['RESTRICTED_SSNS'].to_s.present?
         list = ENV['RESTRICTED_SSNS'].to_s.split(',')
         if list.include?(args[:ssn].to_s)

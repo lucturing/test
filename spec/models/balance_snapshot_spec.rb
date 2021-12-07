@@ -2,14 +2,19 @@
 #
 # Table name: balance_snapshots
 #
-#  id                :bigint           not null, primary key
-#  available_balance :integer
-#  current_balance   :integer
-#  obj_type          :string
-#  recorded_at       :datetime
-#  created_at        :datetime         not null
-#  updated_at        :datetime         not null
-#  obj_id            :integer
+#  id                          :bigint           not null, primary key
+#  available_balance           :integer
+#  available_to_spend          :integer
+#  bill_reserve_balance        :integer
+#  bill_reserve_target_balance :integer
+#  current_balance             :integer
+#  eod_source_balance_in_cents :integer
+#  obj_type                    :string
+#  recorded_at                 :datetime
+#  savings_balance             :integer
+#  created_at                  :datetime         not null
+#  updated_at                  :datetime         not null
+#  obj_id                      :integer
 #
 # Indexes
 #
