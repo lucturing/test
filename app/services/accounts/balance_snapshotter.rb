@@ -7,7 +7,8 @@ module Accounts
     end
 
     def capture
-      balances = BalancePresenter.new(account: account, force_realtime: true)
+      balances =
+        BalancePresenter.new(account: account, force_realtime: true).present
 
       existing =
         BalanceSnapshot.find_by(
