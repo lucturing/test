@@ -337,7 +337,8 @@ RSpec.describe Counterparty, type: :model do
       bp = Counterparties::Balance.new(counterparty: cp)
       expect(bp).to receive(:fetch).and_return r
       expect(Counterparties::Balance).to receive(:new).with(
-        counterparty: cp
+        counterparty: cp,
+        realtime_balances: false
       ).and_return bp
       expect(cp.update_balances).to eq r
     end

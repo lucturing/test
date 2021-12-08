@@ -15,6 +15,7 @@
 #  modality             :string           default("physical"), not null
 #  name                 :string
 #  pin_is_set           :boolean          default(FALSE), not null
+#  secondary_color      :string
 #  shipped_on           :date
 #  status               :string           default("unactivated"), not null
 #  terminated_at        :datetime

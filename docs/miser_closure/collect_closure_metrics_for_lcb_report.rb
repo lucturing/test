@@ -25,7 +25,7 @@
 #         .users
 #         .last
 #         .analytics_events
-#         .where('created_at <= ?', fbo_opt_in_a)
+#         .where('created_at <= ?', fbo_opt_in_b)
 #         .where(name: 'new-user-session')
 #         .last
 #         &.created_at
@@ -35,4 +35,5 @@
 #   end
 #   data << fbo_opt_in_b&.iso8601
 #   data << a.close_requested_at&.iso8601
+#   data.join(', ')
 # end

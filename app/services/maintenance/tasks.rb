@@ -14,7 +14,7 @@ module Maintenance
     PAY_SOMEONE_NOTIF_HOUR = 5
     FEE_REPORT_DAY = 1
 
-    DAY_ROLLOVER_HOUR = 0 # 3a PT, 12a ET
+    DAY_ROLLOVER_HOUR = 21 # 9p PT, 12a ET
 
     def p_time
       Time.now.utc.in_time_zone('Pacific Time (US & Canada)')

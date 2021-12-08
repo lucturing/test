@@ -2,14 +2,18 @@ require 'rails_helper'
 
 RSpec.describe Transfers::Handlers::Wire do
   let(:account) { create :account }
+  let(:goal) { create(:goal, account: account) }
+  let(:counterparty) do
+    create(:counterparty, :wire, account: account, creator: account.users.first)
+  end
   let(:xfer) do
     create :transfer,
            :wire,
+           to: counterparty,
            creator: account.users.first,
            account: account,
            amount_in_cents: 999_900
   end
-  let(:counterparty) { xfer.to }
   let(:subject) { described_class.new(transfer: xfer) }
 
   describe 'initialize' do
@@ -38,6 +42,19 @@ RSpec.describe Transfers::Handlers::Wire do
         expect(xfer.vault_client.wire_api).to receive(:create)
           .with(
             account_id: account.tp_id,
+            amount_in_cents: xfer.amount_in_cents,
+            counterparty_id: xfer.to.external_keys.first.token,
+            idempotency_key: xfer.idempotency_key
+          )
+          .and_return(success_response)
+        subject.process
+      end
+
+      it 'sends the wire to TP with correct args for a subaccount' do
+        xfer.update(from: goal)
+        expect(xfer.vault_client.wire_api).to receive(:create)
+          .with(
+            account_id: goal.account.tp_id,
             amount_in_cents: xfer.amount_in_cents,
             counterparty_id: xfer.to.external_keys.first.token,
             idempotency_key: xfer.idempotency_key
@@ -171,14 +188,14 @@ RSpec.describe Transfers::Handlers::Wire do
       end
     end
 
-    context 'from is not an account' do
-      before { xfer.update(from: create(:goal)) }
+    context 'from is not an account or subaccount' do
+      before { xfer.update(from: counterparty) }
 
       it 'raises an error' do
         expect(xfer.vault_client.wire_api).to_not receive(:create)
         expect { subject.process }.to raise_error(
           Transfers::ProcessingError,
-          "'from' must be an Account"
+          "'from' must be an Account or Subaccount"
         )
       end
     end

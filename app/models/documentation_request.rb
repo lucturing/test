@@ -20,7 +20,15 @@
 #  index_documentation_requests_on_source_type_and_source_id  (source_type,source_id) UNIQUE
 #  index_documentation_requests_on_user_id                    (user_id)
 #
+require 'redcarpet'
+
 class DocumentationRequest < ApplicationRecord
   belongs_to :user
   belongs_to :source, polymorphic: true, optional: true
+
+  def rendered_docs
+    Redcarpet::Markdown
+      .new(Redcarpet::Render::HTML, hard_wrap: true)
+      .render(requested_documents.join(''))
+  end
 end

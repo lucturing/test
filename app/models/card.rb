@@ -15,6 +15,7 @@
 #  modality             :string           default("physical"), not null
 #  name                 :string
 #  pin_is_set           :boolean          default(FALSE), not null
+#  secondary_color      :string
 #  shipped_on           :date
 #  status               :string           default("unactivated"), not null
 #  terminated_at        :datetime
@@ -40,7 +41,13 @@
 #
 
 class Card < ApplicationRecord
-  COLORS = %w[B0E6F2 F1E08A FFB9AA]
+  VIRTUAL_COLORS = [
+    { primary: 'B0E6F2', secondary: '6EDAF2' },
+    { primary: 'F1E08A', secondary: 'F2D022' },
+    { primary: 'FFB9AA', secondary: 'FEA28F' }
+  ]
+  PHYSICAL_COLORS = { primary: 'EBF7F1', secondary: '3FB579' }
+
   USER_EDITABLE_STATUS_CODES = %w[active suspended terminated]
   STATUS_CODES = %w[unactivated active suspended terminated]
   TERMINATION_REASONS = %w[damaged lost stolen other]
@@ -94,13 +101,18 @@ class Card < ApplicationRecord
   end
 
   def set_color
-    return if color.present? && color.in?(COLORS)
-    self.color =
-      COLORS[
+    return if color.present? && secondary_color.present?
+    if physical?
+      self.color = PHYSICAL_COLORS[:primary]
+      self.secondary_color = PHYSICAL_COLORS[:secondary]
+    else
+      idx =
         (
           user.cards.not_canceled.where(card_product_id: card_product_id).count
-        ) % COLORS.length
-      ]
+        ) % VIRTUAL_COLORS.length
+      self.color = VIRTUAL_COLORS[idx][:primary]
+      self.secondary_color = VIRTUAL_COLORS[idx][:secondary_primary]
+    end
   end
 
   def generate_limit_restriction

@@ -88,7 +88,8 @@ module Mutations
             user_application: new_user_app,
             partner_application: new_partner_app,
             skip_notifications: true,
-            override_ikey: true
+            override_ikey: true,
+            team_id: aa.team_id
           )
 
         app_submitter.process
