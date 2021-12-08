@@ -88,7 +88,7 @@ module Transfers
           cancel!(msg: 'invalid destination payment_method')
           raise(
             Transfers::ProcessingError,
-            "Cannot send Check Transfer #{transfer.id} to an #{counterparty.payment_method} Counterparty"
+            "Cannot send Check Transfer #{transfer.id} to #{counterparty.payment_method} Counterparty"
           )
         end
       end

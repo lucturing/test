@@ -22,7 +22,9 @@ module Activity
 
       def payment_type
         if payment.is_a?(Transfer)
-          payment.wire? ? 'wire' : 'ACH'
+          return 'wire' if payment.wire?
+          return 'check' if payment.wire?
+          'ACH'
         elsif payment.is_a?(BillPayment)
           'check'
         end

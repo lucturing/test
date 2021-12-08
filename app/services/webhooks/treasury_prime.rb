@@ -18,7 +18,7 @@ module Webhooks
       @updatable_object ||=
         if event == 'account.update'
           Account.find_by(tp_id: obj_id)
-        elsif event == 'ach.update' || event == 'book.update'
+        elsif event.in?(%w[ach.update book.update check.update wire.update])
           Transfer.find_by(tp_id: obj_id)
         elsif event == 'apply.account-application.update'
           AccountApplication.find_by(tp_id: obj_id)
@@ -27,8 +27,6 @@ module Webhooks
         elsif event == 'billpay_payment.update'
           # nothing atm
         elsif event == 'billpay_rule.update'
-          # nothing atm
-        elsif event == 'check.update'
           # nothing atm
         elsif event == 'card_event.create'
           tp_card_id =
@@ -47,8 +45,6 @@ module Webhooks
           PersonApplication.find_by(external_id: obj_id)&.user
         elsif event == 'setting.update'
           # nothing atm
-        elsif event == 'wire.update'
-          Transfer.find_by(tp_id: obj_id)
         end
     end
 

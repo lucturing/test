@@ -83,6 +83,38 @@ RSpec.describe Transfers::Updater do
       end
     end
 
+    context 'for a check' do
+      let(:check_cp) do
+        create(:counterparty, :check, creator: account.users.first)
+      end
+      let(:transfer) do
+        create(
+          :transfer,
+          creator: user,
+          from: account,
+          to: check_cp,
+          amount_in_cents: 50_000,
+          tp_id: 'check_123'
+        )
+      end
+
+      it 'asks the check api for data and returns it' do
+        expect(transfer.vault_client.check_api).to receive(:get)
+          .with(id: transfer.tp_id)
+          .and_return(
+            OpenStruct.new(
+              data:
+                OpenStruct.new(id: transfer.tp_id, status: 'sent', error: nil)
+            )
+          )
+        expect(subject.treasury_data).to eq OpenStruct.new(
+             id: transfer.tp_id,
+             status: 'sent',
+             error: nil
+           )
+      end
+    end
+
     context 'for an external book' do
       let(:account2) { create(:account) }
       let(:transfer) do

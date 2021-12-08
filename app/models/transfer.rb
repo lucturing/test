@@ -80,8 +80,17 @@ class Transfer < ApplicationRecord
   SERVICES = [DEFAULT_SERVICE, SAMEDAY_SERVICE]
 
   DEFAULT_SEC_CODE = 'web'
-  COMPLETED_STATUSES = %w[canceled sent returned error]
-  FAILED_STATUSES = %w[canceled returned error]
+  COMPLETED_STATUSES = %w[
+    canceled
+    sent
+    returned
+    error
+    cleared
+    dishonored
+    stop_payment
+    expired
+  ]
+  FAILED_STATUSES = %w[canceled returned error dishonored stop_payment expired]
 
   attr_accessor :skip_notifications
 

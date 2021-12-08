@@ -13,6 +13,7 @@ module Transfers
       transfer.update(
         effective_date: effective_date,
         status: treasury_data.status,
+        check_number: treasury_data.check_number,
         tp_error: treasury_data.error
       )
       after_processing
@@ -54,6 +55,14 @@ module Transfers
           else
             transfer.vault_client.wire_api.get(id: transfer.tp_id)&.data
           end
+        elsif transfer.check?
+          if HiddenTemple::Client.online?
+            # run this here just to make sure it doesnt error in code
+            transfer.vault_client.check_api.get(id: transfer.tp_id)
+            OpenStruct.new(HiddenTemple::Check.new(transfer: transfer).retrieve)
+          else
+            transfer.vault_client.check_api.get(id: transfer.tp_id)&.data
+          end
         end
     end
 
@@ -82,6 +91,7 @@ module Transfers
         Responders::Errored.new(xfer: transfer).process
       elsif transfer.status == 'returned' && previous_status != 'returned'
         Responders::Returned.new(xfer: transfer).process
+        # elsif check expired, returned, dishonored, stopped...
       end
     end
 
