@@ -33,7 +33,7 @@
 #  index_internal_adjustments_on_to_type_and_to_id            (to_type,to_id)
 #
 class InternalAdjustment < ApplicationRecord
-  TX_NAME = 'Zeta Savings Boost'
+  INTEREST_TX_NAME = 'Zeta Savings Boost'
 
   LIST =
     %w[wire_fee wire_return account_close_charge_off interest_disbursement].map(
@@ -86,6 +86,16 @@ class InternalAdjustment < ApplicationRecord
   end
 
   def derived_transaction_name
-    code == 'interest_disbursement' ? TX_NAME : 'Zeta Payment'
+    if code == 'interest_disbursement'
+      INTEREST_TX_NAME
+    elsif code == 'wire_fee'
+      'Zeta Wire Fee'
+    elsif code == 'wire_return'
+      'Zeta Wire Fee Return'
+    elsif to_type == 'Account'
+      'Zeta Deposit'
+    else
+      'Zeta Fee'
+    end
   end
 end
