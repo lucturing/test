@@ -9,7 +9,9 @@ describe Mutations::Admin::CreateInternalAdjustment do
   let(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
-  let(:args) { { id: account.id, amount_in_cents: 3000, direction: 'debit' } }
+  let(:args) do
+    { account_id: account.id, amount_in_cents: 3000, direction: 'debit' }
+  end
 
   let(:allow_book_api) do
     allow(vault_client.book_api).to receive(:create).and_return(
@@ -43,7 +45,11 @@ describe Mutations::Admin::CreateInternalAdjustment do
 
       it 'returns an error if the account cannot be found' do
         expect(
-          subject.resolve(id: 1234, amount_in_cents: 3000, direction: 'credit')
+          subject.resolve(
+            account_id: 1234,
+            amount_in_cents: 3000,
+            direction: 'credit'
+          )
         ).to eq OpenStruct.new(
              internal_adjustment: nil,
              errors: [

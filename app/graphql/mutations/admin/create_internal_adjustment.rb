@@ -2,7 +2,7 @@ module Mutations
   module Admin
     class CreateInternalAdjustment < BaseMutation
       description 'Allows for an adjustment to the ledger'
-      argument :id,
+      argument :account_id,
                ID,
                required: true,
                description:
@@ -31,7 +31,7 @@ module Mutations
             description:
               'Any errors from attempting to create the internal adjustment'
 
-      def resolve(id:, amount_in_cents:, direction:, reason: nil)
+      def resolve(account_id:, amount_in_cents:, direction:, reason: nil)
         unless current_admin
           return(
             OpenStruct.new(
@@ -41,7 +41,7 @@ module Mutations
           )
         end
 
-        account = ::Account.find_by(id: id)
+        account = ::Account.find_by(id: account_id)
         unless account
           return(
             OpenStruct.new(
@@ -63,7 +63,7 @@ module Mutations
         AdminLog.create(
           action: 'Mutations::Admin::CreateInternalAdjustment',
           params: {
-            id: account.id,
+            account_id: account_id,
             amount_in_cents: amount_in_cents,
             direction: direction
           },

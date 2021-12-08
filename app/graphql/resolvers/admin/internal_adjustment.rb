@@ -1,7 +1,7 @@
 module Resolvers
   module Admin
     class InternalAdjustment < BaseResolver
-      argument :id, ID, required: true
+      argument :internal_adjustment_id, ID, required: true
 
       type Types::InternalAdjustmentType, null: true
 

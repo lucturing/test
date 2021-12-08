@@ -2,7 +2,7 @@ module Mutations
   module Admin
     class RefundInternalAdjustment < BaseMutation
       description 'Allows refunding of an internal adjustment'
-      argument :id,
+      argument :internal_adjustment_id,
                ID,
                required: true,
                description:
@@ -22,7 +22,7 @@ module Mutations
             description:
               'Any errors from attempting to create the internal adjustment'
 
-      def resolve(id:, reason:)
+      def resolve(internal_adjustment_id:, reason:)
         unless current_admin
           return(
             OpenStruct.new(
@@ -32,7 +32,7 @@ module Mutations
           )
         end
 
-        ia = ::InternalAdjustment.find_by(id: id)
+        ia = ::InternalAdjustment.find_by(id: internal_adjustment_id)
 
         unless ia
           return(
@@ -60,7 +60,7 @@ module Mutations
         AdminLog.create(
           action: 'Mutations::Admin::RefundInternalAdjustment',
           params: {
-            internal_adjustment_id: id
+            internal_adjustment_id: internal_adjustment_id
           },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
