@@ -13,6 +13,11 @@ module Types
           null: true,
           description:
             'The background color of the card to display. Hexcode without the prefixed #'
+    field :secondary_color,
+          String,
+          null: true,
+          description:
+            'The secondary matching color of the card. Hexcode without the prefixed #'
     field :created_at, GraphQL::Types::ISO8601Date, null: true
     field :estimated_arrives_on, GraphQL::Types::ISO8601Date, null: true
     field :last_four, String, null: true
