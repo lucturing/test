@@ -25,8 +25,13 @@ module InternalAdjustments
     end
 
     def process
-      if ia.in_processing? || ia.completed_processing? || ia.canceled?
+      if ia.in_processing? || ia.completed_processing?
         @errors << { ia: 'Has already been processed' }
+        return nil
+      end
+
+      if ia.canceled?
+        @errors << { ia: 'Was previously canceled' }
         return nil
       end
 
