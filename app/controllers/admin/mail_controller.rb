@@ -82,14 +82,16 @@ class Admin::MailController < AdminController
         AccountMailer.unlocked(user: user)
       elsif params[:t] == 'doc_request'
         DocumentationRequestMailer.application_manual_review(
-          user: user,
-          doc_req:
+          user:
             OpenStruct.new(
+              delivery_email: 'test@askzeta.com',
+              first_name: 'boop'
+            ),
+          doc_req:
+            DocumentationRequest.new(
               file_request_link: 'https://placekitten.com/',
               requested_documents: [
-                'A picture of your dog',
-                'A d20',
-                'A crumpled receipt'
+                Kyc::ManualReview::OutcomeMapper::ADDRESS_AND_SSN_COPY
               ]
             )
         )
