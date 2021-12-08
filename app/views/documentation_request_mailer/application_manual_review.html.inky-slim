@@ -9,17 +9,15 @@ container{style="background-color: #F8F8F8;"}
         | Looks like we need a little more documentation from 
         | you before we can open your Zeta Joint Cards Account. 
         | Can you please send us the documents below for us to 
-        | review? To protect your information, Please DO NOT 
-        | email us these documents! Instead, please use 
+        | review? To protect your information, please DO NOT 
+        | email us these documents! Instead, use 
         a<>[href="#{@doc_req.file_request_link}"] this secure link 
         | to upload your documents. That way, we can all rest 
         | assured that your information is safe and sound.
       br
-      p List of Acceptable Documents 
+      b Please send all of the below documents:
  
-      ul
-        - for doc in @doc_req.requested_documents
-          li #{doc}
+      == @doc_req.rendered_docs
 
       p Feel free to reply to this message if you need any help.
 

@@ -21,6 +21,7 @@ module FboMigration
         .select do |a|
           CheckDeposit.for_account_on_hold(account: a).empty? &&
             Transfer
+              .not_canceled
               .where(account: a, from_type: 'Counterparty')
               .where('processed_at <= ?', Time.current)
               .where(transaction_appeared_at: nil)
