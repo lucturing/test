@@ -13,6 +13,6 @@ module Types
     field :source, Types::Union::InternalAdjustmentSource, null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
 
-    field :transfers, type [Types::TransferType], null: true
+    field :transfers, [Types::TransferType], null: true
   end
 end
