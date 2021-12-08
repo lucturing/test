@@ -1,6 +1,6 @@
 module AccountApplications
   class Updater
-    attr_reader :account_application, :response
+    attr_reader :account_application
     attr_accessor :account
 
     delegate :vault_client, to: :account_application
@@ -16,12 +16,17 @@ module AccountApplications
     def process
       return nil unless account_application && account_application.tp_id
 
-      @response = vault_client.apply_api.get(id: account_application.tp_id)
-
       handle_success if response.success?
     end
 
+    def response
+      @response ||= vault_client.apply_api.get(id: account_application.tp_id)
+    end
+
     def store_original_status
+      unless response.data&.status.in?(AccountApplication::ORIGINAL_STATUS_OPTS)
+        return
+      end
       unless account_application.original_status
         account_application.update(original_status: response.data&.status)
       end
