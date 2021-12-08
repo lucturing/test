@@ -51,6 +51,17 @@ module Mutations
           )
         end
 
+        unless account.eligible_for_adjustment?
+          return(
+            OpenStruct.new(
+              internal_adjustment: nil,
+              errors: [
+                error_response('account', 'not eligible for an adjustment')
+              ]
+            )
+          )
+        end
+
         unless amount_in_cents > 0
           return(
             OpenStruct.new(

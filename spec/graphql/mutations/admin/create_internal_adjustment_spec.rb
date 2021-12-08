@@ -70,6 +70,17 @@ describe Mutations::Admin::CreateInternalAdjustment do
            )
       end
 
+      it 'returns an error if the account is closed' do
+        account.update(closed_at: 1.days.ago)
+        expect(subject.resolve(args)).to eq OpenStruct.new(
+             internal_adjustment: nil,
+             errors: [
+               path: %w[attributes account],
+               message: 'not eligible for an adjustment'
+             ]
+           )
+      end
+
       context 'internal account cannot be found' do
         let!(:internal_account) { {} }
         it 'returns an error' do

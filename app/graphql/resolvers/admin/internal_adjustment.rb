@@ -5,20 +5,20 @@ module Resolvers
 
       type Types::InternalAdjustmentType, null: true
 
-      def resolve(id:)
+      def resolve(internal_adjustment_id:)
         return ::InternalAdjustment.none unless current_admin
 
         AdminLog.create(
           action: 'Resolvers::Admin::InternalAdjustment',
           params: {
-            id: id
+            internal_adjustment_id: internal_adjustment_id
           },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser)
         )
 
-        ::InternalAdjustment.find_by(id: id)
+        ::InternalAdjustment.find_by(id: internal_adjustment_id)
       end
     end
   end
