@@ -73,8 +73,17 @@ module Transfers
         return
       end
 
-      after_external_book_processing if processable_fee_adjustments.present?
-      respond_to_bad_statuses if transfer.status.in?(%w[error returned])
+      if transfer.status == 'sent'
+        handle_sent
+      elsif transfer.status.in?(%w[error returned])
+        respond_to_bad_statuses
+      end
+    end
+
+    def handle_sent
+      if processable_fee_adjustments.present?
+        processable_fee_adjustments.map(&:process)
+      end
     end
 
     def respond_to_bad_statuses
@@ -82,12 +91,6 @@ module Transfers
         Responders::Errored.new(xfer: transfer).process
       elsif transfer.status == 'returned' && previous_status != 'returned'
         Responders::Returned.new(xfer: transfer).process
-      end
-    end
-
-    def after_external_book_processing
-      if processable_fee_adjustments.present?
-        processable_fee_adjustments.map(&:process)
       end
     end
 

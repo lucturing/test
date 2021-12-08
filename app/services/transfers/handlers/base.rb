@@ -14,13 +14,7 @@ module Transfers
       end
 
       def cancel!(msg: '')
-        transfer.update(
-          canceled_at: Time.now.utc,
-          canceled_by_user: false,
-          error_message: msg,
-          status: 'canceled',
-          processed_at: transfer.processed_at || Time.now.utc
-        )
+        transfer.cancel!(error_message: msg, by_user: false)
         if transfer.creator.is_a?(User) && !transfer.skip_notifications
           ActivityEvent.create(
             user: transfer.creator,

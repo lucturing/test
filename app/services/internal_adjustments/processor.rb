@@ -25,7 +25,7 @@ module InternalAdjustments
     end
 
     def process
-      if ia.in_processing? || ia.completed_processing?
+      if ia.in_processing? || ia.completed_processing? || ia.canceled?
         @errors << { ia: 'Has already been processed' }
         return nil
       end
@@ -68,7 +68,7 @@ module InternalAdjustments
         processor.process
 
         if xfer.processed_at.present?
-          ia.update(processing_completed_at: Time.current)
+          ia.update(processing_completed_at: Time.current, status: 'processed')
         else
           ErrorLog.create(
             location: "#{self.class}#process",

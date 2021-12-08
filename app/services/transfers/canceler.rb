@@ -1,0 +1,66 @@
+module Transfers
+  class Canceler
+    attr_reader :transfer, :by_user, :reason
+
+    delegate :status,
+             :tp_id,
+             :vault_client,
+             :recurring_transfer_id,
+             :fee_adjustments
+             to: :transfer
+
+    def initialize(transfer:, by_user: true, reason: nil)
+      @transfer = transfer
+      @by_user = by_user
+      @reason = reason
+    end
+
+    def process
+      return false if status == 'canceled'
+      tp_id ? handle_processed : handle_unprocessed
+
+      fee_adjustments.processable.map do |ia|
+        ia.cancel(reason: reason || 'source transfer was canceled')
+      end
+
+      if recurring_transfer_id
+        Canary::Feeder.trigger(
+          'recurring_transfers.next_instance_checker',
+          { id: recurring_transfer_id }
+        )
+      end
+    end
+
+    def handle_unprocessed
+      update(base_cancel_args)
+    end
+
+    def handle_processed
+      return unless status != 'sent'
+      if upstream_cancelation_response.success?
+        update(base_cancel_args)
+      else
+        Raven.capture_message(
+          "Transfer ##{id} could not be canceled",
+          extra: {
+            response: response.data.to_h
+          }
+        )
+        return false
+      end
+    end
+
+    def base_cancel_args
+      {
+        status: 'canceled',
+        canceled_at: Time.current,
+        canceled_by_user: by_user,
+        error_message: reason
+      }
+    end
+
+    def upstream_cancelation_response
+      @upstream_cancelation_response ||= vault_client.ach_api.cancel(id: tp_id)
+    end
+  end
+end
