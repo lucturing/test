@@ -7,6 +7,7 @@
 #  bypass_ach_limit                :boolean          default(FALSE), not null
 #  canceled_at                     :datetime
 #  canceled_by_user                :boolean          default(FALSE)
+#  check_number                    :string
 #  completion_estimate             :date
 #  context                         :string           default("transfer"), not null
 #  counterparty_notified_at        :datetime
@@ -76,8 +77,34 @@ FactoryBot.define do
     amount_in_cents { rand(100..10_000) }
 
     trait :wire do
-      to { create(:counterparty, :wire, account: account) }
-      from { account }
+      to { create(:counterparty, :wire, creator: creator) }
+      from { account || creator.accounts.first }
+    end
+
+    trait :ach_credit do
+      to { create(:counterparty, :ach, creator: creator) }
+      from { account || creator.accounts.first }
+    end
+
+    trait :ach_debit do
+      to { account || creator.accounts.first }
+      from { create(:counterparty, :ach, creator: creator) }
+    end
+
+    trait :check do
+      to { create(:counterparty, :check, creator: creator) }
+      from { account || creator.accounts.first }
+    end
+
+    trait :internal_book do
+      to do
+        create(
+          :goal,
+          account: account || creator.accounts.first,
+          creator: creator
+        )
+      end
+      from { account || creator.accounts.first }
     end
   end
 end

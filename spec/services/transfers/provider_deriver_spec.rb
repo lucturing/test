@@ -81,6 +81,20 @@ RSpec.describe Transfers::ProviderDeriver do
       expect(subject.determination).to eq 'wire'
     end
 
+    it 'returns unknown when a check counterparty is the from and account as to' do
+      cp.update(payment_method: 'check')
+      xfer.from = cp
+      xfer.to = account
+      expect(subject.determination).to eq 'unknown'
+    end
+
+    it 'returns check when a check counterparty is the to and account is from' do
+      cp.update(payment_method: 'check')
+      xfer.to = cp
+      xfer.from = account
+      expect(subject.determination).to eq 'check_issue'
+    end
+
     it 'returns ach when a counterparty is the from and goal as to' do
       xfer.from = cp
       xfer.to = goal

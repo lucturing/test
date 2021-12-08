@@ -14,9 +14,12 @@ module Transfers
     def determination
       return 'unknown' if invalid_from_or_to
       return 'unknown' if invalid_wire_configuration
+      return 'unknown' if invalid_check_configuration
 
       if is_wire?
         Transfer::WIRE_KEY
+      elsif is_check?
+        Transfer::CHECK_ISSUE_KEY
       elsif is_regular_ach?
         Transfer::ACH_KEY
       elsif crossbank_ach?
@@ -43,9 +46,18 @@ module Transfers
       to.is_a?(Counterparty) && to.wire?
     end
 
+    def is_check?
+      to.is_a?(Counterparty) && to.check?
+    end
+
     # wires ONLY go from our account out to the wire network, not inbound
     def invalid_wire_configuration
       from.is_a?(Counterparty) && from.wire?
+    end
+
+    # check transfers are never inbound (deposits use MRDC)
+    def invalid_check_configuration
+      from.is_a?(Counterparty) && from.check?
     end
 
     # just a regular straight up ACH transfer

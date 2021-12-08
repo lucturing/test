@@ -7,6 +7,11 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
           'Vault::Interfaces::Treasury::PersonApplication',
           create: pa_create_response
         ),
+      check_api:
+        instance_double(
+          'Vault::Interfaces::Treasury::Check',
+          create: check_create_response
+        ),
       person_api: instance_double('Vault::Interfaces::Treasury::Person'),
       apply_api:
         instance_double(
@@ -37,9 +42,15 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
         ),
       counterparty_api:
         instance_double(
-          'Vault::Interfaces::BillCounterparty',
+          'Vault::Interfaces::Counterparty',
           get: counterparty_get_response,
           create: counterparty_get_response
+        ),
+      book_api:
+        instance_double(
+          'Vault::Interfaces::Treasury::Book',
+          get: ach_get_response,
+          create: ach_get_response
         )
     )
   end
@@ -47,6 +58,19 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
   let(:pa_create_response) do
     Vault::Responses::TreasuryPrime.new(
       OpenStruct.new({ status: 200, body: { id: SecureRandom.hex }.to_json })
+    )
+  end
+
+  let(:check_create_response) do
+    Vault::Responses::TreasuryPrime.new(
+      OpenStruct.new(
+        status: 200,
+        body: {
+          id: SecureRandom.hex,
+          status: 'pending',
+          check_number: '12345' # may not have this until status moves to sent
+        }.to_json
+      )
     )
   end
 

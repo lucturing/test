@@ -115,6 +115,8 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::Admin::CreateLimitRestriction
   field :admin_create_note, mutation: Mutations::Admin::CreateAdminNote
   field :admin_create_report, mutation: Mutations::Admin::AdminCreateReport
+  field :admin_create_internal_adjustment,
+        mutation: Mutations::Admin::CreateInternalAdjustment
 
   field :admin_delete_beta_email, mutation: Mutations::Admin::DeleteBetaEmail
   field :admin_delete_content_update,
@@ -147,7 +149,8 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::Admin::MarkAccountPendingClosure
   field :admin_mark_account_closed,
         mutation: Mutations::Admin::MarkAccountClosed
-
+  field :admin_refund_internal_adjustment,
+        mutation: Mutations::Admin::RefundInternalAdjustment
   field :admin_reverse_account_closure,
         mutation: Mutations::Admin::ReverseAccountClosure
 

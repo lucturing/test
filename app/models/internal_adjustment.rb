@@ -4,13 +4,17 @@
 #
 #  id                      :bigint           not null, primary key
 #  amount_in_cents         :integer          not null
+#  canceled_at             :datetime
 #  code                    :string           not null
 #  creator_type            :string           not null
+#  error_message           :string
 #  from_type               :string           not null
 #  idempotency_key         :string           not null
 #  processing_completed_at :datetime
 #  processing_initiated_at :datetime
+#  reason                  :text
 #  source_type             :string
+#  status                  :string
 #  to_type                 :string           not null
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
@@ -26,15 +30,21 @@
 #  index_internal_adjustments_on_from_type_and_from_id        (from_type,from_id)
 #  index_internal_adjustments_on_idempotency_key              (idempotency_key) UNIQUE
 #  index_internal_adjustments_on_source_type_and_source_id    (source_type,source_id)
+#  index_internal_adjustments_on_status                       (status)
 #  index_internal_adjustments_on_to_type_and_to_id            (to_type,to_id)
 #
 class InternalAdjustment < ApplicationRecord
   TX_NAME = 'Zeta Savings Boost'
 
   LIST =
-    %w[wire_fee wire_return account_close_charge_off interest_disbursement].map(
-      &:freeze
-    )
+    %w[
+      wire_fee
+      wire_return
+      atm_return
+      other
+      account_close_charge_off
+      interest_disbursement
+    ].map(&:freeze)
 
   belongs_to :creator, polymorphic: true
   belongs_to :from, polymorphic: true
