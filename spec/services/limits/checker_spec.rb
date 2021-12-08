@@ -85,5 +85,63 @@ RSpec.describe Limits::Checker do
         )
       end
     end
+
+    context 'for a wire' do
+      let(:limit_type) { 'wire' }
+      let(:to) { create(:counterparty, :wire, creator: user) }
+      let(:from) { account }
+
+      it 'does not return errors if the amount will not exceed limit' do
+        expect(subject.errors).to be_empty
+      end
+
+      it 'returns errors if the amount will exceed limit', :focus do
+        create(
+          :transfer,
+          account: account,
+          amount_in_cents: 1500,
+          to: to,
+          from: from,
+          process_on: Date.current
+        )
+        expect(subject.errors).to eq(
+          [
+            {
+              amount_in_cents:
+                "Sorry, this is over your wire limit for #{date}."
+            }
+          ]
+        )
+      end
+    end
+
+    context 'for a check' do
+      let(:limit_type) { 'check_issue' }
+      let(:to) { create(:counterparty, :check, creator: user) }
+      let(:from) { account }
+
+      it 'does not return errors if the amount will not exceed limit' do
+        expect(subject.errors).to be_empty
+      end
+
+      it 'returns errors if the amount will exceed limit', :focus do
+        create(
+          :transfer,
+          account: account,
+          amount_in_cents: 1500,
+          to: to,
+          from: from,
+          process_on: Date.current
+        )
+        expect(subject.errors).to eq(
+          [
+            {
+              amount_in_cents:
+                "Sorry, this is over your check-issuing limit for #{date}."
+            }
+          ]
+        )
+      end
+    end
   end
 end

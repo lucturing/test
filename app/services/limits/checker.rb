@@ -36,6 +36,8 @@ module Limits
         Velocities::AchCredit
       when 'ach_debit'
         Velocities::AchDebit
+      when 'check_issue'
+        Velocities::CheckIssue
       end.new(account: fake.account)
     end
 
@@ -113,7 +115,7 @@ module Limits
 
     def fake
       @fake ||=
-        if limit_type.in?(%w[check ach_credit ach_debit wire])
+        if limit_type.in?(%w[check_issue ach_credit ach_debit wire])
           Transfer
             .new(
               from: from,
