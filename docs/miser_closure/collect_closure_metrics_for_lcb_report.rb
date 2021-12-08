@@ -35,4 +35,5 @@
 #   end
 #   data << fbo_opt_in_b&.iso8601
 #   data << a.close_requested_at&.iso8601
+#   data.join(', ')
 # end
