@@ -88,7 +88,8 @@ module Mutations
             reason: reason,
             code: code,
             amount_in_cents: ia.amount_in_cents,
-            idempotency_key: "refund-internal-adjustment-#{ia.from.id}"
+            idempotency_key:
+              "refund-internal-adjustment-#{ia.from.id}-#{ia.to.id}"
           )
 
         refund_ia.process
