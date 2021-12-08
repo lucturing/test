@@ -135,6 +135,44 @@ RSpec.describe Transfers::Creator do
         expect(subject.transfer.process_on).to eq Date.parse(data[:process_on])
       end
     end
+
+    context 'a check', :focus do
+      let(:counterparty) { create(:counterparty, :check, creator: user) }
+      let(:data) do
+        {
+          from_id: account.id,
+          from_type: account.class.to_s,
+          to_id: counterparty.id,
+          to_type: counterparty.class.to_s,
+          service: 'standard',
+          amount_in_cents: 10_000,
+          process_on: Date.today.iso8601,
+          notes: 'This is for my conscience'
+        }
+      end
+
+      it 'parses the process on and keeps it if theres not been a batch today' do
+        expect(subject.transfer.process_on).to eq Date.parse(data[:process_on])
+      end
+
+      it 'moves the process on if todays batch is already run' do
+        BatchTracker.create!(
+          batch_type: 'sameday_transfers',
+          schedule_date: Date.today
+        )
+        expect(subject.transfer.process_on).to eq Date.parse(
+             data[:process_on]
+           ) + 1.day
+      end
+
+      it 'doesnt move the process on if a different batch has already run today' do
+        BatchTracker.create!(
+          batch_type: 'standard_transfers',
+          schedule_date: Date.today
+        )
+        expect(subject.transfer.process_on).to eq Date.parse(data[:process_on])
+      end
+    end
   end
 
   describe '#format_date' do
