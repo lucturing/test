@@ -16,6 +16,10 @@ module Mutations
                required: true,
                description:
                  'Indicates if the adjustment should be a debit or credit'
+      argument :reason,
+               String,
+               required: false,
+               description: 'Reason for the adjustment'
 
       field :internal_adjustment,
             Types::InternalAdjustmentType,
@@ -27,7 +31,7 @@ module Mutations
             description:
               'Any errors from attempting to create the internal adjustment'
 
-      def resolve(id:, amount_in_cents:, direction:)
+      def resolve(id:, amount_in_cents:, direction:, reason: nil)
         unless current_admin
           return(
             OpenStruct.new(
@@ -47,6 +51,15 @@ module Mutations
           )
         end
 
+        unless amount_in_cents > 0
+          return(
+            OpenStruct.new(
+              internal_adjustment: nil,
+              errors: [error_response('amount', 'must be greater than 0')]
+            )
+          )
+        end
+
         AdminLog.create(
           action: 'Mutations::Admin::CreateInternalAdjustment',
           params: {
@@ -60,6 +73,24 @@ module Mutations
         )
 
         internal_account = ::InternalAccount.fees_account
+
+        unless internal_account
+          return(
+            OpenStruct.new(
+              internal_adjustment: nil,
+              errors: [error_response('internal_account', 'could not be found')]
+            )
+          )
+        end
+
+        unless internal_account.bank_client == account.bank_client
+          return(
+            OpenStruct.new(
+              internal_adjustment: nil,
+              errors: [error_response('incompatible', 'bank clients')]
+            )
+          )
+        end
 
         case direction
         when 'debit'
@@ -78,12 +109,25 @@ module Mutations
             from: from,
             to: to,
             code: 'other',
+            reason: reason,
             amount_in_cents: amount_in_cents,
             idempotency_key:
               "internal-adjustment-#{account.id}-#{direction}-#{Date.current}"
           )
 
         ia.process
+
+        unless ia.persisted?
+          return(
+            OpenStruct.new(
+              internal_adjustment: nil,
+              errors: [
+                path: %w[attributes ia],
+                message: 'could not be persisted'
+              ]
+            )
+          )
+        end
 
         if (ia.errors.empty?)
           OpenStruct.new(internal_adjustment: ia, errors: [])

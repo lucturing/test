@@ -1,7 +1,7 @@
 module Mutations
   module Admin
     class RefundInternalAdjustment < BaseMutation
-      description 'Allows re-funding of an internal adjustment'
+      description 'Allows refunding of an internal adjustment'
       argument :id,
                ID,
                required: true,
@@ -69,6 +69,15 @@ module Mutations
 
         internal_account = ::InternalAccount.fees_account
 
+        unless internal_account
+          return(
+            OpenStruct.new(
+              internal_adjustment: nil,
+              errors: [error_response('internal_account', 'could not be found')]
+            )
+          )
+        end
+
         code = ia.code === 'wire_fee' ? 'wire_return' : 'atm_return'
 
         refund_ia =
@@ -79,11 +88,22 @@ module Mutations
             reason: reason,
             code: code,
             amount_in_cents: ia.amount_in_cents,
-            idempotency_key:
-              "refund-internal-adjustment-#{ia.from.id}-#{Date.current}"
+            idempotency_key: "refund-internal-adjustment-#{ia.from.id}"
           )
 
         refund_ia.process
+
+        unless refund_ia.persisted?
+          return(
+            OpenStruct.new(
+              internal_adjustment: nil,
+              errors: [
+                path: %w[attributes refund],
+                message: 'could not be persisted'
+              ]
+            )
+          )
+        end
 
         if (refund_ia.errors.empty?)
           OpenStruct.new(internal_adjustment: ia, errors: [])

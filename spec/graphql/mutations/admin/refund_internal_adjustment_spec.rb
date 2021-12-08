@@ -16,7 +16,7 @@ describe Mutations::Admin::RefundInternalAdjustment do
       to: account,
       amount_in_cents: 3000,
       creator: Admin.system_account,
-      processing_completed_at: Time.current
+      processing_completed_at: 1.days.ago
     )
   end
 

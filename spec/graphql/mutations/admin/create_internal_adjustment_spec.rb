@@ -52,6 +52,41 @@ describe Mutations::Admin::CreateInternalAdjustment do
              ]
            )
       end
+
+      it 'returns an error if a negative amount is received' do
+        args.update(amount_in_cents: -3000)
+        expect(subject.resolve(args)).to eq OpenStruct.new(
+             internal_adjustment: nil,
+             errors: [
+               path: %w[attributes amount],
+               message: 'must be greater than 0'
+             ]
+           )
+      end
+
+      context 'internal account cannot be found' do
+        let!(:internal_account) { {} }
+        it 'returns an error' do
+          expect(subject.resolve(args)).to eq OpenStruct.new(
+               internal_adjustment: nil,
+               errors: [
+                 path: %w[attributes internalAccount],
+                 message: 'could not be found'
+               ]
+             )
+        end
+      end
+
+      it 'returns an error both accounts dont have the same bank client' do
+        account.update(bank_client: 'pokemon')
+        expect(subject.resolve(args)).to eq OpenStruct.new(
+             internal_adjustment: nil,
+             errors: [
+               path: %w[attributes incompatible],
+               message: 'bank clients'
+             ]
+           )
+      end
     end
   end
 
