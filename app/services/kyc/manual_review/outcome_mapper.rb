@@ -1,23 +1,10 @@
 module Kyc
   module ManualReview
     class OutcomeMapper
-      PERSONAL_INFO =
-        'Driver’s License, state ID, passport, or birth certificate'.freeze
-
-      ADDRESS_ISSUE =
-        (
-          'Govt-Issued ID with your current address, bank or credit card ' +
-            'statement showing your name and current address, utility bill ' +
-            'showing your name and current address, or tax return showing your name and current address'
-        ).freeze
-
-      SSN_ISSUE =
-        (
-          'Govt-Issued ID AND one of the following: ' +
-            'Social security card, Permanent Resident card, or tax return'
-        ).freeze
-
-      UNKNOWN = 'Driver’s License, state ID, or passport'.freeze
+      PERSONAL_INFO = 'PERSONAL_INFO'
+      ADDRESS_ISSUE = 'ADDRESS_ISSUE'
+      SSN_ISSUE = 'SSN_ISSUE'
+      UNKNOWN = 'UNKNOWN'
 
       MAPPING =
         Hash
@@ -36,6 +23,24 @@ module Kyc
             )
           end
           .freeze
+      GOVT_ID_COPY = <<~COPY
+          Government-issued ID (Driver’s License, state ID, passport, or birth certificate)
+        COPY
+      ADDRESS_COPY = <<~COPY
+        1. #{GOVT_ID_COPY}\n
+        **If the address on your ID is not what you applied with, please also include one address verification document from the following list:**\n
+        1. Bank or credit card statement
+        2. Utility bill
+        3. Tax return showing your name and current address
+      COPY
+      SSN_COPY = <<~COPY
+        1. Social Security Card or W2\n
+        2. #{GOVT_ID_COPY}
+      COPY
+      ADDRESS_AND_SSN_COPY = <<~COPY
+        1. Social Security Card or W2\n
+        #{ADDRESS_COPY}
+      COPY
 
       attr_reader :codes
 
@@ -44,6 +49,24 @@ module Kyc
       end
 
       def human_readable
+        case reasons.sort
+        when [ADDRESS_ISSUE]
+          ADDRESS_COPY
+        when [PERSONAL_INFO]
+          GOVT_ID_COPY
+        when [SSN_ISSUE], [PERSONAL_INFO, SSN_ISSUE]
+          SSN_COPY
+        when [ADDRESS_ISSUE, PERSONAL_INFO]
+          ADDRESS_COPY
+        when [ADDRESS_ISSUE, SSN_ISSUE],
+             [ADDRESS_ISSUE, PERSONAL_INFO, SSN_ISSUE]
+          ADDRESS_AND_SSN_COPY
+        else
+          GOVT_ID_COPY
+        end
+      end
+
+      def reasons
         codes
           .map { |c| MAPPING[c] }
           .uniq
@@ -51,6 +74,7 @@ module Kyc
             # Do not include "unknown" reqs if other reqs are present
             raw_mapping.delete UNKNOWN if raw_mapping.length > 1
           end
+          .presence || [UNKNOWN]
       end
     end
   end
