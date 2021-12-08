@@ -95,6 +95,8 @@ class Types::QueryType < Types::BaseObject
   field :admin_features, resolver: Resolvers::Admin::Features
   field :admin_goals, resolver: Resolvers::Admin::Goals
   field :admin_goal, resolver: Resolvers::Admin::Goal
+  field :admin_internal_adjustment,
+        resolver: Resolvers::Admin::InternalAdjustment
   field :admin_internal_adjustments,
         resolver: Resolvers::Admin::InternalAdjustments
   field :admin_kpi_records, resolver: Resolvers::Admin::KpiRecords
