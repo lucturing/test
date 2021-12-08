@@ -16,12 +16,7 @@ module Activity
         PushNotifications::Creator.new(
           user: user,
           title: "Deposit to #{to_name}",
-          body:
-            "+#{
-              cents_to_dollars_string transfer.amount_in_cents
-            } \nFunds will be available on #{
-              transfer.completion_estimate.to_s(:month_and_day)
-            }",
+          body: "+#{cents_to_dollars_string transfer.amount_in_cents}",
           no_rollup: true,
           event: EVENT,
           meta:

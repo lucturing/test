@@ -158,6 +158,7 @@ module Mutations
       end
 
       AnalyticsEvent.create(
+        user: user,
         pfm_identity: user.reportable_identity,
         name: 'sign-up',
         data: {
@@ -213,12 +214,11 @@ module Mutations
 
       AppMetric.today.increment(metric: :new_user_count, amount: 1)
       AppMetric.today.increment(metric: :new_relationship_count, amount: 1)
-      Analytics::Branch.track_custom(
+      Analytics::BranchTrackEventJob.perform_later(
         global_id: user.global_id,
         event: 'P2_Claimed',
-        ip: user.analytics_events.where.not(ip_address: nil).last&.ip_address
+        ip: context.dig(:log_params, :ip_address)
       )
-
       OpenStruct.new(
         errors: [],
         user: user,

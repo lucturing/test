@@ -576,6 +576,12 @@ class User < ApplicationRecord
       fbo_pending_migration.incomplete?
   end
 
+  def awaiting_documentation?
+    last_person_application&.account_application&.status ==
+      Treasury::Utils::MANUAL_REVIEW &&
+      last_person_application.awaiting_documentation?
+  end
+
   def default_team_id
     miser_team =
       teams
@@ -622,12 +628,22 @@ class User < ApplicationRecord
     special_event_cache('override').value
   end
 
+  def is_birthday?
+    profile&.date_of_birth&.month == Date.current.month &&
+      profile&.date_of_birth&.day == Date.current.day
+  end
+
+  def is_anniversary?
+    profile&.anniversary&.month == Date.current.month &&
+      profile&.anniversary&.year == Date.current.year
+  end
+
   def current_special_event
     return overridden_special_event if overridden_special_event.present?
 
-    if profile&.date_of_birth&.change(year: Date.current.year) == Date.current
+    if is_birthday?
       'birthday'
-    elsif profile&.anniversary&.change(year: Date.current.year) == Date.current
+    elsif is_anniversary?
       'anniversary'
     elsif Date.current.month == 2 && Date.current.day == 14
       'valentines_day'

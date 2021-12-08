@@ -28,7 +28,9 @@ module Accounts
     end
 
     def process(force_refresh:, balance_only: false)
+      return if account.pause_source_updates
       update_balances(force_refresh: force_refresh)
+      account.update(last_updated_at: Time.now.utc)
 
       unless balance_only
         update_miser_holds if account.miser?
@@ -48,7 +50,6 @@ module Accounts
       end
 
       check_close_status
-      account.update(last_updated_at: Time.now.utc)
     end
 
     def update_balances(force_refresh:)

@@ -6,6 +6,7 @@ module Mutations
     argument :date_of_birth, String, required: false
     argument :email, String, required: false
     argument :first_name, String, required: false
+    argument :legal_first_name, String, required: false
     argument :individual_annual_income, String, required: false
     argument :last_name, String, required: false
     argument :occupation, String, required: false
@@ -83,54 +84,14 @@ module Mutations
         end
       end
 
-      if args[:first_name]
-        unless valid_name?(args[:first_name])
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'first_name',
-                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
-                )
-              ]
-            )
-          )
-        end
-      end
-
-      if args[:last_name]
-        unless valid_name?(args[:last_name])
-          return(
-            OpenStruct.new(
-              user: nil,
-              errors: [
-                error_response(
-                  'last_name',
-                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
-                )
-              ]
-            )
-          )
-        end
-      end
-
-      if args[:ssn] && ENV['RESTRICTED_SSNS'].to_s.present?
-        list = ENV['RESTRICTED_SSNS'].to_s.split(',')
-        if list.include?(args[:ssn].to_s)
-          return(
-            OpenStruct.new(
-              user: current_user,
-              errors: [error_response('ssn', 'Is not a valid SSN')]
-            )
-          )
-        end
-      end
+      error = validation_error(args)
+      return error if error
 
       to_update = {}
       if args[:first_name].present?
         to_update[:first_name] = args[:first_name].strip
       end
+
       if args[:last_name].present?
         to_update[:last_name] = args[:last_name].strip
       end
@@ -328,10 +289,10 @@ module Mutations
       end
 
       profile_args = args
-      if args[:first_name].present? &&
-           current_user.profile.legal_first_name.blank?
-        profile_args[:legal_first_name] = args[:first_name].strip
+      if args[:legal_first_name]&.strip&.present?
+        profile_args[:legal_first_name] = args[:legal_first_name].strip
       end
+
       updater =
         Users::ProfileUpdater.new(user: current_user, params: profile_args)
       updater.update
@@ -428,6 +389,88 @@ module Mutations
       f << ['phone number'] if args[:phone_number].present?
       f << %w[email] if args[:email].present?
       f
+    end
+
+    def validation_error(args)
+      if args[:first_name]
+        unless valid_name?(args[:first_name])
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'first_name',
+                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                )
+              ]
+            )
+          )
+        end
+      end
+
+      if args[:legal_first_name]&.present?
+        unless valid_name?(args[:legal_first_name])
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'legal_first_name',
+                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                )
+              ]
+            )
+          )
+        end
+      end
+
+      if args[:last_name]
+        unless valid_name?(args[:last_name])
+          return(
+            OpenStruct.new(
+              user: nil,
+              errors: [
+                error_response(
+                  'last_name',
+                  'Sorry, we only allow letters, apostrophes or dashes in your first name.'
+                )
+              ]
+            )
+          )
+        end
+      end
+
+      %i[date_of_birth pending_partner_date_of_birth].map do |f|
+        if args[f].present?
+          begin
+            Date.parse(args[f])
+          rescue ArgumentError
+            return(
+              OpenStruct.new(
+                user: nil,
+                errors: [
+                  error_response(
+                    f.to_s,
+                    'Date of birth must be an actual valid date.'
+                  )
+                ]
+              )
+            )
+          end
+        end
+      end
+
+      if args[:ssn] && ENV['RESTRICTED_SSNS'].to_s.present?
+        list = ENV['RESTRICTED_SSNS'].to_s.split(',')
+        if list.include?(args[:ssn].to_s)
+          return(
+            OpenStruct.new(
+              user: current_user,
+              errors: [error_response('ssn', 'Is not a valid SSN')]
+            )
+          )
+        end
+      end
     end
   end
 end

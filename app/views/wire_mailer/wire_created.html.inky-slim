@@ -12,7 +12,10 @@ container{style="background-color: #F8F8F8;"}
         span< #{cents_to_dollars_string @transfer.amount_in_cents}
       p
         span{style="font-weight:500;"} From:
-        span< Account *****#{@transfer.account.mask}
+        span< Account *****#{@transfer.account.mask} 
+        - if transfer.from.is_a?(Subaccount)
+          br
+          em Goal (#{transfer.from.nickname)"})
       p
         span{style="font-weight:500;"} To:
         span< #{@transfer.to.nickname}

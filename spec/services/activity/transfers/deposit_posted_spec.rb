@@ -34,7 +34,7 @@ RSpec.describe Activity::Transfers::DepositPosted do
   describe '#process' do
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { 'Deposit to Available to Spend' }
-      let(:body) { "+$10.00 \nFunds will be available on May 9th" }
+      let(:body) { '+$10.00' }
       let(:meta) do
         event.meta.merge(grouping: 'transfers', team_id: account.team.id)
       end

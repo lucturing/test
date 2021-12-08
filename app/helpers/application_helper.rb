@@ -31,9 +31,13 @@ module ApplicationHelper
       .reverse
   end
 
-  def cents_to_dollars_string(amt)
+  def cents_to_dollars_string(amt, include_plus: false)
     amount = cents_to_dollars(amt)
-    amt.to_i < 0 ? "- $#{amount.gsub('-', '')}" : "$#{amount}"
+    if amt.to_i < 0
+      "- $#{amount.gsub('-', '')}"
+    else
+      "#{include_plus ? '+ ' : ''}$#{amount}"
+    end
   end
 
   def name_as_ownership(name)
