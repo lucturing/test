@@ -58,7 +58,7 @@ module Transfers
     end
 
     def adjust_process_on
-      # This only applies to ACH credit and debit. not wires, instant books, internal books
+      # This only applies to checks, ACH credit, and ACH debit. not wires, instant books, internal books
       return if @obj.internal_book? && @obj.process_now
       return unless (@obj.ach? || @obj.check?) && @obj.process_on == Date.today
       already_run_today =
