@@ -78,7 +78,7 @@ module Mutations
           )
         end
 
-        code = ia.code === 'wire_fee' ? 'wire_return' : 'atm_return'
+        code = ia.code === 'wire_fee' ? 'wire_return' : 'other'
 
         refund_ia =
           ::InternalAdjustment.create(
