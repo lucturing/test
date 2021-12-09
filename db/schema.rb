@@ -1166,10 +1166,7 @@ ActiveRecord::Schema.define(version: 2021_12_08_215851) do
     t.string "status"
     t.datetime "canceled_at"
     t.string "error_message"
-<<<<<<< HEAD
     t.text "reason"
-=======
->>>>>>> 6da29892d0ae463ce754bef99fa331c29e87c90e
     t.index ["code"], name: "index_internal_adjustments_on_code"
     t.index ["creator_type", "creator_id"], name: "index_internal_adjustments_on_creator_type_and_creator_id"
     t.index ["from_type", "from_id"], name: "index_internal_adjustments_on_from_type_and_from_id"
