@@ -13,6 +13,7 @@
 ActiveRecord::Schema.define(version: 2021_12_06_232309) do
 
   # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
   enable_extension "uuid-ossp"
@@ -123,16 +124,16 @@ ActiveRecord::Schema.define(version: 2021_12_06_232309) do
     t.integer "bank_id"
     t.string "category", default: "checking", null: false
     t.datetime "environment_setup_at"
-    t.string "risk_score", default: "standard", null: false
     t.integer "funding_transfer_id"
     t.boolean "funding_transfer_completed", default: false
+    t.string "risk_score", default: "standard", null: false
     t.boolean "risk_score_admin_override", default: false, null: false
     t.text "enabled_bank_features", default: [], null: false, array: true
     t.datetime "zeta_locked_at"
     t.string "lock_type"
-    t.string "closure_initiated_by"
     t.datetime "first_direct_deposit_at"
     t.datetime "first_transfer_scheduled_at"
+    t.string "closure_initiated_by"
     t.text "lock_reason"
     t.boolean "pause_source_updates", default: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
@@ -357,6 +358,8 @@ ActiveRecord::Schema.define(version: 2021_12_06_232309) do
     t.boolean "wires", default: false, null: false
     t.boolean "mrdc", default: false, null: false
     t.string "bank_client"
+    t.boolean "billpay_check", default: false, null: false
+    t.boolean "billpay_ach", default: false, null: false
     t.integer "standard_day_ach_credit_limit"
     t.integer "standard_day_ach_debit_limit"
     t.integer "standard_day_wire_limit"
@@ -385,8 +388,6 @@ ActiveRecord::Schema.define(version: 2021_12_06_232309) do
     t.integer "min_month_mrdc_limit"
     t.integer "min_day_physical_card_limit"
     t.integer "min_day_virtual_card_limit"
-    t.boolean "billpay_check", default: false, null: false
-    t.boolean "billpay_ach", default: false, null: false
     t.boolean "generate_statements"
     t.integer "standard_day_check_issue_limit"
     t.integer "standard_week_check_issue_limit"
@@ -440,6 +441,7 @@ ActiveRecord::Schema.define(version: 2021_12_06_232309) do
     t.string "merchant_code"
     t.string "requested_payment_method"
     t.string "email"
+    t.integer "original_object_id"
     t.index ["account_id"], name: "index_bill_counterparties_on_account_id"
     t.index ["deleted_at"], name: "index_bill_counterparties_on_deleted_at"
     t.index ["payment_method"], name: "index_bill_counterparties_on_payment_method"
@@ -526,6 +528,7 @@ ActiveRecord::Schema.define(version: 2021_12_06_232309) do
     t.string "amount_basis"
     t.datetime "autopay_enabled_at"
     t.integer "original_bill_id"
+    t.integer "original_object_id"
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
     t.index ["bill_counterparty_id"], name: "index_bills_on_bill_counterparty_id"
@@ -820,6 +823,7 @@ ActiveRecord::Schema.define(version: 2021_12_06_232309) do
     t.string "email"
     t.string "context", default: "transfer", null: false
     t.integer "account_id"
+    t.integer "original_object_id"
     t.string "payment_method", default: "ach"
     t.string "bank_name"
     t.string "bank_street_line_1"
@@ -1033,6 +1037,7 @@ ActiveRecord::Schema.define(version: 2021_12_06_232309) do
     t.string "official_name"
     t.datetime "deleted_at"
     t.integer "deleted_by_id"
+    t.integer "original_object_id"
     t.index ["account_id"], name: "index_external_accounts_on_account_id"
     t.index ["account_type"], name: "index_external_accounts_on_account_type"
     t.index ["creator_id"], name: "index_external_accounts_on_creator_id"
@@ -1577,6 +1582,7 @@ ActiveRecord::Schema.define(version: 2021_12_06_232309) do
     t.datetime "starts_at", null: false
     t.integer "account_id"
     t.string "provider"
+    t.integer "original_object_id"
     t.string "limit_type"
     t.index ["account_id"], name: "index_recurring_transfers_on_account_id"
     t.index ["creator_id"], name: "index_recurring_transfers_on_creator_id"
@@ -1708,7 +1714,6 @@ ActiveRecord::Schema.define(version: 2021_12_06_232309) do
     t.integer "account_id", null: false
     t.string "type"
     t.integer "balance_in_cents_at_close"
-    t.jsonb "positions", default: {}, null: false
     t.index ["account_id"], name: "index_subaccounts_on_account_id"
     t.index ["completed_at"], name: "index_subaccounts_on_completed_at"
     t.index ["target_date"], name: "index_subaccounts_on_target_date"
@@ -1836,12 +1841,12 @@ ActiveRecord::Schema.define(version: 2021_12_06_232309) do
     t.boolean "direct_deposit", default: false, null: false
     t.string "type_source"
     t.integer "spend_from_editor_id"
-    t.string "tp_book_id"
     t.integer "parent_id"
     t.datetime "hold_released_at"
     t.date "release_hold_on"
     t.datetime "archived_at"
     t.string "archived_reason"
+    t.string "tp_book_id"
     t.string "external_trace_id"
     t.string "extended_timestamp"
     t.text "related_transfer_ids", default: [], null: false, array: true
@@ -1932,6 +1937,7 @@ ActiveRecord::Schema.define(version: 2021_12_06_232309) do
     t.string "provider", null: false
     t.integer "source_ownership_overrider_id"
     t.string "source_ownership_overrider_type"
+    t.integer "original_object_id"
     t.string "source_type"
     t.integer "source_id"
     t.boolean "bypass_ach_limit", default: false, null: false

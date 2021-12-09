@@ -6,16 +6,20 @@ module HiddenTemple
     end
 
     def retrieve
-      JSON.parse(client.get(resource: "/checks_issued/#{transfer.tp_id}").body)[
+      JSON.parse(client.get(resource: "/issued_checks/#{transfer.tp_id}").body)[
         'check'
       ]
     end
 
-    def create(params:)
+    def create
       if online?
         client.post(
-          resource: 'checks_issued',
-          data: params.merge(external_id: transfer.tp_id)
+          resource: 'issued_checks',
+          data:
+            Transfers::Handlers::Check
+              .new(transfer: transfer)
+              .create_params
+              .merge(external_id: transfer.tp_id)
         )
       else
         true
