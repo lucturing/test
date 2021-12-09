@@ -104,11 +104,11 @@ module Mutations
         end
 
         case direction
-        when 'debit'
+        when 'credit'
           to = account
           from = internal_account
           source = internal_account
-        when 'credit'
+        when 'debit'
           to = internal_account
           from = account
           source = account
@@ -123,10 +123,8 @@ module Mutations
             reason: reason,
             amount_in_cents: amount_in_cents,
             idempotency_key:
-              "internal-adjustment-#{account.id}-#{direction}-#{Date.current}"
+              "internal-adjustment-#{account.id}-#{direction}-#{Time.current.beginning_of_hour.iso8601}"
           )
-
-        ia.process
 
         unless ia.persisted?
           return(
@@ -140,12 +138,14 @@ module Mutations
           )
         end
 
-        if (ia.errors.empty?)
+        if (ia.process)
           OpenStruct.new(internal_adjustment: ia, errors: [])
         else
           OpenStruct.new(
             internal_adjustment: nil,
-            errors: [error_response('error', ia.errors)]
+            errors: [
+              error_response('internal_adjustment', 'could not be created')
+            ]
           )
         end
       end

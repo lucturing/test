@@ -42,7 +42,12 @@ module Resolvers
           end
 
         if start_date.present? && end_date.present?
-          ias = ias.where(created_at: start_date..end_date)
+          ias =
+            ias.where(
+              created_at:
+                Date.parse(start_date).beginning_of_day..Date.parse(end_date)
+                  .end_of_day
+            )
         end
 
         total = ias.count
