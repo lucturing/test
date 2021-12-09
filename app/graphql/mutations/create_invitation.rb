@@ -331,6 +331,10 @@ module Mutations
               .last
               &.ip_address
         )
+        Analytics::Facebook.new.log_event(
+          event_name: 'P2_Invited',
+          user: current_user
+        )
         OpenStruct.new(
           invitation: invitation,
           errors: [],

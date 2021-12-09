@@ -109,6 +109,10 @@ module Mutations
           event: 'ApplicationSubmitted',
           ip: user.analytics_events.where.not(ip_address: nil).last&.ip_address
         )
+        Analytics::Facebook.new.log_event(
+          event_name: 'ApplicationSubmitted',
+          user: user
+        )
         return(
           OpenStruct.new(
             account_application: account_app,

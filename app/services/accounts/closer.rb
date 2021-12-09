@@ -94,6 +94,10 @@ module Accounts
               .last
               &.ip_address
         )
+        Analytics::Facebook.new.log_event(
+          event_name: 'Closed_Account',
+          user: current_user
+        )
       end
     end
 
