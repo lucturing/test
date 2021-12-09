@@ -106,7 +106,7 @@ module Mutations
             current_user.counterparties.find_by(id: to_id) ||
               Counterparty
                 .where(creator: [current_user, current_user.partner].compact)
-                .find_by(id: from_id)
+                .find_by(id: to_id)
           elsif to_type == 'Account'
             current_user.accounts.find_by(id: to_id)
           elsif to_type == 'Goal'
