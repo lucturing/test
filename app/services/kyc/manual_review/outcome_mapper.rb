@@ -51,18 +51,18 @@ module Kyc
       def human_readable
         case reasons.sort
         when [ADDRESS_ISSUE]
-          ADDRESS_COPY
+          [ADDRESS_COPY]
         when [PERSONAL_INFO]
-          GOVT_ID_COPY
+          [GOVT_ID_COPY]
         when [SSN_ISSUE], [PERSONAL_INFO, SSN_ISSUE]
-          SSN_COPY
+          [SSN_COPY]
         when [ADDRESS_ISSUE, PERSONAL_INFO]
-          ADDRESS_COPY
+          [ADDRESS_COPY]
         when [ADDRESS_ISSUE, SSN_ISSUE],
              [ADDRESS_ISSUE, PERSONAL_INFO, SSN_ISSUE]
-          ADDRESS_AND_SSN_COPY
+          [ADDRESS_AND_SSN_COPY]
         else
-          GOVT_ID_COPY
+          [GOVT_ID_COPY]
         end
       end
 
