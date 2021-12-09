@@ -12,8 +12,8 @@
 # xfers = []
 
 # account_ids.map do |id|
-#   next unless a.migrated_to
 #   a = Account.find(id)
+#   next unless a.migrated_to
 #   xfer =
 #     Transfer.create(
 #       from: a,
@@ -31,14 +31,14 @@
 #     .process(skip_pending_closure_check: true)
 #   xfers << xfer
 # end
-nil
+# nil
 #### END ####
 
 # After running and processing transfers, verify that they _all_ were delivered
 # to TP
 
 # xfers.select { |x| x.tp_id.nil? }
-
+# puts xfers.map {|x| "#{x.account_id}, 12/8, $#{x.amount_in_cents / 100.0}, ,https://jarvis.askzeta.com/users/show?id=#{x.creator_id}" }
 # If any have not, find out why, and ensure they get to TP
 
 # Update the rows in the sheet with the date the xfer was processed on so we know which are completed
