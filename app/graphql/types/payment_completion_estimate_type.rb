@@ -4,20 +4,20 @@ module Types
 
     field :adjusted_send_on,
           GraphQL::Types::ISO8601Date,
-          null: false,
+          null: true,
           description:
             "The user's chosen sendOn date or the next closest valid banking date"
     field :start_date,
           GraphQL::Types::ISO8601Date,
-          null: false,
+          null: true,
           description: 'The beginning of this date range'
     field :end_date,
           GraphQL::Types::ISO8601Date,
-          null: false,
+          null: true,
           description: 'The end of this date range'
     field :payment_method, #todo: enum
           String,
-          null: false,
+          null: true,
           description: 'The payment method this estimate was generated for'
     field :service,
           Types::Enum::TransferServiceType,
