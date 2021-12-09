@@ -6,16 +6,19 @@ module Transfers
     delegate :from, :to, :amount_in_cents, :service, to: :transfer
 
     def initialize(transfer:)
+      puts 'initialize'
       @transfer = transfer
       @will_retry = false
     end
 
     def self.next_standard_time
+      puts 'self.next_standard_time'
       (Treasury::Utils.next_standard_time - HOURS_BEFORE_TP_BATCH.hours)
         .in_time_zone('UTC')
     end
 
     def self.next_standard_time_from(d)
+      puts 'self.next_standard_time_from'
       base =
         Time.parse(
           "#{d.strftime('%Y-%m-%d')} #{Treasury::Utils::ACH_TIME_WINDOW}"
@@ -29,6 +32,7 @@ module Transfers
     end
 
     def validate_transfer
+      puts 'validate_transfer'
       unless from.class.to_s.in?(Transfer::PROCESSABLE_TYPES)
         transfer.cancel!(error_message: 'invalid from_type', by_user: false)
         notify_user_of_cancellation
@@ -57,6 +61,7 @@ module Transfers
     end
 
     def notify_user_of_cancellation(nsf: false)
+      puts 'notify_user_of_cancellation'
       if transfer.creator.is_a?(User) && !transfer.skip_notifications
         ActivityEvent.create(
           user: transfer.creator,
@@ -74,6 +79,7 @@ module Transfers
     end
 
     def handler
+      puts 'handler'
       @handler ||=
         if transfer.internal_book?
           Transfers::Handlers::InternalBook
@@ -99,6 +105,7 @@ module Transfers
     end
 
     def process(raise_errors: false, skip_pending_closure_check: false)
+      puts 'process'
       if transfer.canceled_at? || transfer.status.in?(%w[canceled error sent])
         return false
       end
@@ -163,6 +170,7 @@ module Transfers
     end
 
     def post_process
+      puts 'post_process'
       if will_retry
         transfer.update(status: 'hold')
         Transfers::SubmittalJob

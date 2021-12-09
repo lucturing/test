@@ -16,8 +16,8 @@ module Vault
               account_id: params.account_id,
               amount: params.amount,
               recipient: {
-                name: params.to_name,
-                address: params.to_address
+                name: params.recipient[:name],
+                address: params.recipient[:address]
               }
             },
             idempotency_key: idempotency_key
