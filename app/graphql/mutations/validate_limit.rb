@@ -127,6 +127,8 @@ module Mutations
           from.is_a?(Counterparty) ? 'ach_debit' : 'ach_credit'
         elsif limit_type == 'check_deposit'
           'mrdc'
+        elsif limit_type == 'check'
+          'check_issue'
         else
           limit_type
         end
