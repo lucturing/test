@@ -28,6 +28,10 @@ module Transfers
           )
         end
         AccountLockChecker.new(xfer: xfer).process
+        xfer
+          .fee_adjustments
+          .processable
+          .map { |ia| ia.cancel(reason: 'source transfer is in error status') }
       end
     end
   end

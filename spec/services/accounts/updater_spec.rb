@@ -30,7 +30,12 @@ RSpec.describe Accounts::Updater do
   describe '#process' do
     subject { described_class.new(account: account) }
 
-    before { expect(account).to receive(:tp_data).and_return(OpenStruct.new) }
+    before do
+      expect(account).to receive(:tp_data)
+        .at_least(1)
+        .times
+        .and_return(OpenStruct.new)
+    end
 
     it 'gets balance data from the treasury adapter' do
       allow_any_instance_of(Transactions::Sync).to receive(

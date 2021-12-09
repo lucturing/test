@@ -1,6 +1,6 @@
 module InternalAdjustments
   class ChargeCreator
-    FEES = { wire_fee: 3000 }
+    FEES = { wire_fee: 2000 }
 
     attr_reader :source, :creator, :ia, :errors
 

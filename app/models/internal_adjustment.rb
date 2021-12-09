@@ -34,7 +34,7 @@
 #  index_internal_adjustments_on_to_type_and_to_id            (to_type,to_id)
 #
 class InternalAdjustment < ApplicationRecord
-  TX_NAME = 'Zeta Savings Boost'
+  INTEREST_TX_NAME = 'Zeta Savings Boost'
 
   LIST =
     %w[
@@ -51,7 +51,7 @@ class InternalAdjustment < ApplicationRecord
   belongs_to :to, polymorphic: true
   belongs_to :source, polymorphic: true, optional: true
 
-  has_many :transfers
+  has_many :transfers, as: :root_adjustment
 
   validates_presence_of :amount_in_cents,
                         :code,
@@ -73,6 +73,16 @@ class InternalAdjustment < ApplicationRecord
     InternalAdjustments::Processor.new(ia: self).process
   end
 
+  def cancel(reason:)
+    return false if in_processing? || completed_processing?
+    return true if canceled?
+    update(canceled_at: Time.current, status: 'canceled', error_message: reason)
+  end
+
+  def canceled?
+    canceled_at.present?
+  end
+
   def in_processing?
     processing_initiated_at.present? && !completed_processing?
   end
@@ -82,6 +92,16 @@ class InternalAdjustment < ApplicationRecord
   end
 
   def derived_transaction_name
-    code == 'interest_disbursement' ? TX_NAME : 'Zeta Payment'
+    if code == 'interest_disbursement'
+      INTEREST_TX_NAME
+    elsif code == 'wire_fee'
+      'Zeta Wire Fee'
+    elsif code == 'wire_return'
+      'Zeta Wire Fee Return'
+    elsif to_type == 'Account'
+      'Zeta Deposit'
+    else
+      'Zeta Fee'
+    end
   end
 end

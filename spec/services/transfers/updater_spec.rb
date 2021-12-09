@@ -153,6 +153,15 @@ RSpec.describe Transfers::Updater do
   end
 
   describe '#process' do
+    let(:success_response) do
+      OpenStruct.new(
+        id: transfer.tp_id,
+        effective_date: 1.day.from_now.to_date.iso8601,
+        status: 'sent',
+        error: nil
+      )
+    end
+
     context 'when vault doesnt return a response' do
       before do
         allow(subject).to receive(:treasury_data).and_return OpenStruct.new
@@ -166,13 +175,7 @@ RSpec.describe Transfers::Updater do
     context 'when vault returns a response' do
       context 'for an ach' do
         before do
-          allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
-                                               id: transfer.tp_id,
-                                               effective_date:
-                                                 1.day.from_now.to_date.iso8601,
-                                               status: 'sent',
-                                               error: nil
-                                             )
+          allow(subject).to receive(:treasury_data).and_return success_response
         end
 
         it 'updates the appropriate fields' do
@@ -188,13 +191,7 @@ RSpec.describe Transfers::Updater do
 
       context 'for an external book' do
         before do
-          allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
-                                               id: transfer.tp_id,
-                                               effective_date:
-                                                 1.day.from_now.to_date.iso8601,
-                                               status: 'sent',
-                                               error: nil
-                                             )
+          allow(subject).to receive(:treasury_data).and_return success_response
         end
         let(:account2) { create(:account) }
         let(:transfer) do
@@ -221,6 +218,25 @@ RSpec.describe Transfers::Updater do
     end
 
     context 'for everything' do
+      it 'processes any fee adjustments if they exist' do
+        allow(subject).to receive(:treasury_data).and_return success_response
+        ia =
+          create(
+            :internal_adjustment,
+            from: transfer.account,
+            to: create(:account),
+            amount_in_cents: 2000,
+            idempotency_key: SecureRandom.hex
+          )
+        expect(ia).to receive(:process)
+        transfer.fee_adjustments << ia
+        expect(transfer).to receive_message_chain(
+          :fee_adjustments,
+          :processable
+        ).and_return [ia]
+        subject.process
+      end
+
       it 'triggers the error responder when moving from sent to error' do
         transfer.update(status: 'sent')
         allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
