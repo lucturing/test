@@ -40,9 +40,7 @@ RSpec.describe Kyc::Processor do
         ).to have_attributes(
           user: person_app.user,
           file_request_link: 'https://app.box.com/a link!',
-          requested_documents: [
-            'Driver’s License, state ID, passport, or birth certificate'
-          ],
+          requested_documents: [Kyc::ManualReview::OutcomeMapper::GOVT_ID_COPY],
           internal_note:
             "Automatically triggered by manual review for PersonApplication #{person_app.id}"
         )
