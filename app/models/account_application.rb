@@ -41,6 +41,12 @@
 #
 
 class AccountApplication < ApplicationRecord
+  ORIGINAL_STATUS_OPTS = [
+    Treasury::Utils::REJECTED_STATUS,
+    Treasury::Utils::MANUAL_REVIEW,
+    Treasury::Utils::APPROVED_STATUS
+  ]
+
   PRODUCT = 'personal_checking'
 
   has_one :account

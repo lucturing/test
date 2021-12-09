@@ -196,8 +196,11 @@ class Counterparty < ApplicationRecord
     Counterparties::BalancePresenter.new(counterparty: self).present
   end
 
-  def update_balances
-    Counterparties::Balance.new(counterparty: self).fetch
+  def update_balances(realtime_balances: false)
+    Counterparties::Balance.new(
+      counterparty: self,
+      realtime_balances: realtime_balances
+    ).fetch
   end
 
   def usable?
