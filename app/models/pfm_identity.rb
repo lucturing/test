@@ -44,4 +44,5 @@ class PfmIdentity < PfmBase
   has_many :events, foreign_key: :reportable_identity_id, class_name: 'PfmEvent'
 
   belongs_to :source, polymorphic: true, optional: true
+  validates_uniqueness_of :source_id, scope: :source_type
 end

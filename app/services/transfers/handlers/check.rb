@@ -13,11 +13,22 @@ module Transfers
         )
         ht = HiddenTemple::Check.new(transfer: transfer)
         if ht.online?
-          ht.create
+          ht.create(params: create_params)
           transfer.update(status: 'sent')
         end
 
         transfer
+      end
+
+      def create_params
+        {
+          account_id: account.tp_id,
+          amount: amount_in_dollars,
+          recipient: {
+            name: counterparty.name_on_account,
+            address: counterparty.address.to_hash
+          }
+        }
       end
 
       private
@@ -135,15 +146,6 @@ module Transfers
 
       def account_balance
         @account_balance ||= transfer.account.current_balance(realtime: true)
-      end
-
-      def create_params
-        {
-          account_id: account.tp_id,
-          amount: amount_in_dollars,
-          to_name: counterparty.name_on_account,
-          to_address: counterparty.address.to_hash
-        }
       end
     end
   end
