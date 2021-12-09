@@ -570,4 +570,8 @@ class Account < ApplicationRecord
           &.ip_address
     )
   end
+
+  def eligible_for_adjustment?
+    !miser? && !closed? && !pending_close?
+  end
 end
