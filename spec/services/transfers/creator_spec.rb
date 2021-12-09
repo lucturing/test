@@ -147,7 +147,8 @@ RSpec.describe Transfers::Creator do
           service: 'standard',
           amount_in_cents: 10_000,
           process_on: Date.today.iso8601,
-          notes: 'This is for my conscience'
+          notes: 'This is for my conscience',
+          process_now: false
         }
       end
 
@@ -163,6 +164,14 @@ RSpec.describe Transfers::Creator do
         expect(subject.transfer.process_on).to eq Date.parse(
              data[:process_on]
            ) + 1.day
+      end
+
+      it 'doesnt move the process on if batch is already run & process_now is true' do
+        BatchTracker.create!(
+          batch_type: 'standard_transfers',
+          schedule_date: Date.today
+        )
+        expect(subject.transfer.process_on).to eq Date.parse(data[:process_on])
       end
 
       it 'doesnt move the process on if a different batch has already run today' do
