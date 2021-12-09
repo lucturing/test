@@ -10,11 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-<<<<<<< HEAD
-ActiveRecord::Schema.define(version: 2021_12_07_165054) do
-=======
 ActiveRecord::Schema.define(version: 2021_12_08_215851) do
->>>>>>> b8ae0dbf66d498c99fcce78167e1ae339ad8d23c
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1161,13 +1157,9 @@ ActiveRecord::Schema.define(version: 2021_12_08_215851) do
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "processing_initiated_at"
     t.datetime "processing_completed_at"
-<<<<<<< HEAD
-    t.text "reason"
-=======
     t.string "status"
     t.datetime "canceled_at"
     t.string "error_message"
->>>>>>> b8ae0dbf66d498c99fcce78167e1ae339ad8d23c
     t.index ["code"], name: "index_internal_adjustments_on_code"
     t.index ["creator_type", "creator_id"], name: "index_internal_adjustments_on_creator_type_and_creator_id"
     t.index ["from_type", "from_id"], name: "index_internal_adjustments_on_from_type_and_from_id"
