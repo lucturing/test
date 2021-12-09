@@ -28,20 +28,23 @@ RSpec.describe AccountApplications::ReminderJob, type: :job do
     let!(:completed_user) do
       create(
         :user,
-        created_at: (5.days + 2.hours).ago, onboarding_status: 'pending_partner'
+        created_at: (5.days + 2.hours).ago,
+        onboarding_status: 'pending_partner'
       )
     end
     let!(:incomplete_user) { create(:user, created_at: (5.days + 2.hours).ago) }
     let!(:denied_user) do
       create(
         :user,
-        created_at: (5.days + 2.hours).ago, onboarding_status: 'completed'
+        created_at: (5.days + 2.hours).ago,
+        onboarding_status: 'completed'
       )
     end
     let!(:denied_app) do
       create(
         :account_application,
-        user_ids: [denied_user.id], response: 'denied'
+        user_ids: [denied_user.id],
+        response: 'denied'
       )
     end
 
@@ -59,20 +62,23 @@ RSpec.describe AccountApplications::ReminderJob, type: :job do
     let!(:completed_user) do
       create(
         :user,
-        created_at: (2.days + 2.hours).ago, onboarding_status: 'pending_partner'
+        created_at: (2.days + 2.hours).ago,
+        onboarding_status: 'pending_partner'
       )
     end
     let!(:incomplete_user) { create(:user, created_at: (2.days + 2.hours).ago) }
     let!(:denied_user) do
       create(
         :user,
-        created_at: (2.days + 2.hours).ago, onboarding_status: 'completed'
+        created_at: (2.days + 2.hours).ago,
+        onboarding_status: 'completed'
       )
     end
     let!(:denied_app) do
       create(
         :account_application,
-        user_ids: [denied_user.id], response: 'denied'
+        user_ids: [denied_user.id],
+        response: 'denied'
       )
     end
     it 'sends a reminder to each user who has not completed from 2 days ago' do
