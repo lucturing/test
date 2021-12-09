@@ -4,14 +4,17 @@
 #
 #  id                      :bigint           not null, primary key
 #  amount_in_cents         :integer          not null
+#  canceled_at             :datetime
 #  code                    :string           not null
 #  creator_type            :string           not null
+#  error_message           :string
 #  from_type               :string           not null
 #  idempotency_key         :string           not null
 #  processing_completed_at :datetime
 #  processing_initiated_at :datetime
 #  reason                  :text
 #  source_type             :string
+#  status                  :string
 #  to_type                 :string           not null
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
@@ -27,10 +30,11 @@
 #  index_internal_adjustments_on_from_type_and_from_id        (from_type,from_id)
 #  index_internal_adjustments_on_idempotency_key              (idempotency_key) UNIQUE
 #  index_internal_adjustments_on_source_type_and_source_id    (source_type,source_id)
+#  index_internal_adjustments_on_status                       (status)
 #  index_internal_adjustments_on_to_type_and_to_id            (to_type,to_id)
 #
 class InternalAdjustment < ApplicationRecord
-  TX_NAME = 'Zeta Savings Boost'
+  INTEREST_TX_NAME = 'Zeta Savings Boost'
 
   LIST =
     %w[
@@ -47,7 +51,7 @@ class InternalAdjustment < ApplicationRecord
   belongs_to :to, polymorphic: true
   belongs_to :source, polymorphic: true, optional: true
 
-  has_many :transfers
+  has_many :transfers, as: :root_adjustment
 
   validates_presence_of :amount_in_cents,
                         :code,
@@ -69,6 +73,16 @@ class InternalAdjustment < ApplicationRecord
     InternalAdjustments::Processor.new(ia: self).process
   end
 
+  def cancel(reason:)
+    return false if in_processing? || completed_processing?
+    return true if canceled?
+    update(canceled_at: Time.current, status: 'canceled', error_message: reason)
+  end
+
+  def canceled?
+    canceled_at.present?
+  end
+
   def in_processing?
     processing_initiated_at.present? && !completed_processing?
   end
@@ -78,6 +92,16 @@ class InternalAdjustment < ApplicationRecord
   end
 
   def derived_transaction_name
-    code == 'interest_disbursement' ? TX_NAME : 'Zeta Payment'
+    if code == 'interest_disbursement'
+      INTEREST_TX_NAME
+    elsif code == 'wire_fee'
+      'Zeta Wire Fee'
+    elsif code == 'wire_return'
+      'Zeta Wire Fee Return'
+    elsif to_type == 'Account'
+      'Zeta Deposit'
+    else
+      'Zeta Fee'
+    end
   end
 end

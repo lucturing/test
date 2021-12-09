@@ -7,6 +7,7 @@
 #  bypass_ach_limit                :boolean          default(FALSE), not null
 #  canceled_at                     :datetime
 #  canceled_by_user                :boolean          default(FALSE)
+#  check_number                    :string
 #  completion_estimate             :date
 #  context                         :string           default("transfer"), not null
 #  counterparty_notified_at        :datetime
@@ -265,37 +266,11 @@ class Transfer < ApplicationRecord
 
   def cancel!(by_user: true, error_message: nil)
     return false if status == 'canceled'
-    if tp_id && status != 'sent'
-      response = vault_client.ach_api.cancel(id: tp_id)
-      if response.success?
-        update(
-          status: 'canceled',
-          canceled_at: Time.now.utc,
-          canceled_by_user: by_user,
-          error_message: error_message
-        )
-      else
-        Raven.capture_message(
-          "Transfer ##{id} could not be canceled",
-          extra: {
-            response: response.data.to_h
-          }
-        )
-        return false
-      end
-    elsif !tp_id
-      update(
-        status: 'canceled',
-        canceled_at: Time.now.utc,
-        canceled_by_user: by_user
-      )
-    end
-    if recurring_transfer_id
-      Canary::Feeder.trigger(
-        'recurring_transfers.next_instance_checker',
-        { id: recurring_transfer_id }
-      )
-    end
+    Transfers::Canceler.new(
+      transfer: self,
+      by_user: by_user,
+      reason: error_message
+    ).process
   end
 
   def ensure_disbursements

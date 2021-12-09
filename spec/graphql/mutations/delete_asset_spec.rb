@@ -5,11 +5,18 @@ describe Mutations::DeleteAsset do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:tx) { create(:tran, account: account) }
-  let!(:asset) { Asset.create(key: '1234', parent: tx, creator: user) }
+  let(:asset) { Asset.create(key: '1234', parent: tx, creator: user) }
 
   let(:ctx) { { current_user: user } }
 
   subject { described_class.new(object: nil, context: ctx, field: nil) }
+
+  before do
+    allow_any_instance_of(ShortIo::Shortener).to receive(:short_url).and_return(
+      'https://www.askzeta.com'
+    )
+    asset
+  end
 
   context 'without a logged in user' do
     it 'returns an error' do

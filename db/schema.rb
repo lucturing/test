@@ -388,6 +388,12 @@ ActiveRecord::Schema.define(version: 2021_12_08_215851) do
     t.boolean "billpay_check", default: false, null: false
     t.boolean "billpay_ach", default: false, null: false
     t.boolean "generate_statements"
+    t.integer "standard_day_check_issue_limit"
+    t.integer "standard_week_check_issue_limit"
+    t.integer "standard_month_check_issue_limit"
+    t.integer "min_day_check_issue_limit"
+    t.integer "min_week_check_issue_limit"
+    t.integer "min_month_check_issue_limit"
     t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
   end
 
@@ -1160,6 +1166,7 @@ ActiveRecord::Schema.define(version: 2021_12_08_215851) do
     t.string "status"
     t.datetime "canceled_at"
     t.string "error_message"
+    t.text "reason"
     t.index ["code"], name: "index_internal_adjustments_on_code"
     t.index ["creator_type", "creator_id"], name: "index_internal_adjustments_on_creator_type_and_creator_id"
     t.index ["from_type", "from_id"], name: "index_internal_adjustments_on_from_type_and_from_id"
@@ -1939,6 +1946,7 @@ ActiveRecord::Schema.define(version: 2021_12_08_215851) do
     t.integer "approved_by_id"
     t.text "wire_approval_reason"
     t.integer "root_adjustment_id"
+    t.string "check_number"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"

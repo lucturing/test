@@ -281,7 +281,7 @@ class Tran < ApplicationRecord
   end
 
   def is_zeta_interest?
-    name == InternalAdjustment::TX_NAME ||
-      original_name == InternalAdjustment::TX_NAME
+    name == InternalAdjustment::INTEREST_TX_NAME ||
+      original_name == InternalAdjustment::INTEREST_TX_NAME
   end
 end

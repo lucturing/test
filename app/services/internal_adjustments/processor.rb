@@ -30,6 +30,22 @@ module InternalAdjustments
         return nil
       end
 
+      if ia.canceled?
+        @errors << { ia: 'Was previously canceled' }
+        return nil
+      end
+
+      ikey =
+        begin
+          IdempotencyKey.create(
+            key: "ia-processor-#{ia.id}",
+            location: self.class.name
+          )
+        rescue ActiveRecord::RecordNotUnique
+          @errors << { ia: 'Has already been processed' }
+          return nil
+        end
+
       if book_only
         provider = Transfers::ProviderDeriver.which_for(xfer)
         if provider != Transfer::BOOK_KEY
@@ -57,7 +73,7 @@ module InternalAdjustments
         processor.process
 
         if xfer.processed_at.present?
-          ia.update(processing_completed_at: Time.current)
+          ia.update(processing_completed_at: Time.current, status: 'processed')
         else
           ErrorLog.create(
             location: "#{self.class}#process",

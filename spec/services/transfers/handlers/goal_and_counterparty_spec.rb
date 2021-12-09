@@ -174,7 +174,7 @@ RSpec.describe Transfers::Handlers::GoalAndCounterparty do
         subject.validate_counterparty
       }.to raise_error Transfers::ProcessingError
       expect(xfer.reload.status).to eq 'canceled'
-      expect(xfer.processed_at).to_not eq nil
+      expect(xfer.processed_at).to eq nil
       expect(xfer.canceled_by_user).to eq false
       expect(xfer.canceled_at).to_not eq nil
       expect(xfer.error_message).to eq 'counterparty not registered with TP'
