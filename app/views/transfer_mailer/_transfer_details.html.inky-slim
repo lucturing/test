@@ -12,7 +12,7 @@ p
   span{style="font-weight:500;"} To:
   - if transfer.disbursements.present?
     - effects = transfer.disbursements.first&.effects
-    - if !effects || effects.empty?
+    - if !effects || effects.compact.empty?
       span
         |  #{to_name}
     - elsif effects.one?
