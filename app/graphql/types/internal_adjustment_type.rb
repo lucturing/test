@@ -13,6 +13,7 @@ module Types
     field :processing_initiated_at, GraphQL::Types::ISO8601DateTime, null: true
     field :processing_completed_at, GraphQL::Types::ISO8601DateTime, null: true
     field :source, Types::Union::InternalAdjustmentSource, null: true
+    field :source_type, String, null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
 
     field :transfers, [Types::TransferType], null: true

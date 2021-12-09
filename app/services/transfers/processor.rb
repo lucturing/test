@@ -30,11 +30,7 @@ module Transfers
 
     def validate_transfer
       unless from.class.to_s.in?(Transfer::PROCESSABLE_TYPES)
-        transfer.update!(
-          error_message: 'invalid from_type',
-          canceled_at: Time.now.utc,
-          canceled_by_user: false
-        )
+        transfer.cancel!(error_message: 'invalid from_type', by_user: false)
         notify_user_of_cancellation
 
         raise Transfers::ProcessingError.new(
@@ -43,11 +39,7 @@ module Transfers
       end
 
       if from.is_a?(Counterparty) && from.context != 'transfer'
-        transfer.update!(
-          error_message: 'invalid from context',
-          canceled_at: Time.now.utc,
-          canceled_by_user: false
-        )
+        transfer.cancel!(error_message: 'invalid from context', by_user: false)
         notify_user_of_cancellation
 
         raise Transfers::ProcessingError.new(
@@ -56,11 +48,7 @@ module Transfers
       end
 
       unless to.class.to_s.in?(Transfer::PROCESSABLE_TYPES)
-        transfer.update(
-          error_message: 'invalid to_type',
-          canceled_at: Time.now.utc,
-          canceled_by_user: false
-        )
+        transfer.cancel!(error_message: 'invalid to_type', by_user: false)
         notify_user_of_cancellation
         raise Transfers::ProcessingError.new(
                 "'to' must be an #{Transfer::PROCESSABLE_TYPES.join(', ')}"
@@ -126,8 +114,7 @@ module Transfers
       end
 
       if transfer.account.locked?
-        transfer.cancel!(by_user: false)
-        transfer.update(error_message: 'account is locked')
+        transfer.cancel!(by_user: false, error_message: 'account is locked')
         notify_user_of_cancellation
         return false
       end
@@ -139,8 +126,7 @@ module Transfers
           transfer.account.closed? || transfer.account.submitted_for_closure?
         end
       if cancel_because_closed
-        transfer.cancel!(by_user: false)
-        transfer.update(error_message: 'account is closed')
+        transfer.cancel!(by_user: false, error_message: 'account is closed')
         return false
       end
 

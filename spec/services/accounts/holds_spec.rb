@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Accounts::Holds do
-  let!(:account) { create(:account) }
+  let!(:account) { create(:account, :miser) }
 
   let(:subject) { described_class.new(account: account) }
 
