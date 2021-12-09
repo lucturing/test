@@ -93,6 +93,8 @@ module Transfers
           Transfers::Handlers::InternalAch
         elsif transfer.external_book?
           Transfers::Handlers::ExternalBook
+        elsif transfer.check?
+          Transfers::Handlers::Check
         elsif transfer.wire?
           Transfers::Handlers::Wire
         elsif from.is_a?(Counterparty) && to.is_a?(Account)
@@ -214,7 +216,7 @@ module Transfers
           .where.not(id: transfer.creator_id)
           .each do |partner|
             ActivityEvent.create(
-              event: Activity::PaySomeone::Sent::EVENT,
+              event: Activity::PaySomeone::Sent::EVENT, #TODO: Update for check copy
               user: partner,
               meta: {
                 id: transfer.id,

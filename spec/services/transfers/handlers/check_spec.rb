@@ -40,10 +40,10 @@ RSpec.describe Transfers::Handlers::Check do
       end
 
       before do
-        allow(account).to receive(:current_balance).and_return 1_000_000
+        allow(account).to receive(:current_balance).and_return 10_000_00
       end
 
-      it 'sends the wire to TP for processing' do
+      it 'sends the check to TP for processing' do
         expect(xfer.vault_client.check_api).to receive(:create)
           .with(
             params: {
@@ -58,7 +58,7 @@ RSpec.describe Transfers::Handlers::Check do
         subject.process
       end
 
-      it 'sends the wire to TP with correct args for a subaccount' do
+      it 'sends the check to TP with correct args for a subaccount' do
         xfer.update(from: goal)
         expect(xfer.vault_client.check_api).to receive(:create)
           .with(
@@ -146,7 +146,7 @@ RSpec.describe Transfers::Handlers::Check do
     end
 
     context 'transfer has insufficient funds' do
-      before { allow(account).to receive(:current_balance).and_return 1_000 }
+      before { allow(account).to receive(:current_balance).and_return 10_00 }
 
       it 'raises an error' do
         expect(xfer.vault_client.check_api).to_not receive(:create)
@@ -196,14 +196,14 @@ RSpec.describe Transfers::Handlers::Check do
         )
       end
       before do
-        allow(account).to receive(:current_balance).and_return 1_000_000
+        allow(account).to receive(:current_balance).and_return 10_000_00
       end
 
       it 'raises an error', :aggregate_failures do
         expect(xfer.vault_client.check_api).to_not receive(:create)
         expect { subject.process }.to raise_error(
           Transfers::ProcessingError,
-          "Cannot send Check Transfer #{xfer.id} to an wire Counterparty"
+          "Cannot send Check Transfer #{xfer.id} to wire Counterparty"
         )
       end
     end

@@ -4,6 +4,7 @@ module Payments
     end
     ACH = 'ach'
     CHECK = 'check'
+    CHECK_ISSUE = 'check_issue'
     WIRE = 'wire'
 
     def initialize(send_on:, payment_method:, service: 'standard')
@@ -38,7 +39,7 @@ module Payments
       case payment_method
       when ACH
         service == 'standard' ? 2 : 0
-      when CHECK
+      when CHECK, CHECK_ISSUE
         6
       when WIRE
         0
@@ -54,7 +55,7 @@ module Payments
       case payment_method
       when ACH
         service == 'standard' ? 3 : 2
-      when CHECK
+      when CHECK, CHECK_ISSUE
         15
       when WIRE
         1
