@@ -6,7 +6,7 @@ module Transfers
              :tp_id,
              :vault_client,
              :recurring_transfer_id,
-             :fee_adjustments
+             :fee_adjustments,
              to: :transfer
 
     def initialize(transfer:, by_user: true, reason: nil)
@@ -32,13 +32,13 @@ module Transfers
     end
 
     def handle_unprocessed
-      update(base_cancel_args)
+      transfer.update(base_cancel_args)
     end
 
     def handle_processed
       return unless status != 'sent'
       if upstream_cancelation_response.success?
-        update(base_cancel_args)
+        transfer.update(base_cancel_args)
       else
         Raven.capture_message(
           "Transfer ##{id} could not be canceled",

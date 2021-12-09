@@ -268,7 +268,7 @@ class Transfer < ApplicationRecord
     Transfers::Canceler.new(
       transfer: self,
       by_user: by_user,
-      error_message: error_message
+      reason: error_message
     ).process
   end
 

@@ -52,7 +52,7 @@ RSpec.describe InternalAdjustments::ChargeCreator do
         source: source,
         from: account,
         to: internal_account,
-        amount_in_cents: 3000,
+        amount_in_cents: 2000,
         creator: Admin.system_account,
         code: 'wire_fee',
         idempotency_key: "wire_fee-Transfer-#{source.id}"
@@ -63,7 +63,7 @@ RSpec.describe InternalAdjustments::ChargeCreator do
   describe '#chargable_amount' do
     it 'returns the correct amount for a wire_fee' do
       expect(subject).to receive(:type_code).and_return :wire_fee
-      expect(subject.chargable_amount).to eq 3000
+      expect(subject.chargable_amount).to eq 2000
     end
   end
 

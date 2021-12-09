@@ -3,6 +3,9 @@ require 'rails_helper'
 RSpec.describe Transfers::Responders::AccountLockChecker do
   let!(:account) { create(:account) }
   let!(:user) { account.users.first }
+  let!(:rel) do
+    Relationship.create_couple(user: user, partner: account.users.last)
+  end
   let(:from) do
     create(:counterparty, creator: account.users.first, payment_method: 'ach')
   end

@@ -81,7 +81,7 @@ FactoryBot.define do
     sequence :tp_id do |n|
       "tp_#{n}"
     end
-    status { 'submitted' }
+    status { 'open' }
     mask { 1111 }
     bank_client { Vault::Client::TP_FBO_KEY }
     skip_environment_setup { true }

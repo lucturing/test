@@ -89,9 +89,9 @@ describe Mutations::AttachAsset do
     end
 
     before do
-      allow(SecureFiles::UserUpload).to receive(
-        :proxy_download_url
-      ) { |file_key:, width:, height:| "proxy/#{file_key}" }
+      allow(SecureFiles::UserUpload).to receive(:proxy_download_url).and_return(
+        'proxy/dog.jpg'
+      )
     end
 
     it 'should return the expected response', :aggregate_failures do

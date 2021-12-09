@@ -37,6 +37,8 @@ module Accounts
         starting_available_balance_in_cents: 0,
         starting_recorded_at: Time.current
       )
+    rescue ActiveRecord::RecordNotUnique
+      true
     end
 
     def record_account_closure
