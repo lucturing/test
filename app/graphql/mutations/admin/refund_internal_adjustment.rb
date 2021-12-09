@@ -89,7 +89,7 @@ module Mutations
             code: code,
             amount_in_cents: ia.amount_in_cents,
             idempotency_key:
-              "refund-internal-adjustment-#{ia.from.id}-#{ia.to.id}"
+              "refund-internal-adjustment-#{ia.from.id}-#{ia.to.id}-#{Time.current.beginning_of_hour.iso8601}"
           )
 
         unless refund_ia.persisted?
