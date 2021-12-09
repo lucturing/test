@@ -12,6 +12,7 @@
 #  idempotency_key         :string           not null
 #  processing_completed_at :datetime
 #  processing_initiated_at :datetime
+#  reason                  :text
 #  source_type             :string
 #  status                  :string
 #  to_type                 :string           not null

@@ -12,6 +12,7 @@
 #  idempotency_key         :string           not null
 #  processing_completed_at :datetime
 #  processing_initiated_at :datetime
+#  reason                  :text
 #  source_type             :string
 #  status                  :string
 #  to_type                 :string           not null
@@ -50,6 +51,8 @@ RSpec.describe InternalAdjustment, type: :model do
       expect(InternalAdjustment::LIST).to eq %w[
            wire_fee
            wire_return
+           atm_return
+           other
            account_close_charge_off
            interest_disbursement
          ]

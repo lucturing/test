@@ -2,15 +2,18 @@ module Resolvers
   module Admin
     class InternalAdjustments < BaseResolver
       PER_PAGE = 50
-      type Types::AdminInternalAdjustmentsPaginationType, null: true
       argument :account_id, ID, required: false
       argument :page, Integer, required: false
+      argument :start_date, String, required: false
+      argument :end_date, String, required: false
 
-      def resolve(account_id: nil, page: 1)
+      type Types::AdminInternalAdjustmentsPaginationType, null: true
+
+      def resolve(account_id: nil, page: 1, start_date: nil, end_date: nil)
         unless current_admin
           return(
             OpenStruct.new(
-              internal_adjustments: InternalAdjustment.none,
+              internal_adjustments: ::InternalAdjustment.none,
               page_count: 1
             )
           )
@@ -27,15 +30,25 @@ module Resolvers
           browser: context.dig(:log_params, :browser)
         )
 
-        account = ::Account.find(account_id) if account_id
+        account = ::Account.find_by(id: account_id) if account_id
+
         ias =
           if account
-            InternalAdjustment
+            ::InternalAdjustment
               .where(from: account)
-              .or(InternalAdjustment.where(to: account))
+              .or(::InternalAdjustment.where(to: account))
           else
-            InternalAdjustment.all
+            ::InternalAdjustment.all
           end
+
+        if start_date.present? && end_date.present?
+          ias =
+            ias.where(
+              created_at:
+                Date.parse(start_date).beginning_of_day..Date.parse(end_date)
+                  .end_of_day
+            )
+        end
 
         total = ias.count
 
