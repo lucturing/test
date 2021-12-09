@@ -92,8 +92,6 @@ module Mutations
               "refund-internal-adjustment-#{ia.from.id}-#{ia.to.id}"
           )
 
-        refund_ia.process
-
         unless refund_ia.persisted?
           return(
             OpenStruct.new(
@@ -106,7 +104,7 @@ module Mutations
           )
         end
 
-        if (refund_ia.errors.empty?)
+        if (refund_ia.process)
           OpenStruct.new(internal_adjustment: ia, errors: [])
         else
           OpenStruct.new(

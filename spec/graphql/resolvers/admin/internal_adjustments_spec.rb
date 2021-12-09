@@ -54,8 +54,8 @@ describe Resolvers::Admin::InternalAdjustments do
         r =
           subject.resolve(
             account_id: account.id,
-            start_date: 2.years.ago,
-            end_date: 6.months.ago
+            start_date: 2.years.ago.to_s,
+            end_date: 6.months.ago.to_s
           )
         expect(r.internal_adjustments.to_a).to eq [adj2]
       end
