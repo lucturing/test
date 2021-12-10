@@ -27,6 +27,14 @@ RSpec.describe Limits::Checker do
     )
   end
 
+  let(:account_balance) { 3000 }
+
+  before do
+    allow_any_instance_of(Account).to receive(:current_balance).and_return(
+      account_balance
+    )
+  end
+
   describe '#errors' do
     context 'for an ACH debit' do
       let(:limit_type) { 'ach_debit' }
@@ -37,7 +45,7 @@ RSpec.describe Limits::Checker do
         expect(subject.errors).to be_empty
       end
 
-      it 'returns errors if the amount will exceed limit', :focus do
+      it 'returns errors if the amount will exceed limit' do
         create(
           :transfer,
           account: account,
@@ -66,7 +74,7 @@ RSpec.describe Limits::Checker do
         expect(subject.errors).to be_empty
       end
 
-      it 'returns errors if the amount will exceed limit', :focus do
+      it 'returns errors if the amount will exceed limit' do
         create(
           :transfer,
           account: account,
@@ -95,7 +103,22 @@ RSpec.describe Limits::Checker do
         expect(subject.errors).to be_empty
       end
 
-      it 'returns errors if the amount will exceed limit', :focus do
+      context 'if the amount exceeds the accounts current balance and process_on is today' do
+        let(:account_balance) { 100 }
+
+        it 'returns errors' do
+          expect(subject.errors).to eq(
+            [
+              {
+                amount_in_cents:
+                  'Sorry, you do not have a sufficient balance to make this transfer today.'
+              }
+            ]
+          )
+        end
+      end
+
+      it 'returns errors if the amount will exceed limit' do
         create(
           :transfer,
           account: account,
@@ -124,7 +147,22 @@ RSpec.describe Limits::Checker do
         expect(subject.errors).to be_empty
       end
 
-      it 'returns errors if the amount will exceed limit', :focus do
+      context 'if the amount exceeds the accounts current balance and process_on is today' do
+        let(:account_balance) { 100 }
+
+        it 'returns errors' do
+          expect(subject.errors).to eq(
+            [
+              {
+                amount_in_cents:
+                  'Sorry, you do not have a sufficient balance to make this transfer today.'
+              }
+            ]
+          )
+        end
+      end
+
+      it 'returns errors if the amount will exceed limit' do
         create(
           :transfer,
           account: account,

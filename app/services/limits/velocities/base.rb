@@ -1,7 +1,8 @@
 module Limits
   module Velocities
     class Base
-      attr_reader :account, :errors, :velocities
+      NSF = { amount_in_cents: 'NSF' }
+      attr_reader :account, :errors, :velocities, :insufficient_funds
 
       def initialize(account:)
         @account = account
@@ -11,6 +12,12 @@ module Limits
 
       def validate_amount(amount_in_cents:, process_on:)
         raise Exception.new("#{self.class} needs to implement #validate_amount")
+      end
+
+      def validate_sufficient_balance(amount_in_cents:)
+        if account.current_balance(realtime: !Rails.env.test?) < amount_in_cents
+          @errors << { amount_in_cents: 'NSF' }
+        end
       end
 
       def internal_validate_amount(amount_in_cents:, process_on:, limit_type:)
