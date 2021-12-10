@@ -47,7 +47,12 @@ module Limits
           amount_in_cents: fake.amount_in_cents,
           process_on: fake.process_on
         )
-      if issues.present?
+      if issues.include?(velocity_obj.class::NSF)
+        @errors << {
+          amount_in_cents:
+            'Sorry, you do not have a sufficient balance to make this transfer today.'
+        }
+      elsif issues.present?
         @errors << {
           amount_in_cents:
             "Sorry, this is over your check-issuing limit for #{nice_date}."
@@ -61,7 +66,12 @@ module Limits
           amount_in_cents: fake.amount_in_cents,
           process_on: fake.process_on
         )
-      if issues.present?
+      if issues.include?(velocity_obj.class::NSF)
+        @errors << {
+          amount_in_cents:
+            'Sorry, you do not have a sufficient balance to make this transfer today.'
+        }
+      elsif issues.present?
         @errors << {
           amount_in_cents:
             "Sorry, this is over your wire limit for #{nice_date}."
