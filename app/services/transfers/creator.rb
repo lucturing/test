@@ -92,7 +92,7 @@ module Transfers
         if obj.persisted?
           create_disbursements
           schedule_risk_assessment if obj.ach_pull?
-          handle_processing if obj.internal_book? && process_now
+          handle_processing if (obj.internal_book? || obj.check?) && process_now
           send_wire_notifications if obj.wire?
 
           if from_type == 'Counterparty'

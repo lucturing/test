@@ -136,7 +136,7 @@ RSpec.describe Transfers::Creator do
       end
     end
 
-    context 'a check', :focus do
+    context 'a check' do
       let(:counterparty) { create(:counterparty, :check, creator: user) }
       let(:data) do
         {
@@ -338,6 +338,45 @@ RSpec.describe Transfers::Creator do
           expect(obj.disbursements.last.effects.first['to_id']).to eq to.id
           expect(obj.disbursements.last.effects.first['to_type']).to eq to.class
                .to_s
+        end
+      end
+
+      context 'check issue transfers with process now set' do
+        let(:to) { create(:counterparty, :check, creator: user) }
+
+        let(:data) do
+          {
+            from_id: account.id,
+            from_type: account.class.to_s,
+            to_id: to.id,
+            to_type: to.class.to_s,
+            service: 'standard',
+            amount_in_cents: 10_000,
+            process_on: Transfers::Processor.next_standard_time.iso8601,
+            process_now: true
+          }
+        end
+
+        it 'processes the transfer' do
+          pr = Transfers::Processor.new(transfer: Transfer.new)
+          expect(pr).to receive(:process)
+          expect(Transfers::Processor).to receive(:new).and_return pr
+          expect(subject.create.persisted?).to eq true
+        end
+
+        context 'with insufficient funds for the transfer' do
+          let(:account_balance) { 250 }
+
+          it 'does not create the transfer' do
+            expect { subject.create }.to_not change { Transfer.count }
+            expect(subject.errors).to eq [
+                 {
+                   error:
+                     'Available to Spend balance is $2.50, and not enough for this transfer.',
+                   field: 'amount_in_cents'
+                 }
+               ]
+          end
         end
       end
 
