@@ -55,7 +55,19 @@ module Mutations
               amount_in_cents: amount_in_cents
             )
 
-          if checker.errors.present?
+          if checker.insufficient_funds?
+            return(
+              OpenStruct.new(
+                transfer: nil,
+                errors: [
+                  error_response(
+                    'amount_in_cents',
+                    "Your current balance is #{cents_to_dollars_string(xfer.account.current_balance)}, and not enough for this transfer."
+                  )
+                ]
+              )
+            )
+          elsif checker.errors.present?
             return(
               OpenStruct.new(
                 transfer: nil,

@@ -1,7 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Creator do
-  let(:account) { create(:account, :with_limits) }
+  let(:account) do
+    create(:account, :with_limits, last_current_balance: account_balance)
+  end
   let(:user) { account.users.first }
   let(:to) { create(:goal, account: account, creator: user) }
   let(:counterparty) { create(:counterparty, creator: user) }
@@ -25,18 +27,6 @@ RSpec.describe Transfers::Creator do
     allow(Accounts::BalancePresenter).to receive(:new)
       .with(account: account)
       .and_return(OpenStruct.new(available_checking_balance: account_balance))
-  end
-
-  describe '#notify_slack_if_wire' do
-    it 'creates a slack notification if the queued transfer is a wire' do
-      data.update(provider: 'wire')
-      expect(Mailers::WireMailerJob).to receive(:perform_later).with(
-        transfer_id: a_kind_of(Integer),
-        event: :wire_created
-      )
-      expect(SlackNotifier).to receive(:send).exactly(1).times
-      subject.create
-    end
   end
 
   describe '#new' do
@@ -350,8 +340,8 @@ RSpec.describe Transfers::Creator do
             from_type: account.class.to_s,
             to_id: to.id,
             to_type: to.class.to_s,
-            service: 'standard',
-            amount_in_cents: 10_000,
+            service: 'sameday',
+            amount_in_cents: 300,
             process_on: Transfers::Processor.next_standard_time.iso8601,
             process_now: true
           }
@@ -361,7 +351,9 @@ RSpec.describe Transfers::Creator do
           pr = Transfers::Processor.new(transfer: Transfer.new)
           expect(pr).to receive(:process)
           expect(Transfers::Processor).to receive(:new).and_return pr
-          expect(subject.create.persisted?).to eq true
+          res = subject.create
+          puts subject.errors
+          expect(res.persisted?).to eq true
         end
 
         context 'with insufficient funds for the transfer' do

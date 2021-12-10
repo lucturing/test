@@ -1,5 +1,8 @@
 module Limits
   class Checker
+    NSF_COPY =
+      'Sorry, you do not have a sufficient balance to make this transfer today.'
+
     attr_reader :from, :to, :limit_type, :date, :amount_in_cents, :errors
 
     def initialize(
@@ -26,6 +29,10 @@ module Limits
       end
     end
 
+    def insufficient_funds?
+      errors.include?({ amount_in_cents: NSF_COPY })
+    end
+
     def velocity_obj
       case limit_type
       when 'wire'
@@ -48,10 +55,7 @@ module Limits
           process_on: fake.process_on
         )
       if issues.include?(velocity_obj.class::NSF)
-        @errors << {
-          amount_in_cents:
-            'Sorry, you do not have a sufficient balance to make this transfer today.'
-        }
+        @errors << { amount_in_cents: NSF_COPY }
       elsif issues.present?
         @errors << {
           amount_in_cents:
@@ -67,10 +71,7 @@ module Limits
           process_on: fake.process_on
         )
       if issues.include?(velocity_obj.class::NSF)
-        @errors << {
-          amount_in_cents:
-            'Sorry, you do not have a sufficient balance to make this transfer today.'
-        }
+        @errors << { amount_in_cents: NSF_COPY }
       elsif issues.present?
         @errors << {
           amount_in_cents:
