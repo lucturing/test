@@ -1,0 +1,15 @@
+module Accounts
+  module FeatureGate
+    class CheckIssue
+      attr_reader :account
+
+      def initialize(account:)
+        @account = account
+      end
+
+      def qualified?
+        account.bank.has_feature?(:billpay_check)
+      end
+    end
+  end
+end

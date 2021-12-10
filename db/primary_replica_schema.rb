@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_12_08_215851) do
+ActiveRecord::Schema.define(version: 2021_12_10_210416) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -394,6 +394,7 @@ ActiveRecord::Schema.define(version: 2021_12_08_215851) do
     t.integer "min_day_check_issue_limit"
     t.integer "min_week_check_issue_limit"
     t.integer "min_month_check_issue_limit"
+    t.boolean "check_issue"
     t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
   end
 
