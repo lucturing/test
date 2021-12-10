@@ -6,6 +6,7 @@
 #  bank_client                      :string
 #  billpay_ach                      :boolean          default(FALSE), not null
 #  billpay_check                    :boolean          default(FALSE), not null
+#  check_issue                      :boolean
 #  city                             :string
 #  full_name                        :string
 #  generate_statements              :boolean
