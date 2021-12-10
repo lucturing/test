@@ -220,6 +220,7 @@ module Mutations
         ip: context.dig(:log_params, :ip_address)
       )
       Analytics::Facebook.new.log_event(event_name: 'P2_Claimed', user: user)
+      Analytics::Ga.new.log_event(event_name: 'P2_Claimed', user: user)
       OpenStruct.new(
         errors: [],
         user: user,

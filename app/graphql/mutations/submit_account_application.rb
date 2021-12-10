@@ -113,6 +113,10 @@ module Mutations
           event_name: 'ApplicationSubmitted',
           user: user
         )
+        Analytics::Ga.new.log_event(
+          event_name: 'ApplicationSubmitted',
+          user: user
+        )
         return(
           OpenStruct.new(
             account_application: account_app,

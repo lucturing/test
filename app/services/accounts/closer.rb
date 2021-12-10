@@ -96,7 +96,11 @@ module Accounts
         )
         Analytics::Facebook.new.log_event(
           event_name: 'Closed_Account',
-          user: current_user
+          user: initial_user
+        )
+        Analytics::Ga.new.log_event(
+          event_name: 'Closed_Account',
+          user: initial_user
         )
       end
     end
