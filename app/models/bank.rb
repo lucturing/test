@@ -68,6 +68,7 @@ class Bank < ApplicationRecord
     mrdc
     billpay_check
     billpay_ach
+    check_issue
   ]
 
   has_many :accounts
