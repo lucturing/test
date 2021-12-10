@@ -118,7 +118,9 @@ module TransferrableValidations
           amount_in_cents: @obj.amount_in_cents,
           date: checkable_date
         )
-      if limit_results.errors.present?
+
+      # NSF is handled below, ignoring here
+      if !limit_results.insufficient_funds? && limit_results.errors.present?
         @errors << {
           field: 'amount_in_cents',
           error:

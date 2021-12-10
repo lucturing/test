@@ -70,7 +70,7 @@ RSpec.describe Counterparties::ManualCreator do
       end
     end
 
-    context 'for a check counterparty', :focus do
+    context 'for a check counterparty' do
       let(:name) { 'Cool Beans Beanbag Co.' }
       let(:account_address) do
         build :address,
