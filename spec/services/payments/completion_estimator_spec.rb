@@ -5,11 +5,13 @@ RSpec.describe Payments::CompletionEstimator do
     described_class.new(
       send_on: send_on,
       payment_method: payment_method,
-      service: service
+      service: service,
+      process_now: process_now
     )
   end
 
   let(:service) { 'standard' }
+  let(:process_now) { false }
 
   describe '#to_hash' do
     before { Timecop.freeze(datetime) }
@@ -237,6 +239,91 @@ RSpec.describe Payments::CompletionEstimator do
             from: Date.parse('2019-07-05'),
             to: Date.parse('2019-07-08')
           )
+        end
+      end
+    end
+
+    context 'a check issue' do
+      let(:payment_method) { described_class::CHECK_ISSUE }
+      let(:service) { 'sameday' }
+
+      context 'when cutoff is past' do
+        let(:datetime) { DateTime.parse('2020-06-01 20:46:00 -0000') }
+        let(:send_on) { Date.parse('2020-06-01') }
+
+        context 'process_now is false' do
+          it 'returns the expected dates' do
+            expect(subject.to_hash).to eq(
+              adjusted_send_on: Date.parse('2020-06-02'),
+              from: Date.parse('2020-06-10'),
+              to: Date.parse('2020-06-23')
+            )
+          end
+        end
+
+        context 'process_now is true' do
+          let(:process_now) { true }
+
+          it 'returns the expected dates' do
+            expect(subject.to_hash).to eq(
+              adjusted_send_on: Date.parse('2020-06-01'),
+              from: Date.parse('2020-06-10'),
+              to: Date.parse('2020-06-23')
+            )
+          end
+        end
+      end
+
+      context 'a regular business week' do
+        let(:datetime) { DateTime.parse('2020-06-01 09:00:00 -0400') }
+        let(:send_on) { datetime }
+
+        it 'returns the expected dates' do
+          expect(subject.to_hash).to eq(
+            adjusted_send_on: Date.parse('2020-06-01'),
+            from: Date.parse('2020-06-09'),
+            to: Date.parse('2020-06-22')
+          )
+        end
+      end
+
+      context 'a weekend intervenes' do
+        let(:datetime) { DateTime.parse('2020-06-01 09:00:00 -0400') }
+        let(:send_on) { Date.parse('2020-06-04') }
+
+        it 'returns the expected dates' do
+          expect(subject.to_hash).to eq(
+            adjusted_send_on: Date.parse('2020-06-04'),
+            from: Date.parse('2020-06-12'),
+            to: Date.parse('2020-06-25')
+          )
+        end
+      end
+
+      context 'a bank holiday happens' do
+        let(:datetime) { DateTime.parse('2019-07-01 09:00:00 -0400') }
+        let(:send_on) { Date.parse('2019-07-04') }
+
+        context 'process_now is false' do
+          it 'returns the expected dates' do
+            expect(subject.to_hash).to eq(
+              adjusted_send_on: Date.parse('2019-07-05'),
+              from: Date.parse('2019-07-15'),
+              to: Date.parse('2019-07-26')
+            )
+          end
+        end
+
+        context 'process_now is true' do
+          let(:process_now) { true }
+
+          it 'returns the expected dates' do
+            expect(subject.to_hash).to eq(
+              adjusted_send_on: Date.parse('2019-07-04'),
+              from: Date.parse('2019-07-15'),
+              to: Date.parse('2019-07-26')
+            )
+          end
         end
       end
     end
