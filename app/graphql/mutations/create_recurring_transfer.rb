@@ -100,6 +100,14 @@ module Mutations
                 .last
                 &.ip_address
           )
+          Analytics::Facebook.new.log_event(
+            event_name: 'Auto_Transfer_Created',
+            user: initial_user
+          )
+          Analytics::Ga.new.log_event(
+            event_name: 'Auto_Transfer_Created',
+            user: initial_user
+          )
         end
         OpenStruct.new(
           recurring_transfer: rt,

@@ -178,6 +178,11 @@ class Account < ApplicationRecord
           .last
           &.ip_address
     )
+    Analytics::Facebook.new.log_event(
+      event_name: 'First_DD',
+      user: primary_user
+    )
+    Analytics::Ga.new.log_event(event_name: 'First_DD', user: primary_user)
   end
 
   #############
@@ -473,6 +478,14 @@ class Account < ApplicationRecord
             .last
             &.ip_address
       )
+      Analytics::Facebook.new.log_event(
+        event_name: 'Funding_24_hours',
+        user: initial_user
+      )
+      Analytics::Ga.new.log_event(
+        event_name: 'Funding_24_hours',
+        user: initial_user
+      )
     end
   end
 
@@ -568,6 +581,14 @@ class Account < ApplicationRecord
           .where.not(ip_address: nil)
           .last
           &.ip_address
+    )
+    Analytics::Facebook.new.log_event(
+      event_name: 'First_Time_Funding',
+      user: initial_user
+    )
+    Analytics::Ga.new.log_event(
+      event_name: 'First_Time_Funding',
+      user: initial_user
     )
   end
 
