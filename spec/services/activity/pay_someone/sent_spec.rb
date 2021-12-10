@@ -49,6 +49,45 @@ RSpec.describe Activity::PaySomeone::Sent do
       end
     end
 
+    context 'payment sent via check_issue' do
+      let(:counterparty) do
+        create :counterparty, :check, creator: user, name: 'Fisherie Inc'
+      end
+      let!(:transfer) do
+        create :transfer,
+               skip_notifications: true,
+               creator: user,
+               amount_in_cents: 2000,
+               context: PaySomeone::Query::CONTEXT,
+               from: account,
+               to: counterparty
+      end
+      let(:event_meta) { { id: transfer.id, source_type: 'transfer' } }
+
+      it_behaves_like 'an activity that creates an alert' do
+        let(:title) { 'Your payment was sent' }
+        let(:body) do
+          'Your check payment to Fisherie Inc was sent and funds were auto-deducted.'
+        end
+        let(:meta) { event.meta.merge(grouping: 'move_money') }
+        let(:source) { transfer }
+        let(:team) { user_team }
+      end
+
+      context 'for the partner' do
+        before { allow(ActivityEvent).to receive(:create).and_call_original }
+
+        it 'creates an ActivityEvent for the partner' do
+          expect { subject.process }.to change {
+            Alert.where(
+              user: partner,
+              event: Activity::PaySomeone::PartnerSent::EVENT
+            ).count
+          }.by(1)
+        end
+      end
+    end
+
     context 'payment sent via ACH' do
       let(:counterparty) do
         create :counterparty, creator: user, name: 'Fish Store'

@@ -210,7 +210,7 @@ module Transfers
           .where.not(id: transfer.creator_id)
           .each do |partner|
             ActivityEvent.create(
-              event: Activity::PaySomeone::Sent::EVENT, #TODO: Update for check copy
+              event: Activity::PaySomeone::Sent::EVENT,
               user: partner,
               meta: {
                 id: transfer.id,
