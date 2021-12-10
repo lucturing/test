@@ -25,11 +25,8 @@ class Payment
   end
 
   def type
-    if is_bill_payment?
-      'Check'
-    else
-      payment.wire? ? 'Wire' : 'ACH'
-    end
+    return 'Check' if is_bill_payment? || payment.check?
+    payment.wire? ? 'Wire' : 'ACH'
   end
 
   def memo

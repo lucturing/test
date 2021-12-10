@@ -146,6 +146,14 @@ class Tran < ApplicationRecord
             }
           )
         }
+  scope :from_check_issue,
+        -> {
+          joins(:transfer).where(
+            transfer: {
+              provider: Transferrable::CARD_ISSUE_KEY
+            }
+          )
+        }
   scope :for_withdrawal_transfers,
         lambda {
           debit.joins(:transfer).where(transfer: { to_type: 'Counterparty' })

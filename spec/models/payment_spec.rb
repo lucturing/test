@@ -36,7 +36,7 @@ RSpec.describe Payment do
             memo: 'for fish',
             send_date: a_monday,
             est_arrival_date: {
-              from: a_monday + 8.days, # 6 banking days + 1 weekend
+              from: a_monday + 7.days, # 5 banking days + 1 weekend
               to: a_monday + 21.days # 15 banking days + 3 weekends
             }
           )
@@ -70,6 +70,38 @@ RSpec.describe Payment do
             est_arrival_date: {
               from: a_monday + 2.days,
               to: a_monday + 3.days
+            }
+          )
+        end
+      end
+    end
+
+    context 'with an check_issue' do
+      let!(:payment) do
+        create :transfer,
+               amount_in_cents: 55_000,
+               account: user.main_account,
+               process_on: a_monday,
+               service: 'standard',
+               notes: 'hemlo',
+               to: create(:counterparty, :check, name: 'Mom', creator: user),
+               from: user.main_account,
+               creator: user,
+               context: PaySomeone::Query::CONTEXT
+      end
+
+      it 'serializes as expected' do
+        Timecop.freeze(a_monday) do
+          expect(subject.to_h).to eq(
+            amount_in_cents: 55_000,
+            to_name: 'Mom',
+            from_name: 'Available to Spend',
+            type: 'Check',
+            memo: 'hemlo',
+            send_date: a_monday,
+            est_arrival_date: {
+              from: a_monday + 7.days, # 5 banking days + 1 weekend
+              to: a_monday + 21.days # 15 banking days + 3 weekends
             }
           )
         end

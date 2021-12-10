@@ -100,7 +100,6 @@ module Transfers
         Responders::Errored.new(xfer: transfer).process
       elsif transfer.status == 'returned' && previous_status != 'returned'
         Responders::Returned.new(xfer: transfer).process
-        # elsif check expired, returned, dishonored, stopped...
       end
     end
 

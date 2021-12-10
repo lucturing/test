@@ -1,0 +1,33 @@
+module Activity
+  module PaySomeone
+    module CheckIssue
+      class Expired < ::Activity::PaySomeone::Base
+        include ApplicationHelper
+        EVENT = 'check_payment_cashed'
+
+        def process
+          return unless payment_type == 'check' && for_pay_someone?
+
+          title = '⚠️  Alert: check expired'
+          alert_body =
+            "The check you sent #{recipient} expired; funds have been deposited back into your account."
+
+          alert =
+            Alert.create(
+              user: user,
+              title: title,
+              subtitle: alert_body,
+              event: EVENT,
+              source: payment,
+              meta: meta.merge(grouping: 'move_money'),
+              team: payment.account.team
+            )
+        end
+
+        def payment_account
+          payment.account
+        end
+      end
+    end
+  end
+end
