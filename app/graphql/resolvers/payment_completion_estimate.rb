@@ -25,6 +25,11 @@ module Resolvers
              GraphQL::Types::ISO8601Date,
              description: 'Date the payment will be sent',
              required: true
+    argument :process_now,
+             Boolean,
+             description:
+               'Whether the payment will be processed immediately or not',
+             required: false
 
     type Types::PaymentCompletionEstimateType, null: true
 
@@ -34,7 +39,8 @@ module Resolvers
       to_id:,
       to_type:,
       send_on:,
-      service: 'standard'
+      service: 'standard',
+      process_now: false
     )
       @send_on = send_on
       @from_id = from_id
@@ -42,13 +48,14 @@ module Resolvers
       @to_id = to_id
       @to_type = to_type
       @service = service
+      @process_now = process_now
 
       OpenStruct.new(
         adjusted_send_on: estimator.adjusted_send_on,
         start_date: estimator.from,
         end_date: estimator.to,
         payment_method: payment_method,
-        service: ach_service,
+        service: payment_service,
         errors: []
       )
     rescue ActiveRecord::RecordNotFound,
@@ -65,10 +72,16 @@ module Resolvers
 
     private
 
-    attr_reader :send_on, :from_id, :from_type, :to_id, :to_type, :service
+    attr_reader :send_on,
+                :from_id,
+                :from_type,
+                :to_id,
+                :to_type,
+                :service,
+                :process_now
 
-    def ach_service
-      service if payment_method == 'ach'
+    def payment_service
+      service if payment_method.in?(%w[ach check_issue])
     end
 
     def estimator
@@ -76,7 +89,8 @@ module Resolvers
         Payments::CompletionEstimator.new(
           send_on: send_on,
           payment_method: payment_method,
-          service: service
+          service: service,
+          process_now: process_now
         )
     end
 

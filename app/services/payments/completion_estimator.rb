@@ -7,10 +7,16 @@ module Payments
     CHECK_ISSUE = 'check_issue'
     WIRE = 'wire'
 
-    def initialize(send_on:, payment_method:, service: 'standard')
+    def initialize(
+      send_on:,
+      payment_method:,
+      service: 'standard',
+      process_now: false
+    )
       @send_on = send_on.to_date
       @payment_method = payment_method
       @service = service
+      @process_now = process_now
     end
 
     def to_hash
@@ -28,12 +34,13 @@ module Payments
     end
 
     def adjusted_send_on
+      return send_on if process_now && payment_method == CHECK_ISSUE
       BankingDaysFrom.new(from: send_on, days_to_add: 0).calculate
     end
 
     private
 
-    attr_reader :send_on, :payment_method, :service
+    attr_reader :send_on, :payment_method, :service, :process_now
 
     def minimum_days_to_process
       case payment_method
