@@ -10,7 +10,8 @@ class Feature
     'alert_rollups_v2' => false,
     'fbo_opt_in' => false,
     'fbo_migration' => false,
-    'extended_liablities' => false
+    'extended_liablities' => false,
+    'mail_a_check_v2' => false
   }
 
   def self.all
