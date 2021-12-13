@@ -3,7 +3,7 @@ module Activity
     module CheckIssue
       class Dishonored < ::Activity::PaySomeone::Base
         include ApplicationHelper
-        EVENT = 'check_payment_cashed'
+        EVENT = 'check_payment_dishonored'
 
         def process
           return unless payment_type == 'check' && for_pay_someone?

@@ -3,7 +3,7 @@ module Activity
     module CheckIssue
       class Expired < ::Activity::PaySomeone::Base
         include ApplicationHelper
-        EVENT = 'check_payment_cashed'
+        EVENT = 'check_payment_expired'
 
         def process
           return unless payment_type == 'check' && for_pay_someone?
