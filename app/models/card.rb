@@ -111,7 +111,7 @@ class Card < ApplicationRecord
           user.cards.not_canceled.where(card_product_id: card_product_id).count
         ) % VIRTUAL_COLORS.length
       self.color = VIRTUAL_COLORS[idx][:primary]
-      self.secondary_color = VIRTUAL_COLORS[idx][:secondary_primary]
+      self.secondary_color = VIRTUAL_COLORS[idx][:secondary]
     end
   end
 
