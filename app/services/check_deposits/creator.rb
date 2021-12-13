@@ -85,6 +85,7 @@ module CheckDeposits
             "This goal's account is not enrolled in mobile check deposit. Please try another account."
         }
       end
+
       return if errors.present?
 
       validate_limit
@@ -143,6 +144,8 @@ module CheckDeposits
           user.accounts.find_by(id: to_id)
         elsif to_type == 'Goal'
           user.goals.find_by(id: to_id)
+        elsif to_type == 'Subaccount'
+          user.subaccounts.find_b(id: to_id)
         else
           nil
         end
