@@ -41,7 +41,7 @@ module Transfers
         transfer.update(base_cancel_args)
       else
         Raven.capture_message(
-          "Transfer ##{id} could not be canceled",
+          "Transfer ##{transfer.id} could not be canceled",
           extra: {
             response: response.data.to_h
           }
