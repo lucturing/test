@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe CheckDeposits::StatusCheckerJob, type: :job do
+RSpec.describe CheckDeposits::UpdaterJob, type: :job do
   include ActiveJob::TestHelper
   let(:deposit) { build(:check_deposit) }
 

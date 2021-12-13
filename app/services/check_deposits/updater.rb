@@ -8,13 +8,13 @@ module CheckDeposits
 
     def tp_data
       @tp_data ||=
-        if HiddenTemple::Client.online?
-          OpenStruct.new(
-            HiddenTemple::CheckDeposit.new(check_deposit: obj).retrieve
-          )
-        else
-          obj.vault_client.check_deposit_api.get(id: obj.tp_id).data
-        end
+        # if HiddenTemple::Client.online?
+        #   OpenStruct.new(
+        #     HiddenTemple::CheckDeposit.new(check_deposit: obj).retrieve
+        #   )
+        # else
+        obj.upstream_data
+      # end
     end
 
     def process

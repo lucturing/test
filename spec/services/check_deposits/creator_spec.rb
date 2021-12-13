@@ -224,13 +224,6 @@ RSpec.describe CheckDeposits::Creator do
   describe '#process' do
     before { Bank.all.update(mrdc: true) }
 
-    it 'returns an error if the to_obj is nil' do
-      args[:to_type] = 'Fake'
-      expect(creator.process).to eq nil
-      expect(creator.obj.persisted?).to eq false
-      expect(creator.errors).to eq [{ to_id: 'does not belong to this user' }]
-    end
-
     it 'returns an error if the to obj is not eligible for mrdc' do
       account.bank.update(mrdc: false)
       expect(creator.process).to eq nil

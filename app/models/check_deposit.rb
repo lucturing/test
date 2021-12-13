@@ -35,8 +35,8 @@
 #  index_check_deposits_on_transaction_appeared_at  (transaction_appeared_at)
 #
 class CheckDeposit < ApplicationRecord
-  DEPOSIT_LIMIT_IN_CENTS = 25_000_00
   ERRORED_STATUS = 'error'
+  SUBMITTED_STATUSES = ['sent', 'returned', 'submitted', ERRORED_STATUS]
 
   belongs_to :creator, class_name: 'User'
   belongs_to :to, polymorphic: true
@@ -64,7 +64,7 @@ class CheckDeposit < ApplicationRecord
   class << self
     def enqueue_status_updates
       in_tp.in_processing.find_each do |deposit|
-        CheckDeposits::StatusCheckerJob.perform_later(id: deposit.id)
+        CheckDeposits::UpdaterJob.perform_later(id: deposit.id)
       end
     end
 
@@ -108,6 +108,10 @@ class CheckDeposit < ApplicationRecord
 
   def vault_client
     @vault_client ||= Vault::Client.new(context: account.bank_client)
+  end
+
+  def upstream_data
+    vault_client.check_deposit_api.get(id: obj.tp_id).data
   end
 
   def deposit

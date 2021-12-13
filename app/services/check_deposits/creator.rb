@@ -34,6 +34,8 @@ module CheckDeposits
       @user = user
       @errors = []
       build
+      validate_to_obj
+      validate_limit
     end
 
     def build
@@ -49,31 +51,7 @@ module CheckDeposits
         )
     end
 
-    def validate_limit
-      if amount_in_cents <= 0
-        @errors << { amount_in_cents: 'The amount of a check cannot be $0' }
-      end
-
-      checker =
-        Limits::Checker.new(
-          from: depository_account,
-          limit_type: 'mrdc',
-          date: Date.current,
-          amount_in_cents: amount_in_cents
-        )
-
-      # binding.pry
-
-      if checker.errors.present?
-        @errors << { amount_in_cents: checker.errors.first.values.first }
-      end
-    end
-
-    def process
-      unless to_obj
-        @errors << { to_id: 'does not belong to this user' }
-        return
-      end
+    def validate_to_obj
       if to_obj.is_a?(Account) && !to_obj.has_ability?(:mrdc)
         @errors << {
           to_id:
@@ -85,47 +63,98 @@ module CheckDeposits
             "This goal's account is not enrolled in mobile check deposit. Please try another account."
         }
       end
+    end
 
-      return if errors.present?
+    def validate_limit
+      if amount_in_cents <= 0
+        @errors << { amount_in_cents: 'The amount of a check cannot be $0' }
+        return
+      end
 
-      validate_limit
+      unless depository_account
+        @errors << {
+          amount_in_cents:
+            'The depository account could not be located to deposit to.'
+        }
+        return
+      end
+
+      checker =
+        Limits::Checker.new(
+          from: depository_account,
+          limit_type: 'mrdc',
+          date: Date.current,
+          amount_in_cents: amount_in_cents
+        )
+
+      if checker.errors.present?
+        @errors << { amount_in_cents: checker.errors.first.values.first }
+      end
+    end
+
+    def process
       return if errors.present?
 
       handle_front_image
       return if errors.present?
+
       handle_back_image
       return if errors.present?
 
-      if obj.save && obj.persisted?
-        resp = obj.deposit
+      obj.save
+      unless obj.persisted?
+        return(
+          obj.errors.messages.map { |k, vals| @errors << { k.to_s => vals[0] } }
+        )
+      end
 
-        if resp.data['id']
-          obj.update(
-            tp_id: resp.data['id'],
-            tp_status: resp.data['status'],
-            submitted_at: Time.now.utc
-          )
-          obj.update_completion_estimate
-          if HiddenTemple::Client.online?
-            HiddenTemple::CheckDeposit
-              .new(check_deposit: obj)
-              .create(params: obj.deposit_params)
-          end
-          if user.partner
-            ActivityEvent.create(
-              user: user.partner,
-              event: Activity::CheckDeposits::PartnerSubmitted::EVENT,
-              meta: {
-                id: obj.id
-              }
-            )
-          end
-        else
-          obj.update(submitted_at: Time.now.utc, tp_error: resp.data['error'])
-          @errors << { submittal: resp.data['error'] }
-        end
-      else
-        obj.errors.messages.map { |k, vals| @errors << { k.to_s => vals[0] } }
+      submission_response.data['id'] ? handle_submitted : handle_failed_submit
+    end
+
+    def handle_submitted
+      obj.update(
+        tp_id: submission_response.data['id'],
+        tp_status: submission_response.data['status'],
+        submitted_at: Time.current
+      )
+      obj.update_completion_estimate
+      enroll_in_ht
+      notify_partner
+      CheckDeposits::UpdaterJob.perform_later(
+        id: obj.id,
+        retry_until_submitted: true
+      )
+    end
+
+    def handle_failed_submit
+      obj.update(
+        submitted_at: Time.current,
+        tp_error: submission_response.data['error']
+      )
+      @errors << { submittal: submission_response.data['error'] }
+    end
+
+    def submission_response
+      @submission_response ||= obj.deposit
+    end
+
+    def notify_partner
+      if user.partner
+        ActivityEvent.create(
+          user: user.partner,
+          event: Activity::CheckDeposits::PartnerSubmitted::EVENT,
+          meta: {
+            id: obj.id
+          }
+        )
+      end
+    end
+
+    def enroll_in_ht
+      if HiddenTemple::Client.online?
+        HiddenTemple::CheckDeposit
+          .new(check_deposit: obj)
+          .create(params: obj.deposit_params)
       end
     end
 

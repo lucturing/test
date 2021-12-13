@@ -88,13 +88,15 @@ RSpec.describe CheckDeposit, type: :model do
     end
 
     it 'enqueues a job for eligible deposits' do
-      expect(CheckDeposits::StatusCheckerJob).to receive(:perform_later).with(
+      expect(CheckDeposits::UpdaterJob).to receive(:perform_later).with(
         id: to_enqueue.id
       )
-      expect(CheckDeposits::StatusCheckerJob).to_not receive(:perform_later)
-                                                       .with(id: past_time.id)
-      expect(CheckDeposits::StatusCheckerJob).to_not receive(:perform_later)
-                                                       .with(id: completed.id)
+      expect(CheckDeposits::UpdaterJob).to_not receive(:perform_later).with(
+                                                 id: past_time.id
+                                               )
+      expect(CheckDeposits::UpdaterJob).to_not receive(:perform_later).with(
+                                                 id: completed.id
+                                               )
       described_class.enqueue_status_updates
     end
   end

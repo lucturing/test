@@ -65,7 +65,7 @@ module Maintenance
         Cards::UpdateJob.perform_later
       end
       Users::IvrKeyExpiryJob.perform_later
-      CheckDeposits::StatusCheckerJob.perform_later
+      CheckDeposits::UpdaterJob.perform_later
 
       if p_time.hour == PAY_SOMEONE_NOTIF_HOUR
         BillPayments::NotifyPaySomeoneJob.perform_later
