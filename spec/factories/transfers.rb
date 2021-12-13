@@ -76,6 +76,20 @@ FactoryBot.define do
     association(:to, factory: :goal)
     amount_in_cents { rand(100..10_000) }
 
+    trait :paysomeone do
+      context { PaySomeone::Query::CONTEXT }
+    end
+
+    trait :with_tx do
+      transaction_appeared_at { 1.minute.ago }
+      after(:create) do |xfer, _e|
+        create_list :tran,
+                    1,
+                    transfer_id: xfer.id,
+                    amount_in_cents: xfer.amount_in_cents
+      end
+    end
+
     trait :wire do
       to { create(:counterparty, :wire, creator: creator) }
       from { account || creator.accounts.first }
