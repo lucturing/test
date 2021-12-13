@@ -95,5 +95,75 @@ RSpec.describe Activity::PaySomeone::PartnerSent do
         end
       end
     end
+
+    context 'payment sent via wire' do
+      let(:counterparty) do
+        create :counterparty, :wire, creator: user, name: 'Fish Store'
+      end
+      let(:transfer) do
+        create :transfer,
+               creator: user,
+               amount_in_cents: 2000,
+               context: PaySomeone::Query::CONTEXT,
+               from: account,
+               to: counterparty
+      end
+      let(:event_meta) { { id: transfer.id, source_type: 'transfer' } }
+
+      it_behaves_like 'an activity that creates an alert' do
+        let(:title) { 'Ducky sent a payment' }
+        let(:body) { 'A wire payment to Fish Store was sent.' }
+        let(:meta) { event.meta.merge(grouping: 'move_money') }
+        let(:source) { transfer }
+        let(:team) { user_team }
+      end
+
+      it_behaves_like 'an activity that creates a push notification' do
+        let(:title) { 'Ducky sent a payment' }
+        let(:body) { 'A wire payment to Fish Store was sent.' }
+        let(:meta) do
+          event.meta.merge(
+            alert_id: alert.id,
+            grouping: 'pay_someone',
+            team_id: user_team.id
+          )
+        end
+      end
+    end
+  end
+
+  context 'payment sent via check issue' do
+    let(:counterparty) do
+      create :counterparty, :check, creator: user, name: 'Fish Store'
+    end
+    let(:transfer) do
+      create :transfer,
+             creator: user,
+             amount_in_cents: 2000,
+             context: PaySomeone::Query::CONTEXT,
+             from: account,
+             to: counterparty
+    end
+    let(:event_meta) { { id: transfer.id, source_type: 'transfer' } }
+
+    it_behaves_like 'an activity that creates an alert' do
+      let(:title) { 'Ducky sent a payment' }
+      let(:body) { 'A check payment to Fish Store was sent.' }
+      let(:meta) { event.meta.merge(grouping: 'move_money') }
+      let(:source) { transfer }
+      let(:team) { user_team }
+    end
+
+    it_behaves_like 'an activity that creates a push notification' do
+      let(:title) { 'Ducky sent a payment' }
+      let(:body) { 'A check payment to Fish Store was sent.' }
+      let(:meta) do
+        event.meta.merge(
+          alert_id: alert.id,
+          grouping: 'pay_someone',
+          team_id: user_team.id
+        )
+      end
+    end
   end
 end

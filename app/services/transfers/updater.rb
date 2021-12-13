@@ -86,6 +86,10 @@ module Transfers
         handle_sent
       elsif transfer.status.in?(%w[error returned])
         respond_to_bad_statuses
+      elsif transfer.status.in?(%w[cleared])
+        handle_check_clearance
+      elsif transfer.status.in?(%w[expired stop_payment dishonored])
+        handle_check_refund
       end
     end
 
@@ -100,6 +104,19 @@ module Transfers
         Responders::Errored.new(xfer: transfer).process
       elsif transfer.status == 'returned' && previous_status != 'returned'
         Responders::Returned.new(xfer: transfer).process
+      end
+    end
+
+    def handle_check_clearance
+      if transfer.status == 'cleared' && previous_status != 'cleared'
+        Responders::Cleared.new(xfer: transfer).process
+      end
+    end
+
+    def handle_check_refund
+      if transfer.status.in?(%w[expired stop_payment dishonored]) &&
+           !previous_status.in?(%w[expired stop_payment dishonored])
+        Responders::Refunded.new(xfer: transfer).process
       end
     end
 
