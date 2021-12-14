@@ -37,6 +37,7 @@ module Transactions
             description: t.description,
             display_date: t.display_date,
             goal: t.goal,
+            interest: t.interest,
             merchant_hold_expires_at: t.merchant_hold_expires_at,
             hold_type: t.hold_type,
             hold_release_date: t.hold_release_date,
