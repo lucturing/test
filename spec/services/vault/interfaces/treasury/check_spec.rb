@@ -36,15 +36,17 @@ RSpec.describe Vault::Interfaces::Treasury::Check do
         params: {
           account_id: 'account_tp_id',
           amount: '10.00',
-          to_name: 'Bob the Builder',
-          to_address:
-            Address::Domestic.new(
-              street_line_1: '123 Main St',
-              street_line_2: nil,
-              city: 'Boston',
-              state: 'MA',
-              postal_code: '54321'
-            ).to_hash
+          recipient: {
+            name: 'Bob the Builder',
+            address:
+              Address::Domestic.new(
+                street_line_1: '123 Main St',
+                street_line_2: nil,
+                city: 'Boston',
+                state: 'MA',
+                postal_code: '54321'
+              ).to_hash
+          }
         },
         idempotency_key: '123abc'
       )
