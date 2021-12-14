@@ -8,6 +8,7 @@
 #  canceled_at                     :datetime
 #  canceled_by_user                :boolean          default(FALSE)
 #  check_number                    :string
+#  cleared_at                      :datetime
 #  completion_estimate             :date
 #  context                         :string           default("transfer"), not null
 #  counterparty_notified_at        :datetime

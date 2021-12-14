@@ -43,5 +43,14 @@ RSpec.describe Activity::PaySomeone::CheckIssue::Dishonored do
         let(:team) { user_team }
       end
     end
+
+    it 'sends an email' do
+      mailer_double = double('TransferMailer', deliver: true)
+      expect(TransferMailer).to receive(:refunded)
+        .with(transfer: transfer, user: user)
+        .and_return(mailer_double)
+      expect(mailer_double).to receive(:deliver)
+      subject.process
+    end
   end
 end

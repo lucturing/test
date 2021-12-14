@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_12_10_210416) do
+ActiveRecord::Schema.define(version: 2021_12_14_205141) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1948,6 +1948,7 @@ ActiveRecord::Schema.define(version: 2021_12_10_210416) do
     t.text "wire_approval_reason"
     t.integer "root_adjustment_id"
     t.string "check_number"
+    t.datetime "cleared_at"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
