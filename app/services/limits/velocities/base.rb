@@ -15,7 +15,7 @@ module Limits
       end
 
       def validate_sufficient_balance(amount_in_cents:)
-        if account.current_balance(realtime: !Rails.env.test?) < amount_in_cents
+        if account.current_balance < amount_in_cents
           @errors << { amount_in_cents: 'NSF' }
         end
       end

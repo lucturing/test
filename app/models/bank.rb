@@ -73,7 +73,7 @@ class Bank < ApplicationRecord
 
   has_many :accounts
 
-  after_commit :update_account_feature_gates, if: :saved_change_to_features?
+  # after_commit :update_account_feature_gates, if: :saved_change_to_features?
 
   def self.default_bank
     if ENV.fetch('MISER_ON', 'true') == 'true'

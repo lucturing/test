@@ -54,15 +54,7 @@ module Transfers
         .where(
           account: account,
           creator_id: user_ids,
-          status: %w[
-            canceled
-            returned
-            error
-            cleared
-            expired
-            stop_payment
-            dishonored
-          ]
+          status: Transfer::FAILED_STATUSES
         )
         .or(
           ::Transfer
@@ -75,7 +67,7 @@ module Transfers
             .where(
               creator_id: user_ids,
               account: account,
-              status: 'sent',
+              status: %w[sent cleared],
               provider: Transfer::CHECK_ISSUE_KEY
             )
             .where.not(transaction_appeared_at: nil)

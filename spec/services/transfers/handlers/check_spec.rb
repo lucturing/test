@@ -49,8 +49,10 @@ RSpec.describe Transfers::Handlers::Check do
             params: {
               account_id: account.tp_id,
               amount: '9999.00',
-              to_name: counterparty.name_on_account,
-              to_address: counterparty.address.to_hash
+              recipient: {
+                name: counterparty.name_on_account,
+                address: counterparty.address.to_hash
+              }
             },
             idempotency_key: xfer.idempotency_key
           )
@@ -65,8 +67,10 @@ RSpec.describe Transfers::Handlers::Check do
             params: {
               account_id: account.tp_id,
               amount: '9999.00',
-              to_name: counterparty.name_on_account,
-              to_address: counterparty.address.to_hash
+              recipient: {
+                name: counterparty.name_on_account,
+                address: counterparty.address.to_hash
+              }
             },
             idempotency_key: xfer.idempotency_key
           )
@@ -165,23 +169,6 @@ RSpec.describe Transfers::Handlers::Check do
         expect { subject.process }.to raise_error(
           Transfers::ProcessingError,
           "Transfer #{xfer.id} has already been processed"
-        )
-      end
-    end
-
-    context 'counterparty does not have a valid address' do
-      before do
-        counterparty.update!(street_line_1: nil)
-        allow(account).to receive(:current_balance).and_return 1_000_000
-      end
-
-      it 'raises an error' do
-        expect(xfer.vault_client.check_api).to_not receive(:create)
-        expect { subject.process }.to raise_error(
-          Transfers::ProcessingError,
-          "Counterparty #{
-            counterparty.id
-          } must have a valid mailing address to process Transfer #{xfer.id}"
         )
       end
     end

@@ -23,10 +23,6 @@ module Activity
               team: payment.account.team
             )
         end
-
-        def payment_account
-          payment.account
-        end
       end
     end
   end
