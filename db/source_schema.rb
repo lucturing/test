@@ -1857,6 +1857,7 @@ ActiveRecord::Schema.define(version: 2021_12_14_205141) do
     t.string "recurring_transfer_frequency"
     t.datetime "clearance_processed_at"
     t.datetime "bank_timestamp"
+    t.boolean "interest", default: false, null: false
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
@@ -1870,6 +1871,7 @@ ActiveRecord::Schema.define(version: 2021_12_14_205141) do
     t.index ["display_date"], name: "index_trans_on_display_date"
     t.index ["external_trace_id"], name: "index_trans_on_external_trace_id", unique: true
     t.index ["goal_id"], name: "index_trans_on_goal_id"
+    t.index ["interest"], name: "index_trans_on_interest"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["owner_id"], name: "index_trans_on_owner_id"
     t.index ["parent_id"], name: "index_trans_on_parent_id"
