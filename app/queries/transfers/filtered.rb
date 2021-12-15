@@ -67,14 +67,12 @@ module Transfers
             .where.not(transaction_appeared_at: nil)
         )
         .or(
-          ::Transfer
-            .where(
-              creator_id: user_ids,
-              account: account,
-              status: %w[cleared],
-              provider: Transfer::CHECK_ISSUE_KEY
-            )
-            .where.not(transaction_appeared_at: nil)
+          ::Transfer.where(
+            creator_id: user_ids,
+            account: account,
+            status: %w[cleared],
+            provider: Transfer::CHECK_ISSUE_KEY
+          )
         )
     end
 

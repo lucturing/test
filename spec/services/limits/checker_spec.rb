@@ -1,7 +1,13 @@
 require 'rails_helper'
 
 RSpec.describe Limits::Checker do
-  let(:account) { create(:account) }
+  let(:account) do
+    create(
+      :account,
+      last_available_balance: account_balance,
+      last_balance_updates_at: 1.minute.ago
+    )
+  end
   let(:card) { create(:card, account: account) }
   let(:user) { account.users.first }
   let(:date) { Date.current.strftime('%m/%d/%Y') }
@@ -28,12 +34,6 @@ RSpec.describe Limits::Checker do
   end
 
   let(:account_balance) { 3000 }
-
-  before do
-    allow_any_instance_of(Account).to receive(:current_balance).and_return(
-      account_balance
-    )
-  end
 
   describe '#errors' do
     context 'for an ACH debit' do
@@ -111,7 +111,7 @@ RSpec.describe Limits::Checker do
             [
               {
                 amount_in_cents:
-                  'Sorry, you do not have a sufficient balance to send this wire transfer today.'
+                  'Available to Spend balance is $1.00, and not enough to send this wire transfer today.'
               }
             ]
           )
@@ -155,7 +155,7 @@ RSpec.describe Limits::Checker do
             [
               {
                 amount_in_cents:
-                  'Sorry, you do not have a sufficient balance to send this check today.'
+                  'Available to Spend balance is $1.00, and not enough to send this check today.'
               }
             ]
           )

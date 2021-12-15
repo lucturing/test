@@ -1,5 +1,7 @@
 module Limits
   class Checker
+    include ApplicationHelper
+
     attr_reader :from, :to, :limit_type, :date, :amount_in_cents, :errors
 
     def initialize(
@@ -122,7 +124,9 @@ module Limits
     private
 
     def nsf_copy
-      "Sorry, you do not have a sufficient balance to send this #{payment_method} today."
+      "#{from.nickname} balance is #{
+        cents_to_dollars_string(available_from_balance)
+      }, and not enough to send this #{payment_method} today."
     end
 
     def payment_method
@@ -163,6 +167,18 @@ module Limits
 
     def nice_date
       @nice_date ||= date.strftime('%m/%d/%Y')
+    end
+
+    def available_from_balance
+      @available_from_balance ||=
+        if from.is_a?(Account)
+          Accounts::BalancePresenter.new(account: from)
+            .available_checking_balance
+        elsif from.is_a?(Subaccount)
+          from.balance_in_cents
+        else
+          0
+        end
     end
   end
 end
