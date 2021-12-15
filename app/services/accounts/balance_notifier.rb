@@ -57,7 +57,9 @@ module Accounts
         return Activity::Accounts::LowBillReserveUpdate::EVENT
       end
 
-      return Activity::Accounts::OverdrawnReminder::EVENT if total_balance < 0
+      if amount_overdrawn.present?
+        return Activity::Accounts::OverdrawnReminder::EVENT
+      end
 
       Activity::Accounts::BalanceUpdate::EVENT
     end
@@ -73,12 +75,16 @@ module Accounts
     end
 
     def low_account_balance?
-      return false if total_balance < 0
-      total_balance < LOW_BALANCE_THRESHOLD
+      total_balance > 0 && total_balance < LOW_BALANCE_THRESHOLD
     end
 
     def low_bill_reserve?
       bill_reserve_balance < bill_reserve_target_balance
+    end
+
+    def amount_overdrawn
+      return false unless total_balance < 0
+      total_balance.abs
     end
 
     def transfers_on_hold?

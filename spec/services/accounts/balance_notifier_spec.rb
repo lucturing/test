@@ -74,25 +74,6 @@ RSpec.describe Accounts::BalanceNotifier do
       )
     end
 
-    it 'triggers an account overdrawn reminder if the accounts balance is below zero' do
-      expect_any_instance_of(Accounts::BalancePresenter).to receive(
-        :present
-      ).and_return OpenStruct.new(total_balance: -1200)
-      expect { subject.process }.to change(ActivityEvent, :count).by(1)
-      evt = ActivityEvent.last
-
-      expect(evt.event).to eq 'overdrawn_reminder'
-      expect(evt.user).to eq user
-      expect(evt.meta).to eq(
-        {
-          'id' => account.id,
-          'balance' => -1200,
-          'transfers_on_hold' => false,
-          'check_deposits_on_hold' => false
-        }
-      )
-    end
-
     it 'triggers a low bill reserve update when the total is greater than zero but the bill reserve is short' do
       expect_any_instance_of(Accounts::BalancePresenter).to receive(:present)
         .and_return(
