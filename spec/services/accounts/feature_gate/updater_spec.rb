@@ -7,7 +7,7 @@ RSpec.describe Accounts::FeatureGate::Updater do
            virtual_cards: true,
            wires: true,
            mrdc: false,
-           billpay_check: true,
+           check_issue: true,
            billpay_ach: true
   end
 
