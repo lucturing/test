@@ -37,14 +37,13 @@ RSpec.describe Counterparties::ManualCreator do
       expect_any_instance_of(HiddenTemple::Counterparty).to receive(:upsert)
       expect_any_instance_of(
         Vault::Interfaces::Treasury::Counterparty
-      ).to receive(:create).and_return Vault::Responses::TreasuryPrime.new(
-                                    OpenStruct.new(
-                                      {
-                                        status: 200,
-                                        body: { id: SecureRandom.hex }.to_json
-                                      }
-                                    )
-                                  )
+      ).to receive(:create).and_return(
+        Vault::Responses::TreasuryPrime.new(
+          OpenStruct.new(
+            { status: 200, body: { id: SecureRandom.hex }.to_json }
+          )
+        )
+      )
       subject.process
     end
 
@@ -68,6 +67,94 @@ RSpec.describe Counterparties::ManualCreator do
         expect(subject).to receive(:create_key_for).with(bank)
         expect(subject).to receive(:create_key_for).with(bank2)
         subject.process
+      end
+    end
+
+    context 'for a check counterparty' do
+      let(:name) { 'Cool Beans Beanbag Co.' }
+      let(:account_address) do
+        build :address,
+              street_line_1: '123 Jellybean Lane',
+              street_line_2: 'Ste 45',
+              city: 'Bagton',
+              state: 'MA',
+              postal_code: '54321'
+      end
+      let(:params) do
+        {
+          payment_method: 'check',
+          name: name,
+          context: 'paysomeone',
+          account_address: account_address
+        }
+      end
+
+      it 'creates the counterparty with the right params' do
+        VCR.use_cassette('lob/deliverable_address') do
+          expect(subject.process).to be true
+          expect(subject.counterparty).to have_attributes(
+            account_id: nil,
+            payment_method: 'check',
+            creator: user,
+            name: 'Cool Beans Beanbag Co.',
+            name_on_account: 'Cool Beans Beanbag Co.',
+            context: 'paysomeone',
+            mask: nil,
+            account_type: 'not applicable',
+            bank_name: nil,
+            bank_street_line_1: nil,
+            bank_street_line_2: nil,
+            bank_city: nil,
+            bank_state: nil,
+            bank_postal_code: nil,
+            street_line_1: account_address.street_line_1,
+            street_line_2: account_address.street_line_2,
+            city: account_address.city,
+            state: account_address.state,
+            postal_code: account_address.postal_code
+          )
+        end
+      end
+
+      it 'does not attempt to create external keys' do
+        VCR.use_cassette('lob/deliverable_address') do
+          subject.process
+          expect(subject).to_not receive(:create_key_for)
+        end
+      end
+
+      context 'with an unusable address' do
+        let(:account_address) do
+          build :address,
+                street_line_1: nil,
+                city: 'Bagton',
+                state: 'MA',
+                postal_code: '54321'
+        end
+
+        it 'does not create the counterparty' do
+          expect { subject.process }.to_not(change { Counterparty.count })
+          expect(subject.errors).to eq(
+            [{ 'address' => 'Please enter a complete, valid address.' }]
+          )
+        end
+      end
+
+      context 'with a blank name' do
+        let(:name) { ' ' }
+        it 'does not create the counterparty' do
+          VCR.use_cassette('lob/deliverable_address') do
+            expect { subject.process }.to_not(change { Counterparty.count })
+            expect(subject.errors).to eq(
+              [
+                {
+                  'name' =>
+                    'Please enter the name of the person or company you are paying.'
+                }
+              ]
+            )
+          end
+        end
       end
     end
   end
@@ -168,6 +255,42 @@ RSpec.describe Counterparties::ManualCreator do
             bank_address: bank_address,
             bank_name: 'Capital Two',
             payment_method: 'wire'
+          }
+        )
+      end
+    end
+
+    context 'check transfer' do
+      let(:account_address) do
+        build :address,
+              street_line_1: '123 Jellybean Lane',
+              street_line_2: 'Ste 45',
+              city: 'Bagton',
+              state: 'MA',
+              postal_code: '54321'
+      end
+
+      let(:params) do
+        {
+          payment_method: 'check',
+          name: 'Cool Beans Beanbag Co.',
+          context: 'paysomeone',
+          account_address: {
+            street_line_1: account_address.street_line_1,
+            street_line_2: account_address.street_line_2,
+            city: account_address.city,
+            state: account_address.state,
+            postal_code: account_address.postal_code
+          }
+        }
+      end
+
+      it 'returns the expected params' do
+        expect(subject.params_for_type).to eq(
+          {
+            name_on_account: 'Cool Beans Beanbag Co.',
+            account_address: account_address,
+            payment_method: 'check'
           }
         )
       end

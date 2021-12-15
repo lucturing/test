@@ -65,20 +65,20 @@ require 'rails_helper'
 RSpec.describe Bank, type: :model do
   pending "add some examples to (or delete) #{__FILE__}"
 
-  describe 'on feature enabled/disabled' do
-    let!(:bank) { create :bank, mrdc: false }
-    let(:accounts) do
-      create_list :account,
-                  3,
-                  enabled_bank_features: %w[physical_cards, virtual_cards]
-    end
+  # describe 'on feature enabled/disabled' do
+  #   let!(:bank) { create :bank, mrdc: false }
+  #   let(:accounts) do
+  #     create_list :account,
+  #                 3,
+  #                 enabled_bank_features: %w[physical_cards, virtual_cards]
+  #   end
 
-    it 'updates accounts' do
-      expect { bank.update!(mrdc: true) }.to(
-        change { accounts.map(&:reload).pluck(:enabled_bank_features) }
-          .from(Array.new(3).map { %w[physical_cards, virtual_cards] })
-          .to(Array.new(3).map { %w[physical_cards, virtual_cards mrdc] })
-      )
-    end
-  end
+  #   it 'updates accounts' do
+  #     expect { bank.update!(mrdc: true) }.to(
+  #       change { accounts.map(&:reload).pluck(:enabled_bank_features) }
+  #         .from(Array.new(3).map { %w[physical_cards, virtual_cards] })
+  #         .to(Array.new(3).map { %w[physical_cards, virtual_cards mrdc] })
+  #     )
+  #   end
+  # end
 end

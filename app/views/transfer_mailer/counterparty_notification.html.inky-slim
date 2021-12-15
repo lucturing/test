@@ -5,7 +5,7 @@ container{style="background-color: #F8F8F8;"}
       p
         | Hi #{@counterparty.name},
       p
-        | We wanted to let you know that #{@user.name} sent you a transfer for #{cents_to_dollars_string @transfer.amount_in_cents}.
+        | We wanted to let you know that #{@user.name} sent you a #{@transfer.check? ? 'check' : 'transfer'} for #{cents_to_dollars_string @transfer.amount_in_cents}.
         br
         br
         | Cheers,

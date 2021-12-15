@@ -17,13 +17,14 @@ module PaySomeone
 
     def transfers
       Transfers::Filtered
-        .new(
-          user: user,
-          filter: filter == 'upcoming' ? 'current_and_future' : filter,
-          account: account
-        )
+        .new(user: user, filter: actual_filter, account: account)
         .transfers
         .where(context: CONTEXT)
+    end
+
+    def actual_filter
+      return 'current_and_future' if filter == 'upcoming'
+      filter
     end
 
     def bill_payments

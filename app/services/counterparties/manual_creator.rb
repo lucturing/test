@@ -19,11 +19,17 @@ module Counterparties
             end,
           payment_method: params.payment_method,
           creator: user,
-          name: params.name,
-          name_on_account: params.name,
+          name: params.name.strip,
+          email: params.email,
+          name_on_account: params.name.strip,
           context: params.context,
-          mask: params.account_number.to_s.last(4),
-          account_type: params.account_type,
+          mask: params.account_number.to_s.last(4).presence,
+          account_type:
+            if params.payment_method == 'check'
+              'not applicable'
+            else
+              params.account_type
+            end,
           bank_name: params.bank_name,
           bank_street_line_1: bank_address.street_line_1,
           bank_street_line_2: bank_address.street_line_2,
@@ -39,6 +45,19 @@ module Counterparties
     end
 
     def validate
+      if params.payment_method == 'check'
+        unless params.name.present?
+          @errors << {
+            'name' =>
+              'Please enter the name of the person or company you are paying.'
+          }
+        end
+        unless account_address.usable? && account_address.valid?
+          @errors << { 'address' => 'Please enter a complete, valid address.' }
+        end
+        return
+      end
+
       unless params.account_number.to_s.present?
         @errors << { 'account_number' => 'Please enter an account number.' }
       end
@@ -78,6 +97,8 @@ module Counterparties
           added_by_id: counterparty.creator.id
         )
       end
+
+      return true if counterparty.check?
 
       Bank.all.map { |bank| create_key_for(bank) }
 
@@ -142,6 +163,12 @@ module Counterparties
           account_address: account_address,
           bank_address: bank_address,
           bank_name: params.bank_name,
+          name_on_account: counterparty.name.gsub("'", '')
+        }
+      when 'check'
+        {
+          payment_method: counterparty.payment_method,
+          account_address: account_address,
           name_on_account: counterparty.name.gsub("'", '')
         }
       end

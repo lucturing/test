@@ -67,6 +67,28 @@ describe Mutations::EditTransfer do
            )
       end
 
+      context 'if the process date is today, and amount_in_cents provided exceeds balance' do
+        let(:from) do
+          create(:account, :with_limits, last_available_balance: 200)
+        end
+        let(:to) { create(:counterparty, :check, creator: from.users.first) }
+
+        it 'returns an error' do
+          expect(
+            subject.resolve(id: xfer.id, amount_in_cents: 3000)
+          ).to eq OpenStruct.new(
+               transfer: nil,
+               errors: [
+                 {
+                   path: %w[attributes amountInCents],
+                   message:
+                     'Your current balance is $2.00, and not enough for this transfer.'
+                 }
+               ]
+             )
+        end
+      end
+
       it 'returns an error if the amount_in_cents provided is over the limit' do
         expect(
           subject.resolve(id: xfer.id, amount_in_cents: 1_500_0000)

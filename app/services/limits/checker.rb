@@ -1,5 +1,8 @@
 module Limits
   class Checker
+    NSF_COPY =
+      'Sorry, you do not have a sufficient balance to make this transfer today.'
+
     attr_reader :from, :to, :limit_type, :date, :amount_in_cents, :errors
 
     def initialize(
@@ -18,37 +21,16 @@ module Limits
       validate
     end
 
-    def fake
-      return @fake if @fake
-      if limit_type.in?(%w[ach_credit ach_debit wire])
-        @fake =
-          Transfer.new(
-            from: from,
-            to: to,
-            amount_in_cents: amount_in_cents,
-            process_on: date
-          )
-        @fake.ensure_account_id_is_set
-        @fake.ensure_provider_and_limit
-      elsif limit_type == 'mrdc'
-        @fake =
-          CheckDeposit.new(
-            account: from,
-            amount_in_cents: amount_in_cents,
-            created_at: date
-          )
-      end
-      Rails.logger.debug('FAKE')
-      Rails.logger.debug(fake.inspect)
-      @fake
-    end
-
     def validate
       if limit_type.to_s.in?(LimitRestriction::LIMITED_LIMIT_TYPES)
         send("validate_#{limit_type}")
       else
         @errors << { limit_type: 'Is not able to be checked' }
       end
+    end
+
+    def insufficient_funds?
+      errors.include?({ amount_in_cents: NSF_COPY })
     end
 
     def velocity_obj
@@ -61,7 +43,25 @@ module Limits
         Velocities::AchCredit
       when 'ach_debit'
         Velocities::AchDebit
+      when 'check_issue'
+        Velocities::CheckIssue
       end.new(account: fake.account)
+    end
+
+    def validate_check_issue
+      issues =
+        velocity_obj.validate_amount(
+          amount_in_cents: fake.amount_in_cents,
+          process_on: fake.process_on
+        )
+      if issues.include?(velocity_obj.class::NSF)
+        @errors << { amount_in_cents: NSF_COPY }
+      elsif issues.present?
+        @errors << {
+          amount_in_cents:
+            "Sorry, this is over your check-issuing limit for #{nice_date}."
+        }
+      end
     end
 
     def validate_wire
@@ -70,7 +70,9 @@ module Limits
           amount_in_cents: fake.amount_in_cents,
           process_on: fake.process_on
         )
-      if issues.present?
+      if issues.include?(velocity_obj.class::NSF)
+        @errors << { amount_in_cents: NSF_COPY }
+      elsif issues.present?
         @errors << {
           amount_in_cents:
             "Sorry, this is over your wire limit for #{nice_date}."
@@ -121,6 +123,29 @@ module Limits
     end
 
     private
+
+    def fake
+      @fake ||=
+        if limit_type.in?(%w[check_issue ach_credit ach_debit wire])
+          Transfer
+            .new(
+              from: from,
+              to: to,
+              amount_in_cents: amount_in_cents,
+              process_on: date
+            )
+            .tap do |xfer|
+              xfer.ensure_account_id_is_set
+              xfer.ensure_provider_and_limit
+            end
+        elsif limit_type == 'mrdc'
+          CheckDeposit.new(
+            account: from,
+            amount_in_cents: amount_in_cents,
+            created_at: date
+          )
+        end
+    end
 
     def nice_date
       @nice_date ||= date.strftime('%m/%d/%Y')

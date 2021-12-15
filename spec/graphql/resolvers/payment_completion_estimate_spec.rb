@@ -6,6 +6,7 @@ describe Resolvers::PaymentCompletionEstimate do
   let!(:account) { create :account }
   let!(:ach_counterparty) { create :counterparty, payment_method: :ach }
   let!(:wire_counterparty) { create :counterparty, payment_method: :wire }
+  let!(:check_counterparty) { create :counterparty, payment_method: :check }
   let!(:bill_counterparty) do
     create :bill_counterparty,
            street_address_1: '1 CornBreadison St.',
@@ -66,6 +67,33 @@ describe Resolvers::PaymentCompletionEstimate do
       end
     end
 
+    context 'for check_issue transfers' do
+      let(:params) do
+        {
+          from_id: account.id,
+          from_type: 'Account',
+          to_id: check_counterparty.id,
+          to_type: 'Counterparty',
+          send_on: Date.current,
+          service: 'sameday',
+          process_now: true
+        }
+      end
+
+      it 'responds correctly' do
+        Timecop.freeze(a_monday) do
+          expect(subject.resolve(params)).to have_attributes(
+            adjusted_send_on: Date.current,
+            start_date: 7.days.from_now.to_date,
+            end_date: 21.days.from_now.to_date,
+            payment_method: 'check_issue',
+            service: 'sameday',
+            errors: []
+          )
+        end
+      end
+    end
+
     context 'for wire transfers' do
       let(:params) do
         {
@@ -107,7 +135,7 @@ describe Resolvers::PaymentCompletionEstimate do
         Timecop.freeze(a_monday) do
           expect(subject.resolve(params)).to have_attributes(
             adjusted_send_on: Date.current,
-            start_date: 8.days.from_now.to_date,
+            start_date: 7.days.from_now.to_date,
             end_date: 21.days.from_now.to_date,
             payment_method: 'check',
             service: nil,

@@ -22,6 +22,9 @@ module Transactions
             Transfer.find_by(tp_id: data.book_id)
           elsif data.wire_id
             Transfer.find_by(tp_id: data.wire_id)
+          elsif data.check_id
+            # TODO: is this a valid way to match? Need real TX data
+            Transfer.find_by(tp_id: data.check_id)
           else
             nil
           end

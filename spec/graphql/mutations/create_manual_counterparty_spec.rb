@@ -135,6 +135,35 @@ describe Mutations::CreateManualCounterparty do
         end
       end
     end
+
+    context 'check' do
+      let(:params) do
+        {
+          payment_method: 'check',
+          name: 'Billy Bojangles',
+          account_id: account.id,
+          address: {
+            street_line_1: '456 Wow St.',
+            street_line_2: 'Floor 1',
+            city: 'Alabamer',
+            state: 'AK',
+            postal_code: '09876'
+          }
+        }
+      end
+
+      it 'returns the counterparties with expected attributes' do
+        VCR.use_cassette('lob/deliverable_address') do
+          response = subject.resolve(params)
+          expect(response.errors).to eq []
+          c = response.counterparty
+          expect(c.persisted?).to be true
+          expect(c.external_keys).to be_blank
+          expect(c.context).to eq PaySomeone::Query::CONTEXT
+          expect(c.account_type).to eq 'not applicable'
+        end
+      end
+    end
   end
 
   context 'wire' do

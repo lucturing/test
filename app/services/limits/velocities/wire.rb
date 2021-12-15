@@ -5,6 +5,9 @@ module Limits
       TYPE_KEY = 'wire'
 
       def validate_amount(amount_in_cents:, process_on:)
+        if process_on <= Date.current
+          validate_sufficient_balance(amount_in_cents: amount_in_cents)
+        end
         internal_validate_amount(
           amount_in_cents: amount_in_cents,
           process_on: process_on,

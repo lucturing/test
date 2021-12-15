@@ -19,7 +19,8 @@ module Activity
           end
 
         title = 'Your payment was sent'
-        alert_body = "Your #{payment_type} payment to #{recipient} was sent."
+        alert_body =
+          "Your #{payment_type} payment to #{recipient} was sent#{for_check_issue ? ' and funds were auto-deducted' : ''}."
 
         alert =
           Alert.create(

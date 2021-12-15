@@ -48,6 +48,8 @@ module Transfers
         @obj.service = Transfer::SAMEDAY_SERVICE
       elsif @obj.wire?
         @obj.service = Transfer::ON_DEMAND_SERVICE
+      elsif @obj.check?
+        @obj.service = Transfer::SAMEDAY_SERVICE
       end
 
       adjust_process_on
@@ -56,9 +58,9 @@ module Transfers
     end
 
     def adjust_process_on
-      # This only applies to ACH credit and debit. not wires, instant books, internal books
-      return if @obj.internal_book? && @obj.process_now
-      return unless @obj.ach? && @obj.process_on == Date.today
+      # This only applies to checks, ACH credit, and ACH debit. not wires, instant books, internal books
+      return if (@obj.internal_book? || @obj.check?) && @obj.process_now
+      return unless (@obj.ach? || @obj.check?) && @obj.process_on <= Date.today
       already_run_today =
         BatchTracker.exists?(
           schedule_date: process_on,
@@ -90,7 +92,7 @@ module Transfers
         if obj.persisted?
           create_disbursements
           schedule_risk_assessment if obj.ach_pull?
-          handle_processing if obj.internal_book? && process_now
+          handle_processing if (obj.internal_book? || obj.check?) && process_now
           send_wire_notifications if obj.wire?
 
           if from_type == 'Counterparty'

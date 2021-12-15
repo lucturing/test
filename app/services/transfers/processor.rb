@@ -81,6 +81,8 @@ module Transfers
           Transfers::Handlers::InternalAch
         elsif transfer.external_book?
           Transfers::Handlers::ExternalBook
+        elsif transfer.check?
+          Transfers::Handlers::Check
         elsif transfer.wire?
           Transfers::Handlers::Wire
         elsif from.is_a?(Counterparty) && to.is_a?(Account)
@@ -194,20 +196,14 @@ module Transfers
 
       if transfer.context == PaySomeone::Query::CONTEXT &&
            transfer.status.in?(%w[pending sent])
-        transfer
-          .involved_account
-          .users
-          .where.not(id: transfer.creator_id)
-          .each do |partner|
-            ActivityEvent.create(
-              event: Activity::PaySomeone::Sent::EVENT,
-              user: partner,
-              meta: {
-                id: transfer.id,
-                source_type: 'transfer'
-              }
-            )
-          end
+        ActivityEvent.create(
+          event: Activity::PaySomeone::Sent::EVENT,
+          user: transfer.creator,
+          meta: {
+            id: transfer.id,
+            source_type: 'transfer'
+          }
+        )
 
         PaySomeone::NotifyRecipientsJob.perform_later(
           obj_type: 'Transfer',

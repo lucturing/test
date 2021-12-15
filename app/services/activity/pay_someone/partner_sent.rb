@@ -36,11 +36,9 @@ module Activity
       end
 
       def payment_type
-        if payment.is_a?(Transfer)
-          payment.wire? ? 'A wire' : 'An ACH'
-        else
-          'A check'
-        end
+        # Articles are the worst
+        type = super
+        type == 'ACH' ? 'An ACH' : "A #{type}"
       end
     end
   end

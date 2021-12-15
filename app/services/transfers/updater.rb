@@ -13,11 +13,20 @@ module Transfers
       transfer.update(
         effective_date: effective_date,
         status: treasury_data.status,
-        tp_error: treasury_data.error
+        check_number: treasury_data.check_number,
+        tp_error: treasury_data.error,
+        cleared_at: cleared_at
       )
       after_processing
 
       transfer
+    end
+
+    def cleared_at
+      return unless transfer.check? && transfer.cleared_at.nil?
+      if transfer.status == 'cleared' && previous_status != 'cleared'
+        Time.current
+      end
     end
 
     def effective_date
@@ -54,6 +63,14 @@ module Transfers
           else
             transfer.vault_client.wire_api.get(id: transfer.tp_id)&.data
           end
+        elsif transfer.check?
+          if HiddenTemple::Client.online?
+            # run this here just to make sure it doesnt error in code
+            transfer.vault_client.check_api.get(id: transfer.tp_id)
+            OpenStruct.new(HiddenTemple::Check.new(transfer: transfer).retrieve)
+          else
+            transfer.vault_client.check_api.get(id: transfer.tp_id)&.data
+          end
         end
     end
 
@@ -77,6 +94,10 @@ module Transfers
         handle_sent
       elsif transfer.status.in?(%w[error returned])
         respond_to_bad_statuses
+      elsif transfer.status.in?(%w[cleared])
+        handle_check_clearance
+      elsif transfer.status.in?(%w[expired stop_payment dishonored])
+        handle_check_refund
       end
     end
 
@@ -91,6 +112,19 @@ module Transfers
         Responders::Errored.new(xfer: transfer).process
       elsif transfer.status == 'returned' && previous_status != 'returned'
         Responders::Returned.new(xfer: transfer).process
+      end
+    end
+
+    def handle_check_clearance
+      if transfer.status == 'cleared' && previous_status != 'cleared'
+        Responders::Cleared.new(xfer: transfer).process
+      end
+    end
+
+    def handle_check_refund
+      if transfer.status.in?(%w[expired stop_payment dishonored]) &&
+           !previous_status.in?(%w[expired stop_payment dishonored])
+        Responders::Refunded.new(xfer: transfer).process
       end
     end
 

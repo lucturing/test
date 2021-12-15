@@ -1,7 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Transfers::Creator do
-  let(:account) { create(:account, :with_limits) }
+  let(:account) do
+    create(:account, :with_limits, last_current_balance: account_balance)
+  end
   let(:user) { account.users.first }
   let(:to) { create(:goal, account: account, creator: user) }
   let(:counterparty) { create(:counterparty, creator: user) }
@@ -25,18 +27,6 @@ RSpec.describe Transfers::Creator do
     allow(Accounts::BalancePresenter).to receive(:new)
       .with(account: account)
       .and_return(OpenStruct.new(available_checking_balance: account_balance))
-  end
-
-  describe '#notify_slack_if_wire' do
-    it 'creates a slack notification if the queued transfer is a wire' do
-      data.update(provider: 'wire')
-      expect(Mailers::WireMailerJob).to receive(:perform_later).with(
-        transfer_id: a_kind_of(Integer),
-        event: :wire_created
-      )
-      expect(SlackNotifier).to receive(:send).exactly(1).times
-      subject.create
-    end
   end
 
   describe '#new' do
@@ -130,6 +120,53 @@ RSpec.describe Transfers::Creator do
       it 'doesnt move the process on if a different batch has already run today' do
         BatchTracker.create!(
           batch_type: 'sameday_transfers',
+          schedule_date: Date.today
+        )
+        expect(subject.transfer.process_on).to eq Date.parse(data[:process_on])
+      end
+    end
+
+    context 'a check' do
+      let(:counterparty) { create(:counterparty, :check, creator: user) }
+      let(:data) do
+        {
+          from_id: account.id,
+          from_type: account.class.to_s,
+          to_id: counterparty.id,
+          to_type: counterparty.class.to_s,
+          service: 'standard',
+          amount_in_cents: 10_000,
+          process_on: Date.today.iso8601,
+          notes: 'This is for my conscience',
+          process_now: false
+        }
+      end
+
+      it 'parses the process on and keeps it if theres not been a batch today' do
+        expect(subject.transfer.process_on).to eq Date.parse(data[:process_on])
+      end
+
+      it 'moves the process on if todays batch is already run' do
+        BatchTracker.create!(
+          batch_type: 'sameday_transfers',
+          schedule_date: Date.today
+        )
+        expect(subject.transfer.process_on).to eq Date.parse(
+             data[:process_on]
+           ) + 1.day
+      end
+
+      it 'doesnt move the process on if batch is already run & process_now is true' do
+        BatchTracker.create!(
+          batch_type: 'standard_transfers',
+          schedule_date: Date.today
+        )
+        expect(subject.transfer.process_on).to eq Date.parse(data[:process_on])
+      end
+
+      it 'doesnt move the process on if a different batch has already run today' do
+        BatchTracker.create!(
+          batch_type: 'standard_transfers',
           schedule_date: Date.today
         )
         expect(subject.transfer.process_on).to eq Date.parse(data[:process_on])
@@ -291,6 +328,47 @@ RSpec.describe Transfers::Creator do
           expect(obj.disbursements.last.effects.first['to_id']).to eq to.id
           expect(obj.disbursements.last.effects.first['to_type']).to eq to.class
                .to_s
+        end
+      end
+
+      context 'check issue transfers with process now set' do
+        let(:to) { create(:counterparty, :check, creator: user) }
+
+        let(:data) do
+          {
+            from_id: account.id,
+            from_type: account.class.to_s,
+            to_id: to.id,
+            to_type: to.class.to_s,
+            service: 'sameday',
+            amount_in_cents: 300,
+            process_on: Transfers::Processor.next_standard_time.iso8601,
+            process_now: true
+          }
+        end
+
+        it 'processes the transfer' do
+          pr = Transfers::Processor.new(transfer: Transfer.new)
+          expect(pr).to receive(:process)
+          expect(Transfers::Processor).to receive(:new).and_return pr
+          res = subject.create
+          puts subject.errors
+          expect(res.persisted?).to eq true
+        end
+
+        context 'with insufficient funds for the transfer' do
+          let(:account_balance) { 250 }
+
+          it 'does not create the transfer' do
+            expect { subject.create }.to_not change { Transfer.count }
+            expect(subject.errors).to eq [
+                 {
+                   error:
+                     'Available to Spend balance is $2.50, and not enough for this transfer.',
+                   field: 'amount_in_cents'
+                 }
+               ]
+          end
         end
       end
 

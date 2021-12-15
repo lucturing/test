@@ -21,13 +21,20 @@ class LimitRestriction < ApplicationRecord
   ACH_CREDIT_KEY = 'ach_credit'
   ACH_DEBIT_KEY = 'ach_debit'
   BOOK_KEY = 'book'
+  CHECK_ISSUE_KEY = 'check_issue'
   MRDC_KEY = 'mrdc'
   WIRE_KEY = 'wire'
   ZETA_ACH_KEY = 'zeta_ach'
   ZETA_BOOK_KEY = 'zeta_book'
   UNLIMITED_LIMIT_TYPES = [BOOK_KEY, ZETA_ACH_KEY, ZETA_BOOK_KEY]
 
-  LIMITED_LIMIT_TYPES = [ACH_CREDIT_KEY, ACH_DEBIT_KEY, MRDC_KEY, WIRE_KEY]
+  LIMITED_LIMIT_TYPES = [
+    ACH_CREDIT_KEY,
+    ACH_DEBIT_KEY,
+    CHECK_ISSUE_KEY,
+    MRDC_KEY,
+    WIRE_KEY
+  ]
   ALL_LIMIT_TYPES = (LIMITED_LIMIT_TYPES + UNLIMITED_LIMIT_TYPES).uniq
 
   VIRTUAL_CARD_KEY = 'virtual_card'

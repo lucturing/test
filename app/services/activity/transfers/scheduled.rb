@@ -10,6 +10,9 @@ module Activity
       end
 
       def process
+        # Pay Someone transfers have their own alerts
+        return if transfer.context == ::PaySomeone::Query::CONTEXT
+
         return unless transfer && user.push_partner_alerts
         return if user.id == transfer.creator_id || transfer.internal_book?
         adj = transfer.to_type == 'Counterparty' ? 'withdrawal' : 'deposit'

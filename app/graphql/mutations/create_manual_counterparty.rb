@@ -2,17 +2,17 @@ module Mutations
   class CreateManualCounterparty < BaseMutation
     description 'Creates a counterparty from provided ACH data for transfers'
 
-    argument :account_number, String, required: true
+    argument :account_number, String, required: false
     argument :account_type, String, required: false
     argument :context, String, required: false
     argument :email, String, required: false
     argument :name, String, required: true
-    argument :routing_number, String, required: true
+    argument :routing_number, String, required: false
     argument :payment_method,
              Types::Enum::TransferPaymentType,
              required: false,
              description:
-               'Which method will be used to transfer funds to this counterparty (eg: wire, ach)'
+               'Which method will be used to transfer funds to this counterparty (eg: wire, ach, check)'
     argument :bank_address,
              Types::Input::AddressInputType,
              required: false,
@@ -37,13 +37,13 @@ module Mutations
     field :errors, [Types::ErrorType], null: true
 
     def resolve(
-      account_number:,
+      account_number: nil,
       account_type: 'checking',
       context: PaySomeone::Query::CONTEXT,
       email: nil,
       payment_method: 'ach',
       name:,
-      routing_number:,
+      routing_number: nil,
       account_id: nil,
       address: nil,
       bank_address: nil,

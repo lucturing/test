@@ -8,6 +8,7 @@
 #  canceled_at                     :datetime
 #  canceled_by_user                :boolean          default(FALSE)
 #  check_number                    :string
+#  cleared_at                      :datetime
 #  completion_estimate             :date
 #  context                         :string           default("transfer"), not null
 #  counterparty_notified_at        :datetime
@@ -80,8 +81,19 @@ class Transfer < ApplicationRecord
   SERVICES = [DEFAULT_SERVICE, SAMEDAY_SERVICE]
 
   DEFAULT_SEC_CODE = 'web'
-  COMPLETED_STATUSES = %w[canceled sent returned error]
-  FAILED_STATUSES = %w[canceled returned error]
+  ACH_AND_WIRE_COMPLETED_STATUS = %w[canceled sent returned error]
+  CHECK_COMPLETED_STATUSES = %w[
+    canceled
+    cleared
+    dishonored
+    error
+    expired
+    returned
+    sent
+    stop_payment
+  ]
+  COMPLETED_STATUSES = ACH_AND_WIRE_COMPLETED_STATUS | CHECK_COMPLETED_STATUSES
+  FAILED_STATUSES = %w[canceled dishonored error expired returned stop_payment]
 
   attr_accessor :skip_notifications
 
@@ -222,7 +234,7 @@ class Transfer < ApplicationRecord
   end
 
   def editable?
-    !processed_at.present?
+    processed_at.blank? && !status.in?(COMPLETED_STATUSES)
   end
 
   def error_category

@@ -27,6 +27,9 @@ module Activity
       check_deposit_partner_submitted:
         Activity::CheckDeposits::PartnerSubmitted,
       check_deposit_returned_error: Activity::CheckDeposits::ReturnedError,
+      check_payment_cashed: Activity::PaySomeone::CheckIssue::Cleared,
+      check_payment_dishonored: Activity::PaySomeone::CheckIssue::Dishonored,
+      check_payment_expired: Activity::PaySomeone::CheckIssue::Expired,
       counterparty_unlinked: Activity::Counterparties::Unlinked,
       create_first_goal_reminder: Activity::Goals::CreateFirstGoal,
       direct_deposit_reminder: Activity::Accounts::DirectDepositReminder,
