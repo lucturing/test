@@ -111,7 +111,7 @@ class CheckDeposit < ApplicationRecord
   end
 
   def upstream_data
-    vault_client.check_deposit_api.get(id: obj.tp_id).data
+    vault_client.check_deposit_api.get(id: tp_id).data
   end
 
   def deposit

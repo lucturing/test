@@ -1,7 +1,9 @@
 module CheckDeposits
   class Creator
-    attr_reader :front_image,
-                :back_image,
+    attr_reader :front_image_file_name,
+                :back_image_file_name,
+                :front_image_type,
+                :back_image_type,
                 :to_id,
                 :to_type,
                 :amount_in_cents,
@@ -13,8 +15,8 @@ module CheckDeposits
                 :obj
 
     def initialize(
-      front_image:,
-      back_image:,
+      front_image_asset:,
+      back_image_asset:,
       to_id:,
       to_type:,
       amount_in_cents:,
@@ -23,8 +25,11 @@ module CheckDeposits
       os_version:,
       user:
     )
-      @front_image = front_image
-      @back_image = back_image
+      @front_image_file_name =
+        front_image_asset['key'] || front_image_asset[:key]
+      @front_image_type = front_image_asset['type'] || front_image_asset[:type]
+      @back_image_file_name = back_image_asset['key'] || back_image_asset[:key]
+      @back_image_type = back_image_asset['type'] || back_image_asset[:type]
       @to_id = to_id
       @to_type = to_type
       @amount_in_cents = amount_in_cents
@@ -47,7 +52,9 @@ module CheckDeposits
           creator: user,
           os_name: os_name,
           os_version: os_version,
-          account: depository_account
+          account: depository_account,
+          front_image_file_name: front_image_file_name,
+          back_image_file_name: back_image_file_name
         )
     end
 
@@ -120,10 +127,13 @@ module CheckDeposits
       obj.update_completion_estimate
       enroll_in_ht
       notify_partner
-      CheckDeposits::UpdaterJob.perform_later(
-        id: obj.id,
-        retry_until_submitted: true
-      )
+      retries = 0
+      while !obj.reload.tp_status.in?(CheckDeposit::SUBMITTED_STATUSES) &&
+              retries < 5
+        CheckDeposits::UpdaterJob.new.perform(id: obj.id)
+        retries += 1
+        sleep(2)
+      end
     end
 
     def handle_failed_submit
@@ -180,20 +190,18 @@ module CheckDeposits
         end
     end
 
-    def secure_front_uploader
-      @secure_front_uploader ||=
-        SecureFiles::CheckImageUploader.new(file: front_image)
-    end
-
-    def secure_back_uploader
-      @secure_back_uploader ||=
-        SecureFiles::CheckImageUploader.new(file: back_image)
-    end
-
     def treasury_front_upload
       @treasury_front_upload ||=
         depository_account.vault_client.file_api.create(
-          file: front_image,
+          file_binary:
+            SecureFiles::CheckImageUploader
+              .presign_client
+              .get_object(
+                key: front_image_file_name,
+                bucket: ENV['S3_CD_BUCKET']
+              )
+              .body
+              .read,
           content_type: 'image/jpeg'
         )
     end
@@ -201,22 +209,20 @@ module CheckDeposits
     def treasury_back_upload
       @treasury_back_upload ||=
         depository_account.vault_client.file_api.create(
-          file: back_image,
+          file_binary:
+            SecureFiles::CheckImageUploader
+              .presign_client
+              .get_object(
+                key: back_image_file_name,
+                bucket: ENV['S3_CD_BUCKET']
+              )
+              .body
+              .read,
           content_type: 'image/jpeg'
         )
     end
 
     def handle_front_image
-      secure_result = secure_front_uploader.process
-      if !secure_result[:response]
-        @errors << {
-          front_image: 'encountered an error while uploading for secure storage'
-        }
-        return
-      else
-        @obj.front_image_file_name = secure_front_uploader.file_name
-      end
-
       if !treasury_front_upload.data ||
            !treasury_front_upload.data['id'].present?
         @errors << {
@@ -228,16 +234,6 @@ module CheckDeposits
     end
 
     def handle_back_image
-      secure_result = secure_back_uploader.process
-      if !secure_result[:response]
-        @errors << {
-          back_image: 'encountered an error while uploading for secure storage'
-        }
-        return
-      else
-        @obj.back_image_file_name = secure_back_uploader.file_name
-      end
-
       if !treasury_back_upload.data || !treasury_back_upload.data['id'].present?
         @errors << {
           back_image: 'encountered an error while uploading for submission'
