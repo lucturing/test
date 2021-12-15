@@ -69,11 +69,15 @@ RSpec.describe Transfers::Filtered do
         let(:filter) { 'history' }
 
         it 'includes processed or errored transfers' do
-          expect(subject.transfers).to contain_exactly(
-            sent_check,
-            bad_check,
-            cleared_check
-          )
+          expect(subject.transfers).to contain_exactly(bad_check, cleared_check)
+        end
+      end
+
+      context 'pending' do
+        let(:filter) { 'pending' }
+
+        it 'includes sent check transfers with TXes associated' do
+          expect(subject.transfers).to contain_exactly(sent_check)
         end
       end
     end
