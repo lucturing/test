@@ -111,7 +111,7 @@ RSpec.describe Limits::Checker do
             [
               {
                 amount_in_cents:
-                  'Sorry, you do not have a sufficient balance to make this transfer today.'
+                  'Sorry, you do not have a sufficient balance to send this wire transfer today.'
               }
             ]
           )
@@ -155,7 +155,7 @@ RSpec.describe Limits::Checker do
             [
               {
                 amount_in_cents:
-                  'Sorry, you do not have a sufficient balance to make this transfer today.'
+                  'Sorry, you do not have a sufficient balance to send this check today.'
               }
             ]
           )
