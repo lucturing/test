@@ -14,7 +14,7 @@ module Activity
 
         PushNotifications::Creator.new(
           user: user,
-          title: TITLE,
+          title: '⚠️Alert: Negative account balance.',
           body: body,
           event: EVENT,
           meta: meta.merge(grouping: 'overview', team_id: account.team&.id),
@@ -27,13 +27,8 @@ module Activity
         process
       end
 
-      def title
-        '⚠️Alert: Negative account balance.'
-      end
-
       def body
-        "Please transfer #{cents_to_dollars(overdrawn_difference)}
-        into youraccount to bring your account positive. If you need help, message your Concierge."
+        "Please transfer $#{cents_to_dollars(meta['balance'].abs)} into your account to bring your account positive. If you need help, message your Concierge."
       end
     end
   end

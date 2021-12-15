@@ -29,8 +29,22 @@ RSpec.describe Activity::Accounts::OverdrawnReminder do
   end
 
   describe '#process' do
-    before { Timecop.freeze(Date.parse('2021-01-01').beginning_of_day) }
-    after { Timecop.return }
+    it_behaves_like 'an activity that creates a push notification' do
+      let(:title) { '⚠️Alert: Negative account balance.' }
+      let(:body) do
+        'Please transfer $12.00 into your account to bring your account positive. If you need help, message your Concierge.'
+      end
+      let(:meta) do
+        {
+          'id' => account.id,
+          'balance' => -1200,
+          :grouping => 'overview',
+          :team_id => account.team.id
+        }
+      end
+      let(:no_rollup) { true }
+      let(:priority) { 'high' }
+    end
   end
 
   describe '#process_async' do
