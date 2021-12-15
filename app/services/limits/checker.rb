@@ -44,7 +44,7 @@ module Limits
         Velocities::AchDebit
       when 'check_issue'
         Velocities::CheckIssue
-      end.new(account: fake.account)
+      end.new(account: fake.account, from: from)
     end
 
     def validate_check_issue

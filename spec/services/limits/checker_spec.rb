@@ -103,7 +103,7 @@ RSpec.describe Limits::Checker do
         expect(subject.errors).to be_empty
       end
 
-      context 'if the amount exceeds the accounts current balance and process_on is today' do
+      context 'if the amount exceeds the accounts available checking balance and process_on is today' do
         let(:account_balance) { 100 }
 
         it 'returns errors' do
@@ -141,21 +141,28 @@ RSpec.describe Limits::Checker do
     context 'for a check' do
       let(:limit_type) { 'check_issue' }
       let(:to) { create(:counterparty, :check, creator: user) }
-      let(:from) { account }
+      let(:from) { create(:goal, nickname: 'Potato', account: account) }
+      let!(:ledger_item) do
+        create :ledger_item,
+               goal: from,
+               ending_balance_in_cents: account_balance
+      end
 
       it 'does not return errors if the amount will not exceed limit' do
         expect(subject.errors).to be_empty
       end
 
-      context 'if the amount exceeds the accounts current balance and process_on is today' do
-        let(:account_balance) { 100 }
+      context 'if the amount exceeds the accounts available checking balance and process_on is today' do
+        let!(:ledger_item) do
+          create :ledger_item, goal: from, ending_balance_in_cents: 100
+        end
 
         it 'returns errors' do
           expect(subject.errors).to eq(
             [
               {
                 amount_in_cents:
-                  'Available to Spend balance is $1.00, and not enough to send this check today.'
+                  'Potato balance is $1.00, and not enough to send this check today.'
               }
             ]
           )
