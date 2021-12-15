@@ -81,14 +81,12 @@ module Transfers
     end
 
     def pending_transfers
-      ::Transfer
-        .where(
-          creator_id: user_ids,
-          account: account,
-          status: %w[sent],
-          provider: Transfer::CHECK_ISSUE_KEY
-        )
-        .where.not(transaction_appeared_at: nil)
+      ::Transfer.where(
+        creator_id: user_ids,
+        account: account,
+        status: %w[sent],
+        provider: Transfer::CHECK_ISSUE_KEY
+      )
     end
   end
 end
