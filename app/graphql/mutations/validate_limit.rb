@@ -58,7 +58,7 @@ module Mutations
         elsif from_type == 'Account'
           current_user.accounts.find_by(id: from_id)
         elsif from_type == 'Goal'
-          current_user.goals.find_by(id: from_id).account
+          current_user.goals.find_by(id: from_id)
         end
 
       unless from
