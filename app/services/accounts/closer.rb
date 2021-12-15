@@ -20,7 +20,9 @@ module Accounts
         close_requested_at: Time.current,
         possible_close_date: possible_close_date,
         closure_reason: closure_reason,
-        closure_initiated_by: initiated_by
+        closure_initiated_by: initiated_by,
+        account_number_archive: account.account_number,
+        routing_number_archive: account.routing_number
       )
       if account.miser?
         request_closure_from_lcb

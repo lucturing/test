@@ -3,6 +3,7 @@
 # Table name: accounts
 #
 #  id                             :bigint           not null, primary key
+#  account_number_archive         :string
 #  bank_client                    :string           default("miser"), not null
 #  bill_reserve_target_in_cents   :integer          default(0), not null
 #  bill_reserve_window_days       :integer          default(14), not null
@@ -42,6 +43,7 @@
 #  product_code                   :string           default("personal_checking"), not null
 #  risk_score                     :string           default("standard"), not null
 #  risk_score_admin_override      :boolean          default(FALSE), not null
+#  routing_number_archive         :string
 #  status                         :string           not null
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
