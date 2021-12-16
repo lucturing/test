@@ -59,10 +59,9 @@ module CheckDeposits
           from: depository_account,
           limit_type: 'mrdc',
           date: Date.current,
-          amount_in_cents: amount_in_cents
+          amount_in_cents: amount_in_cents,
+          process_now: false
         )
-
-      # binding.pry
 
       if checker.errors.present?
         @errors << { amount_in_cents: checker.errors.first.values.first }

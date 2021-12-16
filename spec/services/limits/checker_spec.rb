@@ -29,11 +29,21 @@ RSpec.describe Limits::Checker do
       from: from,
       to: to,
       amount_in_cents: 1000,
-      limit_type: limit_type
+      limit_type: limit_type,
+      process_now: process_now
     )
   end
 
   let(:account_balance) { 3000 }
+  let(:process_now) { false }
+
+  before do
+    allow_any_instance_of(Accounts::BalancePresenter).to receive(
+      :available_checking_balance
+    ).and_return(account_balance)
+    allow_any_instance_of(Accounts::BalancePresenter).to receive(:balance)
+      .and_return(account_balance)
+  end
 
   describe '#errors' do
     context 'for an ACH debit' do
@@ -98,6 +108,7 @@ RSpec.describe Limits::Checker do
       let(:limit_type) { 'wire' }
       let(:to) { create(:counterparty, :wire, creator: user) }
       let(:from) { account }
+      let(:account_balance) { 10_000 }
 
       it 'does not return errors if the amount will not exceed limit' do
         expect(subject.errors).to be_empty
@@ -153,19 +164,33 @@ RSpec.describe Limits::Checker do
       end
 
       context 'if the amount exceeds the accounts available checking balance and process_on is today' do
+        let(:account_balance) { 100 }
         let!(:ledger_item) do
           create :ledger_item, goal: from, ending_balance_in_cents: 100
         end
 
-        it 'returns errors' do
-          expect(subject.errors).to eq(
-            [
-              {
-                amount_in_cents:
-                  'Potato balance is $1.00, and not enough to send this check today.'
-              }
-            ]
-          )
+        context 'process_now is true' do
+          let(:process_now) { true }
+
+          it 'returns errors' do
+            expect(subject.errors).to eq(
+              [
+                {
+                  amount_in_cents:
+                    'Potato balance is $1.00, and not enough to send this check today.'
+                }
+              ]
+            )
+          end
+        end
+
+        context 'process_now is false and account balance is sufficient' do
+          let(:account_balance) { 100_00 }
+          let(:process_now) { false }
+
+          it 'does not return errors' do
+            expect(subject.errors).to be_empty
+          end
         end
       end
 

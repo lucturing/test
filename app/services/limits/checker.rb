@@ -2,20 +2,28 @@ module Limits
   class Checker
     include ApplicationHelper
 
-    attr_reader :from, :to, :limit_type, :date, :amount_in_cents, :errors
+    attr_reader :from,
+                :to,
+                :limit_type,
+                :date,
+                :amount_in_cents,
+                :errors,
+                :process_now
 
     def initialize(
       from:,
       to: nil,
       limit_type:,
       date: Date.current,
-      amount_in_cents:
+      amount_in_cents:,
+      process_now:
     )
       @from = from
       @to = to
       @limit_type = limit_type
       @amount_in_cents = amount_in_cents
       @date = date
+      @process_now = process_now
       @errors = []
       validate
     end
@@ -44,7 +52,7 @@ module Limits
         Velocities::AchDebit
       when 'check_issue'
         Velocities::CheckIssue
-      end.new(account: fake.account, from: from)
+      end.new(account: fake.account, from: from, process_now: process_now)
     end
 
     def validate_check_issue

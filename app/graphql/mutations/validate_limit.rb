@@ -133,12 +133,14 @@ module Mutations
           limit_type
         end
 
+      transfer_date = date.is_a?(String) ? Date.parse(date) : date
       checker =
         Limits::Checker.new(
           from: from,
           to: to,
           limit_type: real_limit_type,
-          date: date.is_a?(String) ? Date.parse(date) : date,
+          date: transfer_date,
+          process_now: transfer_date <= Date.current,
           amount_in_cents: amount_in_cents
         )
 

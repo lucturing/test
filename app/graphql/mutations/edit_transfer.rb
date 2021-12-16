@@ -52,6 +52,7 @@ module Mutations
               to: xfer.to,
               limit_type: xfer.limit_type,
               date: xfer.process_on,
+              process_now: xfer.process_now,
               amount_in_cents: amount_in_cents
             )
 
