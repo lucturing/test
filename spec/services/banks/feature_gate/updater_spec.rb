@@ -68,10 +68,11 @@ RSpec.describe Banks::FeatureGate::Updater do
         object: bank,
         message: "Feature 'wires' enabled for qualified #{bank.name} accounts",
         data: {
-          'account_ids' => [
-            qualifiable_account.id,
-            other_qualifiable_account.id
-          ]
+          'account_ids' =>
+            a_collection_containing_exactly(
+              qualifiable_account.id,
+              other_qualifiable_account.id
+            )
         }
       )
     end
