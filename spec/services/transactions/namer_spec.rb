@@ -105,8 +105,8 @@ RSpec.describe Transactions::Namer do
           described_class.name_from_transfer(
             direction: :incoming,
             amount_in_cents: 1000,
-            from: check_cp,
-            to: account,
+            from: account,
+            to: check_cp,
             status: 'expired'
           )
         ).to eq 'Expired check — Your Mom'
@@ -117,8 +117,8 @@ RSpec.describe Transactions::Namer do
           described_class.name_from_transfer(
             direction: :incoming,
             amount_in_cents: 1000,
-            from: check_cp,
-            to: account,
+            from: account,
+            to: check_cp,
             status: 'dishonored'
           )
         ).to eq 'Dishonored check — Your Mom'

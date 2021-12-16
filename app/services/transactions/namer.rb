@@ -21,11 +21,11 @@ module Transactions
           if for_check?([from, to])
             case status
             when 'expired'
-              "Expired check — #{from.nickname}"
+              "Expired check — #{to.nickname}"
             when 'dishonored'
-              "Dishonored check — #{from.nickname}"
+              "Dishonored check — #{to.nickname}"
             else
-              "Refunded check — #{from.nickname}"
+              "Refunded check — #{to.nickname}"
             end
           else
             "added funds to #{to.nickname}"
