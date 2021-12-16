@@ -18,6 +18,15 @@ RSpec.describe Transfers::Filtered do
     end
 
     context 'with a variety of paysomeone and other transfers' do
+      let!(:scheduled_check) do
+        create :transfer,
+               :check,
+               :paysomeone,
+               creator: user,
+               account: account,
+               process_on: 2.days.from_now,
+               status: 'hold'
+      end
       let!(:unsent_check) do
         create :transfer,
                :check,
@@ -26,6 +35,16 @@ RSpec.describe Transfers::Filtered do
                account: account,
                status: 'pending'
       end
+
+      let!(:sent_but_pending_tx_check) do
+        create :transfer,
+               :check,
+               :paysomeone,
+               creator: user,
+               account: account,
+               status: 'sent'
+      end
+
       let!(:sent_check) do
         create :transfer,
                :paysomeone,
@@ -61,7 +80,10 @@ RSpec.describe Transfers::Filtered do
 
       context 'upcoming' do
         it 'includes unprocessed' do
-          expect(subject.transfers).to contain_exactly(unsent_check)
+          expect(subject.transfers).to contain_exactly(
+            scheduled_check,
+            unsent_check
+          )
         end
       end
 
@@ -77,7 +99,10 @@ RSpec.describe Transfers::Filtered do
         let(:filter) { 'pending' }
 
         it 'includes sent check transfers with TXes associated' do
-          expect(subject.transfers).to contain_exactly(sent_check)
+          expect(subject.transfers).to contain_exactly(
+            sent_check,
+            sent_but_pending_tx_check
+          )
         end
       end
     end

@@ -72,6 +72,14 @@ class PossibleTran < ApplicationRecord
     account.users.first
   end
 
+  def credit?
+    !debit?
+  end
+
+  def debit?
+    amount_in_cents < 0
+  end
+
   def ensure_category
     return if category_id
     default_category =

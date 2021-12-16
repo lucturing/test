@@ -37,9 +37,16 @@ module Transactions
         name == ::InternalAdjustment::INTEREST_TX_NAME
       end
 
+      def is_check_issue?
+        transfer.check?
+      end
+
       def usable_category
         return tx.category if tx.category_editor_id
-        if is_interest?
+        if is_check_issue?
+          tx.account.users.first.categories.find_by(name: 'other expense') ||
+            category
+        elsif is_interest?
           tx.account.users.first.categories.find_by(name: 'other income') ||
             category
         else
@@ -51,7 +58,7 @@ module Transactions
         if transfer.root_adjustment
           transfer.root_adjustment.derived_transaction_name
         else
-          transfer.derived_transaction_name
+          transfer.derived_transaction_name(credit: tx.credit?)
         end
       end
 
@@ -67,7 +74,8 @@ module Transactions
 
         str += " #{recurring_transfer_frequency}" if transfer.recurring_transfer
 
-        str += " transfer from #{from_name} to #{to_name}"
+        str +=
+          " #{transfer.check? ? 'check' : 'transfer'} from #{from_name} to #{to_name}"
         str
       end
 
