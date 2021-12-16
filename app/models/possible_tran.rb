@@ -81,6 +81,10 @@ class PossibleTran < ApplicationRecord
 
   ##### MAINTAIN PARITY WITH Types::TransactionType #####
 
+  def interest
+    false
+  end
+
   def category_name
     category&.name
   end
