@@ -4,6 +4,7 @@ RSpec.describe Transactions::Namer do
   let(:account) { create(:account) }
   let(:goal) { build(:goal, nickname: 'Mattress Fund') }
   let(:cp) { build(:counterparty, name: 'Bank of Kev') }
+  let(:check_cp) { build(:counterparty, :check, name: 'Your Mom') }
 
   describe '.name_from_transfer' do
     context 'from a counterparty' do
@@ -86,6 +87,41 @@ RSpec.describe Transactions::Namer do
             to: account
           )
         ).to eq 'moved $10.00 to Zeta'
+      end
+
+      it 'returns the expected name for account to check counterparty' do
+        expect(
+          described_class.name_from_transfer(
+            direction: :outgoing,
+            amount_in_cents: 1000,
+            from: account,
+            to: check_cp
+          )
+        ).to eq 'sent check to Your Mom'
+      end
+
+      it 'returns the expected name for expired check counterparty to account' do
+        expect(
+          described_class.name_from_transfer(
+            direction: :incoming,
+            amount_in_cents: 1000,
+            from: check_cp,
+            to: account,
+            status: 'expired'
+          )
+        ).to eq 'Expired check — Your Mom'
+      end
+
+      it 'returns the expected name for dishonored check counterparty to account' do
+        expect(
+          described_class.name_from_transfer(
+            direction: :incoming,
+            amount_in_cents: 1000,
+            from: check_cp,
+            to: account,
+            status: 'dishonored'
+          )
+        ).to eq 'Dishonored check — Your Mom'
       end
     end
   end

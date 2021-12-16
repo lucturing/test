@@ -51,7 +51,7 @@ module Transactions
         if transfer.root_adjustment
           transfer.root_adjustment.derived_transaction_name
         else
-          transfer.derived_transaction_name
+          transfer.derived_transaction_name(credit: tx.credit?)
         end
       end
 
