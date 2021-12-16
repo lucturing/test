@@ -189,7 +189,12 @@ RSpec.describe Transactions::Processors::Transfer do
           name: 'Larry Landlord'
         )
         tx.update(amount_in_cents: 10_000)
-        xfer.update(context: 'paysomeone', status: 'expired')
+        xfer.update(
+          context: 'paysomeone',
+          status: 'expired',
+          from: account,
+          to: counterparty
+        )
         expect(subject.name).to eq 'Expired check — Larry Landlord'
       end
 
@@ -201,7 +206,12 @@ RSpec.describe Transactions::Processors::Transfer do
           name: 'Larry Landlord'
         )
         tx.update(amount_in_cents: 10_000)
-        xfer.update(context: 'paysomeone', status: 'dishonored')
+        xfer.update(
+          context: 'paysomeone',
+          status: 'dishonored',
+          from: account,
+          to: counterparty
+        )
         expect(subject.name).to eq 'Dishonored check — Larry Landlord'
       end
     end

@@ -4,7 +4,7 @@ module Limits
       NSF = { amount_in_cents: 'NSF' }
       attr_reader :account, :errors, :velocities, :from, :process_now
 
-      def initialize(account:, process_now:, from: nil)
+      def initialize(account:, process_now: false, from: nil)
         @account = account
         @process_now = process_now
         @from = from || account
