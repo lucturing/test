@@ -43,7 +43,10 @@ module Transactions
 
       def usable_category
         return tx.category if tx.category_editor_id
-        if is_interest? || is_check_issue?
+        if is_check_issue?
+          tx.account.users.first.categories.find_by(name: 'other expense') ||
+            category
+        elsif is_interest?
           tx.account.users.first.categories.find_by(name: 'other income') ||
             category
         else
