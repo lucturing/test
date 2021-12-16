@@ -4,7 +4,9 @@ module Mailers
 
     def perform
       Account
-        .where(last_current_balance < 0, status: 'open')
+        .not_demo
+        .not_closed
+        .where(last_current_balance < 0)
         .includes(:balance_snapshots)
         .map do |account|
           if account
@@ -16,7 +18,7 @@ module Mailers
                  14.days.ago.beginning_of_day
                )
                .exists?
-            account.useres.map do |user|
+            account.users.map do |user|
               unless ActivityEvent.where(
                        user: user,
                        event: 'overdrawn_reminder'

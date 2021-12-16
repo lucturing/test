@@ -2,6 +2,17 @@ require 'rails_helper'
 
 RSpec.describe Mailers::OverdrawnReminderMailerJob, type: :job do
   include ActiveJob::TestHelper
+  let!(:user) { create :user, :with_partner, :with_account }
+  let(:account) { user.accounts.first }
+
+  let(:snapshot) do
+    create(
+      :balance_snapshot,
+      obj: account,
+      recorded_at: 3.days.ago.beginning_of_day,
+      available_balance: -100
+    )
+  end
 
   let(:perform) { described_class.new.perform }
 
