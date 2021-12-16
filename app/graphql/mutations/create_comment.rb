@@ -242,12 +242,13 @@ module Mutations
             end
           else
             begin
-              SlackNotifier.send(
-                "New Message - https://jarvis.askzeta.com/support-session?id=#{
-                  convo.id
-                }",
-                eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
-              )
+              # disabled
+              # SlackNotifier.send(
+              #   "New Message - https://jarvis.askzeta.com/support-session?id=#{
+              #     convo.id
+              #   }",
+              #   eng: ENV.fetch('SERVER_ENV', 'development') != 'production'
+              # )
             rescue Exception => e
               # let this always fall through - dont stop comment creation in case slack is down,
               # it times out, or anything.

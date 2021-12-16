@@ -51,7 +51,7 @@ module Canary
             msg.gsub!(to_remove, "\n")
           end
 
-          Escalations::Slack.notify(msg, channel: :cx)
+          Escalations::Slack.notify(msg, channel: :eng)
           ErrorLog.create(
             data: {
               ids: failed.pluck(:id)

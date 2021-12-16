@@ -30,7 +30,8 @@ module PushNotifications
           handle_engineering_escalation(status)
           handle_analytics(status)
         else
-          PushNotifications::ReceiptCheckJob.set(wait_until: 5.minutes.from_now)
+          PushNotifications::ReceiptCheckJob
+            .set(wait_until: 5.minutes.from_now)
             .perform_later(id: log.id)
         end
       end
@@ -49,7 +50,8 @@ module PushNotifications
     def handle_engineering_escalation(status)
       return unless status == INVALID_CREDENTIALS_STATUS
       SlackNotifier.send(
-        'Push Notifications raising INVALID CREDENTIALS - rebuild the mobile apps'
+        'Push Notifications raising INVALID CREDENTIALS - rebuild the mobile apps',
+        eng: true
       )
     end
 
@@ -63,7 +65,9 @@ module PushNotifications
         user_id: log.push_rollup.user.id,
         reportable_identity_id: log.push_rollup.user.reportable_identity&.id,
         name: 'push-notification-received',
-        data: { type: log.push_rollup.event },
+        data: {
+          type: log.push_rollup.event
+        },
         target: 'mixpanel',
         source: 'ignore'
       )

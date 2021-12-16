@@ -70,7 +70,7 @@ module Transfers
         sum = base.where(limit_type: limit_type).sum(:amount_in_cents)
         Canary::Escalations::Slack.notify(
           "#{batch_type.split('_').map(&:capitalize).join(' ')} - #{limit_type} - Sum to process: #{cents_to_dollars_string(sum)}",
-          channel: :cx
+          channel: :eng
         )
       end
 
