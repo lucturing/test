@@ -37,9 +37,13 @@ module Transactions
         name == ::InternalAdjustment::INTEREST_TX_NAME
       end
 
+      def is_check_issue?
+        transfer.check?
+      end
+
       def usable_category
         return tx.category if tx.category_editor_id
-        if is_interest?
+        if is_interest? || is_check_issue?
           tx.account.users.first.categories.find_by(name: 'other income') ||
             category
         else
