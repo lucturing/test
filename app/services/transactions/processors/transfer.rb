@@ -28,13 +28,18 @@ module Transactions
           original_name: tx.name,
           description: description,
           original_description: tx.description,
-          recurring_transfer_frequency: recurring_transfer_frequency
+          recurring_transfer_frequency: recurring_transfer_frequency,
+          interest: is_interest?
         )
+      end
+
+      def is_interest?
+        name == ::InternalAdjustment::INTEREST_TX_NAME
       end
 
       def usable_category
         return tx.category if tx.category_editor_id
-        if tx.is_zeta_interest?
+        if is_interest?
           tx.account.users.first.categories.find_by(name: 'other income') ||
             category
         else

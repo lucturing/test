@@ -111,7 +111,7 @@ RSpec.describe Transactions::Processors::Transfer do
     end
 
     it 'updates the name and description' do
-      expect(subject).to receive(:name).and_return 'Hi'
+      expect(subject).to receive(:name).at_least(1).times.and_return 'Hi'
       expect(subject).to receive(:description).and_return 'Kev'
       subject.process
       expect(tx.name).to eq 'Hi'
