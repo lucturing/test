@@ -74,7 +74,8 @@ module Transactions
 
         str += " #{recurring_transfer_frequency}" if transfer.recurring_transfer
 
-        str += " transfer from #{from_name} to #{to_name}"
+        str +=
+          " #{transfer.check? ? 'check' : 'transfer'} from #{from_name} to #{to_name}"
         str
       end
 
