@@ -80,6 +80,8 @@ class Admin::MailController < AdminController
         AccountMailer.locked(user: user)
       elsif params[:t] == 'account_unlocked'
         AccountMailer.unlocked(user: user)
+      elsif params[:t] == 'overdrawn_reminder'
+        AccountMailer.overdrawn_reminder(user: user)
       elsif params[:t] == 'doc_request'
         DocumentationRequestMailer.application_manual_review(
           user:
@@ -97,7 +99,6 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'use_card_reminder'
         CardMailer.use_card_reminder(user: user)
-      elsif params[:t] == 'card_sent'
         CardMailer.sent(user: user)
       elsif params[:t] == 'sent_reminder'
         CardMailer.sent_reminder(user: user)
