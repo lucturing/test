@@ -133,6 +133,10 @@ class PossibleTran < ApplicationRecord
     name
   end
 
+  def interest
+    false
+  end
+
   def source_type
     if transfer_id
       'Transfer'

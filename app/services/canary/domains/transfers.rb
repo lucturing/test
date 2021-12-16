@@ -4,7 +4,7 @@ module Canary
       def send_batch_notification
         Escalations::Slack.notify(
           "#{args.service.capitalize} #{args.provider} transfers processed:\n#{args.count}",
-          channel: :cx
+          channel: :eng
         )
       end
 

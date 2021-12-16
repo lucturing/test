@@ -34,6 +34,9 @@ describe Mutations::Admin::MarkAccountPendingClosure do
     allow_any_instance_of(::Account).to receive(
       :account_number
     ).and_return '01234'
+    allow_any_instance_of(::Account).to receive(
+      :routing_number
+    ).and_return '01234'
   end
 
   context 'admin is not signed in' do
