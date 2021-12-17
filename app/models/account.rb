@@ -150,6 +150,11 @@ class Account < ApplicationRecord
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
+  scope :needs_funding,
+        -> {
+          open.where(initially_funded_at: nil, first_transfer_scheduled_at: nil)
+        }
+
   ###############
   #### SETUP ####
   ###############
