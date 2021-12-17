@@ -140,7 +140,7 @@ module Accounts
 
       names = account.users.map(&:full_name).to_sentence
       emails = account.users.map(&:email).to_sentence
-      subject = "#{names} | Account Close Request"
+      subject = "#{names} | Account Close Request | Zeta ID ##{conversation_id}"
 
       body =
         "Request: Zero Balance Account Closure
