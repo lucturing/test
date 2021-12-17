@@ -13,8 +13,7 @@ RSpec.describe Activity::Accounts::LowBalanceUpdate do
       event: 'low_balance_update',
       meta: {
         id: account.id,
-        balance: -120,
-        id: account.id
+        balance: -120
       }
     )
   end

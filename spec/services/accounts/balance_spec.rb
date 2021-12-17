@@ -12,6 +12,10 @@ RSpec.describe Accounts::Balance do
   end
 
   describe '#update_snapshot' do
+    let(:balance_data) do
+      OpenStruct.new(current_balance: '100.00', available_balance: '99.00')
+    end
+
     before do
       allow(HiddenTemple::Client).to receive(:online?).and_return true
       allow_any_instance_of(HiddenTemple::Account).to receive(
@@ -19,11 +23,12 @@ RSpec.describe Accounts::Balance do
       ).and_return balance_data
     end
 
-    context 'with a positive balance' do
-      let(:balance_data) do
-        OpenStruct.new(current_balance: '100.00', available_balance: '99.00')
-      end
+    it 'triggers te updating of overdraft days' do
+      expect(account).to receive(:update_consecutive_overdraft_days)
+      subject.update_snapshot
+    end
 
+    context 'with a positive balance' do
       it 'updates the account snapshot fields' do
         expect(account.last_available_balance).to eq 0
         expect(account.last_current_balance).to eq 0

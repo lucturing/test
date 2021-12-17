@@ -16,6 +16,7 @@
 #  closer_type                    :string
 #  closure_initiated_by           :string
 #  closure_reason                 :string
+#  consecutive_overdraft_days     :integer          default(0), not null
 #  demo                           :boolean          default(FALSE), not null
 #  enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at           :datetime
@@ -61,20 +62,21 @@
 #
 # Indexes
 #
-#  index_accounts_on_account_application_id  (account_application_id)
-#  index_accounts_on_bank_id                 (bank_id)
-#  index_accounts_on_cards_issued_at         (cards_issued_at)
-#  index_accounts_on_close_requested_at      (close_requested_at)
-#  index_accounts_on_closed_at               (closed_at)
-#  index_accounts_on_closed_for_fraud        (closed_for_fraud)
-#  index_accounts_on_demo                    (demo)
-#  index_accounts_on_first_debited_at        (first_debited_at)
-#  index_accounts_on_first_transaction_at    (first_transaction_at)
-#  index_accounts_on_last_updated_at         (last_updated_at)
-#  index_accounts_on_lock_type               (lock_type)
-#  index_accounts_on_risk_score              (risk_score)
-#  index_accounts_on_tp_id                   (tp_id) UNIQUE
-#  index_accounts_on_zeta_locked_at          (zeta_locked_at)
+#  index_accounts_on_account_application_id      (account_application_id)
+#  index_accounts_on_bank_id                     (bank_id)
+#  index_accounts_on_cards_issued_at             (cards_issued_at)
+#  index_accounts_on_close_requested_at          (close_requested_at)
+#  index_accounts_on_closed_at                   (closed_at)
+#  index_accounts_on_closed_for_fraud            (closed_for_fraud)
+#  index_accounts_on_consecutive_overdraft_days  (consecutive_overdraft_days)
+#  index_accounts_on_demo                        (demo)
+#  index_accounts_on_first_debited_at            (first_debited_at)
+#  index_accounts_on_first_transaction_at        (first_transaction_at)
+#  index_accounts_on_last_updated_at             (last_updated_at)
+#  index_accounts_on_lock_type                   (lock_type)
+#  index_accounts_on_risk_score                  (risk_score)
+#  index_accounts_on_tp_id                       (tp_id) UNIQUE
+#  index_accounts_on_zeta_locked_at              (zeta_locked_at)
 #
 
 require 'rails_helper'
@@ -339,6 +341,55 @@ RSpec.describe Account, type: :model do
         account.issue_virtual_cards
         expect(account.virtual_cards_issued_at).to_not eq nil
       end
+    end
+  end
+
+  describe '#update_consecutive_overdraft_days' do
+    let!(:account) { create(:account, last_current_balance: -100) }
+
+    it 'should update to 0 if there are no snapshots' do
+      expect { account.update_consecutive_overdraft_days }.to_not change(
+                      account,
+                      :consecutive_overdraft_days
+                    )
+    end
+
+    it 'should update to 1 if under the correct environment' do
+      create(:balance_snapshot, obj: account, current_balance: -100)
+      expect { account.update_consecutive_overdraft_days }.to change(
+        account,
+        :consecutive_overdraft_days
+      ).to(1)
+    end
+
+    it 'should update to 3 if under the correct environment' do
+      create(:balance_snapshot, obj: account, current_balance: -100)
+      create(
+        :balance_snapshot,
+        obj: account,
+        current_balance: -100,
+        recorded_at: 1.days.ago
+      )
+      create(
+        :balance_snapshot,
+        obj: account,
+        current_balance: -100,
+        recorded_at: 2.days.ago
+      )
+
+      expect { account.update_consecutive_overdraft_days }.to change(
+        account,
+        :consecutive_overdraft_days
+      ).to(3)
+    end
+
+    it 'should update to 0 if balance resets' do
+      account.update(last_current_balance: 1, consecutive_overdraft_days: 1)
+      create(:balance_snapshot, obj: account, current_balance: -100)
+      expect { account.update_consecutive_overdraft_days }.to change(
+        account,
+        :consecutive_overdraft_days
+      ).to(0)
     end
   end
 end

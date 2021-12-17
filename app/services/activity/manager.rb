@@ -62,6 +62,7 @@ module Activity
       new_admin_comment: Activity::Conversations::NewAdminComment,
       new_scheduled_transfer: Activity::Transfers::Scheduled,
       new_transaction: Activity::Transactions::NewTransaction,
+      overdrawn_reminder: Activity::Accounts::OverdrawnReminder,
       partner_deposit_error: Activity::CheckDeposits::PartnerDepositError,
       partner_deposit_returned: Activity::CheckDeposits::PartnerDepositReturned,
       partner_claimed: Activity::Users::PartnerClaimed,
