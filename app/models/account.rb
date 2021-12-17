@@ -15,6 +15,7 @@
 #  closer_type                    :string
 #  closure_initiated_by           :string
 #  closure_reason                 :string
+#  consecutive_overdraft_days     :integer          default(0), not null
 #  demo                           :boolean          default(FALSE), not null
 #  enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at           :datetime
@@ -59,20 +60,21 @@
 #
 # Indexes
 #
-#  index_accounts_on_account_application_id  (account_application_id)
-#  index_accounts_on_bank_id                 (bank_id)
-#  index_accounts_on_cards_issued_at         (cards_issued_at)
-#  index_accounts_on_close_requested_at      (close_requested_at)
-#  index_accounts_on_closed_at               (closed_at)
-#  index_accounts_on_closed_for_fraud        (closed_for_fraud)
-#  index_accounts_on_demo                    (demo)
-#  index_accounts_on_first_debited_at        (first_debited_at)
-#  index_accounts_on_first_transaction_at    (first_transaction_at)
-#  index_accounts_on_last_updated_at         (last_updated_at)
-#  index_accounts_on_lock_type               (lock_type)
-#  index_accounts_on_risk_score              (risk_score)
-#  index_accounts_on_tp_id                   (tp_id) UNIQUE
-#  index_accounts_on_zeta_locked_at          (zeta_locked_at)
+#  index_accounts_on_account_application_id      (account_application_id)
+#  index_accounts_on_bank_id                     (bank_id)
+#  index_accounts_on_cards_issued_at             (cards_issued_at)
+#  index_accounts_on_close_requested_at          (close_requested_at)
+#  index_accounts_on_closed_at                   (closed_at)
+#  index_accounts_on_closed_for_fraud            (closed_for_fraud)
+#  index_accounts_on_consecutive_overdraft_days  (consecutive_overdraft_days)
+#  index_accounts_on_demo                        (demo)
+#  index_accounts_on_first_debited_at            (first_debited_at)
+#  index_accounts_on_first_transaction_at        (first_transaction_at)
+#  index_accounts_on_last_updated_at             (last_updated_at)
+#  index_accounts_on_lock_type                   (lock_type)
+#  index_accounts_on_risk_score                  (risk_score)
+#  index_accounts_on_tp_id                       (tp_id) UNIQUE
+#  index_accounts_on_zeta_locked_at              (zeta_locked_at)
 #
 
 class Account < ApplicationRecord
@@ -594,5 +596,18 @@ class Account < ApplicationRecord
 
   def eligible_for_adjustment?
     !miser? && !closed? && !pending_close?
+  end
+
+  def update_consecutive_overdraft_days
+    return update(consecutive_overdraft_days: 0) if last_current_balance >= 0
+    i = 0
+    snapshots = balance_snapshots.order(recorded_at: :desc)
+    bs = snapshots[i]
+    while bs && bs.current_balance < 0
+      i += 1
+      bs = snapshots[i]
+    end
+
+    update(consecutive_overdraft_days: i)
   end
 end

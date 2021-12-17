@@ -38,6 +38,7 @@
 #  batch_tracker_id                :integer
 #  creator_id                      :integer          not null
 #  from_id                         :integer          not null
+#  original_object_id              :integer
 #  recurring_transfer_id           :integer
 #  root_adjustment_id              :integer
 #  source_id                       :integer
