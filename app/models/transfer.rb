@@ -38,7 +38,6 @@
 #  batch_tracker_id                :integer
 #  creator_id                      :integer          not null
 #  from_id                         :integer          not null
-#  original_object_id              :integer
 #  recurring_transfer_id           :integer
 #  root_adjustment_id              :integer
 #  source_id                       :integer
@@ -198,12 +197,22 @@ class Transfer < ApplicationRecord
     self
   end
 
-  def derived_transaction_name
+  def derived_transaction_name(credit: nil)
     Transactions::Namer.name_from_transfer(
       to: to,
       from: from,
-      direction: transaction_naming_direction,
-      amount_in_cents: amount_in_cents
+      direction:
+        if credit.nil?
+          transaction_naming_direction
+        else
+          if credit
+            Transactions::Namer::DIRECTIONS[:incoming]
+          else
+            Transactions::Namer::DIRECTIONS[:outgoing]
+          end
+        end,
+      amount_in_cents: amount_in_cents,
+      status: status
     )
   end
 

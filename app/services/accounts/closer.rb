@@ -20,7 +20,9 @@ module Accounts
         close_requested_at: Time.current,
         possible_close_date: possible_close_date,
         closure_reason: closure_reason,
-        closure_initiated_by: initiated_by
+        closure_initiated_by: initiated_by,
+        account_number_archive: account.account_number,
+        routing_number_archive: account.routing_number
       )
       if account.miser?
         request_closure_from_lcb
@@ -142,7 +144,7 @@ module Accounts
 
       names = account.users.map(&:full_name).to_sentence
       emails = account.users.map(&:email).to_sentence
-      subject = "#{names} | Account Close Request"
+      subject = "#{names} | Account Close Request | Zeta ID ##{conversation_id}"
 
       body =
         "Request: Zero Balance Account Closure

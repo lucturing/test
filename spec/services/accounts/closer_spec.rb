@@ -96,6 +96,15 @@ RSpec.describe Accounts::Closer do
   end
 
   describe '#mark_pending_closure' do
+    before do
+      allow_any_instance_of(::Account).to receive(
+        :account_number
+      ).and_return '01234'
+      allow_any_instance_of(::Account).to receive(
+        :routing_number
+      ).and_return '56789'
+    end
+
     it 'requires a closure reason' do
       expect { subject.mark_pending_closure }.to raise_error ArgumentError
       expect { mark_pending_closure.to_not raise_error }

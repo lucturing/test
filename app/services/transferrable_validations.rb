@@ -116,7 +116,8 @@ module TransferrableValidations
           to: @obj.to,
           limit_type: @obj.limit_type,
           amount_in_cents: @obj.amount_in_cents,
-          date: checkable_date
+          date: checkable_date,
+          process_now: @obj.respond_to?(:process_now) ? @obj.process_now : false
         )
 
       # NSF is handled below, ignoring here

@@ -24,7 +24,7 @@ module Canary
               unless cp.reload.tp_id
                 Escalations::Slack.notify(
                   "Counterparty ##{cp.id} Verification Stalled.",
-                  channel: :canary
+                  channel: :eng
                 )
                 ErrorLog.create(
                   data: {

@@ -8,10 +8,9 @@ module Accounts
       end
 
       def qualified?
-        unless account.users.any? { |u| u.features.include?('mail_a_check_v2') }
-          return
-        end
-        account.bank.has_feature?(:check_issue)
+        return false
+        # TODO: Manual enablement only for now.
+        # account.bank.has_feature?(:check_issue)
       end
     end
   end

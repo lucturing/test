@@ -1,22 +1,29 @@
 module Limits
   class Checker
-    NSF_COPY =
-      'Sorry, you do not have a sufficient balance to make this transfer today.'
+    include ApplicationHelper
 
-    attr_reader :from, :to, :limit_type, :date, :amount_in_cents, :errors
+    attr_reader :from,
+                :to,
+                :limit_type,
+                :date,
+                :amount_in_cents,
+                :errors,
+                :process_now
 
     def initialize(
       from:,
       to: nil,
       limit_type:,
       date: Date.current,
-      amount_in_cents:
+      amount_in_cents:,
+      process_now:
     )
       @from = from
       @to = to
       @limit_type = limit_type
       @amount_in_cents = amount_in_cents
       @date = date
+      @process_now = process_now
       @errors = []
       validate
     end
@@ -30,7 +37,7 @@ module Limits
     end
 
     def insufficient_funds?
-      errors.include?({ amount_in_cents: NSF_COPY })
+      errors.include?({ amount_in_cents: nsf_copy })
     end
 
     def velocity_obj
@@ -45,7 +52,7 @@ module Limits
         Velocities::AchDebit
       when 'check_issue'
         Velocities::CheckIssue
-      end.new(account: fake.account)
+      end.new(account: fake.account, from: from, process_now: process_now)
     end
 
     def validate_check_issue
@@ -55,7 +62,7 @@ module Limits
           process_on: fake.process_on
         )
       if issues.include?(velocity_obj.class::NSF)
-        @errors << { amount_in_cents: NSF_COPY }
+        @errors << { amount_in_cents: nsf_copy }
       elsif issues.present?
         @errors << {
           amount_in_cents:
@@ -71,7 +78,7 @@ module Limits
           process_on: fake.process_on
         )
       if issues.include?(velocity_obj.class::NSF)
-        @errors << { amount_in_cents: NSF_COPY }
+        @errors << { amount_in_cents: nsf_copy }
       elsif issues.present?
         @errors << {
           amount_in_cents:
@@ -124,6 +131,25 @@ module Limits
 
     private
 
+    def nsf_copy
+      "#{from.nickname} balance is #{
+        cents_to_dollars_string(available_from_balance)
+      }, and not enough to send this #{payment_method} today."
+    end
+
+    def payment_method
+      case fake.provider
+      when Transfer::CHECK_ISSUE_KEY
+        'check'
+      when Transfer::ACH_KEY
+        'ACH transfer'
+      when Transfer::WIRE_KEY
+        'wire transfer'
+      else
+        'transfer'
+      end
+    end
+
     def fake
       @fake ||=
         if limit_type.in?(%w[check_issue ach_credit ach_debit wire])
@@ -149,6 +175,18 @@ module Limits
 
     def nice_date
       @nice_date ||= date.strftime('%m/%d/%Y')
+    end
+
+    def available_from_balance
+      @available_from_balance ||=
+        if from.is_a?(Account)
+          Accounts::BalancePresenter.new(account: from)
+            .available_checking_balance
+        elsif from.is_a?(Subaccount)
+          from.balance_in_cents
+        else
+          0
+        end
     end
   end
 end

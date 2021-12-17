@@ -58,7 +58,7 @@ module Mutations
         elsif from_type == 'Account'
           current_user.accounts.find_by(id: from_id)
         elsif from_type == 'Goal'
-          current_user.goals.find_by(id: from_id).account
+          current_user.goals.find_by(id: from_id)
         end
 
       unless from
@@ -133,12 +133,14 @@ module Mutations
           limit_type
         end
 
+      transfer_date = date.is_a?(String) ? Date.parse(date) : date
       checker =
         Limits::Checker.new(
           from: from,
           to: to,
           limit_type: real_limit_type,
-          date: date.is_a?(String) ? Date.parse(date) : date,
+          date: transfer_date,
+          process_now: transfer_date <= Date.current,
           amount_in_cents: amount_in_cents
         )
 
