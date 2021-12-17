@@ -6,29 +6,39 @@ module Mailers
       Account
         .not_demo
         .not_closed
-        .where(last_current_balance < 0)
+        .where('last_current_balance < 0')
         .includes(:balance_snapshots)
         .map do |account|
-          if account
-               .balance_snapshots
-               .where('current_balance < 0')
-               .where(
-                 'recorded_at >= ?',
-                 3.days.ago.beginning_of_day || 'recorded_at >=?',
-                 14.days.ago.beginning_of_day
-               )
-               .exists?
+          if overdrawn_for_days(account, 3)
             account.users.map do |user|
-              unless ActivityEvent.where(
-                       user: user,
-                       event: 'overdrawn_reminder'
-                     ).count < 2
-                next
-                OverdrawnReminder(user: user).deliver
-              end
+              AccountMailer.overdrawn_reminder(user: user).deliver
             end
+          end
+
+          if overdrawn_for_days(account, 14)
+            account.users.map do |user|
+              AccountMailer.overdrawn_reminder(user: user).deliver
+            end
+          end
+        end
+    end
+
+    def overdrawn_for_days(account, days)
+      days_to_check = days + 1
+
+      snapshots =
+        account.balance_snapshots.order(created_at: :desc).first(days_to_check)
+
+      return unless snapshots.count == days_to_check
+
+      snapshots
+        .map
+        .with_index
+        .all? do |snapshot, i|
+          if i == days
+            snapshot.current_balance > 0
           else
-            next
+            snapshot.current_balance < 0
           end
         end
     end
