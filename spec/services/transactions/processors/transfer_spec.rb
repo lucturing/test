@@ -38,6 +38,16 @@ RSpec.describe Transactions::Processors::Transfer do
       recurring_transfer_id: recurring_xfer.id
     )
   end
+  let(:check_xfer) do
+    create(
+      :transfer,
+      to: check_cp,
+      from: account,
+      creator: user,
+      amount_in_cents: 30_000,
+      recurring_transfer_id: nil
+    )
+  end
   let(:other_expense_cat) { user.categories.find_by(name: 'other expense') }
   let(:tx) do
     create(
@@ -111,7 +121,7 @@ RSpec.describe Transactions::Processors::Transfer do
     end
 
     it 'updates the name and description' do
-      expect(subject).to receive(:name).and_return 'Hi'
+      expect(subject).to receive(:name).at_least(1).times.and_return 'Hi'
       expect(subject).to receive(:description).and_return 'Kev'
       subject.process
       expect(tx.name).to eq 'Hi'
@@ -154,8 +164,55 @@ RSpec.describe Transactions::Processors::Transfer do
           plaid_institution_name: nil,
           name: 'Larry Landlord'
         )
+        tx.update(amount_in_cents: -10_000)
         xfer.update(context: 'paysomeone', from: account, to: counterparty)
         expect(subject.name).to eq 'sent funds to Larry Landlord'
+      end
+
+      it 'returns the correct name for a check' do
+        counterparty.update(
+          context: 'paysomeone',
+          plaid_institution_name: nil,
+          payment_method: :check,
+          name: 'Larry Landlord'
+        )
+        tx.update(amount_in_cents: -10_000)
+        xfer.update(context: 'paysomeone', from: account, to: counterparty)
+        expect(subject.name).to eq 'sent check to Larry Landlord'
+      end
+
+      it 'returns the correct name for an expired check' do
+        counterparty.update(
+          context: 'paysomeone',
+          plaid_institution_name: nil,
+          payment_method: :check,
+          name: 'Larry Landlord'
+        )
+        tx.update(amount_in_cents: 10_000)
+        xfer.update(
+          context: 'paysomeone',
+          status: 'expired',
+          from: account,
+          to: counterparty
+        )
+        expect(subject.name).to eq 'Expired check — Larry Landlord'
+      end
+
+      it 'returns the correct name for a dishonored check' do
+        counterparty.update(
+          context: 'paysomeone',
+          plaid_institution_name: nil,
+          payment_method: :check,
+          name: 'Larry Landlord'
+        )
+        tx.update(amount_in_cents: 10_000)
+        xfer.update(
+          context: 'paysomeone',
+          status: 'dishonored',
+          from: account,
+          to: counterparty
+        )
+        expect(subject.name).to eq 'Dishonored check — Larry Landlord'
       end
     end
 
@@ -168,6 +225,7 @@ RSpec.describe Transactions::Processors::Transfer do
 
       context 'for a debit transfer' do
         it 'returns the correct name' do
+          tx.update(amount_in_cents: -10_000)
           xfer.update(from: account, to: counterparty)
           expect(subject.name).to eq 'sent funds to Bank'
         end

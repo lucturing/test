@@ -9,7 +9,7 @@ module Accounts
     end
 
     def lock
-      return false if lock_type == account.lock_type
+      return false if lock_type == account.lock_type || account.closed?
 
       account.update(
         zeta_locked_at: Time.current,
@@ -43,7 +43,7 @@ module Accounts
     end
 
     def unlock
-      return false unless account.zeta_locked_at.present?
+      return false unless account.zeta_locked_at.present? || account.closed?
       account.update(zeta_locked_at: nil, lock_type: nil, lock_reason: nil)
       SystemLog.create(
         context: 'warn',

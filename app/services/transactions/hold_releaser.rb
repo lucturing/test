@@ -12,7 +12,7 @@ module Transactions
         begin
           Canary::Escalations::Slack.notify(
             "Processing #{ids.count} disbursement holds to release today",
-            channel: :cx
+            channel: :eng
           )
         rescue Exception
           true

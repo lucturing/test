@@ -69,7 +69,12 @@ describe Mutations::EditTransfer do
 
       context 'if the process date is today, and amount_in_cents provided exceeds balance' do
         let(:from) do
-          create(:account, :with_limits, last_available_balance: 200)
+          create(
+            :account,
+            :with_limits,
+            last_available_balance: 200,
+            last_balance_updates_at: 1.minute.ago
+          )
         end
         let(:to) { create(:counterparty, :check, creator: from.users.first) }
 

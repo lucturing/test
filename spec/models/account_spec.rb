@@ -3,6 +3,7 @@
 # Table name: accounts
 #
 #  id                             :bigint           not null, primary key
+#  account_number_archive         :string
 #  bank_client                    :string           default("miser"), not null
 #  bill_reserve_target_in_cents   :integer          default(0), not null
 #  bill_reserve_window_days       :integer          default(14), not null
@@ -43,6 +44,7 @@
 #  product_code                   :string           default("personal_checking"), not null
 #  risk_score                     :string           default("standard"), not null
 #  risk_score_admin_override      :boolean          default(FALSE), not null
+#  routing_number_archive         :string
 #  status                         :string           not null
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
@@ -111,7 +113,7 @@ RSpec.describe Account, type: :model do
                  virtual_cards: false,
                  wires: false,
                  mrdc: false,
-                 billpay_check: false,
+                 check_issue: false,
                  billpay_ach: false
         end
         it 'is empty' do
@@ -126,7 +128,7 @@ RSpec.describe Account, type: :model do
                  virtual_cards: false,
                  wires: true,
                  mrdc: false,
-                 billpay_check: true,
+                 check_issue: true,
                  billpay_ach: false
         end
 
@@ -150,7 +152,7 @@ RSpec.describe Account, type: :model do
                virtual_cards: true,
                wires: false,
                mrdc: true,
-               billpay_check: true,
+               check_issue: true,
                billpay_ach: false
       end
 
@@ -208,7 +210,7 @@ RSpec.describe Account, type: :model do
 
       before { account.save }
 
-      %w[ach_debit ach_credit mrdc wire].map do |t|
+      %w[ach_debit ach_credit mrdc check_issue wire].map do |t|
         %w[day week month].map do |period|
           it "has a limit restriction for #{t} for #{period}" do
             expect(

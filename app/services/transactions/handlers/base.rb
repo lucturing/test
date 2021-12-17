@@ -23,7 +23,6 @@ module Transactions
           elsif data.wire_id
             Transfer.find_by(tp_id: data.wire_id)
           elsif data.check_id
-            # TODO: is this a valid way to match? Need real TX data
             Transfer.find_by(tp_id: data.check_id)
           else
             nil
@@ -31,9 +30,11 @@ module Transactions
       end
 
       def matched_check
-        return nil unless data.check_id
-        @matched_check ||=
-          data.check_id ? CheckDeposit.find_by(tp_id: data.check_id) : nil
+        return nil
+        # TODO: When RDC is supported, I believe the check is for tp data's `check_deposit_id` - verify
+        # return nil unless data.check_id
+        # @matched_check ||=
+        #   data.check_id ? CheckDeposit.find_by(tp_id: data.check_id) : nil
       end
 
       def matched_bill_payment

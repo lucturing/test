@@ -72,6 +72,14 @@ class PossibleTran < ApplicationRecord
     account.users.first
   end
 
+  def credit?
+    !debit?
+  end
+
+  def debit?
+    amount_in_cents < 0
+  end
+
   def ensure_category
     return if category_id
     default_category =
@@ -80,6 +88,10 @@ class PossibleTran < ApplicationRecord
   end
 
   ##### MAINTAIN PARITY WITH Types::TransactionType #####
+
+  def interest
+    false
+  end
 
   def category_name
     category&.name
@@ -131,6 +143,10 @@ class PossibleTran < ApplicationRecord
 
   def original_name
     name
+  end
+
+  def interest
+    false
   end
 
   def source_type

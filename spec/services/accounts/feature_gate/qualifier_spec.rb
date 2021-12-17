@@ -13,7 +13,7 @@ RSpec.describe Accounts::FeatureGate::Qualifier do
         virtual_cards: Accounts::FeatureGate::VirtualCards,
         wires: Accounts::FeatureGate::Wires,
         mrdc: Accounts::FeatureGate::MobileRemoteDepositCapture,
-        billpay_check: Accounts::FeatureGate::BillpayCheck,
+        check_issue: Accounts::FeatureGate::CheckIssue,
         billpay_ach: Accounts::FeatureGate::BillpayAch
       }[
         feature.to_sym
@@ -24,14 +24,8 @@ RSpec.describe Accounts::FeatureGate::Qualifier do
   subject { described_class.new(account: account) }
 
   describe '#qualified?' do
-    %w[
-      physical_cards
-      virtual_cards
-      wires
-      mrdc
-      billpay_check
-      billpay_ach
-    ].each do |feature|
+    # TODO: add check_issue once it's enabled for mass usage.
+    %w[physical_cards virtual_cards wires mrdc billpay_ach].each do |feature|
       context "#{feature} feature enabled for bank" do
         let(:bank_level_features) do
           {
@@ -39,7 +33,7 @@ RSpec.describe Accounts::FeatureGate::Qualifier do
             virtual_cards: true,
             wires: true,
             mrdc: true,
-            billpay_check: true,
+            check_issue: true,
             billpay_ach: true
           }
         end
@@ -60,7 +54,7 @@ RSpec.describe Accounts::FeatureGate::Qualifier do
               virtual_cards: false,
               wires: false,
               mrdc: false,
-              billpay_check: false,
+              check_issue: false,
               billpay_ach: false
             }
           end
