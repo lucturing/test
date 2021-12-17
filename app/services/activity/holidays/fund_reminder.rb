@@ -4,7 +4,7 @@ module Activity
       include ApplicationHelper
       EVENT = 'holiday_fund_reminder'
       COPY = {
-        dec_20: {
+        dec_22: {
           title: '‘Tis the Season 🎄',
           body:
             "Get your Zeta cards for the holidays - simply make your first deposit (cash, not coal) and we'll send 'em your way"

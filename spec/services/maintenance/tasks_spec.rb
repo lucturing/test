@@ -222,6 +222,7 @@ RSpec.describe Maintenance::Tasks do
 
   describe '#run_daily' do
     it 'enqueue the expected daily jobs' do
+      expect(Holidays::FundReminderJob).to receive(:perform_later)
       expect(Alerter::ExpireJob).to receive(:perform_later)
       expect(Cards::UsageReminderJob).to receive(:perform_later)
       expect(Cards::SentReminderJob).to receive(:perform_later)

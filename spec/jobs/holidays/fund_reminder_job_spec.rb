@@ -34,8 +34,8 @@ RSpec.describe Holidays::FundReminderJob, type: :job do
     end
   end
 
-  context 'on 12/20/2021' do
-    let(:date) { Date.parse('2021-12-20') }
+  context 'on 12/22/2021' do
+    let(:date) { Date.parse('2021-12-22') }
 
     it 'creates an activity event for each user for unfunded accounts' do
       expect(ActivityEvent).to receive(:create).with(
@@ -43,7 +43,7 @@ RSpec.describe Holidays::FundReminderJob, type: :job do
         event: Activity::Holidays::FundReminder::EVENT,
         metadata: {
           account_id: needs_funding_account.id,
-          date_slug: :dec_20
+          date_slug: :dec_22
         }
       )
 
@@ -52,7 +52,7 @@ RSpec.describe Holidays::FundReminderJob, type: :job do
         event: Activity::Holidays::FundReminder::EVENT,
         metadata: {
           account_id: needs_funding_account.id,
-          date_slug: :dec_20
+          date_slug: :dec_22
         }
       )
 

@@ -31,14 +31,14 @@ RSpec.describe Activity::Holidays::FundReminder do
     end
 
     context 'provided Dec 20 date slug' do
-      let(:event_meta) { { account_id: account.id, date_slug: :dec_20 } }
+      let(:event_meta) { { account_id: account.id, date_slug: :dec_22 } }
 
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { '‘Tis the Season 🎄' }
         let(:body) do
           "Get your Zeta cards for the holidays - simply make your first deposit (cash, not coal) and we'll send 'em your way"
         end
-        let(:meta) { { 'account_id' => account.id, 'date_slug' => 'dec_20' } }
+        let(:meta) { { 'account_id' => account.id, 'date_slug' => 'dec_22' } }
       end
     end
 

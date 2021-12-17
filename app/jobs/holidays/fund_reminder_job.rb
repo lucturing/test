@@ -3,7 +3,7 @@ module Holidays
     queue_as :low
 
     VALID_DATES = {
-      Date.parse('2021-12-20') => :dec_20,
+      Date.parse('2021-12-22') => :dec_22,
       Date.parse('2021-12-24') => :dec_24,
       Date.parse('2021-12-28') => :dec_28,
       Date.parse('2021-12-30') => :dec_30,
