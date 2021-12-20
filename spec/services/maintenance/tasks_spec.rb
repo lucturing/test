@@ -91,7 +91,9 @@ RSpec.describe Maintenance::Tasks do
       [Maintenance::Tasks::ENQUEUE_BALANCE_UPDATES_HOUR].map do |i|
         it "enqueues the notification job on the #{i} hour" do
           expect(Accounts::BalanceNotificationJob).to receive(:perform_later)
-          expect(Accounts::OverdrawnReminderJob).to receive(:perform_later)
+
+          # TODO: enable once job is performing again
+          # expect(Accounts::OverdrawnReminderJob).to receive(:perform_later)
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
         end
       end
