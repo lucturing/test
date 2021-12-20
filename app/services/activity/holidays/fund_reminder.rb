@@ -19,13 +19,13 @@ module Activity
           body:
             'Fund your Zeta account and get those finances with #partner# on track'
         },
-        dec_30: {
+        dec_31: {
           title: '🎊 Don’t wait until the ball drops..',
           body:
             'Add funds to your Zeta account and get going on Team #team_name# top goal for 2022'
         },
         jan_4: {
-          title: 'Crush your New Years’ Resolutions 🏅',
+          title: 'Get on the right track 🏃',
           body:
             'Fund your Zeta account to get your spending & savings automated in ‘22'
         },

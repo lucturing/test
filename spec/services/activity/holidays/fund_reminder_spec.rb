@@ -66,15 +66,15 @@ RSpec.describe Activity::Holidays::FundReminder do
       end
     end
 
-    context 'provided Dec 30 date slug' do
-      let(:event_meta) { { account_id: account.id, date_slug: :dec_30 } }
+    context 'provided Dec 31 date slug' do
+      let(:event_meta) { { account_id: account.id, date_slug: :dec_31 } }
 
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { '🎊 Don’t wait until the ball drops..' }
         let(:body) do
           "Add funds to your Zeta account and get going on Team #{account.team.name.possessive} top goal for 2022"
         end
-        let(:meta) { { 'account_id' => account.id, 'date_slug' => 'dec_30' } }
+        let(:meta) { { 'account_id' => account.id, 'date_slug' => 'dec_31' } }
       end
     end
 
@@ -82,7 +82,7 @@ RSpec.describe Activity::Holidays::FundReminder do
       let(:event_meta) { { account_id: account.id, date_slug: :jan_4 } }
 
       it_behaves_like 'an activity that creates a push notification' do
-        let(:title) { 'Crush your New Years’ Resolutions 🏅' }
+        let(:title) { 'Get on the right track 🏃' }
         let(:body) do
           'Fund your Zeta account to get your spending & savings automated in ‘22'
         end

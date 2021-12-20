@@ -6,7 +6,7 @@ module Holidays
       Date.parse('2021-12-22') => :dec_22,
       Date.parse('2021-12-24') => :dec_24,
       Date.parse('2021-12-28') => :dec_28,
-      Date.parse('2021-12-30') => :dec_30,
+      Date.parse('2021-12-31') => :dec_31,
       Date.parse('2022-01-04') => :jan_4,
       Date.parse('2022-01-10') => :jan_10
     }
