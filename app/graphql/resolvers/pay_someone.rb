@@ -5,7 +5,7 @@ module Resolvers
     argument :filter,
              String,
              required: false,
-             description: 'The filtering of upcoming vs historical'
+             description: 'The filtering of upcoming, pending, vs historical'
     argument :account_id, ID, required: false
 
     def resolve(filter: 'upcoming', account_id: nil)

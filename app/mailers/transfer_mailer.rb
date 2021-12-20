@@ -1,9 +1,12 @@
 class TransferMailer < ApplicationMailer
+  helper Helpers::TransferHelper
+
   def returned(transfer:, user:, admin_preview: false)
     @user = user
     @transfer = transfer
     return false unless transfer.creator == user || admin_preview
     return false unless transfer.error_category || admin_preview
+
     @cta_url = transfer_returned_url(transfer)
 
     if user.persisted?
@@ -20,6 +23,58 @@ class TransferMailer < ApplicationMailer
       to: @user.delivery_email,
       from: 'Zeta Concierge <no-reply@askzeta.com>',
       subject: 'Your transfer was returned'
+    )
+  end
+
+  def refunded(transfer:, user:, admin_preview: false)
+    @user = user
+    @transfer = transfer
+    return false unless transfer.check?
+    return false unless transfer.creator == user || admin_preview
+    return false unless transfer.error_category || admin_preview
+
+    @cta_url = transfer_returned_url(transfer)
+
+    if user.persisted?
+      EmailLog.create(
+        user: @user,
+        email: @user.email,
+        mailer_class: 'TransferMailer',
+        mailer: 'transfer_refunded'
+      )
+    end
+    headers['X-MC-Tags'] = 'transfer-refunded'
+
+    mail(
+      to: @user.delivery_email,
+      from: 'Zeta Concierge <no-reply@askzeta.com>',
+      subject: 'Your payment was canceled'
+    )
+  end
+
+  def cashed(transfer:, user:, admin_preview: false)
+    @user = user
+    @transfer = transfer
+    return false unless transfer.check?
+    return false unless transfer.creator == user || admin_preview
+    return false unless transfer.error_category || admin_preview
+
+    @cta_url = show_transfer_url(transfer)
+
+    if user.persisted?
+      EmailLog.create(
+        user: @user,
+        email: @user.email,
+        mailer_class: 'TransferMailer',
+        mailer: 'cashed'
+      )
+    end
+    headers['X-MC-Tags'] = 'transfer-cashed'
+
+    mail(
+      to: @user.delivery_email,
+      from: 'Zeta Concierge <no-reply@askzeta.com>',
+      subject: 'Your check was cashed'
     )
   end
 

@@ -14,11 +14,19 @@ module Transfers
         effective_date: effective_date,
         status: treasury_data.status,
         check_number: treasury_data.check_number,
-        tp_error: treasury_data.error
+        tp_error: treasury_data.error,
+        cleared_at: cleared_at
       )
       after_processing
 
       transfer
+    end
+
+    def cleared_at
+      return unless transfer.check? && transfer.cleared_at.nil?
+      if transfer.status == 'cleared' && previous_status != 'cleared'
+        Time.current
+      end
     end
 
     def effective_date

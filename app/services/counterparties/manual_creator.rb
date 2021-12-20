@@ -20,6 +20,7 @@ module Counterparties
           payment_method: params.payment_method,
           creator: user,
           name: params.name.strip,
+          email: params.email,
           name_on_account: params.name.strip,
           context: params.context,
           mask: params.account_number.to_s.last(4).presence,

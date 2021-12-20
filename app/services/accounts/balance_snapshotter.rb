@@ -43,7 +43,7 @@ module Accounts
     # to is non-inclusive
     def sync_eod_source_balance(from: Date.yesterday, to: nil)
       return if account.miser?
-      upstream_eod_data(from: from, to: to).map do |data|
+      (upstream_eod_data(from: from, to: to) || []).map do |data|
         snap_date = Date.parse(data['date'])
         BalanceSnapshot
           .find_by(

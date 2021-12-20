@@ -17,6 +17,7 @@
 #  extended_timestamp           :string
 #  fingerprint                  :string
 #  hold_released_at             :datetime
+#  interest                     :boolean          default(FALSE), not null
 #  merchant_hold_expires_at     :datetime
 #  name                         :string           not null
 #  occurred_at                  :datetime
@@ -51,6 +52,7 @@
 #  tp_book_id                   :string
 #  tp_check_id                  :string
 #  tp_id                        :string
+#  tp_issued_check_id           :string
 #  tp_wire_id                   :string
 #  transfer_id                  :integer
 #  vendor_matcher_id            :integer
@@ -70,6 +72,7 @@
 #  index_trans_on_display_date_and_created_at  (display_date,created_at)
 #  index_trans_on_external_trace_id            (external_trace_id) UNIQUE
 #  index_trans_on_goal_id                      (goal_id)
+#  index_trans_on_interest                     (interest)
 #  index_trans_on_occurred_at                  (occurred_at)
 #  index_trans_on_owner_id                     (owner_id)
 #  index_trans_on_parent_id                    (parent_id)

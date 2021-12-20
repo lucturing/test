@@ -61,19 +61,11 @@
 #  index_banks_on_bank_client  (bank_client) UNIQUE
 #
 class Bank < ApplicationRecord
-  FEATURES = %i[
-    physical_cards
-    virtual_cards
-    wires
-    mrdc
-    billpay_check
-    billpay_ach
-    check_issue
-  ]
+  FEATURES = %i[physical_cards virtual_cards wires mrdc billpay_ach check_issue]
 
   has_many :accounts
 
-  after_commit :update_account_feature_gates, if: :saved_change_to_features?
+  # after_commit :update_account_feature_gates, if: :saved_change_to_features?
 
   def self.default_bank
     if ENV.fetch('MISER_ON', 'true') == 'true'

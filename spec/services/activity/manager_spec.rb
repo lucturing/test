@@ -227,6 +227,12 @@ RSpec.describe Activity::Manager do
       ).to eq Activity::Transactions::NewTransaction
     end
 
+    it 'has the correct processor for overdrawn_reminder' do
+      expect(
+        Activity::Manager::PROCESSORS[:overdrawn_reminder]
+      ).to eq Activity::Accounts::OverdrawnReminder
+    end
+
     it 'has the correct processor for partner_claimed' do
       expect(
         Activity::Manager::PROCESSORS[:partner_claimed]
@@ -304,10 +310,12 @@ RSpec.describe Activity::Manager do
 
     it 'skips async processing if the event is async but we override it' do
       expect_any_instance_of(Activity::Users::Created).to receive(:process)
-      described_class.new(
-        activity_event:
-          ActivityEvent.new(event: 'user_created', meta: { async: true })
-      ).process(skip_async: true)
+      described_class
+        .new(
+          activity_event:
+            ActivityEvent.new(event: 'user_created', meta: { async: true })
+        )
+        .process(skip_async: true)
     end
   end
 end

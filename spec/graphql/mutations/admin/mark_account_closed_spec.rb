@@ -41,7 +41,7 @@ describe Mutations::Admin::MarkAccountClosed do
     end
   end
 
-  describe 'integration' do
+  describe 'integration', :include_vault_client do
     let(:query_string) { <<-GRAPHQL }
         mutation adminMarkAccountClosed($input: MarkAccountClosedInput!) {
           adminMarkAccountClosed(input: $input) {
@@ -80,7 +80,8 @@ describe Mutations::Admin::MarkAccountClosed do
       end
 
       it 'should return the expected response' do
-        expect(account).to receive(:account_number).and_return '1234'
+        allow(account).to receive(:account_number).and_return '1234'
+        allow(account).to receive(:routing_number).and_return '1234'
         expect_any_instance_of(CxEmail).to receive(:deliver).and_return true
         Timecop.freeze do
           Accounts::Closer

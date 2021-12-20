@@ -1,0 +1,20 @@
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      p
+        | Hi #{@user.first_name},
+        br
+        br
+        | Your payment to #{paysomeone_recipient(@transfer)} was cashed on 
+        | #{@transfer.cleared_at&.strftime('%b %d, %Y')}. 
+        | Click below for more information. 
+        | If you have any questions or need assistance, send us a message.
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View Payment"}
+      spacer{size="16"}
+      p
+       ' Cheers,
+       br
+       ' Zeta Concierge
+      = render partial: "mailer_shared/footer"

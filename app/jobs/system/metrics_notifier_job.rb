@@ -3,6 +3,7 @@ module System
     queue_as :low
 
     def perform
+      return if ENV['SERVER_ENV'] != 'production'
       start_time = 1.day.ago.beginning_of_day
       end_time = start_time.end_of_day
 
@@ -23,7 +24,11 @@ module System
         'New Accounts Funded' =>
           Account.where(cards_issued_at: start_time..end_time).count,
         'New (Real) Debit Transactions' =>
-          Tran.real.not_hold.debit.where(occurred_at: start_time..end_time)
+          Tran
+            .real
+            .not_hold
+            .debit
+            .where(occurred_at: start_time..end_time)
             .count
       }
 
@@ -39,7 +44,7 @@ module System
       msg += "\n_#{quote.title}_ - *#{quote.author}*"
       msg += "\n\n=========================\n\n"
 
-      SlackNotifier.send(msg, eng: ENV['SERVER_ENV'] != 'production')
+      SlackNotifier.send(msg, eng: true)
     end
   end
 end

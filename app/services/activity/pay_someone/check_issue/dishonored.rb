@@ -22,10 +22,7 @@ module Activity
               meta: meta.merge(grouping: 'move_money'),
               team: payment.account.team
             )
-        end
-
-        def payment_account
-          payment.account
+          TransferMailer.refunded(transfer: payment, user: user).deliver
         end
       end
     end

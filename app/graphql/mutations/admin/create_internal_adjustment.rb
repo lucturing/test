@@ -114,19 +114,31 @@ module Mutations
           source = account
         end
 
-        ia =
-          ::InternalAdjustment.create(
-            creator: current_admin,
-            from: from,
-            to: to,
-            code: 'other',
-            reason: reason,
-            amount_in_cents: amount_in_cents,
-            idempotency_key:
-              "internal-adjustment-#{account.id}-#{direction}-#{Time.current.beginning_of_hour.iso8601}"
-          )
+        begin
+          ia =
+            ::InternalAdjustment.create(
+              creator: current_admin,
+              from: from,
+              to: to,
+              code: 'other',
+              reason: reason,
+              amount_in_cents: amount_in_cents,
+              idempotency_key:
+                "internal-adjustment-#{account.id}-#{direction}-#{Time.current.beginning_of_hour.iso8601}"
+            )
 
-        unless ia.persisted?
+          unless ia.persisted?
+            return(
+              OpenStruct.new(
+                internal_adjustment: nil,
+                errors: [
+                  path: %w[attributes ia],
+                  message: 'could not be persisted'
+                ]
+              )
+            )
+          end
+        rescue ActiveRecord::RecordNotUnique
           return(
             OpenStruct.new(
               internal_adjustment: nil,

@@ -56,6 +56,8 @@
     br
     = link_to "Documentation Request", "/admin/mail-preview?t=doc_request", class: 'btn btn-primary mb-2', target: "_blank"
     br    
+    = link_to "Overdrawn Reminder", "/admin/mail-preview?t=overdrawn_reminder", class: 'btn btn-primary mb-2', target: "_blank"
+    br    
     h3 Cards
     = link_to "Unused Card Reminder", "/admin/mail-preview?t=use_card_reminder", class: 'btn btn-primary mb-2', target: "_blank"
     br
@@ -70,17 +72,16 @@
     br
     = link_to "New Admin Digest", "/admin/mail-preview?t=new_admin_digest", class: 'btn btn-primary mb-2', target: "_blank"
     br
-    h3 Checks
-    = link_to "Returned check", '/admin/mail-preview?t=check_deposit_returned', class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Errored check", '/admin/mail-preview?t=check_deposit_error', class: 'btn btn-primary mb-2', target: "_blank"
-    br
     h3 Transfers
     = link_to 'Digest', '/admin/mail-preview?t=transfer_digest', class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to 'Transfer Error', '/admin/mail-preview?t=transfer_error', class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to 'Transfer Returned', '/admin/mail-preview?t=transfer_returned', class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to 'Check Transfer Dishonored/Expired', '/admin/mail-preview?t=transfer_refunded', class: 'btn btn-primary mb-2', target: "_blank"
+    br
+    = link_to 'Check Transfer Cleared', '/admin/mail-preview?t=transfer_cashed', class: 'btn btn-primary mb-2', target: "_blank"
     br
     h3 PDFs
     = link_to "Miser DD Form", "/admin/pdf-preview", class: 'btn btn-primary mb-2', target: "_blank"

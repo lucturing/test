@@ -2,10 +2,12 @@ module Limits
   module Velocities
     class Base
       NSF = { amount_in_cents: 'NSF' }
-      attr_reader :account, :errors, :velocities, :insufficient_funds
+      attr_reader :account, :errors, :velocities, :from, :process_now
 
-      def initialize(account:)
+      def initialize(account:, process_now: false, from: nil)
         @account = account
+        @process_now = process_now
+        @from = from || account
         @errors = []
         @velocities = {}
       end
@@ -15,7 +17,7 @@ module Limits
       end
 
       def validate_sufficient_balance(amount_in_cents:)
-        if account.current_balance(realtime: !Rails.env.test?) < amount_in_cents
+        if from_balance_in_cents < amount_in_cents
           @errors << { amount_in_cents: 'NSF' }
         end
       end
@@ -65,6 +67,22 @@ module Limits
           @velocities[period] = records(range: range).sum(:amount_in_cents)
         end
         @velocities
+      end
+
+      def from_balance_in_cents
+        @from_balance_in_cents ||=
+          if process_now && from.is_a?(Account)
+            Accounts::BalancePresenter.new(account: account)
+              .available_checking_balance
+          elsif from.is_a?(Account)
+            Accounts::BalancePresenter.new(account: account).balance
+          elsif process_now && from.is_a?(Subaccount)
+            from.balance_in_cents
+          elsif from.is_a?(Subaccount)
+            Accounts::BalancePresenter.new(account: account).balance
+          else
+            0
+          end
       end
     end
   end

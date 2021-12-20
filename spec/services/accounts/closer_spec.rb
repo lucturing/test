@@ -23,7 +23,7 @@ RSpec.describe Accounts::Closer do
     )
   end
 
-  let(:now) { Time.current }
+  let(:now) { Time.current.beginning_of_minute }
 
   let(:bcp) do
     create(
@@ -96,6 +96,15 @@ RSpec.describe Accounts::Closer do
   end
 
   describe '#mark_pending_closure' do
+    before do
+      allow_any_instance_of(::Account).to receive(
+        :account_number
+      ).and_return '01234'
+      allow_any_instance_of(::Account).to receive(
+        :routing_number
+      ).and_return '56789'
+    end
+
     it 'requires a closure reason' do
       expect { subject.mark_pending_closure }.to raise_error ArgumentError
       expect { mark_pending_closure.to_not raise_error }
@@ -107,7 +116,7 @@ RSpec.describe Accounts::Closer do
     end
 
     it 'updates the account accordingly' do
-      Timecop.freeze do
+      Timecop.freeze(now) do
         expect(account.vault_client.account_api).to receive(:request_close)
           .with(id: account.tp_id).and_return true
         mark_pending_closure
@@ -134,7 +143,7 @@ RSpec.describe Accounts::Closer do
 
       it 'updates the account and cancels any outstanding xfers, bills, recurring xfers, bill payments' do
         account.update(bank_client: 'fbo')
-        Timecop.freeze do
+        Timecop.freeze(now) do
           mark_pending_closure
           expect(account).to have_attributes(
             close_requester: system_account,
@@ -155,7 +164,7 @@ RSpec.describe Accounts::Closer do
 
   describe '#mark_closed' do
     it 'marks account closed and cancels any outstanding xfers, bills, recurring xfers, bill payments' do
-      Timecop.freeze do
+      Timecop.freeze(now) do
         subject.mark_closed
         canceled_xfer = xfer.reload
         expect(canceled_xfer.status).to eq 'canceled'

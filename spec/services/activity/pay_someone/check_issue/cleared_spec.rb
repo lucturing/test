@@ -40,6 +40,15 @@ RSpec.describe Activity::PaySomeone::CheckIssue::Cleared do
         let(:source) { transfer }
         let(:team) { user_team }
       end
+
+      it 'sends an email' do
+        mailer_double = double('TransferMailer', deliver: true)
+        expect(TransferMailer).to receive(:cashed)
+          .with(transfer: transfer, user: user)
+          .and_return(mailer_double)
+        expect(mailer_double).to receive(:deliver)
+        subject.process
+      end
     end
   end
 end

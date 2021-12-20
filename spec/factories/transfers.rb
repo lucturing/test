@@ -8,6 +8,7 @@
 #  canceled_at                     :datetime
 #  canceled_by_user                :boolean          default(FALSE)
 #  check_number                    :string
+#  cleared_at                      :datetime
 #  completion_estimate             :date
 #  context                         :string           default("transfer"), not null
 #  counterparty_notified_at        :datetime
@@ -75,6 +76,20 @@ FactoryBot.define do
     association(:from, factory: :account)
     association(:to, factory: :goal)
     amount_in_cents { rand(100..10_000) }
+
+    trait :paysomeone do
+      context { PaySomeone::Query::CONTEXT }
+    end
+
+    trait :with_tx do
+      transaction_appeared_at { 1.minute.ago }
+      after(:create) do |xfer, _e|
+        create_list :tran,
+                    1,
+                    transfer_id: xfer.id,
+                    amount_in_cents: xfer.amount_in_cents
+      end
+    end
 
     trait :wire do
       to { create(:counterparty, :wire, creator: creator) }

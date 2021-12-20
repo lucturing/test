@@ -64,6 +64,7 @@ describe Resolvers::CurrentUser do
               streetAddress2
               zipcode
               editable
+              dec2021AttestationAt
             }
             seenFtes
             teamName
@@ -164,7 +165,8 @@ describe Resolvers::CurrentUser do
             'streetAddress1' => profile.street_address_1,
             'streetAddress2' => profile.street_address_2,
             'zipcode' => profile.zipcode,
-            'editable' => true
+            'editable' => true,
+            'dec2021AttestationAt' => nil
           },
           'userType' => user.user_type,
           'seenFtes' => user.seen_ftes,

@@ -60,7 +60,7 @@ module Transfers
     def adjust_process_on
       # This only applies to checks, ACH credit, and ACH debit. not wires, instant books, internal books
       return if (@obj.internal_book? || @obj.check?) && @obj.process_now
-      return unless (@obj.ach? || @obj.check?) && @obj.process_on == Date.today
+      return unless (@obj.ach? || @obj.check?) && @obj.process_on <= Date.today
       already_run_today =
         BatchTracker.exists?(
           schedule_date: process_on,

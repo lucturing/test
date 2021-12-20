@@ -1,7 +1,12 @@
 require 'rails_helper'
 
 RSpec.describe Limits::Velocities::CheckIssue do
-  let(:account) { create :account, last_available_balance: 1000 }
+  let(:account) do
+    create :account,
+           last_available_balance: 1000,
+           last_balance_updates_at: Time.current
+  end
+
   describe '#validate_amount' do
     subject do
       described_class

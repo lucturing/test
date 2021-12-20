@@ -82,19 +82,6 @@ module Transfers
       end
 
       def validate_counterparty
-        unless counterparty&.address.usable?
-          cancel!(msg: 'counterparty does not have a valid address')
-          msg =
-            "Counterparty #{
-              counterparty&.id
-            } must have a valid mailing address to process Transfer #{transfer.id}"
-          ErrorLog.create(
-            location: "#{self.class.name}#validate_counterparty",
-            message: msg,
-            source: transfer
-          )
-          raise Transfers::ProcessingError.new(msg)
-        end
         unless counterparty.check?
           cancel!(msg: 'invalid destination payment_method')
           raise(
@@ -118,7 +105,7 @@ module Transfers
               "[ZJC] Transfer ##{
                 transfer.id
               } processing returned idempotency check. Please notify Kevin to reconcile.",
-              eng: ENV['SERVER_ENV'] != 'production'
+              eng: true
             )
           elsif response.status == 500
             ErrorLog.create(

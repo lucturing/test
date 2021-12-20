@@ -3,6 +3,7 @@
 # Table name: accounts
 #
 #  id                             :bigint           not null, primary key
+#  account_number_archive         :string
 #  bank_client                    :string           default("miser"), not null
 #  bill_reserve_target_in_cents   :integer          default(0), not null
 #  bill_reserve_window_days       :integer          default(14), not null
@@ -15,6 +16,7 @@
 #  closer_type                    :string
 #  closure_initiated_by           :string
 #  closure_reason                 :string
+#  consecutive_overdraft_days     :integer          default(0), not null
 #  demo                           :boolean          default(FALSE), not null
 #  enabled_bank_features          :text             default([]), not null, is an Array
 #  environment_setup_at           :datetime
@@ -42,6 +44,7 @@
 #  product_code                   :string           default("personal_checking"), not null
 #  risk_score                     :string           default("standard"), not null
 #  risk_score_admin_override      :boolean          default(FALSE), not null
+#  routing_number_archive         :string
 #  status                         :string           not null
 #  tp_funded                      :boolean
 #  tp_locked                      :boolean
@@ -59,20 +62,21 @@
 #
 # Indexes
 #
-#  index_accounts_on_account_application_id  (account_application_id)
-#  index_accounts_on_bank_id                 (bank_id)
-#  index_accounts_on_cards_issued_at         (cards_issued_at)
-#  index_accounts_on_close_requested_at      (close_requested_at)
-#  index_accounts_on_closed_at               (closed_at)
-#  index_accounts_on_closed_for_fraud        (closed_for_fraud)
-#  index_accounts_on_demo                    (demo)
-#  index_accounts_on_first_debited_at        (first_debited_at)
-#  index_accounts_on_first_transaction_at    (first_transaction_at)
-#  index_accounts_on_last_updated_at         (last_updated_at)
-#  index_accounts_on_lock_type               (lock_type)
-#  index_accounts_on_risk_score              (risk_score)
-#  index_accounts_on_tp_id                   (tp_id) UNIQUE
-#  index_accounts_on_zeta_locked_at          (zeta_locked_at)
+#  index_accounts_on_account_application_id      (account_application_id)
+#  index_accounts_on_bank_id                     (bank_id)
+#  index_accounts_on_cards_issued_at             (cards_issued_at)
+#  index_accounts_on_close_requested_at          (close_requested_at)
+#  index_accounts_on_closed_at                   (closed_at)
+#  index_accounts_on_closed_for_fraud            (closed_for_fraud)
+#  index_accounts_on_consecutive_overdraft_days  (consecutive_overdraft_days)
+#  index_accounts_on_demo                        (demo)
+#  index_accounts_on_first_debited_at            (first_debited_at)
+#  index_accounts_on_first_transaction_at        (first_transaction_at)
+#  index_accounts_on_last_updated_at             (last_updated_at)
+#  index_accounts_on_lock_type                   (lock_type)
+#  index_accounts_on_risk_score                  (risk_score)
+#  index_accounts_on_tp_id                       (tp_id) UNIQUE
+#  index_accounts_on_zeta_locked_at              (zeta_locked_at)
 #
 
 FactoryBot.define do

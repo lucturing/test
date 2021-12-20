@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_12_10_210416) do
+ActiveRecord::Schema.define(version: 2021_12_20_164024) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -135,12 +135,16 @@ ActiveRecord::Schema.define(version: 2021_12_10_210416) do
     t.datetime "first_transfer_scheduled_at"
     t.text "lock_reason"
     t.boolean "pause_source_updates", default: false
+    t.string "account_number_archive"
+    t.string "routing_number_archive"
+    t.integer "consecutive_overdraft_days", default: 0, null: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
     t.index ["close_requested_at"], name: "index_accounts_on_close_requested_at"
     t.index ["closed_at"], name: "index_accounts_on_closed_at"
     t.index ["closed_for_fraud"], name: "index_accounts_on_closed_for_fraud"
+    t.index ["consecutive_overdraft_days"], name: "index_accounts_on_consecutive_overdraft_days"
     t.index ["demo"], name: "index_accounts_on_demo"
     t.index ["first_debited_at"], name: "index_accounts_on_first_debited_at"
     t.index ["first_transaction_at"], name: "index_accounts_on_first_transaction_at"
@@ -1514,6 +1518,7 @@ ActiveRecord::Schema.define(version: 2021_12_10_210416) do
     t.string "mailing_zipcode"
     t.string "legal_first_name"
     t.string "ssn_token"
+    t.datetime "dec_2021_attestation_at"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
@@ -1857,6 +1862,8 @@ ActiveRecord::Schema.define(version: 2021_12_10_210416) do
     t.string "recurring_transfer_frequency"
     t.datetime "clearance_processed_at"
     t.datetime "bank_timestamp"
+    t.boolean "interest", default: false, null: false
+    t.string "tp_issued_check_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
@@ -1870,6 +1877,7 @@ ActiveRecord::Schema.define(version: 2021_12_10_210416) do
     t.index ["display_date"], name: "index_trans_on_display_date"
     t.index ["external_trace_id"], name: "index_trans_on_external_trace_id", unique: true
     t.index ["goal_id"], name: "index_trans_on_goal_id"
+    t.index ["interest"], name: "index_trans_on_interest"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["owner_id"], name: "index_trans_on_owner_id"
     t.index ["parent_id"], name: "index_trans_on_parent_id"
@@ -1948,6 +1956,7 @@ ActiveRecord::Schema.define(version: 2021_12_10_210416) do
     t.text "wire_approval_reason"
     t.integer "root_adjustment_id"
     t.string "check_number"
+    t.datetime "cleared_at"
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"

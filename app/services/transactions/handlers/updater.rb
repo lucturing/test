@@ -48,7 +48,8 @@ module Transactions
 
         new_transfer_match =
           update_params[:tp_ach_id].present? ||
-            update_params[:tp_book_id].present?
+            update_params[:tp_book_id].present? ||
+            update_params[:tp_issued_check_id].present?
         tx_already_matched = tx.transfer_id.present?
 
         matched_transfer_is_different =
@@ -56,6 +57,8 @@ module Transactions
             update_params[:tp_ach_id] != tx.tp_ach_id
           elsif update_params[:tp_book_id]
             update_params[:tp_book_id] != tx.tp_book_id
+          elsif update_params[:tp_issued_check_id].present?
+            update_params[:tp_issued_check_id] != tx.tp_issued_check_id
           else
             false
           end
@@ -64,7 +67,19 @@ module Transactions
           update_params[:transfer_id] = matched_transfer&.id
           run_transfer_disbursements = true
         elsif tx_already_matched && !new_transfer_match
-          log("Tran ##{tx.id} attempt clear tp_ach_id from #{tx.tp_ach_id}", tx)
+          if tx.tp_ach_id.present?
+            log(
+              "Tran ##{tx.id} attempt clear tp_ach_id from #{tx.tp_ach_id}",
+              tx
+            )
+          elsif tx.tp_issued_check_id.present?
+            log(
+              "Tran ##{tx.id} attempt clear tp_issued_check_id from #{tx.tp_issued_check_id}",
+              tx
+            )
+          else
+
+          end
         elsif matched_transfer_is_different
           log(
             "Tran ##{tx.id} attempt to change tp_ach_id from #{tx.tp_ach_id} to #{

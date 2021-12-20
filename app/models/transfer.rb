@@ -8,6 +8,7 @@
 #  canceled_at                     :datetime
 #  canceled_by_user                :boolean          default(FALSE)
 #  check_number                    :string
+#  cleared_at                      :datetime
 #  completion_estimate             :date
 #  context                         :string           default("transfer"), not null
 #  counterparty_notified_at        :datetime
@@ -80,17 +81,19 @@ class Transfer < ApplicationRecord
   SERVICES = [DEFAULT_SERVICE, SAMEDAY_SERVICE]
 
   DEFAULT_SEC_CODE = 'web'
-  COMPLETED_STATUSES = %w[
+  ACH_AND_WIRE_COMPLETED_STATUS = %w[canceled sent returned error]
+  CHECK_COMPLETED_STATUSES = %w[
     canceled
-    sent
-    returned
-    error
     cleared
     dishonored
-    stop_payment
+    error
     expired
+    returned
+    sent
+    stop_payment
   ]
-  FAILED_STATUSES = %w[canceled returned error dishonored stop_payment expired]
+  COMPLETED_STATUSES = ACH_AND_WIRE_COMPLETED_STATUS | CHECK_COMPLETED_STATUSES
+  FAILED_STATUSES = %w[canceled dishonored error expired returned stop_payment]
 
   attr_accessor :skip_notifications
 
@@ -194,12 +197,22 @@ class Transfer < ApplicationRecord
     self
   end
 
-  def derived_transaction_name
+  def derived_transaction_name(credit: nil)
     Transactions::Namer.name_from_transfer(
       to: to,
       from: from,
-      direction: transaction_naming_direction,
-      amount_in_cents: amount_in_cents
+      direction:
+        if credit.nil?
+          transaction_naming_direction
+        else
+          if credit
+            Transactions::Namer::DIRECTIONS[:incoming]
+          else
+            Transactions::Namer::DIRECTIONS[:outgoing]
+          end
+        end,
+      amount_in_cents: amount_in_cents,
+      status: status
     )
   end
 

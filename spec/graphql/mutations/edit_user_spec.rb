@@ -597,7 +597,8 @@ describe Mutations::EditUser do
           expect { subject.resolve(preferences: '{') }.to_not raise_error
         end
       end
-      describe 'timezone setting' do
+
+      context 'timezone setting' do
         let(:args) { { timezone: 'America/Halifax' } }
 
         it 'updates the timzone when valid' do
@@ -611,6 +612,23 @@ describe Mutations::EditUser do
                           user.reload.timezone
                         }
         end
+      end
+    end
+
+    context 'attestation' do
+      let(:args) { { dec_2021_attested: true } }
+
+      it 'updates the attestation' do
+        subject.resolve(args)
+        expect(user.reload.profile.dec_2021_attestation_at).to_not eq nil
+      end
+
+      it 'does not update the timestamp when already set' do
+        t = Time.current
+        user.profile.update(dec_2021_attestation_at: t)
+        expect { subject.resolve(dec_2021_attested: true) }.to_not change {
+                        user.reload.profile.dec_2021_attestation_at
+                      }
       end
     end
   end

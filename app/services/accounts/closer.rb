@@ -20,7 +20,9 @@ module Accounts
         close_requested_at: Time.current,
         possible_close_date: possible_close_date,
         closure_reason: closure_reason,
-        closure_initiated_by: initiated_by
+        closure_initiated_by: initiated_by,
+        account_number_archive: account.account_number,
+        routing_number_archive: account.routing_number
       )
       if account.miser?
         request_closure_from_lcb
@@ -36,17 +38,19 @@ module Accounts
       else
         archive_transfers_and_bills
         request_closure_from_tp
-        account.users.map do |user|
-          last_team_id = user.accounts.open.fbo.last&.team&.id
-          if last_team_id
-            user.preferences['defaultTeamId'] = last_team_id.to_s
-            user.save
-          end
-        end
+
         if by.is_a?(User)
           account.users.map do |user|
             AccountMailer.close_account(user: user, account: account).deliver
           end
+        end
+      end
+
+      account.users.map do |user|
+        last_team_id = user.accounts.open.fbo.last&.team&.id
+        if last_team_id
+          user.preferences['defaultTeamId'] = last_team_id.to_s
+          user.save
         end
       end
     end

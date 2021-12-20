@@ -80,6 +80,8 @@ class Admin::MailController < AdminController
         AccountMailer.locked(user: user)
       elsif params[:t] == 'account_unlocked'
         AccountMailer.unlocked(user: user)
+      elsif params[:t] == 'overdrawn_reminder'
+        AccountMailer.overdrawn_reminder(user: user)
       elsif params[:t] == 'doc_request'
         DocumentationRequestMailer.application_manual_review(
           user:
@@ -195,7 +197,36 @@ class Admin::MailController < AdminController
           )
         TransferMailer.error(
           user: user,
-          transfer: Transfer.processed.sample(1).first,
+          transfer:
+            OpenStruct.new(
+              id: 1,
+              to: Counterparty.new(name: 'Bob the Builder'),
+              creator: User.new(pfm_user: PfmUser.new(first_name: 'Alice')),
+              process_on: Date.current,
+              frequency: 'onetime',
+              amount_in_cents: 12_345
+            ),
+          admin_preview: true
+        )
+      elsif params[:t] == 'transfer_cashed'
+        user =
+          User.new(
+            pfm_user: PfmUser.new(first_name: 'Person', email: 'test@test.com')
+          )
+        TransferMailer.cashed(
+          user: user,
+          transfer:
+            OpenStruct.new(
+              id: 1,
+              to: Counterparty.new(name: 'Bob the Builder'),
+              creator: User.new(pfm_user: PfmUser.new(first_name: 'Alice')),
+              provider: Transfer::CHECK_ISSUE_KEY,
+              check?: true,
+              cleared_at: Time.current,
+              process_on: Date.current,
+              frequency: 'onetime',
+              amount_in_cents: 12_345
+            ),
           admin_preview: true
         )
       elsif params[:t] == 'transfer_returned'
@@ -205,7 +236,35 @@ class Admin::MailController < AdminController
           )
         TransferMailer.returned(
           user: user,
-          transfer: Transfer.processed.sample(1).first,
+          transfer:
+            OpenStruct.new(
+              id: 1,
+              to: Counterparty.new(name: 'Bob the Builder'),
+              creator: User.new(pfm_user: PfmUser.new(first_name: 'Alice')),
+              provider: Transfer::CHECK_ISSUE_KEY,
+              process_on: Date.current,
+              frequency: 'onetime',
+              amount_in_cents: 12_345
+            ),
+          admin_preview: true
+        )
+      elsif params[:t] == 'transfer_refunded'
+        user =
+          User.new(
+            pfm_user: PfmUser.new(first_name: 'Person', email: 'test@test.com')
+          )
+        TransferMailer.refunded(
+          user: user,
+          transfer:
+            OpenStruct.new(
+              id: 1,
+              to: Counterparty.new(name: 'Bob the Builder'),
+              creator: User.new(pfm_user: PfmUser.new(first_name: 'Alice')),
+              check?: true,
+              process_on: Date.current,
+              frequency: 'onetime',
+              amount_in_cents: 12_345
+            ),
           admin_preview: true
         )
       elsif params[:t] == 'bill_payment_recipient'

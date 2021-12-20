@@ -42,7 +42,7 @@ module Transfers
               "[ZJC] Transfer ##{
                 transfer.id
               } processing returned idempotency check. Please notify Kevin to reconcile.",
-              eng: ENV['SERVER_ENV'] != 'production'
+              eng: true
             )
           when 500
             ErrorLog.create(
