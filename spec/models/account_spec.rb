@@ -412,10 +412,15 @@ RSpec.describe Account, type: :model do
                product_test: product_test
       end
 
-      it 'tracks an event for initiated funding' do
+      it 'tracks an event for funded' do
         expect { account.update!(initially_funded_at: Time.current) }.to(
           change { ProductTestEvent.count }.by(1)
         )
+      end
+
+      it 'tracks an event for transfer scheduled' do
+        expect { account.update!(first_transfer_scheduled_at: Time.current) }
+          .to(change { ProductTestEvent.count }.by(1))
       end
     end
   end

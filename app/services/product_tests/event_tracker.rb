@@ -2,7 +2,13 @@ module ProductTests
   class EventTracker
     attr_reader :product_test_name, :event, :user, :interaction, :data
 
-    def initialize(product_test_name:, event:, user:, interaction: nil, data:)
+    def initialize(
+      product_test_name:,
+      event:,
+      user:,
+      interaction: nil,
+      data: {}
+    )
       @product_test_name = product_test_name
       @event = event
       @user = user

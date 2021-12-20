@@ -615,16 +615,17 @@ class Account < ApplicationRecord
   end
 
   def track_product_test_events
-    if saved_change_to_first_transfer_scheduled_at? ||
-         saved_change_to_initially_funded_at?
+    if saved_change_to_first_transfer_scheduled_at?
       ProductTests::EventTracker.new(
         product_test_name: ProductTests::Name::FUNDING_FLOW_V2,
-        event: 'initiated-funding',
-        user: primary_user,
-        data: {
-          scheduled: first_transfer_scheduled_at.present?,
-          funded: initially_funded_at.present?
-        }
+        event: 'scheduled-transfer',
+        user: primary_user
+      ).process
+    elsif saved_change_to_initially_funded_at?
+      ProductTests::EventTracker.new(
+        product_test_name: ProductTests::Name::FUNDING_FLOW_V2,
+        event: 'account-funded',
+        user: primary_user
       ).process
     end
   end
