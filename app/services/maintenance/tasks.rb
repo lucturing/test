@@ -57,7 +57,7 @@ module Maintenance
 
       if p_time.hour == ENQUEUE_BALANCE_UPDATES_HOUR
         Accounts::BalanceNotificationJob.perform_later
-        # Accounts::OverdrawnReminderJob.perform_later
+        Accounts::OverdrawnReminderJob.perform_later
       end
       Counterparties::AchUpdaterJob.perform_later if p_time.hour % 2 == 0
       KpiRecords::UpdateJob.perform_later if p_time.hour == KPI_HOUR
