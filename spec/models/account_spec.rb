@@ -343,4 +343,53 @@ RSpec.describe Account, type: :model do
       end
     end
   end
+
+  describe '#update_consecutive_overdraft_days' do
+    let!(:account) { create(:account, last_current_balance: -100) }
+
+    it 'should update to 0 if there are no snapshots' do
+      expect { account.update_consecutive_overdraft_days }.to_not change(
+                      account,
+                      :consecutive_overdraft_days
+                    )
+    end
+
+    it 'should update to 1 if under the correct environment' do
+      create(:balance_snapshot, obj: account, current_balance: -100)
+      expect { account.update_consecutive_overdraft_days }.to change(
+        account,
+        :consecutive_overdraft_days
+      ).to(1)
+    end
+
+    it 'should update to 3 if under the correct environment' do
+      create(:balance_snapshot, obj: account, current_balance: -100)
+      create(
+        :balance_snapshot,
+        obj: account,
+        current_balance: -100,
+        recorded_at: 1.days.ago
+      )
+      create(
+        :balance_snapshot,
+        obj: account,
+        current_balance: -100,
+        recorded_at: 2.days.ago
+      )
+
+      expect { account.update_consecutive_overdraft_days }.to change(
+        account,
+        :consecutive_overdraft_days
+      ).to(3)
+    end
+
+    it 'should update to 0 if balance resets' do
+      account.update(last_current_balance: 1, consecutive_overdraft_days: 1)
+      create(:balance_snapshot, obj: account, current_balance: -100)
+      expect { account.update_consecutive_overdraft_days }.to change(
+        account,
+        :consecutive_overdraft_days
+      ).to(0)
+    end
+  end
 end

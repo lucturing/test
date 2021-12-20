@@ -1,0 +1,30 @@
+container{style="background-color: #F8F8F8;"}
+  = render partial: 'mailer_shared/logo_header'
+  row
+    columns
+      spacer{size="16"}
+
+      p
+        | Hi #{@user.first_name},
+
+        spacer{size="16"}
+      p
+        ' You’re getting this email because your account is currently overdrawn. 
+        ' While we understand that sometimes the unexpected and the unplanned happens, 
+        ' you’ll need to make a deposit within 30 days of today to avoid having the account closed at a negative balance. 
+        ' Please note that an NSF fee of $25 may be assessed as the account remains overdrawn until the account is brought to a positive balance. 
+        ' Please refer to our     
+        a<>[href="https://www.askzeta.com/fees"] fees  
+        ' for more information.
+        br
+        br
+      p 
+        ' If a deposit is not made, the account will be closed. Your information and the negative balance could be reported to collections agencies, 
+        ' which may hamper your ability to establish accounts with other financial institutions. 
+        ' To see your balance and account activity please log into your account through our mobile app.
+        br
+        br
+      p
+        | Zeta Concierge
+
+      = render partial: "mailer_shared/footer"

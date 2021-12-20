@@ -158,4 +158,20 @@ class AccountMailer < ApplicationMailer
       subject: 'Your Zeta Joint Cards Account Requires Attention'
     )
   end
+
+  def overdrawn_reminder(user:)
+    @user = user
+    headers['X-MC-Tags'] = 'overdrawn-reminder'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountMailer',
+      mailer: 'overdrawn_reminder'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Zeta Concierge  <vip@askzeta.com>',
+      subject: 'Your account balance is below $0'
+    )
+  end
 end

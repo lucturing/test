@@ -102,6 +102,8 @@ module Accounts
         last_balance_updates_at: Time.current
       )
 
+      account.update_consecutive_overdraft_days
+
       trigger_overdraft if new_available < 0
 
       account

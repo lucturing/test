@@ -599,4 +599,17 @@ class Account < ApplicationRecord
   def eligible_for_adjustment?
     !miser? && !closed? && !pending_close?
   end
+
+  def update_consecutive_overdraft_days
+    return update(consecutive_overdraft_days: 0) if last_current_balance >= 0
+    i = 0
+    snapshots = balance_snapshots.order(recorded_at: :desc)
+    bs = snapshots[i]
+    while bs && bs.current_balance < 0
+      i += 1
+      bs = snapshots[i]
+    end
+
+    update(consecutive_overdraft_days: i)
+  end
 end

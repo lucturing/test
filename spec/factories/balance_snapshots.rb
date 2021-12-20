@@ -24,9 +24,5 @@
 
 FactoryBot.define do
   factory :balance_snapshot do
-    recorded_at { "2020-01-08 15:43:28" }
-    account_id { 1 }
-    balance { 1 }
-    balance_without_pending { 1 }
   end
 end
