@@ -129,6 +129,7 @@ class Account < ApplicationRecord
   after_update :notify_team, if: :should_notify_team?
   after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
   after_create :setup_environment, unless: :skip_environment_setup
+  after_update :track_product_test_events
 
   after_save :trigger_initially_funded,
              if: :saved_change_to_initially_funded_at?
@@ -611,5 +612,20 @@ class Account < ApplicationRecord
     end
 
     update(consecutive_overdraft_days: i)
+  end
+
+  def track_product_test_events
+    if saved_change_to_first_transfer_scheduled_at? ||
+         saved_change_to_initially_funded_at?
+      ProductTests::EventTracker.new(
+        product_test_name: ProductTests::Name::FUNDING_FLOW_V2,
+        event: 'initiated-funding',
+        user: primary_user,
+        data: {
+          scheduled: first_transfer_scheduled_at.present?,
+          funded: initially_funded_at.present?
+        }
+      ).process
+    end
   end
 end
