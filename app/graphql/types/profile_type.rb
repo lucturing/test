@@ -32,5 +32,7 @@ module Types
     field :mailing_street_address_2, String, null: true
     field :mailing_zipcode, String, null: true
     field :mailing_city, String, null: true
+
+    field :dec_2021_attestation_at, GraphQL::Types::ISO8601Date, null: true
   end
 end

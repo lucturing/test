@@ -7,6 +7,7 @@
 #  citizenship              :string
 #  city                     :string
 #  date_of_birth            :date
+#  dec_2021_attestation_at  :datetime
 #  individual_annual_income :string
 #  legal_first_name         :string
 #  mailing_city             :string

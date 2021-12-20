@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_12_15_163134) do
+ActiveRecord::Schema.define(version: 2021_12_20_145259) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -137,12 +137,14 @@ ActiveRecord::Schema.define(version: 2021_12_15_163134) do
     t.boolean "pause_source_updates", default: false
     t.string "account_number_archive"
     t.string "routing_number_archive"
+    t.integer "consecutive_overdraft_days", default: 0, null: false
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
     t.index ["close_requested_at"], name: "index_accounts_on_close_requested_at"
     t.index ["closed_at"], name: "index_accounts_on_closed_at"
     t.index ["closed_for_fraud"], name: "index_accounts_on_closed_for_fraud"
+    t.index ["consecutive_overdraft_days"], name: "index_accounts_on_consecutive_overdraft_days"
     t.index ["demo"], name: "index_accounts_on_demo"
     t.index ["first_debited_at"], name: "index_accounts_on_first_debited_at"
     t.index ["first_transaction_at"], name: "index_accounts_on_first_transaction_at"
@@ -1516,6 +1518,7 @@ ActiveRecord::Schema.define(version: 2021_12_15_163134) do
     t.string "mailing_zipcode"
     t.string "legal_first_name"
     t.string "ssn_token"
+    t.datetime "dec_2021_attestation_at"
     t.index ["user_id"], name: "index_profiles_on_user_id", unique: true
   end
 
@@ -2128,7 +2131,7 @@ ActiveRecord::Schema.define(version: 2021_12_15_163134) do
   add_foreign_key "teams", "users", column: "creator_id"
 
   create_view "onboarding_to_funding_reports", sql_definition: <<-SQL
-      SELECT (timezone('EST'::text, timezone('UTC'::text, u.created_at)))::timestamp(6) without time zone AS created_at,
+      SELECT (((u.created_at AT TIME ZONE 'UTC'::text) AT TIME ZONE 'EST'::text))::timestamp(6) without time zone AS created_at,
       u.id AS user_id,
       (count(app.id) > 0) AS account_app_exists,
       (count(app.id) FILTER (WHERE ((app.status)::text = 'approved'::text)) > 0) AS app_approved,
@@ -2167,7 +2170,7 @@ ActiveRecord::Schema.define(version: 2021_12_15_163134) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
@@ -2229,7 +2232,7 @@ ActiveRecord::Schema.define(version: 2021_12_15_163134) do
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'web'::text)) AS "Web Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'android'::text)) AS "Android Signups",
               count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text = 'ios'::text)) AS "iOS Signups",
-              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL (ARRAY[('web'::character varying)::text, ('android'::character varying)::text, ('ios'::character varying)::text]))) AS "Other Signups",
+              count(u_data.user_id) FILTER (WHERE ((u_data.signup_modality)::text <> ALL ((ARRAY['web'::character varying, 'android'::character varying, 'ios'::character varying])::text[]))) AS "Other Signups",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'pass-the-phone'::text)) AS "Pass the Phone Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow = 'invite'::text)) AS "Invite Flow",
               count(u_data.user_id) FILTER (WHERE (u_data.partner_signup_flow <> ALL (ARRAY['pass-the-phone'::text, 'invite'::text]))) AS "Other Flow"
