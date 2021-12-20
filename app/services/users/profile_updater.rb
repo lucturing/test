@@ -33,6 +33,12 @@ module Users
       if params.legal_first_name.present?
         user.profile.update(legal_first_name: params.legal_first_name)
       end
+
+      if params.dec_2021_attestation_at.present?
+        user.profile.update(
+          dec_2021_attestation_at: params.dec_2021_attestation_at
+        )
+      end
     end
 
     def update_address_fields

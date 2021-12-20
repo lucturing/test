@@ -52,6 +52,7 @@ module Mutations
              required: false,
              description:
                'The name of the special event the user has seen and you dont want them to re-see'
+    argument :dec_2021_attested, Boolean, required: false
 
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -291,6 +292,11 @@ module Mutations
       profile_args = args
       if args[:legal_first_name]&.strip&.present?
         profile_args[:legal_first_name] = args[:legal_first_name].strip
+      end
+
+      if args[:dec_2021_attested]
+        profile_args[:dec_2021_attestation_at] =
+          Time.current unless current_user.profile.dec_2021_attestation_at
       end
 
       updater =
