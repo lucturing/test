@@ -56,7 +56,7 @@ module Activity
         msg_one += "\n\nFeel free to say hi back. 👋🏾"
 
         msg_two =
-          'Book your onboarding session [here](https://calendly.com/zeta-concierge/onboarding).'
+          'If you have any questions about Zeta Joint Cards or need help setting up your account, please book your onboarding session [here](https://calendly.com/d/mztv-mgrx/zeta-joint-cards-onboarding).'
 
         Comment.create!(
           [
