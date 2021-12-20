@@ -1,5 +1,6 @@
 module Holidays
   class FundReminderJob < ActiveJob::Base
+    attr_reader :account, :slug
     queue_as :low
 
     VALID_DATES = {
@@ -11,25 +12,47 @@ module Holidays
       Date.parse('2022-01-10') => :jan_10
     }
 
-    def perform
-      slug = VALID_DATES[Date.current]
+    def perform(account_id: nil)
+      @slug = VALID_DATES[Date.current]
       return false unless slug
 
+      return enqueue_fund_reminders if account_id.blank?
+
+      @account = Account.find_by(id: account_id)
+      create_activity_events
+    end
+
+    def create_activity_events
+      account.users.each do |user|
+        ActivityEvent.create(
+          user: user,
+          event: Activity::Holidays::FundReminder::EVENT,
+          metadata: {
+            account_id: account.id,
+            date_slug: slug
+          }
+        )
+      end
+    end
+
+    def enqueue_fund_reminders
       Account
         .not_demo
         .needs_funding
         .includes(:users)
+        .where('created_at < ?', 15.days.ago)
         .find_each do |account|
-          account.users.map do |user|
-            ActivityEvent.create(
-              user: user,
-              event: Activity::Holidays::FundReminder::EVENT,
-              metadata: {
-                account_id: account.id,
-                date_slug: slug
-              }
+          timezone = account.users.first.formatted_timezone
+          Holidays::FundReminderJob
+            .set(
+              wait_until:
+                DateTime.parse(
+                  "#{Date.current} 11:00:00 #{
+                    timezone || 'Pacific Time (US & Canada)'
+                  }"
+                )
             )
-          end
+            .perform_later(account_id: account.id)
         end
     end
   end

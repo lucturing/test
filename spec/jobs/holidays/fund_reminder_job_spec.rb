@@ -3,13 +3,19 @@ require 'rails_helper'
 RSpec.describe Holidays::FundReminderJob, type: :job do
   include ActiveJob::TestHelper
 
-  let(:perform) { described_class.new.perform }
+  let(:perform) do
+    described_class
+      .new
+      .perform
+      .tap { perform_enqueued_jobs(only: described_class) }
+  end
   let(:date) { Date.current }
   let!(:funded_account) { create :account, initially_funded_at: 2.days.ago }
   let!(:funding_pending_account) do
     create :account, first_transfer_scheduled_at: 1.day.ago
   end
-  let!(:needs_funding_account) { create :account }
+  let!(:brand_new_account) { create :account, created_at: date - 15.days }
+  let!(:needs_funding_account) { create :account, created_at: date - 16.days }
 
   before { Timecop.freeze(date) }
   after { Timecop.return }
