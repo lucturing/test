@@ -49,7 +49,7 @@ module Transactions
         new_transfer_match =
           update_params[:tp_ach_id].present? ||
             update_params[:tp_book_id].present? ||
-            update_params[:tp_check_id].present?
+            update_params[:tp_issued_check_id].present?
         tx_already_matched = tx.transfer_id.present?
 
         matched_transfer_is_different =
@@ -57,8 +57,8 @@ module Transactions
             update_params[:tp_ach_id] != tx.tp_ach_id
           elsif update_params[:tp_book_id]
             update_params[:tp_book_id] != tx.tp_book_id
-          elsif update_params[:tp_check_id].present?
-            update_params[:tp_check_id] != tx.tp_check_id
+          elsif update_params[:tp_issued_check_id].present?
+            update_params[:tp_issued_check_id] != tx.tp_issued_check_id
           else
             false
           end
@@ -72,9 +72,9 @@ module Transactions
               "Tran ##{tx.id} attempt clear tp_ach_id from #{tx.tp_ach_id}",
               tx
             )
-          elsif tx.check_id.present?
+          elsif tx.tp_issued_check_id.present?
             log(
-              "Tran ##{tx.id} attempt clear tp_check_id from #{tx.tp_check_id}",
+              "Tran ##{tx.id} attempt clear tp_issued_check_id from #{tx.tp_issued_check_id}",
               tx
             )
           else
@@ -89,24 +89,23 @@ module Transactions
           )
         end
 
-        # TODO: Rejigger to use new fields from TP once RDC is alive
-        # if !tx.tp_check_id && update_params[:tp_check_id]
-        #   update_params[:check_deposit_id] = matched_check&.id
-        #   update_params[:goal_id] = goal&.id
-        #   run_check_deposit_disbursements = true
-        # elsif tx.tp_check_id && !update_params[:tp_check_id]
-        #   log(
-        #     "Tran ##{tx.id} attempt clear tp_check_id from #{tx.tp_check_id}",
-        #     tx
-        #   )
-        # elsif tx.tp_check_id != update_params[:tp_check_id]
-        #   log(
-        #     "Tran ##{tx.id} attempt to change tp_check_id from #{
-        #       tx.tp_check_id
-        #     } to #{update_params[:tp_check_id]}",
-        #     tx
-        #   )
-        # end
+        if !tx.tp_check_id && update_params[:tp_check_id]
+          update_params[:check_deposit_id] = matched_check&.id
+          update_params[:goal_id] = goal&.id
+          run_check_deposit_disbursements = true
+        elsif tx.tp_check_id && !update_params[:tp_check_id]
+          log(
+            "Tran ##{tx.id} attempt clear tp_check_id from #{tx.tp_check_id}",
+            tx
+          )
+        elsif tx.tp_check_id != update_params[:tp_check_id]
+          log(
+            "Tran ##{tx.id} attempt to change tp_check_id from #{
+              tx.tp_check_id
+            } to #{update_params[:tp_check_id]}",
+            tx
+          )
+        end
 
         if tx.name_editor_id || tx.vendor_matcher_id ||
              update_params[:name] == tx.original_name

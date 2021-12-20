@@ -22,19 +22,17 @@ module Transactions
             Transfer.find_by(tp_id: data.book_id)
           elsif data.wire_id
             Transfer.find_by(tp_id: data.wire_id)
-          elsif data.check_id
-            Transfer.find_by(tp_id: data.check_id)
+          elsif data.issued_check_id
+            Transfer.find_by(tp_id: data.issued_check_id)
           else
             nil
           end
       end
 
       def matched_check
-        return nil
-        # TODO: When RDC is supported, I believe the check is for tp data's `check_deposit_id` - verify
-        # return nil unless data.check_id
-        # @matched_check ||=
-        #   data.check_id ? CheckDeposit.find_by(tp_id: data.check_id) : nil
+        return nil unless data.check_id
+        @matched_check ||=
+          data.check_id ? CheckDeposit.find_by(tp_id: data.check_id) : nil
       end
 
       def matched_bill_payment
