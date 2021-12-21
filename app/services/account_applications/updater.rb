@@ -183,6 +183,7 @@ module AccountApplications
 
       # This must be done last to not prematurely advance approval signals
       account_application.update(params)
+      track_product_test_events
       account
     end
 
@@ -223,6 +224,26 @@ module AccountApplications
       account.update_bill_reserve_window(
         days: old_account.bill_reserve_window_days
       )
+    end
+
+    def track_product_test_events
+      manual_review =
+        account_application.original_status == Treasury::Utils::MANUAL_REVIEW
+      signup_flow =
+        AnalyticsProfile
+          .where.not(signup_flow: 'primary')
+          .find_by(user: account_application.users)
+          &.signup_flow
+      user = account_application.users.first
+      ProductTests::EventTracker.new(
+        product_test_name: ProductTests::Name::FUNDING_FLOW_V2,
+        event: 'account-approved',
+        user: user,
+        data: {
+          manual_review: manual_review,
+          signup_flow: signup_flow
+        }
+      ).process
     end
   end
 end

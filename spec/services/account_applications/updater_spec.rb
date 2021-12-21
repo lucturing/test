@@ -24,9 +24,10 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
       let(:tp_apply_status) { 'approved' }
 
       before do
-        expect(subject).to receive(
-          :create_account_from_approval
-        ).and_return account
+        expect(subject).to receive(:create_account_from_approval) do
+          account_application.update(account: account)
+          account
+        end
       end
 
       describe 'risk-based feature gating' do
@@ -176,6 +177,30 @@ RSpec.describe AccountApplications::Updater, :include_vault_client do
           it 'does not change bill reserve window days' do
             subject.process
             expect(account.reload.bill_reserve_window_days).to eq 14
+          end
+        end
+      end
+
+      describe 'product tests' do
+        it 'tracks no events by default' do
+          expect { subject.process }.to_not change { ProductTestEvent.count }
+        end
+
+        context 'enrolled in product test funding_flow_v2' do
+          let!(:product_test) do
+            create :product_test,
+                   scope: :account,
+                   name: ProductTests::Name::FUNDING_FLOW_V2
+          end
+          let!(:assignment) do
+            create :product_test_assignment,
+                   participant: account,
+                   product_test: product_test
+          end
+          it 'tracks an event for account approval' do
+            expect { subject.process }.to(
+              change { ProductTestEvent.count }.by(1)
+            )
           end
         end
       end
