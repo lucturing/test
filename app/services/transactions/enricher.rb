@@ -65,8 +65,7 @@ module Transactions
     end
 
     def check_deposit_detected?(tx)
-      tx.check_deposit_id.present? && tx.category_editor_id.nil? ||
-        (tx.original_name || tx.name).downcase.include?(MOBILE_DEPOSIT)
+      tx.check_deposit_id.present?
     end
 
     def returned_transfer_detected?(tx)

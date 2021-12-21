@@ -3,6 +3,8 @@ module Transactions
     class CheckDeposit
       attr_reader :tx, :category
 
+      delegate :check_deposit, to: :tx
+
       def initialize(tx:, category: nil)
         @tx = tx
         @category =
@@ -14,8 +16,17 @@ module Transactions
 
       def process
         unless tx.category_editor_id
-          tx.update(category: category, original_category: category.name)
+          tx.category = category
+          tx.original_category = category.name unless tx.original_category
         end
+
+        unless tx.name_editor_id
+          tx.name = check_deposit.derived_transaction_name
+        end
+        tx.owner_id = check_deposit.creator_id
+
+        td.save
+
         if tx.check_deposit&.memo && tx.notes.empty?
           tx.notes.create(body: tx.check_deposit.memo)
         end

@@ -215,4 +215,19 @@ RSpec.describe CheckDeposit, type: :model do
       expect(pt.reload.expired_at).to_not eq nil
     end
   end
+
+  describe '#derived_transaction_name' do
+    it 'returns the expected name for a sent transfer' do
+      expect(subject.derived_transaction_name).to eq(
+        'added check to Available to Spend'
+      )
+    end
+
+    it 'returns the expected name for a returned transfer' do
+      subject.status = 'returned'
+      expect(subject.derived_transaction_name).to eq(
+        'returned check to Available to Spend'
+      )
+    end
+  end
 end

@@ -35,6 +35,7 @@
 #  index_check_deposits_on_transaction_appeared_at  (transaction_appeared_at)
 #
 class CheckDeposit < ApplicationRecord
+  UPPER_AMOUNT_BOUNDARY_IN_CENTS = 552500
   ERRORED_STATUS = 'error'
   SUBMITTED_STATUSES = ['sent', 'returned', 'submitted', ERRORED_STATUS]
 
@@ -60,6 +61,8 @@ class CheckDeposit < ApplicationRecord
 
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
+
+  alias_attribute :status, :tp_status
 
   class << self
     def enqueue_status_updates
@@ -162,5 +165,17 @@ class CheckDeposit < ApplicationRecord
         pi.possible_trans.not_expired.update_all(to_update)
       end
     end
+  end
+
+  def derived_transaction_name
+    Transactions::Namer.name_from_check_deposit(to: to, status: status)
+  end
+
+  def update_release_status 
+    
+    status = if amount_in_cents <= 200 && trans.one?
+      'completed'
+    elsif amount_in_cents > 200 && amount_in_cents <= UPPER_AMOUNT_BOUNDARY_IN_CENTS
+    released_amount = trans.sum(:amount_in_cents)
   end
 end

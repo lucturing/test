@@ -18,16 +18,17 @@ module CheckDeposits
     end
 
     def process
-      tp_data # invoke the query to the remote
       previous_status = obj.tp_status
 
       return false unless tp_data && tp_data['status'].present?
 
-      obj.update(
-        tp_status: tp_data['status'],
-        amount_in_cents: (BigDecimal(tp_data['amount']) * 100).to_i,
-        tp_error: tp_data['error']
-      )
+      obj.tp_status =
+        tp_data['status'],
+        obj.amount_in_cents = (BigDecimal(tp_data['amount']) * 100).to_i,
+        obj.tp_error = tp_data['error']
+
+      obj.sent_at = Time.current if obj.tp_status == 'sent' && !obj.sent_at
+      obj.save
 
       return true if obj.no_error_notify
 
