@@ -17,7 +17,7 @@ module ProductTests
     end
 
     def process
-      return if assignment.blank?
+      return false if assignment.blank?
 
       event_record =
         assignment&.product_test_events&.create(
