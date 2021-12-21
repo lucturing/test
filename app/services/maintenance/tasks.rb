@@ -90,6 +90,8 @@ module Maintenance
         Holidays::ValentinesDayJob.perform_later
       end
 
+      Holidays::FundReminderJob.perform_later
+
       Alerter::ExpireJob.perform_later
 
       Banks::FeatureGateUpdaterJob.perform_later

@@ -94,7 +94,7 @@ module Transfers
       return if disbursement.processed_at
 
       disbursement.effects.map do |effect|
-        next unless effect['to_type'].in?(%w[Goal Subaccount])
+        next unless effect && effect['to_type'].in?(%w[Goal Subaccount])
         subaccount = tx.account.subaccounts.active.find_by(id: effect['to_id'])
         next unless subaccount
 

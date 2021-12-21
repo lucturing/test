@@ -162,6 +162,10 @@ FactoryBot.define do
       end
     end
 
+    trait :with_team do
+      team { create :team }
+    end
+
     trait :miser do
       bank_client { Vault::Client::TP_MISER_KEY }
 

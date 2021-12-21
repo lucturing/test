@@ -129,6 +129,7 @@ class Account < ApplicationRecord
   after_update :notify_team, if: :should_notify_team?
   after_update :lock_or_unlock_account, if: :saved_change_to_tp_locked?
   after_create :setup_environment, unless: :skip_environment_setup
+  after_update :track_product_test_events
 
   after_save :trigger_initially_funded,
              if: :saved_change_to_initially_funded_at?
@@ -151,6 +152,11 @@ class Account < ApplicationRecord
 
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
+
+  scope :needs_funding,
+        -> {
+          open.where(initially_funded_at: nil, first_transfer_scheduled_at: nil)
+        }
 
   ###############
   #### SETUP ####
@@ -611,5 +617,21 @@ class Account < ApplicationRecord
     end
 
     update(consecutive_overdraft_days: i)
+  end
+
+  def track_product_test_events
+    if saved_change_to_first_transfer_scheduled_at?
+      ProductTests::EventTracker.new(
+        product_test_name: ProductTests::Name::FUNDING_FLOW_V2,
+        event: 'scheduled-transfer',
+        user: primary_user
+      ).process
+    elsif saved_change_to_initially_funded_at?
+      ProductTests::EventTracker.new(
+        product_test_name: ProductTests::Name::FUNDING_FLOW_V2,
+        event: 'account-funded',
+        user: primary_user
+      ).process
+    end
   end
 end
