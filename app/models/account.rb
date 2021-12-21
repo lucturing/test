@@ -468,12 +468,13 @@ class Account < ApplicationRecord
     bills.map(&:create_upcoming_payments)
   end
 
-  def issue_cards(skip_notifications: false)
+  def issue_cards(skip_notifications: false, override_active_check: false)
     return unless has_ability?(:physical_cards)
     return if cards_issued?
     Cards::IssuanceRecorderJob.perform_later(
       account_id: id,
-      skip_notifications: skip_notifications
+      skip_notifications: skip_notifications,
+      override_active_check: override_active_check
     )
     if created_at >= 24.hours.ago
       initial_user = users.order(:created_at).first

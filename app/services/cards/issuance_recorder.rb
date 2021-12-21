@@ -77,6 +77,8 @@ module Cards
 
     def issue_new_card
       if card_product&.modality != 'virtual'
+        binding.pry
+
         unless override_active_check
           active_card =
             Card.where(account: account, user: user, card_product: card_product)

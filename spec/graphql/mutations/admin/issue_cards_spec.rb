@@ -50,6 +50,15 @@ describe Mutations::Admin::IssueCards do
            )
       end
 
+      it 'issues cards with existing active cards if override is in params',
+         { focus: true } do
+        card_record =
+          create(:card_issue_record, account_id: account.id, user_id: user.id)
+        card_record.update(account_id: account.id, user_id: user.id)
+        response =
+          subject.resolve(account_id: account.id, override_active_check: true)
+      end
+
       it 'with valid args creates a card issue record and returns it' do
         account.update(cards_issued_at: Date.current)
         response = subject.resolve(account_id: account.id)
