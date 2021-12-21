@@ -27,7 +27,7 @@ module Holidays
         ActivityEvent.create(
           user: user,
           event: Activity::Holidays::FundReminder::EVENT,
-          metadata: {
+          meta: {
             account_id: account.id,
             date_slug: slug
           }
