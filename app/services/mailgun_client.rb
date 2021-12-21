@@ -11,10 +11,6 @@ class MailgunClient
     mb.add_recipient(:to, to)
     if ENV['SERVER_ENV'] == 'production'
       mb.add_recipient(:cc, 'secure-support@cx.askzeta.com')
-      if to.include? 'lendingclub'
-        mb.add_recipient(:cc, 'cshortall@lendingclub.com')
-        mb.add_recipient(:cc, 'ltejada@lendingclub.com')
-      end
     end
     mb.subject(subject)
     mb.body_text(content)
