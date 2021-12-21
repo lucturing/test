@@ -11,6 +11,8 @@
 #  no_error_notify         :boolean          default(FALSE), not null
 #  os_name                 :string
 #  os_version              :string
+#  release_status          :string
+#  sent_at                 :datetime
 #  submitted_at            :datetime
 #  to_type                 :string           not null
 #  tp_error                :string
@@ -35,7 +37,7 @@
 #  index_check_deposits_on_transaction_appeared_at  (transaction_appeared_at)
 #
 class CheckDeposit < ApplicationRecord
-  UPPER_AMOUNT_BOUNDARY_IN_CENTS = 552500
+  UPPER_AMOUNT_BOUNDARY_IN_CENTS = 552_500
   ERRORED_STATUS = 'error'
   SUBMITTED_STATUSES = ['sent', 'returned', 'submitted', ERRORED_STATUS]
 
@@ -63,6 +65,7 @@ class CheckDeposit < ApplicationRecord
   after_update :update_prediction_data, if: :should_update_prediction_data?
 
   alias_attribute :status, :tp_status
+  alias_attribute :error, :tp_error
 
   class << self
     def enqueue_status_updates
@@ -171,11 +174,37 @@ class CheckDeposit < ApplicationRecord
     Transactions::Namer.name_from_check_deposit(to: to, status: status)
   end
 
-  def update_release_status 
-    
-    status = if amount_in_cents <= 200 && trans.one?
-      'completed'
-    elsif amount_in_cents > 200 && amount_in_cents <= UPPER_AMOUNT_BOUNDARY_IN_CENTS
-    released_amount = trans.sum(:amount_in_cents)
+  def update_release_status
+    if status == 'error' || status == 'returned'
+      update(release_status: 'completed')
+      return
+    end
+
+    # if no transactions, its still processing
+    if trans.empty?
+      update(release_status: 'processing')
+      return
+    end
+
+    release_status =
+      if amount_in_cents <= 200
+        # 1 tx expected for <= 200
+        'completed'
+      elsif amount_in_cents > 200 &&
+            amount_in_cents <= UPPER_AMOUNT_BOUNDARY_IN_CENTS
+        # 2 tx expected - 1 for 200 and 1 for remainder
+        trans.one? ? 'first_release' : 'completed'
+      elsif amount_in_cents > UPPER_AMOUNT_BOUNDARY_IN_CENTS
+        # 3 tx expected - 1 for 200, 1 for 532500, and 1 for remainder
+        if trans.one?
+          'first_release'
+        elsif trans.two?
+          'second_release'
+        else
+          'completed'
+        end
+      end
+
+    update(status: release_status)
   end
 end
