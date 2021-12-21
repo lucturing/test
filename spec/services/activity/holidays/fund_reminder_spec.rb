@@ -39,6 +39,8 @@ RSpec.describe Activity::Holidays::FundReminder do
           "Get your Zeta cards for the holidays - simply make your first deposit (cash, not coal) and we'll send 'em your way"
         end
         let(:meta) { { 'account_id' => account.id, 'date_slug' => 'dec_22' } }
+        let(:no_rollup) { true }
+        let(:priority) { 'high' }
       end
     end
 
@@ -51,6 +53,8 @@ RSpec.describe Activity::Holidays::FundReminder do
           "Get jolly and make your first deposit to Zeta, so you and #{partner.first_name} can spend and save smarter together in 2022"
         end
         let(:meta) { { 'account_id' => account.id, 'date_slug' => 'dec_24' } }
+        let(:no_rollup) { true }
+        let(:priority) { 'high' }
       end
     end
 
@@ -63,6 +67,8 @@ RSpec.describe Activity::Holidays::FundReminder do
           "Fund your Zeta account and get those finances with #{partner.first_name} on track"
         end
         let(:meta) { { 'account_id' => account.id, 'date_slug' => 'dec_28' } }
+        let(:no_rollup) { true }
+        let(:priority) { 'high' }
       end
     end
 
@@ -75,6 +81,8 @@ RSpec.describe Activity::Holidays::FundReminder do
           "Add funds to your Zeta account and get going on Team #{account.team.name.possessive} top goal for 2022"
         end
         let(:meta) { { 'account_id' => account.id, 'date_slug' => 'dec_31' } }
+        let(:no_rollup) { true }
+        let(:priority) { 'high' }
       end
     end
 
@@ -87,6 +95,8 @@ RSpec.describe Activity::Holidays::FundReminder do
           'Fund your Zeta account to get your spending & savings automated in ‘22'
         end
         let(:meta) { { 'account_id' => account.id, 'date_slug' => 'jan_4' } }
+        let(:no_rollup) { true }
+        let(:priority) { 'high' }
       end
     end
 
@@ -99,6 +109,8 @@ RSpec.describe Activity::Holidays::FundReminder do
           "Fund your Zeta account and get those #NewYearNewYou finances with #{partner.first_name} on track"
         end
         let(:meta) { { 'account_id' => account.id, 'date_slug' => 'jan_10' } }
+        let(:no_rollup) { true }
+        let(:priority) { 'high' }
       end
     end
   end

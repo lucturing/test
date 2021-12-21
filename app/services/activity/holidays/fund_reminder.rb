@@ -45,7 +45,9 @@ module Activity
           title: title,
           body: body,
           event: EVENT,
-          meta: meta
+          meta: meta,
+          no_rollup: true,
+          priority: 'high'
         ).create
       end
 
