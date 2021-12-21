@@ -52,6 +52,7 @@
 #  tp_book_id                   :string
 #  tp_check_id                  :string
 #  tp_id                        :string
+#  tp_issued_check_id           :string
 #  tp_wire_id                   :string
 #  transfer_id                  :integer
 #  vendor_matcher_id            :integer

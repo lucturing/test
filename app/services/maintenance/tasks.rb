@@ -57,7 +57,7 @@ module Maintenance
 
       if p_time.hour == ENQUEUE_BALANCE_UPDATES_HOUR
         Accounts::BalanceNotificationJob.perform_later
-        # Accounts::OverdrawnReminderJob.perform_later
+        Accounts::OverdrawnReminderJob.perform_later
       end
       Counterparties::AchUpdaterJob.perform_later if p_time.hour % 2 == 0
       KpiRecords::UpdateJob.perform_later if p_time.hour == KPI_HOUR
@@ -89,6 +89,8 @@ module Maintenance
       if Time.now.utc.month == 2 && Time.now.utc.day == 14
         Holidays::ValentinesDayJob.perform_later
       end
+
+      Holidays::FundReminderJob.perform_later
 
       Alerter::ExpireJob.perform_later
 

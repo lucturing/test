@@ -6,6 +6,10 @@ module Mutations
              String,
              required: true,
              description: 'image extension to generate a URL for'
+    argument :context,
+             Types::Enum::PresignedUrlContextType,
+             required: false,
+             description: 'What context for the uploader, e.g. user vs check'
 
     field :url,
           String,
@@ -19,7 +23,7 @@ module Mutations
 
     field :errors, [Types::ErrorType], null: false
 
-    def resolve(extension:)
+    def resolve(extension:, context: 'user')
       unless current_user
         return(
           OpenStruct.new(
@@ -30,15 +34,31 @@ module Mutations
         )
       end
 
-      filename = "#{current_user.id}_#{Time.current.to_i}.#{extension}"
+      if context == 'user'
+        filename = "#{current_user.id}_#{Time.current.to_i}.#{extension}"
 
-      return(
-        OpenStruct.new(
-          url: SecureFiles::UserUpload.presigned_upload_url(filename: filename),
-          key: filename,
-          errors: []
+        return(
+          OpenStruct.new(
+            url:
+              SecureFiles::UserUpload.presigned_upload_url(filename: filename),
+            key: filename,
+            errors: []
+          )
         )
-      )
+      elsif context == 'check'
+        filename = "#{SecureRandom.hex}_#{Time.current.to_i}.#{extension}"
+
+        return(
+          OpenStruct.new(
+            url:
+              SecureFiles::CheckImageUploader.presigned_upload_url(
+                filename: filename
+              ),
+            key: filename,
+            errors: []
+          )
+        )
+      end
     end
   end
 end

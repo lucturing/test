@@ -36,6 +36,7 @@ module Transactions
           tp_book_id: d.book_id,
           tp_billpay_payment_id: d.billpay_payment_id,
           tp_check_id: d.check_id,
+          tp_issued_check_id: d.issued_check_id,
           tp_type: usable_type,
           tp_wire_id: d.wire_id,
           tp_id: d.id,
