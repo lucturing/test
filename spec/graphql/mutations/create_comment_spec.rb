@@ -134,7 +134,8 @@ describe Mutations::CreateComment do
                     source_id: source.id,
                     source_type: source.class.to_s,
                     body: 'a comment',
-                    user_ids: [user.id, user.partner.id],
+                    user_ids:
+                      a_collection_containing_exactly(user.id, user.partner.id),
                     link_message: 'oh hi'
                   }
                 )
@@ -165,10 +166,10 @@ describe Mutations::CreateComment do
           expect(response.comments[0].body).to eq 'a comment'
           expect(response.comments[0].creator).to eq user
           expect(response.comments[0].conversation.chat_enabled).to eq false
-          expect(response.comments[0].conversation.user_ids).to eq [
-               user.id,
-               partner.id
-             ]
+          expect(response.comments[0].conversation.user_ids).to contain_exactly(
+            user.id,
+            partner.id
+          )
         end
       end
 
