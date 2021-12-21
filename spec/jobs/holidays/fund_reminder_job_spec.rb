@@ -47,7 +47,7 @@ RSpec.describe Holidays::FundReminderJob, type: :job do
       expect(ActivityEvent).to receive(:create).with(
         user: needs_funding_account.users.first,
         event: Activity::Holidays::FundReminder::EVENT,
-        metadata: {
+        meta: {
           account_id: needs_funding_account.id,
           date_slug: :dec_22
         }
@@ -56,7 +56,7 @@ RSpec.describe Holidays::FundReminderJob, type: :job do
       expect(ActivityEvent).to receive(:create).with(
         user: needs_funding_account.users.last,
         event: Activity::Holidays::FundReminder::EVENT,
-        metadata: {
+        meta: {
           account_id: needs_funding_account.id,
           date_slug: :dec_22
         }
@@ -73,7 +73,7 @@ RSpec.describe Holidays::FundReminderJob, type: :job do
       expect(ActivityEvent).to receive(:create).with(
         user: needs_funding_account.users.first,
         event: Activity::Holidays::FundReminder::EVENT,
-        metadata: {
+        meta: {
           account_id: needs_funding_account.id,
           date_slug: :dec_24
         }
@@ -82,7 +82,7 @@ RSpec.describe Holidays::FundReminderJob, type: :job do
       expect(ActivityEvent).to receive(:create).with(
         user: needs_funding_account.users.last,
         event: Activity::Holidays::FundReminder::EVENT,
-        metadata: {
+        meta: {
           account_id: needs_funding_account.id,
           date_slug: :dec_24
         }
@@ -99,7 +99,7 @@ RSpec.describe Holidays::FundReminderJob, type: :job do
       expect(ActivityEvent).to receive(:create).with(
         user: needs_funding_account.users.first,
         event: Activity::Holidays::FundReminder::EVENT,
-        metadata: {
+        meta: {
           account_id: needs_funding_account.id,
           date_slug: :dec_28
         }
@@ -108,7 +108,7 @@ RSpec.describe Holidays::FundReminderJob, type: :job do
       expect(ActivityEvent).to receive(:create).with(
         user: needs_funding_account.users.last,
         event: Activity::Holidays::FundReminder::EVENT,
-        metadata: {
+        meta: {
           account_id: needs_funding_account.id,
           date_slug: :dec_28
         }
@@ -125,7 +125,7 @@ RSpec.describe Holidays::FundReminderJob, type: :job do
       expect(ActivityEvent).to receive(:create).with(
         user: needs_funding_account.users.first,
         event: Activity::Holidays::FundReminder::EVENT,
-        metadata: {
+        meta: {
           account_id: needs_funding_account.id,
           date_slug: :dec_31
         }
@@ -134,7 +134,7 @@ RSpec.describe Holidays::FundReminderJob, type: :job do
       expect(ActivityEvent).to receive(:create).with(
         user: needs_funding_account.users.last,
         event: Activity::Holidays::FundReminder::EVENT,
-        metadata: {
+        meta: {
           account_id: needs_funding_account.id,
           date_slug: :dec_31
         }
@@ -151,7 +151,7 @@ RSpec.describe Holidays::FundReminderJob, type: :job do
       expect(ActivityEvent).to receive(:create).with(
         user: needs_funding_account.users.first,
         event: Activity::Holidays::FundReminder::EVENT,
-        metadata: {
+        meta: {
           account_id: needs_funding_account.id,
           date_slug: :jan_4
         }
@@ -160,7 +160,7 @@ RSpec.describe Holidays::FundReminderJob, type: :job do
       expect(ActivityEvent).to receive(:create).with(
         user: needs_funding_account.users.last,
         event: Activity::Holidays::FundReminder::EVENT,
-        metadata: {
+        meta: {
           account_id: needs_funding_account.id,
           date_slug: :jan_4
         }
@@ -177,7 +177,7 @@ RSpec.describe Holidays::FundReminderJob, type: :job do
       expect(ActivityEvent).to receive(:create).with(
         user: needs_funding_account.users.first,
         event: Activity::Holidays::FundReminder::EVENT,
-        metadata: {
+        meta: {
           account_id: needs_funding_account.id,
           date_slug: :jan_10
         }
@@ -186,7 +186,7 @@ RSpec.describe Holidays::FundReminderJob, type: :job do
       expect(ActivityEvent).to receive(:create).with(
         user: needs_funding_account.users.last,
         event: Activity::Holidays::FundReminder::EVENT,
-        metadata: {
+        meta: {
           account_id: needs_funding_account.id,
           date_slug: :jan_10
         }
