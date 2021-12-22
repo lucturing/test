@@ -8,7 +8,15 @@ module Accounts
       end
 
       def qualified?
-        account.bank.has_feature?(:check_issue)
+        account.bank.has_feature?(:check_issue) && attestation_complete?
+      end
+
+      def attestation_complete?
+        account
+          .users
+          .map(&:profile)
+          .select { |p| p.dec_2021_attestation_at.present? }
+          .present?
       end
     end
   end
