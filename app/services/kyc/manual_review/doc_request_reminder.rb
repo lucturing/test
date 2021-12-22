@@ -8,7 +8,7 @@ module Kyc
       end
 
       def process
-        return false unless doc_req.present?
+        # return false unless doc_req.present?
         return false if doc_req.reminder_sent_at.present?
         return false unless doc_req.sent_at.present?
 

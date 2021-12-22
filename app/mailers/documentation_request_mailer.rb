@@ -1,8 +1,11 @@
 class DocumentationRequestMailer < ApplicationMailer
-  def application_manual_review(user:, doc_req:)
+  def application_manual_review(user:, doc_req:, reminder: false)
     @user = user
     @doc_req = doc_req
+    @reminder = reminder
     bcc = ENV['SERVER_ENV'] == 'production' ? 'vip@askzeta.com' : nil
+
+    # todo - modify title if reminder is present
 
     headers['X-MC-Tags'] = 'documentation-request'
     if user.is_a?(User) && user.persisted?
