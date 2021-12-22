@@ -42,6 +42,8 @@ module Holidays
         .includes(:users)
         .where('created_at < ?', 15.days.ago)
         .find_each do |account|
+          next if account.users.blank?
+
           timezone = account.users.first.formatted_timezone
           Holidays::FundReminderJob
             .set(
