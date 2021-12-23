@@ -11,6 +11,8 @@
 #  no_error_notify         :boolean          default(FALSE), not null
 #  os_name                 :string
 #  os_version              :string
+#  release_status          :string
+#  sent_at                 :datetime
 #  submitted_at            :datetime
 #  to_type                 :string           not null
 #  tp_error                :string
