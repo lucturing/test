@@ -121,42 +121,6 @@ RSpec.describe CheckDeposit, type: :model do
     end
   end
 
-  describe 'deposit_account' do
-    it 'returns the account when the to is the account' do
-      expect(subject.deposit_account).to eq account
-    end
-
-    it 'returns the account when the to is a goal' do
-      args[:to] = goal
-      expect(subject.to_type).to eq 'Goal'
-      expect(subject.deposit_account).to eq account
-    end
-  end
-
-  describe '#deposit' do
-    it 'raises an error if it has a tp_id' do
-      subject.tp_id = 'abc123'
-      expect { subject.deposit }.to raise_error(Exception)
-    end
-
-    it 'triggers the check deposit creator' do
-      expect(subject.vault_client.check_deposit_api).to receive(:create).with(
-        params: {
-          account_id: 'cba321',
-          amount: '100.00',
-          back_image_file_id: 'file1',
-          front_image_file_id: 'file2',
-          device: {
-            os_name: 'ios',
-            os_version: '14'
-          },
-          person_id: user.owner_id_for_account(account)
-        }
-      )
-      subject.deposit
-    end
-  end
-
   describe '#run_predictions' do
     let(:subject) { CheckDeposit.create!(args) }
 

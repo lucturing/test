@@ -30,6 +30,7 @@ module Transactions
         if tx.check_deposit&.memo && tx.notes.empty?
           tx.notes.create(body: tx.check_deposit.memo)
         end
+        check_deposit.update_release_status
       end
     end
   end

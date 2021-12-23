@@ -88,7 +88,15 @@ class CheckDeposit < ApplicationRecord
   end
 
   def update_completion_estimate
-    CheckDeposits::CompletionEstimator.new(check_deposit: self).update
+    return if completion_estimate
+    if trans.first.present?
+      update(completion_estimate: trans.first.occurred_at)
+    else
+      update(
+        completion_estimate:
+          BankingDaysFrom.new(from: submitted_at, days_to_add: 1).calculate
+      )
+    end
   end
 
   def update_from_tp
@@ -105,43 +113,12 @@ class CheckDeposit < ApplicationRecord
     SecureFiles::CheckImageUploader.get_url_for(front_image_file_name)
   end
 
-  def deposit_account
-    if to_type == 'Account'
-      to
-    elsif to.is_a? Subaccount
-      to.account
-    else
-      nil
-    end
-  end
-
   def vault_client
     @vault_client ||= Vault::Client.new(context: account.bank_client)
   end
 
   def upstream_data
     vault_client.check_deposit_api.get(id: tp_id).data
-  end
-
-  def deposit
-    if tp_id.present?
-      raise Exception.new("#{self.class} ##{id} has already been submitted")
-    end
-    vault_client.check_deposit_api.create(params: deposit_params)
-  end
-
-  def deposit_params
-    {
-      account_id: account.tp_id,
-      amount: '%.2f' % (amount_in_cents.to_f / 100),
-      back_image_file_id: back_tp_file_id,
-      front_image_file_id: front_tp_file_id,
-      device: {
-        os_name: os_name,
-        os_version: os_version
-      },
-      person_id: creator.owner_id_for_account(account)
-    }
   end
 
   def run_predictions

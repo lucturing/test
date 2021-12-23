@@ -6,22 +6,12 @@ RSpec.describe CheckDeposits::Creator do
   let(:goal) do
     create(:goal, account: account, user_ids: [user.id], creator: user)
   end
-  let(:front_image) do
-    Rack::Test::UploadedFile.new(
-      "#{Rails.root}/spec/fixtures/images/check_front.jpg",
-      'image/jpeg'
-    )
-  end
-  let(:back_image) do
-    Rack::Test::UploadedFile.new(
-      "#{Rails.root}/spec/fixtures/images/check_back.jpg",
-      'image/jpeg'
-    )
-  end
+  let(:front_image) { { 'key' => 'check_front.jpg', 'type' => 'image/jpeg' } }
+  let(:back_image) { { 'key' => 'check_back.jpg', 'type' => 'image/jpeg' } }
   let(:args) do
     {
-      front_image: front_image,
-      back_image: back_image,
+      front_image_asset: front_image,
+      back_image_asset: back_image,
       to_id: account.id,
       to_type: account.class.to_s,
       amount_in_cents: 10_000,
@@ -67,75 +57,8 @@ RSpec.describe CheckDeposits::Creator do
     end
   end
 
-  describe '#secure_front_uploader' do
-    it 'returns a check image uploader object' do
-      expect(SecureFiles::CheckImageUploader).to receive(:new).with(
-        file: front_image
-      )
-      creator.secure_front_uploader
-    end
-  end
-
-  describe '#secure_back_uploader' do
-    it 'returns a check image uploader object' do
-      expect(SecureFiles::CheckImageUploader).to receive(:new).with(
-        file: back_image
-      )
-      creator.secure_back_uploader
-    end
-  end
-
-  describe '#treasury_front_upload' do
-    it 'returns the result of creating from the treasury file class' do
-      expect(creator.depository_account.vault_client.file_api).to receive(
-        :create
-      ).with(
-        file: front_image,
-        content_type: 'image/jpeg'
-      ).and_return OpenStruct.new(data: OpenStruct.new('id' => '123'))
-      expect(creator.treasury_front_upload).to eq OpenStruct.new(
-           data: OpenStruct.new('id' => '123')
-         )
-    end
-  end
-
-  describe '#treasury_back_upload' do
-    it 'returns the result of creating from the treasury file class' do
-      expect(creator.depository_account.vault_client.file_api).to receive(
-        :create
-      ).with(file: back_image, content_type: 'image/jpeg').and_return OpenStruct
-                                                                                    .new(
-                                                                                    data:
-                                                                                      OpenStruct
-                                                                                        .new(
-                                                                                        'id' =>
-                                                                                          '123'
-                                                                                      )
-                                                                                  )
-      expect(creator.treasury_back_upload).to eq OpenStruct.new(
-           data: OpenStruct.new('id' => '123')
-         )
-    end
-  end
-
   describe '#handle_front_image' do
-    it 'returns errors for an unsuccessful secure file upload' do
-      expect(creator.secure_front_uploader).to receive(
-        :process
-      ).and_return OpenStruct.new(status: 500)
-      creator.handle_front_image
-      expect(creator.errors).to eq [
-           {
-             front_image:
-               'encountered an error while uploading for secure storage'
-           }
-         ]
-    end
-
     it 'returns errors for an unsuccessful tp file upload' do
-      expect(creator.secure_front_uploader).to receive(
-        :process
-      ).and_return OpenStruct.new(response: { status: 200 })
       expect(creator).to receive(:treasury_front_upload)
         .at_least(1)
         .times.and_return OpenStruct.new(data: { 'id' => nil })
@@ -148,40 +71,18 @@ RSpec.describe CheckDeposits::Creator do
     end
 
     it 'sets the expected values if the uploaders are successful' do
-      expect(creator.secure_front_uploader).to receive(
-        :process
-      ).and_return OpenStruct.new(response: { status: 200 })
-      expect(creator.secure_front_uploader).to receive(
-        :file_name
-      ).and_return 'abc123.jpg'
       expect(creator).to receive(:treasury_front_upload)
         .at_least(1)
         .times.and_return OpenStruct.new(data: { 'id' => '123' })
       creator.handle_front_image
       expect(creator.errors).to eq []
-      expect(creator.obj.front_image_file_name).to eq 'abc123.jpg'
+      expect(creator.obj.front_image_file_name).to eq 'check_front.jpg'
       expect(creator.obj.front_tp_file_id).to eq '123'
     end
   end
 
   describe '#handle_back_image' do
-    it 'returns errors for an unsuccessful secure file upload' do
-      expect(creator.secure_back_uploader).to receive(
-        :process
-      ).and_return OpenStruct.new(status: 500)
-      creator.handle_back_image
-      expect(creator.errors).to eq [
-           {
-             back_image:
-               'encountered an error while uploading for secure storage'
-           }
-         ]
-    end
-
     it 'returns errors for an unsuccessful tp file upload' do
-      expect(creator.secure_back_uploader).to receive(
-        :process
-      ).and_return OpenStruct.new(response: { status: 200 })
       expect(creator).to receive(:treasury_back_upload)
         .at_least(1)
         .times.and_return OpenStruct.new(data: { 'id' => nil })
@@ -192,18 +93,12 @@ RSpec.describe CheckDeposits::Creator do
     end
 
     it 'sets the expected values if the uploaders are successful' do
-      expect(creator.secure_back_uploader).to receive(
-        :process
-      ).and_return OpenStruct.new(response: { status: 200 })
-      expect(creator.secure_back_uploader).to receive(
-        :file_name
-      ).and_return 'abc123.jpg'
       expect(creator).to receive(:treasury_back_upload)
         .at_least(1)
         .times.and_return OpenStruct.new(data: { 'id' => '123' })
       creator.handle_back_image
       expect(creator.errors).to eq []
-      expect(creator.obj.back_image_file_name).to eq 'abc123.jpg'
+      expect(creator.obj.back_image_file_name).to eq 'check_back.jpg'
       expect(creator.obj.back_tp_file_id).to eq '123'
     end
   end
@@ -251,34 +146,6 @@ RSpec.describe CheckDeposits::Creator do
          ]
     end
 
-    it 'stops execution and records errors if the front image handling fails' do
-      expect(creator.secure_front_uploader).to receive(
-        :process
-      ).and_return OpenStruct.new(status: 500)
-      expect(creator).to_not receive(:handle_back_image)
-      expect(creator.process).to eq nil
-      expect(creator.errors).to eq [
-           {
-             front_image:
-               'encountered an error while uploading for secure storage'
-           }
-         ]
-    end
-
-    it 'stops execution and records errors if the back image handling fails' do
-      expect(creator).to receive(:handle_front_image).and_return true
-      expect(creator.secure_back_uploader).to receive(
-        :process
-      ).and_return OpenStruct.new(status: 500)
-      expect(creator.process).to eq nil
-      expect(creator.errors).to eq [
-           {
-             back_image:
-               'encountered an error while uploading for secure storage'
-           }
-         ]
-    end
-
     context 'after image processing' do
       before do
         expect(creator).to receive(:handle_front_image).and_return true
@@ -286,7 +153,8 @@ RSpec.describe CheckDeposits::Creator do
       end
 
       it 'deposits the check deposit if its persisted and records the id' do
-        expect(creator.obj).to receive(:deposit).and_return OpenStruct.new(
+        expect(creator.depositor).to receive(:process).and_return OpenStruct
+                                       .new(
                                        data: {
                                          'id' => 'abc123',
                                          'status' => 'submitted'
@@ -300,13 +168,14 @@ RSpec.describe CheckDeposits::Creator do
 
       it 'doesnt deposit the check deposit if it cant be saved' do
         creator.obj.amount_in_cents = nil
-        expect(creator.obj).to_not receive(:deposit)
+        expect(creator.depositor).to_not receive(:process)
         creator.process
         expect(creator.errors).to eq [{ 'amount_in_cents' => "can't be blank" }]
       end
 
       it 'returns the errors from TP if present and stores the metadata' do
-        expect(creator.obj).to receive(:deposit).and_return OpenStruct.new(
+        expect(creator.depositor).to receive(:process).and_return OpenStruct
+                                       .new(
                                        data: {
                                          'id' => nil,
                                          'status' => 'error',

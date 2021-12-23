@@ -116,13 +116,13 @@ module CheckDeposits
         )
       end
 
-      submission_response.data['id'] ? handle_submitted : handle_failed_submit
+      deposit_response.data['id'] ? handle_submitted : handle_failed_submit
     end
 
     def handle_submitted
       obj.update(
-        tp_id: submission_response.data['id'],
-        tp_status: submission_response.data['status'],
+        tp_id: deposit_response.data['id'],
+        tp_status: deposit_response.data['status'],
         submitted_at: Time.current
       )
       obj.update_completion_estimate
@@ -140,13 +140,17 @@ module CheckDeposits
     def handle_failed_submit
       obj.update(
         submitted_at: Time.current,
-        tp_error: submission_response.data['error']
+        tp_error: deposit_response.data['error']
       )
-      @errors << { submittal: submission_response.data['error'] }
+      @errors << { submittal: deposit_response.data['error'] }
     end
 
-    def submission_response
-      @submission_response ||= obj.deposit
+    def depositor
+      @depositor ||= CheckDeposits::Depositor.new(check_deposit: obj)
+    end
+
+    def deposit_response
+      @deposit_response ||= depositor.process
     end
 
     def notify_partner
@@ -165,13 +169,13 @@ module CheckDeposits
       if HiddenTemple::Client.online?
         HiddenTemple::CheckDeposit
           .new(check_deposit: obj)
-          .create(params: obj.deposit_params)
+          .create(params: depositor.deposit_params)
       end
     end
 
     def depository_account
       @depository_account ||=
-        if to_obj.is_a?(Goal)
+        if to_obj.is_a?(Goal) || to_obj.is_a?(Subaccount)
           to_obj.account
         elsif to_obj.is_a?(Account)
           to_obj

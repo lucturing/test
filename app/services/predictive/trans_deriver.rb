@@ -36,7 +36,7 @@ module Predictive
       return false if item.possible_trans.present?
       PossibleTran.create(
         account: account,
-        occurred_at: source.completion_estimate || 5.days.from_now,
+        occurred_at: source.completion_estimate || 1.day.from_now,
         name: 'Mobile Check Deposit',
         description: 'Deposited Check',
         check_deposit_id: source.id,

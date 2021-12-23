@@ -29,7 +29,7 @@ module CheckDeposits
 
       obj.sent_at = Time.current if obj.tp_status == 'sent' && !obj.sent_at
       obj.save
-
+      obj.update_release_status
       return true if obj.no_error_notify
 
       if previous_status != 'error' && obj.tp_status == 'error'

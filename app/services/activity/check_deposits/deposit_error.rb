@@ -11,7 +11,7 @@ module Activity
       def process
         return unless user == deposit.creator
         deposit
-          .deposit_account
+          .account
           .users
           .where.not(id: user.id)
           .each do |partner|
