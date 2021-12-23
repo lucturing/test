@@ -37,6 +37,9 @@
 #  index_check_deposits_on_transaction_appeared_at  (transaction_appeared_at)
 #
 class CheckDeposit < ApplicationRecord
+  include ApplicationHelper
+
+  LOWER_AMOUNT_BOUNDARY_IN_CENTS = 20_000
   UPPER_AMOUNT_BOUNDARY_IN_CENTS = 552_500
   ERRORED_STATUS = 'error'
   SUBMITTED_STATUSES = ['sent', 'returned', 'submitted', ERRORED_STATUS]
@@ -187,10 +190,10 @@ class CheckDeposit < ApplicationRecord
     end
 
     release_status =
-      if amount_in_cents <= 200
+      if amount_in_cents <= LOWER_AMOUNT_BOUNDARY_IN_CENTS
         # 1 tx expected for <= 200
         'completed'
-      elsif amount_in_cents > 200 &&
+      elsif amount_in_cents > LOWER_AMOUNT_BOUNDARY_IN_CENTS &&
             amount_in_cents <= UPPER_AMOUNT_BOUNDARY_IN_CENTS
         # 2 tx expected - 1 for 200 and 1 for remainder
         trans.one? ? 'first_release' : 'completed'
@@ -206,5 +209,30 @@ class CheckDeposit < ApplicationRecord
       end
 
     update(status: release_status)
+  end
+
+  def release_status_message
+    if release_status == 'processing'
+      'Processing'
+    elsif release_status.include?('_release')
+      amt =
+        if release_status == 'first_release'
+          if amount_in_cents < LOWER_AMOUNT_BOUNDARY_IN_CENTS
+            amount_in_cents
+          else
+            LOWER_AMOUNT_BOUNDARY_IN_CENTS
+          end
+        elsif release_status == 'second_release'
+          if amount_in_cents < UPPER_AMOUNT_BOUNDARY_IN_CENTS
+            amount_in_cents
+          else
+            UPPER_AMOUNT_BOUNDARY_IN_CENTS
+          end
+        end
+
+      "#{cents_to_dollars_string(amt)} Funds Released"
+    else
+      nil
+    end
   end
 end
