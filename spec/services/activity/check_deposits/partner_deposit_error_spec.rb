@@ -28,9 +28,9 @@ RSpec.describe Activity::CheckDeposits::PartnerDepositError do
 
   describe '#process' do
     it_behaves_like 'an activity that creates an alert' do
-      let(:title) { 'Alert: Check image error' }
+      let(:title) { 'Alert: Check deposit error' }
       let(:body) do
-        "There was an error with #{sansa.first_name.possessive} $30.00 check image."
+        "There was an error with #{sansa.first_name.possessive} $30.00 check deposit."
       end
       let(:source) { check_deposit }
       let(:meta) { event.meta.merge(grouping: 'check_deposit') }
@@ -38,9 +38,9 @@ RSpec.describe Activity::CheckDeposits::PartnerDepositError do
     end
 
     it_behaves_like 'an activity that creates a push notification' do
-      let(:title) { 'Alert: Check image error' }
+      let(:title) { 'Alert: Check deposit error' }
       let(:body) do
-        "#{sansa.first_name.possessive} check image needs to be re-sent"
+        "There was an error with #{sansa.first_name.possessive} $30.00 check deposit."
       end
       let(:meta) do
         event.meta.merge(

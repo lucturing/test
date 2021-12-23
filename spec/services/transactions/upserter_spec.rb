@@ -18,7 +18,8 @@ RSpec.describe Transactions::Upserter do
       wire: 'standard',
       wire_id: 'wr-123',
       billpay_payment_id: 'bp-123',
-      type_source: 'ach'
+      type_source: 'ach',
+      tp_issued_check_id: 'chk_123'
     }
   end
 
@@ -63,7 +64,8 @@ RSpec.describe Transactions::Upserter do
             wire: 'standard',
             wire_id: 'wr-123',
             billpay_payment_id: 'bp-123',
-            type_source: 'ach'
+            type_source: 'ach',
+            tp_issued_check_id: 'chk_123'
           },
           account: account
         ).process

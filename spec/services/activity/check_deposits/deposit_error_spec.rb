@@ -41,7 +41,7 @@ RSpec.describe Activity::CheckDeposits::DepositError do
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { '⚠️ Action Required' }
         let(:body) do
-          'There was an error with your $12.34 check image. Tap here to take another photo and resend.'
+          'There was an error with your $12.34 check. Tap here to resend.'
         end
         let(:meta) { event.meta.merge(grouping: 'check_deposit') }
         let(:source) { check_deposit }
@@ -50,7 +50,9 @@ RSpec.describe Activity::CheckDeposits::DepositError do
 
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { '⚠️ Action Required' }
-        let(:body) { 'Your check image had an error' }
+        let(:body) do
+          'There was an error with your $12.34 check. Tap here to resend.'
+        end
         let(:meta) do
           event.meta.merge(
             alert_id: alert.id,

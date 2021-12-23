@@ -17,7 +17,7 @@ RSpec.describe CheckDeposits::Updater do
       memo: 'This is for a test',
       os_name: 'ios',
       os_version: '14',
-      submitted_at: Time.now.utc,
+      submitted_at: Time.current,
       back_tp_file_id: 'file1',
       front_tp_file_id: 'file2',
       tp_status: 'submitted',
@@ -58,19 +58,13 @@ RSpec.describe CheckDeposits::Updater do
 
   describe '#process' do
     it 'updates the deposit with the updated data' do
-      expect(deposit.vault_client).to receive_message_chain(
-        :check_deposit_api,
-        :get
-      ).and_return OpenStruct.new(
-                                                                  data: {
-                                                                    'status' =>
-                                                                      'sent',
-                                                                    'amount' =>
-                                                                      '100.10',
-                                                                    'error' =>
-                                                                      'no error'
-                                                                  }
-                                                                )
+      expect(subject).to receive(:tp_data)
+        .at_least(1)
+        .times.and_return OpenStruct.new(
+                    'status' => 'sent',
+                    'amount' => '100.10',
+                    'error' => 'no error'
+                  )
       subject.process
       expect(deposit.reload.tp_status).to eq 'sent'
       expect(deposit.amount_in_cents).to eq 10_010
@@ -93,13 +87,14 @@ RSpec.describe CheckDeposits::Updater do
                                                                 )
       expect { subject.process }.to change(ActivityEvent, :count).by(2)
       expect(
-        ActivityEvent.where(event: Activity::CheckDeposits::DepositError::EVENT)
+        ActivityEvent
+          .where(event: Activity::CheckDeposits::DepositError::EVENT)
           .pluck(:user_id)
       ).to contain_exactly(user.id)
       expect(
-        ActivityEvent.where(
-          event: Activity::CheckDeposits::PartnerDepositError::EVENT
-        ).pluck(:user_id)
+        ActivityEvent
+          .where(event: Activity::CheckDeposits::PartnerDepositError::EVENT)
+          .pluck(:user_id)
       ).to contain_exactly(user.partner.id)
     end
 
@@ -156,15 +151,15 @@ RSpec.describe CheckDeposits::Updater do
                                                                 )
       expect { subject.process }.to change(ActivityEvent, :count).by(2)
       expect(
-        ActivityEvent.where(
-          event: Activity::CheckDeposits::ReturnedError::EVENT
-        ).pluck(:user_id)
+        ActivityEvent
+          .where(event: Activity::CheckDeposits::ReturnedError::EVENT)
+          .pluck(:user_id)
       ).to contain_exactly(user.id)
 
       expect(
-        ActivityEvent.where(
-          event: Activity::CheckDeposits::PartnerDepositReturned::EVENT
-        ).pluck(:user_id)
+        ActivityEvent
+          .where(event: Activity::CheckDeposits::PartnerDepositReturned::EVENT)
+          .pluck(:user_id)
       ).to contain_exactly(user.partner.id)
     end
 

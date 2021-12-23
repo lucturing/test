@@ -25,7 +25,7 @@ module Transactions
         end
         tx.owner_id = check_deposit.creator_id
 
-        td.save
+        tx.save
 
         if tx.check_deposit&.memo && tx.notes.empty?
           tx.notes.create(body: tx.check_deposit.memo)
