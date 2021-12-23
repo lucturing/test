@@ -6,11 +6,7 @@ module Cards
 
     queue_as :urgent
 
-    def perform(
-      account_id:,
-      skip_notifications:,
-      retry_count: 0,
-    )
+    def perform(account_id:, skip_notifications:, retry_count: 0)
       account = Account.find_by(id: account_id)
       unless account.present?
         Cards::IssuanceRecorderJob
@@ -34,7 +30,7 @@ module Cards
           .perform_later(
             account_id: account_id,
             skip_notifications: skip_notifications,
-            retry_count: retry_count + 1,
+            retry_count: retry_count + 1
           )
         return true
       end
