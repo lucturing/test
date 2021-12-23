@@ -73,12 +73,7 @@ module Mutations
             )
           else
             account.issue_cards
-            return(
-              OpenStruct.new(
-                card_records: account.card_issue_records,
-                errors: []
-              )
-            )
+            OpenStruct.new(card_records: account.card_issue_records, errors: [])
           end
         end
       end

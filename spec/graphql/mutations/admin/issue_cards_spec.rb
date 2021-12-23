@@ -10,8 +10,6 @@ describe Mutations::Admin::IssueCards do
   let!(:ctx) { { current_admin: admin } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
-  let!(:owner_id) { 'abc123' }
-
   before do
     allow_any_instance_of(Account).to receive(:issue_cards).and_return true
   end
@@ -52,8 +50,7 @@ describe Mutations::Admin::IssueCards do
            )
       end
 
-      it 'issues cards with existing active cards if override is in params',
-         { focus: true } do
+      it 'issues cards with existing active cards if override is in params' do
         account.account_ownerships.update_all(tp_owner_id: 'abc123')
         card_record =
           create(
