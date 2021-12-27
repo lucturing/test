@@ -3,6 +3,7 @@
 # Table name: banks
 #
 #  id                               :bigint           not null, primary key
+#  active                           :boolean          default(TRUE), not null
 #  bank_client                      :string
 #  billpay_ach                      :boolean          default(FALSE), not null
 #  billpay_check                    :boolean          default(FALSE), not null
@@ -58,6 +59,7 @@
 #
 # Indexes
 #
+#  index_banks_on_active       (active)
 #  index_banks_on_bank_client  (bank_client) UNIQUE
 #
 class Bank < ApplicationRecord
@@ -66,6 +68,7 @@ class Bank < ApplicationRecord
   has_many :accounts
 
   # after_commit :update_account_feature_gates, if: :saved_change_to_features?
+  scope :active, -> { where(active: true) }
 
   def self.default_bank
     if ENV.fetch('MISER_ON', 'true') == 'true'

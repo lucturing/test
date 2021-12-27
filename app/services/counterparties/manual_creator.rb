@@ -100,7 +100,7 @@ module Counterparties
 
       return true if counterparty.check?
 
-      Bank.all.map { |bank| create_key_for(bank) }
+      Bank.active.map { |bank| create_key_for(bank) }
 
       if counterparty.reload.external_keys.present?
         HiddenTemple::Counterparty.new(counterparty: counterparty).upsert
