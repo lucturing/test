@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_12_23_225611) do
+ActiveRecord::Schema.define(version: 2021_12_27_183437) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -1321,6 +1321,7 @@ ActiveRecord::Schema.define(version: 2021_12_23_225611) do
     t.datetime "ending_recorded_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "interest_amount_in_cents", default: 0, null: false
     t.index ["month", "year", "account_id"], name: "month_snap_uniqueness", unique: true
   end
 
