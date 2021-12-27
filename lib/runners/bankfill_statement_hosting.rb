@@ -1,5 +1,6 @@
 Account.miser.map do |account|
   account.statements.map do |statement|
+    next unless statement.url.include?('treasuryprime.com')
     statement.update(original_url: statement.url) unless statement.original_url
     connection =
       Faraday.new(url: statement.url) do |connection|
@@ -13,7 +14,7 @@ Account.miser.map do |account|
       end
 
     file_name =
-      "#{SecureRandom.hex}-monthly-statement-#{statement.date.strftime('%m-%Y')}.pdf"
+      "#{SecureRandom.hex}-monthly-statement-#{account.tp_id}-#{statement.date.strftime('%m-%Y')}.pdf"
     path = "#{Rails.root}/tmp/#{file_name}"
 
     response =
