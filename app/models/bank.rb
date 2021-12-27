@@ -71,11 +71,7 @@ class Bank < ApplicationRecord
   scope :active, -> { where(active: true) }
 
   def self.default_bank
-    if ENV.fetch('MISER_ON', 'true') == 'true'
-      find_by(bank_client: Vault::Client::TP_MISER_KEY)
-    else
-      find_by(bank_client: Vault::Client::TP_FBO_KEY)
-    end
+    find_by(bank_client: Vault::Client::TP_FBO_KEY)
   end
 
   def vault_client
