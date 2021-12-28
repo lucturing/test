@@ -399,6 +399,8 @@ class Admin::MailController < AdminController
               partner: OpenStruct.new(first_name: 'Dave')
             )
         )
+      elsif params[:t] == 'january_downtime'
+        AccountMailer.january_downtime(user: user)
       else
         OpenStruct.new(body: '')
       end
