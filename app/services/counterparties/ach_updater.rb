@@ -2,7 +2,11 @@ module Counterparties
   class AchUpdater
     attr_reader :counterparty
 
-    delegate :tp_id, :plaid_access_token, :linked?, to: :counterparty
+    delegate :tp_id,
+             :plaid_access_token,
+             :linked?,
+             :external_keys,
+             to: :counterparty
 
     def initialize(counterparty:)
       @counterparty = counterparty
@@ -16,7 +20,8 @@ module Counterparties
     end
 
     def process
-      return false unless plaid_access_token.present?
+      return false unless plaid_access_token.present? && linked?
+      return false if external_keys.count >= Bank.active.count
       if ach_data['account'].present? && ach_data['routing'].present?
         TpEnroller.new(counterparty: counterparty, ach_data: ach_data).process
       else
