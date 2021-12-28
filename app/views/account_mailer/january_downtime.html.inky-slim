@@ -3,7 +3,8 @@ container{style="background-color: #F8F8F8;"}
   row
     columns
       spacer{size="16"}
-
+      h1 Scheduled Maintenance
+      spacer{size="16"}
       p
         | Hi #{@user.first_name},
 
