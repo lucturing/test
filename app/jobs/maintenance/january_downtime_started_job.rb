@@ -13,7 +13,8 @@ module Maintenance
             event: 'maintenance',
             title: title,
             subtitle:
-              'We are undergoing maintenance for the next 3 hours. During this time your balances will be delayed and cards will have limited availability.'
+              'We are undergoing maintenance for the next 3 hours. During this time your balances will be delayed and cards will have limited availability.',
+            expires_at: 3.hours.from_now
           )
           PushNotifications::Creator.new(
             user: user,
