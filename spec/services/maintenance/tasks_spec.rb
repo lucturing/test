@@ -126,6 +126,24 @@ RSpec.describe Maintenance::Tasks do
       end
     end
 
+    context 'documentation request reminder notification' do
+      ((0..24).to_a).map do |i|
+        if i == Maintenance::Tasks::DOC_REQ_REMINDER_HOUR
+          it "enqueues the reminder job on the #{i} hour" do
+            expect(Mailers::DocRequestReminderJob).to receive(:perform_later)
+            Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+          end
+        else
+          it "doesnt enqueue the notification job on the #{i} hour" do
+            expect(Mailers::DocRequestReminderJob).to_not(
+              receive(:perform_later)
+            )
+            Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
+          end
+        end
+      end
+    end
+
     context 'ACH Updater Job' do
       [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22].map do |i|
         it "enqueues the job on the #{i} hour" do
