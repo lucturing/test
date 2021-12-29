@@ -25,8 +25,8 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
 
     it 'renders the copy' do
       body = Nokogiri.HTML(mail.body.encoded)
-      paragraphs = body.search('p').to_a
-      expect(paragraphs.join("\n")).to eq <<~BODY.chomp
+      paragraphs = body.search('p').to_a.join("\n")
+      expect(paragraphs).to eq <<~BODY.chomp
         Hi #{doc_req.user.first_name},
         Looks like we need a little more documentation from you before we can open your Zeta Joint Cards Account. Can you please send us the documents below for us to review? To protect your information, please DO NOT email us these documents! Instead, use  this secure link  to upload your documents. That way, we can all rest assured that your information is safe and sound.
         A picture of your dog
