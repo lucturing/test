@@ -16,11 +16,19 @@ class DocumentationRequestMailer < ApplicationMailer
         mailer: __callee__
       )
     end
+
+    subject =
+      if reminder
+        'REMINDER COPY'
+      else
+        'Zeta Joint Cards Application Review - Documentation Needed'
+      end
+
     mail(
       to: user.delivery_email,
       from: 'Team Zeta <vip@askzeta.com>',
       bcc: bcc,
-      subject: 'Zeta Joint Cards Application Review - Documentation Needed'
+      subject: subject
     )
   end
 end

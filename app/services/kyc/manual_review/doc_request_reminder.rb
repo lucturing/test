@@ -8,16 +8,13 @@ module Kyc
       end
 
       def process
-        # return false unless doc_req.present?
-        return false if doc_req.reminder_sent_at.present?
-        return false unless doc_req.sent_at.present?
-
-        user = User.find_by(id: doc_req.user.id)
-
-        return false unless user.present?
+        if doc_req.reminder_sent_at.present? || doc_req.sent_at.blank? ||
+             doc_req.user.blank?
+          return false
+        end
 
         DocumentationRequestMailer.application_manual_review(
-          user: user,
+          user: doc_req.user,
           doc_req: doc_req,
           reminder: true
         ).deliver
