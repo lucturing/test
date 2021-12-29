@@ -7,7 +7,8 @@ class DocumentationRequestMailer < ApplicationMailer
 
     # todo - modify title if reminder is present
 
-    headers['X-MC-Tags'] = 'documentation-request'
+    headers['X-MC-Tags'] =
+      reminder ? 'documentation-request-reminder' : 'documentation-request'
     if user.is_a?(User) && user.persisted?
       EmailLog.create(
         user: user,
@@ -17,12 +18,7 @@ class DocumentationRequestMailer < ApplicationMailer
       )
     end
 
-    subject =
-      if reminder
-        'REMINDER COPY'
-      else
-        'Zeta Joint Cards Application Review - Documentation Needed'
-      end
+    subject = 'Zeta Joint Cards Application Review - Documentation Needed'
 
     mail(
       to: user.delivery_email,

@@ -23,5 +23,9 @@
 FactoryBot.define do
   factory :documentation_request do
     association :user
+
+    trait :with_folder_id do
+      folder_id { SecureRandom.hex }
+    end
   end
 end
