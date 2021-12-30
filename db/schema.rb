@@ -982,6 +982,7 @@ ActiveRecord::Schema.define(version: 2021_12_27_192607) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "folder_id"
+    t.datetime "reminder_sent_at"
     t.index ["source_type", "source_id"], name: "index_documentation_requests_on_source_type_and_source_id", unique: true
     t.index ["user_id"], name: "index_documentation_requests_on_user_id"
   end

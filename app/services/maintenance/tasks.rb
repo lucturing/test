@@ -12,6 +12,7 @@ module Maintenance
     PAYMENT_DIGEST_HOUR = TRANSFER_DIGEST_HOUR + 1
 
     PAY_SOMEONE_NOTIF_HOUR = 5
+    DOC_REQ_REMINDER_HOUR = 8 # 8a PT, 11a ET
     FEE_REPORT_DAY = 1
 
     DAY_ROLLOVER_HOUR = 21 # 9p PT, 12a ET
@@ -52,6 +53,9 @@ module Maintenance
       end
       if p_time.hour == PAYMENT_DIGEST_HOUR
         Mailers::PaymentDigestMailerJob.perform_later
+      end
+      if p_time.hour == DOC_REQ_REMINDER_HOUR
+        Mailers::DocRequestReminderJob.perform_later
       end
       Mailers::DigestMailerJob.perform_later
 
