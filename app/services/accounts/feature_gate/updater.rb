@@ -3,26 +3,33 @@ module Accounts
     class Updater
       attr_reader :account, :feature
 
-      def initialize(account:, feature:)
+      def initialize(account:, feature: nil)
         @account = account
-        @feature = feature.to_sym
+        @feature = feature&.to_sym
       end
 
       def process
-        return false unless account.bank.has_feature?(feature)
-        return true unless qualified?
+        if feature
+          return false unless account.bank.has_feature?(feature)
+          return true unless qualified?
 
-        account.update!(enabled_bank_features: enabled_features)
+          account.update!(enabled_bank_features: enabled_features)
 
-        SystemLog.create(
-          context: 'info',
-          event: 'feature_gate_enabled',
-          object: account,
-          message: "Feature '#{feature}' enabled for account ##{account.id}",
-          data: {
-            account_ids: [account.id]
-          }
-        )
+          SystemLog.create(
+            context: 'info',
+            event: 'feature_gate_enabled',
+            object: account,
+            message: "Feature '#{feature}' enabled for account ##{account.id}",
+            data: {
+              account_ids: [account.id]
+            }
+          )
+        else
+          account
+            .bank
+            .active_features
+            .map { |f| Updater.new(account: account, feature: f).process }
+        end
       end
 
       def enabled_features

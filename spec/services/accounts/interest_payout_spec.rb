@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe InternalAdjustments::InterestPaymentCreator do
+RSpec.describe Accounts::InterestPayout do
   let(:account) { create(:account) }
   let!(:internal_account) { create(:internal_account) }
 

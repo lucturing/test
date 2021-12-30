@@ -24,8 +24,14 @@ RSpec.describe Accounts::FeatureGate::Qualifier do
   subject { described_class.new(account: account) }
 
   describe '#qualified?' do
-    # TODO: add check_issue once it's enabled for mass usage.
-    %w[physical_cards virtual_cards wires mrdc billpay_ach].each do |feature|
+    %w[
+      physical_cards
+      virtual_cards
+      wires
+      mrdc
+      billpay_ach
+      check_issue
+    ].each do |feature|
       context "#{feature} feature enabled for bank" do
         let(:bank_level_features) do
           {

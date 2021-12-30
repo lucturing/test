@@ -4,7 +4,7 @@ module Users
 
     def initialize(required_version:, user_version:)
       @required_version = required_version&.gsub('.', '')&.to_i
-      @user_version = user_version&.gsub('.', '')&.to_i
+      @user_version = user_version&.to_s&.gsub('.', '')&.to_i
     end
 
     def access_permitted?
