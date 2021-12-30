@@ -5,8 +5,6 @@ class DocumentationRequestMailer < ApplicationMailer
     @reminder = reminder
     bcc = ENV['SERVER_ENV'] == 'production' ? 'vip@askzeta.com' : nil
 
-    # todo - modify title if reminder is present
-
     headers['X-MC-Tags'] =
       reminder ? 'documentation-request-reminder' : 'documentation-request'
     if user.is_a?(User) && user.persisted?

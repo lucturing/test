@@ -7,6 +7,18 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
   let(:perform) do
     ->(id) { described_class.new.perform(id: id, retry_count: retry_count) }
   end
+  let!(:account_apps) do
+    [
+      unsent,
+      sent,
+      completed,
+      sent_yesterday,
+      sent_last_week,
+      reminder_sent
+    ].map do |dr|
+      create :account_application, person_application_ids: [dr.source.id]
+    end
+  end
   let!(:unsent) { create :documentation_request, :with_folder_id }
   let!(:sent) do
     create :documentation_request, :with_folder_id, sent_at: three_days_ago
@@ -81,8 +93,10 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
 
     context 'with a missing folder ID' do
       let!(:bad_req) { create :documentation_request, sent_at: three_days_ago }
-
-      it 'resends the request email' do
+      let!(:account_app) do
+        create :account_application, person_application_ids: [bad_req.source.id]
+      end
+      it 'creates an error log' do
         expect { perform[bad_req.id] }.to_not(
           change { bad_req.reload.reminder_sent_at }.from(nil)
         )

@@ -13,10 +13,7 @@ module Kyc
       end
 
       def process
-        if doc_req.reminder_sent_at.present? || doc_req.sent_at.blank? ||
-             doc_req.user.blank?
-          return false
-        end
+        return false unless eligible_for_send?
 
         if docs_no_longer_required? || docs_uploaded?
           doc_req.update(completed_at: completed_at)
@@ -33,6 +30,11 @@ module Kyc
       end
 
       private
+
+      def eligible_for_send?
+        doc_req.reminder_sent_at.blank? && doc_req.sent_at.present? &&
+          doc_req.user.present?
+      end
 
       def docs_uploaded?
         if doc_req.folder_id.blank?
