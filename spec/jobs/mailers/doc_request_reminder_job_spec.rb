@@ -16,7 +16,9 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
       sent_last_week,
       reminder_sent
     ].map do |dr|
-      create :account_application, person_application_ids: [dr.source.id]
+      create :account_application,
+             status: Treasury::Utils::MANUAL_REVIEW,
+             person_application_ids: [dr.source.id]
     end
   end
   let!(:unsent) { create :documentation_request, :with_folder_id }
@@ -94,7 +96,9 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
     context 'with a missing folder ID' do
       let!(:bad_req) { create :documentation_request, sent_at: three_days_ago }
       let!(:account_app) do
-        create :account_application, person_application_ids: [bad_req.source.id]
+        create :account_application,
+               status: Treasury::Utils::MANUAL_REVIEW,
+               person_application_ids: [bad_req.source.id]
       end
       it 'creates an error log' do
         expect { perform[bad_req.id] }.to_not(
