@@ -84,13 +84,10 @@ module Maintenance
     end
 
     def is_downtime?
-      if ENV['SERVER_ENV'] == 'preprod'
-        p_time.hour == 12 && p_time.month == 12 && p_time.year == 2021 &&
-          p_time.day == 30
-      else
-        p_time.hour == 6 && p_time.month == 1 && p_time.year == 2022 &&
-          p_time.day == 3
+      unless p_time.day == 3 && p_time.month == 1 && p_time.year == 2022
+        return false
       end
+      p_time.hour == 6
     end
 
     # When updating, please update https://docs.google.com/document/d/19q53LHu4mtrN-kWd90zuvpozVMyV9teh3WkmQP_1FqA/edit#
@@ -101,16 +98,12 @@ module Maintenance
       if Time.current.month == 2 && Time.current.day == 14
         Holidays::ValentinesDayJob.perform_later
       end
-      if ENV['SERVER_ENV'] == 'preprod'
-        if Time.current.month == 12 && Time.current.year == 2021 &&
-             Time.current.day == 30
-          Maintenance::JanuaryDowntimeComingSoonJob.perform_later
-        end
-      else
-        if Time.current.month == 12 && Time.current.year == 2021 &&
-             Time.current.day == 31
-          Maintenance::JanuaryDowntimeComingSoonJob.perform_later
-        end
+
+      t = Time.current
+      send_downtime_warning = t.day == 31 && t.month == 12 && t.year == 2021
+
+      if send_downtime_warning
+        Maintenance::JanuaryDowntimeComingSoonJob.perform_later
       end
 
       Holidays::FundReminderJob.perform_later
