@@ -18,8 +18,8 @@ module Kyc
           return false
         end
 
-        if docs_uploaded?
-          doc_req.update(completed_at: upload_at)
+        if docs_no_longer_required? || docs_uploaded?
+          doc_req.update(completed_at: completed_at)
           return false
         end
 
@@ -44,8 +44,24 @@ module Kyc
           box_api_response.data.item_collection.fetch('total_count') > 0
       end
 
-      def upload_at
-        box_api_response.data.content_modified_at
+      def docs_no_longer_required?
+        if doc_req.source.is_a?(PersonApplication)
+          account_app = doc_req.source.account_application
+          if account_app.archived_at.present? || account_app&.account.present?
+            return true
+          end
+          false
+        else
+          true
+        end
+      end
+
+      def completed_at
+        if docs_no_longer_required?
+          doc_req.source.account_application.updated_at
+        else
+          box_api_response.data.content_modified_at
+        end
       end
 
       def box_api_response
