@@ -174,4 +174,20 @@ class AccountMailer < ApplicationMailer
       subject: 'Your account balance is below $0'
     )
   end
+
+  def january_downtime(user:)
+    @user = user
+    headers['X-MC-Tags'] = 'downtime-january-2022'
+    EmailLog.create(
+      user: user,
+      email: user.email,
+      mailer_class: 'AccountMailer',
+      mailer: 'january_downtime'
+    )
+    mail(
+      to: user.delivery_email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Scheduled Maintenance on January 3rd, 2022'
+    )
+  end
 end

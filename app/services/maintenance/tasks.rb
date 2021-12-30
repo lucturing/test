@@ -78,16 +78,32 @@ module Maintenance
       Kyc::UpserterJob.perform_later(from: 6.hours.ago.beginning_of_hour.to_s)
       AccountApplications::UpdaterJob.perform_later
       InternalAccounts::UpdaterJob.perform_later
+
+      Maintenance::JanuaryDowntimeStartedJob.perform_later if is_downtime?
       true
+    end
+
+    def is_downtime?
+      unless p_time.day == 3 && p_time.month == 1 && p_time.year == 2022
+        return false
+      end
+      p_time.hour == 6
     end
 
     # When updating, please update https://docs.google.com/document/d/19q53LHu4mtrN-kWd90zuvpozVMyV9teh3WkmQP_1FqA/edit#
     def run_daily
-      if Time.now.utc.month == 1 && Time.now.utc.day == 1
+      if Time.current.month == 1 && Time.current.day == 1
         Holidays::NewYearsJob.perform_later
       end
-      if Time.now.utc.month == 2 && Time.now.utc.day == 14
+      if Time.current.month == 2 && Time.current.day == 14
         Holidays::ValentinesDayJob.perform_later
+      end
+
+      t = Time.current
+      send_downtime_warning = t.day == 31 && t.month == 12 && t.year == 2021
+
+      if send_downtime_warning
+        Maintenance::JanuaryDowntimeComingSoonJob.perform_later
       end
 
       Holidays::FundReminderJob.perform_later
