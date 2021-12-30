@@ -46,8 +46,9 @@ module Kyc
 
       def docs_no_longer_required?
         if doc_req.source.is_a?(PersonApplication)
-          account_app = doc_req.source.account_application
-          if account_app.archived_at.present? || account_app&.account.present?
+          account_app = doc_req.source&.account_application
+          if account_app.blank? || account_app.archived_at.present? ||
+               account_app&.account.present?
             return true
           end
           false
@@ -58,7 +59,7 @@ module Kyc
 
       def completed_at
         if docs_no_longer_required?
-          doc_req.source.account_application.updated_at
+          doc_req.source&.account_application&.updated_at || Time.current
         else
           box_api_response.data.content_modified_at
         end
