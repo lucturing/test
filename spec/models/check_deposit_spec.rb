@@ -90,13 +90,15 @@ RSpec.describe CheckDeposit, type: :model do
     end
 
     it 'enqueues a job for eligible deposits' do
-      expect(CheckDeposits::StatusCheckerJob).to receive(:perform_later).with(
+      expect(CheckDeposits::UpdaterJob).to receive(:perform_later).with(
         id: to_enqueue.id
       )
-      expect(CheckDeposits::StatusCheckerJob).to_not receive(:perform_later)
-                                                       .with(id: past_time.id)
-      expect(CheckDeposits::StatusCheckerJob).to_not receive(:perform_later)
-                                                       .with(id: completed.id)
+      expect(CheckDeposits::UpdaterJob).to_not receive(:perform_later).with(
+                                                 id: past_time.id
+                                               )
+      expect(CheckDeposits::UpdaterJob).to_not receive(:perform_later).with(
+                                                 id: completed.id
+                                               )
       described_class.enqueue_status_updates
     end
   end
@@ -116,42 +118,6 @@ RSpec.describe CheckDeposit, type: :model do
         'front.jpg'
       ).and_return 'http://hi.com'
       expect(subject.front_image_url).to eq 'http://hi.com'
-    end
-  end
-
-  describe 'deposit_account' do
-    it 'returns the account when the to is the account' do
-      expect(subject.deposit_account).to eq account
-    end
-
-    it 'returns the account when the to is a goal' do
-      args[:to] = goal
-      expect(subject.to_type).to eq 'Goal'
-      expect(subject.deposit_account).to eq account
-    end
-  end
-
-  describe '#deposit' do
-    it 'raises an error if it has a tp_id' do
-      subject.tp_id = 'abc123'
-      expect { subject.deposit }.to raise_error(Exception)
-    end
-
-    it 'triggers the check deposit creator' do
-      expect(subject.vault_client.check_deposit_api).to receive(:create).with(
-        params: {
-          account_id: 'cba321',
-          amount: '100.00',
-          back_image_file_id: 'file1',
-          front_image_file_id: 'file2',
-          device: {
-            os_name: 'ios',
-            os_version: '14'
-          },
-          person_id: user.owner_id_for_account(account)
-        }
-      )
-      subject.deposit
     end
   end
 
@@ -213,6 +179,21 @@ RSpec.describe CheckDeposit, type: :model do
       expect(subject).to receive(:update_prediction_data).and_call_original
       subject.update(tp_status: 'canceled')
       expect(pt.reload.expired_at).to_not eq nil
+    end
+  end
+
+  describe '#derived_transaction_name' do
+    it 'returns the expected name for a sent transfer' do
+      expect(subject.derived_transaction_name).to eq(
+        'added check to Available to Spend'
+      )
+    end
+
+    it 'returns the expected name for a returned transfer' do
+      subject.status = 'returned'
+      expect(subject.derived_transaction_name).to eq(
+        'returned check to Available to Spend'
+      )
     end
   end
 end

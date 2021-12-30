@@ -189,17 +189,11 @@ class Tran < ApplicationRecord
   end
 
   def hold_type
-    if merchant_hold_expires_at
-      'merchant_hold'
-    elsif release_hold_on || transfer_completion_estimate ||
-          check_deposit_completion_estimate
-      'bank_hold'
-    end
+    'bank_hold' if release_hold_on || transfer_completion_estimate
   end
 
   def hold_release_date
-    merchant_hold_expires_at || release_hold_on ||
-      transfer_completion_estimate || check_deposit_completion_estimate
+    release_hold_on || transfer_completion_estimate
   end
 
   def category_name

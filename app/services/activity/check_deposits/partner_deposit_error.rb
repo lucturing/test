@@ -13,7 +13,7 @@ module Activity
         alert =
           Alert.create(
             user: user,
-            title: 'Alert: Check image error',
+            title: 'Alert: Check deposit error',
             subtitle: body,
             event: EVENT,
             source: deposit,
@@ -23,11 +23,8 @@ module Activity
 
         PushNotifications::Creator.new(
           user: user,
-          title: 'Alert: Check image error',
-          body:
-            "#{
-              deposit.creator.first_name.possessive
-            } check image needs to be re-sent",
+          title: 'Alert: Check deposit error',
+          body: body,
           event: event,
           meta:
             meta.merge(
@@ -45,7 +42,7 @@ module Activity
       def body
         "There was an error with #{deposit.creator.first_name.possessive} $#{
           cents_to_dollars(deposit.amount_in_cents)
-        } check image."
+        } check deposit."
       end
     end
   end

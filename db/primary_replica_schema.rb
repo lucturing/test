@@ -138,6 +138,7 @@ ActiveRecord::Schema.define(version: 2021_12_27_192607) do
     t.string "account_number_archive"
     t.string "routing_number_archive"
     t.integer "consecutive_overdraft_days", default: 0, null: false
+    t.decimal "interest_rate", precision: 5, scale: 5, default: "0.001"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"

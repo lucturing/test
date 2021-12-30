@@ -7,22 +7,12 @@ describe Mutations::CreateCheckDeposit do
 
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
-  let(:front_image) do
-    Rack::Test::UploadedFile.new(
-      "#{Rails.root}/spec/fixtures/images/check_front.jpg",
-      'image/jpeg'
-    )
-  end
-  let(:back_image) do
-    Rack::Test::UploadedFile.new(
-      "#{Rails.root}/spec/fixtures/images/check_back.jpg",
-      'image/jpeg'
-    )
-  end
+  let(:front_image) { { 'key' => 'check_front.jpg', 'type' => 'image/jpeg' } }
+  let(:back_image) { { 'key' => 'check_back.jpg', 'type' => 'image/jpeg' } }
   let(:args) do
     {
-      front_image: front_image,
-      back_image: back_image,
+      front_image_asset: front_image,
+      back_image_asset: back_image,
       to_id: account.id,
       to_type: account.class.to_s,
       amount_in_cents: 10_000,
@@ -70,8 +60,8 @@ describe Mutations::CreateCheckDeposit do
         expect(creator).to receive(:obj).at_least(1).times.and_return OpenStruct
                       .new(id: 123)
         expect(CheckDeposits::Creator).to receive(:new).with(
-          front_image: front_image,
-          back_image: back_image,
+          front_image_asset: front_image,
+          back_image_asset: back_image,
           to_id: account.id,
           to_type: 'Account',
           amount_in_cents: 10_000,

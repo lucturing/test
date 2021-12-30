@@ -13,8 +13,7 @@ module Activity
           Alert.create(
             user: user,
             title: title,
-            subtitle:
-              "We'll let both of you know when it arrives (usually around 3 business days)",
+            subtitle: "We'll let both of you know when it arrives.",
             event: EVENT,
             expires_at: 5.days.from_now,
             team: deposit.account.team

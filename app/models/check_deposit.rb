@@ -37,8 +37,12 @@
 #  index_check_deposits_on_transaction_appeared_at  (transaction_appeared_at)
 #
 class CheckDeposit < ApplicationRecord
-  DEPOSIT_LIMIT_IN_CENTS = 25_000_00
+  include ApplicationHelper
+
+  LOWER_AMOUNT_BOUNDARY_IN_CENTS = 20_000
+  UPPER_AMOUNT_BOUNDARY_IN_CENTS = 552_500
   ERRORED_STATUS = 'error'
+  SUBMITTED_STATUSES = ['sent', 'returned', 'submitted', ERRORED_STATUS]
 
   belongs_to :creator, class_name: 'User'
   belongs_to :to, polymorphic: true
@@ -63,10 +67,13 @@ class CheckDeposit < ApplicationRecord
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
 
+  alias_attribute :status, :tp_status
+  alias_attribute :error, :tp_error
+
   class << self
     def enqueue_status_updates
       in_tp.in_processing.find_each do |deposit|
-        CheckDeposits::StatusCheckerJob.perform_later(id: deposit.id)
+        CheckDeposits::UpdaterJob.perform_later(id: deposit.id)
       end
     end
 
@@ -81,7 +88,15 @@ class CheckDeposit < ApplicationRecord
   end
 
   def update_completion_estimate
-    CheckDeposits::CompletionEstimator.new(check_deposit: self).update
+    return if completion_estimate
+    if trans.first.present?
+      update(completion_estimate: trans.first.occurred_at)
+    else
+      update(
+        completion_estimate:
+          BankingDaysFrom.new(from: submitted_at, days_to_add: 1).calculate
+      )
+    end
   end
 
   def update_from_tp
@@ -98,39 +113,12 @@ class CheckDeposit < ApplicationRecord
     SecureFiles::CheckImageUploader.get_url_for(front_image_file_name)
   end
 
-  def deposit_account
-    if to_type == 'Account'
-      to
-    elsif to.is_a? Subaccount
-      to.account
-    else
-      nil
-    end
-  end
-
   def vault_client
     @vault_client ||= Vault::Client.new(context: account.bank_client)
   end
 
-  def deposit
-    if tp_id.present?
-      raise Exception.new("#{self.class} ##{id} has already been submitted")
-    end
-    vault_client.check_deposit_api.create(params: deposit_params)
-  end
-
-  def deposit_params
-    {
-      account_id: account.tp_id,
-      amount: '%.2f' % (amount_in_cents.to_f / 100),
-      back_image_file_id: back_tp_file_id,
-      front_image_file_id: front_tp_file_id,
-      device: {
-        os_name: os_name,
-        os_version: os_version
-      },
-      person_id: creator.owner_id_for_account(account)
-    }
+  def upstream_data
+    vault_client.check_deposit_api.get(id: tp_id).data
   end
 
   def run_predictions
@@ -159,6 +147,69 @@ class CheckDeposit < ApplicationRecord
       if to_update.keys.present?
         pi.possible_trans.not_expired.update_all(to_update)
       end
+    end
+  end
+
+  def derived_transaction_name
+    Transactions::Namer.name_from_check_deposit(to: to, status: status)
+  end
+
+  def update_release_status
+    if status == 'error' || status == 'returned'
+      update(release_status: 'completed')
+      return
+    end
+
+    # if no transactions, its still processing
+    if trans.empty?
+      update(release_status: 'processing')
+      return
+    end
+
+    release_status =
+      if amount_in_cents <= LOWER_AMOUNT_BOUNDARY_IN_CENTS
+        # 1 tx expected for <= 200
+        'completed'
+      elsif amount_in_cents > LOWER_AMOUNT_BOUNDARY_IN_CENTS &&
+            amount_in_cents <= UPPER_AMOUNT_BOUNDARY_IN_CENTS
+        # 2 tx expected - 1 for 200 and 1 for remainder
+        trans.one? ? 'first_release' : 'completed'
+      elsif amount_in_cents > UPPER_AMOUNT_BOUNDARY_IN_CENTS
+        # 3 tx expected - 1 for 200, 1 for 532500, and 1 for remainder
+        if trans.one?
+          'first_release'
+        elsif trans.two?
+          'second_release'
+        else
+          'completed'
+        end
+      end
+
+    update(status: release_status)
+  end
+
+  def release_status_message
+    if release_status == 'processing'
+      'Processing'
+    elsif release_status.include?('_release')
+      amt =
+        if release_status == 'first_release'
+          if amount_in_cents < LOWER_AMOUNT_BOUNDARY_IN_CENTS
+            amount_in_cents
+          else
+            LOWER_AMOUNT_BOUNDARY_IN_CENTS
+          end
+        elsif release_status == 'second_release'
+          if amount_in_cents < UPPER_AMOUNT_BOUNDARY_IN_CENTS
+            amount_in_cents
+          else
+            UPPER_AMOUNT_BOUNDARY_IN_CENTS
+          end
+        end
+
+      "#{cents_to_dollars_string(amt)} Funds Released"
+    else
+      nil
     end
   end
 end

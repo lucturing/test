@@ -12,7 +12,7 @@ module Activity
         return unless user == deposit.creator
 
         deposit
-          .deposit_account
+          .account
           .users
           .where.not(id: user.id)
           .each do |partner|
@@ -28,7 +28,9 @@ module Activity
             user: user,
             title: title,
             subtitle:
-              'The check you deposited was returned by the issuing bank.',
+              "Your $#{
+                cents_to_dollars(deposit.amount_in_cents)
+              } check was returned by the issuing bank. Tap for more details.",
             event: EVENT,
             source: deposit,
             meta: meta.merge(grouping: 'check_deposit'),

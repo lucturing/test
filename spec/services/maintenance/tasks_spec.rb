@@ -208,7 +208,7 @@ RSpec.describe Maintenance::Tasks do
     end
 
     it 'runs the check status job every call' do
-      expect(CheckDeposits::StatusCheckerJob).to receive(:perform_later)
+      expect(CheckDeposits::UpdaterJob).to receive(:perform_later)
       subject.run_hourly
     end
 
