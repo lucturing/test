@@ -29,6 +29,7 @@ module Maintenance
         Account
           .not_closed
           .not_pending_closure
+          .fbo
           .pluck(:id)
           .map { |id| JanuaryDowntimeStartedJob.perform_later(account_id: id) }
       end
