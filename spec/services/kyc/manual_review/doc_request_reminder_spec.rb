@@ -3,7 +3,9 @@ require 'rails_helper'
 RSpec.describe Kyc::ManualReview::DocRequestReminder do
   let!(:user) { create(:user) }
   let!(:account_app) do
-    create :account_application, person_application_ids: [doc_req.source.id]
+    create :account_application,
+           status: Treasury::Utils::MANUAL_REVIEW,
+           person_application_ids: [doc_req.source.id]
   end
   let!(:doc_req) do
     create(
@@ -67,6 +69,24 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
 
       context 'account application is archived' do
         before { account_app.update(archived_at: Time.current) }
+
+        it 'does not resend the documentation request mailer' do
+          expect(DocumentationRequestMailer).to_not(
+            receive(:application_manual_review)
+          )
+
+          process
+        end
+
+        it 'marks the doc_req as completed' do
+          expect { process }.to change { doc_req.completed_at }
+            .from(nil)
+            .to(account_app.updated_at)
+        end
+      end
+
+      context 'account application is rejected' do
+        before { account_app.update(status: Treasury::Utils::REJECTED_STATUS) }
 
         it 'does not resend the documentation request mailer' do
           expect(DocumentationRequestMailer).to_not(
