@@ -3,26 +3,32 @@ require 'rails_helper'
 RSpec.describe Mailers::DocRequestReminderJob, type: :job do
   include ActiveJob::TestHelper
   let(:retry_count) { 0 }
+  let(:three_days_ago) { Date.current - 3.days }
   let(:perform) do
     ->(id) { described_class.new.perform(id: id, retry_count: retry_count) }
   end
   let!(:unsent) { create :documentation_request, :with_folder_id }
   let!(:sent) do
-    create :documentation_request, :with_folder_id, sent_at: 3.days.ago
+    create :documentation_request, :with_folder_id, sent_at: three_days_ago
   end
   let!(:completed) do
     create :documentation_request,
            :with_folder_id,
-           sent_at: 3.days.ago,
+           sent_at: three_days_ago,
            completed_at: 1.day.ago
   end
   let!(:sent_yesterday) do
     create :documentation_request, :with_folder_id, sent_at: 1.day.ago
   end
+  let!(:sent_last_week) do
+    create :documentation_request,
+           :with_folder_id,
+           sent_at: three_days_ago - 1.week
+  end
   let!(:reminder_sent) do
     create :documentation_request,
            :with_folder_id,
-           sent_at: 3.days.ago,
+           sent_at: three_days_ago,
            reminder_sent_at: Date.current
   end
 
@@ -74,7 +80,7 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
     end
 
     context 'with a missing folder ID' do
-      let!(:bad_req) { create :documentation_request, sent_at: 3.days.ago }
+      let!(:bad_req) { create :documentation_request, sent_at: three_days_ago }
 
       it 'resends the request email' do
         expect { perform[bad_req.id] }.to_not(
@@ -95,6 +101,8 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
     it 'enqueues jobs to resend doc requests' do
       expect { perform[nil] }.to enqueue_job(described_class)
         .with(id: sent.id)
+        .with(id: sent_last_week.id)
+        .exactly(:once)
         .on_queue(:low)
     end
   end

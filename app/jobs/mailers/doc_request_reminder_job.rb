@@ -48,15 +48,9 @@ module Mailers
 
     def remindable_requests
       @remindable_requests ||=
-        begin
-          three_days_ago = Date.current - 3.days
-
-          DocumentationRequest.where(
-            sent_at: three_days_ago.beginning_of_day..three_days_ago.end_of_day,
-            reminder_sent_at: nil,
-            completed_at: nil
-          )
-        end
+        DocumentationRequest
+          .where('sent_at <= ?', Date.current - 3.days)
+          .where(reminder_sent_at: nil, completed_at: nil)
     end
   end
 end
