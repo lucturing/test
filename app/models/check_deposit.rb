@@ -189,6 +189,7 @@ class CheckDeposit < ApplicationRecord
   end
 
   def release_status_message
+    return unless release_status
     if release_status == 'processing'
       'Processing'
     elsif release_status.include?('_release')
