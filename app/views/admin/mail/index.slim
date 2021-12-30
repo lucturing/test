@@ -58,6 +58,8 @@
     br    
     = link_to "Overdrawn Reminder", "/admin/mail-preview?t=overdrawn_reminder", class: 'btn btn-primary mb-2', target: "_blank"
     br    
+    = link_to "January 2022 Downtime", "/admin/mail-preview?t=january_downtime", class: 'btn btn-primary mb-2', target: '_blank'
+    br
     h3 Cards
     = link_to "Unused Card Reminder", "/admin/mail-preview?t=use_card_reminder", class: 'btn btn-primary mb-2', target: "_blank"
     br
@@ -84,11 +86,6 @@
     = link_to 'Check Transfer Cleared', '/admin/mail-preview?t=transfer_cashed', class: 'btn btn-primary mb-2', target: "_blank"
     br
     h3 PDFs
-    = link_to "Miser DD Form", "/admin/pdf-preview", class: 'btn btn-primary mb-2', target: "_blank"
-    br
-    = link_to "Miser DD Form", "/admin/pdf-preview?raw=true", class: 'btn btn-primary mb-2', target: "_blank"
-    = " as raw html"
-    br
     = link_to "Piermont DD Form", "/admin/pdf-preview?piermont=true", class: 'btn btn-primary mb-2', target: "_blank"
     br
     = link_to "Piermont DD Form", "/admin/pdf-preview?raw=true&piermont=true", class: 'btn btn-primary mb-2', target: "_blank"
@@ -107,27 +104,4 @@
     br
     = link_to "Payment Digest", '/admin/mail-preview?t=payment_digest', class: 'btn btn-primary mb-2', target: '_blank'
     br
-    br
-    h3 FBO Opt-In
-    = link_to "What's Next Email", '/admin/mail-preview?t=fbo_whats_next', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    = link_to "Reminder Email", '/admin/mail-preview?t=fbo_reminder', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    = link_to "Second Reminder", '/admin/mail-preview?t=fbo_reminder2', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    = link_to "Opt-in Announcement", '/admin/mail-preview?t=fbo_announcement', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    = link_to "Account Open", '/admin/mail-preview?t=fbo_account_open', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    = link_to "Direct Deposit Reminder", '/admin/mail-preview?t=fbo_direct_deposit_reminder', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    = link_to "Upgrade Checklist", '/admin/mail-preview?t=fbo_upgrade_checklist', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    = link_to "Card Activation Reminder", '/admin/mail-preview?t=fbo_card_activation_reminder', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    = link_to "Last Chance Notice", '/admin/mail-preview?t=fbo_last_chance_notice', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    = link_to "Closure: Not-Opted In", '/admin/mail-preview?t=fbo_account_closed&close_type=no_opt_in', class: 'btn btn-primary mb-2', target: '_blank'
-    br
-    = link_to "Closure: Opted-In and Migrated", '/admin/mail-preview?t=fbo_account_closed&close_type=migrated', class: 'btn btn-primary mb-2', target: '_blank'
     br

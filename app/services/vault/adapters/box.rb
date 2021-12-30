@@ -56,6 +56,7 @@ module Vault
         ::Vault::Responses::Box.new(
           read_connection.get do |req|
             req.url format_url(resource)
+            req.headers['Authorization'] = "Bearer #{get_token}"
             req.headers['Content-Type'] = content_type
             req.body = data.to_json
           end
@@ -100,7 +101,6 @@ module Vault
               connection.response :logger, nil, { headers: true, bodies: true }
             end
             connection.adapter Faraday.default_adapter
-            connection.request :authorization, 'Bearer', -> { get_token }
             connection.options[:open_timeout] = OPEN_TIMEOUT
             connection.options[:read_timeout] = GET_READ_TIMEOUT
             connection.options[:timeout] = GET_TOTAL_TIMEOUT

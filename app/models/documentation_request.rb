@@ -6,6 +6,7 @@
 #  completed_at        :datetime
 #  file_request_link   :string
 #  internal_note       :string
+#  reminder_sent_at    :datetime
 #  requested_documents :text             default([]), is an Array
 #  sent_at             :datetime
 #  source_type         :string

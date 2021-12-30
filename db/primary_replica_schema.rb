@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2021_12_21_215708) do
+ActiveRecord::Schema.define(version: 2021_12_27_192607) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
@@ -138,6 +138,7 @@ ActiveRecord::Schema.define(version: 2021_12_21_215708) do
     t.string "account_number_archive"
     t.string "routing_number_archive"
     t.integer "consecutive_overdraft_days", default: 0, null: false
+    t.decimal "interest_rate", precision: 5, scale: 5, default: "0.001"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -399,6 +400,8 @@ ActiveRecord::Schema.define(version: 2021_12_21_215708) do
     t.integer "min_week_check_issue_limit"
     t.integer "min_month_check_issue_limit"
     t.boolean "check_issue"
+    t.boolean "active", default: true, null: false
+    t.index ["active"], name: "index_banks_on_active"
     t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
   end
 
@@ -980,6 +983,7 @@ ActiveRecord::Schema.define(version: 2021_12_21_215708) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.string "folder_id"
+    t.datetime "reminder_sent_at"
     t.index ["source_type", "source_id"], name: "index_documentation_requests_on_source_type_and_source_id", unique: true
     t.index ["user_id"], name: "index_documentation_requests_on_user_id"
   end
@@ -1321,6 +1325,7 @@ ActiveRecord::Schema.define(version: 2021_12_21_215708) do
     t.datetime "ending_recorded_at"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.integer "interest_amount_in_cents", default: 0, null: false
     t.index ["month", "year", "account_id"], name: "month_snap_uniqueness", unique: true
   end
 
@@ -1689,6 +1694,7 @@ ActiveRecord::Schema.define(version: 2021_12_21_215708) do
     t.datetime "updated_at", precision: 6, null: false
     t.datetime "processed_notifications_at"
     t.string "access_token"
+    t.string "original_url"
     t.index ["access_token"], name: "index_statements_on_access_token"
     t.index ["account_id", "date", "scope"], name: "index_statements_on_account_id_and_date_and_scope", unique: true
   end

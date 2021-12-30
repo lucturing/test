@@ -12,6 +12,7 @@ module Maintenance
     PAYMENT_DIGEST_HOUR = TRANSFER_DIGEST_HOUR + 1
 
     PAY_SOMEONE_NOTIF_HOUR = 5
+    DOC_REQ_REMINDER_HOUR = 8 # 8a PT, 11a ET
     FEE_REPORT_DAY = 1
 
     DAY_ROLLOVER_HOUR = 21 # 9p PT, 12a ET
@@ -53,6 +54,9 @@ module Maintenance
       if p_time.hour == PAYMENT_DIGEST_HOUR
         Mailers::PaymentDigestMailerJob.perform_later
       end
+      if p_time.hour == DOC_REQ_REMINDER_HOUR
+        Mailers::DocRequestReminderJob.perform_later
+      end
       Mailers::DigestMailerJob.perform_later
 
       if p_time.hour == ENQUEUE_BALANCE_UPDATES_HOUR
@@ -78,16 +82,32 @@ module Maintenance
       Kyc::UpserterJob.perform_later(from: 6.hours.ago.beginning_of_hour.to_s)
       AccountApplications::UpdaterJob.perform_later
       InternalAccounts::UpdaterJob.perform_later
+
+      Maintenance::JanuaryDowntimeStartedJob.perform_later if is_downtime?
       true
+    end
+
+    def is_downtime?
+      unless p_time.day == 3 && p_time.month == 1 && p_time.year == 2022
+        return false
+      end
+      p_time.hour == 6
     end
 
     # When updating, please update https://docs.google.com/document/d/19q53LHu4mtrN-kWd90zuvpozVMyV9teh3WkmQP_1FqA/edit#
     def run_daily
-      if Time.now.utc.month == 1 && Time.now.utc.day == 1
+      if Time.current.month == 1 && Time.current.day == 1
         Holidays::NewYearsJob.perform_later
       end
-      if Time.now.utc.month == 2 && Time.now.utc.day == 14
+      if Time.current.month == 2 && Time.current.day == 14
         Holidays::ValentinesDayJob.perform_later
+      end
+
+      t = Time.current
+      send_downtime_warning = t.day == 31 && t.month == 12 && t.year == 2021
+
+      if send_downtime_warning
+        Maintenance::JanuaryDowntimeComingSoonJob.perform_later
       end
 
       Holidays::FundReminderJob.perform_later

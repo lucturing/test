@@ -3,6 +3,7 @@
 # Table name: banks
 #
 #  id                               :bigint           not null, primary key
+#  active                           :boolean          default(TRUE), not null
 #  bank_client                      :string
 #  billpay_ach                      :boolean          default(FALSE), not null
 #  billpay_check                    :boolean          default(FALSE), not null
@@ -58,6 +59,7 @@
 #
 # Indexes
 #
+#  index_banks_on_active       (active)
 #  index_banks_on_bank_client  (bank_client) UNIQUE
 #
 require 'rails_helper'

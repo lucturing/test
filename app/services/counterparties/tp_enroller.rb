@@ -11,7 +11,7 @@ module Counterparties
       unless counterparty.name_on_account.present?
         counterparty.update(name_on_account: counterparty.creator.full_name)
       end
-      Bank.all.map do |bank|
+      Bank.active.map do |bank|
         if counterparty.external_key_for(
              scope: ExternalKey::DEFAULT_SCOPE,
              client: bank.bank_client

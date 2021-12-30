@@ -13,7 +13,6 @@ module Banks
         account_ids =
           bank
             .accounts
-            .includes(trans: :transfer)
             .where.not('enabled_bank_features @> ?', "{#{feature}}")
             .select do |account|
               Accounts::FeatureGate::Qualifier

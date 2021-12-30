@@ -6,6 +6,7 @@
 #  ending_available_balance_in_cents   :integer
 #  ending_current_balance_in_cents     :integer
 #  ending_recorded_at                  :datetime
+#  interest_amount_in_cents            :integer          default(0), not null
 #  month                               :integer          not null
 #  starting_available_balance_in_cents :integer
 #  starting_current_balance_in_cents   :integer
