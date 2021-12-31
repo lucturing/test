@@ -103,13 +103,6 @@ module Maintenance
         Holidays::ValentinesDayJob.perform_later
       end
 
-      t = Time.current
-      send_downtime_warning = t.day == 31 && t.month == 12 && t.year == 2021
-
-      if send_downtime_warning
-        Maintenance::JanuaryDowntimeComingSoonJob.perform_later
-      end
-
       Holidays::FundReminderJob.perform_later
 
       Alerter::ExpireJob.perform_later
