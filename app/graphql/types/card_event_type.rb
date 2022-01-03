@@ -21,5 +21,10 @@ module Types
           String,
           null: true,
           description: 'Currency type of the card event'
+    field :user_id, ID, null: true, description: 'the card owners id'
+    def user_id
+      Card.find_by(id: card_id)
+      card.user_id
+    end
   end
 end
