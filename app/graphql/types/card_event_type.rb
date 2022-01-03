@@ -6,13 +6,11 @@ module Types
     field :card_id,
           ID,
           null: true,
-          description:
-            'The zeta card id that is the source of the card event. if nil the card_id is not the source.'
+          description: 'The ID of the zeta issued card'
     field :merchant_id,
           ID,
           null: true,
-          description:
-            'Merchant id. If nil merchant is not the source of the card event'
+          description: 'the ID of the merchant where the zeta card was used'
     field :amount_in_cents,
           Integer,
           null: true,
@@ -21,7 +19,7 @@ module Types
           String,
           null: true,
           description: 'Currency type of the card event'
-    field :user_id, ID, null: true, description: 'the card owners id'
+    field :user_id, ID, null: true, description: 'the card owners ID'
     def user_id
       @object.user.id
     end
